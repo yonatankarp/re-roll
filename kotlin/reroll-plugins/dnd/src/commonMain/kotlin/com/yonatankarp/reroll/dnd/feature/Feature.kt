@@ -97,19 +97,22 @@ class Feature(
         sealed interface Reach {
             data object Itself : Reach
 
-            data class Ally(val feet: Int, val notSelf: Boolean = false) : Reach {
+            /** One creature of its side within [feet]; with [notSelf] another than its user, with [seen] one its user sees. */
+            data class Ally(val feet: Int, val notSelf: Boolean = false, val seen: Boolean = false) : Reach {
                 init {
                     require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
                 }
             }
 
-            data class Foe(val feet: Int) : Reach {
+            /** One foe within [feet]; with [seen], one its user sees. */
+            data class Foe(val feet: Int, val seen: Boolean = false) : Reach {
                 init {
                     require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
                 }
             }
 
-            data class BloodiedAllies(val feet: Int, val count: Int, val notSelf: Boolean = false) : Reach {
+            /** Up to [count] Bloodied creatures of its side within [feet], with [notSelf] and [seen] as [Ally]'s. */
+            data class BloodiedAllies(val feet: Int, val count: Int, val notSelf: Boolean = false, val seen: Boolean = false) : Reach {
                 init {
                     require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
                     require(count >= 1) { "A feature works on at least one creature, not $count" }

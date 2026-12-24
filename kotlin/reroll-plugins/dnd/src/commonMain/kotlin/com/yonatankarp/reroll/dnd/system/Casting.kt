@@ -131,9 +131,28 @@ internal fun Spell.targetsAbove(levelsAbove: Int): Spell.Targets = when (val res
  * creatures its caster can see, those it sees itself ([seesCreature]), whatever its allies see.
  */
 internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> =
-    inReach(caster, spell.range, side, rulebook)
+    (spell.revival?.let { revivable(caster, spell.range, it) } ?: inReach(caster, spell.range, side, rulebook))
         .filter { spell.creatureTypes.isEmpty() || it.creatureType(rulebook) in spell.creatureTypes }
         .filter(choosableBy(caster, spell, rulebook))
+
+/** What [this] spell gives those it strikes when it brings the dead back: null for any other spell. */
+internal val Spell.revival: Automatic.Revival?
+    get() = ((resolves as? Automatic.Gives)?.gift as? Automatic.Revival)
+
+/**
+ * The members of [caster]'s side that died in this fight fewer than [revival]'s rounds ago, within [feet] and not
+ * behind Total Cover, in the Initiative order; none that something keeps from regaining Hit Points.
+ */
+// shortcut: a death is kept only for the fight it happened in, so the minute ends with the fight; keep it beyond once
+// time between a fight's end and what comes next is counted (#312 B3).
+private fun DndState.revivable(caster: Actor, feet: Int, revival: Automatic.Revival): List<Actor> {
+    val fight = combat ?: return emptyList()
+    return fight.order.map(actors::getValue).filter { dead ->
+        val died = fight.died[dead.id]
+        died != null && dead.side == caster.side && fight.round - died < revival.withinRounds && !dead.cannotHeal &&
+            feetBetween(caster, dead) <= feet && coverAgainst(caster, dead) != Cover.Total
+    }
+}
 
 /** Whether [caster] may choose a creature for [spell]: any, or for a spell of creatures it must see, one it sees itself. */
 internal fun DndState.choosableBy(caster: Actor, spell: Spell, rulebook: Rulebook): (Actor) -> Boolean =
@@ -262,9 +281,9 @@ internal fun DndState.cast(
                 // One roll of the damage, at the caster's tier, for every creature it strikes, before any of them saves.
                 val damage = casting.saveDamageOf(failed, levels)
                 val rolled = mapOf(damage.type to damage.amount.roll(casting.numbers(rulebook), dice, times = 1))
-                val onSuccess = casting.savedDamageOf(known)
-                val struck = chosenTargets().map { savedAgainst(casting, resolves.ability, rolled, onSuccess, it, rulebook, dice, known.id, failed.rider) }
-                SystemResult(events = paid + struck.flatMap { it.events }, next = struck.flatMap { it.next })
+                // Each target saves in the state the one before it left.
+                val struck = savedInTurn(caster, known.id, rolled, chosenTargets(), rulebook, dice)
+                SystemResult(events = paid + struck.events, next = struck.next)
             }
             is Spell.Resolution.Save.OnFail.Afflicts -> {
                 val source = ActiveEffect.Source.ofSpell(spell)
@@ -298,6 +317,7 @@ internal fun DndState.cast(
                 is Automatic.Mark -> marked(casting, source, gift, known, chosenTargets())
                 is Automatic.Favor -> favored(casting, source, gift, chosenTargets())
                 is Automatic.Bonuses -> blessed(casting, known, gift, chosenTargets())
+                is Automatic.Revival -> chosenTargets().flatMap { revivedBy(gift, it) }
             }
             val hindering = (resolves.gift as? Automatic.Mark)?.hinders.orEmpty()
             val asked = if (hindering.isEmpty()) emptyList() else chosenTargets().map { hindranceToChoose(caster, source, it, hindering) }
@@ -450,7 +470,20 @@ private fun DndState.warded(caster: Actor, spell: Spell, ward: Automatic.Ward, t
             targets.map { DndEvent.EffectAdded(it, wardOf(caster, spell, ward)) }
     }
 
-/** The worst of [cure]'s conditions [target] has, ended; nothing when it has none of them. */
+/**
+ * [target] returns to life with [revival]'s Hit Points, its Death Saving Throws reset and its attunements ended, and
+ * with a level of Exhaustion fewer if it died with any.
+ */
+private fun DndState.revivedBy(revival: Automatic.Revival, target: ActorId): List<DndEvent> =
+    listOfNotNull(
+        DndEvent.Revived(target, revival.hp),
+        DndEvent.ExhaustionChanged(target, -1).takeIf { actors.getValue(target).exhaustion.levels > 0 },
+    )
+
+/**
+ * The worst of [cure]'s conditions [target] has, ended, one only; nothing when it has none of them. shortcut: the
+ * caster does not choose which, the worst is ended for every caster; ask the player once a cure's choice frame exists.
+ */
 private fun DndState.curedOf(cure: Automatic.Cure, target: ActorId): DndEvent? =
     cure.worstOf(actors.getValue(target)::has)?.let { DndEvent.ConditionRemoved(target, it) }
 
@@ -549,13 +582,9 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
         is Spell.Resolution.Save.OnFail.Damages -> {
             val damage = caster.saveDamageOf(failed, slot?.let(area.spell::levelsAbove) ?: 0)
             val rolled = mapOf(damage.type to damage.amount.roll(caster.numbers(rulebook), dice, times = 1))
-            val onSuccess = caster.savedDamageOf(area.spell)
-            var now = this
-            val struck = caught.map { creature ->
-                now.savedAgainst(caster, area.ability, rolled, onSuccess, creature.id, rulebook, dice, frame.spell, failed.rider)
-                    .also { now = now.afterOwn(it.events) }
-            }
-            SystemResult(events = paid + struck.flatMap { it.events }, next = struck.flatMap { it.next })
+            // Each creature caught saves in the state the one before it left.
+            val struck = savedInTurn(caster.id, frame.spell, rolled, caught.map { it.id }, rulebook, dice)
+            SystemResult(events = paid + struck.events, next = struck.next)
         }
         is Spell.Resolution.Save.OnFail.Commanded -> error("${frame.spell} commands one foe")
     }

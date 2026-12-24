@@ -25,22 +25,29 @@ internal fun wardOf(caster: Actor, spell: Spell, ward: Ward, runsOut: ActiveEffe
 }
 
 /**
- * What [this] creature does with its Reaction when an attack roll of [total] hits it at [armorClass] (its cover
- * counted): casts the first spell it knows cast so that raises its Armor Class enough to turn the hit into a miss. It
- * spends its Reaction, then the lowest slot left that will do, and is warded until its next turn starts. Nothing on a
- * Critical Hit, nor while it has no Reaction or no such slot or is Incapacitated (an attack is never rolled at a
- * creature already down). A slot already spent on its own turn doesn't stop it, and casting it gives no hiding away.
+ * The Reaction [this] creature may take when an attack roll of [total] hits it at [armorClass] (its cover counted):
+ * casting the first spell it knows cast so that raises its Armor Class enough to turn the hit into a miss, with the
+ * lowest slot left that will do. None on a Critical Hit, nor while it has no Reaction or no such slot or is
+ * Incapacitated (an attack is never rolled at a creature already down). A slot already spent on its own turn doesn't
+ * stop it.
  */
-internal fun Actor.wardedFrom(total: Int, armorClass: Int, critical: Boolean, rulebook: Rulebook): List<DndEvent> {
-    if (critical || !budget.reaction || isIncapacitated) return emptyList()
-    val (spell, ward) = spells(rulebook).firstNotNullOfOrNull { spell ->
-        raisedBy(spell)?.takeIf { total < armorClass + it.bonus && slotToSpend(spell) != null }?.let { spell to it }
-    } ?: return emptyList()
-    val slot = checkNotNull(slotToSpend(spell))
+internal fun Actor.wardFor(total: Int, armorClass: Int, critical: Boolean, rulebook: Rulebook): Reaction.Cast? {
+    if (critical || !budget.reaction || isIncapacitated) return null
+    return spells(rulebook).firstNotNullOfOrNull { spell ->
+        raisedBy(spell)?.takeIf { total < armorClass + it.bonus }?.let { slotToSpend(spell) }?.let { Reaction.Cast(spell.id, it) }
+    }
+}
+
+/**
+ * [this] creature casting [ward]'s spell with its Reaction: it spends its Reaction, then the slot, and is warded until
+ * its next turn starts. Casting it gives no hiding away.
+ */
+internal fun Actor.wardCast(ward: Reaction.Cast, rulebook: Rulebook): List<DndEvent> {
+    val spell = spells(rulebook).first { it.id == ward.spell }
     return listOf(
         DndEvent.BudgetSpent(id, spell.castingTime.part, spell.id),
-        DndEvent.ResourceSpent(id, spellSlot(slot), 1),
-        DndEvent.EffectAdded(id, wardOf(this, spell, ward)),
+        DndEvent.ResourceSpent(id, spellSlot(ward.slot), 1),
+        DndEvent.EffectAdded(id, wardOf(this, spell, checkNotNull(raisedBy(spell)))),
     )
 }
 
@@ -56,7 +63,7 @@ private fun raisedBy(spell: Spell): Ward.RaisedArmorClass? {
             is Ward.RaisedArmorClass -> gift
             is Ward.BaseArmorClass, is Ward.HeldArmorClass, is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Healing,
             is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Cure, is Spell.Resolution.Automatic.Mark,
-            is Spell.Resolution.Automatic.Favor,
+            is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival,
             -> null
         }
         is Spell.Resolution.Attack, is Spell.Resolution.Save, is Spell.Resolution.Automatic.Darts -> null

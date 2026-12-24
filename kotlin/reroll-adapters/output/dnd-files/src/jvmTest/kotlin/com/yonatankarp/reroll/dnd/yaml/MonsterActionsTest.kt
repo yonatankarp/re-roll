@@ -5,7 +5,7 @@ import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A stat block's action plays when it is a plain attack that costs the action; any other is told and left out at its
+// A stat block's action plays when it is a plain attack, or a save dealing damage alone, that costs the action; any other is told and left out at its
 // printed place, so the actions after it keep theirs. A stat block none of whose printed actions plays is told whole too.
 class MonsterActionsTest {
     // The places of the actions a stat block plays.
@@ -14,7 +14,7 @@ class MonsterActionsTest {
     @Test
     fun `an action that is no attack is told and the attack before it plays`() {
         // Given
-        val expected = listOf(NotPlayedYet("actions.1.activation.resolution", "save")) to listOf(KnownAction.Id.Printed(0))
+        val expected = listOf(NotPlayedYet("actions.1.activation.resolution.onFail.0", "applyCondition")) to listOf(KnownAction.Id.Printed(0))
 
         // When
         val read = aMonsterWith("actions: [$A_CLAW, $A_ROAR]")
@@ -27,7 +27,7 @@ class MonsterActionsTest {
     @Test
     fun `an action left out before one that plays keeps its place so the attack plays at the second`() {
         // Given
-        val expected = listOf(NotPlayedYet("actions.0.activation.resolution", "save")) to listOf(KnownAction.Id.Printed(1))
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.onFail.0", "applyCondition")) to listOf(KnownAction.Id.Printed(1))
 
         // When
         val read = aMonsterWith("actions: [$A_ROAR, $A_CLAW]")
@@ -54,8 +54,8 @@ class MonsterActionsTest {
     fun `an action that plays among those left out plays at its own place`() {
         // Given
         val expected = listOf(
-            NotPlayedYet("actions.0.activation.resolution", "save"),
-            NotPlayedYet("actions.2.activation.resolution", "save"),
+            NotPlayedYet("actions.0.activation.resolution.onFail.0", "applyCondition"),
+            NotPlayedYet("actions.2.activation.resolution.onFail.0", "applyCondition"),
         ) to listOf(KnownAction.Id.Printed(1))
 
         // When
@@ -70,9 +70,9 @@ class MonsterActionsTest {
     fun `attacks that play keep their places around those left out`() {
         // Given
         val expected = listOf(
-            NotPlayedYet("actions.1.activation.resolution", "save"),
+            NotPlayedYet("actions.1.activation.resolution.onFail.0", "applyCondition"),
             NotPlayedYet("actions.2.activation.resolution.attack.ability", "ability"),
-            NotPlayedYet("actions.3.activation.resolution", "save"),
+            NotPlayedYet("actions.3.activation.resolution.onFail.0", "applyCondition"),
         ) to listOf(KnownAction.Id.Printed(0), KnownAction.Id.Printed(4))
 
         // When
@@ -86,7 +86,7 @@ class MonsterActionsTest {
     @Test
     fun `a stat block whose every action is left out plays with none and is told whole`() {
         // Given
-        val expected = listOf(NotPlayedYet("actions.0.activation.resolution", "save"), NotPlayedYet("", "monster")) to emptyList<KnownAction.Id>()
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.onFail.0", "applyCondition"), NotPlayedYet("", "monster")) to emptyList<KnownAction.Id>()
 
         // When
         val read = aMonsterWith("actions: [$A_ROAR]")

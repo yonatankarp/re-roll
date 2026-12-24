@@ -725,9 +725,8 @@ Jetpack DataStore; neither checked yet). They never enter a save.
   with d6's silent view; the D&D root for D&D).
 - **A rest on offer at full health** (`15`): today D&D offers one in the first scene; whether it should is the D&D
   track's call, as a recorded deliberate difference if it changes.
-- **A Kotlin narration tool**, since narration stays clip-only (decision 11): it makes an adventure's recorded clips
-  ahead of time, as `npm run narrate` does today, before the old app is deleted (#240). The Later list's "Tooling" holds
-  it.
+- ~~**A Kotlin narration tool**, since narration stays clip-only (decision 11)~~: built, `./gradlew :reroll-tools:cli:narrate` (`reroll-tools/cli`,
+  `tools.narration`), writing Ogg Opus and reading as `npm run narrate` reads ("The narration tool in detail").
 
 - **The D&D track owes three things the UI needs and no plan names yet**: `DndRecords`, the D&D `SystemRecords` (without it
   a D&D adventure cannot be saved); `adapters/output/dnd-view`, the D&D `SystemView`; and the D&D composition root's
@@ -1847,7 +1846,7 @@ Owed:
   moment ("U12c in detail").
 - ~~**The motion preference** (decision 9's reduced motion on the desktop, U2's note)~~: the system's own setting is
   followed since gap C32; an in-game setting is still open.
-- **A Kotlin narration tool** (#240), writing Ogg Opus from the start.
+- ~~**A Kotlin narration tool** (#240), writing Ogg Opus from the start~~: built, `./gradlew :reroll-tools:cli:narrate` ("The narration tool in detail").
 
 Tests (each important one proved by planting its defect and seeing it fail; the last round planted 47 defects in
 the sound, preferences and scheme code, and `Preferences.read`'s `limit = 2` split is the one left, equivalent, since
@@ -2413,7 +2412,7 @@ Deliberate differences, with their reasons:
   ✗ say it alone. The old list's "Recent rolls, newest first" label is not given.
 - **A folded row is unfolded by the row's own state**, like a scroll and as the notice's Details are (U4): it opens
   nothing over the screen and the game does not wait on it.
-- **Not ported**: the sheet's "Print or save as PDF" and "Fill official sheet" (U11), and pictures before a row's label
+- **Not ported**: pictures before a row's label
   (none in the shipped content, U8a).
 
 Tests: `SheetHolderTest` (10: the drawer at the player's sheet, turning to a friend's, not while put away, opened
@@ -3949,8 +3948,8 @@ already ships. No rules, no seam and no `shown` change.
 ### U10c in detail (#284)
 
 #284 feeds the board, the cues and the dice from the live game, in the slices of its design (S0 to S7, with the rules
-track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `claude/ui-284c`, and S0 and S3, on
-`claude/ui-284s`. Only S0 changes a member, `SystemView.combat`, now `combat(pending, state)`; none adds or changes a `shown` type or
+track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `claude/ui-284c`, S0 and S3, on
+`claude/ui-284s`, and S6a (R1 and R2 folded in), on `claude/ui-284-s6a`; S6b (R3 and R4) is left. Only S0 changes a member, `SystemView.combat`, now `combat(pending, state)`; none adds or changes a `shown` type or
 `Session` member, and `ui-compose` is untouched: it already draws every field from the `shown` types.
 
 - **S1, the hero's own roll** (`dnd-view` `roll/Thrown.kt`): `DndView.roll` marks a roll `mine` when the hero rolled
@@ -3964,11 +3963,12 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
   by where they came from), its share of hit points left, its conditions (two letters each, Invisible "Iv" apart from
   Incapacitated "In"), a foe's Armor Class, and whether it is dying; the board's size, walls and ground (difficult,
   half and three-quarters cover, Dim Light, Darkness, each in reading order), and on a map cropped from a picture the
-  squares of it the party has ever seen, each shown as seen now until the rules tell what is seen now (R1). A fight with no map is a bare grid. The sheet's `tags` are split so the board
+  squares of it the party has ever seen, and, since S6a, of them those it sees now, as the rules read it (R1). A fight with no map is a bare grid. The sheet's `tags` are split so the board
   reads `standing` alone; the sheets are unchanged.
 - **Left empty, each with a `shortcut:` comment naming what turns it on**: `picking`, `turn`, `endTurn`, `aimedAt`,
   `whyNot`, `chosen` and the board's `spots` (the decision, S0 and S3);
-  `reach`, `cover`, the cover in a foe's Armor Class and `risky` (the rules' reads, R1); `map` (R2).
+  `reach`, `cover`, the cover in a foe's Armor Class and `risky` (the rules' reads, R1); `map` (R2); all of them filled
+  since S6a.
 - **Compared** from live sessions in `reroll-app/headless` (`RecordedFightTest`), field by field, the shares to four
   places: the board as the u8a fight began (`combat-begun`), on the hero's first turn (`combat-first-round`, and
   `combat-first-turn`, recorded before `dying` was), once the dagger struck (`combat-struck`) and on the second turn
@@ -3977,7 +3977,8 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
   empty above, and the Armor Class of a foe recorded with cover, which the old game counted in ("Armor Class 17, with
   half cover" for the chief's 15).
 - **Waiting, as ignored tests naming the cause** (`RecordedFightAwaitedTest`): the decision's fields (S0, S3), reach, cover,
-  Armor Class and risky squares (R1), and the map (R2), each comparing only what it waits on.
+  Armor Class and risky squares (R1), and the map (R2), each comparing only what it waits on; since S6a they compare in
+  `RecordedFightTest`, and those two awaited tests are gone.
 - **Not tried yet**: `combat-gained` (seed u8d) and `combat-dying` (bot-6) come with S4's cues; `combat-lit` waits on
   Light (D32).
 - **Tests**: `ThrownTest` (8), `FightsTest` (19, each condition's mark checked against the old board's letters) and
@@ -4042,14 +4043,15 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
   fight with nothing asked say nothing. `endTurn` is the turn's Pass. While asked where to walk, each square is a spot
   answering it, said as the list says it, costing its feet. While aiming an area the board has no spots, so a click on
   a foe or a dropped token casts nothing: the board takes a square as aimed only with the squares the area lands on,
-  which wait on R1, so until then an area is aimed from the list.
+  which waited on R1; since S6a each square answers on the board with the squares it lands on, so a click on a creature's
+  square aims there.
   Picking targets fills `picking` ("1 of 3 chosen", Cast once it can be cast, Back) and each fighter's `chosen`; an
   area aimed shows "Choose where it lands" and Back. `turn.marks` (Action, Bonus action, Reaction, each spent or not)
   shows while the hero is asked about its own turn: the turn, a walk, targets or an area. A scene's decision is
-  answered in its list alone. So, until R1, the hero attacks and casts at a creature from its token; after Move is
+  answered in its list alone. So, until R1 (S6a turned it on), the hero attacks and casts at a creature from its token; after Move is
   pressed in the list, a click, a second tap or dropping the hero's token on a square walks there. The turn itself
   offers no squares and no Move on a token, and an area is aimed from the list.
-- **Left empty until R1, each with a `shortcut:` comment**: the turn's own squares (Move, then the square), a walk's
+- **Left empty until R1, each with a `shortcut:` comment, all filled by S6a**: the turn's own squares (Move, then the square), a walk's
   share of the turn's movement (`spends`) and the Opportunity Attack in its cost, the squares to aim an area at and
   those it lands on (`area`), `turn.movement`, and, as before, reach, cover, `risky` and `fog.seen`. A covered foe shows its plain Armor
   Class until then (Q3 A).
@@ -4059,7 +4061,7 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
 - **Compared live** (`RecordedFightTest`): the decision's fields are no longer set aside, so the five boards compared
   before compare them too, and five more from seed u8a's first turn: asked where to move (`combat-moving`), walked to
   7,4 (`combat-walked`), one and three Magic Missile darts at the chief (`combat-picking`, `combat-picked`), and Sleep
-  aimed (`combat-aiming`). Set aside for R1 (`withoutWalksAwaited`): `turn.movement`, a spot's `spends` and `area`, and
+  aimed (`combat-aiming`). Set aside for R1 (`withoutWalksAwaited`, removed by S6a): `turn.movement`, a spot's `spends` and `area`, and
   the spots of a decision not answered on squares, the turn's walks and an area's squares. A live check holds that
   while Sleep is aimed nothing on the board answers but Back on the hero's token. `RecordedFightAwaitedTest`'s S0/S3
   test runs.
@@ -4076,6 +4078,94 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
   After the validator's round the area's spots and `combat(state)` went, and with them the mutants of an area costing
   feet and of the fallback; the one planted since, an area's squares answering on the board again, is killed.
 - **Goldens**: none move.
+
+### U10c S6a in detail: R1 and R2 on the live board (#284)
+
+S6a folds the rules track's R1 (the fight's reads, `FightReads`, in `reroll-plugins/dnd`) and R2 (the fight's
+`Picture`, its image, crop, columns and rows) into `dnd-view`'s board. No `Session`, `Combat`, `Cue` or `SystemView`
+member changes; `ui-compose` is untouched, as it already draws every field. `DndView` hands `Fights` the rules'
+`FightReads.of(rulebook)`.
+
+- **Walking from the turn** (`board/Walking.kt`, `Spots.kt`): while the turn offers Move, each square the rules say the
+  hero can walk to (`squaresToMove`) is a spot answering Move and then that square, the square's option taken from the
+  rules' own `MoveTo`, in reading order as the old board listed them: said "N ft", or "N ft, gives an Opportunity
+  Attack", costing "N ft", with the route the rules walk it (`Reach.path`). So one click, a second tap or the hero's
+  token dropped walks there.
+- **Movement** (`TurnHead.kt`): the turn's head shows the feet left (`feetLeft`) of the turn's whole movement, what is
+  left and what it has moved, so a Dash counts ("50 of 60 ft left"); none where the turn has none to move, as a creature
+  held in place. Each walk, from the turn or asked where to, `spends` its feet's share of that whole.
+- **An area aimed on the board** (`Spots.kt`): `AimArea` is back in `Spots.of`, each square to aim at a spot with the
+  squares the rules say the area covers there (`areaSquares`). Since the board takes a square with an area as aimed
+  even where a fighter stands on it, a click on the chief's square aims Sleep there and picks nobody.
+- **Opportunity Attacks**: on the hero's own turn, the squares whose walk gives a foe the party sees an Opportunity
+  Attack (`provokedBy`, foes unseen left out as the old board left them) are `risky`, and the turn's spot says so.
+  `meleeReach` is shown only as each standing fighter's `reach`, in squares, never as a danger ring.
+- **Cover** (`board/Covers.kt`): each fighter but the hero has the cover the rules give it against the hero
+  (`coverAgainst`), +2 or +5 with the old shield's words, and a foe's Armor Class counts it in ("Armor Class 17, with
+  half cover").
+- **Fog**: `fog.seen` is what the party sees now (`seenNow`), no longer every square ever seen.
+- **The map** (`Grounds.kt`): `Board.map` is the fight's `Picture.image` found under the adventure's folder, through a
+  new `ContentWords.picture(image)` that `LibraryWords` fills from content-yaml's new `Content.Read.roots` (each plugin's
+  folder by its id), with the picture's crop. `PlayHolder` already reads `board.map.picture` into `PlayScreen.pieces`.
+- **Differences from the old board, on purpose**: the hero's reach. The old game read a melee weapon that can be thrown,
+  Corin Vale's dagger, by its thrown range, so it gave Corin no melee reach; the rules here reach 5 feet with it. It is
+  the one field `RecordedFightTest` leaves out of the recordings.
+- **Compared live** (`RecordedFightTest`): the ten recorded boards of seed u8a are compared whole, R1's and R2's fields
+  among them, and `AsideInAFight`'s R1 and R2 set-asides (`RULES_READS`, `MAP` as awaited, `withoutWalksAwaited`, the
+  covered Armor Class left out) are gone; the cues' `route` (R4) and `dice` stay set aside. New live checks: each turn
+  square answers Move and then a square the rules then offer; the walks that give the chief an Opportunity Attack are
+  risky and say so; reach, cover, Armor Class and risky squares as recorded; the road's map and crop as recorded; while
+  Sleep is aimed, the chief's square aims it over the squares recorded round it and aims nothing at the chief, and taking
+  it on the board casts it.
+- **Tests**: `WalksTest` (8), `ShieldsTest` (5), `SpotsTest`, `TurnHeadTest` and `GroundsTest` in `dnd-view`;
+  `LibraryWordsTokensTest`'s map picture in `reroll-app/installed`.
+- **Mutation pass** (20 planted defects, with a control, counted by `dnd-view`'s tests, `RecordedFightTest` and
+  `LibraryWordsTokensTest`): a turn's square not answering Move first, a walk never said to give an Opportunity Attack,
+  the risky squares inverted or shown off the hero's turn, the whole movement without what was moved, the movement's
+  words, a walk asked where to spending its share of what is left, an area landing nowhere, reach in feet or for a
+  creature downed, the three-quarters shield's mark, the cover not counted in the Armor Class, every square ever seen
+  as seen now or none, no map, the map not found under the adventure's folder, a turn's route lost, Move answered where
+  the turn offers none, the turn's squares out of reading order, and the hero shielded against itself. 19 killed; the
+  last is equivalent, as the rules give a creature no cover against itself. The walk asked where to survived the first
+  pass, until `WalksTest` checked a walk after the hero had moved.
+- **Left to S6b**: R3, the die set aside (`Roll.setAside`), and R4, a step's route (`Cue.Moved.route`).
+
+### U10d in detail: Rested and Level up! (#284)
+
+The cards shown after a rest and after a level-up (owner's A1b, A2a, A3a, A4a; mocks `u-rested*`, `u-levelup*`). Each
+is the built `MomentCard`, above the choices, until the next answer.
+
+- **Seam, all additive**: `SystemView.moment(said, state)`, a card from what the last answer told, defaulting to
+  none; `Session.card` gives it where `SystemView.card` gives none (no new `Session` member). `Card` gains `aside` (the
+  rest's hours), `members` (`Card.Member`: name, heading, figure, gain, note, mark) and `fanfare`, made by `Card.of`;
+  `Card.Icon` gains `ShortRest` and `LongRest`. The old `Card(title, icon, lines, footer)` is unchanged.
+- **D&D** (`dnd-view` `card/Moments.kt`): a level gained wins over a rest in the same answer. "Level up!" (a fanfare
+  where the answer awarded the level) has a row per `CharacterAdvanced`: "Ash reaches level 2" (the class's level), then the class, the Hit Point maximum,
+  the features the level added (class and subclass alike, from the build before and after), what was picked
+  (companions' picks are the policy's, A3a), and each level of spell slot gained, with the class's mark. A rest's
+  card is "Short rest" or "Long rest" with its hours from `RestFinished`, a row per `Rested`: Hit Points now and of the
+  maximum, what the rest healed as "+N" in the colour of success (a Long Rest's from the Hit Points before it, a Short
+  Rest's from `Rested.healed`, A1b), a Short Rest's Hit Dice spent and left as the mock words them ("1 Hit Die spent
+  (d10), 1 of 2 left", "2 Hit Dice spent (d8), none left", from `Rested.hitDiceSpent`; a member who spent none keeps
+  "1 of 2 Hit Dice left (d10)", the mock's bare line, and no "+N"), and what came back (Hit Dice, spell slots, each
+  feature's uses, by name). The player's row is first. `OwnLines` is not touched: the card needs no journal line.
+  The live check: `RestedOnDndTest` plays s10f's short rest at the camp and reads the card, the hero's two d6 Hit Dice
+  and Bram's two d8 as recorded.
+- **Differences from the mock**: a feature back after a Short Rest says its uses ("Second Wind back, 2 of 2 uses"),
+  where the short mock says only "Second Wind back".
+- **Left out, with `shortcut:`**: `Sting.LevelUp` played the ending's CC0
+  jingle at first; it now plays its own, `level-up.ogg`, cut from Kenney's Music Jingles (jingles_PIZZI02, CC0) with
+  the owner's yes and credited in `credits.json`. The level-up pick mock
+  (`u-levelup-pick`: the card in the Party row's slot during the player's own pick) is not built; during a pick the
+  card shows the companions already levelled above the picks, and the player's row comes with their last pick,
+  shown plainly: only the answer that awarded the level (`XpAwarded` among what it said) is a fanfare, so the sting is
+  heard once.
+- **UI** (`MomentCard`): a fanfare has a 4dp accent rule and its title centred; a member row is a medallion, the
+  heading with the figure and gain beside it (under it on a phone), the note under it, the mark at its end, read out
+  as one. `Sting.LevelUp` plays once as a fanfare card comes on an answer, never for a run taken back to it, and plays
+  whatever the motion setting; the coins now ring only for a card of money.
+- **Pictures**: `rested-short`, `rested-long`, `level-up-party`, each `-desktop` and `-phone`, over the recorded camp
+  and its party.
 
 ### S10. What the UI owes for rests and the camp's gear
 
@@ -4192,7 +4282,7 @@ had, and what it owed:
 
 - **Scope**: the books' library and glossary links in scene text; Open content folder and Install from a zip (built,
   "U11a in detail"); the Store (GitHub repositories, a token in the OS keychain, through a library that works on all three desktop
-  systems); printing a sheet and filling the official PDF. They need book content kinds that the D&D track or the
+  systems); printing a sheet and filling the official PDF (built, "U11 printing in detail"). They need book content kinds that the D&D track or the
   Later list model, so their exact scope is fixed when U10 lands. Folders, zips and printing are desktop forms; their
   phone forms (a file picker or share sheet, the phone's keychain, its print sheet) wait for the port (4.4), so these
   sit behind ports the phones can answer differently.
@@ -4303,8 +4393,137 @@ the Store and printing are U11's remainder.
 - **Owed.** The phone forms (4.4): a file picker or the share sheet for a zip, and no folder to show on iOS. A cover
   kept by the picture cache after its plugin is replaced. A zip is read whole into memory, so one over 2 GB is refused as
   it is picked (told as something gone wrong, "The zip is more than 2 GB, which is too big.") before the 4 GB check;
-  reading it from the file instead waits for a book that large. U11's remainder: the library and glossary links, the Store,
-  printing.
+  reading it from the file instead waits for a book that large. U11's remainder: the library and glossary links, the Store
+  (built, "U11 Store in detail"), printing.
+
+### U11 Store in detail
+
+The Store, U11's second part (the owner's decisions C1a, C2a and C6a). A store is a GitHub repository whose release
+tagged `store` holds a `store.json` (format 1: each package's title, size and parts) and the packages' zips, as in the
+old game.
+
+- **Built.** The shelf's Store button, on a row of its own above Open content folder and Install from a zip (C1a; the
+  Book library beside it is the library's lane). The Store (`ui.store`): the stores added, numbered rows with what each
+  offers and how its token is kept, or that it couldn't be read; a store's page, its packages with their kinds and
+  sizes, its token's line, a field for a new token where GitHub refused it or it couldn't be read, Forget its token, and
+  Remove store, asked first in a letter because the token it forgets can't be brought back (C2a); the form a store is
+  added with, its repository (`owner/repo` or a link) and a token for a private one, each refusal under its field. On a
+  desktop the list on the left page and the page or the form on the right, a store's number key or the arrows opening
+  it; on a phone the list, each page and the form apart, Back at the top and Add store pinned at the foot. Behind it the
+  application's `store` ports and use cases (`ListStores`, `AddStore`, `ForgetToken`, `RemoveStore` over `StoreList`,
+  `StoreTokens` and `StoreShelves`), and `reroll-adapters/output/github-store`: `GitHubStore` reads a public store's
+  `store.json` from the release's download and a private one's through GitHub's API with its token, sent to the API's
+  host alone, each fetch bounded in size and time, from GitHub's hosts only, redirects followed by hand;
+  `StoreListFile` keeps the stores added beside the saves; `KeptTokens` keeps each token in the system's keychain.
+- **The keychain library: java-keyring** (`com.github.javakeyring:java-keyring`, BSD-3-Clause). One Java API over
+  macOS's Keychain and Windows' Credential Manager (through JNA) and the Secret Service on Linux (GNOME Keyring,
+  KWallet, KeePassXC, through dbus-java), so the desktop game needs no native code of its own on any of the three. It is
+  on Maven Central, pure JVM with JNA's own prebuilt natives, and permissively licensed (its dependencies MIT, BSD,
+  Apache-2.0, and JNA's dual LGPL-2.1 or Apache-2.0); the old game's Rust `keyring` crate used the same three stores,
+  and each token is kept under the same service name (`app.re-roll.desktop.store`) and account (the repository); that a
+  token the old game kept is found has not been tried. Considered and not taken:
+  `microsoft/credential-secure-storage-for-java` (no Linux Secret Service without libsecret's native library), and
+  calling each system's tool (`security`, `cmdkey`, `secret-tool`), which puts the token on a command line.
+- **No keychain (C6a).** Where the keychain refuses a token (a Linux with no Secret Service, a locked one), the token
+  is kept only until the game closes, and the player is told so: "This computer has no keychain the game can use, so the
+  token is kept only until the game closes." ("device" on a phone). The store's line says "Token kept until the game
+  closes". Which it will be is known only once the token is kept, so the token's field says both beforehand: "Kept in
+  this computer's keychain if it has one the game can use, or else until the game closes; never in a save." A keychain
+  whose native library can't be loaded (JNA's `UnsatisfiedLinkError`) counts as none. The desktop's runtime carries
+  `jdk.security.auth`, which dbus-java needs to reach the Secret Service.
+- **Differences from the mocks and the old game, on purpose.** Sizes to a tenth below 10 MB ("1.2 MB"), whole from
+  there; "repository" in the player's words; "device" on a phone where a desktop says "computer"; the remove letter
+  names the token only when one is kept. As in the mocks: a store's row puts the lock before "Token kept", after its
+  packages; a store that couldn't be read says why in a tinted panel with a red edge; on a phone Forget its token and
+  Remove store stand one over the other and Use this token runs across the page. The built screens are in
+  `ui-mocks/screens/built/` beside a note.
+- **A store's list, read strictly.** `store.json` is read as the old game's `StoreIndexSchema` (tag `ts-final`) has
+  it: each package's id, title, zip, size, SHA-256, parts and plugins (with their kind, version, distribution and
+  requires) are all required, each part is a content folder and one plain name in it (so never `adventures/../x`),
+  and anything else is a list the game can't read.
+- **Installing (built; the design is [store-install-design.md](store-install-design.md), from PR #367).** Each
+  package's row has Install, Update or Installed beside it:
+  installed from this store with its plugins still in the game, Installed while its zip is the one the store lists and
+  Update once it lists a new one; otherwise Installed where it holds plugins and all are in the game
+  (`ContentSource.plugins`), else Install. Installing puts in first the packages giving what it needs, looked for in
+  its own store first and then the others, each once; a plugin no store holds refuses it before anything downloads, and
+  a package that fails stops the rest, those before it staying in. The row says Installing while it goes in, and what
+  came of it is told under the page; the shelf lists its adventures again when the player comes back.
+- **Differences from the design (#367), on purpose.** An install that stops partway tells the player which packages
+  went in before it stopped, as well as why it stopped. The Store is offered only where the game has a content folder
+  to install into, so a game without one shows no Store button.
+- **Owed.** The Book library button. The phones'
+  keychains (Android's Keystore, iOS's Keychain) behind `StoreTokens`, with the port (4.4).
+
+### U11 printing in detail
+
+Printing, U11's third part (the owner, 2026-12-23): the party's drawer puts the sheet shown on paper, and fills the
+official form-fillable sheet where the player keeps it. Built on `claude/cloud-u11-print` from the mocks
+`u-print`, `u-print-phone`, `u-print-official` and `u-print-page`.
+
+- **Decisions** (the owner): **C3a**, the printed sheet is white paper and black ink, no parchment, no colour, so it
+  prints on any printer and reads as a plain sheet. **C4b**, Fill official sheet shows only when the official PDF form
+  is in the player's content folder (`assets/sheets/dnd_5e_charactersheet_formfillable.pdf`); the game never bundles or
+  downloads the form. This drops the mock's notice that the form "isn't in your content folder": with the button
+  hidden there is nothing to tell. **C5a**, a phone goes straight to its share or print sheet: the button is Share or
+  print (`PaperWay.ShareOrPrint`), the desktop's Print or save as PDF (`PaperWay.PrintOrSave`), and both send the same
+  `PrintSheet`.
+- **Ports**: `port.input.print`'s `PrintSheet`, `FindOfficialSheet` and `FillOfficialSheet`, pass-through services
+  over the driven `Printer` and `OfficialSheet`. They take a `Sheet` the session already shows, so no `Session` or
+  `SystemView` member is added.
+- **The UI** (`ui.print`): `PaperRow`, the buttons under the sheet's title in `SheetDrawer` (a slot the game screen
+  fills, so the drawer names no printing), side by side on a desktop and full width on a phone, a failure told under
+  them with its details (`Notice`); `PaperHolder`, the row's state (`Paper`), which looks for the official form each
+  time the drawer opens, ignores a press while a sheet is going to paper, puts away the last failure as a press starts,
+  and names where the sheet was printed from, the adventure and the scene ("Ambush on the Old Road · Camp in the
+  Pines"). `PrintedSheet` is the printed page as a common composable, an A4 page with one dp a point, laid out from a
+  `Printout`, the sheet as a rule system's printed sheet arranges it, after the mock `u-print-page`: the name and the
+  head's fields, each a label over its value on a hairline; a band of the abilities down a narrow column, the boxes
+  three to a line beside them, the `Tally` (death saves) under them, then the blocks beside (saving throws, the attack
+  table) and the blocks aside in a third column (skills); then the rest flowed into two columns by `flow`, a section or
+  table split only between rows and going on under its heading with ", continued" (no row is ever cut by a page's end,
+  below the band as anywhere), the columns balanced on the last page, the place printed from and "Re-roll · page N of
+  M" at the foot. Each line of words is told where it lands (`Ink`, through `PrintedText`), for the PDF's text layer. Its type is the book's Solbera faces in black
+  (`look`'s `Printed`). No key is named: there is no print shortcut (none in the mocks; Ctrl+P is a later choice).
+- **The desktop** (`reroll-app/desktop`): `dndPrintout` lays D&D's sheet out as a `Printout` by its sections' titles and
+  rows' labels (the abilities by their full names; Armor Class, Initiative, Speed, the current, maximum and temporary
+  hit points read from the Hit Points row and its note, Hit Dice, Proficiency and Passive Perception as boxes; the
+  attacks whose summary starts with a bonus as a table; the features by name), in the composition root, beside
+  `dndFormFields`, so the UI names no rule system. `PdfPrinter` renders each page of `PrintedSheet` off screen
+  (`ImageComposeScene`) at 300 dpi in grey and writes them as an A4 PDF, each page's picture with its words laid over it
+  invisibly (owner decision **P1**, "Add a hidden text layer": Helvetica in rendering mode neither, each line on its
+  baseline and stretched to its drawn width), so the PDF can be searched, copied from and read aloud; titled with the
+  hero's name, in a new temporary folder under the name "<hero> sheet.pdf" (never a bare device name Windows keeps, for
+  a hero named Con or Nul), then opens it in the system's viewer (`open`, `explorer`, `xdg-open`), where the player prints or saves it.
+  `OfficialForm` opens a copy of the player's form, fills its fields and opens the copy; the player's own file is never
+  written. `dndFormFields` maps D&D's sheet onto the form's field names by its sections' titles and rows' labels; it
+  lives in the composition root, which already knows the game is D&D, so the UI names no rule system.
+- **The PDF library**: Apache PDFBox 3.0.8 (Apache-2.0). Pure Java, so the same jar runs on macOS, Windows and Linux
+  with no native code; it both writes a PDF and fills an AcroForm, so one library serves both buttons; it is
+  maintained by the Apache Software Foundation and a port to Android exists (`pdfbox-android`) for the phones. Skia
+  (skiko) has no PDF backend on the desktop, and the book's fonts are CFF, so the page is drawn by Compose and embedded
+  as pictures, which keeps the look exactly, with the hidden text layer above for search and screen readers. PDFBox's
+  jars carry third-party data of their own (Adobe's font metrics, glyph lists and CMaps, a CC0 colour profile,
+  Liberation Sans, Unicode's data files), listed under "Bundled inside pdfbox" in `THIRD_PARTY_LIBRARIES.md`.
+- **The official form's head**: `DndHead` reads the subtitle ("Human Wizard 2 · Evoker · Sage · Level 2, 300 XP")
+  into species, classes, subclass, background and experience; the form's ClassLevel takes the classes and subclass,
+  its species field (named "Race ") the species, and Background and XP their own.
+- **Recorded differences from the mock `u-print-page`**, each because `Sheet` does not carry it and adding it would
+  change `SystemView`: the death saves' rings are blank (the sheet holds no count of successes and failures); the
+  attack table has no Notes column (a row holds the bonus and damage only, no properties or range); the coins are not
+  five boxes (the sheet has only the gold, which stays a row of the equipment); the Hit Dice box notes "of 2", not
+  "2 left"; the mock shows no Experience field, which the printout adds since the sheet has it; actions that are not
+  attacks (a potion drunk, Second Wind) are listed under "Other actions" after the equipment, and the spellcasting,
+  cantrips, spells and companions' help follow in the sheet's order, which the mock (a fighter) does not show.
+- **Owed, needing the owner's approval** (left out, since they change `SystemView` or `Session`): the official form's
+  fields that `Sheet` does not carry as rows (alignment, coins by kind, spells by level with prepared boxes, death
+  saves, inspiration, personality) want a `SystemView` member that
+  gives a system's form fields, after which `dndFormFields` moves into `DndView`; the same member, or one that gives a
+  system's printout, would close the differences from the mock above and move `dndPrintout` there too. The phones' `Printer` and
+  `OfficialSheet` adapters wait for the port (4.4).
+- **Pictures**: `print-desktop`, `print-phone`, `print-official-desktop`, `print-official-phone`,
+  `print-failed-desktop`, and the printed pages `print-page-1` and `print-page-2` (Corin Vale at camp), copied with a
+  sample PDF's first page to `docs/ui-mocks/screens/built/`.
 
 ### U12. Parity sweep and the gate
 
@@ -4381,14 +4600,14 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | Old screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
 | `11-character-sheet` | `SheetDrawer`, `SheetSection`, `ListedRow` | U8b, R4, seam shields | `sheet-camp`, `sheet-fight`, `sheet-gear`, `seam-sheet`, `seam-shields`, `play-party` | at parity (live); Hit Points first, decided (seam shields); rows not played yet wait on D43 |
-| The sheet's Print or save as PDF, Fill official sheet | none | U11 | none | owed: U11 |
+| The sheet's Print or save as PDF, Fill official sheet | none | U11 | `print-desktop`, `print-phone`, `print-official-desktop`, `print-official-phone`, `print-failed-desktop`, `print-page-1`, `print-page-2` | built, differences recorded in "U11 printing in detail" |
 | `12-journal`, `12-journal-story-mid-fight` | `JournalDrawer`, Story | U4, R4, seam shields | `journal-story`, `journal-long`, `seam-story` | at parity |
 | `12-journal-leads` | `JournalDrawer`, Leads | U4 | `journal-leads` | at parity |
 | `12-journal-rolls` | `RollList` | U8b, R4, seam shields | `journal-rolls`, `seam-rolls` | at parity (live: the first 13 lists of `rolls.json` compared) |
 | The fight's result ticker and its "Why?" fold of the latest rolls (code only) | the page's lines and the journal's Rolls tab | none | `journal-rolls` | at parity: dropped by decision (the owner, 2026-12-18: the journal's Rolls tab replaces them) |
 | The journal's About fold: the game, each plugin's attribution (the SRD's CC BY 4.0 line) and its art credits | `About`, the run's content's credit first (`Session.credits`) | U12b | `about-credits`, `about-licences`, `drawer` | at parity (U12b); in the Menu's About during a run, none off a run ("U12b in detail") |
 | `13-sound-panel` | `SoundPanel`, the Menu's Sound & text | U5, R4 | `sound`, `sound-dark` | at parity; the narrator's voice dropped by decision 11 |
-| Narration: recorded clips, and a voice model where none is recorded | `Accompaniment`, clips only | U5 | none | at parity: on-device narration dropped by decision 11; the Kotlin narration tool is owed to #240 |
+| Narration: recorded clips, and a voice model where none is recorded | `Accompaniment`, clips only | U5 | none | at parity: on-device narration dropped by decision 11; the clips made ahead by the Kotlin narration tool, `./gradlew :reroll-tools:cli:narrate` |
 | Ambience, music, the page, victory and defeat sounds | `Accompaniment`, `Soundscape`, `Mood`, `Sting` | U5 | none | at parity |
 | The rest and shop stings, the coins of a card and a trade, and a fight's music (the level-up's is `49`'s) | `Sting.Rest`, `Sting.Shop`, `Sting.Coins`, `Mood.Combat` | U12c | none | at parity, but a fight's music is heard live only once `DndView.combat` exists (the D&D track); the level-up sting waits with `49` ("U12c in detail") |
 | `14-dice-panel`, the dice skins | none | U9c | none | at parity: dropped by decision (U9c, "No dice skins"; confirmed by the owner, 2026-12-18: one die, in wax and gilt) |
@@ -4430,7 +4649,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | The book library, a book's search and its sections (`library.e2e.ts`) | none | U11 | none | owed: U11 |
 | The rulings beside a section (`library.e2e.ts`) | `Rulings`, `RulingsDrawer`, `FolderRulingsSource` (built, not placed or wired) | U11 | none | drawer built; placed by U11 |
 | A term explained in the text and in a fight, opening its section (`glossary.e2e.ts`) | none | U11 | none | owed: U11 |
-| The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | none | U11 | none | owed: U11 |
+| The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | `Store` (U11 Store) | U11 | `store-*` | built; installing a package owed ("U11 Store in detail") |
 | Open content folder, Install from a zip | none | U11a | `shelf-folder`, `shelf-folder-empty`, `shelf-folder-installed`, `shelf-folder-refused`, `shelf-folder-saves` | at parity, differences recorded in "U11a in detail" |
 | A book adventure played | listed and refused as it opens | Content roots | `shelf-books-linked` | owed: the `worlds` kind and the D&D effects behind it (the D&D track, "U10. D&D in the window") |
 
@@ -4457,7 +4676,87 @@ update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-book
 - The D&D track: `DndView` passing on each `Rested`, so the camp tells what a rest brought back; and "Level up!" set
   apart, with who reached which level and its sound (R5's ledger).
 - A chapter's title page and a shortcut named beside its control are built.
-- A Kotlin narration tool writing Ogg Opus (decision 11), since `npm run narrate` goes with the old app.
+- ~~A Kotlin narration tool writing Ogg Opus (decision 11), since `npm run narrate` goes with the old app~~: built (below).
+
+### The narration tool in detail
+
+`./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=af_heart|bm_george|bf_emma] [--root=<folder>] [--out=<folder>]"` (`reroll-tools/cli`,
+package `tools.narration`) replaces `npm run narrate` (decision 11, #240). It reads each text a scene can show, its own
+and each variant's, once, and writes it as Ogg Opus to `narration/<voice>/<hash of the text>.ogg` in the adventure's
+folder, the name the game looks a reading up by (`yaml.adventure`'s `presentationOf`), listing it in
+`narration/index.yaml` with its scene, voice and length. A text met again is skipped, a changed one read again and its
+old clip removed, other voices' clips and the `.mp3`s `npm run narrate` keeps writing until #240 left alone. It finds
+the adventure under `plugins/adventures` or `books/adventures`, so a book's run from the main checkout.
+
+- **Where it reads and writes** (#393): Gradle runs the tool in the repository root, so by default it reads that
+  root's adventures and writes into them. `--root=<folder>` reads the adventures under another folder's `plugins/`
+  and `books/`; `--out=<folder>` writes the clips and the index to `<folder>/<adventure>/` instead of the adventure's
+  `narration/`, starting from the index found there, so a parity check or a trial run leaves `plugins/` and `books/`
+  untouched. A relative folder is taken from the repository root. `NarrationTest` holds a run with both to the same
+  texts and index as a run in place, with every file outside the out folder unchanged.
+
+- **The voice port** (`SpeechSynthesizer`): one piece of text in one voice, as mono samples at 24,000 a second.
+  `KokoroSynthesizer` is Kokoro-82M's ONNX build on the CPU through ONNX Runtime, from the same pinned revision and
+  hashes as `engine/shell/kokoro-files.ts`, downloaded once into `~/.cache/re-roll/kokoro` and checked against its
+  hash before each use; espeak-ng turns the words into phonemes; ffmpeg's libopus encodes. All three run on macOS,
+  Windows and Linux; no system voice is used.
+- **Read as the TypeScript narrator read** (`engine/shell/read-aloud.ts`, ported in `ReadAloud.kt`): game shorthand
+  said as words ("2d6", "DC", "30 ft."), a paragraph at a time, short sentences read together, the first piece kept
+  under 100 characters, each piece trimmed of the voice's own silence and faded at the cuts, then paused 0.35 s
+  after a sentence and 0.7 s after a paragraph. kokoro-js's own sentence splitter and its text normalisation
+  (titles, times, years, money, initials) are ported too (`Sentences.kt`, `normalisedText`), and held to what
+  kokoro-js 1.2.1 makes of a set of hard cases (`KokoroTextTest`).
+- **The clips U5 converted once**: the shipped adventures' Ogg clips sit beside the `.mp3`s their index lists. Run on
+  them, the tool lists each `.ogg` with its `.mp3`'s length and reads nothing (`ShippedNarrationTest`). An `.mp3`
+  listed with no `.ogg` beside it is read like any new text, and once a text changes, the unlisted `.ogg` made of
+  its old words is removed with the other stale clips while the `.mp3` stays (`NarrationTest`).
+
+Checked against the TypeScript tool (2026-12-23, kokoro-js 1.2.1 run beside it): every text of the two shipped
+adventures, in `af_heart` and `bf_emma`, is cut into the same 17 pieces and handed the model the same phonemes and the
+same token ids (espeak-ng 1.51 against kokoro-js's own WebAssembly build). That check found espeak-ng dropping the last
+letter of what it reads from stdin with no line end ("roses" read as "rose"), which the tool's first version did;
+`espeak` now ends its input with one. A real reading of a short trial text came out 16.07 s long against kokoro-js's
+16.14 s, each piece's length within a few milliseconds. The samples themselves differ because the ONNX Runtime does:
+the same model and inputs give different audio under 1.21.0, kokoro-js's, and 1.32.0, ours, while ours matches 1.32.0
+run from Python to the Opus round trip's own 0.985.
+
+The clip lengths, measured (#393, 2026-12-24). The shipped goblin ambush in `af_heart`, its six clips made by the
+TypeScript tool's current code (its `.mp3`s, recorded after `read-aloud.ts` last changed, and U5's `.ogg`s of them),
+against the Kotlin tool's run with `--out` into a scratch folder, each decoded by ffmpeg to 24,000 samples a second:
+
+| Clip | TypeScript samples | Kotlin samples | Kotlin minus TypeScript |
+|---|---|---|---|
+| `bbabfafd9dc0d` | 84,486 | 84,418 | −68 (−0.003 s) |
+| `1b43481aedafb7` | 82,991 | 82,383 | −608 (−0.025 s) |
+| `e7d1206a96ff4` | 134,979 | 136,180 | +1,201 (+0.050 s) |
+| `1d1166ccf3d52f` | 75,587 | 75,061 | −526 (−0.022 s) |
+| `c412f108e893e` | 148,299 | 149,529 | +1,230 (+0.051 s) |
+| `1e616eb988b700` | 40,133 | 41,278 | +1,145 (+0.048 s) |
+
+- **Not the codecs.** Each `.mp3` and its `.ogg` decode to the same sample count: ffmpeg drops the MP3's encoder delay
+  (0.046 s, from its LAME header) and padding, and the Opus pre-skip and end trim, so neither container adds length.
+- **Not the pauses or the pieces.** Both cut each clip into the same number of pieces (1 to 3), the quiet between
+  them is the same to a few milliseconds, the leading silence is under 4 ms in both, and the trailing silence is the
+  0.06 s tail (1,440 samples, ±0.008 s) in both.
+- **The synthesis.** What differs is how long the model reads each piece, by whole steps of 600 samples (25 ms, one
+  unit of Kokoro's predicted durations), longer on some pieces and shorter on others. The same model file, voice and
+  token ids, run once under ONNX Runtime 1.21.0 (kokoro-js's, from `node_modules`) and once under 1.32.0 (ours),
+  give seven pieces of 101,400, 99,600, 148,800, 90,600, 103,200, 69,000 and 54,600 samples against 102,000, 99,000,
+  150,000, 91,200, 102,600, 68,400 and 55,200: each a step or two apart, either way. So the gap is the runtime's
+  version, the difference already named below. A clip of more pieces gathers more steps, which is how a book's
+  clips came out up to 0.19 s apart; and the index rounds each length to 0.1 s, which can add 0.1 s to a gap of a
+  few milliseconds (3.43 s and 3.46 s are listed as 3.4 and 3.5).
+- A fresh TypeScript run wasn't made: kokoro-js would fetch `config.json` and `tokenizer_config.json`, which neither
+  model cache holds. The shipped `.mp3`s stand in, made by the same code.
+
+Deliberate differences: a piece longer than Kokoro's 510 tokens is read in parts where kokoro-js cut it off; espeak-ng
+is the system's program where kokoro-js ran its own WebAssembly build, so a word can differ where their versions do;
+and a clip made again sounds like, but is not sample for sample, the one `npm run narrate` made, nor quite as long:
+each piece's length differs by whole 25 ms steps, up to about 0.2 s a clip, because the ONNX Runtime's version does
+(1.21.0 against 1.32.0, measured above).
+
+Owed: nothing for #240. espeak-ng and ffmpeg are programs the person installs (`brew`, `apt`, `winget`); bundling
+them, or phonemes and Opus in Kotlin, would spare that.
 
 ### U12b in detail
 
@@ -5112,8 +5411,8 @@ numbered wares; and the text size as a slider with A− and A+ at its ends.
   row. Ribbons that outrun a narrow folio scroll sideways rather than break a name. A list's
   row stands on a hairline, its value in small print under its label rather than beside it, its answer a plain pill.
   **Waiting on the seam** (the owner's answer): the abilities as heater shields and Hit Points first, a separate slice
-  after R4 teaching `Sheet.Section.Layout` a generic entry `DndView` sets. **Left out for want of the seam:** Print and
-  Fill official sheet, each item's icon, and the two columns of gear and proficiencies.
+  after R4 teaching `Sheet.Section.Layout` a generic entry `DndView` sets. **Left out for want of the seam:** each item's
+  icon (Print and Fill official sheet came with U11), and the two columns of gear and proficiencies.
 - **The journal** (`a-journal`, `a-journal-rolls`). A scene in the story is its title in small capitals in the accent,
   set off by a rule down its leading side, the events plain. A roll is a row on a hairline: who rolled, in small
   capitals in the accent, and what was rolled, the arithmetic under them in small print, and how it came out, Success
@@ -5479,8 +5778,8 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes
-`DndRecords`, `adapters/output/dnd-view` and the D&D composition root; a Kotlin narration tool is owed before #240, since
-narration stays clip-only.
+`DndRecords`, `adapters/output/dnd-view` and the D&D composition root; the Kotlin narration tool #240 waited on is built
+(`./gradlew :reroll-tools:cli:narrate`).
 
 Constraints carried over from the current app: it must not depend on any one OS (Android and iOS included, for the
 port); the look stays a Player's Handbook

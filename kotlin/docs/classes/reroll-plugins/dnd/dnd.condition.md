@@ -26,6 +26,7 @@ classDiagram
         +holdsInPlace: Boolean
         +incapacitates: Boolean
         +opensToAttacks: Boolean
+        +sourced: Boolean
         +worstFirst: List#lt;Condition#gt;$
     }
 ```

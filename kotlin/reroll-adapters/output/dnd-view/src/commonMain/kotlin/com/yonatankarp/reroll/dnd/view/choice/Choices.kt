@@ -8,16 +8,19 @@ import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.restsBetweenChoices
 import com.yonatankarp.reroll.dnd.system.ShopChoice
@@ -61,7 +64,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
                 ),
             )
             is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is MoveTo, is PickTargets,
-            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap,
+            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer,
             -> plain(options)
         }
     }
@@ -88,6 +91,10 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is ChooseHindrance -> asked.of(resume)
             is ChooseOrbType -> asked.of(resume)
             is ChooseLeap -> asked.of(resume)
+            is ReactionOffer -> asked.of(resume)
+            // A Luck Point's two answers read as the rules word them: spending one, or rolling as it is.
+            is LuckOffer -> resume.options.associate { it.id to it.label }
+            is ChooseRetarget -> asked.of(resume)
         }
     }
 
@@ -101,7 +108,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
         if (turn.choices.none(Heading::isAction)) return null
         val levels = actor.spells(rulebook).associate { it.id to it.level }
         val headings = turn.choices.associate { it.option.id to Heading.of(it, levels::getValue) }
-        val print = SmallPrint(rulebook, words, actor)
+        val print = SmallPrint(rulebook, words, actor, state.combat)
         val details = turn.choices.associate { it.option.id to print.of(it) }
         return options.groupBy { (id, _) -> headings.getValue(id) }.entries.sortedBy { it.key }.map { (heading, chosen) ->
             ChoiceGroup(heading.title, chosen.map { (id, label) -> ChoiceGroup.Choice(id, label, details.getValue(id)) })

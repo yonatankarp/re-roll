@@ -24,7 +24,9 @@ internal fun DndState.sceneDamaged(damage: DndEffect.SceneDamage, rulebook: Rule
     val rolled = (1..hits).sumOf { maxOf(0, damage.dice.roll(dice, 1) + damage.bonus) }
     return caughtBy(damage.whom).flatMap { target ->
         val save = damage.save?.let { target.rollSave(it.ability, it.dc, this, rulebook, dice) }
+        val evaded = damage.save?.let { target.evaded(it.ability, it.half, save?.saved == true, rolled) }
         val taken = when {
+            evaded != null -> evaded
             save?.saved != true -> rolled
             damage.save.half -> halved(rolled)
             else -> 0

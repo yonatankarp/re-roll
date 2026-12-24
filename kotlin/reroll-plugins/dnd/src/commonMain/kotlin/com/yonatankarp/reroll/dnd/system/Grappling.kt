@@ -170,7 +170,8 @@ internal fun DndState.shoved(
 
 /**
  * [escaper]'s check to escape [grappler]'s grapple left by [source]: Athletics or Acrobatics, whichever it adds more to
- * (Athletics on a tie), against the escape DC; a success ends the grapple.
+ * (Athletics on a tie), against the escape DC, with Advantage where a Luck Point was spent on it ([lucky]); a success
+ * ends the grapple.
  */
 internal fun DndState.escaped(
     escaper: ActorId,
@@ -178,16 +179,15 @@ internal fun DndState.escaped(
     source: ActiveEffect.Source,
     rulebook: Rulebook,
     dice: Dice,
+    lucky: Boolean = false,
 ): List<Occurrence<DndEvent>> {
     val actor = actors.getValue(escaper)
     val grapple = checkNotNull(actor.grapples().find { it.caster == grappler && it.source == source }) {
         "${escaper.value} isn't held by ${grappler.value}"
     }
-    val athletics = actor.checkBonus(Ability.Strength, Skill.Athletics, rulebook) >=
-        actor.checkBonus(Ability.Dexterity, Skill.Acrobatics, rulebook)
-    val skill = if (athletics) Skill.Athletics else Skill.Acrobatics
+    val skill = actor.escapeSkill(rulebook)
     val escape = DndEvent.RollReported.Against.Check.Made.ToEscape(skill)
-    val rolled = checkedInAFight(actor, DndCheck.OfSkill(skill, escapeDc(grapple, rulebook)), rulebook, dice, escape)
+    val rolled = checkedInAFight(actor, DndCheck.OfSkill(skill, escapeDc(grapple, rulebook)), rulebook, dice, made = escape, lucky = lucky)
     val freed = Occurrence.Own(DndEvent.EffectEnded(escaper, source, grappler))
     return if (rolled.success) rolled.events + freed else rolled.events
 }
@@ -238,3 +238,9 @@ private const val GRAPPLER_GONE = 10
 private const val BESIDE = 5
 
 private const val SHOVE = 5
+
+/** The skill [this] creature escapes a grapple with: Athletics or Acrobatics, whichever it adds more to, Athletics on a tie. */
+internal fun Actor.escapeSkill(rulebook: Rulebook): Skill {
+    val athletics = checkBonus(Ability.Strength, Skill.Athletics, rulebook) >= checkBonus(Ability.Dexterity, Skill.Acrobatics, rulebook)
+    return if (athletics) Skill.Athletics else Skill.Acrobatics
+}

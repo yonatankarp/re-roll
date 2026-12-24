@@ -20,7 +20,8 @@ import kotlin.jvm.JvmInline
  * raises them carries an amount already kept under it), its Temporary Hit Points, its Death Saving Throws, the
  * effects on it in the order they came, its levels of Exhaustion, what is left of its turn, what it has spent, what
  * it carries, the [build] of the character it plays or the stat block of the [monster] it is, whether it has
- * Heroic Inspiration, the spell it is concentrating on, the name it goes by, and the diseases it has caught.
+ * Heroic Inspiration, the spell it is concentrating on, the name it goes by, the diseases it has caught, and the
+ * [ordeal] of coming back from the dead.
  */
 class Actor(
     val id: ActorId,
@@ -48,6 +49,8 @@ class Actor(
     val name: String? = null,
     granted: List<ContentId> = emptyList(),
     diseases: List<Infection> = emptyList(),
+    /** What coming back from the dead takes off its D20 Tests, 1 less after each Long Rest it finishes: 0 for none. */
+    val ordeal: Int = 0,
 ) {
     val effects: List<ActiveEffect> = effects.toList()
 
@@ -66,6 +69,7 @@ class Actor(
     init {
         require(hp >= 0) { "Hit Points can't be $hp" }
         require(tempHp >= 0) { "Temporary Hit Points can't be $tempHp" }
+        require(ordeal >= 0) { "An ordeal's penalty can't be $ordeal" }
         require(build == null || monster == null) { "A creature is a character or a monster, not both" }
     }
 
@@ -87,6 +91,7 @@ class Actor(
         name: String? = this.name,
         granted: List<ContentId> = this.granted,
         diseases: List<Infection> = this.diseases,
+        ordeal: Int = this.ordeal,
     ) = Actor(
         id = id,
         side = side,
@@ -108,6 +113,7 @@ class Actor(
         name = name,
         granted = granted,
         diseases = diseases,
+        ordeal = ordeal,
     )
 
     enum class Side { Party, Enemy }
@@ -336,6 +342,9 @@ class Actor(
         override fun toString(): String = "Inventory(items=$items, stowed=$stowed)"
     }
 
+    /** What it takes off every D20 Test: its Exhaustion's penalty and its [ordeal]'s. */
+    val d20Penalty: Int get() = exhaustion.d20Penalty + ordeal
+
     /** At 0 Hit Points. */
     val isDown: Boolean get() = hp == 0
 
@@ -393,18 +402,19 @@ class Actor(
         other.spent == spent && other.inventory == inventory && other.build == build &&
         other.heroicInspiration == heroicInspiration && other.monster == monster &&
         other.concentratingOn == concentratingOn && other.pregen == pregen && other.name == name && other.granted == granted &&
-        other.diseases == diseases
+        other.diseases == diseases && other.ordeal == ordeal
 
     override fun hashCode(): Int = listOf(
         id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
-        heroicInspiration, monster, concentratingOn, pregen, name, granted, diseases,
+        heroicInspiration, monster, concentratingOn, pregen, name, granted, diseases, ordeal,
     ).hashCode()
 
     override fun toString(): String =
         "Actor(id=$id, side=$side, hp=$hp, tempHp=$tempHp, deathSaves=$deathSaves, effects=$effects, " +
             "exhaustion=${exhaustion.levels}, budget=$budget, usedThisTurn=$usedThisTurn, spent=$spent, " +
             "inventory=$inventory, build=$build, heroicInspiration=$heroicInspiration, monster=$monster, " +
-            "concentratingOn=$concentratingOn, pregen=$pregen, name=$name, granted=$granted, diseases=$diseases)"
+            "concentratingOn=$concentratingOn, pregen=$pregen, name=$name, granted=$granted, diseases=$diseases, " +
+            "ordeal=$ordeal)"
 
     /** A dying party member with three successes and fewer than three failures: no more Death Saving Throws. */
     val isStable: Boolean get() =

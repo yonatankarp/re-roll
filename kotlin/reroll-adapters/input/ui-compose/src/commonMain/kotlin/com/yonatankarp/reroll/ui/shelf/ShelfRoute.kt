@@ -22,7 +22,9 @@ import kotlin.time.Clock
  * afresh each time the shelf is shown, the one to continue told by when it was kept as [clock] and [zone] have it,
  * its work done on [worker], drawn at the frame's width class, sending up the adventure picked ([onPick]), the save to continue ([onContinue]) and
  * the way to the saved games ([onSaves]). Where the game has a content folder, its [content] cases are offered on the
- * shelf. Whether the window is the player's is told to the holder, which lists the adventures again when it comes back.
+ * shelf, and where it has a Store, the way to it ([onStore]). The adventures are listed again once for each time the
+ * Store was left ([storeLeft]), which may have installed some, and whether the window is the player's is told to the holder, which lists the
+ * adventures again when it comes back.
  */
 @Composable
 fun ShelfRoute(
@@ -36,12 +38,15 @@ fun ShelfRoute(
     onContinue: (ListedSave.Kept) -> Unit,
     onSaves: () -> Unit,
     content: ContentCases? = null,
+    onStore: (() -> Unit)? = null,
+    storeLeft: Int = 0,
 ) {
     val scope = holderScope()
     val holder = viewModel { ShelfHolder(listAdventures, pictures, listSaves, scope(), worker, clock, zone, content) }
     val screen by holder.screen.collectAsState()
     val focused = LocalWindowInfo.current.isWindowFocused
     LaunchedEffect(holder) { holder.showSaves() }
+    LaunchedEffect(holder, storeLeft) { holder.storeLeft(storeLeft) }
     LaunchedEffect(holder, focused) { holder.windowFocused(focused) }
-    Shelf(screen, LocalWidthClass.current, holder::filter, onPick, onContinue, onSaves, holder::retry, holder::openFolder, holder::installZip)
+    Shelf(screen, LocalWidthClass.current, holder::filter, onPick, onContinue, onSaves, holder::retry, holder::openFolder, holder::installZip, onStore)
 }

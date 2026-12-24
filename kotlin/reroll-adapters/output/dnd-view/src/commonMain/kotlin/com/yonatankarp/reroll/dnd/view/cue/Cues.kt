@@ -72,6 +72,8 @@ internal class Cues(
             // shortcut: no dice, since Damaged does not carry the attack's damage dice; add them if it ever does (#284).
             is DndEvent.Damaged -> said()?.let { Cue.Hurt(event.actor, event.amount, it, event.critical, health(event.actor, after)) }
             is DndEvent.Healed -> said()?.let { Cue.Healed(event.actor, event.amount, it, health(event.actor, after)) }
+            // Coming back plays as the heal it is, from 0 to the Hit Points it revives with.
+            is DndEvent.Revived -> said()?.let { Cue.Healed(event.actor, event.hp, it, health(event.actor, after)) }
             // Hiding marks its creature hidden, not with the Invisible it also gives, as on the old board.
             is DndEvent.EffectAdded -> (event.effect.what as? ActiveEffect.What.Has)?.takeIf { event.effect.source != HIDING }?.let { has ->
                 said()?.let { Cue.Gained(event.actor, has.condition.name, it) }
@@ -102,15 +104,20 @@ internal class Cues(
             is DndEvent.TreasureFound, is DndEvent.ItemUsed, is DndEvent.GoldSpent, is DndEvent.Traded,
             is DndEvent.GearChanged, is DndEvent.CharacterAdvanced, is DndEvent.BudgetSpent, is DndEvent.ActionRegained,
             is DndEvent.ReactionRegained, is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored,
-            is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.InspirationSpent, is DndEvent.SquaresSeen,
-            is DndEvent.DamageShareLowered, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, DndEvent.CombatEnded,
+            is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.ConditionPending, is DndEvent.InspirationSpent, is DndEvent.SquaresSeen,
+            is DndEvent.DamageShareLowered, is DndEvent.WeaponThrown, is DndEvent.AttackLost,
+            is DndEvent.ItemPickedUp, DndEvent.CombatEnded, is DndEvent.Retreated,
             is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut,
             is DndEvent.EffectNarrowed, is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.ToolMissing,
             is DndEvent.TimePassed, is DndEvent.DiseaseCaught, is DndEvent.DiseaseChanged, is DndEvent.DiseaseCured,
+            is DndEvent.OrdealChanged,
             -> null
             // shortcut: a foe arriving or leaving plays nothing, as no Cue tells either, so the board shows it only once
             // the moment's cues have played; add a cue for each if the board should play them (#348).
             is DndEvent.MonstersArrived, is DndEvent.LeftFight -> null
+            // shortcut: an object damaged or destroyed plays nothing, as the board draws no objects yet; add cues with
+            // the board's things (#356 S3e).
+            is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed -> null
         }
     }
 
@@ -131,6 +138,8 @@ internal class Cues(
         } else {
             null
         }
+        // shortcut: an attack on an object plays no roll on the board, which draws no objects yet (#356 S3e).
+        is DndEvent.RollReported.Against.Object -> null
     }
 
     /** An attack by its name, made as a spell, as a throw or by how far the action reaches. */

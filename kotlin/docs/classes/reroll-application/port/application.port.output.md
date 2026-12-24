@@ -20,7 +20,38 @@ classDiagram
         +adventures()* List#lt;AdventureCard#gt;
         +forget() Unit
         +open(adventure: PluginId)* Opened
+        +plugins()* Set#lt;PluginId#gt;
         +rootsOutside()* List#lt;String#gt;
+    }
+    class `Downloaded` {
+        <<sealed interface>>
+    }
+    class `Downloaded.Failed` {
+        <<data>>
+        +said: String
+    }
+    class `Downloaded.Zip` {
+        +bytes: ByteArray
+    }
+    class `IndexedPackage` {
+        <<data>>
+        +file: String
+        +id: PackageId
+        +kinds: List#lt;PackageKind#gt;
+        +plugins: List#lt;IndexedPlugin#gt;
+        +sha256: String
+        +size: Long
+        +title: String
+    }
+    class `IndexedPlugin` {
+        <<data>>
+        +id: PluginId
+        +requires: List#lt;PluginId#gt;
+    }
+    class `InstalledFrom` {
+        <<data>>
+        +repo: StoreRepo
+        +sha256: String
     }
     class `Latest` {
         <<sealed interface>>
@@ -33,6 +64,11 @@ classDiagram
         <<data>>
         +installers: Map#lt;Platform, Installer#gt;
         +version: Version
+    }
+    class `OfficialSheet` {
+        <<interface>>
+        +fill(sheet: Sheet)* Unit
+        +found()* Boolean
     }
     class `Opened` {
         <<sealed interface>>
@@ -59,6 +95,10 @@ classDiagram
         +picture(scene: Scene.Id) PicturePath?
         +reading(text: String) SoundPath?
         +title(scene: Scene.Id) String
+    }
+    class `Printer` {
+        <<interface>>
+        +print(sheet: Sheet, place: String)* Unit
     }
     class `ReleaseSource` {
         <<interface>>
@@ -138,6 +178,40 @@ classDiagram
         <<interface>>
         +read(path: SoundPath)* Sound
     }
+    class `StoreIndex` {
+        <<sealed interface>>
+    }
+    class `StoreIndex.Read` {
+        <<data>>
+        +packages: List#lt;IndexedPackage#gt;
+    }
+    class `StoreIndex.Unread` {
+        <<data>>
+        +said: String
+        +tokenRefused: Boolean
+    }
+    class `StoreInstalls` {
+        <<interface>>
+        +installed()* Map#lt;PackageId, InstalledFrom#gt;
+        +keep(pkg: PackageId, repo: StoreRepo, sha256: String)* Unit
+    }
+    class `StoreList` {
+        <<interface>>
+        +keep(repos: List#lt;StoreRepo#gt;)* Unit
+        +repos()* List#lt;StoreRepo#gt;
+    }
+    class `StoreShelves` {
+        <<interface>>
+        +download(repo: StoreRepo, token: String?, pkg: IndexedPackage)* Downloaded
+        +index(repo: StoreRepo, token: String?)* StoreIndex
+    }
+    class `StoreTokens` {
+        <<interface>>
+        +forget(repo: StoreRepo)* Unit
+        +keep(repo: StoreRepo, token: String)* TokenKept
+        +kept(repo: StoreRepo)* TokenKept
+        +token(repo: StoreRepo)* String?
+    }
     class `SystemView`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, V : SystemEvent~ {
         <<interface>>
         +card(pending: Pending#lt;F, R#gt;, state: S) Card?
@@ -148,6 +222,7 @@ classDiagram
         +cue(occurrence: Occurrence#lt;V#gt;, before: S) Cue?
         +icon(occurrence: Occurrence#lt;V#gt;, before: S) Icon?
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
+        +moment(said: List#lt;Telling.Said#lt;S, V#gt;#gt;, state: S) Card?
         +party(state: S)* List#lt;Sheet#gt;
         +playerDied(state: S)* Boolean
         +rest(option: Option.Id, state: S) Rest?
@@ -162,6 +237,8 @@ classDiagram
         +showRelease(update: Update)* Result#lt;Unit#gt;
         +version: Version
     }
+    `Downloaded` <|.. `Downloaded.Failed`
+    `Downloaded` <|.. `Downloaded.Zip`
     `Latest` <|.. `Latest.Failed`
     `Latest` <|.. `Latest.Found`
     `Opened` <|.. `Opened.Ready`
@@ -174,5 +251,9 @@ classDiagram
     `SaveStore.Read` <|.. `SaveStore.Read.Found`
     `SaveStore.Read` <|.. `SaveStore.Read.Missing`
     `SaveStore.Read` <|.. `SaveStore.Read.NotRead`
+    `StoreIndex` <|.. `StoreIndex.Read`
+    `StoreIndex` <|.. `StoreIndex.Unread`
+    `IndexedPackage` --> `IndexedPlugin` : plugins
     `SaveFormat.Read.Saved` --> `PluginStamp` : plugins
+    `StoreIndex.Read` --> `IndexedPackage` : packages
 ```

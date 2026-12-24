@@ -11,6 +11,7 @@ classDiagram
         +casting(entry: ContentId)* ContentWords.Casting?
         +inPlay(entry: ContentId)* InPlay?
         +name(entry: ContentId)* String?
+        +picture(image: String)* PicturePath?
         +size(entry: ContentId)* String?
         +text(entry: ContentId)* String?
         +token(monster: ContentId)* PicturePath?
@@ -35,6 +36,7 @@ classDiagram
         +heroOf(pregen: Pregen.Id) String?
         +kindOf(build: CharacterBuild) String
         +nameOf(entry: ContentId) String
+        +objectOf(id: MapObject.Id) String
         +of(id: ActorId, state: DndState) String
         +sourceOf(source: ActiveEffect.Source) String
         +unseen(id: ActorId, state: DndState) Boolean

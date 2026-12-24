@@ -29,7 +29,7 @@ classDiagram
         +castGlow: Color
         +chosen: Color
         +chosenRing: Dp
-        +cover: Color
+        +coverEdge: Color
         +cueDie: Dp
         +dark: Color
         +dash: Dp
@@ -143,6 +143,10 @@ classDiagram
     class `Glyph` {
         <<enum>>
         Check
+        Lock
+        Info
+        Print
+        Document
         Trash
         Dying
         Back
@@ -232,6 +236,30 @@ classDiagram
         +command(letter: String) String?
         +spoken: Boolean
     }
+    class `Printed` {
+        +ABILITY_COLUMN: Dp$
+        +BOX_RULE: Dp$
+        +CORNER: Dp$
+        +DOT: Dp$
+        +FIGURE: Dp$
+        +GUTTER: Dp$
+        +HAIRLINE: Dp$
+        +INK: Color$
+        +MARGIN: Dp$
+        +NEAR: Dp$
+        +PAGE_HEIGHT: Dp$
+        +PAGE_WIDTH: Dp$
+        +PAPER: Color$
+        +figure: TextStyle
+        +heading: TextStyle
+        +label: TextStyle
+        +name: TextStyle
+        +number: TextStyle
+        +small: TextStyle
+        +subtitle: TextStyle
+        +tags: TextStyle
+        +text: TextStyle
+    }
     class `Scheme` {
         +Dark: Scheme$
         +Light: Scheme$
@@ -306,6 +334,7 @@ classDiagram
         +control: Dp
         +cover: Dp
         +drawer: Dp
+        +fanfareRule: Dp
         +fingertip: Dp
         +fleuronHeight: Dp
         +fleuronWidth: Dp

@@ -23,6 +23,17 @@ import com.yonatankarp.reroll.kernel.frame.SystemFrame
 
 /** A step the D&D rules run themselves. */
 sealed interface DndFrame : SystemFrame {
+    /**
+     * A step that rolls a D20 Test of a creature that may spend a Luck Point on it first: [luck] says what it chose,
+     * null until it is asked, so it is asked once.
+     */
+    sealed interface Lucked : DndFrame {
+        val luck: Luck?
+
+        /** The same step, with what was chosen. */
+        fun lucked(luck: Luck): Lucked
+    }
+
     /** The player chose to play [pregen]. */
     data class CharacterChosen(val pregen: Pregen) : DndFrame
 
@@ -33,7 +44,9 @@ sealed interface DndFrame : SystemFrame {
     data class ChangeSheet(val sheet: Sheet, val change: SheetChange) : DndFrame
 
     /** [actor] does what it chose with its turn. */
-    data class TakeAction(val actor: ActorId, val choice: TurnChoice) : DndFrame
+    data class TakeAction(val actor: ActorId, val choice: TurnChoice, override val luck: Luck? = null) : Lucked {
+        override fun lucked(luck: Luck): TakeAction = copy(luck = luck)
+    }
 
     /** [actor] moves to [to], along the cheapest way there. */
     data class Move(val actor: ActorId, val to: Square) : DndFrame
@@ -134,14 +147,50 @@ sealed interface DndFrame : SystemFrame {
         val added: Int = 0,
     ) : DndFrame
 
-    /** [attacker] keeps its miss at [target]. */
-    data class KeepTheMiss(val attacker: ActorId, val target: ActorId) : DndFrame
+    /** [attacker] keeps its miss with [action] at [target]. */
+    data class KeepTheMiss(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
 
     /** [actor] swaps Initiative with [ally], right after Initiative is rolled. */
     data class SwapInitiative(val actor: ActorId, val ally: ActorId) : DndFrame
 
     /** The one asked to swap Initiative keeps its place in the order. */
     data object KeepPlace : DndFrame
+
+    /** [reactor] takes [reaction] with its Reaction to what [trigger] tells of. */
+    data class React(val reactor: ActorId, val reaction: Reaction, val trigger: Trigger) : DndFrame
+
+    /** [reactor] lets what [trigger] tells of pass, keeping its Reaction. */
+    data class LetPass(val reactor: ActorId, val trigger: Trigger) : DndFrame
+
+    /**
+     * The [targets] still to save against [caster]'s [spell], one after another, against damage already [rolled], then
+     * what the failures before them [released] (a flight), once a target before them was offered a Reaction.
+     */
+    class SavesAgainst(
+        val caster: ActorId,
+        val spell: Spell.Id,
+        rolled: Map<DamageType, Int>,
+        targets: List<ActorId>,
+        released: List<DndFrame>,
+        override val luck: Luck? = null,
+    ) : Lucked {
+        val rolled: Map<DamageType, Int> = rolled.toMap()
+        val targets: List<ActorId> = targets.toList()
+        val released: List<DndFrame> = released.toList()
+
+        override fun lucked(luck: Luck): SavesAgainst = SavesAgainst(caster, spell, rolled, targets, released, luck)
+
+        override fun equals(other: Any?): Boolean = other is SavesAgainst && other.caster == caster && other.spell == spell &&
+            other.rolled == rolled && other.targets == targets && other.released == released && other.luck == luck
+
+        override fun hashCode(): Int = listOf(caster, spell, rolled, targets, released, luck).hashCode()
+
+        override fun toString(): String =
+            "SavesAgainst(caster=$caster, spell=$spell, rolled=$rolled, targets=$targets, released=$released, luck=$luck)"
+    }
+
+    /** Whether the one [trigger] befell may react to it, looked at once what set it off has landed. */
+    data class OfferReaction(val trigger: Trigger.Damaged) : DndFrame
 
     /**
      * What [attacker]'s miss with its [action] at [target] still deals: half its damage, as Potent Cantrip or the spell
@@ -278,7 +327,9 @@ sealed interface DndFrame : SystemFrame {
     }
 
     /** [actor] makes a Constitution save against [dc] to keep its Concentration through the damage it just took. */
-    data class ConcentrationSave(val actor: ActorId, val dc: Dc) : DndFrame
+    data class ConcentrationSave(val actor: ActorId, val dc: Dc, override val luck: Luck? = null) : Lucked {
+        override fun lucked(luck: Luck): ConcentrationSave = copy(luck = luck)
+    }
 
     /** The creature whose turn it is chose to do something else after all. */
     data object ChooseSomethingElse : DndFrame

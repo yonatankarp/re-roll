@@ -135,6 +135,7 @@ val architectureSettings = Settings(
         "reroll-adapters/output/save" to "What a save stores, in no encoding",
         "reroll-adapters/output/save-json" to "Saves written as JSON files",
         "reroll-adapters/output/github-releases" to "The game's releases on GitHub, for updates",
+        "reroll-adapters/output/github-store" to "The stores on GitHub: what they offer, and their tokens kept",
         "reroll-adapters/output/dnd-files" to "The D&D rule system's files and saves",
         "reroll-adapters/output/dnd-view" to "What the D&D rule system shows of its runs",
         "reroll-adapters/input/bot" to "The random bot",

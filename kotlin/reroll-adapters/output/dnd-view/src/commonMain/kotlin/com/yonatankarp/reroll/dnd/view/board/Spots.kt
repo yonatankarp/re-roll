@@ -2,49 +2,87 @@ package com.yonatankarp.reroll.dnd.view.board
 
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndResume
+import com.yonatankarp.reroll.dnd.system.FightReads
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
+import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 
 /**
  * The squares a decision asked in a fight is answered on, and how far picking targets or aiming an area has got: where
- * to walk, each square with what it costs; and while targets are picked, how many are chosen,
- * casting once it can be, and turning back.
+ * to walk, each square with what it costs; where to aim an area, each with the squares it lands on; and while targets
+ * are picked, how many are chosen, casting once it can be, and turning back.
  */
 internal object Spots {
-    /** The squares [resume] is answered on, each said in the words its option is listed in ([listed]), in the order offered. */
-    // shortcut: no squares on the turn itself (Move, then the square), no share of the turn's movement a walk spends and
-    // no Opportunity Attack in its cost, as the walkable squares, the turn's whole speed and the walks' provokers are the
-    // rules' own; and no squares to aim an area at, as the board takes a square as aimed only with the squares the area
-    // lands on, whose shapes are the rules' own too, so an area is aimed from the list. Read them once the rules show
-    // them (#284 R1).
-    fun of(resume: DndResume, listed: (Option.Id) -> String): List<Combat.Board.Spot> = when (resume) {
-        is MoveTo -> resume.offered.mapNotNull { offering ->
-            when (val step = offering.what) {
-                is MoveTo.Step.Walking -> spot(step.walk.reach.square, offering.option.id, listed, "${step.walk.reach.feet} ft")
-                MoveTo.Step.Stay -> null
-            }
+    /**
+     * The squares [resume] is answered on in [state], each said in the words its option is listed in ([listed]), in the
+     * order offered: on the turn, in reading order, each square [walking] says the one taking it can walk to, answering Move and then the
+     * square, said by its feet and whether it gives an Opportunity Attack, with the way there; asked where to walk, each
+     * square offered; each costing its feet and spending its share of the turn's whole movement; and aiming an area,
+     * each square it can land on, with the squares the rules say it covers there ([reads]).
+     */
+    fun of(resume: DndResume, state: DndState, walking: Walking, reads: FightReads, listed: (Option.Id) -> String): List<Combat.Board.Spot> =
+        when (resume) {
+            is TurnOf -> state.actors[resume.actor]?.let { mover -> walksOnTheTurn(resume, mover, state, walking) }.orEmpty()
+            is MoveTo -> state.actors[resume.actor]?.let { mover ->
+                val whole = walking.whole(state, mover)
+                resume.offered.mapNotNull { offering ->
+                    when (val step = offering.what) {
+                        is MoveTo.Step.Walking -> step.walk.reach.let { reach ->
+                            spot(reach.square, listOf(offering.option.id), listed(offering.option.id), "${reach.feet} ft", spends = share(reach.feet, whole))
+                        }
+                        MoveTo.Step.Stay -> null
+                    }
+                }
+            }.orEmpty()
+            is AimArea -> state.actors[resume.actor]?.let { caster ->
+                resume.offered.mapNotNull { offering ->
+                    when (val aimed = offering.what) {
+                        is AimArea.Aimed.At -> spot(
+                            aimed.aim.square, listOf(offering.option.id), listed(offering.option.id), cost = null,
+                            area = reads.areaSquares(state, caster, resume.spell, aimed.aim.square),
+                        )
+                        AimArea.Aimed.Back -> null
+                    }
+                }
+            }.orEmpty()
+            is PickTargets, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
+            is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
+            is ShortRestChoice,
+            -> emptyList()
         }
-        is TurnOf, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
-        is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
-        is ShortRestChoice,
-        -> emptyList()
+
+    // Each square [mover] can walk to while its turn offers Move, in reading order as the old board listed them, answering
+    // Move and then the square.
+    private fun walksOnTheTurn(turn: TurnOf, mover: Actor, state: DndState, walking: Walking): List<Combat.Board.Spot> {
+        val move = turn.choices.filterIsInstance<TurnChoice.Move>().firstOrNull()?.option?.id ?: return emptyList()
+        val whole = walking.whole(state, mover)
+        return walking.of(state, mover).sortedWith(compareBy({ it.what.reach.square.y }, { it.what.reach.square.x })).map { (walk, option) ->
+            val feet = "${walk.reach.feet} ft"
+            val said = if (walking.risky(state, mover, walk)) "$feet, gives an Opportunity Attack" else feet
+            spot(walk.reach.square, listOf(move, option.id), said, feet, walk.reach.path, spends = share(walk.reach.feet, whole))
+        }
     }
 
     /** How far picking targets ([PickTargets]) or aiming an area ([AimArea]) has got; none for any other decision. */
@@ -55,8 +93,8 @@ internal object Spots {
             resume.offered.first { it.what == PickTargets.Offered.Back }.option.id,
         )
         is AimArea -> Combat.Picking("Choose where it lands", null, resume.offered.first { it.what == AimArea.Aimed.Back }.option.id)
-        is TurnOf, is MoveTo, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
-        is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
+        is TurnOf, is MoveTo, is InitiativeSwap, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance,
+        is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice,
         -> null
     }
@@ -64,12 +102,22 @@ internal object Spots {
     /** How many times [fighter] is chosen so far while [resume] picks targets, 0 where none are picked. */
     fun chosen(resume: DndResume, fighter: ActorId): Int = when (resume) {
         is PickTargets -> resume.picked.count { it == fighter }
-        is TurnOf, is MoveTo, is AimArea, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
-        is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
+        is TurnOf, is MoveTo, is AimArea, is InitiativeSwap, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance,
+        is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice,
         -> 0
     }
 
-    private fun spot(square: Square, answer: Option.Id, listed: (Option.Id) -> String, cost: String?) =
-        Combat.Board.Spot(Combat.Square(square.x, square.y), listOf(answer), listed(answer), cost, route = emptyList())
+    private fun spot(
+        square: Square,
+        answers: List<Option.Id>,
+        said: String,
+        cost: String?,
+        route: List<Square> = emptyList(),
+        area: Set<Square> = emptySet(),
+        spends: Float? = null,
+    ) = Combat.Board.Spot(square.shown, answers, said, cost, route.map { it.shown }, area.inReadingOrder().map { it.shown }.toSet(), spends)
 }
+
+/** [feet] as a share of a turn's [whole] movement, none where the turn has none to move. */
+internal fun share(feet: Int, whole: Int): Float? = if (whole > 0) (feet.toFloat() / whole).coerceIn(0f, 1f) else null

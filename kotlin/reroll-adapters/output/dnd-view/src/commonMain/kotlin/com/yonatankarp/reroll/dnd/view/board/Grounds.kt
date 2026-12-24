@@ -8,13 +8,20 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat.Board.Ground.K
 import com.yonatankarp.reroll.dnd.state.Combat as Fight
 
 /**
- * The board a fight is fought on: its squares, its walls, the ground that is not plain open ground, each kind in
- * reading order, the squares that answer the decision asked, and, on a map cropped from a picture, the squares of it the party has ever seen, each as seen now.
+ * The board a fight is fought on: its squares, the battle [map] it is drawn on, none for a bare grid, its walls, the
+ * ground that is not plain open ground, each kind in reading order, the [risky] squares, the squares that answer the
+ * decision asked, and, on a map cropped from a picture, the squares of it the party has ever seen, and of them those it
+ * sees now ([seen]).
  */
 internal object Grounds {
-    // shortcut: no battle map or risky squares: the map's picture and crop are not kept (#284 R2), and the walks'
-    // Opportunity Attacks are the rules' own (#284 R1).
-    fun of(fight: Fight, state: DndState, spots: List<Combat.Board.Spot>): Combat.Board {
+    fun of(
+        fight: Fight,
+        state: DndState,
+        map: Combat.Board.BattleMap?,
+        risky: Set<Square>,
+        spots: List<Combat.Board.Spot>,
+        seen: Set<Square>,
+    ): Combat.Board {
         val terrain = fight.terrain
         val ground = listOf(
             GroundKind.Difficult to terrain.difficult,
@@ -26,27 +33,25 @@ internal object Grounds {
         return Combat.Board(
             columns = terrain.grid.width,
             rows = terrain.grid.height,
-            map = null,
+            map = map,
             walls = terrain.walls.squares.inReadingOrder().map { it.shown }.toSet(),
             ground = ground,
-            risky = emptySet(),
+            risky = risky.inReadingOrder().map { it.shown }.toSet(),
             spots = spots,
-            fog = fight.picture?.let { fogOf(it, fight, state) },
+            fog = fight.picture?.let { fogOf(it, fight, state, seen) },
         )
     }
 
-    // shortcut: every square seen once counts as seen now, as what the party sees now is the rules' own; read it once
-    // the rules show it (#284 R1).
-    private fun fogOf(picture: Picture, fight: Fight, state: DndState): Combat.Board.Fog {
+    private fun fogOf(picture: Picture, fight: Fight, state: DndState, seen: Set<Square>): Combat.Board.Fog {
         val revealed = state.revealed[picture.id].orEmpty()
             .map { (it.x - picture.corner.x) to (it.y - picture.corner.y) }
             .filter { (x, y) -> x >= 0 && y >= 0 && Square(x, y) in fight.terrain.grid }
             .map { (x, y) -> Square(x, y) }
-        val shown = revealed.inReadingOrder().map { it.shown }.toSet()
-        return Combat.Board.Fog(shown, shown)
+        val onTheBoard = seen.filter { it in fight.terrain.grid }
+        return Combat.Board.Fog(revealed.inReadingOrder().map { it.shown }.toSet(), onTheBoard.inReadingOrder().map { it.shown }.toSet())
     }
 }
 
-private val Square.shown: Combat.Square get() = Combat.Square(x, y)
+internal val Square.shown: Combat.Square get() = Combat.Square(x, y)
 
-private fun Collection<Square>.inReadingOrder(): List<Square> = sortedWith(compareBy({ it.y }, { it.x }))
+internal fun Collection<Square>.inReadingOrder(): List<Square> = sortedWith(compareBy({ it.y }, { it.x }))

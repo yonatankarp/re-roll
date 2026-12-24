@@ -2200,6 +2200,7 @@
           onFail: []
           onSuccess: []
     - name: Fear
+      spell: true
       activation:
         cost:
           - action
@@ -2261,6 +2262,7 @@
           onMiss: []
           missDamage: half
     - name: Vitriolic Sphere
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -2474,6 +2476,7 @@
           onFail: []
           onSuccess: []
     - name: Fear
+      spell: true
       activation:
         cost:
           - action
@@ -2535,6 +2538,7 @@
           onMiss: []
           missDamage: half
     - name: Vitriolic Sphere
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -3141,6 +3145,7 @@
               repeatSave: false
               endsOnDamage: false
     - name: Shatter
+      spell: true
       activation:
         cost:
           - action
@@ -3351,6 +3356,7 @@
               repeatSave: false
               endsOnDamage: false
     - name: Shatter
+      spell: true
       activation:
         cost:
           - action
@@ -6156,6 +6162,7 @@
               endsOnDamage: false
           onMiss: []
     - name: Telekinesis
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -6645,6 +6652,7 @@
           onFail: []
           onSuccess: []
     - name: Mind Spike
+      spell: true
       activation:
         cost:
           - action
@@ -6891,6 +6899,7 @@
           onFail: []
           onSuccess: []
     - name: Mind Spike
+      spell: true
       activation:
         cost:
           - action
@@ -7167,6 +7176,7 @@
               endsOnDamage: false
           onSuccess: []
     - name: Sleep
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -7525,6 +7535,7 @@
           onHit: []
           onMiss: []
     - name: Command
+      spell: true
       perDay: 2
       activation:
         cost:
@@ -7591,6 +7602,7 @@
               option: Drop
           onSuccess: []
     - name: Hold Person
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -8577,6 +8589,7 @@
           onHit: []
           onMiss: []
     - name: Faerie Fire
+      spell: true
       activation:
         cost:
           - bonusAction
@@ -8605,6 +8618,7 @@
                 minutes: 1
           onSuccess: []
     - name: Web
+      spell: true
       activation:
         cost:
           - bonusAction
@@ -8775,6 +8789,7 @@
           onHit: []
           onMiss: []
     - name: Entangle
+      spell: true
       perDay: 2
       activation:
         cost:
@@ -8815,6 +8830,7 @@
         area:
           terrain: ground
     - name: Thunderwave
+      spell: true
       perDay: 2
       activation:
         cost:
@@ -8867,6 +8883,7 @@
               duration:
                 minutes: 60
     - name: Moonbeam
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -8997,6 +9014,7 @@
           onHit: []
           onMiss: []
     - name: Animal Friendship
+      spell: true
       activation:
         cost:
           - action
@@ -9023,6 +9041,7 @@
               endsOnDamage: true
           onSuccess: []
     - name: Charm Monster
+      spell: true
       activation:
         cost:
           - action
@@ -9049,6 +9068,7 @@
               endsOnDamage: true
           onSuccess: []
     - name: Entangle
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -9339,6 +9359,7 @@
               endsOnDamage: false
               endsOn: spell
     - name: Wall of Fire
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -11144,6 +11165,7 @@
               endsOnDamage: false
     # shortcut: Fly and Detect Magic are left out (weaker; Detect Magic doesn't act in a fight).
     - name: Confusion
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -11931,6 +11953,7 @@
                 until: yourNextTurnEnd
           onMiss: []
     - name: Flame Strike
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -12214,6 +12237,7 @@
                 until: yourNextTurnEnd
           onMiss: []
     - name: Flame Strike
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -12874,6 +12898,7 @@
           onFail: []
           onSuccess: []
     - name: Mind Spike
+      spell: true
       activation:
         cost:
           - action
@@ -13069,6 +13094,7 @@
           onFail: []
           onSuccess: []
     - name: Mind Spike
+      spell: true
       activation:
         cost:
           - action
@@ -13090,6 +13116,7 @@
           onFail: []
           onSuccess: []
     - name: Modify Memory
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -13671,6 +13698,7 @@
                   base: 4
                   add: []
     - name: Flame Strike
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -13968,6 +13996,7 @@
               feet: 30
               movement: 10
     - name: Dragon’s Breath
+      spell: false
       recharge: 5
       activation:
         cost:
@@ -15055,6 +15084,7 @@
           onMiss: []
     # A dome round the point aimed at, as the srd52 Wall of Ice spell at level 8 (14d6), with its wall and Concentration.
     - name: Wall of Ice
+      spell: true
       recharge: 6
       activation:
         cost:
@@ -15342,6 +15372,7 @@
                 text: until it ends
           onMiss: []
     - name: Hypnotic Pattern
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -16444,6 +16475,7 @@
               endsOnDamage: false
           onMiss: []
     - name: Fireball
+      spell: true
       activation:
         cost:
           - action
@@ -16487,6 +16519,7 @@
               endsOnDamage: false
               endsOn: spell
     - name: Lightning Bolt
+      spell: true
       activation:
         cost:
           - action
@@ -16525,6 +16558,7 @@
               feet: 500
               movement: 0
     - name: Chain Lightning
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -16549,6 +16583,7 @@
           onFail: []
           onSuccess: []
     - name: Finger of Death
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -16590,6 +16625,7 @@
               maxLevel: 3
               check: true
     - name: Counterspell
+      spell: true
       activation:
         cost:
           - reaction
@@ -16824,6 +16860,7 @@
           onHit: []
           onMiss: []
     - name: Fireball
+      spell: true
       perDay: 2
       activation:
         cost:
@@ -16871,6 +16908,7 @@
               endsOnDamage: false
               endsOn: spell
     - name: Cone of Cold
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -16926,6 +16964,7 @@
               duration:
                 minutes: 60
     - name: Counterspell
+      spell: true
       perDay: 3
       activation:
         cost:
@@ -17085,6 +17124,7 @@
               repeatSave: false
               endsOnDamage: false
     - name: Lightning Bolt
+      spell: true
       perDay: 2
       activation:
         cost:
@@ -17110,6 +17150,7 @@
           onFail: []
           onSuccess: []
     - name: Cone of Cold
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -17165,6 +17206,7 @@
               duration:
                 minutes: 60
     - name: Counterspell
+      spell: true
       perDay: 3
       activation:
         cost:
@@ -17792,6 +17834,7 @@
               endsOnDamage: false
           onSuccess: []
     - name: Sleep
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -18909,6 +18952,7 @@
           onSuccess: []
     # shortcut: Thaumaturgy and Animate Dead are left out (weaker; neither acts in a fight).
     - name: Harm
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -18933,6 +18977,7 @@
             - kind: drainMaxHp
           onSuccess: []
     - name: Insect Plague
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -19371,6 +19416,7 @@
               type: force
           effects: []
     - name: Phantasmal Killer
+      spell: true
       perDay: 2
       activation:
         cost:
@@ -19926,6 +19972,7 @@
     # shortcut: multiattack-replace: Spellcasting costs the action here, where the book lets it replace one of the two
     # attacks (weaker). Gaseous Form is left out (weaker).
     - name: Charm Person
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -19955,6 +20002,7 @@
               endsOnDamage: true
           onSuccess: []
     - name: Sleep
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -20840,6 +20888,7 @@
     # shortcut: Hellfire Spellcasting casts one Fireball where the book casts two, and its Hold Monster (level 7) or Wall
     # of Fire in place of one is left out (weaker).
     - name: Fireball
+      spell: true
       recharge: 4
       activation:
         cost:
@@ -22305,6 +22354,7 @@
           onFail: []
           onSuccess: []
     - name: Command
+      spell: true
       activation:
         cost:
           - action
@@ -22389,6 +22439,7 @@
           onHit: []
           onMiss: []
     - name: Fireball
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -22615,6 +22666,7 @@
           onFail: []
           onSuccess: []
     - name: Command
+      spell: true
       activation:
         cost:
           - action
@@ -22699,6 +22751,7 @@
           onHit: []
           onMiss: []
     - name: Fireball
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -24420,6 +24473,7 @@
                 endsOnDamage: false
           onSuccess: []
     - name: Hold Monster
+      spell: true
       activation:
         cost:
           - action
@@ -24474,6 +24528,7 @@
                   dice: 2d6
                 type: cold
     - name: Ice Storm
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -24703,6 +24758,7 @@
                 endsOnDamage: false
           onSuccess: []
     - name: Hold Monster
+      spell: true
       activation:
         cost:
           - action
@@ -24757,6 +24813,7 @@
                   dice: 3d6
                 type: cold
     - name: Ice Storm
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -25211,7 +25268,6 @@
                 - deafened
                 - paralyzed
                 - poisoned
-              disease: true
   legendaryResistance:
     perDay: 4
   legendary:
@@ -25958,6 +26014,7 @@
                 within: 5
                 near: 5
     - name: Hold Person
+      spell: true
       perDay: 2
       activation:
         cost:
@@ -25987,6 +26044,7 @@
               endsOnDamage: false
           onSuccess: []
     - name: Lightning Bolt
+      spell: true
       perDay: 2
       activation:
         cost:
@@ -26496,6 +26554,7 @@
           onHit: []
           onMiss: []
     - name: Slow
+      spell: true
       recharge: 5
       activation:
         cost:
@@ -26793,6 +26852,7 @@
     # shortcut: multiattack-replace: Charm (Dominate Person) and Draining Kiss, which the Multiattack uses beside the
     # Fiendish Touch, each take their own action (weaker).
     - name: Dominate Person
+      spell: true
       activation:
         cost:
           - action
@@ -27687,6 +27747,7 @@
           onHit: []
           onMiss: []
     - name: Entangle
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -28235,6 +28296,7 @@
     # Charm Person as the srd52 spell, but 24 hours (here 1 hour, as the fight is shorter) and the vampire's Bite doesn't
     # end it; any damage ends it here (weaker), and the Bite doesn't take a Charmed target as willing (weaker).
     - name: Charm Person
+      spell: true
       # In mist form it can take no actions, so these are its other forms only.
       shapes:
         - vampire
@@ -34351,6 +34413,7 @@
     # another creature within 5 feet of it, frees it with an action and no check, and it lasts at most 1 minute
     # (weaker; only an ally's ranged attack on the web before the target's own turn is lost).
     - name: Web
+      spell: false
       recharge: 5
       activation:
         cost:

@@ -106,7 +106,7 @@ import com.yonatankarp.reroll.ui.sheet.SheetDrawer
  * the scene's words left to the journal; a fighter picked on it narrows
  * the actions to those aimed at it, which the number keys then pick, until Esc or the board puts the pick away. Esc
  * while a hero is made, where nothing on the page takes it, leaves for the menu ([onLeave]), whatever the platform's
- * back does there. What
+ * back does there. A sheet in the party's drawer offers what [paper] draws of putting it on paper. What
  * the player does is sent up to [intents], which decides what is taken.
  * The page takes the keyboard's focus as each page is shown, so the number keys work without a click, and takes no
  * pick, by key or by press, until it has come in, so a second press meant for the page before never lands on a choice
@@ -119,6 +119,7 @@ fun Play(
     intents: PlayIntents,
     onMenu: () -> Unit,
     onLeave: () -> Unit = onMenu,
+    paper: @Composable (Sheet) -> Unit = {},
 ) {
     val page = screen.page
     // A step of making a hero changes with each pick, so the page turns, and takes the keyboard back, only as the step
@@ -271,7 +272,7 @@ fun Play(
         null, PlayScreen.Open.Menu, PlayScreen.Open.More -> Unit
         PlayScreen.Open.Camp -> if (page != null) Camp(page.rests, page.camp, page.combat != null, intents::takeRest, intents::close)
         PlayScreen.Open.Party -> if (page != null) {
-            SheetDrawer(page.party, screen.sheet, width, intents::showSheet, intents::giveAnswer, intents::close)
+            SheetDrawer(page.party, screen.sheet, width, intents::showSheet, intents::giveAnswer, intents::close, paper)
         }
         PlayScreen.Open.Journal -> if (page != null) JournalDrawer(screen, page, width, intents)
         PlayScreen.Open.Leaving -> Confirmation(

@@ -70,7 +70,7 @@ private fun DndState.stabilising(actor: Actor, choices: List<TurnChoice>, chosen
  */
 private fun Actor.givesWayToStabilising(choice: TurnChoice, dying: ActorId): Boolean =
     when (choice) {
-        TurnChoice.Pass, is TurnChoice.Move, is TurnChoice.Use, is TurnChoice.Read -> true
+        TurnChoice.Pass, is TurnChoice.Move, is TurnChoice.Use, is TurnChoice.Smash, is TurnChoice.Read -> true
         is TurnChoice.Cast -> checkNotNull(spellOf(KnownAction.Id.Cast(choice.spell))).castingTime == Spell.CastingTime.Action &&
             when (val aim = choice.aim) {
                 is TurnChoice.Cast.Aim.At -> aim.target != dying
@@ -96,7 +96,7 @@ private val TurnChoice.offHand: TurnChoice.OffHand?
         is TurnChoice.OffHand -> this
         is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
         is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
-        is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
+        is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Smash, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
         is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Use, is TurnChoice.Cast,
         is TurnChoice.Read, TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
         -> null
@@ -108,7 +108,7 @@ private val TurnChoice.stabilising: TurnChoice.Stabilise?
         is TurnChoice.Stabilise -> this
         is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
         is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
-        is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
+        is TurnChoice.PickUp, is TurnChoice.Smash, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
         is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Use, is TurnChoice.Cast,
         is TurnChoice.Read, TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
         -> null

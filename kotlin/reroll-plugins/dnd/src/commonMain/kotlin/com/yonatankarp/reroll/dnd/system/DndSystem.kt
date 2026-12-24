@@ -100,8 +100,8 @@ class DndSystem(private val rulebook: Rulebook) :
 
     private fun ranFrame(frame: DndFrame, state: DndState, dice: Dice): Result = when (frame) {
         is DndFrame.CharacterChosen -> characterChosen(frame)
-        is DndFrame.TakeAction ->
-            frame.choice.cost(state.actors.getValue(frame.actor), rulebook).paidAround(frame.actor, state, taken(frame, state, rulebook, dice))
+        is DndFrame.TakeAction -> state.luckBefore(frame, rulebook)?.let { SystemResult(next = listOf(it)) }
+            ?: frame.choice.cost(state.actors.getValue(frame.actor), rulebook).paidAround(frame.actor, state, taken(frame, state, rulebook, dice))
         is DndFrame.ChooseTargets -> SystemResult(next = listOf(Next.Ask(state.targetsToPick(frame, rulebook))))
         is DndFrame.CastAt -> state.actors.getValue(frame.actor).castingCost(frame.spell).paidAround(
             frame.actor,
@@ -131,7 +131,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.Hinder -> SystemResult(events = state.hindered(frame))
         is DndFrame.FleeFrom -> state.fledFrom(frame, rulebook)
         DndFrame.ChooseSomethingElse -> SystemResult()
-        is DndFrame.ConcentrationSave -> SystemResult(events = state.concentrationSaved(frame, rulebook, dice))
+        is DndFrame.ConcentrationSave -> state.concentrationSaved(frame, rulebook, dice)
         is DndFrame.Move -> moveStarted(frame, state, rulebook)
         is DndFrame.FinishMove -> moveFinished(frame, state, rulebook)
         is DndFrame.Escape -> escapeMade(frame, state, rulebook)
@@ -139,10 +139,15 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.ThrowWeapon -> weaponThrown(frame, state)
         is DndFrame.AttackRoll -> attackRolled(state, frame, rulebook, dice)
         is DndFrame.Reroll -> rerolled(frame, state, rulebook, dice)
-        is DndFrame.KeepTheMiss -> missKept(frame, state)
+        is DndFrame.KeepTheMiss -> missKept(frame, state, rulebook)
         is DndFrame.SwapInitiative ->
             SystemResult(events = listOf(Occurrence.Own(DndEvent.InitiativeSwapped(frame.actor, frame.ally))))
         DndFrame.KeepPlace -> SystemResult()
+        is DndFrame.React -> reacted(frame, state, rulebook, dice)
+        is DndFrame.LetPass -> letPass(frame)
+        is DndFrame.OfferReaction -> reactionOffered(frame, state, rulebook)
+        is DndFrame.SavesAgainst ->
+            state.savedInTurn(frame.caster, frame.spell, frame.rolled, frame.targets, rulebook, dice, released = frame.released, luck = frame.luck)
         is DndFrame.MasteryHit -> masteryHitPlayed(frame, state, rulebook, dice)
         is DndFrame.ApplyMiss -> missApplied(frame, state, rulebook, dice)
         is DndFrame.MasteryMiss -> masteryMissPlayed(frame, state, rulebook, dice)
@@ -191,6 +196,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndEffect.Environment -> SystemResult(events = state.environmentEntered(effect, rulebook, dice))
         is DndEffect.GrantOption -> SystemResult(events = state.optionGranted(effect.option))
         is DndEffect.Contagion -> SystemResult(events = state.exposedTo(effect, rulebook, dice))
+        is DndEffect.StoryCondition -> SystemResult(events = state.leftWith(effect, rulebook, dice))
         is DndEffect.ChangeGear -> changedGear(effect.change, state, rulebook)
         DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep(state.restStart()))))
         DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long, state.restStart()))))
@@ -226,8 +232,10 @@ class DndSystem(private val rulebook: Rulebook) :
      * adventure as the sheet stands, a sound build as offered. A monster plays its turn and its moves
      * by the monsters' rules ([monsterTurn], [monsterMove]); a party member, the player too when a bot plays it, by the
      * party's ([partyTurn], [partyMove]). A miss is rerolled, the first command offered given, the first ability offered
-     * hindered, and Initiative kept rather than swapped. An orb is cast of the type its target takes the most from
-     * ([orbTypePolicy]) and leaps to the first creature offered, the nearest, then the fewest Hit Points. After a find it puts on what
+     * hindered, Initiative kept rather than swapped, the first Reaction offered taken, and a Luck Point spent on a save
+     * and never on a check. An orb is cast of the type its target takes the most from
+     * ([orbTypePolicy]) and leaps to the first creature offered, the nearest, then the fewest Hit Points. An attack whose
+     * target is gone goes to the first foe offered, in the Initiative order. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
      * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it.
      * The policy draws no dice in a fight.
@@ -242,12 +250,15 @@ class DndSystem(private val rulebook: Rulebook) :
             is MoveTo -> if (monster) state.monsterMove(asked, rulebook) else state.partyMove(asked, rulebook)
             is MissedAttack -> MissedAttack.REROLL.id
             is InitiativeSwap -> InitiativeSwap.KEEP.id
+            is ReactionOffer -> asked.offered.first().option.id
+            is LuckOffer -> luckPolicy(asked)
             is PickTargets -> state.pickPolicy(asked, rulebook)
             is AimArea -> state.aimPolicy(asked, rulebook)
             is ChooseCommand -> asked.offered.first().option.id
             is ChooseHindrance -> asked.offered.first().option.id
             is ChooseOrbType -> orbTypePolicy(asked, state, rulebook)
             is ChooseLeap -> asked.offered.first().option.id
+            is ChooseRetarget -> asked.offered.first().option.id
             is GearChoice -> gearPolicy(asked, state, rulebook)
             is ShopChoice -> ShopChoice.LEAVE.id
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
@@ -258,7 +269,7 @@ class DndSystem(private val rulebook: Rulebook) :
     /**
      * The policy's answer to [decision] where it plays well enough to stand in for the player, as a bot that plays
      * sensibly asks it to: the turns and moves of a fight, where an attack goes, the command a spell gives (the first
-     * offered), an orb's type and where it leaps, a missed attack, swapping Initiative, the hero's sheet,
+     * offered), an orb's type and where it leaps, a missed attack, swapping Initiative, a Reaction (the first offered), the hero's sheet,
      * going up a level, the gear after a find and a Short Rest. None for the choice of character, which the policy
      * never makes, nor a shop, where it would only ever leave, nor the ability a mark hinders, which it would only ever
      * pick first: those stay the player's.
@@ -270,7 +281,7 @@ class DndSystem(private val rulebook: Rulebook) :
     internal fun isTactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
         is ChooseCharacter, is ShopChoice, is ChooseHindrance -> false
         is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is PickTargets, is AimArea, is ChooseCommand, is GearChoice,
-        is ShortRestChoice, is LevelChoice, is ChooseOrbType, is ChooseLeap,
+        is ShortRestChoice, is LevelChoice, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer,
         -> true
     }
 

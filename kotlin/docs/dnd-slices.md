@@ -11075,6 +11075,100 @@ importer, data or TypeScript change.
   only: a companion's or the policy's spell draw takes story spells that act yet are never cast (Grease, Jump), so a
   companion may learn spells it can't use; whether the draws should skip uncastable story spells is the owner's call.
 
+**#312 B1 and B2: the ordeal of coming back, and Revivify in the fight the creature died in (2026-12-23).** From the
+D43 design, update 1 (#312, §B), owner-approved B1 and B2 as recommended, the save shapes approved by the coordinator.
+D&D plugin, dnd-files readers and records, a dnd-view line and cue; no engine, kernel, content-yaml, importer or
+TypeScript change.
+- Rules text (SRD 5.2.1): Revivify (`sources/srd52/text/07-spells.txt` 6919-6932: a creature that died within the last
+  minute revives with 1 Hit Point; not one dead of old age; no missing body parts restored; a diamond worth 300+ GP,
+  consumed); a round is about 6 seconds (`01-playing-the-game.txt` 1259), so the minute is ten rounds; Dead
+  (`08-rules-glossary.txt` 823-838); Death Saving Throws (`01-playing-the-game.txt` 1871-1885); Raise Dead's ordeal
+  (`07-spells.txt` 6674-6676: −4 to D20 Tests, 1 less at each Long Rest finished, until 0).
+- Common practice (dndbeyond.com left out): the minute is counted as ten rounds from the death, not from dropping to
+  0 (loreify.ai/guides/spells/revivify, mysterydicegoblin.com/blogs/dnd-spells/revivify-5e-spell-guide,
+  dnd2024.wikidot.com/spell:revivify, play5e.net/spells/revivify). One guide's "died on round 2, cast by round 12"
+  can run past the minute by up to a round, which is stronger, so print wins: fewer than ten rounds (below).
+- B1, the ordeal: `Actor.ordeal` (0 for none). `Actor.d20Penalty` is Exhaustion's penalty plus the ordeal, read at
+  the six D20 Test sites (`AttackRoll`, `AbilityCheck`, `SavingThrow`, `DeathSaving`, `InitiativeBonus`, with
+  `D20Test`'s doc), so it reaches death saves too (common practice in the design: they are saving throws, so D20
+  Tests). `DndEvent.OrdealChanged(actor, penalty)` sets it; the fold only applies it. Each Long Rest finished
+  (`Resting.kt` `restFinished`) emits it at 1 less for each living member with an ordeal above 0; a Short Rest
+  leaves it. Kept off the lines and the sheet (the rolls it lowers show it). Nothing produces an ordeal yet: the
+  `ordeal` effect kind stays told, as Raise Dead and Resurrection don't play (B3), so no seed moves for it.
+- B2, Revivify: the reader plays `targeting.dead: true` with `diedWithinRounds: N` for `side: ally` only, with
+  `diedWithin` 0 or not written (no hours after the fight), and a single flat `heal` as the Hit Points revived with
+  (`Spell.Resolution.Automatic.Revival(hp, withinRounds)`, reader gift `Gift.Revives`). Any other way of reaching
+  the dead is told (`dead`): hours after death, another side, dice of healing; a flat heal for the living is told
+  as before (`effects`). `targeting.notDiedOf` (Kotlin-only key) is read, only `oldAge`, any
+  other value refused; srd52 revivify carries `notDiedOf: [oldAge]`. Nothing is checked for it (`shortcut:` in the
+  `Revival` doc: nothing in play dies of old age).
+- The death: `Combat.died`, the round each member of the party died in, in this fight. The fold keeps it (as a fact,
+  not a rule): a `ToActor` event that leaves a party member dead in a fight records `combat.round`, one that leaves
+  it alive again drops it; foes are not kept. It goes with the fight (`combat = null` at the end), so Revivify is
+  offered only in the fight the creature died in (`shortcut:` in `Casting.kt` `revivable`, owner decision B2; weaker,
+  the minute may run on after the fight; revisit with B3's clock).
+- Offer: a dead ally is a target while `combat.round − died < withinRounds` (fewer than ten rounds: through the ninth
+  round after the round it died; a creature dying in round 1 can be revived up to round 10, never past the minute),
+  within reach and not behind Total Cover, and not one an effect keeps from regaining Hit Points (weaker). Paid
+  through #343's gate: `hasMaterialFor` offers it only while the party's 300 GP covers it, and `paidFor` spends the
+  300 consumed with `GoldSpent` (no srd52 item is a diamond, so the carried-component `material.items` path isn't
+  used). Monsters never revive: only party members' deaths are kept (weaker for the foes; the book monsters' own
+  dead-targeting actions stay told by their readers).
+- What reviving does, each side effect with its print (validator check): `DndEvent.Revived(actor, hp)`, line
+  "<Name> is revived.", played on the board as a heal to its Hit Points (`Cues.kt`):
+  - the Hit Points: Revivify's "revives with 1 Hit Point" (`07-spells.txt` 6929-6930), carried by the event;
+  - Death Saving Throws reset: "The number of both is reset to zero when you regain any Hit Points"
+    (`01-playing-the-game.txt` 1884-1885);
+  - attunement ended: "If the creature had Attunement to one or more magic items, it is no longer attuned to them"
+    (`08-rules-glossary.txt` 837-838);
+  - a level of Exhaustion fewer when it died with any: "If the creature died with any Exhaustion levels, it returns
+    with 1 fewer level" (`08-rules-glossary.txt` 835-837), as the existing `ExhaustionChanged(−1)` after it, so a
+    creature Exhausted to death comes back alive at five levels;
+  - conditions and effects on it stay (`08-rules-glossary.txt` 832-835: it returns with those still running), so the
+    fold leaves them. Nothing else is changed.
+- Merge condition (IMPL-COMMON, raising the dead and lost body parts): `behead` is still told (`KnownKinds.kt`) and
+  nothing in play removes a body part, so Revivify needs no check yet; the slice that plays a body part's loss must
+  check it here or keep Revivify told against that target.
+- Saves (shapes approved by the coordinator; no compatibility shims): actor record `ordeal`, written only while above
+  0; fight record `died` as `[{actor, round}]`, written only when not empty, a death kept for anyone but a dead
+  member of the party refused (`DndState.diedOnlyTheDead`); event records `ordealChanged {actor, penalty}` and
+  `revived {actor, hp}`. The first golden save is byte-identical. `every-dnd-kind.json` gains only additions: the
+  cleric's `ordeal: 3`, a fallen party member (`fallen`, dead, out of the order) and the fight's `died`, and the
+  two events (`EveryState.kt`, `EveryEvent.kt`).
+- Tests: `OrdealTest` (5: a save, an attack on top of Exhaustion, a Long Rest's 1 less, ending at none, a Short Rest
+  leaving it), `DeathSavingTest` and `HideTakenTest` one each (a death save and a check), `RevivifyTest` (11: offered
+  nine rounds on, not ten, not for one dead before the fight or dying, not out of reach, not one kept from regaining
+  Hit Points, not a copper short, cast paying the diamond once
+  and reviving with 1 HP and saves reset and the death dropped, Exhaustion one fewer, Exhausted to death back at five,
+  attunement ended, a member's death kept with its round and a foe's not); `RevivifyReadTest` (7, dnd-files: shipped
+  revivify, hours told, no rounds or the foes' side told, a flat heal for the living told, dice for the dead told,
+  another cause of death refused, the other shipped spells for the dead still told); `DamagedFightSaveTest` (a death
+  kept for a living member refused); `EffectLinesTest` (2: the revived line, the ordeal silent), `CuesTest` (the revived heal cue). `SpellCensusTest`:
+  34 played whole (Revivify), 15 in part, 290 not played.
+- Mutation pass (33 mutants and a control, the control passing): all 33 killed. The first round left four alive and
+  one not compiling (the reach and the no-healing filters, dice healing for the dead built as healing, a revived
+  record read at 1 HP); the two `RevivifyTest` offers, the upcast in `RevivifyReadTest`'s dice case, the revived
+  sample at 2 HP and a compiling flat-heal-for-the-living mutant killed them.
+- Parity: `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged; no seed moves. In srd52 Revivify comes
+  only with the Life Domain's spells at cleric level 5 (`plugins/rules/srd52/features/cleric.yaml` 109) or a 3rd-level
+  slot's own choice, and no run reaches it with 300 GP in hand; nothing produces an ordeal.
+- Checks, after merging `origin/main`: `check --rerun-tasks --continue` green, 12137 tests in 1707 fresh result files,
+  0 failures, 7 skipped (`reroll-plugins:dnd` 5451, dnd-files 1302, dnd-view 412, headless 213); `checkPack` over a
+  copy of the books at `origin/main` (3952d158): 48 plugins, every manifest 0 not played, 0 missing, 0 unmapped;
+  `test:books`: 580 passed, 0 failed.
+- Integration fixes (validator's FIX): the bot weighs a revival as permanent with a closing window (`SpellWorth.kt`):
+  the ally's round, an average foe's at least, times `1 + 4 / horizon`, twice over in a long fight and up to five
+  times as it may end now, instead of a dying ally's pick-up. A caster offered a revival no longer walks to a better
+  attack first (`PartyPolicy.kt` `chosen`), since the walk could take the dead ally out of reach. A saved fight
+  keeping two deaths for one member is refused as malformed (`StateRecords.kt`), not merged. New tests: the bot
+  revives rather than call down Sacred Flame (`RevivifyTest`, the setup above), an ally behind a wall not offered
+  (with a 30-foot revival, as no square within 5 feet can be behind Total Cover on the grid), a later event on the
+  dead keeping its round (`RevivifyTest`), the ordeal at Initiative (`OrdealTest`), a revived dead fighter's heal
+  cue above none (`CuesTest`), the duplicate death refused (`DamagedFightSaveTest`); `EveryEvent`'s `ordealChanged`
+  sample moved to the rogue (`every-dnd-kind.json` stays additions only). No parity seed moves.
+- Owed: B3 (Raise Dead, Resurrection, Reincarnate between fights) stays blocked, see the report on #312; a death's
+  time after its fight (the minute running on); monsters reviving their own; the `ordeal` effect kind (with B3).
+
 **#308: three cases stronger than printed, fixed weaker or as printed (2026-12-22).** From #308's design (§0.1 to
 §0.3, slices R9c and R6h). D&D plugin only (`system/Helping.kt`, `EdgeRule.kt`, `AttackRoll.kt`, `AttackSteps.kt`,
 `ClassSpells.kt`, `Statistics.kt`, `character/Character.kt`) and dnd-view's Help small print (A1's words, approved);
@@ -12052,6 +12146,249 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #363 L1: Lightly Obscured hampers a Search
+
+Rules text: `sources/srd52/text/01-playing-the-game.txt` (Obscured Areas: a Lightly Obscured area, Dim Light among
+them, gives Disadvantage on Wisdom (Perception) checks that rely on sight; a Heavily Obscured one, Darkness among them,
+Blinds a creature trying to see there; Light: Dim Light creates a Lightly Obscured area) and `08-rules-glossary.txt`
+(Darkvision: Dim Light as Bright, Darkness as Dim; Blindsight: sees without relying on sight; Truesight: sees in
+Darkness; Hide: the Stealth total is the DC to find the hider with Perception; Blinded: fails a check that needs sight).
+
+- **Before.** `searched` rolled Perception with no Lightly Obscured Disadvantage, so either side's searcher found a
+  foe hidden in Dim Light, or in Darkness seen only by Darkvision, more easily than printed.
+- **Rule.** `Senses.seenAs(feet, light): Light?`: the light a viewer sees a square in: Bright within Blindsight,
+  Darkness as Bright within Truesight (Dim stays Dim, Truesight not mentioning it), a step brighter within Darkvision,
+  else as it is, or null for Darkness it doesn't see. `sees` is now `seenAs != null`, unchanged. A Search
+  (`Searching.kt`, both sides) splits by side, after Blinded (`blindedTo`, so Blindsight still reaches) counts as not
+  seeing the square. A party searcher never finds a foe on a square it doesn't see, nor while Blinded to it (the
+  check relies on sight, so it fails into Heavy Obscurement: `01-playing-the-game.txt` 1059-1066, glossary 304-308):
+  such a foe is out of `found` and out of the DC minimum, and with none left there is no roll at all. It has
+  Disadvantage when any foe it may find stands in what it sees as Dim Light. A monster searcher may find every hero,
+  and has Disadvantage only when every hidden hero stands where it sees Dim Light or nothing (a Blinded monster: on
+  all of them, unless Blindsight reaches); a mix with a Bright-square hero rolls unhampered. `rollCheck` and
+  `checkedInAFight` take it as `obscured`, and it cancels against Help's Advantage and counts once with Poisoned's
+  Disadvantage. No save, view or prompt change. Nowhere else rolls Perception against a hidden creature (a dungeon
+  feature's Perception is not).
+- **Shortcuts (weaker, never stronger).** A monster searches for a hero it doesn't see, or while Blinded, with
+  Disadvantage as in Dim Light, not the auto-fail of a check that needs sight; upgrade when checks tell sight from
+  hearing. One roll covers every hidden foe: for the party a Dim foe hampers the search for Bright-square foes too,
+  and for the monsters a Bright-square hero lifts the hampering for all (the party's foes searching more easily, so
+  weaker for the party); upgrade when per-foe search rolls land. A party member still has Search offered when every
+  hidden foe is on a square it doesn't see (out of fog); the action then finds nothing, and uses up any Help.
+- **Tests.** `SearchInTheDimTest` (Dim without Darkvision; Darkness within Darkvision; Bright and Dim within
+  Darkvision unhampered; Dim beyond Darkvision; an unseen square and a Blinded searcher finding nothing; Bright with
+  Dim hampering the one roll; an unseen foe neither found nor hampering nor lowering the DC; two Bright foes
+  unhampered; a goblin warrior's search hampered beyond and unhampered within its Darkvision; Blindsight within and
+  beyond its 10 feet; Truesight in Darkness and in Dim; a monster's search unhampered by a Bright-and-Dim mix,
+  hampered by Dim-and-unseen, still finding an unseen hero, and hampered while Blinded; Help cancelling it; Poisoned
+  with it one Disadvantage), `SensesTest` (`seenAs`).
+- **Mutation pass.** 15 defects plus a control (clean): all 15 killed, by `SearchInTheDimTest`, `SensesTest` and
+  `HideInTheDarkTest` (each of `seenAs`'s branches, Darkvision's range, `any` for `all`, the unseen case either way, the
+  feet, the searcher's square for the foe's, and `obscured` dropped at each of the three places it passes).
+  Fix round (the validator's findings): 12 more defects plus a control (clean), all killed by `SearchInTheDimTest`
+  (the party's `any` for `all`; the monsters' `all` for `any`; Blinded ignored; Blinded asked the wrong way round;
+  the party keeping unseen foes; the DC minimum and `found` taken over unseen foes; the sides swapped; an unseen hero
+  not hampering a monster; the monsters dropping unseen heroes; `obscured` dropped; `>=` for `>` on the find).
+  Re-validation round: an empty Search (no foe in sight) now ends Help (`helpSpent`, shared with `checkedInAFight`),
+  since it is a failed check that relies on sight; before, the Help carried over to the next check. No event tells the
+  player the Search found nothing (`shortcut:`; upgrade when an event reports an automatic failure). New tests: a
+  helped rogue's empty Search into Darkness, then a straight-rolled Hide; a Blinded goblin warrior's Blindsight
+  finding the rogue beside it unhampered. Mutation: Blinded ignoring Blindsight (R12), the empty path keeping Help,
+  and the empty path rolling anyway, plus a control (clean): all 3 killed by `SearchInTheDimTest`.
+
+## #363 L1 follow-up: a Search doesn't reach through Total Cover
+
+Rules text: `sources/srd52/text/08-rules-glossary.txt` (Blindsight: within its range it sees what isn't behind Total
+Cover, even Blinded or in Darkness; Total Cover: a target can't be targeted directly).
+
+- **Before.** `searched` asked only light and senses, never cover, so Blindsight (or Truesight, Darkvision or plain
+  sight) saw a hidden creature through a wall.
+- **Rule.** No sense, Blindsight and Truesight included, sees a hidden foe the searcher has Total Cover against
+  (`coverAgainst`, the same cover attacks and Frightened use): for the Search it is unseen, as on a square in Darkness.
+  The party side follows the SRD for sight: a hero's Search never finds a foe behind Total Cover, whatever its light, and
+  that foe never sets the DC; when every hidden foe is behind Total Cover the Search is the empty one (no roll, Help
+  used up). The monster side keeps the old hearing shortcut for unseen heroes: a hero behind Total Cover counts as one
+  the monster doesn't see, so it can still be found and sets the DC, but lifts no Disadvantage (a Bright hero behind a
+  wall no longer makes the roll unhampered). Marked `shortcut: a monster finds a hero behind Total Cover by hearing, as
+  an unseen hero, until the owner rules on Search through walls` (owner question on #363). Half and Three-Quarters
+  Cover don't block. `seesCreature` is unchanged: its doc already leaves Total Cover to the caller, and its one caller
+  (`choosableBy`, a spell's seen target) sits beside `inReach`, which drops Total Cover itself. No save, view, prompt,
+  engine or kernel change.
+- **Not here.** `maySearch` still offers a Search when every hidden foe is behind Total Cover (out of fog); the action
+  then finds nothing for a hero, as for a foe on an unseen square.
+- **Tests.** `SearchBehindCoverTest`: a goblin warrior (plain, Blindsight, Blinded with Blindsight, Truesight) beside
+  the rogue hidden behind a wall searches with Disadvantage and can find it; Blindsight through Half Cover finds
+  unhampered; the fighter finds through Three-Quarters Cover and finds nothing behind a wall, in Bright or Dim Light,
+  nor does the dragonborn's Darkvision behind a wall in Darkness; a helped rogue facing only a goblin behind a wall
+  finds nothing and uses up the Help; a monster's search with one hero behind a wall and one in Dim Light is hampered
+  and its DC is the walled hero's, while the same hero behind Half Cover lifts the hampering.
+- **Mutation pass.** The validator's 11 defects plus a control (V11, Total Cover blocking only in Bright Light,
+  survived). The integrator's pass, with a control (clean): V11 again, a monster side that can't find a hero behind
+  Total Cover, and Help kept when every hidden foe is behind Total Cover; all three killed by `SearchBehindCoverTest`.
+
+## #357 slice B: re-targeting a lost attack, the lost attack told, thrown weapons
+
+From #357's design (comment of 2026-12-23) with the owner's answers (D1 to D7, relayed by the rules coordinator), after
+slice A (#331/#334). `system/AttackRoll.kt`, `AttackSteps.kt`, `ChooseRetarget.kt` (new), `DndFrame.kt`
+(`KeepTheMiss.action`), `MissedAttack.kt`, `TurnChoiceTaken.kt`, `MoveSteps.kt`, `SpellSave.kt`, `Morale.kt`,
+`PickingUp.kt`, `OffHand.kt`, `DndSystem.kt`, `Hit.kt`, `Revealing.kt`, `state/DndEvent.kt` (`AttackLost`),
+`DndState.kt`; dnd-files `EventRecords.kt`, `ResumeRecords.kt`, `FrameRecords.kt`; dnd-view (additions only):
+`OwnLines.kt`, `Lines.kt`, `Rolls.kt`, `AskedWords.kt`, `Choices.kt`, `Cards.kt`, `Stalls.kt`, `Creations.kt`. No engine,
+kernel or content-yaml change. B0 (Vex against that creature) is #358, not here (D5).
+- Rule (SRD 5.2.1: "Making an Attack", choose a target as each attack is made; Extra Attack, Multiattack and a spell's
+  separate attack rolls, each its own attack; "Opportunity Attacks"; "Thrown", "Light", "Nick", "Graze"):
+  - **Where an attack goes** (`aimOf`, `AttackAim`): on the attacker's own turn an attack whose target is down, or
+    standing out of its action's reach, goes to a foe the action reaches (#331's `foesInReach`). The player with two or
+    more is asked "Where does the attack go now?" (`ChooseRetarget`, through `Next.Ask` with a resume, as `ChooseLeap`);
+    with one it is taken unasked; companions and monsters take the first in the Initiative order, and so does the
+    policy's answer (D3). Nothing is rolled or spent before the question, so the dice order is unchanged. Scorching Ray
+    and Eldritch Blast keep choosing ray by ray (D7); Magic Missile's darts are not attack rolls and stay as #332 has them.
+  - **A lost attack is told** (`DndEvent.AttackLost`, with why: `Down`, `OutOfReach`, `Moved`): on its own turn with no
+    foe in reach, an Opportunity Attack at a mover since moved off its square or down, any other off-turn attack at a
+    target down. Nothing is rolled or spent for it: no next-attack effect, no opening, no hiding given away, no
+    Reaction, and nothing thrown. The line reads "Fighter's attack with Longsword is lost: Goblin Warrior 2 is down."
+    (or "is out of reach", "was moved out of reach"). An attack not made at a creature its action spares, at a
+    downed attacker, or outside a fight stays silent.
+  - **A thrown weapon follows the roll** (B3, D1): `attacked` no longer queues throws; the roll queues
+    `ThrowWeapon` after the hit or the miss is dealt, by the creature it went to. A lost throw stays in hand (D1, which
+    reverses 12-22's "a lost throw is still thrown"). Asked whether to reroll, nothing is thrown yet: the reroll's roll
+    throws, and a kept miss (`KeepTheMiss`, now with its `action`) lands it. A throw once the fight is over throws
+    nothing, so a throw that drops the last foe leaves the weapon with its thrower (before, it landed off the fight,
+    left the inventory and was never returned).
+  - **A kept miss is still a miss** (D4): keeping it rather than rerolling runs a miss's follow-ups, half damage where a
+    miss deals that (Acid Arrow, Potent Cantrip) and a mastered weapon's miss (Graze).
+  - **Off-hand throws** (B4): the off-hand attack offers each Light weapon thrown at each foe its throw reaches
+    (`foesInReach`), as well as swung in melee. "A different Light weapon" is judged by the item: another item, or a
+    copy at hand beyond each the creature swung this turn (one thrown has left its hand), so the one dagger stabbed
+    with is not thrown off-hand. Nick makes it free as before.
+  - **A Light weapon's attack marks the turn as it is made** (the validator's fix): `attackRolled`, not
+    `TurnChoiceTaken.attacked`, marks `LightAttack` on the attacker's own turn, once, so a lost Light attack opens no
+    off-hand attack (it would play stronger than printed) and a reroll marks nothing more (`LostLightAttackTest`).
+  - **An Opportunity Attack spends its Reaction when it is made** (B5): not when it is queued (walks, flights, a
+    forced flight, a flight as a turn ends). A lost one keeps it; a reroll finds it spent and spends nothing more.
+- Kept as `shortcut:`s:
+  - the player's choice offers no "hold the attack", and nobody moves between a routine's attacks before choosing
+    (D2; weaker than printed; upgrade when Extra Attack plays) (`AttackRoll.kt`);
+  - a kept miss of a levelled spell deals its half as cast with its own level and of the type it deals the target the
+    most of (weaker than printed for a higher slot): `KeepTheMiss` carries no slot or type; upgrade with both on the
+    frame, a save change (`AttackSteps.kt`, above `missKept`);
+- Save changes (approved shape, under the owner's no-old-saves rule of 2026-12-23): event `attackLost` (`actor`,
+  `action`, `target`, `why`); resume `chooseRetarget` (`attacker`, `action`, `slot` and `type` when set,
+  `withoutModifier`, `candidates`; the design's `target` is left out, as nothing reads it); frame `keepTheMiss` gains a
+  required `action`. Both goldens change: `every-dnd-kind.json` gains the three `attackLost` events, the
+  `chooseRetarget` question (`asked-48`) and `keepTheMiss`'s `action`; the first golden gains `keepTheMiss`'s `action`
+  only (the clean shape: no defaulted read for old files).
+- Rules text: `sources/srd52/text/01-playing-the-game.txt` (Making an Attack, Opportunity Attacks) and
+  `06-equipment.txt` (Thrown, Light, Nick, Graze). Common practice, the web only for how tables play it (never
+  dndbeyond.com): each attack of an Extra Attack or a multi-ray spell picks its target as it is made, and one whose
+  target dropped goes to another or is wasted, never held for later (GiantITP, sageadvice.eu, EN World and
+  terraintale threads cited in the design); a thrown dagger is a Light weapon for the off-hand attack and Nick applies
+  once a turn, with "a different Light weapon" between two identical daggers unsettled at tables (EN World,
+  terraintale); a Reaction is spent as the Opportunity Attack is made (artificerpg, rollfortwo), and nothing was found
+  on one whose target dropped first, so it keeps the Reaction, as nothing is made.
+- **Tests.** `AttackLostTest` (7: down, out of reach, moved, an OA at a downed player keeps the Reaction, one made
+  spends it before its roll, a reroll spends nothing more, a hidden goblin stays hidden), `RetargetChoiceTest` (8:
+  asked in Initiative order, the prompt, both later rays at the answer, nothing rolled before, an ally unasked, a
+  refusal, the answered frame with its slot, the policy), `ThrowFollowsTheRollTest` (6: lands by the creature it went
+  to, a lost throw kept, the last foe dropped keeps the dagger, kept while asked to reroll, a kept miss lands, a kept
+  greatsword miss Grazes), `OffHandThrowTest` (6: a throw beyond reach, not the one dagger stabbed with, a second
+  dagger, the last at hand after one thrown, Nick, the landing); view `LostAttackLinesTest` (3), `RetargetChoicesTest`
+  (1). Changed to the new rule: `AttackRetargetTest`, `AttackRollTargetTest`, `AttackRollCoverTest` (a lost attack is
+  told), `OpportunityAttackTest`, `OpportunityAttackerTest`, `OpportunityAttackPlayedTest`, `FleeTest`,
+  `MoverUnseenTest`, `DraggedMoveTest`, `RampageTest`, `ShockingGraspTest` (the Reaction spent by the roll, not the
+  walk), `ThrowTest`, `InspirationRerollTest`, `PotentCantripWhichMissesTest`, `AcidArrowMissTest`, `NextAttackTest`
+  (a kept miss is a miss), `OffHandOfferTest`, `TurnCostTest` (off-hand throws offered), `HeavyTest`.
+- **Screens** (a scratch harness, not committed, with made-up words): the question and the line, desktop and phone (the
+  line in the phone's journal), in `coord/shots/357b/`.
+- **Checks:** full check (`check --rerun-tasks --continue`, fresh result files only) on bd73d355: exit 0, 11978 tests,
+  0 failed, 7 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass on their recorded seeds: no seed moves (not
+  traced further: the digest holds dice and answers, which none of the recorded runs changed). Mutation (`<scratchpad>/s357b-impl/mut/`): 27 mutants and a control; the
+  control survived and all 27 were killed, one (the throw queued before the reroll question) only by the test added for
+  it. Check-pack over a `cp -c -R` copy of the books at 3952d158 (= origin/main): exit 0, 0 refused.
+  `test:books`: 580 passed, 0 failed.
+
+## #284 R1: the fight's reads for the battle board
+
+The board (#284 S2, S3) shows what the rules would do, so it reads the rules' own answers through one port, never a
+copy: `FightReads` in the plugin's `system` package, built by `FightReads.of(rulebook)`. Nothing internal turned public;
+`RulesFightReads` (internal) calls the function each rule plays by. No state, event or save changes.
+
+- **The port.** `seenNow(state): Set<Square>` (`partySight(...).squares`), `feetLeft(state, actor): Int`,
+  `squaresToMove(state, actor): List<Walk>`, `provokedBy(state, mover, walk): List<ActorId>` (the foes of
+  `provokedByWalking`, in the order they strike), `coverAgainst(state, from, target): Cover`,
+  `areaSquares(state, caster, spell, square): Set<Square>` (none out of a fight, for a caster with no square, a spell it
+  doesn't know as an area save, or a cube from it aimed at a square not beside it, so a board hovering any square never
+  throws), `meleeReach(actor): Int?` (feet).
+- **`meleeReach` is plain reach, not a threat.** It is the longest reach of the creature's melee attacks of the kind it
+  makes Opportunity Attacks with, and reads no state: not its Reaction, being down or Incapacitated, a bar on
+  Opportunity Attacks, Charmed by the mover, sight of the mover, the mover's Disengage or hiding. Nor which attack
+  strikes: a walk from 5 to 10 feet of a goblin with a scimitar and a glaive provokes the scimitar. `provokedBy` is the
+  only read that judges a walk, so a board must not draw `meleeReach` as a threat ring (review of 99788252).
+- **Shared, not copied.** Two reads had no function of their own, so the rule was split out and both sides call it:
+  `areaSquares` (Areas.kt), the squares an area aimed at a square spans, which `caughtBy` now catches in (it replaced
+  the three private `covers`); and `opportunityActions` (OpportunityAttacks.kt), the actions an Opportunity Attack is
+  made with, which `provoked` picks from and `meleeReach` takes the farthest of (a bare Unarmed Strike left out while
+  the creature keeps its Reaction for a spell). `areaSquares` looks only at the squares within the area's size, and a
+  square more, of the one aimed at, not the whole map. SmartPlayParityTest took 41.0 s in R1's full check (the whole map
+  walked), against 37.8 to 59.1 s in other lanes' checks on main the same days: no slowdown beyond the machine's load.
+- **Not wired.** dnd-view reads none of it yet: the view's `shortcut:` notes in `board/Fights.kt` and `board/Grounds.kt`
+  (#284 R1) are turned on by the S6 view slice. The turn's whole speed with Dashes (for `turn.movement`'s share) is
+  not a read: the view gets it as `feetLeft` plus what the fighter has moved.
+- **Tests.** `FightReadsTest` (11), every expected value written out: what the fighter in the room's corner sees,
+  20 of 30 feet left, the walks along a corridor, a goblin provoked, two goblins striking in the walk's order against
+  the Initiative order, half cover from a goblin between, cover past a wall's corner that is not the same both ways,
+  Thunderwave's and Sleep's squares, a glaive's 10 feet and a shortbow's none. `FightReadsAreaTest` (7): Sleep at the
+  map's last corner (its squares, and `caughtBy` catching the goblin there), an area spanning nothing out of a fight,
+  for a spell not known, for a spell attack and for Thunderwave aimed away from the wizard, and no Opportunity Attack
+  with a spell (an empty-handed wizard keeping its Reaction for Shield, with touch cantrips, lets a goblin walk off). The area and Opportunity Attack refactors keep `FireballAreaTest`, `Thunderwave*`, `Sleep*`, `Entangle*`,
+  `KeptInACubeTest` and `OpportunityAttack*` unchanged.
+- **Mutation pass.** 17 defects plus a control (clean): 16 killed, by `FightReadsTest`, `FireballAreaTest`, `Sleep*`,
+  `Entangle*`, `Thunderwave*`, `OpportunityAttack*` and `OpportunityAttackerTest`. The survivor is equivalent: leaving
+  the caster out of a cube from itself changes nothing, as that cube lies just past the caster. After the review, 11
+  more plus a control (clean), each against the tests written for it: the walk's strike order, cover's arguments
+  swapped, the last row and the last column, the area's box one square short of the area (`- 1` for `+ 1`; dropping the `+ 1` alone is equivalent, since the span
+  already reaches the area's edge, and the `+ 1` stays as slack), each of the three guards, the walks, the
+  squares seen, and spells taking Opportunity Attacks: all 11 killed (the spell mutant after the test was rewritten
+  with an empty-handed wizard, whose dagger had struck first).
+- **Checks** on the merge with main 9f4db626: full check (`check --rerun-tasks --continue`, fresh result files only)
+  exit 0, 11985 tests, 0 failed, 8 skipped; `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass with no seed moved
+  (the refactors play the same). checkPack over a `cp -c -R` copy of the books at da95466a (= origin/main): 0 issues,
+  18887 not played yet. `test:books`: 580 passed, 0 failed.
+
+## #284 R2: the fight keeps its map's picture and crop
+
+The board draws a fight's map from the part of the picture the battlemap names, so the fight keeps it. Shape A,
+approved by the coordinator (2026-12-23): `Picture` holds what it is built from, the `image` as the battlemap writes
+it (relative to its plugin), the `crop` in the picture's pixels and the map's `columns` and `rows`; `id` and `corner`,
+what the fog counts by, are worked out from them as before, so they can never disagree with the crop. Built only by
+`Picture.of`, which now also refuses a blank image.
+
+- **Saves.** The picture record, in the fight's state and in `CombatStarted`, is `{image, crop: {x, y, width, height},
+  columns, rows}` in place of `{id, corner}`; the reader rebuilds it through `Picture.of`, and a crop or size the rules
+  can't hold is malformed where it stands. No old-record path (no Kotlin saves exist). `squaresSeen` and `revealed`
+  still name the picture by its id, unchanged.
+- **Goldens (approved by the coordinator, 2026-12-23, first golden included).** `every-dnd-kind-as-first-saved.json`
+  and `every-dnd-kind.json` each change their two picture records (the fight's state and `CombatStarted`) from
+  `{"id": "maps/rearguard.png@70x70", "corner": {"x": 2, "y": 1}}` to `{"image": "maps/rearguard.png", "crop": {"x":
+  140, "y": 70, "width": 840, "height": 630}, "columns": 12, "rows": 9}`. Their two `squaresSeen` entries are
+  byte-identical. The test fixture `THE_PICTURE` is that crop, and `PictureSavedTest` proves it derives exactly the
+  `@70x70` id and the corner 2, 1.
+- **Not wired.** The image's file under the plugin's root, and `Board.map`, are the S6 view slice's (the
+  `shortcut:` in dnd-view `board/Grounds.kt`).
+- **Tests.** `PictureSavedTest` (6): the rearguard picture's id and corner; the fight's state and `CombatStarted` read
+  back with another crop; a crop of no width, a picture of no rows and one naming no image are malformed.
+  `BattlemapsTest` builds its expected picture through `Picture.of`. `PictureTest` (3 more): a corner counted in cells
+  taller than they are wide, and two pictures differing only in crop, or only in image, are not the same.
+- **Mutation pass.** 12 defects plus a control (clean) on the record's writer and reader, `Picture.of`'s checks, the
+  derived id and corner and equality: 9 killed at first, by `PictureSavedTest`, the golden tests (`DndSavedAsJsonTest`,
+  `EveryKindSavedTest`), `FightPlanSavedTest`, `StateSavedTest`, `ContinuedFightTest`, `FogStateTest` and
+  `PictureTest`. The 3 survivors (the corner's row counted in the cells' width, equality ignoring the crop or the image)
+  were killed by the 3 `PictureTest` cases above.
+- **Checks** (R2 with R1's review fixes) on the merge with main 35b8476c: full check (`check --rerun-tasks --continue`,
+  fresh result files only) exit 0, 12135 tests, 0 failed, 7 skipped; `SmartPlayParityTest` and `DndBlackBoxPartsTest`
+  pass with no seed moved (49.7 s for SmartPlayParityTest, within other lanes' range). checkPack over a `cp -c -R` copy
+  of the books at 3952d158 (= origin/main): 0 issues, 18657 not played yet. `test:books`: 580 passed, 0 failed.
+
 ## #359 Heroic Inspiration rerolls one die
 
 The Heroic Inspiration reroll rolled the whole attack again, both d20s under Advantage and the added dice (Bless's d4)
@@ -12198,6 +12535,8 @@ UI batch 2 (A1b, owner-approved): a rest's card tells what each member gained, a
 - **View (added only).** `gained(rested, before)` in dnd-view's `rest/RestGains.kt`: "+6 HP, 1 Hit Die spent" after a
   Short Rest, "+9 HP, 2 Hit Dice regained" after a Long Rest (the dice from the state before against `Rested.spent`).
   The existing line "X finishes a short rest." is unchanged; the UI session wires the card.
+  Removed with #372: the UI's short-rest card (claude/ui-rest-gains) reads the gains itself, so `gained()` had no
+  reader in main code; `RestGains.kt` and `RestGainsTest` went with it.
 - **Saves (owner-approved shape, through the coordinator).** The five rest frames and `shortRestChoice` gain
   `"start"`: a list of `{"actor", "hp", "hitDiceSpent"}`, one per member, a member twice refused at the frame;
   `rested` gains `"healed"` and `"hitDiceSpent"`, always written. No defaults for files without them (no old saves).
@@ -12341,6 +12680,279 @@ Attack is one melee attack, and casting a spell in its place takes War Caster
   curse-of-strahd-rules `strahd-von-zarovich`, which stays told whole for other pieces. Of the 82 book actions, those
   with `projectiles`, a bonus-action cost or a legendary place stay left out by those keys.
 
+## #277 S1: a stat block's save action of damage alone, at one foe
+
+The first slice of #277's design (issue comment of 2026-12-23): a stat block action that forces a saving throw on one
+foe and deals damage alone now plays. Rules text, `sources/srd52/text/`: Saving Throw Effect Notation and "Half damage"
+(`11-monsters-and-animals.txt` 534-544; `01-playing-the-game.txt` 1742-1756, half rounded down), Limited Usage
+(`11-monsters-and-animals.txt` 609-633: X/Day, Recharge X-Y on a d6 at the start of the monster's turn) and Running a
+Monster (208-221: a limited-use ability of high damage as quickly and as often as possible, Multiattack otherwise). Each
+srd52 stat block's line, e.g. "Lightning Strike. Dexterity Saving Throw: DC 23, one creature the kraken can see within
+120 feet. Failure: 33 (6d10) Lightning damage. Success: Half damage." (7067-7069). Plugin `monster/Monster.kt`
+(`SaveAction`, `Save`, `saveActions`, `saveAction`, `usesAt`, `recharges`), `system/MonsterSaves.kt` (new: the offers and
+the take), `MonsterUses.kt`, `MonsterPolicy.kt`, `TurnChoiceTaken.kt` (one line), `TurnSteps.kt` (one line), `SpellSave.kt`
+(`savedAgainst` takes a `dc`, defaulting to the spell save DC, so its callers are unchanged); dnd-files
+`MonsterSaveActionFile.kt` (new) and `MonsterActionFile.kt` (the save branch in `printedAction`, the uses read in one
+helper for both kinds, `PICKED_DEALT` made internal). No engine, kernel, content-yaml, view, save-record, importer, data
+or TypeScript change. The owner's answers of 2026-12-23 (relayed): D1, a monster's area catches its own allies as printed,
+and S5's `Modifier.SparedByPrinted` and `Origin.Printed(place)`, both approved, belong to S3 and S5; S1 uses neither.
+No reader path here exists to keep old files readable.
+- **Read.** A printed action whose `resolution.kind` is `save` is read apart from attacks. It plays when it costs the
+  action (and one pool besides, on its `recharge` or `perDay` as an attack's uses), targets `creatures: 1`, a number of
+  feet and `side: enemy`, saves with `ability` against `dc.base` with nothing added, and deals `damage` (each part as an
+  attack's damage is read) with `onSuccessDamage` `half` or `none`, and nothing else. Everything else is told at its
+  place and leaves the action out (`Monster.Told`): each `onFail` and `onSuccess` effect by its kind (a modifier by its
+  modifier's kind, so the gaze's immunity is told `areaImmunity`), a `dc.add`, `onSuccessDamage: full`, `edges`,
+  `advantage`, `willing`, `heard`, a damage type picked on each use (`types`), any other targeting (an area is told
+  `area`, `creatureTypes`, `maxSize`, `targetConditions` and the rest by key), any other cost, and every other
+  activation key (`oneTarget`, `trigger`, `area`). A save that deals no damage and does nothing else told is told by its
+  `damage`, so none is left out unsaid. A DC below 1 is refused. Before this, a save action was told whole as `save` at
+  its resolution, so the not-played report now names its pieces instead.
+- **Played.** `Actor.saveActions` offers each save action a monster of the enemies can afford (its action, and a use
+  left) at each foe it may harm (known to its side, standing, not one that has it Charmed), within the action's feet,
+  not behind Total Cover, and one it sees (`seesCreature`: not Blinded to it, not Invisible to it, and in light it sees
+  by), as printed ("one creature the monster can see"). They are offered after its attacks, as `TurnChoice.Use` at
+  `monster:<place>`, so no choice or save record is new. Taken, a use is spent first where it is of limited use, the
+  damage is rolled once (part by part in the order printed, one total per type), then the foe saves against the printed
+  DC (`savedAgainst`: a Dexterity save adds its cover from the monster, a Paralyzed, Petrified, Stunned or Unconscious
+  foe fails a Strength or Dexterity save without a roll); a failure takes all of it, a success half, rounded down, or
+  none, dealt as any damage is; then the action is done.
+- **Policy.** A save action of limited use that reaches a foe comes before every attack, its foe picked as an attack's is
+  (cover, then fewest Hit Points); otherwise attacks rank as before, a save it can use every turn counting as one
+  attack, so a Multiattack of two or more still wins at the same foe. `shortcut:` an attack of limited use still ranks
+  by its routine, below a Multiattack, though the same SRD rule puts it first; upgrade with a policy slice that measures
+  the change (it changes today's play).
+- **Weaker than printed, never stronger.** Each simplification is marked in the code where it is decided:
+  - `shortcut: only a monster of the enemies forces a printed save, a party-side stat block plays its attacks alone,
+    upgrade when the party's judge weighs a save action` (`MonsterSaves.kt` `saveActions`; tested by
+    `MonsterSaveRulesTest`).
+  - `shortcut: Slaying Bow without its kill at 100 HP or fewer, upgrade when the data writes the kill and #277 S4
+    plays it`: the Solar's Slaying Bow kills a target of 100 Hit Points or fewer on a failure (10387-10389), and the
+    srd52 data writes its damage alone, so it plays as that damage (`MonsterSaves.kt` `forcedSave`).
+  - `shortcut: Infernal Tail without its wound, upgrade when the data writes the wound and #277 S2 plays it`: the horned
+    devil's Infernal Tail leaves an infernal wound (6607-6611) its data does not write (`onFail: []`).
+  - `shortcut: Mind Spike and Finger of Death played as plain saves, not as spells, upgrade when a stat block's spells
+    play as spells`: the dragons' Mind Spike and the lich's Finger of Death play as the damaging save their data
+    writes (no Concentration, no undead rising). They are marked spells all the same, so `NoSpells` bars them (below).
+  - `shortcut: the log names the save, not the action, upgrade with S2's view source name (an optional approval)`.
+  - A stat block whose every played action is a save is still told whole (`MonsterFile`), as before.
+- **Validator fixes (2026-12-23).**
+  - *Heroes' save features play.* Before S1 no monster forced a damaging save on the party, and the reader told the
+    three passives that change a hero's saves, so a save action played stronger than printed against a Barbarian,
+    Rogue, Monk or Paladin. They now play on every save a hero makes (`SavingThrow.kt` `rollSave`, `evaded`,
+    `auraBonus`; `SpellSave.kt` `savedAgainst`; `SceneDamage.kt`), read by the new `SavePassiveFile.kt`:
+    - Danger Sense (`03-classes.txt` 379-384): Advantage on Dexterity saves unless Incapacitated, read from
+      `saveAdvantage` with `abilities` and `notWhile: incapacitated` (`Passive.SaveAdvantage`). A `saveAdvantage` with
+      `abilities` alone plays too, as Gnomish Cunning's; one with `conditions`, `from`, `shapeChange`, `bloodied`,
+      `while`, another `notWhile`, or no ability stays told.
+    - Evasion (9202-9208; Monk 6596-6603): a Dexterity save of damage halved on a success takes none on a success and
+      half, rounded down, on a failure, not while Incapacitated (`Passive.Evasion`), in `savedAgainst` (monster save
+      actions, spells, features' saves) and in scene damage (traps). `anySave: true` stays told.
+    - Aura of Protection (7374-7380): the owner's Charisma modifier (at least +1) to its own saves and its side's
+      within 10 feet (30 from Paladin level 18, `wider`), while the owner is not Incapacitated (`awake`), the best one
+      only where several reach (`Passive.SaveAura`). Out of a fight, with no squares, only the owner's own counts.
+      Only an aura whose area is `side: ally, self: true, awake: true` with one `bonus` to `saves` plays; every other
+      aura stays told whole as before, and a save aura with `while`, `whileAspect`, `without` or `dim` is told by
+      that key. "Incapacitated" includes a creature at 0 Hit Points.
+    No other code applied any of the three, so nothing double-applies; the threat and worth estimates
+    (`saveChance`) still leave them out (judgement only, not the rules).
+  - *Concentration.* A save's damage to a concentrating creature now raises `DndFrame.ConcentrationSave` (half the
+    damage, at least DC 10) before what the spell leaves on a failure, in `savedAgainst`, so it holds for monster save
+    actions, single-target and area spells alike. `shortcut: a feature's save damage (FeatureUse) drops what runs next,
+    so its concentrating target keeps Concentration, weaker than printed, upgrade when a feature's use returns what
+    runs next.`
+  - *NoSpells.* `Monster.SaveAction.spell` marks a save action that casts a spell, read from the data field
+    `spell: true` beside the action's name (`printedAction`), as #278 S1 marks spell attacks with `type: spell`; `spell`
+    beside an attack is told and leaves it out. (The first build read the printed text's "Spellcasting" lines; the
+    re-validator's fixes replaced that prose read with the field.) `castsAPrintedSpell` counts it as #278 S1's spell
+    attacks, so a monster barred from spells is offered none of it. srd52's four Mind Spikes and the lich's Finger of
+    Death are marked.
+- **srd52.** 9 save actions play (the issue's S1 list): adult-copper-dragon#2, ancient-copper-dragon#2,
+  adult-green-dragon#2, ancient-green-dragon#2, horned-devil#2, kraken#2, lich#8, satyr#1, solar#2. Of srd52's 208 save
+  actions in `actions`, 199 stay told. `MonstersTest` all/some 172/160 to 174/158 (the satyr and the horned devil now play
+  every action) and a census of the 9 with their DCs, feet, success and uses.
+- **Tests.** `MonsterSaveActionTest` (15: a failure takes it all; a success half, rounded down, or none with the use
+  spent; each damage type printed, each rolled once; Paralyzed fails Dexterity without a roll; half cover adds 2; offered
+  within feet, not beyond, not at a foe it does not see while the claw is, not behind Total Cover, not with the use
+  spent, not once the action is spent; a save that drops the last hero defeats the party; a spent save recharges on 5
+  and stays spent on 4), `MonsterSavePolicyTest` (4: a recharged save before the Multiattack, the Multiattack before a
+  save it can use every turn, that save rather than moving when no claw reaches, the recharged save at the foe with the
+  fewest Hit Points), `MonsterSaveActionReadTest` (9: plays with its ability, DC, feet, half and no uses; nothing told;
+  none on a success; every damage part in order; recharge and per-day uses; a recharge with no pool told; twelve unplayed
+  pieces each told at its place with the save left out; a failure that polymorphs into an empty `forms` told, never any
+  form (IMPL-COMMON's Polymorph merge condition); a DC of 0 refused); `MonsterImmuneAfterSaveTest` (the gaze told by its
+  condition and its immunity; a damage-only gaze told by its immunity alone and left out), `MonstersTest`, and
+  `MonsterActionsTest`, `MonsterGrappleReadTest` and `MonsterLimitedUsesReadTest` re-pinned to the new told pieces.
+  Fixture: `SaverFixture.kt`, a made-up stat block (Claw, Lash, Spark).
+  Validator fixes: `SaveAdvantageAndAuraTest` (11: Danger Sense on Dexterity, not while Incapacitated, not on Wisdom;
+  advantage with no limit holds while Incapacitated; the aura's +1 at least to its owner, to an ally within 10 feet and
+  not beyond, nothing from an Incapacitated owner, nothing to a foe, the best of two, widening at its class level and not
+  before, the owner's own alone outside a fight), `EvasionTest` (7: none on a success, half rounded down on a failure,
+  the same saves without it, nothing while Incapacitated, nothing where a success leaves no damage, nothing on another
+  ability, half of a trap's damage on a failure), `MonsterSaveRulesTest` (6: a failed Lash makes a concentrating hero
+  save, none where no damage is dealt, a spell's save damage raises the Concentration save first, a spell save action
+  not offered while barred from spells, a plain one still offered, a party-side stat block offered none),
+  `SavePassivesReadTest` (6) and `MonsterSaveActionSpellReadTest` (1); fixtures `SaveFeatureFixture.kt` and
+  `SaverFixture.kt`'s `A_SPELL_SAVER`. `PlayedKindsTest` 21 to 23 played kinds of 262, `FeaturePassiveKindsTest`'s
+  unplayed example moved from `evasion` to `spellTurning`, and the test GNOME gains Gnomish Cunning as the data has it.
+- **Mutation** (`<scratchpad>/s277s1-impl/mutate.py`, `mutants.log`): 35 planted and a control (a comment changed),
+  which survived. 33 killed on the first run; one (a save aimed at an ally read as at a foe) survived and is killed by the
+  ally-targeting row added to `MonsterSaveActionReadTest`; one first form did not compile (`-Werror`) and was re-planted
+  in a compiling form, then killed. Plugin mutants (the half, the success branch swapped or always half, the seen filter,
+  the feet, Total Cover, the use check, the use spent, the printed DC, the damage parts, the action done, the budget,
+  the take, the policy's limited-first, rank and limited test, recharges and uses of save actions, the offer) are killed
+  by `MonsterSaveActionTest` and `MonsterSavePolicyTest`; reader mutants by `MonsterSaveActionReadTest`, `MonstersTest`,
+  `MonsterImmuneAfterSaveTest`, `MonsterLimitedUsesReadTest` and the other `Monster*` reader tests.
+  Validator fixes (`<scratchpad>/s277fix/mutate.py`, `batch.py`, `mutants.log`): 26 planted and a control, which
+  survived. All 26 killed: the passive advantage, its Incapacitated limit, the aura's bonus, side, owner's Incapacitated,
+  feet (exclusive), best-of-several, widening level and no-square reach (`SaveAdvantageAndAuraTest`); Evasion on a
+  success, on a failure, while Incapacitated, without a halving success, on any ability and in traps (`EvasionTest`);
+  the Concentration save, the spell bar, the spell mark and the party-side guard (`MonsterSaveRulesTest`); the reader's
+  `notWhile`, conditions, `anySave`, `whileAspect`, side of an aura, spell mark and Spellcasting lines
+  (`SavePassivesReadTest`, `MonsterSaveActionSpellReadTest`). The aura's side mutant first survived (the test's enemy
+  aura also lacked `self` and `awake`); the row now differs by side alone, and kills it.
+- **Parity:** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass with no seed moved and no pin changed, before and
+  after the validator fixes: no shipped adventure fields any of the 9 stat blocks, and the heroes' save features
+  change no outcome in those runs.
+- **Checks:** full check (`check --rerun-tasks --continue`, merged with origin/main fb11e9b5, #278 S1): exit 0, 12090
+  tests, 8 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5458, dnd-files 1310).
+  `:reroll-tools:architecture:generate` adds `Monster.SaveAction` (with `spell`), `Monster.Save`, the three save
+  passives and the reader's save pieces to the generated docs. checkPack, both trees over the same `cp -c -R` books copy
+  at 3952d158 (= origin/main): 0 issues both; not played 18657 on origin/main fb11e9b5 and 18984 on this branch. Of the
+  1351 `resolution: save` lines, 1270 go (the 81 left are features' and spells' saves): 60 stat block actions now play
+  (srd52 9, books 51: monster-manual 14, ravenloft-horrors-within 9, monsters-of-the-multiverse 8 and 11 others) and
+  the other 1210 are told piece by piece, 1588 lines in all (`applyCondition` 686, `actionLimit` 108, `advantage` 79,
+  `zone` 77 and others). 12 feature passives now play (Danger Sense and 5 other `saveAdvantage`s of abilities alone,
+  4 Evasions, 2 Auras of Protection; College of Dance's Leading Evasion plays as its bard's Evasion alone, as its data
+  writes), and 21 `saveAdvantage`s against conditions gain a `conditions` line beside their whole one. No action place
+  is newly told. test:books: 580 passed, 0 failed.
+- **Merge conditions:** sized grapples (#305, #351) are untouched, since S1 plays no grapple or size limit; Polymorph
+  forms are kept told (the reader test above). Overlap with #278 S1 (lane29, spell attacks): `MonsterActionFile.kt`'s
+  `printedAction` gains the save branch and the shared uses helper, and `PICKED_DEALT` turns internal; `ATTACK_ROLL`,
+  `ATTACK` and `Statistics.kt` are untouched.
+- **Re-validator fixes (2026-12-23, round 2).**
+  - *Aura of Protection* no longer reaches through Total Cover from its owner (`coverAgainst(owner, saving)`, as
+    `MonsterSaves` aims); half cover from a creature between does not stop it. It adds to Death Saving Throws as well
+    (`deathSaving` takes the state). Sage Advice rules that an effect on all saving throws covers death saves, as a
+    death save is a saving throw (https://www.sageadvice.eu/if-an-effect-gives-disadvantage-to-all-saving-throws-would-this-include-death-saves/),
+    and tables give the aura to a dying ally within reach. An owner at 0 Hit Points gives no aura, and Evasion does nothing at 0 Hit Points (both by
+    "Incapacitated", now tested). `shortcut: outside a fight only the owner gets its aura, weaker than printed, upgrade
+    when scenes place the party.`
+  - *Spell save actions are a data field.* `printedAction` reads `spell: true` (or `false`) beside a save action's
+    name; `spell` beside an attack is told and leaves it out. The prose read of "Spellcasting" lines
+    (`Spellcasting.of`/`casts`) is gone. srd52 marks 62 save actions `spell: true`: the 52 the prose read found (it also
+    misread the gold dragons' Weakening Breath, which a folded paragraph ran into the Spellcasting line; that breath is
+    no spell and stays unmarked) and the trait casts it missed: Hellfire Spellcasting's Fireball (pit fiend), the dust
+    mephit's Sleep, the stone golem's Slow, the succubus's Dominate Person, the ice devil's Wall of Ice, Counterspell
+    (lich, mage, archmage), the drider's Faerie Fire and Web, and the vampire's Charm Person. Two own actions named
+    like spells are `spell: false` (the half-dragon's breath, the giant spider's Web). Of the 9 save actions that play,
+    the marks are what the prose read gave (Mind Spike x4 and Finger of Death spells, the other four not).
+  - *Guard, until book data has the key.* At assembly (`MonsterEntry.playedBeside`), a save action that plays and has
+    no `spell` key (`MonsterEntry.unmarked`) whose name is a spell's in the content (any case, a typeset apostrophe as
+    a plain one) is left out, told by `Monster.leavingOut`, so it never plays as a plain save that slips past NoSpells.
+    `shortcut: a save action named like a spell without spell: true stays told, upgrade once every book marks its cast
+    save actions.` It leaves out nothing in srd52, and 11 book save actions in the runs checkPack binds (books
+    cae28468). checkPack's not-played count does not show them, since they are left out where the run is put together,
+    not as the file is read. The books session's list of the book save actions named like spells is kept privately.
+  - Tests: `SaveAdvantageAndAuraTest` (+4: walls on row 6 from 3 to 7 stop the aura and an open field does not; an
+    owner at 0 HP gives none, its own included; a dying ally's death save gets it within 10 feet and not at 20; a
+    goblin between, half cover alone, does not stop it), `EvasionTest` (+1: none at 0 HP, the save failed),
+    `ConcentrationSaveTest` (+2: 40 damage asks DC 20; the Concentration save runs before Dissonant Whispers' flight),
+    `MonsterSaveActionSpellReadTest` (7, replacing the prose test: `spell: true`/`false`/none; only an unmarked save that
+    plays is unmarked; `spell` beside an attack told; the guard by name in any case, keeping a marked one; a spark
+    beside the lash kept; a typeset apostrophe matched). `AttunementTest` and `BlessedRollTest` pass the state.
+  - Mutation (`<scratchpad>/fix277b/mutate.py`, `mutants*.log`): 16 planted and a control (a comment changed), which
+    survived. All 16 killed: the aura through Total Cover, the aura stopped by any cover, no aura on death saves,
+    "Incapacitated" without 0 HP (the re-validator's M2), the owner's Incapacitated read without 0 HP (M17), the
+    Concentration DC from 1 damage (M15), the Concentration save after the rider (M14), the reader ignoring
+    `spell: true`, never or always unmarked, `spell` beside an attack not told, the guard off, case-sensitive, without
+    the apostrophe, leaving out every save action, and matching spell ids instead of names. One pattern first matched
+    twice (skipped) and was re-planted at the save action, then killed.
+  - Checks, on the branch merged with origin/main 88b1b40f (#312 B1 and B2; the death save keeps main's `d20Penalty`):
+    full check (`check --rerun-tasks --continue`) exit 0, 12464 tests, 7 skipped, 0 failed (fresh result files only;
+    reroll-plugins:dnd 5668, dnd-files 1368); `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass, no seed
+    moved and no pin changed; `:reroll-tools:architecture:generate` drops `Spellcasting` and adds
+    `MonsterEntry.unmarked`, `PrintedRead.unmarked` and `Monster.leavingOut`; `test:books` 580 passed, 0 failed.
+    checkPack over the same `cp -c -R` books copy at cae28468 (= origin/main): 0 issues both; not played 18646 on
+    origin/main 34c0c00b (importer and UI past the merge) and 19041 here. The 395 are S1's reader telling a save
+    action's unplayed pieces one by one (1680 pieces) where main tells 1272 save actions whole, 12 save passives (now
+    played) and one area; none come from these fixes. The guard leaves out 11 book save actions in checkPack's runs.
+- **Re-validator fixes (2026-12-24, round 3: tests).** The re-validator's R6 (the guard not wired at assembly) and R15
+  (Concentration's DC from the damage rolled, not the damage dealt) survived. Two rows now kill them:
+  `MonsterSaveActionSpellReadTest` (+2: an assembled rulebook leaves out an unmarked Lash beside a Lash spell and plays
+  it beside a Spark; `leftOutAtAssembly` gives each stat block's unmarked places named as a spell, and none of a marked
+  one) and `ConcentrationSaveTest` (+1: a concentrating hero resisting fire fails a save against 30 Fire, takes 15 and
+  is asked DC 10). checkPack now prints `Left out at assembly (unmarked spell-named save actions): N`, the save actions
+  the guard leaves out over the runs it binds (each stat block and place once), so the count drops as books mark their
+  save actions (`leftOutAtAssembly` in `Assembly.kt`, `dndCheck`'s `leftOut`; `CheckPackProgramTest` pins 0).
+  - Mutation (`<scratchpad>/int277/mutate.py`, the re-validator's with one mutant added, `mut.log`): the control (a
+    comment changed) survived; R6, R15 and C1 (the count keeping stat blocks with nothing left out) are killed.
+  - The guard reads names, so it misses a legendary action that casts a spell under another name. The slice that plays
+    legendary actions must read their `spell` key, not lean on this guard.
+  - Checks, on the branch merged with origin/main 3a4ee50f (#376 S1 and S2): full check (`check --rerun-tasks
+    --continue`) exit 0, 12827 tests, 7 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5773, dnd-files
+    1401; 12789 and 0 failed on 9b20acb0 before); `SmartPlayParityTest`
+    (3) and `DndBlackBoxPartsTest` (5) pass, no seed moved; `:reroll-tools:architecture:generate` changes nothing.
+    checkPack over a `cp -c -R` books copy at 515a20ea (= origin/main): 0 issues on both trees; not played 18633 on
+    origin/main 9b20acb0 and 3a4ee50f alike and 19028 here, all 395 pieces of content (S1's reader telling a save action's pieces one by
+    one, as round 2 recorded); left out at assembly: 11. `test:books` 580 passed, 0 failed.
+- **Owed:** S2 (conditions on a failure), S3 (areas, D1), S4 (limits), S5 (immunity after a save, approval), S6 (hit
+  riders that force a save), as the design lays them out; limited-use attacks first (the policy `shortcut:` above); a
+  party-side stat block's save actions; the action's name in the log.
+
+## #380 Stronger than printed: Fire Storm, cantrip riders by class, `seen` on feature targeting
+
+The #380 triage found three entries that played stronger than printed. Rules text: `sources/srd52/text/07-spells.txt`
+(Fire Storm, Teleportation Circle, Barkskin) and `03-classes.txt` (Agonizing Blast, Eldritch Spear, Divine Spark).
+
+- **Fire Storm (data).** Print allows up to ten joined 10-ft cubes, at most 40 squares; srd52 wrote one 40-ft cube, 64
+  squares. It is now one 30-ft cube, 36 squares, which nine of the printed cubes can always cover, so it never catches
+  a creature print couldn't. `shortcut:` note on the entry; upgrade when areas of joined cubes play. The triage read it
+  as played; on main it is told (`SpellMaking` plays a cube at a point only as rough ground, so damage on a save in one
+  is told by its targeting), so the fix guards the day it plays and no fight test can show it yet. Told-only fidelity
+  fixes beside it: Teleportation Circle lasts `until: yourNextTurnEnd`; Barkskin is `automation: partial` with a
+  `shortcut:` note (its AC is a floor of 17, which an `acFormula` can't write). Armor of Shadows keeps no `unarmored`, so
+  it stays told.
+- **Cantrip riders by class (K1).** A `cantripRider`'s `list` is read as the class whose cantrip it rides
+  (`Passive.CantripRider.list`); `Character.riders` rides exactly one cantrip, the best attack cantrip of those answered
+  at that class's levels (`CharacterBuild.spellsAnsweredAt`). A species' cantrip (the infernal legacy's Fire Bolt,
+  a prepared spell), a feat's or another class's is never ridden, and two Warlock attack cantrips still get one rider. A
+  rider with no `list` is told whole, as it would ride any source's cantrip. srd52 Agonizing Blast and Eldritch Spear
+  gain `list: srd52:class/warlock`; Repelling Blast stays told (`onHit`). An invocation's `cantrip` prerequisite now
+  counts only cantrips answered at the class's levels (`LevelChoices.offered`), so a Fire Bolt learned as a Sorcerer
+  meets no Warlock prerequisite. Side effect: the Cleric's and Druid's Potent Spellcasting riders, which already wrote
+  `list`, now play on one attack cantrip of their class (print: every cantrip of the class, so weaker); Improved Elemental
+  Fury's flat `range` and Improved Blessed Strikes' `selfEffects` stay told.
+- **`seen` on feature targeting (K2).** `ReachFile` reads `seen` beside `notSelf` and `bloodied`, and
+  `Reach.Ally`, `Reach.Foe` and `Reach.BloodiedAllies` carry it. `featureUses` and `bloodiedReached` keep only creatures
+  the user sees itself (`seesCreature`, as `Casting.choosableBy` does for spells), so the player's options, the pick, the
+  companions' policy and `FeatureWorth` all see the same targets. A stat block's attack writing `seen` is told
+  (`MonsterActionFile`), as an attack checks no sight. srd52 Divine Spark's three activations gain `seen: true`. The
+  `self` reach reads `seen` too and tells it (`shortcut:` note), so a stat block's action on itself that a spell's
+  targeting carried in is told, not refused whole (the reader half of #387). The user itself is always among the
+  creatures it may choose (`SeenBloodiedAlliesTest`).
+- **Books.** The book copies of Agonizing Blast, Eldritch Spear and Repelling Blast already write
+  `list: phb:class/warlock` (books e4673d53), so the first two play as srd52's do. checkPack on that books HEAD: 0
+  issues, not played 18651 to 18640, the 11 `list` lines (7 book, 4 srd52 Potent Spellcasting and Elemental Fury
+  riders; the riders still told for `onHit`, `range` or `selfEffects` are told by those keys). **Owed (books
+  session):** feature copies printed "a creature you can see" (Channel Divinity, Vow of Enmity and others) can carry
+  `seen: true` again; Bardic Inspiration needs none.
+- **Merge conditions (#380):**
+  - the slice that plays `dieSize` lands #378's total floor first (Wholeness of Body's `min`), or drops the `min` with a
+    `shortcut:` note;
+  - when `inspired` plays, its target must see or hear the Bard, or the activation stays told against a Deafened target
+    that can't see the Bard;
+  - when Heroes' Feast plays, it rolls one 2d10 for each creature, and that roll drives both the Hit Point maximum's rise
+    and the heal;
+  - when Prayer of Healing plays, each creature it heals is locked out of it until that creature finishes a Long Rest;
+  - a slice that plays Persistent Rage's 10 minutes without extension still ends it on Unconscious and on donning Heavy
+    armour;
+  - when `sculptor` plays, it spares only other creatures the caster sees, never the caster;
+  - when `swapPlaces` plays, it spends the mover's printed 5 ft of movement, or stays told;
+  - when a feature or emanation area plays, a `side: enemy` area with no `choice` catches every creature in it.
+- **Tests.** Listed in the slice's commits: `CantripRiderReadTest`, `CantripRiderClassTest`, `InvocationOfferTest`,
+  `FeatureSeenReachReadTest`, `DivineSparkSightTest`, `SeenBloodiedAlliesTest`, `FireStormAreaTest`.
+
 ## #362 S1: Legendary Resistance
 
 The design is the #362 comment of 2026-12-23, with the review of the same day and the owner's decisions D1 and D3.
@@ -12449,6 +13061,627 @@ block casts it through its Spellcasting, and the brass and red dragons' Multiatt
 - **Checks.** The validator, on the merge with main a2f650cc: 12048 tests, 0 failed; `checkPack` over `books/` 0
   issues, with not played down from 18657 to 18648, the 9 `projectiles` lines. Integration counts are in the merge
   commit.
+
+## #356 S3a: objects on the map, and the player attacks them
+
+Rules text: `sources/srd52/text` (Breaking Objects: Armor Class and Hit Points by material and size, Immunity to Poison and
+Psychic damage, destroyed at 0 Hit Points, and a damage threshold: damage equal to or above it is taken in full, below it
+none). Common practice for when monsters target objects is in the report for the coordinator; S3a lets no monster do so.
+
+- **Content.** A battle map's `objects`: each an `id`, the squares it stands on (`at`, at most a 2 by 2 block), `ac`,
+  `hp`, `immune`, `resists`, `vulnerable` (damage types), `threshold` and `fills` (a barricade: its squares are walls
+  until it is destroyed). An object that `bursts` is told and left off the map until bursts play (S3c). `Battlemap.of`
+  refuses, as a whole: an id twice, an object on a wall or off the map, one bigger than a 2 by 2 block, objects that
+  overlap, and a filled square a side starts on. The walk from the party to the monsters ignores objects, as a
+  barricade can be broken.
+- **State and saves (owner-approved).** `Combat.objects` (`Combat.Thing`: the object and its Hit Points left);
+  `CombatStarted.objects`; events `ObjectDamaged` (floored at 0 Hit Points) and `ObjectDestroyed` (opening exactly the
+  squares it filled, none for an object that fills none), each refused when the object is not on the fight's map; `RollReported.Against.Object`. `combat` and
+  `combatStarted` always write `"objects"`; the first golden gains only empty `objects` lists.
+- **Played.** The player's turn offers `TurnChoice.Smash` with each wielded weapon it can afford and with Unarmed Strike
+  (Q2), on its action, against each object not destroyed that the party has seen (no fog, or a square of it revealed)
+  and that is in reach or range at a square without Total cover; the square aimed at is the one with least cover, then
+  nearest. The attack roll uses the attacker's own edge (next-attack Advantage or Disadvantage, a ranged attack with a
+  foe beside, long range, an unseen square, Heavy too heavy, Blinded, Grappled, Frightened in sight, hampered), its
+  attack bonus and roll bonuses; AC is the object's plus the cover it has. A natural 1 misses, a critical doubles the dice.
+  Damage goes through the object's defences, then the threshold (`>=`, Q5); at 0 Hit Points it is destroyed and a
+  barricade's squares open. Choice words: "Attack the x with W" under Attacks, the small print "AC n" and its wounds
+  (Q3, wound words, no Hit Points).
+- **Shortcuts** (`shortcut:` in code): the player only (companions and monsters never target objects); one attack a
+  choice (no Extra Attack against objects); no thrown weapons, spells or features against objects; no riders (Heroic
+  Inspiration, reactions, masteries, leaps, Rampage, Savage Attacker, Sneak Attack, weapon favors, the Light off-hand
+  follow-up); Blinded ignores Blindsight. Object
+  names come from their id (`Names.objectOf`): the view reads no encounter content, so a `name` key is not read yet.
+- **Deviations from the design.** No SmashRoll or SmashHit frames: the smash resolves in one step, so no frame records.
+  No burst (S3c). The roll comes from the attacker's state as listed, with the cover bonus to AC.
+- **Owed.** Rolls.kt (UI session) words `Against.Object` (now no roll shown). Monsters attacking objects when the
+  encounter gives them a reason: a later slice, its trigger rule to the coordinator first. S3e `Board.things` last.
+- **Tests.** `ObjectAttackTest` (hit, miss, a natural 1, a critical, effects' damage bonus, immunity, resistance,
+  vulnerability, the threshold either side, destroyed at 0 and not above, a barricade opening its squares),
+  `ObjectOfferedTest` (weapons and Unarmed Strike offered, reach and range, a large object's nearest square, Total cover,
+  destroyed, action spent, a goblin and a companion never, fog unseen and seen, prone and a foe beside give
+  Disadvantage, a creature between gives half cover, the square with least cover aimed at), `ObjectBrokenTest` (a
+  barricade destroyed opens the way, damage floored, both refusals, `CombatStarted` folds whole objects),
+  `BattlemapObjectsTest`, `MapObjectTest`, `MapObjectReadTest`, `ObjectWordsTest`, `ObjectLinesTest`; the every-kind
+  goldens. After validation: `ObjectFogTest` (a crate seen by its cells on a cropped picture; a destroyed barricade
+  shows the party what lay beyond it), `TerrainClearedTest`, and in `ObjectOfferedTest` a dead creature gives no cover
+  and a barricade's own squares cover none of its squares; in `ObjectBrokenTest` a refused `opened` on an object that
+  fills nothing and a destroyed object at 0 Hit Points.
+- **Checks.** Integration mutation pass (`<scratchpad>/int356s3a/`): 20 more mutants over object targeting, the fold,
+  the opened squares, fog, cover, terrain clearing, the map's walls and the save reader, with controls; 18 killed at
+  once, 2 (an object's own squares as walls when aimed at; `ObjectDestroyed` not zeroing Hit Points) killed by the tests
+  added for them. Validator: 5 of 26 run, all killed. Integrated on main 9e2f1dd3 (after #356 S1+S2): `Terrain.cleared`
+  keeps `sunlit`; `Aims.targetOf` (#284's board) names no creature for `Smash`, so the option list offers it until S3e;
+  full check exit 0, 12256 tests, 0 failed, 7 skipped; check-pack over a `cp -c -R` books copy at e4673d53 (= origin/main)
+  exit 0, 0 refused; `test:books` 580 passed, 0 failed. Implementer: 33 mutants and a control (clean); all 33 killed, 6 after a test added for each first
+  survivor or a mutant rewritten that did not compile. Full check (`check --rerun-tasks --continue`, fresh result
+  files only): exit 0, 12035 tests, 0 failed, 8 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged
+  (no shipped map has objects). Check-pack over a `cp -c -R` copy of the books at da95466a (= origin/main): exit 0, 0
+  refused; no book map writes `objects` yet. `test:books`: 580 passed, 0 failed.
+
+## #310 D31a: the player asked before casting Shield
+
+From #310's design (issuecomment-7973325744, §3 D31a), the owner's Q1 (`Next.Ask` with split frames, no kernel change),
+Q2, Q4 to Q6 and Q9. Rules: `sources/srd52/text/07-spells.txt` (Shield: a Reaction when hit by an attack roll, +5 AC
+including against the triggering attack) and `01-playing-the-game.txt` (Reactions). Common practice: the caster
+decides knowing the attack roll's total, since Shield is cast after the roll and before damage; Sage Advice is quoted
+that way at tables, and a DM may keep the number back
+([EN World](https://www.enworld.org/threads/the-nature-of-the-shield-spell.595148/),
+[sageadvice.eu](https://www.sageadvice.eu/i-had-a-situation-where-a-player-cast-the-shield-spell-after-being-hit-while-blinded-2/)).
+The prompt shows the total and the Armor Class; nothing plays stronger than printed (the player only gains the choice).
+
+- **Before.** Anyone, the player too, cast Shield unasked whenever +5 turned the hit (D21e's deliberate difference).
+- **Rule as built.** In `attackRolled`'s hit branch, `Actor.wardFor(total, armorClass, critical, rulebook):
+  Reaction.Cast?` (the old `wardedFrom` test: no Critical Hit, the Reaction unspent, not Incapacitated, a Reaction
+  spell whose bonus turns the hit, the lowest slot left) and `Actor.wardCast(reaction, rulebook)` (the same three
+  events). A companion or monster is warded inline as before. The player is asked: the roll's events (its report and
+  what the roll spends: next-attack effects, openings) stay at the roll, nothing of the Reaction is spent, and
+  `Next.Ask(Decision("dnd5.5e:reaction:player:hit", player, "An attack roll of <total> hits you (AC <ac>). Use your
+  Reaction?", …))` (Q9's words; the prompt names no creature).
+- **Seam.** `DndResume` `ReactionOffer(reactor, trigger, reactions)`: one option per reaction (`cast:<spell>`), then
+  `decline`; any other answer is a `Refusal`. `Trigger` (sealed, `source`): `Hit(hit: ApplyHit, total, armorClass)`.
+  `Reaction` (sealed, `key`): `Cast(spell, slot)`, at the lowest slot (Q6, `shortcut:` in `ReactionOffer.kt`). Frames
+  `React(reactor, reaction, trigger)` (Shield's events, then the miss's follow-ups: half damage on a miss and a
+  mastered weapon's Graze, as the unasked ward gave) and `LetPass(reactor, trigger)` (the `ApplyHit` runs).
+  `missFollowUps` now takes the action, target, slot and type, so the `ApplyHit` gives them.
+- **Policy.** `decidePolicy` takes the first offered (Shield), `isTactical` is true, so the smart bot plays what the
+  unasked cast played. Asking draws no dice.
+- **Saves (owner-approved shapes, Q2).** `FrameRecords`: `react {reactor, reaction, trigger}`, `letPass {reactor,
+  trigger}`; trigger `hit {hit: <applyHit fields>, total, armorClass}`; reaction `cast {spell, slot}`. `ResumeRecords`:
+  `reactionOffer {reactor, trigger, reactions[]}`. `EveryFrame` gains `React` and `LetPass`, `EveryResume` a
+  `ReactionOffer`; `every-dnd-kind.json` gains their three entries (the frames after the Opportunity Attacks, the
+  question as `asked-51` after #359's reroll, #356's smash and #357's retarget), additions only; the first golden is byte-identical.
+- **View (additions only).** `AskedWords.of(ReactionOffer)`: "Cast Shield (level 1 slot)", "Take the hit".
+  `Choices`, `Cards`, `Stalls` and `Creations` add the type to their plain-list and no-card branches. On #284's board,
+  `Aims`, `Spots` and `TurnHead` list it with `MissedAttack` (options aimed at the one asked, no spots, no turn marks). Nothing in the
+  live feed (`DndView`, `Rolls.kt`) changes. Screenshots (scratch harness, not committed), of a real goblin ambush run
+  asking on a goblin's turn: `coord/shots/310-d31a/shield-offer-{desktop,phone}.png`.
+- **Overlap with #359 (lane28).** Both change `AttackSteps.kt`, `EveryFrame`, `EveryResume` and the golden: #359 gives
+  `rerolled` the state, rulebook and dice (`rerolled(frame, state, rulebook, dice)`), D31a adds `reacted` and `letPass`
+  and gives the miss branch's `missFollowUps` the action, target, slot and type. The second to merge keeps both sides:
+  the miss branch calls `missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook)` with
+  #359's `again != null` kept; `EveryFrame` and `EveryResume` list #359's samples first, then D31a's, and the golden
+  was recorded again on the merge (95 lines added to main's, none removed; the offer moved to `asked-51` with #356 S3a's and #357 B's questions too). With #357 B, a
+  thrown weapon lands once the hit or the miss Shield turns it into is dealt: the ask is followed by the `ThrowWeapon` frame
+  (`ShieldAskedTest`, the rival's thrown dagger).
+- **A save's offer checked where it is taken.** A save is read before its state is known, so a Reaction offer naming
+  a spell its reactor doesn't know, or one that isn't a Reaction ward, used to read and then crash once answered
+  (`wardCast`). Now `ReactionOffer` refuses an empty `reactions` list (read as malformed), and `reacted` casts the
+  reaction only while it is still what `wardFor(total, armorClass, critical)` would offer at that hit; otherwise the hit
+  is dealt as if let pass (nothing when its attacker or target is gone). It never throws. `shortcut:` a damaged save's
+  impossible offer plays as let pass rather than refused as damaged, until the kernel gains a state-aware resume check
+  (owner decision; a `GameSystem.stands` hook was tried and dropped, no kernel change in this slice).
+- **Tests.** `ShieldAskedTest` (9: the question after the roll is reported, the roll's sap spent at the roll, the
+  offer's hit, total, Armor Class and lowest slot, a hit Shield can't turn is dealt unasked, taking Shield spends and
+  wards and deals nothing, letting it pass deals the hit and spends nothing, a greatsword hit turned is followed by
+  Graze, an answer not offered refused, the policy and the smart bot take Shield); `ShieldReactionTest` (the player's
+  cases now take the offer; not offered on a Critical Hit, with no slot, the Reaction spent or Incapacitated; a
+  companion still unasked); `ShieldWardTest` (the turned hit, answered); `ReactionChoicesTest` (view words);
+  `EveryKindSavedTest`, `EveryKindSampledTest`, `DndSavedAsJsonTest` (round trip and golden).
+  After the validator: `ShieldAskedTest` +3 (Shield's +5 still turns a second goblin's attack that round; asked again
+  at the next hit after taking one; either answer at an Opportunity Attack and the walk away finishes),
+  `ReactionTakenCheckedTest` (Shield as offered is cast; Shield unknown to the wizard, Fire Bolt
+  `{"is":"cast","spell":"srd52:spell/fire-bolt","slot":0}`, a slot below its level, no slot left, the Reaction spent,
+  Incapacitated, a reactor not in the fight all let the hit pass; an attacker not in the fight, nothing; an empty offer
+  refused), `DamagedDndSaveTest` (an empty offer malformed; the Fire Bolt offer reads, to be let pass when taken).
+- **Mutation** (`<scratchpad>/s310a-impl/mutants.py`, `mutants.log`): 28 mutants, each run alone with a control
+  before each round, kills counted by failing result files. Round 1 killed 25; the 3 survivors (the roll's events
+  dropped from the ask; a saved slot and a `letPass` reactor read back as the sample's values) were killed in round 2
+  by the sapped-goblin test and sharper save samples (slot 2, the rogue letting a hit pass).
+- **Parity.** `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` passes unchanged.
+- **Closes** D21e's deliberate difference (the player's Shield taken unasked) and D30g part 3's owed item. Left told:
+  Magic Missile as Shield's trigger. Next: D31b1 (Opportunity Attacks asked) and D31c1 (strike-backs).
+- **Checks**, on 8142ae12 (origin/main dbd23eb7 merged): full `check --rerun-tasks --continue`, fresh result files
+  only, exit 0, 12021 tests, 8 skipped, 0 failed (reroll-plugins:dnd 5412, dnd-files 1286, dnd-view 381, headless
+  203); `:reroll-app:headless:checkPack` over a `cp -c -R` copy of books 3952d158 (= its origin/main): 48 plugins, 0
+  issues; `npm run test:books`: 580 passed, 0 failed. `dndBot --check` bands not run (report owed).
+
+## #378 A heal's least floors its total; #379 Lesser Restoration cures no disease
+
+**#378 (2026-12-23).** SRD 5.2.1 (03-classes.txt) gives Wholeness of Body "the number rolled plus your Wisdom
+modifier (minimum of 1 Hit Point regained)" and Tireless "1d8 plus your Wisdom modifier (minimum of 1)": the least
+floors the whole total. srd52 wrote `min: 1` on the `bonus`, so a Wisdom of 8 healed the die plus 1, not the die less 1
+with at least 1 (stronger than printed).
+- `Amount` takes `least` (defaulted null, 0 or more), the least its whole total comes to: after the dice (a critical's
+  doubled dice too) and the bonus are added (`roll`), and kept through `adding`. `doubledAverage` and `averageAt` floor
+  the average at it (`shortcut:` on `doubledAverage`: an average, not each roll, is floored, so such an amount is weighed
+  a little low; work it out roll by roll if a judge needs it exact). The bonus-level `min` (`Formula.min`) is unchanged:
+  Thaumaturge, Druid Magician and Aura of Protection floor the modifier alone, and Dark One's Blessing's `bonus` is its
+  whole total.
+- The reader (`AMOUNT`, dnd-files AmountFile.kt) reads `min` beside `dice`/`diceCount`/`bonus`, a whole number 0 or
+  more; a negative, text or a fraction is refused. `FLAT_AMOUNT` (a bonus alone) takes no `min` of its own: its bonus's
+  `min` is its total.
+- srd52: `feature/wholeness-of-body` (features/monk.yaml) and `feature/tireless` (features/ranger.yaml) move their
+  `min: 1` from the bonus to the amount. A sweep of every srd52 amount with dice and a bonus-level `min` finds only these
+  two. Neither plays end to end yet: Wholeness of Body's `dieSize: martialArtsDie` is told (so its heal is left out), and
+  a feature's `tempHp` effect is told. The floor plays once they do.
+- Tests: `AmountLeastTest` (12: Wholeness of Body at Wisdom 8 rolling 1 heals 1, not 2; at Wisdom 16 the die and 3;
+  Tireless the same; a bonus-level least still gives a die of 1 plus 1; the least after doubled dice; kept by `adding`
+  with the amount's own bonus, at Wisdom 16; the averages floored and not, and `averageAt` floored with doubled dice; a
+  negative least refused), `AmountLeastReadTest` (9: the shipped srd52 Wholeness of Body and Tireless amounts, read
+  with `AMOUNT`, rolling 1 at Wisdom 8 come to 1, not 2; the total floored and not, a least under the amount, the
+  bonus-level least, a bonus-only amount floored to 1, `min: 0` read and keeping the average and the roll at 0, a
+  negative, text and a fraction refused).
+- TS: the frozen TypeScript `AmountSchema` rejects an amount-level `min`. While the TS tools (importer, `check-pack`)
+  still run, the books session must not write an amount-level `min` into book copies; they keep the weaker
+  `heal-floor` shortcut (the min dropped) until those tools go (#281, #282).
+- Not changed: `SavageDamage.estimate` and dnd-view's healing words (`Wares`, `SmallPrint`) read `diceFor`/`bonusFor`
+  and do not show or weigh a total's least; no weapon damage or shipped potion has one.
+- Saves: none. An `Amount` is content, never saved.
+
+**#379 (2026-12-23).** SRD 5.2.1 (07-spells.txt): Lesser Restoration ends one condition, Blinded, Deafened, Paralyzed
+or Poisoned, and no disease. srd52 `spell/lesser-restoration` and the Solar's Lesser Restoration (monsters/srd.yaml)
+carried `disease: true` on their `cure`; both drop it. The reader told the disease, so it never played; the spell now
+plays whole (`SpellCensusTest` 33/15/291 to 34/14/291).
+- A `cure` listing several conditions already ends one: `Automatic.Cure.worstOf` picks the worst the target has
+  (Paralyzed, Blinded, Poisoned, Deafened), every effect giving it. `shortcut:` on `curedOf` (Casting.kt): the caster
+  does not choose which, the worst is ended for every caster; ask the player once a cure's choice frame exists. No new
+  frame, no save change.
+- Tests: `LesserRestorationTest` (+2: of Poisoned and Blinded the ally is left Poisoned; a poisoned ally with a disease
+  keeps the disease), `LesserRestorationReadTest` (the shipped spell tells no disease); `SpellsTest`'s row renamed.
+- Mutation (`<scratchpad>/impl378/`, both issues): 14 mutants and a control; the control survived, 13 killed (by
+  `AmountLeastTest`, `AmountLeastReadTest`, `LesserRestorationTest`, `LesserRestorationReadTest`). M03 (`adding` drops
+  the least) first survived, as its test's roll stayed above the least; the test now rolls under it and kills it. M14
+  (the Solar's `disease: true` put back) survives, equivalent: the Solar's Lesser Restoration is left out before its
+  cure is read, so nothing tells or plays it.
+- Validation (`<scratchpad>/val378/`): its mutants V01 (srd52 monk `min` moved back onto the bonus), V02 (ranger `min`
+  dropped), V04 (`averageAt` unfloored under doubled dice), V06 (`adding` drops the amount's own bonus), V07 (the reader
+  keeps a least only with dice) and V08 (the reader ignores `min: 0`) survived; the tests above were added for them and
+  each is now killed (`<scratchpad>/int378/`).
+- Checks, on the merge with main 97360a75: full `check --rerun-tasks --continue` exit 0, 1715 fresh result files,
+  12182 tests, 0 failed, 7 skipped. `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass unchanged: no seed
+  moves (no shipped hero has Wholeness of Body or Tireless at play, and no recorded seed casts Lesser Restoration at a
+  diseased creature). `checkPack` over a `cp -c -R` books copy at c0be134a (= origin/main): exit 0, 0 issues.
+  `npm run test:books`: 580 passed, 0 failed. `:reroll-tools:architecture:generate`: no change.
+- Integration (2026-12-24), on the merge with main 34c0c00b (books at cae28468): `checkPack` 0 issues, with not played
+  down by 2, the srd52 and phb Lesser Restorations' told `disease`: from 18651 to 18649 on the validator's base, and
+  from 18646 to 18644 (18421 to 18419 pieces of content) against main 34c0c00b itself.
+  `SpellCensusTest` with main's own move: 35/14/290. The full-check, parity, test:books and hook counts are in the merge
+  commit to main.
+
+## #372 and #373: a rest needs 1 Hit Point to start
+
+Rules text: `sources/srd52/text/08-rules-glossary.txt` lines 1371-1372 (Long Rest: "To start a Long Rest, you must have
+at least 1 Hit Point") and 1724-1725 (Short Rest, the same).
+
+- **Rule (#372).** `restStart()` takes only the living members of the party at 1 Hit Point or more; a member at 0 Hit
+  Points, dying or Stable, begins no rest. Every step of the rest reads that start: the player at 0 is asked nothing in
+  a Short Rest (no Hit Die, no gear) and the rest goes to the companions; a companion at 0 spends no Hit Dice;
+  `restFinished` gives `Rested` and Heroic Inspiration only to members in the start, so a member at 0 gets no Hit
+  Points, Hit Dice, slots or uses back, keeps its Exhaustion and death saves, and has no line or card entry for the
+  rest. After a Long Rest a disease's onset still counts down for every living member (its days pass), but only a
+  member who began the rest makes the save that fights it (`diseasesAfterLongRest(id, rested, …)`). The long-rest
+  preview leaves a member at 0 where it stands.
+- **Shortcut.** `shortcut:` in `restStart`: a Stable member at 0 Hit Points does not regain 1 Hit Point after 1d4 hours
+  (`01-playing-the-game.txt` line 1905), so it sits out every rest until healed (weaker). Play the regain once time
+  out of a fight passes by the hour.
+- **Reader (#373, option A).** The owner decided on 2026-12-23: option A, with no kernel or save-shape change. The
+  rest-start reader refuses what it can see alone, as malformed: a member at 0 Hit Points (`RestStart.Member` requires
+  1 or more, refused at `frame.start.0`) and a member named twice (the duplicate refusal in `Fields.restStart()`,
+  FrameRecords.kt, refused at the frame), the decision's two halves. A Short Rest's choice is only ever the player's,
+  so `ShortRestChoice` requires the player in its start, and a saved question whose start leaves the player out is
+  malformed at `frame.decision.resume`. A start that leaves out a living member at 1 Hit Point or more still loads, and
+  that member gains nothing from the rest (weaker than printed, never a throw): `restFinished` reads each resting
+  member's start with `getValue` over the members in the start, so the old `checkNotNull` ("rests without having begun
+  the rest") is gone and no loaded save can reach it. A saved Hit Die step whose start leaves the player out spends
+  nothing and the rest goes on. Every step reads only the members in the start who are alive at 1 Hit Point or more
+  now, so a start naming a member at 0 now or a dead one gives it nothing, its diseases fought by no save. If load-time
+  refusal is ever wanted, the clean route is a `RestBegan(start)` event folded into the state, whose fold refuses a
+  start that doesn't match the party (a save-shape change).
+- **Not changed.** No kernel, engine, save shape, golden or view code change (one dnd-view test fixture only).
+- **Tests.** `RestAtZeroHitPointsTest` (9: the start leaves out a member at 0 and any foe and keeps one at 1;
+  `RestStart.Member` refuses 0; `ShortRestChoice` refuses a start without the player; a hand-made Hit Die step whose
+  start leaves out a player at 0 heals nothing and goes on (the validator's probe P2); a start naming an ally at 0 now
+  gives it nothing on a Long Rest (probe P3); a start naming a dead member gives it nothing; a player at 0 fights none
+  of its diseases, whether the start leaves it out or names it, and its disease's onset still counts down).
+  `FinishRestTest` now has an ally at 1 Hit Point who rests and a dying one at 0 who gains nothing (no `Rested`, no
+  Heroic Inspiration, unchanged after the Long Rest). `ShortRestStepTest`, `CompanionsSpendTest` and `HitDieTest`: the
+  tests that had a dying character spend Hit Dice now have it spend none. `RestPreviewTest` (a member at 0 stays where
+  it stands); `DamagedDndSaveTest` (a start naming a member at 0 is malformed at `frame.start.0`; a Short Rest question
+  whose start leaves out the player is malformed at `frame.decision.resume`). `OfferedOptionsTest` and dnd-view's
+  `AskedBetweenFightsTest` build their Short Rest choice with the player in its start.
+- **Mutation pass** (`<scratchpad>/impl372/`, then the validator's and the integrator's in `<scratchpad>/int372/`):
+  one at a time in a copy, counted by the failing test classes in fresh result files, each with a clean control. The
+  first 10 were killed (start at 0 or above 1, the player asked at 0, every living member resting, companions at 0
+  spending, Inspiration for all, diseases fought by all or always, onset only for resters, `Member` at 0). The
+  integrator's 7 were killed by `RestAtZeroHitPointsTest` (and `HitDieTest`, `DamagedDndSaveTest`): the dead resting,
+  the diseases of members who sat out skipped whole (v11), a start not limited to the party (v12), a member at 0 now
+  resting, the Hit Die step without its guard, `ShortRestChoice` without its check, a member at 0 now fighting its
+  diseases.
+- **Seeds.** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged; no seed moves.
+- **Checks** with the validator's fixes, on the merge with main 3e7150c0: full check (`check --rerun-tasks
+  --continue`, 1761 fresh result files): exit 0, 12587 tests, 0 failed, 7 skipped; `SmartPlayParityTest` (3) and
+  `DndBlackBoxPartsTest` (5) pass, no seed moves. On the merge with main f8fd3f07, before main took only the UI's
+  short-rest card: the same full check, 1762 fresh files, 12586 tests, 0 failed; checkPack over a `cp -c -R` copy of
+  the books at cae28468 (= origin/main): 0 issues; `npm run test:books`: 580 passed, 0 failed.
+  `:reroll-tools:architecture:generate`: no change.
+
+## #376 S1 and S2: a story condition that waits for the next fight
+
+- **Data.** `{kind: system, effect: "dnd5.5e:condition", args: {condition, of?, who?, save?, rounds?, repeats?}}`,
+  read by `StoryEffectFile` into `DndEffect.StoryCondition`. `who` is `player` (the default), `companions` (the party
+  less the player) or `party`; `save` and `repeats` are `{ability, dc}`; `rounds` is 1 or more. `of` names the stat
+  block the condition is of: required for `frightened` and `charmed`, refused on every other condition, and checked
+  against the content through `references`. `grappled`, `invisible` and `deafened` read and are told at
+  `condition` (`StoryCondition.plays` false), so they play nothing and refuse nothing.
+- **Play.** `DndState.leftWith`: each living party member `who` reaches (a character: a creature on the party's side
+  that is not one is passed over, as `contagion` passes it), in the order they joined, is passed over when
+  immune to the condition (`immuneTo`; no character can be yet, so it waits for a character's immunity), makes the
+  `save` when there is one, as `contagion` does, and on a failure gets `DndEvent.ConditionPending`, held in `DndState.pending`. Neither a rest nor
+  time passing nor a story path with no fight clears it (owner Q1). `CombatStarted` clears `pending`, as it clears
+  `surprise`, and `startFight` then adds each pending condition whose bearer is alive and in the fight as an ordinary
+  `EffectAdded`: `Has(condition)`, `UntilEnded`, `lingers = null` (so it ends with that fight), source
+  `Source.ofStory(condition)` (`story:<condition>`, whose `origin` is `Unnamed`, as `ContentId.parse` reads no
+  plugin:kind/name in it), caster the first monster fielded at the start from `of`'s stat block (the bearer when there
+  is no `of`), `runsOut = RunsOut(bearer, 1 + rounds)` when `rounds` is written, and `repeats` as written. A bearer
+  with a pending condition that incapacitates it rolls Initiative with Disadvantage, as it would have it then.
+- **Dropped and told.** A fear or charm whose source is not fielded as the fight starts is dropped (`shortcut:` in
+  StoryCondition.kt), as is one whose bearer died. No event is added for it: the view tells it from the state before
+  `CombatStarted` (its `pending`) against the `EffectAdded` that follow, which S3 (the UI session) writes, with the
+  "next fight" chip and the log lines. The dnd-view change here is only `ConditionPending` in its event switches
+  (silent for now).
+- **Shortcuts.** A pending condition can't be cured before its fight (`shortcut:` in StoryCondition.kt). A source that
+  arrives mid-fight doesn't bind it (dropped, as above). Both play weaker than printed.
+- **Saves.** `StateRecords` `pending`: `[{actor, condition, of?, rounds?, repeats?}]`, absent when empty;
+  `EventRecords` `conditionPending`: `{actor, pending: {condition, of?, rounds?, repeats?}}` (the actor is written
+  once); `EffectRecords` `storyCondition`: `{condition, of?, who, save?, rounds?, repeats?}`. A repeated save is
+  written by one helper (`PendingRecords.kt`), shared with `ActiveEffectRecords`. Malformed data (a fear without its
+  source, a condition other than a fear or a charm with one, rounds 0, a source no stat block names) is refused through
+  the existing Malformed path: `PendingCondition` and `StoryCondition` both require a source exactly when
+  `Condition.sourced` (Frightened, Charmed). `repeats` reuses the active effect's repeated-save record, whose optional
+  `worse` is written by Sleep's afflictions, so it is kept; nothing writes it for a story condition. The golden save
+  `every-dnd-kind.json` gains three entries (one pending in the state, one effect, one event), following the approved
+  shape; `every-dnd-kind-as-first-saved.json` is unchanged.
+- **Tests.** `StoryConditionTest` (18), `StoryConditionReadTest` (6), `StoryConditionSavedTest` (3), and the save
+  goldens. Mutation (`<scratchpad>/impl376/`): 24 mutants and a control; the control
+  survived, all 24 killed (by `StoryConditionTest`, `StoryConditionReadTest`, `DndSavedAsJsonTest` and
+  `EveryKindSavedTest`). One first survived, a dead member reached at story time; the test for it was added and the
+  mutant rerun killed.
+- **Validator's fixes.** The pending source rule above; a failed save's roll told; a pending fear or poison gives no
+  Initiative Disadvantage; a fear of a creature that `arrives` later is dropped; a party-side creature is passed
+  over; two pendings are both kept; a pending on someone not in the run is refused. `Source`'s `KIND` holds `story:`,
+  as the design asks (equivalent today: `story:<condition>` is no content id either way). Tests now:
+  `StoryConditionTest` (24), `StoryConditionSavedTest` (5). Integration mutation (`<scratchpad>/int376/`): the
+  validator's 19 mutants, 3 more and a control; counts and the table are in the merge commit.
+- **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1719 files) on the merge with
+  main 703e42ce: exit 0, 12246 tests, 0 failed, 7 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass
+  unchanged: no seed moves, as no shipped adventure writes `dnd5.5e:condition`. `npm run test:books`: 580 passed,
+  0 failed. Check-pack over a `cp -c -R` copy of the books at e4673d53 (= origin/main): exit 0, 0 issues; no book
+  writes the effect yet (S4 is the books session's).
+
+## #310 D31c1: striking back at whoever damaged you
+
+From #310's design (issuecomment-7973325744, §3 D31c1 and §4's `damaged` row, Q9 to Q11). Rules:
+`sources/srd52/text/07-spells.txt` (Hellish Rebuke: a Reaction taken on taking damage from a creature the caster can
+see within 60 feet; that creature makes a Dexterity save, 2d10 Fire, half on a success, 1d10 more a slot level) and
+`01-playing-the-game.txt` (a Reaction takes place immediately after its trigger). Common practice: any damage from a
+creature triggers it, a save effect's included, not a miss; the target must be seen and within 60 feet
+([roll20](https://roll20.net/compendium/dnd5e/Hellish%20Rebuke),
+[dnd2024.wikidot](https://dnd2024.wikidot.com/spell:hellish-rebuke),
+[Black Citadel](https://blackcitadelrpg.com/spells/hellish-rebuke-5e/)).
+
+- **Before.** Hellish Rebuke was told (its `damaged` trigger not played) and never cast.
+- **Data.** `Spell.trigger: Spell.Trigger?` (`on: Hit | Damaged`, `seen`), set exactly when the casting time is a
+  Reaction, defaulting to `Hit` so Shield is unchanged. `CastFile`'s `REACTION_TRIGGER` reads `hitByAttack`, `damaged`
+  and `seen` (both `hitByAttack` and `damaged` told whole); every other trigger key stays told. `srd52`'s Hellish
+  Rebuke gains `seen: true` beside its `damaged: true` (a key only, §6/Q10).
+- **Rule as built.** `ApplyHit`'s damage is followed first by `OfferReaction(Damaged(bearer, source, amount))` where
+  the bearer knows a `Damaged` spell (`strikeBackOffer`). Run once the damage has landed, `reactionOffered` looks
+  again (`strikeBackFor`): not down or Incapacitated, the Reaction unspent, not barred from spells, on its own turn no
+  slot spent yet this turn, the lowest slot left, the attacker seen where `seen`, and within the spell's reach on the
+  side it strikes. The player is asked `Decision("dnd5.5e:reaction:player:damaged", "You take <n> damage. Use your
+  Reaction?")`; a companion or monster takes it at once (`React` inline). `React` spends the Reaction, then casts the
+  spell at the source alone (`struckBack`); `LetPass` does nothing.
+- **Seam.** `Trigger.Damaged(bearer, source, amount)`, `DndFrame.OfferReaction(trigger)`.
+- **Policy.** As D31a: `decidePolicy` takes the first offered, `isTactical` true.
+- **Saves (approved shapes, Q2).** `FrameRecords`: `offerReaction {trigger}`; trigger `damaged {bearer, source,
+  amount}`. `EveryFrame` gains `OfferReaction`, a `React` and a `LetPass` of `Damaged`; `EveryResume` a
+  `ReactionOffer` of `Damaged`; `every-dnd-kind.json` additions only; the first golden byte-identical.
+- **View (additions only).** `AskedWords.of(ReactionOffer)`: "Cast Hellish Rebuke at <creature> (level n slot)", "Let
+  it pass". The prompt frame is D31a's; no UI file changes, so no screenshot changes.
+- **Deviations.** `shortcut:` a `Damaged` spell resolved by a spell attack, or cast free through a feature, is not
+  offered (none ships). Only an attack's damage (`ApplyHit`, an Opportunity Attack's included) and a save spell's
+  (D31c2) offer it; other damage (a fall, a hazard, a feature's save) does not.
+- **Owed.** Retaliation, Storm's Thunder and a monster's Riposte (features and monster reactions whose effects do not
+  play yet) stay told; `within` and `struck` triggers stay told.
+- **Tests.** `StrikeBackTest` (20), `SpellTriggerReadTest` (7), `ReactionChoicesTest` (+1), `SpellCastTest`,
+  `StrikingBackToldTest`, `SpellCensusTest` (34 played / 15 told / 290), `ShippedSpellListsTest` (the warlock list
+  gains Hellish Rebuke), `EveryKindSavedTest`, `EveryKindSampledTest`, `DndSavedAsJsonTest`.
+- **Mutation** (`<scratchpad>/mut/run.py`, `m1`, `m2`): 28 mutants, each run alone after a control, kills counted by
+  failing result files. Round 1 killed 24. Of the 4 survivors, one was dead code (a strike back at itself, which the
+  spell's side already refuses) and was removed; the other three (barred from spells, the offer's place before a
+  mastery, letting it pass doing nothing at all) were killed in round 2 by new tests.
+- **Parity.** `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` passes unchanged.
+
+## #310 D31c2: striking back after a save spell's damage
+
+From #310's design (§3 D31c2, R1, R3). Rules as D31c1: the Reaction comes immediately after its trigger, so a
+creature caught in an area strikes back right after its own damage, before the next creature saves.
+
+- **Before.** A save spell's targets saved in one loop (the area's in the state the one before left, a single-target
+  spell's all in the state the cast began in, R3), every follow-up after the last.
+- **Rule as built.** `savedInTurn(caster, spell, rolled, targets, …, updated, released)`: the damage rolled once, each
+  target saves in turn; after each, `strikeBackOffer(target, caster, damage)`. With none, everything is one step as
+  before (same events, same dice order). With one, the step stops there: next is the offer, then
+  `SavesAgainst(caster, spell, rolled, targets left, released)`, which goes on in the state the Reaction left; what
+  the failures released (a flight) comes after the last target. Both `Casting` loops use it.
+- **Saves.** `savesAgainst {caster, spell, rolled {<type>: n}, targets[], released[]}`, each released step a record
+  of its own fields plus `is: <kind>`. `EveryFrame` gains one (two damage types, a flight and `checkCombatEnd`
+  released); additions only. **Needs owner approval** (a new record shape since Q2).
+- **Deviations.** Once a target has struck back, the targets after it save in the state the Reaction left. R3: a
+  single-target spell's several targets now each save in the state the one before left, as an area's do; no spell
+  gives such a spell several targets yet (the mutant that kept the old path survived the whole module), so no seed
+  moves.
+- **Owed.** Monsters have no save actions in the engine yet (their actions are attacks), so §3's "monster save
+  actions" has nothing to convert. The feature save loop (`FeatureUse`, a breath-like feature's save) is not cut.
+- **Tests.** `SavesStruckBackTest` (9: the cut and what is left; a flight released before the cut carried in it; the
+  flights after the offer when the last target strikes back; the targets left in order; the last target leaving no
+  saves after it; the rival's rebuke right after its own push and before the goblin saves, in the dice order, with
+  the goblin's half cover; no one to strike back is one step; the frame left saves in the state it is run in; what
+  was released comes last). The Thunderwave and Dissonant Whispers tests are unchanged.
+- **Mutation** (`m1`, `m2`, `m4`, `m5`): 28 mutants, each run alone after a control. One did not compile and was
+  written again (killed). Round 1 killed 23. Of the survivors, a single-target spell's own starting state survived
+  the whole `dnd` module and was removed (R3 above); the released steps lost at the cut, lost when the last target
+  strikes back, and the targets left out of order were killed by new tests.
+- **Parity.** No seed moved.
+
+## #310 D31a2: making a foe roll again (Second Chance)
+
+From #310's design (§3 D31a2, Q9, Q10). Rules: a Reaction takes place immediately after its trigger
+(`sources/srd52/text/01-playing-the-game.txt`). Second Chance is books-only (`xanathars-guide:feature/feat-second-chance`):
+when a creature its bearer can see hits it with an attack roll, the bearer's Reaction makes that creature roll again,
+once until a rest or rolling Initiative. Common practice: a flat roll again (no Advantage or Disadvantage added), the
+new roll standing even if better for the attacker, a crit rolled again included
+([Black Citadel](https://blackcitadelrpg.com/second-chance-feat-5e/),
+[Sage Gamers](https://sagegamers.com/5e-second-chance-feat/),
+[Assorted Meeples](https://assortedmeeples.com/5e-second-chance-racial-feat-guide)).
+
+- **Before.** A feature activation on a Reaction or on a foe's roll was told (`trigger`, `cost.0`, `resolution`), and
+  the `reroll` effect kind was told.
+- **Data.** `ActivationFile` reads an activation whose trigger is `rolled {rolls: [attack], by: foe, when: hit}` (with
+  `seen` or not, nothing else), costing `[reaction, {resource: <pool>}]` and resolving to `[{kind: reroll}]`, as
+  `UsedFeature.RollsAgain(pool, seen)`, a trigger with no `seen` needing sight since the validation fixes (below);
+  `FeatureFile` makes it `Passive.RollAgain(spends, seen)`. Any other cost is
+  told at `cost` (or at its own part), any other resolution at `resolution`; `reroll` with `advantage` or `straight`
+  true, or `tempHp`, is told at that key.
+- **Rule as built.** `attackRolled`'s hit offers, after any Shield (`wardFor`), `rollAgainFor`: a foe's hit, not a
+  Critical Hit, the Reaction unspent, not Incapacitated, a use of the pool left, the attacker seen where `seen`. The
+  player is asked with D31a's hit prompt, the options in that order; anyone else takes the first offered at once
+  (`React` inline, so a companion knowing Shield wards first). `React` spends the Reaction and one use, then the
+  attacker rolls again at the same target with the same action, slot, leap and damage type (`rolledAgain`); the
+  second hit is not offered again (the Reaction is spent).
+- **Seam.** `Reaction.Feature(feature)`, key `feature:<id>`.
+- **Policy.** As D31a: `decidePolicy` takes the first offered, `isTactical` true.
+- **Saves.** `FrameRecords`' reaction `feature {feature}`. `EveryFrame` gains a `React` of it, `EveryResume` a
+  `ReactionOffer` holding Shield and it; `every-dnd-kind.json` +75 lines, additions only. **Needs owner approval** (a
+  new record shape since Q2, though it follows `cast`'s).
+- **View (additions only).** `AskedWords`: "Use <feature>: <attacker> rolls again" (approved), beside Shield's and
+  "Take the hit".
+- **Deviations** (each weaker than print, `shortcut:` in `rollAgainFor`). Not offered on a Critical Hit (the design's
+  "ask only when it can matter"; print allows it); not on a roll that spent something (an Advantage used up, a
+  hiding given away), which rolled again would lose; not on an Opportunity Attack, whose hit frame does not carry
+  the opportunity's fields. The pool recharges only as its data says (rests); rolling Initiative does not refill it.
+- **Owed.** A feature reaction to damage (`Trigger.Damaged`) is refused if ever offered (none reads so). Flash of
+  Genius is D31e's.
+- **Tests.** `RollAgainTest` (17: asked; offered after Shield; spends and rolls again; a 4 the second time deals
+  nothing; a crit, no use left, unseen, a spent roll, an Opportunity Attack, an ally's hit, Reaction spent,
+  Incapacitated each not offered; a hidden goblin's hit; a trigger with no `seen`; a companion at once, warding first when
+  it knows Shield; the policy and the tactics), `FeatureRollAgainTest` (10), `ReactionChoicesTest` (+1), `EveryKindSampledTest`, `EveryKindSavedTest`,
+  `DndSavedAsJsonTest`.
+- **Mutation** (`m6`): 30 mutants, each run alone after a control. Round 1 killed 25. One survivor is equivalent (the
+  attacker rolling again at the reactor rather than the hit's target: only the target is ever offered). The other four
+  (the spent roll not passed from the hit, a companion taking the last offered, a cost with no Reaction, a trigger on
+  a foe's other roll) were killed in round 2 by new tests.
+- **Parity.** No seed moved (nothing shipped has the feature).
+
+## #310 L2: Lucky on the player's saves and checks
+
+From #310's design (§3 L2, §4's luck row, §5, Q11, Q12: asked before each eligible roll). Lucky is not in SRD 5.2.1
+(books-only, `phb:feature/feat-lucky`): Luck Points at the Proficiency Bonus, regained on a Long Rest, each spent for
+Advantage on the bearer's own D20 Test. Decided before the roll (D13, the weaker reading). Common practice: a Death
+Saving Throw is a saving throw and so a D20 Test, and Lucky is spent on it while dying
+([dnddiceroller.org](https://dnddiceroller.org/feats/lucky),
+[Black Citadel](https://blackcitadelrpg.com/lucky-feat-5e/),
+[Arcane Eye](https://arcaneeye.com/dnd-feat-guides/lucky-5e/)).
+
+- **Before.** Lucky's activations were told; no roll was ever asked about.
+- **Data.** `ActivationFile` reads `{cost: [{resource: <pool>}], trigger: {rolled: {rolls: [...], by: self}, before:
+  true}, targeting: {self: true}, resolution: {kind: automatic, effects: []}}` as `UsedFeature.Lucky(pool, tests)`;
+  `FeatureFile` makes it `Passive.Lucky(spends, tests)`, `tests` of `Save` and `Check`. An `attack` among the rolls is
+  told at `trigger` (`attack`, L1's) and the save and check part still plays; any other cost, reach or effect is told
+  at its key; any other trigger goes the usual way (told). The `attacked: true` activation stays told (L1).
+- **Rule as built.** `DndFrame.Lucked` (`luck: Luck?`, null until asked; `lucked(luck)`) is a step that rolls a D20
+  Test a point may go on: `ConcentrationSave`, `SavesAgainst` (D31c2's per-target save, the mark for its first
+  target) and `TakeAction` (a Death Saving Throw and the check to escape a grapple or break free). Before the roll,
+  `beforeTheRoll`: where the bearer has a point for that test and the roll matters (no Advantage of its own already,
+  made at all, the bearer not Incapacitated but on a Death Saving Throw), the player is asked
+  `Decision("dnd5.5e:luck:player:save|check", "Spend a Luck Point for Advantage on this saving throw|ability check? <k>
+  left.")`, options `luck` "Spend a Luck Point" and `decline` "Roll as it is"; a companion spends one at once on a save
+  and never on a check; a monster has none. Answering runs the same step with the mark (`LuckOffer.answered`); a
+  `TakeAction` asks before anything is paid. Spending is `ResourceSpent(<pool>, 1)` before the roll, which then has
+  Advantage. An unasked roll draws the same dice in the same order as before.
+- **Seam.** `LuckOffer(bearer, test, roll, left)` (a `DndResume`), `Luck { Spent, Declined }`,
+  `Passive.Lucky`. `rollSave`'s Advantage of its own is `savesWithAdvantage`, its roll-less failure `failsUnrolled`;
+  `rollCheck`'s is `checksWithAdvantage`; `usesLeft` beside `hasUseLeft`; `escapeSkill`.
+- **Policy.** `decidePolicy` and `tactical`: spend on a save, never on a check; the random bot draws.
+- **Saves.** Resume `luckOffer {bearer, test, roll, left}`, `roll` a nested step (`is: <kind>`); `takeAction`,
+  `concentrationSave` and `savesAgainst` gain an optional `luck` (`Spent`/`Declined`), left out when null, so the
+  first golden is byte-identical. `EveryFrame` gains each marked, `EveryResume` three offers; `every-dnd-kind.json`
+  +137 lines, additions only. **Needs owner approval** beside Q11: `test` on the resume, and `luck` on `takeAction` and
+  `savesAgainst` (the design named `attackRoll`, `reroll`, `concentrationSave`, `missedAttack`).
+- **View (additions only).** `Choices` lists a `LuckOffer`'s options in one plain list under the rules' own words;
+  `Cards`, `Stalls` and `Creations` add it to their no-card, no-stall, no-creation branches.
+- **Deviations.** A dying creature is asked though Unconscious (the design's "not Incapacitated" would forbid the Death
+  Saving Throws it lists). `shortcut:` only these rolls are asked: a spell's save that deals no damage, a weapon
+  mastery's save, a grappled or shoved creature's save, disease, poison and exposure saves, scene damage saves, and
+  every other check (hiding, searching, studying, a scene's checks) are rolled as they are, weaker than print.
+- **Owed.** L1 (Lucky on attack rolls, and Disadvantage on an attack against the bearer), blocked on #359. The other
+  saves and checks above, with a census.
+- **Tests.** `LuckySavesTest` (17), `LuckyChecksTest` (9), `FeatureLuckyTest` (9), `LuckChoicesTest` (1),
+  `EveryKindSampledTest`, `EveryKindSavedTest`, `DndSavedAsJsonTest`.
+- **Mutation** (`m7`, `m8`): 40 mutants, each run alone after a control. Round 1 killed 33 of the first 38. Two
+  survivors were equivalent and their code was removed: uses left never going below none (only shown with one left),
+  and a Luck Point's cost refusing a part of the turn (no cost part holds both). The other three (a concentration save
+  asked though it has Advantage already or its bearer is Incapacitated, the first target's choice carried to the next,
+  a trigger not written `before`) were killed in round 2 by new tests, as were the two on breaking free added then.
+- **Parity.** No seed moved (nothing shipped has Lucky).
+
+## #310 validation fixes: reactions and luck checked when they play
+
+The validator's FIX on #375. A save is read before its state is known, so a step it holds may not fit the fight it is
+played in. Each case below now plays as weaker than it was written, never stronger, and never throws.
+
+- **The reactor is the one the trigger names.** A `React` at a hit plays only by the creature hit, and one at damage
+  only by the creature damaged. Otherwise the hit or the damage is let pass. Before this, an ally's Shield could turn a
+  hit on the player, and an undamaged ally could cast Hellish Rebuke.
+- **Damage is dealt.** A strike back is offered (`reactionOffered`) and cast (`reacted`) only for damage of 1 or more.
+  The frame reader refuses a `damaged` trigger whose `amount` is under 1, and a `savesAgainst` whose `rolled` holds a
+  negative amount, as `Malformed`.
+- **A Luck Point spent needs a point left.** `spendsLuck`: a step marked `Luck.Spent` spends a point and rolls with
+  Advantage only where its creature has a point left for that test. Otherwise it plays as `Declined`: one d20, nothing
+  spent. This covers a point chosen after the last was spent, a creature without Lucky (a goblin as a save spell's
+  first target), and a `LuckOffer` answered with Spend once no point is left. `luckSpent` no longer throws.
+- **Second Chance needs sight unless it says not.** A `rolled ... when: hit` trigger with no `seen` key reads as
+  needing sight, the weaker reading, until the books write the key; `seen: false` still lets an unseen foe be made to
+  roll again.
+- **Saves that no longer fit are let pass.** `savedInTurn`: a caster not in the fight, a spell it does not know, one
+  that makes no save, or one that deals no damage on a failed save makes no target save, and what an earlier failure
+  released still happens. A target not in the fight makes no save of its own, and the next one saves.
+- **Tests.** `ReactionTakenCheckedTest` (a row: Shield by an ally the hit is not on), `StrikeBackCheckedTest` (3),
+  `LuckLetPassTest` (4), `LuckyChecksTest` (+2: escaping and breaking free), `SavesAgainstLetPassTest` (5),
+  `FeatureRollAgainTest` (11, one changed, one new), `DamagedReactionSaveTest` (4).
+- **Mutation** (`m10`): 19 mutants, at least one for each fix, each run alone after a control. Round 1 killed all 17
+  planted. Two more, the check to escape and the check to break free going back to the bare mark, survived and were
+  killed by `LuckyChecksTest`'s two new tests.
+- **Merged with #357 slice B (thrown weapons).** #357 throws an attack's thrown weapon after the hit or the miss is
+  dealt, and kept the unasked Shield inline. Here a hit with a Reaction offered or taken throws it where the hit or the
+  miss is dealt: `letPass` deals the hit and then throws, and a ward cast deals the miss's follow-ups and then throws.
+  A roll again throws nothing at once, because the attack rolled again throws it. Tests: `ReactionTakenCheckedTest` +4
+  (a ward cast, then the throw; a let pass, then the throw; a foe's unasked ward through the attack roll throwing once;
+  the player's offer running nothing before the answer) and `RollAgainTest` +1 (no throw at the roll again). Mutation
+  (`m11`): 6 mutants (a throw dropped at the let pass, the ward or an unasked hit; a second throw at the inline ward, at
+  the offer or at the roll again), all killed after a control.
+
+## #385 An encounter keeps its monsters across a retreat; a Long Rest freshens the survivors
+
+Owner decision (2026-12-23, option a): the party that runs from a fight finds its monsters as it left them when it
+comes back, until a Long Rest. The new saved per-encounter record is owner-approved. SRD 5.2 sets no rule for a fight
+met again; it says an X/Day use comes back only with a Long Rest and a Recharge use also with a Short or Long Rest
+(Limited Usage). Common table practice leaves it to the DM: some heal monsters as resting characters would, some by
+how long the party was away, some let a monster that fled come back healed
+([EN World](https://www.enworld.org/threads/the-monsters-recover-hp-with-long-or-short-rest.391857/),
+[EN World](https://www.enworld.org/threads/monster-healing.474953/),
+[Dragonsfoot](https://www.dragonsfoot.org/forums/viewtopic.php?t=86561)). The owner's choice is the strict end of
+that range: nothing comes back before a Long Rest, so nothing plays stronger than printed.
+
+- **Before.** On a Flee with no `onFlee` the story goes back to the scene the fight began in, and the fight could be
+  started again with every monster fresh: the party could wear an encounter down a retreat at a time, but each
+  return met it whole, and a monster's X/Day uses came back with it.
+- **Rule.** A fight that ends as `Flee` (the party's escape, or a stand-off it withdraws from) logs `Retreated(encounter,
+  retreat)` after `CombatEnded`. The `Retreat` holds each monster still alive (`standing`, by actor id) as a `Foe`:
+  its Hit Points, kept to the maximum it has once the effects that end with the fight are gone; its Temporary Hit
+  Points; everything it has spent (`Actor.Spent`: X/Day pools and Recharge pools alike); the effects on it that
+  outlast the fight (the party's own rule, `outlasts`: lingering for hours when a creature of the other side left
+  it, or until cured); and its Exhaustion. It also holds the monsters still to arrive (`toArrive`). Any other monster
+  the encounter fields is gone and is not fielded again. `DndState.retreats` keeps one per encounter id.
+- **Kept and not kept.** Turn marks, budgets, Concentration, positions and every effect with an end within the fight
+  are not kept. A Recharge use stays spent until its first recharge roll of the fight met again, though print would
+  also give it back on a Short Rest the monster took: weaker than printed, never stronger.
+- **Monsters that left the fight.** A monster that fled or surrendered (`LeftFight`) is out of the run, as that event
+  already says, so it is gone like the dead and is not fielded again. Print says nothing of it and the encounter's
+  `flees`/`surrenders` say only when it gives up; this plays weaker than a DM who brings it back.
+- **The fight met again.** `startFight` builds each line's creature as before, then: with no retreat, fresh; one
+  still to arrive, fresh; one standing, as the record left it (`asRetreatLeftIt`); any other, not fielded. A line's
+  `endsFight` counts its gone creatures as fallen already (`falls - gone`, at least 1; as many gone as win the fight
+  would have won it before the party ran). A `Falls` break (`flees`/`surrenders`) counts the creatures of each stat
+  block gone as fallen too (`lessGone`): one with as many gone as it waits on is met already (kept as `AtHp` at the
+  largest whole number, met by any monster standing), so goblins whose chief was slain before the retreat surrender as
+  the fight is met again; the rest wait on that many fewer. One break on several stat blocks with different numbers
+  gone waits on the fewest more on each (`shortcut:`, weaker than printed, as a break keeps one count). A kept monster's
+  Hit Points are kept to the maximum it has as fielded (`asLeft`), so a record never fields one above its stat block.
+  Fewer fielded take the first start squares of the map, as a smaller encounter does.
+- **Arrivals (#356).** Each creature keeps its line, so one that arrives still arrives on its trigger: one still to
+  arrive comes fresh, one that had arrived and still stood comes in again as the party left it (`Arriving.kt` reads
+  the record), and one that died after arriving is gone. A kept monster already Bloodied lets a Bloodied arrival in
+  at the fight's first check, as print says. Run from again before it came back in, a hurt arrival keeps its
+  `standing` entry from the record before, so it stays hurt into the third fight; only arrivals with no entry are
+  `toArrive`.
+- **Clearing.** `CombatEnded` drops the record of its encounter, so a fight that ends any other way (won, lost with
+  `defeatContinues`, every foe surrendering or fleeing) leaves none; a retreat writes a new one right after. A Long Rest
+  (`RestFinished(Long)`) keeps every record but moves each `standing` monster into `toArrive`, so it is fielded fresh
+  (full Hit Points, no Temporary Hit Points, nothing spent, no effects or Exhaustion) and the gone stay gone, as the
+  slain stay slain at the table (coordinator's call on the validator's question, 2026-12-24; fresh dead would play
+  stronger than printed). `toArrive` thus means "fielded fresh": still to arrive, or rested since. A record with no
+  one left fields no monster, and the fight is won at its first check with its loot found once. A Short Rest and `TimePassed` keep them, running down what lingers for
+  hours on the kept monsters as on the party.
+- **Saves (owner-approved shape).** The state writes `retreats` only when there is one: an object keyed by encounter
+  id, each `{standing: {<actor id>: {hp, tempHp, spent, effects, exhaustion}}, toArrive: [<actor id>]}`. The event is
+  `retreated` with `encounter` and the same `retreat` object. The reader refuses, as `Malformed` only: a standing
+  monster on 0 Hit Points, on negative Temporary Hit Points or at the deadly level of Exhaustion (at that monster),
+  a monster both standing and still to arrive, and one listed twice as still to arrive (at the retreat).
+  every-dnd-kind.json gains one sample, the `retreated` event (additions only); the first golden is unchanged.
+- **Kernel and story.** Unchanged: everything lives in the dnd plugin, its save records and four silent cases in
+  dnd-view's exhaustive `when`s over events (the new event is told nowhere).
+- **Tests.** `RetreatTest` (met again with the same Hit Points, Temporary Hit Points, use spent and Exhaustion; the
+  lingering curse kept and Prone dropped; the slain and the fled not fielded; a raised maximum lost; a Long Rest
+  meets the survivor fresh and keeps the slain gone; a record with no one left won at once with its loot once; a
+  500-HP record fielded at 10; a lost fight with `defeatContinues` keeping no record; a win and a retreat touching only
+  their own encounter's record among two; a Short Rest running a curse down by its hour; equality over `retreats`;
+  a Short Rest gives nothing back; hours run the curse down; a second retreat keeps the slain gone; a win forgets the
+  record). `RetreatArrivalTest` also: a hurt chief run from twice arriving hurt the third time; an arrival read from
+  its own encounter's record, not another's; a goblin slain before the retreat counting to `Falls(goblin-warrior, 2)`;
+  the chief slain before the retreat leaving the goblins surrendering; after a Long Rest the hurt chief and the one
+  still to arrive both arriving fresh. dnd-files `RetreatSavedTest` also reads the event back with its own encounter. `RetreatArrivalTest` (one still to arrive kept to arrive, arriving fresh; one that arrived
+  hurt arriving again hurt; one slain after arriving not arriving; the line's ending counting the gone). dnd-files
+  `RetreatSavedTest` (round trip, no field when empty, the malformed refusals); the golden's new sample in
+  `DndSavedAsJsonTest`, `EveryKindSavedTest`, `EveryKindSampledTest`.
+- **Mutation pass.** 21 defects plus a control (clean): the retreat not written on a flee; Hit Points not kept to the
+  maximum; Temporary Hit Points, spent uses or Exhaustion lost; every effect kept; the dead kept; those still to arrive
+  lost; a Long Rest keeping the records; a Short Rest clearing them; time not running a kept curse down; a fight's end
+  keeping its record; the still-to-arrive ignored at the start; the record ignored; a line's falls not lowered by the
+  gone; an arrival fielded fresh; a foe on 0 Hit Points, a foe both standing and to arrive, and one to arrive listed
+  twice each read; retreats always written; retreats not read. All 21 killed (`RetreatTest`, `RetreatArrivalTest`,
+  `RetreatSavedTest`, `DndSavedAsJsonTest`); three survived a first round (the flee mutant did not compile, the
+  still-to-arrive lost through a real flee, and a line of three with one gone) and were killed once
+  `RetreatArrivalTest` gained a flee in round 1 before the chief arrives and a three-goblin line.
+  The validator's pass left 7 survivors (a lost Defeat writing a record, a fight's end or a retreat touching every
+  record, a Short Rest running nothing down, an arrival read from another encounter, the event reader's encounter
+  id, equality without `retreats`). The fix pass re-ran them with 11 more for its own fixes (gone ignored by breaks,
+  an all-gone break not met, the count not lowered, the gone not counted; a hurt arrival fresh again or dropped on a
+  second retreat; no cap at fielding; a Long Rest dropping the records, keeping the hurt, dropping `toArrive` or the
+  standing) and a control (clean): all 18 killed.
+- **Tests changed.** Every flee now logs the retreat after `CombatEnded`: `FleeTest`, `OpportunityAttackPlayedTest`,
+  `MaximumFallenTest` and `StandOffTest` (where the slain goblin of the stand-off is left out of the record) expect it,
+  through `FightFixture`'s `leavingUntouched`.
+- **Seeds.** SmartPlayParityTest and DndBlackBoxPartsTest pass unchanged: none of their pinned runs meets a fight again
+  after running from it.
+- **Checks.** On the merge with main 88b1b40f: full `check --rerun-tasks --continue` 12414 tests, 0 failed (fresh
+  result files only); `checkPack` over a `cp -c -R` books copy at cae28468 0 issues, 18646 not played; `test:books`
+  580 passed, 0 failed.
+- **Checks, the findings fixed.** On the merge with main 9b20acb0: full `check --rerun-tasks --continue` 12863 tests,
+  0 failed, 7 skipped (fresh result files only), SmartPlayParityTest and DndBlackBoxPartsTest unchanged; `test:books`
+  580 passed, 0 failed. Merged again onto main d0d4e42d (#310 reactions): `check --continue` reran 9088 tests in the
+  changed modules, 0 failed; `checkPack` over a `cp -c -R` books copy at ec87e384 0 issues, 19024 not played.
 
 ## Tools
 

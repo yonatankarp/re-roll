@@ -33,7 +33,7 @@ private fun tired(levels: Int) = Occurrence.Own(DndEvent.ExhaustionChanged(PLAYE
 
 private fun DndState.fought(vararg faces: Int): Pair<List<Occurrence<DndEvent>>, List<Int>> {
     val dice = ScriptedDice(faces.toList())
-    return diseasesAfterLongRest(PLAYER, RULEBOOK_WITH_DISEASES, dice) to dice.left
+    return diseasesAfterLongRest(PLAYER, true, RULEBOOK_WITH_DISEASES, dice) to dice.left
 }
 
 class DiseaseFightTest {
