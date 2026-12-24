@@ -58,13 +58,41 @@ class ObjectWordsTest {
     @Test
     fun `the small print of an attack on an object tells its armor class and how broken it looks, then the weapon`() {
         // Given
-        val expected = "AC 15, bloodied"
+        val expected = "AC 15, badly hurt"
 
         // When
-        val actual = drawn(TurnChoice.Smash(WITH_THE_LONGSWORD, THE_CART.id), state = theRoadsideWithTheCart(9))
-            .single().choices.single().detail?.substringBefore("\n\n")
+        val actual = smallPrintAt(9)
 
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an object with more than half its hit points left looks hurt, not wounded`() {
+        // Given
+        val expected = "AC 15, hurt"
+
+        // When
+        val actual = smallPrintAt(10)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an object not yet struck looks unhurt`() {
+        // Given
+        val expected = "AC 15, unhurt"
+
+        // When
+        val actual = smallPrintAt(18)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** The first paragraph of the small print of attacking the cart left at [hp] Hit Points. */
+    private fun smallPrintAt(hp: Int): String? =
+        drawn(TurnChoice.Smash(WITH_THE_LONGSWORD, THE_CART.id), state = theRoadsideWithTheCart(hp))
+            .single().choices.single().detail?.substringBefore("\n\n")
 }
