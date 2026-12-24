@@ -8,9 +8,9 @@ import com.yonatankarp.reroll.importer.value.Value
 
 /**
  * D&D's spells cut from a book's spell text ([splitSpells]) and drafted: each takes its name, level, school, classes,
- * casting time, range, components, duration and text from the book, and its mechanics from a reviewed spell of the
- * rules with the same text, from mechanics written by hand, or from an encoding in the model's format, which never
- * claims to play the spell in full.
+ * casting time, range, components, duration and text from the book, and its mechanics from mechanics written by hand,
+ * from a reviewed spell of the rules with the same text (all of them, and its classes where the book prints none), or
+ * from an encoding in the model's format, which never claims to play the spell in full.
  */
 object SpellImportKind : ImportKind<SpellSource> {
     override val idPrefix = "spell"
@@ -31,8 +31,14 @@ object SpellImportKind : ImportKind<SpellSource> {
     override fun build(source: SpellSource, draft: Value?, reference: Value?, plugin: String, knownIds: List<String>): Built {
         val facts = checkNotNull(source.facts) { "${source.name} has no parsed facts" }
         val notes = mutableListOf<String>()
-        val classes = facts.classNames.mapNotNull { name ->
-            knownIds.find { it.endsWith(":class/${slugOf(name)}") } ?: null.also { notes += "unknown class dropped: $name" }
+        val reviewed = reference as? Value.Mapping
+        // Older books print an empty class list; the reviewed spell with the same text names its classes.
+        val classes = if (facts.classNames.isEmpty() && reviewed != null) {
+            reviewed.itemsAt("classes").mapNotNull { (it as? Value.Text)?.text }
+        } else {
+            facts.classNames.mapNotNull { name ->
+                knownIds.find { it.endsWith(":class/${slugOf(name)}") } ?: null.also { notes += "unknown class dropped: $name" }
+            }
         }
         val head = factsEntry(source.slug, facts, plugin, classes)
 
@@ -40,6 +46,13 @@ object SpellImportKind : ImportKind<SpellSource> {
         if (hand != null) {
             notes += "mechanics written by hand"
             return Built(Value.Mapping(head + hand.entries), notes)
+        }
+
+        // A reviewed spell with the same text is the record: all its mechanics are copied, whatever an encoding says.
+        val copied = MECHANICS.mapNotNull { name -> reviewed?.get(name)?.takeIf(::lent)?.let { name to it } }
+        if (copied.isNotEmpty()) {
+            notes += "mechanics reused from ${reviewed?.textAt("id")}"
+            return Built(Value.Mapping(head + copied), notes, reused = true)
         }
 
         val encoded = (draft as? Value.Mapping)?.mapAt("encoding")
@@ -50,15 +63,9 @@ object SpellImportKind : ImportKind<SpellSource> {
         // No trigger answers a spell cast after hitting, so it could otherwise be cast without the hit.
         val afterHit = casting.contains("after hitting")
 
-        val reviewed = reference as? Value.Mapping
-        val reused = reviewed?.takeIf { it.isSet("activation") }
         var activation: Value? = null
         var automation: Value = Value.Text("text")
-        if (reused != null) {
-            activation = reused["activation"]
-            automation = reused["automation"] ?: automation
-            notes += "mechanics reused from ${reused.textAt("id")}"
-        } else if (encoded != null && cost != null && !afterHit && (!isReaction || casting.contains("hit by an attack") || reactsToDamage)) {
+        if (encoded != null && cost != null && !afterHit && (!isReaction || casting.contains("hit by an attack") || reactsToDamage)) {
             val trigger = (if (reactsToDamage) "damaged" else "hitByAttack").takeIf { isReaction }
             activation = Value.Mapping(
                 listOfNotNull(
@@ -74,17 +81,13 @@ object SpellImportKind : ImportKind<SpellSource> {
             notes += "mechanics dropped: casting time isn't supported yet"
         }
 
-        // Scaling comes with the mechanics it scales, from the reviewed spell or else from the encoding.
-        val scaling = reused ?: encoded?.takeIf { activation != null }
-        val upcast = scaling?.get("upcast").orElse(reviewed?.get("upcast"))
-        val cantrip = scaling?.get("cantrip").orElse(reviewed?.get("cantrip"))
-        val lent = listOf("lasting", "granted", "rolled").mapNotNull { name -> reviewed?.takeIf { it.isSet(name) }?.let { name to checkNotNull(it[name]) } }
+        // Scaling comes with the mechanics it scales.
+        val scaling = encoded?.takeIf { activation != null }
         val entry = head + listOfNotNull(
             "automation" to automation,
             activation?.let { "activation" to it },
-        ) + lent + listOfNotNull(
-            upcast?.takeIf(::truthy)?.let { "upcast" to it },
-            cantrip?.takeIf(::truthy)?.let { "cantrip" to it },
+            scaling?.get("upcast")?.takeIf(::truthy)?.let { "upcast" to it },
+            scaling?.get("cantrip")?.takeIf(::truthy)?.let { "cantrip" to it },
         )
         return Built(Value.Mapping(entry), notes)
     }
@@ -126,8 +129,9 @@ private fun costOf(facts: SpellFacts): Value? {
 private fun spellAttack(resolution: Value): Value =
     if (resolution.kind == "attack" && resolution is Value.Mapping) resolution.with("attack" to Value.Mapping(listOf("type" to Value.Text("spell")))) else resolution
 
-// This value, or [other] where this is missing or null.
-private fun Value?.orElse(other: Value?): Value? = if (this == null || this == Value.Null) other else this
+// Whether a reviewed spell's mechanic says something to copy: set, and no empty list or map the reader filled in.
+private fun lent(value: Value): Boolean = truthy(value) && (value as? Value.Sequence)?.items?.isEmpty() != true &&
+    (value as? Value.Mapping)?.entries?.isEmpty() != true
 
 /** A text's words in lower case, everything else one space, to compare two texts' words. */
 internal fun words(text: String): String = notWord.replace(text.lowercase(), " ").trimmed()
