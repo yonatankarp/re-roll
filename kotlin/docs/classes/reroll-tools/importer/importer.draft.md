@@ -9,6 +9,7 @@ classDiagram
     class `Built` {
         +entry: Value
         +notes: List#lt;String#gt;
+        +reused: Boolean
     }
     class `Checked` {
         <<sealed interface>>

@@ -89,7 +89,9 @@ private fun Actor.known(action: KnownAction.Id, rulebook: Rulebook): KnownAction
  * each level of Exhaustion; it hits at the target's Armor Class with its cover added. A natural 1 misses, and a d20 the
  * attacker lands Critical Hits on (a natural 20 for most) hits as one; so does any hit from within 5 feet on a target that is
  * Paralyzed or Unconscious. An attack that can't crit lands none. An attack rolled [again] (a Heroic Inspiration
- * reroll) rerolls one d20 only, the lower beside the higher it kept, and adds what its effects' dice added before.
+ * reroll) rerolls one d20 only, the lower beside the higher it kept, and adds what its effects' dice added before. A
+ * Luck Point spent on it ([luck]) adds Advantage, or Disadvantage where its target spent it ([Luck.Imposed]), to what
+ * the rules give.
  */
 internal fun DndState.attackRoll(
     attacker: ActorId,
@@ -98,13 +100,14 @@ internal fun DndState.attackRoll(
     rulebook: Rulebook,
     dice: Dice,
     again: D20Test.Again? = null,
+    luck: Luck? = null,
 ): AttackRolled {
-    val attacking = actors.getValue(attacker)
-    val aimed = actors.getValue(target)
-    val known = attacking.known(action, rulebook)
-    val attack = known.attack
-    val roll = EdgeRule.Roll(this, attacking, aimed, known, rulebook)
-    val edge = EdgeRule.exact(roll)
+    val aimedAt = attackAimed(attacker, action, target, rulebook)
+    val attacking = aimedAt.attacking
+    val aimed = aimedAt.target
+    val attack = aimedAt.known.attack
+    val roll = aimedAt.roll
+    val edge = EdgeRule.exact(roll, luck.edge)
     val made = attacking.rollD20Test(edge, attacking.attackBonus(attack), RollBonus.Roll.AttackRolls, dice, again)
     val (natural, total) = made
     val armorClass = aimed.armorClass(rulebook) + coverAgainst(attacking, aimed).acBonus
@@ -121,6 +124,30 @@ internal fun DndState.attackRoll(
         DndEvent.RollReported(attacker, natural, total, against), aimed.id, edge, spent,
         D20Test.Again(made.kept, made.added),
     )
+}
+
+/** The edge a Luck Point spent on an attack roll adds: Advantage for the attacker's own, Disadvantage for its target's. */
+private val Luck?.edge: Edge get() = when (this) {
+    Luck.Spent -> Edge.Advantage
+    Luck.Imposed -> Edge.Disadvantage
+    Luck.Declined, null -> Edge.None
+}
+
+/**
+ * [frame]'s attack roll as it would be made now ([attackRoll]), before any die is drawn, at whoever it goes to
+ * ([aimOf]), or null when it goes to no one yet: not made, lost, or waiting on the player's choice of a new target.
+ */
+internal fun DndState.attackAimed(frame: DndFrame.AttackRoll, rulebook: Rulebook): AttackAimed? {
+    val aim = aimOf(frame.attacker, frame.action, frame.target, rulebook, frame.leapt.isNotEmpty(), frame.opportunity, frame.provokedFrom)
+    return (aim as? AttackAim.At)?.let { attackAimed(frame.attacker, frame.action, it.target, rulebook) }
+}
+
+/** [attacker]'s attack roll with [action] at [target], the creature it goes to, and what holds for it, drawing nothing. */
+internal fun DndState.attackAimed(attacker: ActorId, action: KnownAction.Id, target: ActorId, rulebook: Rulebook): AttackAimed {
+    val attacking = actors.getValue(attacker)
+    val aimed = actors.getValue(target)
+    val known = attacking.known(action, rulebook)
+    return AttackAimed(attacking, known, aimed, EdgeRule.Roll(this, attacking, aimed, known, rulebook))
 }
 
 // shortcut: an Opportunity Attack at a mover moved since it provoked it (an earlier one's Push) is lost wherever the mover

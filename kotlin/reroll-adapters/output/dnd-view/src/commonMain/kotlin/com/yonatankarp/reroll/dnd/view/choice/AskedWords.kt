@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
+import com.yonatankarp.reroll.dnd.character.Pick
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.Direction
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.health.Wounds
@@ -17,11 +19,13 @@ import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.Offering
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.PrepareChoice
 import com.yonatankarp.reroll.dnd.system.Reaction
 import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.Picking
@@ -109,6 +113,22 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
         }
     }
 
+    /**
+     * Each spell of the book to prepare as a level's spell is worded; keeping the prepared spells, or replacing each by
+     * its name: "Replace Shield".
+     */
+    fun of(resume: PrepareChoice, options: List<Option>): Map<Option.Id, String> {
+        val learned = state.actors[resume.actor]?.build?.learnedSpells.orEmpty().associateBy { it.id.toString() }
+        return options.associate { option ->
+            option.id to when (resume.mode) {
+                PrepareChoice.Mode.Change ->
+                    PrepareChoice.replaced(option.id)?.let { "Replace ${names.nameOf(it.content)}" } ?: PrepareChoice.KEEP.label
+                PrepareChoice.Mode.Fill, is PrepareChoice.Mode.Replace ->
+                    learned[option.id.value]?.let { build.of(Pick.LearnedSpell(it)) } ?: option.label
+            }
+        }
+    }
+
     fun of(resume: ShopChoice): Map<Option.Id, String> = worded(resume.offered) { trade ->
         when (trade) {
             ShopChoice.Trade.Leave -> "Leave"
@@ -142,6 +162,19 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
     /** Each creature an orb may leap to, named, with its Hit Points: "Leap to Goblin Warrior 2 (7 HP)". */
     fun of(resume: ChooseLeap): Map<Option.Id, String> = worded(resume.offered) { id ->
         "Leap to ${names.of(id, state)} (${state.actors[id]?.hp ?: 0} HP)"
+    }
+
+    /**
+     * A Luck Point's two answers as the rules word them, spending one first: one spent on a foe's attack roll names the
+     * foe that rolls with Disadvantage.
+     */
+    fun of(resume: LuckOffer): Map<Option.Id, String> {
+        val attacker = (resume.roll as? DndFrame.AttackRoll)?.attacker?.takeIf { resume.test == Passive.Lucky.Test.Attacked }
+        val spend = resume.options.first()
+        return resume.options.associate { option ->
+            val spent = attacker?.takeIf { option == spend }?.let { "Spend a Luck Point: ${names.of(it, state)} rolls with Disadvantage" }
+            option.id to (spent ?: option.label)
+        }
     }
 
     /**

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
+import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
@@ -73,6 +74,10 @@ class Combat(
         require(this.died.values.all { it in 1..round }) { "A creature dies in one of the fight's rounds so far" }
         require(this.objects.map { it.of.id }.distinct().size == this.objects.size) { "Two objects share an id" }
         require(this.objects.all { thing -> thing.of.at.all { it in placement.grid } }) { "An object stands off the grid" }
+        require(
+            plan.breaks.values.flatMap { listOfNotNull(it.flees, it.surrenders) }.filterIsInstance<Break.Destroyed>()
+                .all { destroyed -> destroyed.objects.all { id -> this.objects.any { it.of.id == id } } },
+        ) { "A break waits on an object the fight's map does not have" }
     }
 
     /** The object [id] on the map, or null when there is none. */

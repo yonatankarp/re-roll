@@ -8,7 +8,8 @@ import kotlin.test.assertEquals
 // A hero built on the sheet from seed u8b, an elf wizard, as its views were recorded: each part of the sheet the player
 // is walked through shows what the recorded view of it shows, field by field, but for what this sheet shows otherwise,
 // each set aside for its reason: the part looked at offers no way to itself; a tool is named by its own entry; the review's skills are skills alone; the origin's picks are
-// keyed by the species and its feats; and more spells are learned for the story only.
+// keyed by the species and its feats; more spells are learned for the story only; and the wizard's spellbook holds six
+// level 1 spells, the two more the next the newcomer's order recommends (#312 W1).
 class RecordedHeroBuiltTest {
     private fun shownAfter(answers: Int) = comparable(u8b.sessions[answers].creation.recorded())
 
@@ -193,12 +194,38 @@ class RecordedHeroBuiltTest {
      * one, and the dwarf's traits partly in play, as srd52 leaves Stonecunning out (#36).
      */
     private fun corrected(creation: Any?): Any? {
-        val review = relabelled(creation, "review") { row ->
+        val book = withTheBookOfSix(creation)
+        val review = relabelled(book, "review") { row ->
             if (row.at("label").text() == SKILLS) relabelled(row, "value") { it.text().removeSuffix(SPELL_ABILITY) } else row
         }
         return relabelled(review, "groups") { group ->
             relabelled(group, "choices") { choice ->
                 relabelled(choice, "detail") { it?.text()?.replace(DWARF_TRAITS_IN_PLAY, DWARF_TRAITS_PARTLY) }
+            }
+        }
+    }
+
+    /**
+     * The recorded [creation] with the wizard's level 1 spells a spellbook of six, as the rules here learn: the two more
+     * taken and recommended, listed after the four the hero learned, and each spell's chip answering with them kept.
+     */
+    private fun withTheBookOfSix(creation: Any?): Any? {
+        val hero = relabelled(creation, "hero") { hero ->
+            relabelled(hero, "strengths") { it.text().replace(LAST_OF_FOUR, LAST_OF_SIX) }
+        }
+        val review = relabelled(hero, "review") { row ->
+            if (row.at("label").text() == SPELLS_AND_PICKS) relabelled(row, "value") { it.text().replace(LAST_OF_FOUR, LAST_OF_SIX) } else row
+        }
+        return relabelled(review, "groups") { group ->
+            val noted = if (group.at("title").text() == WIZARD_SPELLS) relabelled(group, "note") { it.text().replace(CHOOSE_FOUR, CHOOSE_SIX) } else group
+            relabelled(noted, "choices") { choice ->
+                val option = choice.at("option").text()
+                val kept = relabelled(choice, "option") { option.replaceAfterLast("|", "$BOOK_MORE|${option.substringAfterLast("|")}") }
+                when {
+                    !option.startsWith(SPELL_PICK) -> choice
+                    BOOK_MORE.split("|").any { option.endsWith("|$it") } -> replaced(replaced(kept, "selected", true), "recommended", true)
+                    else -> kept
+                }
             }
         }
     }
@@ -252,6 +279,16 @@ class RecordedHeroBuiltTest {
         const val DWARF_TRAITS_PARTLY = "Dwarf Traits (partly in play)."
         const val STORY_GROUP = "More, for the story only"
         const val STORY_ONLY = " (story only)"
+        const val SPELLS_AND_PICKS = "Spells & picks"
+        const val WIZARD_SPELLS = "Wizard: a spell"
+        const val SPELL_PICK = "pick:spells="
+        const val CHOOSE_FOUR = "Choose 4."
+        const val CHOOSE_SIX = "Choose 6."
+        const val LAST_OF_FOUR = "Thunderwave"
+        const val LAST_OF_SIX = "Thunderwave, Burning Hands, Chromatic Orb"
+
+        /** The two more level 1 spells the wizard's book takes, as they follow in a spell chip's answer. */
+        const val BOOK_MORE = "srd52:spell/burning-hands|srd52:spell/chromatic-orb"
 
         /** The old game's slot for each origin pick, by the slot it is keyed by here. */
         val ORIGIN_SLOTS = mapOf(

@@ -18,11 +18,19 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
- * A character as it plays: its build and what it has on and to hand, with the numbers they give, which its formulas
- * read: its abilities, proficiency, spell save DC, class levels and scaling numbers. A hand may be held by something
- * that is no weapon, as a light burning in it ([aHandHeld]).
+ * A character as it plays: its build, what it has on and to hand, and the spells of its spellbook it has [prepared]
+ * (with none named, those it prepares by default), with the numbers they give, which its formulas read: its
+ * abilities, proficiency, spell save DC, class levels and scaling numbers. A hand may be held by something that is no
+ * weapon, as a light burning in it ([aHandHeld]).
  */
-class Character(private val build: CharacterBuild, equipped: List<Equipped>, private val aHandHeld: Boolean = false) : Numbers {
+class Character(
+    private val build: CharacterBuild,
+    equipped: List<Equipped>,
+    prepared: List<Spell.Id>? = null,
+    private val aHandHeld: Boolean = false,
+) : Numbers {
+    private val prepared: List<Spell.Id>? = prepared?.toList()
+
     private val armour: List<Armor> = equipped.mapNotNull { item ->
         when (item) {
             is Equipped.Worn -> item.armor
@@ -50,7 +58,7 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>, pri
     val spellAbility: Ability? = build.classes.filter { it.spellcastingAbility != null }
         .sortedByDescending { build.classLevels.getValue(it.id).value }
         .firstOrNull()?.spellcastingAbility
-        ?: (build.originSpellAbility ?: build.abilities.bestMental()).takeIf { build.spells.isNotEmpty() }
+        ?: (build.originSpellAbility ?: build.abilities.bestMental()).takeIf { build.spellsWith(this.prepared).isNotEmpty() }
 
     /** The spellcasting ability's modifier, 0 with none. */
     val spellModifier: Int = spellAbility?.let { build.abilities[it].modifier } ?: 0
@@ -91,8 +99,11 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>, pri
     /** The species' speed, 10 feet less in armour the character is too weak for, and never below 0. */
     val speed: Int = build.speedIn(armour)
 
-    /** The spells it knows, in the order answered, which it can cast unless it wears armour it isn't trained with. */
-    val spells: List<Spell> = if (untrainedArmor) emptyList() else build.spells
+    /**
+     * The spells it knows and has prepared, in the order answered, which it can cast unless it wears armour it isn't
+     * trained with.
+     */
+    val spells: List<Spell> = if (untrainedArmor) emptyList() else build.spellsWith(this.prepared)
 
     override fun classLevel(characterClass: ContentId): Int = build.classLevels[CharacterClass.Id(characterClass)]?.value ?: 0
 

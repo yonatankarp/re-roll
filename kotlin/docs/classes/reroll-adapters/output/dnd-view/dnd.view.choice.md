@@ -17,10 +17,12 @@ classDiagram
         +of(resume: GearChoice) Map#lt;Option.Id, String#gt;
         +of(resume: InitiativeSwap) Map#lt;Option.Id, String#gt;
         +of(resume: LevelChoice) Map#lt;Option.Id, String#gt;
+        +of(resume: LuckOffer) Map#lt;Option.Id, String#gt;
         +of(resume: MakeHero) Map#lt;Option.Id, String#gt;
         +of(resume: MissedAttack) Map#lt;Option.Id, String#gt;
         +of(resume: MoveTo) Map#lt;Option.Id, String#gt;
         +of(resume: PickTargets) Map#lt;Option.Id, String#gt;
+        +of(resume: PrepareChoice, options: List#lt;Option#gt;) Map#lt;Option.Id, String#gt;
         +of(resume: ReactionOffer) Map#lt;Option.Id, String#gt;
         +of(resume: ShopChoice) Map#lt;Option.Id, String#gt;
         +of(resume: ShortRestChoice) Map#lt;Option.Id, String#gt;

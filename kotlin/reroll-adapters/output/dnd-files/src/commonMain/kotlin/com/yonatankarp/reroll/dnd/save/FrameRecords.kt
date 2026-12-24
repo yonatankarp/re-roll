@@ -52,6 +52,7 @@ internal class FrameRecords(
             "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
             "type" to frame.type?.name?.stored,
             "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
+            "luck" to frame.luck?.name?.stored,
         )
         is DndFrame.ApplyHit -> kinded("applyHit", *applyHitFields(frame))
         is DndFrame.Leap -> kinded(
@@ -68,6 +69,7 @@ internal class FrameRecords(
             "type" to frame.type?.name?.stored,
             "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
             "kept" to frame.kept?.value?.stored, "added" to frame.added.takeIf { it != 0 }?.stored,
+            "luck" to frame.luck?.name?.stored,
         )
         is DndFrame.KeepTheMiss -> kinded(
             "keepTheMiss", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
@@ -153,6 +155,13 @@ internal class FrameRecords(
         is DndFrame.GearWhileResting -> kinded("gearWhileResting", "start" to frame.start.stored)
         is DndFrame.CompanionsSpend -> kinded("companionsSpend", "start" to frame.start.stored)
         is DndFrame.FinishRest -> kinded("finishRest", "rest" to frame.rest.name.stored, "start" to frame.start.stored)
+        is DndFrame.PrepareStep -> kinded("prepareStep", "actor" to frame.actor.stored, "reason" to reason(frame.reason))
+        is DndFrame.PreparePick -> kinded(
+            "preparePick", "actor" to frame.actor.stored, "reason" to reason(frame.reason),
+            "spell" to frame.spell.toString().stored, "replacing" to frame.replacing?.toString()?.stored,
+        )
+        is DndFrame.PrepareReplace ->
+            kinded("prepareReplace", "actor" to frame.actor.stored, "replacing" to frame.replacing.toString().stored)
         DndFrame.AdvanceParty -> kinded("advanceParty")
         is DndFrame.BuildStep ->
             kinded("buildStep", "actor" to frame.actor.stored, "answered" to objects(frame.answered, builds::write))
@@ -178,13 +187,7 @@ internal class FrameRecords(
         },
         "escape" to { fields -> DndFrame.Escape(fields.actor("actor")) },
         "stay" to { fields -> DndFrame.Stay(fields.actor("actor")) },
-        "attackRoll" to { fields ->
-            DndFrame.AttackRoll(
-                fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
-                fields.truth("withoutModifier"), fields.slot(), fields.leapt(), fields.damageType(),
-                fields.truthOrNull("opportunity") ?: false, fields.recordOrNull("provokedFrom") { it.square() },
-            )
-        },
+        "attackRoll" to { fields -> fields.attackRoll() },
         "applyHit" to { fields -> fields.applyHit() },
         "leap" to { fields ->
             DndFrame.Leap(
@@ -200,7 +203,7 @@ internal class FrameRecords(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
                 fields.truth("withoutModifier"), fields.slot(), fields.leapt(), fields.damageType(),
                 fields.truthOrNull("opportunity") ?: false, fields.recordOrNull("provokedFrom") { it.square() },
-                fields.wholeOrNull("kept")?.let(D20Face::of), fields.wholeOrNull("added") ?: 0,
+                fields.wholeOrNull("kept")?.let(D20Face::of), fields.wholeOrNull("added") ?: 0, fields.luck(),
             )
         },
         "keepTheMiss" to { fields ->
@@ -296,6 +299,13 @@ internal class FrameRecords(
         "gearWhileResting" to { fields -> DndFrame.GearWhileResting(fields.restStart()) },
         "companionsSpend" to { fields -> DndFrame.CompanionsSpend(fields.restStart()) },
         "finishRest" to { fields -> DndFrame.FinishRest(fields.value("rest") { named(Rest.entries, it) }, fields.restStart()) },
+        "prepareStep" to { fields -> DndFrame.PrepareStep(fields.actor("actor"), fields.prepareReason()) },
+        "preparePick" to { fields ->
+            DndFrame.PreparePick(
+                fields.actor("actor"), fields.prepareReason(), fields.value("spell", ::spellId), fields.valueOrNull("replacing", ::spellId),
+            )
+        },
+        "prepareReplace" to { fields -> DndFrame.PrepareReplace(fields.actor("actor"), fields.value("replacing", ::spellId)) },
         "advanceParty" to { _ -> DndFrame.AdvanceParty },
         "buildStep" to { fields -> DndFrame.BuildStep(fields.actor("actor"), fields.list("answered", Item.record(builds::answer))) },
     )
@@ -314,6 +324,14 @@ internal class FrameRecords(
 
     private fun kinded(name: String, vararg fields: Pair<String, Stored?>) = Kinded(name, fieldsOf(*fields).fields)
 
+    /** What a step of preparing spells is taken for, by its lower-camel name: `levelled` or `longRest`. */
+    private fun reason(reason: DndFrame.PrepareStep.Reason): Stored = REASONS.getValue(reason).stored
+
+    private fun Fields.prepareReason(): DndFrame.PrepareStep.Reason =
+        value("reason") { name -> REASONS.entries.find { it.value == name }?.key }
+
+    private val REASONS: Map<DndFrame.PrepareStep.Reason, String> =
+        DndFrame.PrepareStep.Reason.entries.associateWith { it.name.replaceFirstChar(Char::lowercaseChar) }
     /** A step held inside another, under its own name. */
     private fun nested(frame: DndFrame): Stored.Record = write(frame).let { Stored.Record(mapOf(IS to it.name.stored) + it.fields.fields) }
 
@@ -326,7 +344,10 @@ internal class FrameRecords(
         list("targets", Item.value(::storedActorId)), list("released", Item.record { it.nested() }), luck(),
     )
 
-    private fun Fields.luck(): Luck? = valueOrNull("luck") { named(Luck.entries, it) }
+    private fun Fields.attackRoll(): DndFrame.AttackRoll = DndFrame.AttackRoll(
+        actor("attacker"), record("action") { it.knownAction() }, actor("target"), truth("withoutModifier"), slot(), leapt(),
+        damageType(), truthOrNull("opportunity") ?: false, recordOrNull("provokedFrom") { it.square() }, luck(),
+    )
 
     private fun Fields.nested(): DndFrame = value(IS) { readers[it] }(this)
 
@@ -360,6 +381,7 @@ internal class FrameRecords(
         "takeAction" to { fields -> DndFrame.TakeAction(fields.actor("actor"), fields.record("choice", choices::read), fields.luck()) },
         "concentrationSave" to { fields -> DndFrame.ConcentrationSave(fields.actor("actor"), fields.dc("dc"), fields.luck()) },
         "savesAgainst" to { fields -> fields.savesAgainst() },
+        "attackRoll" to { fields -> fields.attackRoll() },
     )
 
     private val DAMAGED: Map<String, (Fields) -> Trigger.Damaged> = mapOf(
@@ -432,6 +454,9 @@ internal fun leapt(struck: List<ActorId>): Stored? = struck.takeIf { it.isNotEmp
 internal fun Fields.leapt(): List<ActorId> = listOrNull("leapt", Item.value(::storedActorId)).orEmpty()
 
 internal val Spell.Level.stored get() = value.stored
+
+/** What was chosen of a Luck Point before a roll, left out until it is asked. */
+internal fun Fields.luck(): Luck? = valueOrNull("luck") { named(Luck.entries, it) }
 
 /** The damage type a spell attack's caster picked under "type", none where none was picked. */
 internal fun Fields.damageType(): DamageType? = valueOrNull("type") { named(DamageType.entries, it) }

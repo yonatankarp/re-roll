@@ -30,6 +30,11 @@ classDiagram
         <<data>>
         +group: Boolean
     }
+    class `Break.Destroyed` {
+        +count: Int
+        +group: Boolean
+        +objects: List#lt;MapObject.Id#gt;
+    }
     class `Break.Falls` {
         +count: Int
         +group: Boolean
@@ -56,6 +61,10 @@ classDiagram
     }
     class `DndEncounter.Finding` {
         <<sealed interface>>
+    }
+    class `DndEncounter.Finding.DestroyedBeyondMap` {
+        <<data>>
+        +thing: MapObject.Id
     }
     class `DndEncounter.Finding.FallsBeyondFielded` {
         <<data>>
@@ -94,7 +103,9 @@ classDiagram
     `Arrives` <|.. `Arrives.Round`
     `Break` <|.. `Break.AtHp`
     `Break` <|.. `Break.Bloodied`
+    `Break` <|.. `Break.Destroyed`
     `Break` <|.. `Break.Falls`
+    `DndEncounter.Finding` <|.. `DndEncounter.Finding.DestroyedBeyondMap`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.FallsBeyondFielded`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.NameFieldedTwice`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.NoMonsters`
