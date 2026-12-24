@@ -14697,6 +14697,24 @@ books required a world plugin was refused as missing it. checkPack and `RulesRea
   findings' words). Removing `KindFolder.Worlds` itself does not compile; skipping it in the scan is the mutant run.
 - **Parity.** No seed moved (nothing shipped has a world plugin).
 
+## #280 W2 (first part): the rulings skip moves into SystemFiles
+
+From #280's W2 checklist line and Q4′ ("the not-played folder set lives on `SystemFiles`"). Before: `readContent` left
+a rules plugin's `rulings/` unread by a constant of its own, whatever the rule system. No behaviour change.
+
+- **Seam.** `SystemFiles.leftUnread`, the folders of a rules plugin a run leaves unread instead of refusing them, none
+  by default. `readContent` skips a rules plugin's folder in that set; an adventure's is still an unknown folder, and a
+  world's `rulings/` is still its lore (`rulings` is a world kind). `SystemFiles` is content-yaml's, so the kernel's
+  surface is unchanged.
+- **Systems.** `DndFiles` and `D6Files` list `rulings`; the test readers (`D6Entries`, `CardFiles`) list it, and those
+  wrapping `DndFiles` (`ItemsAsWritten`, `RecordedEntries`, `RulesRead`'s `Writing` by delegation) forward it.
+- **Owed.** The rest of W2: D&D's not-played kinds and a rules plugin's `library/` join the set, and the run applies it
+  as checkPack does.
+- **Tests.** `WorldRunTest` (+1: a world plugin's rulings refuse nothing; "an adventure's rulings and a rules plugin's
+  other lore still refuse the run" kept unchanged), `LeftUnreadTest` (1, d6's own reader).
+- **Mutation.** 7 mutants, all killed: the skip in any plugin, negated, in adventures in place of rules plugins, or
+  dropped; D&D or d6 listing nothing; `rulings` no world kind.
+
 ## #285 Magic Resistance plays
 
 The design is the #285 comment of 2026-12-24 (Magic Resistance alone, not Pack Tactics). Rules text:

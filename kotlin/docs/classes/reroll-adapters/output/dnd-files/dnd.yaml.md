@@ -132,6 +132,7 @@ classDiagram
         +encounter(encounter: Yaml.Mapping) Decoded#lt;DndEncounter#gt;
         +entry(folder: String, item: Yaml) Decoded#lt;DndEntry#gt;
         +folderKinds: Map#lt;String, String#gt;
+        +leftUnread: Set#lt;String#gt;
         +predicate(name: String, args: Yaml) Decoded#lt;DndPredicate#gt;?
         +rank(plugin: PluginId) Int
     }
