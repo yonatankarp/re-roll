@@ -12202,21 +12202,29 @@ Rules text: `sources/srd52/text/08-rules-glossary.txt` (Blindsight: within its r
 Cover, even Blinded or in Darkness; Total Cover: a target can't be targeted directly).
 
 - **Before.** `searched` asked only light and senses, never cover, so Blindsight (or Truesight, Darkvision or plain
-  sight) found a hidden creature through a wall.
-- **Rule.** A hidden foe the searcher has Total Cover against (`coverAgainst`, the same cover attacks and Frightened
-  use) is unseen by every sense for the Search: it is left out before the light split, so it is never found and never
-  sets the DC. For a monster searcher it counts as a hero it doesn't see, so it lifts no Disadvantage (a Bright hero
-  behind a wall no longer makes the roll unhampered); when every hidden foe is behind Total Cover the Search is the
-  empty one (no roll, Help used up). Half and Three-Quarters Cover don't block. `seesCreature` is unchanged: its doc
-  already leaves Total Cover to the caller, and its one caller (`choosableBy`, a spell's seen target) sits beside
-  `inReach`, which drops Total Cover itself. No save, view, prompt, engine or kernel change. Plays weaker only.
+  sight) saw a hidden creature through a wall.
+- **Rule.** No sense, Blindsight and Truesight included, sees a hidden foe the searcher has Total Cover against
+  (`coverAgainst`, the same cover attacks and Frightened use): for the Search it is unseen, as on a square in Darkness.
+  The party side follows the SRD for sight: a hero's Search never finds a foe behind Total Cover, whatever its light, and
+  that foe never sets the DC; when every hidden foe is behind Total Cover the Search is the empty one (no roll, Help
+  used up). The monster side keeps the old hearing shortcut for unseen heroes: a hero behind Total Cover counts as one
+  the monster doesn't see, so it can still be found and sets the DC, but lifts no Disadvantage (a Bright hero behind a
+  wall no longer makes the roll unhampered). Marked `shortcut: a monster finds a hero behind Total Cover by hearing, as
+  an unseen hero, until the owner rules on Search through walls` (owner question on #363). Half and Three-Quarters
+  Cover don't block. `seesCreature` is unchanged: its doc already leaves Total Cover to the caller, and its one caller
+  (`choosableBy`, a spell's seen target) sits beside `inReach`, which drops Total Cover itself. No save, view, prompt,
+  engine or kernel change.
 - **Not here.** `maySearch` still offers a Search when every hidden foe is behind Total Cover (out of fog); the action
-  then finds nothing, as for a foe on an unseen square.
-- **Tests.** `SearchBehindCoverTest`: Blindsight (and Blinded with Blindsight, and Truesight) beside a hero behind a
-  wall finds nothing; Blindsight through Half Cover finds unhampered; the fighter finds through Three-Quarters Cover
-  and finds nothing behind a wall; a monster's search with one hero behind a wall and one in Dim Light is hampered and
-  its DC is the Dim hero's, while the same hero behind Half Cover lifts the hampering and is found.
-- **Mutation pass.** 7 defects plus a control (clean): all 7 killed by `SearchBehindCoverTest` (no cover filter; Half Cover blocking; Three-Quarters blocking; the filter for the party only; for the monsters only; a blocked foe unseen but still findable and in the DC; a Blinded searcher's Blindsight ignoring cover).
+  then finds nothing for a hero, as for a foe on an unseen square.
+- **Tests.** `SearchBehindCoverTest`: a goblin warrior (plain, Blindsight, Blinded with Blindsight, Truesight) beside
+  the rogue hidden behind a wall searches with Disadvantage and can find it; Blindsight through Half Cover finds
+  unhampered; the fighter finds through Three-Quarters Cover and finds nothing behind a wall, in Bright or Dim Light,
+  nor does the dragonborn's Darkvision behind a wall in Darkness; a helped rogue facing only a goblin behind a wall
+  finds nothing and uses up the Help; a monster's search with one hero behind a wall and one in Dim Light is hampered
+  and its DC is the walled hero's, while the same hero behind Half Cover lifts the hampering.
+- **Mutation pass.** The validator's 11 defects plus a control (V11, Total Cover blocking only in Bright Light,
+  survived). The integrator's pass, with a control (clean): V11 again, a monster side that can't find a hero behind
+  Total Cover, and Help kept when every hidden foe is behind Total Cover; all three killed by `SearchBehindCoverTest`.
 
 ## #357 slice B: re-targeting a lost attack, the lost attack told, thrown weapons
 
