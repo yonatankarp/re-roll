@@ -25,6 +25,7 @@ import kotlin.test.assertEquals
 // Each search runs on d20s showing a high face then a low one, so an unhampered check keeps the first and a hampered
 // one the lower. The fighter adds +3 to Perception, a goblin warrior its Wisdom's -1; the plain goblin warrior has no
 // sense beyond sight, and the made-up ones Darkvision 60 feet, Blindsight 10 feet or Truesight 30 feet.
+// From inside a spell's Darkness nothing out of it is seen, so a Search there finds no foe hidden in Bright Light.
 
 private val PLAYER = ActorId.PLAYER
 private val HIDE = ActiveEffect.Source.of("tactic:hide")
@@ -369,6 +370,26 @@ class SearchInTheDimTest {
 
         // When
         val actual = fight.searchedBy(PLAYER, 18, 9)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fighter standing in its own darkness searches blind for a goblin warrior hidden in bright light, though out of it it rolls`() {
+        // Given: the darkness spreads 15 feet round 5,5, the goblin warrior hidden 35 feet off on 12,5
+        val darkened = theFighterWho().copy(effects = listOf(darkenedFrom(Square(5, 5))))
+        val rows = mapOf(
+            "in its darkness" to aDarkenedArena(darkened to Square(5, 5), aGoblinHiddenAt(17) to Square(12, 5)),
+            "with no darkness" to aDarkenedArena(theFighterWho() to Square(5, 5), aGoblinHiddenAt(17) to Square(12, 5)),
+        )
+        val expected = mapOf(
+            "in its darkness" to listOf(Occurrence.Own(DndEvent.SearchedBlind(PLAYER))),
+            "with no darkness" to listOf(perception(PLAYER, 18, 21, 17), found(GOBLIN)),
+        )
+
+        // When
+        val actual = rows.mapValues { (_, fight) -> fight.searchedBy(PLAYER, 18, 9) }
 
         // Then
         assertEquals(expected, actual)

@@ -23,8 +23,9 @@ private val LEVEL: Reads<Spell.Level> = { value, at, found ->
  * Its school, casting time, range and components are kept to be read. Moving its mark once it is cast ([MARK_MOVE]) is read
  * where it says it moves what the spell left. Casting it as a ritual is not offered and not told, as that only plays
  * weaker than printed (no spell cast without a slot).
- * Its components (kept, but no caster needs a free hand or a voice yet) and every other thing a spell may do (any
- * other action while it lasts, its use between fights, a companion it gives, and more) are told. A spell that does nothing the rules play in a fight is read with no spell, and what it does told.
+ * Whether its components take a hand, a Somatic or a Material one, is read; the rest of what they ask (a voice among
+ * it) plays nothing yet and is told, as is every other thing a spell may do (any other action while it lasts, its use
+ * between fights, a companion it gives, and more). A spell that does nothing the rules play in a fight is read with no spell, and what it does told.
  */
 internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     val (id, replaces) = base()
@@ -56,7 +57,7 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     if (!has("activation")) tellWhole("spell")
     val steps = Steps(upcast, cantrip)
     val spell = if (id != null && level != null && lasts != null && cast != null && !other && !unpaid) {
-        spellOf(Spell.Id(id), level, lasts, cast, steps, moved, material)
+        spellOf(Spell.Id(id), level, lasts, cast, steps, moved, material, components?.let(::takesAHand) == true)
     } else {
         null
     }
@@ -72,6 +73,10 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
         null
     }
 }
+
+/** Whether [components], as "V, S, M (a feather)", name a Somatic or a Material one, either taking a hand. */
+private fun takesAHand(components: String): Boolean =
+    components.substringBefore('(').split(',').map { it.trim() }.any { it == "S" || it == "M" }
 
 // A price in a spell's components, as "worth 25+ GP", "1+ CP" or "25 gp".
 private val COSTLY = Regex("""\d[\d,]*\+?\s*(GP|SP|CP|PP|EP)\b""", RegexOption.IGNORE_CASE)

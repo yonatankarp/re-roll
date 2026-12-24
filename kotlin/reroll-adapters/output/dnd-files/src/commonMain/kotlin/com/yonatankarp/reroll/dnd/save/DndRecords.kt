@@ -26,7 +26,7 @@ class DndRecords(rulebook: Rulebook) : SystemRecords<DndState, DndFrame, DndResu
     private val state = StateRecords(actors)
     private val events = EventRecords(actors, builds)
     private val sheets = SheetRecords(rulebook, builds)
-    private val choices = TurnChoiceRecords(actors::item)
+    private val choices = TurnChoiceRecords(actors::item, rulebook)
     private val effects = EffectRecords(actors::item)
     private val frames = FrameRecords(rulebook, builds, sheets, choices, actors::item)
     private val resumes = ResumeRecords(rulebook, builds, sheets, frames, choices, actors::item)

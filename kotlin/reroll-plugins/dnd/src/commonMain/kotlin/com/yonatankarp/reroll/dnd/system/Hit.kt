@@ -132,7 +132,7 @@ internal fun DndState.dealt(
     val events = mutableListOf<Occurrence<DndEvent>>()
     for ((type, amount) in hits) {
         val now = state.actors.getValue(target)
-        val dealt = when (val taken = now.damageResponse(rulebook).taken(amount, type)) {
+        val dealt = when (val taken = state.damageResponseOf(now, rulebook).taken(amount, type)) {
             is DamageTaken.Healed -> healedBy(now, taken.amount, rulebook)
             is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), type, critical, rulebook, state.markerOf(now))
         }

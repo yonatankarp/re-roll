@@ -13,8 +13,10 @@ classDiagram
         +actionsAt(current: Int) List#lt;KnownAction#gt;
         +advantageDamage: DiceExpression?
         +bonusTactics: Set#lt;Tactic#gt;
+        +breathesWater: Boolean
         +creatureType: CreatureType?
         +damageResponse: DamageResponse
+        +holdBreath: Int?
         +immuneTo(condition: Condition) Boolean
         +immuneToExhaustion: Boolean
         +initiative: Int
@@ -32,6 +34,7 @@ classDiagram
         +speeds: Map#lt;Monster.Movement, Int#gt;
         +stats() Stats
         +usesAt(place: Int) Monster.Action.Uses?
+        +waterSusceptible: Boolean
     }
     class `Monster.Action` {
         +attack: Attack
