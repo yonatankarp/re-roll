@@ -135,9 +135,9 @@ internal class SmallPrint(
         val above = "Each slot level above ${spell.level.value} adds"
         return when (val resolves = spell.resolves) {
             is Spell.Resolution.Attack -> resolves.upcast?.let { "$above ${dice(it)} damage." }
-            is Spell.Resolution.Save -> null
+            is Spell.Resolution.Save -> resolves.moreTargets.takeIf { it > 0 }?.let { "$above ${targets(it)}." }
             is Spell.Resolution.Automatic -> if (resolves.moreTargets > 0) {
-                "$above ${resolves.moreTargets} target${if (resolves.moreTargets > 1) "s" else ""}."
+                "$above ${targets(resolves.moreTargets)}."
             } else {
                 when (resolves) {
                     is Spell.Resolution.Automatic.Darts -> null
@@ -152,6 +152,8 @@ internal class SmallPrint(
             }
         }
     }
+
+    private fun targets(count: Int) = "$count target${if (count > 1) "s" else ""}"
 
     /** A feature's way of being used: a save's DC and damage, or nothing to roll; then the feature's text. */
     private fun feature(use: TurnChoice.UseFeature): String? {

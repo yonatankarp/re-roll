@@ -71,6 +71,7 @@ classDiagram
     }
     class `EntityIndex` {
         +byId: Map#lt;String, Entity#gt;
+        +bySlug: Map#lt;String, List#lt;Entity#gt;#gt;
         +match(heading: String, scope: EntityIndex.Scope) Entity?
     }
     class `EntityIndex.Scope` {
@@ -209,7 +210,7 @@ classDiagram
     `CoverageReport.Book` --> `Verdict` : verdicts
     `CoverageReport` *-- `CoverageReport.Book` : books
     `CoverageReport` --> `Entity` : entities
-    `EntityIndex` --> `Entity` : byId, bySlug, bySuffix
+    `EntityIndex` --> `Entity` : byId, bySlug, bySuffix, slugs
     `ItemVerdict.Linked` --> `Entity` : entity
     `ItemVerdict.Linked` --> `ManifestItem` : item
     `ItemVerdict.Missing` --> `ManifestItem` : item

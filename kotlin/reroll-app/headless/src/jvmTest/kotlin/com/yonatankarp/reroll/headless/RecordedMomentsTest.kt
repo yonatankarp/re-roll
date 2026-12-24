@@ -295,8 +295,6 @@ class RecordedMomentsTest {
             Unplayed("Oren", "Equipment", "Carrying"),
             // A magic item's activations, as reading a scroll, are not played yet.
             Unplayed(null, "Spells", "Read Spell Scroll (Magic Missile) (1)"),
-            // Bane plays, but its small print here names no more targets for a higher slot: no save spell's does yet.
-            Unplayed("Bram", "Spells", "Bane (1)"),
         )
 
         /** What the hero's recorded sheet at the camp shows that the rules here do not play yet. */

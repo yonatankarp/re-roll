@@ -90,4 +90,20 @@ class GlossaryTest {
         // Then
         assertEquals("{\n  \"system\": \"ember-rules\",\n  \"terms\": {},\n  \"missing\": []\n}\n" to "glossary: 0 terms from ; none for -", glossaryJson(glossary) to glossarySummary(glossary))
     }
+
+    @Test
+    fun `with no books every term is missing`() {
+        // Given
+        val terms = listOf(
+            GlossaryTerm("condition:wobbly", "condition/wobbly"), GlossaryTerm("rule:luck", "rule-term/lucks-edge"),
+            GlossaryTerm("rule:nowhere", "rule-term/nowhere"),
+        )
+        val expected = listOf("condition:wobbly", "rule:luck", "rule:nowhere")
+
+        // When
+        val actual = buildGlossary("test", terms, emptyList(), emptyList()).missing
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
