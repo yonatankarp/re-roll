@@ -14294,6 +14294,26 @@ slot level above 1). No kernel, engine, content-yaml or view change; one save-re
 - Owed: the other ~30 failure modifiers (#307 notes them), each with modifier kinds of its own; a save spell's upcast
   targets in its small print (the question on #307). `shortcut:` none added: nothing here plays weaker than printed.
 
+## #307 Q2: a save spell's extra targets in its small print
+
+Owner decision on #307 (comment 8033024166, option 1): a save spell whose higher slots add targets (`moreTargets > 0`,
+as Bane) says so in its small print, in the same words as the automatic spells. A dnd-view change, approved there.
+
+- `SmallPrint.upcast` for `Spell.Resolution.Save`: "Each slot level above N adds K target(s)." when `moreTargets > 0`,
+  else nothing, as before. The words for a count of targets are shared with the automatic spells (`targets`). A save
+  spell's higher-slot damage is still not printed (unchanged; not asked).
+- Where it shows: a cast's option detail in the turn, and the spell's row on the sheet (Bane's row on Bram's sheet in
+  the goblin ambush, `DC 12 CHA save.` then the new line, then the spell's text).
+- Tests: `SpellSmallPrintTest` +1 (Bane, the cleric pregen knowing it); `RecordedMomentsTest`: Bane's row leaves
+  `UNPLAYED_IN_A_FIGHT` and compares as the old game recorded it. This game's own recordings after the reroll
+  (`kotlin-after-359` camp, camp after the rest, gear) gain the line in Bane's row, that row alone.
+- Goldens: `every-dnd-kind.json` and `every-dnd-kind-as-first-saved.json` unchanged (no save change); no screenshot
+  golden changes.
+- Pictures: no shipped caster reaches a level-2 slot (the goblin ambush levels to 2 only; a cleric's, bard's or
+  warlock's level-2 slots come at level 3), and the player's cleric pregen does not prepare Bane before the last fight.
+  The line is shown at level 1 instead, on the companion Bram's sheet in the goblin ambush's fight (seed u8a), from the
+  real game.
+
 ## #377 Arrivals at an Initiative count
 
 Design note on #377 (comment 8026531865). In print some reinforcements join at an Initiative count of a later round,
