@@ -14683,6 +14683,36 @@ already read a stat block's `size` and `speeds`, so this slice adds the rating a
   stat block's `legendaryResistance`, so such a monster plays weaker. This slice leaves it alone (#362 S2 owns that
   field) and records it on #309.
 
+## #354 part 1: a Draconic Sorcerer's always-prepared spells are Sorcerer spells
+
+From #354 (2026-12-24). SRD 5.2.1 (Draconic Spells: "When you reach a Sorcerer level specified in the Draconic Spells
+table, you thereafter always have the listed spells prepared"; Innate Sorcery: the spell save DC of your Sorcerer
+spells, Advantage on the attack rolls of Sorcerer spells you cast). The D&D plugin's `CharacterBuild.kt` and
+`ClassSpells.kt` only. No engine, kernel, content-yaml, view, save, importer or srd52 change.
+
+- **Before.** A class's spells were those answered at its levels (`spellsAnsweredAt`); `ClassSpells.kt` carried
+  `shortcut:` a subclass's always-prepared spells (Draconic Spells) aren't counted, so Innate Sorcery gave neither
+  Advantage nor +1 DC to them (weaker than printed).
+- **Rule as built.** `CharacterBuild.spellsOf(class)`: the spells answered at that class's levels, and the spells
+  every feature the class's levels grant keeps prepared (`Passive.PreparedSpells`), a feature's class being the one
+  `classGranting` names. A Draconic Sorcerer's Chromatic Orb and Command are so Sorcerer spells: under Innate Sorcery
+  the orb's attack rolls two d20s and keeps the higher, and Command's DC is 1 more. A species' or lineage's prepared
+  spell (no class grants the feature), a feat's (taken at a class level, still no class's) and another class's
+  subclass spells (a Life Domain cleric's are cleric spells) stay out. `spellsAnsweredAt` is unchanged for its other
+  reader, a cantrip rider's class list.
+- **Deviations.** None new. The prepared spells read are those dnd-files already plays: a feature's spells of the first
+  level that gives any (Draconic Spells' level 3 four, of which the rules play Chromatic Orb and Command); the later
+  levels' spells stay as before.
+- **Tests.** `ClassSpellsTest` +4 (a draconic sorcerer's sorcerer spells; a feat's prepared spell taken at a sorcerer
+  level is none; a sorcerer gone on as a life cleric has its domain spells as cleric spells and not as sorcerer
+  spells), `InnateSorceryDraconicSpellsTest` (5: the orb's two d20s unleashed and one calm, Command's DC 11 unleashed
+  and 10 calm, a feat's Command at 10 unleashed). Fixtures: `DRACONIC_SPELLS`, `DRACONIC_SORCERY`, `A_COMMANDING_FEAT`
+  (made up for a test), `draconicSorcerer()`, `sorcererTaking(feat)`, `sorcererThenLifeCleric()`.
+- **Mutation.** 8 mutants on the changed lines, each run alone, counted by `ClassSpellsTest` and the `InnateSorcery*`
+  classes, with a clean control: all 8 killed (prepared spells left out; any class's features; another class's; no
+  filter; prepared only; the old reader at the use site; the first or the last prepared spell dropped).
+- **Books.** The phb copy can be restored after merge.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
