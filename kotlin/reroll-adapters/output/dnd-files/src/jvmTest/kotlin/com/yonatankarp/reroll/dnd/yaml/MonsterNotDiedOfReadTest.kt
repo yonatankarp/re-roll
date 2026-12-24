@@ -52,6 +52,18 @@ class MonsterNotDiedOfReadTest {
     }
 
     @Test
+    fun `an empty list of causes of death on a stat block's action is refused`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = toldOfAMonsterWith("actions: [${aRaisingAction("$DEAD_ALLY, notDiedOf: []")}]").single().contains("notDiedOf")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a feature's reach kept from those dead of old age is told`() {
         // Given
         val expected = NotPlayedYet("activations.0.targeting.notDiedOf", "notDiedOf")
