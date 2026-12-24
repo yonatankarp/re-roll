@@ -146,7 +146,7 @@ private fun Yaml?.isAFoesHit(): Boolean {
 // A foe's hit, and whether the one using it must see the foe.
 private val FOES_HIT: Reads<Boolean> = Keys.map {
     required("rolled", ANYTHING)
-    optional("seen", Values.trueOrFalse) == true
+    optional("seen", Values.trueOrFalse) ?: true
 }
 
 // One part of what making a foe roll again costs: the Reaction, or a use of a pool.

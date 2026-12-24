@@ -22,7 +22,8 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * strike back at the caster is offered it right after its own damage: the saves then stop there and the targets left
  * save in [DndFrame.SavesAgainst] once the offer is answered. A target that may spend a Luck Point on its save is asked
  * before it (the first target's [luck] already chosen), the saves going on from it once answered. With neither the saves
- * are made here alone, as one step.
+ * are made here alone, as one step. Saves that no longer fit the fight are let pass: a caster gone or the spell not one
+ * of its damaging saves makes none, and a target gone makes none of its own.
  */
 internal fun DndState.savedInTurn(
     caster: ActorId,
@@ -34,16 +35,20 @@ internal fun DndState.savedInTurn(
     released: List<DndFrame> = emptyList(),
     luck: Luck? = null,
 ): Stepped {
-    val casting = actors.getValue(caster)
-    val known = checkNotNull(casting.spellOf(KnownAction.Id.Cast(spell))) { "${caster.value} knows no spell $spell" }
-    val save = checkNotNull(known.resolves as? Spell.Resolution.Save) { "$spell is no save" }
-    val damages = checkNotNull(save.onFail as? Spell.Resolution.Save.OnFail.Damages) { "$spell deals no damage on a failed save" }
+    // Saves read from a step that no longer fits the fight (its caster gone, or the spell not one it knows that deals
+    // damage on a failed save) are let pass: no target saves, and what was already released still happens.
+    val letPass = SystemResult<DndEvent, DndFrame, DndResume>(next = released.map { Next.Run(it) })
+    val casting = actors[caster] ?: return letPass
+    val known = casting.spellOf(KnownAction.Id.Cast(spell)) ?: return letPass
+    val save = known.resolves as? Spell.Resolution.Save ?: return letPass
+    val damages = save.onFail as? Spell.Resolution.Save.OnFail.Damages ?: return letPass
     val onSuccess = casting.savedDamageOf(known)
     val events = mutableListOf<Occurrence<DndEvent>>()
     val left = released.toMutableList()
     var now = this
     targets.forEachIndexed { index, target ->
-        val saving = now.actors.getValue(target)
+        // A target no longer in the fight makes no save.
+        val saving = now.actors[target] ?: return@forEachIndexed
         // The first target's Luck Point was chosen before these saves began; each other's is asked as its turn comes.
         val chosen = if (index == 0) luck else null
         val lucked = DndFrame.SavesAgainst(caster, spell, rolled, targets.drop(index), left, chosen)
@@ -51,7 +56,7 @@ internal fun DndState.savedInTurn(
         saving.beforeTheRoll(lucked, Passive.Lucky.Test.Save, matters, rulebook)?.let { return SystemResult(events = events, next = listOf(it)) }
         events += saving.luckSpent(chosen, Passive.Lucky.Test.Save, rulebook)
         val struck = now.savedAgainst(
-            casting, save.ability, rolled, onSuccess, target, rulebook, dice, spell, damages.rider, advantage = chosen == Luck.Spent,
+            casting, save.ability, rolled, onSuccess, target, rulebook, dice, spell, damages.rider, advantage = saving.spendsLuck(chosen, Passive.Lucky.Test.Save, rulebook),
         )
         events += struck.events
         left += struck.next.map { next ->

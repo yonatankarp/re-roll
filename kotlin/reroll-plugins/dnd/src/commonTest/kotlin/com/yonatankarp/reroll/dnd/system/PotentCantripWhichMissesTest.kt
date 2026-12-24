@@ -13,8 +13,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Which misses Potent Cantrip deals half of: an Evoker's cantrip only, not a wizard's without it, a weapon's or a
-// levelled spell's; and for the player with Heroic Inspiration, a miss kept after the offer to reroll deals nothing,
-// while a reroll that misses again does.
+// levelled spell's; and for the player with Heroic Inspiration, a miss kept after the offer to reroll deals it too,
+// as a reroll that misses again does.
 
 private val PLAYER = ActorId.PLAYER
 private val NOTHING_FOLLOWS = emptyList<Next<DndFrame, DndResume>>()
@@ -78,14 +78,14 @@ class PotentCantripWhichMissesTest {
     }
 
     @Test
-    fun `an inspired evoker who keeps the miss deals nothing`() {
+    fun `an inspired evoker who keeps the miss still deals half`() {
         // Given
         val fight = facingAGoblin(anEvoker(inspired = true))
-        val expected = emptyList<Occurrence<DndEvent>>() to NOTHING_FOLLOWS
+        val expected = listOf(DndEvent.Damaged(GOBLIN, 3, critical = false, massive = false, type = DamageType.Fire))
 
         // When
-        val actual = ARENA_RULES.runFrame(DndFrame.KeepTheMiss(PLAYER, GOBLIN), fight, ScriptedDice(emptyList()))
-            .let { it.events to it.next }
+        val actual = fight.played(DndFrame.KeepTheMiss(PLAYER, CAST_FIRE_BOLT, GOBLIN), 7).events
+            .filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.Damaged>()
 
         // Then
         assertEquals(expected, actual)

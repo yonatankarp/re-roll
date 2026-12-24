@@ -71,7 +71,9 @@ internal class FrameRecords(
             "kept" to frame.kept?.value?.stored, "added" to frame.added.takeIf { it != 0 }?.stored,
             "luck" to frame.luck?.name?.stored,
         )
-        is DndFrame.KeepTheMiss -> kinded("keepTheMiss", "attacker" to frame.attacker.stored, "target" to frame.target.stored)
+        is DndFrame.KeepTheMiss -> kinded(
+            "keepTheMiss", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
+        )
         is DndFrame.ApplyMiss -> kinded(
             "applyMiss", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
             "slot" to frame.slot?.stored, "type" to frame.type?.name?.stored,
@@ -197,7 +199,9 @@ internal class FrameRecords(
                 fields.wholeOrNull("kept")?.let(D20Face::of), fields.wholeOrNull("added") ?: 0, fields.luck(),
             )
         },
-        "keepTheMiss" to { fields -> DndFrame.KeepTheMiss(fields.actor("attacker"), fields.actor("target")) },
+        "keepTheMiss" to { fields ->
+            DndFrame.KeepTheMiss(fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"))
+        },
         "applyMiss" to { fields ->
             DndFrame.ApplyMiss(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"), fields.slot(),
@@ -309,8 +313,12 @@ internal class FrameRecords(
     /** A step held inside another, under its own name. */
     private fun nested(frame: DndFrame): Stored.Record = write(frame).let { Stored.Record(mapOf(IS to it.name.stored) + it.fields.fields) }
 
+    // Damage rolled is never less than none.
     private fun Fields.savesAgainst() = DndFrame.SavesAgainst(
-        actor("caster"), value("spell", ::spellId), map("rolled", { named(DamageType.entries, it) }, Item.whole),
+        actor("caster"), value("spell", ::spellId),
+        map("rolled", { named(DamageType.entries, it) }, Item.whole).also { rolled ->
+            require(rolled.values.all { it >= 0 }) { "Damage rolled is never negative: $rolled" }
+        },
         list("targets", Item.value(::storedActorId)), list("released", Item.record { it.nested() }), luck(),
     )
 
@@ -355,7 +363,11 @@ internal class FrameRecords(
     )
 
     private val DAMAGED: Map<String, (Fields) -> Trigger.Damaged> = mapOf(
-        "damaged" to { fields -> Trigger.Damaged(fields.actor("bearer"), fields.actor("source"), fields.whole("amount")) },
+        // Damage taken that sets off a Reaction is at least 1.
+        "damaged" to { fields ->
+            val amount = fields.whole("amount").also { require(it >= 1) { "Damage taken is at least 1: $it" } }
+            Trigger.Damaged(fields.actor("bearer"), fields.actor("source"), amount)
+        },
     )
 
     private val TRIGGERS: Map<String, (Fields) -> Trigger> = DAMAGED + mapOf(

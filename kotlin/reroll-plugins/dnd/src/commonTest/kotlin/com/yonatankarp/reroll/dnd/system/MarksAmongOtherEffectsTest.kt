@@ -142,6 +142,7 @@ class MarksAmongOtherEffectsTest {
         )
         val expected = Attacked(
             listOf(
+                lightAttack(PLAYER, SHORTSWORD),
                 reported(PLAYER, SHORTSWORD, 12, 17, GOBLIN, 15, A_HIT),
                 Occurrence.Own(DndEvent.EffectEnded(PLAYER, ActiveEffect.Source.of("tactic:hide"), null)),
             ),

@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.character.spells
 import com.yonatankarp.reroll.dnd.character.wizardIncrease
 import com.yonatankarp.reroll.dnd.character.wizardScores
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -348,6 +349,21 @@ class RollAgainTest {
         // When
         val result = ARENA_RULES.runFrame(DndFrame.React(PLAYER, ROLLING_AGAIN, Trigger.Hit(critical, 14, 12)), fight, noDice())
         val actual = result.events to result.next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `making a thrown dagger's hit roll again throws nothing yet, since the roll made again throws it`() {
+        // Given
+        val foe = asACompanion(aWizardWithASecondChance(), side = Actor.Side.Enemy)
+        val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 5)).withOutsider(foe, Square(5, 9))
+        val thrown = DndFrame.ApplyHit(PLAYER, THROWN_DAGGER, ALLY, critical = false, edge = Edge.None)
+        val expected = listOf<Next<DndFrame, DndResume>>(Next.Run(DndFrame.AttackRoll(PLAYER, THROWN_DAGGER, ALLY)))
+
+        // When
+        val actual = ARENA_RULES.runFrame(DndFrame.React(ALLY, ROLLING_AGAIN, Trigger.Hit(thrown, 14, 12)), fight, noDice()).next
 
         // Then
         assertEquals(expected, actual)

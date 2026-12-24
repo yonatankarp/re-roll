@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.view.choice
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.Direction
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -12,6 +13,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
@@ -30,6 +32,7 @@ import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.Trigger
 import com.yonatankarp.reroll.dnd.system.Walk
+import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.system.name
 import com.yonatankarp.reroll.dnd.system.spells
 import com.yonatankarp.reroll.dnd.view.words.Names
@@ -183,6 +186,16 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
                 is Trigger.Damaged -> "Let it pass"
             }
         }
+    }
+
+    /**
+     * Each creature an attack whose target is gone may go to, as the attack is offered on a turn: "Scorching Ray: Goblin
+     * Warrior 2 (wounded)", a party member by its Hit Points.
+     */
+    fun of(resume: ChooseRetarget): Map<Option.Id, String> = worded(resume.offered) { id ->
+        val actor = state.actors.getValue(id)
+        val looks = if (actor.side == Actor.Side.Party) "${actor.hp} HP" else Wounds.of(actor.hp, actor.maxHp(rulebook)).name.lowercase()
+        "${names.actionOf(resume.attacker, resume.action, state)}: ${names.of(id, state)} ($looks)"
     }
 
     /**

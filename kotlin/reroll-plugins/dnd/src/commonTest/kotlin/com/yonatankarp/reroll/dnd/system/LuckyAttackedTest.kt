@@ -265,4 +265,20 @@ class LuckyAttackedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the goblin's attack at the downed wizard going to a lucky companion instead is given disadvantage by the companion`() {
+        // Given
+        val fight = anArena(
+            aGoblin() to Square(5, 4), aLuckyWizard(tests = ON_FOES_ATTACKS).copy(hp = 0) to Square(5, 5),
+            aLuckyCompanion(tests = ON_FOES_ATTACKS, hp = 1) to Square(5, 3),
+        )
+        val expected: List<Next<DndFrame, DndResume>> = listOf(Next.Run(SLASHING.lucked(Luck.Imposed)))
+
+        // When
+        val actual = ARENA_RULES.runFrame(SLASHING, fight, noDice()).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

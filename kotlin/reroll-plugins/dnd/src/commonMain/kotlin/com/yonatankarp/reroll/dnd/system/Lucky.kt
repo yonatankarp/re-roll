@@ -40,13 +40,20 @@ internal fun Actor.beforeTheRoll(
     }
 }
 
-/** The Luck Point [this] creature spends on a [test] it chose to spend one on: none for one that did not. */
-internal fun Actor.luckSpent(luck: Luck?, test: Passive.Lucky.Test, rulebook: Rulebook): List<Occurrence<DndEvent>> = when (luck) {
-    Luck.Spent, Luck.Imposed -> {
-        val lucky = checkNotNull(luckyAt(test, rulebook)) { "${id.value} has no Luck Point to spend" }
-        listOf(Occurrence.Own(DndEvent.ResourceSpent(id, Actor.Resource.of(lucky.spends.name), 1)))
-    }
-    Luck.Declined, null -> emptyList()
+/**
+ * Whether [this] creature spends a Luck Point on a [test] it chose [luck] for: only where it chose to spend one (on its
+ * own roll, or imposed on a foe's attack roll against it) and has one left for that test. A point chosen with none left (a save made after the last was spent, a step marked for a
+ * creature without Lucky) is let pass and the roll is made as it is, as though declined.
+ */
+internal fun Actor.spendsLuck(luck: Luck?, test: Passive.Lucky.Test, rulebook: Rulebook): Boolean = when (luck) {
+    Luck.Spent, Luck.Imposed -> luckyAt(test, rulebook) != null
+    Luck.Declined, null -> false
+}
+
+/** The Luck Point [this] creature spends on a [test] it chose [luck] for ([spendsLuck]): none for one it does not. */
+internal fun Actor.luckSpent(luck: Luck?, test: Passive.Lucky.Test, rulebook: Rulebook): List<Occurrence<DndEvent>> {
+    val lucky = luckyAt(test, rulebook)?.takeIf { spendsLuck(luck, test, rulebook) } ?: return emptyList()
+    return listOf(Occurrence.Own(DndEvent.ResourceSpent(id, Actor.Resource.of(lucky.spends.name), 1)))
 }
 
 /** What a point spent on this test is: Disadvantage imposed on a foe's attack roll, or Advantage on the bearer's own roll. */
@@ -123,7 +130,29 @@ internal fun DndState.luckBefore(frame: DndFrame.AttackRoll, aimed: AttackAimed,
  * target's for Disadvantage ([Luck.Imposed]); none where none was spent.
  */
 internal fun DndState.luckSpentOn(luck: Luck?, attacker: ActorId, target: ActorId, rulebook: Rulebook): List<Occurrence<DndEvent>> = when (luck) {
-    Luck.Spent -> actors.getValue(attacker).luckSpent(luck, Passive.Lucky.Test.Attack, rulebook)
-    Luck.Imposed -> actors.getValue(target).luckSpent(luck, Passive.Lucky.Test.Attacked, rulebook)
+    Luck.Spent -> actors[attacker]?.luckSpent(luck, Passive.Lucky.Test.Attack, rulebook).orEmpty()
+    Luck.Imposed -> actors[target]?.luckSpent(luck, Passive.Lucky.Test.Attacked, rulebook).orEmpty()
     Luck.Declined, null -> emptyList()
+}
+
+/**
+ * The luck an attack roll by [attacker] at [target] is made with, from the [luck] chosen for it: a Luck Point only where
+ * its bearer (the attacker for its own, the target for one imposed) spends it now ([spendsLuck]), or, on the roll made
+ * again ([rerolled]), where the bearer has Lucky for that roll; otherwise none, and the roll is made as it is.
+ */
+// shortcut: a reroll keeps a point marked spent wherever its bearer has Lucky for that roll, a point left or not, since
+// the point was spent at the first roll and a step does not record it was (a damaged save's reroll can keep a point
+// never spent). Upgrade if a reroll records its first roll's spending.
+internal fun DndState.luckOn(luck: Luck?, attacker: ActorId, target: ActorId, rerolled: Boolean, rulebook: Rulebook): Luck? {
+    val (bearer, test) = when (luck) {
+        Luck.Spent -> actors[attacker] to Passive.Lucky.Test.Attack
+        Luck.Imposed -> actors[target] to Passive.Lucky.Test.Attacked
+        Luck.Declined, null -> return luck
+    }
+    val holds = if (rerolled) {
+        bearer?.build?.passives.orEmpty().filterIsInstance<Passive.Lucky>().any { test in it.tests }
+    } else {
+        bearer?.spendsLuck(luck, test, rulebook) == true
+    }
+    return luck.takeIf { holds }
 }

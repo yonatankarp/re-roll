@@ -174,11 +174,25 @@ private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spe
         } else {
             misaimed(darts == null)
         }
-        is Gift.Bonuses, is Gift.Heals, is Gift.Wards, is Gift.Toughens, is Gift.Cures, is Gift.Marks, is Gift.Favors -> if (reaches != null && darts == null) {
+        // A flat number of Hit Points plays only as a return to life, and the dead are reached only for one.
+        is Gift.Revives -> revivalOf(gift, cast.aim, reaches, darts)
+        is Gift.Bonuses, is Gift.Heals, is Gift.Wards, is Gift.Toughens, is Gift.Cures, is Gift.Marks, is Gift.Favors -> if ((cast.aim as? Aim.Creatures)?.diedWithinRounds != null) {
+            tellAt("activation.targeting.dead", "dead")
+        } else if (reaches != null && darts == null) {
             given(gift, reaches.first, Spell.Targets.Creatures(reaches.second), level, steps)
         } else {
             misaimed(darts != null)
         }
+    }
+}
+
+// Each dead ally within the rounds of [aim] returned to life with [gift]'s Hit Points; told for any other aim.
+private fun Keys.revivalOf(gift: Gift.Revives, aim: Aim, reaches: Pair<Spell.Side, Int>?, darts: Int?): Automatic? {
+    val rounds = (aim as? Aim.Creatures)?.diedWithinRounds
+    return if (rounds != null && reaches != null && darts == null && gift.hp >= 1) {
+        Automatic.Gives(reaches.first, Spell.Targets.Creatures(reaches.second), Automatic.Revival(gift.hp, rounds))
+    } else {
+        tellAt("activation.resolution.effects", "effects")
     }
 }
 
@@ -195,7 +209,7 @@ private fun Keys.given(gift: Gift, side: Spell.Side, targets: Spell.Targets.Crea
         is Gift.Cures -> gift.cure
         is Gift.Marks -> gift.mark
         is Gift.Favors -> gift.favor
-        is Gift.Darts -> return null
+        is Gift.Darts, is Gift.Revives -> return null
     }
     return Automatic.Gives(side, targets, given, steps.upcastTargets(level))
 }

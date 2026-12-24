@@ -52,10 +52,11 @@ internal fun DndState.strikeBackFor(bearer: Actor, source: ActorId, rulebook: Ru
 
 /**
  * [frame]'s offer made, if its bearer may still strike back now that the damage has landed ([strikeBackFor]): the
- * player is asked, anyone else takes it at once.
+ * player is asked, anyone else takes it at once. None is made for no damage.
  */
 internal fun reactionOffered(frame: DndFrame.OfferReaction, state: DndState, rulebook: Rulebook): Stepped {
     val trigger = frame.trigger
+    if (trigger.amount <= 0) return SystemResult()
     val bearer = state.actors[trigger.bearer] ?: return SystemResult()
     val strike = state.strikeBackFor(bearer, trigger.source, rulebook) ?: return SystemResult()
     if (bearer.id != ActorId.PLAYER) return SystemResult(next = listOf(Next.Run(DndFrame.React(bearer.id, strike, trigger))))

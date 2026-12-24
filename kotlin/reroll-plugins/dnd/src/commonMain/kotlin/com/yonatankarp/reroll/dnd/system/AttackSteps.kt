@@ -19,13 +19,18 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 // it, and a thrown weapon landing.
 
 /**
- * The attack roll, reported. A hit is dealt next, at whoever the attack went to, unless the target takes a Reaction
- * to it: warding itself, when it misses after all, or making the attacker roll again ([rollAgainFor]). The player is
- * asked whether to ([ReactionOffer]), anyone else takes the first unasked. The player missing with Heroic Inspiration
- * is asked whether to spend it on a reroll. A roll made [again], the reroll itself, is asked nothing.
+ * The attack roll, reported, where it goes ([aimOf]): lost, it is told and nothing is rolled, spent or thrown; the player
+ * whose target is gone with two or more foes in reach is asked where it goes ([ChooseRetarget]). An Opportunity Attack
+ * spends its attacker's Reaction as it is made, not again when it is rolled once more. A hit is dealt next, at whoever
+ * the attack went to, unless the target takes a Reaction to it: warding itself, when it misses after all, or making the
+ * attacker roll again ([rollAgainFor]). The player is asked whether to ([ReactionOffer]), anyone else takes the first
+ * unasked. The player missing with Heroic Inspiration is asked whether to spend it on a reroll. A roll made [again],
+ * the reroll itself, is asked nothing. A thrown weapon lands by whoever the attack went to once the hit or the miss is
+ * dealt, after any Reaction to it; a roll again throws it from the roll made again.
  *
- * Before the d20 is drawn, a Luck Point may be asked about ([luckBefore]): the answer runs this step again with what was
- * chosen, the point spent with the roll it changes, and kept on its reroll, which neither asks nor spends it again.
+ * Before the d20 is drawn, at whoever the attack goes to, a Luck Point may be asked about ([luckBefore]): the answer
+ * runs this step again with what was chosen, the point spent with the roll it changes ([luckOn]: only where it can be),
+ * and kept on its reroll, which neither asks nor spends it again.
  */
 internal fun attackRolled(
     state: DndState,
@@ -34,26 +39,47 @@ internal fun attackRolled(
     dice: Dice,
     again: D20Test.Again? = null,
 ): Stepped {
-    if (again == null && frame.luck == null) {
-        val aimed = state.attackAimed(frame, rulebook) ?: return SystemResult()
-        state.luckBefore(frame, aimed, rulebook)?.let { return SystemResult(next = listOf(it)) }
-    }
-    val rolled = state.attackRoll(
-        frame.attacker, frame.action, frame.target, rulebook, dice, frame.leapt.isNotEmpty(), frame.opportunity, frame.provokedFrom,
-        again, frame.luck,
+    val aim = state.aimOf(
+        frame.attacker, frame.action, frame.target, rulebook, frame.leapt.isNotEmpty(), frame.opportunity, frame.provokedFrom,
     )
-        ?: return SystemResult()
+    val target = when (aim) {
+        is AttackAim.At -> aim.target
+        AttackAim.Unmade -> return SystemResult()
+        is AttackAim.Lost -> return SystemResult(
+            events = listOf(Occurrence.Own(DndEvent.AttackLost(frame.attacker, frame.action, frame.target, aim.why))),
+        )
+        is AttackAim.Among -> {
+            val choice = ChooseRetarget(frame.attacker, frame.action, frame.slot, frame.type, frame.withoutModifier, aim.foes)
+            val asked = Decision(
+                "dnd5.5e:retarget:${frame.attacker.value}", frame.attacker, "Where does the attack go now?", choice.options, choice,
+            )
+            return SystemResult(next = listOf(Next.Ask(asked)))
+        }
+    }
+    if (again == null && frame.luck == null) {
+        state.luckBefore(frame, state.attackAimed(frame.attacker, frame.action, target, rulebook), rulebook)?.let { return SystemResult(next = listOf(it)) }
+    }
+    val luck = state.luckOn(frame.luck, frame.attacker, target, rerolled = again != null, rulebook)
+    val rolled = state.attackRoll(frame.attacker, frame.action, target, rulebook, dice, again, luck)
     val report = rolled.report
-    val lucky = if (again == null) state.luckSpentOn(frame.luck, frame.attacker, rolled.target, rulebook) else emptyList()
+    val attacker = state.actors.getValue(frame.attacker)
+    val reaction = listOfNotNull(
+        DndEvent.BudgetSpent(frame.attacker, Actor.Budget.Part.Reaction).takeIf { frame.opportunity && attacker.budget.reaction },
+    )
+    // A Light weapon's attack marks the turn as it is made, so a lost one opens no off-hand attack; a reroll marks nothing more.
+    val light = !frame.opportunity && state.combat?.current == frame.attacker &&
+        Actor.TurnMark.LightAttack(frame.action) !in attacker.usedThisTurn
+    val marked = if (light) attacker.lightAttackMarks(frame.action, rulebook) else emptyList()
+    val lucky = if (again == null) state.luckSpentOn(luck, frame.attacker, rolled.target, rulebook) else emptyList()
     // An attack roll against a foe extends what the attacker keeps up turn by turn.
-    val reported = lucky + (listOf(report) + state.extendedBy(frame.attacker, rolled.target)).map { Occurrence.Own(it) }
+    val reported = lucky + (reaction + marked + report + state.extendedBy(frame.attacker, rolled.target)).map { Occurrence.Own(it) }
     val against = when (val against = report.against) {
         is DndEvent.RollReported.Against.Attack -> against
-        is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save ->
+        is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save, is DndEvent.RollReported.Against.Object ->
             error("An attack roll is reported against its target")
     }
     val spent = reported + rolled.spent.map { Occurrence.Own(it) }
-    val attacker = state.actors.getValue(frame.attacker)
+    val thrown = throwOf(frame.attacker, frame.action, rolled.target)
     when (val outcome = against.outcome) {
         is AttackOutcome.Hit -> {
             val hit = DndFrame.ApplyHit(
@@ -65,7 +91,7 @@ internal fun attackRolled(
                 target.wardFor(report.total, against.armorClass, outcome.critical, rulebook),
                 target.rollAgainFor(attacker, outcome.critical, rolled.spent.isNotEmpty() || frame.opportunity, state, rulebook),
             )
-            if (reactions.isEmpty()) return SystemResult(events = spent, next = listOf(Next.Run(hit)))
+            if (reactions.isEmpty()) return SystemResult(events = spent, next = listOf(Next.Run(hit)) + thrown)
             val trigger = Trigger.Hit(hit, report.total, against.armorClass)
             if (target.id != ActorId.PLAYER) {
                 // Anyone but the player takes the first at once: a ward, which turns the hit, before a roll again.
@@ -86,9 +112,9 @@ internal fun attackRolled(
         AttackOutcome.Miss -> Unit
     }
     if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration || again != null) {
-        return SystemResult(events = spent, next = missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook))
+        return SystemResult(events = spent, next = missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook) + thrown)
     }
-    // Asked whether to reroll, nothing the roll would spend is spent yet.
+    // Asked whether to reroll, nothing the roll would spend is spent yet, and a thrown weapon is still in hand.
     // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
     val missed = MissedAttack(
         frame.attacker, frame.action, rolled.target, frame.withoutModifier, frame.slot, frame.leapt, frame.type, frame.opportunity,
@@ -103,6 +129,10 @@ internal fun attackRolled(
     )
     return SystemResult(events = reported, next = listOf(Next.Ask(asked)))
 }
+
+/** [attacker]'s weapon landing by [target] when its [action] throws one. */
+private fun throwOf(attacker: ActorId, action: KnownAction.Id, target: ActorId): List<Next.Run<DndFrame>> =
+    listOfNotNull(action.thrownWeapon?.let { Next.Run(DndFrame.ThrowWeapon(attacker, it, target)) })
 
 /**
  * What [attacker]'s miss with its [action] at [target] still sets off: half its damage when a miss deals that, a
@@ -138,8 +168,8 @@ private fun missFollowUps(attacker: Actor, hit: DndFrame.ApplyHit, rulebook: Rul
  * [frame]'s Reaction taken: a ward cast at a hit turns it into a miss, which still sets off what a miss does; a
  * feature used at a hit makes the attacker roll again ([rolledAgain]); a spell cast at the creature that dealt the
  * damage strikes back at it ([struckBack]). The Reaction is spent only now. Taken only while it is still one the rules
- * would offer at that trigger; otherwise the trigger is let pass, and nothing happens when a hit's attacker or target
- * is gone.
+ * would offer at that trigger, by the creature hit or the one that took the damage, and for damage that was dealt;
+ * otherwise the trigger is let pass, and nothing happens when a hit's attacker or target is gone.
  * shortcut: a damaged save's impossible reaction offer plays as let pass rather than refused as damaged, upgrade if the
  * kernel gains a state-aware resume check (owner decision).
  */
@@ -149,19 +179,19 @@ internal fun reacted(frame: DndFrame.React, state: DndState, rulebook: Rulebook,
         val reactor = state.actors[frame.reactor]
         when {
             attacker == null || trigger.hit.target !in state.actors -> SystemResult()
-            reactor == null || frame.reaction !in reactor.reactionsAt(trigger, attacker, state, rulebook) ->
+            reactor == null || reactor.id != trigger.hit.target || frame.reaction !in reactor.reactionsAt(trigger, attacker, state, rulebook) ->
                 letPass(DndFrame.LetPass(frame.reactor, trigger))
             else -> when (val reaction = frame.reaction) {
                 is Reaction.Cast -> SystemResult(
                     events = reactor.wardCast(reaction, rulebook).map { Occurrence.Own(it) },
-                    next = missFollowUps(attacker, trigger.hit, rulebook),
+                    next = missFollowUps(attacker, trigger.hit, rulebook) + trigger.hit.thrown,
                 )
                 is Reaction.Feature -> state.rolledAgain(reactor, reaction, trigger.hit)
             }
         }
     }
     is Trigger.Damaged -> {
-        val reactor = state.actors[frame.reactor]
+        val reactor = state.actors[frame.reactor]?.takeIf { it.id == trigger.bearer && trigger.amount > 0 }
         val strike = reactor?.let { state.strikeBackFor(it, trigger.source, rulebook) }
         when (val reaction = frame.reaction) {
             is Reaction.Cast ->
@@ -181,11 +211,14 @@ private fun Actor.reactionsAt(trigger: Trigger.Hit, attacker: Actor, state: DndS
     rollAgainFor(attacker, trigger.hit.critical, spentAnything = false, state, rulebook),
 )
 
-/** [frame]'s trigger let pass: a hit is dealt; damage taken is taken. */
+/** [frame]'s trigger let pass: a hit is dealt, then its thrown weapon lands; damage taken is taken. */
 internal fun letPass(frame: DndFrame.LetPass): Stepped = when (val trigger = frame.trigger) {
-    is Trigger.Hit -> SystemResult(next = listOf(Next.Run(trigger.hit)))
+    is Trigger.Hit -> SystemResult(next = listOf(Next.Run(trigger.hit)) + trigger.hit.thrown)
     is Trigger.Damaged -> SystemResult()
 }
+
+/** The weapon [this] hit's attack throws landing by its target, dealt with the hit or the miss a Reaction turns it to. */
+private val DndFrame.ApplyHit.thrown: List<Next.Run<DndFrame>> get() = throwOf(attacker, action, target)
 
 /**
  * The player's Heroic Inspiration spent, and the attack [frame] missed with rolled again, an Opportunity Attack still one:
@@ -197,17 +230,27 @@ internal fun rerolled(frame: DndFrame.Reroll, state: DndState, rulebook: Ruleboo
         frame.opportunity, frame.provokedFrom, frame.luck,
     )
     val rolled = attackRolled(state, again, rulebook, dice, D20Test.Again(frame.kept, frame.added))
+    // shortcut: a reroll not made (lost, or its target gone) spends no Heroic Inspiration and is told lost, the miss's
+    // follow-ups dropped (weaker than printed), which no fight reaches: nothing moves between the miss and its reroll.
+    // Upgrade if anything comes to act between them.
+    if (rolled.events.none { (it as? Occurrence.Own)?.event is DndEvent.RollReported }) return SystemResult(events = rolled.events)
     return SystemResult(events = listOf(Occurrence.Own(DndEvent.InspirationSpent(frame.attacker))) + rolled.events, next = rolled.next)
 }
 
+// shortcut: a kept miss of a levelled spell deals its half as cast with its own level, of the type it deals the target
+// the most of (weaker than printed for a higher slot, as Acid Arrow's): the frame carries no slot or type. Upgrade with
+// both on DndFrame.KeepTheMiss (a save change).
 /**
  * Keeping the miss spends what the attack roll would have: the attacker's next-attack effects and the target's
- * openings, though not the attacker's hiding.
+ * openings, though not the attacker's hiding. Then the miss still sets off what a miss does, and a thrown weapon lands.
  */
-internal fun missKept(frame: DndFrame.KeepTheMiss, state: DndState): Stepped {
-    val spent = state.actors[frame.attacker]?.nextAttackSpent().orEmpty() +
-        state.actors[frame.target]?.openingsSpent(frame.attacker).orEmpty()
-    return SystemResult(events = spent.map { Occurrence.Own(it) })
+internal fun missKept(frame: DndFrame.KeepTheMiss, state: DndState, rulebook: Rulebook): Stepped {
+    val attacker = state.actors[frame.attacker] ?: return SystemResult()
+    val spent = attacker.nextAttackSpent() + state.actors[frame.target]?.openingsSpent(frame.attacker).orEmpty()
+    return SystemResult(
+        events = spent.map { Occurrence.Own(it) },
+        next = missFollowUps(attacker, frame.action, frame.target, null, null, rulebook) + throwOf(frame.attacker, frame.action, frame.target),
+    )
 }
 
 /**

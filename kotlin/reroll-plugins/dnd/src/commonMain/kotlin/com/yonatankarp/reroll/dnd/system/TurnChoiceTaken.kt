@@ -25,7 +25,7 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
     TurnChoice.Pass -> SystemResult(next = listOf(Next.Run(DndFrame.EndTurn)))
     TurnChoice.DeathSave -> SystemResult(
         events = state.actors.getValue(frame.actor).let {
-            it.luckSpent(frame.luck, Passive.Lucky.Test.Save, rulebook) + it.deathSaving(dice, rulebook, advantage = frame.luck == Luck.Spent)
+            it.luckSpent(frame.luck, Passive.Lucky.Test.Save, rulebook) + it.deathSaving(dice, rulebook, advantage = it.spendsLuck(frame.luck, Passive.Lucky.Test.Save, rulebook))
         },
         next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.EndTurn)),
     )
@@ -65,7 +65,10 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
     )
     is TurnChoice.BreakFree -> SystemResult(
         events = state.actors.getValue(frame.actor).luckSpent(frame.luck, Passive.Lucky.Test.Check, rulebook) +
-            state.brokeFree(frame.actor, frame.choice, rulebook, dice, lucky = frame.luck == Luck.Spent),
+            state.brokeFree(
+                frame.actor, frame.choice, rulebook, dice,
+                lucky = state.actors.getValue(frame.actor).spendsLuck(frame.luck, Passive.Lucky.Test.Check, rulebook),
+            ),
         next = doneActing(frame.actor),
     )
     is TurnChoice.Stabilise -> SystemResult(
@@ -84,7 +87,10 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
     )
     is TurnChoice.Escape -> SystemResult(
         events = state.actors.getValue(frame.actor).luckSpent(frame.luck, Passive.Lucky.Test.Check, rulebook) +
-            state.escaped(frame.actor, frame.choice.grappler, frame.choice.source, rulebook, dice, lucky = frame.luck == Luck.Spent),
+            state.escaped(
+                frame.actor, frame.choice.grappler, frame.choice.source, rulebook, dice,
+                lucky = state.actors.getValue(frame.actor).spendsLuck(frame.luck, Passive.Lucky.Test.Check, rulebook),
+            ),
         next = doneActing(frame.actor),
     )
     is TurnChoice.OffHand -> {
@@ -95,7 +101,6 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
     is TurnChoice.Flee -> {
         val attacks = state.provokedByFleeing(state.actors.getValue(frame.actor), rulebook)
         SystemResult(
-            events = attacks.map { reactionSpent(it) },
             next = attacks.map { Next.Run(state.rollOf(it, frame.actor)) } +
                 Next.Run(DndFrame.CheckCombatEnd) + Next.Run(DndFrame.Escape(frame.actor)),
         )
@@ -144,6 +149,8 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
             TurnChoice.Cast.Aim.Area -> error("A scroll's darts are aimed at creatures, not an area")
         }
     }
+    is TurnChoice.Smash ->
+        SystemResult(events = state.smashed(frame.actor, frame.choice, rulebook, dice), next = doneActing(frame.actor))
     is TurnChoice.Use -> {
         val (action, target) = frame.choice.action to frame.choice.target
         val attacker = state.actors.getValue(frame.actor)
@@ -155,7 +162,7 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
 /**
  * [actor]'s attacks with [action] as one choice makes them ([routineOf]), with the [chosen] slot or else the lowest that
  * will do, each at its own one of [targets], in order: the slot and a use of limited use spent first, then each attack
- * roll, then each thrown weapon landing. The player casting a spell attack whose caster picks its damage type is asked
+ * roll. The player casting a spell attack whose caster picks its damage type is asked
  * the type first ([ChooseOrbType]); anyone else's deals the type its target takes the most from.
  */
 internal fun DndState.attacked(actor: ActorId, action: KnownAction.Id, chosen: Spell.Level?, targets: List<ActorId>, rulebook: Rulebook): Stepped {
@@ -173,15 +180,8 @@ internal fun DndState.attacked(actor: ActorId, action: KnownAction.Id, chosen: S
     } else {
         routine.zip(targets) { step, target -> Next.Run(DndFrame.AttackRoll(actor, step, target, slot = slot)) }
     }
-    // A thrown weapon leaves the hand once the rolls are made, landing hit or miss.
-    val throws = routine.zip(targets).mapNotNull { (step, target) -> step.thrownWeapon?.let { Next.Run(DndFrame.ThrowWeapon(actor, it, target)) } }
-    val marked = attacker.lightAttackMarks(action, rulebook).map { Occurrence.Own(it) }
-    return SystemResult(events = paid + marked, next = rolls + throws + doneActing(actor))
+    return SystemResult(events = paid, next = rolls + doneActing(actor))
 }
-
-/** The Reaction a foe spends on its Opportunity [attack]. */
-internal fun reactionSpent(attack: OpportunityAttack) =
-    Occurrence.Own(DndEvent.BudgetSpent(attack.foe.id, Actor.Budget.Part.Reaction))
 
 /** What [this] did, then what follows [actor] doing what it chose with its action ([doneActing]). */
 internal fun Stepped.thenDoneActing(actor: ActorId): Stepped = SystemResult(events = events, next = next + doneActing(actor))

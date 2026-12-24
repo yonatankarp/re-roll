@@ -190,4 +190,33 @@ class LuckyAttackTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `with the goblin down and two foes in reach the wizard is asked where the fire bolt goes before any point`() {
+        // Given
+        val fight = anArena(
+            aLuckyWizard(tests = ON_ATTACKS) to Square(5, 5), aGoblin(hp = 0) to Square(5, 1),
+            aGoblin(GOBLIN_2) to Square(5, 10), aGoblin(GOBLIN_3) to Square(5, 15),
+        )
+        val expected = "dnd5.5e:retarget:player"
+
+        // When
+        val actual = ARENA_RULES.runFrame(FIRING, fight, noDice()).asked()?.id
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with the goblin down the point is asked about at the one foe the fire bolt goes to instead`() {
+        // Given
+        val fight = anArena(aLuckyWizard(tests = ON_ATTACKS) to Square(5, 5), aGoblin(hp = 0) to Square(5, 1), aGoblin(GOBLIN_2) to Square(5, 10))
+        val expected = ASKED_ON_AN_ATTACK
+
+        // When
+        val actual = ARENA_RULES.runFrame(FIRING, fight, noDice()).asked()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

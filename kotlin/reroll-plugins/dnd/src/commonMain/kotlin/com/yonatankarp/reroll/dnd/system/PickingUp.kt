@@ -24,11 +24,13 @@ internal fun Actor.pickingUp(state: DndState): List<TurnChoice> {
 
 /**
  * [thrower]'s [weapon], thrown at [target], landing on the target's square, else the thrower's, else the grid's first,
- * hit or miss; nothing is thrown that the thrower no longer has at hand.
+ * hit or miss; nothing is thrown that the thrower no longer has at hand, nor once the fight is over, which leaves the
+ * weapon in hand, where the fight's end would have put it back.
  */
 internal fun DndState.thrown(thrower: Actor, weapon: ContentId, target: ActorId): List<DndEvent> {
+    val combat = combat ?: return emptyList()
     if (weapon !in thrower.atHand()) return emptyList()
-    val positions = combat?.placement?.positions.orEmpty()
+    val positions = combat.placement.positions
     val at = positions[target] ?: positions[thrower.id] ?: Square(0, 0)
     return listOf(DndEvent.WeaponThrown(thrower.id, weapon, at))
 }

@@ -41,6 +41,24 @@ classDiagram
         +onFail: Spell.Resolution.Save.OnFail
         +spell: Spell
     }
+    class `AttackAim` {
+        <<sealed interface>>
+    }
+    class `AttackAim.Among` {
+        <<data>>
+        +foes: List#lt;ActorId#gt;
+    }
+    class `AttackAim.At` {
+        <<data>>
+        +target: ActorId
+    }
+    class `AttackAim.Lost` {
+        <<data>>
+        +why: DndEvent.AttackLost.Why
+    }
+    class `AttackAim.Unmade` {
+        <<data object>>
+    }
     class `AttackAimed` {
         +attacking: Actor
         +known: KnownAction
@@ -138,6 +156,18 @@ classDiagram
         +slot: Spell.Level?
         +target: ActorId
         +types: List#lt;DamageType#gt;
+    }
+    class `ChooseRetarget` {
+        <<data>>
+        +action: KnownAction.Id
+        +answered(answer: Option.Id) DndFrame
+        +attacker: ActorId
+        +candidates: List#lt;ActorId#gt;
+        +offered: List#lt;Offering#lt;ActorId#gt;#gt;
+        +options: List#lt;Option#gt;
+        +slot: Spell.Level?
+        +type: DamageType?
+        +withoutModifier: Boolean
     }
     class `D20Test` {
         <<data>>
@@ -468,6 +498,7 @@ classDiagram
     }
     class `DndFrame.KeepTheMiss` {
         <<data>>
+        +action: KnownAction.Id
         +attacker: ActorId
         +target: ActorId
     }
@@ -770,6 +801,17 @@ classDiagram
     }
     class `EdgeRule.UnseenInvisible` {
         +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `FightReads` {
+        <<interface>>
+        +areaSquares(state: DndState, caster: Actor, spell: Spell.Id, square: Square)* Set#lt;Square#gt;
+        +coverAgainst(state: DndState, from: Actor, target: Actor)* Cover
+        +feetLeft(state: DndState, actor: Actor)* Int
+        +meleeReach(actor: Actor)* Int?
+        +of(rulebook: Rulebook)$ FightReads
+        +provokedBy(state: DndState, mover: Actor, walk: Walk)* List#lt;ActorId#gt;
+        +seenNow(state: DndState)* Set#lt;Square#gt;
+        +squaresToMove(state: DndState, actor: Actor)* List#lt;Walk#gt;
     }
     class `GearChoice` {
         ~CARRY_ON: Option$
@@ -1161,6 +1203,15 @@ classDiagram
     class `Rulebook.Result.Refused` {
         +findings: List#lt;Rulebook.Finding#gt;
     }
+    class `RulesFightReads` {
+        +areaSquares(state: DndState, caster: Actor, spell: Spell.Id, square: Square) Set#lt;Square#gt;
+        +coverAgainst(state: DndState, from: Actor, target: Actor) Cover
+        +feetLeft(state: DndState, actor: Actor) Int
+        +meleeReach(actor: Actor) Int?
+        +provokedBy(state: DndState, mover: Actor, walk: Walk) List#lt;ActorId#gt;
+        +seenNow(state: DndState) Set#lt;Square#gt;
+        +squaresToMove(state: DndState, actor: Actor) List#lt;Walk#gt;
+    }
     class `SavageDamage` {
         <<object>>
         +estimate(amount: Amount, numbers: Numbers, times: Int) Double
@@ -1545,6 +1596,12 @@ classDiagram
         +id: String
         +words: String
     }
+    class `TurnChoice.Smash` {
+        <<data>>
+        +action: KnownAction.Id
+        +option: Option
+        +thing: MapObject.Id
+    }
     class `TurnChoice.Spending` {
         <<enum>>
         Action
@@ -1659,6 +1716,10 @@ classDiagram
     }
     `AimArea.Aimed` <|.. `AimArea.Aimed.At`
     `AimArea.Aimed` <|.. `AimArea.Aimed.Back`
+    `AttackAim` <|.. `AttackAim.Among`
+    `AttackAim` <|.. `AttackAim.At`
+    `AttackAim` <|.. `AttackAim.Lost`
+    `AttackAim` <|.. `AttackAim.Unmade`
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.Build`
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.OfPregen`
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.Ready`
@@ -1751,6 +1812,7 @@ classDiagram
     `DndResume` <|.. `ChooseHindrance`
     `DndResume` <|.. `ChooseLeap`
     `DndResume` <|.. `ChooseOrbType`
+    `DndResume` <|.. `ChooseRetarget`
     `DndResume` <|.. `GearChoice`
     `DndResume` <|.. `InitiativeSwap`
     `DndResume` <|.. `LevelChoice`
@@ -1784,6 +1846,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.TooHeavy`
     `EdgeRule` <|-- `EdgeRule.UnseenInTheDark`
     `EdgeRule` <|-- `EdgeRule.UnseenInvisible`
+    `FightReads` <|.. `RulesFightReads`
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
     `GearChoice.Change` <|.. `GearChoice.Change.Attune`
     `GearChoice.Change` <|.. `GearChoice.Change.Equip`
@@ -1867,6 +1930,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.Search`
     `TurnChoice` <|.. `TurnChoice.Shake`
     `TurnChoice` <|.. `TurnChoice.Shove`
+    `TurnChoice` <|.. `TurnChoice.Smash`
     `TurnChoice` <|.. `TurnChoice.Stabilise`
     `TurnChoice` <|.. `TurnChoice.StandUp`
     `TurnChoice` <|.. `TurnChoice.Study`
@@ -1889,6 +1953,7 @@ classDiagram
     `ChooseHindrance` --> `Offering` : offered
     `ChooseLeap` --> `Offering` : offered
     `ChooseOrbType` --> `Offering` : offered
+    `ChooseRetarget` --> `Offering` : offered
     `DndEffect.ChangeGear` --> `GearChoice.Change` : change
     `DndEffect.Contagion` *-- `DndEffect.Contagion.Who` : who
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Hits` : hits
@@ -1949,6 +2014,7 @@ classDiagram
     `RestStanding` *-- `RestStanding.Left` : hitDice, hp, spellSlots
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
+    `RulesFightReads` --> `Rulebook` : rulebook
     `SheetChange.Look` --> `Sheet.Section` : section
     `SheetChange.Next` --> `Sheet.Section` : section
     `Sheet` *-- `Sheet.Section` : at

@@ -63,7 +63,7 @@ private fun raisedBy(spell: Spell): Ward.RaisedArmorClass? {
             is Ward.RaisedArmorClass -> gift
             is Ward.BaseArmorClass, is Ward.HeldArmorClass, is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Healing,
             is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Cure, is Spell.Resolution.Automatic.Mark,
-            is Spell.Resolution.Automatic.Favor,
+            is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival,
             -> null
         }
         is Spell.Resolution.Attack, is Spell.Resolution.Save, is Spell.Resolution.Automatic.Darts -> null

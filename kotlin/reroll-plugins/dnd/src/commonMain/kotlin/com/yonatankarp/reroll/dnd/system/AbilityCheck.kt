@@ -123,7 +123,7 @@ fun Actor.checkBonus(ability: Ability, skill: Skill?, rulebook: Rulebook, toolPr
     } else {
         statBlock(rulebook).stats().abilities[ability].modifier
     }
-    return bonus - exhaustion.d20Penalty
+    return bonus - d20Penalty
 }
 
 /**

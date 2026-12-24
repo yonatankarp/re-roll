@@ -8,7 +8,8 @@ import kotlin.test.assertEquals
 
 // An activation on a foe's attack roll hitting the one using it, at the cost of its Reaction and a use of one pool,
 // making the foe roll again and nothing else, plays as the feature letting its bearer make the foe roll again, a foe
-// it sees where the trigger says `seen`; any other cost or effect then is told.
+// it sees unless the trigger says `seen: false` (a trigger that does not say needs sight, the weaker reading); any
+// other cost or effect then is told.
 class FeatureRollAgainTest {
     private val aFoesHit = "trigger: { rolled: { rolls: [attack], by: foe, when: hit }, seen: true }"
 
@@ -33,13 +34,27 @@ class FeatureRollAgainTest {
     }
 
     @Test
-    fun `a trigger that does not ask for sight lets an unseen foe be made to roll again`() {
+    fun `a trigger that does not say whether sight is needed makes only a seen foe roll again`() {
+        // Given
+        val expected = listOf<Passive>(Passive.RollAgain(Pool.of("second-chance"), seen = true))
+
+        // When
+        val actual = activation(
+            "cost: [reaction, { resource: second-chance }], trigger: { rolled: { rolls: [attack], by: foe, when: hit } }, $onTheFoe, $rollingAgain",
+        ).passives
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a trigger that says sight is not needed lets an unseen foe be made to roll again`() {
         // Given
         val expected = listOf<Passive>(Passive.RollAgain(Pool.of("second-chance"), seen = false))
 
         // When
         val actual = activation(
-            "cost: [reaction, { resource: second-chance }], trigger: { rolled: { rolls: [attack], by: foe, when: hit } }, $onTheFoe, $rollingAgain",
+            "cost: [reaction, { resource: second-chance }], trigger: { rolled: { rolls: [attack], by: foe, when: hit }, seen: false }, $onTheFoe, $rollingAgain",
         ).passives
 
         // Then

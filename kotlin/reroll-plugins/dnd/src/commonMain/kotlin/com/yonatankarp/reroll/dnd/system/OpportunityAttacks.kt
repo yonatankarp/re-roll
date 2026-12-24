@@ -78,12 +78,19 @@ private fun DndState.provoked(
         ) {
             return@mapNotNull null
         }
-        val spared = foe.keepsItsReaction(rulebook)
-        foe.knownActions(rulebook)
-            .firstOrNull {
-                !it.id.isSpell && !foe.castsAPrintedSpell(it.id, rulebook) && it.attack.range.isMelee && !(spared && it.id == KnownAction.Id.UnarmedStrike) &&
-                    leaves(it.attack.range.feet, at)
-            }
-            ?.let { OpportunityAttack(foe, it.id) }
+        foe.opportunityActions(rulebook).firstOrNull { leaves(it.attack.range.feet, at) }?.let { OpportunityAttack(foe, it.id) }
+    }
+}
+
+/**
+ * The actions this creature may make an Opportunity Attack with, in the order it knows them: those that are not a spell,
+ * cast or printed in its stat block, and reach 10 feet or less, but not a bare Unarmed Strike when it keeps its
+ * Reaction for a spell, as Shield.
+ */
+internal fun Actor.opportunityActions(rulebook: Rulebook): List<KnownAction> {
+    val spared = keepsItsReaction(rulebook)
+    return knownActions(rulebook).filter {
+        !it.id.isSpell && !castsAPrintedSpell(it.id, rulebook) && it.attack.range.isMelee &&
+            !(spared && it.id == KnownAction.Id.UnarmedStrike)
     }
 }
