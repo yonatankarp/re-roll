@@ -46,7 +46,7 @@ class Spell(
             is Resolution.Attack -> resolves.upgrade != null || resolves.moreBeams > 0
             is Resolution.Save -> when (val failed = resolves.onFail) {
                 is Resolution.Save.OnFail.Damages -> failed.upgrade != null
-                is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Commanded -> false
+                is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Commanded, is Resolution.Save.OnFail.Modifies -> false
             }
             is Resolution.Automatic -> false
         }
@@ -61,11 +61,17 @@ class Spell(
         }
     }
 
-    /** Whether what it leaves on the creatures it strikes lasts: bonuses given, a ward held up, or a condition from a failed save. */
+    /**
+     * Whether what it leaves on the creatures it strikes lasts: bonuses given, a ward held up, or a condition or dice off
+     * rolls from a failed save.
+     */
     private val lingers: Boolean
         get() = when (resolves) {
             is Resolution.Attack -> false
-            is Resolution.Save -> resolves.onFail is Resolution.Save.OnFail.Afflicts
+            is Resolution.Save -> when (resolves.onFail) {
+                is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Modifies -> true
+                is Resolution.Save.OnFail.Damages, is Resolution.Save.OnFail.Commanded -> false
+            }
             is Resolution.Automatic -> resolves.lingers
         }
 
@@ -410,6 +416,23 @@ class Spell(
 
                     override fun hashCode(): Int =
                         listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith, sparedTypes, sparedPeoples, sparesExhaustionImmune, endsWith).hashCode()
+                }
+
+                /**
+                 * The creature's rolls of the kinds the [bonuses] name take their dice, or lose them where they subtract,
+                 * while the caster keeps Concentration, as Bane takes a d4 off its attack rolls and saving throws.
+                 */
+                class Modifies(bonuses: List<RollBonus>) : OnFail {
+                    val bonuses: List<RollBonus> = bonuses.toList()
+
+                    init {
+                        require(this.bonuses.isNotEmpty()) { "A failed save that modifies rolls modifies at least one kind" }
+                        require(this.bonuses.distinctBy { it.to } == this.bonuses) { "A failed save modifies each kind of roll once" }
+                    }
+
+                    override fun equals(other: Any?): Boolean = other is Modifies && other.bonuses == bonuses
+
+                    override fun hashCode(): Int = bonuses.hashCode()
                 }
 
                 /** The creature follows one of the [commands] on its next turn, whichever its caster picks. */

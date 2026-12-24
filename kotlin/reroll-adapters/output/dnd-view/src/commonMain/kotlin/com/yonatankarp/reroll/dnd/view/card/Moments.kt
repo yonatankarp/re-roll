@@ -2,10 +2,14 @@ package com.yonatankarp.reroll.dnd.view.card
 
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.DndFrame
+import com.yonatankarp.reroll.dnd.system.DndResume
+import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.system.numbers
@@ -15,6 +19,7 @@ import com.yonatankarp.reroll.dnd.view.words.words
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.run.log.Telling
+import com.yonatankarp.reroll.run.turn.Pending
 
 private typealias Said = Telling.Said<DndState, DndEvent>
 
@@ -36,23 +41,72 @@ internal class Moments(private val rulebook: Rulebook, private val names: Names)
         return if (rows.isEmpty()) null else Card.of("Level up!", null, null, rows.playerFirst(), fanfare = awarded)
     }
 
+    /**
+     * "Level up!" while the player picks what their level gives: the player's level the last answer finished, if it
+     * did, and their row choosing, "Wren reaches level 2" over "Cleric · choosing a spell", then a row for each companion
+     * who took the level being picked, done. A fanfare only on the answer that awarded the levels, so it is heard once
+     * an award however many levels and picks it asks; else as [of] the answer alone.
+     */
+    fun of(said: List<Said>, pending: Pending<DndFrame, DndResume>, state: DndState): Card? {
+        val choice = ((pending as? Pending.OfSystem)?.decision?.resume as? LevelChoice) ?: return of(said)
+        val player = state.actors[choice.actor] ?: return null
+        val build = player.build ?: return null
+        val finished = said.mapNotNull { told ->
+            (told.own as? DndEvent.CharacterAdvanced)?.takeIf { it.actor == choice.actor }?.let { advanced(it, told.before) }
+        }.map { (id, member) -> id to member.copy(step = Card.Member.Step.Done) }
+        // The party goes up together, so a companion one level above the player has taken the level the player is picking for.
+        val done = state.actors.values.filter { it.id != choice.actor && it.build?.level?.value == build.level.value + 1 }
+            .mapNotNull { actor -> levelled(actor, state)?.let { actor.id to it.copy(step = Card.Member.Step.Done) } }
+        val characterClass = build.levels.last().characterClass
+        val name = names.of(choice.actor, state)
+        val note = listOfNotNull(names.nameOf(characterClass.id.content), "choosing ${choosing(choice.choice)}").joinToString(" · ")
+        val chooser = Card.Member(name, "$name reaches level ${choice.level.value}", null, null, note, classPicture(characterClass.id.content.name), Card.Member.Step.Choosing)
+        val awarded = said.any { it.own is DndEvent.XpAwarded }
+        return Card.of("Level up!", null, null, (finished + (choice.actor to chooser) + done).playerFirst(), fanfare = awarded)
+    }
+
+    /** The row of [actor], a companion already up a level, as its [CharacterAdvanced][DndEvent.CharacterAdvanced] told it. */
+    private fun levelled(actor: Actor, state: DndState): Card.Member? {
+        val build = actor.build ?: return null
+        val before = CharacterBuild.of(build.base, build.species, build.background, build.backgroundIncrease, build.levels.dropLast(1))
+        val was = (before as? CharacterBuild.Result.Built)?.build ?: return null
+        return row(actor.id, build.levels.last(), was, actor, state)
+    }
+
+    /** What a level's [choice] picks, "a spell". */
+    private fun choosing(choice: CharacterClass.Choice): String = when (choice) {
+        CharacterClass.Choice.Subclass -> "a subclass"
+        is CharacterClass.Choice.Cantrips -> "a cantrip"
+        is CharacterClass.Choice.Spells -> "a spell"
+        is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise -> "a skill"
+        is CharacterClass.Choice.WeaponMastery -> "a weapon to master"
+        is CharacterClass.Choice.FightingStyle -> "a feat"
+        is CharacterClass.Choice.Variant -> "an option for ${choice.feature.name}"
+        is CharacterClass.Choice.Invocations -> "an option"
+        is CharacterClass.Choice.SpellsFrom -> if (choice.from.all { it.level.isCantrip }) "a cantrip" else "a spell"
+    }
+
     /** "Ash reaches level 2", over "Fighter · 20 Hit Points · Action Surge, Tactical Mind". */
     private fun advanced(event: DndEvent.CharacterAdvanced, before: DndState): Pair<ActorId, Card.Member>? {
         val build = before.actors[event.actor]?.build ?: return null
         val now = before.apply(event).actors.getValue(event.actor)
+        return event.actor to row(event.actor, event.entry, build, now, before)
+    }
+
+    /** The row of [id], whose [build] took [entry] and who now stands as [now]. */
+    private fun row(id: ActorId, entry: CharacterBuild.LevelEntry, build: CharacterBuild, now: Actor, before: DndState): Card.Member {
         val grown = checkNotNull(now.build) { "A character advanced keeps its build" }
-        val characterClass = event.entry.characterClass
+        val characterClass = entry.characterClass
         val level = grown.classLevels.getValue(characterClass.id)
         val features = grown.features.filter { feature -> build.features.none { it.id == feature.id } }.map { it.name }
-        val gained = (features + event.entry.answers.flatMap(::picked)).distinct() + slotsGained(build, grown)
+        val gained = (features + entry.answers.flatMap(::picked)).distinct() + slotsGained(build, grown)
         val note = listOfNotNull(
             names.nameOf(characterClass.id.content),
             "${now.maxHp(rulebook)} Hit Points",
             gained.takeIf { it.isNotEmpty() }?.joinToString(", "),
         ).joinToString(" · ")
-        val name = names.of(event.actor, before)
-        val member = Card.Member(name, "$name reaches level ${level.value}", null, null, note, classPicture(characterClass.id.content.name))
-        return event.actor to member
+        val name = names.of(id, before)
+        return Card.Member(name, "$name reaches level ${level.value}", null, null, note, classPicture(characterClass.id.content.name))
     }
 
     /** "3 level 1 spell slots": each level of slot the build has more of than before, by how many it has now. */
