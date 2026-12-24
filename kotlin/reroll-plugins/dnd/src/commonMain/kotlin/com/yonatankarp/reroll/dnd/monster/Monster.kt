@@ -35,7 +35,8 @@ import kotlin.jvm.JvmInline
  * it [breathesWater], else holds its breath for its printed [holdBreath] minutes, if it prints any, and it is not
  * fielded at all when it is [waterSusceptible], as a fire elemental is. Each printed action keeps its place, one
  * the rules leave out ([Told]) as well as one that plays, an attack ([Action]) or a saving throw it forces
- * ([SaveAction]), so an action is known by its printed place whatever is left out before it.
+ * ([SaveAction]), so an action is known by its printed place whatever is left out before it. Its [legendaryResistance],
+ * where it prints one, turns a save it fails into a success.
  */
 class Monster(
     private val armorClass: Int,
@@ -61,6 +62,7 @@ class Monster(
     val breathesWater: Boolean = false,
     val holdBreath: Int? = null,
     val waterSusceptible: Boolean = false,
+    val legendaryResistance: LegendaryResistance? = null,
 ) {
     val speeds: Map<Movement, Int> = speeds.toMap()
 
@@ -174,6 +176,13 @@ class Monster(
         val content: ContentId get() = id
 
         override fun toString(): String = id.toString()
+    }
+
+    /** Legendary Resistance: [perDay] times, when it fails a saving throw, it can choose to succeed instead. */
+    data class LegendaryResistance(val perDay: Int) {
+        init {
+            require(perDay >= 1) { "Legendary Resistance is used at least once a day, not $perDay" }
+        }
     }
 
     /** A way a stat block moves besides walking, at a speed of its own. */

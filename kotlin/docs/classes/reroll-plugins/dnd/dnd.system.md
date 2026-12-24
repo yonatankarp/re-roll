@@ -1238,8 +1238,10 @@ classDiagram
         +keptOnAverage(arg0: Double) Double
     }
     class `SavingThrow` {
+        +events: List#lt;DndEvent#gt;
         +rolled: DndEvent.RollReported?
         +saved: Boolean
+        +spent: DndEvent.ResourceSpent?
     }
     class `Sheet` {
         ~answers: List#lt;CharacterBuild.Answer#gt;
@@ -1391,6 +1393,19 @@ classDiagram
     class `ShortRestChoice.Next.Spend` {
         <<data>>
         +die: CharacterClass.HitDie
+    }
+    class `Stakes` {
+        <<sealed interface>>
+    }
+    class `Stakes.Damage` {
+        +failure: Map#lt;DamageType, Int#gt;
+        +success: Map#lt;DamageType, Int#gt;
+    }
+    class `Stakes.Harmless` {
+        <<data object>>
+    }
+    class `Stakes.Lasting` {
+        <<data object>>
     }
     class `Stride` {
         <<data>>
@@ -1917,6 +1932,9 @@ classDiagram
     `ShortRestChoice.Next` <|.. `ShortRestChoice.Next.ChangeGear`
     `ShortRestChoice.Next` <|.. `ShortRestChoice.Next.Finish`
     `ShortRestChoice.Next` <|.. `ShortRestChoice.Next.Spend`
+    `Stakes` <|.. `Stakes.Damage`
+    `Stakes` <|.. `Stakes.Harmless`
+    `Stakes` <|.. `Stakes.Lasting`
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`
     `SystemPredicate` <|.. `DndPredicate`

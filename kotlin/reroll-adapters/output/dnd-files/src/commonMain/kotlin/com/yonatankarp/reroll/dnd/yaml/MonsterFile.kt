@@ -28,7 +28,7 @@ private val SIZE = Values.oneOf(Words.sizeOf).toldFor(Words.unplayedSizes)
  * Rampage it prints ([rampageOf]) and printed text, what it breathes (`breathes`: air, water or both, air alone unless
  * written), how long it holds its breath (`holdBreath`, in minutes), and whether water harms it (`waterSusceptible`). A shape-changer plays the actions of the first shape it prints,
  * as it starts in that one and keeps it.
- * Its size limits what pushes, shoves and grapples it, a size the rules do not play whole told as well; its other speeds are kept to be read, and play nothing yet. Its features, shapes, legendary and lair actions, and every passive
+ * Its size limits what pushes, shoves and grapples it, a size the rules do not play whole told as well; its other speeds are kept to be read, and play nothing yet. Its Legendary Resistance plays; its features, shapes, legendary and lair actions, and every passive
  * and action the rules do not play are told. An attack plays without its riders on a hit or a miss, each
  * told, as they only add to what it does. An action left out keeps its place, so the actions after it are known by
  * theirs, and a stat block plays the actions it can, with the rest told. One printing actions of which none plays is
@@ -54,7 +54,8 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     val actions = printed.map { it.printed }
     val rampage = rampageOf(printed)
     optional("shapes", Values.list(SHAPE, atLeastOne = true))?.let { tellAt("shapes", "shapes") }
-    notPlayed("legendary", "legendaryResistance", "lairActions")
+    val legendaryResistance = optional("legendaryResistance", LEGENDARY_RESISTANCE)
+    notPlayed("legendary", "lairActions")
     val text = optional("text", Values.text)
     val breathes = optional("breathes", BREATHES)
     val holdBreath = optional("holdBreath", HOLD_BREATH)
@@ -85,6 +86,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             breathesWater = breathes?.any { it } == true,
             holdBreath = holdBreath,
             waterSusceptible = waterSusceptible,
+            legendaryResistance = legendaryResistance,
         )
         MonsterEntry(id, replaces, name, monster, printed.withIndex().filter { it.value.unmarked }.map { it.index }.toSet())
     } else {
@@ -97,6 +99,14 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
 private val SHAPE: Reads<Unit> = Keys.map {
     required("name", PRINTED_NAME)
     leaveTheRest()
+}
+
+// Legendary Resistance's uses a day, and its higher count in the monster's lair, no fewer, which plays where the lair
+// does: an encounter's lair is told, so it plays nowhere yet.
+private val LEGENDARY_RESISTANCE: Reads<Monster.LegendaryResistance> = Keys.map {
+    val perDay = required("perDay", Values.whole(least = 1))
+    optional("inLair", Values.whole(least = perDay ?: 1))
+    perDay?.let { Monster.LegendaryResistance(it) }
 }
 
 // What a stat block breathes, air, water or both, written as a list: each breath read as whether it is water's.

@@ -55,13 +55,18 @@ internal fun DndState.savedAgainst(
     advantage: Boolean = false,
 ): Stepped {
     val saving = actors.getValue(target)
-    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, saving), advantage)
-    val reported = (listOfNotNull(thrown.rolled) + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
-    val halved = onSuccess == SavedDamage.Half
-    val taken = rolled.mapValues { (_, amount) ->
-        saving.evaded(ability, halved, thrown.saved, amount) ?: if (thrown.saved) onSuccess.kept(amount) else amount
+    val halves = onSuccess == SavedDamage.Half
+    // What each damage type deals on a success or a failure, with what Evasion leaves.
+    fun takenOn(saved: Boolean) = rolled.mapValues { (_, amount) ->
+        saving.evaded(ability, halves, saved, amount) ?: if (saved) onSuccess.kept(amount) else amount
     }
-    val damaged = reported + dealt(target, taken, critical = false, rulebook, dice)
+    // A failure that leaves a rider puts something lasting at stake; one with none, the damage alone.
+    val stakes = if (spell != null && rider != null) Stakes.Lasting else Stakes.Damage(failure = takenOn(false), success = takenOn(true))
+    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, saving), advantage, stakes)
+    val reported = (thrown.events + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
+    // The damage is dealt with the use spent, so a save it gives again counts it.
+    val resisted = thrown.spent?.let { afterOwn(listOf(Occurrence.Own(it))) } ?: this
+    val damaged = reported + resisted.dealt(target, takenOn(thrown.saved), critical = false, rulebook, dice)
     val left = spell?.takeIf { !thrown.saved }?.let { riderOnAFailure(caster, it, rider, target, rulebook) } ?: SystemResult()
     // Keeping Concentration through the damage comes before what the spell leaves on a failure.
     val kept = listOfNotNull(concentrationTested(target, damaged.damageTo(target))).map { Next.Run(it) }

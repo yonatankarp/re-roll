@@ -40,7 +40,7 @@ internal fun DndState.concentrationSaved(
     actor.beforeTheRoll(frame, Passive.Lucky.Test.Save, matters, rulebook)?.let { return SystemResult(next = listOf(it)) }
     val spent = actor.luckSpent(frame.luck, Passive.Lucky.Test.Save, rulebook)
     val thrown = actor.rollSave(Ability.Constitution, frame.dc, this, rulebook, dice, advantage = actor.spendsLuck(frame.luck, Passive.Lucky.Test.Save, rulebook))
-    val rolled = listOfNotNull(thrown.rolled) + listOfNotNull(ended.takeUnless { thrown.saved })
+    val rolled = thrown.events + listOfNotNull(ended.takeUnless { thrown.saved })
     return SystemResult(events = spent + rolled.map { Occurrence.Own(it) })
 }
 

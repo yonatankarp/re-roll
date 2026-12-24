@@ -82,6 +82,9 @@ private fun Keys.creatures(vararg read: String): Feature.Activation.Reach? {
     val seen = optional("seen", Values.trueOrFalse) == true
     notPlayed(*KnownKeys.creatures)
     notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue.without("bloodied", *read))
+    // shortcut: a cause of death kept from reaching the dead is told, as the dead (`dead`) are, until a stat block or
+    // feature reaches the dead; read first, so a cause the rules don't know refuses the content.
+    if (optional("notDiedOf", NOT_DIED_OF) != null) tellAt("notDiedOf", "notDiedOf")
     val reach = if (count != null && feet != null && side != null) reachOf(count, feet, side, bloodied, notSelf, seen) else null
     if (count != null && feet != null && side != null && reach == null) tellWhole("creatures")
     return reach?.takeIf { allPlayed }
