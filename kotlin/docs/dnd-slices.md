@@ -12693,6 +12693,83 @@ none). Common practice for when monsters target objects is in the report for the
   (no shipped map has objects). Check-pack over a `cp -c -R` copy of the books at da95466a (= origin/main): exit 0, 0
   refused; no book map writes `objects` yet. `test:books`: 580 passed, 0 failed.
 
+## #310 D31a: the player asked before casting Shield
+
+From #310's design (issuecomment-7973325744, §3 D31a), the owner's Q1 (`Next.Ask` with split frames, no kernel change),
+Q2, Q4 to Q6 and Q9. Rules: `sources/srd52/text/07-spells.txt` (Shield: a Reaction when hit by an attack roll, +5 AC
+including against the triggering attack) and `01-playing-the-game.txt` (Reactions). Common practice: the caster
+decides knowing the attack roll's total, since Shield is cast after the roll and before damage; Sage Advice is quoted
+that way at tables, and a DM may keep the number back
+([EN World](https://www.enworld.org/threads/the-nature-of-the-shield-spell.595148/),
+[sageadvice.eu](https://www.sageadvice.eu/i-had-a-situation-where-a-player-cast-the-shield-spell-after-being-hit-while-blinded-2/)).
+The prompt shows the total and the Armor Class; nothing plays stronger than printed (the player only gains the choice).
+
+- **Before.** Anyone, the player too, cast Shield unasked whenever +5 turned the hit (D21e's deliberate difference).
+- **Rule as built.** In `attackRolled`'s hit branch, `Actor.wardFor(total, armorClass, critical, rulebook):
+  Reaction.Cast?` (the old `wardedFrom` test: no Critical Hit, the Reaction unspent, not Incapacitated, a Reaction
+  spell whose bonus turns the hit, the lowest slot left) and `Actor.wardCast(reaction, rulebook)` (the same three
+  events). A companion or monster is warded inline as before. The player is asked: the roll's events (its report and
+  what the roll spends: next-attack effects, openings) stay at the roll, nothing of the Reaction is spent, and
+  `Next.Ask(Decision("dnd5.5e:reaction:player:hit", player, "An attack roll of <total> hits you (AC <ac>). Use your
+  Reaction?", …))` (Q9's words; the prompt names no creature).
+- **Seam.** `DndResume` `ReactionOffer(reactor, trigger, reactions)`: one option per reaction (`cast:<spell>`), then
+  `decline`; any other answer is a `Refusal`. `Trigger` (sealed, `source`): `Hit(hit: ApplyHit, total, armorClass)`.
+  `Reaction` (sealed, `key`): `Cast(spell, slot)`, at the lowest slot (Q6, `shortcut:` in `ReactionOffer.kt`). Frames
+  `React(reactor, reaction, trigger)` (Shield's events, then the miss's follow-ups: half damage on a miss and a
+  mastered weapon's Graze, as the unasked ward gave) and `LetPass(reactor, trigger)` (the `ApplyHit` runs).
+  `missFollowUps` now takes the action, target, slot and type, so the `ApplyHit` gives them.
+- **Policy.** `decidePolicy` takes the first offered (Shield), `isTactical` is true, so the smart bot plays what the
+  unasked cast played. Asking draws no dice.
+- **Saves (owner-approved shapes, Q2).** `FrameRecords`: `react {reactor, reaction, trigger}`, `letPass {reactor,
+  trigger}`; trigger `hit {hit: <applyHit fields>, total, armorClass}`; reaction `cast {spell, slot}`. `ResumeRecords`:
+  `reactionOffer {reactor, trigger, reactions[]}`. `EveryFrame` gains `React` and `LetPass`, `EveryResume` a
+  `ReactionOffer`; `every-dnd-kind.json` gains their three entries (the frames after the Opportunity Attacks, the
+  question as `asked-51` after #359's reroll, #356's smash and #357's retarget), additions only; the first golden is byte-identical.
+- **View (additions only).** `AskedWords.of(ReactionOffer)`: "Cast Shield (level 1 slot)", "Take the hit".
+  `Choices`, `Cards`, `Stalls` and `Creations` add the type to their plain-list and no-card branches. On #284's board,
+  `Aims`, `Spots` and `TurnHead` list it with `MissedAttack` (options aimed at the one asked, no spots, no turn marks). Nothing in the
+  live feed (`DndView`, `Rolls.kt`) changes. Screenshots (scratch harness, not committed), of a real goblin ambush run
+  asking on a goblin's turn: `coord/shots/310-d31a/shield-offer-{desktop,phone}.png`.
+- **Overlap with #359 (lane28).** Both change `AttackSteps.kt`, `EveryFrame`, `EveryResume` and the golden: #359 gives
+  `rerolled` the state, rulebook and dice (`rerolled(frame, state, rulebook, dice)`), D31a adds `reacted` and `letPass`
+  and gives the miss branch's `missFollowUps` the action, target, slot and type. The second to merge keeps both sides:
+  the miss branch calls `missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook)` with
+  #359's `again != null` kept; `EveryFrame` and `EveryResume` list #359's samples first, then D31a's, and the golden
+  was recorded again on the merge (95 lines added to main's, none removed; the offer moved to `asked-51` with #356 S3a's and #357 B's questions too). With #357 B, a
+  thrown weapon lands once the hit or the miss Shield turns it into is dealt: the ask is followed by the `ThrowWeapon` frame
+  (`ShieldAskedTest`, the rival's thrown dagger).
+- **A save's offer checked where it is taken.** A save is read before its state is known, so a Reaction offer naming
+  a spell its reactor doesn't know, or one that isn't a Reaction ward, used to read and then crash once answered
+  (`wardCast`). Now `ReactionOffer` refuses an empty `reactions` list (read as malformed), and `reacted` casts the
+  reaction only while it is still what `wardFor(total, armorClass, critical)` would offer at that hit; otherwise the hit
+  is dealt as if let pass (nothing when its attacker or target is gone). It never throws. `shortcut:` a damaged save's
+  impossible offer plays as let pass rather than refused as damaged, until the kernel gains a state-aware resume check
+  (owner decision; a `GameSystem.stands` hook was tried and dropped, no kernel change in this slice).
+- **Tests.** `ShieldAskedTest` (9: the question after the roll is reported, the roll's sap spent at the roll, the
+  offer's hit, total, Armor Class and lowest slot, a hit Shield can't turn is dealt unasked, taking Shield spends and
+  wards and deals nothing, letting it pass deals the hit and spends nothing, a greatsword hit turned is followed by
+  Graze, an answer not offered refused, the policy and the smart bot take Shield); `ShieldReactionTest` (the player's
+  cases now take the offer; not offered on a Critical Hit, with no slot, the Reaction spent or Incapacitated; a
+  companion still unasked); `ShieldWardTest` (the turned hit, answered); `ReactionChoicesTest` (view words);
+  `EveryKindSavedTest`, `EveryKindSampledTest`, `DndSavedAsJsonTest` (round trip and golden).
+  After the validator: `ShieldAskedTest` +3 (Shield's +5 still turns a second goblin's attack that round; asked again
+  at the next hit after taking one; either answer at an Opportunity Attack and the walk away finishes),
+  `ReactionTakenCheckedTest` (Shield as offered is cast; Shield unknown to the wizard, Fire Bolt
+  `{"is":"cast","spell":"srd52:spell/fire-bolt","slot":0}`, a slot below its level, no slot left, the Reaction spent,
+  Incapacitated, a reactor not in the fight all let the hit pass; an attacker not in the fight, nothing; an empty offer
+  refused), `DamagedDndSaveTest` (an empty offer malformed; the Fire Bolt offer reads, to be let pass when taken).
+- **Mutation** (`<scratchpad>/s310a-impl/mutants.py`, `mutants.log`): 28 mutants, each run alone with a control
+  before each round, kills counted by failing result files. Round 1 killed 25; the 3 survivors (the roll's events
+  dropped from the ask; a saved slot and a `letPass` reactor read back as the sample's values) were killed in round 2
+  by the sapped-goblin test and sharper save samples (slot 2, the rogue letting a hit pass).
+- **Parity.** `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` passes unchanged.
+- **Closes** D21e's deliberate difference (the player's Shield taken unasked) and D30g part 3's owed item. Left told:
+  Magic Missile as Shield's trigger. Next: D31b1 (Opportunity Attacks asked) and D31c1 (strike-backs).
+- **Checks**, on 8142ae12 (origin/main dbd23eb7 merged): full `check --rerun-tasks --continue`, fresh result files
+  only, exit 0, 12021 tests, 8 skipped, 0 failed (reroll-plugins:dnd 5412, dnd-files 1286, dnd-view 381, headless
+  203); `:reroll-app:headless:checkPack` over a `cp -c -R` copy of books 3952d158 (= its origin/main): 48 plugins, 0
+  issues; `npm run test:books`: 580 passed, 0 failed. `dndBot --check` bands not run (report owed).
+
 ## #378 A heal's least floors its total; #379 Lesser Restoration cures no disease
 
 **#378 (2026-12-23).** SRD 5.2.1 (03-classes.txt) gives Wholeness of Body "the number rolled plus your Wisdom

@@ -725,9 +725,8 @@ Jetpack DataStore; neither checked yet). They never enter a save.
   with d6's silent view; the D&D root for D&D).
 - **A rest on offer at full health** (`15`): today D&D offers one in the first scene; whether it should is the D&D
   track's call, as a recorded deliberate difference if it changes.
-- **A Kotlin narration tool**, since narration stays clip-only (decision 11): it makes an adventure's recorded clips
-  ahead of time, as `npm run narrate` does today, before the old app is deleted (#240). The Later list's "Tooling" holds
-  it.
+- ~~**A Kotlin narration tool**, since narration stays clip-only (decision 11)~~: built, `./gradlew :reroll-tools:cli:narrate` (`reroll-tools/cli`,
+  `tools.narration`), writing Ogg Opus and reading as `npm run narrate` reads ("The narration tool in detail").
 
 - **The D&D track owes three things the UI needs and no plan names yet**: `DndRecords`, the D&D `SystemRecords` (without it
   a D&D adventure cannot be saved); `adapters/output/dnd-view`, the D&D `SystemView`; and the D&D composition root's
@@ -1847,7 +1846,7 @@ Owed:
   moment ("U12c in detail").
 - ~~**The motion preference** (decision 9's reduced motion on the desktop, U2's note)~~: the system's own setting is
   followed since gap C32; an in-game setting is still open.
-- **A Kotlin narration tool** (#240), writing Ogg Opus from the start.
+- ~~**A Kotlin narration tool** (#240), writing Ogg Opus from the start~~: built, `./gradlew :reroll-tools:cli:narrate` ("The narration tool in detail").
 
 Tests (each important one proved by planting its defect and seeing it fail; the last round planted 47 defects in
 the sound, preferences and scheme code, and `Preferences.read`'s `limit = 2` split is the one left, equivalent, since
@@ -2413,7 +2412,7 @@ Deliberate differences, with their reasons:
   ✗ say it alone. The old list's "Recent rolls, newest first" label is not given.
 - **A folded row is unfolded by the row's own state**, like a scroll and as the notice's Details are (U4): it opens
   nothing over the screen and the game does not wait on it.
-- **Not ported**: the sheet's "Print or save as PDF" and "Fill official sheet" (U11), and pictures before a row's label
+- **Not ported**: pictures before a row's label
   (none in the shipped content, U8a).
 
 Tests: `SheetHolderTest` (10: the drawer at the player's sheet, turning to a friend's, not while put away, opened
@@ -4224,7 +4223,7 @@ had, and what it owed:
 
 - **Scope**: the books' library and glossary links in scene text; Open content folder and Install from a zip (built,
   "U11a in detail"); the Store (GitHub repositories, a token in the OS keychain, through a library that works on all three desktop
-  systems); printing a sheet and filling the official PDF. They need book content kinds that the D&D track or the
+  systems); printing a sheet and filling the official PDF (built, "U11 printing in detail"). They need book content kinds that the D&D track or the
   Later list model, so their exact scope is fixed when U10 lands. Folders, zips and printing are desktop forms; their
   phone forms (a file picker or share sheet, the phone's keychain, its print sheet) wait for the port (4.4), so these
   sit behind ports the phones can answer differently.
@@ -4338,6 +4337,76 @@ the Store and printing are U11's remainder.
   reading it from the file instead waits for a book that large. U11's remainder: the library and glossary links, the Store,
   printing.
 
+### U11 printing in detail
+
+Printing, U11's third part (the owner, 2026-12-23): the party's drawer puts the sheet shown on paper, and fills the
+official form-fillable sheet where the player keeps it. Built on `claude/cloud-u11-print` from the mocks
+`u-print`, `u-print-phone`, `u-print-official` and `u-print-page`.
+
+- **Decisions** (the owner): **C3a**, the printed sheet is white paper and black ink, no parchment, no colour, so it
+  prints on any printer and reads as a plain sheet. **C4b**, Fill official sheet shows only when the official PDF form
+  is in the player's content folder (`assets/sheets/dnd_5e_charactersheet_formfillable.pdf`); the game never bundles or
+  downloads the form. This drops the mock's notice that the form "isn't in your content folder": with the button
+  hidden there is nothing to tell. **C5a**, a phone goes straight to its share or print sheet: the button is Share or
+  print (`PaperWay.ShareOrPrint`), the desktop's Print or save as PDF (`PaperWay.PrintOrSave`), and both send the same
+  `PrintSheet`.
+- **Ports**: `port.input.print`'s `PrintSheet`, `FindOfficialSheet` and `FillOfficialSheet`, pass-through services
+  over the driven `Printer` and `OfficialSheet`. They take a `Sheet` the session already shows, so no `Session` or
+  `SystemView` member is added.
+- **The UI** (`ui.print`): `PaperRow`, the buttons under the sheet's title in `SheetDrawer` (a slot the game screen
+  fills, so the drawer names no printing), side by side on a desktop and full width on a phone, a failure told under
+  them with its details (`Notice`); `PaperHolder`, the row's state (`Paper`), which looks for the official form each
+  time the drawer opens, ignores a press while a sheet is going to paper, puts away the last failure as a press starts,
+  and names where the sheet was printed from, the adventure and the scene ("Ambush on the Old Road · Camp in the
+  Pines"). `PrintedSheet` is the printed page as a common composable, an A4 page with one dp a point, laid out from a
+  `Printout`, the sheet as a rule system's printed sheet arranges it, after the mock `u-print-page`: the name and the
+  head's fields, each a label over its value on a hairline; a band of the abilities down a narrow column, the boxes
+  three to a line beside them, the `Tally` (death saves) under them, then the blocks beside (saving throws, the attack
+  table) and the blocks aside in a third column (skills); then the rest flowed into two columns by `flow`, a section or
+  table split only between rows and going on under its heading with ", continued" (no row is ever cut by a page's end,
+  below the band as anywhere), the columns balanced on the last page, the place printed from and "Re-roll · page N of
+  M" at the foot. Each line of words is told where it lands (`Ink`, through `PrintedText`), for the PDF's text layer. Its type is the book's Solbera faces in black
+  (`look`'s `Printed`). No key is named: there is no print shortcut (none in the mocks; Ctrl+P is a later choice).
+- **The desktop** (`reroll-app/desktop`): `dndPrintout` lays D&D's sheet out as a `Printout` by its sections' titles and
+  rows' labels (the abilities by their full names; Armor Class, Initiative, Speed, the current, maximum and temporary
+  hit points read from the Hit Points row and its note, Hit Dice, Proficiency and Passive Perception as boxes; the
+  attacks whose summary starts with a bonus as a table; the features by name), in the composition root, beside
+  `dndFormFields`, so the UI names no rule system. `PdfPrinter` renders each page of `PrintedSheet` off screen
+  (`ImageComposeScene`) at 300 dpi in grey and writes them as an A4 PDF, each page's picture with its words laid over it
+  invisibly (owner decision **P1**, "Add a hidden text layer": Helvetica in rendering mode neither, each line on its
+  baseline and stretched to its drawn width), so the PDF can be searched, copied from and read aloud; titled with the
+  hero's name, in a new temporary folder under the name "<hero> sheet.pdf" (never a bare device name Windows keeps, for
+  a hero named Con or Nul), then opens it in the system's viewer (`open`, `explorer`, `xdg-open`), where the player prints or saves it.
+  `OfficialForm` opens a copy of the player's form, fills its fields and opens the copy; the player's own file is never
+  written. `dndFormFields` maps D&D's sheet onto the form's field names by its sections' titles and rows' labels; it
+  lives in the composition root, which already knows the game is D&D, so the UI names no rule system.
+- **The PDF library**: Apache PDFBox 3.0.8 (Apache-2.0). Pure Java, so the same jar runs on macOS, Windows and Linux
+  with no native code; it both writes a PDF and fills an AcroForm, so one library serves both buttons; it is
+  maintained by the Apache Software Foundation and a port to Android exists (`pdfbox-android`) for the phones. Skia
+  (skiko) has no PDF backend on the desktop, and the book's fonts are CFF, so the page is drawn by Compose and embedded
+  as pictures, which keeps the look exactly, with the hidden text layer above for search and screen readers. PDFBox's
+  jars carry third-party data of their own (Adobe's font metrics, glyph lists and CMaps, a CC0 colour profile,
+  Liberation Sans, Unicode's data files), listed under "Bundled inside pdfbox" in `THIRD_PARTY_LIBRARIES.md`.
+- **The official form's head**: `DndHead` reads the subtitle ("Human Wizard 2 · Evoker · Sage · Level 2, 300 XP")
+  into species, classes, subclass, background and experience; the form's ClassLevel takes the classes and subclass,
+  its species field (named "Race ") the species, and Background and XP their own.
+- **Recorded differences from the mock `u-print-page`**, each because `Sheet` does not carry it and adding it would
+  change `SystemView`: the death saves' rings are blank (the sheet holds no count of successes and failures); the
+  attack table has no Notes column (a row holds the bonus and damage only, no properties or range); the coins are not
+  five boxes (the sheet has only the gold, which stays a row of the equipment); the Hit Dice box notes "of 2", not
+  "2 left"; the mock shows no Experience field, which the printout adds since the sheet has it; actions that are not
+  attacks (a potion drunk, Second Wind) are listed under "Other actions" after the equipment, and the spellcasting,
+  cantrips, spells and companions' help follow in the sheet's order, which the mock (a fighter) does not show.
+- **Owed, needing the owner's approval** (left out, since they change `SystemView` or `Session`): the official form's
+  fields that `Sheet` does not carry as rows (alignment, coins by kind, spells by level with prepared boxes, death
+  saves, inspiration, personality) want a `SystemView` member that
+  gives a system's form fields, after which `dndFormFields` moves into `DndView`; the same member, or one that gives a
+  system's printout, would close the differences from the mock above and move `dndPrintout` there too. The phones' `Printer` and
+  `OfficialSheet` adapters wait for the port (4.4).
+- **Pictures**: `print-desktop`, `print-phone`, `print-official-desktop`, `print-official-phone`,
+  `print-failed-desktop`, and the printed pages `print-page-1` and `print-page-2` (Corin Vale at camp), copied with a
+  sample PDF's first page to `docs/ui-mocks/screens/built/`.
+
 ### U12. Parity sweep and the gate
 
 - **Scope**: every reference screen mapped to its Kotlin screen in a table in this file; the black-box gate's `shown`
@@ -4413,14 +4482,14 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | Old screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
 | `11-character-sheet` | `SheetDrawer`, `SheetSection`, `ListedRow` | U8b, R4, seam shields | `sheet-camp`, `sheet-fight`, `sheet-gear`, `seam-sheet`, `seam-shields`, `play-party` | at parity (live); Hit Points first, decided (seam shields); rows not played yet wait on D43 |
-| The sheet's Print or save as PDF, Fill official sheet | none | U11 | none | owed: U11 |
+| The sheet's Print or save as PDF, Fill official sheet | none | U11 | `print-desktop`, `print-phone`, `print-official-desktop`, `print-official-phone`, `print-failed-desktop`, `print-page-1`, `print-page-2` | built, differences recorded in "U11 printing in detail" |
 | `12-journal`, `12-journal-story-mid-fight` | `JournalDrawer`, Story | U4, R4, seam shields | `journal-story`, `journal-long`, `seam-story` | at parity |
 | `12-journal-leads` | `JournalDrawer`, Leads | U4 | `journal-leads` | at parity |
 | `12-journal-rolls` | `RollList` | U8b, R4, seam shields | `journal-rolls`, `seam-rolls` | at parity (live: the first 13 lists of `rolls.json` compared) |
 | The fight's result ticker and its "Why?" fold of the latest rolls (code only) | the page's lines and the journal's Rolls tab | none | `journal-rolls` | at parity: dropped by decision (the owner, 2026-12-18: the journal's Rolls tab replaces them) |
 | The journal's About fold: the game, each plugin's attribution (the SRD's CC BY 4.0 line) and its art credits | `About`, the run's content's credit first (`Session.credits`) | U12b | `about-credits`, `about-licences`, `drawer` | at parity (U12b); in the Menu's About during a run, none off a run ("U12b in detail") |
 | `13-sound-panel` | `SoundPanel`, the Menu's Sound & text | U5, R4 | `sound`, `sound-dark` | at parity; the narrator's voice dropped by decision 11 |
-| Narration: recorded clips, and a voice model where none is recorded | `Accompaniment`, clips only | U5 | none | at parity: on-device narration dropped by decision 11; the Kotlin narration tool is owed to #240 |
+| Narration: recorded clips, and a voice model where none is recorded | `Accompaniment`, clips only | U5 | none | at parity: on-device narration dropped by decision 11; the clips made ahead by the Kotlin narration tool, `./gradlew :reroll-tools:cli:narrate` |
 | Ambience, music, the page, victory and defeat sounds | `Accompaniment`, `Soundscape`, `Mood`, `Sting` | U5 | none | at parity |
 | The rest and shop stings, the coins of a card and a trade, and a fight's music (the level-up's is `49`'s) | `Sting.Rest`, `Sting.Shop`, `Sting.Coins`, `Mood.Combat` | U12c | none | at parity, but a fight's music is heard live only once `DndView.combat` exists (the D&D track); the level-up sting waits with `49` ("U12c in detail") |
 | `14-dice-panel`, the dice skins | none | U9c | none | at parity: dropped by decision (U9c, "No dice skins"; confirmed by the owner, 2026-12-18: one die, in wax and gilt) |
@@ -4489,7 +4558,50 @@ update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-book
 - The D&D track: `DndView` passing on each `Rested`, so the camp tells what a rest brought back; and "Level up!" set
   apart, with who reached which level and its sound (R5's ledger).
 - A chapter's title page and a shortcut named beside its control are built.
-- A Kotlin narration tool writing Ogg Opus (decision 11), since `npm run narrate` goes with the old app.
+- ~~A Kotlin narration tool writing Ogg Opus (decision 11), since `npm run narrate` goes with the old app~~: built (below).
+
+### The narration tool in detail
+
+`./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=af_heart|bm_george|bf_emma]"` (`reroll-tools/cli`,
+package `tools.narration`) replaces `npm run narrate` (decision 11, #240). It reads each text a scene can show, its own
+and each variant's, once, and writes it as Ogg Opus to `narration/<voice>/<hash of the text>.ogg` in the adventure's
+folder, the name the game looks a reading up by (`yaml.adventure`'s `presentationOf`), listing it in
+`narration/index.yaml` with its scene, voice and length. A text met again is skipped, a changed one read again and its
+old clip removed, other voices' clips and the `.mp3`s `npm run narrate` keeps writing until #240 left alone. It finds
+the adventure under `plugins/adventures` or `books/adventures`, so a book's run from the main checkout.
+
+- **The voice port** (`SpeechSynthesizer`): one piece of text in one voice, as mono samples at 24,000 a second.
+  `KokoroSynthesizer` is Kokoro-82M's ONNX build on the CPU through ONNX Runtime, from the same pinned revision and
+  hashes as `engine/shell/kokoro-files.ts`, downloaded once into `~/.cache/re-roll/kokoro` and checked against its
+  hash before each use; espeak-ng turns the words into phonemes; ffmpeg's libopus encodes. All three run on macOS,
+  Windows and Linux; no system voice is used.
+- **Read as the TypeScript narrator read** (`engine/shell/read-aloud.ts`, ported in `ReadAloud.kt`): game shorthand
+  said as words ("2d6", "DC", "30 ft."), a paragraph at a time, short sentences read together, the first piece kept
+  under 100 characters, each piece trimmed of the voice's own silence and faded at the cuts, then paused 0.35 s
+  after a sentence and 0.7 s after a paragraph. kokoro-js's own sentence splitter and its text normalisation
+  (titles, times, years, money, initials) are ported too (`Sentences.kt`, `normalisedText`), and held to what
+  kokoro-js 1.2.1 makes of a set of hard cases (`KokoroTextTest`).
+- **The clips U5 converted once**: the shipped adventures' Ogg clips sit beside the `.mp3`s their index lists. Run on
+  them, the tool lists each `.ogg` with its `.mp3`'s length and reads nothing (`ShippedNarrationTest`). An `.mp3`
+  listed with no `.ogg` beside it is read like any new text, and once a text changes, the unlisted `.ogg` made of
+  its old words is removed with the other stale clips while the `.mp3` stays (`NarrationTest`).
+
+Checked against the TypeScript tool (2026-12-23, kokoro-js 1.2.1 run beside it): every text of the two shipped
+adventures, in `af_heart` and `bf_emma`, is cut into the same 17 pieces and handed the model the same phonemes and the
+same token ids (espeak-ng 1.51 against kokoro-js's own WebAssembly build). That check found espeak-ng dropping the last
+letter of what it reads from stdin with no line end ("roses" read as "rose"), which the tool's first version did;
+`espeak` now ends its input with one. A real reading of a short trial text came out 16.07 s long against kokoro-js's
+16.14 s, each piece's length within a few milliseconds. The samples themselves differ because the ONNX Runtime does:
+the same model and inputs give different audio under 1.21.0, kokoro-js's, and 1.32.0, ours, while ours matches 1.32.0
+run from Python to the Opus round trip's own 0.985.
+
+Deliberate differences: a piece longer than Kokoro's 510 tokens is read in parts where kokoro-js cut it off; espeak-ng
+is the system's program where kokoro-js ran its own WebAssembly build, so a word can differ where their versions do;
+and a clip made again sounds like, but is not sample for sample, the one `npm run narrate` made (the ONNX Runtime's
+version above).
+
+Owed: nothing for #240. espeak-ng and ffmpeg are programs the person installs (`brew`, `apt`, `winget`); bundling
+them, or phonemes and Opus in Kotlin, would spare that.
 
 ### U12b in detail
 
@@ -5144,8 +5256,8 @@ numbered wares; and the text size as a slider with A− and A+ at its ends.
   row. Ribbons that outrun a narrow folio scroll sideways rather than break a name. A list's
   row stands on a hairline, its value in small print under its label rather than beside it, its answer a plain pill.
   **Waiting on the seam** (the owner's answer): the abilities as heater shields and Hit Points first, a separate slice
-  after R4 teaching `Sheet.Section.Layout` a generic entry `DndView` sets. **Left out for want of the seam:** Print and
-  Fill official sheet, each item's icon, and the two columns of gear and proficiencies.
+  after R4 teaching `Sheet.Section.Layout` a generic entry `DndView` sets. **Left out for want of the seam:** each item's
+  icon (Print and Fill official sheet came with U11), and the two columns of gear and proficiencies.
 - **The journal** (`a-journal`, `a-journal-rolls`). A scene in the story is its title in small capitals in the accent,
   set off by a rule down its leading side, the events plain. A roll is a row on a hairline: who rolled, in small
   capitals in the accent, and what was rolled, the arithmetic under them in small print, and how it came out, Success
@@ -5511,8 +5623,8 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes
-`DndRecords`, `adapters/output/dnd-view` and the D&D composition root; a Kotlin narration tool is owed before #240, since
-narration stays clip-only.
+`DndRecords`, `adapters/output/dnd-view` and the D&D composition root; the Kotlin narration tool #240 waited on is built
+(`./gradlew :reroll-tools:cli:narrate`).
 
 Constraints carried over from the current app: it must not depend on any one OS (Android and iOS included, for the
 port); the look stays a Player's Handbook

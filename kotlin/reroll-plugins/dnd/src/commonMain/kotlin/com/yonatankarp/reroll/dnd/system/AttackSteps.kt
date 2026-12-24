@@ -22,9 +22,9 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * The attack roll, reported, where it goes ([aimOf]): lost, it is told and nothing is rolled, spent or thrown; the player
  * whose target is gone with two or more foes in reach is asked where it goes ([ChooseRetarget]). An Opportunity Attack
  * spends its attacker's Reaction as it is made, not again when it is rolled once more. A hit is dealt next, at whoever
- * the attack went to, unless the target wards itself from it with its Reaction, when it misses after all; the player
- * missing with Heroic Inspiration is asked whether to spend it on a reroll. A roll made [again], the reroll itself, is
- * asked nothing. A thrown weapon lands by whoever the attack went to once the hit or the miss is dealt.
+ * the attack went to, unless the target wards itself from it with its Reaction, when it misses after all: the player is
+ * asked whether to ([ReactionOffer]), anyone else wards itself unasked. The player missing with Heroic Inspiration is
+ * asked whether to spend it on a reroll. A roll made [again], the reroll itself, is asked nothing. A thrown weapon lands by whoever the attack went to once the hit or the miss is dealt.
  */
 internal fun attackRolled(
     state: DndState,
@@ -71,19 +71,30 @@ internal fun attackRolled(
     val thrown = throwOf(frame.attacker, frame.action, rolled.target)
     when (val outcome = against.outcome) {
         is AttackOutcome.Hit -> {
-            val warded = state.actors.getValue(rolled.target)
-                .wardedFrom(report.total, against.armorClass, outcome.critical, rulebook)
-            if (warded.isNotEmpty()) {
-                return SystemResult(
-                    events = spent + warded.map { Occurrence.Own(it) },
-                    next = missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook) + thrown,
-                )
-            }
             val hit = DndFrame.ApplyHit(
                 frame.attacker, frame.action, rolled.target, outcome.critical, rolled.edge, frame.withoutModifier,
                 frame.slot, frame.leapt, frame.type,
             )
-            return SystemResult(events = spent, next = listOf(Next.Run(hit)) + thrown)
+            val struck = state.actors.getValue(rolled.target)
+            val ward = struck.wardFor(report.total, against.armorClass, outcome.critical, rulebook)
+                ?: return SystemResult(events = spent, next = listOf(Next.Run(hit)) + thrown)
+            if (struck.id != ActorId.PLAYER) {
+                return SystemResult(
+                    events = spent + struck.wardCast(ward, rulebook).map { Occurrence.Own(it) },
+                    next = missFollowUps(attacker, hit, rulebook) + thrown,
+                )
+            }
+            // Asked whether to ward itself, nothing of the Reaction is spent yet; a thrown weapon lands once the hit or the
+            // miss it is turned into is dealt.
+            val offer = ReactionOffer(struck.id, Trigger.Hit(hit, report.total, against.armorClass), listOf(ward))
+            val asked = Decision(
+                "dnd5.5e:reaction:${struck.id.value}:hit",
+                struck.id,
+                "An attack roll of ${report.total} hits you (AC ${against.armorClass}). Use your Reaction?",
+                offer.options,
+                offer,
+            )
+            return SystemResult(events = spent, next = listOf(Next.Ask(asked)) + thrown)
         }
         AttackOutcome.Miss -> Unit
     }
@@ -134,6 +145,40 @@ private fun missFollowUps(
         emptyList()
     }
     return halved + mastery
+}
+
+/** What the [hit] that is turned into a miss still sets off, as any miss ([missFollowUps]). */
+private fun missFollowUps(attacker: Actor, hit: DndFrame.ApplyHit, rulebook: Rulebook): List<Next.Run<DndFrame>> =
+    missFollowUps(attacker, hit.action, hit.target, hit.slot, hit.type, rulebook)
+
+/**
+ * [frame]'s Reaction taken: a ward cast at a hit turns it into a miss, which still sets off what a miss does. The
+ * Reaction is spent only now. Taken only while it is still the ward the rules would offer at that hit; otherwise the
+ * hit is dealt as if let pass, and nothing happens when its attacker or target is gone.
+ * shortcut: a damaged save's impossible reaction offer plays as let pass rather than refused as damaged, upgrade if the
+ * kernel gains a state-aware resume check (owner decision).
+ */
+internal fun reacted(frame: DndFrame.React, state: DndState, rulebook: Rulebook): Stepped = when (val trigger = frame.trigger) {
+    is Trigger.Hit -> {
+        val attacker = state.actors[trigger.hit.attacker]
+        val reactor = state.actors[frame.reactor]
+        when {
+            attacker == null || trigger.hit.target !in state.actors -> SystemResult()
+            reactor == null || reactor.wardFor(trigger.total, trigger.armorClass, trigger.hit.critical, rulebook) != frame.reaction ->
+                letPass(DndFrame.LetPass(frame.reactor, trigger))
+            else -> when (val reaction = frame.reaction) {
+                is Reaction.Cast -> SystemResult(
+                    events = reactor.wardCast(reaction, rulebook).map { Occurrence.Own(it) },
+                    next = missFollowUps(attacker, trigger.hit, rulebook),
+                )
+            }
+        }
+    }
+}
+
+/** [frame]'s trigger let pass: a hit is dealt. */
+internal fun letPass(frame: DndFrame.LetPass): Stepped = when (val trigger = frame.trigger) {
+    is Trigger.Hit -> SystemResult(next = listOf(Next.Run(trigger.hit)))
 }
 
 /**

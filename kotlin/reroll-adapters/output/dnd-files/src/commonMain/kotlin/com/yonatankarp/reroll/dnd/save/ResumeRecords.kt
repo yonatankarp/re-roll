@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.Picking
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.ShopChoice
@@ -168,6 +169,12 @@ internal class ResumeRecords(
             "withoutModifier" to resume.withoutModifier.stored,
             "candidates" to texts(resume.candidates.map(ActorId::value)),
         )
+        is ReactionOffer -> kinded(
+            "reactionOffer",
+            "reactor" to resume.reactor.stored,
+            "trigger" to frames.trigger(resume.trigger),
+            "reactions" to objects(resume.reactions, frames::reaction),
+        )
         is InitiativeSwap -> kinded(
             "initiativeSwap",
             "actor" to resume.actor.stored,
@@ -298,6 +305,15 @@ internal class ResumeRecords(
                 fields.truth("withoutModifier"),
                 fields.list("candidates", Item.value(::storedActorId)),
             )
+        },
+        "reactionOffer" to { fields ->
+            with(frames) {
+                ReactionOffer(
+                    fields.actor("reactor"),
+                    fields.record("trigger") { it.trigger() },
+                    fields.list("reactions", Item.record { it.reaction() }),
+                )
+            }
         },
         "initiativeSwap" to { fields -> InitiativeSwap(fields.actor("actor"), fields.list("allies", Item.value(::storedActorId))) },
     )
