@@ -57,7 +57,8 @@ private fun parseEntry(name: String, lines: List<String>): Pair<SpellFacts?, Str
     }
 
     FIELDS.firstOrNull { it !in fields }?.let { return null to "missing field: $it" }
-    val duration = parseDuration(checkNotNull(fields["Duration"])) ?: return null to "duration can't be represented yet"
+    val text = spaces.replace(description.joinToString(" "), " ").trimmed()
+    val duration = parseDuration(checkNotNull(fields["Duration"]), text) ?: return null to "duration can't be represented yet"
     val castingTime = checkNotNull(fields["Casting Time"]).trimmed()
     val facts = SpellFacts(
         name = name,
@@ -69,7 +70,7 @@ private fun parseEntry(name: String, lines: List<String>): Pair<SpellFacts?, Str
         range = checkNotNull(fields["Range"]).trimmed(),
         components = checkNotNull(fields["Components"]).trimmed(),
         duration = duration,
-        description = spaces.replace(description.joinToString(" "), " ").trimmed(),
+        description = text,
     )
     return facts to null
 }
