@@ -28,11 +28,13 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.encounter.Arrives
+import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
@@ -276,21 +278,35 @@ private fun theFight(plan: FightPlan = FightPlan.NONE, objects: List<Combat.Thin
 val A_BARRICADE = MapObject(
     MapObject.Id("barricade"), setOf(Square(6, 4), Square(6, 5)), 15, 27, setOf(DamageType.Fire), setOf(DamageType.Piercing),
     setOf(DamageType.Thunder), 5, fills = true,
+    burst = MapObject.Burst(10, Ability.Dexterity, Dc.of(15), DiceExpression(4, Die.D6), DamageType.Lightning, half = true),
+    name = "the rearguard's barricade",
 )
 
-/** A crate on the rearguard's map, with nothing written of its defences. */
+/** A crate on the rearguard's map, with nothing written of its defences or its name. */
 val A_CRATE = MapObject(MapObject.Id("crate"), setOf(Square(8, 8)), 13, 5, emptySet(), emptySet(), emptySet(), null, fills = false)
+
+/** The rearguard fight with the barricade half broken and the crate destroyed, under no plan. */
+val THE_FIGHT_AMONG_OBJECTS = theFight(objects = listOf(Combat.Thing(A_BARRICADE, 13), Combat.Thing(A_CRATE, 0)))
 
 /** The rearguard fight, as a fight under no plan. */
 val THE_FIGHT = theFight()
 
-/** Monsters the rearguard fight keeps out: the chief until round 3, a second goblin until a goblin warrior is Bloodied. */
+/**
+ * Monsters the rearguard fight keeps out: the chief until round 3, a second goblin until a goblin warrior is Bloodied;
+ * the goblin fleeing once Bloodied and surrendering once the barricade and the crate are destroyed, and the chief, with
+ * its whole line, fleeing at 3 Hit Points or surrendering once a goblin warrior falls.
+ */
 val THE_PLAN = FightPlan(
     listOf(
         FightPlan.Arrival(Arrives.Round(3), ActorId("rearguard:chief-1"), Monster.Id(GOBLIN_CHIEF), Square(10, 7)),
         FightPlan.Arrival(Arrives.Bloodied(GOBLIN_WARRIOR), ActorId("rearguard:goblin-warrior-2"), Monster.Id(GOBLIN_WARRIOR), null),
     ),
-    emptyMap(),
+    mapOf(
+        THE_GOBLIN to FightPlan.Breaks(Break.Bloodied(), Break.Destroyed(listOf(A_BARRICADE.id, A_CRATE.id), count = 2)),
+        ActorId("rearguard:chief-1") to FightPlan.Breaks(
+            Break.AtHp(3, group = true), Break.Falls(listOf(GOBLIN_WARRIOR), group = true),
+        ),
+    ),
     emptyList(),
 )
 
@@ -320,7 +336,7 @@ private fun aStateOfEveryKind(
 /** A state holding something of every kind it keeps. */
 val EVERY_STATE = aStateOfEveryKind(
     listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR, THE_FALLEN), listOf(EXTREME_COLD),
-    theFight(THE_PLAN, objects = listOf(Combat.Thing(A_BARRICADE, 13), Combat.Thing(A_CRATE, 0)), died = mapOf(THE_FALLEN.id to 1)),
+    theFight(THE_PLAN, THE_FIGHT_AMONG_OBJECTS.objects, died = mapOf(THE_FALLEN.id to 1)),
     listOf(PendingCondition(THE_ROGUE, Condition.Poisoned)),
 )
 
