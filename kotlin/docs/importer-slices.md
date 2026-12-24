@@ -1661,7 +1661,72 @@ each subject kind left out, the hints and term hints, the cue length, the first 
 clause marks, the term checks, the edition of the glossary names, the heading depth, the section kinds, the erratum's
 book, ruling and label, the unheld book, the own books, the copies, the reading order and the sections' order.
 
+## Slice 11: the world step
+
+The old `import:world`, ported as `import world [--books <folder>]`, the last of #282's importer to leave the
+TypeScript. It reads the plugins and libraries of `plugins` and the books folder, as the glossary command reads its
+roots: the books folder named and `plugins` beside it.
+
+- `importer.world` in `reroll-tools/importer`, naming no rule system: `draftWorld(book, source, verdicts, taken, more,
+  world)`, a `WorldDraft` (its file and `WorldEntry`) for each heading coverage says is missing an entity of a world
+  kind or of the system's text kinds (`more`, id kind to folder), or linked only to another book's: its name the
+  heading's (a text kind's label, price or `Variant:` left out), its id that name's slug with its marks taken off
+  (`untitled` when nothing is left, a ruling's cut at a word near 60 letters, an area's after its place's, numbered past
+  a file taken), its text its own and its structural parts' (`#` headings kept), and its place, pantheon and faction
+  above it; an area with no place is `homeless`. `isLore(folder)`: every world kind but rulings. Lore goes in the
+  `world` plugin, the rest in the book's.
+- `writeWorld(books, warn)` in `importer-dnd`, the command's D&D wiring: D&D's coverage (`dndCoverage`), each book's
+  title from its `index.json`, its rulings' top headings read as a book by title (an alias for the 2014 Player's
+  Handbook, Sage Advice none), the in-Lair stat blocks, the SRD's copies (`srdOwners` over its classes and subclasses),
+  each book's drafts (a heading linked to another edition's entity left out as a reprint), family links and the
+  coverage file's `members`, a family whose name another family of the edition owns skipped and listed as that one,
+  each book's `links.json` (another book's sections one way), `kinds.json` (`SHOWN_KINDS`), a new world plugin where
+  lore needs one, the drafts written (`members`, `owners`, a ruling's `about` from `subjectsOf` with D&D's terms), the
+  skills of the fullest table of skills not written before, each ruling book's `rulings.json`, and the summary line.
+  The text kinds it drafts (the glossary's, monster families and lairs, the environment's, downtime's and options') have
+  no grouped list on the Kotlin side, so `importer-dnd` owns them (`WORLD_TEXT_KINDS`).
+- Made public in `content-yaml` for it: `CoverageReport.Book.members`, the coverage file's members by family.
+
+**Deliberate difference: a rules manifest with no `requires`.** Making a world plugin for a book whose manifest requires
+nothing, the old step set an empty list and then failed adding to it (a plain array is not a YAML list there), so it
+stopped with an error after writing the world's manifest. The port gives the manifest `requires` with the world plugin,
+after its last field. The manifest is written again from its values (a `shortcut:` comment marks it), so a comment,
+quoting or a flow list in it would not be kept, where the old step kept them: no book's manifest needs it, since every
+book's world plugin is made already. Pinned by `WorldCommandTest`'s manifest that requires nothing.
+
+Tests: `DraftWorldTest` (3: the old tests' cases, a long and an empty ruling's name added) over
+`testing/importer/world/drafts/cases.json`, expected as the oracle drafted them (`recorded.json`); `WorldCommandTest`
+(2) over `testing/importer/world/command/before/content` (a books folder), an invented shelf of six books: lore into a world plugin that
+exists and into two made, a text past 80 columns unfolded, a ruling book's questions, errata of a book by its title and
+by its alias and an unheld book, families with members by their stat blocks, their list or the coverage file (a book
+not required left out), a family another book owns (written before or drafted) skipped, one with none told, lairs by
+name and under a family narrowed to the in-lair stat blocks, links to another book's section, a section's kind, the
+skills of the fuller table, one written before kept, a keyed area with no place, a book with no rules plugin and the
+summary; the tree and lines are what the old command wrote over the same
+shelf (`oracle/world.ts`).
+
+**Checked over the books.** The old command (from `ts-final`) and the port, each over its own copy of the repository's
+current `plugins` and `books` (the same `plugins` both sides, not `ts-final`'s): both wrote 38 files (13 `links.json`,
+20 `kinds.json`, 2 `rulings.json`, 3 entries) with the same summary line, no warnings, exit 0, and the two trees are
+identical (`diff -r`): no difference to explain.
+
+Mutation pass: 40 of 44 planted defects killed, 9 of them only once the fixtures gained what they lacked (a ruling's
+name between 61 and 70 letters, and one cut where a dash falls at the 61st, a labelled heading of a world kind, a
+coverage member of a book not required, a lair narrowed to its in-lair stat block, a family listing another book's
+stat block placed in a third book, a family another book drafted, an erratum under the 2014 Player's Handbook's alias,
+a lair named for a monster outside any family, a skill's text past 80 columns). The others: the place and pantheon
+search, the numbering past a file taken, lore's owner, a label left out of a text kind only, the placed kinds,
+rulings out of lore, a part's text, the marks, another book's linked lore, the reprints, the skip and its remapping, the
+kept skill, the coverage members, the summary's kinds, the rules-plugin check, Sage Advice, an empty `about`, a world
+made only once, the warnings, the draft's own id in the links, the manifest's list, the world's distribution and
+version, another book's link, the shown kinds, the text kinds, the people a lair is named for, the drafts' folding and
+the titles' quotes. The 4 survivors cannot change what is written: the place search going on at depth 1 (no heading is
+shallower), a skipped family's heading cleared in the links index (its id is in no link once remapped), another book's
+section asked for an entity of this book (one this book places is found first), and a stat block named in another
+book's family list (the links are narrowed to the books seen anyway).
+
+
 ## Next
 
-- The world step (11), which calls the rulings index (8).
+- Nothing of #282's importer is left in the TypeScript: every step runs in Kotlin.
 - The parse command's parity run over the 32 saved pages, folder by folder through the command (local, not committed).

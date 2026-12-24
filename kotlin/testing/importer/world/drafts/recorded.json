@@ -1,0 +1,276 @@
+[
+  {
+    "drafts": [
+      {
+        "file": "places/gloomfen-2.yaml",
+        "entry": {
+          "id": "bk:place/gloomfen-2",
+          "name": "Gloomfen",
+          "source": "A Book",
+          "text": "About Gloomfen.\n\n### History\n\nAbout History.\n\n### Gloomfen Features\n\nAbout Gloomfen Features.",
+          "library": [
+            "bk/0001-x#Gloomfen"
+          ]
+        }
+      },
+      {
+        "file": "factions/the-drowned-choir.yaml",
+        "entry": {
+          "id": "bk:faction/the-drowned-choir",
+          "name": "The Drowned Choir",
+          "source": "A Book",
+          "text": "About The Drowned Choir.\n\n#### Goals\n\nAbout Goals.",
+          "library": [
+            "bk/0001-x#The Drowned Choir"
+          ]
+        }
+      },
+      {
+        "file": "npcs/wren-ashby.yaml",
+        "entry": {
+          "id": "bk:npc/wren-ashby",
+          "name": "Wren Ashby",
+          "source": "A Book",
+          "text": "About Wren Ashby.",
+          "library": [
+            "bk/0001-x#Wren Ashby"
+          ],
+          "place": "bk:place/gloomfen-2",
+          "faction": "bk:faction/the-drowned-choir"
+        }
+      },
+      {
+        "file": "areas/gloomfen-2-1-gate.yaml",
+        "entry": {
+          "id": "bk:area/gloomfen-2-1-gate",
+          "name": "1: Gate",
+          "source": "A Book",
+          "text": "About 1: Gate.",
+          "library": [
+            "bk/0001-x#1: Gate"
+          ],
+          "place": "bk:place/gloomfen-2"
+        }
+      },
+      {
+        "file": "deities/oth.yaml",
+        "entry": {
+          "id": "bk:deity/oth",
+          "name": "Óth",
+          "source": "A Book",
+          "text": "About Óth.",
+          "library": [
+            "bk/0001-x#Óth"
+          ],
+          "pantheon": "bk:pantheon/pale"
+        }
+      },
+      {
+        "file": "places/ashvale.yaml",
+        "entry": {
+          "id": "bk:place/ashvale",
+          "name": "Ashvale",
+          "source": "A Book",
+          "text": "About Ashvale.",
+          "library": [
+            "bk/0001-x#Ashvale"
+          ]
+        }
+      }
+    ],
+    "homeless": [
+      "bk/0001-x#2: Well"
+    ]
+  },
+  {
+    "drafts": [
+      {
+        "file": "places/gloomfen.yaml",
+        "entry": {
+          "id": "bk-world:place/gloomfen",
+          "name": "Gloomfen",
+          "source": "A Book",
+          "text": "About Gloomfen.",
+          "library": [
+            "bk/0001-x#Gloomfen"
+          ]
+        }
+      },
+      {
+        "file": "areas/gloomfen-1-gate.yaml",
+        "entry": {
+          "id": "bk-world:area/gloomfen-1-gate",
+          "name": "1: Gate",
+          "source": "A Book",
+          "text": "About 1: Gate.",
+          "library": [
+            "bk/0001-x#1: Gate"
+          ],
+          "place": "bk-world:place/gloomfen"
+        }
+      },
+      {
+        "file": "rulings/can-i-hide.yaml",
+        "entry": {
+          "id": "bk:ruling/can-i-hide",
+          "name": "Can I Hide?",
+          "source": "A Book",
+          "text": "About Can I Hide?.",
+          "library": [
+            "bk/0001-x#Can I Hide?"
+          ]
+        }
+      },
+      {
+        "file": "rulings/can-a-creature-hidden-behind-a-wall-of-thick-fog-still-be.yaml",
+        "entry": {
+          "id": "bk:ruling/can-a-creature-hidden-behind-a-wall-of-thick-fog-still-be",
+          "name": "Can a creature hidden behind a wall of thick fog still be the target of a spell?",
+          "source": "A Book",
+          "text": "About Can a creature hidden behind a wall of thick fog still be the target of a spell?.",
+          "library": [
+            "bk/0001-x#Can a creature hidden behind a wall of thick fog still be the target of a spell?"
+          ]
+        }
+      },
+      {
+        "file": "rulings/untitled.yaml",
+        "entry": {
+          "id": "bk:ruling/untitled",
+          "name": "¿?",
+          "source": "A Book",
+          "text": "About ¿?.",
+          "library": [
+            "bk/0001-x#¿?"
+          ]
+        }
+      },
+      {
+        "file": "rulings/can-a-wizard-who-reads-a-scroll-aloud-in-a-silent-room-still.yaml",
+        "entry": {
+          "id": "bk:ruling/can-a-wizard-who-reads-a-scroll-aloud-in-a-silent-room-still",
+          "name": "Can a wizard who reads a scroll aloud in a silent room still cast it",
+          "source": "A Book",
+          "text": "About Can a wizard who reads a scroll aloud in a silent room still cast it.",
+          "library": [
+            "bk/0001-x#Can a wizard who reads a scroll aloud in a silent room still cast it"
+          ]
+        }
+      },
+      {
+        "file": "conditions/dizzy.yaml",
+        "entry": {
+          "id": "bk:condition/dizzy",
+          "name": "Dizzy",
+          "source": "A Book",
+          "text": "About Dizzy.",
+          "library": [
+            "bk/0001-x#Dizzy"
+          ]
+        }
+      }
+    ],
+    "homeless": []
+  },
+  {
+    "drafts": [
+      {
+        "file": "conditions/dizzy.yaml",
+        "entry": {
+          "id": "bk:condition/dizzy",
+          "name": "Dizzy",
+          "source": "A Book",
+          "text": "About Dizzy [Condition].",
+          "library": [
+            "bk/0001-x#Dizzy [Condition]"
+          ]
+        }
+      },
+      {
+        "file": "weapon-properties/two-step.yaml",
+        "entry": {
+          "id": "bk:weapon-property/two-step",
+          "name": "Two-Step",
+          "source": "A Book",
+          "text": "About Two-Step.",
+          "library": [
+            "bk/0001-x#Two-Step"
+          ]
+        }
+      },
+      {
+        "file": "variant-rules/lucky-dice.yaml",
+        "entry": {
+          "id": "bk:variant-rule/lucky-dice",
+          "name": "Lucky Dice",
+          "source": "A Book",
+          "text": "About Variant: Lucky Dice.",
+          "library": [
+            "bk/0001-x#Variant: Lucky Dice"
+          ]
+        }
+      },
+      {
+        "file": "lifestyles/snug.yaml",
+        "entry": {
+          "id": "bk:lifestyle/snug",
+          "name": "Snug",
+          "source": "A Book",
+          "text": "About Snug (1,500 GP per Day).",
+          "library": [
+            "bk/0001-x#Snug (1,500 GP per Day)"
+          ]
+        }
+      },
+      {
+        "file": "lifestyles/huddled.yaml",
+        "entry": {
+          "id": "bk:lifestyle/huddled",
+          "name": "Huddled",
+          "source": "A Book",
+          "text": "About Huddled (Free).",
+          "library": [
+            "bk/0001-x#Huddled (Free)"
+          ]
+        }
+      },
+      {
+        "file": "services/ferry.yaml",
+        "entry": {
+          "id": "bk:service/ferry",
+          "name": "Ferry",
+          "source": "A Book",
+          "text": "About Ferry (1 SP/Trip).",
+          "library": [
+            "bk/0001-x#Ferry (1 SP/Trip)"
+          ]
+        }
+      },
+      {
+        "file": "services/toll-bridge.yaml",
+        "entry": {
+          "id": "bk:service/toll-bridge",
+          "name": "Toll (Bridge)",
+          "source": "A Book",
+          "text": "About Toll (Bridge).",
+          "library": [
+            "bk/0001-x#Toll (Bridge)"
+          ]
+        }
+      },
+      {
+        "file": "places/variant-old-keep.yaml",
+        "entry": {
+          "id": "bk:place/variant-old-keep",
+          "name": "Variant: Old Keep",
+          "source": "A Book",
+          "text": "About Variant: Old Keep.",
+          "library": [
+            "bk/0001-x#Variant: Old Keep"
+          ]
+        }
+      }
+    ],
+    "homeless": []
+  }
+]

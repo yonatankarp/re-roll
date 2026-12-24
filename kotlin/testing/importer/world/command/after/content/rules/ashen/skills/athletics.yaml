@@ -1,0 +1,6 @@
+- id: ashen:skill/athletics
+  name: Athletics
+  source: Ashen Codex
+  text: "Strength: Climb a wall slick with rain, swim against a strong current, or leap over a wide chasm."
+  library:
+    - ashen/0007-skills

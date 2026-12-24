@@ -1,0 +1,8 @@
+- id: ashen:lair/ash-wolf-pups-lair
+  name: Ash Wolf Pup's Lair
+  source: Ashen Codex
+  text: A small burrow.
+  library:
+    - ashen/0005-roads#ash-wolf-pups-lair
+  owners:
+    - ashen:monster/ash-wolf-pup

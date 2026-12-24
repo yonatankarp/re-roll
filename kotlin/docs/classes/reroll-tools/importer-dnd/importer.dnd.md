@@ -257,6 +257,11 @@ classDiagram
         +cost: String
         +shapes: List#lt;Value.Mapping#gt;
     }
+    class `ShownSection` {
+        <<data>>
+        +heading: String
+        +kind: String
+    }
     class `SkillRow` {
         <<data>>
         +id: String

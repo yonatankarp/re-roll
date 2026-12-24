@@ -1,0 +1,58 @@
+[
+  {
+    "name": "lore named from its headings, with its parts' text and what it sits in",
+    "book": "bk",
+    "source": "A Book",
+    "taken": ["places/gloomfen.yaml"],
+    "verdicts": [
+      { "level": 2, "text": "Gloomfen", "status": "missing", "kind": "place" },
+      { "level": 3, "text": "History", "status": "structural", "kind": "structural" },
+      { "level": 3, "text": "The Drowned Choir", "status": "missing", "kind": "faction" },
+      { "level": 4, "text": "Goals", "status": "structural", "kind": "structural" },
+      { "level": 4, "text": "Wren Ashby", "status": "missing", "kind": "npc" },
+      { "level": 3, "text": "Gloomfen Features", "status": "structural", "kind": "structural" },
+      { "level": 3, "text": "1: Gate", "status": "missing", "kind": "area" },
+      { "level": 2, "text": "The Pale Court", "status": "linked", "kind": "pantheon", "entity": "bk:pantheon/pale" },
+      { "level": 3, "text": "Óth", "status": "missing", "kind": "deity" },
+      { "level": 2, "text": "2: Well", "status": "missing", "kind": "area" },
+      { "level": 2, "text": "Ashvale", "status": "linked", "kind": "place", "entity": "other:place/ashvale" },
+      { "level": 2, "text": "Brindle", "status": "linked", "kind": "place", "entity": "bk:place/brindle" }
+    ]
+  },
+  {
+    "name": "lore in the world plugin, rulings and a system's kinds in the book's",
+    "book": "bk",
+    "source": "A Book",
+    "taken": [],
+    "more": { "condition": "conditions" },
+    "world": "bk-world",
+    "verdicts": [
+      { "level": 2, "text": "Gloomfen", "status": "missing", "kind": "place" },
+      { "level": 3, "text": "1: Gate", "status": "missing", "kind": "area" },
+      { "level": 2, "text": "Brindle", "status": "linked", "kind": "place", "entity": "bk-world:place/brindle" },
+      { "level": 2, "text": "Can I Hide?", "status": "missing", "kind": "ruling" },
+      { "level": 2, "text": "Can a creature hidden behind a wall of thick fog still be the target of a spell?", "status": "missing", "kind": "ruling" },
+      { "level": 2, "text": "¿?", "status": "missing", "kind": "ruling" },
+      { "level": 2, "text": "Can a wizard who reads a scroll aloud in a silent room still cast it", "status": "missing", "kind": "ruling" },
+      { "level": 2, "text": "Dizzy", "status": "missing", "kind": "condition" }
+    ]
+  },
+  {
+    "name": "a text kind's label left out of its id and name",
+    "book": "bk",
+    "source": "A Book",
+    "taken": [],
+    "more": { "condition": "conditions", "weapon-property": "weapon-properties", "variant-rule": "variant-rules", "lifestyle": "lifestyles", "service": "services" },
+    "verdicts": [
+      { "level": 3, "text": "Dizzy [Condition]", "status": "missing", "kind": "condition" },
+      { "level": 3, "text": "Two-Step", "status": "missing", "kind": "weapon-property" },
+      { "level": 3, "text": "Unlisted [Thing]", "status": "missing", "kind": "unlisted" },
+      { "level": 3, "text": "Variant: Lucky Dice", "status": "missing", "kind": "variant-rule" },
+      { "level": 3, "text": "Snug (1,500 GP per Day)", "status": "missing", "kind": "lifestyle" },
+      { "level": 3, "text": "Huddled (Free)", "status": "missing", "kind": "lifestyle" },
+      { "level": 3, "text": "Ferry (1 SP/Trip)", "status": "missing", "kind": "service" },
+      { "level": 3, "text": "Toll (Bridge)", "status": "missing", "kind": "service" },
+      { "level": 3, "text": "Variant: Old Keep", "status": "missing", "kind": "place" }
+    ]
+  }
+]
