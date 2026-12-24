@@ -49,3 +49,10 @@ fun aField(vararg others: Pair<Actor, Square>): DndState {
 /** Where [actor] can move in [state], each square written as "x,y/feet/path". */
 fun DndState.reachesOf(actor: ActorId = ActorId.PLAYER): List<String> =
     actors.getValue(actor).squaresToMove(this, SRD_RULEBOOK).map { it.reach.text() }
+
+/**
+ * The squares of a move written as "x,y" between spaces, in the order gone through: "5,5 4,6 5,7" is 5,5, then 4,6,
+ * then 5,7.
+ */
+fun through(squares: String): List<Square> =
+    squares.split(" ").map { square -> square.split(",").let { (x, y) -> Square(x.toInt(), y.toInt()) } }

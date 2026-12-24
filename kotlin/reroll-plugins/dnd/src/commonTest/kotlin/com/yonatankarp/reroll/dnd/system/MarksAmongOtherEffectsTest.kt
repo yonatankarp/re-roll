@@ -34,8 +34,9 @@ private fun walkingAwayWith(effects: List<ActiveEffect>) =
         noDice(),
     ).let { it.events to it.next }
 
+/** The fighter's walk from 5,5 to 5,7, provoking nothing. */
 private val UNPROVOKED = emptyList<Occurrence<DndEvent>>() to
-    listOf(Next.Run(DndFrame.FinishMove(PLAYER, Square(5, 7), 10)), Next.Run(DndFrame.CheckCombatEnd))
+    listOf(Next.Run(DndFrame.FinishMove(PLAYER, Square(5, 7), 10, path = through("5,5 4,6 5,7"))), Next.Run(DndFrame.CheckCombatEnd))
 
 private fun slashedAt(fighter: Actor) =
     attacked(anArena(aGoblin() to Square(5, 4), fighter to Square(5, 5)), GOBLIN, SCIMITAR, PLAYER, 18, 3)

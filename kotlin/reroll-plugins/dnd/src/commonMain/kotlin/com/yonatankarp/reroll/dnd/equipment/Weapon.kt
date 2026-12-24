@@ -30,11 +30,12 @@ class Weapon(
     /**
      * The attack it makes. Ammunition is fired with Dexterity, out to the long range; a Finesse weapon uses Dexterity
      * when that modifier is the greater, else Strength. [twoHanded]: a Versatile weapon held in both hands rolls a
-     * die one size larger.
+     * die one size larger. With a [martialArts] die, as a Monk weapon under Martial Arts, Dexterity when that modifier is
+     * the greater, and that die when it rolls more on average than the weapon's own.
      */
-    fun attack(abilities: AbilityScores, proficient: Boolean, twoHanded: Boolean): Attack {
-        val ability = abilityFor(abilities)
-        val damage = baseDamage.dealt(ability, larger = twoHanded && Property.Versatile in properties)
+    fun attack(abilities: AbilityScores, proficient: Boolean, twoHanded: Boolean, martialArts: Die? = null): Attack {
+        val ability = abilityFor(abilities, dexterous = martialArts != null)
+        val damage = baseDamage.dealt(ability, larger = twoHanded && Property.Versatile in properties, atLeast = martialArts)
         val fired = range.takeIf { Property.Ammunition in properties }
         if (fired != null) {
             return Attack(ability, proficient, range = fired.long, normalRange = fired.disadvantagePast, damage = damage)
@@ -43,25 +44,31 @@ class Weapon(
         return Attack(ability, proficient, reach, normalRange = null, damage = damage)
     }
 
-    /** The attack it makes thrown, held in one hand, out to its long range; null for a weapon that is not thrown. */
-    fun thrown(abilities: AbilityScores, proficient: Boolean): Attack? {
+    /**
+     * The attack it makes thrown, held in one hand, out to its long range, with a [martialArts] die as [attack] says;
+     * null for a weapon that is not thrown.
+     */
+    fun thrown(abilities: AbilityScores, proficient: Boolean, martialArts: Die? = null): Attack? {
         val thrown = range.takeIf { Property.Thrown in properties } ?: return null
-        val ability = abilityFor(abilities)
+        val ability = abilityFor(abilities, dexterous = martialArts != null)
         return Attack(
             ability,
             proficient,
             range = thrown.long,
             normalRange = thrown.disadvantagePast,
-            damage = baseDamage.dealt(ability, larger = false),
+            damage = baseDamage.dealt(ability, larger = false, atLeast = martialArts),
         )
     }
 
     /** The damage a hit deals on average before any modifier: each die's middle, or the flat number. */
     val averageDamage: Double get() = baseDamage.average
 
-    /** The ability its attacks use: Dexterity for ammunition, the better of the two for Finesse, else Strength. */
-    fun abilityFor(abilities: AbilityScores): Ability {
-        val finesse = Property.Finesse in properties &&
+    /**
+     * The ability its attacks use: Dexterity for ammunition, the better of the two for Finesse or when [dexterous], as
+     * Martial Arts makes a Monk weapon, else Strength.
+     */
+    fun abilityFor(abilities: AbilityScores, dexterous: Boolean = false): Ability {
+        val finesse = (Property.Finesse in properties || dexterous) &&
             abilities[Ability.Dexterity].modifier > abilities[Ability.Strength].modifier
         return if (Property.Ammunition in properties || finesse) Ability.Dexterity else Ability.Strength
     }
@@ -74,6 +81,16 @@ class Weapon(
         val needs = if (Property.Ammunition in properties) Ability.Dexterity else Ability.Strength
         return Property.Heavy in properties && abilities[needs].value < HEAVY_NEEDS
     }
+
+    /**
+     * Whether it is a Monk weapon: a Simple Melee weapon, or a Martial Melee weapon with Light. A weapon firing
+     * Ammunition is a ranged one.
+     */
+    // shortcut: the content has no melee or ranged field, so a Thrown weapon that is neither Light nor Versatile counts
+    // as ranged: a Dart rightly, a Javelin too (weaker than printed); upgrade when weapons carry a melee/ranged field.
+    val isMonkWeapon: Boolean
+        get() = (category == Category.Simple || Property.Light in properties) && Property.Ammunition !in properties &&
+            !(Property.Thrown in properties && Property.Light !in properties && Property.Versatile !in properties)
 
     enum class Category { Simple, Martial }
 
@@ -90,8 +107,11 @@ class Weapon(
 
     /** What a hit with the weapon deals before any modifier: dice, or a flat number as a Blowgun's 1. */
     sealed interface BaseDamage {
-        /** The damage of an attack made with [ability]; [larger] rolls a die one size larger. */
-        fun dealt(ability: Ability, larger: Boolean): Damage
+        /**
+         * The damage of an attack made with [ability]; [larger] rolls a die one size larger, and one die of [atLeast]
+         * is rolled instead when that rolls more on average.
+         */
+        fun dealt(ability: Ability, larger: Boolean, atLeast: Die? = null): Damage
 
         /** What a hit deals on average before any modifier. */
         val average: Double
@@ -99,8 +119,9 @@ class Weapon(
         class Rolled(val dice: DiceExpression, val type: DamageType) : BaseDamage {
             override val average: Double get() = dice.count * (dice.die.sides + 1) / 2.0
 
-            override fun dealt(ability: Ability, larger: Boolean): Damage {
-                val rolled = if (larger) DiceExpression(dice.count, oneSizeLarger(dice.die)) else dice
+            override fun dealt(ability: Ability, larger: Boolean, atLeast: Die?): Damage {
+                val own = if (larger) DiceExpression(dice.count, oneSizeLarger(dice.die)) else dice
+                val rolled = atLeast?.let { DiceExpression(1, it) }?.takeIf { it.count * (it.die.sides + 1) > own.count * (own.die.sides + 1) } ?: own
                 return Damage(Amount(Amount.Rolled(rolled, null), modifierOf(ability, base = 0)), type)
             }
         }
@@ -112,8 +133,9 @@ class Weapon(
 
             override val average: Double get() = points.toDouble()
 
-            override fun dealt(ability: Ability, larger: Boolean): Damage =
-                Damage(Amount(null, modifierOf(ability, base = points)), type)
+            override fun dealt(ability: Ability, larger: Boolean, atLeast: Die?): Damage =
+                atLeast?.takeIf { it.sides + 1 > 2 * points }?.let { Damage(Amount(Amount.Rolled(DiceExpression(1, it), null), modifierOf(ability, base = 0)), type) }
+                    ?: Damage(Amount(null, modifierOf(ability, base = points)), type)
         }
     }
 
@@ -143,9 +165,12 @@ class Weapon(
         private const val HEAVY_NEEDS = 13
         private val UNARMED = Weapon(Category.Simple, BaseDamage.Flat(1, DamageType.Bludgeoning), emptySet(), null, null)
 
-        /** The Unarmed Strike every creature can make: 1 plus its Strength modifier in Bludgeoning damage. */
-        fun unarmedStrike(abilities: AbilityScores): Attack =
-            UNARMED.attack(abilities, proficient = true, twoHanded = false)
+        /**
+         * The Unarmed Strike every creature can make: 1 plus its Strength modifier in Bludgeoning damage; with a
+         * [martialArts] die, as Martial Arts makes it, that die plus the better of Strength and Dexterity.
+         */
+        fun unarmedStrike(abilities: AbilityScores, martialArts: Die? = null): Attack =
+            UNARMED.attack(abilities, proficient = true, twoHanded = false, martialArts = martialArts)
     }
 }
 

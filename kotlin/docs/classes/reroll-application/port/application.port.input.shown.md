@@ -554,6 +554,7 @@ classDiagram
     class `Sheet.Row` {
         <<data>>
         +answer: Sheet.Answer?
+        +barred: String?
         +detail: String?
         +icon: Icon?
         +label: String

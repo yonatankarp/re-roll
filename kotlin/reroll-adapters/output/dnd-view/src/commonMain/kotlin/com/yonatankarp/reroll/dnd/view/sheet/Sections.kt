@@ -5,6 +5,8 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.MartialArtsBar
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
@@ -19,6 +21,7 @@ import com.yonatankarp.reroll.dnd.system.atHand
 import com.yonatankarp.reroll.dnd.system.checkBonus
 import com.yonatankarp.reroll.dnd.system.initiativeBonus
 import com.yonatankarp.reroll.dnd.system.knownActions
+import com.yonatankarp.reroll.dnd.system.martialArtsBar
 import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.system.numbers
 import com.yonatankarp.reroll.dnd.system.saveBonus
@@ -186,7 +189,14 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
         }
         val uses = build.features.flatMap { feature ->
             feature.activations.map { use ->
-                Sheet.Row(use.label?.let { "${feature.name} ($it)" } ?: feature.name, print.summary(use.effect), print.numbers(use.effect))
+                val name = use.label?.let { "${feature.name} ($it)" } ?: feature.name
+                val barred = if (use.effect == Feature.Activation.Effect.UnarmedStrike) actor.martialArtsBar(rulebook)?.let(::whyBarred) else null
+                // A barred strike shows only why (owner, #308): no numbers for an attack it cannot make.
+                if (barred != null) {
+                    Sheet.Row(name, "", barred = barred)
+                } else {
+                    Sheet.Row(name, print.summary(use.effect), print.numbers(use.effect))
+                }
             }
         }
         val drinks = actor.atHand().distinct().filter { rulebook.item(it)?.healing != null }.map { potion ->
@@ -224,3 +234,10 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
 
 /** A number with its sign, "+3" or "-1". */
 internal fun signed(number: Int): String = if (number < 0) "$number" else "+$number"
+
+/** Why a Martial Arts strike cannot be made while [bar] holds, as its sheet row's greyed hint says. */
+private fun whyBarred(bar: MartialArtsBar): String = when (bar) {
+    MartialArtsBar.Armour -> "Not while wearing armour"
+    MartialArtsBar.Shield -> "Not while holding a Shield"
+    MartialArtsBar.NonMonkWeapon -> "Not while wielding a non-Monk weapon"
+}
