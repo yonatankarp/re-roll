@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.importer.dnd
 
+import com.yonatankarp.reroll.importer.json.jsonLine
 import com.yonatankarp.reroll.importer.value.Value
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,7 +9,7 @@ import kotlin.test.assertEquals
 class SpellDurationTest {
     private val lines = SpellTexts("durations")
 
-    private fun read(text: String): Value = parseDuration(text) ?: Value.Null
+    private fun read(text: String): Value = parseDuration(text, "") ?: Value.Null
 
     @Test
     fun `an instant and a single round are named for what they are`() {
@@ -82,5 +83,18 @@ class SpellDurationTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `one round keeps the start of the next turn where the description names both ends`() {
+        // Given an invented spell: its glow lasts until the end of your next turn, its ward until the start of it
+        val both = "A glow clings to you until the end of your next turn. A ward guards you until the start of your next turn."
+        val endOnly = "A glow clings to you until the End of Your Next Turn."
+
+        // When
+        val actual = listOf(both, endOnly).map { parseDuration("1 round", it) ?: Value.Null }
+
+        // Then
+        assertEquals("""[{"until":"yourNextTurnStart"},{"until":"yourNextTurnEnd"}]""", jsonLine(Value.Sequence(actual)))
     }
 }

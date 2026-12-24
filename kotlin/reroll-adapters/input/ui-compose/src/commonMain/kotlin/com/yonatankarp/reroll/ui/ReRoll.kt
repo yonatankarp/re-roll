@@ -37,6 +37,7 @@ import com.yonatankarp.reroll.ui.update.UpdateCases
 import com.yonatankarp.reroll.ui.update.UpdateRoute
 import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Clock
 
@@ -67,7 +68,7 @@ fun ReRoll(
     deleteSave: DeleteSave,
     runs: RunCases,
     clock: Clock = Clock.System,
-    zone: TimeZone = TimeZone.currentSystemDefault(),
+    zone: TimeZone = TimeZoneContext.System.currentTimeZone(),
     onTitle: (String?) -> Unit = {},
     onUnkept: (Boolean) -> Unit = {},
     worker: CoroutineContext = Dispatchers.Default,

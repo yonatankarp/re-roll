@@ -764,7 +764,8 @@
                                         "items": [
                                             "srd52:item/mace",
                                             "srd52:item/shield",
-                                            "srd52:item/potion-of-healing"
+                                            "srd52:item/potion-of-healing",
+                                            "srd52:item/candle"
                                         ],
                                         "stowed": [
                                             "srd52:item/potion-of-healing"
