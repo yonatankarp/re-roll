@@ -14220,6 +14220,50 @@ with no cue; for a searcher other than the player, "<name> searches, but can see
 - **Checks:** full check (`check --rerun-tasks --continue`, fresh result files only): exit 0, 13186 tests, 0 failed,
   5 skipped; `RecordedMomentsTest`, `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged.
 
+## #280 W1: world plugins scanned, chosen and stamped
+
+From #280's design (§2, §3, §6 W1), the owner's approvals (Q1, Q5, Q6, Q7), the design review's change 3, and Q4′ for
+`rulings`. Before: a root's `worlds/` was never scanned, a world manifest gave no `PluginManifest`, and a run whose
+books required a world plugin was refused as missing it. checkPack and `RulesRead` stripped the world requirements.
+
+- **Kernel.** `PluginManifest.system` is nullable: null is a world plugin. `Selection.of` holds a world in the load
+  order like any plugin (cycles, `Missing`, `RequirementNotMet`, `InstalledTwice`, `SdkNotMet`). Two findings:
+  `WorldNeedsSystemPlugin(plugin, required)`, once per plugin a world requires that names a rule system, in order of
+  id; and `NoSystem(plugin)`, the requested plugin, for a run of worlds alone. `systemOf` reads only the plugins that
+  name a system, so `SeveralSystems` names the first of those, not a world loaded before it.
+- **Words** (`ChoiceIssues`): `a world plugin can require only world plugins, not "<id>"` (told with the other
+  requirement findings) and `a run of world plugins only names no system`.
+- **Scan.** `KindFolder.Worlds` (`worlds/`), scanned after `rules/` and `adventures/`, with the checks every plugin
+  has (file types, symlinks, id and kind against the folder, a later copy of an id). `ManifestRead.World` is gone: a
+  world reads to `Written` with its `version`, `sdk`, `requires` and `attribution` kept, and no `precedence`.
+- **Run** (`readContent`). A world plugin's files are not read (Q6); a folder of one that is not a world kind is
+  `Told.UnknownFolder`. A rules plugin's `rulings/` is left unread (Q4′). An adventure's `rulings/`, and any other
+  world-kind folder in a rules or adventure plugin, are still unknown folders. The world stays in the catalog, so it
+  is stamped (`stampsOf` over the load order, Q7) and a lore edit changes its fingerprint.
+- **`RulesRead`.** The world strip is deleted (books condition (a)); a required world is chosen with the rest, its
+  lore unread. A rules plugin's `rulings/` no longer refuses it.
+- **checkPack.** World plugins are left out of the catalog it runs (`Catalog.withoutWorlds`), so none is checked as
+  a run of its own; the scan's findings about them are told. Its world strip and its `WorldPlugin` and `NeedsWorld`
+  findings stay, so the books' counts (28 world plugins, 28 requirements of a world plugin) are unchanged.
+- **Deviations.** The design's W1 row also deletes checkPack's world strip and its two world findings (§4). Kept for
+  now, on the coordinator's word that the books' checkPack shows the same 28 world requirements; the deletion goes
+  with W3 or #281. `NoSystem` refuses a run the TS loaded with no system (`differences.json`
+  `content-world-folders`). `differences.json` `manifest-yaml-edges` drops its "worlds/ copy" clause: both now scan
+  `worlds/`.
+- **Saves.** No format change; shipped adventures require no world, so no golden moves.
+- **Owed.** W2 (the not-played folder set on `SystemFiles`, `library/`), W3 (lore checks), the integrator's local proof.
+- **Tests.** `SelectionWorldTest` (10), `ScanWorldsTest` (4), `WorldRunTest` (8), `PluginsCheckTest` (+2, two
+  fixtures made valid world manifests), `ManifestKindTest` (+1, one changed), `RulesReadTest` (+1, one renamed),
+  `ContentFilesTest` (one changed: `rulings/` left unread), `ArtIndexCheckTest`, `BookPictureCheckTest` and
+  `CheckPackProgramTest` (fixtures made valid world manifests; a `books/` linked from outside now also tells that its
+  world's manifest cannot be read, as a linked rules plugin's already was).
+- **Mutation.** 20 mutants, each run alone after a control, kills counted by the slice's own test classes: all 20
+  killed (`systemOf`'s first system, `NoSystem` and its plugin, the world-needs check, its sense, its once-per-plugin
+  and a missing plugin, the `worlds/` scan, a world's `requires` and its manifest, lore read, any world folder kept,
+  `rulings/` refused or skipped in every plugin, checkPack running worlds or dropping their scan findings, and both
+  findings' words). Removing `KindFolder.Worlds` itself does not compile; skipping it in the scan is the mutant run.
+- **Parity.** No seed moved (nothing shipped has a world plugin).
+
 ## #309 D38a1: a monster's challenge rating
 
 From #309's design (§3 D38a1, §6's `cr` keys) and the owner's decisions (Q1: Kotlin-only keys are fine). #295 had
