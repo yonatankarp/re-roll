@@ -118,7 +118,7 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
             next = listOf(Next.Run(DndFrame.ChooseFeatureTargets(frame.actor, frame.choice.feature, frame.choice.activation, emptyList()))),
         )
         TurnChoice.UseFeature.Aim.Itself, is TurnChoice.UseFeature.Aim.At ->
-            SystemResult(events = featureUsed(frame.choice, state, rulebook, dice), next = doneActing(frame.actor))
+            featureUsed(frame.choice, state, rulebook, dice).thenDoneActing(frame.actor)
     }
     is TurnChoice.Cast -> {
         val choice = frame.choice

@@ -54,7 +54,7 @@ fun seen(passive: Passive): Any = when (passive) {
     is Passive.CriticalRange, Passive.TwoWeaponFighting, is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus,
     Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
     Passive.JumpsByDexterity, Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining, is Passive.LightSensitive, is Passive.RollAgain, is Passive.Lucky,
-    Passive.Evasion,
+    Passive.Evasion, is Passive.MartialArts,
     -> passive
 }
 
@@ -72,7 +72,7 @@ private fun seen(effect: Feature.Activation.Effect): Any = when (effect) {
     is Feature.Activation.Effect.SharedHeal -> "shared heal" to effect.amount.doubledAverage(ACreature)
     is Feature.Activation.Effect.SaveDamage ->
         listOf(effect.ability, effect.damage.amount.doubledAverage(ACreature), effect.damage.type)
-    Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim -> effect
+    Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, Feature.Activation.Effect.UnarmedStrike -> effect
     is Feature.Activation.Effect.Lasting ->
         listOf(effect.minutes, effect.endsConcentration, effect.extended, effect.changes.map(::seen))
 }

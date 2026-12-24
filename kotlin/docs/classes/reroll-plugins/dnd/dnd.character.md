@@ -32,6 +32,7 @@ classDiagram
         +actions: List#lt;KnownAction#gt;
         +armorClass: Int
         +armorClassUnarmored(base: Int) Int?
+        +attackAbility(action: KnownAction.Id) Ability?
         +classLevel(characterClass: ContentId) Int
         +proficiency: Int
         +scaling(key: ScalingKey) Int?
@@ -42,6 +43,8 @@ classDiagram
         +spellSaveDc: Int
         +spellSaveDcFor(spell: Spell.Id) Int
         +spells: List#lt;Spell#gt;
+        +unarmedAbility: Ability
+        +unarmoredWithMonkWeapons: Boolean
         +untrainedArmor: Boolean
     }
     class `Character.Equipped` {
@@ -461,6 +464,7 @@ classDiagram
     `CharacterClass` *-- `CharacterClass.Choice` : choices
     `CharacterClass` *-- `CharacterClass.HitDie` : hitDie
     `CharacterClass` --> `Subclass` : subclasses
+    `Character` *-- `Character.Equipped.Wielded` : wielded
     `Character` --> `CharacterBuild` : build
     `Invocation.Prerequisite` *-- `Invocation.Prerequisite.Cantrip` : cantrip
     `Invocation` *-- `Invocation.Prerequisite` : prerequisite

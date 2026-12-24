@@ -60,7 +60,7 @@ private fun featureDamage(
     is Feature.Activation.Effect.SaveDamage ->
         foes.sumOf { likelySaveDamage(user, it, effect.ability, effect.damage, SavedDamage.Half, rulebook, reckoning) } / foes.size
     is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, Feature.Activation.Effect.ExtraAction,
-    Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
+    Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting, Feature.Activation.Effect.UnarmedStrike,
     -> 0.0
 }
 

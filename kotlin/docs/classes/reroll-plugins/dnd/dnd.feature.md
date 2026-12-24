@@ -92,6 +92,9 @@ classDiagram
     class `Feature.Activation.Effect.SteadyAim` {
         <<data object>>
     }
+    class `Feature.Activation.Effect.UnarmedStrike` {
+        <<data object>>
+    }
     class `Feature.Activation.Reach` {
         <<sealed interface>>
     }
@@ -251,6 +254,11 @@ classDiagram
         Attack
         Attacked
     }
+    class `Passive.MartialArts` {
+        <<data>>
+        +die: ScalingKey
+        +summary: PassiveSummary
+    }
     class `Passive.MartialTraining` {
         <<data object>>
         +summary: PassiveSummary
@@ -369,6 +377,7 @@ classDiagram
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SaveDamage`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SharedHeal`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SteadyAim`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.UnarmedStrike`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Ally`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.BloodiedAllies`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Foe`
@@ -395,6 +404,7 @@ classDiagram
     `Passive` <|.. `Passive.JumpsByDexterity`
     `Passive` <|.. `Passive.LightSensitive`
     `Passive` <|.. `Passive.Lucky`
+    `Passive` <|.. `Passive.MartialArts`
     `Passive` <|.. `Passive.MartialTraining`
     `Passive` <|.. `Passive.PotentCantrip`
     `Passive` <|.. `Passive.PreparedSpells`
@@ -449,6 +459,7 @@ classDiagram
     `Passive.Lucky` *-- `Passive.Lucky.Test` : tests
     `Passive.Lucky` --> `PassiveSummary` : summary
     `Passive.Lucky` --> `Pool` : spends
+    `Passive.MartialArts` --> `PassiveSummary` : summary
     `Passive.MartialTraining` --> `PassiveSummary` : summary
     `Passive.PotentCantrip` --> `PassiveSummary` : summary
     `Passive.PreparedSpells` --> `PassiveSummary` : summary

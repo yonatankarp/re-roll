@@ -41,6 +41,18 @@ private fun Actor.character(rulebook: Rulebook): Character? = build?.let { build
     )
 }
 
+/**
+ * Whether [this] creature is a character in no armour, with no Shield, wielding only Monk weapons or none, as Martial
+ * Arts' strikes need; never a monster.
+ */
+internal fun Actor.unarmoredWithMonkWeapons(rulebook: Rulebook): Boolean = character(rulebook)?.unarmoredWithMonkWeapons == true
+
+/** The ability [this] character makes its attack with [action] with ([Character.attackAbility]); null for a monster. */
+internal fun Actor.attackAbility(action: KnownAction.Id, rulebook: Rulebook): Ability? = character(rulebook)?.attackAbility(action)
+
+/** The ability [this] character's Grapple and Shove use ([Character.unarmedAbility]); null for a monster. */
+internal fun Actor.unarmedAbility(rulebook: Rulebook): Ability? = character(rulebook)?.unarmedAbility
+
 /** Its stat block: it has no character, so it is a monster. */
 internal fun Actor.statBlock(rulebook: Rulebook): Monster {
     val statBlock = checkNotNull(monster) { "${id.value} is neither a character nor a monster" }
