@@ -128,8 +128,9 @@ val A_DISEASE = Disease(
  * on a goblin, broken free of with Athletics, then rough ground of another side, aimed elsewhere, then a goblin's
  * Blinded lingering three hours past its fight, then the cleric's Blinded by a disease, until cured, then the Vex the
  * player's hit left on the cleric, until the end of the player's next turn, then a venom's Paralyzed on the cleric,
- * lasting while it is Poisoned by the venom, then the breath the cleric holds underwater, running out in round 31, and a
- * level of Exhaustion it gained suffocating.
+ * lasting while it is Poisoned by the venom, then the breath the cleric holds underwater, running out in round 31, a
+ * level of Exhaustion it gained suffocating, the Light spell's light and a Darkness, the light the player holds in hand,
+ * and the lamp an ally holds burning with six hours of Oil left.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -202,6 +203,9 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.of("light"), ActorId.PLAYER,
     ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(5, 5), null, null)), ActiveEffect.Lasts.UntilEnded,
+) + ActiveEffect(
+    ActiveEffect.Source.of("light"), THE_ROGUE,
+    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(15, 30), null, null, fuelLeft = 6)), ActiveEffect.Lasts.UntilEnded,
 )
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */

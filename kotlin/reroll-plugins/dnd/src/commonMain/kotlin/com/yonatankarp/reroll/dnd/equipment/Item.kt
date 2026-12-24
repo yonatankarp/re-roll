@@ -17,7 +17,9 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * Artisan's Tools ([artisan]) are kept to be read, and play nothing yet; each null or false where none is written.
  * One that needs attunement [attunedBy] some creatures only gives its benefits to them; null when anyone may attune.
  * A tool's [toolAbility] is the ability a check made with it uses; null for anything else. A light, as a torch or a
- * lantern, [sheds] its Bright and Dim Light round its bearer while it burns in hand; null for anything else.
+ * lantern, [sheds] its Bright and Dim Light round its bearer while it burns in hand; null for anything else. One that
+ * burns a [fuel], as a lamp burns Oil, is lit only with a flask of it; null for one that burns nothing. One that
+ * [kindles], as a Tinderbox, lights a light.
  */
 class Item(
     val name: String,
@@ -34,11 +36,14 @@ class Item(
     val attunedBy: AttunedBy? = null,
     val toolAbility: Ability? = null,
     val sheds: Glow.Shining? = null,
+    val fuel: Fuel? = null,
+    val kindles: Boolean = false,
 ) {
     val bonuses: List<Bonus> = bonuses.toList()
 
     init {
         require(name.isNotBlank()) { "An item has a name" }
+        require(fuel == null || sheds != null) { "Only a light burns fuel" }
     }
 
     /** What a merchant pays for it: half its cost, rounded down to the copper; null when that comes to nothing. */
@@ -46,10 +51,17 @@ class Item(
 
     /** This item holding [spell], which reading it casts. */
     fun holding(spell: Spell): Item =
-        Item(name, cost, healing, attunement, bonuses, category, rarity, spell, weight, attunementBy, artisan, attunedBy, toolAbility, sheds)
+        Item(name, cost, healing, attunement, bonuses, category, rarity, spell, weight, attunementBy, artisan, attunedBy, toolAbility, sheds, fuel, kindles)
 
     /** What it adds to [to], each of its bonuses to it together; 0 for none. */
     fun bonusTo(to: Bonus.To): Int = bonuses.filter { it.to == to }.sumOf { it.amount }
+
+    /** The [item] a light burns, a flask of which lasts it [hours]. */
+    data class Fuel(val item: ContentId, val hours: Int) {
+        init {
+            require(hours >= 1) { "A flask of fuel burns an hour or more, not $hours" }
+        }
+    }
 
     /** An [amount] a magic item adds [to] one of its bearer's numbers. */
     data class Bonus(val to: To, val amount: Int) {

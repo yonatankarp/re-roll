@@ -342,16 +342,17 @@ class DndState(
     )
 
     // An effect that lingers for hours outlasts the fight when a creature of the other side left it, and one that
-    // lingers until cured always does.
+    // lingers until cured always does; a light burning fuel burns on past it.
     internal fun outlasts(effect: ActiveEffect, bearer: Actor): Boolean = when (effect.lingers) {
-        null -> false
+        null -> effect.burning != null
         is ActiveEffect.Lingers.Hours -> actors[effect.caster]?.let { it.side != bearer.side } ?: false
         ActiveEffect.Lingers.UntilCured -> true
     }
 
-    // Every effect that lingers for hours has [hours] fewer, and ends once it has none left.
+    // Every effect that lingers for hours has [hours] fewer, and every light burning fuel as much less fuel, each ending
+    // once it has none left.
     private fun lingeredLess(hours: Int): List<Actor> = actors.values.map { actor ->
-        if (actor.effects.none { it.lingers is ActiveEffect.Lingers.Hours }) return@map actor
+        if (actor.effects.none { it.runsDownByTheHour }) return@map actor
         actor.copy(effects = actor.effects.lingeredLess(hours))
     }
 
@@ -489,14 +490,22 @@ class DndState(
             "pending=$pending)"
 }
 
-// Each effect that lingers for hours has [hours] fewer, and ends once it has none left.
+// Each effect that lingers for hours has [hours] fewer, and each light burning fuel burns [hours] of it, each ending
+// once it has none left: a light goes out as its fuel runs out.
 private fun List<ActiveEffect>.lingeredLess(hours: Int): List<ActiveEffect> = mapNotNull { effect ->
     when (val lingers = effect.lingers) {
-        null, ActiveEffect.Lingers.UntilCured -> effect
+        null, ActiveEffect.Lingers.UntilCured -> when (val lit = effect.burning) {
+            null -> effect
+            else -> effect.burnedFor(lit, hours)
+        }
         is ActiveEffect.Lingers.Hours ->
             if (lingers.hours > hours) effect.copy(lingers = ActiveEffect.Lingers.Hours(lingers.hours - hours)) else null
     }
 }
+
+// [this] light burning [lit]'s fuel after it burns for [hours]: null once it has burned it all.
+private fun ActiveEffect.burnedFor(lit: Modifier.Lit, hours: Int): ActiveEffect? =
+    checkNotNull(lit.fuelLeft).takeIf { it > hours }?.let { copy(what = ActiveEffect.What.Changes(lit.copy(fuelLeft = it - hours))) }
 
 // The effects [caster] kept up with its Concentration end, and it concentrates on nothing.
 private fun Actor.concentrationEnded(caster: ActorId): Actor = copy(

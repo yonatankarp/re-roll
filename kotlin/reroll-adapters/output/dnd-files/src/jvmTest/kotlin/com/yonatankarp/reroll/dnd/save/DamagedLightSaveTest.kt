@@ -12,7 +12,8 @@ import kotlin.test.assertEquals
 
 // D&D saves holding a light or a breath no run could have left: a turn offering to light an item that sheds no light, a
 // light or darkness reaching farther than across the largest battlemap (60 squares, 300 feet), a light from neither a
-// spell nor a light held in hand, and a breath held that never runs out. Each is refused as malformed, never read into
+// spell nor a light held in hand, a light burning less than an hour of fuel or a spell's light burning any, and a
+// breath held that never runs out. Each is refused as malformed, never read into
 // a fight the rules cannot reckon.
 
 /** The torch the turn offers to light, as a save of it writes the choice. */
@@ -23,6 +24,9 @@ private const val THE_SPELLS_GLOW = """"glow":{"is":"shining","bright":20,"dim":
 
 /** The source of the light the player holds in hand, as a save of every kind of state writes it. */
 private const val THE_HELD_LIGHTS_SOURCE = """"source":"light","caster":"player","what":{"is":"changes","modifier":{"is":"lit""""
+
+/** The lamp an ally holds burning, with its fuel left, as a save of every kind of state writes it. */
+private const val THE_LAMPS_FUEL = """"glow":{"is":"shining","bright":15,"dim":30},"fuelLeft":6"""
 
 /** The source of the Light spell's light on the player, as a save of every kind of state writes it. */
 private const val THE_SPELLS_SOURCE = """"source":"spell:srd52:spell/light""""
@@ -142,6 +146,33 @@ class DamagedLightSaveTest {
         val actual = malformed(
             dndJsonSaves.read(everyStateWith(THE_BREATH_RUNNING_OUT, """"what":{"is":"holdingBreath"},"lasts":"UntilEnded",""")),
         )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lamp burning an hour of fuel reads, and one burning none is malformed`() {
+        // Given
+        val fuel = listOf(1, 0)
+        val expected = listOf(false, true)
+
+        // When
+        val actual = fuel.map { left ->
+            malformed(dndJsonSaves.read(everyStateWith(THE_LAMPS_FUEL, THE_LAMPS_FUEL.replace("\"fuelLeft\":6", "\"fuelLeft\":$left"))))
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell's light burning fuel is malformed`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = malformed(dndJsonSaves.read(everyStateWith(THE_SPELLS_GLOW, "$THE_SPELLS_GLOW,\"fuelLeft\":6")))
 
         // Then
         assertEquals(expected, actual)

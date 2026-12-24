@@ -21,7 +21,8 @@ import kotlin.jvm.JvmInline
  * caster keeps [extendable] turn by turn, as Rage, lasts until the end of the caster's next turn and is extended by an
  * attack roll the caster makes against a foe, a save it forces on one, or a Bonus Action it spends on it; it ends early
  * when the caster is Incapacitated or down, or wears Heavy armour. A source may leave several effects, and two casters
- * may leave effects from the same source; they end together by their source. One that [lingers] outlasts the fight.
+ * may leave effects from the same source; they end together by their source. One that [lingers] outlasts the fight, and
+ * so does a light burning fuel ([burning]), until its fuel runs out.
  * One that [endsWith] a condition lasts only while the creature has that condition from the same source and caster: a
  * cure that ends that condition ends it too.
  */
@@ -66,6 +67,12 @@ data class ActiveEffect(
         /** Until what gave it is cured, as a disease's symptoms: whoever left it, time does not run it down. */
         data object UntilCured : Lingers
     }
+
+    /** The light it sheds, burning fuel, as a lamp held in hand; null for anything else. */
+    val burning: Modifier.Lit? get() = (modifier as? Modifier.Lit)?.takeIf { it.fuelLeft != null }
+
+    /** Whether the hours that pass run it down: it lingers for hours, or it is a light burning its fuel. */
+    val runsDownByTheHour: Boolean get() = lingers is Lingers.Hours || burning != null
 
     /** What it changes about the creature, when it [What.Changes] it. */
     val modifier: Modifier?

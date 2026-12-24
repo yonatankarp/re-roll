@@ -118,7 +118,8 @@ private val Modifier.stored: Stored.Record
         Modifier.CannotMove -> tagged("cannotMove")
         Modifier.Halted -> tagged("halted")
         is Modifier.RoughGround -> tagged("roughGround", "at" to at.stored, "side" to side.stored)
-        is Modifier.Lit -> tagged("lit", "glow" to glow.stored, "at" to at?.stored, "level" to level?.stored)
+        is Modifier.Lit ->
+            tagged("lit", "glow" to glow.stored, "at" to at?.stored, "level" to level?.stored, "fuelLeft" to fuelLeft?.stored)
         is Modifier.Adds -> tagged("adds", "to" to bonus.to.name.stored, "dice" to bonus.dice.stored)
         is Modifier.ArmorClassBase -> tagged("armorClassBase", "base" to base.stored)
         is Modifier.ArmorClassBonus -> tagged("armorClassBonus", "bonus" to bonus.stored)
@@ -150,7 +151,12 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "halted" to { _ -> Modifier.Halted },
     "roughGround" to { fields -> Modifier.RoughGround(fields.record("at") { it.square() }, fields.whole("side")) },
     "lit" to { fields ->
-        Modifier.Lit(fields.record("glow") { it.oneOf(GLOWS) }, fields.recordOrNull("at") { it.square() }, fields.wholeOrNull("level")?.let(Spell.Level::of))
+        Modifier.Lit(
+            fields.record("glow") { it.oneOf(GLOWS) },
+            fields.recordOrNull("at") { it.square() },
+            fields.wholeOrNull("level")?.let(Spell.Level::of),
+            fields.wholeOrNull("fuelLeft"),
+        )
     },
     "adds" to { fields ->
         Modifier.Adds(RollBonus(fields.value("to") { named(RollBonus.Roll.entries, it) }, fields.value("dice", DiceExpression::parse)))

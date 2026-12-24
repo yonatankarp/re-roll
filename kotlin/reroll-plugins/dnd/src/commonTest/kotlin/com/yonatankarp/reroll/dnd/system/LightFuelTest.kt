@@ -1,0 +1,219 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.equipment.Item
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// A lamp or lantern burns Oil: lit, it is filled from a flask the bearer carries, six hours to a flask; it burns on past
+// the fight, the hours that pass spend its Oil, and it goes out once the Oil runs out. What lights a light, and what a
+// light burns, are read from the item data, so a book's copies light alike. Lighting one takes a Bonus Action.
+
+private val PLAYER = ActorId.PLAYER
+
+/** A fight in the dark, [rogue] on 5,5 and a goblin far off, the rogue's turn. */
+private fun theDarkWith(rogue: Actor) = anArena(rogue to Square(5, 5), aGoblin() to FAR_OFF, terrain = UNLIT_GROUND)
+
+/** The hours of fuel left in each light [this] party's player holds burning. */
+private fun DndState.fuelLeft(): List<Int?> =
+    actors.getValue(PLAYER).effects.map { ((it.what as? ActiveEffect.What.Changes)?.modifier as? Modifier.Lit)?.fuelLeft }
+
+/** The rogue with only [carried] and the light [lit] burning, outside a fight. */
+private fun aPartyWith(lit: ActiveEffect, vararg carried: ContentId) =
+    DndState(listOf(theRogueCarrying(*carried, effects = listOf(lit))))
+
+class LightFuelTest {
+    @Test
+    fun `lighting a lamp as the fight starts pours a flask of oil into it, which fills it for six hours`() {
+        // Given
+        val expected = listOf(DndEvent.ItemUsed(PLAYER, OIL), DndEvent.EffectAdded(PLAYER, aLampBurning(OIL_HOURS)))
+
+        // When
+        val actual = lightingAsTheFightStarts(theRogueCarrying(LAMP, OIL), aPassage('x'))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `lighting a lamp leaves one flask fewer in the pack, the next kept to refill it`() {
+        // Given
+        val rogue = theRogueCarrying(LAMP, OIL, OIL)
+        val expected = 1
+
+        // When
+        val started = TORCH_RULES.startEncounter(aPassage('x'), NO_WAY_OUT, DndState(listOf(rogue)), seeded("passage")).events
+            .mapNotNull { (it as? Occurrence.Own)?.event }
+            .fold(DndState(listOf(rogue)), DndState::apply)
+        val actual = started.actors.getValue(PLAYER).inventory.items.count { it == OIL }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book's copies of the tinderbox, the lamp and oil light as the srd's do`() {
+        // Given
+        val rogue = theRogueCarrying(BOOK_LAMP, BOOK_OIL, BOOK_TINDERBOX, withATinderbox = false)
+        val expected = listOf(DndEvent.ItemUsed(PLAYER, BOOK_OIL), DndEvent.EffectAdded(PLAYER, aLampBurning(OIL_HOURS)))
+
+        // When
+        val actual = lightingAsTheFightStarts(rogue, aPassage('x'))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a tinderbox whose data says nothing of kindling lights nothing, whatever its id`() {
+        // Given
+        val rules = DndSystem(torchRulebook(mapOf(TINDERBOX to Item("Tinderbox", Coins.of(50), null))))
+        val expected = emptyList<DndEvent>()
+
+        // When
+        val actual = lightingAsTheFightStarts(theRogueCarrying(TORCH), aPassage('x'), rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a flask of something other than oil does not fill a lamp`() {
+        // Given
+        val expected = emptyList<DndEvent>()
+
+        // When
+        val actual = lightingAsTheFightStarts(theRogueCarrying(LAMP, LAMP_SPIRIT), aPassage('x'))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hero whose lamp still burns from before lights nothing more as the next fight starts, and pours no flask`() {
+        // Given
+        val expected = emptyList<DndEvent>()
+
+        // When
+        val actual = lightingAsTheFightStarts(theRogueCarrying(LAMP, OIL, effects = listOf(aLampBurning(3))), aPassage('x'))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight underwater puts out the lamp burning from before`() {
+        // Given
+        val expected = listOf(DndEvent.EffectEnded(PLAYER, aLampBurning().source, PLAYER))
+
+        // When
+        val actual = lightingAsTheFightStarts(theRogueCarrying(LAMP, OIL, effects = listOf(aLampBurning(3))), aPassage('x', underwater = true))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lamp burns on past the fight with its oil, where a torch goes out with it`() {
+        // Given
+        val lights = listOf(aLampBurning(4), burning())
+        val expected = listOf(listOf<Int?>(4), emptyList())
+
+        // When
+        val actual = lights.map { light ->
+            theDarkWith(theRogueCarrying(LAMP, effects = listOf(light))).apply(DndEvent.CombatEnded).fuelLeft()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the hours that pass spend a lamp's oil, and it goes out as the last hour burns`() {
+        // Given: the oil left before, what passes, and the oil left after, none once the lamp has gone out
+        val rows = listOf(
+            Triple(6, DndEvent.TimePassed(1), listOf<Int?>(5)),
+            Triple(2, DndEvent.RestFinished(Rest.Short, Rest.Short.hours), listOf<Int?>(1)),
+            Triple(3, DndEvent.TimePassed(3), emptyList()),
+            Triple(OIL_HOURS, DndEvent.RestFinished(Rest.Long, Rest.Long.hours), emptyList()),
+        )
+        val expected = rows.map { it.third }
+
+        // When
+        val actual = rows.map { (left, passing, _) -> aPartyWith(aLampBurning(left), LAMP).apply(passing).fuelLeft() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `going on to another scene passes an hour while a lamp burns, and none while only a torch does`() {
+        // Given
+        val expected = listOf(listOf<DndEvent>(DndEvent.TimePassed(1)), emptyList())
+
+        // When
+        val actual = listOf(aLampBurning(), burning()).map { TORCH_RULES.sceneEntered(aPartyWith(it, LAMP, TORCH)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `lighting a lamp with a bonus action spends that and pours a flask into it`() {
+        // Given
+        val fight = theDarkWith(theRogueCarrying(LAMP, OIL))
+        val expected = listOf(
+            Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.BonusAction)),
+            Occurrence.Own(DndEvent.ItemUsed(PLAYER, OIL)),
+            Occurrence.Own(DndEvent.EffectAdded(PLAYER, aLampBurning(OIL_HOURS))),
+        )
+
+        // When
+        val actual = fight.played(DndFrame.TakeAction(PLAYER, TurnChoice.LightUp(LAMP, "Lamp", LAMPLIGHT)), rules = TORCH_RULES).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `lighting a lamp with no flask left to fill it lights nothing`() {
+        // Given
+        val fight = theDarkWith(theRogueCarrying(LAMP))
+        val expected = listOf(Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.BonusAction)))
+
+        // When
+        val actual = fight.played(DndFrame.TakeAction(PLAYER, TurnChoice.LightUp(LAMP, "Lamp", LAMPLIGHT)), rules = TORCH_RULES).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with its bonus action spent it is offered no light to light, and with only its action spent it still is`() {
+        // Given
+        val rows = listOf(
+            Actor.Budget.Whole.copy(bonusAction = false),
+            Actor.Budget.Whole.copy(action = false),
+        )
+        val expected = listOf(emptyList(), listOf("tactic:light"))
+
+        // When
+        val actual = rows.map { budget ->
+            val fight = theDarkWith(theRogueCarrying(TORCH).copy(budget = budget))
+            requireNotNull(TORCH_RULES.nextDecision(fight)).options.map { it.id.value }.filter { it == "tactic:light" }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

@@ -51,7 +51,7 @@ internal class SmallPrint(
         is TurnChoice.Dodge -> choice.spending.only(DODGE)
         is TurnChoice.Hide -> choice.spending.only(HIDE)
         TurnChoice.Search -> SEARCH
-        is TurnChoice.LightUp -> LIGHT_UP
+        is TurnChoice.LightUp -> rulebook.item(choice.item)?.fuel?.let { fuelled(it.hours) } ?: LIGHT_UP
         TurnChoice.Douse -> DOUSE
         is TurnChoice.Study -> STUDY
         is TurnChoice.HelpAttack -> HELP_ATTACK
@@ -204,6 +204,10 @@ internal class SmallPrint(
         TurnChoice.Spending.Action -> text
         TurnChoice.Spending.BonusAction -> null
     }
+
+    // What lighting a light that burns fuel does: a flask fills it for its [hours].
+    private fun fuelled(hours: Int) =
+        "You fill it from a flask of its fuel. It burns in your hand, shedding its light round you, for $hours hours or until you put it out."
 
     private fun paragraphs(vararg parts: String?): String = parts.filterNotNull().joinToString("\n\n")
 
