@@ -109,7 +109,7 @@ private fun <S : ImportSource> importWith(request: SourceRequest, kind: ImportKi
         val notes = built.notes + listOfNotNull(failed, rejected)
         writeWhole(file, DraftFile(sourceHash, status, notes, built.entry).text())
         written += 1
-        if (reference != null) reused += 1
+        if (built.reused) reused += 1
         when (status) {
             DraftStatus.Encoded -> encoded += 1
             DraftStatus.TextOnly -> textOnly += 1
