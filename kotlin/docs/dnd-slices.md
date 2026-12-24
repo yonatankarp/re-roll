@@ -14347,6 +14347,93 @@ plays weaker.
   equivalent (the index arithmetic gives the same creatures passed over), so that line keeps `before`.
 - **Parity.** `dndBot --check` bands all ok, unchanged (nothing shipped has a count arrival).
 
+## #312 D43a: casting between fights
+
+From #312's D43 (issuecomment-7955476800, updated by issuecomment-7973256292), the first slice only: what the party
+casts between a scene's choices, rituals, and Mage Armor lasting into the fight. Scene aids, scene spells and the other
+D43 slices are left for later. The update's rule for rituals is followed: a caster casts as a ritual a spell with the
+Ritual tag that it has prepared (a wizard's whole spellbook is owed with Ritual Adept, below).
+
+- **Before.** Nothing was cast outside a fight. A spell's Ritual tag was read and dropped. Mage Armor's ward
+  (`Ward.BaseArmorClass(13)`) ended with the fight it was cast in, weaker than its printed 8 hours.
+- **Data.** `Spell` gains `ritual`, read from the srd52 spell's `ritual` key (`SpellFile`, `spellOf`).
+  `Ward.BaseArmorClass` gains its `minutes`, the gift's `lasts` read as minutes (`GiftFile`); a base Armor Class
+  without minutes is told as before. No srd52 YAML changes: the keys were already there.
+- **Rule as built** (`CastingBetweenFights.kt`). Between a scene's choices, outside a fight, once the player has a
+  character, each party member with a character, alive, conscious and not Incapacitated may cast each spell it has
+  ready, with its material, that does something then (`Spell.castsBetweenFights`): one that heals, or wards with a
+  base Armor Class lasting an hour or more. Neither an attack, a save, darts, bonuses, a ward until the caster's next
+  turn or held with Concentration, Toughness, a cure of fight conditions, a mark, a favor nor a revival does anything
+  then, so none is offered. A spell is offered only where it helps someone in the party now (`helpedBy`): on the side it
+  strikes, of a creature type it names, healing one hurt who can regain Hit Points, warding one in no armour and not
+  yet warded by it. It is offered with its slot where the caster has one left (a cantrip with none), and as a ritual,
+  with no slot, where it has the Ritual tag and nothing bars the caster from spells (a rage's `NoSpells`); a ritual is
+  a scene action that `needsRest`, so it is offered only where the scene leaves time to rest.
+  - Answering it (`DndEffect.CastBetween`) checks that it is still offered (a `Refusal` if not), then casts on the
+    one member it helps, or on each it strikes, the most hurt first, where it strikes several. Where it helps more than
+    one and strikes one, the player is asked (`dnd5.5e:castOn:<caster>:<spell>[:ritual]`, "Cast it on whom?", each
+    member, then "Never mind", `CastOn`); a member answered runs `DndFrame.CastBetween`, which checks again that the
+    spell helps it.
+  - The cast goes through the fight's `cast` with no slot chosen (its lowest slot left) and `ritual` to spend none, so
+    its events are those of a cast in a fight without the turn's budget: the slot spent, Hit Points regained, the
+    effect added. A slot spent stays spent until a rest restores it.
+  - Companions cast by the same rules; the player answers for them, from the player's sheet.
+- **Mage Armor lasts** (`ActiveEffect.Lingers.Lasting(hours)`). A ward of a base Armor Class lasting an hour or more
+  lingers for its whole hours (`Wards.lingers`), cast in a fight or out of one. It outlasts the fight's end
+  (`outlasts`), counts down as hours pass (`lingeredLess`, like `Hours`, and like it starts the scene's clock, `runsDown`)
+  and ends when its hours are up. Putting on armour ends it (`ChangingGear`'s `wardsEndedByArmour`).
+- **Policy.** `decidePolicy` answers "Cast it on whom?" with its first member, and `isTactical` counts it among the
+  questions the tactics answer. The bots take no scene action, so they cast nothing between fights.
+- **Saves.** Additions only: the effect `castBetween {caster, spell, ritual}`, the frame
+  `castBetween {caster, spell, ritual, target}`, the resume `castOn {caster, spell, ritual, targets}`, and a lingering
+  `lasting {hours}`. `every-dnd-kind.json` +119 lines, no line changed; the first golden is byte-identical.
+  **Save shape for coordinator approval.**
+- **View** (**needs owner approval**). The player's sheet: a spell row that does something between fights answers
+  "Cast" (hint "Cast between choices, outside a fight, on someone it helps", or "Already warded" where its ward is on
+  everyone of the party it could ward, `alreadyWardedBy`, so the greyed Cast says why); Rituals lists its ritual spells, each
+  "Cast as a ritual" (hint "Cast as a ritual, with no slot, where the party can rest"); Companions' help lists what each
+  companion can cast now, "<companion>: <spell>". A companion's own sheet answers nothing. Among a scene's options a
+  cast reads "Cast Mage Armor", or "Dara Wynn: cast Cure Wounds"; "Cast it on whom?" names each member.
+- **Deviations.** `shortcut:` a spell is cast with its lowest slot left, never a higher one (weaker; the sheet picks no
+  slot yet). `shortcut:` a wizard casts as a ritual only a ritual it has prepared, not one from its whole spellbook as
+  Ritual Adept allows (weaker; the spellbook is on main since #374, and Ritual Adept is a #312 checklist line).
+  `shortcut:` time is counted in whole hours, so a ward of 90 minutes lasts one (weaker). `shortcut:` a ritual's extra
+  10 minutes pass no time on the clock, which counts whole hours; the ritual is offered only where the scene leaves
+  time to rest. `shortcut:` only a spell cast with a slot or as a ritual is cast between fights, never a free cast or a
+  feature's spell (weaker). The old game never cast Mage Armor between fights (its base Armor Class was not among
+  the spells it cast then); the Kotlin casts it, as printed.
+- **Owed.** Scene aids and scene spells (`sceneAid`, activations marked `outOfCombat`), which need the scene's checks
+  beside its actions; a spell whose activation is `outOfCombat: true` (Prayer of Healing); higher slots; Ritual Adept;
+  no srd52 ritual yet does something the rules play between fights, so rituals are reached only by a test spell.
+- **Tests.** `CastingBetweenFightsTest` (16), `CompanionsCastBetweenFightsTest` (9), `MageArmorBetweenFightsTest` (5),
+  `MageArmorCastTest` (the ward lasts past the fight, and its casts linger 8 hours), `CastRowsTest` (6),
+  `CastChoicesTest` (3), `EveryKindSampledTest`, `EveryKindSavedTest`, `DndSavedAsJsonTest`; the UI's
+  `SheetPicturesTest` pictures a sheet's Cast on a desktop and a phone (`sheet-cast-desktop`, `sheet-cast-phone`).
+- **Mutation**: 13 mutants on the changed lines (rules, lingering, gear, wards, sheet, words), each run alone after a
+  control that passed. Round 1 applied 12 and killed 9. The three that survived were the fight check, armour worn on the
+  one warded, and a ward under an hour. Round 2 killed them with three new tests (a hurt cleric in a fight is offered
+  nothing; a 30-minute ward is not offered; Mage Armor helps the wizard and not the fighter in chain mail), and killed
+  the 13th (a `Lasting` counted down one hour short), re-aimed at its own line. 13 of 13 killed. The validator's own
+  mutants left four alive, each killed by a test added after it: a ritual for a caster under `NoSpells`, an Unconscious
+  caster above 0 Hit Points, Mage Armor alone running no hour down as a scene is entered, and the resumed frame's
+  check that the spell still helps the member answered; and the "Already warded" hint. 5 of 5 killed, after a control that passed.
+- **Integration (lane64, merged with #363 water and light).** `Spell` keeps main's `takesAHand` beside `ritual`, and
+  the srd52 reader passes both. #363's `Automatic.Glows` (Light's light) is not cast between fights: `shortcut:` its light
+  would last past a fight, offered once a scene between fights reads light (weaker). Two `CastRowsTest` rows pin the "Already
+  warded" hint across the party: a fighter in chain mail beside the warded wizard leaves it "Already warded", and an
+  unwarded wizard friend in no armour gives the usual hint. Validator mutation: 25 mutants plus a control, all killed but
+  one (`unarmoured.isNotEmpty()` dropped, which no party can reach, since a caster in armour it is untrained in has no
+  spells); the two rows kill the `any` and armour-filter mutants that survived without them.
+- **Parity.** No seed moved: `SmartPlayParityTest` passes as recorded.
+- **Recordings.** The old game never offered a cast between fights, so the shipped goblin ambush's camp now offers
+  Corin's Mage Armor, which its recordings lack. The harness sets these casts aside before comparing (`differences.json`,
+  `cast-between-fights`): a written screen leaves out options whose ids start `cast:` or `ritual:`, and a sheet leaves
+  out a row's answer of one (`PlayedLines.screen`, `Recorded.kt`). The camp's hand-written option lists in
+  `RestedOnDndTest` and `DiceRolledOnDndTest` gain the option.
+- **Bands** (`dndBot --args="200 --check"`, shipped plugins only, untuned), on the merge with main 7074f03a: goblin-ambush
+  story 0.0% (0-10%), normal 1.0% (0-15%), hard 4.5% (0-25%); haunted-house 0.0% at story, normal and hard (0-5%). All
+  ok. Hard was 5.0% before that merge; the bots take no scene action, so the change is main's.
+
 ## #312 D43 W1: the Wizard's spellbook, and the prepared spells it casts
 
 The design is #312's "D43 design, update 1", section A (the owner's answers: A1 the scaling key, A3 W1 ships with W2,
@@ -14445,7 +14532,11 @@ Rest; never from outside the book.
 - **Prompts.** "Prepare a spell from your spellbook.", "Change your prepared spells?" with "Keep my prepared spells"
   and "Replace <Spell>", approved by the owner (A6). The replace asks the fill's prompt, naming no spell, and the view
   words "Prepare in place of <Spell name>." under the Spellbook heading (`Creation.intro`, from its names), since the
-  rules know a spell's id, not its name (the owner's option A, 2026-12-24).
+  rules know a spell's id, not its name (the owner's option A, 2026-12-24). On screen (owner, #312, lane65) the
+  replace shows only that intro: the page draws no prompt over a level's choice whose intro says what it asks
+  (`Page.prompt`), so the fill alone shows "Prepare a spell from your spellbook.". "Change your prepared spells?" is
+  drawn over its choices under the Long Rest's card: a card telling of the party (a rest or a level, `Card.members`)
+  no longer hides the prompt, only a card of the decision's own, such as a find, does.
 - **Records** (dnd-files, additive; the first golden save is unchanged and `every-dnd-kind.json` only gains lines):
   actor field `prepared`, written only once it chose; event `spellsPrepared {actor, spells}`; frames
   `prepareStep {actor, reason}`, `preparePick {actor, reason, spell, replacing?}` and `prepareReplace {actor,
@@ -14741,6 +14832,65 @@ reaches it; in play an Opportunity Attack is provoked only from a creature with 
 - **Bands.** `dndBot --args="200 --check"` over the shipped plugins: goblin-ambush 0.0% / 1.0% / 4.5%, haunted-house
   0.0% / 0.0% / 0.0% (story / normal / hard), each within its band; none tuned.
 
+## #308 R7b: Martial Arts, with #381's gate
+
+- **Rules.** SRD 5.2.1 Monk, Martial Arts (`sources/srd52/text/03-classes.txt`, Level 1: Martial Arts): Monk weapons
+  are Simple Melee weapons and Martial Melee weapons with Light; while unarmed or wielding only Monk weapons, and
+  wearing no armour and no Shield, the monk gets the Bonus Unarmed Strike, the Martial Arts die in place of the normal
+  damage of Unarmed Strikes and Monk weapons, and Dexterity in place of Strength for their attack and damage rolls and
+  for the Grapple and Shove DC.
+- **Ruling: everything held counts.** Print gives the benefits "while unarmed or wielding only Monk weapons". A monk
+  holding a longsword (or a rapier beside a dagger) gets none of them, not even on an Unarmed Strike. Common practice
+  is split: one reading keeps a plain 1 + Strength Unarmed Strike and no Martial Arts while a non-Monk weapon is held,
+  another lets the monk keep punching with Martial Arts; no designer ruling was found. The weaker reading wins until
+  the owner decides. A weapon to hand is a weapon wielded here (the game has no hands), so a stowed weapon bars
+  nothing. Sources: [EN World, monk wielding non-monk weapons](https://www.enworld.org/threads/druid-monk-al-legal-stuff-pulling-out-of-a-different-thread.478624/),
+  [a tool's issue on what the bonus strike requires](https://github.com/FirebrickRed/MinecraftDndMod/issues/259),
+  [EN World, armoured monk thread](https://www.enworld.org/threads/is-a-heavy-armored-monk-feasible.712318/page-6).
+- **Reader (dnd-files).** An `attack` resolution that is exactly `{ type: weapon, ability: dex, unarmed: true }`, with
+  no rider on the hit, is an Unarmed Strike; its written damage is not read further, since the strike is the user's own
+  Unarmed Strike as Martial Arts makes it. Any other attack is told whole, as before. The strike plays only with both
+  gate keys on its activation, `armor: none` and `wielding: monkWeapon` (D9, Kotlin-only keys); any other value of
+  either is refused, and a strike without both stays told at `resolution` (`attack`), as before, so the books' ungated
+  strike never plays. The gate keys on any other activation are told. With the Bonus Action alone the strike is
+  `Effect.UnarmedStrike`; with the action alone it is the Unarmed Strike any creature makes, which needs no activation
+  and is left out untold (Martial Arts' passive improves that action). Any other cost, a label or `unmoved` is told.
+  `weaponRider` is read only in Martial Arts' shape (`with: monkWeapon`, `ability: dex`, `armor: none`, `dieAtLeast:
+  <scaling key>`) as `Passive.MartialArts(die)`; any other rider is told whole, as before, and the rider's other keys
+  are told.
+- **Rules (dnd plugin).** `Character.unarmoredWithMonkWeapons` is the gate: no armour, no Shield, every weapon to hand
+  a Monk weapon. With `Passive.MartialArts` and the gate, the Unarmed Strike and each weapon to hand (all Monk weapons
+  then), swung or thrown, use Dexterity when its modifier is greater and the Martial Arts die (the class table's
+  `martialArtsDie`) when it rolls more on average than the weapon's own die, a Versatile weapon's two-handed die
+  counted. `unarmedDc` uses the same ability. Rage's damage bonus now follows the ability the attack is really made
+  with (`Character.attackAbility`), so a Dexterity Unarmed Strike gets no Rage Damage. The Bonus Unarmed Strike is
+  offered with the Bonus Action at each foe within 5 feet while the gate holds, checked again when made (no attack if it
+  no longer holds), and runs `DndFrame.AttackRoll(user, UnarmedStrike, target)` as the off-hand attack does, so a
+  hidden monk is given away by the roll, after its Advantage, as by any attack. The judge
+  weighs it as the Unarmed Strike attack. No frame, record or save change.
+- **View (A2).** `SmallPrint.summary` and `numbers` give the Unarmed Strike's bonus and damage for `UnarmedStrike`; the
+  sheet's existing feature rows show it as **"Martial Arts"** ("+5, 1d6+3 bludgeoning").
+  While the gate fails the row stays, greyed, with only why and no numbers (owner, #308): "Not while wearing armour", "Not while holding a
+  Shield" or "Not while wielding a non-Monk weapon", the first that applies (`Character.martialArtsBar`,
+  `Sheet.Row.barred`). It keeps its place after the weapon rows: a list sorts a barred row with the rows that have more
+  to them (`SheetSection`).
+- **srd52.** Both Martial Arts strikes carry `armor: none` and `wielding: monkWeapon`.
+- **Deviations.** `shortcut:` the content has no melee or ranged field, so a Thrown weapon that is neither Light nor
+  Versatile counts as ranged and not a Monk weapon: a Dart rightly, a Javelin too (weaker); upgrade when weapons carry
+  the field. The Bonus Unarmed Strike only deals damage; its Grapple and Shove options are not offered with it (weaker).
+  The action strike is not a second
+  option beside the Unarmed Strike action.
+- **Owed.** The books' `phb:feature/monk-martial-arts` strike needs both gate keys before it plays (its passive plays
+  now); R7c Flurry of Blows and R7d.
+- **Tests.** `CharacterMartialArtsTest` (die, ability, gate, Monk weapons), `MartialArtsStrikeTest` (offer, gate when
+  made, Bonus Action, hidden monk, Grapple DC), `PartyMartialArtsTest` (companions), `MartialArtsReadTest` (reader),
+  `MartialArtsRowTest` (sheet row and small print). Mutation: 25 planted defects across the gate, Monk weapons, die,
+  ability, offer, use, judge, Grapple DC, reader and view, all killed, with a clean control; the first pass's two
+  survivors brought the hidden-monk fix and the rider read test. Validation found an off-hand Light Monk weapon (Club, Handaxe,
+  Light Hammer, Sickle) dealt Dexterity: the off-hand attack left out Strength while the damage carried Dexterity.
+  `weaponModifier` now uses the attack's own ability, which also moves Graze and the mastery DC onto it. SmartPlayParity and the black-box parts moved no seed.
+  checkPack on the books: 4 fewer not played (srd52's two strikes and rider, phb's rider).
+
 ## #396 A light's fuel, and the Tinderbox that lights it
 
 The owner's decision of 2026-12-24 on #396: fuel tracked from the data in place of L5's weaker cut, which named the
@@ -14788,5 +14938,11 @@ Tinderbox, Oil and the oil-burners by srd52 id.
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
-- `./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=…]"`: needs `ffmpeg` and `espeak-ng`. It keeps `.mp3` clips, which the TypeScript game still plays; `npm run narrate` refuses an index that lists `.ogg` clips.
+- `./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=…]"`: needs `ffmpeg` and `espeak-ng`. It writes Ogg Opus (`.ogg`) clips and keeps the `.mp3` ones already in a folder; `npm run narrate` refuses an index that lists `.ogg` clips.
 - `./gradlew :reroll-tools:cli:storePack --args="<root> --out <dir> [--publish <owner/repo>]"`: publishing needs `gh`.
+  - **Parity with `npm run store:pack`** (`engine/tools/store-pack.ts`): each package holds the same files with the same
+    bytes, stored or deflated alike, and `store.json` is written the same, two spaces to a level, sizes printed in MiB
+    (`StoreParityTest`, its expectations from the TypeScript tool run on the same roots). **Deviation:** the zips' bytes,
+    and so each package's size and SHA-256, differ: `java.util.zip`'s deflater and headers are not fflate's, entries are
+    sorted across a package's parts rather than part by part, and the Store checks a zip against its own `store.json` only,
+    so the same content installs the same (agreed with the coordinator, 2026-12-24).

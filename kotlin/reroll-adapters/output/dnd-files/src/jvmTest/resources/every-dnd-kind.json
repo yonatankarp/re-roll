@@ -718,6 +718,24 @@
                                             "shaken": false
                                         },
                                         {
+                                            "source": "spell:srd52:spell/mage-armor",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "armorClassBase",
+                                                    "base": 13
+                                                }
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "endsOnDamage": false,
+                                            "shaken": false,
+                                            "lingers": {
+                                                "is": "lasting",
+                                                "hours": 8
+                                            }
+                                        },
+                                        {
                                             "source": "light",
                                             "caster": "ally",
                                             "what": {
@@ -4084,6 +4102,26 @@
                             "y": 6
                         },
                         "again": true
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:castBetween",
+                        "caster": "player",
+                        "spell": "srd52:spell/cure-wounds",
+                        "ritual": false,
+                        "target": "ally"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:castBetween",
+                        "caster": "ally",
+                        "spell": "srd52:spell/mage-armor",
+                        "ritual": true,
+                        "target": "player"
                     }
                 },
                 {
@@ -7996,6 +8034,59 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-64",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:castOn",
+                                "caster": "player",
+                                "spell": "srd52:spell/cure-wounds",
+                                "ritual": false,
+                                "targets": [
+                                    "player",
+                                    "ally"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-65",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:castOn",
+                                "caster": "ally",
+                                "spell": "srd52:spell/mage-armor",
+                                "ritual": true,
+                                "targets": [
+                                    "player"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -8280,6 +8371,34 @@
                                     "ability": "Wisdom",
                                     "dc": 15
                                 }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:castBetween",
+                                "caster": "player",
+                                "spell": "srd52:spell/cure-wounds",
+                                "ritual": false
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:castBetween",
+                                "caster": "ally",
+                                "spell": "srd52:spell/mage-armor",
+                                "ritual": true
                             }
                         ]
                     }

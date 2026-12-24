@@ -129,7 +129,7 @@ class OpportunityAttackPlayedTest {
                 ),
             ),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
-            FrameRun(DndFrame.FinishMove(PLAYER, Square(5, 7), 10), NOTHING),
+            FrameRun(DndFrame.FinishMove(PLAYER, Square(5, 7), 10, path = through("5,5 4,6 5,7")), NOTHING),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
         ) to null
 
@@ -150,7 +150,7 @@ class OpportunityAttackPlayedTest {
             FrameRun(THE_GOBLINS_ATTACK, listOf(Occurrence.Own(reaction(GOBLIN)), slashed(15, 19, hit = true))),
             ran(ITS_HIT, DndEvent.Damaged(PLAYER, 5, critical = false, massive = false, type = DamageType.Slashing)),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
-            ran(DndFrame.FinishMove(PLAYER, Square(5, 7), 10), DndEvent.Moved(PLAYER, Square(5, 7), 10)),
+            ran(DndFrame.FinishMove(PLAYER, Square(5, 7), 10, path = through("5,5 4,6 5,7")), DndEvent.Moved(PLAYER, Square(5, 7), 10, path = through("5,5 4,6 5,7"))),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
         ) to null
 
@@ -174,7 +174,7 @@ class OpportunityAttackPlayedTest {
                 DndEvent.Damaged(GOBLIN, 4, critical = false, massive = false, type = DamageType.Bludgeoning),
             ),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
-            ran(DndFrame.FinishMove(GOBLIN, Square(5, 2), 10), DndEvent.Moved(GOBLIN, Square(5, 2), 10)),
+            ran(DndFrame.FinishMove(GOBLIN, Square(5, 2), 10, path = through("5,4 4,3 5,2")), DndEvent.Moved(GOBLIN, Square(5, 2), 10, path = through("5,4 4,3 5,2"))),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
         ) to null
 
@@ -207,7 +207,7 @@ class OpportunityAttackPlayedTest {
                     Occurrence.Own(DndEvent.CombatEnded),
                 ),
             ),
-            FrameRun(DndFrame.FinishMove(GOBLIN, Square(5, 2), 10), NOTHING),
+            FrameRun(DndFrame.FinishMove(GOBLIN, Square(5, 2), 10, path = through("5,4 4,3 5,2")), NOTHING),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
         ) to null
 

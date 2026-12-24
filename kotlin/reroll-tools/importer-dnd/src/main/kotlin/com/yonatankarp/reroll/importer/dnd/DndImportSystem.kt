@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.importer.value.Value
 /**
  * D&D 5.5e to the importer, a book read beside the [knownIds] of the rules it requires, so it can name their classes,
  * spells and feats, and a monster's spells read from those rules' [spells], with none of them played where there are none. An entry is refused where D&D's own reader does not read it as an entry of its folder
- * ([refusalsOf]). Its page parsers come with the slices that port them; a page's magic items are read with its
+ * ([refusalsOf]). A page's magic items are read with its
  * equipment, into the same folder. Its spells are cut from a book's spell text ([SpellImportKind]).
  */
 class DndImportSystem(knownIds: List<String>, spells: SpellRules?) : ImportSystem {
@@ -24,6 +24,13 @@ class DndImportSystem(knownIds: List<String>, spells: SpellRules?) : ImportSyste
         "equipment" to HtmlParser(::parseEquipmentFromHtml),
         "companions" to HtmlParser(::parseCompanionsFromHtml),
         "monsters" to HtmlParser { html, plugin -> parseMonstersFromHtml(html, plugin, spells?.let(::SpellBook)) },
+        "tables" to HtmlParser(::parseTablesFromHtml),
+        "lookups" to HtmlParser(::parseLookupsFromHtml),
+        "bastions" to HtmlParser(::parseBastionsFromHtml),
+        "traps" to HtmlParser(::parseTrapsFromHtml),
+        "hazards" to HtmlParser(::parseHazardsFromHtml),
+        "poisons" to HtmlParser(::parsePoisonsFromHtml),
+        "budgets" to HtmlParser(::parseBudgetsFromHtml),
     )
 
     override val importKinds: Map<String, ImportKind<*>> = mapOf("spells" to SpellImportKind)

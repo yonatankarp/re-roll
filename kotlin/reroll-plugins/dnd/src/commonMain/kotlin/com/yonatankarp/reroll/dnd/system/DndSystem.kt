@@ -142,6 +142,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.SwapInitiative ->
             SystemResult(events = listOf(Occurrence.Own(DndEvent.InitiativeSwapped(frame.actor, frame.ally))))
         DndFrame.KeepPlace -> SystemResult()
+        is DndFrame.CastBetween -> state.castBetween(frame, rulebook, dice)
         is DndFrame.React -> reacted(frame, state, rulebook, dice)
         is DndFrame.LetPass -> letPass(frame)
         is DndFrame.OfferReaction -> reactionOffered(frame, state, rulebook)
@@ -203,6 +204,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndEffect.Contagion -> SystemResult(events = state.exposedTo(effect, rulebook, dice))
         is DndEffect.StoryCondition -> SystemResult(events = state.leftWith(effect, rulebook, dice))
         is DndEffect.ChangeGear -> changedGear(effect.change, state, rulebook)
+        is DndEffect.CastBetween -> state.castBetween(effect, rulebook, dice)
         DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep(state.restStart()))))
         DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long, state.restStart()))))
         is DndEffect.Surprise -> SystemResult(events = listOf(Occurrence.Own(DndEvent.SurpriseSet(effect.caught))))
@@ -220,8 +222,12 @@ class DndSystem(private val rulebook: Rulebook) :
             emptyList()
         }
 
-    /** What the player can do from its sheet between a scene's choices: change its gear and drink a potion. */
-    override fun sceneActions(state: DndState): List<SceneAction<DndEffect>> = sceneGearActions(state, rulebook)
+    /**
+     * What the player can do from its sheet between a scene's choices: change its gear, drink a potion, and have the
+     * party cast what helps it between fights.
+     */
+    override fun sceneActions(state: DndState): List<SceneAction<DndEffect>> =
+        sceneGearActions(state, rulebook) + state.sceneCastActions(rulebook)
 
     private fun nameOf(item: ContentId): String = rulebook.itemNamed(item).name
 
@@ -257,6 +263,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is MoveTo -> if (monster) state.monsterMove(asked, rulebook) else state.partyMove(asked, rulebook)
             is MissedAttack -> MissedAttack.REROLL.id
             is InitiativeSwap -> InitiativeSwap.KEEP.id
+            is CastOn -> asked.options.first().id
             is ReactionOffer -> asked.offered.first().option.id
             is LuckOffer -> luckPolicy(asked, state, rulebook)
             is PickTargets -> state.pickPolicy(asked, rulebook)
@@ -288,7 +295,7 @@ class DndSystem(private val rulebook: Rulebook) :
     /** Whether [decision] is one the policy answers when asked for its tactics. */
     internal fun isTactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
         is ChooseCharacter, is ShopChoice, is ChooseHindrance -> false
-        is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is PickTargets, is AimArea, is ChooseCommand, is GearChoice,
+        is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is CastOn, is PickTargets, is AimArea, is ChooseCommand, is GearChoice,
         is ShortRestChoice, is LevelChoice, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer, is PrepareChoice,
         -> true
     }

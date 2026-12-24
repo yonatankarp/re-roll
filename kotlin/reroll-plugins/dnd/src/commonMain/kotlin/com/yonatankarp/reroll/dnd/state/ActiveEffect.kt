@@ -66,13 +66,30 @@ data class ActiveEffect(
 
         /** Until what gave it is cured, as a disease's symptoms: whoever left it, time does not run it down. */
         data object UntilCured : Lingers
+
+        /**
+         * For [hours] more, whoever left it, through every fight, counted down by the time that passes, as Mage Armor's
+         * eight hours, cast before a fight or in one.
+         */
+        data class Lasting(val hours: Int) : Lingers {
+            init {
+                require(hours >= 1) { "An effect lasts an hour or more, not $hours" }
+            }
+        }
+
+        /** Whether the time that passes runs it down. */
+        val runsDown: Boolean
+            get() = when (this) {
+                is Hours, is Lasting -> true
+                UntilCured -> false
+            }
     }
 
     /** The light it sheds, burning fuel, as a lamp held in hand; null for anything else. */
     val burning: Modifier.Lit? get() = (modifier as? Modifier.Lit)?.takeIf { it.fuelLeft != null }
 
     /** Whether the hours that pass run it down: it lingers for hours, or it is a light burning its fuel. */
-    val runsDownByTheHour: Boolean get() = lingers is Lingers.Hours || burning != null
+    val runsDownByTheHour: Boolean get() = lingers?.runsDown == true || burning != null
 
     /** What it changes about the creature, when it [What.Changes] it. */
     val modifier: Modifier?

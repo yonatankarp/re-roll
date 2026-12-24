@@ -343,11 +343,11 @@ class DndState(
     )
 
     // An effect that lingers for hours outlasts the fight when a creature of the other side left it, and one that
-    // lingers until cured always does; a light burning fuel burns on past it.
+    // lingers until cured, or lasts for hours whoever left it, always does; a light burning fuel burns on past it.
     internal fun outlasts(effect: ActiveEffect, bearer: Actor): Boolean = when (effect.lingers) {
         null -> effect.burning != null
         is ActiveEffect.Lingers.Hours -> actors[effect.caster]?.let { it.side != bearer.side } ?: false
-        ActiveEffect.Lingers.UntilCured -> true
+        ActiveEffect.Lingers.UntilCured, is ActiveEffect.Lingers.Lasting -> true
     }
 
     // Every effect that lingers for hours has [hours] fewer, and every light burning fuel as much less fuel, each ending
@@ -501,6 +501,8 @@ private fun List<ActiveEffect>.lingeredLess(hours: Int): List<ActiveEffect> = ma
         }
         is ActiveEffect.Lingers.Hours ->
             if (lingers.hours > hours) effect.copy(lingers = ActiveEffect.Lingers.Hours(lingers.hours - hours)) else null
+        is ActiveEffect.Lingers.Lasting ->
+            if (lingers.hours > hours) effect.copy(lingers = ActiveEffect.Lingers.Lasting(lingers.hours - hours)) else null
     }
 }
 

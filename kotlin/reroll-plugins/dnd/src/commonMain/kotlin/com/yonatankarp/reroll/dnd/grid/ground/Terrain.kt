@@ -355,23 +355,24 @@ class Terrain(
             "dim=$dim, dark=$dark, sunlit=$sunlit, shallow=$shallow, deep=$deep)"
 
     /**
-     * Where a creature on [start] ends up pushed [feet] straight away from [from], 5 feet at a step, stopping before
-     * leaving the grid, entering a wall or [blocked] square, or slipping diagonally between two walls; null when it can't
-     * move at all, or stands on [from].
+     * The squares a creature on [start] is pushed through [feet] straight away from [from], 5 feet at a step, from
+     * [start] to where it ends up, stopping before leaving the grid, entering a wall or [blocked] square, or slipping
+     * diagonally between two walls; null when it can't move at all, or stands on [from].
      */
-    fun pushed(from: Square, start: Square, feet: Int, blocked: Set<Square>): Square? {
+    fun pushed(from: Square, start: Square, feet: Int, blocked: Set<Square>): List<Square>? {
         if (start == from) return null
         val dx = (start.x - from.x).sign
         val dy = (start.y - from.y).sign
-        var at = start
+        val path = mutableListOf(start)
         repeat(feet / SQUARE_FEET) {
-            val next = at.step(dx, dy) ?: return at.takeUnless { it == start }
+            val at = path.last()
+            val next = at.step(dx, dy) ?: return path.takeIf { it.size > 1 }
             if (next !in grid || next in walls.squares || next in blocked || walls.cutsCorner(at, next)) {
-                return at.takeUnless { it == start }
+                return path.takeIf { it.size > 1 }
             }
-            at = next
+            path += next
         }
-        return at.takeUnless { it == start }
+        return path.takeIf { it.size > 1 }
     }
 }
 

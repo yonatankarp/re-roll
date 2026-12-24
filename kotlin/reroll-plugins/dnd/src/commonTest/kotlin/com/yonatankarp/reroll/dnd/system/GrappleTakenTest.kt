@@ -121,7 +121,7 @@ class GrappleTakenTest {
     @Test
     fun `a shove away the goblin fails pushes it 5 feet, spending none of its movement`() {
         // Given
-        val expected = listOf(SPENT, dexterity(13, 5, 7), Occurrence.Own(DndEvent.Moved(GOBLIN, Square(5, 3), 0))) to DONE
+        val expected = listOf(SPENT, dexterity(13, 5, 7), Occurrence.Own(DndEvent.Moved(GOBLIN, Square(5, 3), 0, listOf(Square(5, 4), Square(5, 3))))) to DONE
 
         // When
         val actual = theFighterBeside().taking(TurnChoice.Shove(GOBLIN, TurnChoice.Shove.How.Away, Dc.of(13)), 5)

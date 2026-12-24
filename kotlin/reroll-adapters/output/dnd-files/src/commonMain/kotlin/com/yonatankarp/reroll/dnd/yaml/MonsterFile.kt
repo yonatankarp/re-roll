@@ -121,7 +121,7 @@ private val HOLD_BREATH: Reads<Int> = Keys.map { required("minutes", Values.whol
 
 // A walking speed is the stat block's own; its other speeds are kept to be read, and a Swim Speed plays in deep water.
 // shortcut: a flier, climber or burrower moves as a walker; upgrade with #238 D40.
-private val SPEEDS: Reads<Map<Monster.Movement, Int>> = Keys.map {
+internal val SPEEDS: Reads<Map<Monster.Movement, Int>> = Keys.map {
     required("walk", Values.whole())
     Monster.Movement.entries.mapNotNull { movement ->
         optional(movement.name.lowercase(), Values.whole())?.let { movement to it }
