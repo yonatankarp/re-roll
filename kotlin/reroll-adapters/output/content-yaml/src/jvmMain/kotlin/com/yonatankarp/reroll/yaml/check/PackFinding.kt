@@ -93,25 +93,17 @@ sealed interface PackFinding {
         override val issue: Issue get() = Issue(plugin.value, file, "unknown reference \"$reference\"")
     }
 
+    /** What is wrong with an entry, or a file of them, of a kind no rule reads, held to its kind's shape: the [issue]. */
+    data class Misshapen(override val issue: Issue) : Broken
+
     /** The rule system finds the [entry] of the [plugin] loads and would play wrong, for the [reason] it gives. */
     data class Lint(val plugin: PluginId, val entry: String, val reason: String) : Broken {
         override val issue: Issue get() = Issue(plugin.value, null, "$entry: $reason")
     }
 
-    /** A world plugin, in its [file], whose lore the game does not read yet. */
-    data class WorldPlugin(val plugin: String, val file: String) : NotPlayedYet {
-        override val issue: Issue get() = Issue(plugin, file, "world plugins are not played yet")
-    }
-
-    /** A content [folder] of the [plugin] whose kind the game does not read yet, so its entries are left out of the check. */
+    /** A content [folder] of the [plugin] whose kind the game does not read yet, so its entries are held to their shape and left out of the rest of the check. */
     data class UnplayedFolder(val plugin: PluginId, val folder: String) : NotPlayedYet {
-        override val issue: Issue get() = Issue(plugin.value, folder, "content of this kind is not played yet, so it is not checked")
-    }
-
-    /** The [plugin] requires the world plugin [world], whose lore is not played yet; the rest of it is checked without it. */
-    data class NeedsWorld(val plugin: PluginId, val world: PluginId) : NotPlayedYet {
-        override val issue: Issue
-            get() = Issue(plugin.value, null, "needs the world plugin \"$world\", which is not played yet, so it is checked without it")
+        override val issue: Issue get() = Issue(plugin.value, folder, "content of this kind is not played yet, so it is checked only for its shape")
     }
 
     /** A piece of content the rule system reads and does not play yet. */

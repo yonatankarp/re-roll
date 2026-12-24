@@ -32,7 +32,9 @@ classDiagram
         +actions: List#lt;KnownAction#gt;
         +armorClass: Int
         +armorClassUnarmored(base: Int) Int?
+        +attackAbility(action: KnownAction.Id) Ability?
         +classLevel(characterClass: ContentId) Int
+        +martialArtsBar: MartialArtsBar?
         +proficiency: Int
         +scaling(key: ScalingKey) Int?
         +speed: Int
@@ -42,6 +44,8 @@ classDiagram
         +spellSaveDc: Int
         +spellSaveDcFor(spell: Spell.Id) Int
         +spells: List#lt;Spell#gt;
+        +unarmedAbility: Ability
+        +unarmoredWithMonkWeapons: Boolean
         +untrainedArmor: Boolean
     }
     class `Character.Equipped` {
@@ -306,6 +310,12 @@ classDiagram
         Attack
         +isMetBy(spell: ListedSpell) Boolean
     }
+    class `MartialArtsBar` {
+        <<enum>>
+        Armour
+        Shield
+        NonMonkWeapon
+    }
     class `OriginPick` {
         <<sealed interface>>
         +answer: CharacterBuild.Answer
@@ -475,7 +485,9 @@ classDiagram
     `CharacterClass` *-- `CharacterClass.HitDie` : hitDie
     `CharacterClass` *-- `CharacterClass.Spellbook` : spellbook
     `CharacterClass` --> `Subclass` : subclasses
+    `Character` *-- `Character.Equipped.Wielded` : wielded
     `Character` --> `CharacterBuild` : build
+    `Character` --> `MartialArtsBar` : martialArtsBar
     `Invocation.Prerequisite` *-- `Invocation.Prerequisite.Cantrip` : cantrip
     `Invocation` *-- `Invocation.Prerequisite` : prerequisite
     `Invocation` --> `CharacterClass.Choice` : asks

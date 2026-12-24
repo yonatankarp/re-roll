@@ -2,9 +2,14 @@ package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
+import com.yonatankarp.reroll.ui.fixtures.CHANGING_PREPARED
+import com.yonatankarp.reroll.ui.fixtures.PREPARING_FROM_THE_BOOK
+import com.yonatankarp.reroll.ui.fixtures.PREPARING_IN_PLACE
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.aPlay
+import com.yonatankarp.reroll.ui.fixtures.aWalkAskingToChange
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheLevel
+import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheSpellbook
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheShortRest
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -84,6 +89,45 @@ class PromptOnThePageTest {
 
         // When
         val actual = onAllNodesWithText(prompt).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell prepared in place of another is asked by the words under the Spellbook heading alone`() = inADesktopWindow {
+        // Given
+        val expected = listOf(0, 1)
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkAtTheSpellbook())), WidthClass.Desktop) }
+
+        // When
+        val actual = listOf(PREPARING_FROM_THE_BOOK, PREPARING_IN_PLACE).map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `whether to change the prepared spells is asked under the long rest's card on a phone`() = onAPhone {
+        // Given
+        val expected = 1
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkAskingToChange())), WidthClass.Phone) }
+
+        // When
+        val actual = onAllNodesWithText(CHANGING_PREPARED).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `whether to change the prepared spells is asked under the long rest's card on a desktop`() = inADesktopWindow {
+        // Given
+        val expected = 1
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkAskingToChange())), WidthClass.Desktop) }
+
+        // When
+        val actual = onAllNodesWithText(CHANGING_PREPARED).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)

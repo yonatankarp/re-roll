@@ -21,15 +21,15 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
  * that writes a creature type outside the fourteen, anywhere it writes one, is refused. An entry
  * that plays as another reaches D&D only once the reader has filled it from that entry, and a version of a magic item
  * that something names, as a +2 Longsword, is made from the item and read as written. An entry of a kind the rules
- * do not play (companions, and conditions other than those the rules build in) is kept by its id and told whole as not
- * played yet. An adventure's effects, predicates, checks and encounters are read into D&D's own: one the rules cannot
+ * do not play (companions, and conditions other than those the rules build in) is held to its shape, kept by its id and
+ * told whole as not played yet. An adventure's effects, predicates, checks and encounters are read into D&D's own: one the rules cannot
  * play at all is refused, and a piece they do not play yet of one whose rest plays as written is told. The books rank as
  * the rules rank them where entries of two share a name.
  */
 object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, DndCheck, DndEncounter> {
     /**
      * Each content folder whose entries are read, with the kind its entries' ids carry (`spells` holds `spell`), as
-     * D&D's definition declares them for the content reader. A folder of [UNPLAYED_FOLDERS] holds a kind the
+     * D&D's definition declares them for the content reader. A folder of [UNPLAYED_KINDS] holds a kind the
      * readers do not read, and has no kind here.
      */
     val folderKinds: Map<String, String> = DndSystem.DEFINITION.contentKinds.mapValues { (_, kind) -> kind.idPrefix }
@@ -51,12 +51,13 @@ object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, Dnd
         "monsters" -> readMonster(item)
         "pregens" -> readPregen(item)
         "conditions" -> readCondition(item)
+        "companions" -> readCompanion(item)
         "dungeon-features" -> readDungeonFeature(item)
         "environmental-effects" -> readEnvironmentalEffect(item)
         "diseases" -> readDisease(item)
         "supernatural-gifts" -> readSupernaturalGift(item)
-        // Kinds the rules do not play.
-        else -> readUnplayed(item)
+        // Kinds the rules do not read, as the rules plugins are read for the importer.
+        else -> readUnread(folder, item)
     }
 
     // An entry with a creature type that is none of the fourteen is refused, beside whatever else is wrong with it.

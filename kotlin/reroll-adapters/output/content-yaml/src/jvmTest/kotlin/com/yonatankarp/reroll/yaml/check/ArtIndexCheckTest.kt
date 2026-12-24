@@ -74,7 +74,7 @@ class ArtIndexCheckTest {
         val storage = aTaleWhoseIndexLists("""{ "file": "road.webp", "cover": ["lore"] }""").apply {
             world("main/worlds/lore")
         }
-        val expected = listOf(PackFinding.WorldPlugin("lore", "main/worlds/lore"))
+        val expected = emptyList<PackFinding>()
 
         // When
         val actual = storage.checked().findings

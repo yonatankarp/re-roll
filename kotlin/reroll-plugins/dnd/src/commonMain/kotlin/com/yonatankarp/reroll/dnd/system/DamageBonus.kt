@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Modifier
@@ -18,15 +17,4 @@ internal fun Actor.damageBonus(action: KnownAction.Id, rulebook: Rulebook): Int 
         .mapNotNull { it.modifier as? Modifier.DamageBonus }
         .filter { it.ability == ability }
         .sumOf { it.bonus }
-}
-
-/** The ability [this] creature makes [action] with: its weapon's, Strength bare-handed; null for any other attack. */
-private fun Actor.attackAbility(action: KnownAction.Id, rulebook: Rulebook): Ability? {
-    val build = build ?: return null
-    return when (action) {
-        is KnownAction.Id.Wielded -> rulebook.weapon(action.weapon)?.abilityFor(build.abilities)
-        is KnownAction.Id.Thrown -> rulebook.weapon(action.weapon)?.abilityFor(build.abilities)
-        KnownAction.Id.UnarmedStrike -> Ability.Strength
-        is KnownAction.Id.Printed, is KnownAction.Id.Cast -> null
-    }
 }

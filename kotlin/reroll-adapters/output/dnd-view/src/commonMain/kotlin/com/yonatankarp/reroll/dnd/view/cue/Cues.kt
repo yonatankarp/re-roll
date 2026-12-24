@@ -95,9 +95,9 @@ internal class Cues(
                 },
             )
             DndEvent.TurnAdvanced -> after.combat?.let { Cue.Turned(it.current) }
-            // shortcut: no route, as Moved keeps only where the step ends, so the token jumps there; walk it once
-            // Moved keeps its path (#284 R4).
-            is DndEvent.Moved -> Cue.Moved(event.actor, Combat.Square(event.to.x, event.to.y))
+            is DndEvent.Moved -> Cue.Moved(
+                event.actor, Combat.Square(event.to.x, event.to.y), event.path.map { Combat.Square(it.x, it.y) },
+            )
             is DndEvent.CharacterChosen, is DndEvent.XpAwarded, is DndEvent.Rested, is DndEvent.TempHpGained,
             is DndEvent.EffectEnded, is DndEvent.HaltEnded, is DndEvent.EffectExtended, is DndEvent.ExhaustionChanged,
             is DndEvent.ExhaustedToDeath, is DndEvent.ConditionRemoved, is DndEvent.ConcentrationStarted,

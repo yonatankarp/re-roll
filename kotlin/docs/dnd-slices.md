@@ -14532,7 +14532,11 @@ Rest; never from outside the book.
 - **Prompts.** "Prepare a spell from your spellbook.", "Change your prepared spells?" with "Keep my prepared spells"
   and "Replace <Spell>", approved by the owner (A6). The replace asks the fill's prompt, naming no spell, and the view
   words "Prepare in place of <Spell name>." under the Spellbook heading (`Creation.intro`, from its names), since the
-  rules know a spell's id, not its name (the owner's option A, 2026-12-24).
+  rules know a spell's id, not its name (the owner's option A, 2026-12-24). On screen (owner, #312, lane65) the
+  replace shows only that intro: the page draws no prompt over a level's choice whose intro says what it asks
+  (`Page.prompt`), so the fill alone shows "Prepare a spell from your spellbook.". "Change your prepared spells?" is
+  drawn over its choices under the Long Rest's card: a card telling of the party (a rest or a level, `Card.members`)
+  no longer hides the prompt, only a card of the decision's own, such as a find, does.
 - **Records** (dnd-files, additive; the first golden save is unchanged and `every-dnd-kind.json` only gains lines):
   actor field `prepared`, written only once it chose; event `spellsPrepared {actor, spells}`; frames
   `prepareStep {actor, reason}`, `preparePick {actor, reason, spell, replacing?}` and `prepareReplace {actor,
@@ -14845,6 +14849,65 @@ reaches it; in play an Opportunity Attack is provoked only from a creature with 
   `false`).
 - **Bands.** `dndBot --args="200 --check"` over the shipped plugins: goblin-ambush 0.0% / 1.0% / 4.5%, haunted-house
   0.0% / 0.0% / 0.0% (story / normal / hard), each within its band; none tuned.
+
+## #308 R7b: Martial Arts, with #381's gate
+
+- **Rules.** SRD 5.2.1 Monk, Martial Arts (`sources/srd52/text/03-classes.txt`, Level 1: Martial Arts): Monk weapons
+  are Simple Melee weapons and Martial Melee weapons with Light; while unarmed or wielding only Monk weapons, and
+  wearing no armour and no Shield, the monk gets the Bonus Unarmed Strike, the Martial Arts die in place of the normal
+  damage of Unarmed Strikes and Monk weapons, and Dexterity in place of Strength for their attack and damage rolls and
+  for the Grapple and Shove DC.
+- **Ruling: everything held counts.** Print gives the benefits "while unarmed or wielding only Monk weapons". A monk
+  holding a longsword (or a rapier beside a dagger) gets none of them, not even on an Unarmed Strike. Common practice
+  is split: one reading keeps a plain 1 + Strength Unarmed Strike and no Martial Arts while a non-Monk weapon is held,
+  another lets the monk keep punching with Martial Arts; no designer ruling was found. The weaker reading wins until
+  the owner decides. A weapon to hand is a weapon wielded here (the game has no hands), so a stowed weapon bars
+  nothing. Sources: [EN World, monk wielding non-monk weapons](https://www.enworld.org/threads/druid-monk-al-legal-stuff-pulling-out-of-a-different-thread.478624/),
+  [a tool's issue on what the bonus strike requires](https://github.com/FirebrickRed/MinecraftDndMod/issues/259),
+  [EN World, armoured monk thread](https://www.enworld.org/threads/is-a-heavy-armored-monk-feasible.712318/page-6).
+- **Reader (dnd-files).** An `attack` resolution that is exactly `{ type: weapon, ability: dex, unarmed: true }`, with
+  no rider on the hit, is an Unarmed Strike; its written damage is not read further, since the strike is the user's own
+  Unarmed Strike as Martial Arts makes it. Any other attack is told whole, as before. The strike plays only with both
+  gate keys on its activation, `armor: none` and `wielding: monkWeapon` (D9, Kotlin-only keys); any other value of
+  either is refused, and a strike without both stays told at `resolution` (`attack`), as before, so the books' ungated
+  strike never plays. The gate keys on any other activation are told. With the Bonus Action alone the strike is
+  `Effect.UnarmedStrike`; with the action alone it is the Unarmed Strike any creature makes, which needs no activation
+  and is left out untold (Martial Arts' passive improves that action). Any other cost, a label or `unmoved` is told.
+  `weaponRider` is read only in Martial Arts' shape (`with: monkWeapon`, `ability: dex`, `armor: none`, `dieAtLeast:
+  <scaling key>`) as `Passive.MartialArts(die)`; any other rider is told whole, as before, and the rider's other keys
+  are told.
+- **Rules (dnd plugin).** `Character.unarmoredWithMonkWeapons` is the gate: no armour, no Shield, every weapon to hand
+  a Monk weapon. With `Passive.MartialArts` and the gate, the Unarmed Strike and each weapon to hand (all Monk weapons
+  then), swung or thrown, use Dexterity when its modifier is greater and the Martial Arts die (the class table's
+  `martialArtsDie`) when it rolls more on average than the weapon's own die, a Versatile weapon's two-handed die
+  counted. `unarmedDc` uses the same ability. Rage's damage bonus now follows the ability the attack is really made
+  with (`Character.attackAbility`), so a Dexterity Unarmed Strike gets no Rage Damage. The Bonus Unarmed Strike is
+  offered with the Bonus Action at each foe within 5 feet while the gate holds, checked again when made (no attack if it
+  no longer holds), and runs `DndFrame.AttackRoll(user, UnarmedStrike, target)` as the off-hand attack does, so a
+  hidden monk is given away by the roll, after its Advantage, as by any attack. The judge
+  weighs it as the Unarmed Strike attack. No frame, record or save change.
+- **View (A2).** `SmallPrint.summary` and `numbers` give the Unarmed Strike's bonus and damage for `UnarmedStrike`; the
+  sheet's existing feature rows show it as **"Martial Arts"** ("+5, 1d6+3 bludgeoning").
+  While the gate fails the row stays, greyed, with only why and no numbers (owner, #308): "Not while wearing armour", "Not while holding a
+  Shield" or "Not while wielding a non-Monk weapon", the first that applies (`Character.martialArtsBar`,
+  `Sheet.Row.barred`). It keeps its place after the weapon rows: a list sorts a barred row with the rows that have more
+  to them (`SheetSection`).
+- **srd52.** Both Martial Arts strikes carry `armor: none` and `wielding: monkWeapon`.
+- **Deviations.** `shortcut:` the content has no melee or ranged field, so a Thrown weapon that is neither Light nor
+  Versatile counts as ranged and not a Monk weapon: a Dart rightly, a Javelin too (weaker); upgrade when weapons carry
+  the field. The Bonus Unarmed Strike only deals damage; its Grapple and Shove options are not offered with it (weaker).
+  The action strike is not a second
+  option beside the Unarmed Strike action.
+- **Owed.** The books' `phb:feature/monk-martial-arts` strike needs both gate keys before it plays (its passive plays
+  now); R7c Flurry of Blows and R7d.
+- **Tests.** `CharacterMartialArtsTest` (die, ability, gate, Monk weapons), `MartialArtsStrikeTest` (offer, gate when
+  made, Bonus Action, hidden monk, Grapple DC), `PartyMartialArtsTest` (companions), `MartialArtsReadTest` (reader),
+  `MartialArtsRowTest` (sheet row and small print). Mutation: 25 planted defects across the gate, Monk weapons, die,
+  ability, offer, use, judge, Grapple DC, reader and view, all killed, with a clean control; the first pass's two
+  survivors brought the hidden-monk fix and the rider read test. Validation found an off-hand Light Monk weapon (Club, Handaxe,
+  Light Hammer, Sickle) dealt Dexterity: the off-hand attack left out Strength while the damage carried Dexterity.
+  `weaponModifier` now uses the attack's own ability, which also moves Graze and the mastery DC onto it. SmartPlayParity and the black-box parts moved no seed.
+  checkPack on the books: 4 fewer not played (srd52's two strikes and rider, phb's rider).
 
 ## Tools
 

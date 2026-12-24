@@ -1,0 +1,69 @@
+[
+  {
+    "slug": "bad-mold",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:hazard/bad-mold",
+      "name": "Bad Mold",
+      "severity": "nuisance",
+      "levels": [
+        {
+          "min": 1,
+          "max": 4
+        }
+      ],
+      "scaling": [],
+      "dcs": [
+        11,
+        12
+      ],
+      "text": "Spores with DC 11 and DC 12 saves."
+    }
+  },
+  {
+    "slug": "glow-fungus",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:hazard/glow-fungus",
+      "name": "Glow Fungus",
+      "severity": "deadly",
+      "levels": [
+        {
+          "min": 1,
+          "max": 4,
+          "severity": "deadly"
+        },
+        {
+          "min": 5,
+          "max": 10,
+          "severity": "nuisance"
+        }
+      ],
+      "scaling": [],
+      "dcs": [
+        12
+      ],
+      "text": "Spores with a DC 12 save."
+    }
+  },
+  {
+    "slug": "spark-squall",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:hazard/spark-squall",
+      "name": "Spark Squall",
+      "severity": "nuisance",
+      "levels": [
+        {
+          "min": 1,
+          "max": 4
+        }
+      ],
+      "scaling": [],
+      "dcs": [
+        11
+      ],
+      "text": "A creature inside rolls on the Squall Effects table.\nSquall Effects\n1d4 | Effect\n1–2 | Make a DC 11 Dexterity save.\n3–4 | Nothing happens."
+    }
+  }
+]
