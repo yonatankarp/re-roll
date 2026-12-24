@@ -14132,6 +14132,13 @@ reaches it; in play an Opportunity Attack is provoked only from a creature with 
   still made" set the fighter's Reaction spent before its fresh Opportunity Attack, a state only a damaged save holds;
   the fighter now keeps its Reaction for it, and the test still checks the reach it was written for.
 - **Deviations.** None: nothing plays stronger, and the let-pass is reached only by a damaged save.
+- **Tests.** `OpportunityAttackReactionTest` (5), `RerollMarkSavedTest` (6), `EveryKindSavedTest`, `DndSavedAsJsonTest`.
+- **Mutation.** 10 mutants on the changed lines, each run alone after a clean control, kills counted by failing test
+  class: 10 of 10 killed (the guard ignoring the mark, ignoring `opportunity`, inverted or gone; the reroll unmarked;
+  the spend skipping a marked roll; the writer always or never writing the mark; the reader dropping it or taking
+  `false`).
+- **Bands.** `dndBot --args="200 --check"` over the shipped plugins: goblin-ambush 0.0% / 1.0% / 4.5%, haunted-house
+  0.0% / 0.0% / 0.0% (story / normal / hard), each within its band; none tuned.
 
 ## Tools
 
