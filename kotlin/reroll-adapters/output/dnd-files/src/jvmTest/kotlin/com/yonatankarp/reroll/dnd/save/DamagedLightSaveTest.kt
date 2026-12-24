@@ -3,7 +3,14 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.output.SaveFormat
+import com.yonatankarp.reroll.dnd.character.buildOf
+import com.yonatankarp.reroll.dnd.character.built
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.level
+import com.yonatankarp.reroll.dnd.character.spells
 import com.yonatankarp.reroll.dnd.grid.ground.Glow
+import com.yonatankarp.reroll.dnd.spellcasting.LIGHT
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -61,6 +68,23 @@ private fun aTurnOfferingToLight(item: String): SavedText {
     require(text.split(THE_TORCH).size == 2) { "The save writes the torch once" }
     return SavedText(text.replace(THE_TORCH, item))
 }
+
+/** The light of the Light spell [caster] cast, from [source], as a creature holds it. */
+private fun aSpellsLight(caster: ActorId, source: ActiveEffect.Source = ActiveEffect.Source.ofSpell(LIGHT.id)) = ActiveEffect(
+    source, caster, ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(20, 20), null, Spell.Level.of(0))), ActiveEffect.Lasts.UntilEnded,
+)
+
+/** The ally, playing [build] and holding [light], alone in a state saved and read again. */
+private fun theAllyHolding(light: ActiveEffect, build: CharacterBuild): SaveFormat.Read<*, *, *, *, *> {
+    val ally = Actor(
+        THE_ROGUE, Actor.Side.Party, 21, 0, Actor.DeathSaves.None, listOf(light), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+        emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), build, false, null,
+    )
+    return dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = DndState(listOf(ally)))))
+}
+
+/** A hero of the light bearer's first level, knowing Light. */
+private val A_HERO_KNOWING_LIGHT = buildOf(levels = listOf(level(A_LIGHT_BEARER, spells(LIGHT)))).built()
 
 /** Whether [read] was refused as malformed. */
 private fun malformed(read: SaveFormat.Read<*, *, *, *, *>): Boolean = (read as? SaveFormat.Read.Unreadable)?.flaw is SaveFlaw.Malformed
@@ -245,6 +269,43 @@ class DamagedLightSaveTest {
 
         // When
         val actual = malformed(dndJsonSaves.read(everyStateWith(THE_SPELLS_GLOW, "$THE_SPELLS_GLOW,\"fuelLeft\":6")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally holding the light of a light spell it knows and cast, freely or not, is read`() {
+        // Given
+        val sources = listOf(ActiveEffect.Source.ofSpell(LIGHT.id), ActiveEffect.Source.ofSpell(LIGHT.id, free = true))
+        val expected = sources.map { false }
+
+        // When
+        val actual = sources.map { malformed(theAllyHolding(aSpellsLight(THE_ROGUE, it), A_HERO_KNOWING_LIGHT)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally holding the light of a light spell it doesn't know is refused`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = malformed(theAllyHolding(aSpellsLight(THE_ROGUE), A_WOOD_ELF_THIEF))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally holding the light of a light spell another cast is refused, though it knows the spell`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = malformed(theAllyHolding(aSpellsLight(ActorId.PLAYER), A_HERO_KNOWING_LIGHT))
 
         // Then
         assertEquals(expected, actual)

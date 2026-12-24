@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.save
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.CLERIC
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.FIGHTER
@@ -19,6 +20,7 @@ import com.yonatankarp.reroll.dnd.feature.PRIMAL_ORDER
 import com.yonatankarp.reroll.dnd.feature.featId
 import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.LIGHT
 import com.yonatankarp.reroll.dnd.system.EVERY_SRD_SPECIES
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.SRD_PRICES
@@ -59,6 +61,12 @@ val AN_INVOKING_DRUID: CharacterClass = characterClass(
     choices = mapOf(Level.of(1) to listOf(TWO_INVOCATIONS, PRIMAL_ORDER_ASKING, FIGHTING_STYLE_ASKING)),
 )
 
+/** A class whose first level picks one cantrip of a list holding only Light, so a save can hold a hero knowing it. */
+val A_LIGHT_BEARER: CharacterClass = characterClass(
+    "srd52:class/light-bearer", spellcasting = Ability.Wisdom,
+    choices = mapOf(Level.of(1) to listOf(CharacterClass.Choice.Cantrips(1))), spellList = listOf(LIGHT),
+)
+
 /** A torch, which a save names by its id alone when a turn offers to light it. */
 val A_TORCH = srdItem("torch")
 
@@ -87,11 +95,11 @@ private val A_ROPE_AND_A_CLOAK = mapOf(
 )
 
 /**
- * The SRD's four classes and the invoking druid, every species, the SRD's backgrounds, and every item a save of every
+ * The SRD's four classes, the invoking druid and the light bearer, every species, the SRD's backgrounds, and every item a save of every
  * kind carries: the SRD's gear and tools, its potion, ring and scroll, a rope and a Cloak of Protection; and a disease.
  */
 val THE_RULEBOOK_WITH_INVOCATIONS: Rulebook = aRulebookWithCompanions(
-    classes = listOf(CLERIC, FIGHTER, ROGUE, WIZARD, AN_INVOKING_DRUID),
+    classes = listOf(CLERIC, FIGHTER, ROGUE, WIZARD, AN_INVOKING_DRUID, A_LIGHT_BEARER),
     species = EVERY_SRD_SPECIES,
     items = SRD_PRICES + SrdItems.catalogue + A_ROPE_AND_A_CLOAK,
     diseases = listOf(A_DISEASE),
