@@ -33,6 +33,10 @@ internal object Showcase : SystemView<D6State, D6Frame, ChooseCost, LuckChanged>
     override fun moment(said: List<Telling.Said<D6State, LuckChanged>>, state: D6State): Card? =
         said.mapNotNull { (it.occurrence as? Occurrence.Own)?.event?.by }.takeIf { it.isNotEmpty() }?.let { theLuckChanged(it.sum()) }
 
+    // Delegated to Chronicle, the moment while a decision waits would read Chronicle's own moment, not this one.
+    override fun moment(said: List<Telling.Said<D6State, LuckChanged>>, pending: Pending<D6Frame, ChooseCost>, state: D6State): Card? =
+        moment(said, state)
+
     override fun shop(pending: Pending<D6Frame, ChooseCost>, state: D6State): Shop? = when (pending) {
         is Pending.OfStory -> thePedlarsStall(state.luckOfTheHero(), pending.decision.options)
         is Pending.OfSystem -> null

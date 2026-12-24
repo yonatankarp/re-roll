@@ -13,6 +13,10 @@ private val PICKING_A_SKILL: Session get() = u8a.offering("arcana", "history", "
 
 private val PICKING_A_SPELL: Session get() = u8a.first { it.pending?.id.orEmpty().endsWith(":spells-0") }
 
+/** The session the hero's last pick of the level, the spell its spellbook prepares, came to. */
+private val AFTER_THE_LAST_PICK: Session
+    get() = u8a.sessions.zipWithNext().last { (before, _) -> before.pending?.id.orEmpty().startsWith("dnd5.5e:build") }.second
+
 /** Each row of [card] by its heading, its note's end and its step. */
 private fun rows(card: Card?): List<Triple<String, String?, Card.Member.Step?>> =
     card?.members.orEmpty().map { Triple(it.heading, it.note?.substringAfterLast(" · "), it.step) }
@@ -56,7 +60,7 @@ class LevelUpPickOnDndTest {
         val expected = listOf(Triple("Corin Vale reaches level 2", null, null as Card.Member.Step?))
 
         // When
-        val actual = u8a.after("srd52:spell/burning-hands").card?.members.orEmpty().map { Triple(it.heading, null, it.step) }
+        val actual = AFTER_THE_LAST_PICK.card?.members.orEmpty().map { Triple(it.heading, null, it.step) }
 
         // Then
         assertEquals(expected, actual)
