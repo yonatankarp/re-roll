@@ -75,16 +75,15 @@ class ImportCommandLine(
         val options = invocation.options
         val plugin = options["plugin"]
         val folder = options["kind"]
-        val requires = PluginId.parse(checkNotNull(options["requires"]))
+        val requires = requiredOf(options)
         if (options["system"] != DND || plugin == null || folder == null || !PLUGIN_ID.matches(plugin) || requires == null) return usage()
         if (folder !in PARSED_FOLDERS) {
             err.appendLine("System $DND can't parse \"$folder\" yet")
             return 2
         }
         val rules = when (val read = readRules(invocation.books, requires)) {
-            is RulesRead.Read -> read
-            is RulesRead.Unchosen -> return refused(read.issues)
-            is RulesRead.Refused -> return refused(read.issues)
+            is RequiredRules.Read -> read
+            is RequiredRules.Refused -> return refused(read.issues)
         }
         val ids = rules.ids
         val html = when (val input = readInput(invocation)) {
@@ -163,11 +162,12 @@ class ImportCommandLine(
         val plugin = options["plugin"]
         val folder = options["kind"]
         val slugs = if ("all" in invocation.flags) null else options["slugs"]?.split(",")
-        if (options["system"] != DND || folder == null || plugin == null || ("all" !in invocation.flags && slugs == null)) return usage()
+        val requires = requiredOf(options)
+        if (options["system"] != DND || folder == null || plugin == null || requires == null || ("all" !in invocation.flags && slugs == null)) return usage()
         val base = options["base"]?.let(::File)
         val dryRun = "dry-run" in invocation.flags
         val request = ApproveRequest(
-            invocation.books, DND, plugin, folder, slugs, checkNotNull(options["requires"]),
+            invocation.books, DND, plugin, folder, slugs, requires.map(PluginId::value),
             readBase = base?.let { folder -> { slug: String -> folder.resolve("$slug.yaml").takeIf { it.isFile }?.readText() } },
             dryRun = dryRun,
         )
@@ -230,7 +230,7 @@ class ImportCommandLine(
         val options = invocation.options
         val plugin = options["plugin"]
         val folder = options["kind"]
-        val requires = PluginId.parse(checkNotNull(options["requires"]))
+        val requires = requiredOf(options)
         if (options["system"] != DND || plugin == null || folder == null || !PLUGIN_ID.matches(plugin) || requires == null) return usage()
         val encodingsFile = options["encodings"]
         if (encodingsFile == null && "check" in invocation.flags) return usage()
@@ -252,9 +252,8 @@ class ImportCommandLine(
             return if (report.problems == 0) 0 else 1
         }
         val rules = when (val read = readRules(invocation.books, requires)) {
-            is RulesRead.Read -> read
-            is RulesRead.Unchosen -> return refused(read.issues)
-            is RulesRead.Refused -> return refused(read.issues)
+            is RequiredRules.Read -> read
+            is RequiredRules.Refused -> return refused(read.issues)
         }
         val ids = rules.ids
         val client = try {
@@ -310,10 +309,9 @@ class ImportCommandLine(
             err.appendLine("Can't read $input")
             return 1
         }
-        val rules = when (val read = readRules(invocation.books, requires)) {
-            is RulesRead.Read -> read
-            is RulesRead.Unchosen -> return refused(read.issues)
-            is RulesRead.Refused -> return refused(read.issues)
+        val rules = when (val read = readRules(invocation.books, listOf(requires))) {
+            is RequiredRules.Read -> read
+            is RequiredRules.Refused -> return refused(read.issues)
         }
         val ids = rules.ids
         val handEncoded = HAND_ENCODED.map { slug ->
@@ -446,12 +444,17 @@ private fun dndIssues(books: File): List<String> {
         .findings.filterIsInstance<PackFinding.Broken>().map { "${it.issue}" }
 }
 
-// The rules the [books] folder's book requires, read from the plugins beside it and in it, with [plugin] and every
+// The rules the [books] folder's book requires, read from the plugins beside it and in it, each of [plugins] with every
 // plugin it requires. The roots are the books folder's parent's, never RE_ROLL_ROOTS', as approve's check reads them.
-private fun readRules(books: File, plugin: PluginId): RulesRead {
+private fun readRules(books: File, plugins: List<PluginId>): RequiredRules {
     val folder = books.absoluteFile
-    return RulesRead.of(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name), plugin)
+    return RequiredRules.of(plugins.map { RulesRead.of(Folders(folder.parentFile.toPath()), listOf("plugins", folder.name), it) })
 }
+
+// The rules plugins `--requires` names, comma-separated, in their order; null where one is not a plugin id or one is
+// named twice.
+private fun requiredOf(options: Map<String, String>): List<PluginId>? =
+    options.getValue("requires").split(",").map { PluginId.parse(it) ?: return null }.takeIf { it.distinct() == it }
 
 // The content folders parse reads a page into.
 private val PARSED_FOLDERS = DndImportSystem(emptyList(), null).parsers.keys

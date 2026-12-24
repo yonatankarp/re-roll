@@ -220,6 +220,17 @@ classDiagram
         Lair
         Owner
     }
+    class `RequiredRules` {
+        <<sealed interface>>
+        +of(reads: List#lt;RulesRead#gt;)$ RequiredRules
+    }
+    class `RequiredRules.Read` {
+        +ids: List#lt;ContentId#gt;
+        +written(id: ContentId) Yaml.Mapping?
+    }
+    class `RequiredRules.Refused` {
+        +issues: List#lt;Issue#gt;
+    }
     class `RulesSpells` {
         +doesSomething(resolution: Value.Mapping) Boolean
         +scaleActivation(activation: Value.Mapping, step: Value.Mapping, times: Double) Value.Mapping
@@ -297,6 +308,8 @@ classDiagram
     `ImportKind` <|.. `SpellImportKind` : ImportKind#lt;SpellSource#gt;
     `ImportSource` <|.. `SpellSource`
     `ImportSystem` <|.. `DndImportSystem`
+    `RequiredRules` <|.. `RequiredRules.Read`
+    `RequiredRules` <|.. `RequiredRules.Refused`
     `SpellRules` <|.. `RulesSpells`
     `BookSubclass` --> `BookFeature` : features
     `BookSubclass` --> `CastingLevel` : castingTable

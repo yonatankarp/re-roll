@@ -86,13 +86,13 @@ private const val HERE = "here"
 private fun aMember(name: String, figure: String?, gain: Int?, note: String?, mark: Icon? = null, heading: String = name) =
     Card.Member(name, heading, figure, gain, note, mark)
 
-/** The party at the camp once it has taken a short rest, the Hit Dice each has left and what came back. */
+/** The party at the camp once it has taken a short rest, what each healed, the Hit Dice spent and left and what came back. */
 val THE_SHORT_REST_TAKEN = Card.of(
     "Short rest", Card.Icon.ShortRest, "1 hour",
     listOf(
-        aMember("Corin Vale", "14 of 14 HP", null, "1 of 2 Hit Dice left (d6)"),
+        aMember("Corin Vale", "14 of 14 HP", 5, "1 Hit Die spent (d6), 1 of 2 left"),
         aMember("Tobin", "20 of 20 HP", null, "2 of 2 Hit Dice left (d10)"),
-        aMember("Bram", "19 of 19 HP", null, "1 of 2 Hit Dice left (d8) · Channel Divinity back, 2 of 2 uses"),
+        aMember("Bram", "19 of 19 HP", 6, "1 Hit Die spent (d8), 1 of 2 left · Channel Divinity back, 2 of 2 uses"),
         aMember("Oren", "20 of 20 HP", null, "2 of 2 Hit Dice left (d10)"),
     ),
 )
