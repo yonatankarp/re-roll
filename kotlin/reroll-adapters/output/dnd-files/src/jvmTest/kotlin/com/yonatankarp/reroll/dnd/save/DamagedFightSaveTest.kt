@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.output.SaveFormat
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
@@ -11,6 +13,7 @@ import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.GOBLIN_WARRIOR
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
@@ -25,12 +28,12 @@ private const val THE_STATE = "save.log.0.events.0.state.system"
 /** The rearguard fight's order as a save of every kind of state writes it: the player, the goblin, then the ally. */
 private const val THE_ORDER = """"order":["player","rearguard:goblin-warrior-1","ally"]"""
 
-/** The rearguard goblin's stat block as a save of every kind of state writes it. */
+/** The rearguard goblin's stat block as a save of every kind of state writes it, first of all, before its fight's plan. */
 private const val THE_GOBLINS_STAT_BLOCK = """"monster":"srd52:monster/goblin-warrior""""
 
 /** A save of every kind of state whose rearguard goblin has no stat block: neither a character nor a monster. */
 private fun aFightWithAGoblinThatHasNoStatBlock() =
-    SavedText(dndJsonSaves.write(aSaveHolding(state = EVERY_STATE)).text.replace(THE_GOBLINS_STAT_BLOCK, """"monster":null"""))
+    SavedText(dndJsonSaves.write(aSaveHolding(state = EVERY_STATE)).text.replaceFirst(THE_GOBLINS_STAT_BLOCK, """"monster":null"""))
 
 /** A save of every kind of state whose fight has [order] for its Initiative order, written as JSON. */
 private fun aFightSavedWithTheOrder(order: String) =
@@ -105,7 +108,28 @@ private fun aFightOnAGridOf(grid: GridSize) = DndState(
 /** The largest battlemap's grid, 60 squares each way. */
 private val THE_LARGEST_BATTLEMAPS_GRID = GridSize(60, 60)
 
+/** The player's Heroic Inspiration reroll of a printed attack at the goblin, the 14 of its two d20s kept, as JSON. */
+private fun aRerollKeeping14() = theJsonOfTheOneIn(
+    aSaveHolding(frames = listOf(DndFrame.Reroll(ActorId.PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, kept = D20Face.of(14)))),
+)
+
 class DamagedFightSaveTest {
+    @Test
+    fun `a reroll keeping a die of 0 or of 21 is malformed at its frame, and one of text at its kept die`() {
+        // Given: no d20 shows 0 or 21, so the frame cannot be built; a text is not a whole number at all
+        val atTheFrame = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.1.frame"))
+        val expected = listOf(atTheFrame, atTheFrame, SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.1.frame.kept")))
+        val reroll = aRerollKeeping14()
+
+        // When
+        val actual = listOf("0", "21", "\"fourteen\"").map { kept ->
+            dndJsonSaves.read(aSaveTextWith(reroll.replace("\"kept\":14", "\"kept\":$kept")))
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a fight holding an ally fighting for the enemy is malformed at the state`() {
         // Given
@@ -125,6 +149,34 @@ class DamagedFightSaveTest {
 
         // When
         val actual = dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = aFightTheDeadAllyWithNoCharacterNeverJoined())))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight keeping a death for a living member of the party is malformed at the state`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_STATE))
+        val text = dndJsonSaves.write(aSaveHolding(state = EVERY_STATE)).text
+            .replace("""{"actor":"fallen","round":1}""", """{"actor":"ally","round":1}""")
+
+        // When
+        val actual = dndJsonSaves.read(SavedText(text))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight keeping two deaths for one member of the party is malformed, not merged`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("$THE_STATE.combat"))
+        val text = dndJsonSaves.write(aSaveHolding(state = EVERY_STATE)).text
+            .replace("""{"actor":"fallen","round":1}""", """{"actor":"fallen","round":1},{"actor":"fallen","round":1}""")
+
+        // When
+        val actual = dndJsonSaves.read(SavedText(text))
 
         // Then
         assertEquals(expected, actual)

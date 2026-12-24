@@ -204,8 +204,8 @@ class EffectLinesTest {
     @Test
     fun `a weapon's mastery is told by its own word`() {
         // Given
-        val event = effectOnHollis("mastery:vex", ADVANTAGE)
-        val expected = "Hollis Brand is affected by Vex."
+        val event = effectOnTheGoblin("mastery:vex", ActiveEffect.What.Changes(Modifier.Vexed))
+        val expected = "Goblin Warrior 1 is affected by Vex."
 
         // When
         val actual = told(event)
@@ -329,6 +329,31 @@ class EffectLinesTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature returned to life is told as revived`() {
+        // Given
+        val event = DndEvent.Revived(ActorId.PLAYER, 1)
+        val expected = "Hollis Brand is revived."
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ordeal changing is kept off the lines`() {
+        // Given
+        val event = DndEvent.OrdealChanged(ActorId.PLAYER, 3)
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(null, actual)
     }
 
     @Test

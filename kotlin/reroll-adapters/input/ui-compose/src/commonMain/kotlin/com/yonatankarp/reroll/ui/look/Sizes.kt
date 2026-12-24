@@ -182,6 +182,9 @@ object Sizes {
     /** A coin beside money: a treasure card's title, a shop's purse. */
     val coin = 24.dp
 
+    /** The rule along the top of a moment to celebrate, such as a level reached. */
+    val fanfareRule = 4.dp
+
     /** How far a moment drawn above the choices, such as treasure found, rises as it comes in. */
     val rise = 10.dp
 }

@@ -12,7 +12,7 @@ import kotlin.test.assertEquals
 /** What the player playing the barbarian still has spent once [rest] ends, having spent [spent] before it. */
 private fun spentAfter(rest: Rest, spent: Actor.Spent): Actor.Spent {
     val resting = aRunAs(SRD_FIGHTER).withPlayer { it.copy(spent = spent, build = SRD_BARBARIAN.build) }
-    return resting.running(DndFrame.FinishRest(rest)).events.filterIsInstance<Occurrence.Own<DndEvent>>()
+    return resting.running(DndFrame.FinishRest(rest, resting.restStart())).events.filterIsInstance<Occurrence.Own<DndEvent>>()
         .map { it.event }.filterIsInstance<DndEvent.Rested>().single().spent
 }
 

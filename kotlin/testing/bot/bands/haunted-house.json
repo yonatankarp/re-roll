@@ -1,0 +1,4 @@
+[
+  {"adventure": "haunted-house", "difficulty": "story", "low": 0, "high": 5},
+  {"adventure": "haunted-house", "difficulty": "hard", "low": 50, "high": 100}
+]

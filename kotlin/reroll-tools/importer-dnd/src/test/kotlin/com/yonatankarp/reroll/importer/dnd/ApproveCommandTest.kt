@@ -71,6 +71,39 @@ class ApproveCommandTest {
         assertEquals(expected, actual)
     }
 
+    // A manifest written naming a plugin that is none, or one twice, would leave the book unreadable.
+    @Test
+    fun `approving requiring something that is no plugin id or a plugin twice is refused writing nothing`() {
+        // Given
+        val books = booksBefore()
+        val expected = listOf(2, 2, 2) to filesOf(approve.resolve("before"))
+
+        // When
+        val actual = listOf(
+            run(books, "--kind", "monsters", "--all", "--requires", "srd52,"),
+            run(books, "--kind", "monsters", "--all", "--requires", "srd52, ember-handbook"),
+            run(books, "--kind", "monsters", "--all", "--requires", "srd52,srd52"),
+        ) to filesOf(books)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `approving requiring several rules plugins writes each into the manifest in the order named`() {
+        // Given
+        val books = booksBefore()
+        val expected = approve.resolve("after/rules/ashfall-bestiary/plugin.yaml").readText()
+            .replace("    version: ^1\n", "    version: ^1\n  - plugin: ember-handbook\n    version: ^1\n")
+
+        // When
+        run(books, "--kind", "monsters", "--all", "--requires", "srd52,ember-handbook")
+        val actual = books.resolve("rules/ashfall-bestiary/plugin.yaml").readText()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // An entry approved before approve kept its bases is merged against an older draft given by --base.
     @Test
     fun `an older draft given as the base lets the new draft in`() {

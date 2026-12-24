@@ -13,9 +13,19 @@ data class Senses(val darkvision: Int, val blindsight: Int, val truesight: Int) 
     }
 
     /** Whether a creature with these senses sees a square [feet] away that has [light] on it. */
-    fun sees(feet: Int, light: Light): Boolean = when (light) {
-        Light.Bright, Light.Dim -> true
-        Light.Dark -> blindsight.reaches(feet) || truesight.reaches(feet) || darkvision.reaches(feet)
+    fun sees(feet: Int, light: Light): Boolean = seenAs(feet, light) != null
+
+    /**
+     * The light a creature with these senses sees a square [feet] away in, that has [light] on it, or null when it
+     * doesn't see the square: as Bright within Blindsight, and Darkness as Bright within Truesight, which sees in it;
+     * otherwise a step brighter within Darkvision, Dim Light as Bright and Darkness as Dim.
+     */
+    fun seenAs(feet: Int, light: Light): Light? = when {
+        light == Light.Bright || blindsight.reaches(feet) -> Light.Bright
+        light == Light.Dark && truesight.reaches(feet) -> Light.Bright
+        darkvision.reaches(feet) -> if (light == Light.Dim) Light.Bright else Light.Dim
+        light == Light.Dim -> Light.Dim
+        else -> null
     }
 
     /** Whether Blindsight reaches [feet] away, where a Blinded creature still sees. */

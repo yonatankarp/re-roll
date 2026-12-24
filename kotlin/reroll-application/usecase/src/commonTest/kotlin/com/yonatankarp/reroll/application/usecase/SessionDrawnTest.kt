@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.fixtures.GOBLIN_AMBUSH
+import com.yonatankarp.reroll.application.fixtures.Pointing
 import com.yonatankarp.reroll.application.fixtures.Shelf
 import com.yonatankarp.reroll.application.fixtures.Showcase
 import com.yonatankarp.reroll.application.fixtures.aRunOf
@@ -8,7 +9,9 @@ import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.fixtures.theAmbush
 import com.yonatankarp.reroll.application.fixtures.theCostAsAStep
 import com.yonatankarp.reroll.application.fixtures.theDuel
+import com.yonatankarp.reroll.application.fixtures.theDuelAnswering
 import com.yonatankarp.reroll.application.fixtures.theGoblinsPurse
+import com.yonatankarp.reroll.application.fixtures.theLuckChanged
 import com.yonatankarp.reroll.application.fixtures.thePedlarsStall
 import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -69,12 +72,49 @@ class SessionDrawnTest {
     }
 
     @Test
+    fun `the fight a view draws from the decision asked is the sessions, its square answering what is asked`() {
+        // Given
+        val pointing = Shelf(GOBLIN_AMBUSH to Opened.Ready(theAmbush(view = Pointing)))
+        val expected = theDuelAnswering(luck = 0, Option.Id("spendLuck"))
+
+        // When
+        val actual = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = pointing).answering("0").combat
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an ended run shows no fight whatever the view draws`() {
         // Given
         val expected = null
 
         // When
         val actual = aRunOf(GOBLIN_AMBUSH, "1", shelf = showcase).answering("1").combat
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the moment the view shows of what the last answer brought about is the sessions card where the decision has none`() {
+        // Given
+        val expected = theLuckChanged(by = -1)
+
+        // When
+        val actual = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = showcase).answering("0", "takeTime", "spendLuck").card
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the moment is gone once the next answer brings nothing about`() {
+        // Given
+        val expected = null
+
+        // When
+        val actual = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = showcase).answering("0", "takeTime", "spendLuck", "0").card
 
         // Then
         assertEquals(expected, actual)

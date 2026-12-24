@@ -155,4 +155,16 @@ class GroundSamenessTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `ground apart only in being under the sky in daylight is not the same`() {
+        // Given
+        val expected = ground()
+
+        // When
+        val actual = ground().withSunlight(true)
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
 }

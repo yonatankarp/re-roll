@@ -1,14 +1,16 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
-import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.dice.RollBonus
+import com.yonatankarp.reroll.dnd.equipment.Item
+import com.yonatankarp.reroll.dnd.grid.ground.Cover
+import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.dice.Dice
 
@@ -21,11 +23,13 @@ internal class SavingThrow(val saved: Boolean, val rolled: DndEvent.RollReported
  * saves, rolled after the d20. A Strength or Dexterity save
  * fails without a roll while it is Paralyzed, Petrified, Stunned or Unconscious. A Dexterity save has Advantage while it
  * is Dodging and Disadvantage while it is Restrained, and adds what its [cover] adds to Armor Class. A save of an ability
- * an effect favours, as Rage does Strength, has Advantage, and so does one made with [advantage].
+ * an effect favours, as Rage does Strength, has Advantage, and so does one made with [advantage]. One made in the light
+ * that harms it in [state] has Disadvantage, where its sensitivity says so.
  */
 internal fun Actor.rollSave(
     ability: Ability,
     dc: Dc,
+    state: DndState,
     rulebook: Rulebook,
     dice: Dice,
     cover: Cover = Cover.None,
@@ -36,7 +40,8 @@ internal fun Actor.rollSave(
     if (physical && helpless) return SavingThrow(saved = false, rolled = null)
     val dexterity = ability == Ability.Dexterity
     val favoured = effects.any { it.modifier == Modifier.AdvantageOnSavesWith(ability) }
-    val edge = Edge.of(advantage = dexterity && dodging(rulebook) || favoured || advantage, disadvantage = dexterity && has(Condition.Restrained))
+    val disadvantage = dexterity && has(Condition.Restrained) || state.hamperedByLight(this, LightSensitivity.Roll.Saves, rulebook)
+    val edge = Edge.of(advantage = dexterity && dodging(rulebook) || favoured || advantage, disadvantage = disadvantage)
     val covered = if (dexterity) cover.acBonus else 0
     val (natural, total) = rollD20Test(edge, saveBonus(ability, rulebook) + covered, RollBonus.Roll.SavingThrows, dice)
     val rolled = DndEvent.RollReported(id, natural, total, DndEvent.RollReported.Against.Save(ability, dc))
@@ -54,5 +59,5 @@ fun Actor.saveBonus(ability: Ability, rulebook: Rulebook): Int {
     } else {
         statBlock(rulebook).saveModifier(ability)
     }
-    return bonus - exhaustion.d20Penalty + itemBonus(Item.Bonus.To.SavingThrows, rulebook)
+    return bonus - d20Penalty + itemBonus(Item.Bonus.To.SavingThrows, rulebook)
 }

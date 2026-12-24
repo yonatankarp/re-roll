@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.feature.Pool
+import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 
@@ -27,11 +28,12 @@ import kotlin.jvm.JvmInline
  * the attack roll had Advantage ([advantageDamage]), as a goblin warrior's 1d4, the tactics it can take with its
  * Bonus Action ([bonusTactics]), as a goblin's Nimble Escape lets it Disengage, and its [creatureType], as a goblin's
  * Fey, or null for a stat block that prints none, the saving throws it is proficient in ([saves]), the conditions
- * it is immune to ([conditionImmunities]), whether it is immune to Exhaustion ([immuneToExhaustion]), and the [rampage]
- * its Bonus Action makes after it damages a creature already Bloodied, where it prints one. Its [size], null where it
- * prints none, limits what pushes, shoves and grapples it; its other [speeds], in feet, are kept to be read, and play
- * nothing yet. Each printed action keeps its place, one the rules leave out ([Told]) as
- * well as one that plays, so an action is known by its printed place whatever is left out before it.
+ * it is immune to ([conditionImmunities]), whether it is immune to Exhaustion ([immuneToExhaustion]), the light that
+ * hampers its rolls ([lightSensitivity]), if any, and the [rampage] its Bonus Action makes after it damages a creature
+ * already Bloodied, where it prints one. Its [size], null where it prints none, limits what pushes, shoves and grapples
+ * it; its other [speeds], in feet, are kept to be read, and play nothing yet. Each printed action keeps its place, one
+ * the rules leave out ([Told]) as well as one that plays, so an action is known by its printed place whatever is left
+ * out before it.
  */
 class Monster(
     private val armorClass: Int,
@@ -49,6 +51,7 @@ class Monster(
     val creatureType: CreatureType?,
     saves: Set<Ability> = emptySet(),
     conditionImmunities: Set<Condition> = emptySet(),
+    val lightSensitivity: LightSensitivity? = null,
     val rampage: Rampage? = null,
     val immuneToExhaustion: Boolean = false,
     speeds: Map<Movement, Int> = emptyMap(),
@@ -171,7 +174,10 @@ class Monster(
      * swarm's bites do ([unbloodiedDamage]; null for one that deals the same), and whether a hit of it leaves a creature
      * it drops to 0 Hit Points Stable ([stabilizes]), as a phase spider's Bite does, and whether it may not target a
      * creature the monster grapples ([sparesItsGrappled]), as a giant crocodile's Tail spares the one its Bite holds,
-     * and the [grapple] a hit of it leaves on its target, where it grapples (null for one that grapples nothing).
+     * and the [grapple] a hit of it leaves on its target, where it grapples (null for one that grapples nothing), and
+     * whether it is a spell attack ([spell]), which casts a spell, as one its Spellcasting casts does, so nothing barred
+     * from spells makes it, and how many [projectiles] its spell attack throws, each its own attack roll, as Scorching
+     * Ray's rays are (1 for one attack). An attack that grapples may deal no damage, its hit grappling in place of it.
      */
     class Action(
         override val name: String,
@@ -181,22 +187,28 @@ class Monster(
         val stabilizes: Boolean = false,
         val sparesItsGrappled: Boolean = false,
         val grapple: Grapple? = null,
+        val spell: Boolean = false,
+        val projectiles: Int = 1,
     ) : Printed {
         val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
 
         init {
             require(name.isNotEmpty()) { "An action has a name" }
+            require(attack.damage.isNotEmpty() || grapple != null) { "An attack deals damage or grapples on a hit" }
             require(this.unbloodiedDamage == null || this.unbloodiedDamage.isNotEmpty()) {
                 "An attack deals at least one kind of damage while its monster is not Bloodied"
             }
+            require(projectiles >= 1) { "An attack throws at least one projectile, not $projectiles" }
+            require(spell || projectiles == 1) { "Only a spell attack throws several projectiles" }
         }
 
         /**
          * The Grapple a hit leaves: the target Grappled by the monster, escaped against the [escape] DC its stat block
          * prints, only where the target is no larger than the [largest] size it prints, if it prints one. Each grappling
-         * action holds one creature, letting go of the one before as it grapples another.
+         * action holds one creature, letting go of the one before as it grapples another. The target also has each
+         * condition [whileHeld] for as long as the grapple holds it, unless it is immune to that condition.
          */
-        data class Grapple(val escape: Dc, val largest: Size? = null)
+        data class Grapple(val escape: Dc, val largest: Size? = null, val whileHeld: Set<Condition> = emptySet())
 
         /** How often an action can be used: as many times as its [pool] holds, at [most], before it comes back. */
         sealed interface Uses {

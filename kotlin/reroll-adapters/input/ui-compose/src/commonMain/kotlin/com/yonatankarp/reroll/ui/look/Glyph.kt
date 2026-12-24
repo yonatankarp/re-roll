@@ -28,6 +28,19 @@ enum class Glyph(
     /** A ringed i: something to know, such as a store that couldn't be read. */
     Info(24f, 24f, 1.75f, listOf("M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0z", "M12 11v5.5M12 7.5v.25"), emptyList()),
 
+    /** A printer: a sheet put on paper. */
+    Print(
+        24f, 24f, 1.75f,
+        listOf(
+            "M7 9V3.5h10V9M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2",
+            "M8 13.5h8a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z",
+        ),
+        listOf("M16.5 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z"),
+    ),
+
+    /** A written page with its corner folded: the rule system's own sheet, filled in. */
+    Document(24f, 24f, 1.75f, listOf("M6.5 3h8l4 4v12a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14.5 3v4h4M8 11.5h8M8 15h8M8 18.5h5"), emptyList()),
+
     /** A bin: what deletes a save. */
     Trash(24f, 24f, 1.75f, listOf("M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.25 10.5v6.5M13.75 10.5v6.5"), emptyList()),
 

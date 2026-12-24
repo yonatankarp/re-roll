@@ -53,9 +53,13 @@ classDiagram
     class `FrameRecords` {
         +choosingGear() DndFrame.ChoosingGear
         +choosingGear(step: DndFrame.ChoosingGear) Stored.Record
+        +reaction() Reaction
+        +reaction(reaction: Reaction) Stored.Record
         +read(name: String, fields: Fields) DndFrame?
         +shopStep() DndFrame.ShopStep
         +shopStep(step: DndFrame.ShopStep) Stored.Record
+        +trigger() Trigger
+        +trigger(trigger: Trigger) Stored.Record
         +write(frame: DndFrame) Kinded
     }
     class `Picked` {

@@ -19,10 +19,14 @@ import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.StartsAt
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.THE_LONG_REST_TAKEN
+import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_LEVELLED
+import com.yonatankarp.reroll.ui.fixtures.THE_SHORT_REST_TAKEN
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTamsStall
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCamp
+import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCampAfter
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheFind
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheLevel
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheShortRest
@@ -38,7 +42,8 @@ import kotlin.test.Test
  * The goblin ambush's moments as the old game recorded them, each begun from the shelf so the game is drawn whole, its
  * leather bar and the player's figures above the page, as pictures at a desktop's 1280 by 800 and a phone's 400 by
  * 860: the treasure cards of the first find and of the spoils, Tam's stall before the dagger is bought and its Sell tab
- * after, a skill and a spell gained at level 2 and the spell's details, the short rest, the camp, and an ending with
+ * after, a skill and a spell gained at level 2 and the spell's details, the short rest, the camp, the camp after a short
+ * rest and after a long one, the party gone up a level, and an ending with
  * what its run counted. Each is compared with its committed picture when CI verifies.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -98,6 +103,24 @@ class MomentPicturesTest {
 
     @Test
     fun `the short rest on a phone`() = onAPhone { pictured("short-rest-phone", aWalkInTheShortRest()) }
+
+    @Test
+    fun `the camp after a short rest on a desktop`() = inADesktopWindow { pictured("rested-short-desktop", aWalkAtTheCampAfter(THE_SHORT_REST_TAKEN)) }
+
+    @Test
+    fun `the camp after a short rest on a phone`() = onAPhone { pictured("rested-short-phone", aWalkAtTheCampAfter(THE_SHORT_REST_TAKEN)) }
+
+    @Test
+    fun `the camp after a long rest on a desktop`() = inADesktopWindow { pictured("rested-long-desktop", aWalkAtTheCampAfter(THE_LONG_REST_TAKEN)) }
+
+    @Test
+    fun `the camp after a long rest on a phone`() = onAPhone { pictured("rested-long-phone", aWalkAtTheCampAfter(THE_LONG_REST_TAKEN)) }
+
+    @Test
+    fun `the party gone up a level on a desktop`() = inADesktopWindow { pictured("level-up-party-desktop", aWalkAtTheCampAfter(THE_PARTY_LEVELLED)) }
+
+    @Test
+    fun `the party gone up a level on a phone`() = onAPhone { pictured("level-up-party-phone", aWalkAtTheCampAfter(THE_PARTY_LEVELLED)) }
 
     @Test
     fun `the camp on a desktop`() = inADesktopWindow { pictured("camp-desktop", aWalkAtTheCamp()) }

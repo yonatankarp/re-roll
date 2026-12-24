@@ -41,8 +41,27 @@ classDiagram
         +onFail: Spell.Resolution.Save.OnFail
         +spell: Spell
     }
+    class `AttackAim` {
+        <<sealed interface>>
+    }
+    class `AttackAim.Among` {
+        <<data>>
+        +foes: List#lt;ActorId#gt;
+    }
+    class `AttackAim.At` {
+        <<data>>
+        +target: ActorId
+    }
+    class `AttackAim.Lost` {
+        <<data>>
+        +why: DndEvent.AttackLost.Why
+    }
+    class `AttackAim.Unmade` {
+        <<data object>>
+    }
     class `AttackRolled` {
         +edge: Edge
+        +held: D20Test.Again
         +report: DndEvent.RollReported
         +spent: List#lt;DndEvent#gt;
         +target: ActorId
@@ -132,10 +151,29 @@ classDiagram
         +target: ActorId
         +types: List#lt;DamageType#gt;
     }
+    class `ChooseRetarget` {
+        <<data>>
+        +action: KnownAction.Id
+        +answered(answer: Option.Id) DndFrame
+        +attacker: ActorId
+        +candidates: List#lt;ActorId#gt;
+        +offered: List#lt;Offering#lt;ActorId#gt;#gt;
+        +options: List#lt;Option#gt;
+        +slot: Spell.Level?
+        +type: DamageType?
+        +withoutModifier: Boolean
+    }
     class `D20Test` {
         <<data>>
+        +added: Int
+        +kept: D20Face?
         +natural: D20Face
         +total: Int
+    }
+    class `D20Test.Again` {
+        <<data>>
+        +added: Int
+        +kept: D20Face?
     }
     class `DndEffect` {
         <<sealed interface>>
@@ -366,7 +404,8 @@ classDiagram
         +step: Int
     }
     class `DndFrame.CompanionsSpend` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.ConcentrationSave` {
         <<data>>
@@ -407,6 +446,7 @@ classDiagram
     class `DndFrame.FinishRest` {
         <<data>>
         +rest: Rest
+        +start: RestStart
     }
     class `DndFrame.FinishTurn` {
         <<data object>>
@@ -426,7 +466,8 @@ classDiagram
         +step: Int
     }
     class `DndFrame.GearWhileResting` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.GiveCommand` {
         <<data>>
@@ -447,6 +488,7 @@ classDiagram
     }
     class `DndFrame.KeepTheMiss` {
         <<data>>
+        +action: KnownAction.Id
         +attacker: ActorId
         +target: ActorId
     }
@@ -461,6 +503,11 @@ classDiagram
     }
     class `DndFrame.LeaveShop` {
         <<data object>>
+    }
+    class `DndFrame.LetPass` {
+        <<data>>
+        +reactor: ActorId
+        +trigger: Trigger
     }
     class `DndFrame.MasteryHit` {
         <<data>>
@@ -480,6 +527,12 @@ classDiagram
         +actor: ActorId
         +to: Square
     }
+    class `DndFrame.React` {
+        <<data>>
+        +reaction: Reaction
+        +reactor: ActorId
+        +trigger: Trigger
+    }
     class `DndFrame.ReadAt` {
         +actor: ActorId
         +picked: List#lt;ActorId#gt;
@@ -488,7 +541,9 @@ classDiagram
     class `DndFrame.Reroll` {
         <<data>>
         +action: KnownAction.Id
+        +added: Int
         +attacker: ActorId
+        +kept: D20Face?
         +leapt: List#lt;ActorId#gt;
         +opportunity: Boolean
         +provokedFrom: Square?
@@ -508,10 +563,12 @@ classDiagram
         +step: Int
     }
     class `DndFrame.ShortRestStep` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.SpendHitDie` {
-        <<data object>>
+        <<data>>
+        +start: RestStart
     }
     class `DndFrame.StartSheet` {
         <<data>>
@@ -620,6 +677,7 @@ classDiagram
         TooHeavy
         GrappledElsewhere
         Hampered
+        InHarmfulLight
         Frightened
         TargetInTheDark
         AttackerBlinded
@@ -655,6 +713,9 @@ classDiagram
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.Hampered` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.InHarmfulLight` {
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.LongRange` {
@@ -707,6 +768,17 @@ classDiagram
     }
     class `EdgeRule.UnseenInvisible` {
         +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `FightReads` {
+        <<interface>>
+        +areaSquares(state: DndState, caster: Actor, spell: Spell.Id, square: Square)* Set#lt;Square#gt;
+        +coverAgainst(state: DndState, from: Actor, target: Actor)* Cover
+        +feetLeft(state: DndState, actor: Actor)* Int
+        +meleeReach(actor: Actor)* Int?
+        +of(rulebook: Rulebook)$ FightReads
+        +provokedBy(state: DndState, mover: Actor, walk: Walk)* List#lt;ActorId#gt;
+        +seenNow(state: DndState)* Set#lt;Square#gt;
+        +squaresToMove(state: DndState, actor: Actor)* List#lt;Walk#gt;
     }
     class `GearChoice` {
         ~CARRY_ON: Option$
@@ -841,8 +913,10 @@ classDiagram
         +KEEP: Option$
         +REROLL: Option$
         +action: KnownAction.Id
+        +added: Int
         +answered(answer: Option.Id) DndFrame
         +attacker: ActorId
+        +kept: D20Face?
         +leapt: List#lt;ActorId#gt;
         +offered: List#lt;Offering#lt;MissedAttack.Answer#gt;#gt;
         +opportunity: Boolean
@@ -963,6 +1037,38 @@ classDiagram
         +slot: Spell.Level?
         +spell: Spell.Id
     }
+    class `Reaction` {
+        <<sealed interface>>
+        +key: String
+        +label: String
+    }
+    class `Reaction.Cast` {
+        <<data>>
+        +key: String
+        +label: String
+        +slot: Spell.Level
+        +spell: Spell.Id
+    }
+    class `ReactionOffer` {
+        <<data>>
+        +DECLINE: Option.Id$
+        +answered(answer: Option.Id) DndFrame
+        +offered: List#lt;Offering#lt;ReactionOffer.Answer#gt;#gt;
+        +options: List#lt;Option#gt;
+        +reactions: List#lt;Reaction#gt;
+        +reactor: ActorId
+        +trigger: Trigger
+    }
+    class `ReactionOffer.Answer` {
+        <<sealed interface>>
+    }
+    class `ReactionOffer.Answer.Decline` {
+        <<data object>>
+    }
+    class `ReactionOffer.Answer.Take` {
+        <<data>>
+        +reaction: Reaction
+    }
     class `Reckoning` {
         <<enum>>
         Likely
@@ -1038,6 +1144,15 @@ classDiagram
     }
     class `Rulebook.Result.Refused` {
         +findings: List#lt;Rulebook.Finding#gt;
+    }
+    class `RulesFightReads` {
+        +areaSquares(state: DndState, caster: Actor, spell: Spell.Id, square: Square) Set#lt;Square#gt;
+        +coverAgainst(state: DndState, from: Actor, target: Actor) Cover
+        +feetLeft(state: DndState, actor: Actor) Int
+        +meleeReach(actor: Actor) Int?
+        +provokedBy(state: DndState, mover: Actor, walk: Walk) List#lt;ActorId#gt;
+        +seenNow(state: DndState) Set#lt;Square#gt;
+        +squaresToMove(state: DndState, actor: Actor) List#lt;Walk#gt;
     }
     class `SavageDamage` {
         <<object>>
@@ -1201,6 +1316,7 @@ classDiagram
         +gear: Boolean
         +offered: List#lt;Offering#lt;ShortRestChoice.Next#gt;#gt;
         +options: List#lt;Option#gt;
+        +start: RestStart
     }
     class `ShortRestChoice.Next` {
         <<sealed interface>>
@@ -1223,6 +1339,19 @@ classDiagram
         <<data>>
         +foe: Actor
         +reach: Int
+    }
+    class `Trigger` {
+        <<sealed interface>>
+        +letPass: String
+        +source: ActorId?
+    }
+    class `Trigger.Hit` {
+        <<data>>
+        +armorClass: Int
+        +hit: DndFrame.ApplyHit
+        +letPass: String
+        +source: ActorId
+        +total: Int
     }
     class `TurnChoice` {
         <<sealed interface>>
@@ -1402,6 +1531,12 @@ classDiagram
         +id: String
         +words: String
     }
+    class `TurnChoice.Smash` {
+        <<data>>
+        +action: KnownAction.Id
+        +option: Option
+        +thing: MapObject.Id
+    }
     class `TurnChoice.Spending` {
         <<enum>>
         Action
@@ -1516,6 +1651,10 @@ classDiagram
     }
     `AimArea.Aimed` <|.. `AimArea.Aimed.At`
     `AimArea.Aimed` <|.. `AimArea.Aimed.Back`
+    `AttackAim` <|.. `AttackAim.Among`
+    `AttackAim` <|.. `AttackAim.At`
+    `AttackAim` <|.. `AttackAim.Lost`
+    `AttackAim` <|.. `AttackAim.Unmade`
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.Build`
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.OfPregen`
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.Ready`
@@ -1576,9 +1715,11 @@ classDiagram
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
     `DndFrame` <|.. `DndFrame.Leap`
     `DndFrame` <|.. `DndFrame.LeaveShop`
+    `DndFrame` <|.. `DndFrame.LetPass`
     `DndFrame` <|.. `DndFrame.MasteryHit`
     `DndFrame` <|.. `DndFrame.MasteryMiss`
     `DndFrame` <|.. `DndFrame.Move`
+    `DndFrame` <|.. `DndFrame.React`
     `DndFrame` <|.. `DndFrame.ReadAt`
     `DndFrame` <|.. `DndFrame.Reroll`
     `DndFrame` <|.. `DndFrame.Sell`
@@ -1603,6 +1744,7 @@ classDiagram
     `DndResume` <|.. `ChooseHindrance`
     `DndResume` <|.. `ChooseLeap`
     `DndResume` <|.. `ChooseOrbType`
+    `DndResume` <|.. `ChooseRetarget`
     `DndResume` <|.. `GearChoice`
     `DndResume` <|.. `InitiativeSwap`
     `DndResume` <|.. `LevelChoice`
@@ -1610,6 +1752,7 @@ classDiagram
     `DndResume` <|.. `MissedAttack`
     `DndResume` <|.. `MoveTo`
     `DndResume` <|.. `PickTargets`
+    `DndResume` <|.. `ReactionOffer`
     `DndResume` <|.. `ShopChoice`
     `DndResume` <|.. `ShortRestChoice`
     `DndResume` <|.. `TurnOf`
@@ -1621,6 +1764,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.Frightened`
     `EdgeRule` <|-- `EdgeRule.GrappledElsewhere`
     `EdgeRule` <|-- `EdgeRule.Hampered`
+    `EdgeRule` <|-- `EdgeRule.InHarmfulLight`
     `EdgeRule` <|-- `EdgeRule.LongRange`
     `EdgeRule` <|-- `EdgeRule.Opened`
     `EdgeRule` <|-- `EdgeRule.ProneAway`
@@ -1633,6 +1777,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.TooHeavy`
     `EdgeRule` <|-- `EdgeRule.UnseenInTheDark`
     `EdgeRule` <|-- `EdgeRule.UnseenInvisible`
+    `FightReads` <|.. `RulesFightReads`
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
     `GearChoice.Change` <|.. `GearChoice.Change.Attune`
     `GearChoice.Change` <|.. `GearChoice.Change.Equip`
@@ -1649,6 +1794,9 @@ classDiagram
     `Picking` <|.. `Picking.OfFeature`
     `Picking` <|.. `Picking.OfScroll`
     `Picking` <|.. `Picking.OfSpell`
+    `ReactionOffer.Answer` <|.. `ReactionOffer.Answer.Decline`
+    `ReactionOffer.Answer` <|.. `ReactionOffer.Answer.Take`
+    `Reaction` <|.. `Reaction.Cast`
     `Resume` <|.. `DndResume` : Resume#lt;DndFrame#gt;
     `Rulebook.Finding` <|.. `Rulebook.Finding.NoPregen`
     `Rulebook.Finding` <|.. `Rulebook.Finding.PregenTwice`
@@ -1678,6 +1826,7 @@ classDiagram
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`
     `SystemPredicate` <|.. `DndPredicate`
+    `Trigger` <|.. `Trigger.Hit`
     `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.Area`
     `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.At`
     `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.Choose`
@@ -1710,6 +1859,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.Search`
     `TurnChoice` <|.. `TurnChoice.Shake`
     `TurnChoice` <|.. `TurnChoice.Shove`
+    `TurnChoice` <|.. `TurnChoice.Smash`
     `TurnChoice` <|.. `TurnChoice.Stabilise`
     `TurnChoice` <|.. `TurnChoice.StandUp`
     `TurnChoice` <|.. `TurnChoice.Study`
@@ -1724,12 +1874,14 @@ classDiagram
     `AimArea` *-- `AimArea.Aim` : squares
     `AimArea` *-- `AimArea.Aimed` : offered
     `AimArea` --> `Offering` : offered
+    `AttackRolled` --> `D20Test.Again` : held
     `ChooseCharacter` *-- `ChooseCharacter.Way` : offered
     `ChooseCharacter` --> `Offering` : offered
     `ChooseCommand` --> `Offering` : offered
     `ChooseHindrance` --> `Offering` : offered
     `ChooseLeap` --> `Offering` : offered
     `ChooseOrbType` --> `Offering` : offered
+    `ChooseRetarget` --> `Offering` : offered
     `DndEffect.ChangeGear` --> `GearChoice.Change` : change
     `DndEffect.Contagion` *-- `DndEffect.Contagion.Who` : who
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Hits` : hits
@@ -1742,6 +1894,9 @@ classDiagram
     `DndFrame.Dart` *-- `DndFrame.Dart.Aimed` : aimed
     `DndFrame.Equip` --> `DndFrame.ChoosingGear` : step
     `DndFrame.FinishMove` --> `Walk.Dragged` : dragged
+    `DndFrame.LetPass` --> `Trigger` : trigger
+    `DndFrame.React` --> `Reaction` : reaction
+    `DndFrame.React` --> `Trigger` : trigger
     `DndFrame.Sell` --> `DndFrame.ShopStep` : step
     `DndFrame.Stow` --> `DndFrame.ChoosingGear` : step
     `DndFrame.TakeAction` --> `TurnChoice` : choice
@@ -1769,9 +1924,15 @@ classDiagram
     `PickTargets` *-- `PickTargets.Offered` : choices, offered
     `PickTargets` --> `Offering` : offered
     `PickTargets` --> `Picking` : picking
+    `ReactionOffer.Answer.Take` --> `Reaction` : reaction
+    `ReactionOffer` *-- `ReactionOffer.Answer` : offered
+    `ReactionOffer` --> `Offering` : offered
+    `ReactionOffer` --> `Reaction` : reactions
+    `ReactionOffer` --> `Trigger` : trigger
     `RestStanding` *-- `RestStanding.Left` : hitDice, hp, spellSlots
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
+    `RulesFightReads` --> `Rulebook` : rulebook
     `SheetChange.Look` --> `Sheet.Section` : section
     `SheetChange.Next` --> `Sheet.Section` : section
     `Sheet` *-- `Sheet.Section` : at
@@ -1783,6 +1944,7 @@ classDiagram
     `ShopChoice` --> `Offering` : offered
     `ShortRestChoice` *-- `ShortRestChoice.Next` : offered
     `ShortRestChoice` --> `Offering` : offered
+    `Trigger.Hit` --> `DndFrame.ApplyHit` : hit
     `TurnChoice.Cast.Aim.At` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.Cast` *-- `TurnChoice.Cast.Aim` : aim
     `TurnChoice.Dash` --> `TurnChoice.Spending` : spending

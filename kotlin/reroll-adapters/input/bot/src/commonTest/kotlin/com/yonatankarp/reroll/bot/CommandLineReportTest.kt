@@ -28,7 +28,7 @@ class CommandLineReportTest {
         // Given
         val expected = Ran(
             listOf(
-                "crossroads: 3 runs", "  Final scenes: {\"beyond\":3}", "  Party defeats: 0", "  Unvisited scenes: unseen",
+                "crossroads: 3 runs", "  Final scenes: {\"beyond\":3}", "  Party defeats: 0", "  Defeats by scene: {}", "  Unvisited scenes: unseen",
                 "  Failures: 0",
             ),
             emptyList(),
@@ -49,7 +49,7 @@ class CommandLineReportTest {
             listOf(BEFORE_ANY_SCENE to Place.End(EndReason.Ending), "east" to Place.End(EndReason.Ending), "west" to Place.End(EndReason.Ending)),
         )
         val expected = listOf(
-            "wilds: 2 runs", "  Final scenes: {\"none\":2}", "  Party defeats: 0", "  Unvisited scenes: east, west", "  Failures: 0",
+            "wilds: 2 runs", "  Final scenes: {\"none\":2}", "  Party defeats: 0", "  Defeats by scene: {}", "  Unvisited scenes: east, west", "  Failures: 0",
         )
 
         // When
@@ -63,7 +63,7 @@ class CommandLineReportTest {
     fun `runs that come to a dead end are told as failures five at most with the inputs that play each again`() {
         // Given
         val expected = Ran(
-            listOf("dead-end: 7 runs", "  Final scenes: {\"stuck\":7}", "  Party defeats: 0", "  Unvisited scenes: end", "  Failures: 7"),
+            listOf("dead-end: 7 runs", "  Final scenes: {\"stuck\":7}", "  Party defeats: 0", "  Defeats by scene: {}", "  Unvisited scenes: end", "  Failures: 7"),
             (0..4).map { deadEndFailure("bot-$it") },
             1,
         )
@@ -78,7 +78,7 @@ class CommandLineReportTest {
     @Test
     fun `defeats are counted and every scene entered is visited`() {
         // Given
-        val expected = listOf("rout: 2 runs", "  Final scenes: {\"beyond\":2}", "  Party defeats: 2", "  Unvisited scenes: unseen", "  Failures: 0")
+        val expected = listOf("rout: 2 runs", "  Final scenes: {\"beyond\":2}", "  Party defeats: 2", "  Defeats by scene: {\"beyond\":2}", "  Unvisited scenes: unseen", "  Failures: 0")
 
         // When
         val actual = ranWith("2", trails = mapOf("rout" to aCrossroadsTo(EndReason.Defeat))).out
@@ -143,6 +143,22 @@ class CommandLineReportTest {
 
         // When
         val actual = ranWith("1", trails = mapOf("tale" to aDeadEnd()), opens = { OpensNothing(issues) })
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `defeats before any scene are told by scene as none`() {
+        // Given
+        val trail = Trail(listOf(BEFORE_ANY_SCENE to Place.End(EndReason.Defeat), "gate" to Place.End(EndReason.Ending)))
+        val expected = listOf(
+            "ambush: 3 runs", "  Final scenes: {\"none\":3}", "  Party defeats: 3", "  Defeats by scene: {\"none\":3}",
+            "  Unvisited scenes: gate", "  Failures: 0",
+        )
+
+        // When
+        val actual = ranWith("3", trails = mapOf("ambush" to trail)).out
 
         // Then
         assertEquals(expected, actual)

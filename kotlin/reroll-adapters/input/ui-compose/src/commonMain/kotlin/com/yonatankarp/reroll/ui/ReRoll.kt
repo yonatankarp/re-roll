@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.ui.frame.PictureCache
 import com.yonatankarp.reroll.ui.frame.Route
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.preferences.Preferences
+import com.yonatankarp.reroll.ui.print.PrintCases
 import com.yonatankarp.reroll.ui.saves.SavesRoute
 import com.yonatankarp.reroll.ui.shelf.SetupRoute
 import com.yonatankarp.reroll.ui.shelf.ContentCases
@@ -49,7 +50,8 @@ import kotlin.time.Clock
  * where a run stands ([onUnkept]); the top bar is the game's while a run is played. An installed game is offered a newer release over the shelf, never during a run,
  * through [updates], and opens its download page only when the player says so.
  * A game with a content folder offers it on the shelf through [content]: shown, and a zip installed in it. A game with
- * a Store offers it from the shelf through [store], its Back leading to the shelf. Each screen works on [worker], off the thread that draws. The player's [preferences] are kept as they change, each
+ * a Store offers it from the shelf through [store], its Back leading to the shelf. A game that puts sheets on paper
+ * offers it in a run's party drawer through [printing]. Each screen works on [worker], off the thread that draws. The player's [preferences] are kept as they change, each
  * change sent up ([onPreferences]): the text size the frame scales the text by, and what is heard, on the speakers
  * [speakers] opens, of the runs played. The book is drawn in its [dark] scheme while the system is in its own, and by
  * day otherwise, and with nothing moving where the system asks for less motion ([still]). The platform's back takes a
@@ -73,6 +75,7 @@ fun ReRoll(
     updates: UpdateCases? = null,
     content: ContentCases? = null,
     store: StoreCases? = null,
+    printing: PrintCases? = null,
     dark: Boolean = isSystemInDarkTheme(),
     still: Boolean = false,
     backTakesSteps: Boolean = true,
@@ -138,13 +141,13 @@ fun ReRoll(
             }
             composable<Route.Play> { entry ->
                 val play = entry.toRoute<Route.Play>()
-                PlayRoute(play.card, Opening.New(play.chosen), runs, pictures, accompanist, clock, worker, onTitle, onUnkept, { game = it }, toTheSaves, backTakesSteps) {
+                PlayRoute(play.card, Opening.New(play.chosen), runs, pictures, accompanist, clock, worker, onTitle, onUnkept, { game = it }, toTheSaves, backTakesSteps, printing) {
                     navigation.popBackStack<Route.Shelf>(inclusive = false)
                 }
             }
             composable<Route.Load> { entry ->
                 val load = entry.toRoute<Route.Load>()
-                PlayRoute(load.card, Opening.Load(load.name), runs, pictures, accompanist, clock, worker, onTitle, onUnkept, { game = it }, toTheSaves, backTakesSteps) {
+                PlayRoute(load.card, Opening.Load(load.name), runs, pictures, accompanist, clock, worker, onTitle, onUnkept, { game = it }, toTheSaves, backTakesSteps, printing) {
                     navigation.popBackStack<Route.Shelf>(inclusive = false)
                 }
             }
