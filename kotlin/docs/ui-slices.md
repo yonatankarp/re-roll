@@ -5929,7 +5929,7 @@ The core idea it serves: the player plays their own hero among AI-driven compani
   gold checks and marks, 3:1 on every page ground), `foil`, the gilt and brass, and `wash` (gold over the page: a chosen
   slip, a quiet button pressed). Red (`danger`, `dangerWash`) for danger and blood alone. Retired: `accent`, `label`,
   `fill`, `fillPressed`, `fillEdge`, `accentInk`, `success`, the four `selected*` and the three `wax*`; new:
-  `inkPressed`. `cardEdge` now stands out at 3:1 from the page and the slip (#416's card-edge line).
+  `inkPressed`. `cardEdge` now stands out at 3:1 from the page, its deep edge and the slip (#416's card-edge line).
 - **Type** (`look/BookType.kt`, `TypeScale`). Four sizes: 14 Scaly Sans (labels in bold, small print), 18 Bookinsanity
   (what is read, choices, buttons, a tile's name in bold), 28 and 48 Nodesto (section and screen titles), and a phone's
   screen title at 36. Every one of Material's slots is set, so none falls back to Material's own face. Mr Eaves and the
@@ -5960,6 +5960,8 @@ How each use was re-mapped, by meaning ("the player's own, chosen or gained?" go
 | The open ribbon, the chosen segment, the Current pill, the journal's round badge | `fill` + `accentInk` | ink + page colour |
 | A switch on, a slider's filled track, the tie under an opened pick, a drag handle | `accent`, `fill`, `label` | `edge` |
 | A slider's thumb, the notice line, refusals, a ware's note | `accent` | ink |
+| The Store's refused field (edge, label, why) and its unread-store notice (edge, glyph): a refusal, not danger | `danger` | ink |
+| The phone bottom bar's selected tab label | `gold` | `leatherInk`; the glyph and rule stay gold |
 | A button that deletes, removes or ends the adventure (`Destructive`) | danger's words and edge | `Quiet`: the words ("Delete", "End the adventure") carry the danger, never a third look |
 | The attack's caption across the board | Mr Eaves 17 | the book face at 18, so it wraps as before |
 
@@ -5974,7 +5976,9 @@ outcome, the journal's Now) take `titleSmall`.
   and edge, panel, slip, chosen slip); `TypeScaleTest` (every slot in the four sizes, the title face never under 28, no
   small capitals, no style in gold or red); `RhythmTest`; `ButtonLookTest` (two looks, their fill, edge and words);
   `OwnLookTest`, reading the UI's source: outside `look/` no colour or size written out, no type sized by hand but on a
-  token, a die and a shrunk title, and no button of Material's. Changed with the look: `ConfirmationTest` (the leaving
+  token, a die and a shrunk title, and no button of Material's; and anywhere, `look/` too, no words in gold: no text,
+  text style, style copy or content colour given a gold role (`edge`, `foil`, `cardEdge`, `wash`, `gold`, `brass*`,
+  `gilt*`) or a local value set from one, read to the call's closing bracket. Changed with the look: `ConfirmationTest` (the leaving
   answer is a quiet button, no longer the danger look), `StoryLinesTest` (the drop cap, now ink, is marked in the test's
   own colour to tell its pixels from the lines'), `TextSizeTest` (the heading's first line is measured, since the 48
   title wraps at the largest text). Every golden re-recorded.

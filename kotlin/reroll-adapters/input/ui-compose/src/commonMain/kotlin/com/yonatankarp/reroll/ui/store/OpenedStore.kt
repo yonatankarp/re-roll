@@ -82,10 +82,10 @@ internal fun ColumnScope.OpenedStore(
     }
 }
 
-/** Why a store couldn't be read, on a band's tint behind a danger-red edge, an info glyph in red before it. */
+/** Why a store couldn't be read, on a band's tint behind an ink edge, an info glyph in ink before it: a refusal, not danger. */
 @Composable
 private fun Unread(notice: Notice) {
-    val edge = Palette.danger
+    val edge = Palette.ink
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(Sizes.near / 2)).background(Palette.band)
             .drawBehind { drawRect(edge, size = Size(Sizes.near.toPx() / 2, size.height)) }

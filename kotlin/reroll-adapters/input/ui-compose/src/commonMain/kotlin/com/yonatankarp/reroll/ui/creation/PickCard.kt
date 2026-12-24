@@ -56,8 +56,8 @@ internal fun PickCard(
 }
 
 /**
- * What a pick's tile says: its picture where it has one, its label and star, and the line under it unless [bare], in
- * gold foil once [chosen].
+ * What a pick's tile says: its picture where it has one, its label and star, and the line under it unless [bare], all in
+ * ink, the picture gilt once [chosen].
  */
 @Composable
 private fun Face(choice: Creation.Choice, chosen: Boolean, bare: Boolean) {

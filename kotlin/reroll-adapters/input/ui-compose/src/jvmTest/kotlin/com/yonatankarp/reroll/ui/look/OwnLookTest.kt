@@ -60,9 +60,50 @@ class OwnLookTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `no words anywhere are set in gold`() {
+        // Given
+        val expected = emptyList<String>()
+
+        // When
+        val actual = linesOf(UI.walk().filter { it.extension == "kt" }).groupBy { it.first.substringBefore(':') }
+            .flatMap { (_, lines) -> wordsInGold(lines) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /**
+     * Where [lines] of one file colour words with a gold role: the colour given to a text, a text style, a style's copy or
+     * the content colour, read across lines to the call's closing bracket, as a role or as a local value set from one.
+     */
+    private fun wordsInGold(lines: List<Pair<String, String>>): List<String> {
+        val goldLocals = lines.mapNotNull { (_, line) -> GOLD_LOCAL.find(line)?.takeIf { GOLD.containsMatchIn(line) }?.groupValues?.get(1) }
+        val gold = Regex((listOf(GOLD.pattern) + goldLocals.map { """(?<![\w.])$it\b(?!\.)""" }).joinToString("|"))
+        return lines.indices
+            .filter { start -> COLOURED.findAll(colouring(lines, start) ?: "").any { gold.containsMatchIn(it.groupValues[1]) } }
+            .map { lines[it].first }
+    }
+
+    /** The words' colouring that opens on [lines]' line [start]: a call up to the bracket that closes it, or the rest of the line. */
+    private fun colouring(lines: List<Pair<String, String>>, start: Int): String? {
+        val opened = WORDS.find(lines[start].second) ?: return null
+        val text = lines.subList(start, minOf(lines.size, start + CALL_LINES)).joinToString("\n") { it.second }.substring(opened.range.first)
+        if (!opened.value.endsWith("(")) return text.substringBefore("\n")
+        var depth = 0
+        text.forEachIndexed { at, c ->
+            if (c == '(') depth++
+            if (c == ')' && --depth == 0) return text.substring(0, at + 1)
+        }
+        return text
+    }
+
     /** Every line of code outside the look, where it is ("board/Token.kt:12"), comments left out. */
-    private fun linesOutsideTheLook(): List<Pair<String, String>> = UI.walk()
-        .filter { it.extension == "kt" && !it.startsWith(UI.resolve("look")) }
+    private fun linesOutsideTheLook(): List<Pair<String, String>> = linesOf(UI.walk().filter { !it.startsWith(UI.resolve("look")) })
+
+    /** Every line of code in the Kotlin [files], where it is ("board/Token.kt:12"), comments left out. */
+    private fun linesOf(files: Sequence<Path>): List<Pair<String, String>> = files
+        .filter { it.extension == "kt" }
         .sorted()
         .flatMap { file ->
             val at = file.relativeTo(UI).toString().replace('\\', '/')
@@ -86,6 +127,21 @@ class OwnLookTest {
 
         /** A button of Material's drawn in place of the book's. */
         val MATERIAL_BUTTON = Regex("""(^|[^\w.]|material3\.)(Button|TextButton|OutlinedButton|ElevatedButton|FilledTonalButton|IconButton|FilledIconButton|OutlinedIconButton)\(""")
+
+        /** Gold leaf, which is never words: the gold rule and foil, the slip's cut edge, the wash, gold, brass and gilt. */
+        val GOLD = Regex("""\.(edge|foil|cardEdge|wash|gold|brass|brassDeep|giltLight|gilt|giltDeep)\b""")
+
+        /** A local value set from a colour: `val ink = …`. */
+        val GOLD_LOCAL = Regex("""\bval\s+(\w+)\s*=""")
+
+        /** The most lines a call that colours words is read across. */
+        const val CALL_LINES = 40
+
+        /** A call that colours words. */
+        val WORDS = Regex("""\b(Text|BasicText|TextStyle|SpanStyle)\(|\.copy\(|\bLocalContentColor\s+provides\b|\bcontentColor\s*=""")
+
+        /** The colour given in a call that colours words, or the content colour provided. */
+        val COLOURED = Regex("""(?:\bcolor\s*=|\bprovides|\bcontentColor\s*=)\s*([^,\n]+)""")
 
         /** Where type is sized to what it is drawn on: a token's letters, a die's numbers, a title shrunk to fit its cover. */
         val SIZED_TO_A_DRAWING = listOf("board/Token.kt", "dice/D20.kt", "shelf/Fitting.kt")

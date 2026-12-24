@@ -151,7 +151,7 @@ class Scheme(
             dangerWash = Color(0x248E2A19),
             foil = Color(0xFFE3C77A),
             edge = Color(0xFF86693A),
-            cardEdge = Color(0xFF8E7A50),
+            cardEdge = Color(0xFF86704A),
             trackOff = Color(0xFF7D6E52),
             focus = Color(0xFF221B12),
             focusDark = Color(0xFFE3C77A),

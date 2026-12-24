@@ -76,7 +76,8 @@ fun BottomBar(game: GameBar) {
 }
 
 /**
- * One of the bottom bar's places: its [glyph] over its [label], gold under a gold rule while [selected]. One not
+ * One of the bottom bar's places: its [glyph] over its [label], the glyph gold under a gold rule while [selected], the
+ * label always in the leather's ink. One not
  * [enabled] is faded, read out as unavailable and does nothing; one selected is not pressed again.
  */
 @Composable
@@ -86,7 +87,8 @@ private fun RowScope.Tab(glyph: Glyph, label: String, selected: Boolean, enabled
     val hovered by presses.collectIsHoveredAsState()
     val key = command?.takeIf { enabled }?.let { LocalKeyNames.current?.command(it.letter) }
     val scheme = Palette
-    val ink = (if (selected) scheme.gold else scheme.leatherInk).copy(alpha = if (enabled) 1f else FADED)
+    val alpha = if (enabled) 1f else FADED
+    val glyphTint = (if (selected) scheme.gold else scheme.leatherInk).copy(alpha = alpha)
     val press = { if (enabled && !selected) onClick() }
     Column(
         Modifier.weight(1f).heightIn(min = Sizes.bottomBar)
@@ -106,8 +108,8 @@ private fun RowScope.Tab(glyph: Glyph, label: String, selected: Boolean, enabled
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         key?.let { KeyTip("$label ($it)", hovered || focused, above = true) }
-        Icon(glyph.vector, null, Modifier.size(Sizes.icon), tint = ink)
-        Text(label, color = ink, style = MaterialTheme.typography.labelMedium)
+        Icon(glyph.vector, null, Modifier.size(Sizes.icon), tint = glyphTint)
+        Text(label, color = scheme.leatherInk.copy(alpha = alpha), style = MaterialTheme.typography.labelMedium)
     }
 }
 

@@ -55,6 +55,7 @@ class ContrastTest {
         "a slip's cut edge on the page" to contrast(scheme.cardEdge, scheme.parchment),
         "a slip's cut edge on its slip" to contrast(scheme.cardEdge, scheme.vellum),
         "a slip's cut edge on a panel" to contrast(scheme.cardEdge, scheme.panel),
+        "a slip's cut edge at the page's edge" to contrast(scheme.cardEdge, scheme.pageDeep),
         "a chosen slip's gold edge on the page" to contrast(scheme.edge, scheme.parchment),
         "a chosen slip's gold edge on a panel" to contrast(scheme.edge, scheme.panel),
         "a chosen slip's gold check on its slip" to contrast(scheme.edge, scheme.wash.compositeOver(scheme.vellum)),
