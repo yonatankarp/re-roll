@@ -3218,10 +3218,9 @@ U9b-5, below.
   no key picks it. On the sheet a square tapped once puts Confirm in its place, the next step.
 - **The phone's sheet in a fight** (`Play`'s `Leaf`, found by the validator): the sheet let down below the board heads
   with whose turn it is, as `a-fight-phone` draws it, with no scene title or lines above it. Every line told since the
-  last answer is left off the sheet, the system's words for what happened as well as the scene's: the board's cues play
-  the rolls, blows and conditions as they happen, and the journal's story holds every line. A difference on purpose,
-  for the owner to weigh: a line no cue plays (a foe fleeing, a spell's words) is read on a phone in a fight only in
-  the journal; the refusal of an answer stays on the sheet. The lowered sheet takes 55% of the room under the bars (it took
+  last answer was at first left off the sheet, leaving a line no cue plays (a lost attack, a foe fleeing, a spell's
+  words) to the journal alone on a phone; #391 L-a puts them back on the sheet, under the turn's head (below). The
+  refusal of an answer stays on the sheet. The lowered sheet takes 55% of the room under the bars (it took
   42%), so the first two actions show whole above End turn (`FightSheetTest`). A desktop's panel keeps the scene's words.
 - **A foe's armour class** (`table.AimedAt`): under "Aimed at <name>", in the system's words.
 - **The legend** (`board.Legend`), on a desktop's panel under the turn's head: each mark the board has now, drawn as it
@@ -5730,6 +5729,28 @@ rule changes, and no oracle, since the old game drew none; the mocks' `icons.svg
   2. A picture on a background's tile: none (built, recommended: no mock draws one), or one each, from the same set.
   3. The pictures' size: 24dp on every width (built, recommended: the drawings' own grid), or larger on a phone, as
      `a-class-phone` draws them, at the cost of the label's room in a two-column row.
+
+### #391 L-a in detail: a lost attack re-targeted on the board, and the fight's lines on a phone's sheet
+
+From #391's "A lost attack re-targeted (#357)" bullets, under #357's approved design; no new screen.
+
+- **Re-targeting on the board** (dnd-view `board/Spots.kt`, `Aims.kt`, `Fights.kt`). Asked where a lost attack goes
+  (`ChooseRetarget`), each foe it may go to answers on the square it stands on: a spot with its option, said as the list
+  words it, costing nothing, and landing on that square alone (`area`), as an area aimed does. So the board washes the
+  candidates' squares, a click (or Enter under the cursor) on one sends the attack there at once, a first tap by touch
+  shows it with Confirm on the sheet and a second takes it, and the hero's token is not dragged onto one. The option
+  list is unchanged, for the keyboard. Each candidate's token already held its option (`Aims.of`, from #357 slice B);
+  `Aims.targets` now names the candidates too, so a foe the attack cannot go to says "<name> is out of the attack's
+  reach." rather than "You have no attack left this turn", with no word of moving closer, since nobody moves before it
+  goes. `targetOf` reads a turn's choices only, so it is not where a re-target is aimed. `ChooseLeap`, which the
+  brief named as the model, is still answered in the list alone.
+- **The fight's lines on a phone's sheet** (ui-compose `table/Play.kt`'s `Leaf`). On a phone or a tablet in a fight the
+  sheet heads with the pick bar and whose turn it is, then every line told since the last answer (the scene's and the
+  system's, a lost attack's line among them), then the refusal and the actions. The lines keep at least two event
+  lines of room and scroll (`FIGHT_LINES`); the actions take the rest, laid out by the page's `StoryAndChoices` as the
+  desktop's panel is. The journal's story still holds every line.
+- Tests: dnd-view `RetargetAimsTest` (7); ui-compose `RetargetOnTheBoardTest` (5), `PlayFightHolderTest` (one more),
+  `FightSheetTest` (the scene's words now told on a phone, and three more).
 
 ## 7. Ownership and parallel work
 

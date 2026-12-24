@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.StartsAt
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.WARRIOR_TOKEN
+import com.yonatankarp.reroll.ui.fixtures.aRetargetOnTheRoad
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCamp
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkToASquare
@@ -95,6 +96,24 @@ class PlayFightHolderTest {
 
         // When
         holder.walk(theSquareByThePines())
+        table.advanceUntilIdle()
+        val actual = answers.asked.map { it.first }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `asked where a lost attack goes, the goblin warrior's square answers with the warrior alone`() {
+        // Given
+        val answers = WatchedAnswers()
+        val asking = aRetargetOnTheRoad()
+        val holder = aRunStandingAt(asking, answers = answers)
+        val atTheWarrior = requireNotNull(asking.fight?.board).spots.first { it.said.contains("Goblin Warrior") }
+        val expected = atTheWarrior.answers
+
+        // When
+        holder.walk(atTheWarrior)
         table.advanceUntilIdle()
         val actual = answers.asked.map { it.first }
 

@@ -338,9 +338,8 @@ private fun ColumnScope.Leaf(
     val told = if (closing != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
     // While a hero is made the step heads the page, its place shown along the bar.
     val making = page?.making
-    // A fight's sheet below the board heads with whose turn it is, as the phone's mock draws it, so its actions keep
-    // their room; the scene's title and every line told are read in the journal's story, the board's cues playing what
-    // happens.
+    // A fight's sheet below the board heads with whose turn it is, as the phone's mock draws it, with no scene title;
+    // the lines told since the last answer come under that head, above the actions, which keep their room.
     val onSheet = width != WidthClass.Desktop && page?.combat != null && making == null
     if (making != null || onSheet) Unit else when (width) {
         WidthClass.Phone -> Display(title ?: screen.adventure.title, phone, told)
@@ -393,6 +392,15 @@ private fun ColumnScope.Leaf(
                     Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.titleSmall)
                 }
             }
+            // The pick bar heads the actions, so Back is in view on a phone's lowered sheet; then whose turn it is, as the
+            // board stands while the cues play, though the choices are the answer's, the movement the square pointed at
+            // would spend showing on the bar as it is pointed at.
+            val head: @Composable () -> Unit = {
+                page.combat?.picking?.let { PickBar(it, page.choiceOf(it.back), it.cast?.let(page::choiceOf), onChoose) }
+                screen.acting?.let { TurnHead(it, screen.turnLeft, compact = width != WidthClass.Desktop, spending = tapped?.spends) }
+            }
+            // A stall, a level's picks and the ending have no head of a fight's actions.
+            val headed = page.closing == null && page.shop == null && page.levelUp == null
             val choices: @Composable () -> Unit = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
                     when (val closing = page.closing) {
@@ -410,11 +418,8 @@ private fun ColumnScope.Leaf(
                                     LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
                                 }
                                 else -> {
-                                    // The pick bar heads the actions, so Back is in view on a phone's lowered sheet.
-                                    page.combat?.picking?.let { PickBar(it, page.choiceOf(it.back), it.cast?.let(page::choiceOf), onChoose) }
-                                    // As the board stands while the cues play, though the choices are the answer's; the movement the square
-                                    // pointed at would spend shows on the bar as it is pointed at.
-                                    screen.acting?.let { TurnHead(it, screen.turnLeft, compact = width != WidthClass.Desktop, spending = tapped?.spends) }
+                                    // On a fight's sheet the head stands above the lines told, so it is drawn there instead.
+                                    if (!onSheet) head()
                                     // The key to the board's marks beside it on a desktop; a phone's sheet keeps its room for the actions.
                                     if (width == WidthClass.Desktop) page.combat?.board?.let { Legend(it, screen.acting?.name) }
                                     screen.prompt?.let { Prompt(it) }
@@ -430,9 +435,18 @@ private fun ColumnScope.Leaf(
                 }
             }
             if (onSheet) {
+                // Every line told since the last answer is read here too, as the desktop's panel reads it: a line no cue
+                // plays, such as an attack lost, is not left to the journal alone. The lines keep at least two of their
+                // own and scroll; the actions take the rest of the sheet's room.
                 Column(Modifier.weight(1f).fillMaxWidth().then(turning), verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
-                    refusal()
-                    choices()
+                    if (headed) head()
+                    StoryAndChoices(
+                        Modifier.weight(1f).fillMaxWidth(),
+                        MaterialTheme.typography.titleSmall.lineHeight * FIGHT_LINES,
+                        story = { if (page.lines.isNotEmpty()) StoryLines(page.lines, phone = true, Modifier.verticalScroll(rememberScrollState())) },
+                        refusal = refusal,
+                        choices = choices,
+                    )
                 }
             } else {
                 StoryAndChoices(
@@ -639,3 +653,6 @@ private fun SaveNote(said: String) {
         Text(said, style = MaterialTheme.typography.titleSmall)
     }
 }
+
+/** How many of the lines told stay in view on a fight's sheet above actions that need the rest of it. */
+private const val FIGHT_LINES = 2

@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.FightReads
@@ -64,13 +65,14 @@ internal class Fights(
         val aims = decision?.let(Aims::of).orEmpty()
         val targets = decision?.let(Aims::targets).orEmpty()
         val canStrike = targets.any { state.actors[it]?.side?.let { side -> side != Actor.Side.Party } == true }
+        val retargeting = decision?.resume is ChooseRetarget
         val labels by lazy {
             asked?.let { choices.of(it, state).flatMap { group -> group.choices }.associate { choice -> choice.option to choice.label } }.orEmpty()
         }
         val player = state.actors[ActorId.PLAYER]?.takeIf { fight.placement.positions[it.id] != null }
         val shown = fighters.map { actor ->
             val aimedAt = aims[actor.id].orEmpty()
-            val whyNot = decision?.let { whyNot(actor, aimedAt, canStrike, state) }
+            val whyNot = decision?.let { whyNot(actor, aimedAt, canStrike, retargeting, state) }
             val cover = player?.takeIf { it.id != actor.id }?.let { reads.coverAgainst(state, it, actor) } ?: Cover.None
             fighterOf(actor, fight, state, Aimed(aimedAt, whyNot, decision?.let { Spots.chosen(it.resume, actor.id) } ?: 0), cover)
         }
@@ -87,10 +89,12 @@ internal class Fights(
 
     /**
      * Why nothing can be aimed at [actor], a foe [aimedAt] by nothing: out of reach while the player [canStrike] at
-     * another foe, or else with no attack left this turn; none for a party member or a foe something is aimed at.
+     * another foe, out of the attack's own reach while a lost attack is [retargeting], as nobody moves before it goes,
+     * or else with no attack left this turn; none for a party member or a foe something is aimed at.
      */
-    private fun whyNot(actor: Actor, aimedAt: List<Option.Id>, canStrike: Boolean, state: DndState): String? = when {
+    private fun whyNot(actor: Actor, aimedAt: List<Option.Id>, canStrike: Boolean, retargeting: Boolean, state: DndState): String? = when {
         actor.side == Actor.Side.Party || aimedAt.isNotEmpty() -> null
+        canStrike && retargeting -> "${names.of(actor.id, state)} is out of the attack's reach."
         canStrike -> "${names.of(actor.id, state)} is out of reach. Move closer first."
         else -> "You have no attack left this turn."
     }

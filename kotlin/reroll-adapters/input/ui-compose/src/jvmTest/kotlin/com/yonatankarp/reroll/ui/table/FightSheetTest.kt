@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performTouchInput
 import com.yonatankarp.reroll.ui.board.BOARD
 import com.yonatankarp.reroll.ui.board.fitted
 import com.yonatankarp.reroll.ui.board.middleOf
+import com.yonatankarp.reroll.ui.fixtures.THE_ATTACK_IS_LOST
 import com.yonatankarp.reroll.ui.fixtures.THE_FIGHT_READS
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
@@ -22,10 +23,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The wizard Corin Vale's turn once ten feet are walked, on a phone: the sheet let down below the board heads with whose
-// turn it is, and keeps its room for the actions, the scene's words left to the journal's story.
+// turn it is, then tells what was told since the last answer, as the story column of a desktop does, and keeps its room
+// for the actions.
 @OptIn(ExperimentalTestApi::class)
 class FightSheetTest {
     private val theWalkedTurn = theOldRoadOn(Page.of(aWalkInTheFight("combat-walked")))
+    private val theTurnWithALostAttack = theOldRoadOn(Page.of(aWalkInTheFight("combat-walked", told = listOf(THE_ATTACK_IS_LOST))))
 
     @Test
     fun `on a phone the lowered sheet shows the first two actions whole above the pinned end your turn`() = onAPhone {
@@ -46,10 +49,10 @@ class FightSheetTest {
     }
 
     @Test
-    fun `on a phone the lowered sheet in a fight leaves out the scene's words`() = onAPhone {
+    fun `on a phone the lowered sheet in a fight tells the scene's words`() = onAPhone {
         // Given
         setContent { aPlay(theWalkedTurn, WidthClass.Phone) }
-        val expected = 0
+        val expected = 1
 
         // When
         val actual = onAllNodesWithText(THE_FIGHT_READS, substring = true).fetchSemanticsNodes().size
@@ -114,6 +117,54 @@ class FightSheetTest {
         val back = onNodeWithText(BACK).fetchSemanticsNode().boundsInRoot
         val head = onNodeWithText(CORIN_VALES_TURN).fetchSemanticsNode().boundsInRoot
         val actual = back.bottom <= head.top
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone the lowered sheet in a fight tells a lost attack's line, not only the journal`() = onAPhone {
+        // Given
+        setContent { aPlay(theTurnWithALostAttack, WidthClass.Phone) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodesWithText(THE_ATTACK_IS_LOST).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone the lines told stand under whose turn it is and above the actions`() = onAPhone {
+        // Given
+        setContent { aPlay(theTurnWithALostAttack, WidthClass.Phone) }
+        val firstAction = theTurnWithALostAttack.listed.flatMap { it.choices }.first().label
+        val expected = true
+
+        // When
+        val head = onNodeWithText(CORIN_VALES_TURN).fetchSemanticsNode().boundsInRoot
+        val line = onNodeWithText(THE_ATTACK_IS_LOST).fetchSemanticsNode().boundsInRoot
+        val action = onAllNodesWithText(firstAction).onFirst().fetchSemanticsNode().boundsInRoot
+        val actual = head.bottom <= line.top && line.bottom <= action.top
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone with a lost attack told the lowered sheet still shows the first two actions whole above end your turn`() = onAPhone {
+        // Given
+        setContent { aPlay(theTurnWithALostAttack, WidthClass.Phone) }
+        val firstTwo = theTurnWithALostAttack.listed.flatMap { it.choices }.take(2).map { it.label }
+        val expected = listOf(true, true)
+
+        // When
+        val endTurnTop = onNodeWithText(END_YOUR_TURN).fetchSemanticsNode().boundsInRoot.top
+        val actual = firstTwo.map { label ->
+            val row = onAllNodesWithText(label).onFirst().fetchSemanticsNode()
+            row.boundsInRoot.height == row.size.height.toFloat() && row.boundsInRoot.bottom <= endTurnTop
+        }
 
         // Then
         assertEquals(expected, actual)
