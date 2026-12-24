@@ -954,6 +954,15 @@ carry their line); the review's own left two more alive, killed since (see the r
 `parse` loads them by default, and the Kotlin parsers read the same: species 77, their traits 299, backgrounds 79, feats
 259 and the features they grant 259, all 973 identical as values and as the YAML their drafts print.
 
+**Deliberate difference: a feat's ability increase keeps its listed subset (#384).** The oracle reads the increase only
+up to "by 1" and, finding no ability named there, writes all six, so an increase offering a few abilities listed after
+"by 1" played as any of them, stronger than printed. `abilityIncreaseOf` reads the rest of that sentence too and keeps
+the abilities it names; all six only where it offers one "of your choice", "any one" ability score, or one "in which you
+lack saving throw proficiency". A sentence naming no ability and offering none of those writes no `abilityIncrease` and
+is noted on the draft ("ability score increase names no ability it can be read as"), never all six. A subset is written
+as srd52's feats write one, the abilities' keys in order (`[int, wis, cha]`). The fixture page's feats read as before.
+Tested on invented feats (`FeatAbilityIncreaseTest`).
+
 ## Slice 17: classes, subclasses and features
 
 In `reroll-tools/importer-dnd`, a page's classes (`parseClassesFromHtml`, `Classes.kt`), each a chapter found by its core
