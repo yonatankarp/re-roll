@@ -324,6 +324,11 @@ classDiagram
         +actor: ActorId
         +source: ActiveEffect.Source
     }
+    class `DndEvent.ConditionPending` {
+        <<data>>
+        +actor: ActorId
+        +pending: PendingCondition
+    }
     class `DndEvent.ConditionRemoved` {
         <<data>>
         +actor: ActorId
@@ -670,6 +675,7 @@ classDiagram
         +fightsOnlyCharactersAndMonsters: Boolean
         +gold: Coins
         +ordersEveryoneInItsFight: Boolean
+        +pending: List#lt;PendingCondition#gt;
         +plansOnlyItsMonsters: Boolean
         +revealed: Map#lt;Picture.Id, Set#lt;Square#gt;#gt;
         +shopBought: Map#lt;Merchant, List#lt;ContentId#gt;#gt;
@@ -839,6 +845,14 @@ classDiagram
         +resists: DamageType?
         +rolls: RollBonus?
     }
+    class `PendingCondition` {
+        <<data>>
+        +actor: ActorId
+        +condition: Condition
+        +of: Monster.Id?
+        +repeats: ActiveEffect.RepeatedSave?
+        +rounds: Int?
+    }
     `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.Hours`
     `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.UntilCured`
     `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Entry`
@@ -871,6 +885,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.CharacterAdvanced`
     `DndEvent.ToActor` <|.. `DndEvent.CharacterChosen`
     `DndEvent.ToActor` <|.. `DndEvent.ConcentrationStarted`
+    `DndEvent.ToActor` <|.. `DndEvent.ConditionPending`
     `DndEvent.ToActor` <|.. `DndEvent.ConditionRemoved`
     `DndEvent.ToActor` <|.. `DndEvent.Damaged`
     `DndEvent.ToActor` <|.. `DndEvent.DeathSaveRolled`
@@ -981,6 +996,7 @@ classDiagram
     `DndEvent.CombatStarted` --> `Actor` : monsters
     `DndEvent.CombatStarted` --> `FightPlan` : plan
     `DndEvent.ConcentrationStarted` ..> `ActiveEffect` : source
+    `DndEvent.ConditionPending` --> `PendingCondition` : pending
     `DndEvent.Damaged` --> `Actor.DeathSaves` : deathSaves
     `DndEvent.DiseaseCaught` --> `Actor.Infection` : infection
     `DndEvent.DiseaseChanged` --> `Actor.Infection` : infection
@@ -1004,6 +1020,7 @@ classDiagram
     `DndState` --> `Actor.Side` : surprise
     `DndState` --> `Actor` : actors
     `DndState` --> `Combat` : combat
+    `DndState` --> `PendingCondition` : pending
     `FightPlan` *-- `FightPlan.Arrival` : arrivals
     `FightPlan` *-- `FightPlan.Breaks` : breaks
     `FightPlan` *-- `FightPlan.Ending` : endings
@@ -1034,4 +1051,5 @@ classDiagram
     `Modifier.SpellSaveDcBonusFor` --> `ModifierSummary` : summary
     `Modifier.Vexed` --> `ModifierSummary` : summary
     `Modifier` --> `ModifierSummary` : summary
+    `PendingCondition` --> `ActiveEffect.RepeatedSave` : repeats
 ```
