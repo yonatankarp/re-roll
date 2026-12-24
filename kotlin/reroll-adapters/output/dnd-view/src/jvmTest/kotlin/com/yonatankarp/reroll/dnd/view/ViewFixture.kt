@@ -41,8 +41,8 @@ fun anEffect(source: String, what: ActiveEffect.What) =
 
 /**
  * [this] run with the player at [hp] Hit Points, with Death Saving Throws of [successes] and [failures], [exhaustion]
- * levels, the [effects] on it, the spell it is [concentratingOn], its [build], the [pregen] it was chosen as and whether
- * it has [heroicInspiration], and otherwise as it was.
+ * levels, the [effects] on it, the spell it is [concentratingOn], its [build], the [pregen] it was chosen as, whether
+ * it has [heroicInspiration] and what it carries ([inventory]), and otherwise as it was.
  */
 fun DndState.withHollis(
     hp: Int = player.hp,
@@ -54,11 +54,12 @@ fun DndState.withHollis(
     build: CharacterBuild? = player.build,
     heroicInspiration: Boolean = player.heroicInspiration,
     pregen: Pregen.Id? = player.pregen,
+    inventory: Actor.Inventory = player.inventory,
 ): DndState {
     val hollis = player
     val changed = Actor(
         hollis.id, hollis.side, hp, hollis.tempHp, Actor.DeathSaves(successes, failures), effects,
-        Actor.Exhaustion.of(exhaustion), hollis.budget, hollis.usedThisTurn, hollis.spent, hollis.inventory,
+        Actor.Exhaustion.of(exhaustion), hollis.budget, hollis.usedThisTurn, hollis.spent, inventory,
         build, heroicInspiration, hollis.monster, concentratingOn?.let(ActiveEffect.Source::of), pregen,
     )
     return DndState(actors.values.map { if (it.id == ActorId.PLAYER) changed else it }, gold, difficulty, combat)

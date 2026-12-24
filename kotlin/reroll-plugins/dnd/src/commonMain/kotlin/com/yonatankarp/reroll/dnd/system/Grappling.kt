@@ -85,11 +85,14 @@ internal fun DndState.grappledOnAHit(
     return (letGo + DndEvent.EffectAdded(target, effect) + tied).map { Occurrence.Own(it) }
 }
 
-/** [this] creature's DC for a Grapple or a Shove: 8, its Strength modifier and its proficiency bonus. */
+/**
+ * [this] creature's DC for a Grapple or a Shove: 8, its Strength modifier (a character's Dexterity's when greater under
+ * Martial Arts) and its proficiency bonus.
+ */
 internal fun Actor.unarmedDc(rulebook: Rulebook): Dc {
     val build = build
     val (strength, proficiency) = if (build != null) {
-        build.abilities[Ability.Strength].modifier to build.proficiency
+        build.abilities[unarmedAbility(rulebook) ?: Ability.Strength].modifier to build.proficiency
     } else {
         statBlock(rulebook).stats().let { it.abilities[Ability.Strength].modifier to it.proficiency }
     }
