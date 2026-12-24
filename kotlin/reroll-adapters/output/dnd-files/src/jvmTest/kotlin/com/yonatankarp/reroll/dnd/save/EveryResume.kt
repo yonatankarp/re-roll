@@ -50,6 +50,7 @@ import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.Picking
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.system.SRD_FIGHTER
@@ -257,7 +258,8 @@ val EVERY_RESUME: List<DndResume> =
         MissedAttack(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6)) +
         MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN, kept = D20Face.of(14), added = 3) +
         SMASHING +
-        ChooseRetarget(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), FIRST_LEVEL, DamageType.Fire, true, listOf(THE_GOBLIN, THE_ROGUE))
+        ChooseRetarget(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), FIRST_LEVEL, DamageType.Fire, true, listOf(THE_GOBLIN, THE_ROGUE)) +
+        ReactionOffer(PLAYER, A_HIT_OFFERED, listOf(SHIELD_CAST))
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

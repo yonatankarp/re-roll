@@ -1358,7 +1358,8 @@
     targeting:
       area:
         shape: cube
-        radius: 40
+        # shortcut: up to ten joined 10-ft cubes (40 squares) play as one 30-ft cube (36 squares), never more; upgrade when areas of joined cubes play.
+        radius: 30
       range: 150
       side: enemy
     resolution:
@@ -2821,6 +2822,7 @@
         dead: true,
         diedWithin: 0,
         diedWithinRounds: 10,
+        notDiedOf: [oldAge],
       }
     resolution:
       {
@@ -5523,7 +5525,6 @@
             - deafened
             - paralyzed
             - poisoned
-          disease: true
 - id: srd52:spell/locate-creature
   name: Locate Creature
   level: 4
@@ -10149,7 +10150,7 @@
     costGp: 50
     consumedGp: 50
   duration:
-    until: yourNextTurnStart
+    until: yourNextTurnEnd
   text: As you cast the spell, you draw a 5-foot-radius circle on the ground
     inscribed with sigils that link your location to a permanent teleportation
     circle of your choice whose sigil sequence you know and that is on the same
@@ -14303,7 +14304,8 @@
   text: You touch a willing creature. Until the spell ends, the target’s skin
     assumes a bark-like appearance, and the target has an Armor Class of 17 if
     its AC is lower than that.
-  automation: full
+  # shortcut: the AC formula would set AC 17 even over a higher AC (no "at least" can be written), so it is told; play it when an AC floor reads.
+  automation: partial
   activation:
     cost: [bonusAction, slot]
     targeting: { creatures: 1, range: touch, side: ally }

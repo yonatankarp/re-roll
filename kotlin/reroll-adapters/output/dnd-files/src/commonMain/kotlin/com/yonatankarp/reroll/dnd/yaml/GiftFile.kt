@@ -30,6 +30,9 @@ internal sealed interface Gift {
     class Marks(val mark: Automatic.Mark) : Gift
 
     class Favors(val favor: Automatic.Favor) : Gift
+
+    /** Hit Points a dead creature returns to life with, as Revivify's 1. */
+    class Revives(val hp: Int) : Gift
 }
 
 /**
@@ -87,6 +90,7 @@ internal fun giftOf(parts: List<Part>): Gift? {
         parts.isNotEmpty() && heldRolls.size == parts.size -> Gift.Bonuses(heldRolls)
         one is Part.Heal -> Gift.Heals(one.dice)
         one is Part.Cure -> Gift.Cures(Automatic.Cure(one.conditions))
+        one is Part.FlatHeal -> Gift.Revives(one.points)
         one is Part.Lasting -> markOf(one.modifier, one.lasts)?.let(Gift::Marks) ?: wardOf(one.modifier, one.lasts)?.let(Gift::Wards)
         else -> toughnessOf(parts)?.let(Gift::Toughens)
     }

@@ -49,7 +49,8 @@ fun theOldRoadOn(page: Page, picture: ImageBitmap? = OLD_ROAD_PAINTING, open: Pl
 
 /**
  * The game screen drawing [screen] at [width] in the book's look, under the bar the frame gives it, with the Menu or
- * More over it as [screen] has them open and on a phone the bar at its foot, each of the player's acts sent where given.
+ * More over it as [screen] has them open and on a phone the bar at its foot, each of the player's acts sent where given,
+ * and what a sheet offers of paper drawn by [paper].
  */
 @Composable
 fun aPlay(
@@ -83,6 +84,7 @@ fun aPlay(
     onBeginCue: (Int) -> Unit = {},
     onMap: () -> Unit = {},
     still: Boolean = false,
+    paper: @Composable (Sheet) -> Unit = {},
 ) = BookTheme(still = still) {
     val intents = SentUp(
         onChoose = onChoose, onEndHere = onEndHere, onPlayAgain = onPlayAgain, onParty = onParty, onClose = onClose,
@@ -94,7 +96,7 @@ fun aPlay(
     )
     val bar = screen.bar(intents, onLeave = onLeave)
     Bars(Modifier.paper(), width, bar, menuOpen = false, onMenu = {}, keys = { false }, menu = { MenuItems(bar, TextSize.Regular, {}, SoundSettings(), {}) }) {
-        Play(screen, width, intents, onMenu, onLeave)
+        Play(screen, width, intents, onMenu, onLeave, paper)
     }
 }
 

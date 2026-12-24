@@ -8,8 +8,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
  * The first attack offered at an object a foe still standing gives up over ([objectives]), when [actor] is offered
- * nothing aimed at a foe still standing or at a party member down ([needs]), and no burst of the object would catch
- * [actor] itself or a party member down; null otherwise.
+ * nothing aimed at a foe still standing or at a party member down, dying or dead ([needs]), and no burst of the object
+ * would catch [actor] itself or a party member dying; null otherwise.
  */
 // shortcut: the first offered, not the attack that would do most; a party member never walks to an object to attack it.
 internal fun DndState.objectiveSmash(actor: Actor, choices: List<TurnChoice>): TurnChoice? {
@@ -20,15 +20,16 @@ internal fun DndState.objectiveSmash(actor: Actor, choices: List<TurnChoice>): T
     return choices.firstOrNull { it is TurnChoice.Smash && it.thing in objectives }
 }
 
-/** Whether [caught] is one [actor] keeps out of a burst: itself, or a party member down and not dead. */
+/** Whether [caught] is one [actor] keeps out of a burst: itself, or a party member dying. */
 private fun spared(actor: Actor, caught: Actor): Boolean =
     caught.id == actor.id || (caught.side == Actor.Side.Party && caught.isDown && !caught.isDead)
 
 /**
- * Whether [choice] is aimed at a creature that needs [actor] more than an object does: a foe still standing or a party
- * member down. A choice aimed at creatures chosen later or at an area counts as aimed at foes; one aimed at no creature,
- * or at [actor] alone (a potion, drunk only by whoever has the turn), does not, nor Study, which learns of a foe and
- * does nothing to it, offered at any foe in sight.
+ * Whether [choice] is aimed at a creature that needs [actor] more than an object does: a foe still standing, or a party
+ * member down, dying or dead (a dead one is offered nothing but a spell that revives it, `revivable`). A choice aimed
+ * at creatures chosen later or at an area counts as aimed at foes; one aimed at no creature, or at [actor] alone (a
+ * potion, drunk only by whoever has the turn), does not, nor Study, which learns of a foe and does nothing to it,
+ * offered at any foe in sight.
  */
 // shortcut: a spell or feature aimed later or at an area is taken as aimed at foes, whatever it does (weaker: the
 // object waits).
@@ -60,8 +61,11 @@ private fun DndState.aimed(actor: Actor, aim: TurnChoice.Cast.Aim): Boolean = wh
     is TurnChoice.Cast.Aim.Choose, TurnChoice.Cast.Aim.LowestHitPoints, TurnChoice.Cast.Aim.Area -> true
 }
 
-/** Whether [id] is a foe of [actor] still standing, or a party member down and not dead. */
+/**
+ * Whether [id] is a foe of [actor] still standing, or a party member down: dying, or dead and so offered a choice only as
+ * it may be revived.
+ */
 private fun DndState.needed(actor: Actor, id: ActorId): Boolean {
     val creature = actors[id] ?: return false
-    return if (creature.side == actor.side) creature.isDown && !creature.isDead else !creature.isDown && !creature.isDead
+    return if (creature.side == actor.side) creature.isDown else !creature.isDown && !creature.isDead
 }

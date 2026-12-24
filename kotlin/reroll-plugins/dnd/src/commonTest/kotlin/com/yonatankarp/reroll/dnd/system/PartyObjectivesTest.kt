@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.character.LIFE_DOMAIN
+import com.yonatankarp.reroll.dnd.character.Subclass
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.clericPregen
 import com.yonatankarp.reroll.dnd.check.Dc
@@ -12,6 +14,9 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
+import com.yonatankarp.reroll.dnd.spellcasting.SACRED_FLAME
+import com.yonatankarp.reroll.dnd.spellcasting.SHOCKING_GRASP
+import com.yonatankarp.reroll.dnd.spellcasting.THUNDERWAVE
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
@@ -37,15 +42,33 @@ private fun aFightBeside(vararg goblins: Pair<Actor, Square>, plan: FightPlan = 
 )
 
 /**
- * A cleric companion with its mace on 5,5 beside the crate, knowing its cantrips and the [levelled] spells, the goblin
- * on [goblinAt], and each of [others] on its square.
+ * A cleric companion of [level] of [domain] with its mace on 5,5 beside the crate, knowing the [cantrips] (Sacred Flame)
+ * and the [levelled] spells, having spent [spent], the goblin on [goblinAt], and each of [others] on its square.
  */
-private fun aClericBesideTheCrate(goblinAt: Square, vararg others: Pair<Actor, Square>, levelled: List<Spell> = emptyList()) =
-    anArenaWith(
-        listOf(Combat.Thing(aCrate(Square(5, 4)), 10)),
-        aCompanion(pregen = SRD_CLERIC, build = clericPregen(1, levelled = levelled).built(), carrying = items("mace")) to Square(5, 5),
-        aGoblin(THE_GOBLIN) to goblinAt, *others, thePlayer(SRD_FIGHTER) to Square(20, 20), plan = OVER_THE_CRATE,
-    )
+private fun aClericBesideTheCrate(
+    goblinAt: Square,
+    vararg others: Pair<Actor, Square>,
+    levelled: List<Spell> = emptyList(),
+    level: Int = 1,
+    cantrips: List<Spell> = listOf(SACRED_FLAME),
+    domain: Subclass? = null,
+    spent: Actor.Spent = Actor.Spent.Nothing,
+) = anArenaWith(
+    listOf(Combat.Thing(aCrate(Square(5, 4)), 10)),
+    aCompanion(
+        pregen = SRD_CLERIC,
+        build = clericPregen(level, levelled = levelled, cantrips = cantrips, domain = domain).built(),
+        carrying = items("mace"),
+        spent = spent,
+    ) to Square(5, 5),
+    aGoblin(THE_GOBLIN) to goblinAt, *others, thePlayer(SRD_FIGHTER) to Square(20, 20), plan = OVER_THE_CRATE,
+)
+
+/** This fight in its second round, [fallen] having died in the first. */
+private fun DndState.withDiedLastRound(fallen: ActorId): DndState {
+    val fight = checkNotNull(combat).at(0, 1).deathOf(fallen, true).at(0, 2)
+    return DndState(actors.values.toList(), gold, difficulty, fight)
+}
 
 /** A burst of [radius] feet, a Dexterity save against 2d6 lightning. */
 private fun aBolt(radius: Int) = MapObject.Burst(radius, Ability.Dexterity, Dc.of(15), DiceExpression(2, Die.D6), DamageType.Lightning, half = true)
@@ -297,6 +320,76 @@ class PartyObjectivesTest {
 
         // When
         val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cleric companion offered divine spark at the goblin out of its touch does not attack the crate`() {
+        // Given
+        val fight = aClericBesideTheCrate(Square(9, 5), level = 2, cantrips = listOf(SHOCKING_GRASP))
+        val expected = MOVE_ANSWER
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cleric companion revives a friend dead since last round rather than attack the crate`() {
+        // Given
+        val fallen = ActorId("fallen")
+        val fight = aClericBesideTheCrate(Square(25, 25), anAlly(fallen, hp = 0, failures = 3) to Square(4, 5), levelled = listOf(REVIVIFY), level = 5)
+            .withDiedLastRound(fallen)
+        val expected = Option.Id("$REVIVIFY_KEY|fallen")
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a life cleric companion with its slots spent offered preserve life for a hurt friend goes after the goblin, not the crate`() {
+        // Given
+        val fight = aClericBesideTheCrate(
+            Square(25, 25), aCompanion(ActorId("hurt"), hp = 3) to Square(4, 5), level = 3, domain = LIFE_DOMAIN, spent = slotsSpent(1 to 4, 2 to 2),
+        )
+        val expected = MOVE_ANSWER
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cleric companion offered thunderwave aimed where it chooses does not attack the crate`() {
+        // Given
+        val fight = aClericBesideTheCrate(Square(8, 5), levelled = listOf(THUNDERWAVE), cantrips = emptyList())
+        val expected = MOVE_ANSWER
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion offered to help attack the goblin does not attack the crate`() {
+        // Given
+        val fight = aFightBeside(aGoblin(THE_GOBLIN) to Square(6, 5))
+        val offered = listOf(TurnChoice.HelpAttack(THE_GOBLIN), TurnChoice.Smash(WITH_THE_LONGSWORD, THE_CRATE))
+        val expected: TurnChoice? = null
+
+        // When
+        val actual = fight.objectiveSmash(fight.actors.getValue(ALLY), offered)
 
         // Then
         assertEquals(expected, actual)
