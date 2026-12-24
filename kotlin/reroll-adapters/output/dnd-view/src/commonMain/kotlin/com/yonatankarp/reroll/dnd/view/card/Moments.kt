@@ -49,13 +49,13 @@ internal class Moments(private val rulebook: Rulebook, private val names: Names)
         val choice = ((pending as? Pending.OfSystem)?.decision?.resume as? LevelChoice) ?: return null
         val player = state.actors[choice.actor] ?: return null
         val build = player.build ?: return null
-        val done = state.actors.values.filter { it.id != choice.actor && (it.build?.level?.value ?: 0) > build.level.value }
+        // The party goes up together, so a companion one level above the player has taken the level the player is picking for.
+        val done = state.actors.values.filter { it.id != choice.actor && it.build?.level?.value == build.level.value + 1 }
             .mapNotNull { actor -> levelled(actor, state)?.let { actor.id to it.copy(step = Card.Member.Step.Done) } }
         val characterClass = build.levels.last().characterClass
-        val level = (build.classLevels[characterClass.id]?.value ?: 0) + 1
         val name = names.of(choice.actor, state)
         val note = listOfNotNull(names.nameOf(characterClass.id.content), "choosing ${choosing(choice.choice)}").joinToString(" · ")
-        val chooser = Card.Member(name, "$name reaches level $level", null, null, note, classPicture(characterClass.id.content.name), Card.Member.Step.Choosing)
+        val chooser = Card.Member(name, "$name reaches level ${choice.level.value}", null, null, note, classPicture(characterClass.id.content.name), Card.Member.Step.Choosing)
         return Card.of("Level up!", null, null, (done + (choice.actor to chooser)).playerFirst(), fanfare = choice.answered.isEmpty())
     }
 

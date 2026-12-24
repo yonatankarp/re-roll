@@ -6,6 +6,8 @@ import com.yonatankarp.reroll.dnd.character.CHAMPION
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pick
+import com.yonatankarp.reroll.dnd.character.built
+import com.yonatankarp.reroll.dnd.character.fighterPregen
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -18,6 +20,7 @@ import com.yonatankarp.reroll.dnd.system.fighter
 import com.yonatankarp.reroll.dnd.system.player
 import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
+import com.yonatankarp.reroll.dnd.view.withHollis
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -107,6 +110,23 @@ class PickMomentsTest {
 
         // When
         val actual = THE_VIEW.moment(told, after)?.members?.map { it.heading to it.step }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion still at the player's level, who has not gone up with the party, is not done`() {
+        // Given: Hollis and the companion both at level 2, Hollis asked a pick for level 3, the companion left behind
+        val companion = DndEvent.CharacterAdvanced(ALLY, CharacterBuild.LevelEntry(FIGHTER, emptyList()), 20)
+        val hollis = HOLLIS_CHOSEN.withHollis(hp = 20, build = fighterPregen(2).built()).player
+        val picking = DndState(listOf(hollis, fighter(ALLY))).apply(companion)
+        val choice = LevelChoice(ActorId.PLAYER, emptyList(), Level.of(3), CharacterClass.Choice.Subclass, listOf(Pick.Subclass(CHAMPION)))
+        val asked = Pending.OfSystem<DndFrame, DndResume>(Decision(choice.key, ActorId.PLAYER, choice.prompt, choice.options, choice))
+        val expected = listOf("Hollis Brand reaches level 3" to Card.Member.Step.Choosing)
+
+        // When
+        val actual = THE_VIEW.card(asked, picking)?.members?.map { it.heading to it.step }
 
         // Then
         assertEquals(expected, actual)
