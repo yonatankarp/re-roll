@@ -36,7 +36,10 @@ internal fun Fields.grid(): GridSize = GridSize(whole("width"), whole("height"))
 // shortcut: a saved grid holds at most the largest battlemap's squares (60 by 60), so a damaged save can't hold one too
 // large to reckon sight and cover over; a fight set out with no map is at most 14 squares across and reaches that only
 // past about 1,500 monsters. Raise it when a map or an encounter is larger.
-private const val MOST_SQUARES = 60 * 60
+/** The squares along a side of the largest battlemap. */
+internal const val LARGEST_MAP_SIDE = 60
+
+private const val MOST_SQUARES = LARGEST_MAP_SIDE * LARGEST_MAP_SIDE
 
 internal val Placement.stored: Stored.Record
     get() = fieldsOf(
@@ -62,6 +65,9 @@ internal val Terrain.stored: Stored.Record
         "dark" to squares(dark),
         // Written only under the sky in daylight, so a save of ground fought on otherwise reads as it always did.
         "sunlight" to true.stored.takeIf { sunlit },
+        // Written only where the map has water, so a save of dry ground reads as it always did.
+        "shallow" to squares(shallow).takeIf { shallow.isNotEmpty() },
+        "deep" to squares(deep).takeIf { deep.isNotEmpty() },
     )
 
 internal fun Fields.terrain(): Terrain = Terrain(
@@ -73,6 +79,8 @@ internal fun Fields.terrain(): Terrain = Terrain(
     squares("dim").toSet(),
     squares("dark").toSet(),
     truthOrNull("sunlight") ?: false,
+    listOrNull("shallow", Item.record { it.square() }).orEmpty().toSet(),
+    listOrNull("deep", Item.record { it.square() }).orEmpty().toSet(),
 )
 
 /** An object on a fight's map as it began the fight: what it is, with no Hit Points lost. */

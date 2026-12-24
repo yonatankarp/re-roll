@@ -2,7 +2,9 @@ package com.yonatankarp.reroll.dnd.sight
 
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.creature.Senses
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.grid.ground.Light
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -58,9 +60,40 @@ internal fun Actor.frightenedInSight(state: DndState): Boolean = effects.any { e
     positions[source.id] != null && !source.isDead && state.coverAgainst(this, source) != Cover.Total
 }
 
-/** The light on [square]: Bright Light out of a fight, and on no square at all. */
-internal fun DndState.lightAt(square: Square?): Light =
-    if (square == null) Light.Bright else combat?.terrain?.light(square) ?: Light.Bright
+/**
+ * The light on [square]: Bright Light out of a fight, and on no square at all. In a fight, the ground's, brightened by
+ * each spell's light that falls on it, Bright within its bright feet and at least Dim past them; and Darkness, whatever
+ * shines there, where a spell's magical Darkness falls ([magicallyDark]).
+ */
+fun DndState.lightAt(square: Square?): Light {
+    val terrain = combat?.terrain
+    if (square == null || terrain == null) return Light.Bright
+    val shed = shed
+    if (shed.any { it.lit.glow is Glow.Darkness && it.fallsOn(square, terrain) }) return Light.Dark
+    return shed.fold(terrain.light(square)) { light, shed ->
+        when (val glow = shed.lit.glow) {
+            is Glow.Shining -> when {
+                !shed.fallsOn(square, terrain) -> light
+                glow.bright > 0 && shed.from.feetTo(square) <= glow.bright -> Light.Bright
+                light == Light.Dark -> Light.Dim
+                else -> light
+            }
+            is Glow.Darkness -> light
+        }
+    }
+}
+
+/**
+ * The light [senses] standing on [from] see [at] in from [feet] away, or null when they don't see it: in a spell's
+ * magical Darkness only by Blindsight or Truesight, as Darkvision doesn't see through it, and from inside one the same.
+ */
+internal fun DndState.seenAs(senses: Senses, feet: Int, at: Square?, from: Square?): Light? {
+    val light = lightAt(at)
+    // shortcut: a creature standing in a spell's Darkness sees nothing out of it, however lit, but by Blindsight or
+    // Truesight (weaker: it is as blind as one looking into it); upgrade when sight out of a darkness is ruled on.
+    val darkened = (light == Light.Dark && magicallyDark(at)) || magicallyDark(from)
+    return if (darkened) senses.seenInMagicalDarkness(feet) else senses.seenAs(feet, light)
+}
 
 /** Where it stands in this fight: null out of one, or with no square. */
 internal fun DndState.squareOf(actor: Actor): Square? = combat?.placement?.positions?.get(actor.id)
@@ -73,7 +106,7 @@ private fun feet(from: Square?, to: Square?): Int = if (from == null || to == nu
  * Light, and in Darkness only by a sense that reaches it. Being Blinded is asked apart ([blindedTo]).
  */
 internal fun DndState.sees(viewer: Actor, at: Square?, senses: SensesOf, from: Square? = squareOf(viewer)): Boolean =
-    senses.sensesOf(viewer).sees(feet(from, at), lightAt(at))
+    seenAs(senses.sensesOf(viewer), feet(from, at), at, from) != null
 
 /** Whether [viewer] is Blinded and its Blindsight, if any, doesn't reach [target]. */
 internal fun DndState.blindedTo(viewer: Actor, target: Actor, senses: SensesOf): Boolean =

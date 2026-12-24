@@ -6,20 +6,38 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.ground.LongJump
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
 
 /**
- * The feet this creature can still move this turn: the speed it walks at, and that again for each Dash it took, less
- * what it has moved, none while it is held in place or has no square.
+ * The feet this creature can still move this turn: the most of what it can still walk and swim.
  */
-internal fun Actor.feetLeft(state: DndState, rulebook: Rulebook): Int {
-    val combat = state.combat ?: return 0
-    if (isHeldInPlace || combat.placement.positions[id] == null) return 0
-    val speed = walkSpeed(rulebook)
-    return maxOf(0, speed + took(Tactic.Dash) * speed - combat.moved(id))
+internal fun Actor.feetLeft(state: DndState, rulebook: Rulebook): Int = strideLeft(state, rulebook).most
+
+/**
+ * What this creature can still move this turn by each speed: the speed, and that again for each Dash it took, less
+ * what it has moved by any, none while it is held in place or has no square.
+ */
+internal fun Actor.strideLeft(state: DndState, rulebook: Rulebook): Stride {
+    val combat = state.combat ?: return Stride(0, null)
+    if (isHeldInPlace || combat.placement.positions[id] == null) return Stride(0, null)
+    fun left(speed: Int) = maxOf(0, speed + took(Tactic.Dash) * speed - combat.moved(id))
+    return Stride(left(walkSpeed(rulebook)), swimSpeed(rulebook)?.let(::left))
+}
+
+/** Its speeds now, each in full: walking, and swimming where it has a Swim Speed. */
+internal fun Actor.fullStride(rulebook: Rulebook): Stride = Stride(walkSpeed(rulebook), swimSpeed(rulebook))
+
+/** The feet a move may take by walking and, with a Swim Speed, by swimming (null without one). */
+internal data class Stride(val walk: Int, val swim: Int?) {
+    /** The farther of the two. */
+    val most: Int get() = maxOf(walk, swim ?: 0)
+
+    /** Each of the two, halved. */
+    fun half(): Stride = Stride(walk / 2, swim?.let { it / 2 })
 }
 
 /**
@@ -28,13 +46,14 @@ internal fun Actor.feetLeft(state: DndState, rulebook: Rulebook): Int {
  * Incapacitated one, though a foe's square is difficult terrain, and so is the ground a spell roughened ([ground]), and
  * it can Long Jump over difficult terrain. With a Climb Speed it also climbs, crossing the map's difficult terrain and
  * the roughened ground at no extra cost, and each square is reached the
- * cheaper way, walking where both cost the same. Prone, it crawls at double the cost. Frightened, it won't end a move
+ * cheaper way, walking where both cost the same. In deep water it swims, by its Swim Speed where it has one and at an
+ * extra cost where it has none. Prone, it crawls at double the cost. Frightened, it won't end a move
  * nearer what frightens it.
  *
  * Grappling, it drags those it holds wherever it ends more than 5 feet from any of them, at double the cost (triple
  * while Prone), and walks farther, or where they have no room, only by letting go.
  */
-internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Int = feetLeft(state, rulebook)): List<Walk> {
+internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stride = strideLeft(state, rulebook)): List<Walk> {
     val combat = state.combat ?: return emptyList()
     val from = combat.placement.positions[id] ?: return emptyList()
     val others = state.actors.values.filter { it.id != id && !it.isDead }
@@ -50,10 +69,11 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Int 
     val climbs = build?.passives.orEmpty().contains(Passive.ClimbSpeed)
     val climbing = if (climbs) combat.terrain.withDifficultOnly(costly) else null
     fun search(cost: Int): List<Terrain.Reach> {
-        val feet = left / cost / SQUARE * SQUARE
-        if (feet <= 0) return emptyList()
-        val walked = ground.reachable(from, feet, blocked, occupied, squeeze = false, jump = jump)
-        val climbed = climbing?.reachable(from, feet, blocked, occupied, squeeze = false, jump = jump).orEmpty()
+        val feet = left.walk / cost / SQUARE * SQUARE
+        val swim = left.swim?.let { it / cost / SQUARE * SQUARE }
+        if (feet <= 0 && (swim ?: 0) <= 0) return emptyList()
+        val walked = ground.reachable(from, feet, blocked, occupied, squeeze = false, jump = jump, swim = swim)
+        val climbed = climbing?.reachable(from, feet, blocked, occupied, squeeze = false, jump = jump, swim = swim).orEmpty()
         return cheaper(walked, climbed).map { if (cost == 1) it else Terrain.Reach(it.square, it.feet * cost, it.path) }
     }
     val fears = fearSources(state).mapNotNull { combat.placement.positions[it] }
@@ -87,10 +107,24 @@ fun Actor.walkingSpeed(rulebook: Rulebook): Int =
  * The speed it walks at now: its walking speed, 10 feet less while it is Slowed, and never below 0; none while
  * something stops it moving.
  */
-internal fun Actor.walkSpeed(rulebook: Rulebook): Int {
+internal fun Actor.walkSpeed(rulebook: Rulebook): Int = now(walkingSpeed(rulebook))
+
+/**
+ * The speed it swims at now, where it has a Swim Speed: its character's equal to the speed it walks at, or its stat
+ * block's, less what Exhaustion and Slowed take from every speed; null without one.
+ */
+internal fun Actor.swimSpeed(rulebook: Rulebook): Int? {
+    val build = build
+    if (build != null) return walkSpeed(rulebook).takeIf { Passive.SwimSpeed in build.passives }
+    val printed = statBlock(rulebook).speeds[Monster.Movement.Swim] ?: return null
+    return now(maxOf(0, printed - EXHAUSTED_BY * exhaustion.levels))
+}
+
+// A speed as it is now: 10 feet less while Slowed, never below 0, and none while something stops it moving.
+private fun Actor.now(speed: Int): Int {
     if (cannotMove) return 0
     val slowed = effects.any { it.what == ActiveEffect.What.Changes(Modifier.Slowed) }
-    return maxOf(0, walkingSpeed(rulebook) - if (slowed) SLOWED_BY else 0)
+    return maxOf(0, speed - if (slowed) SLOWED_BY else 0)
 }
 
 /** Whether something stops it moving at all until it ends, as Steady Aim does for the rest of the turn. */

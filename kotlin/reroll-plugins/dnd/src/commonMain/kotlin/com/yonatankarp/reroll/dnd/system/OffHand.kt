@@ -49,7 +49,8 @@ internal fun Actor.lightAttackMarks(action: KnownAction.Id, rulebook: Rulebook):
  */
 internal fun Actor.offHandAttacks(state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val used = usedThisTurn.mapNotNull { it.lightAttack }
-    if (used.isEmpty() || OFF_HAND_USED in usedThisTurn) return emptyList()
+    // A light burning in its hand leaves no hand for a second weapon.
+    if (used.isEmpty() || OFF_HAND_USED in usedThisTurn || holdsALight) return emptyList()
     val foes = state.foesOf(this, rulebook)
     return knownActions(rulebook).flatMap { known ->
         val action = known.id

@@ -104,6 +104,7 @@ classDiagram
         HalfCover
         ThreeQuartersCover
         Water
+        DeepWater
         Dim
         Dark
         Lit

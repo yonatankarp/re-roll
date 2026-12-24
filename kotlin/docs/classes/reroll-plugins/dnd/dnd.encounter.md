@@ -50,9 +50,10 @@ classDiagram
         +fielded: List#lt;DndEncounter.Fielded#gt;
         +id: Encounter.Id
         +loot: DndEncounter.Loot?
-        +of(id: Encounter.Id, fielded: List#lt;DndEncounter.Fielded#gt;, battlemap: Battlemap?, loot: DndEncounter.Loot?, sunlight: Boolean)$ DndEncounter.Result
+        +of(id: Encounter.Id, fielded: List#lt;DndEncounter.Fielded#gt;, battlemap: Battlemap?, loot: DndEncounter.Loot?, sunlight: Boolean, underwater: Boolean)$ DndEncounter.Result
         +references: List#lt;ContentId#gt;
         +sunlight: Boolean
+        +underwater: Boolean
     }
     class `DndEncounter.Fielded` {
         <<data>>

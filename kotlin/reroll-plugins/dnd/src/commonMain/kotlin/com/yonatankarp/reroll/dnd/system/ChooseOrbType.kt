@@ -33,4 +33,4 @@ data class ChooseOrbType(
 
 /** The type the policy casts [choice]'s orb in: the one its target takes the most from, the first offered of equals. */
 internal fun orbTypePolicy(choice: ChooseOrbType, state: DndState, rulebook: Rulebook): Option.Id =
-    Option.Id((state.actors[choice.target]?.damageResponse(rulebook)?.mostTakenOf(choice.types) ?: choice.types.first()).name)
+    Option.Id((state.actors[choice.target]?.let { state.damageResponseOf(it, rulebook) }?.mostTakenOf(choice.types) ?: choice.types.first()).name)

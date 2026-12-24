@@ -16,7 +16,7 @@ import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
-import com.yonatankarp.reroll.dnd.spellcasting.LIGHT
+import com.yonatankarp.reroll.dnd.spellcasting.THAUMATURGY
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_HAND
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -218,7 +218,7 @@ class LevelChoicePromptTest {
     @Test
     fun `spells of a feature's list with a level among them are asked for as spells`() {
         // Given
-        val rituals = CharacterClass.Choice.SpellsFrom("eldritch-invocations:srd52:feature/warlock-pact-of-the-tome-tome-rituals", 2, listOf(LIGHT, BLESS))
+        val rituals = CharacterClass.Choice.SpellsFrom("eldritch-invocations:srd52:feature/warlock-pact-of-the-tome-tome-rituals", 2, listOf(THAUMATURGY, BLESS))
         val expected = "Choose a spell (1 of 2)."
 
         // When

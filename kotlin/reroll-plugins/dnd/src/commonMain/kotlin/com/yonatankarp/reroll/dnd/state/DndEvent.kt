@@ -409,6 +409,8 @@ sealed interface DndEvent : SystemEvent {
         val picture: Picture? = null,
         val plan: FightPlan = FightPlan.NONE,
         objects: List<MapObject> = emptyList(),
+        /** Whether the fight is fought wholly underwater. */
+        val underwater: Boolean = false,
     ) : DndEvent {
         val monsters: List<Actor> = monsters.toList()
         val order: List<ActorId> = order.toList()
@@ -422,16 +424,16 @@ sealed interface DndEvent : SystemEvent {
             other.monsters == monsters && other.order == order && other.placement.grid == placement.grid &&
             other.placement.positions == placement.positions && other.terrain == terrain &&
             other.options == options && other.loot == loot && other.partyShare == partyShare &&
-            other.picture == picture && other.plan == plan && other.objects == objects
+            other.picture == picture && other.plan == plan && other.objects == objects && other.underwater == underwater
 
         override fun hashCode(): Int = listOf(
             encounter, monsters, order, placement.grid, placement.positions, terrain, options, loot, partyShare, picture,
-            plan, objects,
+            plan, objects, underwater,
         ).hashCode()
 
         override fun toString(): String = "CombatStarted(encounter=$encounter, monsters=$monsters, order=$order, " +
             "grid=${placement.grid}, positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
-            "partyShare=$partyShare, picture=$picture, plan=$plan, objects=$objects)"
+            "partyShare=$partyShare, picture=$picture, plan=$plan, objects=$objects, underwater=$underwater)"
     }
 
     /** The object [thing] on the fight's map took [amount] damage from [by], 0 or more, its defences and threshold had. */
