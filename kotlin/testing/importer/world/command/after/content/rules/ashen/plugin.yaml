@@ -1,0 +1,11 @@
+id: ashen
+kind: rules
+version: 1.0.0
+sdk: ^1
+system: dnd5.5e@^1
+requires:
+  - plugin: cinder-sage
+    version: ^1
+  - plugin: ashen-world
+    version: ^1
+distribution: private

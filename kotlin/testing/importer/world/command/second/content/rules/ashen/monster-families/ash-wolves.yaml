@@ -1,0 +1,9 @@
+- id: ashen:monster-family/ash-wolves
+  name: Ash Wolves
+  source: Ashen Codex
+  text: Grey wolves.
+  library:
+    - ashen/0004-bestiary#ash-wolves
+  members:
+    - ashen:monster/ash-wolf
+    - ashen:monster/ash-wolf-pup

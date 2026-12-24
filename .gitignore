@@ -6,4 +6,6 @@ saves/
 books
 .env*
 coverage/
+# The world step's fixture shelves hold coverage files, read as a books folder's.
+!kotlin/testing/importer/world/command/**/coverage/
 !tests/fixtures/saves/

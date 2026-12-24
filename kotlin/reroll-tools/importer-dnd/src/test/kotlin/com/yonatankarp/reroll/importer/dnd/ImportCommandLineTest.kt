@@ -46,19 +46,6 @@ class ImportCommandLineTest {
     }
 
     @Test
-    fun `a command not ported yet is refused with exit 2`() {
-        // Given
-        val told = StringBuilder()
-        val expected = 2 to "world is not ported yet.\n"
-
-        // When
-        val actual = ImportCommandLine(StringBuilder(), told).run(listOf("world")) to told.toString()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `parse of a kind with no parser is refused with exit 2`() {
         // Given
         val told = StringBuilder()

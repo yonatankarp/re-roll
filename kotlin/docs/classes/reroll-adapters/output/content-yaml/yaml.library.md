@@ -45,6 +45,7 @@ classDiagram
     class `CoverageReport.Book` {
         +book: String
         +edition: String
+        +members: List#lt;Pair#lt;String, List#lt;String#gt;#gt;#gt;
         +verdicts: List#lt;Verdict#gt;
     }
     class `CoverageSystem` {
