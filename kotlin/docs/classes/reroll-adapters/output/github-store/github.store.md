@@ -7,7 +7,8 @@ The classes of `com.yonatankarp.reroll.github.store`, in `reroll-adapters/output
 ```mermaid
 classDiagram
     class `GitHubStore` {
-        +offer(repo: StoreRepo, token: String?) StoreOffer
+        +download(repo: StoreRepo, token: String?, pkg: IndexedPackage) Downloaded
+        +index(repo: StoreRepo, token: String?) StoreIndex
     }
     class `KeptTokens` {
         +forget(repo: StoreRepo) Unit
@@ -21,6 +22,10 @@ classDiagram
         +read(name: String)* String?
         +write(name: String, token: String)* Unit
     }
+    class `StoreInstallsFile` {
+        +installed() Map#lt;PackageId, InstalledFrom#gt;
+        +keep(pkg: PackageId, repo: StoreRepo, sha256: String) Unit
+    }
     class `StoreListFile` {
         +keep(repos: List#lt;StoreRepo#gt;) Unit
         +repos() List#lt;StoreRepo#gt;
@@ -31,6 +36,7 @@ classDiagram
         +write(name: String, token: String) Unit
     }
     `Keychain` <|.. `SystemKeychain`
+    `StoreInstalls` <|.. `StoreInstallsFile`
     `StoreList` <|.. `StoreListFile`
     `StoreShelves` <|.. `GitHubStore`
     `StoreTokens` <|.. `KeptTokens`

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -32,15 +33,20 @@ import com.yonatankarp.reroll.ui.shelf.STORE
 import com.yonatankarp.reroll.ui.store.ADD_A_STORE
 import com.yonatankarp.reroll.ui.store.ADD_STORE
 import com.yonatankarp.reroll.ui.store.FieldRefusal
+import com.yonatankarp.reroll.ui.store.INSTALLING
 import com.yonatankarp.reroll.ui.store.NO_STORES
 import com.yonatankarp.reroll.ui.store.REMOVE_STORE
 import com.yonatankarp.reroll.ui.store.REPOSITORY
 import com.yonatankarp.reroll.ui.store.TOKEN_REFUSED
 import com.yonatankarp.reroll.ui.store.UNREAD
+import kotlinx.coroutines.Dispatchers
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 
 // The Store's screens: the shelf's button to it, the stores listed, a store added, a store whose token was refused,
-// and the letter asking before one is removed, each on a desktop and a phone.
+// the letter asking before one is removed and a package going in, each on a desktop and a phone, and a package
+// installed.
 @OptIn(ExperimentalTestApi::class)
 class StorePicturesTest {
     @Test
@@ -210,18 +216,92 @@ class StorePicturesTest {
         assertPicture(expected, actual)
     }
 
-    // The game's shelf over two adventures, with its content folder and the Store over [room], its covers drawn.
-    private fun ComposeUiTest.theShelf(room: Storeroom = Storeroom(talesListed, mapsListed, privateTalesListed)) {
+    @Test
+    fun `a package being installed on a desktop`() = inADesktopWindow {
+        // Given
+        val room = Storeroom(talesListed, mapsListed, privateTalesListed).apply { holding = true }
+        // The install held waits off the thread that draws, so the row going in can be drawn meanwhile.
+        theStore(room, worker = Dispatchers.Default)
+        installing()
+        val expected = "store-installing-desktop"
+
+        // When
+        val actual = try {
+            window()
+        } finally {
+            room.letGo()
+        }
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a package being installed on a phone`() = onAPhone {
+        // Given
+        val room = Storeroom(talesListed, mapsListed, privateTalesListed).apply { holding = true }
+        // The install held waits off the thread that draws, so the row going in can be drawn meanwhile.
+        theStore(room, worker = Dispatchers.Default)
+        onNodeWithText(TALES.value).performClick()
+        installing()
+        val expected = "store-installing-phone"
+
+        // When
+        val actual = try {
+            window()
+        } finally {
+            room.letGo()
+        }
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a package installed on a desktop`() = inADesktopWindow {
+        // Given
+        theStore()
+        waitFor("The Lantern Road")
+        onNodeWithContentDescription("Install The Lantern Road").performClick()
+        waitFor("The Lantern Road installed.")
+        val expected = "store-installed-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    // Install pressed on the Lantern Road's row, and the row shown going in.
+    private fun ComposeUiTest.installing() {
+        waitFor("The Lantern Road")
+        onNodeWithContentDescription("Install The Lantern Road").performClick()
+        waitFor(INSTALLING)
+    }
+
+    // The game's shelf over two adventures, with its content folder and the Store over [room], its covers drawn, the
+    // screens' work done on [worker].
+    private fun ComposeUiTest.theShelf(room: Storeroom = Storeroom(talesListed, mapsListed, privateTalesListed), worker: CoroutineContext = EmptyCoroutineContext) {
         setContent {
-            TheGame(Shelving(THE_OLD_ROAD, MERE_LANE), content = ContentCases(Opener(), Cupboard(ZipInstalled.NonePicked)), store = room.cases)
+            TheGame(
+                Shelving(THE_OLD_ROAD, MERE_LANE),
+                content = ContentCases(Opener(), Cupboard(ZipInstalled.NonePicked)),
+                store = room.cases,
+                worker = worker,
+            )
         }
         waitFor(STORE)
         coversDrawn(2)
     }
 
-    // The Store over [room], opened from the shelf, showing [shown].
-    private fun ComposeUiTest.theStore(room: Storeroom = Storeroom(talesListed, mapsListed, privateTalesListed), shown: String = UNREAD) {
-        theShelf(room)
+    // The Store over [room], opened from the shelf, showing [shown], its work done on [worker].
+    private fun ComposeUiTest.theStore(
+        room: Storeroom = Storeroom(talesListed, mapsListed, privateTalesListed),
+        shown: String = UNREAD,
+        worker: CoroutineContext = EmptyCoroutineContext,
+    ) {
+        theShelf(room, worker)
         onNodeWithText(STORE).performClick()
         waitFor(shown)
     }
