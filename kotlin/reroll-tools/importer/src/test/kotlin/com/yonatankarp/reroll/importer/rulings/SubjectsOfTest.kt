@@ -9,9 +9,22 @@ class SubjectsOfTest {
         RulingCases.place(case).let { subjectsOf(RulingCases.verdicts, it.at, "new", RulingCases.index, RulingCases::bookOf, it.glossary) }
 
     @Test
-    fun `a question rules on its class's section and on the names it prints, not on a feature sharing a name`() {
+    fun `a question rules on the names it prints, not on a feature its section shares a name with`() {
         // Given
         val cases = listOf("a question's section and its names", "a question beside a question")
+        val expected = cases.map(RulingCases::ruledOn)
+
+        // When
+        val actual = cases.map(::ruledOn)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a question rules on its class's section, once where it names the class too`() {
+        // Given
+        val cases = listOf("a question in a class's section", "a question in a class's section naming the class")
         val expected = cases.map(RulingCases::ruledOn)
 
         // When
@@ -87,9 +100,9 @@ class SubjectsOfTest {
     }
 
     @Test
-    fun `other lore is an erratum's entry where nothing else has its name`() {
+    fun `other lore is an erratum's entry where nothing else has its name, and only by that name`() {
         // Given
-        val cases = listOf("other lore's erratum", "other lore's erratum outside the glossary's kinds")
+        val cases = listOf("other lore's erratum", "other lore's erratum outside the glossary's kinds", "other lore's erratum by another name", "an erratum of a spell and other lore of one name")
         val expected = cases.map(RulingCases::ruledOn)
 
         // When

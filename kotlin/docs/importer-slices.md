@@ -1638,13 +1638,23 @@ readers are its tests.
   sorted; `rulingsJson` writes one book's `rulings.json` as `JSON.stringify` with two spaces and a line break after, the
   entries the game's `RulingRef`.
 
-The old finder cached each edition's glossary names per index in a `WeakMap`; the port computes them per call (the
-books run in seconds). The old `localeCompare` order of section keys is code-unit order here, the same for the
-lower-case ASCII book ids and file names a library has (a `shortcut:` comment marks it). No deliberate difference.
+The old `localeCompare` order of section keys is code-unit order here, the same for the lower-case ASCII book ids and
+file names a library has (a `shortcut:` comment marks it).
+
+**Deliberate differences**, both where the old finder throws or caches wrongly and the port follows a fresh,
+well-formed read; the books reach neither (the parity below):
+
+- A word after a name that is a built-in member of a JavaScript object (`constructor`, `__proto__`) was read as a kind
+  hint and threw. It names no kind here, so the name reads as with no word after it. The oracle cannot record a throw:
+  `MentionsTest`'s Kotlin-only case expects the oracle's read of the same question without the word.
+- The old finder cached an edition's term names per index in a `WeakMap` under one key for no kinds and an empty set
+  of kinds, so after a read with every lore kind as terms, a read with none still took the first's names. The port
+  reads them on each call. The oracle records the empty set's read on an index of its own (`fresh` in
+  `cases.json`), and the Kotlin test expects it after a read with no kinds on the shared index.
 
 Made public in `content-yaml` for it: `EntityIndex.bySlug` (the entities each key names) and `WORLD_KINDS`.
 
-Tests: `MentionsTest` (19), `SubjectsOfTest` (9), `RulingIndexTest` (4) over invented entities, questions and headings
+Tests: `MentionsTest` (21), `SubjectsOfTest` (10), `RulingIndexTest` (4) over invented entities, questions and headings
 (`testing/importer/rulings/cases.json`: the old tests' cases and more for each branch), expected values the oracle's
 (`recorded.json`, `oracle/rulings.ts`), the index compared as the files written, byte for byte.
 
@@ -1660,6 +1670,17 @@ under a feat's section, other lore's erratum outside the glossary's kinds, two s
 each subject kind left out, the hints and term hints, the cue length, the first word, the possessive's reach, the
 clause marks, the term checks, the edition of the glossary names, the heading depth, the section kinds, the erratum's
 book, ruling and label, the unheld book, the own books, the copies, the reading order and the sections' order.
+
+The validator's review re-ran the parity on the books (12,821 entities, 19,594 verdicts, 1,073 subjects, 19,594
+mentions, both `rulings.json` files, byte-identical) and its own 38 mutants, 30 killed. The 8 left were closed with
+new invented cases, each recorded through the oracle, failing with its mutant and passing reverted: `of` dropped from
+the joiners (other lore with `of` in its capitalized name), the possessive check inside a run dropped (a possessive
+before a capitalized word), the rules-term filter after a word that allows terms dropped (a weapon property outside
+the glossary's kinds before `weapon`), the `trait` hint (a name of a species and a spell before `trait`), the
+one-lower-case-word check without `kinds == null` (a cued lower-case spell with the lower-case kinds set), the
+erratum's lore-name check (other lore found by another name), the subjects' `distinct` (a question in a class's
+section naming the class) and the erratum's two matches swapped (a spell and other lore of one name). Test names
+that claimed more than their cases now have the cases or say less.
 
 ## Slice 11: the world step
 

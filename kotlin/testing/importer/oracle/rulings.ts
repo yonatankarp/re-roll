@@ -11,7 +11,7 @@ type Shown = { id: string; book: string; file: string; level: number; text: stri
 const [casesFile, out] = process.argv.slice(2) as [string, string];
 const cases: {
   entities: { id: string; name: string; edition?: string; lore?: boolean }[];
-  mentions: { name: string; text: string; edition: string; glossary?: Written }[];
+  mentions: { name: string; text: string; edition: string; glossary?: Written; fresh?: boolean }[];
   subjects: {
     books: Record<string, BookRef | null>;
     verdicts: [number, string, Verdict["status"], string, string?][];
@@ -20,7 +20,7 @@ const cases: {
   index: { name: string; rulings: Pick<Entity, "plugin" | "library" | "about">[]; verdicts: Shown[]; same?: Record<string, string[]> }[];
 } = JSON.parse(readFileSync(casesFile, "utf8"));
 
-const index = indexEntities(
+const indexed = () => indexEntities(
   cases.entities.map(({ id, name, edition, lore }) => ({
     id,
     plugin: id.slice(0, id.indexOf(":")),
@@ -32,6 +32,8 @@ const index = indexEntities(
     ...(lore ? { lore } : {}),
   })),
 );
+// A fresh case reads an index no case before it has read: the old finder cached term names per index.
+const index = indexed();
 const glossaryOf = (written: Written = {}): Glossary => ({
   ...(written.terms ? { terms: new Set(written.terms) } : {}),
   ...(written.kinds ? { kinds: new Set(written.kinds) } : {}),
@@ -48,7 +50,7 @@ const bookOf = (title: string) => (title in cases.subjects.books ? cases.subject
 
 const recorded = {
   mentions: Object.fromEntries(
-    cases.mentions.map((c) => [c.name, mentions(index, c.text, c.edition, glossaryOf(c.glossary))]),
+    cases.mentions.map((c) => [c.name, mentions(c.fresh ? indexed() : index, c.text, c.edition, glossaryOf(c.glossary))]),
   ),
   subjects: Object.fromEntries(
     cases.subjects.cases.map((c) => [c.name, subjectsOf(verdicts, c.at, "new", index, bookOf, glossaryOf(c.glossary))]),
