@@ -12146,6 +12146,56 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #363 L1: Lightly Obscured hampers a Search
+
+Rules text: `sources/srd52/text/01-playing-the-game.txt` (Obscured Areas: a Lightly Obscured area, Dim Light among
+them, gives Disadvantage on Wisdom (Perception) checks that rely on sight; a Heavily Obscured one, Darkness among them,
+Blinds a creature trying to see there; Light: Dim Light creates a Lightly Obscured area) and `08-rules-glossary.txt`
+(Darkvision: Dim Light as Bright, Darkness as Dim; Blindsight: sees without relying on sight; Truesight: sees in
+Darkness; Hide: the Stealth total is the DC to find the hider with Perception; Blinded: fails a check that needs sight).
+
+- **Before.** `searched` rolled Perception with no Lightly Obscured Disadvantage, so either side's searcher found a
+  foe hidden in Dim Light, or in Darkness seen only by Darkvision, more easily than printed.
+- **Rule.** `Senses.seenAs(feet, light): Light?`: the light a viewer sees a square in: Bright within Blindsight,
+  Darkness as Bright within Truesight (Dim stays Dim, Truesight not mentioning it), a step brighter within Darkvision,
+  else as it is, or null for Darkness it doesn't see. `sees` is now `seenAs != null`, unchanged. A Search
+  (`Searching.kt`, both sides) splits by side, after Blinded (`blindedTo`, so Blindsight still reaches) counts as not
+  seeing the square. A party searcher never finds a foe on a square it doesn't see, nor while Blinded to it (the
+  check relies on sight, so it fails into Heavy Obscurement: `01-playing-the-game.txt` 1059-1066, glossary 304-308):
+  such a foe is out of `found` and out of the DC minimum, and with none left there is no roll at all. It has
+  Disadvantage when any foe it may find stands in what it sees as Dim Light. A monster searcher may find every hero,
+  and has Disadvantage only when every hidden hero stands where it sees Dim Light or nothing (a Blinded monster: on
+  all of them, unless Blindsight reaches); a mix with a Bright-square hero rolls unhampered. `rollCheck` and
+  `checkedInAFight` take it as `obscured`, and it cancels against Help's Advantage and counts once with Poisoned's
+  Disadvantage. No save, view or prompt change. Nowhere else rolls Perception against a hidden creature (a dungeon
+  feature's Perception is not).
+- **Shortcuts (weaker, never stronger).** A monster searches for a hero it doesn't see, or while Blinded, with
+  Disadvantage as in Dim Light, not the auto-fail of a check that needs sight; upgrade when checks tell sight from
+  hearing. One roll covers every hidden foe: for the party a Dim foe hampers the search for Bright-square foes too,
+  and for the monsters a Bright-square hero lifts the hampering for all (the party's foes searching more easily, so
+  weaker for the party); upgrade when per-foe search rolls land. A party member still has Search offered when every
+  hidden foe is on a square it doesn't see (out of fog); the action then finds nothing, and uses up any Help.
+- **Tests.** `SearchInTheDimTest` (Dim without Darkvision; Darkness within Darkvision; Bright and Dim within
+  Darkvision unhampered; Dim beyond Darkvision; an unseen square and a Blinded searcher finding nothing; Bright with
+  Dim hampering the one roll; an unseen foe neither found nor hampering nor lowering the DC; two Bright foes
+  unhampered; a goblin warrior's search hampered beyond and unhampered within its Darkvision; Blindsight within and
+  beyond its 10 feet; Truesight in Darkness and in Dim; a monster's search unhampered by a Bright-and-Dim mix,
+  hampered by Dim-and-unseen, still finding an unseen hero, and hampered while Blinded; Help cancelling it; Poisoned
+  with it one Disadvantage), `SensesTest` (`seenAs`).
+- **Mutation pass.** 15 defects plus a control (clean): all 15 killed, by `SearchInTheDimTest`, `SensesTest` and
+  `HideInTheDarkTest` (each of `seenAs`'s branches, Darkvision's range, `any` for `all`, the unseen case either way, the
+  feet, the searcher's square for the foe's, and `obscured` dropped at each of the three places it passes).
+  Fix round (the validator's findings): 12 more defects plus a control (clean), all killed by `SearchInTheDimTest`
+  (the party's `any` for `all`; the monsters' `all` for `any`; Blinded ignored; Blinded asked the wrong way round;
+  the party keeping unseen foes; the DC minimum and `found` taken over unseen foes; the sides swapped; an unseen hero
+  not hampering a monster; the monsters dropping unseen heroes; `obscured` dropped; `>=` for `>` on the find).
+  Re-validation round: an empty Search (no foe in sight) now ends Help (`helpSpent`, shared with `checkedInAFight`),
+  since it is a failed check that relies on sight; before, the Help carried over to the next check. No event tells the
+  player the Search found nothing (`shortcut:`; upgrade when an event reports an automatic failure). New tests: a
+  helped rogue's empty Search into Darkness, then a straight-rolled Hide; a Blinded goblin warrior's Blindsight
+  finding the rogue beside it unhampered. Mutation: Blinded ignoring Blindsight (R12), the empty path keeping Help,
+  and the empty path rolling anyway, plus a control (clean): all 3 killed by `SearchInTheDimTest`.
+
 ## #357 slice B: re-targeting a lost attack, the lost attack told, thrown weapons
 
 From #357's design (comment of 2026-12-23) with the owner's answers (D1 to D7, relayed by the rules coordinator), after
@@ -12822,6 +12872,69 @@ The prompt shows the total and the Armor Class; nothing plays stronger than prin
   only, exit 0, 12021 tests, 8 skipped, 0 failed (reroll-plugins:dnd 5412, dnd-files 1286, dnd-view 381, headless
   203); `:reroll-app:headless:checkPack` over a `cp -c -R` copy of books 3952d158 (= its origin/main): 48 plugins, 0
   issues; `npm run test:books`: 580 passed, 0 failed. `dndBot --check` bands not run (report owed).
+
+## #378 A heal's least floors its total; #379 Lesser Restoration cures no disease
+
+**#378 (2026-12-23).** SRD 5.2.1 (03-classes.txt) gives Wholeness of Body "the number rolled plus your Wisdom
+modifier (minimum of 1 Hit Point regained)" and Tireless "1d8 plus your Wisdom modifier (minimum of 1)": the least
+floors the whole total. srd52 wrote `min: 1` on the `bonus`, so a Wisdom of 8 healed the die plus 1, not the die less 1
+with at least 1 (stronger than printed).
+- `Amount` takes `least` (defaulted null, 0 or more), the least its whole total comes to: after the dice (a critical's
+  doubled dice too) and the bonus are added (`roll`), and kept through `adding`. `doubledAverage` and `averageAt` floor
+  the average at it (`shortcut:` on `doubledAverage`: an average, not each roll, is floored, so such an amount is weighed
+  a little low; work it out roll by roll if a judge needs it exact). The bonus-level `min` (`Formula.min`) is unchanged:
+  Thaumaturge, Druid Magician and Aura of Protection floor the modifier alone, and Dark One's Blessing's `bonus` is its
+  whole total.
+- The reader (`AMOUNT`, dnd-files AmountFile.kt) reads `min` beside `dice`/`diceCount`/`bonus`, a whole number 0 or
+  more; a negative, text or a fraction is refused. `FLAT_AMOUNT` (a bonus alone) takes no `min` of its own: its bonus's
+  `min` is its total.
+- srd52: `feature/wholeness-of-body` (features/monk.yaml) and `feature/tireless` (features/ranger.yaml) move their
+  `min: 1` from the bonus to the amount. A sweep of every srd52 amount with dice and a bonus-level `min` finds only these
+  two. Neither plays end to end yet: Wholeness of Body's `dieSize: martialArtsDie` is told (so its heal is left out), and
+  a feature's `tempHp` effect is told. The floor plays once they do.
+- Tests: `AmountLeastTest` (12: Wholeness of Body at Wisdom 8 rolling 1 heals 1, not 2; at Wisdom 16 the die and 3;
+  Tireless the same; a bonus-level least still gives a die of 1 plus 1; the least after doubled dice; kept by `adding`
+  with the amount's own bonus, at Wisdom 16; the averages floored and not, and `averageAt` floored with doubled dice; a
+  negative least refused), `AmountLeastReadTest` (9: the shipped srd52 Wholeness of Body and Tireless amounts, read
+  with `AMOUNT`, rolling 1 at Wisdom 8 come to 1, not 2; the total floored and not, a least under the amount, the
+  bonus-level least, a bonus-only amount floored to 1, `min: 0` read and keeping the average and the roll at 0, a
+  negative, text and a fraction refused).
+- TS: the frozen TypeScript `AmountSchema` rejects an amount-level `min`. While the TS tools (importer, `check-pack`)
+  still run, the books session must not write an amount-level `min` into book copies; they keep the weaker
+  `heal-floor` shortcut (the min dropped) until those tools go (#281, #282).
+- Not changed: `SavageDamage.estimate` and dnd-view's healing words (`Wares`, `SmallPrint`) read `diceFor`/`bonusFor`
+  and do not show or weigh a total's least; no weapon damage or shipped potion has one.
+- Saves: none. An `Amount` is content, never saved.
+
+**#379 (2026-12-23).** SRD 5.2.1 (07-spells.txt): Lesser Restoration ends one condition, Blinded, Deafened, Paralyzed
+or Poisoned, and no disease. srd52 `spell/lesser-restoration` and the Solar's Lesser Restoration (monsters/srd.yaml)
+carried `disease: true` on their `cure`; both drop it. The reader told the disease, so it never played; the spell now
+plays whole (`SpellCensusTest` 33/15/291 to 34/14/291).
+- A `cure` listing several conditions already ends one: `Automatic.Cure.worstOf` picks the worst the target has
+  (Paralyzed, Blinded, Poisoned, Deafened), every effect giving it. `shortcut:` on `curedOf` (Casting.kt): the caster
+  does not choose which, the worst is ended for every caster; ask the player once a cure's choice frame exists. No new
+  frame, no save change.
+- Tests: `LesserRestorationTest` (+2: of Poisoned and Blinded the ally is left Poisoned; a poisoned ally with a disease
+  keeps the disease), `LesserRestorationReadTest` (the shipped spell tells no disease); `SpellsTest`'s row renamed.
+- Mutation (`<scratchpad>/impl378/`, both issues): 14 mutants and a control; the control survived, 13 killed (by
+  `AmountLeastTest`, `AmountLeastReadTest`, `LesserRestorationTest`, `LesserRestorationReadTest`). M03 (`adding` drops
+  the least) first survived, as its test's roll stayed above the least; the test now rolls under it and kills it. M14
+  (the Solar's `disease: true` put back) survives, equivalent: the Solar's Lesser Restoration is left out before its
+  cure is read, so nothing tells or plays it.
+- Validation (`<scratchpad>/val378/`): its mutants V01 (srd52 monk `min` moved back onto the bonus), V02 (ranger `min`
+  dropped), V04 (`averageAt` unfloored under doubled dice), V06 (`adding` drops the amount's own bonus), V07 (the reader
+  keeps a least only with dice) and V08 (the reader ignores `min: 0`) survived; the tests above were added for them and
+  each is now killed (`<scratchpad>/int378/`).
+- Checks, on the merge with main 97360a75: full `check --rerun-tasks --continue` exit 0, 1715 fresh result files,
+  12182 tests, 0 failed, 7 skipped. `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass unchanged: no seed
+  moves (no shipped hero has Wholeness of Body or Tireless at play, and no recorded seed casts Lesser Restoration at a
+  diseased creature). `checkPack` over a `cp -c -R` books copy at c0be134a (= origin/main): exit 0, 0 issues.
+  `npm run test:books`: 580 passed, 0 failed. `:reroll-tools:architecture:generate`: no change.
+- Integration (2026-12-24), on the merge with main 34c0c00b (books at cae28468): `checkPack` 0 issues, with not played
+  down by 2, the srd52 and phb Lesser Restorations' told `disease`: from 18651 to 18649 on the validator's base, and
+  from 18646 to 18644 (18421 to 18419 pieces of content) against main 34c0c00b itself.
+  `SpellCensusTest` with main's own move: 35/14/290. The full-check, parity, test:books and hook counts are in the merge
+  commit to main.
 
 ## Tools
 

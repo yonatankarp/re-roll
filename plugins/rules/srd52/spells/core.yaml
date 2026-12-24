@@ -5525,7 +5525,6 @@
             - deafened
             - paralyzed
             - poisoned
-          disease: true
 - id: srd52:spell/locate-creature
   name: Locate Creature
   level: 4
