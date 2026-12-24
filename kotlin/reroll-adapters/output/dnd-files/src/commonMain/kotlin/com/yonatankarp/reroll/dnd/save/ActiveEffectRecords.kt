@@ -31,9 +31,7 @@ internal val ActiveEffect.stored: Stored.Record
         },
         "endsOnDamage" to endsOnDamage.stored,
         "shaken" to shaken.stored,
-        "repeats" to repeats?.let {
-            fieldsOf("ability" to it.ability.name.stored, "dc" to it.dc.value.stored, "worse" to it.worse?.name?.stored)
-        },
+        "repeats" to repeats?.stored,
         "extendable" to extendable.takeIf { it }?.stored,
         "savesOnDamage" to savesOnDamage.takeIf { it }?.stored,
         "escape" to escape?.let { fieldsOf("skill" to it.skill.name.stored, "dc" to it.dc.value.stored) },
@@ -50,9 +48,7 @@ internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
     },
     truth("endsOnDamage"),
     truth("shaken"),
-    recordOrNull("repeats") {
-        ActiveEffect.RepeatedSave(it.value("ability", ::ability), it.dc("dc"), it.valueOrNull("worse", ::condition))
-    },
+    recordOrNull("repeats") { it.repeatedSave() },
     truthOrNull("extendable") ?: false,
     truthOrNull("savesOnDamage") ?: false,
     recordOrNull("escape") { ActiveEffect.Escape(it.value("skill", ::skill), it.dc("dc")) },

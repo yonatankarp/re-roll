@@ -12,7 +12,9 @@ import kotlin.io.path.name
 import kotlin.system.exitProcess
 
 private const val USAGE =
-    "Usage: ./gradlew :reroll-tools:cli:narrate --args=\"<adventure> [--voice=af_heart|bm_george|bf_emma]\""
+    "Usage: ./gradlew :reroll-tools:cli:narrate --args=\"<adventure> [--voice=af_heart|bm_george|bf_emma] [--root=<folder>] [--out=<folder>]\"\n" +
+        "  --root: the folder whose plugins/adventures and books/adventures are read (default: the repository)\n" +
+        "  --out: write the clips and index to <folder>/<adventure> instead of the adventure's narration folder"
 
 /** Clips as Ogg Opus, made by ffmpeg. */
 class FfmpegOpusEncoder(private val program: String = "ffmpeg") : ClipEncoder {
@@ -37,7 +39,7 @@ class FfmpegOpusEncoder(private val program: String = "ffmpeg") : ClipEncoder {
     }
 }
 
-/** [repository] holds the adventures, shipped under `plugins/` and books' under `books/`. */
+/** [repository] holds the adventures, shipped under `plugins/` and books' under `books/`, unless `--root` names another. */
 fun runNarrate(
     args: List<String>,
     repository: Path,
@@ -46,14 +48,17 @@ fun runNarrate(
     out: (String) -> Unit,
     err: (String) -> Unit,
 ): Int = try {
-    val adventures = listOf("plugins", "books").map { repository.resolve("$it/adventures") }
+    val (flags, words) = args.partition { it.startsWith("--") }
+    fun flag(name: String) = flags.firstOrNull { it.startsWith("--$name=") }?.removePrefix("--$name=")
+    if (flags.any { f -> listOf("voice", "root", "out").none { f.startsWith("--$it=") } } || words.size > 1) throw ToolError(USAGE)
+    val voice = flag("voice") ?: NARRATOR_VOICES.first()
+    val from = flag("root")?.let(repository::resolve) ?: repository
+    val into = flag("out")?.let(repository::resolve)
+    val adventures = listOf("plugins", "books").map { from.resolve("$it/adventures") }
         .filter { it.isDirectory() }
         .flatMap { it.listDirectoryEntries() }
         .filter { it.resolve("plugin.yaml").exists() }
         .associateBy { it.name }
-    val (flags, words) = args.partition { it.startsWith("--") }
-    val voice = flags.firstOrNull { it.startsWith("--voice=") }?.removePrefix("--voice=") ?: NARRATOR_VOICES.first()
-    if (flags.any { !it.startsWith("--voice=") } || words.size > 1) throw ToolError(USAGE)
     if (voice !in NARRATOR_VOICES) throw ToolError("Unknown voice $voice")
     val id = words.firstOrNull()
     if (id == null) {
@@ -63,7 +68,7 @@ fun runNarrate(
         val root = adventures[id] ?: throw ToolError("$id isn't an adventure here")
         val texts = narratedTexts(root)
         if (texts.isEmpty()) throw ToolError("$id has no scenes")
-        narrate(id, root, texts, voice, synth, encoder, out)
+        narrate(id, into?.resolve(id) ?: root.resolve("narration"), texts, voice, synth, encoder, out)
     }
     0
 } catch (failed: ToolError) {

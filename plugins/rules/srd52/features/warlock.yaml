@@ -333,6 +333,7 @@
   automation: full
   passives:
     - kind: cantripRider
+      list: srd52:class/warlock
       damage:
         base: 0
         add:
@@ -450,6 +451,7 @@
   automation: full
   passives:
     - kind: cantripRider
+      list: srd52:class/warlock
       rangePerLevel:
         class: srd52:class/warlock
         feet: 30

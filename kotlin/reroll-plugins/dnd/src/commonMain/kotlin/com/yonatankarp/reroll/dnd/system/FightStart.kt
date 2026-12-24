@@ -28,7 +28,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * the adventure's [options] for how it may end, the encounter's loot, the picture its map is cropped from, the share
  * of damage the party takes, weighed as it starts, and what the encounter says of who arrives, who gives up and what
  * wins it early. Underwater, every square is deep water, and each creature that breathes only air holds its breath
- * from the start.
+ * from the start. The conditions the story left the party take hold as it starts.
  */
 internal fun startFight(
     encounter: DndEncounter,
@@ -84,14 +84,15 @@ internal fun startFight(
     // Dexterity check, so the light that harms a creature where it starts hampers it, the party's lights among it.
     val order = fighters.mapIndexed { place, (actor, initiative) ->
         val inHarmfulLight = lit.hamperedByLight(actor, LightSensitivity.Roll.Checks, rulebook)
-        Triple(actor.id, place, rolledInitiative(actor, initiative, state.surprise, inHarmfulLight, dice))
+        val hampered = inHarmfulLight || state.incapacitatedByStory(actor.id)
+        Triple(actor.id, place, rolledInitiative(actor, initiative, state.surprise, hampered, dice))
     }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
     // Weighed as the fight starts, on everyone in it the party sees, and kept unless it later sees more foes.
     val share = state.apply(started(order, null)).weighedShare(rulebook)
     val breath = party.takeIf { encounter.underwater }.orEmpty()
         .mapNotNull { member -> member.breathHeld(1, rulebook)?.let { Occurrence.Own(DndEvent.EffectAdded(member.id, it)) } }
     return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(order, share))) +
-        breath + lights.map { Occurrence.Own(it) }
+        takingHold(state, party, monsters.map { it.actor }) + breath + lights.map { Occurrence.Own(it) }
 }
 
 // One creature an encounter fields, with the line it is fielded on and its stat block.
@@ -113,12 +114,12 @@ private fun planOf(fielded: List<Fielded>, setOut: Placement): FightPlan = Fight
 
 /**
  * [actor]'s Initiative roll: a d20 and its [initiative], with Advantage while Invisible or with a feature that gives it,
- * as Remarkable Athlete, and Disadvantage while Incapacitated, on the side the story [caught] unaware, or in the light
- * that harms it ([inHarmfulLight]).
+ * as Remarkable Athlete, and Disadvantage while Incapacitated, on the side the story [caught] unaware, or [hampered] by
+ * the light that harms it or a condition the story left it that incapacitates it.
  */
-private fun rolledInitiative(actor: Actor, initiative: Int, caught: Actor.Side?, inHarmfulLight: Boolean, dice: Dice): Int {
+private fun rolledInitiative(actor: Actor, initiative: Int, caught: Actor.Side?, hampered: Boolean, dice: Dice): Int {
     val advantage = actor.has(Condition.Invisible) || Passive.InitiativeAdvantage in actor.build?.passives.orEmpty()
-    val disadvantage = actor.isIncapacitated || actor.side == caught || inHarmfulLight
+    val disadvantage = actor.isIncapacitated || actor.side == caught || hampered
     return actor.rollD20Test(Edge.of(advantage, disadvantage), initiative, null, dice).total
 }
 

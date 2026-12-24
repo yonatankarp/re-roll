@@ -29,7 +29,7 @@ classDiagram
         +castGlow: Color
         +chosen: Color
         +chosenRing: Dp
-        +cover: Color
+        +coverEdge: Color
         +cueDie: Dp
         +dark: Color
         +dash: Dp
@@ -144,6 +144,8 @@ classDiagram
     class `Glyph` {
         <<enum>>
         Check
+        Lock
+        Info
         Print
         Document
         Trash
