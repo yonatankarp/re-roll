@@ -84,6 +84,7 @@ classDiagram
         +attribution: String?
         +files: List#lt;String#gt;
         +folder: KindFolder
+        +licence: String?
         +manifest: PluginManifest
         +precedence: List#lt;PluginId#gt;?
         +root: String
@@ -150,6 +151,7 @@ classDiagram
     class `ManifestRead.Written` {
         +attribution: String?
         +kind: Kind
+        +licence: String?
         +manifest: PluginManifest
         +precedence: List#lt;PluginId#gt;?
     }
@@ -276,6 +278,11 @@ classDiagram
         +stops: Boolean
     }
     class `Problem.NotSlug` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.NotSpdxExpression` {
         <<data object>>
         +message: String
         +stops: Boolean
@@ -440,6 +447,7 @@ classDiagram
     `Problem` <|.. `Problem.NotRecord`
     `Problem` <|.. `Problem.NotSectionRange`
     `Problem` <|.. `Problem.NotSlug`
+    `Problem` <|.. `Problem.NotSpdxExpression`
     `Problem` <|.. `Problem.NotSystemRequirement`
     `Problem` <|.. `Problem.NotVersion`
     `Problem` <|.. `Problem.NotWhole`

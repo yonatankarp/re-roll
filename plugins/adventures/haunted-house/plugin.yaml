@@ -6,7 +6,4 @@ system: dnd5.5e@^1
 requires:
   - { plugin: srd52, version: ^1 }
 distribution: shipped
-attribution: >-
-  This adventure is part of Re-roll, licensed under the GNU General Public
-  License, version 3 or later (GPL-3.0-or-later). Its art and sounds keep their
-  own licences.
+licence: GPL-3.0-or-later

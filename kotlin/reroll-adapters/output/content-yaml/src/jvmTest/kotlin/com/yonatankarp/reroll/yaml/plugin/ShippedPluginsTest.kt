@@ -49,22 +49,21 @@ class ShippedPluginsTest {
         assertEquals(expectedIssues, actual.issues)
     }
 
-    // Each names its licence in its attribution: the SRD's for the rules, the game's own for the adventures.
+    // The rules give the SRD's attribution, which names its licence; each adventure names the game's own licence.
     @Test
-    fun `each shipped plugin names its licence in its attribution`() {
+    fun `each shipped plugin gives its attribution or names its licence`() {
         // Given
-        val adventures = "This adventure is part of Re-roll, licensed under the GNU General Public License, version 3 or " +
-            "later (GPL-3.0-or-later). Its art and sounds keep their own licences."
+        val srd = "This work includes material from the System Reference Document 5.2 (\"SRD 5.2\") by Wizards of the " +
+            "Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons " +
+            "Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
         val expected = mapOf(
-            "srd52" to "This work includes material from the System Reference Document 5.2 (\"SRD 5.2\") by Wizards of the " +
-                "Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons " +
-                "Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
-            "goblin-ambush" to adventures,
-            "haunted-house" to adventures,
+            "srd52" to (srd to null),
+            "goblin-ambush" to (null to "GPL-3.0-or-later"),
+            "haunted-house" to (null to "GPL-3.0-or-later"),
         )
 
         // When
-        val actual = scanPlugins(Folders(repository), listOf("plugins")).plugins.associate { it.manifest.id.value to it.attribution }
+        val actual = scanPlugins(Folders(repository), listOf("plugins")).plugins.associate { it.manifest.id.value to (it.attribution to it.licence) }
 
         // Then
         assertEquals(expected, actual)

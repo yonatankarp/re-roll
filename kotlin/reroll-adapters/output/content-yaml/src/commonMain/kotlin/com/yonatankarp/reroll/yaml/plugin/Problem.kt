@@ -152,6 +152,12 @@ sealed interface Problem {
         override val stops: Boolean get() = false
     }
 
+    /** A licence that is no SPDX licence expression. */
+    data object NotSpdxExpression : Problem {
+        override val message: String get() = "must be an SPDX licence expression such as GPL-3.0-or-later"
+        override val stops: Boolean get() = false
+    }
+
     data object NotSystemRequirement : Problem {
         override val message: String get() = "must look like system-id@^1"
         override val stops: Boolean get() = false

@@ -37,6 +37,15 @@ internal fun attributionOf(text: String): String? = when (val read = manifestOf(
     is ManifestRead.Refused -> error("No manifest of a rules or adventure plugin: $text")
 }
 
+/** The licence the manifest written as [text] names, or null when it names none. */
+internal fun licenceOf(text: String): String? = when (val read = manifestOf(text)) {
+    is ManifestRead.Written -> read.licence
+    is ManifestRead.Refused -> error("Refused: ${read.flaws.map { it.message }}")
+}
+
+/** The manifest of an adventure, tale, as an author writes one, naming no licence. */
+internal val TALE = tomeWith("kind", "kind: adventure").replace("id: tome", "id: tale")
+
 /** The precedence of the manifest written as [text], each plugin by id as written, or null when it sets none. */
 internal fun precedenceOf(text: String): List<String>? = when (val read = manifestOf(text)) {
     is ManifestRead.Written -> read.precedence?.map { it.value }

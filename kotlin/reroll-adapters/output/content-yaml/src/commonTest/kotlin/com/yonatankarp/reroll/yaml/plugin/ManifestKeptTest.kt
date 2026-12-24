@@ -88,27 +88,25 @@ class ManifestKeptTest {
         assertEquals(expected, actual)
     }
 
-    // An adventure names its licence as the rules do, in its attribution.
     @Test
-    fun `an adventure's licence is kept as written in its attribution`() {
+    fun `an adventure's licence is kept as the SPDX expression written`() {
         // Given
-        val manifest = tomeWith("kind", "kind: adventure") + "attribution: >-\n  Licensed under the\n  GPL-3.0-or-later.\n"
-        val expected = "Licensed under the GPL-3.0-or-later."
+        val expected = listOf("GPL-3.0-or-later", "MIT OR Apache-2.0", "(MIT AND BSD-2-Clause) OR GPL-2.0-only WITH Classpath-exception-2.0")
 
         // When
-        val actual = attributionOf(manifest)
+        val actual = expected.map { licenceOf(TALE + "licence: \"$it\"\n") }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `an adventure that names no licence asks for no attribution`() {
+    fun `an adventure that names no licence is read with none`() {
         // Given
         val expected = null
 
         // When
-        val actual = attributionOf(tomeWith("kind", "kind: adventure"))
+        val actual = licenceOf(TALE)
 
         // Then
         assertEquals(expected, actual)
