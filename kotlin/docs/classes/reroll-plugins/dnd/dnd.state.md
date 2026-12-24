@@ -92,6 +92,12 @@ classDiagram
         <<data>>
         +stealth: Dc
     }
+    class `ActiveEffect.What.HoldingBreath` {
+        <<data object>>
+    }
+    class `ActiveEffect.What.Suffocated` {
+        <<data object>>
+    }
     class `ActiveEffect.What.Took` {
         <<data>>
         +tactic: Tactic
@@ -247,6 +253,7 @@ classDiagram
         ~swapped(one: ActorId, other: ActorId) Combat
         +terrain: Terrain
         +thing(id: MapObject.Id) Combat.Thing?
+        +underwater: Boolean
         ~without(actor: ActorId) Combat
     }
     class `Combat.Dropped` {
@@ -316,6 +323,7 @@ classDiagram
         +placement: Placement
         +plan: FightPlan
         +terrain: Terrain
+        +underwater: Boolean
     }
     class `DndEvent.ConcentrationEnded` {
         <<data>>
@@ -802,6 +810,13 @@ classDiagram
         <<data object>>
         +summary: ModifierSummary
     }
+    class `Modifier.Lit` {
+        <<data>>
+        +at: Square?
+        +glow: Glow
+        +level: Spell.Level?
+        +summary: ModifierSummary
+    }
     class `Modifier.Marked` {
         <<data>>
         +dice: DiceExpression
@@ -893,6 +908,8 @@ classDiagram
     `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Has`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Hidden`
+    `ActiveEffect.What` <|.. `ActiveEffect.What.HoldingBreath`
+    `ActiveEffect.What` <|.. `ActiveEffect.What.Suffocated`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Took`
     `Actor.Resource` <|.. `Actor.Resource.HitDice`
     `Actor.Resource` <|.. `Actor.Resource.Pool`
@@ -991,6 +1008,7 @@ classDiagram
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.Favored`
     `Modifier` <|.. `Modifier.Halted`
+    `Modifier` <|.. `Modifier.Lit`
     `Modifier` <|.. `Modifier.Marked`
     `Modifier` <|.. `Modifier.MaxHpBonus`
     `Modifier` <|.. `Modifier.NoHealing`
@@ -1075,6 +1093,7 @@ classDiagram
     `Modifier.DisadvantageOnItsNextAttack` --> `ModifierSummary` : summary
     `Modifier.Favored` --> `ModifierSummary` : summary
     `Modifier.Halted` --> `ModifierSummary` : summary
+    `Modifier.Lit` --> `ModifierSummary` : summary
     `Modifier.Marked` --> `ModifierSummary` : summary
     `Modifier.MaxHpBonus` --> `ModifierSummary` : summary
     `Modifier.NoHealing` --> `ModifierSummary` : summary

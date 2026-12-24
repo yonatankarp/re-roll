@@ -22,7 +22,8 @@ import com.yonatankarp.reroll.yaml.system.Values
  * An encounter of an adventure, all but what the story does when it ends: its `id`, the `battlemap` it is fought on, if
  * any, the `monsters` it fields, each by id and so many of it, 1 unless written, and the `loot` the party finds if it
  * wins, each monster with what the fight does with it as it goes on ([fielded]), and whether it is fought in
- * `sunlight`, written only as true. Fought in a lair, it is not played yet and its lair's actions are left off. Once its
+ * `sunlight` or wholly `underwater`, each written only as true; in sunlight its map's fixed lights are told, lighting
+ * no square brighter than Dim. Fought in a lair, it is not played yet and its lair's actions are left off. Once its
  * keys read well, what the rules find wrong with the encounter as a whole is told at the key it is about.
  */
 internal fun readEncounter(encounter: Yaml.Mapping): Decoded<DndEncounter> {
@@ -34,10 +35,18 @@ internal fun readEncounter(encounter: Yaml.Mapping): Decoded<DndEncounter> {
         val monsters = lines?.let { fieldedOf(it, found) }
         val spoils = optional("loot", loot)
         notPlayedWhenTrue("lair")
-        val sunlight = optional("sunlight", sunlight)
+        val sunlight = optional("sunlight", onlyTrue)
+        val underwater = optional("underwater", onlyTrue)
+        // shortcut: a map's fixed lights under the sky in daylight light no square brighter than Dim, as nothing keeps
+        // their light apart from the sun's (weaker: less light); upgrade when the ground does.
+        if (sunlight == true && map?.lights.orEmpty().isNotEmpty()) tellAt("battlemap", "lights")
         val wellWritten = (map != null || !has("battlemap")) && (spoils != null || !has("loot")) &&
-            (sunlight != null || !has("sunlight"))
-        if (id != null && monsters != null && wellWritten) Written(id, monsters, map, spoils, sunlight == true) else null
+            (sunlight != null || !has("sunlight")) && (underwater != null || !has("underwater"))
+        if (id != null && monsters != null && wellWritten) {
+            Written(id, monsters, map, spoils, sunlight == true, underwater == true)
+        } else {
+            null
+        }
     }(encounter, "", found)
     return decoded(read?.let { encounterOf(it, found) }, found)
 }
@@ -49,6 +58,7 @@ private class Written(
     val map: Battlemap?,
     val loot: DndEncounter.Loot?,
     val sunlight: Boolean,
+    val underwater: Boolean,
 )
 
 /**
@@ -197,8 +207,8 @@ private val broken: Reads<List<MapObject.Id>> = { value, at, found ->
     }
 }
 
-// Fought in sunlight: written only as true.
-private val sunlight: Reads<Boolean> = { value, at, found ->
+// A way the fight is fought, as in sunlight: written only as true.
+private val onlyTrue: Reads<Boolean> = { value, at, found ->
     when (Values.trueOrFalse(value, at, found)) {
         true -> true
         false -> null.also { found.flaws += Flaw(at, Problem.InvalidInput) }
@@ -207,7 +217,7 @@ private val sunlight: Reads<Boolean> = { value, at, found ->
 }
 
 private fun encounterOf(written: Written, found: Found): DndEncounter? =
-    when (val result = DndEncounter.of(written.id, written.monsters, written.map, written.loot, written.sunlight)) {
+    when (val result = DndEncounter.of(written.id, written.monsters, written.map, written.loot, written.sunlight, written.underwater)) {
         is DndEncounter.Result.Built -> result.encounter
         is DndEncounter.Result.Refused -> null.also { found.flaws += result.findings.map(::flawOf) }
     }

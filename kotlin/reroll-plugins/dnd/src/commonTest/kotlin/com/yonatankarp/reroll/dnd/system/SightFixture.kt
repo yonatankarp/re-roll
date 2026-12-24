@@ -64,14 +64,14 @@ fun aTruesightGoblin(id: ActorId = GOBLIN, vararg effects: Condition) =
 fun theFighterWho(vararg effects: Condition): Actor = thePlayer(SRD_FIGHTER, effects.map { given(it, by = GOBLIN) })
 
 /** A dragonborn's trait: Darkvision with a range of 60 feet. */
-private val DRAGONBORN = Species(
+val SIGHTED_DRAGONBORN = Species(
     srdSpecies("sighted-dragonborn"),
     30,
     listOf(Feature(featureId("dragonborn-darkvision"), "Darkvision", listOf(Passive.Darkvision(60)), null, emptyList())),
 )
 
 /** The fighter as a dragonborn, who sees 60 feet into Darkness. */
-fun theDragonbornFighter(): Actor = thePlayer(SRD_FIGHTER).copy(build = fighterPregen(1, DRAGONBORN).built())
+fun theDragonbornFighter(): Actor = thePlayer(SRD_FIGHTER).copy(build = fighterPregen(1, SIGHTED_DRAGONBORN).built())
 
 /** A fight on [DARKENED_GROUND] between the creatures [standing], each on its square, the first one's turn. */
 fun aDarkenedArena(vararg standing: Pair<Actor, Square>): DndState = anArena(*standing, terrain = DARKENED_GROUND)

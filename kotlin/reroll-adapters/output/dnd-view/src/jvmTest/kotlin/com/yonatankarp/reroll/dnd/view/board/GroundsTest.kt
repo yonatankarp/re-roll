@@ -4,6 +4,11 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Combat.Board.Ground.Kind
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.system.GOBLIN
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.system.SRD_RULEBOOK
 import com.yonatankarp.reroll.dnd.view.DndView
@@ -72,6 +77,74 @@ class GroundsTest {
 
         // When
         val actual = boardOf(THE_CELLAR)?.ground
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `shallow water shows as water and deep water as deep water, after cover and before light`() {
+        // Given: a pool of shallow w and deep W squares by the shore, with a crate h and Dim Light d
+        val pool = listOf(
+            "wWh",
+            "Wwd",
+            "...",
+        )
+        val expected = listOf(
+            Combat.Board.Ground(Combat.Square(2, 0), Kind.HalfCover),
+            Combat.Board.Ground(Combat.Square(0, 0), Kind.Water),
+            Combat.Board.Ground(Combat.Square(1, 1), Kind.Water),
+            Combat.Board.Ground(Combat.Square(1, 0), Kind.DeepWater),
+            Combat.Board.Ground(Combat.Square(0, 1), Kind.DeepWater),
+            Combat.Board.Ground(Combat.Square(2, 1), Kind.Dim),
+        )
+
+        // When
+        val actual = boardOf(pool)?.ground
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell's light shows the squares it brightens as lit, and the dim and dark beyond as they fall now`() {
+        // Given: a dark passage, a goblin on its west end holding a light 5 feet bright and 5 dim, Hollis on its east end
+        val light = ActiveEffect(
+            ActiveEffect.Source.of("spell:srd52:spell/light"), GOBLIN,
+            ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(5, 5), null, Spell.Level.of(0))), ActiveEffect.Lasts.UntilEnded,
+        )
+        val fight = aFightOn(groundOf(listOf("xxxxx")), aGoblin(effects = listOf(light)) to Square(0, 0), HOLLIS to Square(4, 0))
+        val expected = listOf(
+            Combat.Board.Ground(Combat.Square(2, 0), Kind.Dim),
+            Combat.Board.Ground(Combat.Square(3, 0), Kind.Dark),
+            Combat.Board.Ground(Combat.Square(4, 0), Kind.Dark),
+            Combat.Board.Ground(Combat.Square(0, 0), Kind.Lit),
+            Combat.Board.Ground(Combat.Square(1, 0), Kind.Lit),
+        )
+
+        // When
+        val actual = theFightAt(fight)?.board?.ground
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell's darkness shows dark on ground in bright light`() {
+        // Given: a passage in Bright Light, a goblin on its west end holding a darkness 5 feet round its fourth square
+        val darkness = ActiveEffect(
+            ActiveEffect.Source.of("spell:srd52:spell/darkness"), GOBLIN,
+            ActiveEffect.What.Changes(Modifier.Lit(Glow.Darkness(5), Square(3, 0), Spell.Level.of(2))), ActiveEffect.Lasts.WhileConcentrating,
+        )
+        val fight = aFightOn(groundOf(listOf(".....")), aGoblin(effects = listOf(darkness)) to Square(0, 0), HOLLIS to Square(1, 0))
+        val expected = listOf(
+            Combat.Board.Ground(Combat.Square(2, 0), Kind.Dark),
+            Combat.Board.Ground(Combat.Square(3, 0), Kind.Dark),
+            Combat.Board.Ground(Combat.Square(4, 0), Kind.Dark),
+        )
+
+        // When
+        val actual = theFightAt(fight)?.board?.ground
 
         // Then
         assertEquals(expected, actual)

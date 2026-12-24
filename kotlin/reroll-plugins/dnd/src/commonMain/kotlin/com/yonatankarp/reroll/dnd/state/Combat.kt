@@ -19,9 +19,9 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
  * ([calmRounds]), the feet each creature has moved this turn of its own, the share of damage the party takes in
  * this fight, weighed as it began ([partyShare]; null for the difficulty's own), the weapons thrown and lying where
  * they landed ([dropped]), in the order they landed, and the [picture] its map is cropped from, which hides from the
- * party what it has not seen (null: nothing is hidden), what the encounter said of how it goes on ([plan]), and the
- * [objects] on its map that can be broken, each with the Hit Points it has left, and the round each member of the
- * party who died in it died in ([died]).
+ * party what it has not seen (null: nothing is hidden), what the encounter said of how it goes on ([plan]), the
+ * [objects] on its map that can be broken, each with the Hit Points it has left, the round each member of the party
+ * who died in it died in ([died]), and whether it is fought wholly [underwater].
  */
 class Combat(
     val encounter: Encounter.Id,
@@ -40,6 +40,7 @@ class Combat(
     val plan: FightPlan = FightPlan.NONE,
     objects: List<Thing> = emptyList(),
     died: Map<ActorId, Int> = emptyMap(),
+    val underwater: Boolean = false,
 ) {
     /** The round each member of the party who died in this fight, and is dead still, died in. */
     val died: Map<ActorId, Int> = died.toMap()
@@ -202,6 +203,7 @@ class Combat(
         plan = plan,
         objects = objects,
         died = died,
+        underwater = underwater,
     )
 
     override fun equals(other: Any?): Boolean = other is Combat && other.encounter == encounter &&
@@ -210,16 +212,16 @@ class Combat(
         other.terrain == terrain && other.options == options && other.loot == loot &&
         other.calmRounds == calmRounds && other.moved == moved && other.partyShare == partyShare &&
         other.dropped == dropped && other.picture == picture && other.plan == plan && other.objects == objects &&
-        other.died == died
+        other.died == died && other.underwater == underwater
 
     override fun hashCode(): Int = listOf(
         encounter, order, index, round, placement.grid, placement.positions, terrain, options, loot, calmRounds, moved,
-        partyShare, dropped, picture, plan, objects, died,
+        partyShare, dropped, picture, plan, objects, died, underwater,
     ).hashCode()
 
     override fun toString(): String =
         "Combat(encounter=$encounter, order=$order, index=$index, round=$round, grid=${placement.grid}, " +
             "positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
             "calmRounds=$calmRounds, moved=$moved, partyShare=$partyShare, dropped=$dropped, picture=$picture, plan=$plan, " +
-            "objects=$objects, died=$died)"
+            "objects=$objects, died=$died, underwater=$underwater)"
 }
