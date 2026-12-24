@@ -4113,6 +4113,25 @@ is the built `MomentCard`, above the choices, until the next answer.
 - **Pictures**: `rested-short`, `rested-long`, `level-up-party`, each `-desktop` and `-phone`, over the recorded camp
   and its party.
 
+### #376 S3 in detail: a condition that waits for the next fight
+
+The view of the story condition S1 and S2 play (`DndState.pending`, `DndEvent.ConditionPending`), approved by the
+owner on 2026-12-23 ("Approve save + chip"). The rules tell no line of their own for it, so dnd-view tells them all,
+once each; no port type changes.
+
+- **Log lines** (`OwnLines`). Left: "Hollis Brand is frightened of the Goblin Warrior until the next fight.", or
+  "… is poisoned until the next fight." with no source. Taking hold as the fight starts (the `EffectAdded` whose source
+  is `Source.ofStory` of its condition, in place of the plain "… is frightened."): "Hollis Brand starts the fight
+  frightened of Goblin Warrior 1.", naming the creature it is bound to. Dropped, told at `CombatStarted`, as the rules
+  drop it silently: "Hollis Brand is no longer frightened, with no Goblin Chief in the fight.", for each pending whose
+  bearer is in the fight and whose source starts outside it.
+- **The sheet** (`Sheets.tags`): "frightened until the next fight" for each condition left the member, in the sheet's
+  words line between scenes. It goes as the fight starts, whether the condition takes hold (then a live "frightened")
+  or is dropped, since `CombatStarted` clears `pending`.
+- **Waiting on the owner: the muted chip.** A chip of its own look on the party ribbon and the sheet needs a member on
+  `Sheet` (for example `nextFight: List<String>`, each a condition's mark), as `tags` are plain words and the ribbon
+  reads only `title`. That port change is not made; until it is, the sheet tells it in words, and the ribbon shows none.
+
 ### S10. What the UI owes for rests and the camp's gear
 
 The engine and D&D sides of S10 are built (`engine-slices.md` section 53, `dnd-slices.md` "S10 in D&D"); the UI was

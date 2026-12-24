@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.mark
+import com.yonatankarp.reroll.dnd.view.words.reads
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
@@ -46,12 +47,13 @@ internal class Sheets(private val rulebook: Rulebook, private val names: Names, 
             Sheet.Row("HP", "${actor.hp}/${actor.maxHp(rulebook)}"),
             Sheet.Row("AC", "${actor.armorClass(rulebook)}"),
         )
-        return Sheet(actor.id, names.of(actor.id, state), subtitle, summary, tags(actor), sections.of(actor, build, state))
+        return Sheet(actor.id, names.of(actor.id, state), subtitle, summary, tags(actor, state), sections.of(actor, build, state))
     }
 
-    /** How it stands and the effects on it, each by where it came from. */
-    private fun tags(actor: Actor): List<String> =
-        standing(actor) + actor.effects.filter { it.mark == null }.map { names.sourceOf(it.source) }.distinct()
+    /** How it stands, the effects on it, each by where it came from, and the conditions the story left it for the next fight. */
+    private fun tags(actor: Actor, state: DndState): List<String> =
+        standing(actor) + actor.effects.filter { it.mark == null }.map { names.sourceOf(it.source) }.distinct() +
+            state.pending.filter { it.actor == actor.id }.map { "${it.condition.reads} until the next fight" }.distinct()
 
     /** How it stands: dying, stable or dead, its marks, its Exhaustion and its Concentration. */
     fun standing(actor: Actor): List<String> = listOfNotNull(status(actor)) +
