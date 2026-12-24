@@ -4,9 +4,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
-import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
-import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.dice.Dice
@@ -22,7 +20,11 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 // ritual, with no slot, where the scene leaves the time its ten minutes more take.
 // shortcut: a spell is cast with its lowest slot left, never a higher one; offer higher slots once the sheet can pick one.
 // shortcut: a wizard casts a ritual only once it has it prepared, as every caster does, not from its whole spellbook as
-// Ritual Adept lets it; upgrade with the spellbook.
+// Ritual Adept lets it; read the ritualAdept passive over the spellbook.
+// shortcut: a ritual's ten minutes more pass no time on the clock, which counts whole hours; it is offered only where the
+// scene leaves time to rest.
+// shortcut: only a spell cast with a slot or as a ritual is cast between fights, never a free cast or a feature's
+// spell; offer those once a feature's uses can be spent outside a fight.
 
 /**
  * What [caster] can cast between fights: its [spell], as a ritual where [ritual] says, on the members of the party it
@@ -58,14 +60,14 @@ fun castingBetweenFights(caster: ActorId, spell: Spell.Id, ritual: Boolean): Opt
  */
 fun DndState.castsBetweenFights(rulebook: Rulebook): List<CastBetweenFights> {
     if (combat != null || actors[ActorId.PLAYER]?.build == null) return emptyList()
-    val members = actors.values.filter { it.side == Actor.Side.Party && it.build != null && !it.isDead }
+    val members = partyMembers()
     return members.filter { it.hp > 0 && !it.isIncapacitated }.flatMap { caster ->
         caster.spells(rulebook).filter { hasMaterialFor(caster, it, rulebook) }.flatMap { spell ->
             val helped = helpedBy(caster, spell, members, rulebook)
             if (helped.isEmpty()) return@flatMap emptyList()
             listOfNotNull(
                 if (caster.canCast(spell)) CastBetweenFights(caster.id, spell, ritual = false, helped) else null,
-                if (spell.ritual) CastBetweenFights(caster.id, spell, ritual = true, helped) else null,
+                if (spell.ritual && !caster.barredFromSpells) CastBetweenFights(caster.id, spell, ritual = true, helped) else null,
             )
         }
     }
@@ -75,22 +77,38 @@ fun DndState.castsBetweenFights(rulebook: Rulebook): List<CastBetweenFights> {
 internal fun DndState.sceneCastActions(rulebook: Rulebook): List<SceneAction<DndEffect>> =
     castsBetweenFights(rulebook).map { SceneAction(it.option, it.effect, needsRest = it.ritual) }
 
+/** The party's members with a character who are alive, who are cast on between fights. */
+private fun DndState.partyMembers(): List<Actor> = actors.values.filter { it.side == Actor.Side.Party && it.build != null && !it.isDead }
+
 /**
  * The members of the party [caster]'s [spell] would help between fights, among [members]: on the side it strikes,
  * of a creature type it names if it names any, each one it heals or wards ([helps]).
  */
 private fun DndState.helpedBy(caster: Actor, spell: Spell, members: List<Actor>, rulebook: Rulebook): List<ActorId> {
     val given = (spell.resolves as? Automatic.Gives)?.takeIf { spell.castsBetweenFights } ?: return emptyList()
-    val side = members.filter {
-        when (given.side) {
+    return reachedBy(caster.id, spell, given.side, members, rulebook).filter { helps(it, spell, given.gift, rulebook) }.map { it.id }
+}
+
+/** The members among [members] that [caster]'s [spell] can reach, on [side] and of a creature type it names if it names any. */
+private fun reachedBy(caster: ActorId, spell: Spell, side: Spell.Side, members: List<Actor>, rulebook: Rulebook): List<Actor> =
+    members.filter {
+        when (side) {
             Spell.Side.Foes -> false
             Spell.Side.Allies -> true
-            Spell.Side.OtherAllies -> it.id != caster.id
-            Spell.Side.Itself -> it.id == caster.id
+            Spell.Side.OtherAllies -> it.id != caster
+            Spell.Side.Itself -> it.id == caster
         }
-    }
-    return side.filter { spell.creatureTypes.isEmpty() || it.creatureType(rulebook) in spell.creatureTypes }
-        .filter { helps(it, spell, given.gift, rulebook) }.map { it.id }
+    }.filter { spell.creatureTypes.isEmpty() || it.creatureType(rulebook) in spell.creatureTypes }
+
+/**
+ * Whether [caster]'s [spell], a ward of a base Armor Class cast between fights, already wards everyone of the party it
+ * could: someone it reaches wears no armour, and each who wears none has it. The sheet says so of the cast it greys.
+ */
+fun DndState.alreadyWardedBy(caster: ActorId, spell: Spell, rulebook: Rulebook): Boolean {
+    val given = (spell.resolves as? Automatic.Gives)?.takeIf { spell.castsBetweenFights && it.gift is Automatic.Ward.BaseArmorClass }
+        ?: return false
+    val unarmoured = reachedBy(caster, spell, given.side, partyMembers(), rulebook).filter { it.armourWorn(rulebook).isEmpty() }
+    return unarmoured.isNotEmpty() && unarmoured.all { member -> member.effects.any { it.source == ActiveEffect.Source.ofSpell(spell.id) } }
 }
 
 /**
@@ -157,11 +175,6 @@ internal fun DndState.castBetween(frame: DndFrame.CastBetween, rulebook: Ruleboo
 // The spell cast as in a fight, on those it strikes, but with nothing of a turn spent.
 private fun DndState.castOn(offered: CastBetweenFights, struck: List<ActorId>, rulebook: Rulebook, dice: Dice): Stepped =
     cast(offered.caster, offered.spell.id, null, rulebook, dice, ritual = offered.ritual) { struck.map(DndFrame.Dart.Aimed::At) }
-
-/** The effects of Mage Armor and the like that end as [actor] puts on armour, which a base Armor Class does not outlast. */
-internal fun Actor.wardsEndedByArmour(): List<DndEvent> =
-    effects.filter { it.modifier is Modifier.ArmorClassBase }.distinctBy { it.source to it.caster }
-        .map { DndEvent.EffectEnded(id, it.source, it.caster) }
 
 private const val CAST = "cast:"
 private const val RITUAL = "ritual:"

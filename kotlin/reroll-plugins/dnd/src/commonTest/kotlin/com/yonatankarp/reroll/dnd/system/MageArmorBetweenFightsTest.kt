@@ -74,4 +74,17 @@ class MageArmorBetweenFightsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `going on to another scene passes an hour while only mage armor lingers`() {
+        // Given
+        val warded = theWardedWizard()
+        val expected = listOf<DndEvent>(DndEvent.TimePassed(1))
+
+        // When
+        val actual = THE_RULES.sceneEntered(warded)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -5,8 +5,10 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.Refusal
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // A companion casts between fights by the player's rules: conscious, with a slot left, a spell that helps someone of
 // the party. Where it helps more than one, the player is asked on whom, or never mind. The player, the fighter pregen,
@@ -117,6 +119,21 @@ class CompanionsCastBetweenFightsTest {
         // When
         val events = run.running(DndFrame.CastBetween(ALLY, CURE_WOUNDS.id, ritual = false, ALLY), seeded("cure")).ownEvents()
         val actual = events.take(1) to events.filterIsInstance<DndEvent.Healed>().single().actor
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `answered with a member it no longer helps the cast is refused`() {
+        // Given
+        val run = theHurtFighterWith(aLevel1ClericCompanion())
+        val expected = "ally can't cast srd52:spell/cure-wounds on ally now"
+
+        // When
+        val actual = assertFailsWith<Refusal> {
+            run.running(DndFrame.CastBetween(ALLY, CURE_WOUNDS.id, ritual = false, ALLY), seeded("cure"))
+        }.message
 
         // Then
         assertEquals(expected, actual)

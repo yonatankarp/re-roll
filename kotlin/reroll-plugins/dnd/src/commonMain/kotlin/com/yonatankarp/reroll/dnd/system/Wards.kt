@@ -81,3 +81,8 @@ private fun raisedBy(spell: Spell): Ward.RaisedArmorClass? {
         is Spell.Resolution.Attack, is Spell.Resolution.Save, is Spell.Resolution.Automatic.Darts -> null
     }
 }
+
+/** The effects of Mage Armor and the like that end as [this] puts on armour, which a base Armor Class does not outlast. */
+internal fun Actor.wardsEndedByArmour(): List<DndEvent> =
+    effects.filter { it.modifier is Modifier.ArmorClassBase }.distinctBy { it.source to it.caster }
+        .map { DndEvent.EffectEnded(id, it.source, it.caster) }

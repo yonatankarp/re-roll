@@ -3,12 +3,15 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.character.WIZARD_LEVELLED
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.wizardPregen
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.spellcasting.A_SHORT_WARD
 import com.yonatankarp.reroll.dnd.spellcasting.A_WARDING_RITUAL
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.system.Refusal
 import kotlin.test.Test
@@ -20,6 +23,10 @@ import kotlin.test.assertFailsWith
 
 private val PLAYER = ActorId.PLAYER
 private val A_LEVEL_1_SLOT = Actor.Resource.SpellSlot(1)
+
+/** What the player is left under while it lasts: [what], as a rage bars spells or a spell puts it to sleep. */
+private fun leftUnder(what: ActiveEffect.What) =
+    DndEvent.EffectAdded(PLAYER, ActiveEffect(ActiveEffect.Source.of("test:left-under"), PLAYER, what, ActiveEffect.Lasts.UntilEnded))
 
 class CastingBetweenFightsTest {
     @Test
@@ -200,6 +207,32 @@ class CastingBetweenFightsTest {
 
         // When
         val actual = run.castsBetweenFights(SRD_RULEBOOK).single().targets
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wizard barred from spells is offered no ritual`() {
+        // Given
+        val run = aWizardKnowingTheRitual(slotsSpent(1 to 2)).afterAll(leftUnder(ActiveEffect.What.Changes(Modifier.NoSpells)))
+        val expected = emptyList<Pair<String, Boolean>>()
+
+        // When
+        val actual = run.castsOffered()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an unconscious cleric above 0 hit points is offered nothing to cast`() {
+        // Given
+        val run = aHurtCleric().afterAll(leftUnder(ActiveEffect.What.Has(Condition.Unconscious)))
+        val expected = emptyList<Pair<String, Boolean>>()
+
+        // When
+        val actual = run.castsOffered()
 
         // Then
         assertEquals(expected, actual)
