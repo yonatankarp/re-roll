@@ -1,13 +1,16 @@
 package com.yonatankarp.reroll.ui.board
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.theLightBesideDimAndWater
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
@@ -16,8 +19,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The key to the marks on the road's board as the old game recorded it: the squares the wizard can walk to, difficult
-// ground, half cover and the squares that give a foe an Opportunity Attack, and once the wizard has cast Light, lit
-// squares too.
+// ground, half cover and the squares that give a foe an Opportunity Attack, and once the wizard has cast Light, its
+// bright light too, named beside dim light.
 @OptIn(ExperimentalTestApi::class)
 class LegendTest {
     @Test
@@ -75,13 +78,40 @@ class LegendTest {
     }
 
     @Test
-    fun `once light is cast the legend names no lit squares as the light shows for itself`() = inADesktopWindow {
+    fun `once light is cast the legend names its lit squares as bright light`() = inADesktopWindow {
         // Given
         setContent { BookTheme(false) { Legend(requireNotNull(RecordedView.of("combat-lit").combat.board), CORIN_VALE) } }
-        val expected = 3
+        val expected = 1
 
         // When
-        val actual = EVERY_MARK.sumOf { onAllNodesWithText(it).fetchSemanticsNodes().size }
+        val actual = onAllNodesWithText(LIT).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `before light is cast the legend names no bright light`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme(false) { Legend(requireNotNull(RecordedView.of("combat-first-turn").combat.board), CORIN_VALE) } }
+        val expected = 0
+
+        // When
+        val actual = onAllNodesWithText(LIT).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the legend names bright light beside dim light, after the water`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme(false) { Legend(requireNotNull(theLightBesideDimAndWater().board), null) } }
+        val expected = listOf(RISKY, "Difficult terrain", "Half cover", "Water", LIT, "Dim light")
+
+        // When
+        val actual = EVERY_MARK.plus(LIT).filter { onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+            .sortedWith(compareBy({ onNodeWithText(it).getBoundsInRoot().top }, { onNodeWithText(it).getBoundsInRoot().left }))
 
         // Then
         assertEquals(expected, actual)

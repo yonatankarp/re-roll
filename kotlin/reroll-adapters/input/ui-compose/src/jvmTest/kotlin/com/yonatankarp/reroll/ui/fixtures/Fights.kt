@@ -30,6 +30,22 @@ fun aWalkInTheFight(recorded: String = "combat-first-turn", combat: Combat = Rec
     return Walk(mapOf(FIGHTING to here), Seed("1"), FIGHTING, RecordedView.of("sheet-in-a-fight").party, fight = combat)
 }
 
+/**
+ * The fight on the road once the wizard has cast Light, fought on a bare grid, with a strip of dim light down the light's
+ * east edge and a pool of shallow water past it, so bright light, dim light and water lie side by side on the parchment.
+ * No shipped map has water or dim light yet, so these squares are added to the recorded board.
+ */
+fun theLightBesideDimAndWater(): Combat {
+    val fight = RecordedView.of("combat-lit").combat
+    val board = requireNotNull(fight.board)
+    val taken = board.walls + board.ground.map { it.square }
+    val dim = (0..8).flatMap { y -> (10..11).map { x -> Combat.Square(x, y) } }
+    val water = (3..7).flatMap { y -> (12..13).map { x -> Combat.Square(x, y) } }
+    val added = dim.filterNot(taken::contains).map { Combat.Board.Ground(it, Combat.Board.Ground.Kind.Dim) } +
+        water.filterNot(taken::contains).map { Combat.Board.Ground(it, Combat.Board.Ground.Kind.Water) }
+    return Combat(fight.title, fight.fighters, Combat.Board(board.columns, board.rows, null, board.walls, board.ground + added, board.risky))
+}
+
 /** The fight on the road as recorded first, fought on a bare grid: the same squares, walls and ground, with no map. */
 fun theFightOnABareGrid(): Combat {
     val fight = RecordedView.of("combat-first-turn").combat

@@ -50,8 +50,17 @@ object Battle {
     /** A line of a mark: a hatch, the edge of cover. */
     val markLine = 1.5.dp
 
-    /** The space between the lines of a hatched square. */
+    /** The space between the lines of a hatched square, and between the ripples of a square of shallow water. */
     val hatch = 8.dp
+
+    /** How far a ripple on shallow water rises and falls about its line. */
+    val rippleHeight = 1.5.dp
+
+    /** The space between the dots a square in dim light is stippled with. */
+    val stipple = 5.dp
+
+    /** A stipple dot's radius. */
+    val dot = 0.9.dp
 
     /** The turn order's tokens. */
     val orderToken = 40.dp
@@ -86,11 +95,17 @@ object Battle {
     /** Water's wash. */
     val water: Color = ally.copy(alpha = 0.3f)
 
+    /** The ripples drawn over shallow water's wash, so it reads apart from dim light without its colour. */
+    val ripple: Color = ally.copy(alpha = 0.8f)
+
     /** Deep water's wash, darker than the shallows'. */
     val deepWater: Color = ally.copy(alpha = 0.55f)
 
     /** The shade of dim light. */
     val dim: Color = Color.Black.copy(alpha = 0.22f)
+
+    /** The stipple over dim light's shade, in the page's ink, so it reads apart from water without its colour. */
+    val Scheme.stippled: Color get() = ink.copy(alpha = 0.6f)
 
     /** The shade of darkness. */
     val dark: Color = Color.Black.copy(alpha = 0.5f)
