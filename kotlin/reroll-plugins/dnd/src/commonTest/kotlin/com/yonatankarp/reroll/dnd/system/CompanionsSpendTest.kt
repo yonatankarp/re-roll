@@ -113,10 +113,10 @@ class CompanionsSpendTest {
     }
 
     @Test
-    fun `a downed companion spends its hit dice too`() {
+    fun `a downed companion, which a rest needs 1 hit point to start, spends no hit dice`() {
         // Given
         val downed = aCompanion("ally", A_LEVEL_THREE_FIGHTER, hp = 0).copy(deathSaves = Actor.DeathSaves(1, 0))
-        val expected = healed("ally", 7, 8, 9)
+        val expected = emptyList<Occurrence<DndEvent>>()
 
         // When
         val actual = spentBy(downed, faces = listOf(5, 6, 7))

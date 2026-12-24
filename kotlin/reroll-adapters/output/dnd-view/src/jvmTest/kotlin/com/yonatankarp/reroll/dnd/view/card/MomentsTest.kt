@@ -76,7 +76,7 @@ class MomentsTest {
     }
 
     @Test
-    fun `a short rest shows its hour, the hit points and hit dice left and what came back, but no healing`() {
+    fun `a short rest that spent no hit dice shows its hour, the hit points and hit dice left and what came back`() {
         // Given
         val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Short, 12, Actor.Spent(mapOf(Actor.Resource.HitDice to 1)), 0, 0)
         val hollis = Card.Member("Hollis Brand", "Hollis Brand", "9 of 12 HP", null, "0 of 1 Hit Dice left (d10) · Second Wind back, 2 of 2 uses", null)
@@ -84,6 +84,36 @@ class MomentsTest {
 
         // When
         val actual = shown(said(hollisSpent(hp = 9), rested, DndEvent.RestFinished(Rest.Short, 1)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a short rest that spent one hit die shows what it healed and the die spent, with the dice left`() {
+        // Given
+        val hollis = HOLLIS_CHOSEN.withHollis(hp = 20, build = fighterPregen(2).built())
+            .apply(DndEvent.ResourceSpent(ActorId.PLAYER, Actor.Resource.HitDice, 1))
+        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Short, 20, Actor.Spent(mapOf(Actor.Resource.HitDice to 1)), healed = 6, hitDiceSpent = 1)
+        val expected = listOf(Card.Member("Hollis Brand", "Hollis Brand", "20 of 20 HP", 6, "1 Hit Die spent (d10), 1 of 2 left", null))
+
+        // When
+        val actual = shown(said(hollis, rested))?.members
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a short rest that spent every hit die says how many and that none are left`() {
+        // Given
+        val hollis = HOLLIS_CHOSEN.withHollis(hp = 15, build = fighterPregen(2).built())
+            .apply(DndEvent.ResourceSpent(ActorId.PLAYER, Actor.Resource.HitDice, 2))
+        val rested = DndEvent.Rested(ActorId.PLAYER, Rest.Short, 20, Actor.Spent(mapOf(Actor.Resource.HitDice to 2)), healed = 4, hitDiceSpent = 2)
+        val expected = listOf(Card.Member("Hollis Brand", "Hollis Brand", "15 of 20 HP", 4, "2 Hit Dice spent (d10), none left", null))
+
+        // When
+        val actual = shown(said(hollis, rested))?.members
 
         // Then
         assertEquals(expected, actual)
