@@ -23,6 +23,17 @@ class DraftNoOwnReuseTest {
         A thread of embers deals fire damage to one creature you can see.
     """.trimIndent()
 
+    // A second made-up spell the book prints after the first.
+    private val secondSpell = """
+        Ash Veil
+        Level 1 Evocation (Lantern Knight)
+        Casting Time: Action
+        Range: 30 feet
+        Components: V
+        Duration: Instantaneous
+        A veil of ash deals fire damage to one creature you can see.
+    """.trimIndent()
+
     private val ownSpell = """
         - id: lantern-book:spell/ember-thread
           name: Ember Thread
@@ -45,12 +56,26 @@ class DraftNoOwnReuseTest {
         "- { id: lantern-book:class/lantern-knight, name: Lantern Knight, hitDie: d10, primaryAbilities: [str], " +
             "savingThrows: [str], weapons: [simple], armor: [], levels: [{ level: 1 }] }\n"
 
-    private class Drafted(val code: Int, val out: String, val draft: Value.Mapping)
+    // [ownSpell] as the required plugin's own spell [slug], named [name] and printed as [text], of no class.
+    private fun requiredSpell(slug: String, name: String, text: String) = ownSpell
+        .replace("lantern-book:spell/ember-thread", "fixture:spell/$slug")
+        .replace("Ember Thread", name)
+        .replace("A thread of embers deals", text)
+        .replace("classes: [lantern-book:class/lantern-knight]", "classes: []")
 
-    // The book's spell drafted beside its own rules, which hold the spell and its class, with [flags] added.
-    private fun draftedBesideItsOwnRules(vararg flags: String): Drafted {
+    private class Drafted(val code: Int, val out: String, val books: File) {
+        val draft get() = draftOf("ember-thread")
+
+        fun draftOf(slug: String) =
+            readYamlValue(books.resolve("import/lantern-book/spells/$slug.yaml").readText()) as Value.Mapping
+    }
+
+    // The book's spells, [printed], drafted beside its own rules, which hold Ember Thread and its class, and beside
+    // the required plugin's rules with [requiredSpells] added, with [flags] added.
+    private fun draftedBesideItsOwnRules(vararg flags: String, printed: String = book, requiredSpells: String = ""): Drafted {
         val root = createTempDirectory("own-reuse").toFile()
         fixtures.resolve("plugins").copyRecursively(root.resolve("plugins"))
+        root.resolve("plugins/rules/fixture/spells/core.yaml").appendText(requiredSpells)
         val books = root.resolve("books")
         val own = books.resolve("rules/lantern-book").apply { mkdirs() }
         own.resolve("plugin.yaml").writeText(
@@ -58,15 +83,14 @@ class DraftNoOwnReuseTest {
         )
         own.resolve("spells").apply { mkdirs() }.resolve("core.yaml").writeText(ownSpell)
         own.resolve("classes").apply { mkdirs() }.resolve("core.yaml").writeText(ownClass)
-        val input = root.resolve("book.txt").apply { writeText(book + "\n") }
+        val input = root.resolve("book.txt").apply { writeText(printed + "\n") }
         val encodings = root.resolve("encodings.json").apply { writeText("{}") }
         val out = StringBuilder()
         val code = ImportCommandLine(out, StringBuilder()).run(
             listOf("draft", "--books", books.path, "--plugin", "lantern-book", "--kind", "spells", "--requires", "fixture") +
                 listOf("--input", input.path, "--encodings", encodings.path) + flags,
         )
-        val draft = readYamlValue(books.resolve("import/lantern-book/spells/ember-thread.yaml").readText()) as Value.Mapping
-        return Drafted(code, out.toString(), draft)
+        return Drafted(code, out.toString(), books)
     }
 
     private fun Drafted.summary(): List<Any> {
@@ -105,6 +129,24 @@ class DraftNoOwnReuseTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `under no own reuse only the book's own rules are passed over and a required plugin still lends its spells`() {
+        // Given
+        val required = requiredSpell("ember-thread", "Ember Thread", "A thread of embers deals") +
+            requiredSpell("ash-veil", "Ash Veil", "A veil of ash deals")
+        val expected = listOf("textOnly" to false, "encoded" to true)
+
+        // When
+        val drafted = draftedBesideItsOwnRules("--no-own-reuse", printed = book + "\n\n" + secondSpell, requiredSpells = required)
+        val actual = listOf("ember-thread", "ash-veil").map { slug ->
+            val draft = drafted.draftOf(slug)
+            (draft["status"] as Value.Text).text to ("activation" in (draft["entry"] as Value.Mapping).entries.map { it.first })
+        }
+
+        // Then
+        assertEquals(expected, actual, drafted.out)
     }
 
     @Test
