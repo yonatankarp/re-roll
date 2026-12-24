@@ -7,9 +7,12 @@ import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
 import com.yonatankarp.reroll.dnd.system.ALLY
+import com.yonatankarp.reroll.dnd.system.SRD_FIGHTER
 import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
 import com.yonatankarp.reroll.dnd.system.aRunAs
+import com.yonatankarp.reroll.dnd.system.player
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
+import com.yonatankarp.reroll.dnd.view.aWizardBeside
 import com.yonatankarp.reroll.dnd.view.aWizardKnowingTheRitualWithNoSlotLeft
 import com.yonatankarp.reroll.dnd.view.hollisHurtWithAClericCompanion
 import com.yonatankarp.reroll.dnd.view.hollisWithAClericCompanion
@@ -25,6 +28,15 @@ import kotlin.test.assertEquals
 private const val CAST_HINT = "Cast between choices, outside a fight, on someone it helps"
 private const val RITUAL_HINT = "Cast as a ritual, with no slot, where the party can rest"
 private const val ALREADY_WARDED = "Already warded"
+
+/** Mage Armor's ward on [target], cast by the player. */
+private fun mageArmorOn(target: ActorId) = DndEvent.EffectAdded(
+    target,
+    ActiveEffect(
+        ActiveEffect.Source.ofSpell(MAGE_ARMOR.id), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.ArmorClassBase(13)),
+        ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.Lasting(8),
+    ),
+)
 
 /** The rows of [actor]'s sheet's section [title], in [state]. */
 private fun rowsOf(state: DndState, title: String, actor: ActorId = ActorId.PLAYER): List<Sheet.Row> =
@@ -117,6 +129,32 @@ class CastRowsTest {
 
         // When
         val actual = rowsOf(warded, "Spells").first { it.label == "Mage Armor (1)" }.answer
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with the wizard warded and a fighter in chain mail beside it the cast still says it is already warded`() {
+        // Given
+        val warded = aWizardBeside(aRunAs(SRD_FIGHTER).player).apply(mageArmorOn(ActorId.PLAYER))
+        val expected = Sheet.Answer(Option.Id("cast:player:srd52:spell/mage-armor"), "Cast", ALREADY_WARDED)
+
+        // When
+        val actual = rowsOf(warded, "Spells").first { it.label == "Mage Armor (1)" }.answer
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with the wizard warded and a wizard friend in no armour not yet warded the cast gives its usual hint`() {
+        // Given
+        val halfWarded = aWizardBeside(aRunAs(SRD_WIZARD).player).apply(mageArmorOn(ActorId.PLAYER))
+        val expected = Sheet.Answer(Option.Id("cast:player:srd52:spell/mage-armor"), "Cast", CAST_HINT)
+
+        // When
+        val actual = rowsOf(halfWarded, "Spells").first { it.label == "Mage Armor (1)" }.answer
 
         // Then
         assertEquals(expected, actual)

@@ -160,6 +160,7 @@ class DndState(
                     picture = event.picture,
                     plan = event.plan,
                     objects = event.objects.map { Combat.Thing(it, it.maxHp) },
+                    underwater = event.underwater,
                 ),
             ).also {
                 if (!it.ordersEveryoneInItsFight) throw Refusal("A fight's order is not everyone in it once")

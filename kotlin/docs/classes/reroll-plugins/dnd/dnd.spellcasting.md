@@ -40,6 +40,7 @@ classDiagram
         +resolves: Spell.Resolution
         +ritual: Boolean
         +seen: Boolean
+        +takesAHand: Boolean
         +trigger: Spell.Trigger?
         +upcasts: Boolean
     }
@@ -141,6 +142,12 @@ classDiagram
         +side: Spell.Side
         +targets: Spell.Targets.Creatures
         +targetsAbove(levelsAbove: Int) Spell.Targets.Creatures
+    }
+    class `Spell.Resolution.Automatic.Glows` {
+        <<data>>
+        +follows: Boolean
+        +glow: Glow
+        +lingers: Boolean
     }
     class `Spell.Resolution.Automatic.Healing` {
         +diceAbove(levelsAbove: Int) DiceExpression
@@ -330,6 +337,7 @@ classDiagram
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Bonuses`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Cure`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Favor`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Glows`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Healing`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Mark`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Revival`

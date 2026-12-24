@@ -4,8 +4,8 @@ import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
 
 /**
- * A creature's move over a drawn map: @ is the mover, # a wall, ~ difficult terrain and o another creature, which the
- * mover can pass but not end on. Its answers are drawn over the same map.
+ * A creature's move over a drawn map: @ is the mover, # a wall, ~ difficult terrain, w shallow water, W deep water and o
+ * another creature, which the mover can pass but not end on. Its answers are drawn over the same map.
  */
 class Move(
     private val rows: List<String>,
@@ -16,16 +16,18 @@ class Move(
     private val entersWalls: Boolean,
     private val alsoBlocked: Set<Square>,
     private val alsoDifficult: Set<Square>,
+    private val swim: Int?,
 ) {
     private fun reaches(): List<Terrain.Reach> {
         val walls = squaresOf(rows, "#").toSet()
         val terrain = Terrain(
             gridOf(rows), Walls(walls, openCorners),
             difficult = squaresOf(rows, "~").toSet() + alsoDifficult, half = emptySet(), threeQuarters = emptySet(),
+            shallow = squaresOf(rows, "w").toSet(), deep = squaresOf(rows, "W").toSet(),
         )
         val blocked = (if (entersWalls) emptySet() else walls) + alsoBlocked
         val occupied = squaresOf(rows, "o").toSet()
-        return terrain.reachable(from, feet, blocked, occupied, squeeze = squeeze, jump = null)
+        return terrain.reachable(from, feet, blocked, occupied, squeeze = squeeze, jump = null, swim = swim)
     }
 
     /** The map with, on each square the mover can end on, the 5-foot steps spent to get there: 1 for 5 feet. */
@@ -52,7 +54,8 @@ private const val ORDER = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 /**
  * A move of [feet] by the creature drawn @, or one standing at [from] off the map. It can't enter walls unless it
- * [entersWalls], nor the squares in [alsoBlocked]; [alsoDifficult] are difficult squares drawn as something else.
+ * [entersWalls], nor the squares in [alsoBlocked]; [alsoDifficult] are difficult squares drawn as something else. With
+ * a Swim Speed it may [swim] that many feet in all.
  */
 fun aMoveOn(
     rows: List<String>,
@@ -63,4 +66,5 @@ fun aMoveOn(
     entersWalls: Boolean = false,
     alsoBlocked: Set<Square> = emptySet(),
     alsoDifficult: Set<Square> = emptySet(),
-) = Move(rows, feet, squeeze, openCorners, from, entersWalls, alsoBlocked, alsoDifficult)
+    swim: Int? = null,
+) = Move(rows, feet, squeeze, openCorners, from, entersWalls, alsoBlocked, alsoDifficult, swim)

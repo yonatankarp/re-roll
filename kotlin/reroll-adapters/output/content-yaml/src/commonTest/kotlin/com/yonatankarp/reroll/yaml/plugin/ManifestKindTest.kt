@@ -33,7 +33,7 @@ class ManifestKindTest {
         val expected = mapOf(
             TOME to listOf("tome", "rules", "1.0.0", "^1", "d6@^1"),
             tomeWith("kind", "kind: adventure") to listOf("tome", "adventure", "1.0.0", "^1", "d6@^1"),
-            A_WORLD to listOf("tome", "world"),
+            A_WORLD to listOf("tome", "world", "1.0.0", "^1"),
         )
 
         // When
@@ -55,6 +55,19 @@ class ManifestKindTest {
 
         // When
         val actual = expected.keys.associateWith(::flawsOf)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a world keeps its version, its SDK and the worlds it requires`() {
+        // Given
+        val world = A_WORLD.replace("distribution", "requires:\n  - plugin: realm\n    version: ^2\ndistribution")
+        val expected = listOf("tome", "world", "1.0.0", "^1", "realm ^2")
+
+        // When
+        val actual = keptOf(world)
 
         // Then
         assertEquals(expected, actual)

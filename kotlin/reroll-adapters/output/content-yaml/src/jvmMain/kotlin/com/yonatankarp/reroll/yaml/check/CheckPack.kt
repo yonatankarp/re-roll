@@ -75,7 +75,8 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     lint: (Yaml) -> List<String>,
     coverage: CoverageSystem,
 ): PackReport {
-    val met = scanPlugins(storage, roots)
+    // World plugins are scanned, and told below as not played yet; their lore is checked on its own, never as a run.
+    val met = scanPlugins(storage, roots).withoutWorlds()
     fun isUnplayed(file: String) = file.substringBefore('/', "").let { it in unplayed + WORLD_FOLDERS && it !in system.contentKinds }
     val catalog = met.keeping { _, file -> !isUnplayed(file) }
     val worlds = foldersIn(storage, roots, WORLDS) { it.resolve("plugin.yaml").isRegularFile() }

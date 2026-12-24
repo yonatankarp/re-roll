@@ -6,7 +6,6 @@ import com.yonatankarp.reroll.kernel.content.ContentKind
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.library.Library
 import com.yonatankarp.reroll.kernel.plugin.PluginId
-import com.yonatankarp.reroll.kernel.plugin.PluginManifest
 import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.kernel.system.SDK_VERSION
 import com.yonatankarp.reroll.kernel.system.SystemDefinition
@@ -14,7 +13,6 @@ import com.yonatankarp.reroll.kernel.version.CaretRange
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.content.readContent
-import com.yonatankarp.reroll.yaml.library.shelf
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -70,16 +68,11 @@ sealed interface RulesRead {
          * What D&D reads of the rules [plugin] and all it requires, out of the plugins under the [roots] of [storage]:
          * the plugins chosen as a run of [plugin] chooses them, then what the scan found wrong with their folders,
          * then what reading their content finds. An entry of a folder of [UNPLAYED_FOLDERS], which a run refuses, is
-         * read here by its id, as one of a kind not played. A world plugin required is left out, its lore unread.
+         * read here by its id, as one of a kind not played. A world plugin required is chosen with the rest, its lore unread.
          */
         fun of(storage: Folders, roots: List<String>, plugin: PluginId): RulesRead {
             val catalog = scanPlugins(storage, roots)
-            // World plugins' lore is read by no rule system, so a plugin is read as if it did not require one.
-            val worlds = shelf(storage, roots).filter { it.kind == WORLD }.map { it.id }.toSet()
-            val installed = catalog.installed.map { manifest ->
-                PluginManifest(manifest.id, manifest.version, manifest.sdk, manifest.system, manifest.requires.filter { it.plugin.value !in worlds }, manifest.distribution)
-            }
-            val selected = when (val selection = Selection.of(installed, plugin, listOf(READ))) {
+            val selected = when (val selection = Selection.of(catalog.installed, plugin, listOf(READ))) {
                 is Selection.Refused -> return Unchosen(selection.findings, selection.issues(catalog))
                 is Selection.Selected -> selection
             }
@@ -95,9 +88,6 @@ sealed interface RulesRead {
         }
     }
 }
-
-/** The kind a world plugin's manifest names. */
-private const val WORLD = "world"
 
 // D&D's definition, its folders of kinds not played declared too, so their entries are kept by id. The SDK a
 // definition plays is not one of its properties, so it is the SDK's own major version, as D&D's is.

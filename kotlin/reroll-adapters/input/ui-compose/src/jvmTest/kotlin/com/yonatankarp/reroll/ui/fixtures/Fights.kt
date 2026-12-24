@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.fixtures
 
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -19,12 +20,12 @@ val CHIEF_TOKEN = PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin
 /**
  * A walk standing in the fight on the road as recorded as [recorded], or as [combat] shows it where a test draws it
  * otherwise: the wizard's turn, what it asks and its choices as the recording has them, the party as their sheets stood
- * in the fight.
+ * in the fight, with the scene's words told and then the system's [told] since the last answer.
  */
-fun aWalkInTheFight(recorded: String = "combat-first-turn", combat: Combat = RecordedView.of(recorded).combat): Walk {
+fun aWalkInTheFight(recorded: String = "combat-first-turn", combat: Combat = RecordedView.of(recorded).combat, told: List<String> = emptyList()): Walk {
     val here = Stop(
-        THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)), RecordedView.of(recorded).choices, picture = FIGHT_PAINTED,
-        prompt = RecordedView.of(recorded).decision.prompt,
+        THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)) + told.map { Line(Line.Kind.Event, it) }, RecordedView.of(recorded).choices,
+        picture = FIGHT_PAINTED, prompt = RecordedView.of(recorded).decision.prompt,
     )
     return Walk(mapOf(FIGHTING to here), Seed("1"), FIGHTING, RecordedView.of("sheet-in-a-fight").party, fight = combat)
 }
@@ -209,4 +210,39 @@ fun aWalkFrom(before: String, after: String): Walk {
         combat = if (over) null else then.combat, cues = then.cues, prompt = then.decision.prompt.takeUnless { over },
     )
     return fight.copy(fight = null, stops = mapOf(fight.at to turn.copy(combat = fight.fight, ways = mapOf(first to THE_ANSWER_TAKEN)), THE_ANSWER_TAKEN to next))
+}
+
+/** What a lost attack in the fight on the road is told as, in the system's words, once the goblin it was aimed at is down. */
+const val THE_ATTACK_IS_LOST = "Corin Vale's attack with Fire Bolt is lost: Goblin Warrior is down."
+
+/** How a fighter down is told first among its details. */
+private const val DOWN = "Down"
+
+/** What the wizard is asked once the goblin a ray was aimed at is down. */
+const val WHERE_THE_ATTACK_GOES = "Where does the attack go now?"
+
+/**
+ * A walk in the fight on the road as recorded first, with a second goblin warrior come out of the pines, where the
+ * wizard's ray, its goblin warrior down, is asked where it goes now: each foe left standing, the new warrior and the
+ * chief, answered on the square it stands on, which the attack lands on, and listed as a choice too.
+ */
+fun aRetargetOnTheRoad(): Walk {
+    val fight = theFightWithAWarband(more = 1)
+    val board = requireNotNull(fight.board)
+    val foes = fight.fighters.filter { it.side == Combat.Side.Enemy && DOWN !in it.details }
+    val choices = foes.map { ChoiceGroup.Choice(Option.Id(it.id.value), "Scorching Ray: ${it.name} (unhurt)", null) }
+    val spots = foes.zip(choices).map { (foe, choice) ->
+        val square = requireNotNull(foe.square)
+        Combat.Board.Spot(square, listOf(choice.option), choice.label, null, emptyList(), setOf(square))
+    }
+    val fighters = fight.fighters.map { fighter ->
+        val aimed = choices.filter { it.option.value == fighter.id.value }.map { it.option }
+        with(fighter) { Combat.Fighter(id, name, side, acting, details, square, picture, aimed, reach, cover, whyNot, chosen, health, conditions, kind, armour, dying) }
+    }
+    val asking = Combat(fight.title, fighters, Combat.Board(board.columns, board.rows, board.map, board.walls, board.ground, board.risky, spots))
+    val here = Stop(
+        THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)), listOf(ChoiceGroup(null, choices)), picture = FIGHT_PAINTED,
+        prompt = WHERE_THE_ATTACK_GOES,
+    )
+    return Walk(mapOf(FIGHTING to here), Seed("1"), FIGHTING, RecordedView.of("sheet-in-a-fight").party, fight = asking)
 }

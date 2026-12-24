@@ -35,3 +35,6 @@ fun aWizardKnowingTheRitualWithNoSlotLeft(): DndState {
     val spent = Actor.Spent(mapOf(Actor.Resource.SpellSlot(1) to 2))
     return DndState(listOf(wizard.asMember(ActorId.PLAYER, spent = spent, build = wizardPregen(1, WIZARD_LEVELLED + A_WARDING_RITUAL).built())))
 }
+
+/** The wizard pregen at level 1 between fights, with [friend] beside it as the companion [ALLY]. */
+fun aWizardBeside(friend: Actor): DndState = DndState(listOf(aRunAs(SRD_WIZARD).player, friend.asMember(ALLY)))

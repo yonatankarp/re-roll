@@ -34,9 +34,9 @@ internal fun Catalog.issuesOf(plugins: List<PluginId>): List<Issue> {
 
 private val Finding.isMetFollowingRequirements: Boolean
     get() = when (this) {
-        is Finding.Missing, is Finding.Cycle, is Finding.RequirementNotMet -> true
-        is Finding.InstalledTwice, is Finding.SdkNotMet, is Finding.SeveralSystems, is Finding.UnknownSystem,
-        is Finding.SystemNotMet,
+        is Finding.Missing, is Finding.Cycle, is Finding.RequirementNotMet, is Finding.WorldNeedsSystemPlugin -> true
+        is Finding.InstalledTwice, is Finding.SdkNotMet, is Finding.NoSystem, is Finding.SeveralSystems,
+        is Finding.UnknownSystem, is Finding.SystemNotMet,
         -> false
     }
 
@@ -47,8 +47,11 @@ private fun Finding.issues(catalog: Catalog): List<Issue> = when (this) {
         .ifEmpty { listOf(Issue(plugin.value, null, "missing plugin \"$missing\"")) }
     is Finding.Cycle -> listOf(Issue(plugin.value, null, "dependency cycle through \"$through\""))
     is Finding.RequirementNotMet -> listOf(Issue(plugin.value, null, "needs \"$required\" $range, found $found"))
+    is Finding.WorldNeedsSystemPlugin ->
+        listOf(Issue(plugin.value, null, "a world plugin can require only world plugins, not \"$required\""))
     is Finding.InstalledTwice -> emptyList()
     is Finding.SdkNotMet -> listOf(Issue(plugin.value, null, "needs SDK $range, found $SDK_VERSION"))
+    is Finding.NoSystem -> listOf(Issue(plugin.value, null, "a run of world plugins only names no system"))
     is Finding.SeveralSystems ->
         listOf(Issue(plugin.value, null, "a run uses one system, found: ${systems.joinToString(", ")}"))
     is Finding.UnknownSystem -> listOf(Issue(plugin.value, null, "unknown system \"$system\""))

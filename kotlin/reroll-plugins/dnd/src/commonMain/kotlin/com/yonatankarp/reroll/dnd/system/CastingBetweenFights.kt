@@ -111,6 +111,8 @@ fun DndState.alreadyWardedBy(caster: ActorId, spell: Spell, rulebook: Rulebook):
     return unarmoured.isNotEmpty() && unarmoured.all { member -> member.effects.any { it.source == ActiveEffect.Source.ofSpell(spell.id) } }
 }
 
+// shortcut: a spell that gives light (Light, #363) is not cast between fights, though its light lasts past one; offer it once a
+// scene between fights reads light.
 /**
  * Whether [this] spell does something between fights for someone of the party: it heals, or it wards with a base Armor
  * Class lasting an hour or more. What a spell gives only for a fight does nothing then: a ward until the caster's next
@@ -124,7 +126,7 @@ val Spell.castsBetweenFights: Boolean
             is Automatic.Healing -> true
             is Automatic.Ward.BaseArmorClass -> gift.minutes >= MINUTES_AN_HOUR
             is Automatic.Ward.RaisedArmorClass, is Automatic.Ward.HeldArmorClass, is Automatic.Bonuses, is Automatic.Toughness,
-            is Automatic.Cure, is Automatic.Mark, is Automatic.Favor, is Automatic.Revival,
+            is Automatic.Cure, is Automatic.Mark, is Automatic.Favor, is Automatic.Revival, is Automatic.Glows,
             -> false
         }
     }
@@ -138,7 +140,7 @@ private fun helps(target: Actor, spell: Spell, gift: Automatic.Gift, rulebook: R
     is Automatic.Ward.BaseArmorClass -> target.armourWorn(rulebook).isEmpty() &&
         target.effects.none { it.source == ActiveEffect.Source.ofSpell(spell.id) }
     is Automatic.Ward.RaisedArmorClass, is Automatic.Ward.HeldArmorClass, is Automatic.Bonuses, is Automatic.Toughness,
-    is Automatic.Cure, is Automatic.Mark, is Automatic.Favor, is Automatic.Revival,
+    is Automatic.Cure, is Automatic.Mark, is Automatic.Favor, is Automatic.Revival, is Automatic.Glows,
     -> false
 }
 
