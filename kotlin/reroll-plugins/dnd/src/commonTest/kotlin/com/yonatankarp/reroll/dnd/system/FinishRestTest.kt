@@ -16,14 +16,18 @@ private val SPENT = Actor.Spent(
     mapOf(Actor.Resource.HitDice to 1, Actor.Resource.of("slot:1") to 2, Actor.Resource.of("test:pool") to 1),
 )
 
+private val DYING = ActorId("dying")
+
 /**
- * The hurt, Exhausted fighter with Temporary Hit Points and much spent, a dying ally, a dead one, and a goblin.
+ * The hurt, Exhausted fighter with Temporary Hit Points and much spent, an ally at 1 Hit Point, a dying one, a dead
+ * one, and a goblin.
  */
 private fun aWearyParty(exhaustion: Int = 2): DndState {
     val run = aRunAs(SRD_FIGHTER)
         .withPlayer { it.copy(hp = 3, tempHp = 4, exhaustion = Actor.Exhaustion.of(exhaustion), spent = SPENT) }
     return run.joinedBy(
-        fighter(ALLY, hp = 0, successes = 2, failures = 1).copy(spent = hitDiceSpent(1)),
+        fighter(ALLY, hp = 1).copy(spent = hitDiceSpent(1)),
+        fighter(DYING, hp = 0, successes = 2, failures = 1).copy(spent = hitDiceSpent(1)),
         fighter(ActorId("dead"), hp = 0, failures = 3).copy(spent = hitDiceSpent(1)),
         goblin(hp = 3),
     )
@@ -31,7 +35,7 @@ private fun aWearyParty(exhaustion: Int = 2): DndState {
 
 class FinishRestTest {
     @Test
-    fun `a short rest gives nothing back to the living and its hour passes`() {
+    fun `a short rest gives nothing back to those who began it and its hour passes, the dying not among them`() {
         // Given
         val expected = listOf(
             Occurrence.Own(DndEvent.Rested(PLAYER, Rest.Short, 12, SPENT, 0, 0)),
@@ -47,11 +51,11 @@ class FinishRestTest {
     }
 
     @Test
-    fun `a long rest gives back hit dice and slots, a human's heroic inspiration, and eight hours pass`() {
+    fun `a long rest gives back hit dice and slots, a human's heroic inspiration, and eight hours pass, the dying getting none`() {
         // Given
         val expected = listOf(
             Occurrence.Own(DndEvent.Rested(PLAYER, Rest.Long, 12, Actor.Spent(mapOf(Actor.Resource.of("test:pool") to 1)), 9, 0)),
-            Occurrence.Own(DndEvent.Rested(ALLY, Rest.Long, 12, Actor.Spent.Nothing, 12, 0)),
+            Occurrence.Own(DndEvent.Rested(ALLY, Rest.Long, 12, Actor.Spent.Nothing, 11, 0)),
             Occurrence.Own(DndEvent.InspirationGranted(PLAYER)),
             Occurrence.Own(DndEvent.InspirationGranted(ALLY)),
             Occurrence.Own(DndEvent.RestFinished(Rest.Long, 8)),
@@ -65,16 +69,15 @@ class FinishRestTest {
     }
 
     @Test
-    fun `after a long rest the living are whole, a level less Exhausted, and the dead and the foe as they were`() {
+    fun `after a long rest those who began it are whole, a level less Exhausted, and the dying, the dead and the foe as they were`() {
         // Given
         val party = aWearyParty()
         val player = party.player.copy(
             hp = 12, tempHp = 0, exhaustion = Actor.Exhaustion.of(1),
             spent = Actor.Spent(mapOf(Actor.Resource.of("test:pool") to 1)), heroicInspiration = true,
         )
-        val ally = party.actors.getValue(ALLY)
-            .copy(hp = 12, deathSaves = Actor.DeathSaves.None, spent = Actor.Spent.Nothing, heroicInspiration = true)
-        val expected = listOf(player, ally, party.actors.getValue(ActorId("dead")), party.actors.getValue(GOBLIN))
+        val ally = party.actors.getValue(ALLY).copy(hp = 12, spent = Actor.Spent.Nothing, heroicInspiration = true)
+        val expected = listOf(player, ally) + listOf(DYING, ActorId("dead"), GOBLIN).map(party.actors::getValue)
 
         // When
         val actual = party.after(party.running(DndFrame.FinishRest(Rest.Long, party.restStart())).events).actors.values.toList()
