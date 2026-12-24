@@ -13267,6 +13267,143 @@ plays whole (`SpellCensusTest` 33/15/291 to 34/14/291).
   `SpellCensusTest` with main's own move: 35/14/290. The full-check, parity, test:books and hook counts are in the merge
   commit to main.
 
+## #356 S3b: a monster breaks once objects are destroyed
+
+- **Content.** A monster's `flees` or `surrenders` may be `destroyed`: one object id, or a list of them, each named
+  once, of the encounter's battle map, with `count` (1 unless written, at most the objects named) and `group` as the
+  other breaks have. Exactly one of `bloodied`, `atHp`, `falls` and `destroyed` is written. An id the map does not
+  have, or a break on objects with no map, refuses the encounter (`DndEncounter.Finding.DestroyedBeyondMap`). A line
+  whose break names an object left out (one that `bursts`, until S3c) is told and left out, and a `falls` on that line
+  cascades as it does for any line left out. An object's `name` (Q24) is read, non-blank (shown since the review fixes below).
+- **State and saves (owner-approved shape).** `Break.Destroyed(objects, count, group)`; `Combat` refuses a plan whose
+  break waits on an object its map does not have. Stored as `{"is":"destroyed","objects":[…],"count":n}` with `group`
+  as the other breaks write it; an object id that is blank, or a count outside 1 to the objects named, is
+  `SaveFlaw.Malformed`. No golden changes: no every-kind sample has a fight plan, so the round trip is
+  `ObjectBreakSavedTest`'s.
+- **Played.** `Morale.met`: the break is met once `count` of its objects are destroyed in the fight's `objects`; an
+  object hurt but standing counts nothing. It is read where every break is: at the fight's end check after the smash
+  (the last foe to give up ends the fight as a win at once) and as a turn ends.
+- **Shortcuts.** `group` changes nothing for this break, as what is destroyed is the same for every creature of the line.
+- **Tests.** `DestroyedBreakTest` (fought, an off-map id refused once, no map, count's bounds, an id twice, none, the
+  list copied), `ObjectMoraleTest` (one of two destroyed fights on, both surrender, hurt counts nothing, an object not
+  named counts nothing, flees, a group line, a turn's end, the last foe giving up wins at once, `Combat`'s refusal),
+  `ObjectBreakReadTest` (count, one id with group, count too big, an id twice, two breaks written, an unknown id, no
+  map, the cascade from a bursting object, a line kept beside one, `name` told, a blank name), `ObjectBreakSavedTest`.
+- **Checks.** Mutation: 33 mutants and a control (clean); all 33 killed, 2 after a test added for each first survivor
+  (a break's equality by count; an off-map object named by two breaks found once). Full check (`check --continue`):
+  exit 0, 12069 tests, 0 failed, 10 skipped. No shipped map has objects, so no bot seed moves.
+
+## #356 S3c: an object's burst as it is destroyed
+
+- **Content.** An object's `bursts`: `radius` (feet, 1 or more), `save` (an ability's word), `dc`, `damage` (dice),
+  `type` and `half` (a success takes half; none unless written). A burst written wrong refuses the object, and so the
+  map. Nothing leaves an object off the map now, so S3b's left-out objects, and the cascade from a break on one, are gone.
+- **State and saves (owner-approved shape).** `MapObject.burst` (`MapObject.Burst`). The `combat` and `combatStarted`
+  object records write `"burst"` when there is one: `{"radius","save","dc","damage","type","half"}`. The every-kind
+  barricade has one, so `every-dnd-kind.json` gains it twice; the first golden is unchanged.
+- **Played.** As the smash destroys the object (after its squares open), the damage is rolled once, then each living
+  creature with a square, in the Initiative order, within the radius of every square of the object (as a sphere centred
+  on it reaches no farther; since the review fixes) and not behind Total Cover from all of them, saves (`rollSave`, with the cover from the object's square where it has least, the nearest of equals),
+  each where those before it were left; a failure takes it all, a success half or none, through `dealt`. The attacker is
+  caught like anyone. The fight's end check after the smash then sees whoever the burst dropped. No new event or frame.
+- **As printed.** A burst names the creatures it catches and no object, so the other objects it reaches take nothing
+  and one burst sets off no other.
+- **Tests.** `ObjectBurstTest` (the attacker and a goblin at 10 feet caught and one at 15 not, the damage rolled once,
+  all on a failure and half on a success, none on a success without half, a wall between, half cover added to the save,
+  the last goblin dropped ends the fight, no burst rolls nothing), `MapObjectReadTest` (a burst read, half unless
+  written, a radius of 0 and a missing save told), `ObjectBreakReadTest` (a break on a bursting object fielded), the
+  every-kind golden.
+- **Checks.** Mutation: 24 mutants and a control (clean); 21 killed, 4 of them after a test added for each survivor
+  (a hit that leaves the object standing, the origin of least cover, a burst's equality and its least radius). 3 left
+  are equivalent: dealing a creature its damage changes only that creature, so carrying the state from one creature to
+  the next changes nothing; the burst's origins are the object's own squares, so its opened walls change no cover from
+  them; and a burst written wrong is a flaw that refuses the file, so keeping the object changes nothing played.
+  Full check (`check --continue`): exit 0, 12081 tests, 0 failed, 10 skipped. No shipped map has objects, so no bot seed moves.
+
+## #356 S3d: companions break the objects that matter
+
+- **Played.** A companion is offered `TurnChoice.Smash` as the player is, but only on the objects a foe still in the
+  fight and standing flees or surrenders once destroyed (`objectives`); the player is still offered every object. The
+  party's policy (companions, and the player's suggested answer) takes the first attack offered at an objective, after
+  standing up, flight and picking up a weapon, and before walking to a better attack, but only when it is offered no
+  attack at a foe, so none is within its reach or range (since the review fixes: nothing at all aimed at a foe or a
+  party member down, and no burst that would catch it or a party member down). Nothing else changes in the policy; a plain object is never
+  picked.
+- **Shortcuts.** The first attack offered, not the one that would do most; a party member never walks to an objective
+  to attack it.
+- **Tests.** `PartyObjectivesTest` (a goblin beside the companion is attacked, not the crate; with no foe in reach the
+  crate the goblin surrenders over is, and one it flees over; a crate nothing gives up over never, the companion going
+  after the goblin; a fallen goblin's crate no longer; a companion offered only the objective crate),
+  `ObjectOfferedTest` (a companion offered no crate nothing gives up over).
+- **Checks.** Mutation: 11 mutants and a control (clean); all 11 killed, 1 after a test added for the survivor (the
+  player's suggested answer passing over a plain object listed first). Full check (`check --continue`): exit 0, 12088
+  tests, 0 failed, 10 skipped. No shipped map has objects, so no bot seed moves: `SmartPlayParityTest` passes unchanged,
+  and `dndBot --args="200 --check"` over the shipped plugins is ok in all six bands (goblin ambush 0.0%, 1.0% and 4.0%
+  defeats; haunted house 0.0% each).
+
+## #356 S3b to S3d: the review's fixes
+
+The coordinator's review of the three slices came back FIX; these follow it, on the S3a base's fixes and `main` merged
+in (no rebase).
+
+- **Merges.** `main`'s fight plans and Bloodied arrivals sit beside the destroyed breaks: the encounter tells a line
+  arriving on the Bloodying of a monster no other line fields before an object no map has, and the every-kind fight is
+  both the plan's and the objects' (`theFight(plan, objects)`). Cleared ground keeps its sunlight (`Terrain.cleared`
+  passes `sunlit`). The burst's save takes the state (`rollSave(…, now, …)`), and the board aims a smash at no fighter
+  (`Aims.targetOf`), as S3a's integration on `main` has both since.
+- **The burst as printed.** A creature is caught only within the radius of every square of the object, not any, so a 2
+  by 2 object of radius 10 catches the 4 by 4 a centred sphere does, not 6 by 6. The comment on objects left out is no
+  shortcut: print names creatures only.
+- **The party's tactics (`ObjectiveSmash.kt`).** A party member attacks an objective only when nothing it is offered
+  is aimed at a foe still standing or at a party member down: an attack, an off-hand attack, a spell or scroll at one,
+  Stabilise, a potion, a grapple or shove, Help with an attack, a moved mark, a feature at one (not Study, which
+  does nothing to a foe and is offered at any in sight); a spell or feature aimed later
+  or at an area counts as aimed at foes (`shortcut:`, weaker, the object waits). It never attacks an objective whose
+  burst would catch it or a party member down and not dead.
+- **Q24, owner-approved.** `MapObject.name`, optional, non-blank, as `Actor.name` is: read from the map's `name` (no
+  longer told), stored as `"name"` on the object records (omitted when null), and shown in place of the id by
+  `Names.objectOf(id, state)` from the fight's own object, in the choice's words and the lines (`OwnLines`, at the state
+  before the event). The every-kind barricade is named, the crate not, so `every-dnd-kind.json` gains the name twice and
+  the plan's breaks, one of each kind (`main`'s `EveryKindSampledTest` asks every kind of a closed set saved once any is);
+  the first golden is unchanged.
+- **Tests.** `ObjectBurstTest` (a 2 by 2 crate catches only those within the radius of every square; a dead goblin
+  beside it is not caught), `PartyObjectivesTest` (a dying friend beside it made stable, a cleric offered a spell at the
+  goblin out of reach, the companion its burst would catch, one out of the burst that attacks, a dying friend in the
+  burst), `TerrainClearedTest` (sunlight kept), `ObjectBreakReadTest` (a list with no count breaks on any one; the name
+  read, nothing told), `ObjectWordsTest` and `ObjectLinesTest` (a named object's choice, attack and damage lines; the
+  unnamed ones as before).
+- **Checks.** Mutation (`<scratchpad>/fix`, `fix2`), each run with a control (clean): 29 mutants over the burst's
+  reach, dead creatures, the tactics' needs and the bursts they keep clear of, the name read, saved and shown, sunlight
+  and a list's count. 24 killed, several only after the tests above were added or made to check what they claim: a dead
+  goblin caught takes damage but rolls no save, so its test reads the damage; Stabilise and the other tactics reach the
+  check only once it reads every choice offered, not only those weighed; a cleric knowing Guiding Bolt is offered an
+  attack, so its test knows none. Drink's mutant is moot: a potion is offered only to whoever has the turn, never one
+  down, so it now counts as aimed at no creature. 4 survive: an off-hand attack, a grapple and Help are offered only at
+  a foe in reach, where an attack is always offered too, so they change nothing; a feature used on one creature is
+  exercised by no fixture (untested). Every mutant of S3b, S3c and S3d was run again: all killed but S3c's 3 equivalent
+  ones; those whose code moved were rewritten and killed, and S3b's cascade mutants went with the cascade in S3c.
+
+## #356 S3b to S3d: the second review's fixes
+
+- **Merge.** `origin/main` dadcb877 merged in (no rebase), bringing #310 D31a, #378, #379, #363 L1 and #312. Conflicts
+  kept both sides: the policy's KDoc names both the objective and the revival guard; the every-kind fight keeps the
+  objects and #312's `died`.
+- **A revival comes first** (#312 met S3d): a party member dead now counts as needed by a choice aimed at it, as one dead is
+  offered nothing but a spell that revives it (`revivable`), so a cleric offered Revivify at a friend dead since last
+  round no longer attacks the objective crate beside it, which could lose the friend for good (`ObjectiveSmash.needed`).
+- **Tests** (`PartyObjectivesTest`): Divine Spark at a goblin out of Shocking Grasp's touch (a feature aimed at one
+  creature); Revivify at a friend dead since last round; Preserve Life with the slots spent (a feature aimed at those
+  chosen later); Thunderwave (a spell aimed at an area); Help at the goblin, through `objectiveSmash` itself, as an
+  attack is always offered with it.
+- **Mutation** (`<scratchpad>/fix3/`): 5 mutants and a control (clean), all killed: a feature at one creature, a
+  feature aimed later, an area spell, Help, and a dead party member, each not counted. A first try at the revival
+  counted the dead only for a spell or a scroll; counting them for any choice changed nothing (nothing else is offered
+  at the dead), so that flag went.
+- **Integration tests** (`PartyObjectivesTest`, round 3 validation): a wizard companion with no cantrip and its slots
+  spent reads its Spell Scroll of Magic Missile at a goblin out of its reach rather than attack the crate; a ranger
+  companion offered to move its mark from a dropped goblin to one out of its reach goes after it, not the crate.
+  Mutation: a scroll's aim not counted and a moved mark not counted, each killed by its test alone; control clean.
+
 ## #372 and #373: a rest needs 1 Hit Point to start
 
 Rules text: `sources/srd52/text/08-rules-glossary.txt` lines 1371-1372 (Long Rest: "To start a Long Rest, you must have
@@ -13793,6 +13930,187 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   (`attacked: true`), so the `seen` default does not reach it. A `seen` key beside that key makes it no longer a
   Luck Point, so it is told and not played. With no `seen`, a point may be imposed on an attacker the bearer cannot
   see.
+
+## #312 D43 W1: the Wizard's spellbook, and the prepared spells it casts
+
+The design is #312's "D43 design, update 1", section A (the owner's answers: A1 the scaling key, A3 W1 ships with W2,
+A4 the cantrip swap stays with D43b). Rules text: `sources/srd52/text/03-classes.txt` (Wizard: Spellcasting, the
+Spellbook, Preparing spells). Common practice (EN World on prepared spells, a 2024 wizard guide): the picks at a level
+fill the grown book, and the prepared count follows the Prepared Spells column; nothing plays stronger than the text.
+
+- **Data.** srd52 `classes/wizard.yaml`: each level's `scaling` gains `spellbook: 4 + 2 × level` (6 at level 1, 44 at
+  20). A class whose levels carry `spellbook` keeps a book. Keys only; the books' wizard files take the same key from
+  their own tables in the books session.
+- **Read** (dnd-files `ClassChoices.kt`, `Classes.kt`). For a class keeping a book, a level's `spells` choice counts the
+  book's gain, not the Prepared Spells column's (6 at level 1, then 2), still only once the level has a slot, under the
+  same id `spells`, so decision ids stay. The class carries `CharacterClass.spellbook`, a `Spellbook(size, prepared)` at
+  each level, `prepared` from that level's `preparedSpells`.
+- **Played** (plugin `CharacterBuild`). `bookOf(class)`: at each level taken in the class, the first levelled spells of
+  the class's own list answered there, as many as the book grows by; a cantrip, a spell of another list, or one past
+  the gain (an origin pick at level 1) stays outside the book and is cast as before. `answeredSpells`, which `spells`
+  and so the character casts from, leaves out the book's spells past the first `prepared` at the character's level in
+  that class (its own table, never another class's or the character level). A spell learned for the story only takes
+  its place among the first N like any other (weaker or equal). `unprepared` names those left out, story spells too.
+  Features' always-prepared spells come on top, as before. Every other class is unchanged.
+- **The sheet** (dnd-view `Sections.kt`). "Spells" already lists only the learned spells cast; a spell learned for the
+  story only that the book holds past N is now left off too, so the sheet lists the prepared spells. W2 adds the
+  "Spellbook" section for the rest.
+- **Shortcut:** prepared spells are the book's first N in learned order (`CharacterBuild.unpreparedOf`), weaker than
+  printed (no re-preparing); W2's choice upgrades it for the player, and companions keep it.
+- **Weaker, not stronger:** a book spell past N is no longer cast. Old builds and the pregen hold 4 at level 1, all
+  inside N = 4, so they cast as before; a wizard pregen taken to level 2 learns 2 and casts 5 of its 6.
+- **Tests.** `SpellbookTest` (13, plugin): the book's six, the first four cast, 5 of 8 at level 2, a seventh at level
+  1 cast, a third at level 2 outside the book, a cantrip and an off-list spell cast and outside the book, an old build
+  of four, wizard then cleric (N by the wizard level), cleric then wizard, a class with no book, a story spell among
+  the first four taking a cast spell's place, a story spell past the four unprepared. `SpellbookRowsTest` (dnd-view):
+  the sheet's Spells lists the four prepared, not the story spell past them. `ClassChoicesTest`
+  (4 more: 6 at level 1, the gain at level 2, no slot no ask, a book written only later). `ShippedClassesTest` (2 more:
+  the wizard's book read as the fixture's, the cleric none). `ScalingKeyTest` (the `spellbook` key).
+  `WizardSpellbookGuardTest` unchanged and green: levels ask exactly 6 then 2, its bound, and a Long Rest asks nothing.
+- **Fixture moves (the srd52 wizard as it is now written):** `Srd.kt` `WIZARD` asks 6, 2, 2 spells at levels 1 to 3 and
+  keeps `WIZARD_SPELLBOOK`. `LevelPolicyTest` (a companion now draws two spells at level 2: the first as before, the
+  second the next draw) and `WizardLevelUpTest` (the offer read at `spells-0`; the second pick the first left).
+- **Seeds** (`SmartPlayParityTest`, lost only, none gained; each run's first difference found by dumping the run's
+  steps before and after): story 125 to 117, normal 124 to 116 (123 to 115 on main after #278 S1, which lost
+  151), hard 126 to 115. Every lost seed has a wizard, which
+  now draws two more spell picks: a wizard companion made at the start learns 6 spells, not 4 (20, 69, 83, 117, 149,
+  162, 172, 184); the player's ready-made wizard learns 6 (173, 197); the wizard pregen's level 2 asks 2 spells, not 1
+  (0, 141). A seed lost at only some difficulties isn't pinned at the others.
+- **Headless moves** (each from the same two picks; no recorded view or case file is edited):
+  - The recorded runs (`RecordedRuns.kt` u8a, `DiceRolledOnDndTest`, `RestedOnDndTest`) answer the wizard pregen's
+    second level 2 spell, Charm Person, after Burning Hands. It draws no die, so every die and event stays as recorded;
+    the session counts after it move by one (`CAMP` 12 to 13, `FINISHED` 17 to 18, `SLEPT` 14 to 15), and u8a's rolls
+    are compared without that answer's empty list (`u8aRollsAsRecorded`). Charm Person, a story spell, is the book's
+    sixth at level 2, past N = 5, so the hero's sheet shows it nowhere, as recorded.
+  - `RecordedPromptsTest`: the level's spell asks "Choose a spell (1 of 2).", the first of the two, where the old game
+    asked "Choose a spell.".
+  - `RecordedHeroBuiltTest` and `ReadyHeroesTest`: the wizard's sheet asks "Choose 6." and recommends Burning Hands and
+    Chromatic Orb after the four, the next in the newcomer's order, in the strengths, the review and each spell chip's
+    answer (`withTheBookOfSix`).
+  - `RecordedCuesTest` bot-6: Lys is a wizard companion, whose two more picks draw two more dice as the party is made,
+    so the turns after Bram's are rolled otherwise; the cues compared stop before Tobin's turn (`TOBINS_TURN` 13, was
+    `TOBINS_CAST` 15).
+  - Black box (both approved by the owner): `smart-hard-bot-0`'s party pin moves from none to step 13, where the case answers one level 2 spell
+    and the book waits on its second; `DndTallyTest` plays `smart-story-bot-0` with the book's second spell
+    (Chromatic Orb) answered after the case's, and the ending counts as recorded.
+
+- **Mutation pass** (a control, then 17 mutants over `CharacterBuild`, `ClassChoices`, `Classes`, `wizard.yaml` and
+  `Sections.kt`, each run against the spellbook tests): the control survived and all 17 were killed (the prepared
+  count not capped, taken by character level, the book taking its size rather than its gain, cantrips or spells off
+  the list, a gain counted from level 0, the unprepared ignored, the book over every class, only the first class
+  unprepared, the choice counting prepared spells or the book everywhere or asking without a slot, the reader
+  preparing the whole book or keeping none, a book of 4 at level 1, the sheet showing or the build leaving out the
+  unprepared story spells).
+
+## #312 D43 W2: the player chooses what its spellbook prepares
+
+The design is #312's "D43 design, update 1", section A, W2 and A4 (save, view and prompts approved by the owner). Rules
+text: `sources/srd52/text/03-classes.txt` (Wizard: Preparing spells, Changing your prepared spells). Common practice: a
+wizard picks the new prepared spells from its book when its count grows, and may change any of them after a Long
+Rest; never from outside the book.
+
+- **State.** `Actor.prepared: List<Spell.Id>?`, null until the character chooses, when W1's default (the book's first N)
+  still holds. `CharacterBuild.spellsWith(prepared)`, `unpreparedWith(prepared)`, `preparedWith(prepared)` and
+  `preparedCount(class)`; `spells` and `unprepared` are the default's. The actor's character passes its list
+  (`Statistics.kt` into `Character`, which casts `spellsWith`, and decides whether it casts at all from it), and the
+  spell an action casts is found among the same (`SpellSlotsLeft.kt` `spellOf`).
+- **When it is asked** (player only, `Preparing.kt`). After a level the player takes (`buildStepped`): the list it had
+  is told first if it never chose (`SpellsPrepared` of the default, so the level's new spells are its to pick), then
+  `PrepareStep(levelled)` asks a spell of the book it has not prepared while it prepares fewer than its classes'
+  tables say, once for each one more. After a Long Rest (`FinishRest(Long)`, after the rest's own events, so the Rested
+  summary is untouched): `PrepareStep(longRest)` asks whether to keep or replace each prepared spell, while the book
+  holds more than it prepares; replacing asks what goes in its place (`PrepareReplace`), then asks again. A Short Rest
+  asks nothing. Companions are never asked: they keep W1's default, their book drawn in the order they rate spells.
+- **Decision.** `PrepareChoice(actor, mode)`, mode `Fill`, `Change` or `Replace(replacing)`. The spells on offer are
+  the decision's options, each under its spell id; change offers `keep` and `replace:<spell>`. Each pick runs
+  `PreparePick(actor, reason, spell, replacing?)`, which tells `SpellsPrepared` with the whole new list and asks again.
+  The policy (a bot playing the player) prepares the first spell offered, which is the default's, and keeps after a
+  Long Rest, so smart runs draw no new dice.
+- **Prompts.** "Prepare a spell from your spellbook.", "Change your prepared spells?" with "Keep my prepared spells"
+  and "Replace <Spell>", approved by the owner (A6). The replace asks the fill's prompt, naming no spell, and the view
+  words "Prepare in place of <Spell name>." under the Spellbook heading (`Creation.intro`, from its names), since the
+  rules know a spell's id, not its name (the owner's option A, 2026-12-24).
+- **Records** (dnd-files, additive; the first golden save is unchanged and `every-dnd-kind.json` only gains lines):
+  actor field `prepared`, written only once it chose; event `spellsPrepared {actor, spells}`; frames
+  `prepareStep {actor, reason}`, `preparePick {actor, reason, spell, replacing?}` and `prepareReplace {actor,
+  replacing}` (the owner chose the last two: every frame run is logged, so the spell picked needs a record of its own,
+  and so does the spell being replaced); resume `prepareChoice {actor, mode: fill|change|replace, replacing?}`. A reason
+  is written lower camel, `levelled` or `longRest`, as the design writes it (the coordinator's approval).
+- **View** (dnd-view, additive). The sheet's "Spells" lists the prepared spells, read from the actor's list; a new
+  "Spellbook" section after it lists the book's unprepared spells as "<Spell> (<level>)", only for a character whose
+  class keeps a book. The spells to prepare are drawn as a level's spell cards under the heading "Spellbook"
+  (`Creations`) and worded as a level's spells are (`AskedWords`); whether to change is plain choices. Nothing in the
+  board, the cues, the rolls, the Rested or the level-up views changes, and no line tells `SpellsPrepared`.
+- **Board** (dnd-view, merged from #284 S0/S3): `Aims.kt`, `Spots.kt` and `TurnHead.kt` pass over `PrepareChoice` as
+  over a level's choice: it aims at nothing, marks no spot and heads no turn.
+- **Leaves told:** the Long Rest cantrip swap (`swaps.cantrips: longRest`) is D43b's (A4).
+- **Tests.** Plugin: `SpellbookTest` (4 more: a chosen list cast in learned order, the book's spells left out of it,
+  the default's first four, the default named explicitly casting the same), `PrepareChoiceTest` (6: each answer's
+  frame, keep, replace, a non-spell refused, each ask's key apart), `PreparedCastTest` (2: the actor casts the spells
+  it chose, and an action casts one of them and none left in the book). dnd-files: `PreparingSpellsTest` (11, the
+  shipped wizard pregen: the level 2 fill offers the two spells the level wrote, the pick joins the four, level 3 asks
+  once more, a Long Rest asks keep or replace each, keep leaves the list, a replace swaps and asks again, a companion
+  is never asked, a book no bigger than N asks nothing, each pick is told with the whole list, a Short Rest asks
+  nothing, the policy keeps); `WizardSpellbookGuardTest`'s Long Rest assertion rewritten as designed (a level 2
+  wizard replacing each prepared spell in turn is offered only spells of `bookOf(wizard)`, and learns none), its level
+  bound kept; the save samples gain each new kind (`EveryKindSampledTest`, `DndSavedAsJsonTest`). dnd-view:
+  `SpellbookRowsTest` (3 more: the spellbook lists the story spell past the four, a chosen list's left-out spell, and
+  no section for a class with no book), `PrepareChoicesTest` (4: keep and replace by name, a spell worded as at a
+  level, the cards under "Spellbook", plain choices for change).
+- **Desktop** (merged with #364's printed sheet): `DndPrintoutTest`'s ready wizard prints every list of its sheet, now
+  its "Spellbook" too, last, as the printout prints each section the sheet has.
+- **Fixture moves.** `PlayerLevelUpTest` and `WizardLevelUpTest`: the fixture wizard's level 3 writes Acid Arrow in its
+  book while it prepares one more, so the level then asks `dnd5.5e:prepare:player:fill`.
+- **Headless moves** (no recorded view or case file is edited; each answers the new decision as W1's default did):
+  - u8a (`RecordedRuns.kt`), `DiceRolledOnDndTest` and `RestedOnDndTest` answer the level 2 fill with Burning Hands,
+    the book's fifth, which W1 prepared by default; `RestedOnDndTest`'s long rest answers `keep`. No die is drawn:
+    the counts after move by one (`CAMP` 13 to 14, `FINISHED` 18 to 19, `SLEPT` 15 to 16), and u8a's rolls are
+    compared without that answer's empty list.
+  - `RecordedMomentsTest`: the hero's sheets show the new "Spellbook" section, which the old game never showed; the
+    four hero-sheet comparisons leave that section out of the sheet shown (`withoutTheSpellbook`), once the recorded
+    sheets are checked to show none.
+  - `kotlin-after-359` (this game's own recording after the reroll, read by `RecordedAfterTheRerollTest`) re-recorded
+    the same one-off way, at the owner's choice, and the test compares it whole as before: the hero's three sheets
+    gain only the "Spellbook" section (Charm Person (1)); `rolls.json` gains the second spell's and the fill's empty
+    answers; `combat-dying.json` holds the same 18 cues with Tobin's and Lys's second-round turns the other way about
+    from cue 13 (W1's Lys learns six, whose two more picks draw two more dice as the party is made). `combat-struck.json`
+    and `combat-won.json` did not move. The comparisons with the old game's recording keep the Spellbook set aside
+    (`withoutTheSpellbook`, a `shortcut:`), as the old game never showed one.
+  - Black box: `DndTallyTest` plays `smart-story-bot-0` with the fill answered (Charm Person, the book's fifth, W1's
+    default) after the book's second spell, and the ending counts as recorded.
+- **Seeds:** none moved by W2 (`SmartPlayParityTest`): the policy answers as W1's default, drawing no die. Merged with
+  #312 B1/B2, the lists are B1/B2's less the seeds W1 lost there (story 116, normal 114, hard 114), and pass as such.
+- **Validator fixes (2026-12-24).** The validator's verdict was FIX; the coordinator approved the shapes with two
+  changes (the reason's casing and the replace prompt, above).
+  - Nothing prepared past print: `CharacterBuild.prepares` holds a list to spells the books hold, each once, no more
+    than the tables prepare. A saved actor preparing otherwise, or with no character, is malformed where it stands
+    (`ActorRecords`); a `spellsPrepared` event telling it can't be folded, so a save holding it is refused as damaged,
+    as `characterAdvanced` is; a pick that would leave it so prepares nothing, and so does a Long Rest pick replacing
+    nothing, as a Long Rest only swaps. Tests: `DamagedPreparingSaveTest` (3, with the reason's casing),
+    `PreparedAsTheBookAllowsTest` (2 folds), `PreparingDamagedTest` (the picks).
+  - No step throws: the three prepare frames let a creature no longer in the run, one with no character, a spell
+    not prepared or a book with nothing left to prepare pass, asking nothing (`PreparingDamagedTest`, 6).
+  - The class taken: `preparedBeforeLevel` reads the class the level is taken in, so a fighter's first wizard level
+    prepares nothing first and each spell of the new book is asked (2 tests).
+  - Unplayed, each a `shortcut:` in srd52: copying a spell into the book, Memorize Spell, Ritual Adept and Evocation
+    Savant; `features/core.yaml`'s comment that the book was the whole list is replaced.
+  - The loop: only the player is asked, and the rules' tactics and policy keep (`PreparedAsTheBookAllowsTest`: the
+    Long Rest's question ends once kept, after three replaces; the tactics keep). A player may still replace as often
+    as it likes, one swap at a time.
+  - The golden save's prepared spells moved from the dying cleric (no book, now refused) to a wizard of the party
+    that fell in the fight's first round, out of the order as `THE_FALLEN` is; against main, `every-dnd-kind.json`
+    still only gains lines, and the first golden save is byte-identical.
+  - Mutation pass over the fixes (a control, then 13 mutants: each of `prepares`' three checks, the fold's, the
+    record's two, the pick's check and its Long Rest swap, the replace's two guards, the class taken, the reason's
+    casing and the prompt): the control survived and all 13 were killed, naming a spell twice only after its own
+    test was added (`DamagedPreparingSaveTest`, a spell twice within the count).
+  - Checks: full `check` on the merge with origin/main 87f3a16b, 0 failed (dnd 5809, dnd-files 1428, dnd-view 447,
+    headless 213 with 7 skipped, desktop 116); dndBot bands all ok (goblin-ambush 0.0%, 1.0%, 4.5%; haunted-house 0%).
+- **Mutation pass** (a control, then 27 mutants over `Preparing.kt`, `PrepareChoice.kt`, `CharacterBuild`'s
+  `unpreparedWith`, `preparedWith` and `preparedCount`, `Levelling.kt`, the fold, `SpellSlotsLeft.kt`, the actor and
+  frame records and `Sections.kt`): the control survived and all 27 were killed, one of them ("the policy replaces"
+  after a Long Rest) by the run never ending, its test JVM out of heap. Two first tries did not compile and were
+  rewritten so they do (the chosen list ignored; a Long Rest that never asks), both then killed.
 
 ## #392 A reloaded Opportunity Attack keeps its Reaction
 

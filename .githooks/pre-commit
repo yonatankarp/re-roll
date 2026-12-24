@@ -10,12 +10,18 @@ if git diff --cached --name-only --diff-filter=ACMR | grep -iE '(^|/)(books|priv
 fi
 
 # Nothing here checks kotlin/: the compiler (warnings are errors) runs only through Gradle, which takes tens of
-# seconds to configure the Kotlin build, so ./gradlew check and CI's kotlin job check it.
-npm run typecheck
-npm run lint
-
-# CI's format:check checks every file; checking only the staged ones keeps this quick.
-staged=$(git diff --cached --name-only --diff-filter=ACMR)
-if [ -n "$staged" ]; then
-  echo "$staged" | tr '\n' '\0' | xargs -0 npx prettier --check --ignore-unknown
+# seconds to configure the Kotlin build, so ./gradlew check and CI's kotlin job check it. A commit that stages
+# only kotlin/ files needs no Node at all.
+staged=$(git diff --cached --name-only --diff-filter=ACMR | grep -v '^kotlin/' || true)
+if [ -z "$staged" ]; then
+  exit 0
 fi
+
+# The frozen TypeScript is typechecked and linted only when a commit stages a TS or JS tooling file.
+if echo "$staged" | grep -qE '\.(ts|tsx|js|mjs|cjs)$|(^|/)(package\.json|package-lock\.json|tsconfig[^/]*\.json|eslint[^/]*)$'; then
+  npm run typecheck
+  npm run lint
+fi
+
+# CI's format:check checks every file; checking only the staged ones outside kotlin/ keeps this quick.
+echo "$staged" | tr '\n' '\0' | xargs -0 npx prettier --check --ignore-unknown

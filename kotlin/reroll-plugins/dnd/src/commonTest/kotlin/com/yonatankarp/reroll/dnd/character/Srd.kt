@@ -84,8 +84,8 @@ fun classId(text: String) = CharacterClass.Id(requireNotNull(ContentId.parse(tex
 
 /**
  * A class for a test: a d8, no saving throws, 20 levels without slots, simple weapons only, no armour, no
- * spellcasting, no features or scaling numbers, no choices, no primary abilities and no tools, unless the test says
- * otherwise.
+ * spellcasting, no features or scaling numbers, no choices, no primary abilities, no tools and no spellbook, unless the
+ * test says otherwise.
  */
 fun characterClass(
     id: String,
@@ -103,9 +103,10 @@ fun characterClass(
     spellList: List<ListedSpell> = emptyList(),
     primaryAbilities: List<Ability> = emptyList(),
     tools: List<ContentId> = emptyList(),
+    spellbook: Map<Level, CharacterClass.Spellbook> = emptyMap(),
 ) = CharacterClass(
     classId(id), hitDie, savingThrows, levels, pactMagic, weapons, armor, spellcasting, grants, scaling, choices,
-    subclasses, spellList, primaryAbilities, tools,
+    subclasses, spellList, primaryAbilities, tools, spellbook,
 )
 
 private val SIMPLE_WEAPONS = WeaponTraining(setOf(Weapon.Category.Simple), null)
@@ -270,10 +271,18 @@ val SCHOLAR = CharacterClass.Choice.Expertise(
     "scholar",
 )
 
+/** The Wizard's Prepared Spells column, levels 1 to 20. */
+private val WIZARD_PREPARED = listOf(4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 18, 19, 21, 22, 23, 24, 25)
+
+/** The Wizard's spellbook at each of its 20 levels: 6 spells at level 1 and 2 more a level, with its Prepared Spells. */
+val WIZARD_SPELLBOOK = WIZARD_PREPARED.withIndex().associate { (index, prepared) ->
+    Level.of(index + 1) to CharacterClass.Spellbook(4 + 2 * (index + 1), prepared)
+}
+
 /**
- * The Wizard, granting Arcane Recovery at level 1, asking for Scholar's expertise and a spell at level 2, and for its
- * subclass, the Evoker, then a spell at level 3. Its list holds the wizard spells the rules play, in the content's
- * order. Ritual Adept, Scholar and the subclass feature play nothing yet.
+ * The Wizard, granting Arcane Recovery at level 1 and asking for six spells for its book, asking for Scholar's expertise
+ * and two spells at level 2, and for its subclass, the Evoker, then two spells at level 3, and keeping its spellbook. Its list holds the wizard spells the rules
+ * play, in the content's order. Ritual Adept, Scholar and the subclass feature play nothing yet.
  */
 val WIZARD = characterClass(
     "srd52:class/wizard", D6, setOf(Intelligence, Wisdom), byLevel(FULL_CASTER), spellcasting = Intelligence,
@@ -282,14 +291,15 @@ val WIZARD = characterClass(
         Level.of(1) to listOf(
             CharacterClass.Choice.Skills(2, listOf(Arcana, History, Insight, Investigation, Medicine, Nature, Religion)),
             CharacterClass.Choice.Cantrips(3),
-            CharacterClass.Choice.Spells(4),
+            CharacterClass.Choice.Spells(6),
         ),
-        Level.of(2) to listOf(SCHOLAR, CharacterClass.Choice.Spells(1)),
-        Level.of(3) to listOf(CharacterClass.Choice.Subclass, CharacterClass.Choice.Spells(1)),
+        Level.of(2) to listOf(SCHOLAR, CharacterClass.Choice.Spells(2)),
+        Level.of(3) to listOf(CharacterClass.Choice.Subclass, CharacterClass.Choice.Spells(2)),
     ),
     subclasses = listOf(EVOKER),
     spellList = listOf(ACID_ARROW, FIRE_BOLT, MAGE_ARMOR, MAGIC_MISSILE, RAY_OF_FROST, SHIELD, SLEEP),
     primaryAbilities = listOf(Intelligence),
+    spellbook = WIZARD_SPELLBOOK,
 )
 
 val PALADIN = characterClass(

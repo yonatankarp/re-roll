@@ -229,8 +229,8 @@ private val REROLLS_KEEPING: List<DndFrame> = listOf(
 )
 
 /**
- * Every step the rules run, then those added since, and every alternative one holds, every edge among them, and every
- * kind of origin pick.
+ * Every step the rules run, then those added since, and every alternative one holds, every edge among them, every
+ * kind of origin pick, and preparing spells for each reason, as one more and in place of another.
  */
 val EVERY_FRAME: List<DndFrame> =
     EVERY_FRAME_AS_FIRST_SAVED + listOf(
@@ -244,6 +244,10 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
         DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS +
         REROLLS_KEEPING + REACTING + STRIKING_BACK + SAVES_LEFT + DndFrame.React(PLAYER, ROLLING_AGAIN, A_HIT_OFFERED) + LUCKED + LUCKY_ATTACKS +
+        DndFrame.PrepareStep.Reason.entries.map { DndFrame.PrepareStep(PLAYER, it) } +
+        DndFrame.PreparePick(PLAYER, DndFrame.PrepareStep.Reason.Levelled, MAGIC_MISSILE.id, null) +
+        DndFrame.PreparePick(PLAYER, DndFrame.PrepareStep.Reason.LongRest, MAGIC_MISSILE.id, GUIDING_BOLT.id) +
+        DndFrame.PrepareReplace(PLAYER, GUIDING_BOLT.id) +
         MARKED_REROLLS
 
 
