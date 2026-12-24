@@ -486,7 +486,8 @@ What was decided before the spike, kept as history:
   A candidate passes if it plays from bytes; plays OGG, or there is a plan for OGG; runs on desktop with no JavaFX;
   runs on Android and iOS; and is maintained.
 - If none passes, the owner decides again. A, our own sound port, is the fallback to put to them; it is not decided.
-- Narration is clip-only either way, so the Kotlin narration tool is still owed before the old app goes (#240).
+- Narration is clip-only either way, so the Kotlin narration tool is still owed before the old app goes (#240). Built
+  since: `./gradlew :reroll-tools:cli:narrate`.
 
 Today: ambience, music and effects (OGG, M4A and MP3 files; the shipped adventures hold about as many OGG as M4A),
 and narration that is either a recorded clip or made on the device by a downloaded voice model.

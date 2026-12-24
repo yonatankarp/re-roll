@@ -38,8 +38,14 @@ classDiagram
     }
     class `NarrationPlan` {
         +keep: List#lt;String#gt;
+        +listed: Map#lt;String, NarrationClip#gt;
         +make: Map#lt;String, NarratedText#gt;
         +stale: List#lt;String#gt;
+    }
+    class `Piece` {
+        <<data>>
+        +pause: Double
+        +text: String
     }
     class `SpeechSynthesizer` {
         <<interface>>
@@ -49,4 +55,5 @@ classDiagram
     `SpeechSynthesizer` <|.. `KokoroSynthesizer`
     `KokoroSynthesizer` --> `ModelFiles` : files
     `NarrationPlan` --> `NarratedText` : make
+    `NarrationPlan` --> `NarrationClip` : listed
 ```

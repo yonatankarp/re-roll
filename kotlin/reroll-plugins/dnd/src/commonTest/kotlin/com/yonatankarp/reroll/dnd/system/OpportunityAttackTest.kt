@@ -26,7 +26,7 @@ private fun DndState.walking(actor: ActorId, to: Square) =
 
 /** What a walk to [to] of [feet] gives once [attacks], each a foe and its action, are provoked from [mover] on [from]. */
 private fun provoking(mover: ActorId, to: Square, feet: Int, vararg attacks: Pair<ActorId, KnownAction.Id>, from: Square = Square(5, 5)) =
-    attacks.map { (foe, _) -> Occurrence.Own(DndEvent.BudgetSpent(foe, Actor.Budget.Part.Reaction)) } to
+    emptyList<Occurrence<DndEvent>>() to
         attacks.map { (foe, action) -> Next.Run(DndFrame.AttackRoll(foe, action, mover, opportunity = true, provokedFrom = from)) } +
         Next.Run(DndFrame.FinishMove(mover, to, feet)) + Next.Run(DndFrame.CheckCombatEnd)
 
