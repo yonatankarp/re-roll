@@ -4154,8 +4154,9 @@ is the built `MomentCard`, above the choices, until the next answer.
 - **Differences from the mock**: a feature back after a Short Rest says its uses ("Second Wind back, 2 of 2 uses"),
   where the short mock says only "Second Wind back".
 - **Left out, with `shortcut:`**: `Sting.LevelUp` played the ending's CC0
-  jingle at first; it now plays its own, `level-up.ogg`, cut from Kenney's Music Jingles (jingles_PIZZI02, CC0) with
-  the owner's yes and credited in `credits.json`. The level-up pick mock
+  jingle at first, then Kenney's jingles_PIZZI02; the owner found both too small for a level reached, so it now plays
+  the last flourish of Spring Spring's "Just a random fanfare" (OpenGameArt, CC0), and the ending's `victory.ogg` the
+  closing swell of Emma_MA's "Triumphant" (OpenGameArt, CC0), each credited in `credits.json` and About. The level-up pick mock
   (`u-levelup-pick`: the card in the Party row's slot during the player's own pick) is not built; during a pick the
   card shows the companions already levelled above the picks, and the player's row comes with their last pick,
   shown plainly: only the answer that awarded the level (`XpAwarded` among what it said) is a fanfare, so the sting is
@@ -4166,6 +4167,30 @@ is the built `MomentCard`, above the choices, until the next answer.
   whatever the motion setting; the coins now ring only for a card of money.
 - **Pictures**: `rested-short`, `rested-long`, `level-up-party`, each `-desktop` and `-phone`, over the recorded camp
   and its party.
+
+### #376 S3 in detail: a condition that waits for the next fight
+
+The view of the story condition S1 and S2 play (`DndState.pending`, `DndEvent.ConditionPending`), approved by the
+owner on 2026-12-23 ("Approve save + chip"; the coordinator ruled that it covers the port member below). The rules
+tell no line of their own for it, so dnd-view tells each once.
+
+- **Seam, additive**: `Sheet.nextFight: List<String>`, defaulting to none, the conditions waiting to take hold in the
+  member's next fight, each by its mark ("frightened"). No other port type changes.
+- **Log lines** (`OwnLines`). Left: "Hollis Brand is frightened of the Goblin Warrior until the next fight.", or
+  "… is poisoned until the next fight." with no source. Taking hold as the fight starts (the `EffectAdded` whose source
+  is `Source.ofStory` of its condition, in place of the plain "… is frightened."): "Hollis Brand starts the fight
+  frightened of Goblin Warrior 1.", naming the creature it is bound to. Dropped, told at `CombatStarted`, as the rules
+  drop it silently: "Hollis Brand is no longer frightened, with no Goblin Chief in the fight.", for each pending whose
+  bearer is in the fight (a dead one is not, and is told nothing) and whose source starts outside it.
+- **The sheet** (`Sheets`, `SheetDrawer`): `nextFight` from `pending`, kept out of the words line. Each is a chip,
+  "frightened · next fight", under the words: the condition badge's round ends drawn out to its words, outlined and
+  inked in the page's muted colour, as it is not on yet, in a flow row that wraps on a phone. It goes as the fight
+  starts, whether the condition takes hold (then a live "frightened") or is dropped, since `CombatStarted` clears
+  `pending`.
+- **The ribbon** (`Ribbons`, `marked`, defaulting to none): a member with something waiting wears a 6dp dot after
+  their name in the ribbon's own ink, and is read out "Tobin, frightened · next fight", so nothing rests on the dot or
+  on hover; no key is named.
+- **Pictures**: `sheet-next-fight-desktop` and `-phone`, the party at camp with a fear on Corin and Tobin.
 
 ### S10. What the UI owes for rests and the camp's gear
 

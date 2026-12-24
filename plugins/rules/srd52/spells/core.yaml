@@ -15509,7 +15509,6 @@
           duration:
             concentration: true
             minutes: 1
-          follows: true
     area:
       spellShield: 5
       shieldGrows: true

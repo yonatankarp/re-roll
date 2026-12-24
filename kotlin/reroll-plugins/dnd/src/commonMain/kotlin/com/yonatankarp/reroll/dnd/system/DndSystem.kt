@@ -239,7 +239,8 @@ class DndSystem(private val rulebook: Rulebook) :
      * by the monsters' rules ([monsterTurn], [monsterMove]); a party member, the player too when a bot plays it, by the
      * party's ([partyTurn], [partyMove]). A miss is rerolled, the first command offered given, the first ability offered
      * hindered, Initiative kept rather than swapped, the first Reaction offered taken, and a Luck Point spent on a save
-     * and never on a check. An orb is cast of the type its target takes the most from
+     * and never on a check or its own attack roll, and on a foe's attack roll against it only once that is worth it
+     * ([worthImposing]). An orb is cast of the type its target takes the most from
      * ([orbTypePolicy]) and leaps to the first creature offered, the nearest, then the fewest Hit Points. An attack whose
      * target is gone goes to the first foe offered, in the Initiative order. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
@@ -258,7 +259,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is MissedAttack -> MissedAttack.REROLL.id
             is InitiativeSwap -> InitiativeSwap.KEEP.id
             is ReactionOffer -> asked.offered.first().option.id
-            is LuckOffer -> luckPolicy(asked)
+            is LuckOffer -> luckPolicy(asked, state, rulebook)
             is PickTargets -> state.pickPolicy(asked, rulebook)
             is AimArea -> state.aimPolicy(asked, rulebook)
             is ChooseCommand -> asked.offered.first().option.id

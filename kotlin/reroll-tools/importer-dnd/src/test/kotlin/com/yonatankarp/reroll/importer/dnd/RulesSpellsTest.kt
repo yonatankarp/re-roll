@@ -108,6 +108,7 @@ class RulesSpellsTest {
         assertEquals(expected, actual)
     }
 
+    // Stray Key writes a targeting key at its top, a key another map of the schema names: refused, not kept as newer.
     @Test
     fun `a printing the schema refuses keeps its place before a later one`() {
         // Given
@@ -221,6 +222,65 @@ class RulesSpellsTest {
 
         // When
         val actual = jsonText(lookupOf(printing).spell("Ash Lance") ?: Value.Null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A key written since the schema was, one no map of it names, is kept as written after the keys the printing reads.
+    @Test
+    fun `a key no map of the schema names is kept after the keys a printing reads, its defaults filled`() {
+        // Given
+        val printing = printingWith("a-book:spell/ash-lance", "tone" to Value.Text("low"))
+        val expected = jsonText(Value.Sequence(listOf(Value.Flag(false), Value.Text("tone"), Value.Text("low"))))
+
+        // When
+        val read = lookupOf(printing).spell("Ash Lance")
+        val actual = jsonText(Value.Sequence(listOf(read?.get("ritual") ?: Value.Null, Value.Text(read?.entries?.last()?.first.orEmpty()), read?.get("tone") ?: Value.Null)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Keys no map of the schema names keep the order the file writes them in, not an alphabetical one.
+    @Test
+    fun `keys no map of the schema names keep the file's order`() {
+        // Given
+        val printing = printingWith("a-book:spell/ash-lance", "zeta" to Value.Text("z"), "alpha" to Value.Text("a"))
+        val expected = listOf("zeta", "alpha")
+
+        // When
+        val read = lookupOf(printing).spell("Ash Lance")
+        val actual = read?.entries?.map { it.first }?.takeLast(2)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A shape-change's Temporary Hit Points are the schema's default where the printing leaves them out, though its
+    // targeting writes a key the schema has no map for.
+    @Test
+    fun `an activation with a key no map of the schema names is still read with its defaults`() {
+        // Given
+        val activation = readYamlValue(
+            """
+            cost: [action, slot]
+            targeting: { creatures: 1, range: 60, side: any, glimpsed: true }
+            resolution:
+              kind: save
+              ability: wis
+              dc: { add: [{ kind: spellSaveDc }] }
+              onFail: [{ kind: polymorph, duration: { concentration: true, minutes: 60 } }]
+            """.trimIndent(),
+        )
+        val printing = printingWith("b-book:spell/ash-lance", "activation" to activation)
+        val expected = jsonText(Value.Sequence(listOf(Value.Flag(true), Value.Text("glimpsed"))))
+
+        // When
+        val read = lookupOf(printing).spell("Ash Lance")?.get("activation") as? Value.Mapping
+        val targeting = read?.get("targeting") as? Value.Mapping
+        val shape = ((read?.get("resolution") as? Value.Mapping)?.get("onFail") as? Value.Sequence)?.items?.firstOrNull() as? Value.Mapping
+        val actual = jsonText(Value.Sequence(listOf(shape?.get("tempHp") ?: Value.Null, Value.Text(targeting?.entries?.last()?.first.orEmpty()))))
 
         // Then
         assertEquals(expected, actual)

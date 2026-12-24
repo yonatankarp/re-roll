@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.StartsChangingGear
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_ROLLS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_AFRAID_AT_CAMP
 import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_AT_CAMP
 import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_IN_A_FIGHT
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
@@ -45,7 +46,7 @@ import kotlin.test.Test
  * The party's sheets and the journal's rolls as pictures, at a desktop's 1280 by 800 and a phone's 400 by 860, drawn
  * from what the old game showed in the goblin ambush: Corin Vale's sheet in the first fight; the party changing gear,
  * reached through the game's own routes with the hero's figures in the top bar, the shortbow's Stow offered and the
- * potion's Drink not, with its hint; Tobin's sheet at the goblins' camp; and the rolls from the start to the merchant.
+ * potion's Drink not, with its hint; Tobin's sheet at the goblins' camp; Corin's at the camp with a fear waiting for the next fight on him and Tobin; and the rolls from the start to the merchant.
  * Each is compared with its committed picture when CI verifies.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -132,6 +133,32 @@ class SheetPicturesTest {
 
         // When
         setContent { Box(Modifier.fillMaxSize().paper()) { aPlay(theParty(THE_PARTY_AT_CAMP, ActorId("companion-1")), width = WidthClass.Phone) } }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a fear waiting for the next fight on a desktop`() = inADesktopWindow {
+        // Given
+        val expected = "sheet-next-fight-desktop"
+
+        // When
+        setContent { Box(Modifier.fillMaxSize().paper()) { aPlay(theParty(THE_PARTY_AFRAID_AT_CAMP)) } }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a fear waiting for the next fight on a phone`() = onAPhone {
+        // Given
+        val expected = "sheet-next-fight-phone"
+
+        // When
+        setContent { Box(Modifier.fillMaxSize().paper()) { aPlay(theParty(THE_PARTY_AFRAID_AT_CAMP), width = WidthClass.Phone) } }
         val actual = window()
 
         // Then

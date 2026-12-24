@@ -177,4 +177,8 @@ private val SOUND_CREDITS = listOf(
         "https://creativecommons.org/publicdomain/zero/1.0/).",
     "Sounds from https://kenney.nl/assets/interface-sounds by Kenney (kenney.nl), under CC0 1.0 (public domain, " +
         "https://creativecommons.org/publicdomain/zero/1.0/).",
+    "Sound from https://opengameart.org/node/78965 (Just a random fanfare) by Spring Spring, under CC0 1.0 (public " +
+        "domain, https://creativecommons.org/publicdomain/zero/1.0/).",
+    "Sound from https://opengameart.org/node/69666 (Triumphant) by Emma_MA, under CC0 1.0 (public domain, " +
+        "https://creativecommons.org/publicdomain/zero/1.0/).",
 )

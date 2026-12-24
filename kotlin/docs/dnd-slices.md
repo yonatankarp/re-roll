@@ -12953,6 +12953,85 @@ The #380 triage found three entries that played stronger than printed. Rules tex
 - **Tests.** Listed in the slice's commits: `CantripRiderReadTest`, `CantripRiderClassTest`, `InvocationOfferTest`,
   `FeatureSeenReachReadTest`, `DivineSparkSightTest`, `SeenBloodiedAlliesTest`, `FireStormAreaTest`.
 
+## #362 S1: Legendary Resistance
+
+The design is the #362 comment of 2026-12-23, with the review of the same day and the owner's decisions D1 and D3.
+Rules text: `sources/srd52/text/11-monsters-and-animals.txt` (aboleth and balor stat blocks): X/Day, when the monster
+fails a saving throw, it can choose to succeed instead. The trait limits neither how the save fails nor which one.
+
+- **Read** (`MonsterFile.LEGENDARY_RESISTANCE`). `legendaryResistance: {perDay: N >= 1, inLair: M >= N}` is read into
+  `Monster.legendaryResistance` (`Monster.LegendaryResistance(perDay)`), and is no longer told. `inLair` is checked and
+  not modelled: an encounter's `lair` is still told, so no fight is in a lair yet (S4).
+- **Played** (`SavingThrow.rollSave`, `LegendaryResistance.kt`). A failed save of a monster with a use left, rolled or
+  failed without a roll (Paralyzed, Petrified, Stunned or Unconscious on Strength and Dexterity, D3), asks
+  `resisting(stakes)`. A use spent makes the save succeed and adds `ResourceSpent(actor, legendary-resistance, 1)` after
+  the roll that failed (`SavingThrow.spent`, `SavingThrow.events`). A character never resists. Every caller now emits
+  `events`, never the roll alone.
+- **Stakes (D1).** `rollSave` takes `stakes: Stakes = Stakes.Lasting`.
+  - `Lasting` always spends: a condition, an effect, Concentration, a grapple, a forced move, a repeated save that
+    would end what holds it, Command.
+  - `Harmless` never spends: the failure changes nothing a success would not. Passed where the monster is immune to the
+    condition (a grapple, a shove to Prone, Topple, an affliction whose every condition it is immune to, a repeated save
+    whose worse condition it is immune to), or a shove away that can't push it.
+  - `Damage(failure, success)` is passed by `savedAgainst` when the spell leaves no rider (damage-only spell saves and
+    feature saves). It spends only when the failure's damage, after the monster's defences, drops it to 0 Hit Points
+    through its Temporary Hit Points, and the success's would not. Damage it is immune to never spends.
+- **Review fixes.** `savedAgain` and `savedOnDamage` make each save on the state the saves before it left, so a monster
+  with one use failing two saves spends one. `savedAgainst` deals its damage on the state with the use spent, so the
+  save the damage gives again (`savedOnDamage`) sees it. Uses spent stay spent as the encounter keeps its monsters
+  (#385, which landed first, owner 2026-12-23): a monster re-fought after a retreat has only the uses it had left, and
+  a Long Rest between the fights fields it fresh with all of them, as an X/Day use comes back.
+- **View (owner-approved, additive).** `Cue.LegendaryResistance(fighter, left, said)` is made from the
+  `ResourceSpent` alone, so a save failed without a roll plays too. `left` is read after the spend
+  (`legendaryResistanceLeft`). The line is the existing pool line, "<name> uses legendary resistance." The failed roll
+  plays no `Resisted` cue, as before.
+- **Deviations.**
+  - The pool is named `legendary-resistance`, not the design's `day:legendary-resistance`, so its line reads as words.
+  - An unknown key under `legendaryResistance` is a flaw, as the reader kit makes every unknown key, not told.
+  - `savedAgain` and `savedOnDamage` now fold every event of the saves before, not only the spend, so a character's
+    later save sees a condition its earlier save ended. That is the order the saves are made in. No seed moved.
+  - `shoved` works out what the shove would do before the save (it rolls no dice), to weigh the stakes.
+  - A spell save with a rider is `Lasting` even when the rider would do nothing (a push it is too large for), which
+    spends a use where print allows it.
+- **Not changed.** No kernel, engine or save-record change: the uses are a `Spent` pool name. The scene, exposure,
+  contagion and laughter saves emit the spend too, but they are made only by party members, so no monster test covers
+  them. `dnd-view`'s test build shares `LegendaryResistanceFixture.kt` (test fixtures only).
+- **Owed.** The lair's count (S4): `inLair` plays `perDay`, which is weaker. Legendary
+  Actions (S2, S3).
+- **Tests.** `LegendaryResistanceTest` (16: a failure turned and spent; none left; one of two left; a success spends
+  nothing; an automatic failure resisted; a goblin and a character never resist; harmless; damage that drops it, that
+  leaves it at 1, that drops it on a success too, held off by Temporary Hit Points, that it is immune to; a use lasts the
+  fight; uses left). `LegendaryResistanceCallersTest` (18: the repeated save, two repeated saves with one use, a worse
+  condition it is immune to, two damage saves with one use, Concentration, a grapple and an immune one, a shove and an
+  immune one, Topple and an immune one, a lethal and a non-lethal damage save, a non-lethal
+  damage spell with a push (`Lasting`), the damage save's later save, Command,
+  Sleep and an immune one). `MonsterLegendaryResistanceReadTest` (7, with the srd52 census by uses a day: 17 at 3, 14
+  at 4, 1 at 6). `MonsterNotPlayedTest` (legendary resistance no longer told). `LegendaryResistanceCueTest` (2).
+  `MonstersTest`'s all/some counts stay 172/160: they count actions only.
+- **Seeds.** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged: no seed moves. The shipped adventures
+  field no stat block with Legendary Resistance, and the save-by-save fold moved no recorded run.
+- **Integration with #277 S1, #375 and #385 (lane48, 2026-12-24).** `savedAgainst` takes the DC it is given (a stat
+  block's printed DC, else the caster's spell save DC) and drops the DC it worked out again; it weighs the stakes on
+  what each outcome deals after Evasion (`takenOn`), and keeps #375's Luck Advantage. `concentrationSaved` emits the
+  spend after #375's Luck step. #277's save actions are forced only by enemy stat blocks at foes, and the save is the
+  foe's, so a monster never spends a use on a hero's save. #385 keeps `spent` across a retreat, so the per-fight
+  shortcut is gone; the lair's count stays the one shortcut. Tests: `LegendaryResistanceAcrossFightsTest` (3: a save
+  resisted at the DC printed for it, 2 of 3 uses left in the fight met again after a retreat, 3 after a Long Rest
+  between) and `MonsterSaveActionTest` (a legendary saver's save action failed by the fighter spends none of its uses).
+  No frame, resume or save record changed, so the every-dnd-kind goldens are unchanged.
+- **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1708 files) on the merge with main
+  35b8476c: exit 0, 12150 tests, 0 failed, 9 skipped. Check-pack over the books and `npm run test:books` were not run
+  here: this cloud machine has no `books/`.
+- **Mutation pass** (`<scratchpad>/s362-impl/mut/`): 39 mutants and a control, counted by the slice's own test
+  classes. The control survived, and all 39 were killed. One survivor of the first run ("defences ignored":
+  the fire-immune test dealt damage that dropped it on a success too) is killed since that test deals 10 on a failure
+  and 5 on a success. They covered: an automatic failure not resisted; no spend, or success with none; the spend dropped
+  or put before the roll; characters asked; uses never counted, or spent with none left; each stake's verdict; each
+  half of the damage rule, its edge at exactly 0, Temporary Hit Points and defences; the unfolded state in both
+  repeated-save loops and in the damage save; the spend dropped by each caller with a monster test (repeated saves,
+  damage saves, Concentration, Grapple, Shove, Topple, spell damage, affliction, Command); each caller's immunity
+  stake; the reader's trait, lair check and told key; and the cue's count and branch.
+
 ## #278 S1b: a stat block's spell attack throws its projectiles
 
 The design is S1b of the #278 design comment
@@ -13187,6 +13266,143 @@ plays whole (`SpellCensusTest` 33/15/291 to 34/14/291).
   from 18646 to 18644 (18421 to 18419 pieces of content) against main 34c0c00b itself.
   `SpellCensusTest` with main's own move: 35/14/290. The full-check, parity, test:books and hook counts are in the merge
   commit to main.
+
+## #356 S3b: a monster breaks once objects are destroyed
+
+- **Content.** A monster's `flees` or `surrenders` may be `destroyed`: one object id, or a list of them, each named
+  once, of the encounter's battle map, with `count` (1 unless written, at most the objects named) and `group` as the
+  other breaks have. Exactly one of `bloodied`, `atHp`, `falls` and `destroyed` is written. An id the map does not
+  have, or a break on objects with no map, refuses the encounter (`DndEncounter.Finding.DestroyedBeyondMap`). A line
+  whose break names an object left out (one that `bursts`, until S3c) is told and left out, and a `falls` on that line
+  cascades as it does for any line left out. An object's `name` (Q24) is read, non-blank (shown since the review fixes below).
+- **State and saves (owner-approved shape).** `Break.Destroyed(objects, count, group)`; `Combat` refuses a plan whose
+  break waits on an object its map does not have. Stored as `{"is":"destroyed","objects":[…],"count":n}` with `group`
+  as the other breaks write it; an object id that is blank, or a count outside 1 to the objects named, is
+  `SaveFlaw.Malformed`. No golden changes: no every-kind sample has a fight plan, so the round trip is
+  `ObjectBreakSavedTest`'s.
+- **Played.** `Morale.met`: the break is met once `count` of its objects are destroyed in the fight's `objects`; an
+  object hurt but standing counts nothing. It is read where every break is: at the fight's end check after the smash
+  (the last foe to give up ends the fight as a win at once) and as a turn ends.
+- **Shortcuts.** `group` changes nothing for this break, as what is destroyed is the same for every creature of the line.
+- **Tests.** `DestroyedBreakTest` (fought, an off-map id refused once, no map, count's bounds, an id twice, none, the
+  list copied), `ObjectMoraleTest` (one of two destroyed fights on, both surrender, hurt counts nothing, an object not
+  named counts nothing, flees, a group line, a turn's end, the last foe giving up wins at once, `Combat`'s refusal),
+  `ObjectBreakReadTest` (count, one id with group, count too big, an id twice, two breaks written, an unknown id, no
+  map, the cascade from a bursting object, a line kept beside one, `name` told, a blank name), `ObjectBreakSavedTest`.
+- **Checks.** Mutation: 33 mutants and a control (clean); all 33 killed, 2 after a test added for each first survivor
+  (a break's equality by count; an off-map object named by two breaks found once). Full check (`check --continue`):
+  exit 0, 12069 tests, 0 failed, 10 skipped. No shipped map has objects, so no bot seed moves.
+
+## #356 S3c: an object's burst as it is destroyed
+
+- **Content.** An object's `bursts`: `radius` (feet, 1 or more), `save` (an ability's word), `dc`, `damage` (dice),
+  `type` and `half` (a success takes half; none unless written). A burst written wrong refuses the object, and so the
+  map. Nothing leaves an object off the map now, so S3b's left-out objects, and the cascade from a break on one, are gone.
+- **State and saves (owner-approved shape).** `MapObject.burst` (`MapObject.Burst`). The `combat` and `combatStarted`
+  object records write `"burst"` when there is one: `{"radius","save","dc","damage","type","half"}`. The every-kind
+  barricade has one, so `every-dnd-kind.json` gains it twice; the first golden is unchanged.
+- **Played.** As the smash destroys the object (after its squares open), the damage is rolled once, then each living
+  creature with a square, in the Initiative order, within the radius of every square of the object (as a sphere centred
+  on it reaches no farther; since the review fixes) and not behind Total Cover from all of them, saves (`rollSave`, with the cover from the object's square where it has least, the nearest of equals),
+  each where those before it were left; a failure takes it all, a success half or none, through `dealt`. The attacker is
+  caught like anyone. The fight's end check after the smash then sees whoever the burst dropped. No new event or frame.
+- **As printed.** A burst names the creatures it catches and no object, so the other objects it reaches take nothing
+  and one burst sets off no other.
+- **Tests.** `ObjectBurstTest` (the attacker and a goblin at 10 feet caught and one at 15 not, the damage rolled once,
+  all on a failure and half on a success, none on a success without half, a wall between, half cover added to the save,
+  the last goblin dropped ends the fight, no burst rolls nothing), `MapObjectReadTest` (a burst read, half unless
+  written, a radius of 0 and a missing save told), `ObjectBreakReadTest` (a break on a bursting object fielded), the
+  every-kind golden.
+- **Checks.** Mutation: 24 mutants and a control (clean); 21 killed, 4 of them after a test added for each survivor
+  (a hit that leaves the object standing, the origin of least cover, a burst's equality and its least radius). 3 left
+  are equivalent: dealing a creature its damage changes only that creature, so carrying the state from one creature to
+  the next changes nothing; the burst's origins are the object's own squares, so its opened walls change no cover from
+  them; and a burst written wrong is a flaw that refuses the file, so keeping the object changes nothing played.
+  Full check (`check --continue`): exit 0, 12081 tests, 0 failed, 10 skipped. No shipped map has objects, so no bot seed moves.
+
+## #356 S3d: companions break the objects that matter
+
+- **Played.** A companion is offered `TurnChoice.Smash` as the player is, but only on the objects a foe still in the
+  fight and standing flees or surrenders once destroyed (`objectives`); the player is still offered every object. The
+  party's policy (companions, and the player's suggested answer) takes the first attack offered at an objective, after
+  standing up, flight and picking up a weapon, and before walking to a better attack, but only when it is offered no
+  attack at a foe, so none is within its reach or range (since the review fixes: nothing at all aimed at a foe or a
+  party member down, and no burst that would catch it or a party member down). Nothing else changes in the policy; a plain object is never
+  picked.
+- **Shortcuts.** The first attack offered, not the one that would do most; a party member never walks to an objective
+  to attack it.
+- **Tests.** `PartyObjectivesTest` (a goblin beside the companion is attacked, not the crate; with no foe in reach the
+  crate the goblin surrenders over is, and one it flees over; a crate nothing gives up over never, the companion going
+  after the goblin; a fallen goblin's crate no longer; a companion offered only the objective crate),
+  `ObjectOfferedTest` (a companion offered no crate nothing gives up over).
+- **Checks.** Mutation: 11 mutants and a control (clean); all 11 killed, 1 after a test added for the survivor (the
+  player's suggested answer passing over a plain object listed first). Full check (`check --continue`): exit 0, 12088
+  tests, 0 failed, 10 skipped. No shipped map has objects, so no bot seed moves: `SmartPlayParityTest` passes unchanged,
+  and `dndBot --args="200 --check"` over the shipped plugins is ok in all six bands (goblin ambush 0.0%, 1.0% and 4.0%
+  defeats; haunted house 0.0% each).
+
+## #356 S3b to S3d: the review's fixes
+
+The coordinator's review of the three slices came back FIX; these follow it, on the S3a base's fixes and `main` merged
+in (no rebase).
+
+- **Merges.** `main`'s fight plans and Bloodied arrivals sit beside the destroyed breaks: the encounter tells a line
+  arriving on the Bloodying of a monster no other line fields before an object no map has, and the every-kind fight is
+  both the plan's and the objects' (`theFight(plan, objects)`). Cleared ground keeps its sunlight (`Terrain.cleared`
+  passes `sunlit`). The burst's save takes the state (`rollSave(…, now, …)`), and the board aims a smash at no fighter
+  (`Aims.targetOf`), as S3a's integration on `main` has both since.
+- **The burst as printed.** A creature is caught only within the radius of every square of the object, not any, so a 2
+  by 2 object of radius 10 catches the 4 by 4 a centred sphere does, not 6 by 6. The comment on objects left out is no
+  shortcut: print names creatures only.
+- **The party's tactics (`ObjectiveSmash.kt`).** A party member attacks an objective only when nothing it is offered
+  is aimed at a foe still standing or at a party member down: an attack, an off-hand attack, a spell or scroll at one,
+  Stabilise, a potion, a grapple or shove, Help with an attack, a moved mark, a feature at one (not Study, which
+  does nothing to a foe and is offered at any in sight); a spell or feature aimed later
+  or at an area counts as aimed at foes (`shortcut:`, weaker, the object waits). It never attacks an objective whose
+  burst would catch it or a party member down and not dead.
+- **Q24, owner-approved.** `MapObject.name`, optional, non-blank, as `Actor.name` is: read from the map's `name` (no
+  longer told), stored as `"name"` on the object records (omitted when null), and shown in place of the id by
+  `Names.objectOf(id, state)` from the fight's own object, in the choice's words and the lines (`OwnLines`, at the state
+  before the event). The every-kind barricade is named, the crate not, so `every-dnd-kind.json` gains the name twice and
+  the plan's breaks, one of each kind (`main`'s `EveryKindSampledTest` asks every kind of a closed set saved once any is);
+  the first golden is unchanged.
+- **Tests.** `ObjectBurstTest` (a 2 by 2 crate catches only those within the radius of every square; a dead goblin
+  beside it is not caught), `PartyObjectivesTest` (a dying friend beside it made stable, a cleric offered a spell at the
+  goblin out of reach, the companion its burst would catch, one out of the burst that attacks, a dying friend in the
+  burst), `TerrainClearedTest` (sunlight kept), `ObjectBreakReadTest` (a list with no count breaks on any one; the name
+  read, nothing told), `ObjectWordsTest` and `ObjectLinesTest` (a named object's choice, attack and damage lines; the
+  unnamed ones as before).
+- **Checks.** Mutation (`<scratchpad>/fix`, `fix2`), each run with a control (clean): 29 mutants over the burst's
+  reach, dead creatures, the tactics' needs and the bursts they keep clear of, the name read, saved and shown, sunlight
+  and a list's count. 24 killed, several only after the tests above were added or made to check what they claim: a dead
+  goblin caught takes damage but rolls no save, so its test reads the damage; Stabilise and the other tactics reach the
+  check only once it reads every choice offered, not only those weighed; a cleric knowing Guiding Bolt is offered an
+  attack, so its test knows none. Drink's mutant is moot: a potion is offered only to whoever has the turn, never one
+  down, so it now counts as aimed at no creature. 4 survive: an off-hand attack, a grapple and Help are offered only at
+  a foe in reach, where an attack is always offered too, so they change nothing; a feature used on one creature is
+  exercised by no fixture (untested). Every mutant of S3b, S3c and S3d was run again: all killed but S3c's 3 equivalent
+  ones; those whose code moved were rewritten and killed, and S3b's cascade mutants went with the cascade in S3c.
+
+## #356 S3b to S3d: the second review's fixes
+
+- **Merge.** `origin/main` dadcb877 merged in (no rebase), bringing #310 D31a, #378, #379, #363 L1 and #312. Conflicts
+  kept both sides: the policy's KDoc names both the objective and the revival guard; the every-kind fight keeps the
+  objects and #312's `died`.
+- **A revival comes first** (#312 met S3d): a party member dead now counts as needed by a choice aimed at it, as one dead is
+  offered nothing but a spell that revives it (`revivable`), so a cleric offered Revivify at a friend dead since last
+  round no longer attacks the objective crate beside it, which could lose the friend for good (`ObjectiveSmash.needed`).
+- **Tests** (`PartyObjectivesTest`): Divine Spark at a goblin out of Shocking Grasp's touch (a feature aimed at one
+  creature); Revivify at a friend dead since last round; Preserve Life with the slots spent (a feature aimed at those
+  chosen later); Thunderwave (a spell aimed at an area); Help at the goblin, through `objectiveSmash` itself, as an
+  attack is always offered with it.
+- **Mutation** (`<scratchpad>/fix3/`): 5 mutants and a control (clean), all killed: a feature at one creature, a
+  feature aimed later, an area spell, Help, and a dead party member, each not counted. A first try at the revival
+  counted the dead only for a spell or a scroll; counting them for any choice changed nothing (nothing else is offered
+  at the dead), so that flag went.
+- **Integration tests** (`PartyObjectivesTest`, round 3 validation): a wizard companion with no cantrip and its slots
+  spent reads its Spell Scroll of Magic Missile at a goblin out of its reach rather than attack the crate; a ranger
+  companion offered to move its mark from a dropped goblin to one out of its reach goes after it, not the crate.
+  Mutation: a scroll's aim not counted and a moved mark not counted, each killed by its test alone; control clean.
 
 ## #372 and #373: a rest needs 1 Hit Point to start
 
@@ -13612,6 +13828,21 @@ that range: nothing comes back before a Long Rest, so nothing plays stronger tha
   580 passed, 0 failed. Merged again onto main d0d4e42d (#310 reactions): `check --continue` reran 9088 tests in the
   changed modules, 0 failed; `checkPack` over a `cp -c -R` books copy at ec87e384 0 issues, 19024 not played.
 
+## Stronger than printed: Globe of Invulnerability's barrier stays put
+
+- **Rule.** SRD 5.2.1 prints the barrier immobile (spells text line 4105), and an Emanation moves with its origin only
+  when it is not stationary (rules glossary lines 950 to 952). srd52 `globe-of-invulnerability` had `follows: true` on
+  its zone, so the barrier would have moved with its caster. The key is gone; no other key changed.
+- **Other `follows: true` zones.** Antilife Shell, Aura of Life, Conjure Woodland Beings, Antimagic Field, Spirit
+  Guardians, Conjure Minor Elementals, Holy Aura and Pass without Trace are Emanations around the caster with nothing
+  printed to make them stationary, so they follow. Flame Blade's light is on the blade in hand, and Sunbeam's sunlight
+  shines above the caster: both follow. Left as they are, in doubt: Light and Continual Flame (the light is on a touched
+  object, which follows the caster only while the caster carries it) and Gust of Wind (a Line blasting from the caster;
+  the text doesn't say whether it moves with them).
+- **Play.** None: the zone is told today, so this is data only.
+- **Test.** `ShippedZoneFollowsTest` reads the shipped entries: Globe of Invulnerability has no `follows: true`, Spirit
+  Guardians keeps it (control). Putting the key back fails it.
+
 ## #387 leftovers: `notDiedOf` on a stat block's or feature's targeting
 
 - **The gap.** A stat block's action (or a feature's activation) aiming at the dead with `notDiedOf` was refused
@@ -13631,6 +13862,74 @@ that range: nothing comes back before a Long Rest, so nothing plays stronger tha
 - **Seeds.** Reader-only change; no seed moves.
 - **checkPack** over a `cp -c -R` books copy at 2a902182: 0 issues, 19024 not played (main gives the same; no shipped
   or book plugin carries `notDiedOf` on a reach today, so nothing moves until the three drafts are re-imported).
+
+## #310 L1: Lucky on attack rolls
+
+From #310's design (§3 L1, §4's luck row, §5, Q11, Q12), unblocked by #359. Lucky (books-only,
+`phb:feature/feat-lucky`) spends a Luck Point for Advantage on the bearer's own attack roll, or, the 2024 use, for
+Disadvantage on a creature's attack roll against the bearer. The points refresh on a Long Rest, as L2 counts them. The
+2024 text leaves the timing open, unlike the 2014 one; declaring before the roll is the common reading for Advantage
+and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.org/feats/lucky),
+[GiantITP](https://forums.giantitp.com/showthread.php?p=26397139)), so the point is decided before the d20 (D13).
+
+- **Before.** An `attack` among Lucky's rolls was told at `trigger`, and the `attacked: true` activation was told.
+- **Data.** `ActivationFile` reads `attack` among the rolls as `Passive.Lucky.Test.Attack`, and `{cost: [{resource:
+  <pool>}], trigger: {attacked: true}, targeting: {self: true}, resolution: {kind: automatic, effects: []}}` as
+  `Test.Attacked`. Only a trigger of `attacked: true` alone, and a cost of one pool's use alone, read so: a Reaction's
+  cost (Shadowy Dodge, Redirect Attack) or any other trigger key stays told as before; any other reach or effect is
+  told at its key.
+- **Rule as built.** `AttackRoll` is a `DndFrame.Lucked`. Before its d20 is drawn (`attackRolled`, no `again`, no mark
+  yet), `attackAimed` works out whom the roll goes to and its edge rules, drawing nothing (`attackRoll` makes the roll
+  from the same), and `luckBefore`: where the attacker has a point for `Attack` and no rule gives it Advantage, it is
+  asked (`dnd5.5e:luck:player:attack`, "Spend a Luck Point for Advantage on this attack roll? <k> left.", `luck`
+  "Spend a Luck Point" and `decline` "Roll as it is"); where it has none, its target, a foe of the attacker, not
+  Incapacitated, the roll not under Disadvantage already, with a point for `Attacked`, is asked
+  (`dnd5.5e:luck:player:attacked`, "A foe makes an attack roll against you. Spend a Luck Point to give it
+  Disadvantage? <k> left.", `luck` and `decline` "Let it roll"). Spent, the mark is `Luck.Spent` or `Luck.Imposed`;
+  the point is spent as the first event of the roll (`luckSpentOn`), and the edge has Advantage or Disadvantage added
+  to what the rules give (`EdgeRule.exact(roll, plus)`). A miss keeps the mark on `MissedAttack` and its `Reroll`, so
+  Heroic Inspiration rerolls one die of the two and keeps the one print says (#359), and neither asks nor spends again.
+  An unasked roll draws the same dice in the same order as before.
+- **Companions.** A companion never spends on its own attack roll; on a foe's attack against it, it spends once it is
+  at half its Hit Points or fewer, or the attacker has Advantage on it (`worthImposing`), else lets it roll. A monster
+  has none.
+- **Policy.** `decidePolicy` and `tactical` (the smart bot): never on the hero's own attack roll; on a foe's, as a
+  companion does. The random bot draws.
+- **Saves.** `attackRoll`, `reroll` and resume `missedAttack` gain an optional `luck` (`Spent`/`Declined`/`Imposed`),
+  left out when null, so the first golden is byte-identical; `luckOffer`'s `roll` may be an `attackRoll`, and its
+  `test` `Attack` or `Attacked`. `EveryFrame` gains four marked steps, `EveryResume` two offers and a marked miss;
+  `every-dnd-kind.json` +154 lines, additions only. **Needs owner approval:** the `Imposed` value, and `Attack` and
+  `Attacked` as `test` names (the design named `luck` on `attackRoll`, `reroll` and `missedAttack`).
+- **View (additions only).** `AskedWords.of(LuckOffer)`: on a foe's attack roll the spend option names the foe ("Spend
+  a Luck Point: Goblin Warrior 1 rolls with Disadvantage"); otherwise the rules' own words, as L2.
+- **Deviations.** `shortcut:` one point is asked about for one roll: where the attacker has a point to spend, its
+  target is not asked as well (weaker; no fight has Lucky on both sides of a roll). `shortcut:` a roll made again by
+  Second Chance is a new attack roll and is asked about again, its first point not carried (weaker than keeping
+  Disadvantage through the reroll).
+- **Owed.** L2's census of the other saves and checks.
+- **Tests.** `LuckyAttackTest` (11), `LuckyAttackedTest` (17), `FeatureLuckyTest` (15, six new, five changed from
+  L2's "attack told"), `LuckChoicesTest` (3), `EveryKindSampledTest`, `EveryKindSavedTest`, `DndSavedAsJsonTest`.
+- **Mutation** (`m9`): 22 mutants, each run alone after a control (rules, reader, records, view). Round 1 killed 19
+  of 22. Round 2 killed the other three with new tests: the half-Hit-Points edge of a companion's worth (exactly half
+  spends, one over does not), the player's answer marking `Imposed` and not `Spent`, and a cost that is not one pool's
+  use (a price in gold) read as a Luck Point and not told at its trigger.
+- **Parity.** No seed moved (nothing shipped has Lucky).
+- **Merged with #375's fixes and #357 slice B.** The attack roll goes where #357's `aimOf` sends it before anything is
+  asked: a lost attack asks nothing, the player chooses a new target before any Luck Point, and the point is asked
+  about at the creature the attack goes to. `attackAimed(frame)` is `aimOf`'s target, built once. A point the roll is
+  made with is checked by `luckOn`: on the first roll, only one its bearer spends now (#375's `spendsLuck`, which now
+  covers `Imposed`); on the roll made again with Heroic Inspiration, one its bearer has Lucky for, since the point was
+  spent at the first roll. `shortcut:` a damaged save's reroll can so keep a point never spent by a creature with
+  Lucky. Otherwise the roll is made as it is, never thrown (`luckSpentOn` no longer throws for a creature gone).
+  Tests: `LuckyAttackLetPassTest` (5), `LuckyAttackTest` +2 (the new target asked first; the point asked at the one
+  foe it goes to), `LuckyAttackedTest` +1 (a companion the goblin's attack goes to instead imposes its point). Mutation
+  (`m12`): 7 mutants, round 1 killed 6; the point asked at the first target survived and was killed by
+  `LuckyAttackedTest`'s new test.
+- **Second Chance's `seen` and Lucky's Attacked use.** #375 reads a Second Chance trigger (`rolled ... when: hit`)
+  with no `seen` as needing sight. Lucky's Attacked use is read by `isAttacked` from another trigger, one key alone
+  (`attacked: true`), so the `seen` default does not reach it. A `seen` key beside that key makes it no longer a
+  Luck Point, so it is told and not played. With no `seen`, a point may be imposed on an attacker the bearer cannot
+  see.
 
 ## #312 D43 W1: the Wizard's spellbook, and the prepared spells it casts
 
