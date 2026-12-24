@@ -12,7 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Who a Cleric's Radiant and Necrotic sparks are offered at: from level 2, with a use of Channel Divinity and its action
-// left, each foe within 30 feet still standing, not behind Total Cover and not having the cleric Charmed, in the
+// left, each foe within 30 feet it sees still standing, not behind Total Cover and not having the cleric Charmed, in the
 // Initiative order, the Radiant spark at each before the Necrotic, after the sparks that heal. The level 2 cleric pregen
 // on 5,5 at its 17 Hit Points, and goblin warriors where the test puts them.
 
@@ -88,10 +88,10 @@ class SparkOfferTest {
     }
 
     @Test
-    fun `a goblin hidden where the cleric knows it may be sparked`() {
+    fun `a goblin hidden where the cleric knows it may be is not sparked, as the cleric can't see it`() {
         // Given
         val fight = theClericFacing(aGoblin(effects = hiding(GOBLIN, stealth = 25)) to Square(5, 1))
-        val expected = AT_THE_GOBLIN
+        val expected = emptyList<Option>()
 
         // When
         val actual = sparksOffered(fight)

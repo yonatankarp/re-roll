@@ -23,7 +23,8 @@ internal val FORMULA: Reads<Formula> = Keys.map {
 }
 
 /**
- * How much an effect gives: `dice`, as many as a scaling number says where `diceCount` names one, a `bonus`, or both.
+ * How much an effect gives: `dice`, as many as a scaling number says where `diceCount` names one, a `bonus`, or both,
+ * and never less than `min` in all, 0 or more, as a heal of a die plus a modifier "minimum of 1".
  * The other ways dice are rolled (as many as an ability's modifier, a die size from a scaling number, rerolls, the
  * highest faces, dice that explode or count twice, half of them) are not played yet. Dice as many as an ability's
  * modifier leave the whole amount off, since one set of them would give less than is written.
@@ -34,13 +35,14 @@ internal val AMOUNT: Reads<Amount> = Keys.map {
     val countFrom = optional("diceCount", DICE_COUNT)
     val countedByModifier = told != toldBeforeCount
     val bonus = optional("bonus", FORMULA)
+    val least = optional("min", Values.whole(least = 0))
     notPlayed(*KnownKeys.rolled.without("dice", "diceCount"))
     val rolled = dice?.let { Amount.Rolled(it, countFrom) }
     when {
         countFrom != null && !has("dice") -> refuse("diceCount", Problem.InvalidInput)
         !has("dice") && !has("bonus") -> refuseWhole(Problem.InvalidInput)
         countedByModifier || rolled == null && bonus == null -> null
-        else -> Amount(rolled, bonus)
+        else -> Amount(rolled, bonus, least)
     }
 }
 

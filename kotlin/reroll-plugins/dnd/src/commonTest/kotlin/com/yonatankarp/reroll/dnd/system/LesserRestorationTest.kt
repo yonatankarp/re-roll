@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
@@ -201,6 +202,33 @@ class LesserRestorationTest {
 
         // When
         val actual = theClericBeside(twice).played(castingAt(LESSER_RESTORATION.id, ALLY)).state.actors.getValue(ALLY).effects
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `of poisoned and blinded the ally is left poisoned`() {
+        // Given
+        val expected = listOf(Condition.Poisoned)
+
+        // When
+        val after = theClericBeside(anAllyWith(Condition.Poisoned, Condition.Blinded)).played(castingAt(LESSER_RESTORATION.id, ALLY))
+        val actual = Condition.entries.filter(after.state.actors.getValue(ALLY)::has)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a poisoned ally with a disease is rid of poisoned and keeps the disease`() {
+        // Given
+        val sick = Actor.Infection(requireNotNull(ContentId.parse("test:disease/a-fever")), onset = 0)
+        val expected = listOf(sick)
+
+        // When
+        val ally = anAllyWith(Condition.Poisoned).copy(diseases = listOf(sick))
+        val actual = theClericBeside(ally).played(castingAt(LESSER_RESTORATION.id, ALLY)).state.actors.getValue(ALLY).diseases
 
         // Then
         assertEquals(expected, actual)
