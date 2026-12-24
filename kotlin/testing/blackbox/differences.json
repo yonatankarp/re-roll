@@ -169,6 +169,13 @@
       "visible": "notWithShippedContent",
       "tolerate": "Nothing: no shipped pack and no case holds a file that does not read; a book adventure with one is refused at load, a finding, not a screen.",
       "plan": "engine-slices.md#56-plugin-authors-words-in-detail"
+    },
+    {
+      "id": "cast-between-fights",
+      "what": "Between a scene's choices, outside a fight, the party casts a spell that heals someone hurt or wards someone in no armour for an hour or more, and a ritual with no slot where the scene leaves time to rest (#312 D43a). The old game never cast Mage Armor between fights, so a wizard's scene offers an option the old game's recordings lack, and the sheet's spell row answers it.",
+      "visible": "yes",
+      "tolerate": "The harness leaves a scene's options whose ids start cast: or ritual: out of a written screen, and a sheet row's answer of such an option out of the sheets, before comparing them with the recordings.",
+      "plan": "dnd-slices.md (#312 D43a: casting between fights)"
     }
   ]
 }

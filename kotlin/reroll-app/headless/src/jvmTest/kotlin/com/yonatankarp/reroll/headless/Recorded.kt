@@ -31,9 +31,11 @@ internal fun List<Sheet>.recorded(): Any? = map { sheet ->
 internal fun Sheet.Section.recorded(): Any? =
     mapOf("title" to title, "layout" to layout.name, "mark" to mark, "rows" to rows.map { it.recorded() })
 
+// A spell row's answer that casts it between a scene's choices is set aside: the old game never offered one
+// (dnd-slices.md, #312 D43a; differences.json, cast-between-fights).
 private fun Sheet.Row.recorded() = mapOf(
     "label" to label, "value" to value, "detail" to detail, "note" to note, "marked" to marked,
-    "answer" to answer?.let { mapOf("option" to it.option.value, "label" to it.label, "hint" to it.hint, "offered" to it.offered) },
+    "answer" to answer?.takeUnless { it.option.value.isCastBetweenFights() }?.let { mapOf("option" to it.option.value, "label" to it.label, "hint" to it.hint, "offered" to it.offered) },
 )
 
 internal fun List<ChoiceGroup>.recordedGroups(): Any? = map { group ->
