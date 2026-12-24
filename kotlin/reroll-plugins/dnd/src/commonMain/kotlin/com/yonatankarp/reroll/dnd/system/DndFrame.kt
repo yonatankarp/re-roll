@@ -95,7 +95,8 @@ sealed interface DndFrame : SystemFrame {
      * target takes the most from. An [opportunity] attack is an Opportunity Attack [target] provoked, standing on
      * [provokedFrom] (none for a creature with no square), where it stood as it set out: the walk's Opportunity Attacks
      * come before it moves. Its [luck] is what was chosen of a Luck Point before it is rolled: the attacker's for
-     * Advantage, or the target's to give it Disadvantage ([Luck.Imposed]).
+     * Advantage, or the target's to give it Disadvantage ([Luck.Imposed]). A roll made [again] is the reroll of one already
+     * made, which spent the Reaction an Opportunity Attack costs on the first roll.
      */
     data class AttackRoll(
         val attacker: ActorId,
@@ -108,6 +109,7 @@ sealed interface DndFrame : SystemFrame {
         val opportunity: Boolean = false,
         val provokedFrom: Square? = null,
         override val luck: Luck? = null,
+        val again: Boolean = false,
     ) : Lucked {
         override fun lucked(luck: Luck): AttackRoll = copy(luck = luck)
     }

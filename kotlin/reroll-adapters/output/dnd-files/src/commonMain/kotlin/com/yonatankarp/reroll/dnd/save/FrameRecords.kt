@@ -52,7 +52,7 @@ internal class FrameRecords(
             "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
             "type" to frame.type?.name?.stored,
             "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
-            "luck" to frame.luck?.name?.stored,
+            "luck" to frame.luck?.name?.stored, "again" to frame.again.takeIf { it }?.stored,
         )
         is DndFrame.ApplyHit -> kinded("applyHit", *applyHitFields(frame))
         is DndFrame.Leap -> kinded(
@@ -344,9 +344,11 @@ internal class FrameRecords(
         list("targets", Item.value(::storedActorId)), list("released", Item.record { it.nested() }), luck(),
     )
 
+    // A reroll's mark is written only on a reroll, so one marked false is no run's.
     private fun Fields.attackRoll(): DndFrame.AttackRoll = DndFrame.AttackRoll(
         actor("attacker"), record("action") { it.knownAction() }, actor("target"), truth("withoutModifier"), slot(), leapt(),
         damageType(), truthOrNull("opportunity") ?: false, recordOrNull("provokedFrom") { it.square() }, luck(),
+        truthOrNull("again")?.also { require(it) { "A reroll's mark is written only on a reroll" } } ?: false,
     )
 
     private fun Fields.nested(): DndFrame = value(IS) { readers[it] }(this)
