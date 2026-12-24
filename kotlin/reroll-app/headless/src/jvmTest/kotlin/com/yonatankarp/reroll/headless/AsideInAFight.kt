@@ -67,10 +67,10 @@ private fun offeredOnly(fight: Any?): Any? = relabelled(fight, "fighters") { fig
 }
 
 /**
- * The options the old game offered on the hero's first turn that the rules here do not offer yet: Light, not played
- * (D32), and Help with an ally's check, offered only once it names the skill helped with (#308 R9c).
+ * The options the old game offered on the hero's first turn that the rules here do not offer yet: Help with an ally's
+ * check, offered only once it names the skill helped with (#308 R9c).
  */
-private val UNOFFERED = setOf("spell:srd52:spell/light|player", "tactic:help|companion-3")
+private val UNOFFERED = setOf("tactic:help|companion-3")
 
 /** [fight] with [keys] left out of each of its fighters. */
 internal fun withoutFighters(fight: Any?, keys: Set<String>): Any? = without(fight, AsideInAFight(fighter = keys))

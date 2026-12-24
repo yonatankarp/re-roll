@@ -118,6 +118,31 @@ class EncountersTest {
     }
 
     @Test
+    fun `an encounter written underwater is fought wholly underwater and one written without it is not`() {
+        // Given
+        val expected = listOf(true, false)
+
+        // When
+        val actual = fighting("{ id: e, monsters: [$WARRIOR], underwater: true }", "{ id: f, monsters: [$WARRIOR] }").parts()
+            .encounters.map { it.underwater }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `underwater is written only as true`() {
+        // Given
+        val expected = listOf("0.underwater: not written in any way allowed here")
+
+        // When
+        val actual = fighting("{ id: e, monsters: [$WARRIOR], underwater: false }").told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a monster is fielded on one line only`() {
         // Given
         val expected = listOf("0.monsters: not written in any way allowed here")

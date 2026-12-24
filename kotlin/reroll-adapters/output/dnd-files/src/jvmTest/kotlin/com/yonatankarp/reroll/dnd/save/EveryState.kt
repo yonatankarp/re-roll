@@ -41,6 +41,7 @@ import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.GridSize
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -129,7 +130,8 @@ val A_DISEASE = Disease(
  * on a goblin, broken free of with Athletics, then rough ground of another side, aimed elsewhere, then a goblin's
  * Blinded lingering three hours past its fight, then the cleric's Blinded by a disease, until cured, then the Vex the
  * player's hit left on the cleric, until the end of the player's next turn, then a venom's Paralyzed on the cleric,
- * lasting while it is Poisoned by the venom.
+ * lasting while it is Poisoned by the venom, then the breath the cleric holds underwater, running out in round 31, and a
+ * level of Exhaustion it gained suffocating.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -189,6 +191,19 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.of("test:venom"), THE_GOBLIN, ActiveEffect.What.Has(Condition.Paralyzed),
     ActiveEffect.Lasts.UntilEnded, endsWith = Condition.Poisoned,
+) + ActiveEffect(
+    ActiveEffect.Source.of("breath"), ActorId.PLAYER, ActiveEffect.What.HoldingBreath, ActiveEffect.Lasts.UntilEnded,
+    ActiveEffect.RunsOut(ActorId.PLAYER, 31),
+) + ActiveEffect(ActiveEffect.Source.of("suffocation"), ActorId.PLAYER, ActiveEffect.What.Suffocated, ActiveEffect.Lasts.UntilEnded) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/light"), ActorId.PLAYER,
+    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(20, 10), null, Spell.Level.of(0))), ActiveEffect.Lasts.UntilEnded,
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/darkness"), ActorId.PLAYER,
+    ActiveEffect.What.Changes(Modifier.Lit(Glow.Darkness(15), Square(4, 2), Spell.Level.of(3))), ActiveEffect.Lasts.WhileConcentrating,
+    ActiveEffect.RunsOut(ActorId.PLAYER, 101),
+) + ActiveEffect(
+    ActiveEffect.Source.of("light"), ActorId.PLAYER,
+    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(5, 5), null, null)), ActiveEffect.Lasts.UntilEnded,
 )
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */

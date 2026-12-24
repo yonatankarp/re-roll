@@ -81,8 +81,8 @@ internal val FightPlan.roundArrivals: Boolean get() = arrivals.any { it.arrives 
 /** The fight in [state] ending as the party runs from it. */
 internal fun fled(state: DndState, rulebook: Rulebook): List<Occurrence<DndEvent>> = state.ended(rulebook, Encounter.Outcome.Flee)
 
-// The fight ends, and each who stays with more Hit Points than its maximum once what raised it is gone falls to it. Run
-// from, its encounter's monsters stay as the party left them.
+// The fight ends, each who stays with more Hit Points than its maximum once what raised it is gone falls to it, and each
+// who suffocated breathes again. Run from, its encounter's monsters stay as the party left them, breathing again too.
 private fun DndState.ended(rulebook: Rulebook, outcome: Encounter.Outcome): List<Occurrence<DndEvent>> {
     val combat = checkNotNull(combat) { "A fight's end outside a fight" }
     val lowered = apply(DndEvent.CombatEnded).actors.values.mapNotNull { actor ->
@@ -95,12 +95,13 @@ private fun DndState.ended(rulebook: Rulebook, outcome: Encounter.Outcome): List
     return listOf(
         Occurrence.Told(NarrativeEvent.EncounterEnded(combat.encounter, outcome)),
         Occurrence.Own(DndEvent.CombatEnded),
-    ) + retreated + lowered
+    ) + retreated + lowered + breathingAgain().map { Occurrence.Own(it) }
 }
 
 /**
  * The monsters the party leaves behind as it runs from [combat]: each still alive as it is, with only the effects on it
- * that outlast the fight and its Hit Points kept to the maximum it has without the rest, and each still to arrive: as
+ * that outlast the fight, its Hit Points kept to the maximum it has without the rest and the Exhaustion it suffocated
+ * taken off, as it breathes again, and each still to arrive: as
  * the party left it when it last ran from the fight, if it had arrived then, or fresh.
  */
 private fun DndState.retreat(combat: Combat, rulebook: Rulebook): Retreat {
@@ -110,7 +111,7 @@ private fun DndState.retreat(combat: Combat, rulebook: Rulebook): Retreat {
         standing = actors.values.filter { it.side == Actor.Side.Enemy && !it.isDead }.associate { foe ->
             val lasting = foe.effects.filter { outlasts(it, foe) }
             val hp = minOf(foe.hp, foe.copy(effects = lasting).maxHp(rulebook))
-            foe.id to Retreat.Foe(hp, foe.tempHp, foe.spent, lasting, foe.exhaustion)
+            foe.id to Retreat.Foe(hp, foe.tempHp, foe.spent, lasting, foe.exhaustion + -foe.suffocatedLevels)
         } + leftAsBefore.associateWith { before.getValue(it) },
         toArrive = fresh.toSet(),
     )

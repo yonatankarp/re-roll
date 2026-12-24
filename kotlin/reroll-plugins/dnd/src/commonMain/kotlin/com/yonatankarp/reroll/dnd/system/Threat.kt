@@ -33,7 +33,8 @@ internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckon
         } / foes.size
         maxOf(most, each)
     }
-    val bestCast = actor.spells(rulebook).filter { actor.canCast(it) && hasMaterialFor(actor, it, rulebook) && reckoning.counts(it) }.fold(best) { most, spell ->
+    val bestCast = actor.spells(rulebook)
+        .filter { actor.canCast(it) && hasMaterialFor(actor, it, rulebook) && !actor.handsTooFullFor(it, rulebook) && reckoning.counts(it) }.fold(best) { most, spell ->
         maxOf(most, castDamage(actor, spell, foes, rulebook, reckoning))
     }
     // A Spell Scroll it can read counts however the threat is reckoned, as reading it spends no slot.
@@ -182,7 +183,7 @@ internal fun DndState.likelyDamage(
     val times = if (certain) CRITICAL else 1
     val weight = if (certain) 1.0 else CRITICAL_WEIGHT
     val numbers = attacker.numbers(rulebook)
-    val response = target.damageResponse(rulebook)
+    val response = damageResponseOf(target, rulebook)
     val savage = SavageDamage.strikes(attacker, action.id)
     // Damage whose type its dealer picks (a spell attack's or a stat block's) is of the one the target takes the most from, as the hit does.
     val dealt = attacker.typedAgainst(action.id, target, attack.damage, rulebook).foldIndexed(0.0) { index, total, damage ->

@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -19,7 +20,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
 // Cure Wounds and Healing Word, Sleep, Hideous Laughter, Command, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
 // of Faith, which a cleric may learn; the ranger's Hunter's Mark, the warlock's Hex and the paladin's Divine Favor; and
-// Thunderwave and Chromatic Orb, which a wizard may learn; the bard's Dissonant Whispers and the cleric's Inflict Wounds.
+// Thunderwave and Chromatic Orb, which a wizard may learn; the bard's Dissonant Whispers and the cleric's Inflict Wounds;
+// and Light and Darkness, as the rules play them.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
@@ -38,7 +40,8 @@ fun spellAttack(
     upcast: DiceExpression? = null,
     onHit: Spell.Resolution.Attack.OnHit? = null,
     halvesOnAMiss: Boolean = false,
-) = Spell(id, level, range, Spell.Resolution.Attack(dice, type, upgrade, upcast, onHit, halvesOnAMiss))
+    takesAHand: Boolean = false,
+) = Spell(id, level, range, Spell.Resolution.Attack(dice, type, upgrade, upcast, onHit, halvesOnAMiss), takesAHand = takesAHand)
 
 /** The spell attack [this] spell makes. */
 val Spell.attack: Spell.Resolution.Attack
@@ -68,7 +71,7 @@ fun aMadeUpCantrip(name: String, dice: String, upgrade: String) = spellAttack(
 
 val FIRE_BOLT = spellAttack(
     spellId("fire-bolt"), Spell.Level.of(0), DiceExpression.of("1d10"), DamageType.Fire, DiceExpression.of("1d10"),
-    range = 120,
+    range = 120, takesAHand = true,
 )
 val RAY_OF_FROST = spellAttack(
     spellId("ray-of-frost"), Spell.Level.of(0), DiceExpression.of("1d8"), DamageType.Cold, DiceExpression.of("1d8"),
@@ -361,6 +364,7 @@ val SHIELD = Spell(
         Automatic.Ward.RaisedArmorClass(5),
     ),
     Spell.CastingTime.Reaction,
+    takesAHand = true,
 )
 
 /**
@@ -471,4 +475,17 @@ val CHROMATIC_ORB = Spell(
         leap = Spell.Resolution.Attack.Leap(30),
     ),
     material = Spell.Material(Coins.of(5_000)),
+)
+
+/** A cantrip, its caster's own: Bright Light 20 feet round its caster and Dim Light 20 feet past that, going where it goes, until the fight ends. */
+val LIGHT = Spell(
+    spellId("light"), Spell.Level.of(0), 5,
+    Automatic.Gives(Spell.Side.Itself, Spell.Targets.Creatures(1), Automatic.Glows(Glow.Shining(20, 20), follows = true, lingers = false)),
+)
+
+/** Level 2: magical Darkness 15 feet round its caster's square while it keeps Concentration, 10 minutes at most. */
+val DARKNESS = Spell(
+    spellId("darkness"), Spell.Level.of(2), 60,
+    Automatic.Gives(Spell.Side.Itself, Spell.Targets.Creatures(1), Automatic.Glows(Glow.Darkness(15), follows = false, lingers = true)),
+    concentration = 10,
 )

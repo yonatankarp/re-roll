@@ -17,5 +17,7 @@ internal fun Actor.rolledBonus(roll: RollBonus.Roll, dice: Dice): Int = effects
 
 private fun bonusOf(effect: ActiveEffect): RollBonus? = when (val what = effect.what) {
     is ActiveEffect.What.Changes -> what.modifier.summary.rolls
-    is ActiveEffect.What.Has, is ActiveEffect.What.Took, is ActiveEffect.What.Hidden -> null
+    is ActiveEffect.What.Has, is ActiveEffect.What.Took, is ActiveEffect.What.Hidden, ActiveEffect.What.HoldingBreath,
+    ActiveEffect.What.Suffocated,
+    -> null
 }

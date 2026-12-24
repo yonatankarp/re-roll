@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
@@ -20,8 +21,8 @@ import kotlin.jvm.JvmInline
  * keeps up with Concentration, the most minutes it lasts ([concentration]), for one that strikes only creatures of
  * some types, those types ([creatureTypes]; empty for any creature), and whether it strikes only creatures its caster
  * can see ([seen]), as one aimed at "a creature you can see" does, the costly [material] components its caster
- * must have, if any, and for one cast with the Reaction what it answers ([trigger]), an attack roll hitting its caster
- * unless written otherwise.
+ * must have, if any, for one cast with the Reaction what it answers ([trigger]), an attack roll hitting its caster
+ * unless written otherwise, and whether casting it [takesAHand], with a Somatic or a Material component.
  */
 class Spell(
     override val id: Id,
@@ -34,6 +35,7 @@ class Spell(
     val seen: Boolean = false,
     val material: Material? = null,
     val trigger: Trigger? = if (castingTime == CastingTime.Reaction) Trigger.HIT else null,
+    val takesAHand: Boolean = false,
 ) : ListedSpell {
     val creatureTypes: Set<CreatureType> = creatureTypes.toSet()
 
@@ -88,7 +90,7 @@ class Spell(
                 is Resolution.Automatic.Healing -> true
                 is Resolution.Automatic.Toughness -> gift.upcast > 0
                 is Resolution.Automatic.Bonuses, is Resolution.Automatic.Ward, is Resolution.Automatic.Cure, is Resolution.Automatic.Mark,
-                is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, null,
+                is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, is Resolution.Automatic.Glows, null,
                 -> false
             }
         }
@@ -539,7 +541,7 @@ class Spell(
 
             /**
              * What a spell landing without a roll gives each creature it strikes: [Bonuses], [Healing], a [Ward],
-             * [Toughness], a [Cure], a [Mark], a [Favor] or a [Revival].
+             * [Toughness], a [Cure], a [Mark], a [Favor], a [Revival] or [Glows].
              */
             sealed interface Gift {
                 /** Whether it lasts while its caster keeps Concentration. */
@@ -665,6 +667,13 @@ class Spell(
 
                 override val lingers: Boolean get() = false
             }
+
+            /**
+             * Its caster sheds [glow]: from wherever it stands while it [follows] it, as a light it holds; else from the
+             * square it stood on as it cast, as a darkness spread there. It [lingers] while its caster keeps
+             * Concentration, and otherwise until the fight ends.
+             */
+            data class Glows(val glow: Glow, val follows: Boolean, override val lingers: Boolean) : Gift
 
             /**
              * Hit Points a creature regains: [dice] plus its caster's spellcasting ability modifier, and [upcast] more

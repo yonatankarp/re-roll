@@ -50,7 +50,7 @@ internal fun DndState.aimOf(
     val aimed = actors.getValue(target)
     val why = when {
         aimed.isDown -> DndEvent.AttackLost.Why.Down
-        ownAttack && !leapt && !attacking.reaches(known, aimed, this) -> DndEvent.AttackLost.Why.OutOfReach
+        ownAttack && !leapt && !attacking.reaches(known, aimed, this, rulebook) -> DndEvent.AttackLost.Why.OutOfReach
         else -> null
     }
     val goes = if (why == null) {
