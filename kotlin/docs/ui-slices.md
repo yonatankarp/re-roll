@@ -4015,7 +4015,8 @@ already ships. No rules, no seam and no `shown` change.
 
 #284 feeds the board, the cues and the dice from the live game, in the slices of its design (S0 to S7, with the rules
 track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `claude/ui-284c`, S0 and S3, on
-`claude/ui-284s`, and S6a (R1 and R2 folded in), on `claude/ui-284-s6a`; S6b (R3 and R4) is left. Only S0 changes a member, `SystemView.combat`, now `combat(pending, state)`; none adds or changes a `shown` type or
+`claude/ui-284s`, S6a (R1 and R2 folded in), on `claude/ui-284-s6a`, S6b (R3 at 7074f03a and R4 at a7beb595, in
+the rules PRs #406 and #409), and S7, the parity sign-off, on `claude/ui-284-s7`. Only S0 changes a member, `SystemView.combat`, now `combat(pending, state)`; none adds or changes a `shown` type or
 `Session` member, and `ui-compose` is untouched: it already draws every field from the `shown` types.
 
 - **S1, the hero's own roll** (`dnd-view` `roll/Thrown.kt`): `DndView.roll` marks a roll `mine` when the hero rolled
@@ -4220,6 +4221,31 @@ member changes; `ui-compose` is untouched, as it already draws every field. `Dnd
     only a blow's `dice` now.
   - **Tests**: `MovePathTest` (the plugin), `PushTest` and `GrappleTakenTest`'s shove with the squares pushed through,
     `CuesTest` in `dnd-view`, `MovePathSavedTest` in `dnd-files`.
+
+- **S6b, closed out** (R3 at 7074f03a, R4 at a7beb595): no test was left ignored for R3, R4 or a step's route;
+  `RecordedFightAwaitedTest`'s one ignored test, `combat-dying` from seed bot-6, waits on bot-6 leaving the old
+  recording on purpose (D30l2, #359), not on them. No u8a roll has Advantage, so `ThrownSetAsideTest` adds a roll the
+  rules make: Hollis's shortbow at a restrained goblin on scripted d20s 3 then 15, shown with the 3 set
+  aside. `DiceHolderTest` throws a roll with a die set aside and `dice-advantage` draws it.
+- **S7, the parity sign-off**: U12a's twelve fight rows flipped below ("Fights on the board"), each with its test and
+  sha. `PlayedOnTheDesktopTest` plays one fight turn on the live board in the desktop window: from seed u8a, through
+  the road and the find into the fight, a click on the goblin chief's token narrows the turn to what is aimed at him
+  ("Aimed at Goblin Chief") under the `Battlefield` layout, and the dagger thrown from there, with Disadvantage, misses
+  on the 8 kept, the 14 set aside drawn beside it (R3 seen live, where no u8a roll of the recordings had two dice);
+  the miss is kept rather than rerolled with Heroic Inspiration, the turn's attacks are gone, and the turn is ended.
+  The desktop's run leaves u8a's recording at the Heroic Inspiration reroll (#359), so it is checked by what the page
+  says, not against the recording. Its "press what the page shows" still finds the choices under `Battlefield`, as
+  the panel is the page's list; only the chief's token needs finding among the board's buttons, since his name also
+  reads out in the turn order. Pictures of that run (the board, the dice thrown, a cue) come from the same test with
+  `-Preroll.shots=<folder>`: the desktop's real wiring and shipped content.
+- **Mutation pass** (4 planted defects, with a control, counted by `ThrownSetAsideTest` and `PlayedOnTheDesktopTest`):
+  the shown roll setting no die aside, the rules setting aside the die that counts under Advantage (killed only by the
+  new roll the rules make), a click on a token picking no one, and nothing aimed at a foe. All 4 killed.
+- **Routed, so #284 leaves nothing behind**: legendary and lair actions and Legendary Resistance on the board (`Cue.Legendary`,
+  `Cue.LegendaryResistance`, `Cue.Lair`, drawn but never given) to #362; lit squares and the Light spell
+  (`combat-lit`, `fight-lit`) and water ground to #363; a Death Saving Throw's die set aside (`DeathSaveRolled` keeps
+  none, coordinator pre-approved) and a blow's damage `dice` (`Damaged` carries none) to #238; a foe arriving or
+  leaving the fight, which no `Cue` kind tells (a shown change), to #391.
 
 ### U10d in detail: Rested and Level up! (#284)
 
@@ -4695,8 +4721,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
   is named. "Dropped by decision" is at parity: the old thing is gone on purpose, and the row says where that was decided.
 - **waits on U10's live data**: built against the recordings in `testing/dnd-views`, but `DndView` does not give it yet,
   so the window does not show it. `DndView` gives `card`, `shop`, `creation`, `party`, `rest`, `roll`, `round`, `icon`,
-  `clue` and `tally`; it gives no `combat` and no `cue`, and no `Roll.mine` or `Roll.setAside`, so in the window a fight
-  is the page's plain choices and no die is thrown.
+  `clue` and `tally`; since #284 also `combat`, `cue`, `Roll.mine` and `Roll.setAside`, so no row waits on it now (S7).
 - **owed**: planned, and the slice or track that owns it named.
 - **missing**: in the old game, and no open slice holds it. Each was checked in the old code and the Kotlin code.
 
@@ -4762,25 +4787,25 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | `13-sound-panel` | `SoundPanel`, the Menu's Sound & text | U5, R4 | `sound`, `sound-dark` | at parity; the narrator's voice dropped by decision 11 |
 | Narration: recorded clips, and a voice model where none is recorded | `Accompaniment`, clips only | U5 | none | at parity: on-device narration dropped by decision 11; the clips made ahead by the Kotlin narration tool, `./gradlew :reroll-tools:cli:narrate` |
 | Ambience, music, the page, victory and defeat sounds | `Accompaniment`, `Soundscape`, `Mood`, `Sting` | U5 | none | at parity |
-| The rest and shop stings, the coins of a card and a trade, and a fight's music (the level-up's is `49`'s) | `Sting.Rest`, `Sting.Shop`, `Sting.Coins`, `Mood.Combat` | U12c | none | at parity, but a fight's music is heard live only once `DndView.combat` exists (the D&D track); the level-up sting waits with `49` ("U12c in detail") |
+| The rest and shop stings, the coins of a card and a trade, and a fight's music (the level-up's is `49`'s) | `Sting.Rest`, `Sting.Shop`, `Sting.Coins`, `Mood.Combat` | U12c | none | at parity; a fight's music plays live since `DndView.combat` (#284), as `Accompaniment` plays it while the session has a fight; the level-up sting waits with `49` ("U12c in detail") |
 | `14-dice-panel`, the dice skins | none | U9c | none | at parity: dropped by decision (U9c, "No dice skins"; confirmed by the owner, 2026-12-18: one die, in wax and gilt) |
 
-**Fights on the board** (none of it reaches the window until `DndView` gives `combat`, `cue` and the die's fields)
+**Fights on the board** (live since #284: `DndView` gives `combat`, `cue` and the die's fields; signed off in its S7)
 
 | Old screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
-| `19-art-plate` | `FirstSight` | U9d | `first-sight` | waits on U10's live data |
-| `20-before-fight`: Alert's swap beside the map | the board with the page's choices | U9a, U9b | `fight-map` | waits on U10's live data; Alert's swap is not played yet (D&D track, `RecordedMomentsAwaitedTest`) |
-| `21-fight-start` | `Fight`, `FightBoard`, `TurnOrder`, `Legend`, `table`'s `Battlefield`, `TurnHead` | U9a, U9b to U9b-5 | `fight-map`, `fight-chief`, `fight-warband`, `fight-zoomed`, `fight-fitted`, `fight-lit`, `fight-map-alone`, `fight-sheet-raised` | waits on U10's live data |
-| `22-fight-moved` | the route, its cost and the walk | U9b, U9b-5, U9d-3 | `fight-moving`, `fight-route`, `fight-walked`, `fight-walk-cost`, `fight-risky-route`, `cue-walk-still` | waits on U10's live data |
-| `23-fight-token-menu` | a fighter picked narrows the actions (`AimedAt`) | U9b-2 | `fight-picked`, `fight-picking`, `fight-chief-picked`, `fight-map-tapped`, `fight-out-of-reach`, `fight-no-attack-left` | waits on U10's live data; the menu on the token replaced by the panel (U9b-2) |
-| `24-fight-foe-clicked` and the die | `PickBar`, `ThrownDice`, `D20` | U9b-3, U9c | `fight-aiming`, `fight-cursor`, `dice-thrown`, `dice-highest`, `dice-lowest`, `dice-advantage`, `dice-still` | waits on U10's live data (`Roll.mine`, `Roll.setAside`); the throw by hand dropped (U9c) |
-| `26-fight-narrow` | the phone's sheet of actions and Map | U9b-2, U9b-5 | `fight-*-phone`, `fight-cursor-zoomed` | waits on U10's live data |
-| `44-mid-combat` on the bare grid | `FightBoard` | U9a | `fight-bare-grid` | waits on U10's live data |
-| `45-death-saves`, `45b-dying-on-the-board` | the dying ring, the death save's die | U9c, U9d-3 | `fight-dying` | waits on U10's live data |
-| `46-reaction`, `46b-reaction-on-the-board` | a reaction's options in the panel, as any decision's | U9b | none: no recording holds a reaction | waits on U10's live data |
-| The cues: walks, blows, spells, heals, the fall, the start and end, legendary and lair actions | `Cues`, `CuesPlaying` | U9d to U9d-3 | `cue-*`, `fight-gained` | waits on U10's live data |
-| The fog | `Fog`, `Sight` | U9d-4 | `fight-fog` | waits on U10's live data |
+| `19-art-plate` | `FirstSight` | U9d | `first-sight` | at parity (live, #284 S5 at 2c628375: each foe's picture and kind as recorded, `RecordedFightAwaitedTest`'s first-turn tokens) |
+| `20-before-fight`: Alert's swap beside the map | the board with the page's choices | U9a, U9b | `fight-map` | at parity (live, #284 S2 at 2c628375, the map since S6a at b4a069d1: `RecordedFightTest`'s `combat-begun`); Alert's swap is offered before the first turn (`RecordedCuesTest`'s `combat-begun` waits on it), its rows on the sheets wait on D43 (`RecordedMomentsAwaitedTest`) |
+| `21-fight-start` | `Fight`, `FightBoard`, `TurnOrder`, `Legend`, `table`'s `Battlefield`, `TurnHead` | U9a, U9b to U9b-5 | `fight-map`, `fight-chief`, `fight-warband`, `fight-zoomed`, `fight-fitted`, `fight-lit`, `fight-map-alone`, `fight-sheet-raised` | at parity (live, #284 S2 at 2c628375 and S0/S3 at 35b8476c: `RecordedFightTest`'s ten u8a boards whole since S6a at b4a069d1; played in the window by `PlayedOnTheDesktopTest`, S7); `fight-lit` waits on Light (#363) |
+| `22-fight-moved` | the route, its cost and the walk | U9b, U9b-5, U9d-3 | `fight-moving`, `fight-route`, `fight-walked`, `fight-walk-cost`, `fight-risky-route`, `cue-walk-still` | at parity (live, #284 S6a at b4a069d1: `RecordedFightTest`'s `combat-moving` and `combat-walked`, `WalksTest`; the walk's route since R4 at a7beb595, `RecordedCuesTest`) |
+| `23-fight-token-menu` | a fighter picked narrows the actions (`AimedAt`) | U9b-2 | `fight-picked`, `fight-picking`, `fight-chief-picked`, `fight-map-tapped`, `fight-out-of-reach`, `fight-no-attack-left` | at parity (live, #284 S3 at 35b8476c: `RecordedFightTest`'s `combat-picking` and `combat-picked`, `AimsTest`; a click on the chief's token in the window narrows the turn, `PlayedOnTheDesktopTest`, S7); the menu on the token replaced by the panel (U9b-2) |
+| `24-fight-foe-clicked` and the die | `PickBar`, `ThrownDice`, `D20` | U9b-3, U9c | `fight-aiming`, `fight-cursor`, `dice-thrown`, `dice-highest`, `dice-lowest`, `dice-advantage`, `dice-still` | at parity (live, #284 S3 at 35b8476c for the pick bar, `combat-aiming`; `Roll.mine` S1 at 2c628375, `RecordedFightTest` over `rolls.json`; `Roll.setAside` R3 at 7074f03a, `ThrownSetAsideTest`'s roll the rules make with Advantage and the window's dagger thrown with Disadvantage in `PlayedOnTheDesktopTest`, S7); the throw by hand dropped (U9c) |
+| `26-fight-narrow` | the phone's sheet of actions and Map | U9b-2, U9b-5 | `fight-*-phone`, `fight-cursor-zoomed` | at parity: the same `Combat` as the desktop's, live since #284 (rows above), drawn for a phone by `ui-compose` alone |
+| `44-mid-combat` on the bare grid | `FightBoard` | U9a | `fight-bare-grid` | at parity (#284 S2 at 2c628375: a fight with no map is a bare grid, `GroundsTest`); every shipped fight has a map, so none shows it live |
+| `45-death-saves`, `45b-dying-on-the-board` | the dying ring, the death save's die | U9c, U9d-3 | `fight-dying` | at parity (live, #284 S2 at 2c628375 for `dying`, `FightsTest`; the death save thrown as the hero's, S1, `ThrownTest`; `RecordedCuesTest`'s `combat-dying` from seed bot-6 to its first difference, D30l2); a Death Saving Throw with Advantage shows one die, owed on #238 |
+| `46-reaction`, `46b-reaction-on-the-board` | a reaction's options in the panel, as any decision's | U9b | none: no recording holds a reaction | at parity (#391 D-a at f59a107e: the Shield offer marks attacker and target, `StrikeMarksTest`, `ReactionChoicesTest`) |
+| The cues: walks, blows, spells, heals, the fall, the start and end, legendary and lair actions | `Cues`, `CuesPlaying` | U9d to U9d-3 | `cue-*`, `fight-gained` | at parity (live, #284 S4 at 759960c7: `RecordedCuesTest`'s u8a, u8d and bot-6 cues, `CuesTest`; routes since R4 at a7beb595; the others' turns played in the window, `PlayedOnTheDesktopTest`, S7); legendary and lair actions owed on #362, a blow's dice on #238 |
+| The fog | `Fog`, `Sight` | U9d-4 | `fight-fog` | at parity (live, #284 S2 at 2c628375 for squares ever seen, `fog.seen` since S6a at b4a069d1, `RecordedFightTest`) |
 | Lasting areas, a dim or dark map, the arrow and bolt in flight, the made heal, spell and miss sounds | none | U9d | none | owed: the rest of U9d ("U9d-4 in detail"); the sounds only if the owner wants them |
 | "More choices (n)" folding a fight's long list, and the turn's actions in tabs (code only, `21`) | the panel lists every action, numbered | U9b | `fight-map` | at parity, superseded by decision 13 |
 
@@ -4811,13 +4836,13 @@ moving old saves out of localStorage (`saves.e2e.ts`) has nothing to move. The o
 (`agree.e2e.ts`) is the black-box gate's `shown` comparison, U12's other half. New in Kotlin, with no old screen: the
 update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-books-linked`).
 
-**Counts.** 71 rows: 46 at parity (7 of them with something dropped by decision), 12 waiting on U10's live data,
-11 owed, 2 missing (U11a brought the content folder to parity, U12b the decision's prompt and the content's credits).
+**Counts.** 71 rows: 58 at parity (7 of them with something dropped by decision; #284 S7 flipped the 12 that waited
+on U10's live data), 11 owed, 2 missing (U11a brought the content folder to parity, U12b the decision's prompt and the content's credits).
 
 **What is left before #240 deletes the old app:**
 
-- `DndView.combat`, `cue`, and `Roll.mine` and `setAside` (the D&D track), so the 12 fight rows reach the window; then
-  each fight row checked live, as U10a checked the others.
+- ~~`DndView.combat`, `cue`, and `Roll.mine` and `setAside`, so the 12 fight rows reach the window; then each fight
+  row checked live~~: built by #284, signed off in its S7 ("U10c in detail").
 - The black-box gate's `shown` comparison green: U10b's table, Favored Enemy, companion tactics, Light, Ready and Shove,
   Unarmored Defense and the rest on the D&D track.
 - The companions' sheets and spells between choices (D43) that `RecordedMomentsAwaitedTest` waits on.
@@ -4825,7 +4850,7 @@ update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-book
 - U11: library, rulings, glossary, store, print and the official sheet; U11a's content folder is built.
 - The `worlds` kind, so a book adventure plays.
 - The rest of U9d.
-- `DndView.combat`, so a fight's music is heard live ("U12c in detail").
+- ~~`DndView.combat`, so a fight's music is heard live~~: `DndView.combat` is built (#284).
 - The D&D track: `DndView` passing on each `Rested`, so the camp tells what a rest brought back; and "Level up!" set
   apart, with who reached which level and its sound (R5's ledger).
 - A chapter's title page and a shortcut named beside its control are built.
