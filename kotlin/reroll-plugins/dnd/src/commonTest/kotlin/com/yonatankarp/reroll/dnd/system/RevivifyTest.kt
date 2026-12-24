@@ -24,9 +24,9 @@ import kotlin.test.assertEquals
 // diamond worth 300 GP the spell consumes. Played only in the fight the creature died in. The cleric stands on 5,5 at
 // level 5, its dead ally on 6,5, a goblin warrior on 5,1.
 
-private const val REVIVIFY_KEY = "spell:srd52:spell/revivify"
+internal const val REVIVIFY_KEY = "spell:srd52:spell/revivify"
 
-private val REVIVIFY = Spell(
+internal val REVIVIFY = Spell(
     spellId("revivify"), Spell.Level.of(3), 5,
     Automatic.Gives(Spell.Side.Allies, Spell.Targets.Creatures(1), Automatic.Revival(1, 10)),
     material = Spell.Material(Coins.of(30_000), Coins.of(30_000)),

@@ -11,7 +11,9 @@ import kotlin.math.floor
  * The spell schema drafts were first written against, kept as data in `spell-schema.json`: a list of nodes, each a
  * schema named by its place, the first a spell's. [read] reads a spell as that schema does: each default filled where
  * the file leaves it out, each map's keys in the schema's order, or null where the schema refuses it. Every map is
- * strict; a refinement written in code is not in the data and is not checked.
+ * strict but for a key no map of the schema names, one written since the schema was (`seen`, `endsWith`, `material`):
+ * that is kept as written, after the keys the map reads, so the rest of the spell is still read and its defaults filled.
+ * A refinement written in code is not in the data and is not checked.
  */
 internal object OldSpellSchema {
     private val nodes: List<Value.Mapping> by lazy {
@@ -53,11 +55,17 @@ internal object OldSpellSchema {
         is Value.Text, is Value.Number, is Value.Flag, Value.Null -> value
     }
 
-    // No key the object does not name; each it names read in its order.
+    // No key the object does not name that another map does; each it names read in its order, then each no map names.
     private fun objectOf(node: Value.Mapping, input: Yaml.Mapping): Value.Mapping {
         val shape = node.itemsAt("shape").map { pair -> pair.items() }.associate { (key, place) -> key.text() to place.place() }
-        if (input.entries.any { (key) -> key !in shape }) throw Refused
-        return Value.Mapping(shape.mapNotNull { (key, place) -> read(place, input[key])?.let { key to it } })
+        val newer = input.entries.filter { (key) -> key !in shape }
+        if (newer.any { (key) -> key in named }) throw Refused
+        return Value.Mapping(shape.mapNotNull { (key, place) -> read(place, input[key])?.let { key to it } } + newer.map { (key, value) -> key to valueOf(value) })
+    }
+
+    // Every key a map of the schema names: one in a map that does not name it belongs to another map, a misplaced key.
+    private val named: Set<String> by lazy {
+        nodes.filter { it.textAt("t") == "object" }.flatMap { node -> node.itemsAt("shape").map { it.items().first().text() } }.toSet()
     }
 
     // A union with a discriminating key reads the option its value names, alone; any other, the first option that reads.

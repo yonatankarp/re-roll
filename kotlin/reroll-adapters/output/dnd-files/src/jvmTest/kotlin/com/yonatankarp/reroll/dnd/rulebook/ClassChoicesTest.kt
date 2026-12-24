@@ -106,6 +106,60 @@ class ClassChoicesTest {
     }
 
     @Test
+    fun `a class keeping a spellbook is asked for as many spells as the book holds at its first level`() {
+        // Given
+        val expected = listOf(anyTwoSkills, CharacterClass.Choice.Spells(6))
+
+        // When
+        val actual = asked("[{ level: 1, slots: [2], scaling: { preparedSpells: 4, spellbook: 6 } }]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a class keeping a spellbook is asked at a later level for what the book grows by, not its prepared spells`() {
+        // Given
+        val expected = listOf(CharacterClass.Choice.Spells(2))
+
+        // When
+        val actual = asked(
+            "[{ level: 1, slots: [2], scaling: { preparedSpells: 4, spellbook: 6 } }, " +
+                "{ level: 2, slots: [3], scaling: { preparedSpells: 5, spellbook: 8 } }]",
+            level = 2,
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spellbook's growth is asked for only once there is a slot`() {
+        // Given
+        val expected = listOf(anyTwoSkills)
+
+        // When
+        val actual = asked("[{ level: 1, scaling: { preparedSpells: 4, spellbook: 6 } }]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a class whose book is written only at its later levels still asks by its book at the first`() {
+        // Given
+        val expected = listOf(anyTwoSkills)
+
+        // When
+        val actual = asked(
+            "[{ level: 1, slots: [2], scaling: { preparedSpells: 4 } }, { level: 2, slots: [3], scaling: { preparedSpells: 5, spellbook: 8 } }]",
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `masteries gained at the first level are asked and fewer later ask for none`() {
         // Given
         val expected = listOf(listOf(anyTwoSkills, CharacterClass.Choice.WeaponMastery(3)), emptyList())

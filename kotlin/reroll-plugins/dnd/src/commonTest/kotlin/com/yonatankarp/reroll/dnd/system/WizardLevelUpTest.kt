@@ -73,7 +73,7 @@ class WizardLevelUpTest {
         )
 
         // When
-        val asked = party.playingOut(DndFrame.AdvanceParty).asked.last()
+        val asked = party.playingOut(DndFrame.AdvanceParty).asked.first { it.id.endsWith("spells-0") }
         val actual = asked.id to asked.options
 
         // Then
@@ -81,12 +81,13 @@ class WizardLevelUpTest {
     }
 
     @Test
-    fun `the spell picked is learned at the level, after the expertise`() {
+    fun `the spells picked are learned at the level, after the expertise`() {
         // Given
         val paths = listOf(0, 1, 2, 3)
-        val expected = listOf(MAGE_ARMOR, MAGIC_MISSILE, SHIELD, SLEEP).map {
-            DndEvent.CharacterAdvanced(ActorId.PLAYER, level(WIZARD, expertise(Skill.Arcana), spells(it)), 14)
-        }
+        val expected = listOf(MAGE_ARMOR to MAGIC_MISSILE, MAGIC_MISSILE to MAGE_ARMOR, SHIELD to MAGE_ARMOR, SLEEP to MAGE_ARMOR)
+            .map { (picked, next) ->
+                DndEvent.CharacterAdvanced(ActorId.PLAYER, level(WIZARD, expertise(Skill.Arcana), spells(picked), spells(next)), 14)
+            }
 
         // When
         val actual = paths.map { path ->
@@ -109,6 +110,8 @@ class WizardLevelUpTest {
             "dnd5.5e:build:player:2:scholar-0",
             "dnd5.5e:build:player:3:subclass-0",
             "dnd5.5e:build:player:3:spells-0",
+            // The third level's Acid Arrow goes in the book while the wizard prepares one more.
+            "dnd5.5e:prepare:player:fill",
         ) to listOf(
             DndEvent.CharacterAdvanced(ActorId.PLAYER, level(WIZARD, expertise(Skill.Arcana)), 14),
             DndEvent.CharacterAdvanced(ActorId.PLAYER, level(WIZARD, subclass(EVOKER), spells(ACID_ARROW)), 20),
