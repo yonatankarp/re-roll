@@ -18,6 +18,8 @@ kotlin {
             implementation(project(":reroll-adapters:output:save-json"))
             // The game's releases on GitHub, which an installed game looks for an update in.
             implementation(project(":reroll-adapters:output:github-releases"))
+            // The player's stores on GitHub, their tokens in the system's keychain.
+            implementation(project(":reroll-adapters:output:github-store"))
             // The rule systems the game is installed with, D&D's among them; never the harness or its fixtures.
             implementation(project(":reroll-app:installed"))
             implementation(compose.desktop.currentOs)
@@ -25,6 +27,10 @@ kotlin {
             implementation(libs.compose.ui)
             // ReRoll's time zone parameter, a kotlinx-datetime type, left to its default here.
             implementation(libs.kotlinx.datetime)
+            // A sheet's printed pages drawn once their fonts are read.
+            implementation(libs.compose.components.resources)
+            // A sheet put on paper as a PDF, and the official sheet's form filled.
+            implementation(libs.pdfbox)
         }
         // The preferences' tests pass time with kotlinx.coroutines.test's experimental API.
         jvmTest { languageSettings.optIn("kotlinx.coroutines.ExperimentalCoroutinesApi") }
@@ -84,20 +90,37 @@ val libraries = runtimeJars.map { jars ->
                 ?.let { pom.id to it.file }
         }.toMap()
     val xpath = javax.xml.xpath.XPathFactory.newInstance().newXPath()
-    val rows = ids.sortedBy { it.displayName }.map { id ->
-        val pom = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
-            .parse(poms[id] ?: throw GradleException("notices: no POM for ${id.displayName}"))
-        // shortcut: a licence only a parent POM names fails here; follow <parent> when a library first needs it.
-        val licences = (1..xpath.evaluate("count(/project/licenses/license)", pom).toDouble().toInt()).map { n ->
+    val read = { file: File -> javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file) }
+    // The licences a POM names, or where it names none, those of the parent it names, and so up (dbus-java's modules
+    // name theirs only in their parent's).
+    fun licencesOf(pom: org.w3c.dom.Document): List<Pair<String, String>> {
+        val own = (1..xpath.evaluate("count(/project/licenses/license)", pom).toDouble().toInt()).map { n ->
             xpath.evaluate("/project/licenses/license[$n]/name", pom).trim() to
                 xpath.evaluate("/project/licenses/license[$n]/url", pom).trim()
         }
+        val parent = listOf("groupId", "artifactId", "version").map { xpath.evaluate("/project/parent/$it", pom).trim() }
+        if (own.isNotEmpty() || parent.any(String::isEmpty)) return own
+        val (group, module, version) = parent
+        val file = dependencies.createArtifactResolutionQuery().forModule(group, module, version)
+            .withArtifacts(MavenModule::class.java, MavenPomArtifact::class.java).execute().resolvedComponents
+            .flatMap { it.getArtifacts(MavenPomArtifact::class.java) }.filterIsInstance<ResolvedArtifactResult>()
+            .singleOrNull()?.file ?: throw GradleException("notices: no POM for $group:$module:$version")
+        return licencesOf(read(file))
+    }
+    val rows = ids.sortedBy { it.displayName }.map { id ->
+        val pom = read(poms[id] ?: throw GradleException("notices: no POM for ${id.displayName}"))
+        val licences = licencesOf(pom)
         if (licences.isEmpty() || licences.any { (name, _) -> name.isEmpty() }) {
             throw GradleException("notices: ${id.displayName}'s POM names no licence")
         }
+        // A licence named with no link is linked to its text where the name is one reviewed here (java-keyring's
+        // parent names "BSD-3" alone); any other fails, so a library is never listed without a link.
+        val linked = licences.map { (name, url) ->
+            name to url.ifEmpty { LICENCE_LINKS[name] ?: throw GradleException("notices: ${id.displayName}'s licence $name has no link") }
+        }
         val cell = { text: String -> text.replace("|", "\\|") }
-        "| ${id.group}:${id.module} | ${id.version} | ${licences.joinToString("; ") { cell(it.first) }} | " +
-            "${licences.joinToString(" ") { cell(it.second) }} |"
+        "| ${id.group}:${id.module} | ${id.version} | ${linked.joinToString("; ") { cell(it.first) }} | " +
+            "${linked.joinToString(" ") { cell(it.second) }} |"
     }
     // The native code inside skiko's runtime jar, which no POM describes: Skia and the libraries it builds in, as
     // pinned by the DEPS of the Skia commit skiko's build names (its gradle.properties' dependencies.skia), each seen
@@ -154,6 +177,40 @@ val libraries = runtimeJars.map { jars ->
         "| Component | Licence | Licence text |",
         "| --- | --- | --- |",
     ) + natives
+    // The third-party work inside PDFBox's jars, beside its own code: fonts' metrics, glyph lists, a colour profile, a
+    // font and Unicode's data files, each seen in the jars and named in their META-INF/LICENSE and NOTICE. Reviewed for
+    // one PDFBox version, so a new one fails here until someone reviews what it bundles and updates this list.
+    val pdfbox = ids.single { it.group == "org.apache.pdfbox" && it.module == "pdfbox" }.version
+    val reviewedPdfbox = "3.0.8"
+    if (pdfbox != reviewedPdfbox || ids.any { it.group == "org.apache.pdfbox" && it.version != reviewedPdfbox }) {
+        throw GradleException(
+            "notices: PDFBox is $pdfbox; review what its jars bundle, update the list here, then the version it was reviewed for",
+        )
+    }
+    val bundled = listOf(
+        Triple("pdfbox", "Code of the original PDFBox project, copyright 2002-2007 www.pdfbox.org", "BSD-3-Clause"),
+        Triple("pdfbox", "Parts of TwelveMonkeys ImageIO, copyright 2008-2016 Harald Kuhr", "BSD-3-Clause"),
+        Triple("pdfbox", "Adobe Font Metrics (AFM) of the 14 standard PDF fonts, copyright Adobe Systems Incorporated", "Adobe's AFM licence"),
+        Triple("pdfbox", "The Adobe Glyph List and Zapf Dingbats Glyph List, copyright 1997-2010 Adobe Systems Incorporated", "Adobe's glyph list licence"),
+        Triple("pdfbox", "The CMYK ICC profile CGATS001Compat-v2-micro.icc, by Clinton Ingram (Compact-ICC-Profiles)", "CC0-1.0"),
+        Triple("pdfbox", "Liberation Sans Regular, copyright 2010 Google Corporation and 2012 Red Hat, Inc.", "OFL-1.1"),
+        Triple("pdfbox", "Font Awesome's shapes, kept as coordinates in the code", "CC-BY-4.0"),
+        Triple("pdfbox", "BidiMirroring-8.0.0.txt of the Unicode Character Database, copyright 1991-2015 Unicode, Inc.", "Unicode-DFS-2015"),
+        Triple("fontbox", "Code of the original FontBox project", "BSD-3-Clause"),
+        Triple("fontbox", "Adobe's CMaps for PDF fonts, copyright 1990-2009 Adobe Systems Incorporated", "BSD-3-Clause"),
+        Triple("fontbox", "Scripts-15.1.0.txt of the Unicode Character Database, copyright 2023 Unicode, Inc.", "Unicode-3.0"),
+    ).map { (jar, component, licence) -> "| org.apache.pdfbox:$jar | $component | $licence |" }
+    val bundledSection = listOf(
+        "",
+        "## Bundled inside pdfbox $pdfbox",
+        "",
+        "Apache PDFBox's jars carry third-party work beside their own code. Each jar holds the full licence texts and " +
+            "notices of what it carries in its `META-INF/LICENSE` and `META-INF/NOTICE`, which the archives carry " +
+            "with it.",
+        "",
+        "| Jar | Component | Licence |",
+        "| --- | --- | --- |",
+    ) + bundled
     val head = listOf(
         "# Third-party libraries of the Kotlin desktop game",
         "",
@@ -171,7 +228,7 @@ val libraries = runtimeJars.map { jars ->
         "| Library | Version | Licence | Licence text |",
         "| --- | --- | --- | --- |",
     )
-    (head + rows + nativeSection).joinToString("\n", postfix = "\n")
+    (head + rows + nativeSection + bundledSection).joinToString("\n", postfix = "\n")
 }
 
 tasks.register("notices") {
@@ -217,9 +274,10 @@ compose.desktop {
             copyright = "Copyright © 2026 the Re-roll contributors. Licensed under GPL-3.0-or-later."
             licenseFile = repository.resolve("LICENSE")
             appResourcesRootDir = layout.dir(packs.map { it.destinationDir })
-            // The runtime's own modules the game needs beyond the base: those suggestRuntimeModules finds, and the
-            // update check's HTTPS client with its Ed25519 and elliptic-curve TLS, which it cannot see.
-            modules("java.instrument", "jdk.unsupported", "java.net.http", "jdk.crypto.ec")
+            // The runtime's own modules the game needs beyond the base: those suggestRuntimeModules finds (with
+            // jdk.security.auth, which dbus-java reads the Linux user's id through to reach the Secret Service), and
+            // the update check's HTTPS client with its Ed25519 and elliptic-curve TLS, which it cannot see.
+            modules("java.instrument", "jdk.unsupported", "java.net.http", "jdk.security.auth", "jdk.crypto.ec")
             macOS {
                 bundleID = "app.re-roll.desktop"
                 iconFile = project.file("icons/icon.icns")
@@ -256,3 +314,6 @@ tasks.withType<Test> {
         outputs.cacheIf { false }
     }
 }
+
+// The texts of licences a POM names without a link, by the name it gives.
+val LICENCE_LINKS = mapOf("BSD-3" to "https://opensource.org/licenses/BSD-3-Clause")

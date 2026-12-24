@@ -157,17 +157,20 @@ private fun Keys.spellHealing(): List<Passive>? {
 }
 
 /**
- * What a cantrip rider adds: a bonus to its damage, and feet of range for each level of a class. Only a cantrip making a
- * spell attack is ridden, so `attackOnly` changes nothing; a class's list, a flat range, a rider on a hit and effects on
- * the caster are told, and so is a rider adding none of the two.
+ * What a cantrip rider adds to one cantrip of the class its `list` names: a bonus to its damage, and feet of range for
+ * each level of a class. Only a cantrip making a spell attack is ridden, so `attackOnly` changes nothing; a flat range,
+ * a rider on a hit and effects on the caster are told, and so is a rider adding none of the two, or one kept to no
+ * class's cantrips, which would ride a cantrip from any source.
  */
 private fun Keys.cantripRider(): List<Passive>? {
+    val list = optional("list", Values.contentId)
     val damage = optional("damage", FORMULA)
     val range = optional("rangePerLevel", RANGE_PER_LEVEL)
     optional("attackOnly", Values.trueOrFalse)
-    notPlayed("list", "range", "onHit", "selfEffects")
+    notPlayed("range", "onHit", "selfEffects")
     if (damage == null && range == null && !has("damage") && !has("rangePerLevel")) tellWhole("cantripRider")
-    return if ((damage != null || range != null) && allPlayed) listOf(Passive.CantripRider(damage, range)) else null
+    if (!has("list") && (damage != null || range != null)) tellWhole("cantripRider")
+    return if (list != null && (damage != null || range != null) && allPlayed) listOf(Passive.CantripRider(list, damage, range)) else null
 }
 
 // Feet for each level of a class, as a formula of the class's levels.

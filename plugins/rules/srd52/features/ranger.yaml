@@ -98,7 +98,7 @@
                 add:
                   - kind: abilityMod
                     ability: wis
-                min: 1
+              min: 1
   passives:
     - kind: restExhaustion
 - id: srd52:feature/relentless-hunter

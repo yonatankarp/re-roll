@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
+import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -37,7 +38,7 @@ private val ADDING_NOTHING = listOf(
     Passive.ClimbSpeed,
     Passive.SlotRecovery(A_FORMULA, A_POOL),
     Passive.PotentCantrip,
-    Passive.CantripRider(A_FORMULA, A_FORMULA),
+    Passive.CantripRider(requireNotNull(ContentId.parse("srd52:class/warlock")), A_FORMULA, A_FORMULA),
     Passive.CheckBonus(Skill.Arcana, A_FORMULA),
     Passive.MartialTraining,
     Passive.SlotHealing(A_FORMULA),
