@@ -104,6 +104,7 @@ classDiagram
         +ring(scheme: Scheme) Color
         +ring: Color
         +text(scheme: Scheme) Color
+        +text(scheme: Scheme, destructive: Boolean) Color
         +text: Color
     }
     class `Dice` {
