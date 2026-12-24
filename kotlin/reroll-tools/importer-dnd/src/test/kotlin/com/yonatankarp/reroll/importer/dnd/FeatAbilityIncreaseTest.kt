@@ -205,6 +205,19 @@ class FeatAbilityIncreaseTest {
     }
 
     @Test
+    fun `a plain increase offering 2 to one score or 1 to two raises nothing`() {
+        // Given
+        val page = aRacialFeatPage("<p>Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1.</p>\n")
+        val expected = Drafted(null, emptyList())
+
+        // When
+        val actual = draftedFeat(page)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an ability score increase heading wins over a plain increase line`() {
         // Given
         val page = aGeneralFeatPage("Twin Tide", "Increase your Wisdom score by 1.") +
