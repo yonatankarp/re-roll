@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.yaml.plugin.Decoded
@@ -144,9 +145,10 @@ private val falling: Reads<Int> = Keys.map { required("falls", Values.whole(leas
 
 /**
  * When a monster gives up: `bloodied`, or a map of one of `bloodied: true`, `hp: N`, at N Hit Points or fewer, 1 or
- * more, and `falls: <monster id>`, or a list of them, with a `count`, 1 unless written, once so many creatures of
- * each of them are down, each with `group: true` when any of its line meeting it gives up the whole line;
- * `unnumbered`, at no point written, is told under the [key] it is written at.
+ * more, `falls: <monster id>`, or a list of them, with a `count`, 1 unless written, once so many creatures of each of
+ * them are down, and `destroyed: <object id>`, or a list of them, each once, with a `count`, 1 unless written and no
+ * more than are listed, once so many of them are destroyed, each with `group: true` when any of its line meeting it
+ * gives up the whole line; `unnumbered`, at no point written, is told under the [key] it is written at.
  */
 private fun breaking(key: String): Reads<Break> = { value, at, found ->
     when (value) {
@@ -159,15 +161,19 @@ private fun breaking(key: String): Reads<Break> = { value, at, found ->
             val bloodied = optional(BLOODIED, Values.trueOrFalse)
             val hp = optional("hp", Values.whole(least = 1))
             val falls = optional("falls", fallen)
+            val destroyed = optional(DESTROYED, broken)
             val count = optional("count", Values.whole(least = 1))
             val group = optional("group", Values.trueOrFalse) ?: false
             when {
-                listOf(has(BLOODIED), has("hp"), has("falls")).count { it } != 1 -> refuseWhole(Problem.InvalidInput)
-                has("count") && !has("falls") -> refuse("count", Problem.InvalidInput)
+                listOf(has(BLOODIED), has("hp"), has("falls"), has(DESTROYED)).count { it } != 1 ->
+                    refuseWhole(Problem.InvalidInput)
+                has("count") && !has("falls") && !has(DESTROYED) -> refuse("count", Problem.InvalidInput)
+                destroyed != null && count != null && count > destroyed.size -> refuse("count", Problem.TooBig(destroyed.size))
                 bloodied == false -> refuse(BLOODIED, Problem.InvalidInput)
                 bloodied == true -> Break.Bloodied(group)
                 hp != null -> Break.AtHp(hp, group)
                 falls != null && (count != null || !has("count")) -> Break.Falls(falls, count ?: 1, group)
+                destroyed != null && (count != null || !has("count")) -> Break.Destroyed(destroyed, count ?: 1, group)
                 else -> null
             }
         }(value, at, found)
@@ -177,10 +183,25 @@ private fun breaking(key: String): Reads<Break> = { value, at, found ->
 }
 
 private const val BLOODIED = "bloodied"
+private const val DESTROYED = "destroyed"
 
 // The monsters a break waits on the fall of: one id, or a list of one or more.
 private val fallen: Reads<List<ContentId>> = { value, at, found ->
     if (value is Yaml.Sequence) Values.list(Values.contentId, atLeastOne = true)(value, at, found) else Values.contentId(value, at, found)?.let(::listOf)
+}
+
+// The objects a break waits on the destruction of: one id, or a list of one or more, each once.
+private val broken: Reads<List<MapObject.Id>> = { value, at, found ->
+    val ids = if (value is Yaml.Sequence) {
+        Values.list(Values.words, atLeastOne = true)(value, at, found)
+    } else {
+        Values.words(value, at, found)?.let(::listOf)
+    }
+    when {
+        ids == null -> null
+        ids.distinct().size != ids.size -> null.also { found.flaws += Flaw(at, Problem.InvalidInput) }
+        else -> ids.map(MapObject::Id)
+    }
 }
 
 // Fought in sunlight: written only as true.
@@ -205,4 +226,5 @@ private fun flawOf(finding: DndEncounter.Finding): Flaw = when (finding) {
         Flaw("battlemap.monsters", Problem.TooFew(finding.monsters.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()))
     is DndEncounter.Finding.FallsBeyondFielded -> Flaw("monsters", Problem.InvalidInput)
     is DndEncounter.Finding.WatchesUnfielded -> Flaw("monsters", Problem.InvalidInput)
+    is DndEncounter.Finding.DestroyedBeyondMap -> Flaw("monsters", Problem.InvalidInput)
 }

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.Break
@@ -91,6 +92,27 @@ private fun MapObject.storedWith(hp: Int?): Stored.Record = fieldsOf(
     "vulnerable" to texts(vulnerable.map { it.name }),
     "threshold" to threshold?.stored,
     "fills" to fills.stored,
+    "burst" to burst?.stored,
+    "name" to name?.stored,
+)
+
+private val MapObject.Burst.stored: Stored.Record
+    get() = fieldsOf(
+        "radius" to radius.stored,
+        "save" to save.name.stored,
+        "dc" to dc.value.stored,
+        "damage" to damage.stored,
+        "type" to type.name.stored,
+        "half" to half.stored,
+    )
+
+private fun Fields.burst(): MapObject.Burst = MapObject.Burst(
+    whole("radius"),
+    value("save", ::ability),
+    dc("dc"),
+    value("damage", DiceExpression::parse),
+    value("type") { named(DamageType.entries, it) },
+    truth("half"),
 )
 
 internal fun Fields.mapObject(): MapObject = MapObject(
@@ -103,6 +125,8 @@ internal fun Fields.mapObject(): MapObject = MapObject(
     damageTypes("vulnerable"),
     wholeOrNull("threshold"),
     truth("fills"),
+    recordOrNull("burst") { it.burst() },
+    valueOrNull("name") { it.takeIf(String::isNotBlank) },
 )
 
 internal fun Fields.thing(): Combat.Thing = Combat.Thing(mapObject(), whole("hp"))
@@ -210,6 +234,7 @@ private val Break.stored: Stored.Record
             is Break.Bloodied -> tagged("bloodied", group)
             is Break.AtHp -> tagged("hp", "hp" to hp.stored, group)
             is Break.Falls -> tagged("falls", "monsters" to texts(monsters), "count" to count.stored, group)
+            is Break.Destroyed -> tagged("destroyed", "objects" to texts(objects.map { it.value }), "count" to count.stored, group)
         }
     }
 
@@ -219,4 +244,8 @@ private val BREAKS: Map<String, (Fields) -> Break> = mapOf(
     "bloodied" to { fields -> Break.Bloodied(fields.group) },
     "hp" to { fields -> Break.AtHp(fields.whole("hp"), fields.group) },
     "falls" to { fields -> Break.Falls(fields.list("monsters", Item.value(ContentId::parse)), fields.whole("count"), fields.group) },
+    "destroyed" to { fields ->
+        val objects = fields.list("objects", Item.value { it.takeIf(String::isNotBlank)?.let(MapObject::Id) })
+        Break.Destroyed(objects, fields.whole("count"), fields.group)
+    },
 )

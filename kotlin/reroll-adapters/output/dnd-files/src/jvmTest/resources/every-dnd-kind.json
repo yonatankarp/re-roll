@@ -1135,7 +1135,38 @@
                                             ]
                                         }
                                     ],
-                                    "breaks": [],
+                                    "breaks": [
+                                        {
+                                            "actor": "rearguard:goblin-warrior-1",
+                                            "flees": {
+                                                "is": "bloodied"
+                                            },
+                                            "surrenders": {
+                                                "is": "destroyed",
+                                                "objects": [
+                                                    "barricade",
+                                                    "crate"
+                                                ],
+                                                "count": 2
+                                            }
+                                        },
+                                        {
+                                            "actor": "rearguard:chief-1",
+                                            "flees": {
+                                                "is": "hp",
+                                                "hp": 3,
+                                                "group": true
+                                            },
+                                            "surrenders": {
+                                                "is": "falls",
+                                                "monsters": [
+                                                    "srd52:monster/goblin-warrior"
+                                                ],
+                                                "count": 1,
+                                                "group": true
+                                            }
+                                        }
+                                    ],
                                     "endings": []
                                 },
                                 "objects": [
@@ -1164,7 +1195,16 @@
                                             "Thunder"
                                         ],
                                         "threshold": 5,
-                                        "fills": true
+                                        "fills": true,
+                                        "burst": {
+                                            "radius": 10,
+                                            "save": "Dexterity",
+                                            "dc": 15,
+                                            "damage": "4d6",
+                                            "type": "Lightning",
+                                            "half": true
+                                        },
+                                        "name": "the rearguard's barricade"
                                     },
                                     {
                                         "id": "crate",
@@ -9080,7 +9120,38 @@
                                 ]
                             }
                         ],
-                        "breaks": [],
+                        "breaks": [
+                            {
+                                "actor": "rearguard:goblin-warrior-1",
+                                "flees": {
+                                    "is": "bloodied"
+                                },
+                                "surrenders": {
+                                    "is": "destroyed",
+                                    "objects": [
+                                        "barricade",
+                                        "crate"
+                                    ],
+                                    "count": 2
+                                }
+                            },
+                            {
+                                "actor": "rearguard:chief-1",
+                                "flees": {
+                                    "is": "hp",
+                                    "hp": 3,
+                                    "group": true
+                                },
+                                "surrenders": {
+                                    "is": "falls",
+                                    "monsters": [
+                                        "srd52:monster/goblin-warrior"
+                                    ],
+                                    "count": 1,
+                                    "group": true
+                                }
+                            }
+                        ],
                         "endings": []
                     },
                     "objects": []
@@ -9203,7 +9274,16 @@
                                 "Thunder"
                             ],
                             "threshold": 5,
-                            "fills": true
+                            "fills": true,
+                            "burst": {
+                                "radius": 10,
+                                "save": "Dexterity",
+                                "dc": 15,
+                                "damage": "4d6",
+                                "type": "Lightning",
+                                "half": true
+                            },
+                            "name": "the rearguard's barricade"
                         },
                         {
                             "id": "crate",
