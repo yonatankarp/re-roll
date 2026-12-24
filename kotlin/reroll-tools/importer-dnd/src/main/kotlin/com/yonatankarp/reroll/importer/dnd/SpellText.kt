@@ -56,7 +56,7 @@ private fun linesOf(html: String): List<String> = textLine.findAll(html).mapNotN
 /**
  * A saved book page as the plain text spells are split from, from the page's spell blocks: each spell its name, then
  * its block's lines and the lines after it to the next heading as high (a stat block's title inside it is no such
- * heading), or to the end of the part of the page holding its block and the heading before its title, the end of the
+ * heading), or to the end of the part of the page holding its block and the heading above its title, the end of the
  * chapter it is printed in. A block a book marks as a plain group counts where its first lines hold a Casting Time. A
  * 2014 book's spells, headed "3rd-level enchantment", follow, their classes gathered from the page's spell lists.
  */
@@ -70,8 +70,8 @@ fun spellTextFromHtml(html: String): String {
         val title = headings.lastOrNull { it.start < at } ?: return@mapNotNull null
         val next = headings.firstOrNull { it.start > at && it.level <= title.level && !isStatBlockTitle(html, it.start) }
         // A part holding only this spell's own heading and block is no chapter, so the one wide enough to hold the
-        // heading before it is.
-        val earlier = headings.lastOrNull { it.start < title.start }?.start ?: 0
+        // heading above it is: a sibling spell's heading may sit in a column of its own.
+        val earlier = headings.lastOrNull { it.start < title.start && it.level < title.level }?.start ?: 0
         val end = minOf(next?.start ?: html.length, parts.endAround(earlier, at))
         val close = minOf(html.indexOf("</div>", at), end)
         fun lines(from: Int, to: Int) = linesOf(slice(html, from, to))
