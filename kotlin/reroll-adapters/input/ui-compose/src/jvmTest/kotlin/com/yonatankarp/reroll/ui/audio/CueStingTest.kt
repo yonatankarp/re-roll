@@ -21,6 +21,8 @@ class CueStingTest {
             Cue.Hurt(THE_CHIEF, 9, "Goblin Chief takes 9 slashing damage.") to listOf(Sting.Hit),
             Cue.Hurt(THE_CHIEF, 18, "Goblin Chief takes 18 slashing damage from a critical hit.", critical = true) to listOf(Sting.Hit, Sting.Critical),
             Cue.Healed(TOBIN, 5, "Tobin regains 5 hit points.") to emptyList(),
+            Cue.Rose(TOBIN, "Tobin is revived.") to emptyList(),
+            Cue.Lost(THE_CHIEF, "Goblin Chief's attack with Scimitar is lost: Tobin is down.") to emptyList(),
             Cue.Gained(THE_CHIEF, "Prone", "Goblin Chief is prone.") to listOf(Sting.Status),
             Cue.Resisted(THE_CHIEF, "Topple", "Goblin Chief resists Topple.") to listOf(Sting.Status),
             Cue.Down(THE_CHIEF, "Goblin Chief is defeated.") to listOf(Sting.Down),

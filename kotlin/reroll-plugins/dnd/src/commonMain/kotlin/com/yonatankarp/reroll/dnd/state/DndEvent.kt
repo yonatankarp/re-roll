@@ -512,10 +512,11 @@ sealed interface DndEvent : SystemEvent {
     data class Retreated(val encounter: Encounter.Id, val retreat: Retreat) : DndEvent
 
     /**
-     * The [monsters] the fight's encounter keeps for later came into it as a round began, each on its square of [at]
-     * (none where the map had no room), and last in the order.
+     * The [monsters] the fight's encounter keeps for later came into it, each on its square of [at] (none where the map
+     * had no room): as a round began, or as their Initiative count came up, last in the order or just ahead of
+     * [aheadOf].
      */
-    data class MonstersArrived(val monsters: List<Actor>, val at: Map<ActorId, Square>) : DndEvent
+    data class MonstersArrived(val monsters: List<Actor>, val at: Map<ActorId, Square>, val aheadOf: ActorId? = null) : DndEvent
 
     /**
      * [actor], a monster, gave up the fight the [way] it did and is gone from it: out of the run, off the map and out of

@@ -87,6 +87,19 @@ class StandingTest {
     }
 
     @Test
+    fun `one brought back stands with the health its rising tells`() {
+        // Given
+        val rose = Cue.Rose(THE_CHIEF, said = "Goblin Chief is revived.", health = 0.0667f)
+        val expected = rose.health
+
+        // When
+        val actual = standing(roundTwo.combat, roundTwo.combat, listOf(rose), 0).of(THE_CHIEF).health
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a heal leaves its fighter with the health it tells`() {
         // Given
         val heal = Cue.Healed(THE_CHIEF, amount = 3, said = "Goblin Chief regains 3 hit points.", health = 0.3333f)
