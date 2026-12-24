@@ -27,5 +27,11 @@
   "a note after the classes": "Glint\nLight Cantrip (Bard) (see notes)\nCasting Time: Action\nRange: 30 feet\nComponents: V\nDuration: 1 minute\nA small light glints.",
   "a no-break space or a tab after a field label": "Still Air\nLevel 1 Abjuration (Druid)\nCasting Time:\u00a0Action\nRange:\tSelf\nComponents: S\nDuration: 1 hour\nThe air around you goes still.",
   "no-break spaces around the name": "\u00a0Glow\u00a0\nEvocation Cantrip (Wizard)\nCasting Time: Action\nRange: Touch\nComponents: V\nDuration: 1 hour\nAn object glows softly.",
-  "a line separator inside the classes": "Split Ward\nLevel 1 Evocation (Wiz\u2028ard)\nCasting Time: Action\nRange: Self\nComponents: V\nDuration: Instantaneous\nA ward that never forms."
+  "a line separator inside the classes": "Split Ward\nLevel 1 Evocation (Wiz\u2028ard)\nCasting Time: Action\nRange: Self\nComponents: V\nDuration: Instantaneous\nA ward that never forms.",
+  "a round kept to the end of the next turn": "Lantern Gate\nLevel 5 Conjuration (Wizard)\nCasting Time: 1 minute\nRange: 10 feet\nComponents: V, M (chalk)\nDuration: 1 round\nA doorway of lamplight opens beside you and stays open until the end of your next turn.",
+  "the next turn's end in capitals": "Lamp Arch\nLevel 4 Conjuration (Sorcerer)\nCasting Time: Action\nRange: 10 feet\nComponents: V\nDuration: 1 round\nAn arch of light stands Until the End of Your Next Turn.",
+  "a round with an end before the next turn's end": "Marking Glint\nLevel 1 Evocation (Cleric)\nCasting Time: Action\nRange: 60 feet\nComponents: V, S\nDuration: 1 round\nThe next attack roll against the target before the end of your next turn has Advantage.",
+  "a longer spell whose text names the next turn's end": "Ember Lattice\nLevel 2 Evocation (Wizard)\nCasting Time: Action\nRange: 30 feet\nComponents: V, S\nDuration: 1 minute\nA creature you hit glows until the end of your next turn.",
+  "a line lasting until the end of the next turn": "Held Breath\nLevel 1 Transmutation (Druid)\nCasting Time: Bonus Action\nRange: Self\nComponents: V\nDuration: Until the end of your next turn\nYou need no air.",
+  "a line lasting until the start of the next turn": "Brief Hush\nLevel 1 Illusion (Bard)\nCasting Time: Reaction\nRange: Self\nComponents: S\nDuration: Until the start of your next turn\nNo sound leaves you."
 }
