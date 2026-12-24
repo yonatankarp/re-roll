@@ -12758,7 +12758,14 @@ that range: nothing comes back before a Long Rest, so nothing plays stronger tha
   `RetreatSavedTest`, `DndSavedAsJsonTest`); three survived a first round (the flee mutant did not compile, the
   still-to-arrive lost through a real flee, and a line of three with one gone) and were killed once
   `RetreatArrivalTest` gained a flee in round 1 before the chief arrives and a three-goblin line.
-GATE_PLACEHOLDER
+- **Tests changed.** Every flee now logs the retreat after `CombatEnded`: `FleeTest`, `OpportunityAttackPlayedTest`,
+  `MaximumFallenTest` and `StandOffTest` (where the slain goblin of the stand-off is left out of the record) expect it,
+  through `FightFixture`'s `leavingUntouched`.
+- **Seeds.** SmartPlayParityTest and DndBlackBoxPartsTest pass unchanged: none of their pinned runs meets a fight again
+  after running from it.
+- **Checks.** On the merge with main 88b1b40f: full `check --rerun-tasks --continue` 12414 tests, 0 failed (fresh
+  result files only); `checkPack` over a `cp -c -R` books copy at cae28468 0 issues, 18646 not played; `test:books`
+  580 passed, 0 failed.
 
 ## Tools
 
