@@ -22,7 +22,8 @@ import kotlin.jvm.JvmInline
  * some types, those types ([creatureTypes]; empty for any creature), and whether it strikes only creatures its caster
  * can see ([seen]), as one aimed at "a creature you can see" does, the costly [material] components its caster
  * must have, if any, for one cast with the Reaction what it answers ([trigger]), an attack roll hitting its caster
- * unless written otherwise, and whether casting it [takesAHand], with a Somatic or a Material component.
+ * unless written otherwise, whether casting it [takesAHand], with a Somatic or a Material component, and whether it has
+ * the Ritual tag ([ritual]), so it may be cast between fights without a slot.
  */
 class Spell(
     override val id: Id,
@@ -36,6 +37,7 @@ class Spell(
     val material: Material? = null,
     val trigger: Trigger? = if (castingTime == CastingTime.Reaction) Trigger.HIT else null,
     val takesAHand: Boolean = false,
+    val ritual: Boolean = false,
 ) : ListedSpell {
     val creatureTypes: Set<CreatureType> = creatureTypes.toSet()
 
@@ -46,7 +48,7 @@ class Spell(
             is Resolution.Attack -> resolves.upgrade != null || resolves.moreBeams > 0
             is Resolution.Save -> when (val failed = resolves.onFail) {
                 is Resolution.Save.OnFail.Damages -> failed.upgrade != null
-                is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Commanded -> false
+                is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Commanded, is Resolution.Save.OnFail.Modifies -> false
             }
             is Resolution.Automatic -> false
         }
@@ -61,11 +63,17 @@ class Spell(
         }
     }
 
-    /** Whether what it leaves on the creatures it strikes lasts: bonuses given, a ward held up, or a condition from a failed save. */
+    /**
+     * Whether what it leaves on the creatures it strikes lasts: bonuses given, a ward held up, or a condition or dice off
+     * rolls from a failed save.
+     */
     private val lingers: Boolean
         get() = when (resolves) {
             is Resolution.Attack -> false
-            is Resolution.Save -> resolves.onFail is Resolution.Save.OnFail.Afflicts
+            is Resolution.Save -> when (resolves.onFail) {
+                is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Modifies -> true
+                is Resolution.Save.OnFail.Damages, is Resolution.Save.OnFail.Commanded -> false
+            }
             is Resolution.Automatic -> resolves.lingers
         }
 
@@ -412,6 +420,23 @@ class Spell(
                         listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith, sparedTypes, sparedPeoples, sparesExhaustionImmune, endsWith).hashCode()
                 }
 
+                /**
+                 * The creature's rolls of the kinds the [bonuses] name take their dice, or lose them where they subtract,
+                 * while the caster keeps Concentration, as Bane takes a d4 off its attack rolls and saving throws.
+                 */
+                class Modifies(bonuses: List<RollBonus>) : OnFail {
+                    val bonuses: List<RollBonus> = bonuses.toList()
+
+                    init {
+                        require(this.bonuses.isNotEmpty()) { "A failed save that modifies rolls modifies at least one kind" }
+                        require(this.bonuses.distinctBy { it.to } == this.bonuses) { "A failed save modifies each kind of roll once" }
+                    }
+
+                    override fun equals(other: Any?): Boolean = other is Modifies && other.bonuses == bonuses
+
+                    override fun hashCode(): Int = bonuses.hashCode()
+                }
+
                 /** The creature follows one of the [commands] on its next turn, whichever its caster picks. */
                 class Commanded(commands: List<Command>) : OnFail {
                     val commands: List<Command> = commands.toList()
@@ -538,10 +563,14 @@ class Spell(
 
             /** What a spell does to the Armor Class of each creature it strikes. */
             sealed interface Ward : Gift {
-                /** While it wears no armour its Armor Class is [base] plus its Dexterity modifier, until the fight ends. */
-                data class BaseArmorClass(val base: Int) : Ward {
+                /**
+                 * While it wears no armour its Armor Class is [base] plus its Dexterity modifier, for [minutes], through
+                 * the fights and the time between them, as Mage Armor's eight hours.
+                 */
+                data class BaseArmorClass(val base: Int, val minutes: Int) : Ward {
                     init {
                         require(base >= 10) { "A base Armor Class is at least the 10 of no armour, not $base" }
+                        require(minutes >= 1) { "A base Armor Class lasts a minute or more, not $minutes" }
                     }
 
                     override val lingers: Boolean get() = false

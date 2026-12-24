@@ -110,7 +110,9 @@ val EVERY_EFFECT: List<ActiveEffect> = listOf(
     Modifier.Adds(RollBonus(RollBonus.Roll.SavingThrows, DiceExpression.of("1d4"))), Modifier.ArmorClassBase(13),
     Modifier.ArmorClassBonus(2), Modifier.MaxHpBonus(5), Modifier.DamageAtTurnEnd(DiceExpression.of("2d4"), DamageType.Acid),
 ).zip(ActiveEffect.Lasts.entries.let { lasts -> List(12) { lasts[it % lasts.size] } }) { modifier, lasts ->
-    ActiveEffect(ActiveEffect.Source.of("source-$modifier"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
+    // Each source is named as the golden save was written, before a bonus's dice could subtract.
+    val named = modifier.toString().replace(", subtracts=false", "")
+    ActiveEffect(ActiveEffect.Source.of("source-$named"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
 }
 
 /** A disease that blinds at once those it catches, a story exposing them to it. */
@@ -202,6 +204,9 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.of("light"), ActorId.PLAYER,
     ActiveEffect.What.Changes(Modifier.Lit(TORCHLIGHT, null, null)), ActiveEffect.Lasts.UntilEnded,
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/mage-armor"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.ArmorClassBase(13)),
+    ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.Lasting(8),
 )
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */

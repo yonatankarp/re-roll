@@ -34,6 +34,10 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
         DndEffect.LevelUp -> Kinded("levelUp", fieldsOf().fields)
         is DndEffect.Drink -> Kinded("drink", fieldsOf("potion" to effect.potion.toString().stored).fields)
         is DndEffect.ChangeGear -> Kinded("changeGear", fieldsOf("change" to effect.change.stored).fields)
+        is DndEffect.CastBetween -> Kinded(
+            "castBetween",
+            fieldsOf("caster" to effect.caster.stored, "spell" to effect.spell.content.toString().stored, "ritual" to effect.ritual.stored).fields,
+        )
         is DndEffect.SceneDamage -> Kinded("sceneDamage", effect.stored.fields)
         is DndEffect.GrantOption -> Kinded("grantOption", fieldsOf("option" to effect.option.toString().stored).fields)
         is DndEffect.Contagion -> Kinded(
@@ -73,6 +77,7 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
         "levelUp" to { _ -> DndEffect.LevelUp },
         "drink" to { fields -> DndEffect.Drink(fields.value("potion", item)) },
         "changeGear" to { fields -> DndEffect.ChangeGear(fields.record("change") { it.oneOf(gearChanges(item)) }) },
+        "castBetween" to { fields -> DndEffect.CastBetween(fields.actor("caster"), fields.value("spell", ::spellId), fields.truth("ritual")) },
         "sceneDamage" to { fields -> fields.sceneDamage() },
         "grantOption" to { fields -> DndEffect.GrantOption(fields.value("option", ContentId::parse)) },
         "contagion" to { fields ->

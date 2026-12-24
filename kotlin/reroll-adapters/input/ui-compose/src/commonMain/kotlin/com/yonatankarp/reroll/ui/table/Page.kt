@@ -28,7 +28,9 @@ import com.yonatankarp.reroll.ui.creation.makesAHero
  * at the bar's Rest, and
  * whether the last answer can be taken back ([undoable]) is said by its Undo. A fight going on ([combat]) is drawn in
  * place of the painting. The decision's [prompt] heads the choices where nothing else says what it asks: none for the
- * scene's own decision, whose prompt is the scene's text, and none where a card or a stall stands in for it. The
+ * scene's own decision, whose prompt is the scene's text, none where a card of the decision's own or a stall stands in
+ * for it, and none for a level's choice whose words under its heading say it. A card telling of the party, such as a
+ * rest taken, says nothing of what is asked, so the prompt heads the choices under it. The
  * [credits] are those the content of the run asks to be given in About.
  */
 data class Page(
@@ -104,7 +106,14 @@ data class Page(
                 session.undoable,
                 session.combat,
                 session.camp,
-                session.pending?.prompt?.takeIf { it != session.scene && session.card == null && session.shop == null },
+                // A level's pick asks its own question beside the card that tells of the level; a card telling of the party
+                // after a rest says nothing of what is asked either; a level's intro that says it stands in for it.
+                session.pending?.prompt?.takeIf {
+                    it != session.scene &&
+                        session.card.let { card -> card == null || card.members.isNotEmpty() || session.creation?.makesAHero == false } &&
+                        session.shop == null &&
+                        session.creation?.intro == null
+                },
                 session.credits,
                 unforgiving = session.unforgiving,
             )

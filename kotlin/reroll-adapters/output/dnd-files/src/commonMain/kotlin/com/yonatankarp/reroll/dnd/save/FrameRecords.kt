@@ -43,7 +43,7 @@ internal class FrameRecords(
         is DndFrame.Move -> kinded("move", "actor" to frame.actor.stored, "to" to frame.to.stored)
         is DndFrame.FinishMove -> kinded(
             "finishMove", "actor" to frame.actor.stored, "to" to frame.to.stored, "feet" to frame.feet.stored,
-            "dragged" to objects(frame.dragged) { it.stored },
+            "dragged" to objects(frame.dragged) { it.stored }, "path" to frame.path.takeIf { it.isNotEmpty() }?.let(::squares),
         )
         is DndFrame.Escape -> kinded("escape", "actor" to frame.actor.stored)
         is DndFrame.Stay -> kinded("stay", "actor" to frame.actor.stored)
@@ -52,7 +52,7 @@ internal class FrameRecords(
             "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
             "type" to frame.type?.name?.stored,
             "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
-            "luck" to frame.luck?.name?.stored,
+            "luck" to frame.luck?.name?.stored, "again" to frame.again.takeIf { it }?.stored,
         )
         is DndFrame.ApplyHit -> kinded("applyHit", *applyHitFields(frame))
         is DndFrame.Leap -> kinded(
@@ -124,6 +124,11 @@ internal class FrameRecords(
         DndFrame.EndTurn -> kinded("endTurn")
         is DndFrame.SwapInitiative -> kinded("swapInitiative", "actor" to frame.actor.stored, "ally" to frame.ally.stored)
         DndFrame.KeepPlace -> kinded("keepPlace")
+        is DndFrame.CastBetween -> kinded(
+            "castBetween",
+            "caster" to frame.caster.stored, "spell" to frame.spell.content.toString().stored, "ritual" to frame.ritual.stored,
+            "target" to frame.target.stored,
+        )
         is DndFrame.React -> kinded(
             "react", "reactor" to frame.reactor.stored, "reaction" to reaction(frame.reaction), "trigger" to trigger(frame.trigger),
         )
@@ -182,7 +187,7 @@ internal class FrameRecords(
         "finishMove" to { fields ->
             DndFrame.FinishMove(
                 fields.actor("actor"), fields.record("to") { it.square() }, fields.whole("feet"),
-                fields.list("dragged", Item.record { it.dragged() }),
+                fields.list("dragged", Item.record { it.dragged() }), fields.pathOrNone(),
             )
         },
         "escape" to { fields -> DndFrame.Escape(fields.actor("actor")) },
@@ -271,6 +276,9 @@ internal class FrameRecords(
         "afterAction" to { fields -> DndFrame.AfterAction(fields.actor("actor")) },
         "endTurn" to { _ -> DndFrame.EndTurn },
         "swapInitiative" to { fields -> DndFrame.SwapInitiative(fields.actor("actor"), fields.actor("ally")) },
+        "castBetween" to { fields ->
+            DndFrame.CastBetween(fields.actor("caster"), fields.value("spell", ::spellId), fields.truth("ritual"), fields.actor("target"))
+        },
         "keepPlace" to { _ -> DndFrame.KeepPlace },
         "react" to { fields ->
             DndFrame.React(fields.actor("reactor"), fields.record("reaction") { it.reaction() }, fields.record("trigger") { it.trigger() })
@@ -344,9 +352,11 @@ internal class FrameRecords(
         list("targets", Item.value(::storedActorId)), list("released", Item.record { it.nested() }), luck(),
     )
 
+    // A reroll's mark is written only on a reroll, so one marked false is no run's.
     private fun Fields.attackRoll(): DndFrame.AttackRoll = DndFrame.AttackRoll(
         actor("attacker"), record("action") { it.knownAction() }, actor("target"), truth("withoutModifier"), slot(), leapt(),
         damageType(), truthOrNull("opportunity") ?: false, recordOrNull("provokedFrom") { it.square() }, luck(),
+        truthOrNull("again")?.also { require(it) { "A reroll's mark is written only on a reroll" } } ?: false,
     )
 
     private fun Fields.nested(): DndFrame = value(IS) { readers[it] }(this)

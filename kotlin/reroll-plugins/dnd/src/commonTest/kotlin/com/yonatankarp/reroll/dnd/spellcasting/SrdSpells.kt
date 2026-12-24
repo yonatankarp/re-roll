@@ -55,7 +55,8 @@ val Spell.failedSaveDamage: Spell.Resolution.Save.OnFail.Damages
     get() = when (val resolves = resolves) {
         is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Damages -> failed
-            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> error("$id deals no damage")
+            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies,
+            -> error("$id deals no damage")
         }
         is Spell.Resolution.Attack, is Automatic -> error("$id is saved against by no one")
     }
@@ -211,6 +212,27 @@ val BLESS = Spell(
 )
 
 /**
+ * Level 1, 30 feet: up to three foes the caster sees make a Charisma save, and each that fails takes 1d4 off its attack
+ * rolls and saves while the caster concentrates, a minute at most; one more for each higher slot.
+ */
+val BANE = Spell(
+    spellId("bane"), Spell.Level.of(1), 30,
+    Spell.Resolution.Save(
+        Ability.Charisma,
+        Spell.Resolution.Save.OnFail.Modifies(
+            listOf(
+                RollBonus(RollBonus.Roll.AttackRolls, DiceExpression.of("1d4"), subtracts = true),
+                RollBonus(RollBonus.Roll.SavingThrows, DiceExpression.of("1d4"), subtracts = true),
+            ),
+        ),
+        moreTargets = 1,
+        targets = 3,
+    ),
+    concentration = 1,
+    seen = true,
+)
+
+/**
  * Level 1, from the caster: every creature in a cube of 15 feet beside it makes a Constitution save, taking 2d8 Thunder
  * and pushed 10 feet away on a failure, half on a success; 1d8 more for each level of a higher slot.
  */
@@ -359,12 +381,12 @@ val HELLISH_REBUKE = Spell(
     trigger = Spell.Trigger(Spell.Trigger.On.Damaged, seen = true),
 )
 
-/** Level 1, a touch: one of the caster's side wearing no armour has a base Armor Class of 13 plus its Dexterity modifier. */
+/** Level 1, a touch: one of the caster's side wearing no armour has a base Armor Class of 13 plus its Dexterity modifier for 8 hours. */
 val MAGE_ARMOR = Spell(
     spellId("mage-armor"), Spell.Level.of(1), 5,
     Automatic.Gives(
         Spell.Side.Allies, Spell.Targets.Creatures(1),
-        Automatic.Ward.BaseArmorClass(13),
+        Automatic.Ward.BaseArmorClass(13, minutes = 480),
     ),
 )
 
