@@ -74,12 +74,6 @@ classDiagram
         <<data>>
         +issue: Issue
     }
-    class `PackFinding.NeedsWorld` {
-        <<data>>
-        +issue: Issue
-        +plugin: PluginId
-        +world: PluginId
-    }
     class `PackFinding.NoSuchPicture` {
         <<data>>
         +file: String
@@ -145,12 +139,6 @@ classDiagram
         +issue: Issue
         +plugin: PluginId
     }
-    class `PackFinding.WorldPlugin` {
-        <<data>>
-        +file: String
-        +issue: Issue
-        +plugin: String
-    }
     class `PackReport` {
         +checked: List#lt;PluginId#gt;
         +coverage: CoverageReport
@@ -189,10 +177,8 @@ classDiagram
     `PackFinding.Broken` <|.. `PackFinding.SceneArtNotAPicture`
     `PackFinding.Broken` <|.. `PackFinding.Uncredited`
     `PackFinding.Broken` <|.. `PackFinding.UnknownReference`
-    `PackFinding.NotPlayedYet` <|.. `PackFinding.NeedsWorld`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.Piece`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.UnplayedFolder`
-    `PackFinding.NotPlayedYet` <|.. `PackFinding.WorldPlugin`
     `PackFinding` <|.. `PackFinding.Broken`
     `PackFinding` <|.. `PackFinding.NotPlayedYet`
     `Written` <|.. `Written.Read`

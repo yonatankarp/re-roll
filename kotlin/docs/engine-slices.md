@@ -12182,6 +12182,13 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   `see` and a ruling's `about` were already held to the entities by the coverage check. Measured against the owner's
   books: 0 issues. Tests: `ReferenceCheckTest` (+1), `WorldLinkCheckTest` (3), `PregenToldPicksTest` (4),
   `DndCheckReferencesTest` (1).
+- **#281, the world strip dropped (2026-12-24).** `checkPack` no longer leaves world plugins out of its catalog or
+  drops a plugin's requirements on one: a plugin that requires a world plugin is chosen with it as a run of the game
+  would be, so a world needing a rules plugin refuses the run (`WorldNeedsSystemPlugin`), and a world plugin, which
+  names no rule system, is never a run of its own. Its lore folders are told as folders not played, and its entries
+  are held to their shapes with the rest. `WorldPlugin`, `NeedsWorld` and `Catalog.withoutWorlds` are gone. On the
+  owner's books: 0 issues, every world requirement chosen. Tests: `PluginsCheckTest` (+1, 3 changed),
+  `ArtIndexCheckTest` (1 changed), `CheckPackProgramTest` (1 changed).
 
 ## 58. T18, `play` with no window and its `--script` lines, in detail
 
