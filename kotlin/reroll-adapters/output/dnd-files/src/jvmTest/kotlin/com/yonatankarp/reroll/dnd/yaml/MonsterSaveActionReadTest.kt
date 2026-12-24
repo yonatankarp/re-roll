@@ -4,7 +4,10 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.rulebook.id
+import com.yonatankarp.reroll.dnd.rulebook.leftOutAtAssembly
 import com.yonatankarp.reroll.dnd.rulebook.playedBeside
+import com.yonatankarp.reroll.dnd.rulebook.rulebookWith
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -261,6 +264,41 @@ class MonsterSaveActionSpellReadTest {
         val read = aMonsterWith("actions: [$A_CLAW, ${aLash()}, ${aLash().replaceFirst("name: Lash", "name: Spark")}]")
         val beside = read.playedBeside(listOf(A_LASH_SPELL))
         val actual = beside.saveAction(1)?.spell to beside.saveAction(2)?.spell
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an assembled rulebook leaves out an unmarked lash beside a lash spell, and plays it beside a spark`() {
+        // Given
+        val expected = listOf<Any?>(true, null, false)
+
+        // When
+        fun assembledBeside(spell: String) = rulebookWith(
+            mapOf(
+                "spells/s.yaml" to "- { id: 'a:spell/s', name: $spell, school: evocation, classes: ['srd52:class/wizard'], " +
+                    "castingTime: Action, range: 60 feet, components: V, text: T, automation: full, level: 1, duration: instantaneous }\n",
+                "monsters/m.yaml" to "- ${aStatBlock("actions: [$A_CLAW, ${aLash()}]")}\n",
+            ),
+        ).monster(Monster.Id(id("a:monster/x")))
+        val lashed = assembledBeside("Lash")
+        val actual = listOf(lashed != null, lashed?.saveAction(1), assembledBeside("Spark")?.saveAction(1)?.spell)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what assembly leaves out is each stat block's unmarked lash beside a lash spell, by its place`() {
+        // Given
+        val expected = mapOf(id("a:monster/x") to setOf(1))
+
+        // When
+        val marked = readOf<MonsterEntry>(
+            "monsters/m.yaml", "a:monster/y", aStatBlock("actions: [$A_CLAW, ${aLash(keys = "spell: true,")}]").replaceFirst("a:monster/x", "a:monster/y"),
+        )
+        val actual = leftOutAtAssembly(listOf(readWith(aLash()), marked, A_LASH_SPELL))
 
         // Then
         assertEquals(expected, actual)

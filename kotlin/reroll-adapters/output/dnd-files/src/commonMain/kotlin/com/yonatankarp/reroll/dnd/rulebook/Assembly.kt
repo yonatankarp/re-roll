@@ -80,9 +80,18 @@ fun assembled(
  * them, whatever the case, left out. shortcut: a save action named like a spell without spell: true stays told, upgrade
  * once every book marks its cast save actions.
  */
-internal fun MonsterEntry.playedBeside(spells: Collection<SpellEntry>): Monster {
+internal fun MonsterEntry.playedBeside(spells: Collection<SpellEntry>): Monster = monster.leavingOut(namedAsSpells(spells))
+
+// The places of [this] stat block's save actions with no `spell` key written that are named as one of [spells].
+private fun MonsterEntry.namedAsSpells(spells: Collection<SpellEntry>): Set<Int> {
     val names = spells.map { it.name.namedAlike() }.toSet()
-    return monster.leavingOut(unmarked.filter { monster.saveAction(it)?.name?.namedAlike() in names }.toSet())
+    return unmarked.filter { monster.saveAction(it)?.name?.namedAlike() in names }.toSet()
+}
+
+/** The stat blocks among [entries] that [playedBeside] leaves save actions out of at assembly, each with those places. */
+fun leftOutAtAssembly(entries: List<DndEntry>): Map<ContentId, Set<Int>> {
+    val shelf = Shelf(entries)
+    return shelf.monsters.values.associate { it.id to it.namedAsSpells(shelf.spells.values) }.filterValues { it.isNotEmpty() }
 }
 
 // A name as two namings of one thing match: in lower case, with a typeset apostrophe as a plain one.

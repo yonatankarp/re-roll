@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.state.turnPassed
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Next
@@ -220,6 +221,23 @@ class ConcentrationSaveTest {
 
         // When
         val actual = aGoblinsSaveAgainst(thePlayerPlaying(aFighterWith(), hp = 60), mapOf(DamageType.Fire to 40)).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a failed save against 30 fire a concentrating hero resists asks the dc of the 15 it takes`() {
+        // Given
+        val resisting = ActiveEffect(
+            ActiveEffect.Source.of("test:effect"), PLAYER, ActiveEffect.What.Changes(Modifier.Resists(DamageType.Fire)),
+            ActiveEffect.Lasts.UntilEnded,
+        )
+        val hero = thePlayerPlaying(aFighterWith(), hp = 60).copy(effects = listOf(resisting))
+        val expected = listOf(Next.Run(DndFrame.ConcentrationSave(PLAYER, Dc.of(10))))
+
+        // When
+        val actual = aGoblinsSaveAgainst(hero, mapOf(DamageType.Fire to 30)).next
 
         // Then
         assertEquals(expected, actual)
