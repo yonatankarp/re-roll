@@ -88,6 +88,32 @@ class ManifestKeptTest {
         assertEquals(expected, actual)
     }
 
+    // An adventure names its licence as the rules do, in its attribution.
+    @Test
+    fun `an adventure's licence is kept as written in its attribution`() {
+        // Given
+        val manifest = tomeWith("kind", "kind: adventure") + "attribution: >-\n  Licensed under the\n  GPL-3.0-or-later.\n"
+        val expected = "Licensed under the GPL-3.0-or-later."
+
+        // When
+        val actual = attributionOf(manifest)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adventure that names no licence asks for no attribution`() {
+        // Given
+        val expected = null
+
+        // When
+        val actual = attributionOf(tomeWith("kind", "kind: adventure"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a precedence is kept as written in order with a plugin named twice`() {
         // Given

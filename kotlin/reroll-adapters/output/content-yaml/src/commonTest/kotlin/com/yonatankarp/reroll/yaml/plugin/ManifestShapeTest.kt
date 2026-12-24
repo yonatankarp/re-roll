@@ -71,6 +71,8 @@ class ManifestShapeTest {
             TOME + "edition: 5\n" to "edition: expected text, found a number",
             TOME + "edition:\n" to "edition: expected text, found null",
             TOME + "attribution: [x]\n" to "attribution: expected text, found a list",
+            tomeWith("kind", "kind: adventure") + "attribution: { licence: GPL-3.0-or-later }\n" to
+                "attribution: expected text, found a map",
         ).mapValues { (_, flaw) -> listOf(flaw) }
 
         // When

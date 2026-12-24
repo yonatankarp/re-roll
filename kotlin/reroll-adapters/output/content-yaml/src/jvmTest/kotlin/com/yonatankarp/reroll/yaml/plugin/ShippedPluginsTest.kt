@@ -49,6 +49,27 @@ class ShippedPluginsTest {
         assertEquals(expectedIssues, actual.issues)
     }
 
+    // Each names its licence in its attribution: the SRD's for the rules, the game's own for the adventures.
+    @Test
+    fun `each shipped plugin names its licence in its attribution`() {
+        // Given
+        val adventures = "This adventure is part of Re-roll, licensed under the GNU General Public License, version 3 or " +
+            "later (GPL-3.0-or-later). Its art and sounds keep their own licences."
+        val expected = mapOf(
+            "srd52" to "This work includes material from the System Reference Document 5.2 (\"SRD 5.2\") by Wizards of the " +
+                "Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons " +
+                "Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+            "goblin-ambush" to adventures,
+            "haunted-house" to adventures,
+        )
+
+        // When
+        val actual = scanPlugins(Folders(repository), listOf("plugins")).plugins.associate { it.manifest.id.value to it.attribution }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `the test packs scan clean`() {
         // Given

@@ -1,5 +1,11 @@
 package com.yonatankarp.reroll.desktop
 
+import java.nio.file.Files
+import kotlin.io.path.invariantSeparatorsPathString
+import kotlin.io.path.isDirectory
+import kotlin.io.path.isRegularFile
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
 import kotlin.io.path.readText
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,7 +37,27 @@ class BundledNoticesTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `the notices the installers carry list every narration clip they carry`() {
+        // Given
+        val expected = bundled.resolve(ADVENTURES).listDirectoryEntries().map { it.resolve(NARRATION) }.filter { it.isDirectory() }
+            .flatMap { folder -> Files.walk(folder).use { it.toList() }.filter { it.isRegularFile() && it.name != INDEX } }
+            .map { "$ADVENTURES/${bundled.resolve(ADVENTURES).relativize(it).invariantSeparatorsPathString}" }
+            .sorted()
+
+        // When
+        val actual = bundled.resolve(NOTICES).readText().substringAfter(NARRATED).substringBefore("\n## ").lines()
+            .filter { it.startsWith("| $ADVENTURES/") }.map { it.removePrefix("| ").substringBefore(" |") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
+        const val ADVENTURES = "plugins/adventures"
+        const val NARRATION = "narration"
+        const val INDEX = "index.yaml"
+        const val NARRATED = "## Recorded narration"
         const val NOTICES = "THIRD_PARTY_NOTICES.md"
         const val LIBRARIES = "THIRD_PARTY_LIBRARIES.md"
         const val KOTLIN = "kotlin"

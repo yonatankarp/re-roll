@@ -5,6 +5,7 @@ import java.nio.file.Path
 private const val FONTS = "kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts"
 private const val CONCENTUS = "kotlin/third-party/concentus"
 private val BACKTICKS = Regex("`+")
+private const val KOKORO = "https://huggingface.co/hexgrad/Kokoro-82M"
 
 /**
  * The third-party notices the game's installers carry ([text]): the work it ships, each bundled file's credit and the
@@ -37,6 +38,10 @@ fun thirdPartyNotices(repository: Path): Notices {
         listOf("| File | Title | Author | Licence | Source | Changes |", "| --- | --- | --- | --- | --- | --- |") +
             credits.map { "| ${cell(it.file)} | ${cell(it.title)} | ${cell(it.author)} | ${it.licence} | ${cell(it.source)} | ${cell(it.changes)} |" }
         ).joinToString("\n")
+    val clips = (
+        listOf("| File | Voice | Read by | Licence | Source |", "| --- | --- | --- | --- | --- |") +
+            narrationClips(repository).map { "| ${cell(it.file)} | ${cell(it.voice)} | Kokoro-82M | Apache-2.0 | $KOKORO |" }
+        ).joinToString("\n")
     val texts = users.entries.joinToString("\n\n") { (text, names) -> "Used by: ${names.joinToString(", ")}\n\n${fenced(text)}" }
     val notices = """
 # Third-party notices
@@ -47,7 +52,7 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 
 ## Bundled or required at runtime
 
-- **Kokoro-82M** voice model and its af_heart voice (Apache-2.0), which spoke the shipped adventures' recorded narration (`plugins/adventures/*/narration`). Source: https://huggingface.co/hexgrad/Kokoro-82M
+- **Kokoro-82M** voice model and its af_heart voice (Apache-2.0), which spoke the shipped adventures' recorded narration (`plugins/adventures/*/narration`). Source: $KOKORO. Each clip is listed under Recorded narration below.
 - **Solbera's D&D 5e fonts** (CC BY-SA 4.0): Bookinsanity, Mr Eaves Small Caps, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps, unchanged from ${fonts.source}, except that the Kotlin game's copies of Bookinsanity, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps set OS/2 fsSelection bit 7 (USE_TYPO_METRICS), with the OS/2 version raised to 4 where it was lower, so Windows lays them out as other systems do (modified 2026-12-11). Their licence is below.
 - **Art in the shipped adventures**: public-domain paintings from Wikimedia Commons, and icons by Lorc and Delapouite from game-icons.net (CC BY 3.0), resized or drawn onto tokens and a map. Each file is listed under Music, sounds and art below, and a game's About credits its own.
 - **Music and sounds**: Kevin MacLeod's music from incompetech.com (CC BY 4.0) and Kenney's audio packs from kenney.nl (CC0 1.0), trimmed and re-encoded. Each file is listed under Music, sounds and art below, and the game's About credits them.
@@ -61,6 +66,12 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 Each file's credit, from the `credits.json` beside it (${files.joinToString(", ") { "`$it`" }}). CC0 1.0 is at https://creativecommons.org/publicdomain/zero/1.0/, CC BY 3.0 at https://creativecommons.org/licenses/by/3.0/ and CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/, and PD is the public domain.
 
 $table
+
+## Recorded narration
+
+Each clip the shipped adventures carry in their `narration` folders, read aloud from the adventure's own scene text by the Kokoro-82M voice model in the voice named, as the ONNX build onnx-community/Kokoro-82M-v1.0-ONNX. The model and its voices are licensed Apache-2.0, at https://www.apache.org/licenses/LICENSE-2.0.
+
+$clips
 
 ## Licence texts
 
