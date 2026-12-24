@@ -4154,8 +4154,9 @@ is the built `MomentCard`, above the choices, until the next answer.
 - **Differences from the mock**: a feature back after a Short Rest says its uses ("Second Wind back, 2 of 2 uses"),
   where the short mock says only "Second Wind back".
 - **Left out, with `shortcut:`**: `Sting.LevelUp` played the ending's CC0
-  jingle at first; it now plays its own, `level-up.ogg`, cut from Kenney's Music Jingles (jingles_PIZZI02, CC0) with
-  the owner's yes and credited in `credits.json`. The level-up pick mock is built: see "Level up! during the
+  jingle at first, then Kenney's jingles_PIZZI02; the owner found both too small for a level reached, so it now plays
+  the last flourish of Spring Spring's "Just a random fanfare" (OpenGameArt, CC0), and the ending's `victory.ogg` the
+  closing swell of Emma_MA's "Triumphant" (OpenGameArt, CC0), each credited in `credits.json` and About. The level-up pick mock is built: see "Level up! during the
   player's pick" below.
 - **UI** (`MomentCard`): a fanfare has a 4dp accent rule and its title centred; a member row is a medallion, the
   heading with the figure and gain beside it (under it on a phone), the note under it, the mark at its end, read out
