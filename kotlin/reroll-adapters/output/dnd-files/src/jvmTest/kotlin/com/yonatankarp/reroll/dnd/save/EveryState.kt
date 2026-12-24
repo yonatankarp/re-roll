@@ -47,6 +47,9 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.progression.Xp
 import com.yonatankarp.reroll.dnd.shop.Merchant
+import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
+import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
@@ -56,6 +59,7 @@ import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.system.GOBLIN_CHIEF
 import com.yonatankarp.reroll.dnd.system.GOBLIN_WARRIOR
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
+import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -220,6 +224,18 @@ val THE_DYING_CLERIC = theDyingCleric(
     "Dara Wynn", listOf(A_GIFT), listOf(Actor.Infection(A_DISEASE.id, onset = 1, saved = 2, failed = 1, streak = 1)), ordeal = 3,
 )
 
+/**
+ * A wizard of the party that died in the fight's first round, out of the Initiative order, playing [build], the wizard
+ * pregen's unless it says otherwise, having chosen to prepare [prepared].
+ */
+fun theWizard(prepared: List<Spell.Id>, build: CharacterBuild? = SRD_WIZARD.build) = Actor(
+    ActorId("wizard"), Actor.Side.Party, 0, 0, Actor.DeathSaves(0, 3), emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+    emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), build, false, null, prepared = prepared,
+)
+
+/** The wizard, having chosen to prepare two spells of the four its book holds, the second before the first. */
+val THE_WIZARD = theWizard(listOf(SHIELD.id, MAGIC_MISSILE.id))
+
 /** A member of the party that died in the fight's first round, out of the Initiative order. */
 val THE_FALLEN = Actor(
     ActorId("fallen"), Actor.Side.Party, 0, 0, Actor.DeathSaves(0, 3), emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
@@ -331,8 +347,8 @@ private fun aStateOfEveryKind(
 
 /** A state holding something of every kind it keeps. */
 val EVERY_STATE = aStateOfEveryKind(
-    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR, THE_FALLEN), listOf(EXTREME_COLD),
-    theFight(THE_PLAN, THE_FIGHT_AMONG_OBJECTS.objects, died = mapOf(THE_FALLEN.id to 1)),
+    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR, THE_FALLEN, THE_WIZARD), listOf(EXTREME_COLD),
+    theFight(THE_PLAN, THE_FIGHT_AMONG_OBJECTS.objects, died = mapOf(THE_FALLEN.id to 1, THE_WIZARD.id to 1)),
     listOf(PendingCondition(THE_ROGUE, Condition.Poisoned)),
 )
 
