@@ -18,8 +18,8 @@ classDiagram
         +immuneTo(condition: Condition) Boolean
         +immuneToExhaustion: Boolean
         +initiative: Int
-        +legendaryResistance: Monster.LegendaryResistance?
         +leavingOut(places: Set#lt;Int#gt;) Monster
+        +legendaryResistance: Monster.LegendaryResistance?
         +lightSensitivity: LightSensitivity?
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;

@@ -13010,6 +13010,15 @@ fails a saving throw, it can choose to succeed instead. The trait limits neither
   `MonstersTest`'s all/some counts stay 172/160: they count actions only.
 - **Seeds.** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged: no seed moves. The shipped adventures
   field no stat block with Legendary Resistance, and the save-by-save fold moved no recorded run.
+- **Integration with #277 S1, #375 and #385 (lane48, 2026-12-24).** `savedAgainst` takes the DC it is given (a stat
+  block's printed DC, else the caster's spell save DC) and drops the DC it worked out again; it weighs the stakes on
+  what each outcome deals after Evasion (`takenOn`), and keeps #375's Luck Advantage. `concentrationSaved` emits the
+  spend after #375's Luck step. #277's save actions are forced only by enemy stat blocks at foes, and the save is the
+  foe's, so a monster never spends a use on a hero's save. #385 keeps `spent` across a retreat, so the per-fight
+  shortcut is gone; the lair's count stays the one shortcut. Tests: `LegendaryResistanceAcrossFightsTest` (3: a save
+  resisted at the DC printed for it, 2 of 3 uses left in the fight met again after a retreat, 3 after a Long Rest
+  between) and `MonsterSaveActionTest` (a legendary saver's save action failed by the fighter spends none of its uses).
+  No frame, resume or save record changed, so the every-dnd-kind goldens are unchanged.
 - **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1708 files) on the merge with main
   35b8476c: exit 0, 12150 tests, 0 failed, 9 skipped. Check-pack over the books and `npm run test:books` were not run
   here: this cloud machine has no `books/`.
