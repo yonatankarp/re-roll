@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageTaken
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.RollBonus
+import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.fog.fogged
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
@@ -25,18 +26,20 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 // Attacking the objects on a fight's map, as Breaking Objects has it.
 
-// shortcut: only the player attacks objects, with a weapon it wields or an Unarmed Strike, one attack a choice; companions
-// (S3d), thrown weapons, spells and features come per slice.
+// shortcut: only the party attacks objects, with a weapon it wields or an Unarmed Strike, one attack a choice; thrown
+// weapons, spells and features come per slice.
 /**
- * The objects [this] creature, the player with its action left, can attack on its turn: with each weapon it wields
+ * The objects [this] creature, a party member with its action left, can attack on its turn: with each weapon it wields
  * and its Unarmed Strike, in the order known, each object not yet destroyed, that the party has seen, and that the
  * attack reaches from where it stands (within its reach or range of the object's nearest square, not behind Total
- * Cover), object by object in the order the map lists them.
+ * Cover), object by object in the order the map lists them. A companion attacks only the objects a foe still in the
+ * fight gives up over ([objectives]); the player, any.
  */
 internal fun Actor.smashes(state: DndState, rulebook: Rulebook): List<TurnChoice.Smash> {
     val combat = state.combat
-    if (id != ActorId.PLAYER || !budget.action || combat == null) return emptyList()
-    val standing = combat.objects.filter { !it.destroyed && state.partyHasSeen(it) }
+    if (side != Actor.Side.Party || !budget.action || combat == null) return emptyList()
+    val aims = if (id == ActorId.PLAYER) combat.objects else state.objectives()
+    val standing = aims.filter { !it.destroyed && state.partyHasSeen(it) }
     return knownActions(rulebook)
         .filter { it.id is KnownAction.Id.Wielded || it.id == KnownAction.Id.UnarmedStrike }
         .filter { canAfford(it, rulebook) }
@@ -51,7 +54,8 @@ internal fun Actor.smashes(state: DndState, rulebook: Rulebook): List<TurnChoice
  * less for each level of Exhaustion, against the object's Armor Class with its cover added. A natural 1 misses, and a
  * d20 the attacker lands Critical Hits on hits as one, every damage die rolled twice. The damage, with what effects add
  * to a weapon's first damage, is taken type by type through the object's defences; all of it is lost when it comes to
- * less than the object's damage threshold. At 0 Hit Points the object is destroyed, and the squares it filled open.
+ * less than the object's damage threshold. At 0 Hit Points the object is destroyed, the squares it filled open, and
+ * its burst goes off where everyone then stands ([burstOf]).
  * Making the roll spends each effect on the attacker's next attack and gives it away if it hid.
  */
 // shortcut: an attack on an object sets off none of the attacker's riders (Heroic Inspiration, reactions, masteries,
@@ -85,7 +89,23 @@ internal fun DndState.smashed(attacker: ActorId, choice: TurnChoice.Smash, ruleb
                 )
         }
     }
-    return (listOf(rolled) + spent + struck).map { Occurrence.Own(it) }
+    val done = (listOf(rolled) + spent + struck).map { Occurrence.Own(it) }
+    val destroyed = struck.any { it is DndEvent.ObjectDestroyed }
+    return if (destroyed) done + afterOwn(done).burstOf(thing.of, rulebook, dice) else done
+}
+
+/**
+ * The objects on the fight's map that some foe of the party still in the fight and standing flees or surrenders once destroyed, in
+ * the order the map lists them.
+ */
+internal fun DndState.objectives(): List<Combat.Thing> {
+    val combat = combat ?: return emptyList()
+    val named = standingFoes(Actor.Side.Party)
+        .mapNotNull { combat.plan.breaks[it.id] }
+        .flatMap { listOfNotNull(it.flees, it.surrenders) }
+        .filterIsInstance<Break.Destroyed>()
+        .flatMap { it.objects }.toSet()
+    return combat.objects.filter { it.of.id in named }
 }
 
 /** The square of [thing] an attack aims at, and the cover the object has there. */

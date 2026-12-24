@@ -25,11 +25,11 @@
   },
   {
     "file": "victory.ogg",
-    "title": "jingles_PIZZI12 from Music Jingles",
-    "author": "Kenney (kenney.nl)",
-    "source": "https://kenney.nl/assets/music-jingles",
+    "title": "Triumphant",
+    "author": "Emma_MA (opengameart.org)",
+    "source": "https://opengameart.org/node/69666",
     "licence": "CC0-1.0",
-    "changes": "peak-normalised, re-encoded to mono Opus"
+    "changes": "its closing swell and last chord, 21.6 s to 26.5 s, faded out, peak-normalised, re-encoded to mono Opus"
   },
   {
     "file": "defeat.ogg",
@@ -169,10 +169,10 @@
   },
   {
     "file": "level-up.ogg",
-    "title": "jingles_PIZZI02 from Music Jingles",
-    "author": "Kenney (kenney.nl)",
-    "source": "https://kenney.nl/assets/music-jingles",
+    "title": "Just a random fanfare",
+    "author": "Spring Spring (opengameart.org)",
+    "source": "https://opengameart.org/node/78965",
     "licence": "CC0-1.0",
-    "changes": "silence trimmed from its ends, peak-normalised, re-encoded to mono Opus"
+    "changes": "its last flourish and ring-out, 5.25 s to 10.25 s, faded out, peak-normalised, re-encoded to mono Opus"
   }
 ]
