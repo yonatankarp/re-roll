@@ -23,8 +23,8 @@ import kotlin.test.assertEquals
 private val LONGSWORD = KnownAction.Id.Wielded(srdItem("longsword"))
 
 /** The roadside board while Hollis is asked where the lost longsword attack goes, among the goblins [candidates]. */
-private fun theBoardAskingWhereTheAttackGoes(vararg candidates: ActorId): Combat? {
-    val choosing = ChooseRetarget(ActorId.PLAYER, LONGSWORD, null, null, false, candidates.toList())
+private fun theBoardAskingWhereTheAttackGoes(candidates: List<ActorId>): Combat? {
+    val choosing = ChooseRetarget(ActorId.PLAYER, LONGSWORD, null, null, false, candidates)
     val asked = Decision<DndFrame, DndResume>("dnd5.5e:retarget:player", ActorId.PLAYER, "Where does the attack go now?", choosing.options, choosing)
     return THE_VIEW.combat(Pending.OfSystem(asked), THE_ROADSIDE)
 }
@@ -33,6 +33,8 @@ private fun Combat?.of(id: ActorId): Combat.Fighter = this?.fighters.orEmpty().f
 
 private val THE_FIRST_GOBLINS_SQUARE = Combat.Square(9, 4)
 private val THE_SECOND_GOBLINS_SQUARE = Combat.Square(9, 6)
+private val BOTH_GOBLINS = listOf(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2)
+private val THE_FIRST_GOBLIN_ALONE = listOf(ROADSIDE_GOBLIN_1)
 
 class RetargetAimsTest {
     @Test
@@ -44,7 +46,7 @@ class RetargetAimsTest {
         )
 
         // When
-        val actual = theBoardAskingWhereTheAttackGoes(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2)?.board?.spots.orEmpty().map { Triple(it.square, it.answers, it.said) }
+        val actual = theBoardAskingWhereTheAttackGoes(BOTH_GOBLINS)?.board?.spots.orEmpty().map { Triple(it.square, it.answers, it.said) }
 
         // Then
         assertEquals(expected, actual)
@@ -56,7 +58,7 @@ class RetargetAimsTest {
         val expected = setOf(THE_SECOND_GOBLINS_SQUARE) to null
 
         // When
-        val actual = theBoardAskingWhereTheAttackGoes(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2)?.board?.spots.orEmpty()
+        val actual = theBoardAskingWhereTheAttackGoes(BOTH_GOBLINS)?.board?.spots.orEmpty()
             .first { it.square == THE_SECOND_GOBLINS_SQUARE }.let { it.area to it.cost }
 
         // Then
@@ -69,7 +71,7 @@ class RetargetAimsTest {
         val expected = listOf(THE_FIRST_GOBLINS_SQUARE)
 
         // When
-        val actual = theBoardAskingWhereTheAttackGoes(ROADSIDE_GOBLIN_1)?.board?.spots.orEmpty().map { it.square }
+        val actual = theBoardAskingWhereTheAttackGoes(THE_FIRST_GOBLIN_ALONE)?.board?.spots.orEmpty().map { it.square }
 
         // Then
         assertEquals(expected, actual)
@@ -81,7 +83,7 @@ class RetargetAimsTest {
         val expected = listOf(listOf(Option.Id(ROADSIDE_GOBLIN_1.value)), listOf(Option.Id(ROADSIDE_GOBLIN_2.value)))
 
         // When
-        val actual = theBoardAskingWhereTheAttackGoes(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2).let { board ->
+        val actual = theBoardAskingWhereTheAttackGoes(BOTH_GOBLINS).let { board ->
             listOf(board.of(ROADSIDE_GOBLIN_1).aimedAt, board.of(ROADSIDE_GOBLIN_2).aimedAt)
         }
 
@@ -95,7 +97,7 @@ class RetargetAimsTest {
         val expected = "Goblin Warrior 2 is out of the attack's reach."
 
         // When
-        val actual = theBoardAskingWhereTheAttackGoes(ROADSIDE_GOBLIN_1).of(ROADSIDE_GOBLIN_2).whyNot
+        val actual = theBoardAskingWhereTheAttackGoes(THE_FIRST_GOBLIN_ALONE).of(ROADSIDE_GOBLIN_2).whyNot
 
         // Then
         assertEquals(expected, actual)
@@ -107,7 +109,7 @@ class RetargetAimsTest {
         val expected = null
 
         // When
-        val actual = theBoardAskingWhereTheAttackGoes(ROADSIDE_GOBLIN_1).of(ROADSIDE_GOBLIN_1).whyNot
+        val actual = theBoardAskingWhereTheAttackGoes(THE_FIRST_GOBLIN_ALONE).of(ROADSIDE_GOBLIN_1).whyNot
 
         // Then
         assertEquals(expected, actual)
@@ -119,7 +121,7 @@ class RetargetAimsTest {
         val expected = null to null
 
         // When
-        val actual = theBoardAskingWhereTheAttackGoes(ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2).let { it?.endTurn to it?.picking }
+        val actual = theBoardAskingWhereTheAttackGoes(BOTH_GOBLINS).let { it?.endTurn to it?.picking }
 
         // Then
         assertEquals(expected, actual)
