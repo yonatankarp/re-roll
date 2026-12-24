@@ -12701,9 +12701,10 @@ none). Common practice for when monsters target objects is in the report for the
   block the condition is of: required for `frightened` and `charmed`, refused on every other condition, and checked
   against the content through `references`. `grappled`, `invisible` and `deafened` read and are told at
   `condition` (`StoryCondition.plays` false), so they play nothing and refuse nothing.
-- **Play.** `DndState.leftWith`: each living party member `who` reaches, in the order they joined, is passed over when
-  immune to the condition (`immuneTo`, so only a party-side monster can be), makes the `save` when there is one, as
-  `contagion` does, and on a failure gets `DndEvent.ConditionPending`, held in `DndState.pending`. Neither a rest nor
+- **Play.** `DndState.leftWith`: each living party member `who` reaches (a character: a creature on the party's side
+  that is not one is passed over, as `contagion` passes it), in the order they joined, is passed over when
+  immune to the condition (`immuneTo`; no character can be yet, so it waits for a character's immunity), makes the
+  `save` when there is one, as `contagion` does, and on a failure gets `DndEvent.ConditionPending`, held in `DndState.pending`. Neither a rest nor
   time passing nor a story path with no fight clears it (owner Q1). `CombatStarted` clears `pending`, as it clears
   `surprise`, and `startFight` then adds each pending condition whose bearer is alive and in the fight as an ordinary
   `EffectAdded`: `Has(condition)`, `UntilEnded`, `lingers = null` (so it ends with that fight), source
@@ -12722,7 +12723,10 @@ none). Common practice for when monsters target objects is in the report for the
   `EventRecords` `conditionPending`: `{actor, pending: {condition, of?, rounds?, repeats?}}` (the actor is written
   once); `EffectRecords` `storyCondition`: `{condition, of?, who, save?, rounds?, repeats?}`. A repeated save is
   written by one helper (`PendingRecords.kt`), shared with `ActiveEffectRecords`. Malformed data (a fear without its
-  source, rounds 0, a source no stat block names) is refused through the existing Malformed path. The golden save
+  source, a condition other than a fear or a charm with one, rounds 0, a source no stat block names) is refused through
+  the existing Malformed path: `PendingCondition` and `StoryCondition` both require a source exactly when
+  `Condition.sourced` (Frightened, Charmed). `repeats` reuses the active effect's repeated-save record, whose optional
+  `worse` is written by Sleep's afflictions, so it is kept; nothing writes it for a story condition. The golden save
   `every-dnd-kind.json` gains three entries (one pending in the state, one effect, one event), following the approved
   shape; `every-dnd-kind-as-first-saved.json` is unchanged.
 - **Tests.** `StoryConditionTest` (18), `StoryConditionReadTest` (6), `StoryConditionSavedTest` (3), and the save
@@ -12730,6 +12734,12 @@ none). Common practice for when monsters target objects is in the report for the
   survived, all 24 killed (by `StoryConditionTest`, `StoryConditionReadTest`, `DndSavedAsJsonTest` and
   `EveryKindSavedTest`). One first survived, a dead member reached at story time; the test for it was added and the
   mutant rerun killed.
+- **Validator's fixes.** The pending source rule above; a failed save's roll told; a pending fear or poison gives no
+  Initiative Disadvantage; a fear of a creature that `arrives` later is dropped; a party-side creature is passed
+  over; two pendings are both kept; a pending on someone not in the run is refused. `Source`'s `KIND` holds `story:`,
+  as the design asks (equivalent today: `story:<condition>` is no content id either way). Tests now:
+  `StoryConditionTest` (24), `StoryConditionSavedTest` (5). Integration mutation (`<scratchpad>/int376/`): the
+  validator's 19 mutants, 3 more and a control; counts and the table are in the merge commit.
 - **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1719 files) on the merge with
   main 703e42ce: exit 0, 12246 tests, 0 failed, 7 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass
   unchanged: no seed moves, as no shipped adventure writes `dnd5.5e:condition`. `npm run test:books`: 580 passed,

@@ -17,8 +17,10 @@ import com.yonatankarp.reroll.dnd.state.PendingCondition
 import com.yonatankarp.reroll.dnd.state.after
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.Refusal
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // A condition the story leaves for the party's next fight: each member it reaches that is not immune saves, if there
 // is a save, and on a failure carries it to the next fight, where it takes hold as the fight starts, given by the first
@@ -130,6 +132,32 @@ class StoryConditionTest {
 
         // When
         val actual = theParty().joinedBy(summoned).left(DndEffect.StoryCondition(Condition.Poisoned, who = DndEffect.Contagion.Who.Party)).pending
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fear left on the whole party waits on each member`() {
+        // Given
+        val expected = listOf(PendingCondition(PLAYER, Condition.Frightened, THE_WARRIORS), PendingCondition(ALLY, Condition.Frightened, THE_WARRIORS))
+
+        // When
+        val actual = theParty(withRogue = true).left(fearOfTheWarriors(DndEffect.Contagion.Who.Party)).pending
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition left on someone not in the run is refused`() {
+        // Given
+        val expected = "Unknown actor nobody"
+
+        // When
+        val actual = assertFailsWith<Refusal> {
+            theParty().after(DndEvent.ConditionPending(PendingCondition(ActorId("nobody"), Condition.Poisoned)))
+        }.message
 
         // Then
         assertEquals(expected, actual)
