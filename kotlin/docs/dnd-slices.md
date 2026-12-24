@@ -12146,6 +12146,56 @@ Advantage when tool and skill are both proficient; nothing plays stronger than t
   heroes-of-faerun, eberron-forge-of-the-artificer, arcana-unleashed and others), a "choose one kind" left as written;
   `ability` on the 26 xanathars-guide tools that lack one, unless they stay reference text linked to their 2024 version.
 
+## #363 L1: Lightly Obscured hampers a Search
+
+Rules text: `sources/srd52/text/01-playing-the-game.txt` (Obscured Areas: a Lightly Obscured area, Dim Light among
+them, gives Disadvantage on Wisdom (Perception) checks that rely on sight; a Heavily Obscured one, Darkness among them,
+Blinds a creature trying to see there; Light: Dim Light creates a Lightly Obscured area) and `08-rules-glossary.txt`
+(Darkvision: Dim Light as Bright, Darkness as Dim; Blindsight: sees without relying on sight; Truesight: sees in
+Darkness; Hide: the Stealth total is the DC to find the hider with Perception; Blinded: fails a check that needs sight).
+
+- **Before.** `searched` rolled Perception with no Lightly Obscured Disadvantage, so either side's searcher found a
+  foe hidden in Dim Light, or in Darkness seen only by Darkvision, more easily than printed.
+- **Rule.** `Senses.seenAs(feet, light): Light?`: the light a viewer sees a square in: Bright within Blindsight,
+  Darkness as Bright within Truesight (Dim stays Dim, Truesight not mentioning it), a step brighter within Darkvision,
+  else as it is, or null for Darkness it doesn't see. `sees` is now `seenAs != null`, unchanged. A Search
+  (`Searching.kt`, both sides) splits by side, after Blinded (`blindedTo`, so Blindsight still reaches) counts as not
+  seeing the square. A party searcher never finds a foe on a square it doesn't see, nor while Blinded to it (the
+  check relies on sight, so it fails into Heavy Obscurement: `01-playing-the-game.txt` 1059-1066, glossary 304-308):
+  such a foe is out of `found` and out of the DC minimum, and with none left there is no roll at all. It has
+  Disadvantage when any foe it may find stands in what it sees as Dim Light. A monster searcher may find every hero,
+  and has Disadvantage only when every hidden hero stands where it sees Dim Light or nothing (a Blinded monster: on
+  all of them, unless Blindsight reaches); a mix with a Bright-square hero rolls unhampered. `rollCheck` and
+  `checkedInAFight` take it as `obscured`, and it cancels against Help's Advantage and counts once with Poisoned's
+  Disadvantage. No save, view or prompt change. Nowhere else rolls Perception against a hidden creature (a dungeon
+  feature's Perception is not).
+- **Shortcuts (weaker, never stronger).** A monster searches for a hero it doesn't see, or while Blinded, with
+  Disadvantage as in Dim Light, not the auto-fail of a check that needs sight; upgrade when checks tell sight from
+  hearing. One roll covers every hidden foe: for the party a Dim foe hampers the search for Bright-square foes too,
+  and for the monsters a Bright-square hero lifts the hampering for all (the party's foes searching more easily, so
+  weaker for the party); upgrade when per-foe search rolls land. A party member still has Search offered when every
+  hidden foe is on a square it doesn't see (out of fog); the action then finds nothing, and uses up any Help.
+- **Tests.** `SearchInTheDimTest` (Dim without Darkvision; Darkness within Darkvision; Bright and Dim within
+  Darkvision unhampered; Dim beyond Darkvision; an unseen square and a Blinded searcher finding nothing; Bright with
+  Dim hampering the one roll; an unseen foe neither found nor hampering nor lowering the DC; two Bright foes
+  unhampered; a goblin warrior's search hampered beyond and unhampered within its Darkvision; Blindsight within and
+  beyond its 10 feet; Truesight in Darkness and in Dim; a monster's search unhampered by a Bright-and-Dim mix,
+  hampered by Dim-and-unseen, still finding an unseen hero, and hampered while Blinded; Help cancelling it; Poisoned
+  with it one Disadvantage), `SensesTest` (`seenAs`).
+- **Mutation pass.** 15 defects plus a control (clean): all 15 killed, by `SearchInTheDimTest`, `SensesTest` and
+  `HideInTheDarkTest` (each of `seenAs`'s branches, Darkvision's range, `any` for `all`, the unseen case either way, the
+  feet, the searcher's square for the foe's, and `obscured` dropped at each of the three places it passes).
+  Fix round (the validator's findings): 12 more defects plus a control (clean), all killed by `SearchInTheDimTest`
+  (the party's `any` for `all`; the monsters' `all` for `any`; Blinded ignored; Blinded asked the wrong way round;
+  the party keeping unseen foes; the DC minimum and `found` taken over unseen foes; the sides swapped; an unseen hero
+  not hampering a monster; the monsters dropping unseen heroes; `obscured` dropped; `>=` for `>` on the find).
+  Re-validation round: an empty Search (no foe in sight) now ends Help (`helpSpent`, shared with `checkedInAFight`),
+  since it is a failed check that relies on sight; before, the Help carried over to the next check. No event tells the
+  player the Search found nothing (`shortcut:`; upgrade when an event reports an automatic failure). New tests: a
+  helped rogue's empty Search into Darkness, then a straight-rolled Hide; a Blinded goblin warrior's Blindsight
+  finding the rogue beside it unhampered. Mutation: Blinded ignoring Blindsight (R12), the empty path keeping Help,
+  and the empty path rolling anyway, plus a control (clean): all 3 killed by `SearchInTheDimTest`.
+
 ## #357 slice B: re-targeting a lost attack, the lost attack told, thrown weapons
 
 From #357's design (comment of 2026-12-23) with the owner's answers (D1 to D7, relayed by the rules coordinator), after
@@ -12692,6 +12742,83 @@ none). Common practice for when monsters target objects is in the report for the
   files only): exit 0, 12035 tests, 0 failed, 8 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged
   (no shipped map has objects). Check-pack over a `cp -c -R` copy of the books at da95466a (= origin/main): exit 0, 0
   refused; no book map writes `objects` yet. `test:books`: 580 passed, 0 failed.
+
+## #310 D31a: the player asked before casting Shield
+
+From #310's design (issuecomment-7973325744, §3 D31a), the owner's Q1 (`Next.Ask` with split frames, no kernel change),
+Q2, Q4 to Q6 and Q9. Rules: `sources/srd52/text/07-spells.txt` (Shield: a Reaction when hit by an attack roll, +5 AC
+including against the triggering attack) and `01-playing-the-game.txt` (Reactions). Common practice: the caster
+decides knowing the attack roll's total, since Shield is cast after the roll and before damage; Sage Advice is quoted
+that way at tables, and a DM may keep the number back
+([EN World](https://www.enworld.org/threads/the-nature-of-the-shield-spell.595148/),
+[sageadvice.eu](https://www.sageadvice.eu/i-had-a-situation-where-a-player-cast-the-shield-spell-after-being-hit-while-blinded-2/)).
+The prompt shows the total and the Armor Class; nothing plays stronger than printed (the player only gains the choice).
+
+- **Before.** Anyone, the player too, cast Shield unasked whenever +5 turned the hit (D21e's deliberate difference).
+- **Rule as built.** In `attackRolled`'s hit branch, `Actor.wardFor(total, armorClass, critical, rulebook):
+  Reaction.Cast?` (the old `wardedFrom` test: no Critical Hit, the Reaction unspent, not Incapacitated, a Reaction
+  spell whose bonus turns the hit, the lowest slot left) and `Actor.wardCast(reaction, rulebook)` (the same three
+  events). A companion or monster is warded inline as before. The player is asked: the roll's events (its report and
+  what the roll spends: next-attack effects, openings) stay at the roll, nothing of the Reaction is spent, and
+  `Next.Ask(Decision("dnd5.5e:reaction:player:hit", player, "An attack roll of <total> hits you (AC <ac>). Use your
+  Reaction?", …))` (Q9's words; the prompt names no creature).
+- **Seam.** `DndResume` `ReactionOffer(reactor, trigger, reactions)`: one option per reaction (`cast:<spell>`), then
+  `decline`; any other answer is a `Refusal`. `Trigger` (sealed, `source`): `Hit(hit: ApplyHit, total, armorClass)`.
+  `Reaction` (sealed, `key`): `Cast(spell, slot)`, at the lowest slot (Q6, `shortcut:` in `ReactionOffer.kt`). Frames
+  `React(reactor, reaction, trigger)` (Shield's events, then the miss's follow-ups: half damage on a miss and a
+  mastered weapon's Graze, as the unasked ward gave) and `LetPass(reactor, trigger)` (the `ApplyHit` runs).
+  `missFollowUps` now takes the action, target, slot and type, so the `ApplyHit` gives them.
+- **Policy.** `decidePolicy` takes the first offered (Shield), `isTactical` is true, so the smart bot plays what the
+  unasked cast played. Asking draws no dice.
+- **Saves (owner-approved shapes, Q2).** `FrameRecords`: `react {reactor, reaction, trigger}`, `letPass {reactor,
+  trigger}`; trigger `hit {hit: <applyHit fields>, total, armorClass}`; reaction `cast {spell, slot}`. `ResumeRecords`:
+  `reactionOffer {reactor, trigger, reactions[]}`. `EveryFrame` gains `React` and `LetPass`, `EveryResume` a
+  `ReactionOffer`; `every-dnd-kind.json` gains their three entries (the frames after the Opportunity Attacks, the
+  question as `asked-51` after #359's reroll, #356's smash and #357's retarget), additions only; the first golden is byte-identical.
+- **View (additions only).** `AskedWords.of(ReactionOffer)`: "Cast Shield (level 1 slot)", "Take the hit".
+  `Choices`, `Cards`, `Stalls` and `Creations` add the type to their plain-list and no-card branches. On #284's board,
+  `Aims`, `Spots` and `TurnHead` list it with `MissedAttack` (options aimed at the one asked, no spots, no turn marks). Nothing in the
+  live feed (`DndView`, `Rolls.kt`) changes. Screenshots (scratch harness, not committed), of a real goblin ambush run
+  asking on a goblin's turn: `coord/shots/310-d31a/shield-offer-{desktop,phone}.png`.
+- **Overlap with #359 (lane28).** Both change `AttackSteps.kt`, `EveryFrame`, `EveryResume` and the golden: #359 gives
+  `rerolled` the state, rulebook and dice (`rerolled(frame, state, rulebook, dice)`), D31a adds `reacted` and `letPass`
+  and gives the miss branch's `missFollowUps` the action, target, slot and type. The second to merge keeps both sides:
+  the miss branch calls `missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook)` with
+  #359's `again != null` kept; `EveryFrame` and `EveryResume` list #359's samples first, then D31a's, and the golden
+  was recorded again on the merge (95 lines added to main's, none removed; the offer moved to `asked-51` with #356 S3a's and #357 B's questions too). With #357 B, a
+  thrown weapon lands once the hit or the miss Shield turns it into is dealt: the ask is followed by the `ThrowWeapon` frame
+  (`ShieldAskedTest`, the rival's thrown dagger).
+- **A save's offer checked where it is taken.** A save is read before its state is known, so a Reaction offer naming
+  a spell its reactor doesn't know, or one that isn't a Reaction ward, used to read and then crash once answered
+  (`wardCast`). Now `ReactionOffer` refuses an empty `reactions` list (read as malformed), and `reacted` casts the
+  reaction only while it is still what `wardFor(total, armorClass, critical)` would offer at that hit; otherwise the hit
+  is dealt as if let pass (nothing when its attacker or target is gone). It never throws. `shortcut:` a damaged save's
+  impossible offer plays as let pass rather than refused as damaged, until the kernel gains a state-aware resume check
+  (owner decision; a `GameSystem.stands` hook was tried and dropped, no kernel change in this slice).
+- **Tests.** `ShieldAskedTest` (9: the question after the roll is reported, the roll's sap spent at the roll, the
+  offer's hit, total, Armor Class and lowest slot, a hit Shield can't turn is dealt unasked, taking Shield spends and
+  wards and deals nothing, letting it pass deals the hit and spends nothing, a greatsword hit turned is followed by
+  Graze, an answer not offered refused, the policy and the smart bot take Shield); `ShieldReactionTest` (the player's
+  cases now take the offer; not offered on a Critical Hit, with no slot, the Reaction spent or Incapacitated; a
+  companion still unasked); `ShieldWardTest` (the turned hit, answered); `ReactionChoicesTest` (view words);
+  `EveryKindSavedTest`, `EveryKindSampledTest`, `DndSavedAsJsonTest` (round trip and golden).
+  After the validator: `ShieldAskedTest` +3 (Shield's +5 still turns a second goblin's attack that round; asked again
+  at the next hit after taking one; either answer at an Opportunity Attack and the walk away finishes),
+  `ReactionTakenCheckedTest` (Shield as offered is cast; Shield unknown to the wizard, Fire Bolt
+  `{"is":"cast","spell":"srd52:spell/fire-bolt","slot":0}`, a slot below its level, no slot left, the Reaction spent,
+  Incapacitated, a reactor not in the fight all let the hit pass; an attacker not in the fight, nothing; an empty offer
+  refused), `DamagedDndSaveTest` (an empty offer malformed; the Fire Bolt offer reads, to be let pass when taken).
+- **Mutation** (`<scratchpad>/s310a-impl/mutants.py`, `mutants.log`): 28 mutants, each run alone with a control
+  before each round, kills counted by failing result files. Round 1 killed 25; the 3 survivors (the roll's events
+  dropped from the ask; a saved slot and a `letPass` reactor read back as the sample's values) were killed in round 2
+  by the sapped-goblin test and sharper save samples (slot 2, the rogue letting a hit pass).
+- **Parity.** `SmartPlayParityTest` gains and loses no seed; `DndBlackBoxPartsTest` passes unchanged.
+- **Closes** D21e's deliberate difference (the player's Shield taken unasked) and D30g part 3's owed item. Left told:
+  Magic Missile as Shield's trigger. Next: D31b1 (Opportunity Attacks asked) and D31c1 (strike-backs).
+- **Checks**, on 8142ae12 (origin/main dbd23eb7 merged): full `check --rerun-tasks --continue`, fresh result files
+  only, exit 0, 12021 tests, 8 skipped, 0 failed (reroll-plugins:dnd 5412, dnd-files 1286, dnd-view 381, headless
+  203); `:reroll-app:headless:checkPack` over a `cp -c -R` copy of books 3952d158 (= its origin/main): 48 plugins, 0
+  issues; `npm run test:books`: 580 passed, 0 failed. `dndBot --check` bands not run (report owed).
 
 ## #312 D43 W1: the Wizard's spellbook, and the prepared spells it casts
 

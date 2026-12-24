@@ -28,7 +28,7 @@ class ShieldWardTest {
         val expected = fight.actors.getValue(PLAYER).hp
 
         // When
-        val actual = fight.played(DndFrame.AttackRoll(GOBLIN, SCIMITAR, PLAYER), 10).state.actors.getValue(PLAYER).hp
+        val actual = fight.played(DndFrame.AttackRoll(GOBLIN, SCIMITAR, PLAYER), 10, answering = TAKING_THE_REACTION).state.actors.getValue(PLAYER).hp
 
         // Then
         assertEquals(expected, actual)

@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
 import com.yonatankarp.reroll.dnd.system.PrepareChoice
+import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
@@ -45,7 +46,7 @@ internal class Stalls(private val rulebook: Rulebook, private val names: Names) 
             is ShopChoice -> stall(resume, state)
             is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is TurnOf, is MissedAttack,
             is InitiativeSwap, is ChooseCommand, is ChooseHindrance, is MoveTo, is PickTargets, is ShortRestChoice, is AimArea,
-            is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is PrepareChoice,
+            is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is PrepareChoice,
             -> null
         }
     }

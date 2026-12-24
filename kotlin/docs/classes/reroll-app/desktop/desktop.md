@@ -10,6 +10,27 @@ classDiagram
         +open() Unit
         +pickZip() ByteArray?
     }
+    class `DndHead` {
+        <<data>>
+        +background: String?
+        +classes: String?
+        +experience: String?
+        +of(subtitle: String?)$ DndHead
+        +species: String?
+        +subclass: String?
+    }
+    class `FormFields` {
+        <<data>>
+        +text: Map#lt;String, String#gt;
+        +ticked: Set#lt;String#gt;
+    }
+    class `OfficialForm` {
+        +fill(sheet: Sheet) Unit
+        +found() Boolean
+    }
+    class `PdfPrinter` {
+        +print(sheet: Sheet, place: String) Unit
+    }
     class `PreferencesFile` {
         +read() Preferences
         +write(preferences: Preferences) Unit
@@ -19,6 +40,10 @@ classDiagram
         +kept: Preferences
         +quit(exit: Function0#lt;Unit#gt;) Unit
         +resized(width: Int, height: Int) Unit
+    }
+    class `PrintedPage` {
+        +ink: List#lt;Ink#gt;
+        +picture: BufferedImage
     }
     class `RandomSeeds` {
         <<object>>
@@ -32,13 +57,27 @@ classDiagram
         +markSeen(run: String, chapter: String) Unit
         +seen(run: String) Set#lt;String#gt;
     }
+    class `SystemViewer` {
+        +show(file: Path) Unit
+    }
     class `ThisComputer` {
         +platform: Platform?
         +showRelease(update: Update) Result#lt;Unit#gt;
         +version: Version
     }
+    class `Viewer` {
+        <<interface>>
+        +show(file: Path)* Unit
+    }
     `ContentFolder` <|.. `DesktopFolder`
+    `OfficialSheet` <|.. `OfficialForm`
+    `Printer` <|.. `PdfPrinter`
     `SeedSource` <|.. `RandomSeeds`
     `SeenChapters` <|.. `SeenChaptersFile`
     `ThisMachine` <|.. `ThisComputer`
+    `Viewer` <|.. `SystemViewer`
+    `OfficialForm` --> `FormFields` : fields
+    `OfficialForm` --> `Viewer` : viewer
+    `PdfPrinter` --> `PrintedPage` : pages
+    `PdfPrinter` --> `Viewer` : viewer
 ```
