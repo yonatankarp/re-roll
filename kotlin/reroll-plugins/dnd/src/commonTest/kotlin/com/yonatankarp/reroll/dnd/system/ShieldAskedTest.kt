@@ -232,7 +232,7 @@ class ShieldAskedTest {
     }
 
     @Test
-    fun `a thrown dagger shield is asked about lands once the hit or the miss is dealt`() {
+    fun `a thrown dagger shield is asked about lands once, after the answer, with the miss or after the hit`() {
         // Given
         val thrower = thePlayer(SRD_WIZARD)
         val rival = Actor(
@@ -241,11 +241,19 @@ class ShieldAskedTest {
             pregen = thrower.pregen,
         )
         val fight = anArena(aWizard(1) to Square(5, 9), rival to Square(5, 8))
-        val expected = true to listOf<Next<DndFrame, DndResume>>(Next.Run(DndFrame.ThrowWeapon(RIVAL, srdItem("dagger"), PLAYER)))
+        val thrown: Next<DndFrame, DndResume> = Next.Run(DndFrame.ThrowWeapon(RIVAL, srdItem("dagger"), PLAYER))
+        val rolled = ARENA_RULES.runFrame(DndFrame.AttackRoll(RIVAL, THROWN_DAGGER, PLAYER), fight, ScriptedDice(listOf(10, 10)))
+        val asked = rolled.asked()
+        val hit = ((asked.resume as ReactionOffer).trigger as Trigger.Hit).hit
+        val expected = Triple(listOf<Next<DndFrame, DndResume>>(Next.Ask(asked)), listOf(thrown), listOf(Next.Run(hit), thrown))
 
         // When
-        val rolled = ARENA_RULES.runFrame(DndFrame.AttackRoll(RIVAL, THROWN_DAGGER, PLAYER), fight, ScriptedDice(listOf(10, 10)))
-        val actual = (rolled.next.first() == rolled.offer()?.let { Next.Ask(it) }) to rolled.next.drop(1)
+        val after = fight.after(rolled.events)
+        val actual = Triple(
+            rolled.next,
+            ARENA_RULES.runFrame(asked.answered(shieldOption().id), after, noDice()).next,
+            ARENA_RULES.runFrame(asked.answered(TAKE_THE_HIT.id), after, noDice()).next,
+        )
 
         // Then
         assertEquals(expected, actual)

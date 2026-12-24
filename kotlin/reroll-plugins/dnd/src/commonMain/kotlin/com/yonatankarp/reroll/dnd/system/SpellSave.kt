@@ -37,8 +37,9 @@ fun Actor.saveDamageOf(damages: Spell.Resolution.Save.OnFail.Damages, levelsAbov
  * caster adds, against damage already [rolled]: a failure takes all of it, and a success what [onSuccess] leaves of
  * each, each dealt as a hit's damage is, and a failure what the spell's [rider] leaves on it besides, after the damage,
  * with what is still to happen of it to run next: first the save to keep Concentration where the damage hurt a creature
- * concentrating. A Dexterity save of damage halved on a success takes what Evasion leaves ([evaded]). The save forced
- * on a foe extends what the caster keeps up turn by turn.
+ * concentrating. A Dexterity save of damage halved on a success takes what Evasion leaves ([evaded]). The save has
+ * Advantage where [advantage] says, as a Luck Point spent on it gives. The save forced on a foe extends what the caster
+ * keeps up turn by turn.
  */
 internal fun DndState.savedAgainst(
     caster: Actor,
@@ -51,9 +52,10 @@ internal fun DndState.savedAgainst(
     spell: Spell.Id? = null,
     rider: Spell.Resolution.Save.OnFail.Damages.Rider? = null,
     dc: Dc = Dc.of(caster.spellSaveDc(spell, rulebook)),
+    advantage: Boolean = false,
 ): Stepped {
     val saving = actors.getValue(target)
-    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, saving))
+    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, saving), advantage)
     val reported = (listOfNotNull(thrown.rolled) + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
     val halved = onSuccess == SavedDamage.Half
     val taken = rolled.mapValues { (_, amount) ->

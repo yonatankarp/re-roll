@@ -9,7 +9,7 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * How a spell is cast in a fight, as the rules play it: the part of the turn it takes, whom it reaches, how it
- * resolves, for darts how many, and whether it spends a spell slot.
+ * resolves, for darts how many, whether it spends a spell slot, and for a Reaction what it answers.
  */
 internal class Cast(
     val time: Spell.CastingTime,
@@ -18,6 +18,7 @@ internal class Cast(
     val darts: Int?,
     val slot: Boolean,
     val roughGround: Boolean = false,
+    val trigger: Spell.Trigger? = null,
 )
 
 // One part of what casting costs: a part of the turn, or the spell slot.
@@ -39,7 +40,8 @@ private val TIMES = mapOf(
 /**
  * A spell's activation: its cost of one part of the turn and the slot, whom it reaches, how it resolves, its darts, and
  * the ground its area roughens ([ROUGH_GROUND]).
- * A Reaction plays as one taken when an attack roll hits the caster; turning another spell aside is told and left off.
+ * A Reaction plays as one taken when an attack roll hits the caster or when it takes damage from a creature
+ * ([REACTION_TRIGGER]); turning another spell aside is told and left off.
  * A spell attack at a touch is a melee spell attack. Any other cost or trigger, and every other key, are told, and the
  * spell does not play.
  */
@@ -58,7 +60,7 @@ internal val MARK_MOVE: Reads<Cast> = Keys.map {
 // A cast, as CAST says, with the keys its caller [reads] besides.
 private fun Keys.cast(vararg reads: String): Cast? {
     val cost = required("cost", every(CASTING_COST))
-    val trigger = optional("trigger", HIT_BY_AN_ATTACK)
+    val trigger = optional("trigger", REACTION_TRIGGER)
     val aim = required("targeting", AIM)
     val resolved = required("resolution", SPELL_RESOLUTION)
     val darts = optional("projectiles", Values.whole(least = 1))
@@ -73,11 +75,11 @@ private fun Keys.cast(vararg reads: String): Cast? {
         reacts && trigger == null && !has("trigger") -> tellAt("cost", "reaction")
         !reacts && trigger != null -> tellAt("trigger", "trigger")
     }
-    // A Reaction is taken when an attack roll hits its caster, and nothing else has a trigger.
+    // A Reaction is taken when its trigger comes, and nothing else has a trigger.
     val triggered = if (reacts) trigger != null else !has("trigger")
     val groundRead = !has("area") || ground != null
     return if (time != null && aim != null && resolved != null && triggered && groundRead && !other) {
-        Cast(time, aim, resolved, darts, CastingCost.Slot in cost.orEmpty(), ground != null)
+        Cast(time, aim, resolved, darts, CastingCost.Slot in cost.orEmpty(), ground != null, trigger.takeIf { reacts })
     } else {
         null
     }
@@ -96,23 +98,32 @@ private val CASTING_COST: Reads<CastingCost> = { value, at, found ->
 }
 
 /**
- * A Reaction's trigger, when it is being hit by an attack roll. Being targeted by a named spell besides is told and left
- * off; any other trigger is told, and nothing is read.
+ * A Reaction's trigger: being hit by an attack roll, or taking damage from a creature (`damaged`), exactly one of them,
+ * and whether the caster must see the creature behind it (`seen`, a creature that hit or damaged it). Being targeted by
+ * a named spell besides is told and left off; any other trigger is told, and nothing is read.
  */
-private val HIT_BY_AN_ATTACK: Reads<Unit> = Keys.map {
+private val REACTION_TRIGGER: Reads<Spell.Trigger> = Keys.map {
     val hit = optional("hitByAttack", Values.trueOrFalse) == true
+    val damaged = optional("damaged", Values.trueOrFalse) == true
+    val seen = optional("seen", Values.trueOrFalse) == true
     notPlayed("targetedBySpell")
     val other = tells {
         notPlayed(
             "melee", "spellTargets", "spellCast", "teleports", "afterHit", "forgo", "alsoCompanion", "forgoAdvantage",
             "gainsAdvantage", "fixedRoll", "sneakAttack", "following", "ownTurn", "charge", "dealing", "withFeature", "near",
             "sameRoll", "marked", "replacesHit", "hitOnly", "critical", "onCritical", "allyAttacked", "allyHit", "holding",
-            "attacked", "noAdvantage", "damaged", "damagedBy", "before", "bloodied", "ranged", "within", "rolled", "struck",
+            "attacked", "noAdvantage", "damagedBy", "before", "bloodied", "ranged", "within", "rolled", "struck",
             "missed", "foeHitsOther", "otherDamaged", "entersReach", "endsMove", "turnStart", "frightened", "ownSave",
             "allySave", "conditions", "endured", "dueledDamages", "turnEnds", "foeAttacks", "bySpell", "concentrationSave",
             "studied", "falls", "inspirationSpent", "hitDamages", "initiative", "commanded",
         )
     }
-    if (!hit && !other) tellWhole("trigger")
-    Unit.takeIf { hit && !other }
+    val on = when {
+        hit && damaged -> tellWhole("trigger")
+        hit -> Spell.Trigger.On.Hit
+        damaged -> Spell.Trigger.On.Damaged
+        else -> null
+    }
+    if (on == null && !other && !(hit && damaged)) tellWhole("trigger")
+    on?.takeIf { !other }?.let { Spell.Trigger(it, seen) }
 }
