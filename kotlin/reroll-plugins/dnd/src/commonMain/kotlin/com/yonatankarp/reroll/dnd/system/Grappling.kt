@@ -117,7 +117,7 @@ internal fun Actor.grapplingAndShoving(state: DndState, rulebook: Rulebook): Lis
         .filter { state.feetBetween(this, it) <= BESIDE && it.noLargerThan(largest, rulebook) }
         .flatMap { foe ->
             val held = foe.effects.any { it.source == GRAPPLE_SOURCE && it.caster == id }
-            val pushable = state.pushedTo(from, foe, SHOVE) != null
+            val pushable = state.pushedAlong(from, foe, SHOVE) != null
             listOfNotNull(
                 TurnChoice.Grapple(foe.id, dc).takeUnless { held },
                 TurnChoice.Shove(foe.id, TurnChoice.Shove.How.Prone, dc).takeUnless { foe.has(Condition.Prone) },
@@ -162,7 +162,7 @@ internal fun DndState.shoved(
         ).takeUnless { target.immuneTo(Condition.Prone, rulebook) }.orEmpty()
         TurnChoice.Shove.How.Away -> {
             val from = combat?.placement?.positions?.get(shover)
-            listOfNotNull(pushedTo(from, target, SHOVE)?.let { DndEvent.Moved(shoved, it, 0) })
+            listOfNotNull(pushedAlong(from, target, SHOVE)?.let { DndEvent.Moved(shoved, it.last(), 0, it) })
         }
     }
     val save = target.rollSave(target.betterSave(rulebook), dc, this, rulebook, dice, stakes = if (result.isEmpty()) Stakes.Harmless else Stakes.Lasting)
@@ -225,8 +225,11 @@ internal fun Actor.noLargerThan(largest: Size, rulebook: Rulebook): Boolean = si
 /** One size larger than [this] creature, the largest it may grapple or shove: null where its size is unknown. */
 private fun Actor.oneSizeUp(rulebook: Rulebook): Size? = size(rulebook)?.let { Size.entries.getOrElse(it.ordinal + 1) { _ -> it } }
 
-/** Where [target] ends up pushed [feet] straight away from [from]: null when it can't move, or either has no square. */
-internal fun DndState.pushedTo(from: Square?, target: Actor, feet: Int): Square? {
+/**
+ * The squares [target] is pushed through [feet] straight away from [from], from its own to where it ends up: null when
+ * it can't move, or either has no square.
+ */
+internal fun DndState.pushedAlong(from: Square?, target: Actor, feet: Int): List<Square>? {
     val combat = combat ?: return null
     val start = combat.placement.positions[target.id] ?: return null
     if (from == null) return null

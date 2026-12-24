@@ -42,7 +42,7 @@ class DraggedMoveTest {
         // Given
         val fight = theFighterHolding()
         val expected = NOTHING to listOf(
-            Next.Run(DndFrame.FinishMove(PLAYER, TO, 20, listOf(draggedTo(GOBLIN, 4, 6)))),
+            Next.Run(DndFrame.FinishMove(PLAYER, TO, 20, listOf(draggedTo(GOBLIN, 4, 6)), path = through("5,5 4,6 5,7"))),
             Next.Run(DndFrame.CheckCombatEnd),
         )
 
@@ -59,7 +59,7 @@ class DraggedMoveTest {
         val fight = theFighterHolding()
         val expected = emptyList<Occurrence<DndEvent>>() to listOf(
             Next.Run(DndFrame.AttackRoll(GOBLIN, SCIMITAR, PLAYER, opportunity = true, provokedFrom = Square(5, 5))),
-            Next.Run(DndFrame.FinishMove(PLAYER, Square(5, 9), 20)),
+            Next.Run(DndFrame.FinishMove(PLAYER, Square(5, 9), 20, path = through("5,5 4,6 3,7 4,8 5,9"))),
             Next.Run(DndFrame.CheckCombatEnd),
         )
 
@@ -76,7 +76,7 @@ class DraggedMoveTest {
         val fight = theFighterHolding(aGoblin(GOBLIN_2) to Square(6, 5))
         val expected = emptyList<Occurrence<DndEvent>>() to listOf(
             Next.Run(DndFrame.AttackRoll(GOBLIN_2, SCIMITAR, PLAYER, opportunity = true, provokedFrom = Square(5, 5))),
-            Next.Run(DndFrame.FinishMove(PLAYER, TO, 20, listOf(draggedTo(GOBLIN, 4, 6)))),
+            Next.Run(DndFrame.FinishMove(PLAYER, TO, 20, listOf(draggedTo(GOBLIN, 4, 6)), path = through("5,5 4,6 5,7"))),
             Next.Run(DndFrame.CheckCombatEnd),
         )
 
