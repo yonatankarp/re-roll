@@ -14603,6 +14603,35 @@ against spells and other magical effects.
   repeated save never against a spell, was equivalent (that save already has Advantage), so that line was left as it
   was.
 
+## #309 D38a1: a monster's challenge rating
+
+From #309's design (§3 D38a1, §6's `cr` keys) and the owner's decisions (Q1: Kotlin-only keys are fine). #295 had
+already read a stat block's `size` and `speeds`, so this slice adds the rating alone.
+
+- **Data.** Every srd52 stat block that prints a rating has a `cr` key, written after `proficiency`: 330 of the 332,
+  0, 0.125, 0.25 and 0.5 for 0, 1/8, 1/4 and 1/2, whole numbers otherwise. Each value is the `CR` line of its stat
+  block in `sources/srd52/text` (chapter 11, and the Giant Fly of chapter 10). The Avatar of Death prints `CR None` and
+  the Apparatus of the Crab, an object, prints none, so neither has a `cr`.
+- **Domain.** `Challenge(rating)`, a value class that holds only a printed rating (0, 1/8, 1/4, 1/2, or a whole number
+  from 1 to 30), and `Monster.challenge`, null by default and where none is written. `leavingOut` keeps it.
+- **Reader.** `MonsterFile` reads `cr` with `CHALLENGE` (`ChallengeFile.kt`). A missing key reads as null and nothing is
+  told, so `checkPack`'s counts do not move. A value that is not a number, is below 0, is under 1 but not one of the
+  printed fractions, is a fraction above 1, or is above 30 is refused at `cr`.
+- **Play.** None yet. Wild Shape's known forms (D38a3) will read it.
+- **Tests.** `MonsterChallengeTest` (4: every printed rating kept, none, a rating no stat block prints refused,
+  `leavingOut` keeping it), `MonsterChallengeReadTest` (5: the fractions, 0 and whole ratings, a missing `cr` with
+  nothing told, six malformed values refused at their place, and every shipped srd52 stat block's rating checked
+  against the SRD text's `CR` line, matched by name).
+- **Mutation pass** (13 mutants, each run alone, kills counted from the two test classes' own result files): a
+  rating of 1 to 30 needing no whole number, 31 allowed, 1/8 not printed, negatives not refused, the fraction check
+  dropped, the whole-number check dropped, 30 refused, the fractions named as `0.0`, the reader not passing the rating
+  on, `leavingOut` dropping it, the aboleth written as CR 11, the goblin warrior as CR 1/2, and the rating read under
+  another key. All 13 killed; the control (no change) has 0 failed.
+- **Seeds.** Reader-only change; nothing reads the rating in play, so no seed moves.
+- **Seen on the way.** `Monster.leavingOut` (a save action that is a spell the run doesn't hold, left out) drops a
+  stat block's `legendaryResistance`, so such a monster plays weaker. This slice leaves it alone (#362 S2 owns that
+  field) and records it on #309.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
