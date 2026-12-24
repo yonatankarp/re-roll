@@ -87,6 +87,21 @@ class WorldRunTest {
         assertEquals(expected, actual)
     }
 
+    // Rulings are a world kind, so a world plugin's are its lore, read by no rule system: what the rule system leaves
+    // unread in a rules plugin is not what lets a world's rulings by.
+    @Test
+    fun `a world plugin's rulings are its lore and refuse nothing`() {
+        // Given
+        val storage = aTaleOfTheRealm { file("main/worlds/realm/rulings/core.yaml", "not: a list\n") }
+        val expected = emptyList<Issue>()
+
+        // When
+        val actual = storage.source("main").issuesOf("tale")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `an adventure's rulings and a rules plugin's other lore still refuse the run`() {
         // Given
