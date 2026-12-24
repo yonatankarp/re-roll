@@ -376,14 +376,17 @@ class SearchInTheDimTest {
     }
 
     @Test
-    fun `the fighter standing in its own darkness searches for no goblin warrior hidden in bright light, though out of it it rolls`() {
+    fun `the fighter standing in its own darkness searches blind for a goblin warrior hidden in bright light, though out of it it rolls`() {
         // Given: the darkness spreads 15 feet round 5,5, the goblin warrior hidden 35 feet off on 12,5
         val darkened = theFighterWho().copy(effects = listOf(darkenedFrom(Square(5, 5))))
         val rows = mapOf(
             "in its darkness" to aDarkenedArena(darkened to Square(5, 5), aGoblinHiddenAt(17) to Square(12, 5)),
             "with no darkness" to aDarkenedArena(theFighterWho() to Square(5, 5), aGoblinHiddenAt(17) to Square(12, 5)),
         )
-        val expected = mapOf("in its darkness" to emptyList(), "with no darkness" to listOf(perception(PLAYER, 18, 21, 17), found(GOBLIN)))
+        val expected = mapOf(
+            "in its darkness" to listOf(Occurrence.Own(DndEvent.SearchedBlind(PLAYER))),
+            "with no darkness" to listOf(perception(PLAYER, 18, 21, 17), found(GOBLIN)),
+        )
 
         // When
         val actual = rows.mapValues { (_, fight) -> fight.searchedBy(PLAYER, 18, 9) }
