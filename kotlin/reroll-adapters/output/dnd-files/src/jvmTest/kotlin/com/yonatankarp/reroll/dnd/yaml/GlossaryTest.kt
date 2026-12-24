@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import java.security.MessageDigest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,6 +15,20 @@ class GlossaryTest {
 
         // When
         val actual = GLOSSARY_TERMS.size to GLOSSARY_TERMS.map { it.id }.toSet().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every condition and kind of damage the rules know has its term`() {
+        // Given
+        val expected = emptyList<String>()
+
+        // When
+        val ids = GLOSSARY_TERMS.map { it.id }.toSet()
+        val actual = (Condition.entries.map { "condition:${it.name.lowercase()}" } + DamageType.entries.map { "damage:${it.name.lowercase()}" })
+            .filter { it !in ids }
 
         // Then
         assertEquals(expected, actual)

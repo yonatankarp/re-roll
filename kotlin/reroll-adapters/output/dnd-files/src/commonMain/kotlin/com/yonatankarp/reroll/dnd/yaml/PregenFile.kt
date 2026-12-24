@@ -66,8 +66,26 @@ private val LEVEL: Reads<PregenEntry.Level> = Keys.map {
     val characterClass = required("classId", Values.contentId)
     val hitPointGain = required("hitPointGain", Values.whole(least = 1))
     val answers = optional("answers", Values.list(ANSWER)).orEmpty()
-    if (characterClass != null && hitPointGain != null) PregenEntry.Level(characterClass, hitPointGain, answers) else null
+    val named = namedByTold(written("answers"))
+    if (toolWords(written("answers")).isNotEmpty()) refuse("answers", Problem.NotContentId)
+    if (characterClass != null && hitPointGain != null) PregenEntry.Level(characterClass, hitPointGain, answers, named) else null
 }
+
+// The ids every pick of [answers] names, played or not, a pick left out for a key not played yet among them: all but
+// the skills, which are words, and a variant, whose values name the feature's variants.
+private fun namedByTold(answers: Yaml?): List<ContentId> =
+    valuesOf(answers) { it !in NAMING_NOTHING }.mapNotNull(ContentId::parse)
+
+// The tools [answers] picks by anything but an id: a tool is named by its id.
+private fun toolWords(answers: Yaml?): List<String> = valuesOf(answers) { it == "tools" }.filter { ContentId.parse(it) == null }
+
+// The values written in the picks of [answers] whose kind is [taken].
+private fun valuesOf(answers: Yaml?, taken: (String?) -> Boolean): List<String> =
+    (answers as? Yaml.Sequence)?.items.orEmpty().mapNotNull { it as? Yaml.Mapping }
+        .filter { taken((it["kind"] as? Yaml.Text)?.text) }
+        .flatMap { pick -> (pick["values"] as? Yaml.Sequence)?.items.orEmpty().mapNotNull { (it as? Yaml.Text)?.text } }
+
+private val NAMING_NOTHING = setOf("skills", "variant")
 
 /**
  * What a build picked at a level, by its `kind`: skills, with expertise or not, spells, feats, weapons to master, and

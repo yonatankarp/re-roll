@@ -58,16 +58,13 @@ class PluginsCheckTest {
     }
 
     @Test
-    fun `a plugin that needs a world plugin is not played yet rather than missing what it needs`() {
+    fun `a plugin that needs a world plugin loads with it and nothing is told`() {
         // Given
         val storage = aStorage {
             manifest("main/rules/keep", requires = listOf("lore" to "^1"))
             world("main/worlds/lore")
         }
-        val expected = listOf(
-            PackFinding.WorldPlugin("lore", "main/worlds/lore"),
-            PackFinding.NeedsWorld(keep, PluginId.of("lore")),
-        )
+        val expected = emptyList<PackFinding>()
 
         // When
         val actual = storage.checked().findings
@@ -77,7 +74,24 @@ class PluginsCheckTest {
     }
 
     @Test
-    fun `a plugin that needs a world plugin is read without it and what is wrong in it told`() {
+    fun `a plugin that needs a world plugin that requires a rules plugin is refused`() {
+        // Given
+        val storage = aStorage {
+            manifest("main/rules/keep", requires = listOf("lore" to "^1"))
+            manifest("main/rules/base")
+            world("main/worlds/lore", requires = listOf("base"))
+        }
+        val expected = listOf(PackFinding.Refused(Issue("lore", null, "a world plugin can require only world plugins, not \"base\"")))
+
+        // When
+        val actual = storage.checked().findings
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a plugin that needs a world plugin is read with it and what is wrong in it told`() {
         // Given
         val storage = aStorage {
             manifest("main/rules/keep", requires = listOf("lore" to "^1"))
@@ -115,7 +129,6 @@ class PluginsCheckTest {
         val storage = aStorage { file("main/worlds/lore/plugin.yaml", "id: lore\nkind: world\nversion: 1.0.0\nsdk: ^1\n") }
         val expected = listOf(
             PackFinding.Scanned(Catalog.Finding.Malformed("lore", "main/worlds/lore/plugin.yaml", Flaw("distribution", Problem.NotOneOf(listOf("shipped", "private"))))),
-            PackFinding.WorldPlugin("lore", "main/worlds/lore"),
         )
 
         // When
@@ -161,8 +174,8 @@ class PluginsCheckTest {
         // Given
         val storage = aStorage {
             manifest("main/rules/keep")
-            file("main/rules/keep/rumours/a.yaml", "- 3\n")
-            file("main/rules/keep/rulings/a.yaml", "- 3\n")
+            file("main/rules/keep/rumours/a.yaml", "- { id: keep:rumour/a }\n")
+            file("main/rules/keep/rulings/a.yaml", "- { id: keep:ruling/a, name: A ruling, source: A book, text: It rules. }\n")
         }
         val expected = listOf(
             PackFinding.UnplayedFolder(keep, "main/rules/keep/rulings"),
@@ -170,7 +183,7 @@ class PluginsCheckTest {
         )
 
         // When
-        val actual = storage.checked(unplayed = setOf("rumours")).findings
+        val actual = storage.checked(unread = mapOf("rumours" to "rumour")).findings
 
         // Then
         assertEquals(expected, actual)
