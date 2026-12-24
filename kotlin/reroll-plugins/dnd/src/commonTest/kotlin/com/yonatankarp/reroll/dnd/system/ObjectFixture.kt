@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -43,7 +44,7 @@ fun aCrate(
 /**
  * A fight between [standing], each on its square, the first one's turn, on [terrain] (open ground unless the test draws
  * some) with [things] on the map, each at the Hit Points it has left, cropped from [picture] when the test fogs it, the
- * party having seen its cells [revealed].
+ * party having seen its cells [revealed], under the [plan] its encounter set.
  */
 fun anArenaWith(
     things: List<Combat.Thing>,
@@ -51,11 +52,12 @@ fun anArenaWith(
     terrain: Terrain = openGround(30, 30),
     picture: Picture? = null,
     revealed: Set<Square> = emptySet(),
+    plan: FightPlan = FightPlan.NONE,
 ): DndState {
     val combat = Combat(
         A_FIGHT, standing.map { it.first.id }, 0, 1,
         placed(terrain.grid.width, terrain.grid.height, *standing.map { (it, at) -> it.id to at }.toTypedArray()),
-        terrain, NO_WAY_OUT, null, 0, emptyMap(), null, emptyList(), picture, objects = things,
+        terrain, NO_WAY_OUT, null, 0, emptyMap(), null, emptyList(), picture, plan, things,
     )
     val seen = if (picture == null || revealed.isEmpty()) emptyMap() else mapOf(picture.id to revealed)
     return DndState(standing.map { it.first }, ARENA_PURSE, combat = combat, revealed = seen)

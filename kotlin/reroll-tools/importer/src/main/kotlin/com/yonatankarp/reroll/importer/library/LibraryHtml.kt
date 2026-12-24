@@ -33,7 +33,8 @@ private fun cellsOf(line: String): List<String> =
 /**
  * A book's page again from its library's [sections], for a book whose saved page is gone: its headings (the first of
  * each section with its anchor, one right above a table marked as the table's title), paragraphs, lists and tables
- * under their bold captions come back; a stat block's or a sidebar's look does not.
+ * under their bold captions, each caption kept as its paragraph too, come back; a stat block's or a sidebar's look does
+ * not.
  */
 fun libraryHtml(title: String, sections: List<LibrarySection>): String {
     val out = mutableListOf("<html><head><title>${escapeHtml(title)}</title></head><body>")
@@ -71,11 +72,9 @@ fun libraryHtml(title: String, sections: List<LibrarySection>): String {
                 caption = ""
                 return@forEachIndexed
             }
+            // A bold line right above a table is its caption, and it stays in the text as the line printed above it.
             val captionLine = boldLine.find(block)
-            if (captionLine != null && nextIsTable) {
-                caption = inline(captionLine.groupValues[1])
-                return@forEachIndexed
-            }
+            if (captionLine != null && nextIsTable) caption = inline(captionLine.groupValues[1])
             out += "<p>${inline(block)}</p>"
         }
         list?.let { out += "</$it>" }
