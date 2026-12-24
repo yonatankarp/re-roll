@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -172,6 +173,21 @@ class LuckyAttackTest {
             }
         }
         val actual = played.events.filter { it == luckSpentBy(PLAYER) } to naturalsOf(played.events)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a reroll with no luck on it rolls one d20 unasked`() {
+        // Given
+        val fight = aLuckyWizardFiring(aLuckyWizard(tests = ON_ATTACKS).copy(heroicInspiration = true))
+        val reroll = DndFrame.Reroll(PLAYER, CAST_FIRE_BOLT, GOBLIN, kept = D20Face.of(15))
+        val expected = null to listOf(3)
+
+        // When
+        val result = ARENA_RULES.runFrame(reroll, fight, ScriptedDice(listOf(3)))
+        val actual = result.asked() to naturalsOf(result.events)
 
         // Then
         assertEquals(expected, actual)

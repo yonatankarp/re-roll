@@ -147,10 +147,6 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
     }
 
     /**
-     * Each Reaction by what it does, a spell named with its slot ("Cast Shield (level 1 slot)") and, striking back, the
-     * creature it strikes ("Cast Hellish Rebuke at Goblin (level 1 slot)"), then letting it pass.
-     */
-    /**
      * A Luck Point's two answers as the rules word them, spending one first: one spent on a foe's attack roll names the
      * foe that rolls with Disadvantage.
      */
@@ -163,6 +159,10 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
         }
     }
 
+    /**
+     * Each Reaction by what it does, a spell named with its slot ("Cast Shield (level 1 slot)") and, striking back, the
+     * creature it strikes ("Cast Hellish Rebuke at Goblin (level 1 slot)"), then letting it pass.
+     */
     fun of(resume: ReactionOffer): Map<Option.Id, String> = worded(resume.offered) { answer ->
         when (answer) {
             is ReactionOffer.Answer.Take -> when (val reaction = answer.reaction) {

@@ -132,6 +132,19 @@ class LuckyAttackedTest {
     }
 
     @Test
+    fun `an ally's attack at the wizard is not asked about`() {
+        // Given
+        val fight = anArena(aLuckyWizard(tests = ON_FOES_ATTACKS) to Square(5, 9), aLuckyCompanion() to Square(5, 5))
+        val expected = listOf(18)
+
+        // When
+        val actual = naturalsOf(ARENA_RULES.runFrame(DndFrame.AttackRoll(ALLY, CAST_FIRE_BOLT, PLAYER), fight, ScriptedDice(listOf(18))).events)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a goblin restrained, so the wizard has advantage on it, is still asked about`() {
         // Given
         val wizard = aLuckyWizard(tests = ON_FOES_ATTACKS).copy(effects = listOf(given(Condition.Restrained, by = GOBLIN)))

@@ -121,6 +121,8 @@ internal fun DndState.luckBefore(frame: DndFrame.AttackRoll, aimed: AttackAimed,
         return attacker.beforeTheRoll(frame, Passive.Lucky.Test.Attack, !EdgeRule.favoured(aimed.roll), rulebook, spends = false)
     }
     val target = aimed.target
+    // shortcut: no imposing on an attack by the bearer's own side or on an Incapacitated bearer (weaker than printed,
+    // which asks neither); ask both once an ally can attack a bearer (charmed, confused) or an Incapacitated one can choose.
     val matters = target.side != attacker.side && !target.isIncapacitated && !EdgeRule.hampered(aimed.roll)
     return target.beforeTheRoll(frame, Passive.Lucky.Test.Attacked, matters, rulebook, spends = worthImposing(aimed, rulebook))
 }
