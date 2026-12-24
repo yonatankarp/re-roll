@@ -374,6 +374,16 @@ sealed interface DndFrame : SystemFrame {
     /** The turn of whoever's turn it is ends, once what its end deals is dealt, and the next one's begins. */
     data object FinishTurn : DndFrame
 
+    /**
+     * The moment right after the turn of whoever's turn it is ended, when the monsters after [after] in the Initiative
+     * order, round to that one, may each take a Legendary Action: [after] is the one whose turn ended as the moment
+     * opens, and then the last that took one.
+     */
+    data class LegendaryMoment(val after: ActorId) : DndFrame
+
+    /** The turn of whoever's turn it is, ended, passes to the next one's. */
+    data object PassTurn : DndFrame
+
     /** Whether the fight is over: one side beaten, or the player's character dead. */
     data object CheckCombatEnd : DndFrame
 

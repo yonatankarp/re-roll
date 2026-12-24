@@ -7,7 +7,9 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.state.PendingCondition
+import com.yonatankarp.reroll.dnd.system.LEGENDARY
 import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.legendaryOptionNamed
 import com.yonatankarp.reroll.dnd.system.armorClass
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.coins
@@ -166,7 +168,12 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
     private fun spent(actor: ActorId, resource: Actor.Resource): String = when (resource) {
         is Actor.Resource.SpellSlot -> "${name(actor)} spends a level ${resource.level} spell slot."
         Actor.Resource.HitDice -> "${name(actor)} spends a Hit Die."
-        is Actor.Resource.Pool -> "${name(actor)} uses ${resource.toString().replace(SEPARATORS, " ")}."
+        is Actor.Resource.Pool -> if (resource == LEGENDARY) {
+            "${name(actor)} takes a Legendary Action."
+        } else {
+            before.actors[actor]?.legendaryOptionNamed(resource, rulebook)?.let { "${name(actor)} uses $it." }
+                ?: "${name(actor)} uses ${resource.toString().replace(SEPARATORS, " ")}."
+        }
     }
 
     /** What an effect leaves the creature: a tactic's or a condition's word, or affected by where it came from. */

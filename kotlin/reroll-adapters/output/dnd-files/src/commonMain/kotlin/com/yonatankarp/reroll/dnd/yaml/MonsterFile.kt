@@ -28,7 +28,7 @@ private val SIZE = Values.oneOf(Words.sizeOf).toldFor(Words.unplayedSizes)
  * Rampage it prints ([rampageOf]) and printed text, what it breathes (`breathes`: air, water or both, air alone unless
  * written), how long it holds its breath (`holdBreath`, in minutes), and whether water harms it (`waterSusceptible`). A shape-changer plays the actions of the first shape it prints,
  * as it starts in that one and keeps it.
- * Its size limits what pushes, shoves and grapples it, a size the rules do not play whole told as well; its other speeds and its challenge rating (`cr`) are kept to be read, and play nothing yet. Its Legendary Resistance plays; its features, shapes, legendary and lair actions, and every passive
+ * Its size limits what pushes, shoves and grapples it, a size the rules do not play whole told as well; its other speeds and its challenge rating (`cr`) are kept to be read, and play nothing yet. Its Legendary Resistance plays, and its Legendary Actions that make a printed attack ([legendaryOf]); its features, shapes, the rest of its legendary actions, its lair actions, and every passive
  * and action the rules do not play are told. An attack plays without its riders on a hit or a miss, each
  * told, as they only add to what it does. An action left out keeps its place, so the actions after it are known by
  * theirs, and a stat block plays the actions it can, with the rest told. One printing actions of which none plays is
@@ -56,7 +56,8 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     val rampage = rampageOf(printed)
     optional("shapes", Values.list(SHAPE, atLeastOne = true))?.let { tellAt("shapes", "shapes") }
     val legendaryResistance = optional("legendaryResistance", LEGENDARY_RESISTANCE)
-    notPlayed("legendary", "lairActions")
+    val legendary = optional("legendary", legendaryOf(printed))
+    notPlayed("lairActions")
     val text = optional("text", Values.text)
     val breathes = optional("breathes", BREATHES)
     val holdBreath = optional("holdBreath", HOLD_BREATH)
@@ -88,6 +89,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             holdBreath = holdBreath,
             waterSusceptible = waterSusceptible,
             legendaryResistance = legendaryResistance,
+            legendary = legendary,
             magicResistance = defences.magicResistance,
             challenge = challenge,
         )

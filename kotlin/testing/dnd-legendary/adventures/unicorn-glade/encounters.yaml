@@ -1,0 +1,3 @@
+- id: glade
+  monsters:
+    - { monster: "srd52:monster/unicorn", count: 1 }

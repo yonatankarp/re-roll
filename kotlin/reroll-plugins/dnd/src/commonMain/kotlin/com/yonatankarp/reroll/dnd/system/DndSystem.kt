@@ -157,6 +157,8 @@ class DndSystem(private val rulebook: Rulebook) :
         DndFrame.EndTurn -> endTurn(state, rulebook, dice)
         is DndFrame.TurnEndDamage -> turnEndDamageDealt(frame, state, rulebook, dice)
         DndFrame.FinishTurn -> finishTurn(state, rulebook, dice)
+        is DndFrame.LegendaryMoment -> state.legendaryMoment(frame, rulebook)
+        DndFrame.PassTurn -> passTurn(state, rulebook, dice)
         DndFrame.CheckCombatEnd -> combatEndChecked(state, rulebook)
         is DndFrame.ChoosingGear -> SystemResult(next = listOf(Next.Ask(gearStep(frame, state, rulebook))))
         is DndFrame.Equip -> changedGear(GearChoice.Change.Equip(frame.item, nameOf(frame.item)), frame.step, state, rulebook)
