@@ -5978,6 +5978,26 @@ outcome, the journal's Now) take `titleSmall`.
   answer is a quiet button, no longer the danger look), `StoryLinesTest` (the drop cap, now ink, is marked in the test's
   own colour to tell its pixels from the lines'), `TextSizeTest` (the heading's first line is measured, since the 48
   title wraps at the largest text). Every golden re-recorded.
+### #391 objects: an attack on a map object in the rolls, and its wound words
+
+From #391's "Map objects (#356)" bullets; no new screen and no port change.
+
+- **Rolls against an object** (dnd-view `roll/Rolls.kt`). `RollReported.Against.Object` is listed as a creature's attack
+  is: the action against the object's name ("Longsword → the supply cart"), the math against its Armor Class ("12 + 5 =
+  17 vs AC 15", with ", natural 1" or ", natural 20" where the die decided it), a hit or a miss, the d20 that counted.
+  The hero's own lands on the roll strip as any roll the hero throws does (`Thrown`). `ObjectDamaged` is a "Damage
+  taken" row under the object's name, with its amount alone (the event keeps no type and no critical) and never a
+  foe's; `ObjectDestroyed` lists no roll, as a creature's fall lists none. The object's name is `Names.objectOf`'s, its
+  map's `name` when it has one.
+- **Wound words for objects** (dnd-view `choice/SmallPrint.kt`). The small print of a smash says how broken the object
+  looks in #356's Q3 words, "unhurt", "hurt" and "badly hurt", not a creature's "wounded" and "bloodied"; at 0 Hit
+  Points it is "destroyed", though a destroyed object is not offered.
+- **Left for later.** The cues for objects (`cue/Cues.kt`) and aiming Smash on the map (`board/Aims.kt` `targetOf`) wait
+  on #356 S3e: `Board.things` is not on the port, so the board draws no object yet.
+- **Pictures.** None: no shipped map has objects, so no recorded view reaches a roll against one, and the roll strip
+  and Rolls tab draw it with the code they draw any roll with.
+- Tests: dnd-view `ObjectRollsTest` (6, one of them the rules playing Hollis Brand's smash at the cart and the view
+  listing what came of it), `ObjectWordsTest` (two more).
 
 ## 7. Ownership and parallel work
 

@@ -78,7 +78,7 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 | org.jetbrains.kotlin:kotlin-stdlib | 2.5.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlinx:atomicfu-jvm | 0.28.0 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm | 1.11.0 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
-| org.jetbrains.kotlinx:kotlinx-datetime-jvm | 0.8.0 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
+| org.jetbrains.kotlinx:kotlinx-datetime-jvm | 0.9.0 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlinx:kotlinx-serialization-core-jvm | 1.13.0 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlinx:kotlinx-serialization-json-jvm | 1.13.0 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.runtime:jbr-api | 1.9.0 | The Apache License, Version 2.0 | https://www.apache.org/licenses/LICENSE-2.0 |

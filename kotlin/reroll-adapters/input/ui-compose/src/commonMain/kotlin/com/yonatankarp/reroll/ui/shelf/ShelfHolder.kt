@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -46,7 +47,7 @@ class ShelfHolder(
     scope: CoroutineScope,
     private val worker: CoroutineContext = Dispatchers.Default,
     private val clock: Clock = Clock.System,
-    private val zone: TimeZone = TimeZone.currentSystemDefault(),
+    private val zone: TimeZone = TimeZoneContext.System.currentTimeZone(),
     private val content: ContentCases? = null,
 ) : ViewModel(scope) {
     private val shown = MutableStateFlow<ShelfScreen>(ShelfScreen.Listing)
