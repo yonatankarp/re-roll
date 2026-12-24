@@ -12,7 +12,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The shipped goblin ambush, as the game is installed with it, draws its monsters' tokens by its own art index: the
-// goblin warrior of the SRD and its own goblin chief, and no other monster of the run.
+// goblin warrior of the SRD and its own goblin chief, and no other monster of the run; and finds its battle maps'
+// pictures in its own folder.
 class LibraryWordsTokensTest {
     private fun wordsOfTheAmbush(): LibraryWords {
         val repository = Path.of(requireNotNull(System.getProperty("reroll.repository")) { "No repository" })
@@ -22,7 +23,7 @@ class LibraryWordsTokensTest {
             is Selection.Refused -> error("Refused: ${selection.findings}")
         }
         return when (content) {
-            is Content.Read -> LibraryWords(content.library, content.tokens)
+            is Content.Read -> LibraryWords(content.library, content.tokens, content.roots.getValue(PluginId.of("goblin-ambush")))
             is Content.Refused -> error("Refused: ${content.issues}")
         }
     }
@@ -40,6 +41,18 @@ class LibraryWordsTokensTest {
 
         // When
         val actual = monsters.map { words.token(requireNotNull(ContentId.parse(it)))?.value }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the ambush's road map, named as its battlemaps name it, is found under the ambush's own folder`() {
+        // Given
+        val expected = "plugins/adventures/goblin-ambush/assets/road-map.webp"
+
+        // When
+        val actual = wordsOfTheAmbush().picture("assets/road-map.webp")?.value
 
         // Then
         assertEquals(expected, actual)

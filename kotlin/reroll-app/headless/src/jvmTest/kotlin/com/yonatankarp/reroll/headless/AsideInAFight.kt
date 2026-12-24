@@ -23,53 +23,43 @@ internal val DECIDING = AsideInAFight(
 /** The tokens' pictures and the kinds of foe, read from the content's art index since #284 S5. */
 internal val TOKENS = AsideInAFight(fighter = setOf("picture", "kind"))
 
-/** What the rules keep to themselves yet: reach, cover and the walks that give Opportunity Attacks (#284 R1). */
-internal val RULES_READS = AsideInAFight(fighter = setOf("reach", "cover"), board = setOf("risky"))
+/** Reach, cover and the walks that give Opportunity Attacks, read from the rules since #284 S6a (R1). */
+internal val RULES_READS = AsideInAFight(fighter = setOf("reach", "cover", "armour"), board = setOf("risky"))
 
-/** The battle map's picture and crop, which the rules do not keep yet (#284 R2). */
+/** The battle map's picture and crop, kept by the rules since #284 R2 and drawn since S6a. */
 internal val MAP = AsideInAFight(board = setOf("map"))
 
-private val AWAITED = RULES_READS + MAP
-
 /**
- * A fight [recorded] and [shown], each without what waits on something named, its shares to four places, and without
- * the Armor Class of a fighter recorded with cover, which counts the cover in and so waits on it with [RULES_READS].
+ * A fight [recorded] and [shown], each with its shares to four places, the recorded one without what is not offered
+ * here, and each without the hero's reach.
  */
-internal fun comparableFights(recorded: Any?, shown: Any?, onSquares: Boolean = false): Pair<Any?, Any?> {
-    val covered = recorded.at("fighters").items().filter { it.at("armour").toString().contains(WITH_COVER) }.map { it.at("id") }.toSet()
-    fun comparable(fight: Any?) = withoutWalksAwaited(without(withoutArmourOf(fight, covered), AWAITED), onSquares)
-    return comparable(offeredOnly(sharesRounded(recorded))) to comparable(shown)
-}
+internal fun comparableFights(recorded: Any?, shown: Any?): Pair<Any?, Any?> =
+    withoutHerosReach(withSpends(offeredOnly(sharesRounded(recorded)))) to withoutHerosReach(shown)
 
-/**
- * Only what [aside] names of a fight [recorded] and [shown], its shares to four places, each fighter by its id, and
- * without what of walking waits on the rules, as [withoutWalksAwaited] leaves out with [onSquares].
- */
-internal fun onlyAside(recorded: Any?, shown: Any?, aside: AsideInAFight, onSquares: Boolean = false): Pair<Any?, Any?> =
-    withoutWalksAwaited(only(offeredOnly(sharesRounded(recorded)), aside), onSquares) to withoutWalksAwaited(only(shown, aside), onSquares)
-
-/**
- * [fight] without what of walking and aiming waits on the rules showing it (#284 R1): the movement its turn has left,
- * the share of it a walk spends, the squares an area lands on, and, unless the decision asked is answered [onSquares]
- * (Move asking where to, an area aimed), every square that answers it, as the turn's own squares to walk to are the
- * rules' too.
- */
-private fun withoutWalksAwaited(fight: Any?, onSquares: Boolean): Any? = when (fight) {
-    is Map<*, *> -> fight.mapValues { (key, value) ->
-        when {
-            key == "turn" && value is Map<*, *> -> value.filterKeys { it != "movement" }
-            key == "board" && value is Map<*, *> -> value.mapValues { (part, spots) ->
-                when {
-                    part != "spots" -> spots
-                    !onSquares -> emptyList<Any?>()
-                    else -> spots.items().map { (it as Map<*, *>).filterKeys { field -> field !in WALKS_AWAITED } }
-                }
-            }
-            else -> value
-        }
+/** [fight] as recorded, a square aimed at recorded with no share of movement it spends holding none, as it spends none. */
+private fun withSpends(fight: Any?): Any? = when (fight) {
+    is Map<*, *> -> fight.mapValues { (key, board) ->
+        if (key != "board" || board !is Map<*, *>) board
+        else board.mapValues { (part, spots) -> if (part == "spots") spots.items().map { mapOf("spends" to null) + (it as Map<*, *>) } else spots }
     }
     else -> fight
 }
+
+/**
+ * [fight] with no reach for the hero, which differs from the old game's on purpose: the old game read a melee weapon
+ * that can be thrown, as Corin Vale's dagger, by its range thrown, so it gave Corin no melee reach; the rules here reach
+ * 5 feet with it, as the dagger strikes in melee.
+ */
+private fun withoutHerosReach(fight: Any?): Any? = relabelled(fight, "fighters") { fighter ->
+    if (fighter.at("id") == HERO) replaced(fighter, "reach", null) else fighter
+}
+
+/** The hero, Corin Vale. */
+private const val HERO = "player"
+
+/** Only what [aside] names of a fight [recorded] and [shown] as [comparableFights] compares them, each fighter by its id. */
+internal fun onlyAside(recorded: Any?, shown: Any?, aside: AsideInAFight): Pair<Any?, Any?> =
+    comparableFights(recorded, shown).let { (expected, actual) -> only(expected, aside) to only(actual, aside) }
 
 /** [fight] as recorded, without the options aimed at its fighters that the rules here do not offer ([UNOFFERED]). */
 private fun offeredOnly(fight: Any?): Any? = relabelled(fight, "fighters") { fighter ->
@@ -81,9 +71,6 @@ private fun offeredOnly(fight: Any?): Any? = relabelled(fight, "fighters") { fig
  * (D32), and Help with an ally's check, offered only once it names the skill helped with (#308 R9c).
  */
 private val UNOFFERED = setOf("spell:srd52:spell/light|player", "tactic:help|companion-3")
-
-/** What of a square that answers the decision asked waits on the rules (#284 R1). */
-private val WALKS_AWAITED = setOf("spends", "area")
 
 /** [fight] with [keys] left out of each of its fighters. */
 internal fun withoutFighters(fight: Any?, keys: Set<String>): Any? = without(fight, AsideInAFight(fighter = keys))
@@ -110,14 +97,6 @@ private fun entries(map: Any?, keys: Set<String>, keep: (Any?, Set<String>) -> B
     is Map<*, *> -> map.filterKeys { it in PARTS || it == "fog" || keep(it, keys) }
     else -> null
 }
-
-/** [fight] with no Armor Class for the fighters [ids] names. */
-private fun withoutArmourOf(fight: Any?, ids: Set<Any?>): Any? = relabelled(fight, "fighters") { fighter ->
-    if (fighter.at("id") in ids) replaced(fighter, "armour", null) else fighter
-}
-
-/** How the old game told an Armor Class that counts a fighter's cover. */
-private const val WITH_COVER = ", with "
 
 /** What holds a fight's parts, kept whatever is left out of them. */
 private val PARTS = setOf("fighters", "board")

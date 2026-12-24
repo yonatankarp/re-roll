@@ -24,29 +24,31 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
  * What is left of a turn while its creature is asked what to do with it, walks or picks targets or aims an area: its
- * action, Bonus Action and Reaction, each spent or not; none while it is asked anything else, such as a reaction.
+ * action, Bonus Action and Reaction, each spent or not, and the feet it has left of the turn's whole movement, as
+ * [Walking] reads them, none where the turn has no movement; none while it is asked anything else, such as a reaction.
  */
 internal object TurnHead {
-    // shortcut: no movement left, as the turn's whole speed with its dashes is the rules' own; read it once the rules
-    // show it (#284 R1).
-    fun of(resume: DndResume, state: DndState): Combat.Turn? = when (resume) {
-        is TurnOf -> of(resume.actor, state)
-        is MoveTo -> of(resume.actor, state)
-        is PickTargets -> of(resume.actor, state)
-        is AimArea -> of(resume.actor, state)
+    fun of(resume: DndResume, state: DndState, walking: Walking): Combat.Turn? = when (resume) {
+        is TurnOf -> of(resume.actor, state, walking)
+        is MoveTo -> of(resume.actor, state, walking)
+        is PickTargets -> of(resume.actor, state, walking)
+        is AimArea -> of(resume.actor, state, walking)
         is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget,
         is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice, is ShortRestChoice,
         -> null
     }
 
-    private fun of(actor: ActorId, state: DndState): Combat.Turn? = state.actors[actor]?.budget?.let { budget ->
+    private fun of(actor: ActorId, state: DndState, walking: Walking): Combat.Turn? = state.actors[actor]?.let { mover ->
+        val budget = mover.budget
+        val left = walking.left(state, mover)
+        val whole = walking.whole(state, mover)
         Combat.Turn(
             listOf(
                 Combat.Turn.Mark("Action", !budget.action),
                 Combat.Turn.Mark("Bonus action", !budget.bonusAction),
                 Combat.Turn.Mark("Reaction", !budget.reaction),
             ),
-            movement = null,
+            movement = share(left, whole)?.let { Combat.Turn.Movement(it, "$left of $whole ft left") },
         )
     }
 }
