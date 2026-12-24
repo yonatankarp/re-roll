@@ -14993,6 +14993,34 @@ Tinderbox, Oil and the oil-burners by srd52 id.
   only). Tests: `LightFuelTest` (+1, sales), `DamagedLightSaveTest` (one widened, 6 and 7 hours). Validator mutation
   pass: 18 planted defects and a control (the control survived), 18 of 18 killed.
 
+## #396 L5 Torches and candles burn their hour, and are used up
+
+The owner's decision on #396 (coordinator, 2026-12-24; shape approved on #396): a torch or a candle burns its printed
+hour (SRD 5.2.1 equipment: Torch, Candle) like the lamp burns Oil, and is used up as it burns out.
+
+- **Reader.** `sheds.hours` is required on every light. With a `fuel` it is a flask's hours, as #419 has it; without
+  one it is the hours the light burns itself for (`Item.burnsFor`), and is no longer told. A light has a `fuel` or
+  burns itself, never both or neither (`Item`'s init). srd52's torch and candle already write `hours: 1`; no YAML
+  changes, and no book data writes `sheds`.
+- **Play.** Lighting a torch or candle pours no flask: its `Modifier.Lit.fuelLeft` is its own hours
+  (`Item.burnHours`). It then outlasts the fight and burns down by the hours that pass, as #419's lamp does. As the
+  hours that pass burn it out (a scene gone on to, `DndSystem.sceneEntered`; a rest, `restFinished`), the item it
+  burns is used up (`itemUsed`, from `burnedOut`) in the same step that its light ends, so #422's check never sees a
+  light with no item. Put out (the Utilize action) or quenched as a fight underwater starts, it is used up too.
+  Lighting another takes another torch; the Tinderbox, the Bonus Action and selling are #419's. #419's `shortcut:`
+  that a torch goes out with the fight and is lit again (stronger than printed) is gone.
+- **Shortcut.** A light keeps no burn time while it is out, so a torch or candle put out is used up whatever it had
+  left (weaker), as a lamp loses its oil; upgrade when burn time is kept in minutes.
+- **Save** (approved). No new key: `lit.fuelLeft` is also a torch's or a candle's hours left. The load refuses a held
+  light with no `fuelLeft`, or more than the carried item burns once lit (a flask's hours or its own), and `0` as
+  before. `every-dnd-kind.json`: the candle the player holds burning gains `"fuelLeft": 1` (additions only);
+  `every-dnd-kind-as-first-saved.json` is unchanged.
+- **View.** Lighting a torch or candle: "It burns in your hand, shedding its light round you, for 1 hour or until you
+  put it out, and then it's used up." in place of "…until you put it out or the fight ends."; putting one out adds
+  "Your <item> is used up." A burnt-out torch shows in the log as "<hero> uses Torch." (the `itemUsed` line). No
+  shipped adventure gives a hero a torch or candle with a Tinderbox in the dark, so no shipped moment reaches these
+  words; they are pinned by `TacticSmallPrintTest`.
+
 ## #362 S2: Legendary Actions that make a printed attack
 
 The design is the #362 comment's S2 section with sections 6 to 8, the review of 2026-12-23 and the owner's decision
