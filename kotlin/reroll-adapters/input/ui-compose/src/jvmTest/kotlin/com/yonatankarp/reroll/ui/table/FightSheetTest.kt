@@ -5,7 +5,9 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import com.yonatankarp.reroll.ui.board.BOARD
 import com.yonatankarp.reroll.ui.board.fitted
@@ -19,6 +21,7 @@ import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theSquareByThePines
 import com.yonatankarp.reroll.ui.frame.WidthClass
+import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -170,9 +173,25 @@ class FightSheetTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `on a phone with nothing told what is asked stands a near space under the turn's marks, as it did before lines were told there`() = onAPhone {
+        // Given
+        setContent { aPlay(theWalkedTurn, WidthClass.Phone) }
+        val expected = with(onRoot().fetchSemanticsNode().layoutInfo.density) { Sizes.near.toPx() }
+
+        // When
+        val marks = onNodeWithContentDescription(REACTION).fetchSemanticsNode().boundsInRoot
+        val asked = onNodeWithText(requireNotNull(theWalkedTurn.prompt)).fetchSemanticsNode().boundsInRoot
+        val actual = asked.top - marks.bottom
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
         const val END_YOUR_TURN = "End your turn"
         const val CORIN_VALES_TURN = "Corin Vale's turn"
         const val TWENTY_FEET_LEFT = "20 of 30 ft left"
+        const val REACTION = "Reaction"
     }
 }
