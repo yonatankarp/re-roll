@@ -97,6 +97,17 @@ val THE_SHORT_REST_TAKEN = Card.of(
     ),
 )
 
+/** The party at the camp after a short rest that found Tobin at 0 Hit Points, who gained nothing from it, after the rest. */
+val THE_SHORT_REST_WITH_ONE_DOWN = Card.of(
+    "Short rest", Card.Icon.ShortRest, "1 hour",
+    listOf(
+        aMember("Corin Vale", "14 of 14 HP", 5, "1 Hit Die spent (d6), 1 of 2 left"),
+        aMember("Bram", "19 of 19 HP", 6, "1 Hit Die spent (d8), 1 of 2 left · Channel Divinity back, 2 of 2 uses"),
+        aMember("Oren", "20 of 20 HP", null, "2 of 2 Hit Dice left (d10)"),
+        aMember("Tobin", "0 of 20 HP", null, "Gained nothing from the rest at 0 HP"),
+    ),
+)
+
 /** The party at the camp once it has slept the night through, what the night healed and what came back. */
 val THE_LONG_REST_TAKEN = Card.of(
     "Long rest", Card.Icon.LongRest, "8 hours",
@@ -128,3 +139,33 @@ val THE_PLAYER_LEVELLED = Card.of(
 
 /** A walk standing at the camp as recorded, with [moment] above its choices. */
 fun aWalkAtTheCampAfter(moment: Card): Walk = aWalkAtTheCamp().copy(card = moment)
+
+/**
+ * The party gone up to level 2 while the player, Corin Vale, makes their level's [nth] pick, choosing [what]: the
+ * companions done. Only the first pick is a fanfare, the one that comes with the level.
+ */
+fun theLevelBeingPicked(what: String = "a skill", nth: Int = 0): Card = Card.of(
+    "Level up!", null, null,
+    listOf(
+        Card.Member("Corin Vale", "Corin Vale reaches level 2", null, null, "Wizard · choosing $what", Icon.PointedHat, Card.Member.Step.Choosing),
+        Card.Member("Tobin", "Tobin reaches level 2", null, null, "Paladin · 20 Hit Points · Fighting Style, Paladin\u2019s Smite, Defense, Detect Magic", Icon.Helm, Card.Member.Step.Done),
+        Card.Member("Bram", "Bram reaches level 2", null, null, "Cleric · 17 Hit Points · Channel Divinity, Detect Magic, 3 level 1 spell slots", Icon.Sun, Card.Member.Step.Done),
+        Card.Member("Oren", "Oren reaches level 2", null, null, "Ranger · 20 Hit Points · Deft Explorer, Fighting Style, Archery, Goodberry", Icon.Bow, Card.Member.Step.Done),
+    ),
+    fanfare = nth == 0,
+)
+
+/** A walk at the level's recorded pick, as [recorded], with [card] beside it. */
+fun aWalkAtTheLevelPicked(card: Card = theLevelBeingPicked(), recorded: String = "level-up-skill"): Walk = aWalkAtTheLevel(recorded).copy(card = card)
+
+/** A walk at the camp after [THE_SHORT_REST_WITH_ONE_DOWN], its party showing Tobin at 0 Hit Points as the card does. */
+fun aWalkAtTheCampWithTobinDown(): Walk = aWalkAtTheCampAfter(THE_SHORT_REST_WITH_ONE_DOWN).let { walk ->
+    walk.copy(party = walk.party.map { if (it.title == "Tobin") it.down() else it })
+}
+
+/** This sheet with its first figure, its Hit Points, at 0 of its maximum. */
+private fun Sheet.down(): Sheet {
+    val hp = summary.first()
+    val down = listOf(hp.copy(value = "0/${hp.value.substringAfter('/')}")) + summary.drop(1)
+    return Sheet(actor, title, subtitle, down, tags, sections, nextFight)
+}

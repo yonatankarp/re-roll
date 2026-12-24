@@ -9,7 +9,7 @@ import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.character.characterClass
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
-import com.yonatankarp.reroll.dnd.spellcasting.LIGHT
+import com.yonatankarp.reroll.dnd.spellcasting.THAUMATURGY
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_HAND
 import com.yonatankarp.reroll.dnd.system.DndSystem
 import com.yonatankarp.reroll.dnd.system.aNewRun
@@ -24,12 +24,12 @@ import kotlin.test.assertEquals
 
 // A class whose first cantrip may be one the rules cast or one learned for the story only, on the hero's sheet.
 
-/** A caster whose one cantrip at its first level is Fire Bolt, or Mage Hand or Light for the story only. */
+/** A caster whose one cantrip at its first level is Fire Bolt, or Thaumaturgy or Mage Hand for the story only. */
 private val STORYTELLER = characterClass(
     "test:class/storyteller",
     spellcasting = Ability.Intelligence,
     choices = mapOf(Level.of(1) to listOf(CharacterClass.Choice.Cantrips(1))),
-    spellList = listOf(FIRE_BOLT, MAGE_HAND, LIGHT),
+    spellList = listOf(FIRE_BOLT, MAGE_HAND, THAUMATURGY),
 )
 
 class StoryPicksFoldedTest {
@@ -47,7 +47,7 @@ class StoryPicksFoldedTest {
             Triple("test:class/storyteller: a cantrip", false, listOf("pick:cantrips=srd52:spell/fire-bolt")),
             Triple(
                 "More, for the story only", true,
-                listOf("pick:cantrips=srd52:spell/light", "pick:cantrips=srd52:spell/mage-hand"),
+                listOf("pick:cantrips=srd52:spell/thaumaturgy", "pick:cantrips=srd52:spell/mage-hand"),
             ),
         )
 

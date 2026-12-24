@@ -19,20 +19,26 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // What an encounter said of how its fight goes on is kept in the fight and in the event that began it, and read back
-// as it was; a plan naming anyone the fight cannot hold is refused.
+// as it was, one arriving at an Initiative count with those it comes in ahead of; a plan naming anyone the fight
+// cannot hold is refused.
 
 private const val THE_STATE = "save.log.0.events.0.state.system"
 
 private val THE_CHIEF = ActorId("rearguard:chief-1")
 private val THE_SECOND_GOBLIN = ActorId("rearguard:goblin-warrior-2")
+private val THE_THIRD_GOBLIN = ActorId("rearguard:goblin-warrior-3")
+
+/** The third goblin kept for count 10 of round 3, ahead of the rogue, who rolled below it. */
+private val AT_THE_COUNT = FightPlan.Arrival(Arrives.Count(3, 10), THE_THIRD_GOBLIN, Monster.Id(GOBLIN_WARRIOR), Square(11, 7), setOf(THE_ROGUE))
 
 /**
  * The chief arriving in round 2 on a square kept for it, a second goblin with no room left for it once a goblin warrior
- * is Bloodied.
+ * is Bloodied, and a third at an Initiative count.
  */
 private val ARRIVALS = listOf(
     FightPlan.Arrival(Arrives.Round(2), THE_CHIEF, Monster.Id(GOBLIN_CHIEF), Square(10, 7)),
     FightPlan.Arrival(Arrives.Bloodied(GOBLIN_WARRIOR), THE_SECOND_GOBLIN, Monster.Id(GOBLIN_WARRIOR), null),
+    AT_THE_COUNT,
 )
 
 /**
@@ -168,6 +174,64 @@ class FightPlanSavedTest {
 
         // When
         val actual = damaged.map { dndJsonSaves.read(it)::class } to (inRoundTwo in written)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight saved mid-round before an initiative count comes up reads back with its monster still kept for it`() {
+        // Given
+        val save = aSaveHolding(state = theFightUnder(FightPlan(listOf(AT_THE_COUNT), emptyMap(), emptyList())))
+        val expected = SaveFormat.Read.Saved(save)
+
+        // When
+        val actual = dndJsonSaves.read(dndJsonSaves.write(save))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `monsters come in ahead of someone in the order read back as they were`() {
+        // Given
+        val arrived = DndEvent.MonstersArrived(listOf(THE_GOBLIN_WARRIOR), mapOf(THE_GOBLIN to Square(4, 1)), THE_ROGUE)
+        val save = aSaveHolding(events = listOf(arrived))
+        val expected = SaveFormat.Read.Saved(save)
+
+        // When
+        val actual = dndJsonSaves.read(dndJsonSaves.write(save))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `arrivals in a round, once bloodied and last in the order write nothing of a count`() {
+        // Given
+        val arrived = DndEvent.MonstersArrived(listOf(THE_GOBLIN_WARRIOR), mapOf(THE_GOBLIN to Square(4, 1)))
+        val save = aSaveHolding(state = theFightUnder(FightPlan(ARRIVALS - AT_THE_COUNT, emptyMap(), emptyList())), events = listOf(arrived))
+        val expected = listOf(false, false, false)
+
+        // When
+        val written = dndJsonSaves.write(save).text
+        val actual = listOf("\"behind\"", "\"aheadOf\"", "\"count\"").map { it in written }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an arrival at a count with no count, or in round 1, is malformed`() {
+        // Given
+        val written = dndJsonSaves.write(aSaveHolding(state = theFightUnder(EVERY_KIND_OF_PLAN))).text
+        val atTheCount = """{"is":"count","round":3,"count":10}"""
+        val damaged = listOf("""{"is":"count","round":3}""", """{"is":"count","round":1,"count":10}""")
+            .map { SavedText(written.replace(atTheCount, it)) }
+        val expected = List(2) { SaveFormat.Read.Unreadable::class } to true
+
+        // When
+        val actual = damaged.map { dndJsonSaves.read(it)::class } to (atTheCount in written)
 
         // Then
         assertEquals(expected, actual)

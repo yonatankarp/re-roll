@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.Break
@@ -35,7 +36,10 @@ internal fun Fields.grid(): GridSize = GridSize(whole("width"), whole("height"))
 // shortcut: a saved grid holds at most the largest battlemap's squares (60 by 60), so a damaged save can't hold one too
 // large to reckon sight and cover over; a fight set out with no map is at most 14 squares across and reaches that only
 // past about 1,500 monsters. Raise it when a map or an encounter is larger.
-private const val MOST_SQUARES = 60 * 60
+/** The squares along a side of the largest battlemap. */
+internal const val LARGEST_MAP_SIDE = 60
+
+private const val MOST_SQUARES = LARGEST_MAP_SIDE * LARGEST_MAP_SIDE
 
 internal val Placement.stored: Stored.Record
     get() = fieldsOf(
@@ -61,6 +65,9 @@ internal val Terrain.stored: Stored.Record
         "dark" to squares(dark),
         // Written only under the sky in daylight, so a save of ground fought on otherwise reads as it always did.
         "sunlight" to true.stored.takeIf { sunlit },
+        // Written only where the map has water, so a save of dry ground reads as it always did.
+        "shallow" to squares(shallow).takeIf { shallow.isNotEmpty() },
+        "deep" to squares(deep).takeIf { deep.isNotEmpty() },
     )
 
 internal fun Fields.terrain(): Terrain = Terrain(
@@ -72,6 +79,8 @@ internal fun Fields.terrain(): Terrain = Terrain(
     squares("dim").toSet(),
     squares("dark").toSet(),
     truthOrNull("sunlight") ?: false,
+    listOrNull("shallow", Item.record { it.square() }).orEmpty().toSet(),
+    listOrNull("deep", Item.record { it.square() }).orEmpty().toSet(),
 )
 
 /** An object on a fight's map as it began the fight: what it is, with no Hit Points lost. */
@@ -91,6 +100,27 @@ private fun MapObject.storedWith(hp: Int?): Stored.Record = fieldsOf(
     "vulnerable" to texts(vulnerable.map { it.name }),
     "threshold" to threshold?.stored,
     "fills" to fills.stored,
+    "burst" to burst?.stored,
+    "name" to name?.stored,
+)
+
+private val MapObject.Burst.stored: Stored.Record
+    get() = fieldsOf(
+        "radius" to radius.stored,
+        "save" to save.name.stored,
+        "dc" to dc.value.stored,
+        "damage" to damage.stored,
+        "type" to type.name.stored,
+        "half" to half.stored,
+    )
+
+private fun Fields.burst(): MapObject.Burst = MapObject.Burst(
+    whole("radius"),
+    value("save", ::ability),
+    dc("dc"),
+    value("damage", DiceExpression::parse),
+    value("type") { named(DamageType.entries, it) },
+    truth("half"),
 )
 
 internal fun Fields.mapObject(): MapObject = MapObject(
@@ -103,6 +133,8 @@ internal fun Fields.mapObject(): MapObject = MapObject(
     damageTypes("vulnerable"),
     wholeOrNull("threshold"),
     truth("fills"),
+    recordOrNull("burst") { it.burst() },
+    valueOrNull("name") { it.takeIf(String::isNotBlank) },
 )
 
 internal fun Fields.thing(): Combat.Thing = Combat.Thing(mapObject(), whole("hp"))
@@ -162,6 +194,8 @@ internal val FightPlan.stored: Stored.Record?
                 fieldsOf(
                     "arrives" to it.arrives.stored, "actor" to it.actor.value.stored, "monster" to it.monster.toString().stored,
                     "at" to it.at?.stored,
+                    // Written only for one arriving at a count, so a save of other arrivals reads as it always did.
+                    "behind" to texts(it.behind.map { actor -> actor.value }).takeIf { _ -> it.behind.isNotEmpty() },
                 )
             },
             "breaks" to objects(breaks.entries) { (actor, breaks) ->
@@ -174,7 +208,10 @@ internal val FightPlan.stored: Stored.Record?
 /** A fight's plan, each monster still to arrive by its stat block, read by [monster]. */
 internal fun Fields.plan(monster: (String) -> Monster.Id?): FightPlan = FightPlan(
     list("arrivals", Item.record {
-        FightPlan.Arrival(it.record("arrives") { a -> a.oneOf(ARRIVES) }, it.value("actor", ::storedActorId), it.value("monster", monster), it.recordOrNull("at") { at -> at.square() })
+        FightPlan.Arrival(
+            it.record("arrives") { a -> a.oneOf(ARRIVES) }, it.value("actor", ::storedActorId), it.value("monster", monster),
+            it.recordOrNull("at") { at -> at.square() }, it.listOrNull("behind", Item.value(::storedActorId)).orEmpty().toSet(),
+        )
     }),
     list("breaks", Item.record {
         it.value("actor", ::storedActorId) to FightPlan.Breaks(it.recordOrNull("flees") { b -> b.oneOf(BREAKS) }, it.recordOrNull("surrenders") { b -> b.oneOf(BREAKS) })
@@ -182,15 +219,18 @@ internal fun Fields.plan(monster: (String) -> Monster.Id?): FightPlan = FightPla
     list("endings", Item.record { FightPlan.Ending(it.list("actors", Item.value(::storedActorId)), it.whole("falls")) }),
 )
 
-// An arrival in a round writes the round; one once a creature is Bloodied, that creature's monster.
+// An arrival in a round writes the round, at a count in one the round and the count too; one once a creature is
+// Bloodied, that creature's monster.
 private val Arrives.stored: Stored.Record
     get() = when (this) {
         is Arrives.Round -> tagged("round", "round" to round.stored)
+        is Arrives.Count -> tagged("count", "round" to round.stored, "count" to count.stored)
         is Arrives.Bloodied -> tagged("bloodied", "monster" to monster.toString().stored)
     }
 
 private val ARRIVES: Map<String, (Fields) -> Arrives> = mapOf(
     "round" to { fields -> Arrives.Round(fields.whole("round")) },
+    "count" to { fields -> Arrives.Count(fields.whole("round"), fields.whole("count")) },
     "bloodied" to { fields -> Arrives.Bloodied(fields.value("monster", ContentId::parse)) },
 )
 
@@ -202,6 +242,7 @@ private val Break.stored: Stored.Record
             is Break.Bloodied -> tagged("bloodied", group)
             is Break.AtHp -> tagged("hp", "hp" to hp.stored, group)
             is Break.Falls -> tagged("falls", "monsters" to texts(monsters), "count" to count.stored, group)
+            is Break.Destroyed -> tagged("destroyed", "objects" to texts(objects.map { it.value }), "count" to count.stored, group)
         }
     }
 
@@ -211,4 +252,8 @@ private val BREAKS: Map<String, (Fields) -> Break> = mapOf(
     "bloodied" to { fields -> Break.Bloodied(fields.group) },
     "hp" to { fields -> Break.AtHp(fields.whole("hp"), fields.group) },
     "falls" to { fields -> Break.Falls(fields.list("monsters", Item.value(ContentId::parse)), fields.whole("count"), fields.group) },
+    "destroyed" to { fields ->
+        val objects = fields.list("objects", Item.value { it.takeIf(String::isNotBlank)?.let(MapObject::Id) })
+        Break.Destroyed(objects, fields.whole("count"), fields.group)
+    },
 )

@@ -16,11 +16,10 @@ import com.yonatankarp.reroll.yaml.system.Values
  * a worse condition on a second failure, or as Hideous Laughter's saved against again with Advantage when damage hurts,
  * and Prone it cannot end by standing ([Afflicted.cantStand]); or, as Entangle's, broken free of with the creature's own
  * check of a skill and its ability ([Afflicted.breaksFree]). A creature immune to the condition it is given
- * [Afflicted.immuneWith] is not given it either: written `immuneWith: <condition>`, that alone, or `endsWith:
- * <condition>`, a condition that lasts only while the target has that one from the same save, which a creature immune
- * to that one never has. That one ends with it already, as both come from one source; a cure that ends only the one
- * (#361 slice 3) does not end this one yet. Any other way a condition is given, lasts or ends is told and does not
- * play.
+ * [Afflicted.immuneWith] is not given it either: written `immuneWith: <condition>`. One written `endsWith: <condition>`
+ * ([Afflicted.endsWith]) lasts only while the target has that one from the same save, so a creature immune to that one
+ * never has it, and a cure that ends that one ends it too. Any other way a condition is given, lasts or ends is told
+ * and does not play.
  */
 internal class Afflicted(
     val condition: Condition,
@@ -31,6 +30,7 @@ internal class Afflicted(
     val cantStand: Boolean,
     val breaksFree: Skill?,
     val immuneWith: Condition?,
+    val endsWith: Condition?,
 ) : Failure
 
 internal fun Keys.afflicted(): Afflicted? {
@@ -44,7 +44,7 @@ internal fun Keys.afflicted(): Afflicted? {
     val worse = optional("secondFailure", WORSE)
     val breaksFree = optional("escape", ESCAPE)
     val endsWith = optional("endsWith", Values.oneOf(Words.conditions))
-    val immuneWith = endsWith ?: optional("immuneWith", Values.oneOf(Words.conditions))
+    val immuneWith = optional("immuneWith", Values.oneOf(Words.conditions))
     val other = tells {
         notPlayed(
             "endSave", "hpAtMost", "hpAbove", "option", "flee", "actionSave", "failExhaustion", "clings", "web",
@@ -65,7 +65,7 @@ internal fun Keys.afflicted(): Afflicted? {
         (!cantStand || condition == Condition.Prone) ||
         heldTillFree && breaksFree != null
     return if (condition != null && held != null && fits && !other) {
-        Afflicted(condition, worse, endsOnDamage, shaken, savesOnDamage, cantStand, breaksFree, immuneWith)
+        Afflicted(condition, worse, endsOnDamage, shaken, savesOnDamage, cantStand, breaksFree, immuneWith, endsWith)
     } else {
         null
     }
@@ -87,8 +87,9 @@ private val ESCAPE: Reads<Skill> = Keys.map {
 /**
  * The conditions a failed save gives, [pieces] read one by one, as one affliction: each held and ended the same way
  * and, with more than one, with no worse condition. Prone the creature cannot end by standing plays only beside
- * Incapacitated from the same save, which ends with it and keeps it from standing anyway. The creatures [spared] the
- * save succeed on it without a roll. Anything else is told.
+ * Incapacitated from the same save, which ends with it and keeps it from standing anyway. A condition that ends with
+ * another plays only where the same save gives that other. The creatures [spared] the save succeed on it without a
+ * roll. Anything else is told.
  */
 internal fun Keys.afflictionOf(pieces: List<Afflicted>, spared: List<Spared> = emptyList()): Afflicts? {
     val first = pieces.firstOrNull() ?: return null
@@ -100,11 +101,14 @@ internal fun Keys.afflictionOf(pieces: List<Afflicted>, spared: List<Spared> = e
     val distinct = conditions.distinct() == conditions
     val standing = pieces.none { it.cantStand } || Condition.Incapacitated in conditions
     val worseAlone = first.worse == null || pieces.size == 1
-    if (!alike || !distinct || !standing || !worseAlone) return tellAt("onFail", "onFail")
+    val tiedWithin = pieces.all { piece -> piece.endsWith.let { it == null || it != piece.condition && it in conditions } }
+    if (!alike || !distinct || !standing || !worseAlone || !tiedWithin) return tellAt("onFail", "onFail")
     val immuneWith = pieces.mapNotNull { piece -> piece.immuneWith?.let { piece.condition to it } }.toMap()
+    val endsWith = pieces.mapNotNull { piece -> piece.endsWith?.let { piece.condition to it } }.toMap()
     return Afflicts(
         conditions, first.worse, first.endsOnDamage, first.shaken, first.savesOnDamage, first.breaksFree, immuneWith,
         spared.flatMap { it.types }.toSet(), spared.flatMap { it.peoples }.toSet(), spared.any { it.exhaustionImmune },
+        endsWith,
     )
 }
 

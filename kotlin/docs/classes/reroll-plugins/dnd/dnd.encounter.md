@@ -13,6 +13,11 @@ classDiagram
         <<data>>
         +monster: ContentId
     }
+    class `Arrives.Count` {
+        <<data>>
+        +count: Int
+        +round: Int
+    }
     class `Arrives.Round` {
         <<data>>
         +round: Int
@@ -30,6 +35,11 @@ classDiagram
         <<data>>
         +group: Boolean
     }
+    class `Break.Destroyed` {
+        +count: Int
+        +group: Boolean
+        +objects: List#lt;MapObject.Id#gt;
+    }
     class `Break.Falls` {
         +count: Int
         +group: Boolean
@@ -40,9 +50,10 @@ classDiagram
         +fielded: List#lt;DndEncounter.Fielded#gt;
         +id: Encounter.Id
         +loot: DndEncounter.Loot?
-        +of(id: Encounter.Id, fielded: List#lt;DndEncounter.Fielded#gt;, battlemap: Battlemap?, loot: DndEncounter.Loot?, sunlight: Boolean)$ DndEncounter.Result
+        +of(id: Encounter.Id, fielded: List#lt;DndEncounter.Fielded#gt;, battlemap: Battlemap?, loot: DndEncounter.Loot?, sunlight: Boolean, underwater: Boolean)$ DndEncounter.Result
         +references: List#lt;ContentId#gt;
         +sunlight: Boolean
+        +underwater: Boolean
     }
     class `DndEncounter.Fielded` {
         <<data>>
@@ -55,6 +66,10 @@ classDiagram
     }
     class `DndEncounter.Finding` {
         <<sealed interface>>
+    }
+    class `DndEncounter.Finding.DestroyedBeyondMap` {
+        <<data>>
+        +thing: MapObject.Id
     }
     class `DndEncounter.Finding.FallsBeyondFielded` {
         <<data>>
@@ -90,10 +105,13 @@ classDiagram
         +findings: List#lt;DndEncounter.Finding#gt;
     }
     `Arrives` <|.. `Arrives.Bloodied`
+    `Arrives` <|.. `Arrives.Count`
     `Arrives` <|.. `Arrives.Round`
     `Break` <|.. `Break.AtHp`
     `Break` <|.. `Break.Bloodied`
+    `Break` <|.. `Break.Destroyed`
     `Break` <|.. `Break.Falls`
+    `DndEncounter.Finding` <|.. `DndEncounter.Finding.DestroyedBeyondMap`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.FallsBeyondFielded`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.NameFieldedTwice`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.NoMonsters`

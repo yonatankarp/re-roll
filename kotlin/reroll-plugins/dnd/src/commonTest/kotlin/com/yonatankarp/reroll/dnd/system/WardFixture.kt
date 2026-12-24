@@ -27,9 +27,10 @@ val SHIELDED: ActiveEffect.Source = ActiveEffect.Source.of(SHIELD_KEY)
 /** Acid Arrow as the source of what it leaves. */
 val ACID_BURNING: ActiveEffect.Source = ActiveEffect.Source.of(ACID_ARROW_KEY)
 
-/** What [caster]'s Mage Armor leaves: a base Armor Class of 13 plus Dexterity, until the fight ends. */
+/** What [caster]'s Mage Armor leaves: a base Armor Class of 13 plus Dexterity, for its 8 hours, through fights. */
 fun mageArmorFrom(caster: ActorId = ActorId.PLAYER) = ActiveEffect(
     MAGE_ARMOURED, caster, ActiveEffect.What.Changes(Modifier.ArmorClassBase(13)), ActiveEffect.Lasts.UntilEnded,
+    lingers = ActiveEffect.Lingers.Lasting(8),
 )
 
 /** What [caster]'s Shield leaves on it: 5 more Armor Class until its next turn starts. */

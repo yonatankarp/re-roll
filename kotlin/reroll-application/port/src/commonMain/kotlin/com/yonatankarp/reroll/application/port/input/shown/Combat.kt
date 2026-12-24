@@ -35,8 +35,10 @@ data class Combat private constructor(
      * the system's words for why ([whyNot], such as its being out of reach), none where it has none to say; while
      * the player picks targets, how many times it is [chosen] so far, 0 where it is not; how much of its hit points it
      * has left ([health], from 0 to 1, none where it has none to show), the [conditions] it is under, and the [kind] of
-     * creature it is as the party first sees it, none where it has no picture of its own; and whether it is [dying], down
-     * with none of its hit points left and not yet dead or stable, as one making death saves.
+     * creature it is as the party first sees it, none where it has no picture of its own; whether it is [dying], down
+     * with none of its hit points left and not yet dead or stable, as one making death saves; and, while the player is
+     * asked whether to react to an attack that hits, such as by casting Shield, the part it has in that attack
+     * ([strike]), none where it has none.
      */
     @ConsistentCopyVisibility
     data class Fighter private constructor(
@@ -57,6 +59,7 @@ data class Combat private constructor(
         val kind: Kind?,
         val armour: String?,
         val dying: Boolean,
+        val strike: Strike?,
     ) {
         init {
             require(reach == null || reach > 0) { "A reach is at least a square, not $reach" }
@@ -67,6 +70,15 @@ data class Combat private constructor(
 
         /** A kind of creature, such as a goblin chief, by its [name] and the [picture] the party first sees it in. */
         data class Kind(val name: String, val picture: PicturePath)
+
+        /** The part a fighter has in an attack that hits, while the player is asked whether to react to it. */
+        enum class Strike {
+            /** Making the attack. */
+            Attacker,
+
+            /** The one the attack hits. */
+            Target,
+        }
 
         companion object {
             operator fun invoke(
@@ -87,7 +99,8 @@ data class Combat private constructor(
                 kind: Kind? = null,
                 armour: String? = null,
                 dying: Boolean = false,
-            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind, armour, dying)
+                strike: Strike? = null,
+            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind, armour, dying, strike)
         }
     }
 
@@ -182,8 +195,11 @@ data class Combat private constructor(
                 /** Giving three-quarters cover. */
                 ThreeQuartersCover,
 
-                /** Water to swim in. */
+                /** Shallow water, waded through as difficult terrain. */
                 Water,
+
+                /** Deep water to swim in. */
+                DeepWater,
 
                 /** In dim light. */
                 Dim,

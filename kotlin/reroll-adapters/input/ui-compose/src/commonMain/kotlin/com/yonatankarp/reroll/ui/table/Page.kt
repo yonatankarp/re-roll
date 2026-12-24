@@ -104,7 +104,10 @@ data class Page(
                 session.undoable,
                 session.combat,
                 session.camp,
-                session.pending?.prompt?.takeIf { it != session.scene && session.card == null && session.shop == null },
+                // A level's pick asks its own question beside the card that tells of the level.
+                session.pending?.prompt?.takeIf {
+                    it != session.scene && (session.card == null || session.creation?.makesAHero == false) && session.shop == null
+                },
                 session.credits,
                 unforgiving = session.unforgiving,
             )

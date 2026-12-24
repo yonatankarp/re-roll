@@ -6,7 +6,7 @@ import com.yonatankarp.reroll.kernel.plugin.PluginManifest
 
 /**
  * The plugins found under the roots of a storage, and what was found wrong there, each in the order the scan met
- * it: root by root as given, in each root `rules/` before `adventures/`, in each of those by path.
+ * it: root by root as given, in each root `rules/`, then `adventures/`, then `worlds/`, in each of those by path.
  */
 class Catalog internal constructor(
     private val met: List<Plugin>,
@@ -24,6 +24,9 @@ class Catalog internal constructor(
 
     /** The first copy met of the plugin [id], the one a run reads, or null when none was. */
     internal fun plugin(id: PluginId): Plugin? = met.firstOrNull { it.manifest.id == id }
+
+    /** This catalog without the plugins met in a `worlds/` folder, its findings the same. */
+    internal fun withoutWorlds(): Catalog = Catalog(met.filter { it.folder != KindFolder.Worlds }, findings)
 
     /** This catalog with only the files of each plugin that [kept] keeps, its findings the same. */
     internal fun keeping(kept: (Plugin, String) -> Boolean): Catalog =

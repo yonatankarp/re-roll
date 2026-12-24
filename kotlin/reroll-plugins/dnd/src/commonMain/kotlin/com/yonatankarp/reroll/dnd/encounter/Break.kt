@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.encounter
 
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
@@ -37,5 +38,23 @@ sealed interface Break {
         override fun hashCode(): Int = listOf(monsters, count, group).hashCode()
 
         override fun toString(): String = "Falls(monsters=$monsters, count=$count, group=$group)"
+    }
+
+    /** Once [count], 1 to all of them, of the [objects] on the fight's map, one or more and each once, are destroyed. */
+    class Destroyed(objects: List<MapObject.Id>, val count: Int = 1, override val group: Boolean = false) : Break {
+        val objects: List<MapObject.Id> = objects.toList()
+
+        init {
+            require(this.objects.isNotEmpty()) { "A monster breaks once some object is destroyed" }
+            require(this.objects.distinct().size == this.objects.size) { "A break names each object once" }
+            require(count in 1..this.objects.size) { "A monster breaks once 1 to ${this.objects.size} objects are destroyed, not $count" }
+        }
+
+        override fun equals(other: Any?): Boolean =
+            other is Destroyed && other.objects == objects && other.count == count && other.group == group
+
+        override fun hashCode(): Int = listOf(objects, count, group).hashCode()
+
+        override fun toString(): String = "Destroyed(objects=$objects, count=$count, group=$group)"
     }
 }

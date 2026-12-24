@@ -21,6 +21,8 @@ import com.yonatankarp.reroll.ui.fixtures.StartsAt
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
+import com.yonatankarp.reroll.ui.fixtures.THE_ATTACK_IS_LOST
+import com.yonatankarp.reroll.ui.fixtures.aRetargetOnTheRoad
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -51,8 +53,9 @@ import kotlin.test.Test
  * gives the chief an Opportunity Attack; the chief pointed at or tapped, its reach and its cover shown; and the squares
  * offered once Move asks where to; the chief clicked or tapped, the actions narrowed to those aimed at it; the goblin
  * warrior out of reach, and the goblins once no attack is left; the keyboard's cursor on the chief; and the phone's sheet
- * of actions pulled up; and Move asking where to in a fog, the road behind remembered and the goblins' end never seen.
- * Each is compared with its committed picture when CI verifies.
+ * of actions pulled up; and Move asking where to in a fog, the road behind remembered and the goblins' end never seen;
+ * a lost attack asked where it goes, the foes it may go to washed, one pointed at or tapped once; and a lost attack's
+ * line on the phone's sheet. Each is compared with its committed picture when CI verifies.
  */
 @OptIn(ExperimentalTestApi::class)
 class FightPicturesTest {
@@ -209,6 +212,33 @@ class FightPicturesTest {
         }
     }
 
+    @Test
+    fun `asked where a lost attack goes on a desktop, the foes it may go to washed on the board`() = inADesktopWindow {
+        pictured("fight-retarget-desktop", aRetargetOnTheRoad())
+    }
+
+    @Test
+    fun `the second goblin warrior pointed at while a lost attack is asked where it goes on a desktop`() = inADesktopWindow {
+        pictured("fight-retarget-pointed-desktop", aRetargetOnTheRoad(), away = false) { pointAt(THE_SECOND_WARRIORS_SQUARE) }
+    }
+
+    @Test
+    fun `asked where a lost attack goes on a phone`() = onAPhone { pictured("fight-retarget-phone", aRetargetOnTheRoad()) { press("Fit the map") } }
+
+    @Test
+    fun `the second goblin warrior tapped once while a lost attack is asked where it goes on a phone`() = onAPhone {
+        pictured("fight-retarget-tapped-phone", aRetargetOnTheRoad()) {
+            press("Fit the map")
+            onNodeWithTag(BOARD).performTouchInput { click(fittedMiddleOf(THE_SECOND_WARRIORS_SQUARE)) }
+            waitForIdle()
+        }
+    }
+
+    @Test
+    fun `a lost attack told on the phone's sheet under whose turn it is`() = onAPhone {
+        pictured("fight-lost-attack-phone", aWalkInTheFight("combat-walked", told = listOf(THE_ATTACK_IS_LOST)))
+    }
+
     private fun DesktopComposeUiTest.pictured(expected: String, walk: Session, away: Boolean = true, there: ComposeUiTest.() -> Unit = {}) {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = remember { StartsAt(walk) }) }
@@ -268,5 +298,8 @@ class FightPicturesTest {
         const val RAISE_ACTIONS = "Pull up the actions"
         const val ROAD_COLUMNS = 16
         const val ROAD_ROWS = 11
+
+        /** Where the second goblin warrior stands in [aRetargetOnTheRoad], come out of the pines. */
+        val THE_SECOND_WARRIORS_SQUARE = Combat.Square(3, 3)
     }
 }

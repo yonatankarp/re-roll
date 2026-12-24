@@ -51,6 +51,8 @@ internal class SmallPrint(
         is TurnChoice.Dodge -> choice.spending.only(DODGE)
         is TurnChoice.Hide -> choice.spending.only(HIDE)
         TurnChoice.Search -> SEARCH
+        is TurnChoice.LightUp -> LIGHT_UP
+        TurnChoice.Douse -> DOUSE
         is TurnChoice.Study -> STUDY
         is TurnChoice.HelpAttack -> HELP_ATTACK
         is TurnChoice.Stabilise -> STABILISE
@@ -108,7 +110,8 @@ internal class SmallPrint(
         is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Damages ->
                 "${save(resolves)}, ${damage(listOf(actor.saveDamageOf(failed)))} damage on a failure."
-            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> "${save(resolves)}."
+            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies ->
+                "${save(resolves)}."
         }
         is Spell.Resolution.Automatic.Darts -> "${damage(listOf(resolves.damage))} damage, no roll."
         is Spell.Resolution.Automatic.Gives -> NO_ROLL
@@ -134,7 +137,7 @@ internal class SmallPrint(
                         is Spell.Resolution.Automatic.Healing -> "$above ${dice(gift.upcast)} healing."
                         is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward,
                         is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Cure, is Spell.Resolution.Automatic.Mark,
-                        is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival,
+                        is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival, is Spell.Resolution.Automatic.Glows,
                         -> null
                     }
                 }
@@ -217,6 +220,8 @@ internal class SmallPrint(
         const val HIDE =
             "A Stealth check against DC 15. On a success you're Invisible until you attack, cast a spell or a foe finds you."
         const val SEARCH = "A Perception check. Each hidden foe whose Stealth total it matches is found."
+        const val LIGHT_UP = "It burns in your hand, shedding its light round you, until you put it out or the fight ends."
+        const val DOUSE = "The light you hold goes out."
         const val STUDY =
             "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
         const val HELP_ATTACK = "On a foe beside you, the next attack an ally makes against it before your next turn has Advantage."

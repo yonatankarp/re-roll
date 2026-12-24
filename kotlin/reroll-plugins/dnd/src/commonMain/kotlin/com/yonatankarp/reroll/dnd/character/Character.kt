@@ -19,10 +19,19 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
- * A character as it plays: its build and what it has on and to hand, with the numbers they give, which its formulas
- * read: its abilities, proficiency, spell save DC, class levels and scaling numbers.
+ * A character as it plays: its build, what it has on and to hand, and the spells of its spellbook it has [prepared]
+ * (with none named, those it prepares by default), with the numbers they give, which its formulas read: its
+ * abilities, proficiency, spell save DC, class levels and scaling numbers. A hand may be held by something that is no
+ * weapon, as a light burning in it ([aHandHeld]).
  */
-class Character(private val build: CharacterBuild, equipped: List<Equipped>) : Numbers {
+class Character(
+    private val build: CharacterBuild,
+    equipped: List<Equipped>,
+    prepared: List<Spell.Id>? = null,
+    private val aHandHeld: Boolean = false,
+) : Numbers {
+    private val prepared: List<Spell.Id>? = prepared?.toList()
+
     private val armour: List<Armor> = equipped.mapNotNull { item ->
         when (item) {
             is Equipped.Worn -> item.armor
@@ -98,7 +107,7 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) : N
     val spellAbility: Ability? = build.classes.filter { it.spellcastingAbility != null }
         .sortedByDescending { build.classLevels.getValue(it.id).value }
         .firstOrNull()?.spellcastingAbility
-        ?: (build.originSpellAbility ?: build.abilities.bestMental()).takeIf { build.spells.isNotEmpty() }
+        ?: (build.originSpellAbility ?: build.abilities.bestMental()).takeIf { build.spellsWith(this.prepared).isNotEmpty() }
 
     /** The spellcasting ability's modifier, 0 with none. */
     val spellModifier: Int = spellAbility?.let { build.abilities[it].modifier } ?: 0
@@ -139,8 +148,11 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) : N
     /** The species' speed, 10 feet less in armour the character is too weak for, and never below 0. */
     val speed: Int = build.speedIn(armour)
 
-    /** The spells it knows, in the order answered, which it can cast unless it wears armour it isn't trained with. */
-    val spells: List<Spell> = if (untrainedArmor) emptyList() else build.spells
+    /**
+     * The spells it knows and has prepared, in the order answered, which it can cast unless it wears armour it isn't
+     * trained with.
+     */
+    val spells: List<Spell> = if (untrainedArmor) emptyList() else build.spellsWith(this.prepared)
 
     override fun classLevel(characterClass: ContentId): Int = build.classLevels[CharacterClass.Id(characterClass)]?.value ?: 0
 
@@ -164,14 +176,15 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) : N
     /**
      * Each weapon to hand once, in the order carried, each throw right after its weapon, then the Unarmed Strike, then
      * each spell it can cast that makes a spell attack, in the order answered. A weapon is swung in both hands unless a
-     * shield is held; while Martial Arts' benefits hold, the weapons and the Unarmed Strike are made as it says. A
-     * cantrip deals the damage of its tier at the character's level, with what its riders add.
+     * shield or something else is held, and a Two-Handed one not at all while a hand is held; while Martial Arts'
+     * benefits hold, the weapons and the Unarmed Strike are made as it says. A cantrip deals the damage of its tier at
+     * the character's level, with what its riders add.
      */
     val actions: List<KnownAction> = buildList {
-        for (item in wielded) {
+        for (item in wielded.filterNot { aHandHeld && Weapon.Property.TwoHanded in it.weapon.properties }) {
             val proficient = Passive.MartialTraining in build.passives ||
                 build.classes.any { it.weaponTraining.covers(item.weapon) }
-            val swing = item.weapon.attack(build.abilities, proficient, twoHanded = shield == null, martialArtsDie)
+            val swing = item.weapon.attack(build.abilities, proficient, twoHanded = shield == null && !aHandHeld, martialArtsDie)
             add(KnownAction(KnownAction.Id.Wielded(item.id), attackOf(swing), KnownAction.Cost.Action))
             item.weapon.thrown(build.abilities, proficient, martialArtsDie)?.let {
                 add(KnownAction(KnownAction.Id.Thrown(item.id), attackOf(it), KnownAction.Cost.Action))

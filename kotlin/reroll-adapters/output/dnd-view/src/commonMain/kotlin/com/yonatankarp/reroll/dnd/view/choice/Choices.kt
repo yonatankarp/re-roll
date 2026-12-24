@@ -4,12 +4,14 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.AimArea
+import com.yonatankarp.reroll.dnd.system.CastBetweenFights
+import com.yonatankarp.reroll.dnd.system.CastOn
+import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 import com.yonatankarp.reroll.dnd.system.ChooseRetarget
-import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
@@ -20,17 +22,21 @@ import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.PrepareChoice
 import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.Rulebook
-import com.yonatankarp.reroll.dnd.system.restsBetweenChoices
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
+import com.yonatankarp.reroll.dnd.system.Trigger
 import com.yonatankarp.reroll.dnd.system.TurnOf
+import com.yonatankarp.reroll.dnd.system.castsBetweenFights
+import com.yonatankarp.reroll.dnd.system.restsBetweenChoices
 import com.yonatankarp.reroll.dnd.system.spells
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.coins
 import com.yonatankarp.reroll.dnd.view.words.words
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.turn.Pending
@@ -44,13 +50,27 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
     fun of(pending: Pending<DndFrame, DndResume>, state: DndState): List<ChoiceGroup> = when (pending) {
         is Pending.OfStory -> {
             val details = state.restsBetweenChoices().associate { it.offered.id to it.detail }
-            listOf(ChoiceGroup(null, pending.decision.options.map { ChoiceGroup.Choice(it.id, it.label, details[it.id]?.takeIf { _ -> it.id in pending.rests }) }))
+            val casts = state.castsBetweenFights(rulebook).associate { it.option.id to castWords(it, state) }
+            listOf(
+                ChoiceGroup(
+                    null,
+                    pending.decision.options.map {
+                        ChoiceGroup.Choice(it.id, casts[it.id] ?: it.label, details[it.id]?.takeIf { _ -> it.id in pending.rests })
+                    },
+                ),
+            )
         }
         is Pending.OfSystem -> ofSystem(pending.decision, state)
     }
 
+    /** A cast between fights in words: "Cast Cure Wounds", or by a companion "Bram: cast Mage Armor as a ritual". */
+    private fun castWords(cast: CastBetweenFights, state: DndState): String {
+        val spell = names.nameOf(cast.spell.id.content) + if (cast.ritual) " as a ritual" else ""
+        return if (cast.caster == ActorId.PLAYER) "Cast $spell" else "${names.of(cast.caster, state)}: cast $spell"
+    }
+
     private fun ofSystem(decision: Decision<DndFrame, DndResume>, state: DndState): List<ChoiceGroup> {
-        val worded = worded(decision.resume, state)
+        val worded = worded(decision.resume, decision.options, state)
         val options = decision.options.map { it.id to worded.getValue(it.id) }
         return when (val resume = decision.resume) {
             is TurnOf -> grouped(resume, options, state) ?: plain(options)
@@ -63,14 +83,30 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
                     },
                 ),
             )
-            is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is MoveTo, is PickTargets,
-            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer,
+            is ReactionOffer -> reaction(resume, options, state)
+            is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is CastOn, is MoveTo, is PickTargets,
+            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is LuckOffer, is PrepareChoice,
             -> plain(options)
         }
     }
 
-    /** The words for each option [resume] offers, by the option's id, worded from what it holds. */
-    private fun worded(resume: DndResume, state: DndState): Map<Option.Id, String> {
+    /**
+     * A Reaction's options in one list, under the name of the one an attack hits ("Goblin Warrior 1 is hit") where that
+     * is not the hero, whose own needs no name.
+     */
+    private fun reaction(offer: ReactionOffer, options: List<Pair<Option.Id, String>>, state: DndState): List<ChoiceGroup> {
+        val hit = when (val trigger = offer.trigger) {
+            is Trigger.Hit -> trigger.hit.target.takeIf { it != ActorId.PLAYER }
+            is Trigger.Damaged -> null
+        } ?: return plain(options)
+        return listOf(ChoiceGroup("${names.of(hit, state)} is hit", options.map(::choice)))
+    }
+
+    /**
+     * The words for each option [resume] offers, by the option's id, worded from what it holds, or for a choice of
+     * prepared spells, from the [options] themselves.
+     */
+    private fun worded(resume: DndResume, options: List<Option>, state: DndState): Map<Option.Id, String> {
         val asked = AskedWords(rulebook, names, state)
         return when (resume) {
             is TurnOf -> TurnWords(names, resume.actor, state).let { words ->
@@ -82,6 +118,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is MakeHero -> asked.of(resume)
             is MissedAttack -> asked.of(resume)
             is InitiativeSwap -> asked.of(resume)
+            is CastOn -> asked.of(resume)
             is MoveTo -> asked.of(resume)
             is PickTargets -> asked.of(resume)
             is ShopChoice -> asked.of(resume)
@@ -91,6 +128,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is ChooseHindrance -> asked.of(resume)
             is ChooseOrbType -> asked.of(resume)
             is ChooseLeap -> asked.of(resume)
+            is PrepareChoice -> asked.of(resume, options)
             is ReactionOffer -> asked.of(resume)
             is LuckOffer -> asked.of(resume)
             is ChooseRetarget -> asked.of(resume)

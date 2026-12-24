@@ -13,6 +13,7 @@ classDiagram
         ~keeping(kept: Function2#lt;Catalog.Plugin, String, Boolean#gt;) Catalog
         ~plugin(id: PluginId) Catalog.Plugin?
         ~plugins: List#lt;Catalog.Plugin#gt;
+        ~withoutWorlds() Catalog
     }
     class `Catalog.Finding` {
         <<sealed interface>>
@@ -136,6 +137,7 @@ classDiagram
         <<enum>>
         Rules
         Adventures
+        Worlds
         +kind: Kind
         +word: String
     }
@@ -145,10 +147,6 @@ classDiagram
     }
     class `ManifestRead.Refused` {
         +flaws: List#lt;Flaw#gt;
-    }
-    class `ManifestRead.World` {
-        +distribution: Distribution
-        +id: PluginId
     }
     class `ManifestRead.Written` {
         +attribution: String?
@@ -404,7 +402,6 @@ classDiagram
     `FileText` <|.. `FileText.Missing`
     `FileText` <|.. `FileText.Read`
     `ManifestRead` <|.. `ManifestRead.Refused`
-    `ManifestRead` <|.. `ManifestRead.World`
     `ManifestRead` <|.. `ManifestRead.Written`
     `Problem` <|.. `Problem.AboveWhole`
     `Problem` <|.. `Problem.BelowWhole`

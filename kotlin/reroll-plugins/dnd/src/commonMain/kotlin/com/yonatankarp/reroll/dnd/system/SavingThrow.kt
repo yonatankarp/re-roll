@@ -33,7 +33,8 @@ internal class SavingThrow(val saved: Boolean, val rolled: DndEvent.RollReported
  * is Dodging and Disadvantage while it is Restrained, and adds what its [cover] adds to Armor Class. A save of an ability
  * an effect favours, as Rage does Strength, or a passive of its own, as Danger Sense does Dexterity while it is not
  * Incapacitated, has Advantage, and so does one made with [advantage]. One made in the light that harms it in [state] has
- * Disadvantage, where its sensitivity says so. It adds the best aura of saves it stands in ([auraBonus]). A monster with
+ * Disadvantage, where its sensitivity says so. A save [againstSpell] has Advantage where its stat block has Magic
+ * Resistance ([resistsMagic]). It adds the best aura of saves it stands in ([auraBonus]). A monster with
  * Legendary Resistance that fails, with or without a roll, succeeds instead where what is at [stakes] is worth a use of
  * it ([resisting]); the roll reported stays the one that failed.
  */
@@ -46,14 +47,16 @@ internal fun Actor.rollSave(
     cover: Cover = Cover.None,
     advantage: Boolean = false,
     stakes: Stakes = Stakes.Lasting,
+    againstSpell: Boolean = false,
 ): SavingThrow {
     if (failsUnrolled(ability)) return failed(rolled = null, stakes, rulebook)
     val dexterity = ability == Ability.Dexterity
     val disadvantage = dexterity && has(Condition.Restrained) || state.hamperedByLight(this, LightSensitivity.Roll.Saves, rulebook)
-    val edge = Edge.of(advantage = savesWithAdvantage(ability, rulebook) || advantage, disadvantage = disadvantage)
+    val resisted = againstSpell && resistsMagic(rulebook)
+    val edge = Edge.of(advantage = savesWithAdvantage(ability, rulebook) || advantage || resisted, disadvantage = disadvantage)
     val covered = if (dexterity) cover.acBonus else 0
-    val (natural, total) = rollD20Test(edge, saveBonus(ability, rulebook) + covered + state.auraBonus(this, rulebook), RollBonus.Roll.SavingThrows, dice)
-    val rolled = DndEvent.RollReported(id, natural, total, DndEvent.RollReported.Against.Save(ability, dc))
+    val made = rollD20Test(edge, saveBonus(ability, rulebook) + covered + state.auraBonus(this, rulebook), RollBonus.Roll.SavingThrows, dice)
+    val rolled = DndEvent.RollReported(id, made.natural, made.total, DndEvent.RollReported.Against.Save(ability, dc), made.setAside)
     return if (rolled.success) SavingThrow(saved = true, rolled) else failed(rolled, stakes, rulebook)
 }
 
@@ -62,6 +65,13 @@ private fun Actor.failed(rolled: DndEvent.RollReported?, stakes: Stakes, ruleboo
     val spent = resisting(stakes, rulebook)
     return SavingThrow(saved = spent != null, rolled, spent)
 }
+
+/**
+ * Whether [this] creature's stat block has Magic Resistance; a character has none. shortcut: it gives Advantage on saves
+ * against spells only, not on those against other magical effects (a feature's or a magic item's that is no spell),
+ * weaker than printed; upgrade when a save knows it is against a magical effect.
+ */
+private fun Actor.resistsMagic(rulebook: Rulebook): Boolean = build == null && statBlock(rulebook).magicResistance
 
 /** Whether [this] creature fails a save of [ability] without a roll: a Strength or Dexterity one while it is helpless. */
 internal fun Actor.failsUnrolled(ability: Ability): Boolean {

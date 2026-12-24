@@ -27,13 +27,16 @@ import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTamsStall
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCamp
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCampAfter
+import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCampWithTobinDown
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheFind
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheLevel
+import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheLevelPicked
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheShortRest
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.theLevelBeingPicked
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
 import kotlin.test.Test
@@ -43,7 +46,7 @@ import kotlin.test.Test
  * leather bar and the player's figures above the page, as pictures at a desktop's 1280 by 800 and a phone's 400 by
  * 860: the treasure cards of the first find and of the spoils, Tam's stall before the dagger is bought and its Sell tab
  * after, a skill and a spell gained at level 2 and the spell's details, the short rest, the camp, the camp after a short
- * rest and after a long one, the party gone up a level, and an ending with
+ * rest, after one that found a member down and after a long one, the party gone up a level, and an ending with
  * what its run counted. Each is compared with its committed picture when CI verifies.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -111,6 +114,16 @@ class MomentPicturesTest {
     fun `the camp after a short rest on a phone`() = onAPhone { pictured("rested-short-phone", aWalkAtTheCampAfter(THE_SHORT_REST_TAKEN)) }
 
     @Test
+    fun `the camp after a short rest with a member down on a desktop`() = inADesktopWindow {
+        pictured("rested-downed-desktop", aWalkAtTheCampWithTobinDown())
+    }
+
+    @Test
+    fun `the camp after a short rest with a member down on a phone`() = onAPhone {
+        pictured("rested-downed-phone", aWalkAtTheCampWithTobinDown())
+    }
+
+    @Test
     fun `the camp after a long rest on a desktop`() = inADesktopWindow { pictured("rested-long-desktop", aWalkAtTheCampAfter(THE_LONG_REST_TAKEN)) }
 
     @Test
@@ -121,6 +134,14 @@ class MomentPicturesTest {
 
     @Test
     fun `the party gone up a level on a phone`() = onAPhone { pictured("level-up-party-phone", aWalkAtTheCampAfter(THE_PARTY_LEVELLED)) }
+
+    @Test
+    fun `a level's spell picked with the party gone up on a desktop`() =
+        inADesktopWindow { pictured("level-up-pick-desktop", aWalkAtTheLevelPicked(theLevelBeingPicked("a spell"), "level-up-spell")) }
+
+    @Test
+    fun `a level's spell picked with the party gone up on a phone`() =
+        onAPhone { pictured("level-up-pick-phone", aWalkAtTheLevelPicked(theLevelBeingPicked("a spell"), "level-up-spell")) }
 
     @Test
     fun `the camp on a desktop`() = inADesktopWindow { pictured("camp-desktop", aWalkAtTheCamp()) }

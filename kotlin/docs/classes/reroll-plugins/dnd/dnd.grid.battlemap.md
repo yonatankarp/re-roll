@@ -7,9 +7,10 @@ The classes of `com.yonatankarp.reroll.dnd.grid.battlemap`, in `reroll-plugins/d
 ```mermaid
 classDiagram
     class `Battlemap` {
+        +lights: List#lt;LightSource#gt;
         ~monsterStarts: List#lt;Square#gt;
         +objects: List#lt;MapObject#gt;
-        +of(columns: Int, rows: Int, marks: Battlemap.Marks, party: List#lt;Square#gt;, monsters: List#lt;Square#gt;, picture: Picture?, objects: List#lt;MapObject#gt;)$ Battlemap.Result
+        +of(columns: Int, rows: Int, marks: Battlemap.Marks, party: List#lt;Square#gt;, monsters: List#lt;Square#gt;, picture: Picture?, objects: List#lt;MapObject#gt;, lights: List#lt;LightSource#gt;)$ Battlemap.Result
         +picture: Picture?
         +place(party: List#lt;ActorId#gt;, monsters: List#lt;ActorId#gt;) Placement
         +terrain: Terrain
@@ -20,6 +21,10 @@ classDiagram
     class `Battlemap.Finding.ColumnsOutOfRange` {
         <<data>>
         +columns: Int
+    }
+    class `Battlemap.Finding.LightOffTheMap` {
+        <<data>>
+        +light: Int
     }
     class `Battlemap.Finding.MonstersOutOfReach` {
         <<data object>>
@@ -61,9 +66,11 @@ classDiagram
     }
     class `Battlemap.Marks` {
         +dark: Set#lt;Square#gt;
+        +deep: Set#lt;Square#gt;
         +difficult: Set#lt;Square#gt;
         +dim: Set#lt;Square#gt;
         +half: Set#lt;Square#gt;
+        +shallow: Set#lt;Square#gt;
         +threeQuarters: Set#lt;Square#gt;
         +walls: Set#lt;Square#gt;
     }
@@ -85,14 +92,25 @@ classDiagram
         value Id(value: String)
         +ac: Int
         +at: Set#lt;Square#gt;
+        +burst: MapObject.Burst?
         +defences: DamageResponse
         +fills: Boolean
         +id: MapObject.Id
         +immune: Set#lt;DamageType#gt;
         +maxHp: Int
+        +name: String?
         +resists: Set#lt;DamageType#gt;
         +threshold: Int?
         +vulnerable: Set#lt;DamageType#gt;
+    }
+    class `MapObject.Burst` {
+        <<data>>
+        +damage: DiceExpression
+        +dc: Dc
+        +half: Boolean
+        +radius: Int
+        +save: Ability
+        +type: DamageType
     }
     class `Picture` {
         value Id(name: String)
@@ -119,6 +137,7 @@ classDiagram
         +sides(party: List#lt;ActorId#gt;, enemies: List#lt;ActorId#gt;)$ Placement
     }
     `Battlemap.Finding` <|.. `Battlemap.Finding.ColumnsOutOfRange`
+    `Battlemap.Finding` <|.. `Battlemap.Finding.LightOffTheMap`
     `Battlemap.Finding` <|.. `Battlemap.Finding.MonstersOutOfReach`
     `Battlemap.Finding` <|.. `Battlemap.Finding.NoStarts`
     `Battlemap.Finding` <|.. `Battlemap.Finding.ObjectIdTwice`
@@ -141,5 +160,6 @@ classDiagram
     `Battlemap.Result.Refused` --> `Battlemap.Finding` : findings
     `Battlemap` --> `MapObject` : objects
     `Battlemap` --> `Picture` : picture
+    `MapObject` *-- `MapObject.Burst` : burst
     `Picture` *-- `Picture.Crop` : crop
 ```

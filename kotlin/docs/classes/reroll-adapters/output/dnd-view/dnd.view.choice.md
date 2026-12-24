@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.view.choice`, in `reroll-adapters/out
 classDiagram
     class `AskedWords` {
         +of(resume: AimArea) Map#lt;Option.Id, String#gt;
+        +of(resume: CastOn) Map#lt;Option.Id, String#gt;
         +of(resume: ChooseCharacter) Map#lt;Option.Id, String#gt;
         +of(resume: ChooseCommand) Map#lt;Option.Id, String#gt;
         +of(resume: ChooseHindrance) Map#lt;Option.Id, String#gt;
@@ -22,6 +23,7 @@ classDiagram
         +of(resume: MissedAttack) Map#lt;Option.Id, String#gt;
         +of(resume: MoveTo) Map#lt;Option.Id, String#gt;
         +of(resume: PickTargets) Map#lt;Option.Id, String#gt;
+        +of(resume: PrepareChoice, options: List#lt;Option#gt;) Map#lt;Option.Id, String#gt;
         +of(resume: ReactionOffer) Map#lt;Option.Id, String#gt;
         +of(resume: ShopChoice) Map#lt;Option.Id, String#gt;
         +of(resume: ShortRestChoice) Map#lt;Option.Id, String#gt;

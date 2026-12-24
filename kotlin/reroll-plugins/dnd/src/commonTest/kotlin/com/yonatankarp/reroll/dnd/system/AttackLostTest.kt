@@ -116,7 +116,7 @@ class AttackLostTest {
         val expected = listOf(reported(GOBLIN, SCIMITAR, 15, 19, PLAYER, 19, A_HIT))
 
         // When
-        val actual = fight.rolling(anOpportunityAttackAtThePlayer(Square(5, 5)))
+        val actual = fight.rolling(anOpportunityAttackAtThePlayer(Square(5, 5)).copy(again = true))
 
         // Then
         assertEquals(expected, actual)

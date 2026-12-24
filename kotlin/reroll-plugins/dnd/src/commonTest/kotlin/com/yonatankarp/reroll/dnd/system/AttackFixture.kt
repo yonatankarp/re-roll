@@ -182,7 +182,7 @@ val ARENA_RULEBOOK: Rulebook =
                 (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS + CONDITION_IMMUNE_GOBLINS + LIMITED_USE_GOBLINS + SWARMS + CROCODILES + SAVERS +
                 (Monster.Id(XORN) to SrdMonsters.xorn) + (Monster.Id(GUARD_CAPTAIN) to SrdMonsters.guardCaptain) +
                 (Monster.Id(APPARATUS) to SrdMonsters.apparatusOfTheCrab) + (Monster.Id(GIANT_FLY) to SrdMonsters.giantFly) + SIZED_MONSTERS +
-                (Monster.Id(SRD_ROC) to SrdMonsters.roc) + SPELL_ATTACKERS + RAY_CASTERS + LEGENDARY_GOBLINS,
+                (Monster.Id(SRD_ROC) to SrdMonsters.roc) + SPELL_ATTACKERS + RAY_CASTERS + LEGENDARY_GOBLINS + MAGIC_RESISTANT_GOBLINS,
             items = emptyMap(),
         )
     ) {
@@ -307,7 +307,7 @@ fun attacked(state: DndState, attacker: ActorId, action: KnownAction.Id, target:
 
 /**
  * [attacker]'s attack roll with [action] at [target] as the log keeps it: the d20, the total, the Armor Class, and what
- * came of it.
+ * came of it, and the d20 [setAside] beside the one that counted where two were rolled.
  */
 fun reported(
     attacker: ActorId,
@@ -317,9 +317,11 @@ fun reported(
     target: ActorId,
     armorClass: Int,
     outcome: AttackOutcome,
+    setAside: Int? = null,
 ): Occurrence<DndEvent> = Occurrence.Own(
     DndEvent.RollReported(
         attacker, face(natural), total, DndEvent.RollReported.Against.Attack(target, armorClass, outcome, action),
+        setAside?.let(::face),
     ),
 )
 

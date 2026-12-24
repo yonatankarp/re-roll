@@ -143,6 +143,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.SwapInitiative ->
             SystemResult(events = listOf(Occurrence.Own(DndEvent.InitiativeSwapped(frame.actor, frame.ally))))
         DndFrame.KeepPlace -> SystemResult()
+        is DndFrame.CastBetween -> state.castBetween(frame, rulebook, dice)
         is DndFrame.React -> reacted(frame, state, rulebook, dice)
         is DndFrame.LetPass -> letPass(frame)
         is DndFrame.OfferReaction -> reactionOffered(frame, state, rulebook)
@@ -174,7 +175,13 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.GearWhileResting ->
             SystemResult(next = listOf(Next.Run(DndFrame.GearAtRest(0)), Next.Run(DndFrame.ShortRestStep(frame.start))))
         is DndFrame.CompanionsSpend -> companionsSpent(frame.start, state, rulebook, dice)
-        is DndFrame.FinishRest -> SystemResult(events = restEnded(frame.rest, frame.start, state, rulebook, dice))
+        is DndFrame.FinishRest -> SystemResult(
+            events = restEnded(frame.rest, frame.start, state, rulebook, dice),
+            next = preparingAfter(frame.rest, state),
+        )
+        is DndFrame.PrepareStep -> state.prepareStepped(frame)
+        is DndFrame.PrepareReplace -> state.prepareReplaced(frame)
+        is DndFrame.PreparePick -> state.preparePicked(frame)
         DndFrame.AdvanceParty -> state.partyAdvanced(rulebook, dice)
         is DndFrame.BuildStep -> state.buildStepped(frame, rulebook)
         is DndFrame.StartSheet -> rulebook.startedSheet(frame.ready)
@@ -198,6 +205,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndEffect.Contagion -> SystemResult(events = state.exposedTo(effect, rulebook, dice))
         is DndEffect.StoryCondition -> SystemResult(events = state.leftWith(effect, rulebook, dice))
         is DndEffect.ChangeGear -> changedGear(effect.change, state, rulebook)
+        is DndEffect.CastBetween -> state.castBetween(effect, rulebook, dice)
         DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep(state.restStart()))))
         DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long, state.restStart()))))
         is DndEffect.Surprise -> SystemResult(events = listOf(Occurrence.Own(DndEvent.SurpriseSet(effect.caught))))
@@ -209,14 +217,18 @@ class DndSystem(private val rulebook: Rulebook) :
 
     // Going on to another scene takes about an hour, which runs down what lingers for hours.
     override fun sceneEntered(state: DndState): List<DndEvent> =
-        if (state.actors.values.any { actor -> actor.effects.any { it.lingers is ActiveEffect.Lingers.Hours } }) {
+        if (state.actors.values.any { actor -> actor.effects.any { it.lingers?.runsDown == true } }) {
             listOf(DndEvent.TimePassed(1))
         } else {
             emptyList()
         }
 
-    /** What the player can do from its sheet between a scene's choices: change its gear and drink a potion. */
-    override fun sceneActions(state: DndState): List<SceneAction<DndEffect>> = sceneGearActions(state, rulebook)
+    /**
+     * What the player can do from its sheet between a scene's choices: change its gear, drink a potion, and have the
+     * party cast what helps it between fights.
+     */
+    override fun sceneActions(state: DndState): List<SceneAction<DndEffect>> =
+        sceneGearActions(state, rulebook) + state.sceneCastActions(rulebook)
 
     private fun nameOf(item: ContentId): String = rulebook.itemNamed(item).name
 
@@ -238,7 +250,8 @@ class DndSystem(private val rulebook: Rulebook) :
      * ([orbTypePolicy]) and leaps to the first creature offered, the nearest, then the fewest Hit Points. An attack whose
      * target is gone goes to the first foe offered, in the Initiative order. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
-     * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it.
+     * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it, and prepares the first spell of its spellbook offered;
+     * after a Long Rest it keeps the spells it has prepared.
      * The policy draws no dice in a fight.
      * Choosing a spell's targets, it picks them one at a time as [pickPolicy] does, and aims an area as [aimPolicy] does.
      */
@@ -251,6 +264,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is MoveTo -> if (monster) state.monsterMove(asked, rulebook) else state.partyMove(asked, rulebook)
             is MissedAttack -> MissedAttack.REROLL.id
             is InitiativeSwap -> InitiativeSwap.KEEP.id
+            is CastOn -> asked.options.first().id
             is ReactionOffer -> asked.offered.first().option.id
             is LuckOffer -> luckPolicy(asked, state, rulebook)
             is PickTargets -> state.pickPolicy(asked, rulebook)
@@ -264,6 +278,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is ShopChoice -> ShopChoice.LEAVE.id
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
             is LevelChoice -> state.levelPolicy(asked, rulebook, dice)
+            is PrepareChoice -> preparePolicy(asked, decision.options)
         }
     }
 
@@ -281,8 +296,8 @@ class DndSystem(private val rulebook: Rulebook) :
     /** Whether [decision] is one the policy answers when asked for its tactics. */
     internal fun isTactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
         is ChooseCharacter, is ShopChoice, is ChooseHindrance -> false
-        is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is PickTargets, is AimArea, is ChooseCommand, is GearChoice,
-        is ShortRestChoice, is LevelChoice, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer,
+        is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is CastOn, is PickTargets, is AimArea, is ChooseCommand, is GearChoice,
+        is ShortRestChoice, is LevelChoice, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer, is PrepareChoice,
         -> true
     }
 

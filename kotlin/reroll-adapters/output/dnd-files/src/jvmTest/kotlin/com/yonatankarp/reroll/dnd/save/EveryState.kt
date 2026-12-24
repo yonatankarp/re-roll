@@ -28,23 +28,29 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.encounter.Arrives
+import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.GridSize
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.progression.Xp
 import com.yonatankarp.reroll.dnd.shop.Merchant
+import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
+import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
@@ -54,6 +60,7 @@ import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.system.GOBLIN_CHIEF
 import com.yonatankarp.reroll.dnd.system.GOBLIN_WARRIOR
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
+import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -103,7 +110,9 @@ val EVERY_EFFECT: List<ActiveEffect> = listOf(
     Modifier.Adds(RollBonus(RollBonus.Roll.SavingThrows, DiceExpression.of("1d4"))), Modifier.ArmorClassBase(13),
     Modifier.ArmorClassBonus(2), Modifier.MaxHpBonus(5), Modifier.DamageAtTurnEnd(DiceExpression.of("2d4"), DamageType.Acid),
 ).zip(ActiveEffect.Lasts.entries.let { lasts -> List(12) { lasts[it % lasts.size] } }) { modifier, lasts ->
-    ActiveEffect(ActiveEffect.Source.of("source-$modifier"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
+    // Each source is named as the golden save was written, before a bonus's dice could subtract.
+    val named = modifier.toString().replace(", subtracts=false", "")
+    ActiveEffect(ActiveEffect.Source.of("source-$named"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
 }
 
 /** A disease that blinds at once those it catches, a story exposing them to it. */
@@ -120,7 +129,9 @@ val A_DISEASE = Disease(
  * Favor's favor for a minute and Hex's hindrance of Wisdom checks, then Entangle's rough ground on its caster and its hold
  * on a goblin, broken free of with Athletics, then rough ground of another side, aimed elsewhere, then a goblin's
  * Blinded lingering three hours past its fight, then the cleric's Blinded by a disease, until cured, then the Vex the
- * player's hit left on the cleric, until the end of the player's next turn.
+ * player's hit left on the cleric, until the end of the player's next turn, then a venom's Paralyzed on the cleric,
+ * lasting while it is Poisoned by the venom, then the breath the cleric holds underwater, running out in round 31, and a
+ * level of Exhaustion it gained suffocating.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -177,6 +188,25 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.of("mastery:vex"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.Vexed),
     ActiveEffect.Lasts.UntilCastersNextTurnEnds,
+) + ActiveEffect(
+    ActiveEffect.Source.of("test:venom"), THE_GOBLIN, ActiveEffect.What.Has(Condition.Paralyzed),
+    ActiveEffect.Lasts.UntilEnded, endsWith = Condition.Poisoned,
+) + ActiveEffect(
+    ActiveEffect.Source.of("breath"), ActorId.PLAYER, ActiveEffect.What.HoldingBreath, ActiveEffect.Lasts.UntilEnded,
+    ActiveEffect.RunsOut(ActorId.PLAYER, 31),
+) + ActiveEffect(ActiveEffect.Source.of("suffocation"), ActorId.PLAYER, ActiveEffect.What.Suffocated, ActiveEffect.Lasts.UntilEnded) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/light"), ActorId.PLAYER,
+    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(20, 10), null, Spell.Level.of(0))), ActiveEffect.Lasts.UntilEnded,
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/darkness"), ActorId.PLAYER,
+    ActiveEffect.What.Changes(Modifier.Lit(Glow.Darkness(15), Square(4, 2), Spell.Level.of(3))), ActiveEffect.Lasts.WhileConcentrating,
+    ActiveEffect.RunsOut(ActorId.PLAYER, 101),
+) + ActiveEffect(
+    ActiveEffect.Source.of("light"), ActorId.PLAYER,
+    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(5, 5), null, null)), ActiveEffect.Lasts.UntilEnded,
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/mage-armor"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.ArmorClassBase(13)),
+    ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.Lasting(8),
 )
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */
@@ -217,6 +247,18 @@ val THE_DYING_CLERIC = theDyingCleric(
     SRD_CLERIC.id, EVERY_EFFECT + EVERY_EFFECT_ADDED_SINCE, listOf(srdItem("ring-of-protection"), srdItem("cloak-of-protection")),
     "Dara Wynn", listOf(A_GIFT), listOf(Actor.Infection(A_DISEASE.id, onset = 1, saved = 2, failed = 1, streak = 1)), ordeal = 3,
 )
+
+/**
+ * A wizard of the party that died in the fight's first round, out of the Initiative order, playing [build], the wizard
+ * pregen's unless it says otherwise, having chosen to prepare [prepared].
+ */
+fun theWizard(prepared: List<Spell.Id>, build: CharacterBuild? = SRD_WIZARD.build) = Actor(
+    ActorId("wizard"), Actor.Side.Party, 0, 0, Actor.DeathSaves(0, 3), emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+    emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), build, false, null, prepared = prepared,
+)
+
+/** The wizard, having chosen to prepare two spells of the four its book holds, the second before the first. */
+val THE_WIZARD = theWizard(listOf(SHIELD.id, MAGIC_MISSILE.id))
 
 /** A member of the party that died in the fight's first round, out of the Initiative order. */
 val THE_FALLEN = Actor(
@@ -272,21 +314,37 @@ private fun theFight(plan: FightPlan = FightPlan.NONE, objects: List<Combat.Thin
 val A_BARRICADE = MapObject(
     MapObject.Id("barricade"), setOf(Square(6, 4), Square(6, 5)), 15, 27, setOf(DamageType.Fire), setOf(DamageType.Piercing),
     setOf(DamageType.Thunder), 5, fills = true,
+    burst = MapObject.Burst(10, Ability.Dexterity, Dc.of(15), DiceExpression(4, Die.D6), DamageType.Lightning, half = true),
+    name = "the rearguard's barricade",
 )
 
-/** A crate on the rearguard's map, with nothing written of its defences. */
+/** A crate on the rearguard's map, with nothing written of its defences or its name. */
 val A_CRATE = MapObject(MapObject.Id("crate"), setOf(Square(8, 8)), 13, 5, emptySet(), emptySet(), emptySet(), null, fills = false)
+
+/** The rearguard fight with the barricade half broken and the crate destroyed, under no plan. */
+val THE_FIGHT_AMONG_OBJECTS = theFight(objects = listOf(Combat.Thing(A_BARRICADE, 13), Combat.Thing(A_CRATE, 0)))
 
 /** The rearguard fight, as a fight under no plan. */
 val THE_FIGHT = theFight()
 
-/** Monsters the rearguard fight keeps out: the chief until round 3, a second goblin until a goblin warrior is Bloodied. */
+/**
+ * Monsters the rearguard fight keeps out: the chief until round 3, a second goblin until a goblin warrior is Bloodied,
+ * and a third until Initiative count 10 of round 4, ahead of the rogue, who rolled below it; the goblin fleeing once
+ * Bloodied and surrendering once the barricade and the crate are destroyed, and the chief, with its whole line,
+ * fleeing at 3 Hit Points or surrendering once a goblin warrior falls.
+ */
 val THE_PLAN = FightPlan(
     listOf(
         FightPlan.Arrival(Arrives.Round(3), ActorId("rearguard:chief-1"), Monster.Id(GOBLIN_CHIEF), Square(10, 7)),
         FightPlan.Arrival(Arrives.Bloodied(GOBLIN_WARRIOR), ActorId("rearguard:goblin-warrior-2"), Monster.Id(GOBLIN_WARRIOR), null),
+        FightPlan.Arrival(Arrives.Count(4, 10), ActorId("rearguard:goblin-warrior-3"), Monster.Id(GOBLIN_WARRIOR), Square(11, 7), setOf(THE_ROGUE)),
     ),
-    emptyMap(),
+    mapOf(
+        THE_GOBLIN to FightPlan.Breaks(Break.Bloodied(), Break.Destroyed(listOf(A_BARRICADE.id, A_CRATE.id), count = 2)),
+        ActorId("rearguard:chief-1") to FightPlan.Breaks(
+            Break.AtHp(3, group = true), Break.Falls(listOf(GOBLIN_WARRIOR), group = true),
+        ),
+    ),
     emptyList(),
 )
 
@@ -315,8 +373,8 @@ private fun aStateOfEveryKind(
 
 /** A state holding something of every kind it keeps. */
 val EVERY_STATE = aStateOfEveryKind(
-    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR, THE_FALLEN), listOf(EXTREME_COLD),
-    theFight(THE_PLAN, objects = listOf(Combat.Thing(A_BARRICADE, 13), Combat.Thing(A_CRATE, 0)), died = mapOf(THE_FALLEN.id to 1)),
+    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR, THE_FALLEN, THE_WIZARD), listOf(EXTREME_COLD),
+    theFight(THE_PLAN, THE_FIGHT_AMONG_OBJECTS.objects, died = mapOf(THE_FALLEN.id to 1, THE_WIZARD.id to 1)),
     listOf(PendingCondition(THE_ROGUE, Condition.Poisoned)),
 )
 

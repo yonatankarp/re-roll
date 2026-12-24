@@ -38,7 +38,9 @@ classDiagram
         +material: Spell.Material?
         +range: Int
         +resolves: Spell.Resolution
+        +ritual: Boolean
         +seen: Boolean
+        +takesAHand: Boolean
         +trigger: Spell.Trigger?
         +upcasts: Boolean
     }
@@ -141,6 +143,12 @@ classDiagram
         +targets: Spell.Targets.Creatures
         +targetsAbove(levelsAbove: Int) Spell.Targets.Creatures
     }
+    class `Spell.Resolution.Automatic.Glows` {
+        <<data>>
+        +follows: Boolean
+        +glow: Glow
+        +lingers: Boolean
+    }
     class `Spell.Resolution.Automatic.Healing` {
         +diceAbove(levelsAbove: Int) DiceExpression
         +lingers: Boolean
@@ -175,6 +183,7 @@ classDiagram
         <<data>>
         +base: Int
         +lingers: Boolean
+        +minutes: Int
     }
     class `Spell.Resolution.Automatic.Ward.HeldArmorClass` {
         <<data>>
@@ -207,6 +216,7 @@ classDiagram
         +breaksFree: Skill?
         +conditions: List#lt;Condition#gt;
         +endsOnDamage: Boolean
+        +endsWith: Map#lt;Condition, Condition#gt;
         +immuneWith: Map#lt;Condition, Condition#gt;
         +savesOnDamage: Boolean
         +shaken: Boolean
@@ -246,6 +256,9 @@ classDiagram
         <<data>>
         +feet: Int
         +largest: Size?
+    }
+    class `Spell.Resolution.Save.OnFail.Modifies` {
+        +bonuses: List#lt;RollBonus#gt;
     }
     class `Spell.Resolution.Save.Sphere` {
         <<data>>
@@ -327,6 +340,7 @@ classDiagram
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Bonuses`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Cure`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Favor`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Glows`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Healing`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Mark`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Revival`
@@ -344,6 +358,7 @@ classDiagram
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
+    `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Modifies`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.InACube`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.NearTheFirst`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.WithinEachOther`

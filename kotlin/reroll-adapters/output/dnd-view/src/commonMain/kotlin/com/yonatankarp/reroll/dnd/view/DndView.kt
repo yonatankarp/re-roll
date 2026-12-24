@@ -76,6 +76,9 @@ class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, Dn
 
     override fun moment(said: List<Telling.Said<DndState, DndEvent>>, state: DndState): Card? = moments.of(said)
 
+    override fun moment(said: List<Telling.Said<DndState, DndEvent>>, pending: Pending<DndFrame, DndResume>, state: DndState): Card? =
+        moments.of(said, pending, state)
+
     override fun rest(option: Option.Id, state: DndState): Rest? = restPlans.of(option, state)
 
     override fun shop(pending: Pending<DndFrame, DndResume>, state: DndState): Shop? = stalls.of(pending, state)

@@ -51,6 +51,9 @@ class DiceRolledOnDndTest {
         "done" to "10:3 1:0 4:1 10:4 5:4 10:7 1:0 4:0",
         "arcana" to "",
         "srd52:spell/burning-hands" to "",
+        "srd52:spell/charm-person" to "",
+        // The spell the wizard prepares of the two, the one its book prepared by default before it chose (#312 W2).
+        "srd52:spell/burning-hands" to "",
         // The camp's short rest, at full health: the gear changed in it, the ring attuned, and the rest finished.
         "rest:short" to "",
         "gear" to "",
@@ -109,19 +112,21 @@ class DiceRolledOnDndTest {
     @Test
     fun `the camp's rest asks what was recorded, answer by answer, in the words recorded, and offers what was recorded`() {
         // Given: the recording also kept the Potion of Healing's Drink among the camp's options, hidden at full health,
-        // which is never offered here (dnd-slices.md, U10's settled "Drink at full health")
+        // which is never offered here (dnd-slices.md, U10's settled "Drink at full health"); and Corin's Mage Armor cast
+        // between the camp's choices, which the old game never offered (dnd-slices.md, #312 D43a)
         val camp = "With the goblins scattered, you make camp in the pines and tend your wounds. A peddler's mule is tethered by the fire."
         val resting = "You rest with 14 of 14 HP and 2 Hit Dice left."
         val expected = listOf(
             Triple("scene:camp", camp, listOf("0", "1", "2", "4", "rest:short", "rest:long", "stow:srd52:item/shortbow",
-                "attune:srd52:item/ring-of-protection")),
+                "attune:srd52:item/ring-of-protection", MAGE_ARMOR_BETWEEN_FIGHTS)),
             Triple("dnd5.5e:shortRest:2", resting, listOf("finish", "gear")),
             Triple("dnd5.5e:gear:5:0", "Change your gear. You are attuned to 0 of 3 items.",
                 listOf("stow:srd52:item/shortbow", "attune:srd52:item/ring-of-protection", "done")),
             Triple("dnd5.5e:gear:5:1", "Change your gear. You are attuned to 1 of 3 items.",
                 listOf("stow:srd52:item/shortbow", "unattune:srd52:item/ring-of-protection", "done")),
             Triple("dnd5.5e:shortRest:2", resting, listOf("finish", "gear")),
-            Triple("scene:camp", camp, listOf("0", "1", "2", "4", "stow:srd52:item/shortbow", "unattune:srd52:item/ring-of-protection")),
+            Triple("scene:camp", camp, listOf("0", "1", "2", "4", "stow:srd52:item/shortbow", "unattune:srd52:item/ring-of-protection",
+                MAGE_ARMOR_BETWEEN_FIGHTS)),
         )
 
         // When
@@ -152,7 +157,7 @@ class DiceRolledOnDndTest {
 
     private companion object {
         /** How many answers are given before the camp's own decision is first waited on. */
-        const val CAMP = 11
+        const val CAMP = 13
 
         /** What the engine writes of its own as it runs, which the recorded trace leaves out. */
         val ENGINE_KINDS = setOf("diceRolled", "framePushed", "framePopped")

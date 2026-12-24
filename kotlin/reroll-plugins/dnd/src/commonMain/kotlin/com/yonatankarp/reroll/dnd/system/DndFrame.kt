@@ -81,7 +81,8 @@ sealed interface DndFrame : SystemFrame {
      * target takes the most from. An [opportunity] attack is an Opportunity Attack [target] provoked, standing on
      * [provokedFrom] (none for a creature with no square), where it stood as it set out: the walk's Opportunity Attacks
      * come before it moves. Its [luck] is what was chosen of a Luck Point before it is rolled: the attacker's for
-     * Advantage, or the target's to give it Disadvantage ([Luck.Imposed]).
+     * Advantage, or the target's to give it Disadvantage ([Luck.Imposed]). A roll made [again] is the reroll of one already
+     * made, which spent the Reaction an Opportunity Attack costs on the first roll.
      */
     data class AttackRoll(
         val attacker: ActorId,
@@ -94,6 +95,7 @@ sealed interface DndFrame : SystemFrame {
         val opportunity: Boolean = false,
         val provokedFrom: Square? = null,
         override val luck: Luck? = null,
+        val again: Boolean = false,
     ) : Lucked {
         override fun lucked(luck: Luck): AttackRoll = copy(luck = luck)
     }
@@ -161,6 +163,9 @@ sealed interface DndFrame : SystemFrame {
 
     /** The one asked to swap Initiative keeps its place in the order. */
     data object KeepPlace : DndFrame
+
+    /** Between fights, [caster] casts its [spell] on [target], as a ritual where [ritual] says. */
+    data class CastBetween(val caster: ActorId, val spell: Spell.Id, val ritual: Boolean, val target: ActorId) : DndFrame
 
     /** [reactor] takes [reaction] with its Reaction to what [trigger] tells of. */
     data class React(val reactor: ActorId, val reaction: Reaction, val trigger: Trigger) : DndFrame
@@ -398,7 +403,7 @@ sealed interface DndFrame : SystemFrame {
     /** The player's character ends its attunement to the magic [item], then chooses again after [step]. */
     data class Unattune(val item: ContentId, val step: ChoosingGear) : DndFrame
 
-    /** The player's character keeps its gear as it is. */
+    /** The player's character keeps its gear, or its prepared spells, as they are. */
     data object CarryOn : DndFrame
 
     /** The player is shown the wares of [shop], having traded there [step] times already. */
@@ -431,6 +436,29 @@ sealed interface DndFrame : SystemFrame {
 
     /** The party's [rest], begun as [start] has it, ends, and gives back what it gives. */
     data class FinishRest(val rest: Rest, val start: RestStart) : DndFrame
+
+    /**
+     * The player's character [actor] is asked what to prepare of its spellbook, for the [reason] it is asked: after a
+     * level, a spell for each one more it prepares; after a Long Rest, whether to change what it has prepared.
+     */
+    data class PrepareStep(val actor: ActorId, val reason: Reason) : DndFrame {
+        /** Going up a level, or finishing a Long Rest. */
+        enum class Reason { Levelled, LongRest }
+    }
+
+    /**
+     * The [actor] prepares [spell] of its spellbook in place of [replacing], or with none, as one more, then is asked
+     * again for the same [reason].
+     */
+    data class PreparePick(
+        val actor: ActorId,
+        val reason: PrepareStep.Reason,
+        val spell: Spell.Id,
+        val replacing: Spell.Id?,
+    ) : DndFrame
+
+    /** The [actor] is asked which spell of its spellbook to prepare in place of [replacing]. */
+    data class PrepareReplace(val actor: ActorId, val replacing: Spell.Id) : DndFrame
 
     /** Every living party member goes up a level: the player answering what it asks, the others by the policy. */
     data object AdvanceParty : DndFrame

@@ -617,6 +617,123 @@
                                             "lasts": "UntilCastersNextTurnEnds",
                                             "endsOnDamage": false,
                                             "shaken": false
+                                        },
+                                        {
+                                            "source": "test:venom",
+                                            "caster": "rearguard:goblin-warrior-1",
+                                            "what": {
+                                                "is": "has",
+                                                "condition": "Paralyzed"
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "endsOnDamage": false,
+                                            "shaken": false,
+                                            "endsWith": "Poisoned"
+                                        },
+                                        {
+                                            "source": "breath",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "holdingBreath"
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "runsOut": {
+                                                "actor": "player",
+                                                "round": 31
+                                            },
+                                            "endsOnDamage": false,
+                                            "shaken": false
+                                        },
+                                        {
+                                            "source": "suffocation",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "suffocated"
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "endsOnDamage": false,
+                                            "shaken": false
+                                        },
+                                        {
+                                            "source": "spell:srd52:spell/light",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "lit",
+                                                    "glow": {
+                                                        "is": "shining",
+                                                        "bright": 20,
+                                                        "dim": 10
+                                                    },
+                                                    "level": 0
+                                                }
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "endsOnDamage": false,
+                                            "shaken": false
+                                        },
+                                        {
+                                            "source": "spell:srd52:spell/darkness",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "lit",
+                                                    "glow": {
+                                                        "is": "darkness",
+                                                        "radius": 15
+                                                    },
+                                                    "at": {
+                                                        "x": 4,
+                                                        "y": 2
+                                                    },
+                                                    "level": 3
+                                                }
+                                            },
+                                            "lasts": "WhileConcentrating",
+                                            "runsOut": {
+                                                "actor": "player",
+                                                "round": 101
+                                            },
+                                            "endsOnDamage": false,
+                                            "shaken": false
+                                        },
+                                        {
+                                            "source": "light",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "lit",
+                                                    "glow": {
+                                                        "is": "shining",
+                                                        "bright": 5,
+                                                        "dim": 5
+                                                    }
+                                                }
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "endsOnDamage": false,
+                                            "shaken": false
+                                        },
+                                        {
+                                            "source": "spell:srd52:spell/mage-armor",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "armorClassBase",
+                                                    "base": 13
+                                                }
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "endsOnDamage": false,
+                                            "shaken": false,
+                                            "lingers": {
+                                                "is": "lasting",
+                                                "hours": 8
+                                            }
                                         }
                                     ],
                                     "exhaustion": 2,
@@ -965,6 +1082,92 @@
                                         ]
                                     },
                                     "heroicInspiration": false
+                                },
+                                {
+                                    "id": "wizard",
+                                    "side": "Party",
+                                    "hp": 0,
+                                    "tempHp": 0,
+                                    "deathSaves": {
+                                        "successes": 0,
+                                        "failures": 3
+                                    },
+                                    "effects": [],
+                                    "exhaustion": 0,
+                                    "budget": {
+                                        "action": true,
+                                        "bonusAction": true,
+                                        "reaction": true
+                                    },
+                                    "usedThisTurn": [],
+                                    "spent": {},
+                                    "inventory": {
+                                        "items": [],
+                                        "stowed": []
+                                    },
+                                    "build": {
+                                        "base": {
+                                            "Strength": 8,
+                                            "Dexterity": 14,
+                                            "Constitution": 13,
+                                            "Intelligence": 15,
+                                            "Wisdom": 12,
+                                            "Charisma": 10
+                                        },
+                                        "species": "srd52:species/human",
+                                        "background": "srd52:background/sage",
+                                        "backgroundIncrease": {
+                                            "Intelligence": 2,
+                                            "Constitution": 1
+                                        },
+                                        "levels": [
+                                            {
+                                                "class": "srd52:class/wizard",
+                                                "answers": [
+                                                    {
+                                                        "is": "skills",
+                                                        "skills": [
+                                                            "Investigation",
+                                                            "Insight"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "spells",
+                                                        "spells": [
+                                                            "srd52:spell/fire-bolt",
+                                                            "srd52:spell/ray-of-frost"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "spells",
+                                                        "spells": [
+                                                            "srd52:spell/magic-missile",
+                                                            "srd52:spell/shield",
+                                                            "srd52:spell/sleep",
+                                                            "srd52:spell/mage-armor"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "skills",
+                                                        "skills": [
+                                                            "Perception"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "feats",
+                                                        "feats": [
+                                                            "srd52:feat/alert"
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "heroicInspiration": false,
+                                    "prepared": [
+                                        "srd52:spell/shield",
+                                        "srd52:spell/magic-missile"
+                                    ]
                                 }
                             ],
                             "gold": 12345,
@@ -1117,9 +1320,56 @@
                                             },
                                             "actor": "rearguard:goblin-warrior-2",
                                             "monster": "srd52:monster/goblin-warrior"
+                                        },
+                                        {
+                                            "arrives": {
+                                                "is": "count",
+                                                "round": 4,
+                                                "count": 10
+                                            },
+                                            "actor": "rearguard:goblin-warrior-3",
+                                            "monster": "srd52:monster/goblin-warrior",
+                                            "at": {
+                                                "x": 11,
+                                                "y": 7
+                                            },
+                                            "behind": [
+                                                "ally"
+                                            ]
                                         }
                                     ],
-                                    "breaks": [],
+                                    "breaks": [
+                                        {
+                                            "actor": "rearguard:goblin-warrior-1",
+                                            "flees": {
+                                                "is": "bloodied"
+                                            },
+                                            "surrenders": {
+                                                "is": "destroyed",
+                                                "objects": [
+                                                    "barricade",
+                                                    "crate"
+                                                ],
+                                                "count": 2
+                                            }
+                                        },
+                                        {
+                                            "actor": "rearguard:chief-1",
+                                            "flees": {
+                                                "is": "hp",
+                                                "hp": 3,
+                                                "group": true
+                                            },
+                                            "surrenders": {
+                                                "is": "falls",
+                                                "monsters": [
+                                                    "srd52:monster/goblin-warrior"
+                                                ],
+                                                "count": 1,
+                                                "group": true
+                                            }
+                                        }
+                                    ],
                                     "endings": []
                                 },
                                 "objects": [
@@ -1148,7 +1398,16 @@
                                             "Thunder"
                                         ],
                                         "threshold": 5,
-                                        "fills": true
+                                        "fills": true,
+                                        "burst": {
+                                            "radius": 10,
+                                            "save": "Dexterity",
+                                            "dc": 15,
+                                            "damage": "4d6",
+                                            "type": "Lightning",
+                                            "half": true
+                                        },
+                                        "name": "the rearguard's barricade"
                                     },
                                     {
                                         "id": "crate",
@@ -1170,6 +1429,10 @@
                                 "died": [
                                     {
                                         "actor": "fallen",
+                                        "round": 1
+                                    },
+                                    {
+                                        "actor": "wizard",
                                         "round": 1
                                     }
                                 ]
@@ -3763,6 +4026,88 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:prepareStep",
+                        "actor": "player",
+                        "reason": "levelled"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:prepareStep",
+                        "actor": "player",
+                        "reason": "longRest"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:preparePick",
+                        "actor": "player",
+                        "reason": "levelled",
+                        "spell": "srd52:spell/magic-missile"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:preparePick",
+                        "actor": "player",
+                        "reason": "longRest",
+                        "spell": "srd52:spell/magic-missile",
+                        "replacing": "srd52:spell/guiding-bolt"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:prepareReplace",
+                        "actor": "player",
+                        "replacing": "srd52:spell/guiding-bolt"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:attackRoll",
+                        "attacker": "player",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "withoutModifier": false,
+                        "opportunity": true,
+                        "provokedFrom": {
+                            "x": 3,
+                            "y": 6
+                        },
+                        "again": true
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:castBetween",
+                        "caster": "player",
+                        "spell": "srd52:spell/cure-wounds",
+                        "ritual": false,
+                        "target": "ally"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:castBetween",
+                        "caster": "ally",
+                        "spell": "srd52:spell/mage-armor",
+                        "ritual": true,
+                        "target": "player"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -6306,7 +6651,7 @@
                                     "id": "eldritch-invocations:srd52:feature/warlock-pact-of-the-tome-tome-cantrips",
                                     "count": 3,
                                     "from": [
-                                        "srd52:spell/light",
+                                        "srd52:spell/thaumaturgy",
                                         "srd52:spell/mage-hand",
                                         "srd52:spell/ray-of-frost"
                                     ]
@@ -7231,6 +7576,39 @@
                                 }
                             ],
                             "resume": {
+                                "kind": "dnd5.5e:turnOf",
+                                "actor": "player",
+                                "choices": [
+                                    {
+                                        "is": "light",
+                                        "item": "srd52:item/torch"
+                                    },
+                                    {
+                                        "is": "douse"
+                                    },
+                                    {
+                                        "is": "pass"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-51",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
                                 "kind": "dnd5.5e:chooseRetarget",
                                 "attacker": "player",
                                 "action": {
@@ -7253,7 +7631,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-51",
+                            "id": "asked-52",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7297,7 +7675,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-52",
+                            "id": "asked-53",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7331,7 +7709,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-53",
+                            "id": "asked-54",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7379,7 +7757,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-54",
+                            "id": "asked-55",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7413,7 +7791,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-55",
+                            "id": "asked-56",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7441,7 +7819,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-56",
+                            "id": "asked-57",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7476,7 +7854,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-57",
+                            "id": "asked-58",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7509,7 +7887,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-58",
+                            "id": "asked-59",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7543,7 +7921,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-59",
+                            "id": "asked-60",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7563,6 +7941,126 @@
                                 "withoutModifier": false,
                                 "kept": 9,
                                 "luck": "Spent"
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-61",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:prepareChoice",
+                                "actor": "player",
+                                "mode": "fill"
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-62",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:prepareChoice",
+                                "actor": "player",
+                                "mode": "change"
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-63",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:prepareChoice",
+                                "actor": "player",
+                                "mode": "replace",
+                                "replacing": "srd52:spell/guiding-bolt"
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-64",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:castOn",
+                                "caster": "player",
+                                "spell": "srd52:spell/cure-wounds",
+                                "ritual": false,
+                                "targets": [
+                                    "player",
+                                    "ally"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-65",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:castOn",
+                                "caster": "ally",
+                                "spell": "srd52:spell/mage-armor",
+                                "ritual": true,
+                                "targets": [
+                                    "player"
+                                ]
                             }
                         }
                     }
@@ -7854,6 +8352,34 @@
                                     "ability": "Wisdom",
                                     "dc": 15
                                 }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:castBetween",
+                                "caster": "player",
+                                "spell": "srd52:spell/cure-wounds",
+                                "ritual": false
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:castBetween",
+                                "caster": "ally",
+                                "spell": "srd52:spell/mage-armor",
+                                "ritual": true
                             }
                         ]
                     }
@@ -9046,9 +9572,56 @@
                                 },
                                 "actor": "rearguard:goblin-warrior-2",
                                 "monster": "srd52:monster/goblin-warrior"
+                            },
+                            {
+                                "arrives": {
+                                    "is": "count",
+                                    "round": 4,
+                                    "count": 10
+                                },
+                                "actor": "rearguard:goblin-warrior-3",
+                                "monster": "srd52:monster/goblin-warrior",
+                                "at": {
+                                    "x": 11,
+                                    "y": 7
+                                },
+                                "behind": [
+                                    "ally"
+                                ]
                             }
                         ],
-                        "breaks": [],
+                        "breaks": [
+                            {
+                                "actor": "rearguard:goblin-warrior-1",
+                                "flees": {
+                                    "is": "bloodied"
+                                },
+                                "surrenders": {
+                                    "is": "destroyed",
+                                    "objects": [
+                                        "barricade",
+                                        "crate"
+                                    ],
+                                    "count": 2
+                                }
+                            },
+                            {
+                                "actor": "rearguard:chief-1",
+                                "flees": {
+                                    "is": "hp",
+                                    "hp": 3,
+                                    "group": true
+                                },
+                                "surrenders": {
+                                    "is": "falls",
+                                    "monsters": [
+                                        "srd52:monster/goblin-warrior"
+                                    ],
+                                    "count": 1,
+                                    "group": true
+                                }
+                            }
+                        ],
                         "endings": []
                     },
                     "objects": []
@@ -9171,7 +9744,16 @@
                                 "Thunder"
                             ],
                             "threshold": 5,
-                            "fills": true
+                            "fills": true,
+                            "burst": {
+                                "radius": 10,
+                                "save": "Dexterity",
+                                "dc": 15,
+                                "damage": "4d6",
+                                "type": "Lightning",
+                                "half": true
+                            },
+                            "name": "the rearguard's barricade"
                         },
                         {
                             "id": "crate",
@@ -9247,6 +9829,54 @@
                     ]
                 },
                 {
+                    "kind": "dnd5.5e:monstersArrived",
+                    "monsters": [
+                        {
+                            "id": "rearguard:goblin-warrior-1",
+                            "side": "Enemy",
+                            "hp": 7,
+                            "tempHp": 0,
+                            "deathSaves": {
+                                "successes": 0,
+                                "failures": 0
+                            },
+                            "effects": [],
+                            "exhaustion": 0,
+                            "budget": {
+                                "action": true,
+                                "bonusAction": true,
+                                "reaction": true
+                            },
+                            "usedThisTurn": [],
+                            "spent": {},
+                            "inventory": {
+                                "items": [],
+                                "stowed": []
+                            },
+                            "heroicInspiration": false,
+                            "monster": "srd52:monster/goblin-warrior"
+                        }
+                    ],
+                    "at": [
+                        {
+                            "actor": "rearguard:goblin-warrior-1",
+                            "square": {
+                                "x": 4,
+                                "y": 1
+                            }
+                        }
+                    ],
+                    "aheadOf": "ally"
+                },
+                {
+                    "kind": "dnd5.5e:spellsPrepared",
+                    "actor": "player",
+                    "spells": [
+                        "srd52:spell/guiding-bolt",
+                        "srd52:spell/magic-missile"
+                    ]
+                },
+                {
                     "kind": "dnd5.5e:attackLost",
                     "actor": "player",
                     "action": {
@@ -9311,6 +9941,10 @@
                             "rearguard:chief-1"
                         ]
                     }
+                },
+                {
+                    "kind": "dnd5.5e:searchedBlind",
+                    "searcher": "player"
                 },
                 {
                     "kind": "dnd5.5e:rollReported",
@@ -9918,6 +10552,30 @@
                             }
                         }
                     ]
+                },
+                {
+                    "kind": "dnd5.5e:effectAdded",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "effect": {
+                        "source": "spell:srd52:spell/bane",
+                        "caster": "ally",
+                        "what": {
+                            "is": "changes",
+                            "modifier": {
+                                "is": "adds",
+                                "to": "AttackRolls",
+                                "dice": "1d4",
+                                "subtracts": true
+                            }
+                        },
+                        "lasts": "WhileConcentrating",
+                        "runsOut": {
+                            "actor": "ally",
+                            "round": 11
+                        },
+                        "endsOnDamage": false,
+                        "shaken": false
+                    }
                 },
                 {
                     "kind": "runStarted",

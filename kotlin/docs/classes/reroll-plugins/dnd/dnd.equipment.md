@@ -56,6 +56,7 @@ classDiagram
         +name: String
         +rarity: Item.Rarity?
         +resale: Coins?
+        +sheds: Glow.Shining?
         +spell: Spell?
         +toolAbility: Ability?
         +weight: Double?

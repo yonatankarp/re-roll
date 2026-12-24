@@ -16,6 +16,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
  * - Offered flight (only the player is), it runs when the foes still standing have more than three times the Hit Points
  *   of its own side still standing.
  * - It picks up a weapon lying within reach, which is free.
+ * - Offered nothing aimed at a foe still standing or at a party member down or to be revived, it attacks an object a
+ *   foe still standing gives up over ([objectiveSmash]).
  * - With its action left, it walks to a better attack when there is one (see [approach]), unless it may revive a dead
  *   ally where it stands.
  * - Then it takes what the judge weighs worth most among its attacks, spells, potions, scrolls and features, and the
@@ -36,7 +38,7 @@ internal fun DndState.partyTurn(turn: TurnOf, rulebook: Rulebook): TurnChoice {
     val choices = turn.choices
     choices.firstOrNull { it.kind == ChoiceKind.StandUp }?.let { return it }
     val weighed = choices.filter { !it.isTactic || it == DODGE }
-    return finishedTurn(actor, choices, chosen(actor, weighed, rulebook), rulebook)
+    return finishedTurn(actor, choices, chosen(actor, weighed, choices, rulebook), rulebook)
 }
 
 /**
@@ -49,9 +51,19 @@ internal fun DndState.partyMove(asked: MoveTo, rulebook: Rulebook): Option.Id {
     return asked.toward(dashing ?: approach(actor, rulebook) ?: stepToward(actor, rulebook))
 }
 
-private fun DndState.chosen(actor: Actor, choices: List<TurnChoice>, rulebook: Rulebook): TurnChoice {
+/**
+ * What [actor] does among the [choices] its tactics weigh, as [partyTurn] says, [offered] being all its turn offers, the
+ * tactics too.
+ */
+private fun DndState.chosen(
+    actor: Actor,
+    choices: List<TurnChoice>,
+    offered: List<TurnChoice>,
+    rulebook: Rulebook,
+): TurnChoice {
     choices.firstOrNull { it.kind == ChoiceKind.Flee }?.let { if (outlasted(actor, rulebook)) return it }
     choices.firstOrNull { it.kind == ChoiceKind.PickUp }?.let { return it }
+    objectiveSmash(actor, offered)?.let { return it }
     val move = choices.firstOrNull { it.kind == ChoiceKind.Move }
     // A dead ally offered a revival is in reach where the caster stands; a walk to a better attack could take it out.
     val reviving = choices.any { actor.spellChosen(it)?.revival != null }
@@ -137,6 +149,7 @@ private val Spell.heals: Boolean
             is Spell.Resolution.Automatic.Healing, is Spell.Resolution.Automatic.Toughness -> true
             is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward, is Spell.Resolution.Automatic.Cure,
             is Spell.Resolution.Automatic.Mark, is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival,
+            is Spell.Resolution.Automatic.Glows,
             -> false
         }
         is Spell.Resolution.Attack, is Spell.Resolution.Save, is Spell.Resolution.Automatic.Darts -> false
@@ -170,7 +183,7 @@ private fun spends(actor: Actor, choice: TurnChoice, rulebook: Rulebook): Spends
         Feature.Activation.Cost.Free -> Spends.Nothing
     }
     TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
-    is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack,
+    is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse, is TurnChoice.HelpAttack,
     is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Shake, is TurnChoice.BreakFree, is TurnChoice.PickUp, is TurnChoice.Smash, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
     is TurnChoice.OffHand, is TurnChoice.Flee,
     -> null
@@ -186,7 +199,7 @@ private enum class Spends { Action, BonusAction, Nothing }
 private val TurnChoice.isTactic: Boolean
     get() = when (this) {
         is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide,
-        TurnChoice.Search, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Shake, is TurnChoice.BreakFree, is TurnChoice.Grapple,
+        TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Shake, is TurnChoice.BreakFree, is TurnChoice.Grapple,
         is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
         -> true
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.PickUp, is TurnChoice.Smash, is TurnChoice.Flee,
@@ -212,7 +225,7 @@ private fun Actor.spellChosen(choice: TurnChoice): Spell? = when (choice) {
     is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
     is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Smash, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
     is TurnChoice.OffHand, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, TurnChoice.Pass,
-    TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.Read,
+    TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse, is TurnChoice.Read,
     -> null
 }
 
@@ -223,6 +236,6 @@ private fun Actor.spellCast(choice: TurnChoice): Spell? = when (choice) {
     is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
     is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Smash, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
     is TurnChoice.OffHand, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Use,
-    TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.Read,
+    TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse, is TurnChoice.Read,
     -> null
 }

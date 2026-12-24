@@ -11,15 +11,17 @@ import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
-import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
+import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.HELLISH_REBUKE
+import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -215,6 +217,11 @@ private val LUCKY_ATTACKS: List<DndFrame> = listOf(
     DndFrame.Reroll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, kept = D20Face.of(12), luck = Luck.Spent),
 )
 
+/** The reroll of an Opportunity Attack, marked as one so it spends no second Reaction, since #392. */
+private val MARKED_REROLLS: List<DndFrame> = listOf(
+    DndFrame.AttackRoll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6), again = true),
+)
+
 /** A feature that makes a foe roll again, as offered and taken since D31a2. */
 internal val ROLLING_AGAIN: Reaction = Reaction.Feature(Feature.Id(requireNotNull(ContentId.parse("test:feature/second-chance"))))
 
@@ -224,8 +231,8 @@ private val REROLLS_KEEPING: List<DndFrame> = listOf(
 )
 
 /**
- * Every step the rules run, then those added since, and every alternative one holds, every edge among them, and every
- * kind of origin pick.
+ * Every step the rules run, then those added since, and every alternative one holds, every edge among them, every
+ * kind of origin pick, and preparing spells for each reason, as one more and in place of another.
  */
 val EVERY_FRAME: List<DndFrame> =
     EVERY_FRAME_AS_FIRST_SAVED + listOf(
@@ -238,6 +245,12 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
         DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS +
-        REROLLS_KEEPING + REACTING + STRIKING_BACK + SAVES_LEFT + DndFrame.React(PLAYER, ROLLING_AGAIN, A_HIT_OFFERED) + LUCKED + LUCKY_ATTACKS
+        REROLLS_KEEPING + REACTING + STRIKING_BACK + SAVES_LEFT + DndFrame.React(PLAYER, ROLLING_AGAIN, A_HIT_OFFERED) + LUCKED + LUCKY_ATTACKS +
+        DndFrame.PrepareStep.Reason.entries.map { DndFrame.PrepareStep(PLAYER, it) } +
+        DndFrame.PreparePick(PLAYER, DndFrame.PrepareStep.Reason.Levelled, MAGIC_MISSILE.id, null) +
+        DndFrame.PreparePick(PLAYER, DndFrame.PrepareStep.Reason.LongRest, MAGIC_MISSILE.id, GUIDING_BOLT.id) +
+        DndFrame.PrepareReplace(PLAYER, GUIDING_BOLT.id) +
+        MARKED_REROLLS +
+        DndFrame.CastBetween(PLAYER, CURE_WOUNDS.id, ritual = false, THE_ROGUE) + DndFrame.CastBetween(THE_ROGUE, MAGE_ARMOR.id, ritual = true, PLAYER)
 
 

@@ -52,7 +52,7 @@ internal class FrameRecords(
             "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
             "type" to frame.type?.name?.stored,
             "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
-            "luck" to frame.luck?.name?.stored,
+            "luck" to frame.luck?.name?.stored, "again" to frame.again.takeIf { it }?.stored,
         )
         is DndFrame.ApplyHit -> kinded("applyHit", *applyHitFields(frame))
         is DndFrame.Leap -> kinded(
@@ -124,6 +124,11 @@ internal class FrameRecords(
         DndFrame.EndTurn -> kinded("endTurn")
         is DndFrame.SwapInitiative -> kinded("swapInitiative", "actor" to frame.actor.stored, "ally" to frame.ally.stored)
         DndFrame.KeepPlace -> kinded("keepPlace")
+        is DndFrame.CastBetween -> kinded(
+            "castBetween",
+            "caster" to frame.caster.stored, "spell" to frame.spell.content.toString().stored, "ritual" to frame.ritual.stored,
+            "target" to frame.target.stored,
+        )
         is DndFrame.React -> kinded(
             "react", "reactor" to frame.reactor.stored, "reaction" to reaction(frame.reaction), "trigger" to trigger(frame.trigger),
         )
@@ -155,6 +160,13 @@ internal class FrameRecords(
         is DndFrame.GearWhileResting -> kinded("gearWhileResting", "start" to frame.start.stored)
         is DndFrame.CompanionsSpend -> kinded("companionsSpend", "start" to frame.start.stored)
         is DndFrame.FinishRest -> kinded("finishRest", "rest" to frame.rest.name.stored, "start" to frame.start.stored)
+        is DndFrame.PrepareStep -> kinded("prepareStep", "actor" to frame.actor.stored, "reason" to reason(frame.reason))
+        is DndFrame.PreparePick -> kinded(
+            "preparePick", "actor" to frame.actor.stored, "reason" to reason(frame.reason),
+            "spell" to frame.spell.toString().stored, "replacing" to frame.replacing?.toString()?.stored,
+        )
+        is DndFrame.PrepareReplace ->
+            kinded("prepareReplace", "actor" to frame.actor.stored, "replacing" to frame.replacing.toString().stored)
         DndFrame.AdvanceParty -> kinded("advanceParty")
         is DndFrame.BuildStep ->
             kinded("buildStep", "actor" to frame.actor.stored, "answered" to objects(frame.answered, builds::write))
@@ -264,6 +276,9 @@ internal class FrameRecords(
         "afterAction" to { fields -> DndFrame.AfterAction(fields.actor("actor")) },
         "endTurn" to { _ -> DndFrame.EndTurn },
         "swapInitiative" to { fields -> DndFrame.SwapInitiative(fields.actor("actor"), fields.actor("ally")) },
+        "castBetween" to { fields ->
+            DndFrame.CastBetween(fields.actor("caster"), fields.value("spell", ::spellId), fields.truth("ritual"), fields.actor("target"))
+        },
         "keepPlace" to { _ -> DndFrame.KeepPlace },
         "react" to { fields ->
             DndFrame.React(fields.actor("reactor"), fields.record("reaction") { it.reaction() }, fields.record("trigger") { it.trigger() })
@@ -292,6 +307,13 @@ internal class FrameRecords(
         "gearWhileResting" to { fields -> DndFrame.GearWhileResting(fields.restStart()) },
         "companionsSpend" to { fields -> DndFrame.CompanionsSpend(fields.restStart()) },
         "finishRest" to { fields -> DndFrame.FinishRest(fields.value("rest") { named(Rest.entries, it) }, fields.restStart()) },
+        "prepareStep" to { fields -> DndFrame.PrepareStep(fields.actor("actor"), fields.prepareReason()) },
+        "preparePick" to { fields ->
+            DndFrame.PreparePick(
+                fields.actor("actor"), fields.prepareReason(), fields.value("spell", ::spellId), fields.valueOrNull("replacing", ::spellId),
+            )
+        },
+        "prepareReplace" to { fields -> DndFrame.PrepareReplace(fields.actor("actor"), fields.value("replacing", ::spellId)) },
         "advanceParty" to { _ -> DndFrame.AdvanceParty },
         "buildStep" to { fields -> DndFrame.BuildStep(fields.actor("actor"), fields.list("answered", Item.record(builds::answer))) },
     )
@@ -310,6 +332,14 @@ internal class FrameRecords(
 
     private fun kinded(name: String, vararg fields: Pair<String, Stored?>) = Kinded(name, fieldsOf(*fields).fields)
 
+    /** What a step of preparing spells is taken for, by its lower-camel name: `levelled` or `longRest`. */
+    private fun reason(reason: DndFrame.PrepareStep.Reason): Stored = REASONS.getValue(reason).stored
+
+    private fun Fields.prepareReason(): DndFrame.PrepareStep.Reason =
+        value("reason") { name -> REASONS.entries.find { it.value == name }?.key }
+
+    private val REASONS: Map<DndFrame.PrepareStep.Reason, String> =
+        DndFrame.PrepareStep.Reason.entries.associateWith { it.name.replaceFirstChar(Char::lowercaseChar) }
     /** A step held inside another, under its own name. */
     private fun nested(frame: DndFrame): Stored.Record = write(frame).let { Stored.Record(mapOf(IS to it.name.stored) + it.fields.fields) }
 
@@ -322,9 +352,11 @@ internal class FrameRecords(
         list("targets", Item.value(::storedActorId)), list("released", Item.record { it.nested() }), luck(),
     )
 
+    // A reroll's mark is written only on a reroll, so one marked false is no run's.
     private fun Fields.attackRoll(): DndFrame.AttackRoll = DndFrame.AttackRoll(
         actor("attacker"), record("action") { it.knownAction() }, actor("target"), truth("withoutModifier"), slot(), leapt(),
         damageType(), truthOrNull("opportunity") ?: false, recordOrNull("provokedFrom") { it.square() }, luck(),
+        truthOrNull("again")?.also { require(it) { "A reroll's mark is written only on a reroll" } } ?: false,
     )
 
     private fun Fields.nested(): DndFrame = value(IS) { readers[it] }(this)

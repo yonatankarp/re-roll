@@ -14,6 +14,9 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.armorClass
+import com.yonatankarp.reroll.dnd.system.castingBetweenFights
+import com.yonatankarp.reroll.dnd.system.alreadyWardedBy
+import com.yonatankarp.reroll.dnd.system.castsBetweenFights
 import com.yonatankarp.reroll.dnd.system.atHand
 import com.yonatankarp.reroll.dnd.system.checkBonus
 import com.yonatankarp.reroll.dnd.system.initiativeBonus
@@ -35,8 +38,9 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
  * The sections of a character's sheet, in the order a sheet shows them: its combat numbers, Hit Points first, its abilities, what it
- * carries, the uses between fights (none are played yet, so these stay empty), its saving throws and skills, its senses, its
- * attacks and actions, its spellcasting, cantrips and spells, its features, and the picks and gifts it can change or
+ * carries, the uses between fights (the rituals and, on the player's sheet, the companions' spells cast between
+ * fights; higher slots stay empty), its saving throws and skills, its senses, its
+ * attacks and actions, its spellcasting, cantrips and spells, the spells of its spellbook it has not prepared (for a class that keeps one), its features, and the picks and gifts it can change or
  * was granted (empty until those play).
  */
 internal class Sections(private val rulebook: Rulebook, private val names: Names, private val words: ContentWords) {
@@ -45,29 +49,30 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
     fun of(actor: Actor, build: CharacterBuild, state: DndState): List<Sheet.Section> {
         val print = SmallPrint(rulebook, words, actor)
         val cast = actor.spells(rulebook)
-        // Every spell learned, in the order learned, those for the story only too, then those its features keep prepared.
+        // Every spell learned and prepared, in the order learned, those for the story only too, then those its features
+        // keep prepared.
+        val unprepared = build.unpreparedWith(actor.prepared)
         val spells = build.learnedSpells.filter { learned ->
             when (learned) {
                 is Spell -> learned in cast
-                is StorySpell -> true
+                is StorySpell -> learned.id !in unprepared
             }
         } + cast.filter { spell -> build.learnedSpells.none { it.id == spell.id } }
         return listOf(
             Sheet.Section("Combat", Sheet.Section.Layout.Boxes, null, combat(actor, build)),
             Sheet.Section("Abilities", Sheet.Section.Layout.Shields, null, abilities(build)),
             list("Equipment", equipment.of(actor, build, state)),
-            list("Rituals", emptyList()),
+            list("Rituals", rituals(actor, cast, state)),
             list("Higher slots", emptyList()),
-            list("Companions' help", emptyList()),
+            list("Companions' help", companionsHelp(actor, state)),
             Sheet.Section("Saving throws", Sheet.Section.Layout.Marks, PROFICIENT, saves(actor, build)),
             Sheet.Section("Skills", Sheet.Section.Layout.Marks, PROFICIENT, skills(actor, build)),
             list("Senses", listOf(Sheet.Row("Passive Perception", "${PASSIVE + actor.checkBonus(Ability.Wisdom, Skill.Perception, rulebook)}"))),
             list("Attacks and actions", actions(actor, build, print, state)),
             list("Spellcasting", casting(actor, build)),
-            list("Cantrips", spells.filter { it.level.isCantrip }.map { spell -> spellRow(spell, print) }),
-            list("Spells", spells.filterNot { it.level.isCantrip }.map { spell ->
-                spellRow(spell, print).let { it.copy(label = "${it.label} (${spell.level.value})") }
-            }),
+            list("Cantrips", spells.filter { it.level.isCantrip }.map { spell -> spellRow(spell, print) { castAnswer(actor, it, ritual = false, state) } }),
+            list("Spells", spells.filterNot { it.level.isCantrip }.map { spell -> levelledRow(spell, print) { castAnswer(actor, it, ritual = false, state) } }),
+        ) + spellbook(build, unprepared, print) + listOf(
             list("Features", build.features.map { feature ->
                 val entry = feature.id.content
                 Sheet.Row(feature.name, words.inPlay(entry)?.words.orEmpty(), words.text(entry))
@@ -112,11 +117,65 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
         )
     }
 
-    /** A spell by its name, with what it does in a line and its details; one learned for the story only rolls nothing. */
-    private fun spellRow(spell: ListedSpell, print: SmallPrint): Sheet.Row = when (spell) {
-        is Spell -> Sheet.Row(names.nameOf(spell.id.content), print.summary(spell), print.spell(spell))
+    /** A spell with its level after its name: "Shield (1)". */
+    private fun levelledRow(spell: ListedSpell, print: SmallPrint, answer: (Spell) -> Sheet.Answer?): Sheet.Row =
+        spellRow(spell, print, answer).let { it.copy(label = "${it.label} (${spell.level.value})") }
+
+    /**
+     * The spells its spellbook holds that it has not prepared, [unprepared], in the order learned, each with its level;
+     * no section for a character whose classes keep no spellbook. None is ready, so none is cast between fights.
+     */
+    private fun spellbook(build: CharacterBuild, unprepared: Set<Spell.Id>, print: SmallPrint): List<Sheet.Section> =
+        if (build.classes.none { it.spellbook.isNotEmpty() }) {
+            emptyList()
+        } else {
+            listOf(list("Spellbook", build.learnedSpells.filter { it.id in unprepared }.map { levelledRow(it, print) { null } }))
+        }
+
+    /**
+     * A spell by its name, with what it does in a line and its details; one learned for the story only rolls nothing. On
+     * the player's sheet, one ready that does something between fights answers by casting it then ([answer]).
+     */
+    private fun spellRow(spell: ListedSpell, print: SmallPrint, answer: (Spell) -> Sheet.Answer?): Sheet.Row = when (spell) {
+        is Spell -> Sheet.Row(
+            names.nameOf(spell.id.content), print.summary(spell), print.spell(spell),
+            answer = answer(spell),
+        )
         is StorySpell -> Sheet.Row(names.nameOf(spell.id.content), "", print.story(spell.id.content))
     }
+
+    /** On the player's sheet, its spells with the Ritual tag that do something between fights, each cast as a ritual. */
+    private fun rituals(actor: Actor, cast: List<Spell>, state: DndState): List<Sheet.Row> = cast.filter { it.ritual }.mapNotNull { spell ->
+        castAnswer(actor, spell, ritual = true, state)?.let { Sheet.Row(names.nameOf(spell.id.content), "Ritual", answer = it) }
+    }
+
+    /**
+     * On the player's sheet, what each companion can cast between fights now, by its name and the spell's, "Bram:
+     * Cure Wounds", as a ritual where it says so; the sheet the player answers from holds the party's casts.
+     */
+    private fun companionsHelp(actor: Actor, state: DndState): List<Sheet.Row> =
+        if (actor.id != ActorId.PLAYER) emptyList() else state.castsBetweenFights(rulebook).filter { it.caster != actor.id }.map { cast ->
+            val name = names.nameOf(cast.spell.id.content)
+            Sheet.Row(
+                "${names.of(cast.caster, state)}: $name", if (cast.ritual) "Ritual" else "",
+                answer = Sheet.Answer(cast.option.id, if (cast.ritual) "Cast as a ritual" else "Cast", if (cast.ritual) RITUAL_HINT else CAST_HINT),
+            )
+        }
+
+    /**
+     * On the player's sheet, the answer that casts [spell] between fights, as a ritual where [ritual] says; its hint says
+     * why it is greyed where the ward is already on everyone it could ward.
+     */
+    private fun castAnswer(actor: Actor, spell: Spell, ritual: Boolean, state: DndState): Sheet.Answer? =
+        if (actor.id != ActorId.PLAYER || !spell.castsBetweenFights) null else Sheet.Answer(
+            castingBetweenFights(actor.id, spell.id, ritual),
+            if (ritual) "Cast as a ritual" else "Cast",
+            when {
+                state.alreadyWardedBy(actor.id, spell, rulebook) -> ALREADY_WARDED
+                ritual -> RITUAL_HINT
+                else -> CAST_HINT
+            },
+        )
 
     /**
      * What it can do on a turn but cast a spell: its weapons, drinking each potion at hand, its features' uses, each by the
@@ -167,6 +226,9 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
         const val PASSIVE = 10
         const val FULL = "●"
         const val EMPTY = "○"
+        const val CAST_HINT = "Cast between choices, outside a fight, on someone it helps"
+        const val RITUAL_HINT = "Cast as a ritual, with no slot, where the party can rest"
+        const val ALREADY_WARDED = "Already warded"
     }
 }
 

@@ -443,6 +443,7 @@ flowchart BT
             package_yaml_check --> package_yaml_run
             package_yaml_content --> package_yaml_adventure
             package_yaml_content --> package_yaml_art
+            package_yaml_content --> package_yaml_library
             package_yaml_content --> package_yaml_plugin
             package_yaml_install --> package_yaml_plugin
             package_yaml_library --> package_yaml_plugin
@@ -730,6 +731,7 @@ flowchart BT
             package_dnd_equipment --> package_dnd_damage
             package_dnd_equipment --> package_dnd_dice
             package_dnd_equipment --> package_dnd_formula
+            package_dnd_equipment --> package_dnd_grid_ground
             package_dnd_equipment --> package_dnd_spellcasting
             package_dnd_equipment --> package_dnd_treasure
             package_dnd_feature --> package_dnd_ability
@@ -748,7 +750,10 @@ flowchart BT
             package_dnd_formula --> package_dnd_ability
             package_dnd_formula --> package_dnd_dice
             package_dnd_grid_area --> package_dnd_grid
+            package_dnd_grid_battlemap --> package_dnd_ability
+            package_dnd_grid_battlemap --> package_dnd_check
             package_dnd_grid_battlemap --> package_dnd_damage
+            package_dnd_grid_battlemap --> package_dnd_dice
             package_dnd_grid_battlemap --> package_dnd_grid
             package_dnd_grid_battlemap --> package_dnd_grid_ground
             package_dnd_grid_ground --> package_dnd_grid
@@ -778,6 +783,7 @@ flowchart BT
             package_dnd_spellcasting --> package_dnd_damage
             package_dnd_spellcasting --> package_dnd_dice
             package_dnd_spellcasting --> package_dnd_formula
+            package_dnd_spellcasting --> package_dnd_grid_ground
             package_dnd_spellcasting --> package_dnd_progression
             package_dnd_spellcasting --> package_dnd_treasure
             package_dnd_state --> package_dnd_ability
@@ -1652,13 +1658,14 @@ dnd.dice -> kernel.dice
 dnd.disease -> dnd.ability, dnd.check, dnd.creature.type, dnd.damage, dnd.dice, kernel.content
 dnd.encounter -> dnd.grid.battlemap, dnd.treasure, kernel.content, kernel.encounter
 dnd.environment -> dnd.ability, dnd.check, dnd.damage
-dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula, dnd.spellcasting, dnd.treasure, kernel.content
+dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula, dnd.grid.ground, dnd.spellcasting, dnd.treasure,
+                 kernel.content
 dnd.feature -> dnd.ability, dnd.action, dnd.damage, dnd.dice, dnd.equipment, dnd.formula, dnd.grid.ground, dnd.rest,
                dnd.spellcasting, kernel.content
 dnd.fog -> dnd.grid, dnd.grid.ground, dnd.sight, dnd.state, kernel.actor
 dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
 dnd.grid.area -> dnd.grid
-dnd.grid.battlemap -> dnd.damage, dnd.grid, dnd.grid.ground, kernel.actor
+dnd.grid.battlemap -> dnd.ability, dnd.check, dnd.damage, dnd.dice, dnd.grid, dnd.grid.ground, kernel.actor
 dnd.grid.ground -> dnd.grid
 dnd.health -> dnd.dice
 dnd.monster -> dnd.ability, dnd.action, dnd.check, dnd.condition, dnd.creature, dnd.creature.size, dnd.creature.type,
@@ -1674,7 +1681,7 @@ dnd.save -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dn
 dnd.shop -> dnd.equipment, dnd.treasure, kernel.content
 dnd.sight -> dnd.condition, dnd.creature, dnd.grid, dnd.grid.ground, dnd.state, kernel.actor
 dnd.spellcasting -> dnd.ability, dnd.condition, dnd.creature.size, dnd.creature.type, dnd.damage, dnd.dice, dnd.formula,
-                    dnd.progression, dnd.treasure, kernel.content
+                    dnd.grid.ground, dnd.progression, dnd.treasure, kernel.content
 dnd.state -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.difficulty,
              dnd.encounter, dnd.equipment, dnd.feature, dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.health,
              dnd.monster, dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.treasure, kernel.actor,
@@ -1690,7 +1697,7 @@ dnd.view -> application.port.input.shown, application.port.output, dnd.state, dn
             dnd.view.roll, dnd.view.sheet, dnd.view.shop, dnd.view.words, kernel.actor, kernel.decision, kernel.event,
             run.log, run.turn
 dnd.view.board -> application.port.input.picture, application.port.input.shown, dnd.condition, dnd.grid,
-                  dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.state, dnd.system, dnd.view.choice,
+                  dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.sight, dnd.state, dnd.system, dnd.view.choice,
                   dnd.view.sheet, dnd.view.words, kernel.actor, kernel.decision, run.turn
 dnd.view.card -> application.port.input.shown, dnd.character, dnd.rest, dnd.state, dnd.system, dnd.treasure,
                  dnd.view.creation, dnd.view.words, kernel.actor, kernel.event, run.log, run.turn
@@ -1718,8 +1725,8 @@ dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dn
             dnd.damage, dnd.dice, dnd.disease, dnd.encounter, dnd.environment, dnd.equipment, dnd.feature, dnd.formula,
             dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.monster, dnd.progression, dnd.rest, dnd.shop,
             dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.content, kernel.encounter, kernel.library,
-            kernel.plugin, kernel.selection, kernel.system, kernel.version, yaml.adventure, yaml.content, yaml.library,
-            yaml.plugin, yaml.run, yaml.system
+            kernel.plugin, kernel.selection, kernel.system, kernel.version, yaml.adventure, yaml.content, yaml.plugin,
+            yaml.run, yaml.system
 fidelity -> installed, yaml.library, yaml.plugin
 fidelity.readaloud -> importer.page, importer.value, importer.yaml
 fixtures.adventure -> fixtures.d6, kernel.check, kernel.content, kernel.encounter, kernel.system, story.adventure,
@@ -1829,7 +1836,7 @@ yaml.check -> kernel.check, kernel.content, kernel.encounter, kernel.plugin, ker
               story.adventure, yaml.adventure, yaml.art, yaml.content, yaml.library, yaml.plugin, yaml.run
 yaml.content -> application.port.input.picture, application.port.output, kernel.check, kernel.content, kernel.encounter,
                 kernel.library, kernel.plugin, kernel.selection, kernel.system, story.adventure, yaml.adventure,
-                yaml.art, yaml.plugin
+                yaml.art, yaml.library, yaml.plugin
 yaml.install -> application.port.input.content, application.port.output, kernel.plugin, yaml.plugin
 yaml.library -> application.port.input.library, application.port.output, kernel.content, yaml.plugin, yaml.system
 yaml.plugin -> kernel.content, kernel.plugin, kernel.version
@@ -3199,6 +3206,7 @@ classDiagram
         +cue(occurrence: Occurrence#lt;V#gt;, before: S) Cue?
         +icon(occurrence: Occurrence#lt;V#gt;, before: S) Icon?
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
+        +moment(said: List#lt;Telling.Said#lt;S, V#gt;#gt;, pending: Pending#lt;F, R#gt;, state: S) Card?
         +moment(said: List#lt;Telling.Said#lt;S, V#gt;#gt;, state: S) Card?
         +party(state: S)* List#lt;Sheet#gt;
         +playerDied(state: S)* Boolean

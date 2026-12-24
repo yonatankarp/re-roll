@@ -166,6 +166,16 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
+    /** A Swim Speed equal to its Speed, as Roving gives. */
+    data object SwimSpeed : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Breathing underwater, as Gift of the Depths lets its warlock. */
+    data object WaterBreathing : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
     /**
      * As a Short Rest ends, spent spell slots of level 5 or lower come back, the highest first, while their levels add
      * up to no more than [budget], for a use of the feature counted in [pool], as Arcane Recovery's half the Wizard

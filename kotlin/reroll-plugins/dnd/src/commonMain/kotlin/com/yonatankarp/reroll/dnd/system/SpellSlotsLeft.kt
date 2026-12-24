@@ -76,7 +76,7 @@ internal val Actor.spentASlotThisTurn: Boolean get() = SLOT_SPENT in usedThisTur
 
 /** The spell [action] casts, when it casts one [this] creature's character knows. */
 internal fun Actor.spellOf(action: KnownAction.Id): Spell? = when (action) {
-    is KnownAction.Id.Cast -> build?.spells?.find { it.id == action.spell }
+    is KnownAction.Id.Cast -> build?.spellsWith(prepared)?.find { it.id == action.spell }
     is KnownAction.Id.Printed, is KnownAction.Id.Wielded, is KnownAction.Id.Thrown, KnownAction.Id.UnarmedStrike -> null
 }
 
@@ -110,4 +110,4 @@ private val SLOT_SPENT = Actor.TurnMark.of("slotSpent")
 private fun Actor.slotsLeft(): List<Spell.Level> =
     build?.spellSlots?.levelsLeft { spent[spellSlot(it)] }.orEmpty()
 
-private val Actor.barredFromSpells: Boolean get() = effects.any { it.modifier == Modifier.NoSpells }
+internal val Actor.barredFromSpells: Boolean get() = effects.any { it.modifier == Modifier.NoSpells }
