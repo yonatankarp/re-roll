@@ -99,16 +99,19 @@ classDiagram
         <<data>>
         +feet: Int
         +notSelf: Boolean
+        +seen: Boolean
     }
     class `Feature.Activation.Reach.BloodiedAllies` {
         <<data>>
         +count: Int
         +feet: Int
         +notSelf: Boolean
+        +seen: Boolean
     }
     class `Feature.Activation.Reach.Foe` {
         <<data>>
         +feet: Int
+        +seen: Boolean
     }
     class `Feature.Activation.Reach.Itself` {
         <<data object>>
@@ -177,6 +180,7 @@ classDiagram
     }
     class `Passive.CantripRider` {
         +damage: Formula?
+        +list: ContentId
         +range: Formula?
         +summary: PassiveSummary
     }

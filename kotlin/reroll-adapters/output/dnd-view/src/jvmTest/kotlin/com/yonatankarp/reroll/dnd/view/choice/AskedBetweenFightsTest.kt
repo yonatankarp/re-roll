@@ -193,7 +193,7 @@ class AskedBetweenFightsTest {
     @Test
     fun `a hero with no hit die left and gear to put on may finish or change gear`() {
         // Given
-        val resting = ShortRestChoice(null, gear = true, RestStart(emptyMap()))
+        val resting = ShortRestChoice(null, gear = true, RestStart(mapOf(ActorId.PLAYER to RestStart.Member(1, 0))))
         val asked = Decision<DndFrame, DndResume>("dnd5.5e:shortRest:1", ActorId.PLAYER, "Rest", resting.options, resting)
         val expected = listOf("finish" to "Finish resting", "gear" to "Change gear")
 

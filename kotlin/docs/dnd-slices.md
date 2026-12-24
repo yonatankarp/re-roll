@@ -12527,6 +12527,8 @@ UI batch 2 (A1b, owner-approved): a rest's card tells what each member gained, a
 - **View (added only).** `gained(rested, before)` in dnd-view's `rest/RestGains.kt`: "+6 HP, 1 Hit Die spent" after a
   Short Rest, "+9 HP, 2 Hit Dice regained" after a Long Rest (the dice from the state before against `Rested.spent`).
   The existing line "X finishes a short rest." is unchanged; the UI session wires the card.
+  Removed with #372: the UI's short-rest card (claude/ui-rest-gains) reads the gains itself, so `gained()` had no
+  reader in main code; `RestGains.kt` and `RestGainsTest` went with it.
 - **Saves (owner-approved shape, through the coordinator).** The five rest frames and `shortRestChoice` gain
   `"start"`: a list of `{"actor", "hp", "hitDiceSpent"}`, one per member, a member twice refused at the frame;
   `rested` gains `"healed"` and `"hitDiceSpent"`, always written. No defaults for files without them (no old saves).
@@ -12669,6 +12671,59 @@ Attack is one melee attack, and casting a spell in its place takes War Caster
   `necromancer-wizard`, `transmuter-wizard`; spelljammer-creatures `fractine`. The design's estimate also named
   curse-of-strahd-rules `strahd-von-zarovich`, which stays told whole for other pieces. Of the 82 book actions, those
   with `projectiles`, a bonus-action cost or a legendary place stay left out by those keys.
+
+## #380 Stronger than printed: Fire Storm, cantrip riders by class, `seen` on feature targeting
+
+The #380 triage found three entries that played stronger than printed. Rules text: `sources/srd52/text/07-spells.txt`
+(Fire Storm, Teleportation Circle, Barkskin) and `03-classes.txt` (Agonizing Blast, Eldritch Spear, Divine Spark).
+
+- **Fire Storm (data).** Print allows up to ten joined 10-ft cubes, at most 40 squares; srd52 wrote one 40-ft cube, 64
+  squares. It is now one 30-ft cube, 36 squares, which nine of the printed cubes can always cover, so it never catches
+  a creature print couldn't. `shortcut:` note on the entry; upgrade when areas of joined cubes play. The triage read it
+  as played; on main it is told (`SpellMaking` plays a cube at a point only as rough ground, so damage on a save in one
+  is told by its targeting), so the fix guards the day it plays and no fight test can show it yet. Told-only fidelity
+  fixes beside it: Teleportation Circle lasts `until: yourNextTurnEnd`; Barkskin is `automation: partial` with a
+  `shortcut:` note (its AC is a floor of 17, which an `acFormula` can't write). Armor of Shadows keeps no `unarmored`, so
+  it stays told.
+- **Cantrip riders by class (K1).** A `cantripRider`'s `list` is read as the class whose cantrip it rides
+  (`Passive.CantripRider.list`); `Character.riders` rides exactly one cantrip, the best attack cantrip of those answered
+  at that class's levels (`CharacterBuild.spellsAnsweredAt`). A species' cantrip (the infernal legacy's Fire Bolt,
+  a prepared spell), a feat's or another class's is never ridden, and two Warlock attack cantrips still get one rider. A
+  rider with no `list` is told whole, as it would ride any source's cantrip. srd52 Agonizing Blast and Eldritch Spear
+  gain `list: srd52:class/warlock`; Repelling Blast stays told (`onHit`). An invocation's `cantrip` prerequisite now
+  counts only cantrips answered at the class's levels (`LevelChoices.offered`), so a Fire Bolt learned as a Sorcerer
+  meets no Warlock prerequisite. Side effect: the Cleric's and Druid's Potent Spellcasting riders, which already wrote
+  `list`, now play on one attack cantrip of their class (print: every cantrip of the class, so weaker); Improved Elemental
+  Fury's flat `range` and Improved Blessed Strikes' `selfEffects` stay told.
+- **`seen` on feature targeting (K2).** `ReachFile` reads `seen` beside `notSelf` and `bloodied`, and
+  `Reach.Ally`, `Reach.Foe` and `Reach.BloodiedAllies` carry it. `featureUses` and `bloodiedReached` keep only creatures
+  the user sees itself (`seesCreature`, as `Casting.choosableBy` does for spells), so the player's options, the pick, the
+  companions' policy and `FeatureWorth` all see the same targets. A stat block's attack writing `seen` is told
+  (`MonsterActionFile`), as an attack checks no sight. srd52 Divine Spark's three activations gain `seen: true`. The
+  `self` reach reads `seen` too and tells it (`shortcut:` note), so a stat block's action on itself that a spell's
+  targeting carried in is told, not refused whole (the reader half of #387). The user itself is always among the
+  creatures it may choose (`SeenBloodiedAlliesTest`).
+- **Books.** The book copies of Agonizing Blast, Eldritch Spear and Repelling Blast already write
+  `list: phb:class/warlock` (books e4673d53), so the first two play as srd52's do. checkPack on that books HEAD: 0
+  issues, not played 18651 to 18640, the 11 `list` lines (7 book, 4 srd52 Potent Spellcasting and Elemental Fury
+  riders; the riders still told for `onHit`, `range` or `selfEffects` are told by those keys). **Owed (books
+  session):** feature copies printed "a creature you can see" (Channel Divinity, Vow of Enmity and others) can carry
+  `seen: true` again; Bardic Inspiration needs none.
+- **Merge conditions (#380):**
+  - the slice that plays `dieSize` lands #378's total floor first (Wholeness of Body's `min`), or drops the `min` with a
+    `shortcut:` note;
+  - when `inspired` plays, its target must see or hear the Bard, or the activation stays told against a Deafened target
+    that can't see the Bard;
+  - when Heroes' Feast plays, it rolls one 2d10 for each creature, and that roll drives both the Hit Point maximum's rise
+    and the heal;
+  - when Prayer of Healing plays, each creature it heals is locked out of it until that creature finishes a Long Rest;
+  - a slice that plays Persistent Rage's 10 minutes without extension still ends it on Unconscious and on donning Heavy
+    armour;
+  - when `sculptor` plays, it spares only other creatures the caster sees, never the caster;
+  - when `swapPlaces` plays, it spends the mover's printed 5 ft of movement, or stays told;
+  - when a feature or emanation area plays, a `side: enemy` area with no `choice` catches every creature in it.
+- **Tests.** Listed in the slice's commits: `CantripRiderReadTest`, `CantripRiderClassTest`, `InvocationOfferTest`,
+  `FeatureSeenReachReadTest`, `DivineSparkSightTest`, `SeenBloodiedAlliesTest`, `FireStormAreaTest`.
 
 ## #278 S1b: a stat block's spell attack throws its projectiles
 
@@ -12904,6 +12959,63 @@ plays whole (`SpellCensusTest` 33/15/291 to 34/14/291).
   from 18646 to 18644 (18421 to 18419 pieces of content) against main 34c0c00b itself.
   `SpellCensusTest` with main's own move: 35/14/290. The full-check, parity, test:books and hook counts are in the merge
   commit to main.
+
+## #372 and #373: a rest needs 1 Hit Point to start
+
+Rules text: `sources/srd52/text/08-rules-glossary.txt` lines 1371-1372 (Long Rest: "To start a Long Rest, you must have
+at least 1 Hit Point") and 1724-1725 (Short Rest, the same).
+
+- **Rule (#372).** `restStart()` takes only the living members of the party at 1 Hit Point or more; a member at 0 Hit
+  Points, dying or Stable, begins no rest. Every step of the rest reads that start: the player at 0 is asked nothing in
+  a Short Rest (no Hit Die, no gear) and the rest goes to the companions; a companion at 0 spends no Hit Dice;
+  `restFinished` gives `Rested` and Heroic Inspiration only to members in the start, so a member at 0 gets no Hit
+  Points, Hit Dice, slots or uses back, keeps its Exhaustion and death saves, and has no line or card entry for the
+  rest. After a Long Rest a disease's onset still counts down for every living member (its days pass), but only a
+  member who began the rest makes the save that fights it (`diseasesAfterLongRest(id, rested, …)`). The long-rest
+  preview leaves a member at 0 where it stands.
+- **Shortcut.** `shortcut:` in `restStart`: a Stable member at 0 Hit Points does not regain 1 Hit Point after 1d4 hours
+  (`01-playing-the-game.txt` line 1905), so it sits out every rest until healed (weaker). Play the regain once time
+  out of a fight passes by the hour.
+- **Reader (#373, option A).** The owner decided on 2026-12-23: option A, with no kernel or save-shape change. The
+  rest-start reader refuses what it can see alone, as malformed: a member at 0 Hit Points (`RestStart.Member` requires
+  1 or more, refused at `frame.start.0`) and a member named twice (the duplicate refusal in `Fields.restStart()`,
+  FrameRecords.kt, refused at the frame), the decision's two halves. A Short Rest's choice is only ever the player's,
+  so `ShortRestChoice` requires the player in its start, and a saved question whose start leaves the player out is
+  malformed at `frame.decision.resume`. A start that leaves out a living member at 1 Hit Point or more still loads, and
+  that member gains nothing from the rest (weaker than printed, never a throw): `restFinished` reads each resting
+  member's start with `getValue` over the members in the start, so the old `checkNotNull` ("rests without having begun
+  the rest") is gone and no loaded save can reach it. A saved Hit Die step whose start leaves the player out spends
+  nothing and the rest goes on. Every step reads only the members in the start who are alive at 1 Hit Point or more
+  now, so a start naming a member at 0 now or a dead one gives it nothing, its diseases fought by no save. If load-time
+  refusal is ever wanted, the clean route is a `RestBegan(start)` event folded into the state, whose fold refuses a
+  start that doesn't match the party (a save-shape change).
+- **Not changed.** No kernel, engine, save shape, golden or view code change (one dnd-view test fixture only).
+- **Tests.** `RestAtZeroHitPointsTest` (9: the start leaves out a member at 0 and any foe and keeps one at 1;
+  `RestStart.Member` refuses 0; `ShortRestChoice` refuses a start without the player; a hand-made Hit Die step whose
+  start leaves out a player at 0 heals nothing and goes on (the validator's probe P2); a start naming an ally at 0 now
+  gives it nothing on a Long Rest (probe P3); a start naming a dead member gives it nothing; a player at 0 fights none
+  of its diseases, whether the start leaves it out or names it, and its disease's onset still counts down).
+  `FinishRestTest` now has an ally at 1 Hit Point who rests and a dying one at 0 who gains nothing (no `Rested`, no
+  Heroic Inspiration, unchanged after the Long Rest). `ShortRestStepTest`, `CompanionsSpendTest` and `HitDieTest`: the
+  tests that had a dying character spend Hit Dice now have it spend none. `RestPreviewTest` (a member at 0 stays where
+  it stands); `DamagedDndSaveTest` (a start naming a member at 0 is malformed at `frame.start.0`; a Short Rest question
+  whose start leaves out the player is malformed at `frame.decision.resume`). `OfferedOptionsTest` and dnd-view's
+  `AskedBetweenFightsTest` build their Short Rest choice with the player in its start.
+- **Mutation pass** (`<scratchpad>/impl372/`, then the validator's and the integrator's in `<scratchpad>/int372/`):
+  one at a time in a copy, counted by the failing test classes in fresh result files, each with a clean control. The
+  first 10 were killed (start at 0 or above 1, the player asked at 0, every living member resting, companions at 0
+  spending, Inspiration for all, diseases fought by all or always, onset only for resters, `Member` at 0). The
+  integrator's 7 were killed by `RestAtZeroHitPointsTest` (and `HitDieTest`, `DamagedDndSaveTest`): the dead resting,
+  the diseases of members who sat out skipped whole (v11), a start not limited to the party (v12), a member at 0 now
+  resting, the Hit Die step without its guard, `ShortRestChoice` without its check, a member at 0 now fighting its
+  diseases.
+- **Seeds.** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged; no seed moves.
+- **Checks** with the validator's fixes, on the merge with main 3e7150c0: full check (`check --rerun-tasks
+  --continue`, 1761 fresh result files): exit 0, 12587 tests, 0 failed, 7 skipped; `SmartPlayParityTest` (3) and
+  `DndBlackBoxPartsTest` (5) pass, no seed moves. On the merge with main f8fd3f07, before main took only the UI's
+  short-rest card: the same full check, 1762 fresh files, 12586 tests, 0 failed; checkPack over a `cp -c -R` copy of
+  the books at cae28468 (= origin/main): 0 issues; `npm run test:books`: 580 passed, 0 failed.
+  `:reroll-tools:architecture:generate`: no change.
 
 ## Tools
 
