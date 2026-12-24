@@ -206,7 +206,7 @@ private fun DndEvent.damageTo(target: ActorId): Int = when (this) {
     is DndEvent.EffectEnded, is DndEvent.HaltEnded, is DndEvent.EffectExtended, is DndEvent.ConditionRemoved, is DndEvent.ExhaustionChanged,
     is DndEvent.ExhaustedToDeath, is DndEvent.OrdealChanged, is DndEvent.Revived, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,
     is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent, is DndEvent.ResourceRestored,
-    is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen, is DndEvent.InspirationGranted,
+    is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen, is DndEvent.InspirationGranted, is DndEvent.SpellsPrepared,
     is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.Moved, is DndEvent.SquaresSeen,
     is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.SearchedBlind, is DndEvent.ItemPickedUp, is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed, is DndEvent.Traded, is DndEvent.ItemUsed, is DndEvent.Rested,
     is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet, is DndEvent.ConditionPending, is DndEvent.ConcentrationStarted,

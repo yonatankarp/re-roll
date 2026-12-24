@@ -59,6 +59,12 @@ classDiagram
     class `AttackAim.Unmade` {
         <<data object>>
     }
+    class `AttackAimed` {
+        +attacking: Actor
+        +known: KnownAction
+        +roll: EdgeRule.Roll
+        +target: Actor
+    }
     class `AttackRolled` {
         +edge: Edge
         +held: D20Test.Again
@@ -343,6 +349,8 @@ classDiagram
         +action: KnownAction.Id
         +attacker: ActorId
         +leapt: List#lt;ActorId#gt;
+        +luck: Luck?
+        +lucked(luck: Luck) DndFrame.AttackRoll
         +opportunity: Boolean
         +provokedFrom: Square?
         +slot: Spell.Level?
@@ -551,6 +559,28 @@ classDiagram
         <<data>>
         +trigger: Trigger.Damaged
     }
+    class `DndFrame.PreparePick` {
+        <<data>>
+        +actor: ActorId
+        +reason: DndFrame.PrepareStep.Reason
+        +replacing: Spell.Id?
+        +spell: Spell.Id
+    }
+    class `DndFrame.PrepareReplace` {
+        <<data>>
+        +actor: ActorId
+        +replacing: Spell.Id
+    }
+    class `DndFrame.PrepareStep` {
+        <<data>>
+        +actor: ActorId
+        +reason: DndFrame.PrepareStep.Reason
+    }
+    class `DndFrame.PrepareStep.Reason` {
+        <<enum>>
+        Levelled
+        LongRest
+    }
     class `DndFrame.React` {
         <<data>>
         +reaction: Reaction
@@ -569,6 +599,7 @@ classDiagram
         +attacker: ActorId
         +kept: D20Face?
         +leapt: List#lt;ActorId#gt;
+        +luck: Luck?
         +opportunity: Boolean
         +provokedFrom: Square?
         +slot: Spell.Level?
@@ -722,8 +753,10 @@ classDiagram
         +estimate(roll: EdgeRule.Roll) Boolean
         +estimate(roll: EdgeRule.Roll)$ Edge
         +exact(roll: EdgeRule.Roll)* Boolean
-        +exact(roll: EdgeRule.Roll)$ Edge
+        +exact(roll: EdgeRule.Roll, plus: Edge)$ Edge
+        +favoured(roll: EdgeRule.Roll)$ Boolean
         +gives: Edge
+        +hampered(roll: EdgeRule.Roll)$ Boolean
     }
     class `EdgeRule.AttackerBlinded` {
         +exact(arg0: EdgeRule.Roll) Boolean
@@ -937,10 +970,12 @@ classDiagram
         <<enum>>
         Spent
         Declined
+        Imposed
     }
     class `LuckOffer` {
         <<data>>
         +DECLINE: Option$
+        +LET_IT_ROLL: Option$
         +SPEND: Option$
         +answered(answer: Option.Id) DndFrame
         +bearer: ActorId
@@ -969,6 +1004,7 @@ classDiagram
         +attacker: ActorId
         +kept: D20Face?
         +leapt: List#lt;ActorId#gt;
+        +luck: Luck?
         +offered: List#lt;Offering#lt;MissedAttack.Answer#gt;#gt;
         +opportunity: Boolean
         +options: List#lt;Option#gt;
@@ -1087,6 +1123,31 @@ classDiagram
         +name: String
         +slot: Spell.Level?
         +spell: Spell.Id
+    }
+    class `PrepareChoice` {
+        <<data>>
+        +KEEP: Option$
+        +actor: ActorId
+        +answered(answer: Option.Id) DndFrame
+        ~changeOptions(prepared: List#lt;Spell.Id#gt;)$ List#lt;Option#gt;
+        +key: String
+        +mode: PrepareChoice.Mode
+        +prompt: String
+        +replaced(answer: Option.Id)$ Spell.Id?
+        ~spellOptions(spells: List#lt;Spell.Id#gt;)$ List#lt;Option#gt;
+    }
+    class `PrepareChoice.Mode` {
+        <<sealed interface>>
+    }
+    class `PrepareChoice.Mode.Change` {
+        <<data object>>
+    }
+    class `PrepareChoice.Mode.Fill` {
+        <<data object>>
+    }
+    class `PrepareChoice.Mode.Replace` {
+        <<data>>
+        +replacing: Spell.Id
     }
     class `Reaction` {
         <<sealed interface>>
@@ -1758,6 +1819,7 @@ classDiagram
     `DndFrame.ChoosingGear` <|.. `DndFrame.GearAtRest`
     `DndFrame.ChoosingGear` <|.. `DndFrame.GearStep`
     `DndFrame.Dart.Aimed` <|.. `DndFrame.Dart.Aimed.At`
+    `DndFrame.Lucked` <|.. `DndFrame.AttackRoll`
     `DndFrame.Lucked` <|.. `DndFrame.ConcentrationSave`
     `DndFrame.Lucked` <|.. `DndFrame.SavesAgainst`
     `DndFrame.Lucked` <|.. `DndFrame.TakeAction`
@@ -1766,7 +1828,6 @@ classDiagram
     `DndFrame` <|.. `DndFrame.AimingArea`
     `DndFrame` <|.. `DndFrame.ApplyHit`
     `DndFrame` <|.. `DndFrame.ApplyMiss`
-    `DndFrame` <|.. `DndFrame.AttackRoll`
     `DndFrame` <|.. `DndFrame.Attune`
     `DndFrame` <|.. `DndFrame.BuildStep`
     `DndFrame` <|.. `DndFrame.Buy`
@@ -1803,6 +1864,9 @@ classDiagram
     `DndFrame` <|.. `DndFrame.MasteryMiss`
     `DndFrame` <|.. `DndFrame.Move`
     `DndFrame` <|.. `DndFrame.OfferReaction`
+    `DndFrame` <|.. `DndFrame.PreparePick`
+    `DndFrame` <|.. `DndFrame.PrepareReplace`
+    `DndFrame` <|.. `DndFrame.PrepareStep`
     `DndFrame` <|.. `DndFrame.React`
     `DndFrame` <|.. `DndFrame.ReadAt`
     `DndFrame` <|.. `DndFrame.Reroll`
@@ -1836,6 +1900,7 @@ classDiagram
     `DndResume` <|.. `MissedAttack`
     `DndResume` <|.. `MoveTo`
     `DndResume` <|.. `PickTargets`
+    `DndResume` <|.. `PrepareChoice`
     `DndResume` <|.. `ReactionOffer`
     `DndResume` <|.. `ShopChoice`
     `DndResume` <|.. `ShortRestChoice`
@@ -1878,6 +1943,9 @@ classDiagram
     `Picking` <|.. `Picking.OfFeature`
     `Picking` <|.. `Picking.OfScroll`
     `Picking` <|.. `Picking.OfSpell`
+    `PrepareChoice.Mode` <|.. `PrepareChoice.Mode.Change`
+    `PrepareChoice.Mode` <|.. `PrepareChoice.Mode.Fill`
+    `PrepareChoice.Mode` <|.. `PrepareChoice.Mode.Replace`
     `ReactionOffer.Answer` <|.. `ReactionOffer.Answer.Decline`
     `ReactionOffer.Answer` <|.. `ReactionOffer.Answer.Take`
     `Reaction` <|.. `Reaction.Cast`
@@ -1963,6 +2031,7 @@ classDiagram
     `AimArea` *-- `AimArea.Aim` : squares
     `AimArea` *-- `AimArea.Aimed` : offered
     `AimArea` --> `Offering` : offered
+    `AttackAimed` --> `EdgeRule.Roll` : roll
     `AttackRolled` --> `D20Test.Again` : held
     `ChooseCharacter` *-- `ChooseCharacter.Way` : offered
     `ChooseCharacter` --> `Offering` : offered
@@ -1977,6 +2046,7 @@ classDiagram
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Save` : save
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Whom` : whom
     `DndEffect.StoryCondition` --> `DndEffect.Contagion.Who` : who
+    `DndFrame.AttackRoll` --> `Luck` : luck
     `DndFrame.Attune` --> `DndFrame.ChoosingGear` : step
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
     `DndFrame.ChangeSheet` --> `SheetChange` : change
@@ -1988,8 +2058,11 @@ classDiagram
     `DndFrame.LetPass` --> `Trigger` : trigger
     `DndFrame.Lucked` --> `Luck` : luck
     `DndFrame.OfferReaction` --> `Trigger.Damaged` : trigger
+    `DndFrame.PreparePick` --> `DndFrame.PrepareStep.Reason` : reason
+    `DndFrame.PrepareStep` *-- `DndFrame.PrepareStep.Reason` : reason
     `DndFrame.React` --> `Reaction` : reaction
     `DndFrame.React` --> `Trigger` : trigger
+    `DndFrame.Reroll` --> `Luck` : luck
     `DndFrame.SavesAgainst` --> `DndFrame` : released
     `DndFrame.SavesAgainst` --> `Luck` : luck
     `DndFrame.Sell` --> `DndFrame.ShopStep` : step
@@ -2010,6 +2083,7 @@ classDiagram
     `MakeHero` --> `Sheet` : sheet
     `MasteryPlayed` --> `DndFrame` : next
     `MissedAttack` *-- `MissedAttack.Answer` : offered
+    `MissedAttack` --> `Luck` : luck
     `MissedAttack` --> `Offering` : offered
     `MoveTo.Step.Walking` --> `Walk` : walk
     `MoveTo` *-- `MoveTo.Step` : offered
@@ -2021,6 +2095,7 @@ classDiagram
     `PickTargets` *-- `PickTargets.Offered` : choices, offered
     `PickTargets` --> `Offering` : offered
     `PickTargets` --> `Picking` : picking
+    `PrepareChoice` *-- `PrepareChoice.Mode` : mode
     `ReactionOffer.Answer.Take` --> `Reaction` : reaction
     `ReactionOffer` *-- `ReactionOffer.Answer` : offered
     `ReactionOffer` --> `Offering` : offered

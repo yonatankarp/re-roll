@@ -15,13 +15,17 @@ import com.yonatankarp.reroll.dnd.yaml.VariantChoice
 
 private val WEAPON_MASTERY = ScalingKey.of("weaponMastery")
 private val CANTRIPS = ScalingKey.of("cantrips")
-private val PREPARED_SPELLS = ScalingKey.of("preparedSpells")
+internal val PREPARED_SPELLS = ScalingKey.of("preparedSpells")
+
+/** The size of a class's spellbook at a level, as the Wizard's; a class whose levels give it keeps a spellbook. */
+internal val SPELLBOOK = ScalingKey.of("spellbook")
 
 /**
  * What reaching [level] of the class [entry] asks: the choices its file states, then what the level's grants and table
  * ask besides, each unless the level states a choice of the same id, in this order: any two skills at the first level,
  * its subclass, a Fighting Style feat, the weapons it masters more of, the Eldritch Invocations it takes more of, the
- * cantrips and the spells it learns more of, the spells only once it has a slot, and which variant of each feature
+ * cantrips and the spells it learns more of, the spells only once it has a slot, and for a class that keeps a spellbook
+ * as many as the book grows by rather than its prepared spells, and which variant of each feature
  * granted there that has some and follows no other's pick, with what picking each asks: spells, or a Fighting Style feat.
  */
 internal fun choicesOf(entry: ClassEntry, level: ClassEntry.AtLevel, shelf: Shelf, feats: Feats): List<CharacterClass.Choice> {
@@ -44,8 +48,9 @@ internal fun choicesOf(entry: ClassEntry, level: ClassEntry.AtLevel, shelf: Shel
             if (from.isNotEmpty()) add(key.toString().kebab() to CharacterClass.Choice.Invocations(gained(key), from))
         }
         if (gained(CANTRIPS) > 0) add("cantrips" to CharacterClass.Choice.Cantrips(gained(CANTRIPS)))
-        if (gained(PREPARED_SPELLS) > 0 && level.slots.levelsLeft { 0 }.isNotEmpty()) {
-            add("spells" to CharacterClass.Choice.Spells(gained(PREPARED_SPELLS)))
+        val learned = if (entry.levels.any { SPELLBOOK in it.scaling }) gained(SPELLBOOK) else gained(PREPARED_SPELLS)
+        if (learned > 0 && level.slots.levelsLeft { 0 }.isNotEmpty()) {
+            add("spells" to CharacterClass.Choice.Spells(learned))
         }
         for (grant in level.grants) {
             val feature = shelf.features[grant] ?: continue

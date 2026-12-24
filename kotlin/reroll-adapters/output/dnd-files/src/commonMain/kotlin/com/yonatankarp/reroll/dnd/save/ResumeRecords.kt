@@ -23,6 +23,7 @@ import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.PrepareChoice
 import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.Picking
 import com.yonatankarp.reroll.dnd.system.Rulebook
@@ -72,6 +73,7 @@ internal class ResumeRecords(
             "picks" to objects(resume.picks, builds::write),
             "nth" to resume.nth.stored,
         )
+        is PrepareChoice -> kinded("prepareChoice", "actor" to resume.actor.stored, *prepareMode(resume.mode))
         is AimArea -> kinded(
             "aimArea",
             "actor" to resume.actor.stored,
@@ -144,6 +146,7 @@ internal class ResumeRecords(
             "provokedFrom" to resume.provokedFrom?.stored,
             "kept" to resume.kept?.value?.stored,
             "added" to resume.added.takeIf { it != 0 }?.stored,
+            "luck" to resume.luck?.name?.stored,
         )
         is ChooseOrbType -> kinded(
             "chooseOrbType",
@@ -219,6 +222,10 @@ internal class ResumeRecords(
                 fields.whole("nth"),
             )
         },
+        "prepareChoice" to { fields ->
+            val replacing = fields.valueOrNull("replacing", ::spellId)
+            PrepareChoice(fields.actor("actor"), fields.value("mode") { prepareMode(it, replacing) })
+        },
         "chooseCommand" to { fields ->
             ChooseCommand(
                 fields.actor("caster"),
@@ -284,6 +291,7 @@ internal class ResumeRecords(
                 fields.recordOrNull("provokedFrom") { it.square() },
                 fields.wholeOrNull("kept")?.let(D20Face::of),
                 fields.wholeOrNull("added") ?: 0,
+                fields.luck(),
             )
         },
         "chooseOrbType" to { fields ->
@@ -438,3 +446,18 @@ private fun pickings(item: (String) -> ContentId?): Map<String, (Fields) -> Pick
 /** A square to aim an area at, and whom it catches there; a save from before they were kept names none. */
 private fun Fields.aim(): AimArea.Aim =
     AimArea.Aim(record("square") { it.square() }, listOrNull("caught", Item.value(::storedActorId)).orEmpty())
+
+/** What a choice of prepared spells asks, as its mode and, when replacing one, the spell it replaces. */
+private fun prepareMode(mode: PrepareChoice.Mode): Array<Pair<String, Stored?>> = when (mode) {
+    PrepareChoice.Mode.Fill -> arrayOf("mode" to "fill".stored)
+    PrepareChoice.Mode.Change -> arrayOf("mode" to "change".stored)
+    is PrepareChoice.Mode.Replace -> arrayOf("mode" to "replace".stored, "replacing" to mode.replacing.toString().stored)
+}
+
+/** The mode [text] names, which names the spell [replacing] only when it replaces one: null for any other. */
+private fun prepareMode(text: String, replacing: Spell.Id?): PrepareChoice.Mode? = when (text) {
+    "fill" -> PrepareChoice.Mode.Fill.takeIf { replacing == null }
+    "change" -> PrepareChoice.Mode.Change.takeIf { replacing == null }
+    "replace" -> replacing?.let(PrepareChoice.Mode::Replace)
+    else -> null
+}
