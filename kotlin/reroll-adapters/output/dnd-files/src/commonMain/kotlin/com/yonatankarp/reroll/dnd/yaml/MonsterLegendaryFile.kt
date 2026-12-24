@@ -13,7 +13,8 @@ import com.yonatankarp.reroll.yaml.system.Values
  * (`moves`, up to half its Speed; not where it says nothing), and makes one attack (`makes`, one name) the stat block
  * prints by that name, plays and can use every turn, as one attack roll. `spell` says whether it casts a spell: where
  * written it must say what the attack it makes is, a spell attack or not, as the attack is played as it is printed, so
- * an option that casts a spell is never played as one that does not.
+ * an option that casts a spell is never played as one that does not. A teleport of so many feet before the attack
+ * (`teleport`) is told, and the attack plays alone.
  *
  * Every other option is told, each piece the rules do not play told, and keeps its place: one costing other than one
  * use, or not saying, or not saying whether it is taken once a round, one making several attacks or none, or an
@@ -38,6 +39,7 @@ private fun legendaryOption(printed: List<PrintedRead>): Reads<Monster.Legendary
     if (!has("oncePerRound")) tellAt("oncePerRound", "oncePerRound")
     val moves = optional("moves", Values.trueOrFalse) ?: false
     val spell = optional("spell", Values.trueOrFalse)
+    val teleport = optional("teleport", Values.whole(least = 1))
     notPlayed("activation")
     val makes = optional("makes", Values.list(PRINTED_NAME, atLeastOne = true))
     if (makes == null && !has("activation") || makes != null && makes.size != 1) tellAt("makes", "makes")
@@ -49,8 +51,11 @@ private fun legendaryOption(printed: List<PrintedRead>): Reads<Monster.Legendary
     }
     val made = place?.let { printed[it].printed as? Monster.Action }
     if (spell != null && made != null && spell != made.spell) tellAt("spell", "spell")
+    val plays = place != null && oncePerRound != null && told == toldBefore
+    // shortcut: the teleport printed before the attack is told, and the attack plays alone, weaker than printed.
+    if (teleport != null) tellAt("teleport", "teleport")
     name?.let {
-        if (place != null && oncePerRound != null && told == toldBefore) {
+        if (plays) {
             Monster.Legendary.Option.Attack(it, place, oncePerRound, moves)
         } else {
             Monster.Legendary.Option.Told

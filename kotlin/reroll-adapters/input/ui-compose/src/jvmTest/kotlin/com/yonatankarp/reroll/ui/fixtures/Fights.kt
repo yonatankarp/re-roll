@@ -18,16 +18,21 @@ val WARRIOR_TOKEN = PicturePath.of("plugins/adventures/goblin-ambush/assets/gobl
 val CHIEF_TOKEN = PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-chief.webp")
 
 /**
- * A walk standing in the fight on the road as recorded as [recorded], or as [combat] shows it where a test draws it
- * otherwise: the wizard's turn, what it asks and its choices as the recording has them, the party as their sheets stood
+ * A walk standing in the fight on the road as recorded as [recorded], or in the fight [view] recorded, or as [combat]
+ * shows it where a test draws it otherwise: the wizard's turn, what it asks and its choices as the recording has them, the party as their sheets stood
  * in the fight, with the scene's words told and then the system's [told] since the last answer.
  */
-fun aWalkInTheFight(recorded: String = "combat-first-turn", combat: Combat = RecordedView.of(recorded).combat, told: List<String> = emptyList()): Walk {
+fun aWalkInTheFight(
+    recorded: String = "combat-first-turn",
+    combat: Combat? = null,
+    told: List<String> = emptyList(),
+    view: RecordedView = RecordedView.of(recorded),
+): Walk {
     val here = Stop(
-        THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)) + told.map { Line(Line.Kind.Event, it) }, RecordedView.of(recorded).choices,
-        picture = FIGHT_PAINTED, prompt = RecordedView.of(recorded).decision.prompt,
+        THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)) + told.map { Line(Line.Kind.Event, it) }, view.choices,
+        picture = FIGHT_PAINTED, prompt = view.decision.prompt,
     )
-    return Walk(mapOf(FIGHTING to here), Seed("1"), FIGHTING, RecordedView.of("sheet-in-a-fight").party, fight = combat)
+    return Walk(mapOf(FIGHTING to here), Seed("1"), FIGHTING, RecordedView.of("sheet-in-a-fight").party, fight = combat ?: view.combat)
 }
 
 /** The fight on the road as recorded first, fought on a bare grid: the same squares, walls and ground, with no map. */

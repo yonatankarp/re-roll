@@ -300,4 +300,101 @@ class LegendaryMomentTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a fighter 25 feet off is beyond the pounce's walk of half the drake's speed`() {
+        // Given: from 5,4 the nearest square beside the fighter on 5,9 is 20 feet off, past the 15 feet the pounce walks
+        val drake = aDrake(statBlock = POUNCING_DRAKE)
+        val expected = NOTHING_TAKEN
+
+        // When
+        val actual = anArena(anAlly() to Square(5, 9), drake to Square(5, 4)).momentAfter(ALLY)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a grappled drake does not pounce on a fighter out of its reach`() {
+        // Given: the fighter on 5,7, 15 feet off, which an unheld drake reaches after a 10-foot walk
+        val held = aDrake(statBlock = POUNCING_DRAKE, effects = listOf(given(Condition.Grappled, by = ALLY)))
+        val expected = NOTHING_TAKEN
+
+        // When
+        val actual = anArena(anAlly() to Square(5, 7), held to Square(5, 4)).momentAfter(ALLY)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the tail swipe, which does not move, is not taken at a fighter out of the drake's reach`() {
+        // Given: the fighter on 5,7, 15 feet off
+        val expected = NOTHING_TAKEN
+
+        // When
+        val actual = anArena(anAlly() to Square(5, 7), aDrake() to Square(5, 4)).momentAfter(ALLY)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `as another creature's turn starts the drake's spent uses stay spent`() {
+        // Given: the second fighter's turn comes next, the drake's after it
+        val spent = aDrake(spent = mapOf(LEGENDARY to 3, legendaryOption(TAIL_SWIPE) to 3))
+        val expected = listOf<DndEvent>(DndEvent.TurnAdvanced)
+
+        // When
+        val actual = anArena(anAlly() to Square(5, 5), anAlly(ALLY_2) to Square(4, 5), spent to Square(5, 4))
+            .let { LEGENDARY_RULES.runFrame(DndFrame.PassTurn, it, noDice()).events }
+            .mapNotNull { (it as? Occurrence.Own)?.event }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the drake makes its bolt, a spell attack, at the fighter beside it`() {
+        // Given
+        val drake = aDrake(statBlock = BOLTING_DRAKE)
+        val expected = legendarySpent(place = 0) to listOf(
+            Next.Run(DndFrame.AttackRoll(DRAKE, SPIRIT_BOLT, ALLY)),
+            Next.Run(DndFrame.LegendaryMoment(DRAKE)),
+        )
+
+        // When
+        val actual = anArena(anAlly() to Square(5, 5), drake to Square(5, 4)).momentAfter(ALLY)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a drake barred from spells does not make its bolt`() {
+        // Given
+        val barred = aDrake(statBlock = BOLTING_DRAKE, effects = listOf(anEffectBy(ALLY, ActiveEffect.What.Changes(Modifier.NoSpells))))
+        val expected = NOTHING_TAKEN
+
+        // When
+        val actual = anArena(anAlly() to Square(5, 5), barred to Square(5, 4)).momentAfter(ALLY)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `as the fighter's turn ends, what another caster keeps until its own turn ends stays on the drake`() {
+        // Given
+        val hindrance = anEffectBy(ALLY, ActiveEffect.What.Has(Condition.Prone), ActiveEffect.Lasts.UntilCastersTurnEnds)
+        val kept = anEffectBy(ALLY_2, ActiveEffect.What.Has(Condition.Frightened), ActiveEffect.Lasts.UntilCastersTurnEnds)
+        val fight = anArena(anAlly() to Square(5, 5), aDrake(effects = listOf(hindrance, kept)) to Square(5, 4), anAlly(ALLY_2) to Square(4, 5))
+        val expected = listOf<Occurrence<DndEvent>>(Occurrence.Own(DndEvent.EffectRanOut(DRAKE, hindrance)))
+
+        // When
+        val actual = LEGENDARY_RULES.runFrame(DndFrame.FinishTurn, fight, noDice()).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

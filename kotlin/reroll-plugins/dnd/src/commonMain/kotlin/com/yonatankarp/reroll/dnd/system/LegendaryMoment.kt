@@ -59,7 +59,7 @@ private fun DndState.legendaryActionOf(monster: Actor, combat: Combat, rulebook:
     val legendary = monster.legendary(rulebook) ?: return null
     val able = !monster.isUnconscious && !monster.isDead && !monster.isIncapacitated && !monster.isHalted
     if (!able || monster.spent[LEGENDARY] >= legendary.uses || !monster.mayActAfter(combat, this)) return null
-    val half = if (monster.isHeldInPlace) 0 else monster.walkSpeed(rulebook) / 2
+    val half = if (monster.isHeldInPlace) Stride(0, null) else monster.fullStride(rulebook).half()
     val walks = listOf<Walk?>(null) + monster.squaresToMove(this, rulebook, left = half)
     val known = monster.knownActions(rulebook)
     val takes = legendary.attacks.flatMap { (place, option) ->

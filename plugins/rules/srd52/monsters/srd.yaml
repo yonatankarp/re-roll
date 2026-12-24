@@ -25723,11 +25723,12 @@
     uses: 3
     usesInLair: 4
     actions:
-      # shortcut: Arcane Prowl's teleport of up to 30 feet before the Claw is not written (no key reads it yet; suggested `teleport: 30`, #362), so it plays as the Claw alone (weaker).
+      # shortcut: Arcane Prowl's teleport of up to 30 feet before the Claw is read and told, so it plays as the Claw alone (weaker).
       - name: Arcane Prowl
         cost: 1
         oncePerRound: false
         moves: false
+        teleport: 30
         makes:
           - Claw
       - name: Weight of Years
@@ -25894,11 +25895,12 @@
     uses: 3
     usesInLair: 4
     actions:
-      # shortcut: Arcane Prowl's teleport of up to 30 feet before the Claw is not written (no key reads it yet; suggested `teleport: 30`, #362), so it plays as the Claw alone (weaker).
+      # shortcut: Arcane Prowl's teleport of up to 30 feet before the Claw is read and told, so it plays as the Claw alone (weaker).
       - name: Arcane Prowl
         cost: 1
         oncePerRound: false
         moves: false
+        teleport: 30
         makes:
           - Claw
       - name: Weight of Years

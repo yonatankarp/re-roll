@@ -14553,17 +14553,21 @@ its uses at the start of its own turn.
 - **Deviations.**
   - Every option spends its own pool, not only a `oncePerRound` one, so the log and the board can name the option
     taken. The rules read the pool of an option taken only once a round alone.
-  - `Monster.leavingOut` now keeps `legendaryResistance` and `legendary`; it dropped `legendaryResistance` before.
+  - `Monster.leavingOut` now keeps `legendaryResistance` and `legendary`, and since the merge with main also
+    `breathesWater`, `holdBreath` and `waterSusceptible`; it dropped each of them before.
   - `usesInLair` is validated, not kept, as S1's `inLair` (rule 5).
 - **Shortcuts** (each weaker than printed). Half Speed rounds down to the 5-foot square. Every walk provokes, though
-  the unicorn's Charging Horn moves without provoking (`srd.yaml`). The sphinxes' Arcane Prowl plays as the Claw alone,
-  its teleport not written (no key reads it yet; `teleport: 30` suggested, `srd.yaml`). Uses spent in a fight the
+  the unicorn's Charging Horn moves without provoking (`srd.yaml`). The sphinxes' Arcane Prowl writes `teleport: 30`
+  (the owner, 2026-12-23): the reader reads the key and tells it, and the option plays as the Claw alone. Uses spent in a fight the
   monster leaves stay spent into the next until its first turn there. The existing notes stand: Necrotic Strike plays
   the Rotting Fist alone, Onslaught the Claw alone, and the lair's counts (S4).
 - **Unlocks.** Of the 30 srd52 stat blocks that print Legendary Actions, 27 now take one, one option each: the
   aboleth's Lash, the blue dragons' Tail Swipe (2), every other adult and ancient dragon's Pounce (18), the mummy
   lord's Necrotic Strike, the sphinxes' Arcane Prowl (2), the tarrasque's Onslaught, the unicorn's Charging Horn and the
   vampire's Deathless Strike. The kraken, the lich and the solar take none yet: each of their options is told.
+- **Owed to S3.** The 7 srd52 options that cast a spell under another name (the lich's and the mummy lord's second,
+  the vampire's first, and Frightful Presence on 4 dragons) carry no `spell: true` yet. Each is told, as an inline
+  option, so none plays stronger; marking them is S3's (#362's checklist).
 - **Not changed.** No kernel, engine or story change.
 - **Tests.** `LegendaryMomentTest` (19: after a foe's turn; never after its own; two drakes, the other one only; two
   drakes in Initiative order; uses back at its turn's start; none with every use spent; a once-a-round option not
@@ -14572,16 +14576,32 @@ its uses at the start of its own turn.
   the caster's-turn effect ended before the moment; a fight with none). `MonsterLegendaryReadTest` (17, with the srd52
   census above). `MonsterNotPlayedTest` (lair actions still told). `LegendaryActionCueTest` (3).
   `DndSavedAsJsonTest` and the every-kind goldens (the two frames).
-- **Mutation pass** (`<scratchpad>/mut/`): 19 mutants and a control, run against the slice's test classes
-  (`*Legendary*` in the rules, `MonsterLegendaryReadTest`). The control passed, and all 19 were killed: a moment after
+- **Validation fixes** (#404's FIX). Tests for the validator's survivors, each now killed: a foe 25 feet off is past
+  the pounce's half Speed; a Grappled drake doesn't walk; another creature's turn start gives no use back; an option
+  that doesn't move never walks; the bolting drake's Bolt, a spell attack, is made, and not while barred from spells;
+  another caster's until-its-turn-ends effect stays as the turn ends; `leavingOut` keeps both legendary traits
+  (`MonsterLeavingOutTest`). The reader tells `teleport` while the option plays (`MonsterLegendaryReadTest`, 18).
+- **A real view** (`kotlin/testing/dnd-legendary`, `testing/dnd-views/unicorn-glade`). The unicorn's glade is a test
+  adventure in our own words, never shipped, whose fight fields the srd52 unicorn. The harness plays it from seed
+  `glade-1` with the fighter pregen to the first answer whose moment plays a Legendary Action, and holds its board,
+  cues and lines to the recorded `combat-legendary.json` (`RecordedLegendaryActionTest`): after a companion's turn the
+  unicorn takes a Legendary Action, Charging Horn, and the lines read "Unicorn takes a Legendary Action." and
+  "Unicorn uses Charging Horn." `LegendaryActionPicturesTest` draws that view, the cue's tag on a desktop and a phone
+  and the journal's story on a desktop, around the goblin ambush's scene, painting and party sheets; CI records the
+  pictures.
+- **Mutation pass** (`<scratchpad>/mut/`), after the validation fixes: 29 mutants and a control, run against the
+  slice's test classes (`*Legendary*` and `MonsterLeavingOutTest` in the rules, `MonsterLegendaryReadTest`). The
+  control passed, and all 29 were killed: the validator's seven (full Speed, a held monster walking, uses given back
+  at every turn's start, every option walking, the spell bar off, every caster's effects ended, `leavingOut` dropping
+  either trait), the teleport not told or telling the option whole, and the first pass's 19: a moment after
   its own turn (two ways), the uses not given back, `oncePerRound` ignored, the walk made without provoking, D2 off,
   Incapacitated and halted ignored, one use too many, the `legendary` use not spent, the moment not going on, the
   policy's walk and Hit Points ranks dropped, the caster's-turn effects not ended before the moment, and the reader
   taking any cost, a missing `oncePerRound` as false, several attacks, a mismatched `spell`, and a limited or
   many-projectile action.
 - **Checks.** Full check (`check --continue`, the UI's Android compile left out: this cloud machine has no Android
-  SDK, CI compiles it) before the merge with main: 13267 tests, the one failure the generated docs, since generated.
-  Check-pack over the books and `npm run test:books` were not run here: this cloud machine has no `books/`.
+  SDK, CI compiles it) on the merge with main 5444e4fa: exit 0, 13788 tests, 0 failed, 7 skipped; `verifyTestCounts` passes on the raised floors. Check-pack over the books and `npm run test:books` were not run
+  here: this cloud machine has no `books/`.
 
 ## Tools
 

@@ -28,7 +28,8 @@ import kotlin.io.path.nameWithoutExtension
 import kotlin.io.path.readText
 
 /**
- * What a D&D run of the goblin ambush showed at each screen D&D draws, recorded once as JSON: a moment's [decision],
+ * What a D&D run of the goblin ambush showed at each screen D&D draws, recorded once as JSON, and the moment a Legendary
+ * Action played in the unicorn's glade, a test adventure: a moment's [decision],
  * and the card, shop, step of making a hero, party, rests, choices or rolls of it. Each is read into what a session
  * shows, a field missing or of the wrong kind failing the read.
  */
@@ -56,6 +57,9 @@ class RecordedView private constructor(private val json: JsonObject) {
     /** What the fight's last input brought about, as the board plays it. */
     val cues: List<Cue> get() = json.list("cues", ::cue)
 
+    /** The words the system told of what the last input brought about, in order. */
+    val told: List<String> get() = json.list("lines") { it.string("text") }
+
     /** The rests offered apart from the choices, each as the option it is. */
     val rests: List<ChoiceGroup.Choice> get() = json.list("rests", ::choice)
 
@@ -74,10 +78,13 @@ class RecordedView private constructor(private val json: JsonObject) {
     data class Decision(val options: List<Option.Id>, val takesTyped: Boolean, val prompt: String)
 
     companion object {
-        private val FOLDER: Path = Path.of(requireNotNull(System.getProperty("reroll.repository"))).resolve("kotlin/testing/dnd-views/goblin-ambush")
+        private val VIEWS: Path = Path.of(requireNotNull(System.getProperty("reroll.repository"))).resolve("kotlin/testing/dnd-views")
 
-        /** The moment recorded under [name]. */
-        fun of(name: String): RecordedView = RecordedView(Json.parseToJsonElement(FOLDER.resolve("$name.json").readText()).jsonObject)
+        private val FOLDER: Path = VIEWS.resolve("goblin-ambush")
+
+        /** The moment recorded under [name] in the goblin ambush, or in the recorded [adventure]. */
+        fun of(name: String, adventure: String = "goblin-ambush"): RecordedView =
+            RecordedView(Json.parseToJsonElement(VIEWS.resolve(adventure).resolve("$name.json").readText()).jsonObject)
 
         /** The names of every moment recorded. */
         val names: List<String> get() = FOLDER.listDirectoryEntries("*.json").map { it.nameWithoutExtension }.sorted()
@@ -171,6 +178,7 @@ private fun cue(json: JsonObject): Cue = when (val kind = json.string("kind")) {
     "Turned" -> Cue.Turned(ActorId(json.string("fighter")))
     "Moved" -> Cue.Moved(ActorId(json.string("fighter")), square(json.getValue("to").jsonObject), json["route"]?.jsonArray?.map { square(it.jsonObject) }.orEmpty())
     "Cast" -> Cue.Cast(ActorId(json.string("fighter")), json["said"]?.jsonPrimitive?.content)
+    "Legendary" -> Cue.Legendary(ActorId(json.string("fighter")), json.string("action"), json.string("said"))
     else -> error("No cue of the kind $kind")
 }
 

@@ -73,6 +73,20 @@ class MonsterLegendaryReadTest {
     }
 
     @Test
+    fun `an option that teleports before its attack plays the attack alone and tells the teleport`() {
+        // Given
+        val expected = (3 to listOf<Monster.Legendary.Option>(SWIPE_WITH_THE_CLAW)) to
+            listOf(NotPlayedYet("legendary.actions.0.teleport", "teleport"))
+
+        // When
+        val read = aLegendaryClawer(aTailSwipe("teleport: 30, makes: [Claw]"))
+        val actual = read.legendary() to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an option costing two uses is told`() {
         // Given
         val expected = listOf(NotPlayedYet("legendary.actions.1.cost", "cost"))

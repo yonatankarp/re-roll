@@ -140,7 +140,8 @@ class Monster(
         armorClass, hp, abilities, proficiency, multiattack,
         printed.mapIndexed { place, it -> if (it is SaveAction && place in places) Told(it.name, attackWithTheAction = false) else it },
         text, initiative, speed, damageResponse, advantageDamage, bonusTactics, creatureType, saves, conditionImmunities,
-        lightSensitivity, rampage, immuneToExhaustion, speeds, size, legendaryResistance, legendary,
+        lightSensitivity, rampage, immuneToExhaustion, speeds, size, breathesWater, holdBreath, waterSusceptible,
+        legendaryResistance, legendary,
     )
 
     /** Its action printed at [place], the first being 0; null where none is printed there or it is left out. */
