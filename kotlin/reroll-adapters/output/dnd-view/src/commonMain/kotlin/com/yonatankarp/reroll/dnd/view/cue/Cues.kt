@@ -69,7 +69,7 @@ internal class Cues(
         return when (val event = occurrence.event) {
             is DndEvent.RollReported -> rolled(event, before)
             is DndEvent.DeathSaveRolled -> roll(event, before)?.let { Cue.Rolled(event.actor, null, it) }
-            // shortcut: no dice, since Damaged does not carry the attack's damage dice; add them if it ever does (#284).
+            // shortcut: no dice, since Damaged does not carry the attack's damage dice; add them if it ever does (#238).
             is DndEvent.Damaged -> said()?.let { Cue.Hurt(event.actor, event.amount, it, event.critical, health(event.actor, after)) }
             is DndEvent.Healed -> said()?.let { Cue.Healed(event.actor, event.amount, it, health(event.actor, after)) }
             // Coming back plays as a rising of its own, to the Hit Points it revives with.
