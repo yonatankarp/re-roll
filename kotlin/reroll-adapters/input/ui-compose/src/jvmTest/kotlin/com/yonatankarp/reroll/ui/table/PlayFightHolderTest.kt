@@ -104,12 +104,12 @@ class PlayFightHolderTest {
     }
 
     @Test
-    fun `asked where a lost attack goes, the goblin warrior's square answers with the warrior alone`() {
+    fun `asked where a lost attack goes, the new goblin warrior's square answers with that warrior alone`() {
         // Given
         val answers = WatchedAnswers()
         val asking = aRetargetOnTheRoad()
         val holder = aRunStandingAt(asking, answers = answers)
-        val atTheWarrior = requireNotNull(asking.fight?.board).spots.first { it.said.contains("Goblin Warrior") }
+        val atTheWarrior = requireNotNull(asking.fight?.board).spots.first { it.said.contains("Goblin Warrior 1") }
         val expected = atTheWarrior.answers
 
         // When

@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.board.ChapterPlate
@@ -339,7 +340,7 @@ private fun ColumnScope.Leaf(
     // While a hero is made the step heads the page, its place shown along the bar.
     val making = page?.making
     // A fight's sheet below the board heads with whose turn it is, as the phone's mock draws it, with no scene title;
-    // the lines told since the last answer come under that head, above the actions, which keep their room.
+    // what happened since the last answer comes under that head, above the actions, which keep their room.
     val onSheet = width != WidthClass.Desktop && page?.combat != null && making == null
     if (making != null || onSheet) Unit else when (width) {
         WidthClass.Phone -> Display(title ?: screen.adventure.title, phone, told)
@@ -435,15 +436,17 @@ private fun ColumnScope.Leaf(
                 }
             }
             if (onSheet) {
-                // Every line told since the last answer is read here too, as the desktop's panel reads it: a line no cue
-                // plays, such as an attack lost, is not left to the journal alone. The lines keep at least two of their
-                // own and scroll; the actions take the rest of the sheet's room.
+                // The system's words for what happened since the last answer are read here too, as the desktop's panel
+                // reads them: a line no cue plays, such as an attack lost, is not left to the journal alone. The scene's
+                // own words, the same on every answer of the fight, stay in the journal. The lines keep at least
+                // [FIGHT_LINES] of their own and scroll; the actions take the rest of the sheet's room.
+                val happened = page.lines.filter { it.kind == Line.Kind.Event }
                 Column(Modifier.weight(1f).fillMaxWidth().then(turning), verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
                     if (headed) head()
                     StoryAndChoices(
                         Modifier.weight(1f).fillMaxWidth(),
                         MaterialTheme.typography.titleSmall.lineHeight * FIGHT_LINES,
-                        story = { if (page.lines.isNotEmpty()) StoryLines(page.lines, phone = true, Modifier.verticalScroll(rememberScrollState())) },
+                        story = { if (happened.isNotEmpty()) StoryLines(happened, phone = true, Modifier.verticalScroll(rememberScrollState())) },
                         refusal = refusal,
                         choices = choices,
                     )

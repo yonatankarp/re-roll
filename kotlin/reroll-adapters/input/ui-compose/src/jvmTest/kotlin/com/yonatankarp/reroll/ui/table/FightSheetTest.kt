@@ -23,8 +23,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The wizard Corin Vale's turn once ten feet are walked, on a phone: the sheet let down below the board heads with whose
-// turn it is, then tells what was told since the last answer, as the story column of a desktop does, and keeps its room
-// for the actions.
+// turn it is, then tells what happened since the last answer, as the story column of a desktop does, the scene's own
+// words left to the journal's story, and keeps its room for the actions.
 @OptIn(ExperimentalTestApi::class)
 class FightSheetTest {
     private val theWalkedTurn = theOldRoadOn(Page.of(aWalkInTheFight("combat-walked")))
@@ -49,10 +49,10 @@ class FightSheetTest {
     }
 
     @Test
-    fun `on a phone the lowered sheet in a fight tells the scene's words`() = onAPhone {
+    fun `on a phone the lowered sheet in a fight leaves the scene's words to the journal`() = onAPhone {
         // Given
-        setContent { aPlay(theWalkedTurn, WidthClass.Phone) }
-        val expected = 1
+        setContent { aPlay(theTurnWithALostAttack, WidthClass.Phone) }
+        val expected = 0
 
         // When
         val actual = onAllNodesWithText(THE_FIGHT_READS, substring = true).fetchSemanticsNodes().size
@@ -153,15 +153,15 @@ class FightSheetTest {
     }
 
     @Test
-    fun `on a phone with a lost attack told the lowered sheet still shows the first two actions whole above end your turn`() = onAPhone {
+    fun `on a phone with a lost attack told the lowered sheet still shows the first action whole above end your turn`() = onAPhone {
         // Given
         setContent { aPlay(theTurnWithALostAttack, WidthClass.Phone) }
-        val firstTwo = theTurnWithALostAttack.listed.flatMap { it.choices }.take(2).map { it.label }
-        val expected = listOf(true, true)
+        val first = theTurnWithALostAttack.listed.flatMap { it.choices }.take(1).map { it.label }
+        val expected = listOf(true)
 
         // When
         val endTurnTop = onNodeWithText(END_YOUR_TURN).fetchSemanticsNode().boundsInRoot.top
-        val actual = firstTwo.map { label ->
+        val actual = first.map { label ->
             val row = onAllNodesWithText(label).onFirst().fetchSemanticsNode()
             row.boundsInRoot.height == row.size.height.toFloat() && row.boundsInRoot.bottom <= endTurnTop
         }

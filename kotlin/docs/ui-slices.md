@@ -3219,8 +3219,8 @@ U9b-5, below.
 - **The phone's sheet in a fight** (`Play`'s `Leaf`, found by the validator): the sheet let down below the board heads
   with whose turn it is, as `a-fight-phone` draws it, with no scene title or lines above it. Every line told since the
   last answer was at first left off the sheet, leaving a line no cue plays (a lost attack, a foe fleeing, a spell's
-  words) to the journal alone on a phone; #391 L-a puts them back on the sheet, under the turn's head (below). The
-  refusal of an answer stays on the sheet. The lowered sheet takes 55% of the room under the bars (it took
+  words) to the journal alone on a phone; #391 L-a puts the system's words for what happened back on the sheet, under
+  the turn's head (below), the scene's words still left to the journal. The refusal of an answer stays on the sheet. The lowered sheet takes 55% of the room under the bars (it took
   42%), so the first two actions show whole above End turn (`FightSheetTest`). A desktop's panel keeps the scene's words.
 - **A foe's armour class** (`table.AimedAt`): under "Aimed at <name>", in the system's words.
 - **The legend** (`board.Legend`), on a desktop's panel under the turn's head: each mark the board has now, drawn as it
@@ -5745,12 +5745,17 @@ From #391's "A lost attack re-targeted (#357)" bullets, under #357's approved de
   goes. `targetOf` reads a turn's choices only, so it is not where a re-target is aimed. `ChooseLeap`, which the
   brief named as the model, is still answered in the list alone.
 - **The fight's lines on a phone's sheet** (ui-compose `table/Play.kt`'s `Leaf`). On a phone or a tablet in a fight the
-  sheet heads with the pick bar and whose turn it is, then every line told since the last answer (the scene's and the
-  system's, a lost attack's line among them), then the refusal and the actions. The lines keep at least two event
-  lines of room and scroll (`FIGHT_LINES`); the actions take the rest, laid out by the page's `StoryAndChoices` as the
-  desktop's panel is. The journal's story still holds every line.
+  sheet heads with the pick bar and whose turn it is, then the system's words for what happened since the last answer
+  (a lost attack's line among them), then the refusal and the actions. The scene's own words, which the page repeats on
+  every answer of the fight and which the board's room cannot spare, stay in the journal's story, as before. The lines
+  keep at least two event lines of room and scroll (`FIGHT_LINES`); the actions take the rest, laid out by the page's
+  `StoryAndChoices` as the desktop's panel is. With a line told, the lowered sheet shows the first action whole and the
+  second only in part above End turn (it scrolls, and the handle pulls the sheet up); with none, the first two show
+  whole as before.
 - Tests: dnd-view `RetargetAimsTest` (7); ui-compose `RetargetOnTheBoardTest` (5), `PlayFightHolderTest` (one more),
-  `FightSheetTest` (the scene's words now told on a phone, and three more).
+  `FightSheetTest` (three more, and the scene's words still left to the journal with a line told); pictures in
+  `FightPicturesTest`: `fight-retarget-desktop`, `fight-retarget-pointed-desktop`, `fight-retarget-phone`,
+  `fight-retarget-tapped-phone`, `fight-lost-attack-phone`.
 
 ## 7. Ownership and parallel work
 

@@ -215,18 +215,21 @@ fun aWalkFrom(before: String, after: String): Walk {
 /** What a lost attack in the fight on the road is told as, in the system's words, once the goblin it was aimed at is down. */
 const val THE_ATTACK_IS_LOST = "Corin Vale's attack with Fire Bolt is lost: Goblin Warrior is down."
 
+/** How a fighter down is told first among its details. */
+private const val DOWN = "Down"
+
 /** What the wizard is asked once the goblin a ray was aimed at is down. */
 const val WHERE_THE_ATTACK_GOES = "Where does the attack go now?"
 
 /**
- * A walk in the fight on the road as recorded first, where the wizard's ray, its goblin down, is asked where it goes
- * now: each foe left standing it may go to, the goblin warrior and the chief, answered on the square it stands on, which
- * the attack lands on, and listed as a choice too.
+ * A walk in the fight on the road as recorded first, with a second goblin warrior come out of the pines, where the
+ * wizard's ray, its goblin warrior down, is asked where it goes now: each foe left standing, the new warrior and the
+ * chief, answered on the square it stands on, which the attack lands on, and listed as a choice too.
  */
 fun aRetargetOnTheRoad(): Walk {
-    val fight = RecordedView.of("combat-first-turn").combat
+    val fight = theFightWithAWarband(more = 1)
     val board = requireNotNull(fight.board)
-    val foes = fight.fighters.filter { it.side == Combat.Side.Enemy }
+    val foes = fight.fighters.filter { it.side == Combat.Side.Enemy && DOWN !in it.details }
     val choices = foes.map { ChoiceGroup.Choice(Option.Id(it.id.value), "Scorching Ray: ${it.name} (unhurt)", null) }
     val spots = foes.zip(choices).map { (foe, choice) ->
         val square = requireNotNull(foe.square)

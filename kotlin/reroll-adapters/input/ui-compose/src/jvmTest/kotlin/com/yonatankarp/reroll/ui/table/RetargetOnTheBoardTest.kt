@@ -26,14 +26,14 @@ import com.yonatankarp.reroll.ui.frame.WidthClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The wizard Corin Vale's ray on the road, its goblin down, asked where it goes now: the goblin warrior's square and the
-// chief's each answer on the board, a click there sending the attack to whoever stands on it, while the list keeps both
+// The wizard Corin Vale's ray on the road, its goblin down, asked where it goes now: a second goblin warrior's square and
+// the chief's each answer on the board, a click there sending the attack to whoever stands on it, while the list keeps both
 // for the keyboard.
 @OptIn(ExperimentalTestApi::class)
 class RetargetOnTheBoardTest {
     private val asked = theOldRoadOn(Page.of(aRetargetOnTheRoad()))
     private val theBoard = requireNotNull(asked.page?.combat?.board)
-    private val atTheWarrior = theBoard.spots.first { it.said.contains("Goblin Warrior") }
+    private val atTheWarrior = theBoard.spots.first { it.said.contains("Goblin Warrior 1") }
 
     @Test
     fun `a click on the goblin warrior sends the attack to its square and picks no one`() = inADesktopWindow {
