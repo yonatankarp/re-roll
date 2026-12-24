@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.installed
 
+import com.yonatankarp.reroll.dnd.rulebook.leftOutAtAssembly
 import com.yonatankarp.reroll.dnd.yaml.UNPLAYED_FOLDERS
 import com.yonatankarp.reroll.dnd.yaml.lintEntry
 import com.yonatankarp.reroll.yaml.check.PackReport
@@ -15,10 +16,12 @@ private val DND_UNREAD_REFERENCES = listOf(UnreadReference("sidekick-classes", l
  * The plugins under [roots] of [storage] checked for D&D: each adventure refused for what keeps [InstalledDnd] from
  * binding its run, each folder of a kind D&D does not read
  * yet left out but a sidekick class's features held to the run, each entry held to what D&D finds would play wrong in it, and each book's library and manifest held
- * to the entities as D&D reads them.
+ * to the entities as D&D reads them. Each save action an adventure's run leaves out at assembly, unmarked and named as
+ * a spell, goes into [leftOut] as its stat block's id and place.
  */
-fun dndCheck(storage: Path, roots: List<String>): PackReport =
+fun dndCheck(storage: Path, roots: List<String>, leftOut: MutableSet<String> = mutableSetOf()): PackReport =
     checkPack(Folders(storage), roots, InstalledDnd.definition, InstalledDnd.files, InstalledDnd.story, { id, adventure, content ->
+        leftOutAtAssembly(content.entries + content.derived).forEach { (monster, places) -> places.forEach { leftOut += "$monster#$it" } }
         when (val bound = InstalledDnd.bound(id, adventure, content)) {
             is Bound.Ready -> emptyList()
             is Bound.Refused -> bound.issues

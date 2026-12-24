@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.disease.Disease
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.system.DndEffect
@@ -42,6 +43,14 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
                 "save" to effect.save?.let { fieldsOf("ability" to it.ability.name.stored, "dc" to it.dc.value.stored) },
             ).fields,
         )
+        is DndEffect.StoryCondition -> Kinded(
+            "storyCondition",
+            fieldsOf(
+                "condition" to effect.condition.name.stored, "of" to effect.of?.toString()?.stored, "who" to effect.who.name.stored,
+                "save" to effect.save?.let { fieldsOf("ability" to it.ability.name.stored, "dc" to it.dc.value.stored) },
+                "rounds" to effect.rounds?.stored, "repeats" to effect.repeats?.stored,
+            ).fields,
+        )
         is DndEffect.Environment -> Kinded(
             "environment",
             fieldsOf("effects" to texts(effect.effects), "hours" to effect.hours.stored, "minutes" to effect.minutes.stored).fields,
@@ -70,6 +79,14 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
             DndEffect.Contagion(
                 fields.value("disease", ContentId::parse), fields.value("who") { named(DndEffect.Contagion.Who.entries, it) },
                 fields.recordOrNull("save") { Disease.Save(it.value("ability", ::ability), it.dc("dc")) },
+            )
+        },
+        "storyCondition" to { fields ->
+            DndEffect.StoryCondition(
+                fields.value("condition", ::condition), fields.valueOrNull("of") { ContentId.parse(it)?.let(Monster::Id) },
+                fields.value("who") { named(DndEffect.Contagion.Who.entries, it) },
+                fields.recordOrNull("save") { Disease.Save(it.value("ability", ::ability), it.dc("dc")) },
+                fields.wholeOrNull("rounds"), fields.recordOrNull("repeats") { it.repeatedSave() },
             )
         },
         "environment" to { fields ->

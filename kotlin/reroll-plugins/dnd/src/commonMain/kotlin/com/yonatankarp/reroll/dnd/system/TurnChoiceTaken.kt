@@ -23,7 +23,7 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebook, dice: Dice): Stepped = when (frame.choice) {
     TurnChoice.Pass -> SystemResult(next = listOf(Next.Run(DndFrame.EndTurn)))
     TurnChoice.DeathSave -> SystemResult(
-        events = state.actors.getValue(frame.actor).deathSaving(dice, rulebook),
+        events = state.actors.getValue(frame.actor).deathSaving(state, dice, rulebook),
         next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.EndTurn)),
     )
     is TurnChoice.Move -> SystemResult(next = listOf(Next.Ask(whereTo(state, frame.actor, rulebook))))
@@ -140,7 +140,7 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
     }
     is TurnChoice.Smash ->
         SystemResult(events = state.smashed(frame.actor, frame.choice, rulebook, dice), next = doneActing(frame.actor))
-    is TurnChoice.Use -> {
+    is TurnChoice.Use -> state.forcedSave(frame.actor, frame.choice, rulebook, dice) ?: run {
         val (action, target) = frame.choice.action to frame.choice.target
         val attacker = state.actors.getValue(frame.actor)
         val attacks = attacker.routineOf(action, rulebook, attacker.slotFor(action, frame.choice.slot)).size

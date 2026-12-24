@@ -97,7 +97,8 @@ const val COVER = "cover"
  * tablet and on a phone one above the other, each a row with a small cover. While the adventures are listed it says
  * so; where they or the saves cannot be read, it says that, with Try again ([onRetry]). Where the game has a content
  * folder, the shelf offers to show it ([onOpenFolder]) and to install a zip in it ([onInstallZip]), with what came of
- * the last press above them: under the adventures on a phone, and at the foot of a desktop's left page.
+ * the last press above them: under the adventures on a phone, and at the foot of a desktop's left page. Where the game
+ * has a Store, its button ([onStore]) stands on a row of its own above them.
  */
 @Composable
 fun Shelf(
@@ -110,10 +111,16 @@ fun Shelf(
     onRetry: () -> Unit = {},
     onOpenFolder: () -> Unit = {},
     onInstallZip: () -> Unit = {},
+    onStore: (() -> Unit)? = null,
 ) {
     val folder = @Composable { modifier: Modifier ->
         val install = (screen as? ShelfScreen.Listed)?.install
-        if (install != null) ContentFolder(install, onOpenFolder, onInstallZip, modifier)
+        if (screen is ShelfScreen.Listed && (install != null || onStore != null)) {
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+                onStore?.let { StoreRow(it) }
+                if (install != null) ContentFolder(install, onOpenFolder, onInstallZip, Modifier)
+            }
+        }
     }
     val listed = when (screen) {
         ShelfScreen.Listing -> null
@@ -345,6 +352,17 @@ private fun ContentFolder(install: ShelfScreen.Install, onOpen: () -> Unit, onIn
         }
     }
 }
+
+/** The shelf's row of the ways to more books: the Store ([onStore]). */
+@Composable
+private fun StoreRow(onStore: () -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+        BookButton(STORE, onStore, description = "$STORE: add books and adventures from a GitHub repository")
+    }
+}
+
+/** What the Store's button on the shelf says. */
+internal const val STORE = "Store"
 
 /** What the content folder's buttons say. */
 internal const val OPEN_FOLDER = "Open content folder"

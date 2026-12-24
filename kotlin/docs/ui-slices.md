@@ -4339,8 +4339,58 @@ the Store and printing are U11's remainder.
 - **Owed.** The phone forms (4.4): a file picker or the share sheet for a zip, and no folder to show on iOS. A cover
   kept by the picture cache after its plugin is replaced. A zip is read whole into memory, so one over 2 GB is refused as
   it is picked (told as something gone wrong, "The zip is more than 2 GB, which is too big.") before the 4 GB check;
-  reading it from the file instead waits for a book that large. U11's remainder: the library and glossary links, the Store,
-  printing.
+  reading it from the file instead waits for a book that large. U11's remainder: the library and glossary links, the Store
+  (built, "U11 Store in detail"), printing.
+
+### U11 Store in detail
+
+The Store, U11's second part (the owner's decisions C1a, C2a and C6a). A store is a GitHub repository whose release
+tagged `store` holds a `store.json` (format 1: each package's title, size and parts) and the packages' zips, as in the
+old game.
+
+- **Built.** The shelf's Store button, on a row of its own above Open content folder and Install from a zip (C1a; the
+  Book library beside it is the library's lane). The Store (`ui.store`): the stores added, numbered rows with what each
+  offers and how its token is kept, or that it couldn't be read; a store's page, its packages with their kinds and
+  sizes, its token's line, a field for a new token where GitHub refused it or it couldn't be read, Forget its token, and
+  Remove store, asked first in a letter because the token it forgets can't be brought back (C2a); the form a store is
+  added with, its repository (`owner/repo` or a link) and a token for a private one, each refusal under its field. On a
+  desktop the list on the left page and the page or the form on the right, a store's number key or the arrows opening
+  it; on a phone the list, each page and the form apart, Back at the top and Add store pinned at the foot. Behind it the
+  application's `store` ports and use cases (`ListStores`, `AddStore`, `ForgetToken`, `RemoveStore` over `StoreList`,
+  `StoreTokens` and `StoreShelves`), and `reroll-adapters/output/github-store`: `GitHubStore` reads a public store's
+  `store.json` from the release's download and a private one's through GitHub's API with its token, sent to the API's
+  host alone, each fetch bounded in size and time, from GitHub's hosts only, redirects followed by hand;
+  `StoreListFile` keeps the stores added beside the saves; `KeptTokens` keeps each token in the system's keychain.
+- **The keychain library: java-keyring** (`com.github.javakeyring:java-keyring`, BSD-3-Clause). One Java API over
+  macOS's Keychain and Windows' Credential Manager (through JNA) and the Secret Service on Linux (GNOME Keyring,
+  KWallet, KeePassXC, through dbus-java), so the desktop game needs no native code of its own on any of the three. It is
+  on Maven Central, pure JVM with JNA's own prebuilt natives, and permissively licensed (its dependencies MIT, BSD,
+  Apache-2.0, and JNA's dual LGPL-2.1 or Apache-2.0); the old game's Rust `keyring` crate used the same three stores,
+  and each token is kept under the same service name (`app.re-roll.desktop.store`) and account (the repository); that a
+  token the old game kept is found has not been tried. Considered and not taken:
+  `microsoft/credential-secure-storage-for-java` (no Linux Secret Service without libsecret's native library), and
+  calling each system's tool (`security`, `cmdkey`, `secret-tool`), which puts the token on a command line.
+- **No keychain (C6a).** Where the keychain refuses a token (a Linux with no Secret Service, a locked one), the token
+  is kept only until the game closes, and the player is told so: "This computer has no keychain the game can use, so the
+  token is kept only until the game closes." ("device" on a phone). The store's line says "Token kept until the game
+  closes". Which it will be is known only once the token is kept, so the token's field says both beforehand: "Kept in
+  this computer's keychain if it has one the game can use, or else until the game closes; never in a save." A keychain
+  whose native library can't be loaded (JNA's `UnsatisfiedLinkError`) counts as none. The desktop's runtime carries
+  `jdk.security.auth`, which dbus-java needs to reach the Secret Service.
+- **Differences from the mocks and the old game, on purpose.** Sizes to a tenth below 10 MB ("1.2 MB"), whole from
+  there; "repository" in the player's words; "device" on a phone where a desktop says "computer"; the remove letter
+  names the token only when one is kept. As in the mocks: a store's row puts the lock before "Token kept", after its
+  packages; a store that couldn't be read says why in a tinted panel with a red edge; on a phone Forget its token and
+  Remove store stand one over the other and Use this token runs across the page. The built screens are in
+  `ui-mocks/screens/built/` beside a note.
+- **A store's list, read strictly.** `store.json` is read as the old game's `StoreIndexSchema` (tag `ts-final`) has
+  it: each package's id, title, zip, size, SHA-256, parts and plugins (with their kind, version, distribution and
+  requires) are all required, each part is a content folder and one plain name in it (so never `adventures/../x`),
+  and anything else is a list the game can't read.
+- **Owed.** Installing and updating a package from its page (Install, Update, Installed in the mocks): telling which
+  packages are installed needs the plugin ids the game has, a change to `ContentSource`, an engine port, which needs the
+  owner's approval first; until then a package shows its kinds and size only. The Book library button. The phones'
+  keychains (Android's Keystore, iOS's Keychain) behind `StoreTokens`, with the port (4.4).
 
 ### U11 printing in detail
 
@@ -4536,7 +4586,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | The book library, a book's search and its sections (`library.e2e.ts`) | none | U11 | none | owed: U11 |
 | The rulings beside a section (`library.e2e.ts`) | `Rulings`, `RulingsDrawer`, `FolderRulingsSource` (built, not placed or wired) | U11 | none | drawer built; placed by U11 |
 | A term explained in the text and in a fight, opening its section (`glossary.e2e.ts`) | none | U11 | none | owed: U11 |
-| The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | none | U11 | none | owed: U11 |
+| The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | `Store` (U11 Store) | U11 | `store-*` | built; installing a package owed ("U11 Store in detail") |
 | Open content folder, Install from a zip | none | U11a | `shelf-folder`, `shelf-folder-empty`, `shelf-folder-installed`, `shelf-folder-refused`, `shelf-folder-saves` | at parity, differences recorded in "U11a in detail" |
 | A book adventure played | listed and refused as it opens | Content roots | `shelf-books-linked` | owed: the `worlds` kind and the D&D effects behind it (the D&D track, "U10. D&D in the window") |
 
@@ -4567,13 +4617,20 @@ update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-book
 
 ### The narration tool in detail
 
-`./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=af_heart|bm_george|bf_emma]"` (`reroll-tools/cli`,
+`./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=af_heart|bm_george|bf_emma] [--root=<folder>] [--out=<folder>]"` (`reroll-tools/cli`,
 package `tools.narration`) replaces `npm run narrate` (decision 11, #240). It reads each text a scene can show, its own
 and each variant's, once, and writes it as Ogg Opus to `narration/<voice>/<hash of the text>.ogg` in the adventure's
 folder, the name the game looks a reading up by (`yaml.adventure`'s `presentationOf`), listing it in
 `narration/index.yaml` with its scene, voice and length. A text met again is skipped, a changed one read again and its
 old clip removed, other voices' clips and the `.mp3`s `npm run narrate` keeps writing until #240 left alone. It finds
 the adventure under `plugins/adventures` or `books/adventures`, so a book's run from the main checkout.
+
+- **Where it reads and writes** (#393): Gradle runs the tool in the repository root, so by default it reads that
+  root's adventures and writes into them. `--root=<folder>` reads the adventures under another folder's `plugins/`
+  and `books/`; `--out=<folder>` writes the clips and the index to `<folder>/<adventure>/` instead of the adventure's
+  `narration/`, starting from the index found there, so a parity check or a trial run leaves `plugins/` and `books/`
+  untouched. A relative folder is taken from the repository root. `NarrationTest` holds a run with both to the same
+  texts and index as a run in place, with every file outside the out folder unchanged.
 
 - **The voice port** (`SpeechSynthesizer`): one piece of text in one voice, as mono samples at 24,000 a second.
   `KokoroSynthesizer` is Kokoro-82M's ONNX build on the CPU through ONNX Runtime, from the same pinned revision and
@@ -4600,10 +4657,40 @@ letter of what it reads from stdin with no line end ("roses" read as "rose"), wh
 the same model and inputs give different audio under 1.21.0, kokoro-js's, and 1.32.0, ours, while ours matches 1.32.0
 run from Python to the Opus round trip's own 0.985.
 
+The clip lengths, measured (#393, 2026-12-24). The shipped goblin ambush in `af_heart`, its six clips made by the
+TypeScript tool's current code (its `.mp3`s, recorded after `read-aloud.ts` last changed, and U5's `.ogg`s of them),
+against the Kotlin tool's run with `--out` into a scratch folder, each decoded by ffmpeg to 24,000 samples a second:
+
+| Clip | TypeScript samples | Kotlin samples | Kotlin minus TypeScript |
+|---|---|---|---|
+| `bbabfafd9dc0d` | 84,486 | 84,418 | −68 (−0.003 s) |
+| `1b43481aedafb7` | 82,991 | 82,383 | −608 (−0.025 s) |
+| `e7d1206a96ff4` | 134,979 | 136,180 | +1,201 (+0.050 s) |
+| `1d1166ccf3d52f` | 75,587 | 75,061 | −526 (−0.022 s) |
+| `c412f108e893e` | 148,299 | 149,529 | +1,230 (+0.051 s) |
+| `1e616eb988b700` | 40,133 | 41,278 | +1,145 (+0.048 s) |
+
+- **Not the codecs.** Each `.mp3` and its `.ogg` decode to the same sample count: ffmpeg drops the MP3's encoder delay
+  (0.046 s, from its LAME header) and padding, and the Opus pre-skip and end trim, so neither container adds length.
+- **Not the pauses or the pieces.** Both cut each clip into the same number of pieces (1 to 3), the quiet between
+  them is the same to a few milliseconds, the leading silence is under 4 ms in both, and the trailing silence is the
+  0.06 s tail (1,440 samples, ±0.008 s) in both.
+- **The synthesis.** What differs is how long the model reads each piece, by whole steps of 600 samples (25 ms, one
+  unit of Kokoro's predicted durations), longer on some pieces and shorter on others. The same model file, voice and
+  token ids, run once under ONNX Runtime 1.21.0 (kokoro-js's, from `node_modules`) and once under 1.32.0 (ours),
+  give seven pieces of 101,400, 99,600, 148,800, 90,600, 103,200, 69,000 and 54,600 samples against 102,000, 99,000,
+  150,000, 91,200, 102,600, 68,400 and 55,200: each a step or two apart, either way. So the gap is the runtime's
+  version, the difference already named below. A clip of more pieces gathers more steps, which is how a book's
+  clips came out up to 0.19 s apart; and the index rounds each length to 0.1 s, which can add 0.1 s to a gap of a
+  few milliseconds (3.43 s and 3.46 s are listed as 3.4 and 3.5).
+- A fresh TypeScript run wasn't made: kokoro-js would fetch `config.json` and `tokenizer_config.json`, which neither
+  model cache holds. The shipped `.mp3`s stand in, made by the same code.
+
 Deliberate differences: a piece longer than Kokoro's 510 tokens is read in parts where kokoro-js cut it off; espeak-ng
 is the system's program where kokoro-js ran its own WebAssembly build, so a word can differ where their versions do;
-and a clip made again sounds like, but is not sample for sample, the one `npm run narrate` made (the ONNX Runtime's
-version above).
+and a clip made again sounds like, but is not sample for sample, the one `npm run narrate` made, nor quite as long:
+each piece's length differs by whole 25 ms steps, up to about 0.2 s a clip, because the ONNX Runtime's version does
+(1.21.0 against 1.32.0, measured above).
 
 Owed: nothing for #240. espeak-ng and ffmpeg are programs the person installs (`brew`, `apt`, `winget`); bundling
 them, or phonemes and Opus in Kotlin, would spare that.

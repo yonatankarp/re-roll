@@ -28,7 +28,7 @@ internal fun DndState.exposedTo(contagion: DndEffect.Contagion, rulebook: Rulebo
     val disease = rulebook.diseaseNamed(contagion.disease)
     return actors.values
         .filter { it.side == Actor.Side.Party && it.monster == null && !it.isDead }
-        .filter { contagion.who == DndEffect.Contagion.Who.Party || it.id == ActorId.PLAYER }
+        .filter { contagion.who.reaches(it.id) }
         .filter { it.canCatch(disease) }
         .flatMap { member ->
             val save = (contagion.save ?: disease.caught)?.let { member.rollSave(it.ability, it.dc, this, rulebook, dice) }
