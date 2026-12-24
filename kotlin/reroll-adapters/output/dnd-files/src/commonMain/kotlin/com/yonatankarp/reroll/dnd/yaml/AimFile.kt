@@ -18,7 +18,8 @@ internal sealed interface Aim {
 
     /**
      * Up to [count] creatures of one [side] within [feet], [kept] together where they must be, of one of the creature
-     * [types] where it names any, and only ones its caster can see where it is [seen].
+     * [types] where it names any, only ones its caster can see where it is [seen], and for a spell that brings back the
+     * dead, only allies that died fewer than [diedWithinRounds] rounds ago.
      */
     data class Creatures(
         val count: Int,
@@ -27,6 +28,7 @@ internal sealed interface Aim {
         val kept: Spell.Resolution.Save.Together? = null,
         val types: Set<CreatureType> = emptySet(),
         val seen: Boolean = false,
+        val diedWithinRounds: Int? = null,
     ) : Aim
 
     /**
@@ -96,17 +98,26 @@ private val CREATURES: Reads<Aim> = Keys.map {
     val kept = near?.let(Spell.Resolution.Save.Together::NearTheFirst) ?: eachOther?.let(Spell.Resolution.Save.Together::WithinEachOther)
     // Only creatures of these types, as Hold Person's Humanoid; a type the rules don't know refuses the content.
     val types = optional("creatureTypes", Values.list(Values.oneOf(Words.creatureTypes), atLeastOne = true))
+    // The dead: allies that died within some rounds, and only in the fight, so no hours after it; none dies of old age
+    // in play, which is all a creature's cause of death may be kept from.
+    val dead = optional("dead", Values.trueOrFalse) == true
+    val rounds = if (dead) optional("diedWithinRounds", Values.whole(least = 1)) else null
+    val hours = if (dead) optional("diedWithin", Values.whole(least = 0)) else null
+    optional("notDiedOf", Values.list(Values.oneOf(mapOf("oldAge" to Unit)), atLeastOne = true))
+    val revives = rounds?.takeIf { side == Spell.Side.Allies && (hours == null || hours == 0) }
+    val read = if (revives != null) arrayOf("diedWithinRounds", "diedWithin") else emptyArray()
     // One way of keeping them together, for foes alone.
     val apart = tells {
         if (near != null && side != Spell.Side.Foes) tellAt("within", "within")
         if (eachOther != null && (side != Spell.Side.Foes || near != null)) tellAt("withinEachOther", "withinEachOther")
     }
     val other = tells {
-        notPlayed(*KnownKeys.creatures.without("within", "withinEachOther", "creatureTypes"))
-        notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue)
+        notPlayed(*KnownKeys.creatures.without("within", "withinEachOther", "creatureTypes", *read))
+        notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue.without("dead"))
+        if (dead && revives == null) tellAt("dead", "dead")
     }
     if (count != null && feet != null && side != null && !other && !apart) {
-        Aim.Creatures(count, side, feet, kept, types.orEmpty().toSet(), seen)
+        Aim.Creatures(count, side, feet, kept, types.orEmpty().toSet(), seen, revives)
     } else {
         null
     }

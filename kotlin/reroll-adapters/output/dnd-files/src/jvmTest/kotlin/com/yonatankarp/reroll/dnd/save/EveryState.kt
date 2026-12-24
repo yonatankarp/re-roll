@@ -191,7 +191,8 @@ val A_GIFT = requireNotNull(ContentId.parse("test:supernatural-gift/blessing-of-
 
 /**
  * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing
- * the [pregen] it was chosen as, attuned to [attuned], going by [name], granted [granted], sick with [diseases].
+ * the [pregen] it was chosen as, attuned to [attuned], going by [name], granted [granted], sick with [diseases], under an
+ * [ordeal] of coming back from the dead.
  */
 fun theDyingCleric(
     pregen: Pregen.Id?,
@@ -200,6 +201,7 @@ fun theDyingCleric(
     name: String? = null,
     granted: List<ContentId> = emptyList(),
     diseases: List<Actor.Infection> = emptyList(),
+    ordeal: Int = 0,
 ) = Actor(
     ActorId.PLAYER, Actor.Side.Party, 0, 3, Actor.DeathSaves(2, 1), effects, Actor.Exhaustion.of(2),
     Actor.Budget(action = false, bonusAction = true, reaction = false),
@@ -207,16 +209,22 @@ fun theDyingCleric(
     Actor.Spent(mapOf(Actor.Resource.HitDice to 1, Actor.Resource.of("slot:1") to 2, Actor.Resource.of("channel-divinity") to 1)),
     Actor.Inventory(listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing")), listOf(srdItem("potion-of-healing"))),
     SRD_CLERIC.build, heroicInspiration = true, monster = null, concentratingOn = ActiveEffect.Source.of("bless"),
-    pregen = pregen, attuned = attuned, name = name, granted = granted, diseases = diseases,
+    pregen = pregen, attuned = attuned, name = name, granted = granted, diseases = diseases, ordeal = ordeal,
 )
 
 /**
  * The dying cleric, chosen as the cleric pregen, under every effect, attuned to two magic items, going by its hero,
- * granted a gift, and sick with a disease a Long Rest from its symptoms.
+ * granted a gift, sick with a disease a Long Rest from its symptoms, and under an ordeal of 3.
  */
 val THE_DYING_CLERIC = theDyingCleric(
     SRD_CLERIC.id, EVERY_EFFECT + EVERY_EFFECT_ADDED_SINCE, listOf(srdItem("ring-of-protection"), srdItem("cloak-of-protection")),
-    "Dara Wynn", listOf(A_GIFT), listOf(Actor.Infection(A_DISEASE.id, onset = 1, saved = 2, failed = 1, streak = 1)),
+    "Dara Wynn", listOf(A_GIFT), listOf(Actor.Infection(A_DISEASE.id, onset = 1, saved = 2, failed = 1, streak = 1)), ordeal = 3,
+)
+
+/** A member of the party that died in the fight's first round, out of the Initiative order. */
+val THE_FALLEN = Actor(
+    ActorId("fallen"), Actor.Side.Party, 0, 0, Actor.DeathSaves(0, 3), emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+    emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), A_WOOD_ELF_THIEF, false, null,
 )
 
 /** The wood elf thief beside the cleric. */
@@ -255,12 +263,12 @@ val SOMEWHERE_TO_FLEE = Encounter.Options(canFlee = true, standOffWins = true, d
 
 /**
  * The rearguard fight in its second round, at the goblin's turn, a third of the damage to the party, under [plan],
- * with the [objects] on its map.
+ * with the [objects] on its map, and the members of the party who [died] in it.
  */
-private fun theFight(plan: FightPlan = FightPlan.NONE, objects: List<Combat.Thing> = emptyList()) = Combat(
+private fun theFight(plan: FightPlan = FightPlan.NONE, objects: List<Combat.Thing> = emptyList(), died: Map<ActorId, Int> = emptyMap()) = Combat(
     THE_REARGUARD, listOf(ActorId.PLAYER, THE_GOBLIN, THE_ROGUE), 1, 2, THE_PLACEMENT, THE_GROUND, SOMEWHERE_TO_FLEE,
     THE_LOOT, 1, mapOf(THE_GOBLIN to 15), PartyShare.of(1.0 / 3),
-    listOf(Combat.Dropped(srdItem("javelin"), Square(5, 3), THE_ROGUE)), THE_PICTURE, plan, objects,
+    listOf(Combat.Dropped(srdItem("javelin"), Square(5, 3), THE_ROGUE)), THE_PICTURE, plan, objects, died,
 )
 
 /** A barricade on the rearguard's map, with all an object can be written with. */
@@ -304,8 +312,8 @@ private fun aStateOfEveryKind(actors: List<Actor>, ambient: List<ContentId> = em
 
 /** A state holding something of every kind it keeps. */
 val EVERY_STATE = aStateOfEveryKind(
-    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR), listOf(EXTREME_COLD),
-    theFight(THE_PLAN, objects = listOf(Combat.Thing(A_BARRICADE, 13), Combat.Thing(A_CRATE, 0))),
+    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR, THE_FALLEN), listOf(EXTREME_COLD),
+    theFight(THE_PLAN, objects = listOf(Combat.Thing(A_BARRICADE, 13), Combat.Thing(A_CRATE, 0)), died = mapOf(THE_FALLEN.id to 1)),
 )
 
 /** That state as the first golden save held it, when a creature kept no pregen and was under none of the effects added since. */

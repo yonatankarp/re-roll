@@ -75,13 +75,29 @@ class DndState(
     // A creature's numbers come from its character or its stat block, and an enemy's from its stat block alone, so one
     // without them cannot take a turn, be targeted, look around or hold a grapple; the player chooses its character
     // before any fight. A member of the party dead before a fight began has no place in its order but is still there.
+    /** Whether a fight keeps the round of death of dead members of the party only; true out of one. */
+    val diedOnlyTheDead: Boolean
+        get() = combat?.died?.keys?.all { actors[it]?.let { dead -> dead.side == Actor.Side.Party && dead.isDead } == true } ?: true
+
     /** Whether, in a fight, every enemy is a monster and everyone else a character or a monster; true out of one. */
     val fightsOnlyCharactersAndMonsters: Boolean
         get() = combat == null ||
             actors.values.all { it.monster != null || (it.side == Actor.Side.Party && it.build != null) }
 
     /** The state after [event]. */
-    fun apply(event: DndEvent): DndState = when (event) {
+    fun apply(event: DndEvent): DndState = applied(event).deathsKept(event, this)
+
+    // A member of the party who dies in a fight is kept with the round it died in, until it lives again.
+    private fun deathsKept(event: DndEvent, before: DndState): DndState {
+        val fight = combat ?: return this
+        if (event !is DndEvent.ToActor) return this
+        val was = before.actors[event.actor] ?: return this
+        val now = actors[event.actor] ?: return this
+        if (now.side != Actor.Side.Party || was.isDead == now.isDead) return this
+        return copy(combat = fight.deathOf(now.id, now.isDead))
+    }
+
+    private fun applied(event: DndEvent): DndState = when (event) {
         is DndEvent.GoldSpent -> copy(gold = gold lessUpTo event.gold)
         // Rests are all that passes time, so they are the clock a Long Rest a day is counted by; what lingers runs down
         // by the rest's hours.
@@ -376,6 +392,8 @@ class DndState(
                 if (event.hp > actor.hp) throw Refusal("${actor.id.value}'s Hit Points can't be lowered to more")
                 actor.copy(hp = event.hp)
             }
+            is DndEvent.OrdealChanged -> actor.copy(ordeal = event.penalty)
+            is DndEvent.Revived -> actor.copy(hp = event.hp, deathSaves = Actor.DeathSaves.None, attuned = emptyList())
             is DndEvent.ExhaustedToDeath ->
                 actor.copy(hp = 0, tempHp = 0, deathSaves = Actor.DeathSaves(0, MOST))
             is DndEvent.BudgetSpent -> actor.copy(budget = actor.budget.without(event.part))

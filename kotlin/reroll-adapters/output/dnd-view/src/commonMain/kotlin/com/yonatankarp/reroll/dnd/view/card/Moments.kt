@@ -22,8 +22,7 @@ private typealias Said = Telling.Said<DndState, DndEvent>
  * What the last answer brought about, as a card above the choices: the party going up a level, "Level up!", a fanfare
  * where the answer awarded it, a row for each member with the level reached, its class, its Hit Point maximum, the
  * features and spell slots the level gave and what was picked for it; or else a rest taken, a row for each member with
- * its Hit Points, what the rest healed of them on a Long Rest, the Hit Dice left after a Short Rest, and what came
- * back. The player's row comes first. None for anything else.
+ * its Hit Points, what the rest healed of them, the Hit Dice a Short Rest spent and left, and what came back. The player's row comes first. None for anything else.
  */
 internal class Moments(private val rulebook: Rulebook, private val names: Names) {
     fun of(said: List<Said>): Card? = levelUp(said) ?: rested(said)
@@ -87,24 +86,37 @@ internal class Moments(private val rulebook: Rulebook, private val names: Names)
         }
     }
 
-    /** "20 of 20 HP", +6 on a Long Rest, over "1 of 2 Hit Dice left (d10) · Second Wind back, 2 of 2 uses". */
+    /** "20 of 20 HP", +6, over "1 Hit Die spent (d10), 1 of 2 left · Second Wind back, 2 of 2 uses" after a Short Rest. */
     private fun member(event: DndEvent.Rested, before: DndState): Card.Member? {
         val was = before.actors[event.actor] ?: return null
         val build = was.build ?: return null
         val now = before.apply(event).actors.getValue(event.actor)
-        // shortcut: a Short Rest's healing and Hit Dice spent are not shown, since Rested does not carry the Hit Points and
-        // Hit Dice at the rest's start (A1b); show "+6 HP, 1 Hit Die spent" once the rules change gives Rested them.
         val gain = when (event.rest) {
-            Rest.Short -> null
+            Rest.Short -> event.healed.takeIf { it > 0 }
             Rest.Long -> (now.hp - was.hp).takeIf { it > 0 }
         }
         val left = when (event.rest) {
-            Rest.Short -> "${build.hitDice.size - event.spent[Actor.Resource.HitDice]} of ${build.hitDice.size} Hit Dice left (${dice(build)})"
+            Rest.Short -> shortRestDice(event, build)
             Rest.Long -> null
         }
         val note = (listOfNotNull(left) + back(was, now, build)).joinToString(" · ").ifEmpty { null }
         val name = names.of(event.actor, before)
         return Card.Member(name, name, "${now.hp} of ${now.maxHp(rulebook)} HP", gain, note, null)
+    }
+
+    /**
+     * "1 Hit Die spent (d10), 1 of 2 left", or "2 Hit Dice spent (d8), none left", after a Short Rest; "1 of 2 Hit Dice
+     * left (d10)" where it spent none.
+     */
+    private fun shortRestDice(event: DndEvent.Rested, build: CharacterBuild): String {
+        val total = build.hitDice.size
+        val left = total - event.spent[Actor.Resource.HitDice]
+        val spent = event.hitDiceSpent
+        return if (spent == 0) {
+            "$left of $total Hit Dice left (${dice(build)})"
+        } else {
+            "$spent Hit ${if (spent == 1) "Die" else "Dice"} spent (${dice(build)}), ${if (left == 0) "none" else "$left of $total"} left"
+        }
     }
 
     /** What came back of what [was] had spent, now it stands as [now]: its Hit Dice, its spell slots, its features' uses. */

@@ -53,7 +53,7 @@ class SpellsTest {
             "aid raises three allies' hit points by five, and five more a slot" to ("srd52:spell/aid" to seen(AID)),
             "scorching ray makes three rays of 2d6 fire, and one more a slot" to ("srd52:spell/scorching-ray" to seen(SCORCHING_RAY)),
             "hold monster paralyzes a foe failing its wisdom save while held, and one more a slot" to ("srd52:spell/hold-monster" to seen(HOLD_MONSTER)),
-            "lesser restoration ends a condition with a bonus action, its disease left off" to ("srd52:spell/lesser-restoration" to seen(LESSER_RESTORATION)),
+            "lesser restoration ends a condition with a bonus action" to ("srd52:spell/lesser-restoration" to seen(LESSER_RESTORATION)),
             "shield of faith raises an ally's armor class by two while held" to ("srd52:spell/shield-of-faith" to seen(SHIELD_OF_FAITH)),
             "hex curses a foe with a d6 of necrotic and a hindered ability while held, and moves" to ("srd52:spell/hex" to seen(HEX)),
             "divine favor adds a d4 of radiant to its caster's weapon hits for a minute" to ("srd52:spell/divine-favor" to seen(DIVINE_FAVOR)),
