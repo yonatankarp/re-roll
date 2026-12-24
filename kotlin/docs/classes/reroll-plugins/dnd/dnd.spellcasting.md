@@ -38,6 +38,7 @@ classDiagram
         +material: Spell.Material?
         +range: Int
         +resolves: Spell.Resolution
+        +ritual: Boolean
         +seen: Boolean
         +takesAHand: Boolean
         +trigger: Spell.Trigger?
@@ -182,6 +183,7 @@ classDiagram
         <<data>>
         +base: Int
         +lingers: Boolean
+        +minutes: Int
     }
     class `Spell.Resolution.Automatic.Ward.HeldArmorClass` {
         <<data>>
@@ -254,6 +256,9 @@ classDiagram
         <<data>>
         +feet: Int
         +largest: Size?
+    }
+    class `Spell.Resolution.Save.OnFail.Modifies` {
+        +bonuses: List#lt;RollBonus#gt;
     }
     class `Spell.Resolution.Save.Sphere` {
         <<data>>
@@ -353,6 +358,7 @@ classDiagram
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
+    `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Modifies`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.InACube`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.NearTheFirst`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.WithinEachOther`

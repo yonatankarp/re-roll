@@ -72,6 +72,23 @@ classDiagram
         +spent: List#lt;DndEvent#gt;
         +target: ActorId
     }
+    class `CastBetweenFights` {
+        +caster: ActorId
+        +effect: DndEffect.CastBetween
+        +option: Option
+        +ritual: Boolean
+        +spell: Spell
+        +targets: List#lt;ActorId#gt;
+    }
+    class `CastOn` {
+        +NEVER_MIND: Option$
+        +answered(answer: Option.Id) DndFrame
+        +caster: ActorId
+        +options: List#lt;Option#gt;
+        +ritual: Boolean
+        +spell: Spell.Id
+        +targets: List#lt;ActorId#gt;
+    }
     class `CertainCritical` {
         <<object>>
         +estimate(roll: EdgeRule.Roll) Boolean
@@ -189,6 +206,13 @@ classDiagram
         <<data>>
         +amount: Int
         +references: List#lt;ContentId#gt;
+    }
+    class `DndEffect.CastBetween` {
+        <<data>>
+        +caster: ActorId
+        +references: List#lt;ContentId#gt;
+        +ritual: Boolean
+        +spell: Spell.Id
     }
     class `DndEffect.ChangeGear` {
         <<data>>
@@ -348,6 +372,7 @@ classDiagram
     class `DndFrame.AttackRoll` {
         <<data>>
         +action: KnownAction.Id
+        +again: Boolean
         +attacker: ActorId
         +leapt: List#lt;ActorId#gt;
         +luck: Luck?
@@ -381,6 +406,13 @@ classDiagram
         +picked: List#lt;ActorId#gt;
         +slot: Spell.Level?
         +spell: Spell.Id
+    }
+    class `DndFrame.CastBetween` {
+        <<data>>
+        +caster: ActorId
+        +ritual: Boolean
+        +spell: Spell.Id
+        +target: ActorId
     }
     class `DndFrame.CastInArea` {
         <<data>>
@@ -1825,6 +1857,7 @@ classDiagram
     `DndEffect.SceneDamage.Hits` <|.. `DndEffect.SceneDamage.Hits.Fixed`
     `DndEffect.SceneDamage.Hits` <|.. `DndEffect.SceneDamage.Hits.Rolled`
     `DndEffect` <|.. `DndEffect.AwardXp`
+    `DndEffect` <|.. `DndEffect.CastBetween`
     `DndEffect` <|.. `DndEffect.ChangeGear`
     `DndEffect` <|.. `DndEffect.Contagion`
     `DndEffect` <|.. `DndEffect.Drink`
@@ -1857,6 +1890,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.Buy`
     `DndFrame` <|.. `DndFrame.CarryOn`
     `DndFrame` <|.. `DndFrame.CastAt`
+    `DndFrame` <|.. `DndFrame.CastBetween`
     `DndFrame` <|.. `DndFrame.CastInArea`
     `DndFrame` <|.. `DndFrame.ChangeSheet`
     `DndFrame` <|.. `DndFrame.CharacterChosen`
@@ -1910,6 +1944,7 @@ classDiagram
     `DndPredicate` <|.. `DndPredicate.HasGold`
     `DndPredicate` <|.. `DndPredicate.HasInspiration`
     `DndResume` <|.. `AimArea`
+    `DndResume` <|.. `CastOn`
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `ChooseCommand`
     `DndResume` <|.. `ChooseHindrance`
@@ -2060,6 +2095,7 @@ classDiagram
     `AimArea` --> `Offering` : offered
     `AttackAimed` --> `EdgeRule.Roll` : roll
     `AttackRolled` --> `D20Test.Again` : held
+    `CastBetweenFights` --> `DndEffect.CastBetween` : effect
     `ChooseCharacter` *-- `ChooseCharacter.Way` : offered
     `ChooseCharacter` --> `Offering` : offered
     `ChooseCommand` --> `Offering` : offered
