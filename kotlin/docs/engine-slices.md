@@ -12183,7 +12183,7 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   held a ruling to nothing. A world plugin's entries' `place`, `pantheon` and `faction` are held to the entries of
   that world and of every world it requires (`worldLinksOf`), "unknown reference" at the entry's file. A world entry's
   `see` and a ruling's `about` were already held to the entities by the coverage check. Measured against the owner's
-  books: 0 issues. Tests: `ReferenceCheckTest` (+1), `WorldLinkCheckTest` (4), `PregenToldPicksTest` (6),
+  books: 0 issues. Tests: `ReferenceCheckTest` (+1), `WorldLinkCheckTest` (4), `PregenToldPicksTest` (7),
   `DndCheckReferencesTest` (1).
 - **#281, the world strip dropped (2026-12-24).** `checkPack` no longer leaves world plugins out of its catalog or
   drops a plugin's requirements on one: a plugin that requires a world plugin is chosen with it as a run of the game

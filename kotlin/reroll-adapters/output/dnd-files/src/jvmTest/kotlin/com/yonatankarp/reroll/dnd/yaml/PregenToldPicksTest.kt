@@ -54,6 +54,18 @@ class PregenToldPicksTest {
     }
 
     @Test
+    fun `a weapon mastered for a feat is held to the run though the feat's masteries are not played yet`() {
+        // Given
+        val expected = listOf("unknown reference \"srd52:item/no-such-weapon\"")
+
+        // When
+        val actual = toldOfAPregen(aPregen("{ kind: weaponMastery, values: ['srd52:item/no-such-weapon'], feat: 'srd52:feat/weapon-master' }"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a tool picked that no plugin of the run holds is told`() {
         // Given
         val expected = listOf("unknown reference \"srd52:item/no-such-tool\"")
