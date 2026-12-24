@@ -257,6 +257,9 @@ classDiagram
         +feet: Int
         +largest: Size?
     }
+    class `Spell.Resolution.Save.OnFail.Modifies` {
+        +bonuses: List#lt;RollBonus#gt;
+    }
     class `Spell.Resolution.Save.Sphere` {
         <<data>>
         +chosen: Boolean
@@ -355,6 +358,7 @@ classDiagram
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
+    `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Modifies`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.InACube`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.NearTheFirst`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.WithinEachOther`

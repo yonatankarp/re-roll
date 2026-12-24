@@ -36,7 +36,8 @@ import kotlin.jvm.JvmInline
  * fielded at all when it is [waterSusceptible], as a fire elemental is. Each printed action keeps its place, one
  * the rules leave out ([Told]) as well as one that plays, an attack ([Action]) or a saving throw it forces
  * ([SaveAction]), so an action is known by its printed place whatever is left out before it. Its [legendaryResistance],
- * where it prints one, turns a save it fails into a success.
+ * where it prints one, turns a save it fails into a success. With [magicResistance] it has Advantage on saves against
+ * spells. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
  */
 class Monster(
     private val armorClass: Int,
@@ -63,6 +64,8 @@ class Monster(
     val holdBreath: Int? = null,
     val waterSusceptible: Boolean = false,
     val legendaryResistance: LegendaryResistance? = null,
+    val magicResistance: Boolean = false,
+    val challenge: Challenge? = null,
 ) {
     val speeds: Map<Movement, Int> = speeds.toMap()
 
@@ -135,7 +138,8 @@ class Monster(
         armorClass, hp, abilities, proficiency, multiattack,
         printed.mapIndexed { place, it -> if (it is SaveAction && place in places) Told(it.name, attackWithTheAction = false) else it },
         text, initiative, speed, damageResponse, advantageDamage, bonusTactics, creatureType, saves, conditionImmunities,
-        lightSensitivity, rampage, immuneToExhaustion, speeds, size,
+        lightSensitivity, rampage, immuneToExhaustion, speeds, size, magicResistance = magicResistance,
+        challenge = challenge,
     )
 
     /** Its action printed at [place], the first being 0; null where none is printed there or it is left out. */

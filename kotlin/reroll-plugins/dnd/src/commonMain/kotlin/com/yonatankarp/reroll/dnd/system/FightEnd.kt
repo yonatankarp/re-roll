@@ -73,10 +73,10 @@ internal fun standOff(state: DndState, rulebook: Rulebook): List<Occurrence<DndE
 }
 
 /**
- * Whether some monster is still to arrive in a round: one kept until a creature is Bloodied may never come, as that
+ * Whether some monster is still to arrive in a round, as it begins or at an Initiative count: one kept until a creature is Bloodied may never come, as that
  * creature may leave the fight or fall unbloodied, so it holds no fight open.
  */
-internal val FightPlan.roundArrivals: Boolean get() = arrivals.any { it.arrives is Arrives.Round }
+internal val FightPlan.roundArrivals: Boolean get() = arrivals.any { it.arrives is Arrives.Round || it.arrives is Arrives.Count }
 
 /** The fight in [state] ending as the party runs from it. */
 internal fun fled(state: DndState, rulebook: Rulebook): List<Occurrence<DndEvent>> = state.ended(rulebook, Encounter.Outcome.Flee)
