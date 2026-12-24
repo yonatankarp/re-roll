@@ -10,12 +10,20 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
  * The spells of the rules a book requires and the rules' own answers about them. A spell's name finds every printing
  * among the [ids] whose name is its slug, in their order, each as [written] gives its file's entry and read through
  * the spell schema drafts were first written against, its defaults filled; of those, the first with an activation, or
- * else the first. A printing that schema refuses is kept as its file writes it, since the rules read it. A monster the
- * spell names (`monster:`, as a raised corpse) is named as the first of the [ids] of that name, the best-ranked one.
+ * else the first. A printing that schema refuses is kept as its file writes it, since the rules read it.
+ *
+ * An SRD monster the spell names (`monster:`, as a raised corpse) is named as the one monster of its slug the other
+ * plugins read hold, the book's own or one it requires, where its name is the SRD's but for case and punctuation and its
+ * CR, as its text prints it, is no higher. Otherwise the SRD's is kept, the weaker, and, where another plugin holds one
+ * of that slug, why is told in [kept]. Any other monster id is left as written.
  */
 internal class RulesSpells(ids: List<ContentId>, private val written: (ContentId) -> Yaml.Mapping?) : SpellRules {
     private val printings = ids.filter { it.kind == SPELL }.groupBy { it.name }
-    private val monsters = ids.filter { it.kind == MONSTER }.groupBy { it.name }
+    private val monsters = ids.filter { it.kind == MONSTER && it.plugin.value != SRD }.groupBy { it.name }
+    private val told = linkedSetOf<String>()
+
+    /** Why an SRD monster a spell names was kept where another plugin read holds one of its slug, each told once. */
+    val kept: List<String> get() = told.toList()
 
     override fun spell(name: String): Value.Mapping? {
         val spells = printings[slugOf(name)].orEmpty().mapNotNull { id ->
@@ -37,8 +45,26 @@ internal class RulesSpells(ids: List<ContentId>, private val written: (ContentId
     }
 
     private fun bestRanked(monster: Value.Text): Value.Text {
-        val id = ContentId.parse(monster.text)?.takeIf { it.kind == MONSTER } ?: return monster
-        return monsters[id.name]?.first()?.takeIf { it != id }?.let { Value.Text("$it") } ?: monster
+        val id = ContentId.parse(monster.text)?.takeIf { it.kind == MONSTER && it.plugin.value == SRD } ?: return monster
+        val candidates = monsters[id.name].orEmpty()
+        val candidate = candidates.singleOrNull()
+        val srd = written(id)?.let(::valueOf)
+        val other = candidate?.let(written)?.let(::valueOf)
+        val why = when {
+            candidates.isEmpty() -> return monster
+            candidate == null -> "${candidates.joinToString(", ")} share its name"
+            srd == null || other == null || plain(srd["name"]) != plain(other["name"]) -> "$candidate is not named as it is"
+            else -> {
+                val (srdCr, otherCr) = crOf(srd) to crOf(other)
+                when {
+                    srdCr == null || otherCr == null -> "$candidate or the SRD's prints no CR"
+                    otherCr > srdCr -> "$candidate has a higher CR"
+                    else -> return Value.Text("$candidate")
+                }
+            }
+        }
+        told += "$id kept: $why"
+        return monster
     }
 
     override fun doesSomething(resolution: Value.Mapping): Boolean = doesSomething(yamlOf(resolution))
@@ -49,3 +75,15 @@ internal class RulesSpells(ids: List<ContentId>, private val written: (ContentId
 
 private const val SPELL = "spell"
 private const val MONSTER = "monster"
+
+// A name in lower case with only its letters and digits, or null where there is none.
+private fun plain(name: Value?): String? = (name as? Value.Text)?.text?.lowercase()?.filter(Char::isLetterOrDigit)
+
+// The challenge rating a monster's text prints ("CR 1/4"), or null where it prints none.
+private fun crOf(monster: Value.Mapping): Double? {
+    val match = CR.find((monster["text"] as? Value.Text)?.text.orEmpty()) ?: return null
+    val (whole, over) = match.destructured
+    return whole.toDouble() / (over.toDoubleOrNull() ?: 1.0)
+}
+
+private val CR = Regex("""\bCR (\d+)(?:/(\d+))?""")

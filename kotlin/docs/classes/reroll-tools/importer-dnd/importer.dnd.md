@@ -233,6 +233,7 @@ classDiagram
     }
     class `RulesSpells` {
         +doesSomething(resolution: Value.Mapping) Boolean
+        +kept: List#lt;String#gt;
         +scaleActivation(activation: Value.Mapping, step: Value.Mapping, times: Double) Value.Mapping
         +spell(name: String) Value.Mapping?
     }

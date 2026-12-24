@@ -91,8 +91,10 @@ class ImportCommandLine(
             is Input.Read -> input.html
             is Input.Refused -> return input.code
         }
-        val system = DndImportSystem(ids.map(ContentId::toString), RulesSpells(ids, rules::written))
+        val spells = RulesSpells(ids, rules::written)
+        val system = DndImportSystem(ids.map(ContentId::toString), spells)
         val summary = importParsed(invocation.books, system, plugin, folder, html)
+        spells.kept.forEach { err.appendLine("[$plugin] $it") }
         out.appendLine("Written: ${summary.written}")
         out.appendLine("Invalid: ${summary.invalid.joinToString(", ").ifEmpty { "none" }}")
         out.appendLine("Duplicates: ${summary.duplicates.size}")

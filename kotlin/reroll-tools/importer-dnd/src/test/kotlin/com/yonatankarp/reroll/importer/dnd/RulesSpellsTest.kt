@@ -272,4 +272,80 @@ class RulesSpellsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // An invented spell raising [raised], read beside the SRD's thrall (CR 1/4) and the [others] monsters, each as
+    // its id, name and CR; what it names it raises, and what was told of it.
+    private fun raising(vararg others: Triple<String, String, String>, raised: String = "srd52:monster/thrall"): Pair<String, List<String>> {
+        val spell = readYamlValue(
+            """{"id": "a-book:spell/raise-thrall", "name": "Raise Thrall", "level": 3, "activation": {"cost": ["action"], """ +
+                """"targeting": {"self": true}, "resolution": {"kind": "automatic", "effects": [{"kind": "animate", "monster": "$raised"}]}}}""",
+        ) as Value.Mapping
+        val monsters = (listOf(Triple("srd52:monster/thrall", "Thrall", "1/4")) + others).map { (id, name, cr) ->
+            readYamlValue("""{"id": "$id", "name": "$name", "text": "An invented monster. CR $cr (XP 0)"}""") as Value.Mapping
+        }
+        val entries = listOf(spell) + monsters
+        val lookup = RulesSpells(entries.map { checkNotNull(ContentId.parse((it["id"] as Value.Text).text)) }) { id -> entries.firstOrNull { it["id"] == Value.Text("$id") }?.let(::yamlOf) }
+        val named = Regex(""""monster": "([^"]+)"""").find(jsonText(lookup.spell("Raise Thrall") ?: Value.Null))?.groupValues?.get(1).orEmpty()
+        return named to lookup.kept
+    }
+
+    @Test
+    fun `an srd monster a spell names is the one of its name another plugin read holds at a lower or the same cr`() {
+        // Given
+        val expected = listOf("a-book:monster/thrall" to emptyList<String>(), "a-book:monster/thrall" to emptyList())
+
+        // When
+        val actual = listOf("1/8", "1/4").map { cr -> raising(Triple("a-book:monster/thrall", "THRALL", cr)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an srd monster a spell names is kept where two other plugins hold one of its name`() {
+        // Given
+        val expected = "srd52:monster/thrall" to listOf("srd52:monster/thrall kept: a-book:monster/thrall, b-book:monster/thrall share its name")
+
+        // When
+        val actual = raising(Triple("a-book:monster/thrall", "Thrall", "1/4"), Triple("b-book:monster/thrall", "Thrall", "1/4"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an srd monster a spell names is kept, the weaker, where the other is of a higher cr`() {
+        // Given
+        val expected = "srd52:monster/thrall" to listOf("srd52:monster/thrall kept: a-book:monster/thrall has a higher CR")
+
+        // When
+        val actual = raising(Triple("a-book:monster/thrall", "Thrall", "1"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an srd monster a spell names is kept where the other is named otherwise but for case and punctuation`() {
+        // Given
+        val expected = "srd52:monster/thrall" to listOf("srd52:monster/thrall kept: a-book:monster/thrall is not named as it is")
+
+        // When
+        val actual = raising(Triple("a-book:monster/thrall", "Thrall Lord", "1/8"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monster a spell names that is not the srd's is left as written`() {
+        // Given
+        val expected = "c-book:monster/thrall" to emptyList<String>()
+
+        // When
+        val actual = raising(Triple("a-book:monster/thrall", "Thrall", "1/8"), Triple("c-book:monster/thrall", "Thrall", "1/8"), raised = "c-book:monster/thrall")
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
