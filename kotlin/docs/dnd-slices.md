@@ -13435,7 +13435,14 @@ Rest; never from outside the book.
     Long Rest's question ends once kept, after three replaces; the tactics keep). A player may still replace as often
     as it likes, one swap at a time.
   - The golden save's prepared spells moved from the dying cleric (no book, now refused) to a wizard of the party
-    added beside it; against main, `every-dnd-kind.json` still only gains lines.
+    that fell in the fight's first round, out of the order as `THE_FALLEN` is; against main, `every-dnd-kind.json`
+    still only gains lines, and the first golden save is byte-identical.
+  - Mutation pass over the fixes (a control, then 13 mutants: each of `prepares`' three checks, the fold's, the
+    record's two, the pick's check and its Long Rest swap, the replace's two guards, the class taken, the reason's
+    casing and the prompt): the control survived and all 13 were killed, naming a spell twice only after its own
+    test was added (`DamagedPreparingSaveTest`, a spell twice within the count).
+  - Checks: full `check` on the merge with origin/main 87f3a16b, 0 failed (dnd 5809, dnd-files 1428, dnd-view 447,
+    headless 213 with 7 skipped, desktop 116); dndBot bands all ok (goblin-ambush 0.0%, 1.0%, 4.5%; haunted-house 0%).
 - **Mutation pass** (a control, then 27 mutants over `Preparing.kt`, `PrepareChoice.kt`, `CharacterBuild`'s
   `unpreparedWith`, `preparedWith` and `preparedCount`, `Levelling.kt`, the fold, `SpellSlotsLeft.kt`, the actor and
   frame records and `Sections.kt`): the control survived and all 27 were killed, one of them ("the policy replaces"
