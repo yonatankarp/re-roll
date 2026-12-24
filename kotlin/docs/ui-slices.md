@@ -4201,8 +4201,9 @@ member changes; `ui-compose` is untouched, as it already draws every field. `Dnd
   too, and an attack rolled again with Heroic Inspiration sets aside whichever of the fresh d20 and the one it kept
   does not count. A save writes it as `"setAside": <face>` on `rollReported` only when
   there is one, so saves before it read with none and the golden saves are unchanged (`SetAsideSavedTest`). `dnd-view`'s
-  `Thrown` gives it as `Roll.setAside`, a d20 (`ThrownSetAsideTest`); `ui-compose` already drew it. Left as a
-  `shortcut:`: a Death Saving Throw with Advantage keeps no other die (`DeathSaveRolled` would need the field too).
+  `Thrown` gives it as `Roll.setAside`, a d20 (`ThrownSetAsideTest`); `ui-compose` already drew it. A Death Saving Throw
+  with Advantage (a Luck Point's) keeps its lower d20 the same way, as `"setAside"` on `deathSaveRolled`, and `Thrown`
+  shows it (`DeathSaveSetAsideTest`, `ThrownSetAsideTest`); the shortcut that left it out is gone.
 
 ### U10d in detail: Rested and Level up! (#284)
 
