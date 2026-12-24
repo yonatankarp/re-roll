@@ -49,7 +49,7 @@ object SpellImportKind : ImportKind<SpellSource> {
         }
 
         // A reviewed spell with the same text is the record: all its mechanics are copied, whatever an encoding says.
-        val copied = MECHANICS.mapNotNull { name -> reviewed?.get(name)?.takeIf(::lent)?.let { name to it } }
+        val copied = MECHANICS.mapNotNull { name -> reviewed?.get(name)?.takeIf(::truthy)?.let { name to it } }
         if (copied.isNotEmpty()) {
             notes += "mechanics reused from ${reviewed?.textAt("id")}"
             return Built(Value.Mapping(head + copied), notes, reused = true)
@@ -128,10 +128,6 @@ private fun costOf(facts: SpellFacts): Value? {
 // A spell attack always rolls with the caster's spell attack bonus, so no number an encoding gives is kept.
 private fun spellAttack(resolution: Value): Value =
     if (resolution.kind == "attack" && resolution is Value.Mapping) resolution.with("attack" to Value.Mapping(listOf("type" to Value.Text("spell")))) else resolution
-
-// Whether a reviewed spell's mechanic says something to copy: set, and no empty list or map the reader filled in.
-private fun lent(value: Value): Boolean = truthy(value) && (value as? Value.Sequence)?.items?.isEmpty() != true &&
-    (value as? Value.Mapping)?.entries?.isEmpty() != true
 
 /** A text's words in lower case, everything else one space, to compare two texts' words. */
 internal fun words(text: String): String = notWord.replace(text.lowercase(), " ").trimmed()

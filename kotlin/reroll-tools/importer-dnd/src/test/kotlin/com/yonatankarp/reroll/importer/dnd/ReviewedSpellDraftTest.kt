@@ -110,6 +110,71 @@ class ReviewedSpellDraftTest {
 
     private fun Value.Mapping.entry(): Value.Mapping = this["entry"] as Value.Mapping
 
+    // A made-up spell printed with no class, which the book's own rules and srd52 both hold with the same text.
+    private val twiceHeld = """
+        Ember Thread
+        Level 1 Evocation ()
+        Casting Time: Action
+        Range: 30 feet
+        Components: V
+        Duration: Instantaneous
+        A thread of embers deals fire damage to one creature you can see.
+    """.trimIndent()
+
+    private fun heldAs(plugin: String, classId: String, dice: String) = """
+        - id: $plugin:spell/ember-thread
+          name: Ember Thread
+          level: 1
+          school: evocation
+          classes: [$classId]
+          castingTime: Action
+          range: 30 feet
+          components: V
+          duration: instantaneous
+          text: A thread of embers deals fire damage to one creature you can see.
+          automation: full
+          activation:
+            cost: [action, slot]
+            targeting: { creatures: 1, range: 30, side: enemy }
+            resolution: { kind: automatic, damage: [{ amount: { dice: $dice }, type: fire }] }
+    """.trimIndent() + "\n"
+
+    private fun plugin(folder: File, id: String, distribution: String) = folder.apply { mkdirs() }.resolve("plugin.yaml")
+        .writeText("id: $id\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: $distribution\nrequires:\n  - plugin: fixture\n    version: ^1\n")
+
+    @Test
+    fun `a spell the book's own rules and srd52 both hold with the same text takes the book's own mechanics and classes`() {
+        // Given
+        val root = createTempDirectory("twice").toFile()
+        fixtures.resolve("plugins").copyRecursively(root.resolve("plugins"))
+        val books = root.resolve("books")
+        plugin(root.resolve("plugins/rules/srd52"), "srd52", "shipped")
+        root.resolve("plugins/rules/srd52/spells").apply { mkdirs() }.resolve("core.yaml").writeText(heldAs("srd52", "fixture:class/cleric", "2d6"))
+        plugin(books.resolve("rules/lantern-book"), "lantern-book", "private")
+        books.resolve("rules/lantern-book/spells").apply { mkdirs() }.resolve("core.yaml").writeText(heldAs("lantern-book", "fixture:class/wizard", "1d6"))
+        val input = root.resolve("book.txt").apply { writeText(twiceHeld + "\n") }
+        val encodings = root.resolve("encodings.json").apply { writeText("{}") }
+        val expected = listOf(0, "mechanics reused from lantern-book:spell/ember-thread", "[fixture:class/wizard]", "1d6")
+
+        // When
+        val code = ImportCommandLine(StringBuilder(), StringBuilder()).run(
+            listOf("draft", "--books", books.path, "--plugin", "lantern-book", "--kind", "spells", "--requires", "fixture,srd52") +
+                listOf("--input", input.path, "--encodings", encodings.path),
+        )
+        val file = readYamlValue(books.resolve("import/lantern-book/spells/ember-thread.yaml").readText()) as Value.Mapping
+        val entry = file.entry()
+        val damage = (((entry["activation"] as Value.Mapping)["resolution"] as Value.Mapping)["damage"] as Value.Sequence).items.single() as Value.Mapping
+        val actual = listOf(
+            code,
+            (file["notes"] as Value.Sequence).items.joinToString { (it as Value.Text).text },
+            (entry["classes"] as Value.Sequence).items.joinToString(prefix = "[", postfix = "]") { (it as Value.Text).text },
+            ((damage["amount"] as Value.Mapping)["dice"] as Value.Text).text,
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private fun Value.Mapping.keys(): List<String> = entries.map { it.first }
 
     @Test
