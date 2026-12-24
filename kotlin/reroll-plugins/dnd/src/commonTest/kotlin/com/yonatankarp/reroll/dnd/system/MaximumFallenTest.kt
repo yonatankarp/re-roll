@@ -113,7 +113,7 @@ class MaximumFallenTest {
     fun `an aided fighter fleeing at 17 falls to 12`() {
         // Given
         val fight = aFight(fighter(PLAYER, hp = 17, effects = AIDED), goblin())
-        val expected = ended(Encounter.Outcome.Flee) + lowered(PLAYER)
+        val expected = ended(Encounter.Outcome.Flee) + leavingUntouched(GOBLIN) + lowered(PLAYER)
 
         // When
         val actual = THE_RULES.runFrame(DndFrame.Escape(PLAYER), fight, noDice()).events

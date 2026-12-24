@@ -13481,6 +13481,107 @@ played in. Each case below now plays as weaker than it was written, never strong
   (`m11`): 6 mutants (a throw dropped at the let pass, the ward or an unasked hit; a second throw at the inline ward, at
   the offer or at the roll again), all killed after a control.
 
+## #385 An encounter keeps its monsters across a retreat; a Long Rest freshens the survivors
+
+Owner decision (2026-12-23, option a): the party that runs from a fight finds its monsters as it left them when it
+comes back, until a Long Rest. The new saved per-encounter record is owner-approved. SRD 5.2 sets no rule for a fight
+met again; it says an X/Day use comes back only with a Long Rest and a Recharge use also with a Short or Long Rest
+(Limited Usage). Common table practice leaves it to the DM: some heal monsters as resting characters would, some by
+how long the party was away, some let a monster that fled come back healed
+([EN World](https://www.enworld.org/threads/the-monsters-recover-hp-with-long-or-short-rest.391857/),
+[EN World](https://www.enworld.org/threads/monster-healing.474953/),
+[Dragonsfoot](https://www.dragonsfoot.org/forums/viewtopic.php?t=86561)). The owner's choice is the strict end of
+that range: nothing comes back before a Long Rest, so nothing plays stronger than printed.
+
+- **Before.** On a Flee with no `onFlee` the story goes back to the scene the fight began in, and the fight could be
+  started again with every monster fresh: the party could wear an encounter down a retreat at a time, but each
+  return met it whole, and a monster's X/Day uses came back with it.
+- **Rule.** A fight that ends as `Flee` (the party's escape, or a stand-off it withdraws from) logs `Retreated(encounter,
+  retreat)` after `CombatEnded`. The `Retreat` holds each monster still alive (`standing`, by actor id) as a `Foe`:
+  its Hit Points, kept to the maximum it has once the effects that end with the fight are gone; its Temporary Hit
+  Points; everything it has spent (`Actor.Spent`: X/Day pools and Recharge pools alike); the effects on it that
+  outlast the fight (the party's own rule, `outlasts`: lingering for hours when a creature of the other side left
+  it, or until cured); and its Exhaustion. It also holds the monsters still to arrive (`toArrive`). Any other monster
+  the encounter fields is gone and is not fielded again. `DndState.retreats` keeps one per encounter id.
+- **Kept and not kept.** Turn marks, budgets, Concentration, positions and every effect with an end within the fight
+  are not kept. A Recharge use stays spent until its first recharge roll of the fight met again, though print would
+  also give it back on a Short Rest the monster took: weaker than printed, never stronger.
+- **Monsters that left the fight.** A monster that fled or surrendered (`LeftFight`) is out of the run, as that event
+  already says, so it is gone like the dead and is not fielded again. Print says nothing of it and the encounter's
+  `flees`/`surrenders` say only when it gives up; this plays weaker than a DM who brings it back.
+- **The fight met again.** `startFight` builds each line's creature as before, then: with no retreat, fresh; one
+  still to arrive, fresh; one standing, as the record left it (`asRetreatLeftIt`); any other, not fielded. A line's
+  `endsFight` counts its gone creatures as fallen already (`falls - gone`, at least 1; as many gone as win the fight
+  would have won it before the party ran). A `Falls` break (`flees`/`surrenders`) counts the creatures of each stat
+  block gone as fallen too (`lessGone`): one with as many gone as it waits on is met already (kept as `AtHp` at the
+  largest whole number, met by any monster standing), so goblins whose chief was slain before the retreat surrender as
+  the fight is met again; the rest wait on that many fewer. One break on several stat blocks with different numbers
+  gone waits on the fewest more on each (`shortcut:`, weaker than printed, as a break keeps one count). A kept monster's
+  Hit Points are kept to the maximum it has as fielded (`asLeft`), so a record never fields one above its stat block.
+  Fewer fielded take the first start squares of the map, as a smaller encounter does.
+- **Arrivals (#356).** Each creature keeps its line, so one that arrives still arrives on its trigger: one still to
+  arrive comes fresh, one that had arrived and still stood comes in again as the party left it (`Arriving.kt` reads
+  the record), and one that died after arriving is gone. A kept monster already Bloodied lets a Bloodied arrival in
+  at the fight's first check, as print says. Run from again before it came back in, a hurt arrival keeps its
+  `standing` entry from the record before, so it stays hurt into the third fight; only arrivals with no entry are
+  `toArrive`.
+- **Clearing.** `CombatEnded` drops the record of its encounter, so a fight that ends any other way (won, lost with
+  `defeatContinues`, every foe surrendering or fleeing) leaves none; a retreat writes a new one right after. A Long Rest
+  (`RestFinished(Long)`) keeps every record but moves each `standing` monster into `toArrive`, so it is fielded fresh
+  (full Hit Points, no Temporary Hit Points, nothing spent, no effects or Exhaustion) and the gone stay gone, as the
+  slain stay slain at the table (coordinator's call on the validator's question, 2026-12-24; fresh dead would play
+  stronger than printed). `toArrive` thus means "fielded fresh": still to arrive, or rested since. A record with no
+  one left fields no monster, and the fight is won at its first check with its loot found once. A Short Rest and `TimePassed` keep them, running down what lingers for
+  hours on the kept monsters as on the party.
+- **Saves (owner-approved shape).** The state writes `retreats` only when there is one: an object keyed by encounter
+  id, each `{standing: {<actor id>: {hp, tempHp, spent, effects, exhaustion}}, toArrive: [<actor id>]}`. The event is
+  `retreated` with `encounter` and the same `retreat` object. The reader refuses, as `Malformed` only: a standing
+  monster on 0 Hit Points, on negative Temporary Hit Points or at the deadly level of Exhaustion (at that monster),
+  a monster both standing and still to arrive, and one listed twice as still to arrive (at the retreat).
+  every-dnd-kind.json gains one sample, the `retreated` event (additions only); the first golden is unchanged.
+- **Kernel and story.** Unchanged: everything lives in the dnd plugin, its save records and four silent cases in
+  dnd-view's exhaustive `when`s over events (the new event is told nowhere).
+- **Tests.** `RetreatTest` (met again with the same Hit Points, Temporary Hit Points, use spent and Exhaustion; the
+  lingering curse kept and Prone dropped; the slain and the fled not fielded; a raised maximum lost; a Long Rest
+  meets the survivor fresh and keeps the slain gone; a record with no one left won at once with its loot once; a
+  500-HP record fielded at 10; a lost fight with `defeatContinues` keeping no record; a win and a retreat touching only
+  their own encounter's record among two; a Short Rest running a curse down by its hour; equality over `retreats`;
+  a Short Rest gives nothing back; hours run the curse down; a second retreat keeps the slain gone; a win forgets the
+  record). `RetreatArrivalTest` also: a hurt chief run from twice arriving hurt the third time; an arrival read from
+  its own encounter's record, not another's; a goblin slain before the retreat counting to `Falls(goblin-warrior, 2)`;
+  the chief slain before the retreat leaving the goblins surrendering; after a Long Rest the hurt chief and the one
+  still to arrive both arriving fresh. dnd-files `RetreatSavedTest` also reads the event back with its own encounter. `RetreatArrivalTest` (one still to arrive kept to arrive, arriving fresh; one that arrived
+  hurt arriving again hurt; one slain after arriving not arriving; the line's ending counting the gone). dnd-files
+  `RetreatSavedTest` (round trip, no field when empty, the malformed refusals); the golden's new sample in
+  `DndSavedAsJsonTest`, `EveryKindSavedTest`, `EveryKindSampledTest`.
+- **Mutation pass.** 21 defects plus a control (clean): the retreat not written on a flee; Hit Points not kept to the
+  maximum; Temporary Hit Points, spent uses or Exhaustion lost; every effect kept; the dead kept; those still to arrive
+  lost; a Long Rest keeping the records; a Short Rest clearing them; time not running a kept curse down; a fight's end
+  keeping its record; the still-to-arrive ignored at the start; the record ignored; a line's falls not lowered by the
+  gone; an arrival fielded fresh; a foe on 0 Hit Points, a foe both standing and to arrive, and one to arrive listed
+  twice each read; retreats always written; retreats not read. All 21 killed (`RetreatTest`, `RetreatArrivalTest`,
+  `RetreatSavedTest`, `DndSavedAsJsonTest`); three survived a first round (the flee mutant did not compile, the
+  still-to-arrive lost through a real flee, and a line of three with one gone) and were killed once
+  `RetreatArrivalTest` gained a flee in round 1 before the chief arrives and a three-goblin line.
+  The validator's pass left 7 survivors (a lost Defeat writing a record, a fight's end or a retreat touching every
+  record, a Short Rest running nothing down, an arrival read from another encounter, the event reader's encounter
+  id, equality without `retreats`). The fix pass re-ran them with 11 more for its own fixes (gone ignored by breaks,
+  an all-gone break not met, the count not lowered, the gone not counted; a hurt arrival fresh again or dropped on a
+  second retreat; no cap at fielding; a Long Rest dropping the records, keeping the hurt, dropping `toArrive` or the
+  standing) and a control (clean): all 18 killed.
+- **Tests changed.** Every flee now logs the retreat after `CombatEnded`: `FleeTest`, `OpportunityAttackPlayedTest`,
+  `MaximumFallenTest` and `StandOffTest` (where the slain goblin of the stand-off is left out of the record) expect it,
+  through `FightFixture`'s `leavingUntouched`.
+- **Seeds.** SmartPlayParityTest and DndBlackBoxPartsTest pass unchanged: none of their pinned runs meets a fight again
+  after running from it.
+- **Checks.** On the merge with main 88b1b40f: full `check --rerun-tasks --continue` 12414 tests, 0 failed (fresh
+  result files only); `checkPack` over a `cp -c -R` books copy at cae28468 0 issues, 18646 not played; `test:books`
+  580 passed, 0 failed.
+- **Checks, the findings fixed.** On the merge with main 9b20acb0: full `check --rerun-tasks --continue` 12863 tests,
+  0 failed, 7 skipped (fresh result files only), SmartPlayParityTest and DndBlackBoxPartsTest unchanged; `test:books`
+  580 passed, 0 failed. Merged again onto main d0d4e42d (#310 reactions): `check --continue` reran 9088 tests in the
+  changed modules, 0 failed; `checkPack` over a `cp -c -R` books copy at ec87e384 0 issues, 19024 not played.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

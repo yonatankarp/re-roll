@@ -23,6 +23,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndEvent.RollReported.Against.Check.Made as CheckMade
+import com.yonatankarp.reroll.dnd.state.Retreat
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -39,6 +40,20 @@ private val PLAYER = ActorId.PLAYER
 private val HOLD_PERSON = EVERY_EFFECT.first()
 
 private val RAGING = EVERY_EFFECT_ADDED_SINCE.first { it.lasts == ActiveEffect.Lasts.UntilCastersNextTurnEnds }
+
+/**
+ * The rearguard as the party ran from it: the goblin standing hurt, with Temporary Hit Points, a use spent, a Blinded
+ * lingering three hours and a level of Exhaustion, and the chief still to arrive.
+ */
+private val THE_RETREAT = Retreat(
+    mapOf(
+        THE_GOBLIN to Retreat.Foe(
+            3, 2, Actor.Spent(mapOf(Actor.Resource.of("monster:srd52:monster/goblin-warrior:1") to 1)),
+            EVERY_EFFECT_ADDED_SINCE.filter { it.lingers is ActiveEffect.Lingers.Hours }, Actor.Exhaustion.of(1),
+        ),
+    ),
+    setOf(ActorId("rearguard:chief-1")),
+)
 
 /** Every D&D event, in the order they are declared, as the first golden save held them. */
 val EVERY_EVENT_AS_FIRST_SAVED: List<DndEvent> = listOf(
@@ -142,7 +157,7 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
  * it left, a hold that ran out, a Rage narrowed to the turn it started, the party put in two environmental effects,
  * a supernatural gift granted, a tool missing, three hours passing, a disease caught, fought and cured, a Long
  * Rest a disease hampered, the thief's ordeal eased to 3 and the thief revived with 2 Hit Points, a fight begun under
- * a plan keeping monsters out, a fight begun among objects, attacks on them, and one damaged and destroyed, and a fear left for the next fight.
+ * a plan keeping monsters out, a fight begun among objects, attacks on them, one damaged and destroyed, a fear left for the next fight, and the party running from the rearguard.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
@@ -190,8 +205,8 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     ),
     DndEvent.ObjectDamaged(A_BARRICADE.id, PLAYER, 14),
     DndEvent.ObjectDestroyed(A_BARRICADE.id, setOf(Square(6, 4), Square(6, 5))),
-) + DndEvent.AttackLost.Why.entries.map { why -> DndEvent.AttackLost(PLAYER, KnownAction.Id.Thrown(srdItem("dagger")), THE_GOBLIN, why) }
-
+) + DndEvent.AttackLost.Why.entries.map { why -> DndEvent.AttackLost(PLAYER, KnownAction.Id.Thrown(srdItem("dagger")), THE_GOBLIN, why) } +
+    DndEvent.Retreated(THE_REARGUARD, THE_RETREAT)
 
 /**
  * Every D&D event, in the order they are declared, then each with what it has kept since the first golden save, then
