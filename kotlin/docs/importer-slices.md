@@ -452,6 +452,9 @@ Deliberate differences:
   spells): every default filled and each map in the schema's order, so drafts and the rules files approved from them
   read alike, and the check's comparison with a rules file holds. One that schema refuses, though the reader reads it,
   is kept as written. A reviewed spell is read the same way. Mechanics written by hand are kept as written, as before.
+  A key no map of that schema names, one written since (`seen`, `endsWith`, `material`), is no refusal: it is kept as
+  written after the keys its map reads, and the rest is read with its defaults, so a cast spell whose rules gained
+  `seen` still gets a shape-change's Temporary Hit Points (#384). A key another map names, misplaced, still refuses.
   `OldSpellSchema` now fills each default as a value of its own: two empty lists filled in one resolution printed as
   an anchor and an alias (`&a1 []`, `*a1`).
 - **An invalid draft is told in the reader's words**, its flaws joined by `; `.

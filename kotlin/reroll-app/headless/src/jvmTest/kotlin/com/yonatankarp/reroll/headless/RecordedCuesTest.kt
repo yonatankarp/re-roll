@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -27,6 +28,23 @@ class RecordedCuesTest {
     @Test
     fun `the second round from seed bot-6 plays as recorded up to its first die, the first drawn after the reroll`() {
         assertPlayedAsRecorded("combat-dying", bot6.waitingOn("dnd5.5e:turn:player:2"), upTo = BOT_6_BEFORE_THE_REROLLS_DICE)
+    }
+
+    @Test
+    fun `the dagger thrown and the guiding bolt fly to their targets and the battleaxe swings within reach`() {
+        // Given: how the board plays each attack the live fight brings about, a shot or a spell flying
+        val expected = mapOf(
+            "Throw Dagger" to setOf(Cue.Rolled.Attack.Style.Ranged),
+            "Guiding Bolt" to setOf(Cue.Rolled.Attack.Style.Spell),
+            "Battleaxe" to setOf(Cue.Rolled.Attack.Style.Melee),
+        )
+
+        // When
+        val attacks = u8a.sessions.flatMap { it.cues }.filterIsInstance<Cue.Rolled>().mapNotNull { it.attack }
+        val actual = attacks.groupBy({ it.name }, { it.style }).mapValues { it.value.toSet() }.filterKeys { it in expected }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     /** The cues of [session] are those recorded at [name], of the [kinds] recorded when given, the first [upTo] when given. */

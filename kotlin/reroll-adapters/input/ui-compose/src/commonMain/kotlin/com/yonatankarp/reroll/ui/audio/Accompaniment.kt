@@ -55,7 +55,9 @@ class Accompaniment(
     }
 
     override fun cue(cue: Cue) {
-        if (settings.effects) Sting.of(cue).forEach(::play)
+        if (!settings.effects) return
+        Sting.of(cue).forEach(::play)
+        Made.of(cue)?.let { made -> if (session != null) mixer.play(made.source(), Bus.Effects) }
     }
 
     /** Plays on as [next] now says. */
