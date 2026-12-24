@@ -8,7 +8,7 @@
       "type": "facility",
       "level": 5,
       "order": "Craft",
-      "text": "A room of embers."
+      "text": "Level 5 Bastion Facility\nA room of embers."
     }
   },
   {
@@ -76,7 +76,7 @@
       "id": "ember-dangers:bastion/ember-rain",
       "name": "Ember Rain",
       "type": "event",
-      "text": "It rains embers."
+      "text": "It rains embers.\nEmber Puddles\nThe embers pool."
     }
   },
   {

@@ -381,12 +381,12 @@ val HELLISH_REBUKE = Spell(
     trigger = Spell.Trigger(Spell.Trigger.On.Damaged, seen = true),
 )
 
-/** Level 1, a touch: one of the caster's side wearing no armour has a base Armor Class of 13 plus its Dexterity modifier. */
+/** Level 1, a touch: one of the caster's side wearing no armour has a base Armor Class of 13 plus its Dexterity modifier for 8 hours. */
 val MAGE_ARMOR = Spell(
     spellId("mage-armor"), Spell.Level.of(1), 5,
     Automatic.Gives(
         Spell.Side.Allies, Spell.Targets.Creatures(1),
-        Automatic.Ward.BaseArmorClass(13),
+        Automatic.Ward.BaseArmorClass(13, minutes = 480),
     ),
 )
 

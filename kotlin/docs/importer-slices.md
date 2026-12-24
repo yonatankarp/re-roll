@@ -1597,9 +1597,13 @@ None needs the run's content. Every id is `<plugin>:<kind>/<slug>`.
 D&D's reader reads all seven folders as kinds the rules do not play (`readUnplayed`), so every draft is written.
 
 Wired to `parse`. Tested on two invented pages (`pages/ember-tables.html`: tables rolled on, looked up and budgets;
-`pages/ember-dangers.html`: Bastions, traps, hazards and poisons), every parser over each, against the oracle's reads
+`pages/ember-dangers.html`: Bastions, traps, hazards and poisons; `pages/ember-untitled.html`, a page with no title), every parser over each, against the oracle's reads
 (`testing/importer/tables/`, `oracle/tables.ts`): `RollTablesTest`, `LookupsTest`, `BastionsTest`, `DangersTest`,
 `PoisonsTest`, `BudgetsTest`, and each folder through the command in `ParseCommandTest`. No deliberate difference.
+
+The validator's review (side by side, 28 planted defects, 209 fuzzed pages, all seven parsers) found no difference
+from the oracle; four defects survived for want of a case (a die heading in capitals, a page with no title, a heading
+under an event, a listed facility whose first line is its level line), and the pages now hold each.
 
 **Checked over the books.** Each of the seven parsers by the oracle and by the port over the 32 saved pages, the page's
 name as the plugin: 224 reads, 1,217 entries (810 tables, 261 lookups, 75 Bastion entries, 16 traps, 21 hazards, 32

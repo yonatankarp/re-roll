@@ -66,7 +66,7 @@ class RestedOnDndTest {
             Triple("dnd5.5e:shortRest:2", "You rest with 7 of 14 HP and 2 Hit Dice left.", listOf("spend", "finish", "gear")),
             Triple("dnd5.5e:shortRest:1", "You rest with 12 of 14 HP and 1 Hit Dice left.", listOf("spend", "finish", "gear")),
             Triple("dnd5.5e:shortRest:0", "You rest with 14 of 14 HP and 0 Hit Dice left.", listOf("finish", "gear")),
-            Triple("scene:camp", CAMP_TEXT, camp.filter { !it.startsWith("drink:") }),
+            Triple("scene:camp", CAMP_TEXT, camp.filter { !it.startsWith("drink:") } + MAGE_ARMOR_BETWEEN_FIGHTS),
             Triple("dnd5.5e:shortRest:0", "You rest with 14 of 14 HP and 0 Hit Dice left.", listOf("finish", "gear")),
         )
 
@@ -137,7 +137,10 @@ class RestedOnDndTest {
     fun `after the long rest the camp offers no rest and its own hour's rest asks with the hero at full health`() {
         // Given
         val expected = listOf(
-            "scene:camp" to listOf("0", "1", "2", "4", "stow:srd52:item/dagger", "stow:srd52:item/shortbow", "attune:srd52:item/ring-of-protection"),
+            "scene:camp" to listOf(
+                "0", "1", "2", "4", "stow:srd52:item/dagger", "stow:srd52:item/shortbow", "attune:srd52:item/ring-of-protection",
+                MAGE_ARMOR_BETWEEN_FIGHTS,
+            ),
             "dnd5.5e:shortRest:2" to listOf("finish", "gear"),
         )
 
