@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.usecase.StartRunService
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
@@ -56,6 +57,16 @@ internal val u8a: RecordedRun by lazy {
             "buy:srd52:item/dagger", "leave",
         ),
     )
+}
+
+/**
+ * The rolls of each answer of [u8a] but the level's second spell and the spell then prepared, which this game asked
+ * of none before #312's spellbook, as the wizard's book learns two spells at level 2 and the wizard chooses which it
+ * prepares, and which roll nothing (#312 W1, W2).
+ */
+internal fun u8aRollsAsRecorded(): List<List<Roll>> {
+    val second = u8a.last.inputs.indexOfFirst { it.toString().contains(SECOND_SPELL) }
+    return u8a.last.rolls.filterIndexed { index, _ -> index != second && index != second + 1 }
 }
 
 /** The run from seed `u8b`: a hero built on the sheet, an elf wizard, walked through each part of it to the review. */

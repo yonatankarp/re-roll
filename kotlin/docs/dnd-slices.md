@@ -12828,9 +12828,15 @@ Rest; never from outside the book.
   - `RecordedMomentsTest`: the hero's sheets show the new "Spellbook" section, which the old game never showed; the
     four hero-sheet comparisons leave that section out of the sheet shown (`withoutTheSpellbook`), once the recorded
     sheets are checked to show none.
+  - `RecordedAfterTheRerollTest` (#359's views of this game's own run, recorded before the spellbook): its three party
+    sheets leave the "Spellbook" section out of the sheet shown as above; u8a's rolls are compared without the second
+    spell's and the fill's empty lists (`u8aRollsAsRecorded`); and bot-6's second round is compared up to Tobin's turn
+    (`BOT_6_BEFORE_LYS_BOOK`, 13 cues): W1's Lys learns six, whose two more picks draw two more dice as the party is
+    made, so Tobin and Lys take their turns the other way about. No view file is edited.
   - Black box: `DndTallyTest` plays `smart-story-bot-0` with the fill answered (Charm Person, the book's fifth, W1's
     default) after the book's second spell, and the ending counts as recorded.
-- **Seeds:** none moved (`SmartPlayParityTest`): the policy answers as W1's default, drawing no die.
+- **Seeds:** none moved by W2 (`SmartPlayParityTest`): the policy answers as W1's default, drawing no die. Merged with
+  #312 B1/B2, the lists are B1/B2's less the seeds W1 lost there (story 116, normal 114, hard 114), and pass as such.
 - **Mutation pass** (a control, then 27 mutants over `Preparing.kt`, `PrepareChoice.kt`, `CharacterBuild`'s
   `unpreparedWith`, `preparedWith` and `preparedCount`, `Levelling.kt`, the fold, `SpellSlotsLeft.kt`, the actor and
   frame records and `Sections.kt`): the control survived and all 27 were killed, one of them ("the policy replaces"
