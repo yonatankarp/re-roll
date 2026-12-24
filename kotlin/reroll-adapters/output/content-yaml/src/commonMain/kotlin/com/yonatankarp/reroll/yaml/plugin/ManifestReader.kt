@@ -40,7 +40,7 @@ internal class ManifestReader {
             Kind.World -> {
                 unknownKeys("", map, SHARED_KEYS)
                 if (id == null || version == null || sdk == null || distribution == null || flaws.isNotEmpty()) refused()
-                else ManifestRead.World(id, distribution)
+                else ManifestRead.Written(kind, PluginManifest(id, version, sdk, null, requires, distribution), null, attribution)
             }
             Kind.Rules, Kind.Adventure -> {
                 val system = parsed("system", map["system"], SystemRequirement::parse, Problem.NotSystemRequirement)

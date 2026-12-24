@@ -84,7 +84,8 @@ import kotlin.math.roundToInt
  * lands on show with it, and the hero's token is not dragged. Pointing at a token shows the squares its melee
  * reaches and the cover it has against the player while the player has something to aim at it; tapping a token, or
  * anywhere on its square, picks its fighter ([onPick]), which shows the same while it is [picked], and tapping it again
- * or the board anywhere else puts the pick away.
+ * or the board anywhere else puts the pick away. While the player is asked whether to react to an attack that hits, a
+ * dashed line runs from the one making it to the one it hits, who is ringed as a target chosen is.
  *
  * With the keyboard's focus the board shows a cursor on a square, the player's own to begin with: the arrows move it,
  * showing what pointing there would and saying what is there, the board moving to keep it in view, and Enter or Space
@@ -239,6 +240,7 @@ fun FightBoard(
             drawBoard(board, map, view, scheme, fog)
             val shown = fighters.firstOrNull { it.id != ActorId.PLAYER && (it.id == looked || it.id == picked) } ?: atCursor?.takeIf { it.id != ActorId.PLAYER }
             drawPointing(board, view, pointed, hero?.square, shown, scheme)
+            drawStrike(fighters, view, scheme)
             if (focused) cursor?.let { drawCursor(view, it, scheme) }
         }
         val side = view.side * Battle.TOKEN_SHARE

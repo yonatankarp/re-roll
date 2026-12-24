@@ -250,7 +250,7 @@ class AttackRollHitTest {
         val fight = anArena(
             theAvatar() to Square(5, 4), thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Paralyzed, by = GOBLIN))) to Square(5, 5),
         )
-        val expected = Attacked(listOf(reported(AVATAR, REAPING_SCYTHE, 2, 32, PLAYER, 19, A_HIT)), listOf(2, 2))
+        val expected = Attacked(listOf(reported(AVATAR, REAPING_SCYTHE, 2, 32, PLAYER, 19, A_HIT, setAside = 2)), listOf(2, 2))
 
         // When
         val actual = attacked(fight, AVATAR, REAPING_SCYTHE, PLAYER, 2, 2)

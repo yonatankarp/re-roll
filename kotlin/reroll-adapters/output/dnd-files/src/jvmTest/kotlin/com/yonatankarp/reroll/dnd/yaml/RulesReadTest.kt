@@ -196,9 +196,22 @@ class RulesReadTest {
     }
 
     @Test
-    fun `a rules plugin requiring a world plugin is read without it`() {
+    fun `a rules plugin requiring a world plugin is read with it, its lore unread`() {
         // Given
         val shelf = aShelfOf(aRealm(), aPlugin("tome", listOf("realm"), mapOf("spells/core.yaml" to GLOW)))
+        val expected = listOf(contentId("tome:spell/glow"))
+
+        // When
+        val actual = RulesRead.of(shelf, PLUGINS, TOME).read().ids
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rules plugin's rulings are left unread`() {
+        // Given
+        val shelf = aShelfOf(aTome(files = mapOf("rulings/core.yaml" to "- { id: tome:ruling/r, text: T }\n")))
         val expected = listOf(contentId("tome:spell/glow"))
 
         // When

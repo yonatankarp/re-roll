@@ -26,6 +26,7 @@ import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.TurnChoice
+import com.yonatankarp.reroll.dnd.system.Trigger
 import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -41,7 +42,8 @@ internal object Spots {
      * order offered: on the turn, in reading order, each square [walking] says the one taking it can walk to, answering Move and then the
      * square, said by its feet and whether it gives an Opportunity Attack, with the way there; asked where to walk, each
      * square offered; each costing its feet and spending its share of the turn's whole movement; and aiming an area,
-     * each square it can land on, with the squares the rules say it covers there ([reads]).
+     * each square it can land on, with the squares the rules say it covers there ([reads]); and asked where a lost
+     * attack goes, the square of each creature it may go to, the one square it lands on.
      */
     fun of(resume: DndResume, state: DndState, walking: Walking, reads: FightReads, listed: (Option.Id) -> String): List<Combat.Board.Spot> =
         when (resume) {
@@ -68,8 +70,15 @@ internal object Spots {
                     }
                 }
             }.orEmpty()
+            // The attack lands on the creature it goes to, so its square is aimed at whoever stands on it: a click
+            // takes it at once, and a first tap by touch shows where it goes.
+            is ChooseRetarget -> resume.offered.mapNotNull { offering ->
+                state.combat?.placement?.positions?.get(offering.what)?.let { square ->
+                    spot(square, listOf(offering.option.id), listed(offering.option.id), cost = null, area = setOf(square))
+                }
+            }
             is PickTargets, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
-            is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
+            is ChooseOrbType, is ChooseLeap, is ReactionOffer, is LuckOffer, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
             is ShortRestChoice, is PrepareChoice,
             -> emptyList()
         }
@@ -107,6 +116,25 @@ internal object Spots {
         is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice, is PrepareChoice,
         -> 0
+    }
+
+    /**
+     * The part [fighter] has in the attack that hits while [resume] asks whether to react to it, such as by casting
+     * Shield: making it, or being hit; none in any other attack, for any other trigger or decision.
+     */
+    fun strike(resume: DndResume, fighter: ActorId): Combat.Fighter.Strike? = when (resume) {
+        is ReactionOffer -> when (val trigger = resume.trigger) {
+            is Trigger.Hit -> when (fighter) {
+                trigger.hit.attacker -> Combat.Fighter.Strike.Attacker
+                trigger.hit.target -> Combat.Fighter.Strike.Target
+                else -> null
+            }
+            is Trigger.Damaged -> null
+        }
+        is TurnOf, is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is LuckOffer, is ChooseCommand, is ChooseHindrance,
+        is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
+        is ShortRestChoice, is PrepareChoice,
+        -> null
     }
 
     private fun spot(

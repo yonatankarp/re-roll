@@ -3218,10 +3218,9 @@ U9b-5, below.
   no key picks it. On the sheet a square tapped once puts Confirm in its place, the next step.
 - **The phone's sheet in a fight** (`Play`'s `Leaf`, found by the validator): the sheet let down below the board heads
   with whose turn it is, as `a-fight-phone` draws it, with no scene title or lines above it. Every line told since the
-  last answer is left off the sheet, the system's words for what happened as well as the scene's: the board's cues play
-  the rolls, blows and conditions as they happen, and the journal's story holds every line. A difference on purpose,
-  for the owner to weigh: a line no cue plays (a foe fleeing, a spell's words) is read on a phone in a fight only in
-  the journal; the refusal of an answer stays on the sheet. The lowered sheet takes 55% of the room under the bars (it took
+  last answer was at first left off the sheet, leaving a line no cue plays (a lost attack, a foe fleeing, a spell's
+  words) to the journal alone on a phone; #391 L-a puts the system's words for what happened back on the sheet, under
+  the turn's head (below), the scene's words still left to the journal. The refusal of an answer stays on the sheet. The lowered sheet takes 55% of the room under the bars (it took
   42%), so the first two actions show whole above End turn (`FightSheetTest`). A desktop's panel keeps the scene's words.
 - **A foe's armour class** (`table.AimedAt`): under "Aimed at <name>", in the system's words.
 - **The legend** (`board.Legend`), on a desktop's panel under the turn's head: each mark the board has now, drawn as it
@@ -3997,7 +3996,7 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
 - **S1, the hero's own roll** (`dnd-view` `roll/Thrown.kt`): `DndView.roll` marks a roll `mine` when the hero rolled
   its d20, a check, an attack, a saving throw or a Death Saving Throw; anyone else's, and the damage the hero takes, are
   not. So the window throws the die for the hero's rolls. `Rolls.kt` is not touched: `Thrown` reads what `Rolls`
-  made. `setAside` stays none until a d20 rolled with Advantage or Disadvantage keeps the other die (R3).
+  made. `setAside` came with R3, below.
 - **S2, the board from the run alone** (`board/Fights.kt`, `board/Grounds.kt`): `DndView.combat` gives the round as its
   title, everyone in the Initiative order but a foe the party does not see now, the one acting, each one's square
   and side, how each stands (a party member by "HP 7 of 12", a foe by how hurt it looks, then what its sheet says of
@@ -4171,6 +4170,14 @@ member changes; `ui-compose` is untouched, as it already draws every field. `Dnd
   last is equivalent, as the rules give a creature no cover against itself. The walk asked where to survived the first
   pass, until `WalksTest` checked a walk after the hero had moved.
 - **Left to S6b**: R3, the die set aside (`Roll.setAside`), and R4, a step's route (`Cue.Moved.route`).
+- **R3, the die set aside** (the rules track, for S6b): D&D's `RollReported` keeps the other d20 of a roll with
+  Advantage or Disadvantage as `setAside`, the lower under Advantage and the higher under Disadvantage, none for one
+  die; every check, saving throw and attack roll, on a creature or an object, sets it, Advantage from a Luck Point
+  too, and an attack rolled again with Heroic Inspiration sets aside whichever of the fresh d20 and the one it kept
+  does not count. A save writes it as `"setAside": <face>` on `rollReported` only when
+  there is one, so saves before it read with none and the golden saves are unchanged (`SetAsideSavedTest`). `dnd-view`'s
+  `Thrown` gives it as `Roll.setAside`, a d20 (`ThrownSetAsideTest`); `ui-compose` already drew it. Left as a
+  `shortcut:`: a Death Saving Throw with Advantage keeps no other die (`DeathSaveRolled` would need the field too).
 - **R4, a step's route** (`DndEvent.Moved.path`): a move keeps the squares it went through, in order, from the one the
   mover stood on to the one it ends on, and `DndView.cue` gives them as `Cue.Moved.route`, so the board walks a token
   along them. A walk, the hero's or a monster's, a Rampage's and a flight on a failed save among them, takes them from
@@ -4206,7 +4213,10 @@ is the built `MomentCard`, above the choices, until the next answer.
   Rest's from `Rested.healed`, A1b), a Short Rest's Hit Dice spent and left as the mock words them ("1 Hit Die spent
   (d10), 1 of 2 left", "2 Hit Dice spent (d8), none left", from `Rested.hitDiceSpent`; a member who spent none keeps
   "1 of 2 Hit Dice left (d10)", the mock's bare line, and no "+N"), and what came back (Hit Dice, spell slots, each
-  feature's uses, by name). The player's row is first. `OwnLines` is not touched: the card needs no journal line.
+  feature's uses, by name). A living member of the party at 0 Hit Points, who begins no rest and so has no `Rested`
+  (#391), gets a row of its own after those who rested: "0 of 15 HP" over "Gained nothing from the rest at 0 HP", no
+  "+N"; the dead (`Actor.isDead`) get none, and a rest that found the whole party down still has its card, from
+  `RestFinished`. The player's row is first. `OwnLines` is not touched: the card needs no journal line.
   The live check: `RestedOnDndTest` plays s10f's short rest at the camp and reads the card, the hero's two d6 Hit Dice
   and Bram's two d8 as recorded.
 - **Differences from the mock**: a feature back after a Short Rest says its uses ("Second Wind back, 2 of 2 uses"),
@@ -4223,8 +4233,8 @@ is the built `MomentCard`, above the choices, until the next answer.
   heading with the figure and gain beside it (under it on a phone), the note under it, the mark at its end, read out
   as one. `Sting.LevelUp` plays once as a fanfare card comes on an answer, never for a run taken back to it, and plays
   whatever the motion setting; the coins now ring only for a card of money.
-- **Pictures**: `rested-short`, `rested-long`, `level-up-party`, each `-desktop` and `-phone`, over the recorded camp
-  and its party.
+- **Pictures**: `rested-short`, `rested-downed` (a short rest with Tobin at 0 HP, #391, the party beside it showing him at 0 too), `rested-long`,
+  `level-up-party`, each `-desktop` and `-phone`, over the recorded camp and its party.
 
 ### #376 S3 in detail: a condition that waits for the next fight
 
@@ -5789,6 +5799,33 @@ rule changes, and no oracle, since the old game drew none; the mocks' `icons.svg
   2. A picture on a background's tile: none (built, recommended: no mock draws one), or one each, from the same set.
   3. The pictures' size: 24dp on every width (built, recommended: the drawings' own grid), or larger on a phone, as
      `a-class-phone` draws them, at the cost of the label's room in a two-column row.
+
+### #391 L-a in detail: a lost attack re-targeted on the board, and the fight's lines on a phone's sheet
+
+From #391's "A lost attack re-targeted (#357)" bullets, under #357's approved design; no new screen.
+
+- **Re-targeting on the board** (dnd-view `board/Spots.kt`, `Aims.kt`, `Fights.kt`). Asked where a lost attack goes
+  (`ChooseRetarget`), each foe it may go to answers on the square it stands on: a spot with its option, said as the list
+  words it, costing nothing, and landing on that square alone (`area`), as an area aimed does. So the board washes the
+  candidates' squares, a click (or Enter under the cursor) on one sends the attack there at once, a first tap by touch
+  shows it with Confirm on the sheet and a second takes it, and the hero's token is not dragged onto one. The option
+  list is unchanged, for the keyboard. Each candidate's token already held its option (`Aims.of`, from #357 slice B);
+  `Aims.targets` now names the candidates too, so a foe the attack cannot go to says "<name> is out of the attack's
+  reach." rather than "You have no attack left this turn", with no word of moving closer, since nobody moves before it
+  goes. `targetOf` reads a turn's choices only, so it is not where a re-target is aimed. `ChooseLeap`, which the
+  brief named as the model, is still answered in the list alone.
+- **The fight's lines on a phone's sheet** (ui-compose `table/Play.kt`'s `Leaf`). On a phone or a tablet in a fight the
+  sheet heads with the pick bar and whose turn it is, then the system's words for what happened since the last answer
+  (a lost attack's line among them), then the refusal and the actions. The scene's own words, which the page repeats on
+  every answer of the fight and which the board's room cannot spare, stay in the journal's story, as before. The lines
+  keep at least two event lines of room and scroll (`FIGHT_LINES`); the actions take the rest, laid out by the page's
+  `StoryAndChoices` as the desktop's panel is. With a line told, the lowered sheet shows the first action whole and the
+  second only in part above End turn (it scrolls, and the handle pulls the sheet up); with none, the first two show
+  whole as before.
+- Tests: dnd-view `RetargetAimsTest` (7); ui-compose `RetargetOnTheBoardTest` (5), `PlayFightHolderTest` (one more),
+  `FightSheetTest` (three more, and the scene's words still left to the journal with a line told); pictures in
+  `FightPicturesTest`: `fight-retarget-desktop`, `fight-retarget-pointed-desktop`, `fight-retarget-phone`,
+  `fight-retarget-tapped-phone`, `fight-lost-attack-phone`.
 
 ## 7. Ownership and parallel work
 

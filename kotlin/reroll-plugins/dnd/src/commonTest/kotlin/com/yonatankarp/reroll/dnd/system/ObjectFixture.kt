@@ -74,14 +74,23 @@ fun DndState.smashing(vararg faces: Int, thing: MapObject.Id = THE_CRATE, action
         .events.mapNotNull { (it as? Occurrence.Own)?.event }
         .filter { it is DndEvent.RollReported || it is DndEvent.ObjectDamaged || it is DndEvent.ObjectDestroyed }
 
-/** The player's roll against [thing] with the longsword: rolled [natural], total [total], at [ac]. */
-fun rolledAgainst(natural: Int, total: Int, ac: Int, hit: Boolean, critical: Boolean = false, thing: MapObject.Id = THE_CRATE) =
+/** The player's roll against [thing] with the longsword: rolled [natural], total [total], at [ac], the d20 [setAside] where two were. */
+fun rolledAgainst(
+    natural: Int,
+    total: Int,
+    ac: Int,
+    hit: Boolean,
+    critical: Boolean = false,
+    thing: MapObject.Id = THE_CRATE,
+    setAside: Int? = null,
+) =
     DndEvent.RollReported(
         ActorId.PLAYER, face(natural), total,
         DndEvent.RollReported.Against.Object(
             thing, ac, if (hit) AttackOutcome.Hit(critical) else AttackOutcome.Miss,
             WITH_THE_LONGSWORD,
         ),
+        setAside?.let(::face),
     )
 
 /** The options of the turn going on that attack an object on the map, as [TACTIC_RULES] offer them. */

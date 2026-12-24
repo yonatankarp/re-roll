@@ -77,7 +77,7 @@ class ManifestKeysTest {
         // When
         val actual = when (val read = manifestOf(manifest)) {
             is ManifestRead.Refused -> read.flaws
-            is ManifestRead.Written, is ManifestRead.World -> emptyList()
+            is ManifestRead.Written -> emptyList()
         }
 
         // Then
