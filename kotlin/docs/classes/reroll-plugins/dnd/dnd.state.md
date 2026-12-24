@@ -226,7 +226,7 @@ classDiagram
         +encounter: Encounter.Id
         ~hurt() Combat
         +index: Int
-        ~joinedBy(arriving: List#lt;ActorId#gt;, at: Map#lt;ActorId, Square#gt;) Combat
+        ~joinedBy(arriving: List#lt;ActorId#gt;, at: Map#lt;ActorId, Square#gt;, aheadOf: ActorId?) Combat
         ~landed(item: ContentId, at: Square, by: ActorId) Combat
         +loot: DndEncounter.Loot?
         +moved(actor: ActorId) Int
@@ -466,6 +466,7 @@ classDiagram
     }
     class `DndEvent.MonstersArrived` {
         <<data>>
+        +aheadOf: ActorId?
         +at: Map#lt;ActorId, Square#gt;
         +monsters: List#lt;Actor#gt;
     }
@@ -699,11 +700,12 @@ classDiagram
         +isEmpty: Boolean
     }
     class `FightPlan.Arrival` {
-        <<data>>
         +actor: ActorId
         +arrives: Arrives
         +at: Square?
+        +behind: Set#lt;ActorId#gt;
         +monster: Monster.Id
+        ~swapped(one: ActorId, other: ActorId) FightPlan.Arrival
     }
     class `FightPlan.Breaks` {
         <<data>>

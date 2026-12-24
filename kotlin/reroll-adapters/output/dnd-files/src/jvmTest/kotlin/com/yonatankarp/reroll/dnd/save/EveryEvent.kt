@@ -205,6 +205,7 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     ),
     DndEvent.ObjectDamaged(A_BARRICADE.id, PLAYER, 14),
     DndEvent.ObjectDestroyed(A_BARRICADE.id, setOf(Square(6, 4), Square(6, 5))),
+    DndEvent.MonstersArrived(listOf(THE_GOBLIN_WARRIOR), mapOf(THE_GOBLIN to Square(4, 1)), THE_ROGUE),
 ) + DndEvent.AttackLost.Why.entries.map { why -> DndEvent.AttackLost(PLAYER, KnownAction.Id.Thrown(srdItem("dagger")), THE_GOBLIN, why) } +
     DndEvent.Retreated(THE_REARGUARD, THE_RETREAT)
 

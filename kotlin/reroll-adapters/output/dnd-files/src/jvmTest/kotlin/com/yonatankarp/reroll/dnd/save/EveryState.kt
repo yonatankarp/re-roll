@@ -280,11 +280,15 @@ val A_CRATE = MapObject(MapObject.Id("crate"), setOf(Square(8, 8)), 13, 5, empty
 /** The rearguard fight, as a fight under no plan. */
 val THE_FIGHT = theFight()
 
-/** Monsters the rearguard fight keeps out: the chief until round 3, a second goblin until a goblin warrior is Bloodied. */
+/**
+ * Monsters the rearguard fight keeps out: the chief until round 3, a second goblin until a goblin warrior is Bloodied,
+ * and a third until Initiative count 10 of round 4, ahead of the rogue, who rolled below it.
+ */
 val THE_PLAN = FightPlan(
     listOf(
         FightPlan.Arrival(Arrives.Round(3), ActorId("rearguard:chief-1"), Monster.Id(GOBLIN_CHIEF), Square(10, 7)),
         FightPlan.Arrival(Arrives.Bloodied(GOBLIN_WARRIOR), ActorId("rearguard:goblin-warrior-2"), Monster.Id(GOBLIN_WARRIOR), null),
+        FightPlan.Arrival(Arrives.Count(4, 10), ActorId("rearguard:goblin-warrior-3"), Monster.Id(GOBLIN_WARRIOR), Square(11, 7), setOf(THE_ROGUE)),
     ),
     emptyMap(),
     emptyList(),

@@ -13825,6 +13825,22 @@ plays weaker.
 - **Deviations.** `shortcut:` arrivals still roll no Initiative. A round arrival acts last in its round, a count arrival
   on its count. The existing comment in `Arriving.kt` now says both.
 - **Owed.** A count in round 1, which `Arrives.Count` refuses as `Arrives.Round` does.
+- **Tests.**
+  - `CountArrivalTest` (10): joins at the count, not before it, not in the round before its own, below and above
+    everyone's, the only one below it dead, two counts at once, the place kept the next round, a calm fight held
+    open, and Alert's swap.
+  - `FightPlannedTest` +2: `behind` from the rolled Initiative, and a tie.
+  - `FightPlanSavedTest` +4: a count arrival saved mid-round, `aheadOf`, no new keys written for other arrivals, and
+    a malformed count.
+  - `EncounterArrivalsTest` +3: the count read, written without a round or with `bloodied`, and a count that is no
+    number.
+  - Samples: `THE_PLAN` gains a count arrival and the events added since gain an arrival ahead of the rogue, for
+    `EveryKindSampledTest`. `every-dnd-kind.json` +72 lines, additions only, and the first golden is unchanged.
+- **Mutation** (`m377`): 16 mutants, each run alone after a control, counted by the slice's own test classes. Round 1
+  killed 13. Of the three survivors, two were killed with new tests: two counts coming up at once (higher first) and
+  a count arrival saved in round 3. The third, reading the run-outs from the state before the arrival joined, is
+  equivalent (the index arithmetic gives the same creatures passed over), so that line keeps `before`.
+- **Parity.** `dndBot --check` bands all ok, unchanged (nothing shipped has a count arrival).
 
 ## Tools
 

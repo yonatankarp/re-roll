@@ -1117,6 +1117,22 @@
                                             },
                                             "actor": "rearguard:goblin-warrior-2",
                                             "monster": "srd52:monster/goblin-warrior"
+                                        },
+                                        {
+                                            "arrives": {
+                                                "is": "count",
+                                                "round": 4,
+                                                "count": 10
+                                            },
+                                            "actor": "rearguard:goblin-warrior-3",
+                                            "monster": "srd52:monster/goblin-warrior",
+                                            "at": {
+                                                "x": 11,
+                                                "y": 7
+                                            },
+                                            "behind": [
+                                                "ally"
+                                            ]
                                         }
                                     ],
                                     "breaks": [],
@@ -9046,6 +9062,22 @@
                                 },
                                 "actor": "rearguard:goblin-warrior-2",
                                 "monster": "srd52:monster/goblin-warrior"
+                            },
+                            {
+                                "arrives": {
+                                    "is": "count",
+                                    "round": 4,
+                                    "count": 10
+                                },
+                                "actor": "rearguard:goblin-warrior-3",
+                                "monster": "srd52:monster/goblin-warrior",
+                                "at": {
+                                    "x": 11,
+                                    "y": 7
+                                },
+                                "behind": [
+                                    "ally"
+                                ]
                             }
                         ],
                         "breaks": [],
@@ -9245,6 +9277,46 @@
                             "y": 5
                         }
                     ]
+                },
+                {
+                    "kind": "dnd5.5e:monstersArrived",
+                    "monsters": [
+                        {
+                            "id": "rearguard:goblin-warrior-1",
+                            "side": "Enemy",
+                            "hp": 7,
+                            "tempHp": 0,
+                            "deathSaves": {
+                                "successes": 0,
+                                "failures": 0
+                            },
+                            "effects": [],
+                            "exhaustion": 0,
+                            "budget": {
+                                "action": true,
+                                "bonusAction": true,
+                                "reaction": true
+                            },
+                            "usedThisTurn": [],
+                            "spent": {},
+                            "inventory": {
+                                "items": [],
+                                "stowed": []
+                            },
+                            "heroicInspiration": false,
+                            "monster": "srd52:monster/goblin-warrior"
+                        }
+                    ],
+                    "at": [
+                        {
+                            "actor": "rearguard:goblin-warrior-1",
+                            "square": {
+                                "x": 4,
+                                "y": 1
+                            }
+                        }
+                    ],
+                    "aheadOf": "ally"
                 },
                 {
                     "kind": "dnd5.5e:attackLost",
