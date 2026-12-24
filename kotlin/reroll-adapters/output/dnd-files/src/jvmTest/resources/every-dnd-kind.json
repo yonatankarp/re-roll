@@ -708,8 +708,8 @@
                                                     "is": "lit",
                                                     "glow": {
                                                         "is": "shining",
-                                                        "bright": 5,
-                                                        "dim": 5
+                                                        "bright": 20,
+                                                        "dim": 20
                                                     }
                                                 }
                                             },
@@ -746,7 +746,8 @@
                                         "items": [
                                             "srd52:item/mace",
                                             "srd52:item/shield",
-                                            "srd52:item/potion-of-healing"
+                                            "srd52:item/potion-of-healing",
+                                            "srd52:item/torch"
                                         ],
                                         "stowed": [
                                             "srd52:item/potion-of-healing"

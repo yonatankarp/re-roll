@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 // D&D saves holding a light or a breath no run could have left: a turn offering to light an item that sheds no light, a
 // light or darkness reaching farther than across the largest battlemap (60 squares, 300 feet), a light from neither a
 // spell nor a light held in hand, and a breath held that never runs out. Each is refused as malformed, never read into
-// a fight the rules cannot reckon.
+// a fight the rules cannot reckon. So is a light held burning that no item its bearer carries sheds.
 
 /** The torch the turn offers to light, as a save of it writes the choice. */
 private const val THE_TORCH = """"item":"srd52:item/torch""""
@@ -23,6 +23,15 @@ private const val THE_SPELLS_GLOW = """"glow":{"is":"shining","bright":20,"dim":
 
 /** The source of the light the player holds in hand, as a save of every kind of state writes it. */
 private const val THE_HELD_LIGHTS_SOURCE = """"source":"light","caster":"player","what":{"is":"changes","modifier":{"is":"lit""""
+
+/** The light of the torch the player carries and holds burning, as a save of every kind of state writes it. */
+private const val THE_HELD_TORCHLIGHT = THE_HELD_LIGHTS_SOURCE + ""","glow":{"is":"shining","bright":20,"dim":20}"""
+
+/** The same light shedding a lamp's light, which the player carries no lamp to shed. */
+private const val THE_HELD_LAMPLIGHT = THE_HELD_LIGHTS_SOURCE + ""","glow":{"is":"shining","bright":15,"dim":30}"""
+
+/** Where the player is in a save of every kind of state, as a damaged save's flaw names it. */
+private const val THE_PLAYER_IN_THE_STATE = "save.log.0.events.0.state.system.actors.0"
 
 /** The source of the Light spell's light on the player, as a save of every kind of state writes it. */
 private const val THE_SPELLS_SOURCE = """"source":"spell:srd52:spell/light""""
@@ -142,6 +151,31 @@ class DamagedLightSaveTest {
         val actual = malformed(
             dndJsonSaves.read(everyStateWith(THE_BREATH_RUNNING_OUT, """"what":{"is":"holdingBreath"},"lasts":"UntilEnded",""")),
         )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a player holding burning the torch it carries is read as it was saved`() {
+        // Given
+        val saved = aSaveHolding(state = EVERY_STATE)
+        val expected = SaveFormat.Read.Saved(saved)
+
+        // When
+        val actual = dndJsonSaves.read(SavedText(dndJsonSaves.write(saved).text))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a player holding a lamp burning while it carries a torch and no lamp is refused at the player`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_PLAYER_IN_THE_STATE))
+
+        // When
+        val actual = dndJsonSaves.read(everyStateWith(THE_HELD_TORCHLIGHT, THE_HELD_LAMPLIGHT))
 
         // Then
         assertEquals(expected, actual)

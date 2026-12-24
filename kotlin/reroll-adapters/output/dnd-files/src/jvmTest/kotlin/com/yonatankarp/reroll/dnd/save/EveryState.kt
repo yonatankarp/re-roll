@@ -201,7 +201,7 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     ActiveEffect.RunsOut(ActorId.PLAYER, 101),
 ) + ActiveEffect(
     ActiveEffect.Source.of("light"), ActorId.PLAYER,
-    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(5, 5), null, null)), ActiveEffect.Lasts.UntilEnded,
+    ActiveEffect.What.Changes(Modifier.Lit(TORCHLIGHT, null, null)), ActiveEffect.Lasts.UntilEnded,
 )
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */
@@ -214,7 +214,7 @@ val A_GIFT = requireNotNull(ContentId.parse("test:supernatural-gift/blessing-of-
 /**
  * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing
  * the [pregen] it was chosen as, attuned to [attuned], going by [name], granted [granted], sick with [diseases], under an
- * [ordeal] of coming back from the dead.
+ * [ordeal] of coming back from the dead, carrying [items] (a potion of healing of them stowed).
  */
 fun theDyingCleric(
     pregen: Pregen.Id?,
@@ -224,23 +224,26 @@ fun theDyingCleric(
     granted: List<ContentId> = emptyList(),
     diseases: List<Actor.Infection> = emptyList(),
     ordeal: Int = 0,
+    items: List<ContentId> = listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing")),
 ) = Actor(
     ActorId.PLAYER, Actor.Side.Party, 0, 3, Actor.DeathSaves(2, 1), effects, Actor.Exhaustion.of(2),
     Actor.Budget(action = false, bonusAction = true, reaction = false),
     listOf(Actor.TurnMark.of("attacked"), Actor.TurnMark.LightAttack(KnownAction.Id.Wielded(srdItem("dagger")))),
     Actor.Spent(mapOf(Actor.Resource.HitDice to 1, Actor.Resource.of("slot:1") to 2, Actor.Resource.of("channel-divinity") to 1)),
-    Actor.Inventory(listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing")), listOf(srdItem("potion-of-healing"))),
+    Actor.Inventory(items, listOf(srdItem("potion-of-healing"))),
     SRD_CLERIC.build, heroicInspiration = true, monster = null, concentratingOn = ActiveEffect.Source.of("bless"),
     pregen = pregen, attuned = attuned, name = name, granted = granted, diseases = diseases, ordeal = ordeal,
 )
 
 /**
  * The dying cleric, chosen as the cleric pregen, under every effect, attuned to two magic items, going by its hero,
- * granted a gift, sick with a disease a Long Rest from its symptoms, and under an ordeal of 3.
+ * granted a gift, sick with a disease a Long Rest from its symptoms, under an ordeal of 3, and carrying the torch it
+ * holds burning.
  */
 val THE_DYING_CLERIC = theDyingCleric(
     SRD_CLERIC.id, EVERY_EFFECT + EVERY_EFFECT_ADDED_SINCE, listOf(srdItem("ring-of-protection"), srdItem("cloak-of-protection")),
     "Dara Wynn", listOf(A_GIFT), listOf(Actor.Infection(A_DISEASE.id, onset = 1, saved = 2, failed = 1, streak = 1)), ordeal = 3,
+    items = listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing"), A_TORCH),
 )
 
 /**
