@@ -21,7 +21,7 @@ private val THE_CELLAR = listOf(
 )
 
 private fun boardOf(rows: List<String>) =
-    THE_VIEW.combat(aFightOn(groundOf(rows), HOLLIS to Square(1, 2), picture = THE_ROOM_CROPPED))?.board
+    theFightAt(aFightOn(groundOf(rows), HOLLIS to Square(1, 2), picture = THE_ROOM_CROPPED))?.board
 
 private fun squares(vararg xy: Pair<Int, Int>) = xy.map { (x, y) -> Combat.Square(x, y) }
 
@@ -90,7 +90,7 @@ class GroundsTest {
         val expected = squares(0 to 0, 2 to 1).toSet()
 
         // When
-        val actual = THE_VIEW.combat(fight)?.board?.fog?.revealed
+        val actual = theFightAt(fight)?.board?.fog?.revealed
 
         // Then
         assertEquals(expected, actual)
@@ -103,7 +103,7 @@ class GroundsTest {
         val expected = squares(1 to 1).toSet()
 
         // When
-        val actual = THE_VIEW.combat(fight)?.board?.fog?.seen
+        val actual = theFightAt(fight)?.board?.fog?.seen
 
         // Then
         assertEquals(expected, actual)
@@ -127,7 +127,7 @@ class GroundsTest {
         val expected = Combat.Board(10, 9, null, emptySet(), emptyList(), emptySet())
 
         // When
-        val actual = THE_VIEW.combat(HOLLIS_CHOSEN.fighting(ROADSIDE_IN_ROWS, "start-0"))?.board
+        val actual = theFightAt(HOLLIS_CHOSEN.fighting(ROADSIDE_IN_ROWS, "start-0"))?.board
 
         // Then
         assertEquals(expected, actual)

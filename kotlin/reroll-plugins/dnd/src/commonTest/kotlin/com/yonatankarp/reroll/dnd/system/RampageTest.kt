@@ -157,7 +157,7 @@ class RampageTest {
     fun `with the Bloodied fighter dropped it moves to rend the most hurt foe, provoking the one whose reach it leaves`() {
         // Given: a corridor north of the gnoll, walled on columns 4 and 6, the hurt ally at its end on 5,1 and another
         // fighter on 4,5 beside the gnoll; the only square beside the hurt ally is 5,2, 10 feet away
-        val expected = (RAMPAGE_SPENT + DndEvent.BudgetSpent(ALLY_2, Actor.Budget.Part.Reaction)) to listOf(
+        val expected = RAMPAGE_SPENT to listOf(
             Next.Run(DndFrame.AttackRoll(ALLY_2, UNARMED_STRIKE, GNOLL, opportunity = true, provokedFrom = Square(5, 4))),
             Next.Run(DndFrame.FinishMove(GNOLL, Square(5, 2), 0)),
             LOOK,

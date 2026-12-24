@@ -34,6 +34,11 @@ classDiagram
         +installers: Map#lt;Platform, Installer#gt;
         +version: Version
     }
+    class `OfficialSheet` {
+        <<interface>>
+        +fill(sheet: Sheet)* Unit
+        +found()* Boolean
+    }
     class `Opened` {
         <<sealed interface>>
     }
@@ -59,6 +64,10 @@ classDiagram
         +picture(scene: Scene.Id) PicturePath?
         +reading(text: String) SoundPath?
         +title(scene: Scene.Id) String
+    }
+    class `Printer` {
+        <<interface>>
+        +print(sheet: Sheet, place: String)* Unit
     }
     class `ReleaseSource` {
         <<interface>>
@@ -143,11 +152,12 @@ classDiagram
         +card(pending: Pending#lt;F, R#gt;, state: S) Card?
         +choices(pending: Pending#lt;F, R#gt;, state: S)* List#lt;ChoiceGroup#gt;
         +clue(text: String) String?
-        +combat(state: S) Combat?
+        +combat(pending: Pending#lt;F, R#gt;, state: S) Combat?
         +creation(pending: Pending#lt;F, R#gt;, state: S) Creation?
         +cue(occurrence: Occurrence#lt;V#gt;, before: S) Cue?
         +icon(occurrence: Occurrence#lt;V#gt;, before: S) Icon?
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
+        +moment(said: List#lt;Telling.Said#lt;S, V#gt;#gt;, state: S) Card?
         +party(state: S)* List#lt;Sheet#gt;
         +playerDied(state: S)* Boolean
         +rest(option: Option.Id, state: S) Rest?

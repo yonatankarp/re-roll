@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -11,14 +12,16 @@ import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.MakeHero
-import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.Picking
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.ShopChoice
@@ -137,6 +140,8 @@ internal class ResumeRecords(
             "type" to resume.type?.name?.stored,
             "opportunity" to resume.opportunity.takeIf { it }?.stored,
             "provokedFrom" to resume.provokedFrom?.stored,
+            "kept" to resume.kept?.value?.stored,
+            "added" to resume.added.takeIf { it != 0 }?.stored,
         )
         is ChooseOrbType -> kinded(
             "chooseOrbType",
@@ -154,6 +159,21 @@ internal class ResumeRecords(
             "leapt" to texts(resume.leapt.map(ActorId::value)),
             "type" to resume.type?.name?.stored,
             "candidates" to texts(resume.candidates.map(ActorId::value)),
+        )
+        is ChooseRetarget -> kinded(
+            "chooseRetarget",
+            "attacker" to resume.attacker.stored,
+            "action" to resume.action.stored,
+            "slot" to resume.slot?.stored,
+            "type" to resume.type?.name?.stored,
+            "withoutModifier" to resume.withoutModifier.stored,
+            "candidates" to texts(resume.candidates.map(ActorId::value)),
+        )
+        is ReactionOffer -> kinded(
+            "reactionOffer",
+            "reactor" to resume.reactor.stored,
+            "trigger" to frames.trigger(resume.trigger),
+            "reactions" to objects(resume.reactions, frames::reaction),
         )
         is InitiativeSwap -> kinded(
             "initiativeSwap",
@@ -253,6 +273,8 @@ internal class ResumeRecords(
                 fields.damageType(),
                 fields.truthOrNull("opportunity") ?: false,
                 fields.recordOrNull("provokedFrom") { it.square() },
+                fields.wholeOrNull("kept")?.let(D20Face::of),
+                fields.wholeOrNull("added") ?: 0,
             )
         },
         "chooseOrbType" to { fields ->
@@ -273,6 +295,25 @@ internal class ResumeRecords(
                 fields.damageType(),
                 fields.list("candidates", Item.value(::storedActorId)),
             )
+        },
+        "chooseRetarget" to { fields ->
+            ChooseRetarget(
+                fields.actor("attacker"),
+                fields.record("action") { it.knownAction() },
+                fields.slot(),
+                fields.damageType(),
+                fields.truth("withoutModifier"),
+                fields.list("candidates", Item.value(::storedActorId)),
+            )
+        },
+        "reactionOffer" to { fields ->
+            with(frames) {
+                ReactionOffer(
+                    fields.actor("reactor"),
+                    fields.record("trigger") { it.trigger() },
+                    fields.list("reactions", Item.record { it.reaction() }),
+                )
+            }
         },
         "initiativeSwap" to { fields -> InitiativeSwap(fields.actor("actor"), fields.list("allies", Item.value(::storedActorId))) },
     )

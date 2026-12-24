@@ -156,4 +156,20 @@ class HideTakenTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a goblin under an ordeal of 2 falls short of the check as one level of exhaustion does`() {
+        // Given
+        val fight = anArena(
+            aGoblin().copy(ordeal = 2) to Square(5, 4),
+            thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Blinded, by = GOBLIN))) to Square(5, 5),
+        )
+        val expected = listOf(spent(GOBLIN, Actor.Budget.Part.BonusAction), stealth(GOBLIN, 13, 13)) to GOBLIN_DONE
+
+        // When
+        val actual = fight.hidingAs(GOBLIN, TurnChoice.Spending.BonusAction, 13)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

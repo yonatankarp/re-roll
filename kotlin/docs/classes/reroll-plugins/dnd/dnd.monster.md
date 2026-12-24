@@ -31,6 +31,7 @@ classDiagram
         +attack: Attack
         +grapple: Monster.Action.Grapple?
         +name: String
+        +projectiles: Int
         +sparesItsGrappled: Boolean
         +spell: Boolean
         +stabilizes: Boolean
@@ -41,6 +42,7 @@ classDiagram
         <<data>>
         +escape: Dc
         +largest: Size?
+        +whileHeld: Set#lt;Condition#gt;
     }
     class `Monster.Action.Uses` {
         <<sealed interface>>

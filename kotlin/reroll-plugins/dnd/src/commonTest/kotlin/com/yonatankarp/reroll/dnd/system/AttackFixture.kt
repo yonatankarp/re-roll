@@ -182,7 +182,7 @@ val ARENA_RULEBOOK: Rulebook =
                 (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS + CONDITION_IMMUNE_GOBLINS + LIMITED_USE_GOBLINS + SWARMS + CROCODILES +
                 (Monster.Id(XORN) to SrdMonsters.xorn) + (Monster.Id(GUARD_CAPTAIN) to SrdMonsters.guardCaptain) +
                 (Monster.Id(APPARATUS) to SrdMonsters.apparatusOfTheCrab) + (Monster.Id(GIANT_FLY) to SrdMonsters.giantFly) + SIZED_MONSTERS +
-                SPELL_ATTACKERS,
+                (Monster.Id(SRD_ROC) to SrdMonsters.roc) + SPELL_ATTACKERS + RAY_CASTERS,
             items = emptyMap(),
         )
     ) {
@@ -322,6 +322,10 @@ fun reported(
         attacker, face(natural), total, DndEvent.RollReported.Against.Attack(target, armorClass, outcome, action),
     ),
 )
+
+/** The mark [attacker]'s attack with the Light weapon of [action] leaves on its turn as the roll is made. */
+fun lightAttack(attacker: ActorId, action: KnownAction.Id): Occurrence<DndEvent> =
+    Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, Actor.TurnMark.LightAttack(action)))
 
 val A_HIT = AttackOutcome.Hit(critical = false)
 val A_CRITICAL_HIT = AttackOutcome.Hit(critical = true)

@@ -54,7 +54,6 @@ internal fun moveStarted(frame: DndFrame.Move, state: DndState, rulebook: Rulebo
 internal fun DndState.walked(mover: Actor, walk: Walk, feet: Int, rulebook: Rulebook): Stepped {
     val attacks = provokedByWalking(mover, walk, rulebook)
     return SystemResult(
-        events = attacks.map { reactionSpent(it) },
         next = attacks.map { Next.Run(rollOf(it, mover.id)) } +
             Next.Run(DndFrame.FinishMove(mover.id, walk.reach.square, feet, walk.dragged)) +
             Next.Run(DndFrame.CheckCombatEnd),

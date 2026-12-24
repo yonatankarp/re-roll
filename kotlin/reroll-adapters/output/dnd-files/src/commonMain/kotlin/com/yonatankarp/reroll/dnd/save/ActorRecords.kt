@@ -44,6 +44,8 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         "granted" to texts(actor.granted).takeIf { actor.granted.isNotEmpty() },
         // Written only once it caught a disease, so a save from before diseases played reads the same.
         "diseases" to objects(actor.diseases) { it.stored }.takeIf { actor.diseases.isNotEmpty() },
+        // Written only while it has an ordeal's penalty.
+        "ordeal" to actor.ordeal.stored.takeIf { actor.ordeal > 0 },
     )
 
     fun read(fields: Fields): Actor = Actor(
@@ -67,6 +69,7 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.valueOrNull("name", ::name),
         fields.listOrNull("granted", Item.value(ContentId::parse)).orEmpty(),
         fields.listOrNull("diseases", Item.record { it.infection(::disease) }).orEmpty(),
+        fields.wholeOrNull("ordeal") ?: 0,
     )
 
     /** A name [text] gives, which is never blank. */

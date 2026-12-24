@@ -36,13 +36,13 @@ private fun theGoblinProvoking(
     feet: Int = 10,
     to: Square = Square(5, 2),
 ) =
-    attacks.map { (foe, _) -> Occurrence.Own(DndEvent.BudgetSpent(foe, Actor.Budget.Part.Reaction)) } to
+    emptyList<Occurrence<DndEvent>>() to
         attacks.map { (foe, action) -> Next.Run(DndFrame.AttackRoll(foe, action, GOBLIN, opportunity = true, provokedFrom = Square(5, 4))) } +
         Next.Run(DndFrame.FinishMove(GOBLIN, to, feet)) + Next.Run(DndFrame.CheckCombatEnd)
 
 /** What the fighter's 5-foot walk from [from] to [to] gives once [attack], a foe and its action, is provoked. */
 private fun provokingTheFighter(from: Square, to: Square, attack: Pair<ActorId, KnownAction.Id>) =
-    listOf(Occurrence.Own(DndEvent.BudgetSpent(attack.first, Actor.Budget.Part.Reaction))) to listOf(
+    emptyList<Occurrence<DndEvent>>() to listOf(
         Next.Run(DndFrame.AttackRoll(attack.first, attack.second, PLAYER, opportunity = true, provokedFrom = from)), Next.Run(DndFrame.FinishMove(PLAYER, to, 5)),
         Next.Run(DndFrame.CheckCombatEnd),
     )

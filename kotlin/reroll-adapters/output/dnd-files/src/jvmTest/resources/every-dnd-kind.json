@@ -734,7 +734,8 @@
                                             "failed": 1,
                                             "streak": 1
                                         }
-                                    ]
+                                    ],
+                                    "ordeal": 3
                                 },
                                 {
                                     "id": "ally",
@@ -862,6 +863,108 @@
                                     },
                                     "heroicInspiration": false,
                                     "monster": "srd52:monster/goblin-warrior"
+                                },
+                                {
+                                    "id": "fallen",
+                                    "side": "Party",
+                                    "hp": 0,
+                                    "tempHp": 0,
+                                    "deathSaves": {
+                                        "successes": 0,
+                                        "failures": 3
+                                    },
+                                    "effects": [],
+                                    "exhaustion": 0,
+                                    "budget": {
+                                        "action": true,
+                                        "bonusAction": true,
+                                        "reaction": true
+                                    },
+                                    "usedThisTurn": [],
+                                    "spent": {},
+                                    "inventory": {
+                                        "items": [],
+                                        "stowed": []
+                                    },
+                                    "build": {
+                                        "base": {
+                                            "Strength": 10,
+                                            "Dexterity": 10,
+                                            "Constitution": 10,
+                                            "Intelligence": 10,
+                                            "Wisdom": 10,
+                                            "Charisma": 10
+                                        },
+                                        "species": "srd52:species/elf",
+                                        "background": "srd52:background/soldier",
+                                        "backgroundIncrease": {},
+                                        "levels": [
+                                            {
+                                                "class": "srd52:class/rogue",
+                                                "answers": [
+                                                    {
+                                                        "is": "lineage",
+                                                        "lineage": "srd52:feature/elf-wood-elf-lineage"
+                                                    },
+                                                    {
+                                                        "is": "spellAbility",
+                                                        "ability": "Wisdom"
+                                                    },
+                                                    {
+                                                        "is": "skills",
+                                                        "skills": [
+                                                            "Stealth"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "expertise",
+                                                        "skills": [
+                                                            "Stealth"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "weaponMastery",
+                                                        "weapons": [
+                                                            "srd52:item/dagger"
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "class": "srd52:class/rogue",
+                                                "answers": [
+                                                    {
+                                                        "is": "feats",
+                                                        "feats": [
+                                                            "srd52:feat/defense"
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "class": "srd52:class/rogue",
+                                                "answers": [
+                                                    {
+                                                        "is": "subclass",
+                                                        "subclass": "srd52:subclass/thief"
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "class": "srd52:class/rogue",
+                                                "answers": [
+                                                    {
+                                                        "is": "abilities",
+                                                        "increases": {
+                                                            "Dexterity": 2
+                                                        },
+                                                        "cap": "Thirty"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "heroicInspiration": false
                                 }
                             ],
                             "gold": 12345,
@@ -983,12 +1086,93 @@
                                     }
                                 ],
                                 "picture": {
-                                    "id": "maps/rearguard.png@70x70",
-                                    "corner": {
-                                        "x": 2,
-                                        "y": 1
+                                    "image": "maps/rearguard.png",
+                                    "crop": {
+                                        "x": 140,
+                                        "y": 70,
+                                        "width": 840,
+                                        "height": 630
+                                    },
+                                    "columns": 12,
+                                    "rows": 9
+                                },
+                                "plan": {
+                                    "arrivals": [
+                                        {
+                                            "arrives": {
+                                                "is": "round",
+                                                "round": 3
+                                            },
+                                            "actor": "rearguard:chief-1",
+                                            "monster": "goblin-ambush:monster/chief",
+                                            "at": {
+                                                "x": 10,
+                                                "y": 7
+                                            }
+                                        },
+                                        {
+                                            "arrives": {
+                                                "is": "bloodied",
+                                                "monster": "srd52:monster/goblin-warrior"
+                                            },
+                                            "actor": "rearguard:goblin-warrior-2",
+                                            "monster": "srd52:monster/goblin-warrior"
+                                        }
+                                    ],
+                                    "breaks": [],
+                                    "endings": []
+                                },
+                                "objects": [
+                                    {
+                                        "id": "barricade",
+                                        "at": [
+                                            {
+                                                "x": 6,
+                                                "y": 4
+                                            },
+                                            {
+                                                "x": 6,
+                                                "y": 5
+                                            }
+                                        ],
+                                        "ac": 15,
+                                        "hp": 13,
+                                        "maxHp": 27,
+                                        "immune": [
+                                            "Fire"
+                                        ],
+                                        "resists": [
+                                            "Piercing"
+                                        ],
+                                        "vulnerable": [
+                                            "Thunder"
+                                        ],
+                                        "threshold": 5,
+                                        "fills": true
+                                    },
+                                    {
+                                        "id": "crate",
+                                        "at": [
+                                            {
+                                                "x": 8,
+                                                "y": 8
+                                            }
+                                        ],
+                                        "ac": 13,
+                                        "hp": 0,
+                                        "maxHp": 5,
+                                        "immune": [],
+                                        "resists": [],
+                                        "vulnerable": [],
+                                        "fills": false
                                     }
-                                }
+                                ],
+                                "died": [
+                                    {
+                                        "actor": "fallen",
+                                        "round": 1
+                                    }
+                                ]
                             },
                             "shopBought": [
                                 {
@@ -2298,6 +2482,10 @@
                     "frame": {
                         "kind": "dnd5.5e:keepTheMiss",
                         "attacker": "player",
+                        "action": {
+                            "is": "wielded",
+                            "weapon": "srd52:item/dagger"
+                        },
                         "target": "rearguard:goblin-warrior-1"
                     }
                 },
@@ -3303,6 +3491,72 @@
                         "provokedFrom": {
                             "x": 3,
                             "y": 6
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:reroll",
+                        "attacker": "player",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "withoutModifier": false,
+                        "kept": 14,
+                        "added": 3
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:react",
+                        "reactor": "player",
+                        "reaction": {
+                            "is": "cast",
+                            "spell": "srd52:spell/shield",
+                            "slot": 2
+                        },
+                        "trigger": {
+                            "is": "hit",
+                            "hit": {
+                                "attacker": "rearguard:goblin-warrior-1",
+                                "action": {
+                                    "is": "printed",
+                                    "index": 0
+                                },
+                                "target": "player",
+                                "critical": false,
+                                "edge": "Disadvantage",
+                                "withoutModifier": false
+                            },
+                            "total": 14,
+                            "armorClass": 12
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:letPass",
+                        "reactor": "ally",
+                        "trigger": {
+                            "is": "hit",
+                            "hit": {
+                                "attacker": "rearguard:goblin-warrior-1",
+                                "action": {
+                                    "is": "printed",
+                                    "index": 0
+                                },
+                                "target": "player",
+                                "critical": false,
+                                "edge": "Disadvantage",
+                                "withoutModifier": false
+                            },
+                            "total": 14,
+                            "armorClass": 12
                         }
                     }
                 },
@@ -6702,6 +6956,145 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-48",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:missedAttack",
+                                "attacker": "player",
+                                "action": {
+                                    "is": "wielded",
+                                    "weapon": "srd52:item/dagger"
+                                },
+                                "target": "rearguard:goblin-warrior-1",
+                                "withoutModifier": false,
+                                "kept": 14,
+                                "added": 3
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-49",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:turnOf",
+                                "actor": "player",
+                                "choices": [
+                                    {
+                                        "is": "smash",
+                                        "action": {
+                                            "is": "wielded",
+                                            "weapon": "srd52:item/dagger"
+                                        },
+                                        "object": "crate"
+                                    },
+                                    {
+                                        "is": "pass"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-50",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:chooseRetarget",
+                                "attacker": "player",
+                                "action": {
+                                    "is": "cast",
+                                    "spell": "srd52:spell/guiding-bolt"
+                                },
+                                "slot": 1,
+                                "type": "Fire",
+                                "withoutModifier": true,
+                                "candidates": [
+                                    "rearguard:goblin-warrior-1",
+                                    "ally"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-51",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:reactionOffer",
+                                "reactor": "player",
+                                "trigger": {
+                                    "is": "hit",
+                                    "hit": {
+                                        "attacker": "rearguard:goblin-warrior-1",
+                                        "action": {
+                                            "is": "printed",
+                                            "index": 0
+                                        },
+                                        "target": "player",
+                                        "critical": false,
+                                        "edge": "Disadvantage",
+                                        "withoutModifier": false
+                                    },
+                                    "total": 14,
+                                    "armorClass": 12
+                                },
+                                "reactions": [
+                                    {
+                                        "is": "cast",
+                                        "spell": "srd52:spell/shield",
+                                        "slot": 2
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -7390,12 +7783,17 @@
                     },
                     "partyShare": "1.5",
                     "picture": {
-                        "id": "maps/rearguard.png@70x70",
-                        "corner": {
-                            "x": 2,
-                            "y": 1
-                        }
-                    }
+                        "image": "maps/rearguard.png",
+                        "crop": {
+                            "x": 140,
+                            "y": 70,
+                            "width": 840,
+                            "height": 630
+                        },
+                        "columns": 12,
+                        "rows": 9
+                    },
+                    "objects": []
                 },
                 {
                     "kind": "dnd5.5e:combatStarted",
@@ -7489,7 +7887,8 @@
                         "canFlee": true,
                         "standOffWins": true,
                         "defeatContinues": false
-                    }
+                    },
+                    "objects": []
                 },
                 {
                     "kind": "dnd5.5e:squaresSeen",
@@ -7938,6 +8337,16 @@
                     "keepExhaustion": true
                 },
                 {
+                    "kind": "dnd5.5e:ordealChanged",
+                    "actor": "ally",
+                    "penalty": 3
+                },
+                {
+                    "kind": "dnd5.5e:revived",
+                    "actor": "ally",
+                    "hp": 2
+                },
+                {
                     "kind": "dnd5.5e:rollReported",
                     "actor": "player",
                     "natural": 11,
@@ -7965,6 +8374,396 @@
                             "tool": "srd52:item/gaming-set"
                         }
                     }
+                },
+                {
+                    "kind": "dnd5.5e:combatStarted",
+                    "encounter": "rearguard",
+                    "monsters": [
+                        {
+                            "id": "rearguard:goblin-warrior-1",
+                            "side": "Enemy",
+                            "hp": 7,
+                            "tempHp": 0,
+                            "deathSaves": {
+                                "successes": 0,
+                                "failures": 0
+                            },
+                            "effects": [],
+                            "exhaustion": 0,
+                            "budget": {
+                                "action": true,
+                                "bonusAction": true,
+                                "reaction": true
+                            },
+                            "usedThisTurn": [],
+                            "spent": {},
+                            "inventory": {
+                                "items": [],
+                                "stowed": []
+                            },
+                            "heroicInspiration": false,
+                            "monster": "srd52:monster/goblin-warrior"
+                        }
+                    ],
+                    "order": [
+                        "rearguard:goblin-warrior-1",
+                        "player",
+                        "ally"
+                    ],
+                    "placement": {
+                        "grid": {
+                            "width": 12,
+                            "height": 9
+                        },
+                        "positions": [
+                            {
+                                "actor": "player",
+                                "square": {
+                                    "x": 2,
+                                    "y": 7
+                                }
+                            },
+                            {
+                                "actor": "ally",
+                                "square": {
+                                    "x": 3,
+                                    "y": 7
+                                }
+                            },
+                            {
+                                "actor": "rearguard:goblin-warrior-1",
+                                "square": {
+                                    "x": 9,
+                                    "y": 1
+                                }
+                            }
+                        ]
+                    },
+                    "terrain": {
+                        "grid": {
+                            "width": 12,
+                            "height": 9
+                        },
+                        "walls": [
+                            {
+                                "x": 0,
+                                "y": 0
+                            },
+                            {
+                                "x": 1,
+                                "y": 0
+                            }
+                        ],
+                        "openCorners": [
+                            {
+                                "x": 3,
+                                "y": 3
+                            }
+                        ],
+                        "difficult": [
+                            {
+                                "x": 4,
+                                "y": 4
+                            }
+                        ],
+                        "half": [
+                            {
+                                "x": 5,
+                                "y": 5
+                            }
+                        ],
+                        "threeQuarters": [
+                            {
+                                "x": 6,
+                                "y": 6
+                            }
+                        ],
+                        "dim": [
+                            {
+                                "x": 7,
+                                "y": 7
+                            }
+                        ],
+                        "dark": [
+                            {
+                                "x": 8,
+                                "y": 8
+                            }
+                        ]
+                    },
+                    "options": {
+                        "canFlee": true,
+                        "standOffWins": true,
+                        "defeatContinues": false
+                    },
+                    "loot": {
+                        "gold": 1500,
+                        "items": [
+                            "srd52:item/shortbow"
+                        ]
+                    },
+                    "partyShare": "1.5",
+                    "picture": {
+                        "image": "maps/rearguard.png",
+                        "crop": {
+                            "x": 140,
+                            "y": 70,
+                            "width": 840,
+                            "height": 630
+                        },
+                        "columns": 12,
+                        "rows": 9
+                    },
+                    "plan": {
+                        "arrivals": [
+                            {
+                                "arrives": {
+                                    "is": "round",
+                                    "round": 3
+                                },
+                                "actor": "rearguard:chief-1",
+                                "monster": "goblin-ambush:monster/chief",
+                                "at": {
+                                    "x": 10,
+                                    "y": 7
+                                }
+                            },
+                            {
+                                "arrives": {
+                                    "is": "bloodied",
+                                    "monster": "srd52:monster/goblin-warrior"
+                                },
+                                "actor": "rearguard:goblin-warrior-2",
+                                "monster": "srd52:monster/goblin-warrior"
+                            }
+                        ],
+                        "breaks": [],
+                        "endings": []
+                    },
+                    "objects": []
+                },
+                {
+                    "kind": "dnd5.5e:combatStarted",
+                    "encounter": "rearguard",
+                    "monsters": [],
+                    "order": [
+                        "player"
+                    ],
+                    "placement": {
+                        "grid": {
+                            "width": 12,
+                            "height": 9
+                        },
+                        "positions": [
+                            {
+                                "actor": "player",
+                                "square": {
+                                    "x": 2,
+                                    "y": 7
+                                }
+                            },
+                            {
+                                "actor": "ally",
+                                "square": {
+                                    "x": 3,
+                                    "y": 7
+                                }
+                            },
+                            {
+                                "actor": "rearguard:goblin-warrior-1",
+                                "square": {
+                                    "x": 9,
+                                    "y": 1
+                                }
+                            }
+                        ]
+                    },
+                    "terrain": {
+                        "grid": {
+                            "width": 12,
+                            "height": 9
+                        },
+                        "walls": [
+                            {
+                                "x": 0,
+                                "y": 0
+                            },
+                            {
+                                "x": 1,
+                                "y": 0
+                            }
+                        ],
+                        "openCorners": [
+                            {
+                                "x": 3,
+                                "y": 3
+                            }
+                        ],
+                        "difficult": [
+                            {
+                                "x": 4,
+                                "y": 4
+                            }
+                        ],
+                        "half": [
+                            {
+                                "x": 5,
+                                "y": 5
+                            }
+                        ],
+                        "threeQuarters": [
+                            {
+                                "x": 6,
+                                "y": 6
+                            }
+                        ],
+                        "dim": [
+                            {
+                                "x": 7,
+                                "y": 7
+                            }
+                        ],
+                        "dark": [
+                            {
+                                "x": 8,
+                                "y": 8
+                            }
+                        ]
+                    },
+                    "options": {
+                        "canFlee": true,
+                        "standOffWins": true,
+                        "defeatContinues": false
+                    },
+                    "objects": [
+                        {
+                            "id": "barricade",
+                            "at": [
+                                {
+                                    "x": 6,
+                                    "y": 4
+                                },
+                                {
+                                    "x": 6,
+                                    "y": 5
+                                }
+                            ],
+                            "ac": 15,
+                            "maxHp": 27,
+                            "immune": [
+                                "Fire"
+                            ],
+                            "resists": [
+                                "Piercing"
+                            ],
+                            "vulnerable": [
+                                "Thunder"
+                            ],
+                            "threshold": 5,
+                            "fills": true
+                        },
+                        {
+                            "id": "crate",
+                            "at": [
+                                {
+                                    "x": 8,
+                                    "y": 8
+                                }
+                            ],
+                            "ac": 13,
+                            "maxHp": 5,
+                            "immune": [],
+                            "resists": [],
+                            "vulnerable": [],
+                            "fills": false
+                        }
+                    ]
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 20,
+                    "total": 25,
+                    "against": {
+                        "is": "object",
+                        "object": "crate",
+                        "armorClass": 13,
+                        "outcome": {
+                            "is": "hit",
+                            "critical": true
+                        },
+                        "action": {
+                            "is": "unarmedStrike"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 4,
+                    "total": 9,
+                    "against": {
+                        "is": "object",
+                        "object": "barricade",
+                        "armorClass": 15,
+                        "outcome": {
+                            "is": "miss"
+                        },
+                        "action": {
+                            "is": "wielded",
+                            "weapon": "srd52:item/longsword"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:objectDamaged",
+                    "object": "barricade",
+                    "by": "player",
+                    "amount": 14
+                },
+                {
+                    "kind": "dnd5.5e:objectDestroyed",
+                    "object": "barricade",
+                    "opened": [
+                        {
+                            "x": 6,
+                            "y": 4
+                        },
+                        {
+                            "x": 6,
+                            "y": 5
+                        }
+                    ]
+                },
+                {
+                    "kind": "dnd5.5e:attackLost",
+                    "actor": "player",
+                    "action": {
+                        "is": "thrown",
+                        "weapon": "srd52:item/dagger"
+                    },
+                    "target": "rearguard:goblin-warrior-1",
+                    "why": "Down"
+                },
+                {
+                    "kind": "dnd5.5e:attackLost",
+                    "actor": "player",
+                    "action": {
+                        "is": "thrown",
+                        "weapon": "srd52:item/dagger"
+                    },
+                    "target": "rearguard:goblin-warrior-1",
+                    "why": "OutOfReach"
+                },
+                {
+                    "kind": "dnd5.5e:attackLost",
+                    "actor": "player",
+                    "action": {
+                        "is": "thrown",
+                        "weapon": "srd52:item/dagger"
+                    },
+                    "target": "rearguard:goblin-warrior-1",
+                    "why": "Moved"
                 },
                 {
                     "kind": "dnd5.5e:rollReported",

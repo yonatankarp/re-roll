@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.grid.Direction
+import com.yonatankarp.reroll.dnd.grid.SQUARE_FEET
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.area.Area
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
@@ -55,20 +56,46 @@ internal fun DndState.aimsFor(caster: Actor, spell: Spell, area: Spell.Resolutio
  * cube of rough ground never its caster), but in a sphere of the caster's choice only its foes, seen or not unless the
  * spell chooses only those its caster sees ([choosableBy]).
  */
-internal fun DndState.caughtBy(caster: Actor, spell: Spell, area: Spell.Resolution.Save.Area, square: Square, rulebook: Rulebook): List<Actor> =
-    when (area) {
+internal fun DndState.caughtBy(caster: Actor, spell: Spell, area: Spell.Resolution.Save.Area, square: Square, rulebook: Rulebook): List<Actor> {
+    val within = areaSquares(caster, area, square)
+    val caught = everyoneIn().filter { creature -> squareOf(creature) in within && unwalled(caster, square, creature) }
+    return when (area) {
         is Spell.Resolution.Save.Sphere -> {
             val chosen = choosableBy(caster, spell, rulebook)
-            everyoneIn().filter { creature -> covers(area, square, creature) && unwalled(caster, square, creature) }
-                .filter { creature -> !area.chosen || creature.side != caster.side && chosen(creature) }
+            caught.filter { creature -> !area.chosen || creature.side != caster.side && chosen(creature) }
         }
+        is Spell.Resolution.Save.Cube -> caught
+        is Spell.Resolution.Save.RoughCube -> caught.filter { creature -> creature.id != caster.id }
+    }
+}
+
+/**
+ * The squares of the fight's map [caster]'s [area] aimed at [square] spans, whoever stands there: a sphere's within its
+ * radius of the square, a cube of rough ground's centred on it, and a cube from the caster's just past the caster
+ * toward its neighbour [square].
+ */
+internal fun DndState.areaSquares(caster: Actor, area: Spell.Resolution.Save.Area, square: Square): Set<Square> {
+    val within: (Square) -> Boolean = when (area) {
+        is Spell.Resolution.Save.Sphere -> { at -> square.feetTo(at) <= area.radius }
+        is Spell.Resolution.Save.RoughCube -> Area.aimedAt(Area.Shape.Cube(area.side), square, square)::contains
         is Spell.Resolution.Save.Cube -> {
             val origin = checkNotNull(squareOf(caster)) { "${caster.id.value} aims from no square" }
-            everyoneIn().filter { creature -> covers(area, origin, square, creature) && unwalled(caster, square, creature) }
+            val toward = checkNotNull(Direction.between(origin, square)) { "A cube from its caster is aimed at a neighbour" }
+            Area.fromSelf(Area.Shape.Cube(area.side), origin, toward)::contains
         }
-        is Spell.Resolution.Save.RoughCube ->
-            everyoneIn().filter { creature -> creature.id != caster.id && covers(area, square, creature) && unwalled(caster, square, creature) }
     }
+    // Only the squares round the one aimed at, a square past the area's size each way, are looked at, never the whole map.
+    val grid = checkNotNull(combat).placement.grid
+    // The span's + 1 is never needed, as the span already reaches the area's edge; it stays as harmless slack.
+    val span = when (area) {
+        is Spell.Resolution.Save.Sphere -> area.radius
+        is Spell.Resolution.Save.RoughCube -> area.side
+        is Spell.Resolution.Save.Cube -> area.side
+    } / SQUARE_FEET + 1
+    val rows = maxOf(0, square.y - span)..minOf(grid.height - 1, square.y + span)
+    val columns = maxOf(0, square.x - span)..minOf(grid.width - 1, square.x + span)
+    return rows.flatMap { y -> columns.map { x -> Square(x, y) } }.filterTo(mutableSetOf(), within)
+}
 
 /** Whether [creature] is not behind Total Cover from [square], where [caster]'s area spreads from. */
 internal fun DndState.unwalled(caster: Actor, square: Square, creature: Actor): Boolean =
@@ -103,24 +130,5 @@ private fun scoreOf(caster: Actor, caught: List<Actor>): Int = caught.sumOf { if
 /** Everyone in the fight an area could catch, in the Initiative order: the living, with a square. */
 private fun DndState.everyoneIn(): List<Actor> = combat?.order.orEmpty().map(actors::getValue)
     .filter { !it.isDead && squareOf(it) != null }
-
-/** Whether [creature] stands within [sphere] aimed at [square]. */
-private fun DndState.covers(sphere: Spell.Resolution.Save.Sphere, square: Square, creature: Actor): Boolean {
-    val at = squareOf(creature) ?: return false
-    return square.feetTo(at) <= sphere.radius
-}
-
-/** Whether [creature] stands within [cube] aimed at [square]. */
-private fun DndState.covers(cube: Spell.Resolution.Save.RoughCube, square: Square, creature: Actor): Boolean {
-    val at = squareOf(creature) ?: return false
-    return at in Area.aimedAt(Area.Shape.Cube(cube.side), square, square)
-}
-
-/** Whether [creature] stands within [cube] from [origin], aimed at its neighbour [square]. */
-private fun DndState.covers(cube: Spell.Resolution.Save.Cube, origin: Square, square: Square, creature: Actor): Boolean {
-    val at = squareOf(creature) ?: return false
-    val toward = checkNotNull(Direction.between(origin, square)) { "A cube from its caster is aimed at a neighbour" }
-    return at in Area.fromSelf(Area.Shape.Cube(cube.side), origin, toward)
-}
 
 private const val OWN_SIDE = -2
