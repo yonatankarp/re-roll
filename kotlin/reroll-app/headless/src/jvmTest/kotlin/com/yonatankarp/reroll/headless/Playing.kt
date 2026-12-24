@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.application.usecase.ListSavesService
 import com.yonatankarp.reroll.application.usecase.LoadRunService
 import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.StartRunService
+import com.yonatankarp.reroll.blackbox.Command
 import com.yonatankarp.reroll.blackbox.BlackBox
 import com.yonatankarp.reroll.blackbox.Played
 import com.yonatankarp.reroll.installed.DND_PLUGINS
@@ -36,10 +37,10 @@ internal fun Case.played(): List<Played> {
 }
 
 /**
- * What each command of this case shows, played as [played] plays it, with the session on screen after it: the one
- * its start, last answer or load reached, none before a start.
+ * What each of [commands], this case's own unless said, shows, played as [played] plays it, with the session on screen
+ * after it: the one its start, last answer or load reached, none before a start.
  */
-internal fun Case.playedWatched(): List<Pair<Played, Session?>> {
+internal fun Case.playedWatched(commands: List<Command> = this.commands): List<Pair<Played, Session?>> {
     val content = adventuresOf(listed.pack)
     val store = FileSaveStore(Files.createTempDirectory("saves"))
     val watch = SessionWatch()

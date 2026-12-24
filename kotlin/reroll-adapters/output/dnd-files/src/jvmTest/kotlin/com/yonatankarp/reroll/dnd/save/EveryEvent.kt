@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -157,7 +158,8 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
  * it left, a hold that ran out, a Rage narrowed to the turn it started, the party put in two environmental effects,
  * a supernatural gift granted, a tool missing, three hours passing, a disease caught, fought and cured, a Long
  * Rest a disease hampered, the thief's ordeal eased to 3 and the thief revived with 2 Hit Points, a fight begun under
- * a plan keeping monsters out, a fight begun among objects, attacks on them, one damaged and destroyed, a fear left for the next fight, and the party running from the rearguard.
+ * a plan keeping monsters out, a fight begun among objects, attacks on them, one damaged and destroyed, a fear left for the
+ * next fight, the party running from the rearguard, and two spells prepared.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
@@ -205,6 +207,7 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     ),
     DndEvent.ObjectDamaged(A_BARRICADE.id, PLAYER, 14),
     DndEvent.ObjectDestroyed(A_BARRICADE.id, setOf(Square(6, 4), Square(6, 5))),
+    DndEvent.SpellsPrepared(PLAYER, listOf(GUIDING_BOLT.id, MAGIC_MISSILE.id)),
 ) + DndEvent.AttackLost.Why.entries.map { why -> DndEvent.AttackLost(PLAYER, KnownAction.Id.Thrown(srdItem("dagger")), THE_GOBLIN, why) } +
     DndEvent.Retreated(THE_REARGUARD, THE_RETREAT)
 

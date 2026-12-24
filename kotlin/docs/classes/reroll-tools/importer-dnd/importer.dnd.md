@@ -6,6 +6,16 @@ The classes of `com.yonatankarp.reroll.importer.dnd`, in `reroll-tools/importer-
 
 ```mermaid
 classDiagram
+    class `AbilityIncrease` {
+        <<sealed interface>>
+    }
+    class `AbilityIncrease.Raises` {
+        <<data>>
+        +abilities: List#lt;String#gt;
+    }
+    class `AbilityIncrease.Unread` {
+        <<data object>>
+    }
     class `ActionReader` {
         <<interface>>
         +read(text: String, left: List#lt;String#gt;)* ParsedAction?
@@ -302,6 +312,8 @@ classDiagram
         +label: String
         +text: String
     }
+    `AbilityIncrease` <|.. `AbilityIncrease.Raises`
+    `AbilityIncrease` <|.. `AbilityIncrease.Unread`
     `ImportCommandLine.Encodings` <|.. `ImportCommandLine.Encodings.Read`
     `ImportCommandLine.Encodings` <|.. `ImportCommandLine.Encodings.Refused`
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Read`

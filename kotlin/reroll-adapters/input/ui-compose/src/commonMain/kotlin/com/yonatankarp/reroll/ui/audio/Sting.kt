@@ -96,7 +96,7 @@ enum class Sting(val sound: String, val gain: Float = MOMENT_GAIN) {
 
         /**
          * The sounds [cue] makes as the board plays it, together: none for the player's own roll, whose dice clatter as
-         * they are thrown, nor for a spell cast or a heal, which have no sound of their own; a critical hit rings over its blow.
+         * they are thrown, nor for a spell cast or a heal, whose sounds are made in code ([Made]); a critical hit rings over its blow.
          */
         fun of(cue: Cue): List<Sting> = when (cue) {
             is Cue.Rolled -> if (cue.roll.mine) emptyList() else listOf(Dice)

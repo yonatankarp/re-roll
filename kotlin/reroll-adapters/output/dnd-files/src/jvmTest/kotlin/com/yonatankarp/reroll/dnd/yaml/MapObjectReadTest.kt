@@ -1,6 +1,10 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import kotlin.test.Test
@@ -52,25 +56,42 @@ class MapObjectReadTest {
     }
 
     @Test
-    fun `an object that bursts is told and left off the map until bursts play`() {
+    fun `an object reads the burst it goes off in`() {
         // Given
-        val expected = listOf("encounters.yaml 0.battlemap.objects.0.bursts: bursts")
+        val expected = listOf(MapObject.Burst(10, Ability.Dexterity, Dc.of(15), DiceExpression(4, Die.D6), DamageType.Lightning, half = true))
 
         // When
-        val actual = aMapWith("[{ id: crate, at: [[1, 2]], ac: 15, hp: 10, bursts: { radius: 10 } }]").toldNotPlayed()
+        val actual = aMapWith(
+            "[{ id: crate, at: [[1, 2]], ac: 15, hp: 10, bursts: { radius: 10, save: dex, dc: 15, damage: 4d6, type: lightning, half: true } }]",
+        ).parts().encounters.map { it.battlemap?.objects?.single()?.burst }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `an object that bursts is no object on the map`() {
+    fun `a burst with no half written takes nothing on a success`() {
         // Given
-        val expected = listOf(emptyList<MapObject>())
+        val expected = listOf(false)
 
         // When
-        val actual = aMapWith("[{ id: crate, at: [[1, 2]], ac: 15, hp: 10, bursts: { radius: 10 } }]")
-            .parts().encounters.map { it.battlemap?.objects }
+        val actual = aMapWith("[{ id: crate, at: [[1, 2]], ac: 15, hp: 10, bursts: { radius: 5, save: con, dc: 12, damage: 2d6, type: fire } }]")
+            .parts().encounters.map { it.battlemap?.objects?.single()?.burst?.half }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a burst missing its save and with a radius of 0 is told each`() {
+        // Given
+        val expected = listOf(
+            "0.battlemap.objects.0.bursts.radius: must be at least 1",
+            "0.battlemap.objects.0.bursts.save: must be one of \"str\", \"dex\", \"con\", \"int\", \"wis\", \"cha\"",
+        )
+
+        // When
+        val actual = aMapWith("[{ id: crate, at: [[1, 2]], ac: 15, hp: 10, bursts: { radius: 0, dc: 12, damage: 2d6, type: fire } }]").told()
 
         // Then
         assertEquals(expected, actual)

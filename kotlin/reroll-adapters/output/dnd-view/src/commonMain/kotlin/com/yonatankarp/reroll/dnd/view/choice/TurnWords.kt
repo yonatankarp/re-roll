@@ -31,7 +31,7 @@ internal class TurnWords(
         is TurnChoice.BreakFree -> "Break free (${choice.skill.ability.words} (${choice.skill.words}), DC ${choice.dc.value})"
         is TurnChoice.Stabilise -> "Stabilize ${name(choice.ally)} (Medicine, DC 10)"
         is TurnChoice.PickUp -> "Pick up ${names.nameOf(choice.item)}"
-        is TurnChoice.Smash -> "Attack ${names.objectOf(choice.thing)} with ${action(choice.action)}"
+        is TurnChoice.Smash -> "Attack ${names.objectOf(choice.thing, state)} with ${action(choice.action)}"
         is TurnChoice.Grapple -> "Grapple ${name(choice.foe)} (DC ${choice.dc.value})"
         is TurnChoice.Shove -> "Shove ${name(choice.foe)} ${choice.how.words} (DC ${choice.dc.value})"
         is TurnChoice.Escape -> "Escape ${if (choice.present) "${name(choice.grappler)}'s" else "the"} grapple " +

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.board
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseIn
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -9,6 +10,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.math.PI
+import kotlin.math.atan2
 import kotlin.math.sin
 
 /**
@@ -47,6 +49,32 @@ internal class CuesPlaying(val cues: List<Cue>, start: Int) {
             is Cue.Hurt, is Cue.Gained, is Cue.Healed, is Cue.Down, is Cue.Began, is Cue.Ended, is Cue.Cast, is Cue.Turned,
             is Cue.Legendary, is Cue.LegendaryResistance, is Cue.Lair, is Cue.Resisted, null -> Offset.Zero
         }
+
+    /**
+     * The missile in flight while the cue playing is a shot or a spell attack at one of [fighters], as [view] places
+     * them: once the die has landed it flies from the attacker's middle to the target's, speeding up as it goes, an arrow
+     * in the old board's 300ms and a spell's bolt to the roll's end; none before it is loosed or after it lands, none for a
+     * blow within reach, and none where the system asks for less motion ([still]).
+     */
+    fun flightOf(fighters: List<Combat.Fighter>, view: Framing.View, still: Boolean): Flight? {
+        val now = cue as? Cue.Rolled ?: return null
+        val style = now.attack?.style ?: return null
+        val share = when (style) {
+            Cue.Rolled.Attack.Style.Melee -> return null
+            Cue.Rolled.Attack.Style.Ranged -> ARROW_SHARE
+            Cue.Rolled.Attack.Style.Spell -> BOLT_SHARE
+        }
+        val flown = (shown.value - LANDED_SHARE) / share
+        if (still || flown < 0f || flown > 1f) return null
+        val half = Offset(view.side / 2, view.side / 2)
+        val from = fighters.firstOrNull { it.id == now.by }?.square?.let { view.corner(it) + half } ?: return null
+        val to = fighters.firstOrNull { it.id == now.at }?.square?.let { view.corner(it) + half } ?: return null
+        val way = to - from
+        return Flight(style, from + way * EaseIn.transform(flown), atan2(way.y, way.x))
+    }
+
+    /** A missile of [style] whose middle is [at], pointing [angle] radians from the board's rightward line. */
+    data class Flight(val style: Cue.Rolled.Attack.Style, val at: Offset, val angle: Float)
 }
 
 /** Where a token walking [route] stands, as [view] places its corner, with [walked] of its time gone, from 0 to 1. */
@@ -66,3 +94,9 @@ internal const val LANDED_SHARE = 0.55f
 
 /** How far toward the one it attacks a token lunges, as a share of the way between them. */
 private const val LUNGE_SHARE = 0.45f
+
+/** How much of a roll's time an arrow flies: the old board's 300ms of the roll's 900. */
+private const val ARROW_SHARE = 1f / 3f
+
+/** How much of a roll's time a spell's bolt flies: the rest of it once the die has landed, the old board's 420ms cut to 405. */
+private const val BOLT_SHARE = 1f - LANDED_SHARE
