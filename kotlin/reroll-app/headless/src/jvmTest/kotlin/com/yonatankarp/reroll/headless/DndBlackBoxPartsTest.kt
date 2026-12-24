@@ -106,14 +106,15 @@ class DndBlackBoxPartsTest {
 
     // - After the log differs: Hit Points (smart-story-bot-0, smart-normal-bot-0), a companion stable or dying
     //   (random-hard-bot-45), random-normal-bot-2, map-move and save-load-in-combat, and smart-normal-bot-1's party, which agrees through its ranger's free Hunter's Mark. The level 2 wizard's Armor Class once attuned to the Ring of Protection agrees since S10
-    //   (smart-hard-bot-0).
+    //   (smart-hard-bot-0) up to its level 2: the case answers the one spell the old game asked there, where the wizard's
+    //   book learns two here, so the case stops at its next command, the book's second spell waited on (#312 W1).
     @Test
     fun `every dnd case shows its recorded party up to the step it waits at`() {
         // Given
         val expected = mapOf(
             "goblin-ambush/smart-story-bot-0" to 16, // after the log differs
             "goblin-ambush/smart-normal-bot-0" to 12, // after the log differs
-            "goblin-ambush/smart-hard-bot-0" to null,
+            "goblin-ambush/smart-hard-bot-0" to 13, // the book's second level 2 spell waited on
             "goblin-ambush/smart-normal-bot-1" to 14, // after the log differs
             "goblin-ambush/random-story-bot-1" to null,
             "goblin-ambush/random-normal-bot-2" to 14, // after the log differs
