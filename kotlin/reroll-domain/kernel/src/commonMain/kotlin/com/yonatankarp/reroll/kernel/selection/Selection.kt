@@ -44,6 +44,12 @@ sealed interface Selection {
         /** [plugin] was written for an SDK of [range], which this one is not. */
         data class SdkNotMet(val plugin: PluginId, val range: CaretRange) : Finding
 
+        /** The world plugin [plugin] needs [required], which names a rule system: a world may need only worlds. */
+        data class WorldNeedsSystemPlugin(val plugin: PluginId, val required: PluginId) : Finding
+
+        /** No plugin of the run of [plugin] names a rule system: each is a world plugin. */
+        data class NoSystem(val plugin: PluginId) : Finding
+
         /** The run's plugins name more than one rule system. [plugin] loads first, and [systems] are in order of id. */
         @ConsistentCopyVisibility
         data class SeveralSystems internal constructor(val plugin: PluginId, val systems: List<PluginId>) : Finding
@@ -73,6 +79,11 @@ sealed interface Selection {
             val met = mutableSetOf<PluginId>()
             for (plugin in installed) {
                 if (!met.add(plugin.id) && order.any { it.id == plugin.id }) findings += Finding.InstalledTwice(plugin.id)
+            }
+            for (plugin in order.filter { it.system == null }) {
+                plugin.requires.map { it.plugin }.distinct().sortedBy { it.value }
+                    .filter { byId[it]?.let { required -> required.system != null } == true }
+                    .forEach { findings += Finding.WorldNeedsSystemPlugin(plugin.id, it) }
             }
             for (plugin in order) {
                 if (!plugin.sdk.accepts(SDK_VERSION)) findings += Finding.SdkNotMet(plugin.id, plugin.sdk)
@@ -119,25 +130,30 @@ private fun loadOrder(
     return order
 }
 
-/** The one of [systems] every plugin of [order] names, or null with the reason among [findings]. */
+/**
+ * The one of [systems] every plugin of [order] that names a rule system names, or null with the reason among
+ * [findings]. A world plugin names none, so a run of worlds alone has none.
+ */
 private fun systemOf(
     order: List<PluginManifest>,
     systems: List<SystemDefinition>,
     findings: MutableList<Selection.Finding>,
 ): SystemDefinition? {
-    val first = order.firstOrNull() ?: return null
-    val named = order.map { it.system.system }.distinct()
-    if (named.size > 1) {
-        findings += Selection.Finding.SeveralSystems(first.id, named.sortedBy { it.value })
+    val requested = order.lastOrNull() ?: return null
+    val ruled = order.mapNotNull { plugin -> plugin.system?.let { plugin.id to it } }
+    val (first, named) = ruled.firstOrNull()
+        ?: return null.also { findings += Selection.Finding.NoSystem(requested.id) }
+    val ids = ruled.map { it.second.system }.distinct()
+    if (ids.size > 1) {
+        findings += Selection.Finding.SeveralSystems(first, ids.sortedBy { it.value })
         return null
     }
-    val system = systems.find { it.id == first.system.system }
-    for (plugin in order) {
+    val system = systems.find { it.id == named.system }
+    for ((plugin, requirement) in ruled) {
         if (system == null) {
-            findings += Selection.Finding.UnknownSystem(plugin.id, plugin.system.system)
-        } else if (!plugin.system.range.accepts(system.version)) {
-            findings +=
-                Selection.Finding.SystemNotMet(plugin.id, system.id, plugin.system.range, system.version)
+            findings += Selection.Finding.UnknownSystem(plugin, requirement.system)
+        } else if (!requirement.range.accepts(system.version)) {
+            findings += Selection.Finding.SystemNotMet(plugin, system.id, requirement.range, system.version)
         }
     }
     return system

@@ -2838,9 +2838,10 @@ Could not place, because each waits on something no slice here brings:
 
 - **Precedence**: built, slice 33 (section 41).
 - **The system factory (S4)**: built differently, slice 33 (section 41): `YamlContentSource`'s table is handed the run's `Content.Read` and returns `Opened`, so the wiring builds the system from it (D29b2).
-- **World plugins**: `PluginKind.World`, world kinds, lore, "a world plugin can require only world plugins", a
-  system's content kind that "belongs to a world kind" (`worldClashes`), and a run of world plugins only, which
-  loads with no system.
+- **World plugins**: built in part, #280 W1 (`dnd-slices.md`): a root's `worlds/` is scanned, a manifest's `system`
+  is null for a world, "a world plugin can require only world plugins" (`WorldNeedsSystemPlugin`), and a run of world
+  plugins only is refused (`NoSystem`, where the TS loads it with no system). A run chooses and stamps a world and
+  reads none of its lore. Left: the lore checks (W3) and `worldClashes`.
 - **Manifest fields nothing reads before milestone A**: `distribution`, `edition` (`precedence` is kept since slice 33, `attribution` since U12b, for About).
 - **A run of several requested plugins**: TS `loadRun` takes a list and every caller in `engine/` and `app/`
   passes one (`session.ts`, `load-adventure.ts`, `check-pack.ts`, `import.ts`); `tests/srd-twins.test.ts` 158
@@ -4004,7 +4005,8 @@ selection -> plugin, system, version
 - **A selection is typed.** TS returns issues as text; here each is a finding with its parts, rendered by slice 26.
 - **A world plugin, and a run with no system, cannot be written**: Later, with world plugins. So
   `resolveSystem`'s "a world plugin can require only world plugins" and "belongs to a world kind" are not here, and
-  every manifest names a system.
+  every manifest names a system. (#280 W1 since: a world names no system, may require only worlds, and a run of
+  worlds alone is refused; "belongs to a world kind" is still not here.)
 - **A version with zeros before a number is the number, and a number too large for an `Int` is no version**
   (validator round, point 4).
 - **A range written with zeros before a number is the range without them**, since slice 1: `^01` equals `^1` and
