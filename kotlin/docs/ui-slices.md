@@ -3793,6 +3793,31 @@ Built on `claude/ui-u9d-rest`, from main at 3c37367. The rest of U9d but what wa
 - **Still to come, waiting on the rules** (R1/R2 and #363): lasting areas (clouds, auras, wall spells, a dim light's glow)
   and the light everywhere else (a dim or dark map), which neither shipped adventure's recordings bring about.
 
+### #391 cues
+
+Built on `claude/ui-cues-391`, from main at 242d31ca: the two cue items of #391 the owner approved (2026-12-24), L-b
+and R-c.
+
+- **The seam: two new `Cue` cases.** `Cue.Lost(fighter, said)`, an attack lost before it was made, and
+  `Cue.Rose(fighter, said, health)`, a fighter brought back from none of its hit points. In `dnd-view`'s `cue/Cues.kt`,
+  `DndEvent.AttackLost` (off the no-cue list) gives `Lost` on the attacker in the line the journal tells, and
+  `DndEvent.Revived` gives `Rose` in place of the heal it played as, with the share of hit points it revives to. A lost
+  attack of a foe the party sees neither before nor after plays nothing, as with every other cue of an unseen fighter.
+- **L-b, the lost attack's caption** (`ui.board.Cues`): "<Name>'s attack is lost" across the board on the dark slip
+  the attack's caption uses, where that caption stands (`captionAt`), for a roll's time (900ms). The screen reader reads
+  the journal's line, which says why. No sound.
+- **R-c, the rising**: a glow in the heal's green swelling and fading round the one risen, the cast glow's size, with
+  "<Name> rises" across the board as the caption, for a heal's time (650ms); no "+N", so it reads apart from a heal. Its
+  token takes the health the cue tells as it plays (`standing`). With less motion (`LocalStill`) there is no glow, only
+  the caption. The screen reader reads the system's line once. It sounds as the heal it is (`Made.Heal`), with no sting.
+- **Tests**: `dnd-view` `CuesTest` (a goblin's attack lost is `Lost`; Hollis revived, from 0 and from dead, is `Rose`, not
+  `Healed`); `ui-compose` `RoseAndLostCuesTest` (the caption, the glow and the caption, one read-out each, and no glow
+  with less motion), `StandingTest`, `CueStingTest`, `MadeSoundsTest`.
+- **Live check: none.** No recorded run (the u8 recordings in `testing/dnd-views`) has a lost attack or a Revivify, so the
+  headless recorder only learned to write the two kinds (`RecordedFight`) and `RecordedView` to read them.
+- **Pictures** (`BoardMomentsPicturesTest`, recorded by CI): `cue-attack-lost-desktop` and `-phone`, the chief's attack
+  lost halfway; `cue-rises-desktop` and `-phone`, Tobin rising, 200ms in, the glow still bright.
+
 ### U10. D&D in the window
 
 - **Scope**: the D&D composition root line (`DndFiles`, `JsonSaveFormat(DndRecords)`, `DndView`), the shipped

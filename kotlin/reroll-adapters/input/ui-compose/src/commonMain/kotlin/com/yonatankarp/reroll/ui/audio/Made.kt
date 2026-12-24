@@ -96,13 +96,14 @@ enum class Made(private val parts: List<Part>) {
     }
 
     companion object {
-        /** The sound [cue] makes as the board plays it, made in code: a heal, a spell cast, another fighter's attack missing. */
+        /** The sound [cue] makes as the board plays it, made in code: a heal or a rising, a spell cast, another fighter's attack missing. */
         fun of(cue: Cue): Made? = when (cue) {
-            is Cue.Healed -> Heal
+            // A creature brought back sounds as the heal it is.
+            is Cue.Healed, is Cue.Rose -> Heal
             is Cue.Cast -> Cast
             is Cue.Rolled -> Miss.takeIf { cue.attack != null && cue.roll.outcome == Roll.Outcome.Miss && !cue.roll.mine }
             is Cue.Hurt, is Cue.Gained, is Cue.Resisted, is Cue.Down, is Cue.Began, is Cue.Ended, is Cue.Turned,
-            is Cue.Moved, is Cue.Legendary, is Cue.LegendaryResistance, is Cue.Lair -> null
+            is Cue.Moved, is Cue.Legendary, is Cue.LegendaryResistance, is Cue.Lair, is Cue.Lost -> null
         }
     }
 }

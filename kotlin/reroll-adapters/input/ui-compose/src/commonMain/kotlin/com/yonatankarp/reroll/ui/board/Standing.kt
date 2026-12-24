@@ -35,12 +35,13 @@ internal fun turnStanding(before: Combat?, after: Combat, cues: List<Cue>, playi
 private fun List<Combat.Fighter>.after(cue: Cue, now: Map<ActorId, Combat.Fighter>): List<Combat.Fighter> = when (cue) {
     is Cue.Hurt -> changing(cue.fighter) { it.standing(health = cue.health ?: now[it.id]?.health ?: it.health, details = now[it.id]?.details ?: it.details, dying = now[it.id]?.dying ?: it.dying) }
     is Cue.Healed -> changing(cue.fighter) { it.standing(health = cue.health ?: now[it.id]?.health ?: it.health, details = now[it.id]?.details ?: it.details, dying = now[it.id]?.dying ?: it.dying) }
+    is Cue.Rose -> changing(cue.fighter) { it.standing(health = cue.health ?: now[it.id]?.health ?: it.health, details = now[it.id]?.details ?: it.details, dying = now[it.id]?.dying ?: it.dying) }
     // The words of a fighter down are the fight's after only where it shows it down; else there are none to give.
     is Cue.Down -> changing(cue.fighter) { fallen -> now[fallen.id].let { after -> fallen.standing(health = 0f, details = after?.takeIf { it.health == 0f }?.details.orEmpty(), dying = after?.dying == true) } }
     is Cue.Gained -> changing(cue.fighter) { it.standing(conditions = now[it.id]?.conditions ?: it.conditions, details = now[it.id]?.details ?: it.details) }
     is Cue.Moved -> changing(cue.fighter) { it.standing(square = cue.to) }
     is Cue.Turned -> map { it.standing(acting = it.id == cue.fighter) }
-    is Cue.Rolled, is Cue.Began, is Cue.Ended, is Cue.Cast, is Cue.Legendary, is Cue.LegendaryResistance, is Cue.Lair, is Cue.Resisted -> this
+    is Cue.Rolled, is Cue.Lost, is Cue.Began, is Cue.Ended, is Cue.Cast, is Cue.Legendary, is Cue.LegendaryResistance, is Cue.Lair, is Cue.Resisted -> this
 }
 
 private fun List<Combat.Fighter>.changing(id: ActorId, change: (Combat.Fighter) -> Combat.Fighter) = map { if (it.id == id) change(it) else it }
