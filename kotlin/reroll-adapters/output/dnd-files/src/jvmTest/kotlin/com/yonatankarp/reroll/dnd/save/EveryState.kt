@@ -203,7 +203,7 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     ActiveEffect.RunsOut(ActorId.PLAYER, 101),
 ) + ActiveEffect(
     ActiveEffect.Source.of("light"), ActorId.PLAYER,
-    ActiveEffect.What.Changes(Modifier.Lit(TORCHLIGHT, null, null)), ActiveEffect.Lasts.UntilEnded,
+    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(5, 5), null, null)), ActiveEffect.Lasts.UntilEnded,
 ) + ActiveEffect(
     ActiveEffect.Source.of("spell:srd52:spell/mage-armor"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.ArmorClassBase(13)),
     ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.Lasting(8),
@@ -242,13 +242,13 @@ fun theDyingCleric(
 
 /**
  * The dying cleric, chosen as the cleric pregen, under every effect, attuned to two magic items, going by its hero,
- * granted a gift, sick with a disease a Long Rest from its symptoms, under an ordeal of 3, and carrying the torch it
+ * granted a gift, sick with a disease a Long Rest from its symptoms, under an ordeal of 3, and carrying the candle it
  * holds burning.
  */
 val THE_DYING_CLERIC = theDyingCleric(
     SRD_CLERIC.id, EVERY_EFFECT + EVERY_EFFECT_ADDED_SINCE, listOf(srdItem("ring-of-protection"), srdItem("cloak-of-protection")),
     "Dara Wynn", listOf(A_GIFT), listOf(Actor.Infection(A_DISEASE.id, onset = 1, saved = 2, failed = 1, streak = 1)), ordeal = 3,
-    items = listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing"), A_TORCH),
+    items = listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing"), A_CANDLE),
 )
 
 /**

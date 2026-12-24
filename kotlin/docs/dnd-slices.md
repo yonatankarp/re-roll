@@ -13579,6 +13579,19 @@ the dark and carries a light enters a dark fight with it lit, in hand).
   from the foe's square (the fighter searching from its own darkness), and a spell spoken alone refused with the hands
   full (Healing Word). 34 of 34 killed.
 
+## #363 a held light refused unless its bearer carries what sheds it (PR #422)
+
+- **Save.** A creature's record holding a light burning in hand (source `light`) is refused as malformed, at that
+  creature, unless an item it carries, at hand or stowed, sheds exactly that glow (`Item.sheds`): the light's record
+  names only its glow, so the glow is what is matched. A spell's light is not checked here. Refused, never cleared.
+- **Golden.** `every-dnd-kind.json` gains a candle among the dying cleric's items, which sheds the 5/5 light it holds;
+  nothing else changes. `every-dnd-kind-as-first-saved.json` is byte-identical.
+- **Not done:** a hand-made save's Light spell its caster doesn't know (the rest of the #363 checklist line).
+- **Tests.** `DamagedLightSaveTest`: a lamp's light held beside only a candle, a light as bright as the candle's but
+  reaching farther, and an ally holding a candle's light with and without a candle. Mutation pass: 9 planted defects
+  and a control (the control survived); two lived (the ally unchecked, the bright feet alone compared) and are killed
+  by the last two tests; one did not compile and was planted again. 9 of 9 killed.
+
 ## #356 S3b: a monster breaks once objects are destroyed
 
 - **Content.** A monster's `flees` or `surrenders` may be `destroyed`: one object id, or a list of them, each named

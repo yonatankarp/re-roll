@@ -4,6 +4,10 @@ import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.dnd.grid.ground.Glow
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -24,8 +28,8 @@ private const val THE_SPELLS_GLOW = """"glow":{"is":"shining","bright":20,"dim":
 /** The source of the light the player holds in hand, as a save of every kind of state writes it. */
 private const val THE_HELD_LIGHTS_SOURCE = """"source":"light","caster":"player","what":{"is":"changes","modifier":{"is":"lit""""
 
-/** The light of the torch the player carries and holds burning, as a save of every kind of state writes it. */
-private const val THE_HELD_TORCHLIGHT = THE_HELD_LIGHTS_SOURCE + ""","glow":{"is":"shining","bright":20,"dim":20}"""
+/** The light of the candle the player carries and holds burning, as a save of every kind of state writes it. */
+private const val THE_HELD_CANDLELIGHT = THE_HELD_LIGHTS_SOURCE + ""","glow":{"is":"shining","bright":5,"dim":5}"""
 
 /** The same light shedding a lamp's light, which the player carries no lamp to shed. */
 private const val THE_HELD_LAMPLIGHT = THE_HELD_LIGHTS_SOURCE + ""","glow":{"is":"shining","bright":15,"dim":30}"""
@@ -157,7 +161,7 @@ class DamagedLightSaveTest {
     }
 
     @Test
-    fun `a player holding burning the torch it carries is read as it was saved`() {
+    fun `a player holding burning the candle it carries is read as it was saved`() {
         // Given
         val saved = aSaveHolding(state = EVERY_STATE)
         val expected = SaveFormat.Read.Saved(saved)
@@ -170,14 +174,49 @@ class DamagedLightSaveTest {
     }
 
     @Test
-    fun `a player holding a lamp burning while it carries a torch and no lamp is refused at the player`() {
+    fun `a player holding a lamp burning while it carries a candle and no lamp is refused at the player`() {
         // Given
         val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_PLAYER_IN_THE_STATE))
 
         // When
-        val actual = dndJsonSaves.read(everyStateWith(THE_HELD_TORCHLIGHT, THE_HELD_LAMPLIGHT))
+        val actual = dndJsonSaves.read(everyStateWith(THE_HELD_CANDLELIGHT, THE_HELD_LAMPLIGHT))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a player holding a light as bright as its candle's but reaching farther is refused at the player`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_PLAYER_IN_THE_STATE))
+
+        // When
+        val actual = dndJsonSaves.read(everyStateWith(THE_HELD_CANDLELIGHT, THE_HELD_CANDLELIGHT.replace("\"dim\":5", "\"dim\":10")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally holding a candle burning that it carries is read, and one carrying none is refused at the ally`() {
+        // Given: the thief holding a candle's light, carrying a candle or nothing that sheds it
+        val candlelight = ActiveEffect(
+            CARRIED_LIGHT, THE_ROGUE, ActiveEffect.What.Changes(Modifier.Lit(CANDLELIGHT, null, null)), ActiveEffect.Lasts.UntilEnded,
+        )
+        val carried = listOf(listOf(A_CANDLE), emptyList())
+        val expected = listOf(false, true)
+
+        // When
+        val actual = carried.map { items ->
+            val thief = Actor(
+                THE_ROGUE, Actor.Side.Party, 21, 0, Actor.DeathSaves.None, listOf(candlelight), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+                emptyList(), Actor.Spent.Nothing, Actor.Inventory(items, emptyList()), A_WOOD_ELF_THIEF, false, null,
+            )
+            malformed(dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = DndState(listOf(thief))))))
+        }
 
         // Then
         assertEquals(expected, actual)
     }
 }
+
