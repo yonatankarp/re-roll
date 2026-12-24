@@ -13794,6 +13794,38 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   Luck Point, so it is told and not played. With no `seen`, a point may be imposed on an attacker the bearer cannot
   see.
 
+## #377 Arrivals at an Initiative count
+
+Design note on #377 (comment 8026531865). In print some reinforcements join at an Initiative count of a later round,
+count 0 most often. `arrives: { round: N }` brought them in as round N began, so the books wrote round N+1, which
+plays weaker.
+
+- **Before.** An arrival came in as its round began (`Arrives.Round`), last in the order, or once a creature was
+  Bloodied (`Arrives.Bloodied`).
+- **Data.** `EncounterFile` reads `arrives: { round: N, count: C }` as `Arrives.Count(N, C)`. N is 2 or later, as for
+  a round. C is any whole number. `count` without `round`, or with `bloodied`, is refused (invalid input).
+- **Rule as built.** `startFight` keeps the Initiative totals it rolled, and each count arrival's `FightPlan.Arrival`
+  holds `behind`: the creatures that rolled below the count. Ties go against the arrival, as a lair action's count
+  does. Alert's Initiative Swap trades two creatures' places in `behind` as well (`Arrival.swapped`). As a turn ends,
+  `finishTurn` looks at where the turn would pass (`arrivingAtTheCount`, before `TurnAdvanced`):
+  - In round N, if the turn passes to a creature in `behind`, the arrivals join just ahead of it
+    (`MonstersArrived.aheadOf`, `Combat.joinedBy`), the higher count first. When the count is above everyone's, this
+    is the first creature of round N.
+  - If the turn would pass out of round N with none of `behind` reached, they join last in round N. That covers a
+    count below everyone's, and the case where everyone below the count is dead and the order skips them.
+
+  Either way the turn passes to the arrivals next, and they keep that place in later rounds, so they act on their
+  count each round. A count already passed this round can't happen, because a count arrival is due from the start of
+  round N and every pass through round N crosses its count once. While a count arrival is pending, the fight is not
+  won, not lost with no foe on the map, and does not end in a stand-off (`roundArrivals`), as for a round arrival.
+  The stand-off check reads the plan before the turn passes, so arrivals that come in on this pass still hold it open.
+- **Saves.** A plan's arrival may be `{ is: count, round, count }` and carries `behind` (actor ids) only then.
+  `monstersArrived` carries `aheadOf` only when the arrivals join ahead of someone. Both keys are left out otherwise,
+  so the first golden is byte-identical. **Save shape for coordinator approval.**
+- **Deviations.** `shortcut:` arrivals still roll no Initiative. A round arrival acts last in its round, a count arrival
+  on its count. The existing comment in `Arriving.kt` now says both.
+- **Owed.** A count in round 1, which `Arrives.Count` refuses as `Arrives.Round` does.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

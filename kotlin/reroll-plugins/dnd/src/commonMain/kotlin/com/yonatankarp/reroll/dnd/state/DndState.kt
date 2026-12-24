@@ -301,17 +301,18 @@ class DndState(
         )
     }
 
-    // Only monsters a fight keeps for later arrive in it, each once, on a square only if it is one of them.
+    // Only monsters a fight keeps for later arrive in it, each once, on a square only if it is one of them, and ahead of
+    // someone only if that one is in the order.
     private fun arrived(event: DndEvent.MonstersArrived): DndState {
         val arriving = event.monsters.map { it.id }
         val kept = combat?.plan?.arrivals?.map { it.actor }.orEmpty()
         if (combat == null || arriving.isEmpty() || arriving.distinct() != arriving || !kept.containsAll(arriving) ||
             arriving.any(actors::containsKey) || event.monsters.any { it.side != Actor.Side.Enemy } ||
-            !arriving.containsAll(event.at.keys)
+            !arriving.containsAll(event.at.keys) || (event.aheadOf != null && event.aheadOf !in combat.order)
         ) {
             throw Refusal("Only monsters a fight keeps for later arrive in it")
         }
-        return copy(actors = actors.values + event.monsters, combat = combat.joinedBy(arriving, event.at))
+        return copy(actors = actors.values + event.monsters, combat = combat.joinedBy(arriving, event.at, event.aheadOf))
     }
 
     // Only a monster in a fight leaves it.
