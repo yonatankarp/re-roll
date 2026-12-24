@@ -10,7 +10,10 @@ import com.yonatankarp.reroll.dnd.state.DndState
  * What the monster whose [turn] it is does with it:
  * - Prone, it stands up first.
  * - It attacks when it can: the foe not behind three-quarters cover before one that is, then the one with the fewest
- *   Hit Points, then with the attack whose Multiattack makes the most attacks, the first offered among equals.
+ *   Hit Points, then with the attack whose Multiattack makes the most attacks, the first offered among equals. A save its
+ *   stat block forces counts as one attack, but one of limited use that reaches a foe comes before any attack, its foe
+ *   picked as an attack's is, as a monster uses such an ability as quickly and as often as it can (SRD 5.2.1, Running a
+ *   Monster).
  * - With nothing to attack and its action left, it moves when a step brings it nearer a foe it can hurt.
  * - Otherwise it finishes its turn as the rules finish any (see [finishedTurn]).
  */
@@ -18,11 +21,15 @@ internal fun DndState.monsterTurn(turn: TurnOf, rulebook: Rulebook): TurnChoice 
     val actor = actors.getValue(turn.actor)
     val choices = turn.choices
     choices.firstOrNull { it.kind == ChoiceKind.StandUp }?.let { return it }
-    val attack = choices.mapNotNull { it.attack }
+    val uses = choices.mapNotNull { it.attack }
+    // shortcut: an attack of limited use still ranks by its routine, below a Multiattack, though the same SRD rule puts it
+    // first. Upgrade with a policy slice that measures the change.
+    val limitedSaves = uses.filter { actor.saveActionOf(it.action, rulebook)?.uses != null }
+    val attack = limitedSaves.ifEmpty { uses }
         .sortedWith(
             compareBy<TurnChoice.Use> { coverAgainst(actor, actors.getValue(it.target)) == Cover.ThreeQuarters }
                 .thenBy { actors.getValue(it.target).hp }
-                .thenByDescending { actor.routineOf(it.action, rulebook).size },
+                .thenByDescending { if (actor.saveActionOf(it.action, rulebook) != null) 1 else actor.routineOf(it.action, rulebook).size },
         )
         .firstOrNull()
     val move = choices.firstOrNull { it.kind == ChoiceKind.Move }

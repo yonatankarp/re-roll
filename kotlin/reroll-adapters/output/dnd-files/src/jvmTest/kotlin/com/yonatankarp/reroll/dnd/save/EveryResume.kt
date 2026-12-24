@@ -62,6 +62,7 @@ import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.dnd.condition.Condition
 
 // One of every question the D&D rules ask, of every turn choice and pick they offer, and of every effect a story makes
 // them do: it says nothing a run could play, only what a save can hold.
@@ -280,7 +281,7 @@ val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(
 /**
  * Every effect a story can make the rules do, then those added since the first golden save: a change of gear, a
  * trap's damage with rolled hits and a save, and a hazard's with fixed hits and none, an environment for hours and
- * minutes, a gift granted, and the player exposed to a disease.
+ * minutes, a gift granted, the player exposed to a disease, and a fear left on the party for its next fight.
  */
 val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + listOf(
     DndEffect.ChangeGear(GearChoice.Change.Attune(srdItem("ring-of-protection"), "Ring of Protection")),
@@ -296,6 +297,10 @@ val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + lis
     DndEffect.GrantOption(A_GIFT),
     DndEffect.Contagion(A_DISEASE.id, DndEffect.Contagion.Who.Player),
     DndEffect.Contagion(A_DISEASE.id, DndEffect.Contagion.Who.Party, Disease.Save(Ability.Constitution, Dc.of(10))),
+    DndEffect.StoryCondition(
+        Condition.Frightened, GOBLIN_WARRIORS, DndEffect.Contagion.Who.Party, Disease.Save(Ability.Wisdom, Dc.of(15)), rounds = 10,
+        repeats = ActiveEffect.RepeatedSave(Ability.Wisdom, Dc.of(15)),
+    ),
 )
 
 /** Every question as the first golden save held them, when an area's squares kept only words for whom they caught. */

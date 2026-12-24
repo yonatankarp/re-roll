@@ -735,11 +735,7 @@
                                             "streak": 1
                                         }
                                     ],
-                                    "ordeal": 3,
-                                    "prepared": [
-                                        "srd52:spell/guiding-bolt",
-                                        "srd52:spell/magic-missile"
-                                    ]
+                                    "ordeal": 3
                                 },
                                 {
                                     "id": "ally",
@@ -969,6 +965,92 @@
                                         ]
                                     },
                                     "heroicInspiration": false
+                                },
+                                {
+                                    "id": "wizard",
+                                    "side": "Party",
+                                    "hp": 6,
+                                    "tempHp": 0,
+                                    "deathSaves": {
+                                        "successes": 0,
+                                        "failures": 0
+                                    },
+                                    "effects": [],
+                                    "exhaustion": 0,
+                                    "budget": {
+                                        "action": true,
+                                        "bonusAction": true,
+                                        "reaction": true
+                                    },
+                                    "usedThisTurn": [],
+                                    "spent": {},
+                                    "inventory": {
+                                        "items": [],
+                                        "stowed": []
+                                    },
+                                    "build": {
+                                        "base": {
+                                            "Strength": 8,
+                                            "Dexterity": 14,
+                                            "Constitution": 13,
+                                            "Intelligence": 15,
+                                            "Wisdom": 12,
+                                            "Charisma": 10
+                                        },
+                                        "species": "srd52:species/human",
+                                        "background": "srd52:background/sage",
+                                        "backgroundIncrease": {
+                                            "Intelligence": 2,
+                                            "Constitution": 1
+                                        },
+                                        "levels": [
+                                            {
+                                                "class": "srd52:class/wizard",
+                                                "answers": [
+                                                    {
+                                                        "is": "skills",
+                                                        "skills": [
+                                                            "Investigation",
+                                                            "Insight"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "spells",
+                                                        "spells": [
+                                                            "srd52:spell/fire-bolt",
+                                                            "srd52:spell/ray-of-frost"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "spells",
+                                                        "spells": [
+                                                            "srd52:spell/magic-missile",
+                                                            "srd52:spell/shield",
+                                                            "srd52:spell/sleep",
+                                                            "srd52:spell/mage-armor"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "skills",
+                                                        "skills": [
+                                                            "Perception"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "is": "feats",
+                                                        "feats": [
+                                                            "srd52:feat/alert"
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "heroicInspiration": false,
+                                    "prepared": [
+                                        "srd52:spell/shield",
+                                        "srd52:spell/magic-missile"
+                                    ]
                                 }
                             ],
                             "gold": 12345,
@@ -1207,6 +1289,12 @@
                             "xp": 450,
                             "ambient": [
                                 "test:environmental-effect/extreme-cold"
+                            ],
+                            "pending": [
+                                {
+                                    "actor": "ally",
+                                    "condition": "Poisoned"
+                                }
                             ]
                         }
                     }
@@ -3569,7 +3657,7 @@
                     "frame": {
                         "kind": "dnd5.5e:prepareStep",
                         "actor": "player",
-                        "reason": "Levelled"
+                        "reason": "levelled"
                     }
                 },
                 {
@@ -3577,7 +3665,7 @@
                     "frame": {
                         "kind": "dnd5.5e:prepareStep",
                         "actor": "player",
-                        "reason": "LongRest"
+                        "reason": "longRest"
                     }
                 },
                 {
@@ -3585,7 +3673,7 @@
                     "frame": {
                         "kind": "dnd5.5e:preparePick",
                         "actor": "player",
-                        "reason": "Levelled",
+                        "reason": "levelled",
                         "spell": "srd52:spell/magic-missile"
                     }
                 },
@@ -3594,7 +3682,7 @@
                     "frame": {
                         "kind": "dnd5.5e:preparePick",
                         "actor": "player",
-                        "reason": "LongRest",
+                        "reason": "longRest",
                         "spell": "srd52:spell/magic-missile",
                         "replacing": "srd52:spell/guiding-bolt"
                     }
@@ -7475,6 +7563,29 @@
                     }
                 },
                 {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:storyCondition",
+                                "condition": "Frightened",
+                                "of": "srd52:monster/goblin-warrior",
+                                "who": "Party",
+                                "save": {
+                                    "ability": "Wisdom",
+                                    "dc": 15
+                                },
+                                "rounds": 10,
+                                "repeats": {
+                                    "ability": "Wisdom",
+                                    "dc": 15
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
                     "kind": "dnd5.5e:damaged",
                     "actor": "player",
                     "amount": 9,
@@ -8449,6 +8560,19 @@
                     "hitDiceSpent": 0,
                     "keepHp": true,
                     "keepExhaustion": true
+                },
+                {
+                    "kind": "dnd5.5e:conditionPending",
+                    "actor": "ally",
+                    "pending": {
+                        "condition": "Frightened",
+                        "of": "srd52:monster/goblin-warrior",
+                        "rounds": 10,
+                        "repeats": {
+                            "ability": "Wisdom",
+                            "dc": 13
+                        }
+                    }
                 },
                 {
                     "kind": "dnd5.5e:ordealChanged",

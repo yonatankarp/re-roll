@@ -450,6 +450,7 @@
         range: 30
         side: ally
         notSelf: true
+        seen: true
       resolution:
         kind: automatic
         effects:
@@ -469,6 +470,7 @@
         creatures: 1
         range: 30
         side: enemy
+        seen: true
       resolution:
         kind: save
         ability: con
@@ -494,6 +496,7 @@
         creatures: 1
         range: 30
         side: enemy
+        seen: true
       resolution:
         kind: save
         ability: con

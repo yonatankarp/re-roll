@@ -108,14 +108,18 @@ class Character(
     override fun scaling(key: ScalingKey): Int? = build.scaling[key]
 
     /**
-     * Each cantrip rider its features give, in the order given, with the cantrip it rides: of the cantrips it knows that
-     * make a spell attack, the one whose dice come to most at its tier over all its beams, the first known of equals.
+     * Each cantrip rider its features give, in the order given, with the one cantrip it rides: of the cantrips it knows
+     * that make a spell attack and were learned at the levels of the rider's class, the one whose dice come to most at
+     * its tier over all its beams, the first known of equals. A cantrip its species, background, a feat or another
+     * class gives is never ridden.
      */
     private val riders: List<Pair<Passive.CantripRider, Spell.Id>> = run {
         val tier = CantripTier.at(build.level)
-        val cantrip = spells.filter { it.isCantrip && it.resolves is Spell.Resolution.Attack }
-            .maxByOrNull { it.averageDamageAt(tier) }
-        build.passives.filterIsInstance<Passive.CantripRider>().mapNotNull { rider -> cantrip?.let { rider to it.id } }
+        build.passives.filterIsInstance<Passive.CantripRider>().mapNotNull { rider ->
+            val ofClass = build.spellsAnsweredAt(CharacterClass.Id(rider.list))
+            spells.filter { it.isCantrip && it.resolves is Spell.Resolution.Attack && it.id in ofClass }
+                .maxByOrNull { it.averageDamageAt(tier) }?.let { rider to it.id }
+        }
     }
 
     /**

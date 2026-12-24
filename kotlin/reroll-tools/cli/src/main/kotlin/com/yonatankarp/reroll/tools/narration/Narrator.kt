@@ -97,8 +97,8 @@ fun planNarration(index: Map<String, NarrationClip>, texts: List<NarratedText>, 
     return NarrationPlan(make.associateWith(wanted::getValue), keep, stale, listed)
 }
 
-fun narrate(adventure: String, root: Path, texts: List<NarratedText>, voice: String, synth: SpeechSynthesizer, encoder: ClipEncoder, out: (String) -> Unit) {
-    val folder = root.resolve("narration")
+/** Reads [texts] into [folder], the adventure's `narration/` or the folder `--out` names. */
+fun narrate(adventure: String, folder: Path, texts: List<NarratedText>, voice: String, synth: SpeechSynthesizer, encoder: ClipEncoder, out: (String) -> Unit) {
     val indexFile = folder.resolve("index.yaml")
     val index = if (indexFile.exists()) readNarrationIndex(indexFile).toMutableMap() else linkedMapOf()
     val plan = planNarration(index, texts, voice) { folder.resolve(it).exists() }

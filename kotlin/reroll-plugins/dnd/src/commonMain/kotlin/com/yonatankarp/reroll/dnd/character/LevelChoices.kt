@@ -12,9 +12,9 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * the rules casting them or not; the skills of the choice it isn't proficient in, or for expertise, those it is
  * proficient in and has no expertise in yet, at any level; the [weapons] the class is proficient with whose mastery it
  * hasn't taken, those without Ammunition for a melee choice; the choice's fighting styles it hasn't taken; the
- * feature's variants it hasn't picked; the invocations it hasn't taken whose prerequisite it meets at [level]; or the
- * spells of the choice's own list it hasn't learned, those that act first. An offer can be empty, and the choice is
- * then passed over.
+ * feature's variants it hasn't picked; the invocations it hasn't taken whose prerequisite it meets at [level] with the
+ * spells learned at the class's own levels; or the spells of the choice's own list it hasn't learned, those that act
+ * first. An offer can be empty, and the choice is then passed over.
  */
 fun CharacterBuild.offered(
     choice: CharacterClass.Choice,
@@ -52,8 +52,10 @@ fun CharacterBuild.offered(
         is CharacterClass.Choice.Variant -> choice.feature.variants.filter { it !in pickedVariants }.map(Pick::Variant)
         is CharacterClass.Choice.Invocations -> {
             val had = features.map { it.id }.toSet()
+            val ofClass = spellsAnsweredAt(characterClass.id)
+            val classSpells = learnedSpells.filter { it.id in ofClass }
             choice.from
-                .filter { it.feature.id !in had && it.prerequisite.metBy(level, had, learnedSpells) }
+                .filter { it.feature.id !in had && it.prerequisite.metBy(level, had, classSpells) }
                 .map(Pick::Invocation)
         }
         is CharacterClass.Choice.SpellsFrom -> choice.from.filter { it.id !in known }.actingFirst().map(Pick::LearnedSpell)

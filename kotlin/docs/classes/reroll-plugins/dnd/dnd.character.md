@@ -85,6 +85,7 @@ classDiagram
         ~pickedVariants: List#lt;Feature.Variant#gt;
         +preparedCount(characterClass: CharacterClass) Int
         +preparedWith(prepared: List#lt;Spell.Id#gt;?) List#lt;Spell.Id#gt;
+        +prepares(prepared: List#lt;Spell.Id#gt;) Boolean
         +proficiency: Int
         +savingThrows: Set#lt;Ability#gt;
         +scaling: Map#lt;ScalingKey, Int#gt;

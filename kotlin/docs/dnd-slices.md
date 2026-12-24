@@ -12505,6 +12505,8 @@ UI batch 2 (A1b, owner-approved): a rest's card tells what each member gained, a
 - **View (added only).** `gained(rested, before)` in dnd-view's `rest/RestGains.kt`: "+6 HP, 1 Hit Die spent" after a
   Short Rest, "+9 HP, 2 Hit Dice regained" after a Long Rest (the dice from the state before against `Rested.spent`).
   The existing line "X finishes a short rest." is unchanged; the UI session wires the card.
+  Removed with #372: the UI's short-rest card (claude/ui-rest-gains) reads the gains itself, so `gained()` had no
+  reader in main code; `RestGains.kt` and `RestGainsTest` went with it.
 - **Saves (owner-approved shape, through the coordinator).** The five rest frames and `shortRestChoice` gain
   `"start"`: a list of `{"actor", "hp", "hitDiceSpent"}`, one per member, a member twice refused at the frame;
   `rested` gains `"healed"` and `"hitDiceSpent"`, always written. No defaults for files without them (no old saves).
@@ -12647,6 +12649,279 @@ Attack is one melee attack, and casting a spell in its place takes War Caster
   `necromancer-wizard`, `transmuter-wizard`; spelljammer-creatures `fractine`. The design's estimate also named
   curse-of-strahd-rules `strahd-von-zarovich`, which stays told whole for other pieces. Of the 82 book actions, those
   with `projectiles`, a bonus-action cost or a legendary place stay left out by those keys.
+
+## #277 S1: a stat block's save action of damage alone, at one foe
+
+The first slice of #277's design (issue comment of 2026-12-23): a stat block action that forces a saving throw on one
+foe and deals damage alone now plays. Rules text, `sources/srd52/text/`: Saving Throw Effect Notation and "Half damage"
+(`11-monsters-and-animals.txt` 534-544; `01-playing-the-game.txt` 1742-1756, half rounded down), Limited Usage
+(`11-monsters-and-animals.txt` 609-633: X/Day, Recharge X-Y on a d6 at the start of the monster's turn) and Running a
+Monster (208-221: a limited-use ability of high damage as quickly and as often as possible, Multiattack otherwise). Each
+srd52 stat block's line, e.g. "Lightning Strike. Dexterity Saving Throw: DC 23, one creature the kraken can see within
+120 feet. Failure: 33 (6d10) Lightning damage. Success: Half damage." (7067-7069). Plugin `monster/Monster.kt`
+(`SaveAction`, `Save`, `saveActions`, `saveAction`, `usesAt`, `recharges`), `system/MonsterSaves.kt` (new: the offers and
+the take), `MonsterUses.kt`, `MonsterPolicy.kt`, `TurnChoiceTaken.kt` (one line), `TurnSteps.kt` (one line), `SpellSave.kt`
+(`savedAgainst` takes a `dc`, defaulting to the spell save DC, so its callers are unchanged); dnd-files
+`MonsterSaveActionFile.kt` (new) and `MonsterActionFile.kt` (the save branch in `printedAction`, the uses read in one
+helper for both kinds, `PICKED_DEALT` made internal). No engine, kernel, content-yaml, view, save-record, importer, data
+or TypeScript change. The owner's answers of 2026-12-23 (relayed): D1, a monster's area catches its own allies as printed,
+and S5's `Modifier.SparedByPrinted` and `Origin.Printed(place)`, both approved, belong to S3 and S5; S1 uses neither.
+No reader path here exists to keep old files readable.
+- **Read.** A printed action whose `resolution.kind` is `save` is read apart from attacks. It plays when it costs the
+  action (and one pool besides, on its `recharge` or `perDay` as an attack's uses), targets `creatures: 1`, a number of
+  feet and `side: enemy`, saves with `ability` against `dc.base` with nothing added, and deals `damage` (each part as an
+  attack's damage is read) with `onSuccessDamage` `half` or `none`, and nothing else. Everything else is told at its
+  place and leaves the action out (`Monster.Told`): each `onFail` and `onSuccess` effect by its kind (a modifier by its
+  modifier's kind, so the gaze's immunity is told `areaImmunity`), a `dc.add`, `onSuccessDamage: full`, `edges`,
+  `advantage`, `willing`, `heard`, a damage type picked on each use (`types`), any other targeting (an area is told
+  `area`, `creatureTypes`, `maxSize`, `targetConditions` and the rest by key), any other cost, and every other
+  activation key (`oneTarget`, `trigger`, `area`). A save that deals no damage and does nothing else told is told by its
+  `damage`, so none is left out unsaid. A DC below 1 is refused. Before this, a save action was told whole as `save` at
+  its resolution, so the not-played report now names its pieces instead.
+- **Played.** `Actor.saveActions` offers each save action a monster of the enemies can afford (its action, and a use
+  left) at each foe it may harm (known to its side, standing, not one that has it Charmed), within the action's feet,
+  not behind Total Cover, and one it sees (`seesCreature`: not Blinded to it, not Invisible to it, and in light it sees
+  by), as printed ("one creature the monster can see"). They are offered after its attacks, as `TurnChoice.Use` at
+  `monster:<place>`, so no choice or save record is new. Taken, a use is spent first where it is of limited use, the
+  damage is rolled once (part by part in the order printed, one total per type), then the foe saves against the printed
+  DC (`savedAgainst`: a Dexterity save adds its cover from the monster, a Paralyzed, Petrified, Stunned or Unconscious
+  foe fails a Strength or Dexterity save without a roll); a failure takes all of it, a success half, rounded down, or
+  none, dealt as any damage is; then the action is done.
+- **Policy.** A save action of limited use that reaches a foe comes before every attack, its foe picked as an attack's is
+  (cover, then fewest Hit Points); otherwise attacks rank as before, a save it can use every turn counting as one
+  attack, so a Multiattack of two or more still wins at the same foe. `shortcut:` an attack of limited use still ranks
+  by its routine, below a Multiattack, though the same SRD rule puts it first; upgrade with a policy slice that measures
+  the change (it changes today's play).
+- **Weaker than printed, never stronger.** Each simplification is marked in the code where it is decided:
+  - `shortcut: only a monster of the enemies forces a printed save, a party-side stat block plays its attacks alone,
+    upgrade when the party's judge weighs a save action` (`MonsterSaves.kt` `saveActions`; tested by
+    `MonsterSaveRulesTest`).
+  - `shortcut: Slaying Bow without its kill at 100 HP or fewer, upgrade when the data writes the kill and #277 S4
+    plays it`: the Solar's Slaying Bow kills a target of 100 Hit Points or fewer on a failure (10387-10389), and the
+    srd52 data writes its damage alone, so it plays as that damage (`MonsterSaves.kt` `forcedSave`).
+  - `shortcut: Infernal Tail without its wound, upgrade when the data writes the wound and #277 S2 plays it`: the horned
+    devil's Infernal Tail leaves an infernal wound (6607-6611) its data does not write (`onFail: []`).
+  - `shortcut: Mind Spike and Finger of Death played as plain saves, not as spells, upgrade when a stat block's spells
+    play as spells`: the dragons' Mind Spike and the lich's Finger of Death play as the damaging save their data
+    writes (no Concentration, no undead rising). They are marked spells all the same, so `NoSpells` bars them (below).
+  - `shortcut: the log names the save, not the action, upgrade with S2's view source name (an optional approval)`.
+  - A stat block whose every played action is a save is still told whole (`MonsterFile`), as before.
+- **Validator fixes (2026-12-23).**
+  - *Heroes' save features play.* Before S1 no monster forced a damaging save on the party, and the reader told the
+    three passives that change a hero's saves, so a save action played stronger than printed against a Barbarian,
+    Rogue, Monk or Paladin. They now play on every save a hero makes (`SavingThrow.kt` `rollSave`, `evaded`,
+    `auraBonus`; `SpellSave.kt` `savedAgainst`; `SceneDamage.kt`), read by the new `SavePassiveFile.kt`:
+    - Danger Sense (`03-classes.txt` 379-384): Advantage on Dexterity saves unless Incapacitated, read from
+      `saveAdvantage` with `abilities` and `notWhile: incapacitated` (`Passive.SaveAdvantage`). A `saveAdvantage` with
+      `abilities` alone plays too, as Gnomish Cunning's; one with `conditions`, `from`, `shapeChange`, `bloodied`,
+      `while`, another `notWhile`, or no ability stays told.
+    - Evasion (9202-9208; Monk 6596-6603): a Dexterity save of damage halved on a success takes none on a success and
+      half, rounded down, on a failure, not while Incapacitated (`Passive.Evasion`), in `savedAgainst` (monster save
+      actions, spells, features' saves) and in scene damage (traps). `anySave: true` stays told.
+    - Aura of Protection (7374-7380): the owner's Charisma modifier (at least +1) to its own saves and its side's
+      within 10 feet (30 from Paladin level 18, `wider`), while the owner is not Incapacitated (`awake`), the best one
+      only where several reach (`Passive.SaveAura`). Out of a fight, with no squares, only the owner's own counts.
+      Only an aura whose area is `side: ally, self: true, awake: true` with one `bonus` to `saves` plays; every other
+      aura stays told whole as before, and a save aura with `while`, `whileAspect`, `without` or `dim` is told by
+      that key. "Incapacitated" includes a creature at 0 Hit Points.
+    No other code applied any of the three, so nothing double-applies; the threat and worth estimates
+    (`saveChance`) still leave them out (judgement only, not the rules).
+  - *Concentration.* A save's damage to a concentrating creature now raises `DndFrame.ConcentrationSave` (half the
+    damage, at least DC 10) before what the spell leaves on a failure, in `savedAgainst`, so it holds for monster save
+    actions, single-target and area spells alike. `shortcut: a feature's save damage (FeatureUse) drops what runs next,
+    so its concentrating target keeps Concentration, weaker than printed, upgrade when a feature's use returns what
+    runs next.`
+  - *NoSpells.* `Monster.SaveAction.spell` marks a save action that casts a spell, read from the data field
+    `spell: true` beside the action's name (`printedAction`), as #278 S1 marks spell attacks with `type: spell`; `spell`
+    beside an attack is told and leaves it out. (The first build read the printed text's "Spellcasting" lines; the
+    re-validator's fixes replaced that prose read with the field.) `castsAPrintedSpell` counts it as #278 S1's spell
+    attacks, so a monster barred from spells is offered none of it. srd52's four Mind Spikes and the lich's Finger of
+    Death are marked.
+- **srd52.** 9 save actions play (the issue's S1 list): adult-copper-dragon#2, ancient-copper-dragon#2,
+  adult-green-dragon#2, ancient-green-dragon#2, horned-devil#2, kraken#2, lich#8, satyr#1, solar#2. Of srd52's 208 save
+  actions in `actions`, 199 stay told. `MonstersTest` all/some 172/160 to 174/158 (the satyr and the horned devil now play
+  every action) and a census of the 9 with their DCs, feet, success and uses.
+- **Tests.** `MonsterSaveActionTest` (15: a failure takes it all; a success half, rounded down, or none with the use
+  spent; each damage type printed, each rolled once; Paralyzed fails Dexterity without a roll; half cover adds 2; offered
+  within feet, not beyond, not at a foe it does not see while the claw is, not behind Total Cover, not with the use
+  spent, not once the action is spent; a save that drops the last hero defeats the party; a spent save recharges on 5
+  and stays spent on 4), `MonsterSavePolicyTest` (4: a recharged save before the Multiattack, the Multiattack before a
+  save it can use every turn, that save rather than moving when no claw reaches, the recharged save at the foe with the
+  fewest Hit Points), `MonsterSaveActionReadTest` (9: plays with its ability, DC, feet, half and no uses; nothing told;
+  none on a success; every damage part in order; recharge and per-day uses; a recharge with no pool told; twelve unplayed
+  pieces each told at its place with the save left out; a failure that polymorphs into an empty `forms` told, never any
+  form (IMPL-COMMON's Polymorph merge condition); a DC of 0 refused); `MonsterImmuneAfterSaveTest` (the gaze told by its
+  condition and its immunity; a damage-only gaze told by its immunity alone and left out), `MonstersTest`, and
+  `MonsterActionsTest`, `MonsterGrappleReadTest` and `MonsterLimitedUsesReadTest` re-pinned to the new told pieces.
+  Fixture: `SaverFixture.kt`, a made-up stat block (Claw, Lash, Spark).
+  Validator fixes: `SaveAdvantageAndAuraTest` (11: Danger Sense on Dexterity, not while Incapacitated, not on Wisdom;
+  advantage with no limit holds while Incapacitated; the aura's +1 at least to its owner, to an ally within 10 feet and
+  not beyond, nothing from an Incapacitated owner, nothing to a foe, the best of two, widening at its class level and not
+  before, the owner's own alone outside a fight), `EvasionTest` (7: none on a success, half rounded down on a failure,
+  the same saves without it, nothing while Incapacitated, nothing where a success leaves no damage, nothing on another
+  ability, half of a trap's damage on a failure), `MonsterSaveRulesTest` (6: a failed Lash makes a concentrating hero
+  save, none where no damage is dealt, a spell's save damage raises the Concentration save first, a spell save action
+  not offered while barred from spells, a plain one still offered, a party-side stat block offered none),
+  `SavePassivesReadTest` (6) and `MonsterSaveActionSpellReadTest` (1); fixtures `SaveFeatureFixture.kt` and
+  `SaverFixture.kt`'s `A_SPELL_SAVER`. `PlayedKindsTest` 21 to 23 played kinds of 262, `FeaturePassiveKindsTest`'s
+  unplayed example moved from `evasion` to `spellTurning`, and the test GNOME gains Gnomish Cunning as the data has it.
+- **Mutation** (`<scratchpad>/s277s1-impl/mutate.py`, `mutants.log`): 35 planted and a control (a comment changed),
+  which survived. 33 killed on the first run; one (a save aimed at an ally read as at a foe) survived and is killed by the
+  ally-targeting row added to `MonsterSaveActionReadTest`; one first form did not compile (`-Werror`) and was re-planted
+  in a compiling form, then killed. Plugin mutants (the half, the success branch swapped or always half, the seen filter,
+  the feet, Total Cover, the use check, the use spent, the printed DC, the damage parts, the action done, the budget,
+  the take, the policy's limited-first, rank and limited test, recharges and uses of save actions, the offer) are killed
+  by `MonsterSaveActionTest` and `MonsterSavePolicyTest`; reader mutants by `MonsterSaveActionReadTest`, `MonstersTest`,
+  `MonsterImmuneAfterSaveTest`, `MonsterLimitedUsesReadTest` and the other `Monster*` reader tests.
+  Validator fixes (`<scratchpad>/s277fix/mutate.py`, `batch.py`, `mutants.log`): 26 planted and a control, which
+  survived. All 26 killed: the passive advantage, its Incapacitated limit, the aura's bonus, side, owner's Incapacitated,
+  feet (exclusive), best-of-several, widening level and no-square reach (`SaveAdvantageAndAuraTest`); Evasion on a
+  success, on a failure, while Incapacitated, without a halving success, on any ability and in traps (`EvasionTest`);
+  the Concentration save, the spell bar, the spell mark and the party-side guard (`MonsterSaveRulesTest`); the reader's
+  `notWhile`, conditions, `anySave`, `whileAspect`, side of an aura, spell mark and Spellcasting lines
+  (`SavePassivesReadTest`, `MonsterSaveActionSpellReadTest`). The aura's side mutant first survived (the test's enemy
+  aura also lacked `self` and `awake`); the row now differs by side alone, and kills it.
+- **Parity:** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass with no seed moved and no pin changed, before and
+  after the validator fixes: no shipped adventure fields any of the 9 stat blocks, and the heroes' save features
+  change no outcome in those runs.
+- **Checks:** full check (`check --rerun-tasks --continue`, merged with origin/main fb11e9b5, #278 S1): exit 0, 12090
+  tests, 8 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5458, dnd-files 1310).
+  `:reroll-tools:architecture:generate` adds `Monster.SaveAction` (with `spell`), `Monster.Save`, the three save
+  passives and the reader's save pieces to the generated docs. checkPack, both trees over the same `cp -c -R` books copy
+  at 3952d158 (= origin/main): 0 issues both; not played 18657 on origin/main fb11e9b5 and 18984 on this branch. Of the
+  1351 `resolution: save` lines, 1270 go (the 81 left are features' and spells' saves): 60 stat block actions now play
+  (srd52 9, books 51: monster-manual 14, ravenloft-horrors-within 9, monsters-of-the-multiverse 8 and 11 others) and
+  the other 1210 are told piece by piece, 1588 lines in all (`applyCondition` 686, `actionLimit` 108, `advantage` 79,
+  `zone` 77 and others). 12 feature passives now play (Danger Sense and 5 other `saveAdvantage`s of abilities alone,
+  4 Evasions, 2 Auras of Protection; College of Dance's Leading Evasion plays as its bard's Evasion alone, as its data
+  writes), and 21 `saveAdvantage`s against conditions gain a `conditions` line beside their whole one. No action place
+  is newly told. test:books: 580 passed, 0 failed.
+- **Merge conditions:** sized grapples (#305, #351) are untouched, since S1 plays no grapple or size limit; Polymorph
+  forms are kept told (the reader test above). Overlap with #278 S1 (lane29, spell attacks): `MonsterActionFile.kt`'s
+  `printedAction` gains the save branch and the shared uses helper, and `PICKED_DEALT` turns internal; `ATTACK_ROLL`,
+  `ATTACK` and `Statistics.kt` are untouched.
+- **Re-validator fixes (2026-12-23, round 2).**
+  - *Aura of Protection* no longer reaches through Total Cover from its owner (`coverAgainst(owner, saving)`, as
+    `MonsterSaves` aims); half cover from a creature between does not stop it. It adds to Death Saving Throws as well
+    (`deathSaving` takes the state). Sage Advice rules that an effect on all saving throws covers death saves, as a
+    death save is a saving throw (https://www.sageadvice.eu/if-an-effect-gives-disadvantage-to-all-saving-throws-would-this-include-death-saves/),
+    and tables give the aura to a dying ally within reach. An owner at 0 Hit Points gives no aura, and Evasion does nothing at 0 Hit Points (both by
+    "Incapacitated", now tested). `shortcut: outside a fight only the owner gets its aura, weaker than printed, upgrade
+    when scenes place the party.`
+  - *Spell save actions are a data field.* `printedAction` reads `spell: true` (or `false`) beside a save action's
+    name; `spell` beside an attack is told and leaves it out. The prose read of "Spellcasting" lines
+    (`Spellcasting.of`/`casts`) is gone. srd52 marks 62 save actions `spell: true`: the 52 the prose read found (it also
+    misread the gold dragons' Weakening Breath, which a folded paragraph ran into the Spellcasting line; that breath is
+    no spell and stays unmarked) and the trait casts it missed: Hellfire Spellcasting's Fireball (pit fiend), the dust
+    mephit's Sleep, the stone golem's Slow, the succubus's Dominate Person, the ice devil's Wall of Ice, Counterspell
+    (lich, mage, archmage), the drider's Faerie Fire and Web, and the vampire's Charm Person. Two own actions named
+    like spells are `spell: false` (the half-dragon's breath, the giant spider's Web). Of the 9 save actions that play,
+    the marks are what the prose read gave (Mind Spike x4 and Finger of Death spells, the other four not).
+  - *Guard, until book data has the key.* At assembly (`MonsterEntry.playedBeside`), a save action that plays and has
+    no `spell` key (`MonsterEntry.unmarked`) whose name is a spell's in the content (any case, a typeset apostrophe as
+    a plain one) is left out, told by `Monster.leavingOut`, so it never plays as a plain save that slips past NoSpells.
+    `shortcut: a save action named like a spell without spell: true stays told, upgrade once every book marks its cast
+    save actions.` It leaves out nothing in srd52, and 11 book save actions in the runs checkPack binds (books
+    cae28468). checkPack's not-played count does not show them, since they are left out where the run is put together,
+    not as the file is read. The books session's list of the book save actions named like spells is kept privately.
+  - Tests: `SaveAdvantageAndAuraTest` (+4: walls on row 6 from 3 to 7 stop the aura and an open field does not; an
+    owner at 0 HP gives none, its own included; a dying ally's death save gets it within 10 feet and not at 20; a
+    goblin between, half cover alone, does not stop it), `EvasionTest` (+1: none at 0 HP, the save failed),
+    `ConcentrationSaveTest` (+2: 40 damage asks DC 20; the Concentration save runs before Dissonant Whispers' flight),
+    `MonsterSaveActionSpellReadTest` (7, replacing the prose test: `spell: true`/`false`/none; only an unmarked save that
+    plays is unmarked; `spell` beside an attack told; the guard by name in any case, keeping a marked one; a spark
+    beside the lash kept; a typeset apostrophe matched). `AttunementTest` and `BlessedRollTest` pass the state.
+  - Mutation (`<scratchpad>/fix277b/mutate.py`, `mutants*.log`): 16 planted and a control (a comment changed), which
+    survived. All 16 killed: the aura through Total Cover, the aura stopped by any cover, no aura on death saves,
+    "Incapacitated" without 0 HP (the re-validator's M2), the owner's Incapacitated read without 0 HP (M17), the
+    Concentration DC from 1 damage (M15), the Concentration save after the rider (M14), the reader ignoring
+    `spell: true`, never or always unmarked, `spell` beside an attack not told, the guard off, case-sensitive, without
+    the apostrophe, leaving out every save action, and matching spell ids instead of names. One pattern first matched
+    twice (skipped) and was re-planted at the save action, then killed.
+  - Checks, on the branch merged with origin/main 88b1b40f (#312 B1 and B2; the death save keeps main's `d20Penalty`):
+    full check (`check --rerun-tasks --continue`) exit 0, 12464 tests, 7 skipped, 0 failed (fresh result files only;
+    reroll-plugins:dnd 5668, dnd-files 1368); `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass, no seed
+    moved and no pin changed; `:reroll-tools:architecture:generate` drops `Spellcasting` and adds
+    `MonsterEntry.unmarked`, `PrintedRead.unmarked` and `Monster.leavingOut`; `test:books` 580 passed, 0 failed.
+    checkPack over the same `cp -c -R` books copy at cae28468 (= origin/main): 0 issues both; not played 18646 on
+    origin/main 34c0c00b (importer and UI past the merge) and 19041 here. The 395 are S1's reader telling a save
+    action's unplayed pieces one by one (1680 pieces) where main tells 1272 save actions whole, 12 save passives (now
+    played) and one area; none come from these fixes. The guard leaves out 11 book save actions in checkPack's runs.
+- **Re-validator fixes (2026-12-24, round 3: tests).** The re-validator's R6 (the guard not wired at assembly) and R15
+  (Concentration's DC from the damage rolled, not the damage dealt) survived. Two rows now kill them:
+  `MonsterSaveActionSpellReadTest` (+2: an assembled rulebook leaves out an unmarked Lash beside a Lash spell and plays
+  it beside a Spark; `leftOutAtAssembly` gives each stat block's unmarked places named as a spell, and none of a marked
+  one) and `ConcentrationSaveTest` (+1: a concentrating hero resisting fire fails a save against 30 Fire, takes 15 and
+  is asked DC 10). checkPack now prints `Left out at assembly (unmarked spell-named save actions): N`, the save actions
+  the guard leaves out over the runs it binds (each stat block and place once), so the count drops as books mark their
+  save actions (`leftOutAtAssembly` in `Assembly.kt`, `dndCheck`'s `leftOut`; `CheckPackProgramTest` pins 0).
+  - Mutation (`<scratchpad>/int277/mutate.py`, the re-validator's with one mutant added, `mut.log`): the control (a
+    comment changed) survived; R6, R15 and C1 (the count keeping stat blocks with nothing left out) are killed.
+  - The guard reads names, so it misses a legendary action that casts a spell under another name. The slice that plays
+    legendary actions must read their `spell` key, not lean on this guard.
+  - Checks, on the branch merged with origin/main 3a4ee50f (#376 S1 and S2): full check (`check --rerun-tasks
+    --continue`) exit 0, 12827 tests, 7 skipped, 0 failed (fresh result files only; reroll-plugins:dnd 5773, dnd-files
+    1401; 12789 and 0 failed on 9b20acb0 before); `SmartPlayParityTest`
+    (3) and `DndBlackBoxPartsTest` (5) pass, no seed moved; `:reroll-tools:architecture:generate` changes nothing.
+    checkPack over a `cp -c -R` books copy at 515a20ea (= origin/main): 0 issues on both trees; not played 18633 on
+    origin/main 9b20acb0 and 3a4ee50f alike and 19028 here, all 395 pieces of content (S1's reader telling a save action's pieces one by
+    one, as round 2 recorded); left out at assembly: 11. `test:books` 580 passed, 0 failed.
+- **Owed:** S2 (conditions on a failure), S3 (areas, D1), S4 (limits), S5 (immunity after a save, approval), S6 (hit
+  riders that force a save), as the design lays them out; limited-use attacks first (the policy `shortcut:` above); a
+  party-side stat block's save actions; the action's name in the log.
+
+## #380 Stronger than printed: Fire Storm, cantrip riders by class, `seen` on feature targeting
+
+The #380 triage found three entries that played stronger than printed. Rules text: `sources/srd52/text/07-spells.txt`
+(Fire Storm, Teleportation Circle, Barkskin) and `03-classes.txt` (Agonizing Blast, Eldritch Spear, Divine Spark).
+
+- **Fire Storm (data).** Print allows up to ten joined 10-ft cubes, at most 40 squares; srd52 wrote one 40-ft cube, 64
+  squares. It is now one 30-ft cube, 36 squares, which nine of the printed cubes can always cover, so it never catches
+  a creature print couldn't. `shortcut:` note on the entry; upgrade when areas of joined cubes play. The triage read it
+  as played; on main it is told (`SpellMaking` plays a cube at a point only as rough ground, so damage on a save in one
+  is told by its targeting), so the fix guards the day it plays and no fight test can show it yet. Told-only fidelity
+  fixes beside it: Teleportation Circle lasts `until: yourNextTurnEnd`; Barkskin is `automation: partial` with a
+  `shortcut:` note (its AC is a floor of 17, which an `acFormula` can't write). Armor of Shadows keeps no `unarmored`, so
+  it stays told.
+- **Cantrip riders by class (K1).** A `cantripRider`'s `list` is read as the class whose cantrip it rides
+  (`Passive.CantripRider.list`); `Character.riders` rides exactly one cantrip, the best attack cantrip of those answered
+  at that class's levels (`CharacterBuild.spellsAnsweredAt`). A species' cantrip (the infernal legacy's Fire Bolt,
+  a prepared spell), a feat's or another class's is never ridden, and two Warlock attack cantrips still get one rider. A
+  rider with no `list` is told whole, as it would ride any source's cantrip. srd52 Agonizing Blast and Eldritch Spear
+  gain `list: srd52:class/warlock`; Repelling Blast stays told (`onHit`). An invocation's `cantrip` prerequisite now
+  counts only cantrips answered at the class's levels (`LevelChoices.offered`), so a Fire Bolt learned as a Sorcerer
+  meets no Warlock prerequisite. Side effect: the Cleric's and Druid's Potent Spellcasting riders, which already wrote
+  `list`, now play on one attack cantrip of their class (print: every cantrip of the class, so weaker); Improved Elemental
+  Fury's flat `range` and Improved Blessed Strikes' `selfEffects` stay told.
+- **`seen` on feature targeting (K2).** `ReachFile` reads `seen` beside `notSelf` and `bloodied`, and
+  `Reach.Ally`, `Reach.Foe` and `Reach.BloodiedAllies` carry it. `featureUses` and `bloodiedReached` keep only creatures
+  the user sees itself (`seesCreature`, as `Casting.choosableBy` does for spells), so the player's options, the pick, the
+  companions' policy and `FeatureWorth` all see the same targets. A stat block's attack writing `seen` is told
+  (`MonsterActionFile`), as an attack checks no sight. srd52 Divine Spark's three activations gain `seen: true`. The
+  `self` reach reads `seen` too and tells it (`shortcut:` note), so a stat block's action on itself that a spell's
+  targeting carried in is told, not refused whole (the reader half of #387). The user itself is always among the
+  creatures it may choose (`SeenBloodiedAlliesTest`).
+- **Books.** The book copies of Agonizing Blast, Eldritch Spear and Repelling Blast already write
+  `list: phb:class/warlock` (books e4673d53), so the first two play as srd52's do. checkPack on that books HEAD: 0
+  issues, not played 18651 to 18640, the 11 `list` lines (7 book, 4 srd52 Potent Spellcasting and Elemental Fury
+  riders; the riders still told for `onHit`, `range` or `selfEffects` are told by those keys). **Owed (books
+  session):** feature copies printed "a creature you can see" (Channel Divinity, Vow of Enmity and others) can carry
+  `seen: true` again; Bardic Inspiration needs none.
+- **Merge conditions (#380):**
+  - the slice that plays `dieSize` lands #378's total floor first (Wholeness of Body's `min`), or drops the `min` with a
+    `shortcut:` note;
+  - when `inspired` plays, its target must see or hear the Bard, or the activation stays told against a Deafened target
+    that can't see the Bard;
+  - when Heroes' Feast plays, it rolls one 2d10 for each creature, and that roll drives both the Hit Point maximum's rise
+    and the heal;
+  - when Prayer of Healing plays, each creature it heals is locked out of it until that creature finishes a Long Rest;
+  - a slice that plays Persistent Rage's 10 minutes without extension still ends it on Unconscious and on donning Heavy
+    armour;
+  - when `sculptor` plays, it spares only other creatures the caster sees, never the caster;
+  - when `swapPlaces` plays, it spends the mover's printed 5 ft of movement, or stays told;
+  - when a feature or emanation area plays, a `side: enemy` area with no `choice` catches every creature in it.
+- **Tests.** Listed in the slice's commits: `CantripRiderReadTest`, `CantripRiderClassTest`, `InvocationOfferTest`,
+  `FeatureSeenReachReadTest`, `DivineSparkSightTest`, `SeenBloodiedAlliesTest`, `FireStormAreaTest`.
 
 ## #278 S1b: a stat block's spell attack throws its projectiles
 
@@ -12819,6 +13094,179 @@ The prompt shows the total and the Armor Class; nothing plays stronger than prin
   only, exit 0, 12021 tests, 8 skipped, 0 failed (reroll-plugins:dnd 5412, dnd-files 1286, dnd-view 381, headless
   203); `:reroll-app:headless:checkPack` over a `cp -c -R` copy of books 3952d158 (= its origin/main): 48 plugins, 0
   issues; `npm run test:books`: 580 passed, 0 failed. `dndBot --check` bands not run (report owed).
+
+## #378 A heal's least floors its total; #379 Lesser Restoration cures no disease
+
+**#378 (2026-12-23).** SRD 5.2.1 (03-classes.txt) gives Wholeness of Body "the number rolled plus your Wisdom
+modifier (minimum of 1 Hit Point regained)" and Tireless "1d8 plus your Wisdom modifier (minimum of 1)": the least
+floors the whole total. srd52 wrote `min: 1` on the `bonus`, so a Wisdom of 8 healed the die plus 1, not the die less 1
+with at least 1 (stronger than printed).
+- `Amount` takes `least` (defaulted null, 0 or more), the least its whole total comes to: after the dice (a critical's
+  doubled dice too) and the bonus are added (`roll`), and kept through `adding`. `doubledAverage` and `averageAt` floor
+  the average at it (`shortcut:` on `doubledAverage`: an average, not each roll, is floored, so such an amount is weighed
+  a little low; work it out roll by roll if a judge needs it exact). The bonus-level `min` (`Formula.min`) is unchanged:
+  Thaumaturge, Druid Magician and Aura of Protection floor the modifier alone, and Dark One's Blessing's `bonus` is its
+  whole total.
+- The reader (`AMOUNT`, dnd-files AmountFile.kt) reads `min` beside `dice`/`diceCount`/`bonus`, a whole number 0 or
+  more; a negative, text or a fraction is refused. `FLAT_AMOUNT` (a bonus alone) takes no `min` of its own: its bonus's
+  `min` is its total.
+- srd52: `feature/wholeness-of-body` (features/monk.yaml) and `feature/tireless` (features/ranger.yaml) move their
+  `min: 1` from the bonus to the amount. A sweep of every srd52 amount with dice and a bonus-level `min` finds only these
+  two. Neither plays end to end yet: Wholeness of Body's `dieSize: martialArtsDie` is told (so its heal is left out), and
+  a feature's `tempHp` effect is told. The floor plays once they do.
+- Tests: `AmountLeastTest` (12: Wholeness of Body at Wisdom 8 rolling 1 heals 1, not 2; at Wisdom 16 the die and 3;
+  Tireless the same; a bonus-level least still gives a die of 1 plus 1; the least after doubled dice; kept by `adding`
+  with the amount's own bonus, at Wisdom 16; the averages floored and not, and `averageAt` floored with doubled dice; a
+  negative least refused), `AmountLeastReadTest` (9: the shipped srd52 Wholeness of Body and Tireless amounts, read
+  with `AMOUNT`, rolling 1 at Wisdom 8 come to 1, not 2; the total floored and not, a least under the amount, the
+  bonus-level least, a bonus-only amount floored to 1, `min: 0` read and keeping the average and the roll at 0, a
+  negative, text and a fraction refused).
+- TS: the frozen TypeScript `AmountSchema` rejects an amount-level `min`. While the TS tools (importer, `check-pack`)
+  still run, the books session must not write an amount-level `min` into book copies; they keep the weaker
+  `heal-floor` shortcut (the min dropped) until those tools go (#281, #282).
+- Not changed: `SavageDamage.estimate` and dnd-view's healing words (`Wares`, `SmallPrint`) read `diceFor`/`bonusFor`
+  and do not show or weigh a total's least; no weapon damage or shipped potion has one.
+- Saves: none. An `Amount` is content, never saved.
+
+**#379 (2026-12-23).** SRD 5.2.1 (07-spells.txt): Lesser Restoration ends one condition, Blinded, Deafened, Paralyzed
+or Poisoned, and no disease. srd52 `spell/lesser-restoration` and the Solar's Lesser Restoration (monsters/srd.yaml)
+carried `disease: true` on their `cure`; both drop it. The reader told the disease, so it never played; the spell now
+plays whole (`SpellCensusTest` 33/15/291 to 34/14/291).
+- A `cure` listing several conditions already ends one: `Automatic.Cure.worstOf` picks the worst the target has
+  (Paralyzed, Blinded, Poisoned, Deafened), every effect giving it. `shortcut:` on `curedOf` (Casting.kt): the caster
+  does not choose which, the worst is ended for every caster; ask the player once a cure's choice frame exists. No new
+  frame, no save change.
+- Tests: `LesserRestorationTest` (+2: of Poisoned and Blinded the ally is left Poisoned; a poisoned ally with a disease
+  keeps the disease), `LesserRestorationReadTest` (the shipped spell tells no disease); `SpellsTest`'s row renamed.
+- Mutation (`<scratchpad>/impl378/`, both issues): 14 mutants and a control; the control survived, 13 killed (by
+  `AmountLeastTest`, `AmountLeastReadTest`, `LesserRestorationTest`, `LesserRestorationReadTest`). M03 (`adding` drops
+  the least) first survived, as its test's roll stayed above the least; the test now rolls under it and kills it. M14
+  (the Solar's `disease: true` put back) survives, equivalent: the Solar's Lesser Restoration is left out before its
+  cure is read, so nothing tells or plays it.
+- Validation (`<scratchpad>/val378/`): its mutants V01 (srd52 monk `min` moved back onto the bonus), V02 (ranger `min`
+  dropped), V04 (`averageAt` unfloored under doubled dice), V06 (`adding` drops the amount's own bonus), V07 (the reader
+  keeps a least only with dice) and V08 (the reader ignores `min: 0`) survived; the tests above were added for them and
+  each is now killed (`<scratchpad>/int378/`).
+- Checks, on the merge with main 97360a75: full `check --rerun-tasks --continue` exit 0, 1715 fresh result files,
+  12182 tests, 0 failed, 7 skipped. `SmartPlayParityTest` (3) and `DndBlackBoxPartsTest` (5) pass unchanged: no seed
+  moves (no shipped hero has Wholeness of Body or Tireless at play, and no recorded seed casts Lesser Restoration at a
+  diseased creature). `checkPack` over a `cp -c -R` books copy at c0be134a (= origin/main): exit 0, 0 issues.
+  `npm run test:books`: 580 passed, 0 failed. `:reroll-tools:architecture:generate`: no change.
+- Integration (2026-12-24), on the merge with main 34c0c00b (books at cae28468): `checkPack` 0 issues, with not played
+  down by 2, the srd52 and phb Lesser Restorations' told `disease`: from 18651 to 18649 on the validator's base, and
+  from 18646 to 18644 (18421 to 18419 pieces of content) against main 34c0c00b itself.
+  `SpellCensusTest` with main's own move: 35/14/290. The full-check, parity, test:books and hook counts are in the merge
+  commit to main.
+
+## #372 and #373: a rest needs 1 Hit Point to start
+
+Rules text: `sources/srd52/text/08-rules-glossary.txt` lines 1371-1372 (Long Rest: "To start a Long Rest, you must have
+at least 1 Hit Point") and 1724-1725 (Short Rest, the same).
+
+- **Rule (#372).** `restStart()` takes only the living members of the party at 1 Hit Point or more; a member at 0 Hit
+  Points, dying or Stable, begins no rest. Every step of the rest reads that start: the player at 0 is asked nothing in
+  a Short Rest (no Hit Die, no gear) and the rest goes to the companions; a companion at 0 spends no Hit Dice;
+  `restFinished` gives `Rested` and Heroic Inspiration only to members in the start, so a member at 0 gets no Hit
+  Points, Hit Dice, slots or uses back, keeps its Exhaustion and death saves, and has no line or card entry for the
+  rest. After a Long Rest a disease's onset still counts down for every living member (its days pass), but only a
+  member who began the rest makes the save that fights it (`diseasesAfterLongRest(id, rested, …)`). The long-rest
+  preview leaves a member at 0 where it stands.
+- **Shortcut.** `shortcut:` in `restStart`: a Stable member at 0 Hit Points does not regain 1 Hit Point after 1d4 hours
+  (`01-playing-the-game.txt` line 1905), so it sits out every rest until healed (weaker). Play the regain once time
+  out of a fight passes by the hour.
+- **Reader (#373, option A).** The owner decided on 2026-12-23: option A, with no kernel or save-shape change. The
+  rest-start reader refuses what it can see alone, as malformed: a member at 0 Hit Points (`RestStart.Member` requires
+  1 or more, refused at `frame.start.0`) and a member named twice (the duplicate refusal in `Fields.restStart()`,
+  FrameRecords.kt, refused at the frame), the decision's two halves. A Short Rest's choice is only ever the player's,
+  so `ShortRestChoice` requires the player in its start, and a saved question whose start leaves the player out is
+  malformed at `frame.decision.resume`. A start that leaves out a living member at 1 Hit Point or more still loads, and
+  that member gains nothing from the rest (weaker than printed, never a throw): `restFinished` reads each resting
+  member's start with `getValue` over the members in the start, so the old `checkNotNull` ("rests without having begun
+  the rest") is gone and no loaded save can reach it. A saved Hit Die step whose start leaves the player out spends
+  nothing and the rest goes on. Every step reads only the members in the start who are alive at 1 Hit Point or more
+  now, so a start naming a member at 0 now or a dead one gives it nothing, its diseases fought by no save. If load-time
+  refusal is ever wanted, the clean route is a `RestBegan(start)` event folded into the state, whose fold refuses a
+  start that doesn't match the party (a save-shape change).
+- **Not changed.** No kernel, engine, save shape, golden or view code change (one dnd-view test fixture only).
+- **Tests.** `RestAtZeroHitPointsTest` (9: the start leaves out a member at 0 and any foe and keeps one at 1;
+  `RestStart.Member` refuses 0; `ShortRestChoice` refuses a start without the player; a hand-made Hit Die step whose
+  start leaves out a player at 0 heals nothing and goes on (the validator's probe P2); a start naming an ally at 0 now
+  gives it nothing on a Long Rest (probe P3); a start naming a dead member gives it nothing; a player at 0 fights none
+  of its diseases, whether the start leaves it out or names it, and its disease's onset still counts down).
+  `FinishRestTest` now has an ally at 1 Hit Point who rests and a dying one at 0 who gains nothing (no `Rested`, no
+  Heroic Inspiration, unchanged after the Long Rest). `ShortRestStepTest`, `CompanionsSpendTest` and `HitDieTest`: the
+  tests that had a dying character spend Hit Dice now have it spend none. `RestPreviewTest` (a member at 0 stays where
+  it stands); `DamagedDndSaveTest` (a start naming a member at 0 is malformed at `frame.start.0`; a Short Rest question
+  whose start leaves out the player is malformed at `frame.decision.resume`). `OfferedOptionsTest` and dnd-view's
+  `AskedBetweenFightsTest` build their Short Rest choice with the player in its start.
+- **Mutation pass** (`<scratchpad>/impl372/`, then the validator's and the integrator's in `<scratchpad>/int372/`):
+  one at a time in a copy, counted by the failing test classes in fresh result files, each with a clean control. The
+  first 10 were killed (start at 0 or above 1, the player asked at 0, every living member resting, companions at 0
+  spending, Inspiration for all, diseases fought by all or always, onset only for resters, `Member` at 0). The
+  integrator's 7 were killed by `RestAtZeroHitPointsTest` (and `HitDieTest`, `DamagedDndSaveTest`): the dead resting,
+  the diseases of members who sat out skipped whole (v11), a start not limited to the party (v12), a member at 0 now
+  resting, the Hit Die step without its guard, `ShortRestChoice` without its check, a member at 0 now fighting its
+  diseases.
+- **Seeds.** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged; no seed moves.
+- **Checks** with the validator's fixes, on the merge with main 3e7150c0: full check (`check --rerun-tasks
+  --continue`, 1761 fresh result files): exit 0, 12587 tests, 0 failed, 7 skipped; `SmartPlayParityTest` (3) and
+  `DndBlackBoxPartsTest` (5) pass, no seed moves. On the merge with main f8fd3f07, before main took only the UI's
+  short-rest card: the same full check, 1762 fresh files, 12586 tests, 0 failed; checkPack over a `cp -c -R` copy of
+  the books at cae28468 (= origin/main): 0 issues; `npm run test:books`: 580 passed, 0 failed.
+  `:reroll-tools:architecture:generate`: no change.
+
+## #376 S1 and S2: a story condition that waits for the next fight
+
+- **Data.** `{kind: system, effect: "dnd5.5e:condition", args: {condition, of?, who?, save?, rounds?, repeats?}}`,
+  read by `StoryEffectFile` into `DndEffect.StoryCondition`. `who` is `player` (the default), `companions` (the party
+  less the player) or `party`; `save` and `repeats` are `{ability, dc}`; `rounds` is 1 or more. `of` names the stat
+  block the condition is of: required for `frightened` and `charmed`, refused on every other condition, and checked
+  against the content through `references`. `grappled`, `invisible` and `deafened` read and are told at
+  `condition` (`StoryCondition.plays` false), so they play nothing and refuse nothing.
+- **Play.** `DndState.leftWith`: each living party member `who` reaches (a character: a creature on the party's side
+  that is not one is passed over, as `contagion` passes it), in the order they joined, is passed over when
+  immune to the condition (`immuneTo`; no character can be yet, so it waits for a character's immunity), makes the
+  `save` when there is one, as `contagion` does, and on a failure gets `DndEvent.ConditionPending`, held in `DndState.pending`. Neither a rest nor
+  time passing nor a story path with no fight clears it (owner Q1). `CombatStarted` clears `pending`, as it clears
+  `surprise`, and `startFight` then adds each pending condition whose bearer is alive and in the fight as an ordinary
+  `EffectAdded`: `Has(condition)`, `UntilEnded`, `lingers = null` (so it ends with that fight), source
+  `Source.ofStory(condition)` (`story:<condition>`, whose `origin` is `Unnamed`, as `ContentId.parse` reads no
+  plugin:kind/name in it), caster the first monster fielded at the start from `of`'s stat block (the bearer when there
+  is no `of`), `runsOut = RunsOut(bearer, 1 + rounds)` when `rounds` is written, and `repeats` as written. A bearer
+  with a pending condition that incapacitates it rolls Initiative with Disadvantage, as it would have it then.
+- **Dropped and told.** A fear or charm whose source is not fielded as the fight starts is dropped (`shortcut:` in
+  StoryCondition.kt), as is one whose bearer died. No event is added for it: the view tells it from the state before
+  `CombatStarted` (its `pending`) against the `EffectAdded` that follow, which S3 (the UI session) writes, with the
+  "next fight" chip and the log lines. The dnd-view change here is only `ConditionPending` in its event switches
+  (silent for now).
+- **Shortcuts.** A pending condition can't be cured before its fight (`shortcut:` in StoryCondition.kt). A source that
+  arrives mid-fight doesn't bind it (dropped, as above). Both play weaker than printed.
+- **Saves.** `StateRecords` `pending`: `[{actor, condition, of?, rounds?, repeats?}]`, absent when empty;
+  `EventRecords` `conditionPending`: `{actor, pending: {condition, of?, rounds?, repeats?}}` (the actor is written
+  once); `EffectRecords` `storyCondition`: `{condition, of?, who, save?, rounds?, repeats?}`. A repeated save is
+  written by one helper (`PendingRecords.kt`), shared with `ActiveEffectRecords`. Malformed data (a fear without its
+  source, a condition other than a fear or a charm with one, rounds 0, a source no stat block names) is refused through
+  the existing Malformed path: `PendingCondition` and `StoryCondition` both require a source exactly when
+  `Condition.sourced` (Frightened, Charmed). `repeats` reuses the active effect's repeated-save record, whose optional
+  `worse` is written by Sleep's afflictions, so it is kept; nothing writes it for a story condition. The golden save
+  `every-dnd-kind.json` gains three entries (one pending in the state, one effect, one event), following the approved
+  shape; `every-dnd-kind-as-first-saved.json` is unchanged.
+- **Tests.** `StoryConditionTest` (18), `StoryConditionReadTest` (6), `StoryConditionSavedTest` (3), and the save
+  goldens. Mutation (`<scratchpad>/impl376/`): 24 mutants and a control; the control
+  survived, all 24 killed (by `StoryConditionTest`, `StoryConditionReadTest`, `DndSavedAsJsonTest` and
+  `EveryKindSavedTest`). One first survived, a dead member reached at story time; the test for it was added and the
+  mutant rerun killed.
+- **Validator's fixes.** The pending source rule above; a failed save's roll told; a pending fear or poison gives no
+  Initiative Disadvantage; a fear of a creature that `arrives` later is dropped; a party-side creature is passed
+  over; two pendings are both kept; a pending on someone not in the run is refused. `Source`'s `KIND` holds `story:`,
+  as the design asks (equivalent today: `story:<condition>` is no content id either way). Tests now:
+  `StoryConditionTest` (24), `StoryConditionSavedTest` (5). Integration mutation (`<scratchpad>/int376/`): the
+  validator's 19 mutants, 3 more and a control; counts and the table are in the merge commit.
+- **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1719 files) on the merge with
+  main 703e42ce: exit 0, 12246 tests, 0 failed, 7 skipped. `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass
+  unchanged: no seed moves, as no shipped adventure writes `dnd5.5e:condition`. `npm run test:books`: 580 passed,
+  0 failed. Check-pack over a `cp -c -R` copy of the books at e4673d53 (= origin/main): exit 0, 0 issues; no book
+  writes the effect yet (S4 is the books session's).
 
 ## #312 D43 W1: the Wizard's spellbook, and the prepared spells it casts
 

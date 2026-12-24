@@ -111,10 +111,10 @@ class HitDieTest {
     }
 
     @Test
-    fun `a dying character that spends a hit die is up again with its death saving throws cleared`() {
+    fun `a dying character, which a rest needs 1 hit point to start, spends no hit die and stays dying`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayer { it.copy(hp = 0, deathSaves = Actor.DeathSaves(1, 1)) }
-        val expected = Pair(6, Actor.DeathSaves.None)
+        val expected = Pair(0, Actor.DeathSaves(1, 1))
 
         // When
         val player = run.after(run.spendingOn(4).events).player

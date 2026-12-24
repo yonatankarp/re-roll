@@ -18,14 +18,19 @@ classDiagram
         +immuneTo(condition: Condition) Boolean
         +immuneToExhaustion: Boolean
         +initiative: Int
+        +leavingOut(places: Set#lt;Int#gt;) Monster
         +lightSensitivity: LightSensitivity?
         +rampage: Rampage?
+        +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
+        +saveAction(place: Int) Monster.SaveAction?
+        +saveActions: Map#lt;Int, Monster.SaveAction#gt;
         +saveModifier(ability: Ability) Int
         +senses() Senses
         +size: Size?
         +speed: Int
         +speeds: Map#lt;Monster.Movement, Int#gt;
         +stats() Stats
+        +usesAt(place: Int) Monster.Action.Uses?
     }
     class `Monster.Action` {
         +attack: Attack
@@ -71,6 +76,19 @@ classDiagram
         <<sealed interface>>
         +name: String
     }
+    class `Monster.Save` {
+        +ability: Ability
+        +damage: List#lt;Damage#gt;
+        +dc: Dc
+        +halved: Boolean
+    }
+    class `Monster.SaveAction` {
+        +feet: Int
+        +name: String
+        +save: Monster.Save
+        +spell: Boolean
+        +uses: Monster.Action.Uses?
+    }
     class `Monster.Told` {
         +attackWithTheAction: Boolean
         +name: String
@@ -83,12 +101,17 @@ classDiagram
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.PerDay`
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.Recharge`
     `Monster.Printed` <|.. `Monster.Action`
+    `Monster.Printed` <|.. `Monster.SaveAction`
     `Monster.Printed` <|.. `Monster.Told`
     `Monster.Action` *-- `Monster.Action.Grapple` : grapple
     `Monster.Action` *-- `Monster.Action.Uses` : uses
+    `Monster.SaveAction` --> `Monster.Action.Uses` : uses
+    `Monster.SaveAction` --> `Monster.Save` : save
+    `Monster` *-- `Monster.Action.Uses.Recharge` : recharges
     `Monster` *-- `Monster.Action` : actions
     `Monster` *-- `Monster.Movement` : speeds
     `Monster` *-- `Monster.Printed` : printed
+    `Monster` *-- `Monster.SaveAction` : saveActions
     `Monster` --> `Rampage` : rampage
     `Rampage` --> `Monster.Action.Uses.PerDay` : uses
 ```
