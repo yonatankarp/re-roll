@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
@@ -79,6 +80,10 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
             is InitiativeSwap.Place.SwapWith -> "Swap with ${names.of(place.ally, state)}"
         }
     }
+
+    /** Each member a spell cast between fights would help, by name, then never mind. */
+    fun of(resume: CastOn): Map<Option.Id, String> =
+        resume.targets.associate { Option.Id(it.value) to names.of(it, state) } + (CastOn.NEVER_MIND.id to "Never mind")
 
     fun of(resume: MoveTo): Map<Option.Id, String> = worded(resume.offered) { step ->
         when (step) {

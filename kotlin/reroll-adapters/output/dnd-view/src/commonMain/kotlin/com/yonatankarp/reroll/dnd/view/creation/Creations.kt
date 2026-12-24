@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.view.creation
 
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
@@ -43,7 +44,7 @@ internal class Creations(rulebook: Rulebook, names: Names, words: ContentWords) 
             is LevelChoice -> levelUp(resume)
             is ChooseCharacter -> waysIn.of(resume, state)
             is MakeHero -> heroSheets.of(resume, state)
-            is GearChoice, is ShopChoice, is TurnOf, is MissedAttack, is InitiativeSwap, is ChooseCommand, is ChooseHindrance, is MoveTo, is PickTargets,
+            is GearChoice, is ShopChoice, is TurnOf, is MissedAttack, is InitiativeSwap, is CastOn, is ChooseCommand, is ChooseHindrance, is MoveTo, is PickTargets,
             is ShortRestChoice, is AimArea, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer,
             -> null
         }

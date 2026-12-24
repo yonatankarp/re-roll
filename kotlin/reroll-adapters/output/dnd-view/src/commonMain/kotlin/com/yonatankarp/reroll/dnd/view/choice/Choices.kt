@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.view.choice
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
@@ -63,7 +64,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
                     },
                 ),
             )
-            is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is MoveTo, is PickTargets,
+            is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is CastOn, is MoveTo, is PickTargets,
             is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer,
             -> plain(options)
         }
@@ -82,6 +83,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is MakeHero -> asked.of(resume)
             is MissedAttack -> asked.of(resume)
             is InitiativeSwap -> asked.of(resume)
+            is CastOn -> asked.of(resume)
             is MoveTo -> asked.of(resume)
             is PickTargets -> asked.of(resume)
             is ShopChoice -> asked.of(resume)

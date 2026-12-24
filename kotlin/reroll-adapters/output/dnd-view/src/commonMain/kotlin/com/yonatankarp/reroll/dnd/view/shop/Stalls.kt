@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.view.shop
 import com.yonatankarp.reroll.application.port.input.shown.Shop
 import com.yonatankarp.reroll.dnd.formula.Numbers
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
@@ -45,7 +46,7 @@ internal class Stalls(private val rulebook: Rulebook, private val names: Names) 
         is Pending.OfSystem -> when (val resume = pending.decision.resume) {
             is ShopChoice -> stall(resume, state)
             is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is TurnOf, is MissedAttack,
-            is InitiativeSwap, is ChooseCommand, is ChooseHindrance, is MoveTo, is PickTargets, is ShortRestChoice, is AimArea,
+            is InitiativeSwap, is CastOn, is ChooseCommand, is ChooseHindrance, is MoveTo, is PickTargets, is ShortRestChoice, is AimArea,
             is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer,
             -> null
         }

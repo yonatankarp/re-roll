@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.view.board
 
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
@@ -35,7 +36,7 @@ internal object TurnHead {
         is MoveTo -> of(resume.actor, state, walking)
         is PickTargets -> of(resume.actor, state, walking)
         is AimArea -> of(resume.actor, state, walking)
-        is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer,
+        is InitiativeSwap, is CastOn, is MissedAttack, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer,
         is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice, is ShortRestChoice,
         -> null
     }

@@ -12,6 +12,8 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.armorClass
+import com.yonatankarp.reroll.dnd.system.castingBetweenFights
+import com.yonatankarp.reroll.dnd.system.castsBetweenFights
 import com.yonatankarp.reroll.dnd.system.atHand
 import com.yonatankarp.reroll.dnd.system.checkBonus
 import com.yonatankarp.reroll.dnd.system.initiativeBonus
@@ -32,7 +34,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
  * The sections of a character's sheet, in the order a sheet shows them: its combat numbers, Hit Points first, its abilities, what it
- * carries, the uses between fights (none are played yet, so these stay empty), its saving throws and skills, its senses, its
+ * carries, the uses between fights (the rituals and, on the player's sheet, the companions' spells cast between
+ * fights; higher slots stay empty), its saving throws and skills, its senses, its
  * attacks and actions, its spellcasting, cantrips and spells, its features, and the picks and gifts it can change or
  * was granted (empty until those play).
  */
@@ -53,17 +56,17 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
             Sheet.Section("Combat", Sheet.Section.Layout.Boxes, null, combat(actor, build)),
             Sheet.Section("Abilities", Sheet.Section.Layout.Shields, null, abilities(build)),
             list("Equipment", equipment.of(actor, build, state)),
-            list("Rituals", emptyList()),
+            list("Rituals", rituals(actor, cast)),
             list("Higher slots", emptyList()),
-            list("Companions' help", emptyList()),
+            list("Companions' help", companionsHelp(actor, state)),
             Sheet.Section("Saving throws", Sheet.Section.Layout.Marks, PROFICIENT, saves(actor, build)),
             Sheet.Section("Skills", Sheet.Section.Layout.Marks, PROFICIENT, skills(actor, build)),
             list("Senses", listOf(Sheet.Row("Passive Perception", "${PASSIVE + actor.checkBonus(Ability.Wisdom, Skill.Perception, rulebook)}"))),
             list("Attacks and actions", actions(actor, build, print, state)),
             list("Spellcasting", casting(actor, build)),
-            list("Cantrips", spells.filter { it.level.isCantrip }.map { spell -> spellRow(spell, print) }),
+            list("Cantrips", spells.filter { it.level.isCantrip }.map { spell -> spellRow(actor, spell, print) }),
             list("Spells", spells.filterNot { it.level.isCantrip }.map { spell ->
-                spellRow(spell, print).let { it.copy(label = "${it.label} (${spell.level.value})") }
+                spellRow(actor, spell, print).let { it.copy(label = "${it.label} (${spell.level.value})") }
             }),
             list("Features", build.features.map { feature ->
                 val entry = feature.id.content
@@ -109,11 +112,42 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
         )
     }
 
-    /** A spell by its name, with what it does in a line and its details; one learned for the story only rolls nothing. */
-    private fun spellRow(spell: ListedSpell, print: SmallPrint): Sheet.Row = when (spell) {
-        is Spell -> Sheet.Row(names.nameOf(spell.id.content), print.summary(spell), print.spell(spell))
+    /**
+     * A spell by its name, with what it does in a line and its details; one learned for the story only rolls nothing. On
+     * the player's sheet, one that does something between fights answers by casting it then.
+     */
+    private fun spellRow(actor: Actor, spell: ListedSpell, print: SmallPrint): Sheet.Row = when (spell) {
+        is Spell -> Sheet.Row(
+            names.nameOf(spell.id.content), print.summary(spell), print.spell(spell),
+            answer = castAnswer(actor, spell, ritual = false),
+        )
         is StorySpell -> Sheet.Row(names.nameOf(spell.id.content), "", print.story(spell.id.content))
     }
+
+    /** On the player's sheet, its spells with the Ritual tag that do something between fights, each cast as a ritual. */
+    private fun rituals(actor: Actor, cast: List<Spell>): List<Sheet.Row> = cast.filter { it.ritual }.mapNotNull { spell ->
+        castAnswer(actor, spell, ritual = true)?.let { Sheet.Row(names.nameOf(spell.id.content), "Ritual", answer = it) }
+    }
+
+    /**
+     * On the player's sheet, what each companion can cast between fights now, by its name and the spell's, "Sister
+     * Garaele: Cure Wounds", as a ritual where it says so; the sheet the player answers from holds the party's casts.
+     */
+    private fun companionsHelp(actor: Actor, state: DndState): List<Sheet.Row> =
+        if (actor.id != ActorId.PLAYER) emptyList() else state.castsBetweenFights(rulebook).filter { it.caster != actor.id }.map { cast ->
+            val name = names.nameOf(cast.spell.id.content)
+            Sheet.Row(
+                "${names.of(cast.caster, state)}: $name", if (cast.ritual) "Ritual" else "",
+                answer = Sheet.Answer(cast.option.id, if (cast.ritual) "Cast as a ritual" else "Cast", if (cast.ritual) RITUAL_HINT else CAST_HINT),
+            )
+        }
+
+    private fun castAnswer(actor: Actor, spell: Spell, ritual: Boolean): Sheet.Answer? =
+        if (actor.id != ActorId.PLAYER || !spell.castsBetweenFights) null else Sheet.Answer(
+            castingBetweenFights(actor.id, spell.id, ritual),
+            if (ritual) "Cast as a ritual" else "Cast",
+            if (ritual) RITUAL_HINT else CAST_HINT,
+        )
 
     /**
      * What it can do on a turn but cast a spell: its weapons, drinking each potion at hand, its features' uses, each by the
@@ -157,6 +191,8 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
         const val PASSIVE = 10
         const val FULL = "●"
         const val EMPTY = "○"
+        const val CAST_HINT = "Cast between choices, outside a fight, on someone it helps"
+        const val RITUAL_HINT = "Cast as a ritual, with no slot, where the party can rest"
     }
 }
 
