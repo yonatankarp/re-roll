@@ -12167,9 +12167,10 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   `play` with its passives by the monster passive reader and its actions' activations by the feature activation
   reader), and the importer's `RulesRead` holds its unread folders to the same readers. Differences, recorded: flaws are
   worded by the reader kit, not by zod; a text the old schema needed one character in must also not be blank; a
-  granted option's passives, activations, resources and choices are held to a feature's readers, flaws only, and its
-  `beasts` (at least one id) and `underwater` (true only), while its spells, free casts, `castsOnly` and variants are
-  told, not checked, until a story plays them; a companion action's `rolled` is refused, the monster action's key no
+  granted option's passives, resources and choices are held to a feature's readers, flaws only, and its `beasts` (at
+  least one id) and `underwater` (true only), while its activations, spells, free casts, `castsOnly` and variants are
+  told, not checked, until a story plays them (the feature's activation reader needs a modifier's bonus where the old
+  schema took dice alone, which a book's gift writes); a companion action's `rolled` is refused, the monster action's key no
   companion writes; a `playsAs` target is found among every plugin's
   entries of the kind, not only the run's. Measured against the owner's books: 48 plugins, 0 issues, the same counts
   of not played as before. Tests: `UnreadShapeCheckTest` (12), `UnreadTablesTest` (11), `UnreadEntriesTest` (11),

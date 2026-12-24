@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.yaml.system.Values
  * A supernatural gift read from its file, which a story may grant. Its name, source, page, rules text and how much of
  * it the rules play are checked and not kept. What it does (its passives, activations, resources, spells and free
  * casts, the picks it asks and its beasts) is told: the rules do not play a granted option's workings yet. Its
- * passives, activations, resources, picks and beasts are held to a feature's shapes all the same.
+ * passives, resources, picks and beasts are held to a feature's shapes all the same.
  */
 internal fun readSupernaturalGift(item: Yaml): Decoded<SupernaturalGiftEntry> = Keys.entry(item) {
     val (id, replaces) = base()
@@ -21,7 +21,6 @@ internal fun readSupernaturalGift(item: Yaml): Decoded<SupernaturalGiftEntry> = 
     optional("automation", Values.oneOf(GLOSSARY_AUTOMATION))
     // What it does is held to a feature's shapes, then told: none of it plays yet.
     optional("passives", Values.checked(PASSIVES))
-    optional("activations", Values.checked(Values.list(ACTIVATION)))
     optional("resources", Values.checked(Values.list(USES)))
     optional("choices", Values.checked(Values.list(FEATURE_CHOICE)))
     optional("beasts", Values.list(Values.contentId, atLeastOne = true))
