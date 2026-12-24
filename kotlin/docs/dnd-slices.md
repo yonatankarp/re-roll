@@ -14394,7 +14394,11 @@ Rest; never from outside the book.
 - **Prompts.** "Prepare a spell from your spellbook.", "Change your prepared spells?" with "Keep my prepared spells"
   and "Replace <Spell>", approved by the owner (A6). The replace asks the fill's prompt, naming no spell, and the view
   words "Prepare in place of <Spell name>." under the Spellbook heading (`Creation.intro`, from its names), since the
-  rules know a spell's id, not its name (the owner's option A, 2026-12-24).
+  rules know a spell's id, not its name (the owner's option A, 2026-12-24). On screen (owner, #312, lane65) the
+  replace shows only that intro: the page draws no prompt over a level's choice whose intro says what it asks
+  (`Page.prompt`), so the fill alone shows "Prepare a spell from your spellbook.". "Change your prepared spells?" is
+  drawn over its choices under the Long Rest's card: a card telling of the party (a rest or a level, `Card.members`)
+  no longer hides the prompt, only a card of the decision's own, such as a find, does.
 - **Records** (dnd-files, additive; the first golden save is unchanged and `every-dnd-kind.json` only gains lines):
   actor field `prepared`, written only once it chose; event `spellsPrepared {actor, spells}`; frames
   `prepareStep {actor, reason}`, `preparePick {actor, reason, spell, replacing?}` and `prepareReplace {actor,
