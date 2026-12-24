@@ -85,10 +85,10 @@ class MonsterLimitedUsesReadTest {
     }
 
     @Test
-    fun `a save action of limited use is told by its resolution alone`() {
+    fun `a save action of limited use that does nothing is told by its damage alone`() {
         // Given
         val roar = "{ kind: save, ability: wis, dc: { base: 12 }, onFail: [] }"
-        val expected = listOf(NotPlayedYet("actions.0.activation.resolution", "save"), NotPlayedYet("", "monster"))
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.damage", "damage"), NotPlayedYet("", "monster"))
 
         // When
         val actual = aMonsterWith("actions: [${aBiteSpendingAUse("recharge: 5,", roar)}]").notPlayed

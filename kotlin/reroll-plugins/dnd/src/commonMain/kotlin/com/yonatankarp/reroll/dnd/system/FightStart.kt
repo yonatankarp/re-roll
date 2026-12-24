@@ -31,7 +31,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * monster still to arrive rolls no Initiative and stands nowhere yet, but its square is kept for it. The fight keeps
  * the adventure's [options] for how it may end, the encounter's loot, the picture its map is cropped from, the share
  * of damage the party takes, weighed as it starts, and what the encounter says of who arrives, who gives up and what
- * wins it early.
+ * wins it early. The conditions the story left the party take hold as it starts.
  */
 internal fun startFight(
     encounter: DndEncounter,
@@ -73,7 +73,8 @@ internal fun startFight(
     // Dexterity check, so the light that harms a creature where it starts hampers it.
     val order = fighters.mapIndexed { place, (actor, initiative) ->
         val inHarmfulLight = actor.hamperedByLight(LightSensitivity.Roll.Checks, terrain, placement.positions[actor.id], rulebook)
-        Triple(actor.id, place, rolledInitiative(actor, initiative, state.surprise, inHarmfulLight, dice))
+        val hampered = inHarmfulLight || state.incapacitatedByStory(actor.id)
+        Triple(actor.id, place, rolledInitiative(actor, initiative, state.surprise, hampered, dice))
     }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
     fun started(share: PartyShare?) = DndEvent.CombatStarted(
         encounter.id, monsters.map { it.actor }, order, placement, terrain, options, encounter.loot, share,
@@ -81,7 +82,8 @@ internal fun startFight(
     )
     // Weighed as the fight starts, on everyone in it the party sees, and kept unless it later sees more foes.
     val share = state.apply(started(null)).weighedShare(rulebook)
-    return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(share)))
+    return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(share))) +
+        takingHold(state, party, monsters.map { it.actor })
 }
 
 // One creature an encounter fields, with the line it is fielded on and its stat block.
@@ -121,12 +123,12 @@ private fun Break.lessGone(gone: Map<ContentId, Int>): Break {
 
 /**
  * [actor]'s Initiative roll: a d20 and its [initiative], with Advantage while Invisible or with a feature that gives it,
- * as Remarkable Athlete, and Disadvantage while Incapacitated, on the side the story [caught] unaware, or in the light
- * that harms it ([inHarmfulLight]).
+ * as Remarkable Athlete, and Disadvantage while Incapacitated, on the side the story [caught] unaware, or [hampered] by
+ * the light that harms it or a condition the story left it that incapacitates it.
  */
-private fun rolledInitiative(actor: Actor, initiative: Int, caught: Actor.Side?, inHarmfulLight: Boolean, dice: Dice): Int {
+private fun rolledInitiative(actor: Actor, initiative: Int, caught: Actor.Side?, hampered: Boolean, dice: Dice): Int {
     val advantage = actor.has(Condition.Invisible) || Passive.InitiativeAdvantage in actor.build?.passives.orEmpty()
-    val disadvantage = actor.isIncapacitated || actor.side == caught || inHarmfulLight
+    val disadvantage = actor.isIncapacitated || actor.side == caught || hampered
     return actor.rollD20Test(Edge.of(advantage, disadvantage), initiative, null, dice).total
 }
 

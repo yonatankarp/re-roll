@@ -124,12 +124,12 @@ class MonsterGrappleReadTest {
     }
 
     @Test
-    fun `a stat block's save that grapples on a failure, its escape DC written, is told as a save and refuses nothing`() {
+    fun `a stat block's save that grapples on a failure, its escape DC written, is told by its grapple and refuses nothing`() {
         // Given
         val constrict = "{ name: Constrict, activation: { cost: [action], targeting: { creatures: 1, range: 5, side: enemy }, " +
             "resolution: { kind: save, ability: str, dc: { base: 14 }, onFail: [{ kind: applyCondition, condition: grappled, " +
             "escapeDc: 14 }], onSuccess: [] } } }"
-        val expected = listOf(NotPlayedYet("actions.1.activation.resolution", "save"))
+        val expected = listOf(NotPlayedYet("actions.1.activation.resolution.onFail.0", "applyCondition"))
 
         // When
         val actual = aMonsterWith("actions: [$A_BITE_PLAIN, $constrict]").notPlayed

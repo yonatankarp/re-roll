@@ -198,7 +198,9 @@ classDiagram
     class `DndEffect.Contagion.Who` {
         <<enum>>
         Player
+        Companions
         Party
+        +reaches(id: ActorId) Boolean
     }
     class `DndEffect.Drink` {
         <<data>>
@@ -272,6 +274,17 @@ classDiagram
         <<data>>
         +gold: Coins
         +references: List#lt;ContentId#gt;
+    }
+    class `DndEffect.StoryCondition` {
+        <<data>>
+        +condition: Condition
+        +of: Monster.Id?
+        +plays: Boolean
+        +references: List#lt;ContentId#gt;
+        +repeats: ActiveEffect.RepeatedSave?
+        +rounds: Int?
+        +save: Disease.Save?
+        +who: DndEffect.Contagion.Who
     }
     class `DndEffect.Surprise` {
         <<data>>
@@ -504,6 +517,11 @@ classDiagram
     class `DndFrame.LeaveShop` {
         <<data object>>
     }
+    class `DndFrame.LetPass` {
+        <<data>>
+        +reactor: ActorId
+        +trigger: Trigger
+    }
     class `DndFrame.MasteryHit` {
         <<data>>
         +action: KnownAction.Id
@@ -521,6 +539,12 @@ classDiagram
         <<data>>
         +actor: ActorId
         +to: Square
+    }
+    class `DndFrame.React` {
+        <<data>>
+        +reaction: Reaction
+        +reactor: ActorId
+        +trigger: Trigger
     }
     class `DndFrame.ReadAt` {
         +actor: ActorId
@@ -1026,6 +1050,38 @@ classDiagram
         +slot: Spell.Level?
         +spell: Spell.Id
     }
+    class `Reaction` {
+        <<sealed interface>>
+        +key: String
+        +label: String
+    }
+    class `Reaction.Cast` {
+        <<data>>
+        +key: String
+        +label: String
+        +slot: Spell.Level
+        +spell: Spell.Id
+    }
+    class `ReactionOffer` {
+        <<data>>
+        +DECLINE: Option.Id$
+        +answered(answer: Option.Id) DndFrame
+        +offered: List#lt;Offering#lt;ReactionOffer.Answer#gt;#gt;
+        +options: List#lt;Option#gt;
+        +reactions: List#lt;Reaction#gt;
+        +reactor: ActorId
+        +trigger: Trigger
+    }
+    class `ReactionOffer.Answer` {
+        <<sealed interface>>
+    }
+    class `ReactionOffer.Answer.Decline` {
+        <<data object>>
+    }
+    class `ReactionOffer.Answer.Take` {
+        <<data>>
+        +reaction: Reaction
+    }
     class `Reckoning` {
         <<enum>>
         Likely
@@ -1296,6 +1352,19 @@ classDiagram
         <<data>>
         +foe: Actor
         +reach: Int
+    }
+    class `Trigger` {
+        <<sealed interface>>
+        +letPass: String
+        +source: ActorId?
+    }
+    class `Trigger.Hit` {
+        <<data>>
+        +armorClass: Int
+        +hit: DndFrame.ApplyHit
+        +letPass: String
+        +source: ActorId
+        +total: Int
     }
     class `TurnChoice` {
         <<sealed interface>>
@@ -1616,6 +1685,7 @@ classDiagram
     `DndEffect` <|.. `DndEffect.SceneDamage`
     `DndEffect` <|.. `DndEffect.ShortRest`
     `DndEffect` <|.. `DndEffect.SpendGold`
+    `DndEffect` <|.. `DndEffect.StoryCondition`
     `DndEffect` <|.. `DndEffect.Surprise`
     `DndEffect` <|.. `DndEffect.Treasure`
     `DndEffect` <|.. `DndEffect.VisitShop`
@@ -1659,9 +1729,11 @@ classDiagram
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
     `DndFrame` <|.. `DndFrame.Leap`
     `DndFrame` <|.. `DndFrame.LeaveShop`
+    `DndFrame` <|.. `DndFrame.LetPass`
     `DndFrame` <|.. `DndFrame.MasteryHit`
     `DndFrame` <|.. `DndFrame.MasteryMiss`
     `DndFrame` <|.. `DndFrame.Move`
+    `DndFrame` <|.. `DndFrame.React`
     `DndFrame` <|.. `DndFrame.ReadAt`
     `DndFrame` <|.. `DndFrame.Reroll`
     `DndFrame` <|.. `DndFrame.Sell`
@@ -1694,6 +1766,7 @@ classDiagram
     `DndResume` <|.. `MissedAttack`
     `DndResume` <|.. `MoveTo`
     `DndResume` <|.. `PickTargets`
+    `DndResume` <|.. `ReactionOffer`
     `DndResume` <|.. `ShopChoice`
     `DndResume` <|.. `ShortRestChoice`
     `DndResume` <|.. `TurnOf`
@@ -1735,6 +1808,9 @@ classDiagram
     `Picking` <|.. `Picking.OfFeature`
     `Picking` <|.. `Picking.OfScroll`
     `Picking` <|.. `Picking.OfSpell`
+    `ReactionOffer.Answer` <|.. `ReactionOffer.Answer.Decline`
+    `ReactionOffer.Answer` <|.. `ReactionOffer.Answer.Take`
+    `Reaction` <|.. `Reaction.Cast`
     `Resume` <|.. `DndResume` : Resume#lt;DndFrame#gt;
     `Rulebook.Finding` <|.. `Rulebook.Finding.NoPregen`
     `Rulebook.Finding` <|.. `Rulebook.Finding.PregenTwice`
@@ -1764,6 +1840,7 @@ classDiagram
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`
     `SystemPredicate` <|.. `DndPredicate`
+    `Trigger` <|.. `Trigger.Hit`
     `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.Area`
     `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.At`
     `TurnChoice.Cast.Aim` <|.. `TurnChoice.Cast.Aim.Choose`
@@ -1824,6 +1901,7 @@ classDiagram
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Hits` : hits
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Save` : save
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Whom` : whom
+    `DndEffect.StoryCondition` --> `DndEffect.Contagion.Who` : who
     `DndFrame.Attune` --> `DndFrame.ChoosingGear` : step
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
     `DndFrame.ChangeSheet` --> `SheetChange` : change
@@ -1831,6 +1909,9 @@ classDiagram
     `DndFrame.Dart` *-- `DndFrame.Dart.Aimed` : aimed
     `DndFrame.Equip` --> `DndFrame.ChoosingGear` : step
     `DndFrame.FinishMove` --> `Walk.Dragged` : dragged
+    `DndFrame.LetPass` --> `Trigger` : trigger
+    `DndFrame.React` --> `Reaction` : reaction
+    `DndFrame.React` --> `Trigger` : trigger
     `DndFrame.Sell` --> `DndFrame.ShopStep` : step
     `DndFrame.Stow` --> `DndFrame.ChoosingGear` : step
     `DndFrame.TakeAction` --> `TurnChoice` : choice
@@ -1858,6 +1939,11 @@ classDiagram
     `PickTargets` *-- `PickTargets.Offered` : choices, offered
     `PickTargets` --> `Offering` : offered
     `PickTargets` --> `Picking` : picking
+    `ReactionOffer.Answer.Take` --> `Reaction` : reaction
+    `ReactionOffer` *-- `ReactionOffer.Answer` : offered
+    `ReactionOffer` --> `Offering` : offered
+    `ReactionOffer` --> `Reaction` : reactions
+    `ReactionOffer` --> `Trigger` : trigger
     `RestStanding` *-- `RestStanding.Left` : hitDice, hp, spellSlots
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
@@ -1873,6 +1959,7 @@ classDiagram
     `ShopChoice` --> `Offering` : offered
     `ShortRestChoice` *-- `ShortRestChoice.Next` : offered
     `ShortRestChoice` --> `Offering` : offered
+    `Trigger.Hit` --> `DndFrame.ApplyHit` : hit
     `TurnChoice.Cast.Aim.At` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.Cast` *-- `TurnChoice.Cast.Aim` : aim
     `TurnChoice.Dash` --> `TurnChoice.Spending` : spending

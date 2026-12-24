@@ -78,7 +78,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             speeds = speeds,
             size = size,
         )
-        MonsterEntry(id, replaces, name, monster)
+        MonsterEntry(id, replaces, name, monster, printed.withIndex().filter { it.value.unmarked }.map { it.index }.toSet())
     } else {
         null
     }

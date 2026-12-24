@@ -1203,6 +1203,12 @@
                             "xp": 450,
                             "ambient": [
                                 "test:environmental-effect/extreme-cold"
+                            ],
+                            "pending": [
+                                {
+                                    "actor": "ally",
+                                    "condition": "Poisoned"
+                                }
                             ]
                         }
                     }
@@ -3507,6 +3513,57 @@
                         "withoutModifier": false,
                         "kept": 14,
                         "added": 3
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:react",
+                        "reactor": "player",
+                        "reaction": {
+                            "is": "cast",
+                            "spell": "srd52:spell/shield",
+                            "slot": 2
+                        },
+                        "trigger": {
+                            "is": "hit",
+                            "hit": {
+                                "attacker": "rearguard:goblin-warrior-1",
+                                "action": {
+                                    "is": "printed",
+                                    "index": 0
+                                },
+                                "target": "player",
+                                "critical": false,
+                                "edge": "Disadvantage",
+                                "withoutModifier": false
+                            },
+                            "total": 14,
+                            "armorClass": 12
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:letPass",
+                        "reactor": "ally",
+                        "trigger": {
+                            "is": "hit",
+                            "hit": {
+                                "attacker": "rearguard:goblin-warrior-1",
+                                "action": {
+                                    "is": "printed",
+                                    "index": 0
+                                },
+                                "target": "player",
+                                "critical": false,
+                                "edge": "Disadvantage",
+                                "withoutModifier": false
+                            },
+                            "total": 14,
+                            "armorClass": 12
+                        }
                     }
                 },
                 {
@@ -7000,6 +7057,50 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-51",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:reactionOffer",
+                                "reactor": "player",
+                                "trigger": {
+                                    "is": "hit",
+                                    "hit": {
+                                        "attacker": "rearguard:goblin-warrior-1",
+                                        "action": {
+                                            "is": "printed",
+                                            "index": 0
+                                        },
+                                        "target": "player",
+                                        "critical": false,
+                                        "edge": "Disadvantage",
+                                        "withoutModifier": false
+                                    },
+                                    "total": 14,
+                                    "armorClass": 12
+                                },
+                                "reactions": [
+                                    {
+                                        "is": "cast",
+                                        "spell": "srd52:spell/shield",
+                                        "slot": 2
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -7260,6 +7361,29 @@
                                 "save": {
                                     "ability": "Constitution",
                                     "dc": 10
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:storyCondition",
+                                "condition": "Frightened",
+                                "of": "srd52:monster/goblin-warrior",
+                                "who": "Party",
+                                "save": {
+                                    "ability": "Wisdom",
+                                    "dc": 15
+                                },
+                                "rounds": 10,
+                                "repeats": {
+                                    "ability": "Wisdom",
+                                    "dc": 15
                                 }
                             }
                         ]
@@ -8240,6 +8364,19 @@
                     "hitDiceSpent": 0,
                     "keepHp": true,
                     "keepExhaustion": true
+                },
+                {
+                    "kind": "dnd5.5e:conditionPending",
+                    "actor": "ally",
+                    "pending": {
+                        "condition": "Frightened",
+                        "of": "srd52:monster/goblin-warrior",
+                        "rounds": 10,
+                        "repeats": {
+                            "ability": "Wisdom",
+                            "dc": 13
+                        }
+                    }
                 },
                 {
                     "kind": "dnd5.5e:ordealChanged",

@@ -33,7 +33,10 @@ class Invocation(val feature: Feature, val prerequisite: Prerequisite, val tells
     class Prerequisite(val level: Level?, features: Set<Feature.Id>, val cantrip: Cantrip?) {
         val features: Set<Feature.Id> = features.toSet()
 
-        /** Whether a character at [classLevel] of the class, with [had] features and knowing [known] spells, meets it. */
+        /**
+         * Whether a character at [classLevel] of the class, with [had] features and knowing [known] spells of the class,
+         * those learned at its levels, meets it.
+         */
         fun metBy(classLevel: Level, had: Set<Feature.Id>, known: List<ListedSpell>): Boolean =
             (level == null || level.value <= classLevel.value) && had.containsAll(features) &&
                 (cantrip == null || known.any { it.level.isCantrip && cantrip.isMetBy(it) })

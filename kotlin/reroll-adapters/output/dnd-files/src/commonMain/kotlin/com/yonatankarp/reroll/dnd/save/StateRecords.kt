@@ -17,8 +17,9 @@ import com.yonatankarp.reroll.save.record.Stored
 /**
  * The D&D state as a save holds it: its actors, written by [actors], the party's gold, the difficulty, the fight going
  * on, what each merchant has sold, the hours since the last Long Rest, the side caught unaware, the squares seen of
- * each picture, the player's Experience Points, the environmental effects the party is in, and what each encounter's
- * monsters were as the party ran from its fight, each of the last two written only when there are any. A fight whose order is not everyone in it once, or that holds
+ * each picture, the player's Experience Points, the environmental effects the party is in, what each encounter's
+ * monsters were as the party ran from its fight and the conditions the story left it for its next fight, each of the
+ * last three written only when there are any. A fight whose order is not everyone in it once, or that holds
  * an enemy that is no monster or someone who is neither a character nor a monster, is refused.
  */
 internal class StateRecords(private val actors: ActorRecords) {
@@ -38,6 +39,9 @@ internal class StateRecords(private val actors: ActorRecords) {
         "xp" to state.xp.value.stored,
         "ambient" to state.ambient.takeIf { it.isNotEmpty() }?.let(::texts),
         "retreats" to state.retreats.takeIf { it.isNotEmpty() }?.let(::retreats),
+        "pending" to state.pending.takeIf { it.isNotEmpty() }?.let { pending ->
+            objects(pending) { fieldsOf("actor" to it.actor.value.stored, *it.written()) }
+        },
     )
 
     fun read(fields: Fields): DndState = DndState(
@@ -51,6 +55,7 @@ internal class StateRecords(private val actors: ActorRecords) {
         fields.list("revealed", Item.record { it.value("picture", ::pictureId) to it.squares("cells").toSet() }).toMap(),
         Xp.of(fields.whole("xp")),
         fields.listOrNull("ambient", Item.value(ContentId::parse)).orEmpty(),
+        fields.listOrNull("pending", Item.record { it.pendingCondition(it.value("actor", ::storedActorId), actors::monster) }).orEmpty(),
         fields.retreats("retreats"),
     ).also {
         require(it.ordersEveryoneInItsFight) { "A fight's order is not everyone in it once" }

@@ -17,7 +17,7 @@ tasks.register<JavaExec>("storePack") {
     workingDir = rootDir.parentFile
 }
 
-// ./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=af_heart|bm_george|bf_emma]"
+// ./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=af_heart|bm_george|bf_emma] [--root=<folder>] [--out=<folder>]"
 tasks.register<JavaExec>("narrate") {
     description = "Reads an adventure's scenes aloud into its narration folder. Needs ffmpeg and espeak-ng."
     group = "application"

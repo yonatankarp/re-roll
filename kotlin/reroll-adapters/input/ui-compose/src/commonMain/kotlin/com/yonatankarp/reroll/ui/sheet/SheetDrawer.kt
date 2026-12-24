@@ -26,8 +26,8 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * [onShow], the arrows turning from one to the next; then the sheet of [shown], or the player's when none is or it is no longer in the party: its title, the line
  * under it, its words, such as its conditions, and each of its sections that has rows, on a desktop two lists or marks
  * running one after the other side by side, in two columns, as the cartouches and shields keep the folio's width. A row's answer is given by
- * [onAnswer]. The tab shown takes the keyboard as the drawer opens, so a screen reader starts there, or with no tabs the
- * drawer's Close.
+ * [onAnswer]. Under the sheet's words, what it offers of paper, where the game puts sheets on paper ([paper]). The tab
+ * shown takes the keyboard as the drawer opens, so a screen reader starts there, or with no tabs the drawer's Close.
  */
 @Composable
 fun SheetDrawer(
@@ -37,6 +37,7 @@ fun SheetDrawer(
     onShow: (ActorId) -> Unit,
     onAnswer: (Sheet.Answer) -> Unit,
     onClose: () -> Unit,
+    paper: @Composable (Sheet) -> Unit = {},
 ) {
     val sheet = party.firstOrNull { it.actor == shown } ?: party.firstOrNull() ?: return
     val turnedTo = remember { FocusRequester() }
@@ -53,6 +54,7 @@ fun SheetDrawer(
             sheet.subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic) }
             if (sheet.tags.isNotEmpty()) Text(sheet.tags.joinToString(" · "), style = MaterialTheme.typography.bodyLarge)
         }
+        paper(sheet)
         val sections = sheet.sections.filter { it.rows.isNotEmpty() }
         if (width == WidthClass.Desktop) {
             sideBySide(sections).forEach { beside ->

@@ -34,6 +34,11 @@ classDiagram
         +installers: Map#lt;Platform, Installer#gt;
         +version: Version
     }
+    class `OfficialSheet` {
+        <<interface>>
+        +fill(sheet: Sheet)* Unit
+        +found()* Boolean
+    }
     class `Opened` {
         <<sealed interface>>
     }
@@ -59,6 +64,10 @@ classDiagram
         +picture(scene: Scene.Id) PicturePath?
         +reading(text: String) SoundPath?
         +title(scene: Scene.Id) String
+    }
+    class `Printer` {
+        <<interface>>
+        +print(sheet: Sheet, place: String)* Unit
     }
     class `ReleaseSource` {
         <<interface>>
@@ -137,6 +146,22 @@ classDiagram
     class `SoundSource` {
         <<interface>>
         +read(path: SoundPath)* Sound
+    }
+    class `StoreList` {
+        <<interface>>
+        +keep(repos: List#lt;StoreRepo#gt;)* Unit
+        +repos()* List#lt;StoreRepo#gt;
+    }
+    class `StoreShelves` {
+        <<interface>>
+        +offer(repo: StoreRepo, token: String?)* StoreOffer
+    }
+    class `StoreTokens` {
+        <<interface>>
+        +forget(repo: StoreRepo)* Unit
+        +keep(repo: StoreRepo, token: String)* TokenKept
+        +kept(repo: StoreRepo)* TokenKept
+        +token(repo: StoreRepo)* String?
     }
     class `SystemView`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, V : SystemEvent~ {
         <<interface>>
