@@ -1,0 +1,233 @@
+{
+  "mentions": {
+    "capitalized names": [
+      "hb:spell/gloom-lance",
+      "hb:item/ring-of-quiet"
+    ],
+    "lower-case names in the old edition": [
+      "old:spell/gloom-lance",
+      "old:item/ring-of-quiet"
+    ],
+    "the word after a name picks its kind": [
+      "hb:spell/hush"
+    ],
+    "a name of two kinds": [
+      "hb:spell/hush",
+      "hb:item/hush"
+    ],
+    "a term's name names no spell": [],
+    "a term's name before a kind word": [
+      "hb:spell/hush"
+    ],
+    "a glossary entity's name": [
+      "hb:rule-term/muffle"
+    ],
+    "a glossary entity's name before spell": [
+      "hb:spell/muffle"
+    ],
+    "a glossary name of another edition": [
+      "old:spell/muffle"
+    ],
+    "a sentence's first word": [],
+    "a first clause that is empty": [
+      "hb:spell/hush",
+      "hb:item/hush"
+    ],
+    "a Bastion order and a one-word lower-case name": [],
+    "a possessive ends a name": [
+      "hb:class/warden",
+      "hb:feature/warden-spellwork"
+    ],
+    "a possessive inside a run": [
+      "hb:class/warden"
+    ],
+    "a spell after a cue": [
+      "hb:spell/stillness"
+    ],
+    "a spell with no cue": [],
+    "a short word after a cue": [],
+    "a family is no term": [
+      "hb:monster/husher"
+    ],
+    "a lower-case condition": [
+      "hb:condition/muffled"
+    ],
+    "a lower-case condition with no glossary": [],
+    "a lower-case term in either number": [
+      "hb:rule-term/quiet-steps"
+    ],
+    "a term before a kind word naming nothing": [
+      "hb:rule-term/quiet-steps"
+    ],
+    "lower-case lore that is no term": [],
+    "a lower-case term word not listed": [],
+    "a lower-case term word listed": [
+      "hb:rule-term/hushing"
+    ],
+    "the thing itself over its variants": [
+      "hb:item/scroll"
+    ],
+    "variants where the thing itself is missing": [
+      "hb:item/lantern-of-dusk"
+    ],
+    "a weapon property before weapon": [
+      "hb:weapon-property/keen"
+    ],
+    "a spell before weapon": [],
+    "a name with joiners inside": [
+      "hb:class/warden",
+      "hb:item/staff-of-the-dusk"
+    ],
+    "a capitalized run ending in a joiner": [],
+    "lower-case words starting with a joiner": [
+      "hb:item/staff-of-the-dusk"
+    ],
+    "a lower-case term with a joiner edge": [
+      "hb:rule-term/silent-ally"
+    ],
+    "a lower-case term by every lore kind": [
+      "hb:rule-term/quiet-steps"
+    ],
+    "a feat and a background": [
+      "hb:background/lamplighter",
+      "hb:feat/quiet-mind"
+    ],
+    "a table and a ruling are no subjects": [
+      "hb:spell/hush",
+      "hb:item/hush"
+    ],
+    "a capitalized word before a capitalized word": [
+      "hb:rule-term/muffle"
+    ],
+    "a digit starts a name": [
+      "hb:spell/hush",
+      "hb:item/hush"
+    ],
+    "a long run": [
+      "hb:spell/gloom-lance",
+      "hb:item/ring-of-quiet",
+      "hb:spell/hush",
+      "hb:item/hush"
+    ],
+    "a plural capitalized name": [
+      "hb:class/warden"
+    ],
+    "a spell named by a cue in capitals": [
+      "hb:spell/stillness"
+    ],
+    "a no-break space between words": [
+      "hb:spell/hush"
+    ],
+    "an empty question": [],
+    "an item before weapon": [
+      "hb:item/hush"
+    ],
+    "a spell after for": [
+      "hb:spell/stillness"
+    ],
+    "a six-word name": [
+      "hb:item/lamp-of-the-last-quiet-dusk"
+    ],
+    "lower-case words ending in a joiner": [],
+    "lower-case words in the plural": [],
+    "a capitalized name of other lore": [
+      "hb:variant-rule/loud-rooms"
+    ],
+    "a listed lower-case word of no term": [],
+    "a plus starts a name": [
+      "hb:item/1-ring"
+    ],
+    "other lore with of in its name": [
+      "hb:variant-rule/tides-of-dusk"
+    ],
+    "a possessive before a capitalized word": [],
+    "a property outside the glossary's kinds before weapon": [],
+    "a name before trait": [
+      "hb:species/duskborn"
+    ],
+    "a spell after a cue with lower-case kinds": [
+      "hb:spell/stillness"
+    ],
+    "a term's name with an empty set of kinds": [
+      "hb:spell/muffle",
+      "hb:rule-term/muffle"
+    ]
+  },
+  "subjects": {
+    "a question's section and its names": [
+      "hb:class/warden",
+      "hb:spell/hush",
+      "hb:item/hush"
+    ],
+    "an erratum's entry": [
+      "hb:item/ring-of-quiet"
+    ],
+    "an erratum of a book the library lacks": [],
+    "an erratum whose name is a term": [],
+    "a term's erratum": [
+      "hb:rule-term/muffle"
+    ],
+    "a labelled term's erratum": [
+      "hb:condition/muffled"
+    ],
+    "a labelled term's erratum with the glossary's kinds": [
+      "hb:condition/muffled"
+    ],
+    "other lore's erratum": [
+      "hb:variant-rule/loud-rooms"
+    ],
+    "other lore's erratum outside the glossary's kinds": [
+      "hb:variant-rule/loud-rooms"
+    ],
+    "an erratum naming only a feature's last word": [],
+    "an erratum naming a ruling": [],
+    "an erratum naming another book's entry": [],
+    "a plural term's erratum": [
+      "hb:rule-term/quiet-steps"
+    ],
+    "a question in a feat's section": [
+      "hb:feat/quiet-mind",
+      "hb:item/ring-of-quiet"
+    ],
+    "a question below a question in a feat's section": [
+      "hb:feat/quiet-mind",
+      "hb:condition/muffled"
+    ],
+    "a question beside a question": [
+      "hb:class/warden"
+    ],
+    "a question in no linked section": [
+      "hb:item/scroll"
+    ],
+    "no ruling there": [],
+    "past the last heading": [],
+    "other lore's erratum by another name": [],
+    "an erratum of a spell and other lore of one name": [
+      "hb:spell/dimming"
+    ],
+    "a question in a class's section": [
+      "hb:class/warden",
+      "hb:item/scroll",
+      "hb:spell/hush",
+      "hb:item/hush"
+    ],
+    "a question in a class's section naming the class": [
+      "hb:class/warden"
+    ]
+  },
+  "index": {
+    "a ruling beside the section of what it rules on": {
+      "sa": "{\n  \"rulings\": {\n    \"hb/0007-ring.md\": [\n      {\n        \"book\": \"sa\",\n        \"file\": \"0001-x.md\",\n        \"heading\": \"Ring of Quiet (p. 9)\"\n      }\n    ]\n  }\n}\n"
+    },
+    "a section linked to a copy, with no copies given": {
+      "sa": "{\n  \"rulings\": {}\n}\n"
+    },
+    "a section linked to a copy": {
+      "sa": "{\n  \"rulings\": {\n    \"free/0003-ring.md\": [\n      {\n        \"book\": \"sa\",\n        \"file\": \"0001-x.md\",\n        \"heading\": \"Ring of Quiet (p. 9)\"\n      }\n    ]\n  }\n}\n"
+    },
+    "rulings in reading order and sections in order": {
+      "sa": "{\n  \"rulings\": {\n    \"hb-two/0001-muffle.md\": [\n      {\n        \"book\": \"sa\",\n        \"file\": \"0001-x.md\",\n        \"heading\": \"Ring of Quiet (p. 9)\"\n      },\n      {\n        \"book\": \"sa\",\n        \"file\": \"0001-x.md\",\n        \"heading\": \"Muffle (p. 4)\"\n      }\n    ],\n    \"hb/0007-ring.md\": [\n      {\n        \"book\": \"sa\",\n        \"file\": \"0001-x.md\",\n        \"heading\": \"Ring of Quiet (p. 9)\"\n      },\n      {\n        \"book\": \"sa\",\n        \"file\": \"0001-x.md\",\n        \"heading\": \"Muffle (p. 4)\"\n      }\n    ],\n    \"hb/0010.ring.md\": [\n      {\n        \"book\": \"sa\",\n        \"file\": \"0001-x.md\",\n        \"heading\": \"Ring of Quiet (p. 9)\"\n      },\n      {\n        \"book\": \"sa\",\n        \"file\": \"0001-x.md\",\n        \"heading\": \"Muffle (p. 4)\"\n      }\n    ],\n    \"hb/0012-muffle.md\": [\n      {\n        \"book\": \"sa\",\n        \"file\": \"0001-x.md\",\n        \"heading\": \"Ring of Quiet (p. 9)\"\n      },\n      {\n        \"book\": \"sa\",\n        \"file\": \"0001-x.md\",\n        \"heading\": \"Muffle (p. 4)\"\n      }\n    ]\n  }\n}\n",
+      "er": "{\n  \"rulings\": {\n    \"hb-two/0001-muffle.md\": [\n      {\n        \"book\": \"er\",\n        \"file\": \"0002-y.md\",\n        \"heading\": \"Hush (p. 2)\"\n      }\n    ],\n    \"hb/0012-muffle.md\": [\n      {\n        \"book\": \"er\",\n        \"file\": \"0002-y.md\",\n        \"heading\": \"Hush (p. 2)\"\n      }\n    ]\n  }\n}\n"
+    }
+  }
+}

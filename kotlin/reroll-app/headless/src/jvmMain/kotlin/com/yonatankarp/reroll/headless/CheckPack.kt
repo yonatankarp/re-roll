@@ -62,8 +62,6 @@ private fun countsOf(found: List<PackFinding.NotPlayedYet>): String =
     found.groupingBy { kindOf(it) }.eachCount().entries.sortedByDescending { it.value }.joinToString(", ") { "${it.value} ${it.key}" }
 
 private fun kindOf(finding: PackFinding.NotPlayedYet): String = when (finding) {
-    is PackFinding.WorldPlugin -> "world plugins"
     is PackFinding.UnplayedFolder -> "content folders of kinds not played"
-    is PackFinding.NeedsWorld -> "requirements of a world plugin"
     is PackFinding.Piece -> "pieces of content"
 }

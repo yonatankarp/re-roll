@@ -244,6 +244,12 @@ classDiagram
     class `RequiredRules.Refused` {
         +issues: List#lt;Issue#gt;
     }
+    class `RollRow` {
+        <<data>>
+        +cells: List#lt;String#gt;
+        +max: Double
+        +min: Double
+    }
     class `RulesSpells` {
         +doesSomething(resolution: Value.Mapping) Boolean
         +kept: List#lt;String#gt;
@@ -315,6 +321,19 @@ classDiagram
         +label: String
         +text: String
     }
+    class `TableParse` {
+        <<sealed interface>>
+    }
+    class `TableParse.Problem` {
+        <<data>>
+        +problem: String
+    }
+    class `TableParse.Rolled` {
+        <<data>>
+        +columns: List#lt;String#gt;
+        +die: String
+        +rows: List#lt;RollRow#gt;
+    }
     `AbilityIncrease` <|.. `AbilityIncrease.Raises`
     `AbilityIncrease` <|.. `AbilityIncrease.Unread`
     `ImportCommandLine.Encodings` <|.. `ImportCommandLine.Encodings.Read`
@@ -327,6 +346,8 @@ classDiagram
     `RequiredRules` <|.. `RequiredRules.Read`
     `RequiredRules` <|.. `RequiredRules.Refused`
     `SpellRules` <|.. `RulesSpells`
+    `TableParse` <|.. `TableParse.Problem`
+    `TableParse` <|.. `TableParse.Rolled`
     `BookSubclass` --> `BookFeature` : features
     `BookSubclass` --> `CastingLevel` : castingTable
     `ClassChapter` --> `BookFeature` : features, subclassFeatures
@@ -337,4 +358,5 @@ classDiagram
     `Readers` --> `ActionReader` : attack, save
     `SpellBook` --> `SpellRules` : rules
     `SpellSource` --> `SpellFacts` : facts
+    `TableParse.Rolled` --> `RollRow` : rows
 ```

@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
-import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -121,10 +120,10 @@ class MageArmorCastTest {
     }
 
     @Test
-    fun `the ward ends with the fight`() {
+    fun `the ward lasts past the end of the fight`() {
         // Given
         val fight = theWizardBesideTheGoblin(aWizard(1).copy(effects = listOf(mageArmorFrom())))
-        val expected = emptyList<ActiveEffect>()
+        val expected = listOf(mageArmorFrom())
 
         // When
         val actual = ARENA_RULES.applyEvent(fight, DndEvent.CombatEnded).actors.getValue(PLAYER).effects

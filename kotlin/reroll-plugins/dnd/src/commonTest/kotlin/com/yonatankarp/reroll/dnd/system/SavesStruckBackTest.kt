@@ -147,9 +147,9 @@ class SavesStruckBackTest {
         // Given
         val fight = theRivalBehindAGoblin()
         val expected = listOf(
-            savingAgainstThunder(RIVAL, 1, 3), thundered(RIVAL, 9), pushed(RIVAL, Square(5, 1)), THE_RIVALS_REACTION,
+            savingAgainstThunder(RIVAL, 1, 3), thundered(RIVAL, 9), pushed(RIVAL, Square(5, 1), path = through("5,3 5,2 5,1")), THE_RIVALS_REACTION,
             savingAgainstFire(PLAYER, 1, 5), fired(PLAYER, 6), savingAgainstThunder(GOBLIN, 1), thundered(GOBLIN, 9),
-            pushed(GOBLIN, Square(5, 2)),
+            pushed(GOBLIN, Square(5, 2), path = through("5,4 5,3 5,2")),
         )
 
         // When
