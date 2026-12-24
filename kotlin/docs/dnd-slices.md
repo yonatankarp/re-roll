@@ -11549,6 +11549,73 @@ view, save-record, importer, books or TypeScript change.
   curable; a tied recurring damage (the rug's turn-start damage, the shambling mound's); the view's small print of an
   attack with no damage; the books' 175 `immuneWith` ties (books session).
 
+**#361 slice 3: cures end tied effects, and `ActiveEffect.endsWith` (2026-12-24).** From #361 (queue #238), the design
+comment (issuecomment-7985057684, sections 3, 4 and 6) and what issuecomment-8005195083 left open. Plugin
+`state/ActiveEffect.kt` (`endsWith`), `spellcasting/Spell.kt` (`Afflicts.endsWith`), `system/Casting.kt` (`afflicted`,
+`curedOf`), `system/ConditionImmunity.kt` (`givenOf`); dnd-files `yaml/AfflictionFile.kt`, `save/ActiveEffectRecords.kt`,
+a comment in `yaml/MonsterActionFile.kt`; srd52 comments only (`spells/core.yaml`, `monsters/srd.yaml`). No engine,
+kernel, content-yaml, view, importer, books or TypeScript change. `ConditionFile` needed no change: a condition's entry
+holds no tie.
+- The rule (SRD 5.2.1 `07-spells.txt` 5059, Lesser Restoration ends one condition; "while Poisoned in this way",
+  `11-monsters-and-animals.txt` 2936 and `09-gameplay-toolbox.txt` 743, 753, 783): a condition, or a modifier, that lasts
+  only while its creature has another condition from the same application ends when that one does. Q2 (the design's
+  recommendation, the common reading): a cure that may end either the tied condition or its root ends the root, so both
+  go; it never ends a paralysis alone while the poison that holds it stays.
+- `ActiveEffect.endsWith: Condition?` (null by default; an effect never ends with the condition it gives). A spell's
+  failed save gives it from `Afflicts.endsWith`, a map read from `endsWith: <condition>` apart from `immuneWith` (which
+  stays the pure gate); both keep a condition off a creature immune to the other (`givenOf`). `Afflicts` requires each
+  tie's root among the save's own conditions and not the tied one itself; the reader tells the failure (`onFail`) where
+  the data ties a condition to one the save doesn't give, or to itself, where before such a tie played as a gate.
+- `curedOf`: the worst condition the cure may end, as before; where an effect giving it ends with a condition the cure
+  also lists and the creature has, it ends that root instead. Beside `ConditionRemoved(root)` it tells
+  `EffectRanOut(target, e)` for each effect `e` that ends with the condition removed and shares a source and caster with
+  an effect giving it, condition or modifier alike; the fold stays a pure apply and `EffectRanOut` is silent. An effect
+  tied to the same condition from a source that gave none stays, and a tied condition whose root the cure can't end
+  (a Blinded while Charmed under Lesser Restoration) ends alone, as printed.
+- Grapple ties (slice 2) are not given `endsWith`: no path ends Grappled by `ConditionRemoved` (escape, release and the
+  rest end it by source), so the field would have no reader there yet. Owed with the first cure or command that ends
+  Grappled by condition.
+- Save shape (design section 4, coordinator approval): `ActiveEffectRecords` writes `"endsWith": "<Condition>"` only
+  where set and reads it with `valueOrNull`. The first golden stays byte-identical; `every-dnd-kind.json` gains one
+  effect, a venom's Paralyzed on the cleric ending with Poisoned (`EveryState`'s `EVERY_EFFECT_ADDED_SINCE`), 12 lines
+  added and none changed.
+- srd52 rows: none starts to play. The curable ties srd52 prints wait on other shapes, each told and now commented:
+  - chuul (Paralyzed while Poisoned), ancient-green-dragon and incubus (Incapacitated while Charmed): save actions
+    giving conditions, #277; their `endsWith` keys already read as ties when it plays them.
+  - hypnotic-pattern: `shortcut:` a Charmed ended only by damage or a shake with no save again, and the Speed 0
+    modifier beside it, are no shape the rules play (#307, #318).
+  - modify-memory: `shortcut:` its Charmed's `endsOnSpell`.
+  - phase-spider: its Bite's Poisoned and Paralyzed at 0 Hit Points (the existing `shortcut:`, now naming the key to
+    write when a field gives a condition on that drop); homunculus and pseudodragon: fail-by-margin (existing
+    `shortcut:`); the gameplay toolbox's poisons are not imported.
+  - The tied modifiers (noHealing, actionLimit, lingeringDamage, controlled and the rest beside Poisoned or Charmed) are
+    told as modifiers in a failed save (#318); `curedOf` already ends a tied modifier once one plays.
+- Tests: `TiedCureTest` (11: the poison's cure ends the sleep tied to it, and leaves the ally neither; of a paralysis
+  tied to the poison it ends the poison, so both go; a paralysis of its own is ended and the poison keeps its sleep; a
+  blindness of its own ends alone; a blindness tied to a charm the spell can't end ends alone; a sleep tied to another
+  venom's poison stays; an untied sleep beside the tied one stays; a poison from two venoms ends each venom's sleep; a
+  tied noHealing ends with the poison; a paralysis whose poison is gone is ended itself), `TiedAfflictionTest` (2: the failed save gives the sleep with its tie; immune to
+  Poisoned, neither), `TiedAfflictsTest` (5: a tie to a condition the save gives; to one it doesn't, from one it doesn't,
+  to itself refused; equality reads the tie), `TiedEffectTest` (2), `SpellAfflictionReadTest` (the `endsWith` row now
+  reads a tie, not a gate; +2 told rows: a tie to a condition the save doesn't give, a tie to itself), and the save
+  samples (`EveryKindSavedTest`, `DndSavedAsJsonTest`).
+- Mutation (`<scratchpad>/s361-3/mut/mutants.py`, `run.py`, `mutants.log`; failing classes read from fresh result
+  files of the slice's classes and `LesserRestorationTest`, `ImmuneWithTest`, `EveryKindSavedTest`,
+  `DndSavedAsJsonTest`): 21 planted, 21 killed, the control (a comment changed) passing. Killing classes: `TiedCureTest`
+  (the root never picked, picked though not curable, not had or from another condition's effect; ties of any source or
+  any condition ending; tied effects kept; the worst removed in place of the root), `TiedAfflictionTest` (no tie given;
+  immunity ignoring the tie), `SpellAfflictionReadTest` (any tie, a tie to itself, ties dropped, ties read as gates),
+  `EveryKindSavedTest` and `DndSavedAsJsonTest` (the field not written, not read), `TiedAfflictsTest` and
+  `TiedEffectTest` (each invariant, equality). M04 (the root taken though the creature has it no more) first survived;
+  the last `TiedCureTest` row kills it.
+- Checks (cloud session, no Android SDK, so `check` ran with `-x :reroll-adapters:input:ui-compose:compileAndroidMain`;
+  CI runs it whole): `check --continue` exit 0, 1834 fresh result files, 13249 tests, 0 failed, 7 skipped.
+  `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged: no seed moves (no shipped run casts a cure at a tied
+  condition). No `books/` here, so the books checkPack and test:books are the integrator's.
+- Owed: a grapple's tied conditions carry `endsWith: grappled` once something ends Grappled by condition; #277 plays the
+  chuul's, the dragon's and the incubus's ties through `Afflicts.endsWith`'s reader; #318 the tied modifiers; the books'
+  ties whose root a save doesn't give are told now (counted by the integrator's checkPack).
+
 ## 4. Dependency graph
 
 ```
