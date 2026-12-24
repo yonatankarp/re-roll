@@ -17,16 +17,23 @@ classDiagram
     }
     class `Grounds` {
         <<object>>
-        +of(fight: Combat, state: DndState, spots: List#lt;Combat.Board.Spot#gt;) Combat.Board
+        +of(fight: Combat, state: DndState, map: Combat.Board.BattleMap?, risky: Set#lt;Square#gt;, spots: List#lt;Combat.Board.Spot#gt;, seen: Set#lt;Square#gt;) Combat.Board
     }
     class `Spots` {
         <<object>>
         +chosen(resume: DndResume, fighter: ActorId) Int
-        +of(resume: DndResume, listed: Function1#lt;Option.Id, String#gt;) List#lt;Combat.Board.Spot#gt;
+        +of(resume: DndResume, state: DndState, walking: Walking, reads: FightReads, listed: Function1#lt;Option.Id, String#gt;) List#lt;Combat.Board.Spot#gt;
         +picking(resume: DndResume) Combat.Picking?
     }
     class `TurnHead` {
         <<object>>
-        +of(resume: DndResume, state: DndState) Combat.Turn?
+        +of(resume: DndResume, state: DndState, walking: Walking) Combat.Turn?
     }
+    class `Walking` {
+        +left(state: DndState, mover: Actor) Int
+        +of(state: DndState, mover: Actor) List#lt;Offering#lt;Walk#gt;#gt;
+        +risky(state: DndState, mover: Actor, walk: Walk) Boolean
+        +whole(state: DndState, mover: Actor) Int
+    }
+    `Fights` --> `Walking` : walking
 ```

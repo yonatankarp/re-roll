@@ -14,11 +14,12 @@ Recorded on Linux by `StorePicturesTest`, over three made-up stores: `oldroad-pr
 | [u-store-empty-desktop](u-store-empty-desktop.webp) | No stores yet: the form to add one opens | none |
 | [u-store-add-desktop](u-store-add-desktop.webp), [phone](u-store-add-phone.webp) | Adding a store, its repository refused under the field | `u-store-add` |
 | [u-store-errors-desktop](u-store-errors-desktop.webp), [phone](u-store-errors-phone.webp) | A store whose token GitHub refused, with a field for a new one | `u-store-errors` |
+| [u-store-installing-desktop](u-store-installing-desktop.webp), [phone](u-store-installing-phone.webp) | A package going in: its row says Installing and nothing else is pressable | `u-store` |
+| [u-store-installed-desktop](u-store-installed-desktop.webp) | A package installed, told under the page, its row now Installed | `u-store` |
 | [u-store-remove-desktop](u-store-remove-desktop.webp), [phone](u-store-remove-phone.webp) | Removing a store asks first in a letter (C2a) | `u-store-remove` |
 
 Where they differ from the mocks, on purpose:
 
-- **No Install, Update or Installed on a package.** Telling which packages are installed needs the plugin ids the game has, a change to `ContentSource`, an engine port, which needs the owner's approval first. Each package shows its kinds and size only.
 - **No Book library button** beside Store on the shelf: that belongs to the library's lane.
 - **Sizes to a tenth below 10 MB** ("1.2 MB"), whole from there.
 - **"Device"** on a phone where a desktop says "computer" ("this device's keychain").

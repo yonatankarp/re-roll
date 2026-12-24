@@ -5,8 +5,10 @@ import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.fog.fogged
 import com.yonatankarp.reroll.dnd.fog.partySight
+import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.grid.ground.Light
 import com.yonatankarp.reroll.dnd.sight.blindedTo
+import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.sight.lightAt
 import com.yonatankarp.reroll.dnd.sight.squareOf
@@ -36,13 +38,19 @@ internal fun Actor.maySearch(state: DndState, rulebook: Rulebook): Boolean {
  * its Hide's effects. A party searcher finds none on a square it doesn't see, or while Blinded to it: the check relies
  * on sight. It rolls with Disadvantage when one it may find stands where it sees only Dim Light, a Lightly Obscured
  * square. A monster searcher may find every hero that hid, and rolls with Disadvantage only when each of them stands
- * where it sees only Dim Light, or doesn't see at all.
+ * where it sees only Dim Light, or doesn't see at all. No sense, Blindsight and Truesight included, sees a foe behind
+ * Total Cover from the searcher: a party searcher neither finds it nor takes its DC, and a monster searcher counts it as
+ * a hero it doesn't see.
  */
 internal fun DndState.searched(searcher: ActorId, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val actor = actors.getValue(searcher)
     val senses = rulebook.sensesOf(actor)
+    // No sense, Blindsight and Truesight included, sees a foe behind Total Cover, so it is unseen, as on a square in Darkness.
+    // shortcut: a monster finds a hero behind Total Cover by hearing, as an unseen hero, until the owner rules on Search
+    // through walls.
     val seenAs = actor.hiddenFoes(this).map { (foe, stealth) ->
-        Triple(foe, stealth, if (blindedTo(actor, foe, rulebook)) null else senses.seenAs(feetBetween(actor, foe), lightAt(squareOf(foe))))
+        val unseen = coverAgainst(actor, foe) == Cover.Total || blindedTo(actor, foe, rulebook)
+        Triple(foe, stealth, if (unseen) null else senses.seenAs(feetBetween(actor, foe), lightAt(squareOf(foe))))
     }
     val party = actor.side == Actor.Side.Party
     val sought = if (party) seenAs.filter { it.third != null } else seenAs

@@ -14,6 +14,10 @@ classDiagram
         <<interface>>
         +invoke(repo: StoreRepo)* Unit
     }
+    class `InstallPackage` {
+        <<interface>>
+        +invoke(repo: StoreRepo, pkg: PackageId)* PackageInstalled
+    }
     class `ListStores` {
         <<interface>>
         +invoke()* List#lt;ListedStore#gt;
@@ -26,9 +30,29 @@ classDiagram
     }
     class `OfferedPackage` {
         <<data>>
+        +id: PackageId
         +kinds: List#lt;PackageKind#gt;
         +size: Long
+        +status: PackageStatus
         +title: String
+    }
+    class `PackageId` {
+        <<value>>
+        +of(text: String)$ PackageId
+        +parse(text: String)$ PackageId?
+        +value: String
+    }
+    class `PackageInstalled` {
+        <<sealed interface>>
+    }
+    class `PackageInstalled.Installed` {
+        <<data>>
+        +titles: List#lt;String#gt;
+    }
+    class `PackageInstalled.Refused` {
+        <<data>>
+        +said: String
+        +titles: List#lt;String#gt;
     }
     class `PackageKind` {
         <<enum>>
@@ -37,6 +61,12 @@ classDiagram
         World
         Art
         Library
+    }
+    class `PackageStatus` {
+        <<enum>>
+        Install
+        Update
+        Installed
     }
     class `RemoveStore` {
         <<interface>>
@@ -80,6 +110,8 @@ classDiagram
         InKeychain
         UntilClosed
     }
+    `PackageInstalled` <|.. `PackageInstalled.Installed`
+    `PackageInstalled` <|.. `PackageInstalled.Refused`
     `StoreAdded` <|.. `StoreAdded.Added`
     `StoreAdded` <|.. `StoreAdded.NotARepo`
     `StoreAdded` <|.. `StoreAdded.NotAToken`
@@ -88,7 +120,9 @@ classDiagram
     `ListedStore` --> `StoreOffer` : offer
     `ListedStore` --> `StoreRepo` : repo
     `ListedStore` --> `TokenKept` : token
+    `OfferedPackage` --> `PackageId` : id
     `OfferedPackage` --> `PackageKind` : kinds
+    `OfferedPackage` --> `PackageStatus` : status
     `StoreAdded.Added` --> `StoreRepo` : repo
     `StoreAdded.Added` --> `TokenKept` : token
     `StoreOffer.Read` --> `OfferedPackage` : packages

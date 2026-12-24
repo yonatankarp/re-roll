@@ -923,6 +923,7 @@ flowchart BT
     module_reroll_adapters_output_github_releases --> module_reroll_application_port
     module_reroll_adapters_output_github_releases --> module_reroll_domain_kernel
     module_reroll_adapters_output_github_store --> module_reroll_application_port
+    module_reroll_adapters_output_github_store --> module_reroll_domain_kernel
     module_reroll_adapters_output_save --> module_reroll_application_port
     module_reroll_adapters_output_save --> module_reroll_domain_kernel
     module_reroll_adapters_output_save --> module_reroll_domain_run
@@ -1534,6 +1535,7 @@ module: reroll-adapters/output/dnd-view -> reroll-plugins/dnd
 module: reroll-adapters/output/github-releases -> reroll-application/port
 module: reroll-adapters/output/github-releases -> reroll-domain/kernel
 module: reroll-adapters/output/github-store -> reroll-application/port
+module: reroll-adapters/output/github-store -> reroll-domain/kernel
 module: reroll-adapters/output/save -> reroll-application/port
 module: reroll-adapters/output/save -> reroll-domain/kernel
 module: reroll-adapters/output/save -> reroll-domain/run
@@ -1688,8 +1690,8 @@ dnd.view -> application.port.input.shown, application.port.output, dnd.state, dn
             dnd.view.roll, dnd.view.sheet, dnd.view.shop, dnd.view.words, kernel.actor, kernel.decision, kernel.event,
             run.log, run.turn
 dnd.view.board -> application.port.input.picture, application.port.input.shown, dnd.condition, dnd.grid,
-                  dnd.grid.battlemap, dnd.health, dnd.state, dnd.system, dnd.view.choice, dnd.view.sheet, dnd.view.words,
-                  kernel.actor, kernel.decision, run.turn
+                  dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.state, dnd.system, dnd.view.choice,
+                  dnd.view.sheet, dnd.view.words, kernel.actor, kernel.decision, run.turn
 dnd.view.card -> application.port.input.shown, dnd.character, dnd.rest, dnd.state, dnd.system, dnd.treasure,
                  dnd.view.creation, dnd.view.words, kernel.actor, kernel.event, run.log, run.turn
 dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.damage, dnd.dice,
@@ -1733,7 +1735,7 @@ fixtures.dice -> kernel.dice
 fixtures.play -> application.port.input.play, kernel.decision
 fixtures.seed -> application.port.output, run.start
 github.release -> application.port.input.update, application.port.output, kernel.version
-github.store -> application.port.input.store, application.port.output
+github.store -> application.port.input.store, application.port.output, kernel.plugin
 headless -> application.port.input.play, application.port.output, application.usecase, blackbox, bot, fixtures.d6,
             fixtures.d6.save, fixtures.d6.view, fixtures.d6.yaml, headless.replay, installed, json.store,
             kernel.decision, kernel.plugin, run.start, story.adventure, yaml.adventure, yaml.check, yaml.content,
@@ -1742,8 +1744,8 @@ headless.replay -> application.port.input.play, application.port.input.save, run
 importer.approve -> importer.draft, importer.page, importer.value, importer.yaml
 importer.dnd -> dnd.ability, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml, importer.approve, importer.draft,
                 importer.glossary, importer.json, importer.library, importer.model, importer.page, importer.picture,
-                importer.value, importer.yaml, installed, kernel.content, kernel.dice, kernel.plugin, yaml.check,
-                yaml.plugin
+                importer.value, importer.yaml, installed, kernel.content, kernel.dice, kernel.plugin, kernel.selection,
+                yaml.check, yaml.plugin
 importer.draft -> importer.json, importer.model, importer.page, importer.value, importer.yaml, kernel.dice
 importer.glossary -> importer.json, importer.page, importer.value, importer.yaml
 importer.json -> importer.page, importer.value
@@ -1886,7 +1888,7 @@ flowchart LR
         rs["ReleaseSource<br/>U6"]
         tm["ThisMachine<br/>U6"]
         cf["ContentFolder<br/>U11a"]
-        sl["StoreList, StoreTokens, StoreShelves<br/>U11"]
+        sl["StoreList, StoreTokens, StoreShelves, StoreInstalls<br/>U11"]
         ci["ContentInstaller<br/>U11a"]
     end
     subgraph adapters["Driven adapters · reroll-adapters/output, and rule systems"]
@@ -1991,7 +1993,7 @@ Driven side:
 
 | Port or seam | Kind | Implemented by | Status | Plan |
 |---|---|---|---|---|
-| `ContentSource` (`adventures`, `open`, `forget`) | driven port, `port.output` | `YamlContentSource` in `reroll-adapters/output/content-yaml` (built, 26b): the adventures it lists are the scan's `Catalog.adventures`, each as an `AdventureCard` since U1; `open` chooses the run's plugins, tells a refused choice, reads the content, and hands the adventure, with its id and the run's `Content.Read`, to the function its wiring gives, which makes the `Table` or refuses the run (`Opened`); one table an adventure, until `forget` (U11a) lets go of them after an install | built | [22][p22], [24][p24], [26][p26], [33][p33] |
+| `ContentSource` (`adventures`, `plugins`, `open`, `forget`) | driven port, `port.output` | `YamlContentSource` in `reroll-adapters/output/content-yaml` (built, 26b): the adventures it lists are the scan's `Catalog.adventures`, each as an `AdventureCard` since U1; `open` chooses the run's plugins, tells a refused choice, reads the content, and hands the adventure, with its id and the run's `Content.Read`, to the function its wiring gives, which makes the `Table` or refuses the run (`Opened`); one table an adventure, until `forget` (U11a) lets go of them after an install | built | [22][p22], [24][p24], [26][p26], [33][p33] |
 | `PictureSource` (`read`) | driven port, `port.output` | `FilePictureSource` in `reroll-adapters/output/content-yaml` (built, U1): a picture's bytes at a `PicturePath` under the content folder, or `Missing` for a file that is not there, is a folder, or lies outside the folder through a link | built | [U1][u1] |
 | `SeedSource` | driven port, `port.output` | `NumberedSeeds` in `reroll-app/headless` (built, 30; moved from `reroll-adapters/input/bot` in its validator round): `<prefix>-0`, `<prefix>-1`, …, handed to `StartRunService` by the composition root, a fresh one for each adventure the bot plays; a random one is Later | built | [22][p22], [30][p30], [Later][s145] |
 | `SaveFormat` (typed) | driven port, `port.output`, held by the `BoundTable` | `JsonSaveFormat` in `reroll-adapters/output/save-json` (built, 28; JSON only since 32), encoding the records `StoredSaves` lays out with the rule system's `SystemRecords`; reading gives the save or the `SaveFlaw` that leaves the text unreadable | built | [23][p23], [28][p28] |
@@ -2000,7 +2002,8 @@ Driven side:
 | `ReleaseSource` (`latest`) | driven port, `port.output` | `GitHubReleases` in `reroll-adapters/output/github-releases` (built, U6): the newest release's `latest.json`, `Latest.Found` only once its Ed25519 signature is the release key's, else `Latest.Failed` | built | [U6 in detail][u6] |
 | `StoreList` (`repos`, `keep`) | driven port, `port.output` | `StoreListFile` in `reroll-adapters/output/github-store` (built, U11 Store): the stores added, a repository a line, replaced whole beside the saves | built | [U11 Store in detail][u11store] |
 | `StoreTokens` (`keep`, `forget`, `kept`, `token`) | driven port, `port.output` | `KeptTokens` in `reroll-adapters/output/github-store` (built, U11 Store): a store's token in the system's keychain (`SystemKeychain`, java-keyring), or kept only until the game closes where the keychain refuses it | built | [U11 Store in detail][u11store] |
-| `StoreShelves` (`offer`) | driven port, `port.output` | `GitHubStore` in `reroll-adapters/output/github-store` (built, U11 Store): a store's `store.json` from its `store` release, through GitHub's API with a token; anything else a `StoreOffer.Unread` in the player's words, never an exception | built | [U11 Store in detail][u11store] |
+| `StoreShelves` (`index`, `download`) | driven port, `port.output` | `GitHubStore` in `reroll-adapters/output/github-store` (built, U11 Store): a store's `store.json` from its `store` release, through GitHub's API with a token, anything else a `StoreIndex.Unread` in the player's words; a package's zip downloaded within its listed size and held to its SHA-256, a `Downloaded.Failed` otherwise; never an exception | built | [U11 Store in detail][u11store] |
+| `StoreInstalls` (`installed`, `keep`) | driven port, `port.output` | `StoreInstallsFile` in `reroll-adapters/output/github-store` (built, U11 Store install): each package installed from a store, its store and its zip's SHA-256, a line each beside the saves | built | [U11 Store in detail][u11store] |
 | `ContentFolder` (`open`, `pickZip`) | driven port, `port.output` | `DesktopFolder` in `reroll-app/desktop` (built, U11a): the player's content folder opened with `open`, `explorer` or `xdg-open`, and a zip picked with the system's file dialog; a phone answers with its file picker or share sheet | built | [U11a in detail][u11a] |
 | `ContentInstaller` (`install`) | driven port, `port.output` | `ZipInstaller` in `reroll-adapters/output/content-yaml` (built, U11a): a zip read once, planned as one plugin or a book laid out as the content folder, refused in the player's words, unpacked under `.installing` with each path checked inside its part, and put in place | built | [U11a in detail][u11a] |
 | `ThisMachine` (`version`, `platform`, `showRelease`) | driven port, `port.output` | `ThisComputer` in `reroll-app/desktop` (built, U6): the version the launcher tells, the `Platform` from the system's name and processor, and a release's page opened by the system's opener | built | [U6 in detail][u6] |
@@ -2863,6 +2866,7 @@ classDiagram
         +adventures()* List#lt;AdventureCard#gt;
         +forget() Unit
         +open(adventure: PluginId)* Opened
+        +plugins()* Set#lt;PluginId#gt;
         +rootsOutside()* List#lt;String#gt;
     }
     class `Line` {
@@ -3960,6 +3964,7 @@ classDiagram
         +adventures()* List#lt;AdventureCard#gt;
         +forget() Unit
         +open(adventure: PluginId)* Opened
+        +plugins()* Set#lt;PluginId#gt;
         +rootsOutside()* List#lt;String#gt;
     }
     class `FilePictureSource` {
@@ -4026,6 +4031,7 @@ classDiagram
         +adventures() List#lt;AdventureCard#gt;
         +forget() Unit
         +open(adventure: PluginId) Opened
+        +plugins() Set#lt;PluginId#gt;
         +rootsOutside() List#lt;String#gt;
     }
     `ContentSource` <|.. `YamlContentSource`

@@ -238,6 +238,17 @@ classDiagram
         +sensitivity: LightSensitivity
         +summary: PassiveSummary
     }
+    class `Passive.Lucky` {
+        <<data>>
+        +spends: Pool
+        +summary: PassiveSummary
+        +tests: Set#lt;Passive.Lucky.Test#gt;
+    }
+    class `Passive.Lucky.Test` {
+        <<enum>>
+        Save
+        Check
+    }
     class `Passive.MartialTraining` {
         <<data object>>
         +summary: PassiveSummary
@@ -264,6 +275,12 @@ classDiagram
         <<data>>
         +summary: PassiveSummary
         +type: DamageType
+    }
+    class `Passive.RollAgain` {
+        <<data>>
+        +seen: Boolean
+        +spends: Pool
+        +summary: PassiveSummary
     }
     class `Passive.SavageAttacker` {
         <<data object>>
@@ -375,12 +392,14 @@ classDiagram
     `Passive` <|.. `Passive.InspirationAfterRest`
     `Passive` <|.. `Passive.JumpsByDexterity`
     `Passive` <|.. `Passive.LightSensitive`
+    `Passive` <|.. `Passive.Lucky`
     `Passive` <|.. `Passive.MartialTraining`
     `Passive` <|.. `Passive.PotentCantrip`
     `Passive` <|.. `Passive.PreparedSpells`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
     `Passive` <|.. `Passive.RescuedCheck`
     `Passive` <|.. `Passive.Resistance`
+    `Passive` <|.. `Passive.RollAgain`
     `Passive` <|.. `Passive.SavageAttacker`
     `Passive` <|.. `Passive.SaveAdvantage`
     `Passive` <|.. `Passive.SaveAura`
@@ -425,6 +444,9 @@ classDiagram
     `Passive.InspirationAfterRest` --> `PassiveSummary` : summary
     `Passive.JumpsByDexterity` --> `PassiveSummary` : summary
     `Passive.LightSensitive` --> `PassiveSummary` : summary
+    `Passive.Lucky` *-- `Passive.Lucky.Test` : tests
+    `Passive.Lucky` --> `PassiveSummary` : summary
+    `Passive.Lucky` --> `Pool` : spends
     `Passive.MartialTraining` --> `PassiveSummary` : summary
     `Passive.PotentCantrip` --> `PassiveSummary` : summary
     `Passive.PreparedSpells` --> `PassiveSummary` : summary
@@ -432,6 +454,8 @@ classDiagram
     `Passive.RescuedCheck` --> `PassiveSummary` : summary
     `Passive.RescuedCheck` --> `Pool` : pool
     `Passive.Resistance` --> `PassiveSummary` : summary
+    `Passive.RollAgain` --> `PassiveSummary` : summary
+    `Passive.RollAgain` --> `Pool` : spends
     `Passive.SavageAttacker` --> `PassiveSummary` : summary
     `Passive.SaveAdvantage` --> `PassiveSummary` : summary
     `Passive.SaveAura` *-- `Passive.SaveAura.Wider` : wider

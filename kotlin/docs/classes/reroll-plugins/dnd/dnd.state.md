@@ -543,6 +543,11 @@ classDiagram
         +rest: Rest
         +spent: Actor.Spent
     }
+    class `DndEvent.Retreated` {
+        <<data>>
+        +encounter: Encounter.Id
+        +retreat: Retreat
+    }
     class `DndEvent.Revived` {
         <<data>>
         +actor: ActorId
@@ -680,8 +685,10 @@ classDiagram
         +fightsOnlyCharactersAndMonsters: Boolean
         +gold: Coins
         +ordersEveryoneInItsFight: Boolean
+        ~outlasts(effect: ActiveEffect, bearer: Actor) Boolean
         +pending: List#lt;PendingCondition#gt;
         +plansOnlyItsMonsters: Boolean
+        +retreats: Map#lt;Encounter.Id, Retreat#gt;
         +revealed: Map#lt;Picture.Id, Set#lt;Square#gt;#gt;
         +shopBought: Map#lt;Merchant, List#lt;ContentId#gt;#gt;
         +sinceLongRest: Int?
@@ -858,6 +865,19 @@ classDiagram
         +repeats: ActiveEffect.RepeatedSave?
         +rounds: Int?
     }
+    class `Retreat` {
+        +standing: Map#lt;ActorId, Retreat.Foe#gt;
+        +toArrive: Set#lt;ActorId#gt;
+        ~withEffects(change: Function1#lt;List#lt;ActiveEffect#gt;, List#lt;ActiveEffect#gt;#gt;) Retreat
+    }
+    class `Retreat.Foe` {
+        +effects: List#lt;ActiveEffect#gt;
+        +exhaustion: Actor.Exhaustion
+        +hp: Int
+        +spent: Actor.Spent
+        +tempHp: Int
+        ~with(effects: List#lt;ActiveEffect#gt;) Retreat.Foe
+    }
     `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.Hours`
     `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.UntilCured`
     `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Entry`
@@ -940,6 +960,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.ObjectDamaged`
     `DndEvent` <|.. `DndEvent.ObjectDestroyed`
     `DndEvent` <|.. `DndEvent.RestFinished`
+    `DndEvent` <|.. `DndEvent.Retreated`
     `DndEvent` <|.. `DndEvent.RollReported`
     `DndEvent` <|.. `DndEvent.SquaresSeen`
     `DndEvent` <|.. `DndEvent.SurpriseSet`
@@ -1018,6 +1039,7 @@ classDiagram
     `DndEvent.ResourceRestored` --> `Actor.Resource` : resource
     `DndEvent.ResourceSpent` --> `Actor.Resource` : resource
     `DndEvent.Rested` --> `Actor.Spent` : spent
+    `DndEvent.Retreated` --> `Retreat` : retreat
     `DndEvent.RollReported.Against.Attack` --> `AttackOutcome` : outcome
     `DndEvent.RollReported.Against.Check` *-- `DndEvent.RollReported.Against.Check.Made` : made
     `DndEvent.RollReported.Against.Object` --> `AttackOutcome` : outcome
@@ -1027,6 +1049,7 @@ classDiagram
     `DndState` --> `Actor` : actors
     `DndState` --> `Combat` : combat
     `DndState` --> `PendingCondition` : pending
+    `DndState` --> `Retreat` : retreats
     `FightPlan` *-- `FightPlan.Arrival` : arrivals
     `FightPlan` *-- `FightPlan.Breaks` : breaks
     `FightPlan` *-- `FightPlan.Ending` : endings
@@ -1058,4 +1081,8 @@ classDiagram
     `Modifier.Vexed` --> `ModifierSummary` : summary
     `Modifier` --> `ModifierSummary` : summary
     `PendingCondition` --> `ActiveEffect.RepeatedSave` : repeats
+    `Retreat.Foe` --> `ActiveEffect` : effects
+    `Retreat.Foe` --> `Actor.Spent` : spent
+    `Retreat.Foe` ..> `Actor` : exhaustion
+    `Retreat` *-- `Retreat.Foe` : standing
 ```

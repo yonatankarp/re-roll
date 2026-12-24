@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
@@ -18,6 +19,8 @@ import com.yonatankarp.reroll.yaml.system.Values
  * turn, as a Rage is, and they alone play ending early when the user is Incapacitated.
  */
 internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
+    if (written("trigger").isAFoesHit()) return@map rollingAgain()
+    written("trigger").ownRollsBefore()?.let { rolls -> return@map lucky(rolls) }
     val atInitiative = written("trigger").isAtInitiative()
     if (atInitiative) required("trigger", ANYTHING) else notPlayed("trigger")
     val cost = required("cost", Values.list(COST_PART))
@@ -45,11 +48,100 @@ internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     }
 }
 
-/** A way of using a feature the rules play: on a turn, or swapping Initiative right after it is rolled. */
+/**
+ * A way of using a feature the rules play: on a turn, swapping Initiative right after it is rolled, or making a foe
+ * whose attack roll hit roll again, spending a use of [RollsAgain.spends], only a foe seen where [RollsAgain.seen].
+ */
 internal sealed interface UsedFeature {
     class OnTurn(val activation: Feature.Activation) : UsedFeature
 
     data object SwapsInitiative : UsedFeature
+
+    data class RollsAgain(val spends: Pool, val seen: Boolean) : UsedFeature
+
+    /** Spending a use of [spends] for Advantage before its user rolls one of [tests], as Lucky's Luck Points. */
+    data class Lucky(val spends: Pool, val tests: Set<Passive.Lucky.Test>) : UsedFeature
+}
+
+// Before the one using it rolls one of the rolls the trigger names, at the cost of a use of one pool and nothing else,
+// on itself, with no effect written: Advantage on that roll. A save or a check plays; an attack roll is told at the
+// trigger, and the rest still plays. Any other cost, reach or effect is told.
+private fun Keys.lucky(rolls: Set<String>): UsedFeature? {
+    required("trigger", ANYTHING)
+    val cost = required("cost", Values.list(COST_PART))
+    val reaches = required("targeting", REACH)
+    val resolved = required("resolution", RESOLUTION)
+    notPlayed(*KnownKeys.activation.without("trigger"), "unmoved", "label")
+    val pool = cost?.singleOrNull()?.pool
+    if (cost != null && pool == null) notPlayed("cost")
+    if (reaches != null && reaches != Feature.Activation.Reach.Itself) notPlayed("targeting")
+    if (resolved != null && !(resolved is Resolved.Effects && resolved.leaves.isEmpty())) notPlayed("resolution")
+    val tests = rolls.mapNotNull(LUCKY_TESTS::get).toSet()
+    val lucky = pool?.let { UsedFeature.Lucky(it, tests) }?.takeIf { allPlayed && tests.isNotEmpty() }
+    if ("attack" in rolls) tellAt("trigger", "attack")
+    return lucky
+}
+
+private val LUCKY_TESTS = mapOf("save" to Passive.Lucky.Test.Save, "check" to Passive.Lucky.Test.Check)
+
+// The rolls a trigger names when it is the one using it about to roll them (`before`), and nothing else: attacks,
+// saves and checks. Null for any other trigger.
+private fun Yaml?.ownRollsBefore(): Set<String>? {
+    val trigger = this as? Yaml.Mapping ?: return null
+    if (trigger.entries.map { it.first }.toSet() != setOf("rolled", "before") || trigger["before"] != Yaml.TrueOrFalse(true)) return null
+    val rolled = trigger["rolled"] as? Yaml.Mapping ?: return null
+    if (rolled.entries.map { it.first }.toSet() != setOf("rolls", "by") || rolled["by"] != Yaml.Text("self")) return null
+    val rolls = (rolled["rolls"] as? Yaml.Sequence)?.items?.map { (it as? Yaml.Text)?.text } ?: return null
+    return rolls.filterNotNull().toSet().takeIf { it.isNotEmpty() && rolls.size == it.size && it.all { roll -> roll in OWN_ROLLS } }
+}
+
+private val OWN_ROLLS = setOf("attack", "save", "check")
+
+// When a foe's attack roll hits the one using it, a creature it sees where `seen` asks: with its Reaction and a use
+// of one pool, the foe rolls again, the new roll standing. Any other cost or effect then is told; whom it targets is
+// read and the foe that rolled is the one it works on.
+private fun Keys.rollingAgain(): UsedFeature? {
+    val seen = required("trigger", FOES_HIT)
+    val cost = required("cost", Values.list(REACTION_COST))
+    required("targeting", REACH)
+    val resolved = required("resolution", RESOLUTION)
+    notPlayed(*KnownKeys.activation.without("trigger"), "unmoved", "label")
+    val pool = cost?.mapNotNull { it.pool }?.singleOrNull()
+    if (cost != null && (cost.size != 2 || pool == null)) notPlayed("cost")
+    val rerolls = resolved is Resolved.Effects && resolved.leaves == listOf(Leaf.Reroll)
+    if (resolved != null && !rerolls) notPlayed("resolution")
+    return if (seen != null && pool != null && rerolls && allPlayed) UsedFeature.RollsAgain(pool, seen) else null
+}
+
+// Whether a trigger is a foe's attack roll hitting the one using it, and nothing else but whether it must be seen.
+private fun Yaml?.isAFoesHit(): Boolean {
+    val trigger = this as? Yaml.Mapping ?: return false
+    if (trigger.entries.any { (key, _) -> key != "rolled" && key != "seen" }) return false
+    val rolled = trigger["rolled"] as? Yaml.Mapping ?: return false
+    val rolls = (rolled["rolls"] as? Yaml.Sequence)?.items
+    return rolled.entries.map { it.first }.toSet() == setOf("rolls", "by", "when") && rolls == listOf(Yaml.Text("attack")) &&
+        rolled["by"] == Yaml.Text("foe") && rolled["when"] == Yaml.Text("hit")
+}
+
+// A foe's hit, and whether the one using it must see the foe.
+private val FOES_HIT: Reads<Boolean> = Keys.map {
+    required("rolled", ANYTHING)
+    optional("seen", Values.trueOrFalse) ?: true
+}
+
+// One part of what making a foe roll again costs: the Reaction, or a use of a pool.
+private class ReactionCost(val pool: Pool?)
+
+private val REACTION_COST: Reads<ReactionCost> = { value, at, found ->
+    when (value) {
+        is Yaml.Mapping -> Keys.map {
+            val pool = required("resource", POOL)
+            notPlayed("count")
+            pool?.let(::ReactionCost)?.takeIf { allPlayed }
+        }(value, at, found)
+        null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing ->
+            Values.oneOf(mapOf("reaction" to ReactionCost(null)), setOf("action", "bonusAction", "magic", "slot"))(value, at, found)
+    }
 }
 
 // Right after Initiative is rolled, at no cost, on the one using it, nothing but swapping Initiative is played; any
@@ -128,7 +220,7 @@ private fun lastingOf(leaves: List<Leaf>, extended: Boolean): Feature.Activation
         when (leaf) {
             is Leaf.Lasting -> leaf
             is Leaf.Heal, Leaf.ExtraAction, Leaf.NextAttackAdvantage, Leaf.NoMoving, Leaf.SwapInitiative,
-            Leaf.EndConcentration,
+            Leaf.EndConcentration, Leaf.Reroll,
             -> return null
         }
     }

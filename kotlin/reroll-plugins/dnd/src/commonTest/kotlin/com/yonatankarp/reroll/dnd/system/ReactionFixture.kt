@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -20,6 +21,13 @@ fun castingShield(slot: Int = 1) = Reaction.Cast(SHIELD.id, Spell.Level.of(slot)
 
 /** Shield's option, labelled by its id. */
 fun shieldOption(slot: Int = 1) = Option(Option.Id("cast:${SHIELD.id}"), "Cast ${SHIELD.id} (level $slot slot)")
+
+/** [hero] as another creature, [id], of the party unless [side] says: its build, gear and Hit Points, with nothing spent. */
+fun asACompanion(hero: Actor, id: ActorId = ALLY, side: Actor.Side = Actor.Side.Party): Actor = Actor(
+    id, side, hero.hp, 0, hero.deathSaves, emptyList(), hero.exhaustion, Actor.Budget.Whole,
+    emptyList(), Actor.Spent.Nothing, hero.inventory, hero.build, heroicInspiration = false, monster = null,
+    pregen = hero.pregen,
+)
 
 /** Letting a hit land, as offered. */
 val TAKE_THE_HIT = Option(Option.Id("decline"), "Take the hit")

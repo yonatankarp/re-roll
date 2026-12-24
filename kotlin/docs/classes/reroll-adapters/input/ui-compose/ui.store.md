@@ -15,6 +15,7 @@ classDiagram
     class `StoreCases` {
         +add: AddStore
         +forget: ForgetToken
+        +install: InstallPackage
         +list: ListStores
         +remove: RemoveStore
     }
@@ -23,6 +24,7 @@ classDiagram
         +askToRemove(repo: StoreRepo) Unit
         +backToList() Unit
         +forgetToken(repo: StoreRepo) Unit
+        +install(repo: StoreRepo, pkg: PackageId) Unit
         +keep() Unit
         +open(repo: StoreRepo) Unit
         +openAdding() Unit
@@ -38,6 +40,7 @@ classDiagram
         +askToRemove: Function1#lt;StoreRepo, Unit#gt;
         +backToList: Function0#lt;Unit#gt;
         +forgetToken: Function1#lt;StoreRepo, Unit#gt;
+        +install: Function2#lt;StoreRepo, PackageId, Unit#gt;
         +keep: Function0#lt;Unit#gt;
         +open: Function1#lt;StoreRepo, Unit#gt;
         +openAdding: Function0#lt;Unit#gt;
@@ -69,6 +72,7 @@ classDiagram
         <<data>>
         +busy: Boolean
         +failure: Notice?
+        +installing: PackageId?
         +opened: ListedStore?
         +page: StorePage?
         +refusal: FieldRefusal?

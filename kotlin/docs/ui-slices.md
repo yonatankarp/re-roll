@@ -3948,8 +3948,8 @@ already ships. No rules, no seam and no `shown` change.
 ### U10c in detail (#284)
 
 #284 feeds the board, the cues and the dice from the live game, in the slices of its design (S0 to S7, with the rules
-track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `claude/ui-284c`, and S0 and S3, on
-`claude/ui-284s`. Only S0 changes a member, `SystemView.combat`, now `combat(pending, state)`; none adds or changes a `shown` type or
+track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `claude/ui-284c`, S0 and S3, on
+`claude/ui-284s`, and S6a (R1 and R2 folded in), on `claude/ui-284-s6a`; S6b (R3 and R4) is left. Only S0 changes a member, `SystemView.combat`, now `combat(pending, state)`; none adds or changes a `shown` type or
 `Session` member, and `ui-compose` is untouched: it already draws every field from the `shown` types.
 
 - **S1, the hero's own roll** (`dnd-view` `roll/Thrown.kt`): `DndView.roll` marks a roll `mine` when the hero rolled
@@ -3963,11 +3963,12 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
   by where they came from), its share of hit points left, its conditions (two letters each, Invisible "Iv" apart from
   Incapacitated "In"), a foe's Armor Class, and whether it is dying; the board's size, walls and ground (difficult,
   half and three-quarters cover, Dim Light, Darkness, each in reading order), and on a map cropped from a picture the
-  squares of it the party has ever seen, each shown as seen now until the rules tell what is seen now (R1). A fight with no map is a bare grid. The sheet's `tags` are split so the board
+  squares of it the party has ever seen, and, since S6a, of them those it sees now, as the rules read it (R1). A fight with no map is a bare grid. The sheet's `tags` are split so the board
   reads `standing` alone; the sheets are unchanged.
 - **Left empty, each with a `shortcut:` comment naming what turns it on**: `picking`, `turn`, `endTurn`, `aimedAt`,
   `whyNot`, `chosen` and the board's `spots` (the decision, S0 and S3);
-  `reach`, `cover`, the cover in a foe's Armor Class and `risky` (the rules' reads, R1); `map` (R2).
+  `reach`, `cover`, the cover in a foe's Armor Class and `risky` (the rules' reads, R1); `map` (R2); all of them filled
+  since S6a.
 - **Compared** from live sessions in `reroll-app/headless` (`RecordedFightTest`), field by field, the shares to four
   places: the board as the u8a fight began (`combat-begun`), on the hero's first turn (`combat-first-round`, and
   `combat-first-turn`, recorded before `dying` was), once the dagger struck (`combat-struck`) and on the second turn
@@ -3976,7 +3977,8 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
   empty above, and the Armor Class of a foe recorded with cover, which the old game counted in ("Armor Class 17, with
   half cover" for the chief's 15).
 - **Waiting, as ignored tests naming the cause** (`RecordedFightAwaitedTest`): the decision's fields (S0, S3), reach, cover,
-  Armor Class and risky squares (R1), and the map (R2), each comparing only what it waits on.
+  Armor Class and risky squares (R1), and the map (R2), each comparing only what it waits on; since S6a they compare in
+  `RecordedFightTest`, and those two awaited tests are gone.
 - **Not tried yet**: `combat-gained` (seed u8d) and `combat-dying` (bot-6) come with S4's cues; `combat-lit` waits on
   Light (D32).
 - **Tests**: `ThrownTest` (8), `FightsTest` (19, each condition's mark checked against the old board's letters) and
@@ -4041,14 +4043,15 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
   fight with nothing asked say nothing. `endTurn` is the turn's Pass. While asked where to walk, each square is a spot
   answering it, said as the list says it, costing its feet. While aiming an area the board has no spots, so a click on
   a foe or a dropped token casts nothing: the board takes a square as aimed only with the squares the area lands on,
-  which wait on R1, so until then an area is aimed from the list.
+  which waited on R1; since S6a each square answers on the board with the squares it lands on, so a click on a creature's
+  square aims there.
   Picking targets fills `picking` ("1 of 3 chosen", Cast once it can be cast, Back) and each fighter's `chosen`; an
   area aimed shows "Choose where it lands" and Back. `turn.marks` (Action, Bonus action, Reaction, each spent or not)
   shows while the hero is asked about its own turn: the turn, a walk, targets or an area. A scene's decision is
-  answered in its list alone. So, until R1, the hero attacks and casts at a creature from its token; after Move is
+  answered in its list alone. So, until R1 (S6a turned it on), the hero attacks and casts at a creature from its token; after Move is
   pressed in the list, a click, a second tap or dropping the hero's token on a square walks there. The turn itself
   offers no squares and no Move on a token, and an area is aimed from the list.
-- **Left empty until R1, each with a `shortcut:` comment**: the turn's own squares (Move, then the square), a walk's
+- **Left empty until R1, each with a `shortcut:` comment, all filled by S6a**: the turn's own squares (Move, then the square), a walk's
   share of the turn's movement (`spends`) and the Opportunity Attack in its cost, the squares to aim an area at and
   those it lands on (`area`), `turn.movement`, and, as before, reach, cover, `risky` and `fog.seen`. A covered foe shows its plain Armor
   Class until then (Q3 A).
@@ -4058,7 +4061,7 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
 - **Compared live** (`RecordedFightTest`): the decision's fields are no longer set aside, so the five boards compared
   before compare them too, and five more from seed u8a's first turn: asked where to move (`combat-moving`), walked to
   7,4 (`combat-walked`), one and three Magic Missile darts at the chief (`combat-picking`, `combat-picked`), and Sleep
-  aimed (`combat-aiming`). Set aside for R1 (`withoutWalksAwaited`): `turn.movement`, a spot's `spends` and `area`, and
+  aimed (`combat-aiming`). Set aside for R1 (`withoutWalksAwaited`, removed by S6a): `turn.movement`, a spot's `spends` and `area`, and
   the spots of a decision not answered on squares, the turn's walks and an area's squares. A live check holds that
   while Sleep is aimed nothing on the board answers but Back on the hero's token. `RecordedFightAwaitedTest`'s S0/S3
   test runs.
@@ -4075,6 +4078,57 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
   After the validator's round the area's spots and `combat(state)` went, and with them the mutants of an area costing
   feet and of the fallback; the one planted since, an area's squares answering on the board again, is killed.
 - **Goldens**: none move.
+
+### U10c S6a in detail: R1 and R2 on the live board (#284)
+
+S6a folds the rules track's R1 (the fight's reads, `FightReads`, in `reroll-plugins/dnd`) and R2 (the fight's
+`Picture`, its image, crop, columns and rows) into `dnd-view`'s board. No `Session`, `Combat`, `Cue` or `SystemView`
+member changes; `ui-compose` is untouched, as it already draws every field. `DndView` hands `Fights` the rules'
+`FightReads.of(rulebook)`.
+
+- **Walking from the turn** (`board/Walking.kt`, `Spots.kt`): while the turn offers Move, each square the rules say the
+  hero can walk to (`squaresToMove`) is a spot answering Move and then that square, the square's option taken from the
+  rules' own `MoveTo`, in reading order as the old board listed them: said "N ft", or "N ft, gives an Opportunity
+  Attack", costing "N ft", with the route the rules walk it (`Reach.path`). So one click, a second tap or the hero's
+  token dropped walks there.
+- **Movement** (`TurnHead.kt`): the turn's head shows the feet left (`feetLeft`) of the turn's whole movement, what is
+  left and what it has moved, so a Dash counts ("50 of 60 ft left"); none where the turn has none to move, as a creature
+  held in place. Each walk, from the turn or asked where to, `spends` its feet's share of that whole.
+- **An area aimed on the board** (`Spots.kt`): `AimArea` is back in `Spots.of`, each square to aim at a spot with the
+  squares the rules say the area covers there (`areaSquares`). Since the board takes a square with an area as aimed
+  even where a fighter stands on it, a click on the chief's square aims Sleep there and picks nobody.
+- **Opportunity Attacks**: on the hero's own turn, the squares whose walk gives a foe the party sees an Opportunity
+  Attack (`provokedBy`, foes unseen left out as the old board left them) are `risky`, and the turn's spot says so.
+  `meleeReach` is shown only as each standing fighter's `reach`, in squares, never as a danger ring.
+- **Cover** (`board/Covers.kt`): each fighter but the hero has the cover the rules give it against the hero
+  (`coverAgainst`), +2 or +5 with the old shield's words, and a foe's Armor Class counts it in ("Armor Class 17, with
+  half cover").
+- **Fog**: `fog.seen` is what the party sees now (`seenNow`), no longer every square ever seen.
+- **The map** (`Grounds.kt`): `Board.map` is the fight's `Picture.image` found under the adventure's folder, through a
+  new `ContentWords.picture(image)` that `LibraryWords` fills from content-yaml's new `Content.Read.roots` (each plugin's
+  folder by its id), with the picture's crop. `PlayHolder` already reads `board.map.picture` into `PlayScreen.pieces`.
+- **Differences from the old board, on purpose**: the hero's reach. The old game read a melee weapon that can be thrown,
+  Corin Vale's dagger, by its thrown range, so it gave Corin no melee reach; the rules here reach 5 feet with it. It is
+  the one field `RecordedFightTest` leaves out of the recordings.
+- **Compared live** (`RecordedFightTest`): the ten recorded boards of seed u8a are compared whole, R1's and R2's fields
+  among them, and `AsideInAFight`'s R1 and R2 set-asides (`RULES_READS`, `MAP` as awaited, `withoutWalksAwaited`, the
+  covered Armor Class left out) are gone; the cues' `route` (R4) and `dice` stay set aside. New live checks: each turn
+  square answers Move and then a square the rules then offer; the walks that give the chief an Opportunity Attack are
+  risky and say so; reach, cover, Armor Class and risky squares as recorded; the road's map and crop as recorded; while
+  Sleep is aimed, the chief's square aims it over the squares recorded round it and aims nothing at the chief, and taking
+  it on the board casts it.
+- **Tests**: `WalksTest` (8), `ShieldsTest` (5), `SpotsTest`, `TurnHeadTest` and `GroundsTest` in `dnd-view`;
+  `LibraryWordsTokensTest`'s map picture in `reroll-app/installed`.
+- **Mutation pass** (20 planted defects, with a control, counted by `dnd-view`'s tests, `RecordedFightTest` and
+  `LibraryWordsTokensTest`): a turn's square not answering Move first, a walk never said to give an Opportunity Attack,
+  the risky squares inverted or shown off the hero's turn, the whole movement without what was moved, the movement's
+  words, a walk asked where to spending its share of what is left, an area landing nowhere, reach in feet or for a
+  creature downed, the three-quarters shield's mark, the cover not counted in the Armor Class, every square ever seen
+  as seen now or none, no map, the map not found under the adventure's folder, a turn's route lost, Move answered where
+  the turn offers none, the turn's squares out of reading order, and the hero shielded against itself. 19 killed; the
+  last is equivalent, as the rules give a creature no cover against itself. The walk asked where to survived the first
+  pass, until `WalksTest` checked a walk after the hero had moved.
+- **Left to S6b**: R3, the die set aside (`Roll.setAside`), and R4, a step's route (`Cue.Moved.route`).
 
 ### U10d in detail: Rested and Level up! (#284)
 
@@ -4387,9 +4441,18 @@ old game.
   it: each package's id, title, zip, size, SHA-256, parts and plugins (with their kind, version, distribution and
   requires) are all required, each part is a content folder and one plain name in it (so never `adventures/../x`),
   and anything else is a list the game can't read.
-- **Owed.** Installing and updating a package from its page (Install, Update, Installed in the mocks): telling which
-  packages are installed needs the plugin ids the game has, a change to `ContentSource`, an engine port, which needs the
-  owner's approval first; until then a package shows its kinds and size only. The Book library button. The phones'
+- **Installing (built; the design is [store-install-design.md](store-install-design.md), from PR #367).** Each
+  package's row has Install, Update or Installed beside it:
+  installed from this store with its plugins still in the game, Installed while its zip is the one the store lists and
+  Update once it lists a new one; otherwise Installed where it holds plugins and all are in the game
+  (`ContentSource.plugins`), else Install. Installing puts in first the packages giving what it needs, looked for in
+  its own store first and then the others, each once; a plugin no store holds refuses it before anything downloads, and
+  a package that fails stops the rest, those before it staying in. The row says Installing while it goes in, and what
+  came of it is told under the page; the shelf lists its adventures again when the player comes back.
+- **Differences from the design (#367), on purpose.** An install that stops partway tells the player which packages
+  went in before it stopped, as well as why it stopped. The Store is offered only where the game has a content folder
+  to install into, so a game without one shows no Store button.
+- **Owed.** The Book library button. The phones'
   keychains (Android's Keystore, iOS's Keychain) behind `StoreTokens`, with the port (4.4).
 
 ### U11 printing in detail
