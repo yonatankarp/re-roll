@@ -1562,6 +1562,37 @@ no CR, the other's where AC, HP and abilities are the same, kept and told where 
 as written), `ApproveCommandTest` (the manifest's requires in order, a bad list refused writing nothing), `ApproveTest`
 (the manifest's requires in order). The single-plugin tests are unchanged.
 
+## Spell text: table cells, a chapter's end, a last sentence, the next turn's end (#384)
+
+Four deliberate differences from `ts-final` in `spellTextFromHtml` (`SpellText.kt`, `PageParts.kt`) and `parseDuration`
+(`SpellDuration.kt`), each a parse gap the books replay with `draft --no-own-reuse` found (#384). Fixtures and expected
+text are invented; the expected reads are written by hand from print and from srd52's rules, since the oracle has the gaps.
+
+- **A table's cells keep a space between them.** A row's cells printed with nothing between them ran together
+  (`1–2Dawn`, and a saved page made again from a library always prints them so). Each cell now ends with a space before
+  the row's text is run together, so cells printed with spaces between read as before. Both the 2024 and 2014 spell paths.
+- **A chapter's last spell stops at the chapter's end.** A 2024 spell ran on to the next heading as high as its title,
+  so where the next chapter opens with prose and lower headings, its text joined the spell. It now also stops where the
+  innermost part of the page (`body`, `section`, `article`, `main`, `aside`, `div`) opened before the heading ahead of
+  its title and still open at its block closes. The heading ahead is used, not the title, so a part holding only a
+  spell's own heading and block is no chapter. A part never closed runs to the page's end, and a close that matches no
+  part open is passed over. 2014 spells, with no block, are unchanged.
+- **A last sentence after a list or a table is kept.** Only paragraphs, list items and table rows were read, so words
+  left loose right after a closing `</ul>`, `</ol>` or `</table>` were dropped. This is the shape taken for phb Antimagic
+  Field's lost last sentence, which no fixture here can confirm (the coordinator question on #384). They are now a line of their own. Only spaces there
+  give nothing. Both paths.
+- **"Until the end of your next turn" lasts to that turn's end.** "1 round" was always `yourNextTurnStart`. Where the
+  spell's description says something lasts "until the end of your next turn" (any case), it is `yourNextTurnEnd`, as
+  srd52 encodes Teleportation Circle. "Before the end of your next turn" stays at the start (srd52's Guiding Bolt). A
+  Duration line saying "Until the end of your next turn" or "Until the start of your next turn" lasts to that turn's end
+  or start; it read nothing before. No other line changed: every other phrase drafts no longer than printed ("up to N"
+  as N, a special or dispelled duration as its words).
+
+Tests: `SpellPageShapesTest` (one invented page per gap: `tallow-almanac.html`, `wax-chapters.html`,
+`ember-litany.html`; and every fixture page from before, read as it was, `spells/page-texts.json`), `SplitSpellsTest`
+(a single round to the next turn's end only where the description keeps it open so, in capitals too, not before it, and
+not for a longer duration; a Duration line naming the next turn's start or end), `SpellDurationTest` unchanged.
+
 ## Next
 
 - Skills (slice 10) and the parser kit (slice 9) wait on R5; the rulings index (8) and the world step (11) on R9's

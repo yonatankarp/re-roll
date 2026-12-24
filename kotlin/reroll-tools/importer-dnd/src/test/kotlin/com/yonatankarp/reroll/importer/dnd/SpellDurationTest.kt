@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 class SpellDurationTest {
     private val lines = SpellTexts("durations")
 
-    private fun read(text: String): Value = parseDuration(text) ?: Value.Null
+    private fun read(text: String): Value = parseDuration(text, "") ?: Value.Null
 
     @Test
     fun `an instant and a single round are named for what they are`() {
