@@ -28,6 +28,10 @@ classDiagram
         +missing: PluginId
         +plugin: PluginId
     }
+    class `Selection.Finding.NoSystem` {
+        <<data>>
+        +plugin: PluginId
+    }
     class `Selection.Finding.RequirementNotMet` {
         <<data>>
         +found: Version
@@ -57,6 +61,11 @@ classDiagram
         +plugin: PluginId
         +system: PluginId
     }
+    class `Selection.Finding.WorldNeedsSystemPlugin` {
+        <<data>>
+        +plugin: PluginId
+        +required: PluginId
+    }
     class `Selection.Refused` {
         +findings: List#lt;Selection.Finding#gt;
         +order: List#lt;PluginManifest#gt;
@@ -68,11 +77,13 @@ classDiagram
     `Selection.Finding` <|.. `Selection.Finding.Cycle`
     `Selection.Finding` <|.. `Selection.Finding.InstalledTwice`
     `Selection.Finding` <|.. `Selection.Finding.Missing`
+    `Selection.Finding` <|.. `Selection.Finding.NoSystem`
     `Selection.Finding` <|.. `Selection.Finding.RequirementNotMet`
     `Selection.Finding` <|.. `Selection.Finding.SdkNotMet`
     `Selection.Finding` <|.. `Selection.Finding.SeveralSystems`
     `Selection.Finding` <|.. `Selection.Finding.SystemNotMet`
     `Selection.Finding` <|.. `Selection.Finding.UnknownSystem`
+    `Selection.Finding` <|.. `Selection.Finding.WorldNeedsSystemPlugin`
     `Selection` <|.. `Selection.Refused`
     `Selection` <|.. `Selection.Selected`
     `Selection.Refused` --> `Selection.Finding` : findings

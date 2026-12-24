@@ -69,11 +69,15 @@ internal object Aims {
         return aimed.groupBy({ it.first }, { it.second })
     }
 
-    /** Whom the turn [decision] asks could strike at or study, any of the creatures it names; none for any other decision. */
+    /**
+     * Whom the turn [decision] asks could strike at or study, any of the creatures it names, or whom a lost attack it
+     * asks about may go to; none for any other decision.
+     */
     fun targets(decision: Decision<DndFrame, DndResume>): Set<ActorId> = when (val resume = decision.resume) {
         is TurnOf -> resume.choices.mapNotNull { targetOf(it, resume.actor) }.toSet()
+        is ChooseRetarget -> resume.candidates.toSet()
         is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance,
-        is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
+        is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice, is PrepareChoice,
         -> emptySet()
     }

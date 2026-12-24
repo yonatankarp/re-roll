@@ -169,7 +169,7 @@ class ShieldReactionTest {
     fun `a hidden wizard casting it stays hidden`() {
         // Given
         val fight = theGoblinBeside(aWizard(1).copy(effects = hiding(PLAYER)))
-        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT, setAside = 10)) + shieldTaken()
 
         // When
         val actual = fight.scimitarRolling(10, 10)

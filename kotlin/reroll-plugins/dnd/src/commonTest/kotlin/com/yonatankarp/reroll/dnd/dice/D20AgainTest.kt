@@ -49,9 +49,9 @@ class D20AgainTest {
     }
 
     @Test
-    fun `a roll with an edge keeps its higher die, and a roll of one die keeps none`() {
+    fun `a roll with an edge sets aside the die that does not count, and a roll of one die sets none aside`() {
         // Given
-        val expected = listOf(D20Rolled(face(16), face(16)), D20Rolled(face(3), face(16)), D20Rolled(face(3), null))
+        val expected = listOf(D20Rolled(face(16), face(3)), D20Rolled(face(3), face(16)), D20Rolled(face(3), null))
 
         // When
         val actual = listOf(Edge.Advantage, Edge.Disadvantage, Edge.None).map { ScriptedDice(listOf(3, 16)).d20Rolled(it) }

@@ -38,8 +38,8 @@ private fun DndState.searchedBy(searcher: ActorId, vararg faces: Int) =
 
 private fun spentAction(by: ActorId) = Occurrence.Own(DndEvent.BudgetSpent(by, Actor.Budget.Part.Action))
 
-private fun perception(by: ActorId, natural: Int, total: Int, dc: Int) =
-    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(Dc.of(dc), WITH_PERCEPTION)))
+private fun perception(by: ActorId, natural: Int, total: Int, dc: Int, setAside: Int? = null) =
+    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(Dc.of(dc), WITH_PERCEPTION), setAside?.let(::face)))
 
 private val WITH_PERCEPTION = DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.Perception)
 
@@ -186,7 +186,7 @@ class SearchTakenTest {
         // Given
         val helped = thePlayer(SRD_FIGHTER, effects = listOf(helpedWithChecksBy(ALLY)))
         val expected = listOf(
-            spentAction(PLAYER), perception(PLAYER, 14, 17, 17),
+            spentAction(PLAYER), perception(PLAYER, 14, 17, 17, setAside = 3),
             Occurrence.Own(DndEvent.EffectEnded(PLAYER, ActiveEffect.Source.of("tactic:help"), null)), found(GOBLIN),
         ) to done(PLAYER)
 
@@ -201,7 +201,7 @@ class SearchTakenTest {
     fun `a poisoned fighter searches with disadvantage`() {
         // Given
         val poisoned = thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Poisoned, by = GOBLIN)))
-        val expected = listOf(spentAction(PLAYER), perception(PLAYER, 9, 12, 17)) to done(PLAYER)
+        val expected = listOf(spentAction(PLAYER), perception(PLAYER, 9, 12, 17, setAside = 18)) to done(PLAYER)
 
         // When
         val actual = facing(aGoblinHiddenAt(17), searcher = poisoned).searchedBy(PLAYER, 18, 9)

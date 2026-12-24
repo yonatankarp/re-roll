@@ -117,7 +117,7 @@ class SavingThrowFailedOutrightTest {
     fun `a dodging goblin saves dexterity with advantage`() {
         // Given
         val dodging = aGoblin(effects = listOf(tookThe(Tactic.Dodge, by = GOBLIN)))
-        val expected = Saved(true, aSave(GOBLIN, Ability.Dexterity, 15, 14, 16), listOf(3, 14))
+        val expected = Saved(true, aSave(GOBLIN, Ability.Dexterity, 15, 14, 16, setAside = 3), listOf(3, 14))
 
         // When
         val actual = saving(dodging, Ability.Dexterity, 15, 3, 14)
@@ -155,7 +155,7 @@ class SavingThrowFailedOutrightTest {
     @Test
     fun `a restrained goblin saves dexterity with disadvantage`() {
         // Given
-        val expected = Saved(false, aSave(GOBLIN, Ability.Dexterity, 10, 3, 5), listOf(14, 3))
+        val expected = Saved(false, aSave(GOBLIN, Ability.Dexterity, 10, 3, 5, setAside = 14), listOf(14, 3))
 
         // When
         val actual = saving(aGoblinWho(Condition.Restrained), Ability.Dexterity, 10, 14, 3)

@@ -59,8 +59,8 @@ private fun DndState.searchedBy(searcher: ActorId, vararg faces: Int): List<Occu
     SIGHT_RULES.runFrame(DndFrame.TakeAction(searcher, TurnChoice.Search), this, ScriptedDice(faces.toList()))
         .events.filter { (it as Occurrence.Own).event !is DndEvent.BudgetSpent }
 
-private fun perception(by: ActorId, natural: Int, total: Int, dc: Int) =
-    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(Dc.of(dc), WITH_PERCEPTION)))
+private fun perception(by: ActorId, natural: Int, total: Int, dc: Int, setAside: Int? = null) =
+    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(Dc.of(dc), WITH_PERCEPTION), setAside?.let(::face)))
 
 private fun found(foe: ActorId) = Occurrence.Own(DndEvent.EffectEnded(foe, HIDE, null))
 
@@ -69,7 +69,7 @@ class SearchBehindCoverTest {
     fun `a goblin warrior's blindsight doesn't see the rogue hidden beside it behind a wall, so it searches with disadvantage`() {
         // Given
         val fight = aFight(Between.Wall, aBlindsightGoblin() to SEARCHER, theRogueHiddenAt(10) to BESIDE)
-        val expected = listOf(perception(GOBLIN, 12, 11, 10), found(PLAYER))
+        val expected = listOf(perception(GOBLIN, 12, 11, 10, setAside = 20), found(PLAYER))
 
         // When
         val actual = fight.searchedBy(GOBLIN, 20, 12)
@@ -82,7 +82,7 @@ class SearchBehindCoverTest {
     fun `a blinded goblin warrior's blindsight doesn't see the rogue hidden beside it behind a wall, so it searches with disadvantage`() {
         // Given
         val fight = aFight(Between.Wall, aBlindsightGoblin(GOBLIN, Condition.Blinded) to SEARCHER, theRogueHiddenAt(10) to BESIDE)
-        val expected = listOf(perception(GOBLIN, 12, 11, 10), found(PLAYER))
+        val expected = listOf(perception(GOBLIN, 12, 11, 10, setAside = 20), found(PLAYER))
 
         // When
         val actual = fight.searchedBy(GOBLIN, 20, 12)
@@ -95,7 +95,7 @@ class SearchBehindCoverTest {
     fun `a goblin warrior's truesight doesn't see the rogue hidden beside it behind a wall, so it searches with disadvantage`() {
         // Given
         val fight = aFight(Between.Wall, aTruesightGoblin() to SEARCHER, theRogueHiddenAt(10) to BESIDE)
-        val expected = listOf(perception(GOBLIN, 12, 11, 10), found(PLAYER))
+        val expected = listOf(perception(GOBLIN, 12, 11, 10, setAside = 20), found(PLAYER))
 
         // When
         val actual = fight.searchedBy(GOBLIN, 20, 12)
@@ -108,7 +108,7 @@ class SearchBehindCoverTest {
     fun `a goblin warrior searches with disadvantage and can find the rogue hidden beside it behind a wall`() {
         // Given
         val fight = aFight(Between.Wall, aGoblin() to SEARCHER, theRogueHiddenAt(10) to BESIDE)
-        val expected = listOf(perception(GOBLIN, 12, 11, 10), found(PLAYER))
+        val expected = listOf(perception(GOBLIN, 12, 11, 10, setAside = 20), found(PLAYER))
 
         // When
         val actual = fight.searchedBy(GOBLIN, 20, 12)
@@ -144,7 +144,7 @@ class SearchBehindCoverTest {
     }
 
     @Test
-    fun `the fighter's search finds no goblin warrior hidden behind a wall`() {
+    fun `the fighter's search finds no goblin warrior hidden behind a wall and is told it saw nothing`() {
         // Given
         val fight = aFight(Between.Wall, theFighterWho() to SEARCHER, aGoblin(effects = hiding(GOBLIN, 1)) to BESIDE)
 
@@ -152,11 +152,11 @@ class SearchBehindCoverTest {
         val actual = fight.searchedBy(PLAYER, 20, 20)
 
         // Then
-        assertEquals(emptyList(), actual)
+        assertEquals(listOf(Occurrence.Own(DndEvent.SearchedBlind(PLAYER))), actual)
     }
 
     @Test
-    fun `the fighter's search finds no goblin warrior hidden behind a wall in dim light`() {
+    fun `the fighter's search finds no goblin warrior hidden behind a wall in dim light and is told it saw nothing`() {
         // Given
         val fight = aFight(Between.Wall, theFighterWho() to SEARCHER, aGoblin(effects = hiding(GOBLIN, 1)) to BESIDE, beside = Lit.Dim)
 
@@ -164,11 +164,11 @@ class SearchBehindCoverTest {
         val actual = fight.searchedBy(PLAYER, 20, 20)
 
         // Then
-        assertEquals(emptyList(), actual)
+        assertEquals(listOf(Occurrence.Own(DndEvent.SearchedBlind(PLAYER))), actual)
     }
 
     @Test
-    fun `the dragonborn's darkvision finds no goblin warrior hidden behind a wall in darkness`() {
+    fun `the dragonborn's darkvision finds no goblin warrior hidden behind a wall in darkness and is told it saw nothing`() {
         // Given
         val fight = aFight(Between.Wall, theDragonbornFighter() to SEARCHER, aGoblin(effects = hiding(GOBLIN, 1)) to BESIDE, beside = Lit.Dark)
 
@@ -176,7 +176,21 @@ class SearchBehindCoverTest {
         val actual = fight.searchedBy(PLAYER, 20, 20)
 
         // Then
-        assertEquals(emptyList(), actual)
+        assertEquals(listOf(Occurrence.Own(DndEvent.SearchedBlind(PLAYER))), actual)
+    }
+
+    @Test
+    fun `a companion's search finds no goblin warrior hidden behind a wall and is told it saw nothing`() {
+        // Given
+        val fight = aFight(
+            Between.Wall, aCompanion() to SEARCHER, aGoblin(effects = hiding(GOBLIN, 1)) to BESIDE, theFighterWho() to Square(20, 20),
+        )
+
+        // When
+        val actual = fight.searchedBy(ALLY, 20, 20)
+
+        // Then
+        assertEquals(listOf(Occurrence.Own(DndEvent.SearchedBlind(ALLY))), actual)
     }
 
     @Test
@@ -203,7 +217,7 @@ class SearchBehindCoverTest {
         val fight = aFight(
             Between.Wall, aGoblin() to SEARCHER, theRogueHiddenAt(1) to BESIDE, aCompanion(effects = hiding(ALLY, 15)) to IN_THE_DIM,
         )
-        val expected = listOf(perception(GOBLIN, 2, 1, 1), found(PLAYER))
+        val expected = listOf(perception(GOBLIN, 2, 1, 1, setAside = 20), found(PLAYER))
 
         // When
         val actual = fight.searchedBy(GOBLIN, 20, 2)

@@ -39,7 +39,7 @@ class SaveAdvantageAndAuraTest {
     @Test
     fun `danger sense gives advantage on a dexterity save`() {
         // Given
-        val expected = Saved(true, aSave(PLAYER, Ability.Dexterity, 15, 17, 18), listOf(4, 17))
+        val expected = Saved(true, aSave(PLAYER, Ability.Dexterity, 15, 17, 18, setAside = 4), listOf(4, 17))
 
         // When
         val actual = saving(aHero(DANGER_SENSE), Ability.Dexterity, 15, 4, 17)
@@ -76,7 +76,7 @@ class SaveAdvantageAndAuraTest {
     fun `advantage on saves with no incapacitated limit holds while incapacitated`() {
         // Given: as a gnome's cunning on Wisdom saves
         val cunning = Passive.SaveAdvantage(setOf(Ability.Wisdom), unlessIncapacitated = false)
-        val expected = Saved(true, aSave(PLAYER, Ability.Wisdom, 15, 17, 18), listOf(4, 17))
+        val expected = Saved(true, aSave(PLAYER, Ability.Wisdom, 15, 17, 18, setAside = 4), listOf(4, 17))
 
         // When
         val actual = saving(aHero(cunning, incapacitated = true), Ability.Wisdom, 15, 4, 17)

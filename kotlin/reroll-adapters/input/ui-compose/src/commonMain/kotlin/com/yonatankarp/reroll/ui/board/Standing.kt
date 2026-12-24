@@ -58,4 +58,5 @@ private fun Combat.Fighter.standing(
     id, name, side, acting, details, square, picture, aimedAt, reach, cover, whyNot, chosen, health, conditions, kind, armour,
     // Dying only with none of its hit points left, though the fight after has it dying from a later blow.
     dying && (health ?: 0f) == 0f,
+    strike,
 )
