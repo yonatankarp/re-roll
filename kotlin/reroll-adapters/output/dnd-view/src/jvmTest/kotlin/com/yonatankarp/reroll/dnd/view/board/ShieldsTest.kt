@@ -53,6 +53,19 @@ class ShieldsTest {
     }
 
     @Test
+    fun `a wall at the goblin's shoulder covers the goblin from hollis, though it would not cover hollis from the goblin`() {
+        // Given
+        val expected = Combat.Cover("+2", "Half cover: +2 to AC and Dexterity saves")
+
+        // When
+        val fight = aFightOn(groundOf(listOf(".....", "...#.", ".....")), HOLLIS to Square(0, 0), aGoblin() to Square(4, 2))
+        val actual = theFightAt(fight)?.fighters.orEmpty().first { it.id == GOBLIN }.cover
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `hollis's own token has no shield against hollis`() {
         // Given
         val expected = null

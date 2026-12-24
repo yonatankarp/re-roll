@@ -57,4 +57,28 @@ class LibraryWordsTokensTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a picture named above the ambush's folder is none, so nothing outside it is read`() {
+        // Given
+        val expected = null
+
+        // When
+        val actual = wordsOfTheAmbush().picture("../x.webp")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a picture named from the top of the storage is none, so a battlemap names only its own folder's`() {
+        // Given
+        val expected = null
+
+        // When
+        val actual = wordsOfTheAmbush().picture("/x.webp")
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

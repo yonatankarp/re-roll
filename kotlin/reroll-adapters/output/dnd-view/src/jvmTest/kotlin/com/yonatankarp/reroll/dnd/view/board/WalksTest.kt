@@ -1,8 +1,11 @@
 package com.yonatankarp.reroll.dnd.view.board
 
 import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.DndFrame
@@ -13,6 +16,7 @@ import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.system.after
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
+import com.yonatankarp.reroll.dnd.view.anEffect
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -146,6 +150,22 @@ class WalksTest {
 
         // When
         val actual = theBoardWhile(asked, walked, asked.options)?.board?.spots?.single()?.spends
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `walking out of the reach of a goblin hidden from the party is not shown risky, and said by its feet alone`() {
+        // Given
+        val hidden = aGoblin(effects = listOf(anEffect("tactic:hide", ActiveEffect.What.Hidden(Dc.of(30)))))
+        val room = Picture.of("room.webp", Picture.Crop(0, 0, 500, 200), 5, 2)
+        val unseen = aFightOn(groundOf(listOf(".....", ".....")), HOLLIS to Square(0, 0), hidden to Square(1, 1), picture = room)
+        val expected = emptySet<Combat.Square>() to "15 ft"
+
+        // When
+        val board = theTurnsBoard(unseen)
+        val actual = board?.risky to board?.spots.orEmpty().first { it.square == Combat.Square(3, 0) }.said
 
         // Then
         assertEquals(expected, actual)
