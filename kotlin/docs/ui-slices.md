@@ -4918,7 +4918,9 @@ to be given, in About. The owner approved it on 2026-12-18.
 
 - **The prompt.** `Page.prompt` is what the decision waited on asks (`Session.pending`'s `prompt`), except where
   something else on the page says it: none for the scene's own decision, whose prompt is the scene's text, and none
-  where a card or a stall stands in for it. The UI compares the prompt with `Session.scene` and reads no option id.
+  where a card or a stall stands in for it (since #312 lane65: a card of the decision's own, such as a find, not one
+  telling of the party after a rest or a level, and none for a level's choice whose intro says what it asks). The UI
+  compares the prompt with `Session.scene` and reads no option id.
   `PlayScreen.prompt` holds it back while the board plays the cues of the last answer, so "Round 1: …'s turn (8 HP)."
   never runs ahead of the board. `table`'s `Prompt` draws it in the page's accent ink (`titleSmall`), as plain text a
   screen reader reads, directly over the choices: above a level's picks, above the story's choices, and in
