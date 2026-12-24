@@ -26,20 +26,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  # The book-content guard: the local pre-commit hook is opt-in, so a clone without it could commit book content.
+  books-guard:
     if: github.event_name != 'schedule'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
-    # macOS blocks only pushes to main: hosted macOS runners queue for hours and cancel jobs, which held PRs and branch runs up.
-    # A red macOS check on main is still a real failure to fix.
-    continue-on-error: ${{ matrix.os == 'macos-latest' && github.event_name != 'push' }}
-    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # The local pre-commit hook is opt-in, so a clone without it could commit book content.
       - name: No book content is tracked
         shell: bash
         run: |
@@ -47,21 +40,6 @@ jobs:
             echo "::error::The paths above are book content; they belong only in the private books/ repository."
             exit 1
           fi
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      # Type-aware lint of the whole repo needs a little more than the default heap on macOS runners.
-      - run: npm run lint
-        env:
-          NODE_OPTIONS: --max-old-space-size=4096
-      - run: npm run format:check
-      # The content check is Kotlin's checkPack, in the kotlin job. This one runs the TS check-pack over the d6 fixture
-      # packs the TS tests load (tests/fixtures), which Kotlin does not read.
-      - run: npm run check-pack:fixtures
-      - run: npm test
 
   # The Kotlin rewrite (kotlin/). Saves, preferences and file paths behave differently per OS (device names,
   # separators, atomic rename), so check runs on Linux, Windows and macOS. Linux and Windows block. macOS doesn't yet:
