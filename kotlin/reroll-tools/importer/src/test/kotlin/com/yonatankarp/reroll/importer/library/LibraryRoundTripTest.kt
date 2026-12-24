@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.importer.library
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 
 // A made-up page cut into its library, what each section keeps, and the page made again from the library.
 class LibraryRoundTripTest {
@@ -21,16 +20,33 @@ class LibraryRoundTripTest {
     )
 
     @Test
-    fun `a section keeps its emphasis quotes tables and deeper headings`() {
+    fun `each heading with words under it is a section with its path anchor and kind`() {
         // Given
         val expected = listOf(
+            Triple(listOf("Chapter One: Lands"), "Ch1", LibraryKind.Location),
+            Triple(listOf("Chapter One: Lands", "Mossy Keep"), "Moss", LibraryKind.Location),
+            Triple(listOf("Chapter One: Lands", "Goblin NPCs"), "Gob", LibraryKind.Npc),
+        ) to true
+
+        // When
+        val actual = tome.entries.map { Triple(it.path, it.anchor, it.kind) } to tome.entries.all { it.words > 0 }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a section keeps its emphasis quotes tables and deeper headings`() {
+        // Given
+        val kept = listOf(
             "A **damp** keep & its cellar.", "> Read this aloud.", "**Smells**",
             "| Roll | Smell |\n| --- | --- |\n| 1 | Rot |\n| 2 | a\\|b |", "#### Deep Cellar\n\n- one\n\n- two",
         )
+        val expected = emptyList<String>()
 
         // When
         val keep = tome.files[tome.entries[1].file].orEmpty()
-        val actual = expected.filter { it in keep }
+        val actual = kept.filterNot { it in keep }
 
         // Then
         assertEquals(expected, actual)
@@ -38,11 +54,14 @@ class LibraryRoundTripTest {
 
     @Test
     fun `a page's art is in none of its sections`() {
+        // Given
+        val expected = emptyList<String>()
+
         // When
-        val actual = tome.files.values.any { "art credit" in it }
+        val actual = tome.files.filterValues { "art credit" in it }.keys.toList()
 
         // Then
-        assertFalse(actual)
+        assertEquals(expected, actual)
     }
 
     // Only the headings are held: a bold line above a table comes back as its paragraph as well as the table's caption.

@@ -12175,12 +12175,15 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
 - **#281 C4, the rest of the references (2026-12-24).** A monster family's `members` and a lair's `owners` join the
   sidekick class's features as D&D's `UnreadReference`s, and an id they name is held by the run's library or by the
   entries of kinds no rule reads that the run's plugins declare (`unreadIdsOf`), as a family lists other families. A
-  pregen's picks the rules do not play yet (features, weapons, a subclass) keep the ids they name
-  (`PregenEntry.Level.named`), so the library holds them to the run as it holds the played picks' ids; tools are named by
-  their words and name nothing. A world plugin's entries' `place`, `pantheon` and `faction` are held to the entries of
+  pregen's picks keep every id they name, played or not, a pick left out for a key not played yet (a spell picked for a
+  feat, a free casting) among them (`PregenEntry.Level.named`), so the library holds them to the run as it holds the
+  played picks' ids; a skill and a variant's values are words and name nothing. A tool is named by its id, and one
+  written by its words is refused (`must look like plugin:kind/name`) where the old check told it an unknown
+  reference: both fail the check. A world ruling's `place`, `pantheon` and `faction` are not held, as the old check
+  held a ruling to nothing. A world plugin's entries' `place`, `pantheon` and `faction` are held to the entries of
   that world and of every world it requires (`worldLinksOf`), "unknown reference" at the entry's file. A world entry's
   `see` and a ruling's `about` were already held to the entities by the coverage check. Measured against the owner's
-  books: 0 issues. Tests: `ReferenceCheckTest` (+1), `WorldLinkCheckTest` (3), `PregenToldPicksTest` (4),
+  books: 0 issues. Tests: `ReferenceCheckTest` (+1), `WorldLinkCheckTest` (4), `PregenToldPicksTest` (6),
   `DndCheckReferencesTest` (1).
 - **#281, the world strip dropped (2026-12-24).** `checkPack` no longer leaves world plugins out of its catalog or
   drops a plugin's requirements on one: a plugin that requires a world plugin is chosen with it as a run of the game
@@ -12193,10 +12196,10 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   with the books' folder present, so nothing it checked needs them. Each case of the old srd-originals, srd52 escape
   DC, coverage, manifest, library, rulings and glossary tests was matched to a Kotlin test; the ones with none and code
   to hold gained one: `SrdOriginalsTest` (+3: an entry two core books print, in order; a feature named for its class's
-  subclass; no owners, no originals), `MonsterEscapeTextTest` (1: each grapple's printed line gives the escape DC it
-  plays at), `GlossaryTest` in dnd-files (+1: a term for every condition and kind of damage) and in the importer (+1:
-  with no books every term missing), `LibraryRoundTripTest` (3: what a section keeps, art dropped, the headings of a
-  page made again). Left to the slices that port their code (#282): the roll tables, dangers, poisons and budgets
+  subclass; no owners, no originals), `MonsterEscapeTextTest` (2: each action that grapples prints an escape DC on
+  its line, of every monster file where the old test read one, and each grapple played plays at the DC printed), `GlossaryTest` in dnd-files (+1: a term for every condition and kind of damage) and in the importer (+1:
+  with no books every term missing), `LibraryRoundTripTest` (4: each section's path, anchor and kind, what a section
+  keeps, art dropped, the headings of a page made again). Left to the slices that port their code (#282): the roll tables, dangers, poisons and budgets
   (slice 20) and the rulings index and the world draft (slices 8 and 11); a ruling's `about` stays unread with the
   rulings (#280 W2).
 
