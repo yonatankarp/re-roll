@@ -5,15 +5,17 @@ package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.Card
 import it.krzeminski.snakeyaml.engine.kmp.api.Load
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The goblin ambush under D&D taken through the camp's rests, from seeds recorded with these
-// answers: the hurt wizard of s10f spends its Hit Dice in a short rest taken from the camp, then takes the camp's own hour's
-// rest; played again, it sleeps through a long rest taken from the camp instead. Every die, decision and event is the
-// one recorded, but for the familiars it found in the rest, which are not played here (D37), and the potion
-// it never offers at full health (dnd-slices.md, U10's settled "Drink at full health").
+// answers: the hurt wizard of s10f spends its Hit Dice in a short rest taken from the camp, whose card says what each
+// member healed and spent, then takes the camp's own hour's rest; played again, it sleeps through a long rest taken from
+// the camp instead. Every die, decision and event is the one recorded, but for the familiars it found in the rest, which
+// are not played here (D37), and the potion it never offers at full health (dnd-slices.md, U10's settled "Drink at full
+// health").
 class RestedOnDndTest {
     private val hurt by lazy {
         played(
@@ -87,6 +89,26 @@ class RestedOnDndTest {
 
         // When
         val actual = hurt.last.ownKinds()[FINISHED]
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the short rest's card says what each member healed and the hit dice it spent, as the recorded rolls gave them`() {
+        // Given: the hero healed from 7 to 14 HP on its two d6 Hit Dice, and Bram rolled his two d8 Hit Dice as the rest ended
+        val expected = Card.of(
+            "Short rest", Card.Icon.ShortRest, "1 hour",
+            listOf(
+                Card.Member("Corin Vale", "Corin Vale", "14 of 14 HP", 7, "2 Hit Dice spent (d6), none left", null),
+                Card.Member("Sera", "Sera", "19 of 19 HP", null, "2 of 2 Hit Dice left (d8)", null),
+                Card.Member("Bram", "Bram", "17 of 17 HP", 8, "2 Hit Dice spent (d8), none left", null),
+                Card.Member("Oren", "Oren", "20 of 20 HP", null, "2 of 2 Hit Dice left (d10)", null),
+            ),
+        )
+
+        // When
+        val actual = hurt.sessions[FINISHED].card
 
         // Then
         assertEquals(expected, actual)
