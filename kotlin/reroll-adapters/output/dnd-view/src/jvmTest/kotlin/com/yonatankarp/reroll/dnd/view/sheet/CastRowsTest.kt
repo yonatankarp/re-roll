@@ -1,7 +1,11 @@
 package com.yonatankarp.reroll.dnd.view.sheet
 
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
 import com.yonatankarp.reroll.dnd.system.ALLY
 import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
 import com.yonatankarp.reroll.dnd.system.aRunAs
@@ -20,6 +24,7 @@ import kotlin.test.assertEquals
 
 private const val CAST_HINT = "Cast between choices, outside a fight, on someone it helps"
 private const val RITUAL_HINT = "Cast as a ritual, with no slot, where the party can rest"
+private const val ALREADY_WARDED = "Already warded"
 
 /** The rows of [actor]'s sheet's section [title], in [state]. */
 private fun rowsOf(state: DndState, title: String, actor: ActorId = ActorId.PLAYER): List<Sheet.Row> =
@@ -95,6 +100,23 @@ class CastRowsTest {
 
         // When
         val actual = rowsOf(hollisWithAClericCompanion(), "Companions' help")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once mage armor wards the wizard its cast says it is already warded`() {
+        // Given
+        val ward = ActiveEffect(
+            ActiveEffect.Source.ofSpell(MAGE_ARMOR.id), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.ArmorClassBase(13)),
+            ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.Lasting(8),
+        )
+        val warded = aRunAs(SRD_WIZARD).apply(DndEvent.EffectAdded(ActorId.PLAYER, ward))
+        val expected = Sheet.Answer(Option.Id("cast:player:srd52:spell/mage-armor"), "Cast", ALREADY_WARDED)
+
+        // When
+        val actual = rowsOf(warded, "Spells").first { it.label == "Mage Armor (1)" }.answer
 
         // Then
         assertEquals(expected, actual)
