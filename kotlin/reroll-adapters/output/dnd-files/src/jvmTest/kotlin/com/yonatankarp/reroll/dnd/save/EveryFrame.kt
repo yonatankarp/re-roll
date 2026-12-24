@@ -202,8 +202,17 @@ internal val ESCAPING_LUCKY = DndFrame.TakeAction(
 internal val CONCENTRATING_LUCKY = DndFrame.ConcentrationSave(PLAYER, Dc.of(12))
 internal val SAVING_LUCKY = DndFrame.SavesAgainst(PLAYER, MAGIC_MISSILE.id, mapOf(DamageType.Fire to 7), listOf(THE_GOBLIN), emptyList())
 
+internal val ATTACKING_LUCKY = DndFrame.AttackRoll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN)
+internal val ATTACKED_LUCKY = DndFrame.AttackRoll(THE_GOBLIN, KnownAction.Id.Printed(0), PLAYER, opportunity = true)
+
 private val LUCKED: List<DndFrame> = listOf(
     ESCAPING_LUCKY.lucked(Luck.Spent), CONCENTRATING_LUCKY.lucked(Luck.Declined), SAVING_LUCKY.lucked(Luck.Spent),
+)
+
+/** An attack roll a Luck Point was spent on, by its attacker or against it by its target, or declined, since L1. */
+private val LUCKY_ATTACKS: List<DndFrame> = listOf(
+    ATTACKING_LUCKY.lucked(Luck.Spent), ATTACKED_LUCKY.lucked(Luck.Imposed), ATTACKING_LUCKY.lucked(Luck.Declined),
+    DndFrame.Reroll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, kept = D20Face.of(12), luck = Luck.Spent),
 )
 
 /** A feature that makes a foe roll again, as offered and taken since D31a2. */
@@ -229,6 +238,6 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
         DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS +
-        REROLLS_KEEPING + REACTING + STRIKING_BACK + SAVES_LEFT + DndFrame.React(PLAYER, ROLLING_AGAIN, A_HIT_OFFERED) + LUCKED
+        REROLLS_KEEPING + REACTING + STRIKING_BACK + SAVES_LEFT + DndFrame.React(PLAYER, ROLLING_AGAIN, A_HIT_OFFERED) + LUCKED + LUCKY_ATTACKS
 
 
