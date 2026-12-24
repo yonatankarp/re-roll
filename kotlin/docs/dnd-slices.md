@@ -12917,7 +12917,11 @@ played in. Each case below now plays as weaker than it was written, never strong
 - **Merged with #357 slice B (thrown weapons).** #357 throws an attack's thrown weapon after the hit or the miss is
   dealt, and kept the unasked Shield inline. Here a hit with a Reaction offered or taken throws it where the hit or the
   miss is dealt: `letPass` deals the hit and then throws, and a ward cast deals the miss's follow-ups and then throws.
-  A roll again throws nothing at once, because the attack rolled again throws it.
+  A roll again throws nothing at once, because the attack rolled again throws it. Tests: `ReactionTakenCheckedTest` +4
+  (a ward cast, then the throw; a let pass, then the throw; a foe's unasked ward through the attack roll throwing once;
+  the player's offer running nothing before the answer) and `RollAgainTest` +1 (no throw at the roll again). Mutation
+  (`m11`): 6 mutants (a throw dropped at the let pass, the ward or an unasked hit; a second throw at the inline ward, at
+  the offer or at the roll again), all killed after a control.
 
 ## #356 S3a: objects on the map, and the player attacks them
 

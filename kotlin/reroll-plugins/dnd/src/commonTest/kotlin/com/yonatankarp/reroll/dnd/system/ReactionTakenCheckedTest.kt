@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
@@ -82,6 +84,65 @@ class ReactionTakenCheckedTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { ReactionOffer(PLAYER, AT_THE_HIT, emptyList()) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `shield cast at a thrown dagger's hit turns it to a miss, then the dagger lands`() {
+        // Given
+        val foe = asACompanion(aWizard(1), side = Actor.Side.Enemy)
+        val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 5)).withOutsider(foe, Square(5, 9))
+        val thrown = DndFrame.ApplyHit(PLAYER, THROWN_DAGGER, ALLY, critical = false, edge = Edge.None)
+        val expected = listOf<Next<DndFrame, DndResume>>(Next.Run(DndFrame.ThrowWeapon(PLAYER, srdItem("dagger"), ALLY)))
+
+        // When
+        val actual = ARENA_RULES.runFrame(DndFrame.React(ALLY, castingShield(), Trigger.Hit(thrown, 14, 12)), fight, noDice()).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a thrown dagger's hit let pass is dealt, then the dagger lands`() {
+        // Given
+        val thrown = DndFrame.ApplyHit(GOBLIN, THROWN_DAGGER, PLAYER, critical = false, edge = Edge.None)
+        val expected = listOf<Next<DndFrame, DndResume>>(Next.Run(thrown), Next.Run(DndFrame.ThrowWeapon(GOBLIN, srdItem("dagger"), PLAYER)))
+
+        // When
+        val actual = ARENA_RULES.runFrame(DndFrame.LetPass(PLAYER, Trigger.Hit(thrown, 14, 12)), theGoblinBeside(), noDice()).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a foe warding itself from the wizard's thrown dagger at once has the dagger land once, after the miss`() {
+        // Given
+        val foe = asACompanion(aWizard(1), side = Actor.Side.Enemy)
+        val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 5)).withOutsider(foe, Square(5, 9))
+        val shieldCast: Occurrence<DndEvent> = Occurrence.Own(DndEvent.BudgetSpent(ALLY, Actor.Budget.Part.Reaction, SHIELD.id))
+        val expected = true to listOf<Next<DndFrame, DndResume>>(Next.Run(DndFrame.ThrowWeapon(PLAYER, srdItem("dagger"), ALLY)))
+
+        // When
+        val result = ARENA_RULES.runFrame(DndFrame.AttackRoll(PLAYER, THROWN_DAGGER, ALLY), fight, ScriptedDice(listOf(9)))
+        val actual = (shieldCast in result.events) to result.next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the wizard asked whether to ward itself from a thrown dagger has nothing run until it answers`() {
+        // Given
+        val thrower = asACompanion(aWizard(1), side = Actor.Side.Enemy)
+        val fight = anArena(aWizard(1) to Square(5, 5)).withOutsider(thrower, Square(5, 9))
+        val expected = emptyList<Next.Run<DndFrame>>()
+
+        // When
+        val next = ARENA_RULES.runFrame(DndFrame.AttackRoll(ALLY, THROWN_DAGGER, PLAYER), fight, ScriptedDice(listOf(9))).next
+        val actual = next.filterIsInstance<Next.Run<DndFrame>>()
 
         // Then
         assertEquals(expected, actual)
