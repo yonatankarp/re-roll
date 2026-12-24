@@ -69,7 +69,7 @@ class PickMomentsTest {
         val expected = Card.of("Level up!", null, null, listOf(HOLLIS_CHOOSING, companion), fanfare = true)
 
         // When
-        val actual = THE_VIEW.card(theSubclassAsked(), picking)
+        val actual = THE_VIEW.moment(told, theSubclassAsked(), picking)
 
         // Then
         assertEquals(expected, actual)
@@ -78,24 +78,38 @@ class PickMomentsTest {
     @Test
     fun `while the player picks with nobody else up a level, the card has the player's row alone`() {
         // Given
-        val (_, picking) = awarded(hollisAtLevel1(withAnAlly = false))
+        val (told, picking) = awarded(hollisAtLevel1(withAnAlly = false))
         val expected = listOf(HOLLIS_CHOOSING)
 
         // When
-        val actual = THE_VIEW.card(theSubclassAsked(), picking)?.members
+        val actual = THE_VIEW.moment(told, theSubclassAsked(), picking)?.members
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `only the first pick is a fanfare, so the level is celebrated once`() {
+    fun `only the answer that awarded the level is a fanfare, not the next pick of the same level`() {
         // Given
-        val (_, picking) = awarded(hollisAtLevel1(withAnAlly = true))
+        val (told, picking) = awarded(hollisAtLevel1(withAnAlly = true))
         val expected = listOf(true, false)
 
         // When
-        val actual = listOf(emptyList(), listOf(CharacterBuild.Answer.Subclass(CHAMPION))).map { THE_VIEW.card(theSubclassAsked(it), picking)?.fanfare }
+        val actual = listOf(told to emptyList(), emptyList<Telling.Said<DndState, DndEvent>>() to listOf(CharacterBuild.Answer.Subclass(CHAMPION)))
+            .map { (said, answered) -> THE_VIEW.moment(said, theSubclassAsked(answered), picking)?.fanfare }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a level's pick shows no card of its own, the moment shows it`() {
+        // Given
+        val (_, picking) = awarded(hollisAtLevel1(withAnAlly = true))
+        val expected: Card? = null
+
+        // When
+        val actual = THE_VIEW.card(theSubclassAsked(), picking)
 
         // Then
         assertEquals(expected, actual)
@@ -126,7 +140,7 @@ class PickMomentsTest {
         val expected = listOf("Hollis Brand reaches level 3" to Card.Member.Step.Choosing)
 
         // When
-        val actual = THE_VIEW.card(asked, picking)?.members?.map { it.heading to it.step }
+        val actual = THE_VIEW.moment(emptyList(), asked, picking)?.members?.map { it.heading to it.step }
 
         // Then
         assertEquals(expected, actual)

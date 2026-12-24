@@ -41,14 +41,18 @@ internal class Moments(private val rulebook: Rulebook, private val names: Names)
     }
 
     /**
-     * "Level up!" while the player picks what their level gives: a row for each companion already up a level, done,
-     * then the player's, choosing, "Wren reaches level 2" over "Cleric · choosing a spell". A fanfare on the first pick
-     * alone, which comes with the answer that awarded the level, so it is heard once; none for any other decision.
+     * "Level up!" while the player picks what their level gives: the player's level the last answer finished, if it
+     * did, and their row choosing, "Wren reaches level 2" over "Cleric · choosing a spell", then a row for each companion
+     * who took the level being picked, done. A fanfare only on the answer that awarded the levels, so it is heard once
+     * an award however many levels and picks it asks; else as [of] the answer alone.
      */
-    fun of(pending: Pending<DndFrame, DndResume>, state: DndState): Card? {
-        val choice = ((pending as? Pending.OfSystem)?.decision?.resume as? LevelChoice) ?: return null
+    fun of(said: List<Said>, pending: Pending<DndFrame, DndResume>, state: DndState): Card? {
+        val choice = ((pending as? Pending.OfSystem)?.decision?.resume as? LevelChoice) ?: return of(said)
         val player = state.actors[choice.actor] ?: return null
         val build = player.build ?: return null
+        val finished = said.mapNotNull { told ->
+            (told.own as? DndEvent.CharacterAdvanced)?.takeIf { it.actor == choice.actor }?.let { advanced(it, told.before) }
+        }.map { (id, member) -> id to member.copy(step = Card.Member.Step.Done) }
         // The party goes up together, so a companion one level above the player has taken the level the player is picking for.
         val done = state.actors.values.filter { it.id != choice.actor && it.build?.level?.value == build.level.value + 1 }
             .mapNotNull { actor -> levelled(actor, state)?.let { actor.id to it.copy(step = Card.Member.Step.Done) } }
@@ -56,7 +60,8 @@ internal class Moments(private val rulebook: Rulebook, private val names: Names)
         val name = names.of(choice.actor, state)
         val note = listOfNotNull(names.nameOf(characterClass.id.content), "choosing ${choosing(choice.choice)}").joinToString(" · ")
         val chooser = Card.Member(name, "$name reaches level ${choice.level.value}", null, null, note, classPicture(characterClass.id.content.name), Card.Member.Step.Choosing)
-        return Card.of("Level up!", null, null, (done + (choice.actor to chooser)).playerFirst(), fanfare = choice.answered.isEmpty())
+        val awarded = said.any { it.own is DndEvent.XpAwarded }
+        return Card.of("Level up!", null, null, (finished + (choice.actor to chooser) + done).playerFirst(), fanfare = awarded)
     }
 
     /** The row of [actor], a companion already up a level, as its [CharacterAdvanced][DndEvent.CharacterAdvanced] told it. */
