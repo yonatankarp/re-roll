@@ -114,9 +114,13 @@ internal fun passTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped 
 private fun DndState.passing(ended: List<Occurrence<DndEvent>>, rulebook: Rulebook, dice: Dice): Stepped {
     val combat = checkNotNull(combat)
     val passed = Occurrence.Own(DndEvent.TurnAdvanced)
-    val turned = apply(passed.event)
-    // A fight with monsters still to arrive in a round goes on, however calm, until they do.
-    val calm = turned.combat?.let { it.calmRounds >= STAND_OFF_ROUNDS && !it.plan.roundArrivals } ?: false
+    // Those kept for an Initiative count come in as the turn passes over it, so theirs is the turn it passes to.
+    val counted = arrivingAtTheCount(rulebook).map { Occurrence.Own(it) }
+    val early = counted.fold(this) { folded, it -> folded.apply(it.event) }
+    val turned = early.apply(passed.event)
+    // A fight with monsters still to arrive in a round, those coming in as this turn passes among them, goes on
+    // however calm.
+    val calm = turned.combat?.let { it.calmRounds >= STAND_OFF_ROUNDS && !combat.plan.roundArrivals } ?: false
     if (calm) {
         return SystemResult(ended + passed + standOff(turned, rulebook))
     }
@@ -127,5 +131,5 @@ private fun DndState.passing(ended: List<Occurrence<DndEvent>>, rulebook: Rulebo
     val starting = after.actors.getValue(checkNotNull(after.combat).current)
     val started = (after.passedOverRunOuts() + starting.recharged(rulebook, dice) + starting.legendaryRestored(rulebook))
         .map { Occurrence.Own(it) }
-    return SystemResult(ended + passed + arrived + ranOut + started)
+    return SystemResult(ended + counted + passed + arrived + ranOut + started)
 }

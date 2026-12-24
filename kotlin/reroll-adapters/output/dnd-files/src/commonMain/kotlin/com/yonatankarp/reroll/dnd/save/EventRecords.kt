@@ -130,6 +130,8 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             fieldsOf(
                 "monsters" to objects(event.monsters, actors::write),
                 "at" to objects(event.at.entries) { (actor, square) -> fieldsOf("actor" to actor.value.stored, "square" to square.stored) },
+                // Written only for those coming in ahead of someone, so arrivals last in the order read as they always did.
+                "aheadOf" to event.aheadOf?.value?.stored,
             ).fields,
         )
         is DndEvent.LeftFight ->
@@ -138,7 +140,13 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             Kinded("squaresSeen", fieldsOf("picture" to event.picture.toString().stored, "cells" to squares(event.cells)).fields)
         is DndEvent.DamageShareLowered -> Kinded("damageShareLowered", fieldsOf("share" to event.share.stored).fields)
         is DndEvent.Moved ->
-            Kinded("moved", fieldsOf("actor" to event.actor.value.stored, "to" to event.to.stored, "feet" to event.feet.stored).fields)
+            Kinded(
+                "moved",
+                fieldsOf(
+                    "actor" to event.actor.value.stored, "to" to event.to.stored, "feet" to event.feet.stored,
+                    "path" to event.path.takeIf { it.isNotEmpty() }?.let(::squares),
+                ).fields,
+            )
         is DndEvent.WeaponThrown -> Kinded(
             "weaponThrown",
             fieldsOf("by" to event.by.value.stored, "item" to event.item.toString().stored, "at" to event.at.stored).fields,
@@ -312,6 +320,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             DndEvent.MonstersArrived(
                 fields.list("monsters", Item.record(actors::read)),
                 fields.list("at", Item.record { it.value("actor", ::storedActorId) to it.record("square") { square -> square.square() } }).toMap(),
+                fields.valueOrNull("aheadOf", ::storedActorId),
             )
         },
         "leftFight" to { fields ->
@@ -322,7 +331,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             DndEvent.DamageShareLowered(requireNotNull(fields.partyShare("share")) { "A share lowered to none" })
         },
         "moved" to { fields ->
-            DndEvent.Moved(fields.actor(), fields.record("to") { it.square() }, fields.whole("feet"))
+            DndEvent.Moved(fields.actor(), fields.record("to") { it.square() }, fields.whole("feet"), fields.pathOrNone())
         },
         "weaponThrown" to { fields ->
             DndEvent.WeaponThrown(fields.value("by", ::storedActorId), fields.value("item", actors::item), fields.record("at") { it.square() })

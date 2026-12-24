@@ -43,8 +43,8 @@ internal fun SheetSection(section: Sheet.Section, onAnswer: (Sheet.Answer) -> Un
                 section.rows.forEach { Shield(it.label, it.value, it.note, Modifier.weight(1f)) }
             }
             Sheet.Section.Layout.Marks -> section.rows.forEach { Marked(it, section.mark) }
-            // Stable, so each part keeps the system's order.
-            Sheet.Section.Layout.List -> section.rows.sortedBy { it.detail != null }.forEach { ListedRow(it, onAnswer) }
+            // Stable, so each part keeps the system's order; a barred row keeps the place its numbers would give it.
+            Sheet.Section.Layout.List -> section.rows.sortedBy { it.detail != null || it.barred != null }.forEach { ListedRow(it, onAnswer) }
         }
     }
 }

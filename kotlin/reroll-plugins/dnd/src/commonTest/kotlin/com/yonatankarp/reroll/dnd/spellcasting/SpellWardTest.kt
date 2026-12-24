@@ -14,7 +14,7 @@ class SpellWardTest {
         val expected = "A base Armor Class is at least the 10 of no armour, not 9"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { Ward.BaseArmorClass(9) }.message
+        val actual = assertFailsWith<IllegalArgumentException> { Ward.BaseArmorClass(9, minutes = 480) }.message
 
         // Then
         assertEquals(expected, actual)
@@ -26,7 +26,7 @@ class SpellWardTest {
         val expected = 10
 
         // When
-        val actual = Ward.BaseArmorClass(10).base
+        val actual = Ward.BaseArmorClass(10, minutes = 480).base
 
         // Then
         assertEquals(expected, actual)

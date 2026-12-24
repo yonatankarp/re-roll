@@ -41,11 +41,11 @@ fun theGoblinTakingPsychic(amount: Int): Occurrence<DndEvent> =
     Occurrence.Own(DndEvent.Damaged(GOBLIN, amount, critical = false, massive = false, type = DamageType.Psychic))
 
 /** The goblin spending its Reaction. */
-private val THE_GOBLINS_REACTION_SPENT: DndEvent = DndEvent.BudgetSpent(GOBLIN, Actor.Budget.Part.Reaction)
+val THE_GOBLINS_REACTION_SPENT: DndEvent = DndEvent.BudgetSpent(GOBLIN, Actor.Budget.Part.Reaction)
 
-/** The goblin spending its Reaction and fleeing to [square]. */
-fun theGoblinFleeingTo(square: Square): List<Occurrence<DndEvent>> =
-    listOf(Occurrence.Own(THE_GOBLINS_REACTION_SPENT), Occurrence.Own(DndEvent.Moved(GOBLIN, square, 0)))
+/** The goblin spending its Reaction and fleeing to [square] through [path]. */
+fun theGoblinFleeingTo(square: Square, path: List<Square>): List<Occurrence<DndEvent>> =
+    listOf(Occurrence.Own(THE_GOBLINS_REACTION_SPENT), Occurrence.Own(DndEvent.Moved(GOBLIN, square, 0, path)))
 
 /** What a cast of Dissonant Whispers at the goblin does on dice showing [faces]: each save, the damage, and any flight. */
 fun DndState.whispering(vararg faces: Int, slot: Int? = null): List<Occurrence<DndEvent>> =

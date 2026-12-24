@@ -247,10 +247,11 @@ private fun spellCast(
 /**
  * [caster] casts its [spell], cast without an attack roll, with the [chosen] slot or else the lowest that will do,
  * where [aimed] puts as many darts or creatures as it then has. It spends the slot, or the use of the feature that
- * lets it be cast without one, and gives the caster's hiding away; the part of the turn is its choice's cost. Darts
+ * lets it be cast without one, or nothing for one cast as a [ritual], and gives the caster's hiding away; the part of the turn is its choice's cost. Darts
  * strike one at a time, after. A saving throw's damage is rolled once, first, then each target saves, one failing it left
  * the spell's rider after the damage; one whose failure
- * afflicts begins the caster's Concentration on it first, ending any it had, and each target saves as [afflicted] says. Creatures it strikes are healed, given its
+ * afflicts begins the caster's Concentration on it first, ending any it had, and each target saves as [afflicted] says;
+ * one whose failure modifies rolls does the same, each target saving as [modified] says. Creatures it strikes are healed, given its
  * ward, or given its bonuses or its mark once the caster has begun to concentrate on it, ending any Concentration it had.
  */
 internal fun DndState.cast(
@@ -260,11 +261,12 @@ internal fun DndState.cast(
     rulebook: Rulebook,
     dice: Dice,
     free: Boolean = false,
+    ritual: Boolean = false,
     aimed: (Int) -> List<DndFrame.Dart.Aimed>,
 ): SystemResult<DndEvent, DndFrame, DndResume> {
     val casting = actors.getValue(caster)
     val known = checkNotNull(casting.spellOf(KnownAction.Id.Cast(spell))) { "${caster.value} knows no spell $spell" }
-    val slot = if (free) null else casting.slotFor(KnownAction.Id.Cast(spell), chosen)
+    val slot = if (free || ritual) null else casting.slotFor(KnownAction.Id.Cast(spell), chosen)
     val levels = slot?.let(known::levelsAbove) ?: 0
     val aims = aimed(known.targetsAbove(levels).count)
     val paid = if (free) paidFreely(casting, known, rulebook) else paidFor(casting, slot, known, rulebook)
@@ -298,10 +300,21 @@ internal fun DndState.cast(
                     },
                 )
             }
+            is Spell.Resolution.Save.OnFail.Modifies -> {
+                val source = ActiveEffect.Source.ofSpell(spell)
+                val dc = Dc.of(casting.spellSaveDc(spell, rulebook))
+                val runsOut = runsOutAfter(casting, known)
+                val begun = concentrationBegun(casting, source).map { Occurrence.Own(it) }
+                spellCast(
+                    paid + begun + chosenTargets().flatMap { target ->
+                        modified(casting, actors.getValue(target), source, resolves.ability, dc, failed, runsOut, rulebook, dice)
+                    },
+                )
+            }
             is Spell.Resolution.Save.OnFail.Commanded -> {
                 val dc = Dc.of(casting.spellSaveDc(spell, rulebook))
                 val thrown = chosenTargets().map { target ->
-                    target to actors.getValue(target).rollSave(resolves.ability, dc, this, rulebook, dice, coverAgainst(casting, actors.getValue(target)))
+                    target to actors.getValue(target).rollSave(resolves.ability, dc, this, rulebook, dice, coverAgainst(casting, actors.getValue(target)), againstSpell = true)
                 }
                 spellCast(
                     paid + thrown.flatMap { (_, it) -> it.events }.map { Occurrence.Own(it) },
@@ -601,6 +614,7 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
             SystemResult(events = paid + struck.events, next = struck.next)
         }
         is Spell.Resolution.Save.OnFail.Commanded -> error("${frame.spell} commands one foe")
+        is Spell.Resolution.Save.OnFail.Modifies -> error("${frame.spell} modifies the rolls of foes chosen")
     }
 }
 
@@ -645,7 +659,7 @@ private fun DndState.afflicted(
 ): List<Occurrence<DndEvent>> {
     if (target.sparedBy(afflicts, rulebook)) return emptyList()
     val stakes = if (target.givenOf(afflicts, rulebook).isEmpty()) Stakes.Harmless else Stakes.Lasting
-    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target), stakes = stakes)
+    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target), stakes = stakes, againstSpell = true)
     val saved = thrown.events.map { Occurrence.Own(it) }
     if (thrown.saved) return saved
     val escape = afflicts.breaksFree?.let { ActiveEffect.Escape(it, dc) }
@@ -656,6 +670,31 @@ private fun DndState.afflicted(
             endsOnDamage = afflicts.endsOnDamage, shaken = afflicts.shaken, repeats = repeated,
             savesOnDamage = afflicts.savesOnDamage, escape = escape, endsWith = afflicts.endsWith[condition],
         )
+        Occurrence.Own(DndEvent.EffectAdded(target.id, effect))
+    }
+}
+
+/**
+ * [target]'s save of [ability] against [caster]'s spell, [source], at [dc]: a failure leaves each of the bonuses it
+ * [modifies] rolls with on the target, in the order the spell gives them, while the caster keeps Concentration, at most
+ * until it [runsOut]; a success leaves nothing.
+ */
+private fun DndState.modified(
+    caster: Actor,
+    target: Actor,
+    source: ActiveEffect.Source,
+    ability: Ability,
+    dc: Dc,
+    modifies: Spell.Resolution.Save.OnFail.Modifies,
+    runsOut: ActiveEffect.RunsOut?,
+    rulebook: Rulebook,
+    dice: Dice,
+): List<Occurrence<DndEvent>> {
+    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target))
+    val saved = thrown.events.map { Occurrence.Own(it) }
+    if (thrown.saved) return saved
+    return saved + modifies.bonuses.map { bonus ->
+        val effect = ActiveEffect(source, caster.id, ActiveEffect.What.Changes(Modifier.Adds(bonus)), ActiveEffect.Lasts.WhileConcentrating, runsOut)
         Occurrence.Own(DndEvent.EffectAdded(target.id, effect))
     }
 }

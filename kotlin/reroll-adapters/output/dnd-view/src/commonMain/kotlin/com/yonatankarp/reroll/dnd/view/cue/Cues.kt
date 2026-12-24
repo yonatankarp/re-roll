@@ -25,8 +25,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
  * What the board plays of each thing that happens in a fight, read against the run [before][of] it and after it: an
- * attack, a check or a Death Saving Throw rolled, a save resisted, a use of Legendary Resistance, a Legendary Action, damage taken, a condition gained, Hit Points
- * regained, a fighter down, the fight's start and end, a spell slot spent, the turn passing and a step. Nothing out of
+ * attack, a check or a Death Saving Throw rolled, an attack lost, a save resisted, a use of Legendary Resistance, a Legendary Action, damage taken, a condition gained, Hit Points
+ * regained, a fighter down or revived, the fight's start and end, a spell slot spent, the turn passing and a step. Nothing out of
  * a fight, and nothing of a foe the party sees neither before nor after, but for its attack on the party; the [roll]
  * of the dice an event rolled is the journal's.
  */
@@ -72,8 +72,9 @@ internal class Cues(
             // shortcut: no dice, since Damaged does not carry the attack's damage dice; add them if it ever does (#284).
             is DndEvent.Damaged -> said()?.let { Cue.Hurt(event.actor, event.amount, it, event.critical, health(event.actor, after)) }
             is DndEvent.Healed -> said()?.let { Cue.Healed(event.actor, event.amount, it, health(event.actor, after)) }
-            // Coming back plays as the heal it is, from 0 to the Hit Points it revives with.
-            is DndEvent.Revived -> said()?.let { Cue.Healed(event.actor, event.hp, it, health(event.actor, after)) }
+            // Coming back plays as a rising of its own, to the Hit Points it revives with.
+            is DndEvent.Revived -> said()?.let { Cue.Rose(event.actor, it, health(event.actor, after)) }
+            is DndEvent.AttackLost -> said()?.let { Cue.Lost(event.attacker, it) }
             // Hiding marks its creature hidden, not with the Invisible it also gives, as on the old board.
             is DndEvent.EffectAdded -> (event.effect.what as? ActiveEffect.What.Has)?.takeIf { event.effect.source != HIDING }?.let { has ->
                 said()?.let { Cue.Gained(event.actor, has.condition.name, it) }
@@ -98,9 +99,9 @@ internal class Cues(
                 },
             )
             DndEvent.TurnAdvanced -> after.combat?.let { Cue.Turned(it.current) }
-            // shortcut: no route, as Moved keeps only where the step ends, so the token jumps there; walk it once
-            // Moved keeps its path (#284 R4).
-            is DndEvent.Moved -> Cue.Moved(event.actor, Combat.Square(event.to.x, event.to.y))
+            is DndEvent.Moved -> Cue.Moved(
+                event.actor, Combat.Square(event.to.x, event.to.y), event.path.map { Combat.Square(it.x, it.y) },
+            )
             is DndEvent.CharacterChosen, is DndEvent.XpAwarded, is DndEvent.Rested, is DndEvent.TempHpGained,
             is DndEvent.EffectEnded, is DndEvent.HaltEnded, is DndEvent.EffectExtended, is DndEvent.ExhaustionChanged,
             is DndEvent.ExhaustedToDeath, is DndEvent.ConditionRemoved, is DndEvent.ConcentrationStarted,
@@ -109,7 +110,7 @@ internal class Cues(
             is DndEvent.GearChanged, is DndEvent.CharacterAdvanced, is DndEvent.BudgetSpent, is DndEvent.ActionRegained,
             is DndEvent.ReactionRegained, is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored,
             is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.ConditionPending, is DndEvent.InspirationSpent, is DndEvent.SquaresSeen,
-            is DndEvent.DamageShareLowered, is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.SearchedBlind,
+            is DndEvent.DamageShareLowered, is DndEvent.WeaponThrown, is DndEvent.SearchedBlind,
             is DndEvent.ItemPickedUp, DndEvent.CombatEnded, is DndEvent.Retreated,
             is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut,
             is DndEvent.EffectNarrowed, is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.ToolMissing,
@@ -162,12 +163,14 @@ internal class Cues(
 
     private fun unseen(id: ActorId, before: DndState, after: DndState) = names.unseen(id, before) && names.unseen(id, after)
 
-    /** The fighter [cue] plays on: the one rolling, hurt, healed, under a condition, down, casting, on its turn or stepping. */
+    /** The fighter [cue] plays on: the one rolling, losing its attack, hurt, healed or risen, under a condition, down, casting, on its turn or stepping. */
     private fun fighterOf(cue: Cue): ActorId? = when (cue) {
         is Cue.Rolled -> cue.by
         is Cue.Hurt -> cue.fighter
         is Cue.Gained -> cue.fighter
         is Cue.Healed -> cue.fighter
+        is Cue.Rose -> cue.fighter
+        is Cue.Lost -> cue.fighter
         is Cue.Down -> cue.fighter
         is Cue.Cast -> cue.fighter
         is Cue.Turned -> cue.fighter

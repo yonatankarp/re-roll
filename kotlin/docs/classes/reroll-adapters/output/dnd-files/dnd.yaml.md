@@ -386,6 +386,9 @@ classDiagram
     class `Line.LeftOut` {
         +monster: ContentId
     }
+    class `Lowered` {
+        +bonus: RollBonus
+    }
     class `MapRows` {
         +findings: List#lt;MapRows.Finding#gt;
         +marks: Battlemap.Marks
@@ -446,6 +449,9 @@ classDiagram
     class `MonsterTrait.LightSensitive` {
         <<data>>
         +sensitivity: LightSensitivity
+    }
+    class `MonsterTrait.MagicResistance` {
+        <<data object>>
     }
     class `MonsterTrait.Resists` {
         <<data>>
@@ -538,6 +544,7 @@ classDiagram
         +answers: List#lt;PregenEntry.Answer#gt;
         +characterClass: ContentId
         +hitPointGain: Int
+        +named: List#lt;ContentId#gt;
         +references: List#lt;ContentId#gt;
     }
     class `PrintedRead` {
@@ -566,6 +573,9 @@ classDiagram
     }
     class `Resolved.Save` {
         +effect: Feature.Activation.Effect.SaveDamage
+    }
+    class `Resolved.Strike` {
+        <<data object>>
     }
     class `RoughZone` {
         +radius: Int
@@ -671,6 +681,10 @@ classDiagram
         +halved: Boolean
         +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
     }
+    class `SpellResolved.SaveModifier` {
+        +ability: Ability
+        +modifies: Spell.Resolution.Save.OnFail.Modifies
+    }
     class `Step` {
         <<sealed interface>>
         +word: String
@@ -716,6 +730,9 @@ classDiagram
     }
     class `UsedFeature` {
         <<sealed interface>>
+    }
+    class `UsedFeature.ActionStrike` {
+        <<data object>>
     }
     class `UsedFeature.Lucky` {
         <<data>>
@@ -784,6 +801,7 @@ classDiagram
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Wielded`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Worn`
     `Failure` <|.. `Afflicted`
+    `Failure` <|.. `Lowered`
     `Failure` <|.. `RoughZone`
     `Gift` <|.. `Gift.Bonuses`
     `Gift` <|.. `Gift.Cures`
@@ -827,6 +845,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.ImmuneToExhaustion`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
     `MonsterTrait` <|.. `MonsterTrait.LightSensitive`
+    `MonsterTrait` <|.. `MonsterTrait.MagicResistance`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
     `OriginQuestion` <|.. `OriginQuestion.Asked`
@@ -845,6 +864,7 @@ classDiagram
     `PregenEntry.Answer` <|.. `PregenEntry.Answer.WeaponMastery`
     `Resolved` <|.. `Resolved.Effects`
     `Resolved` <|.. `Resolved.Save`
+    `Resolved` <|.. `Resolved.Strike`
     `RulesRead` <|.. `RulesRead.Read`
     `RulesRead` <|.. `RulesRead.Refused`
     `RulesRead` <|.. `RulesRead.Unchosen`
@@ -855,11 +875,13 @@ classDiagram
     `SpellResolved` <|.. `SpellResolved.SaveAffliction`
     `SpellResolved` <|.. `SpellResolved.SaveCommand`
     `SpellResolved` <|.. `SpellResolved.SaveDamage`
+    `SpellResolved` <|.. `SpellResolved.SaveModifier`
     `Step` <|.. `Step.AddBonus`
     `Step` <|.. `Step.AddDice`
     `Step` <|.. `Step.AddTargets`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
+    `UsedFeature` <|.. `UsedFeature.ActionStrike`
     `UsedFeature` <|.. `UsedFeature.Lucky`
     `UsedFeature` <|.. `UsedFeature.OnTurn`
     `UsedFeature` <|.. `UsedFeature.RollsAgain`

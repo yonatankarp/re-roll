@@ -61,7 +61,7 @@ private fun featureDamage(
     is Feature.Activation.Effect.SaveDamage ->
         foes.sumOf { likelySaveDamage(user, it, effect.ability, effect.damage, SavedDamage.Half, rulebook, reckoning) } / foes.size
     is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, Feature.Activation.Effect.ExtraAction,
-    Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
+    Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting, Feature.Activation.Effect.UnarmedStrike,
     -> 0.0
 }
 
@@ -81,7 +81,7 @@ private fun castDamage(caster: Actor, spell: Spell, foes: List<Actor>, rulebook:
                 val caught = if (resolves.area != null) minOf(AREA_CATCHES, foes.size) else 1
                 caught * foes.sumOf { likelySaveDamage(caster, it, resolves.ability, damage, onSuccess, rulebook, reckoning, spell.id) } / foes.size
             }
-            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> 0.0
+            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies -> 0.0
         }
         is Spell.Resolution.Automatic.Darts -> {
             val damage = resolves.damage

@@ -58,8 +58,8 @@ fun savingAgainstThunder(creature: ActorId, natural: Int, total: Int = natural):
 fun thundered(creature: ActorId, amount: Int): Occurrence<DndEvent> =
     Occurrence.Own(DndEvent.Damaged(creature, amount, critical = false, massive = false, type = DamageType.Thunder))
 
-/** [creature] pushed to [square]. */
-fun pushed(creature: ActorId, square: Square): Occurrence<DndEvent> = Occurrence.Own(DndEvent.Moved(creature, square, 0))
+/** [creature] pushed to [square] through [path]. */
+fun pushed(creature: ActorId, square: Square, path: List<Square>): Occurrence<DndEvent> = Occurrence.Own(DndEvent.Moved(creature, square, 0, path))
 
 /** What casting Thunderwave with a slot of [level] spends of the player's turn: its action, the slot and the turn's slot. */
 fun thunderwavePaid(level: Int = 1): List<Occurrence<DndEvent>> = listOf(

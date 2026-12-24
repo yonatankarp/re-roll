@@ -62,7 +62,7 @@ private class Written(
 )
 
 /**
- * So many of one monster, by its id: 1 unless written, there from the start unless it `arrives` in a round, 2 or later,
+ * So many of one monster, by its id: 1 unless written, there from the start unless it `arrives` in a round, 2 or later, or at an Initiative count in one,
  * or once a creature of another line's monster is Bloodied, and with what makes it flee or surrender and how many of it
  * falling wins the fight, 1 to all of them. One that flees or surrenders `unnumbered`, at no point written, is told and
  * left out of the fight, as it would play stronger fielded, and so is one whose break or arrival waits on a monster left
@@ -131,13 +131,20 @@ private fun fieldedOf(lines: List<Line>, found: Found): List<DndEncounter.Fielde
 
 private const val UNNUMBERED = "unnumbered"
 
-/** When a monster arrives: in a round, 2 or later, as `{ round: N }`, or once a creature of a monster is Bloodied, as `{ bloodied: <monster id> }`. */
+private const val COUNT = "count"
+
+/**
+ * When a monster arrives: in a round, 2 or later, as `{ round: N }`, as an Initiative count comes up in it, as
+ * `{ round: N, count: C }`, or once a creature of a monster is Bloodied, as `{ bloodied: <monster id> }`.
+ */
 private val arrival: Reads<Arrives> = Keys.map {
     val round = optional("round", Values.whole(least = 2))
+    val count = optional(COUNT, Values.whole())
     val bloodied = optional(BLOODIED, Values.contentId)
     when {
-        has("round") == has(BLOODIED) -> refuseWhole(Problem.InvalidInput)
-        round != null -> Arrives.Round(round)
+        has("round") == has(BLOODIED) || (has(COUNT) && !has("round")) -> refuseWhole(Problem.InvalidInput)
+        round != null && count != null -> Arrives.Count(round, count)
+        round != null && !has(COUNT) -> Arrives.Round(round)
         bloodied != null -> Arrives.Bloodied(bloodied)
         else -> null
     }

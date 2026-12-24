@@ -54,7 +54,7 @@ class FolderKindsTest {
         val expected = listOf("id \"a:spell/x\" must start with \"a:${DndFiles.folderKinds.getValue("conditions")}/\"")
 
         // When
-        val actual = toldOf("conditions/c.yaml", "{ id: 'a:spell/x' }")
+        val actual = toldOf("conditions/c.yaml", "{ id: 'a:spell/x', name: X, source: Here, text: X. }")
 
         // Then
         assertEquals(expected, actual)
@@ -66,7 +66,7 @@ class FolderKindsTest {
         val expected = emptySet<String>()
 
         // When
-        val actual = DndFiles.folderKinds.keys intersect UNPLAYED_FOLDERS
+        val actual = DndFiles.folderKinds.keys intersect UNPLAYED_KINDS.keys
 
         // Then
         assertEquals(expected, actual)

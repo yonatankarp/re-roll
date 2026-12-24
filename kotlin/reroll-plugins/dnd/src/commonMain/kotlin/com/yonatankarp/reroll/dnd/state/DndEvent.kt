@@ -472,11 +472,26 @@ sealed interface DndEvent : SystemEvent {
     /** The party's share of damage in this fight was weighed again, on more foes seen, and came to less: [share]. */
     data class DamageShareLowered(val share: PartyShare) : DndEvent
 
-    /** In a fight, the [actor] moved to [to], spending [feet] of its movement. */
-    data class Moved(val actor: ActorId, val to: Square, val feet: Int) : DndEvent {
+    /**
+     * In a fight, the [actor] moved to [to], spending [feet] of its movement, through the squares of [path] in order:
+     * from the one it stood on to [to], or none where they were not kept, as for a move in place or a creature dragged.
+     */
+    class Moved(val actor: ActorId, val to: Square, val feet: Int, path: List<Square> = emptyList()) : DndEvent {
+        val path: List<Square> = path.toList()
+
         init {
             require(feet >= 0) { "A move spends no feet or more, not $feet" }
+            require(this.path.isEmpty() || (this.path.size > 1 && this.path.last() == to)) {
+                "A move's path runs from where it stood to $to, not ${this.path}"
+            }
         }
+
+        override fun equals(other: Any?): Boolean =
+            other is Moved && other.actor == actor && other.to == to && other.feet == feet && other.path == path
+
+        override fun hashCode(): Int = listOf(actor, to, feet, path).hashCode()
+
+        override fun toString(): String = "Moved(actor=$actor, to=$to, feet=$feet, path=$path)"
     }
 
     /** In a fight, [by] threw [item], which left its hand and landed on [at]. */
@@ -512,10 +527,11 @@ sealed interface DndEvent : SystemEvent {
     data class Retreated(val encounter: Encounter.Id, val retreat: Retreat) : DndEvent
 
     /**
-     * The [monsters] the fight's encounter keeps for later came into it as a round began, each on its square of [at]
-     * (none where the map had no room), and last in the order.
+     * The [monsters] the fight's encounter keeps for later came into it, each on its square of [at] (none where the map
+     * had no room): as a round began, or as their Initiative count came up, last in the order or just ahead of
+     * [aheadOf].
      */
-    data class MonstersArrived(val monsters: List<Actor>, val at: Map<ActorId, Square>) : DndEvent
+    data class MonstersArrived(val monsters: List<Actor>, val at: Map<ActorId, Square>, val aheadOf: ActorId? = null) : DndEvent
 
     /**
      * [actor], a monster, gave up the fight the [way] it did and is gone from it: out of the run, off the map and out of
