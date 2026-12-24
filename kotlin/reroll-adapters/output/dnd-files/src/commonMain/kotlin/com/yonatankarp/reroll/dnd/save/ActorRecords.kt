@@ -46,6 +46,8 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         "diseases" to objects(actor.diseases) { it.stored }.takeIf { actor.diseases.isNotEmpty() },
         // Written only while it has an ordeal's penalty.
         "ordeal" to actor.ordeal.stored.takeIf { actor.ordeal > 0 },
+        // Written only once it chose what to prepare, so a save from before choosing played reads the same.
+        "prepared" to actor.prepared?.let(::texts),
     )
 
     fun read(fields: Fields): Actor = Actor(
@@ -70,7 +72,17 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.listOrNull("granted", Item.value(ContentId::parse)).orEmpty(),
         fields.listOrNull("diseases", Item.record { it.infection(::disease) }).orEmpty(),
         fields.wholeOrNull("ordeal") ?: 0,
-    )
+        fields.listOrNull("prepared", Item.value(::spellId)),
+    ).also(::preparedAsItMay)
+
+    /**
+     * Refuses [actor] as no run could have left it, preparing what its spellbooks do not hold or more than their
+     * tables prepare, or with no character to prepare from.
+     */
+    private fun preparedAsItMay(actor: Actor) {
+        val prepared = actor.prepared ?: return
+        require(actor.build?.prepares(prepared) == true) { "${actor.id.value} can't prepare $prepared" }
+    }
 
     /** A name [text] gives, which is never blank. */
     fun name(text: String): String? = text.takeIf(String::isNotBlank)

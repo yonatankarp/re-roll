@@ -5,7 +5,9 @@ import kotlin.test.assertEquals
 
 // The ready hero of each of the twelve classes as the old game reviewed it: its species, class, background, and its
 // spells and picks, each in the order recommended. Its name and scores are set aside, and so is its skills row, which
-// here leaves out the spell ability, the variants and a repeated Expertise the old game listed among them (D29e).
+// here leaves out the spell ability, the variants and a repeated Expertise the old game listed among them (D29e). The
+// wizard's spellbook holds six level 1 spells here, where the old game learned four, so its two more follow, the next the
+// newcomer's order recommends (#312 W1).
 class ReadyHeroesTest {
     private fun reviewOf(characterClass: String): List<String> =
         played("ready", listOf("ready:srd52:class/$characterClass")).last.creation?.review.orEmpty()
@@ -95,7 +97,7 @@ class ReadyHeroesTest {
             ),
             "wizard" to listOf(
                 "Species=Human", "Class=Wizard", "Background=Sage",
-                "${PICKS}Fire Bolt, Ray of Frost, Shocking Grasp, Magic Missile, Shield, Sleep, Thunderwave, Alert",
+                "${PICKS}Fire Bolt, Ray of Frost, Shocking Grasp, Magic Missile, Shield, Sleep, Thunderwave, Burning Hands, Chromatic Orb, Alert",
             ),
         )
     }

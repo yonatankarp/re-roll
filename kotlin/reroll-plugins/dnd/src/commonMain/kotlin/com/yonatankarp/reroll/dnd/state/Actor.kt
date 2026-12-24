@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -20,8 +21,8 @@ import kotlin.jvm.JvmInline
  * raises them carries an amount already kept under it), its Temporary Hit Points, its Death Saving Throws, the
  * effects on it in the order they came, its levels of Exhaustion, what is left of its turn, what it has spent, what
  * it carries, the [build] of the character it plays or the stat block of the [monster] it is, whether it has
- * Heroic Inspiration, the spell it is concentrating on, the name it goes by, the diseases it has caught, and the
- * [ordeal] of coming back from the dead.
+ * Heroic Inspiration, the spell it is concentrating on, the name it goes by, the diseases it has caught, the [ordeal]
+ * of coming back from the dead, and the spells of its spellbook it has chosen to prepare.
  */
 class Actor(
     val id: ActorId,
@@ -51,6 +52,7 @@ class Actor(
     diseases: List<Infection> = emptyList(),
     /** What coming back from the dead takes off its D20 Tests, 1 less after each Long Rest it finishes: 0 for none. */
     val ordeal: Int = 0,
+    prepared: List<Spell.Id>? = null,
 ) {
     val effects: List<ActiveEffect> = effects.toList()
 
@@ -62,6 +64,12 @@ class Actor(
 
     /** The diseases it has caught, each once, in the order caught. */
     val diseases: List<Infection> = diseases.toList()
+
+    /**
+     * The spells of its classes' spellbooks it has chosen to prepare, in the order it prepared them; null until it
+     * chooses, when it prepares those its build does by default.
+     */
+    val prepared: List<Spell.Id>? = prepared?.toList()
 
     /** What it has done this turn that it may do only once a turn, in the order it did it, each time it did it. */
     val usedThisTurn: List<TurnMark> = usedThisTurn.toList()
@@ -91,6 +99,7 @@ class Actor(
         name: String? = this.name,
         granted: List<ContentId> = this.granted,
         diseases: List<Infection> = this.diseases,
+        prepared: List<Spell.Id>? = this.prepared,
         ordeal: Int = this.ordeal,
     ) = Actor(
         id = id,
@@ -113,6 +122,7 @@ class Actor(
         name = name,
         granted = granted,
         diseases = diseases,
+        prepared = prepared,
         ordeal = ordeal,
     )
 
@@ -402,11 +412,11 @@ class Actor(
         other.spent == spent && other.inventory == inventory && other.build == build &&
         other.heroicInspiration == heroicInspiration && other.monster == monster &&
         other.concentratingOn == concentratingOn && other.pregen == pregen && other.name == name && other.granted == granted &&
-        other.diseases == diseases && other.ordeal == ordeal
+        other.diseases == diseases && other.ordeal == ordeal && other.prepared == prepared
 
     override fun hashCode(): Int = listOf(
         id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
-        heroicInspiration, monster, concentratingOn, pregen, name, granted, diseases, ordeal,
+        heroicInspiration, monster, concentratingOn, pregen, name, granted, diseases, ordeal, prepared,
     ).hashCode()
 
     override fun toString(): String =
@@ -414,7 +424,7 @@ class Actor(
             "exhaustion=${exhaustion.levels}, budget=$budget, usedThisTurn=$usedThisTurn, spent=$spent, " +
             "inventory=$inventory, build=$build, heroicInspiration=$heroicInspiration, monster=$monster, " +
             "concentratingOn=$concentratingOn, pregen=$pregen, name=$name, granted=$granted, diseases=$diseases, " +
-            "ordeal=$ordeal)"
+            "ordeal=$ordeal, prepared=$prepared)"
 
     /** A dying party member with three successes and fewer than three failures: no more Death Saving Throws. */
     val isStable: Boolean get() =
