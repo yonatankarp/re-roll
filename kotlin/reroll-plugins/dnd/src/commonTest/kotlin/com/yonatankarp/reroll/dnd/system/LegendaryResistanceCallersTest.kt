@@ -101,7 +101,7 @@ class LegendaryResistanceCallersTest {
         val expected = listOf(save(Ability.Constitution, 10, 5, 5), aResistanceSpent()).map { Occurrence.Own(it) }
 
         // When
-        val actual = fight.concentrationSaved(DndFrame.ConcentrationSave(GOBLIN, Dc.of(10)), ARENA_RULEBOOK, dice(5))
+        val actual = fight.concentrationSaved(DndFrame.ConcentrationSave(GOBLIN, Dc.of(10)), ARENA_RULEBOOK, dice(5)).events
 
         // Then
         assertEquals(expected, actual)

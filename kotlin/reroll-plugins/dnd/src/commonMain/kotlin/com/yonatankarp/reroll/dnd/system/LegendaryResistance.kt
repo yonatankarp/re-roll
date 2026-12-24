@@ -24,10 +24,11 @@ fun Actor.legendaryResistanceLeft(rulebook: Rulebook): Int? {
  * changes nothing a success would not never is; damage alone is only where the failure's would drop it to 0 Hit Points
  * and the success's would not, each after its defences.
  *
- * shortcut: uses last one fight; a monster re-fought after a retreat would come back with its uses (and its HP, as
- * on main), stronger than printed, so this per-fight reset waits for #385 (an encounter keeps its monsters' state
- * across a retreat), which lands first. A lair's
- * higher count is not played, so a monster in its lair resists `perDay` times, fewer than printed (#362 S4).
+ * The uses spent stay spent as the encounter keeps its monsters (#385): through a retreat and the fight met again,
+ * until a Long Rest fields the survivors fresh, as an X/Day use comes back.
+ *
+ * shortcut: a lair's higher count is not played, so a monster in its lair resists `perDay` times, fewer than printed,
+ * upgrade with #362 S4.
  */
 internal fun Actor.resisting(stakes: Stakes, rulebook: Rulebook): DndEvent.ResourceSpent? {
     val left = legendaryResistanceLeft(rulebook) ?: return null

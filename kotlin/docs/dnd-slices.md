@@ -12978,10 +12978,9 @@ fails a saving throw, it can choose to succeed instead. The trait limits neither
     through its Temporary Hit Points, and the success's would not. Damage it is immune to never spends.
 - **Review fixes.** `savedAgain` and `savedOnDamage` make each save on the state the saves before it left, so a monster
   with one use failing two saves spends one. `savedAgainst` deals its damage on the state with the use spent, so the
-  save the damage gives again (`savedOnDamage`) sees it. Uses last one fight: each fight fields its monsters fresh, so
-  a monster re-fought after a retreat would come back with its uses (and its Hit Points, as on main), stronger than
-  printed (`shortcut:` on `resisting`). So this slice waits for #385, an encounter that keeps its monsters' state
-  across a retreat, which lands first (owner, 2026-12-23). No Long Rest reset is tested.
+  save the damage gives again (`savedOnDamage`) sees it. Uses spent stay spent as the encounter keeps its monsters
+  (#385, which landed first, owner 2026-12-23): a monster re-fought after a retreat has only the uses it had left, and
+  a Long Rest between the fights fields it fresh with all of them, as an X/Day use comes back.
 - **View (owner-approved, additive).** `Cue.LegendaryResistance(fighter, left, said)` is made from the
   `ResourceSpent` alone, so a save failed without a roll plays too. `left` is read after the spend
   (`legendaryResistanceLeft`). The line is the existing pool line, "<name> uses legendary resistance." The failed roll
@@ -12997,7 +12996,7 @@ fails a saving throw, it can choose to succeed instead. The trait limits neither
 - **Not changed.** No kernel, engine or save-record change: the uses are a `Spent` pool name. The scene, exposure,
   contagion and laughter saves emit the spend too, but they are made only by party members, so no monster test covers
   them. `dnd-view`'s test build shares `LegendaryResistanceFixture.kt` (test fixtures only).
-- **Owed.** The lair's count (S4): `inLair` plays `perDay`, which is weaker. Uses kept across a retreat (#385, which lands first). Legendary
+- **Owed.** The lair's count (S4): `inLair` plays `perDay`, which is weaker. Legendary
   Actions (S2, S3).
 - **Tests.** `LegendaryResistanceTest` (16: a failure turned and spent; none left; one of two left; a success spends
   nothing; an automatic failure resisted; a goblin and a character never resist; harmless; damage that drops it, that

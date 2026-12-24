@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -25,15 +26,16 @@ private val LASH = Option.Id("monster:1|player")
 private val SPARK = Option.Id("monster:2|player")
 private val SPARKS_USE = Actor.Resource.of(THE_SPARKS_USE.name)
 
-private fun theSaver(sparkSpent: Boolean = false, budget: Actor.Budget = Actor.Budget.Whole) =
-    fighter(SAVER, Actor.Side.Enemy, hp = 30, statBlock = A_SAVER, budget = budget).copy(spent = if (sparkSpent) Actor.Spent(mapOf(SPARKS_USE to 1)) else Actor.Spent.Nothing)
+private fun theSaver(sparkSpent: Boolean = false, budget: Actor.Budget = Actor.Budget.Whole, statBlock: ContentId = A_SAVER) =
+    fighter(SAVER, Actor.Side.Enemy, hp = 30, statBlock = statBlock, budget = budget).copy(spent = if (sparkSpent) Actor.Spent(mapOf(SPARKS_USE to 1)) else Actor.Spent.Nothing)
 
 private fun theSaverFacing(
     fighter: Actor = thePlayer(SRD_FIGHTER),
     at: Square = Square(5, 5),
     sparkSpent: Boolean = false,
     ground: com.yonatankarp.reroll.dnd.grid.ground.Terrain = openGround(30, 30),
-): DndState = anArena(theSaver(sparkSpent) to Square(5, 1), fighter to at, terrain = ground)
+    statBlock: ContentId = A_SAVER,
+): DndState = anArena(theSaver(sparkSpent, statBlock = statBlock) to Square(5, 1), fighter to at, terrain = ground)
 
 // The events of the saver's [answer], on dice showing [faces].
 private fun DndState.answering(answer: Option.Id, vararg faces: Int): List<Occurrence<DndEvent>> =
@@ -50,6 +52,25 @@ private fun own(event: DndEvent): Occurrence<DndEvent> = Occurrence.Own(event)
 private val THE_ACTION_SPENT = own(DndEvent.BudgetSpent(SAVER, Actor.Budget.Part.Action))
 
 class MonsterSaveActionTest {
+    @Test
+    fun `a legendary saver's lash that the fighter fails spends none of the saver's legendary resistance`() {
+        // Given
+        val wisdom = theFightersBonus(Ability.Wisdom)
+        val expected = listOf(
+            THE_ACTION_SPENT,
+            own(aSave(PLAYER, Ability.Wisdom, 13, 2, 2 + wisdom)),
+            own(DndEvent.Damaged(PLAYER, 7, false, false, DamageType.Psychic)),
+        ) to 3
+
+        // When
+        val fight = theSaverFacing(statBlock = A_LEGENDARY_SAVER)
+        val events = fight.answering(LASH, 3, 4, 2)
+        val actual = events to fight.after(events).actors.getValue(SAVER).legendaryResistanceLeft(ARENA_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a failed save takes all the damage rolled`() {
         // Given
