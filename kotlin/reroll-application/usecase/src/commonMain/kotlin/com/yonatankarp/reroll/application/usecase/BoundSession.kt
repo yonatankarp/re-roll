@@ -152,7 +152,7 @@ internal data class BoundSession<
 
     override val card: Card?
         get() = waiting?.let { pending ->
-            table.view.card(pending, state.system) ?: table.view.moment(tellings.said(), state.system)
+            table.view.card(pending, state.system) ?: table.view.moment(tellings.said(), pending, state.system)
         }
 
     override val shop: Shop? get() = waiting?.let { table.view.shop(it, state.system) }

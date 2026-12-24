@@ -228,7 +228,11 @@ fun Play(
                     when (val hero = page?.making?.hero) {
                         null -> {
                             LeftPage(screen, Modifier.weight(1f).fillMaxWidth())
-                            page?.party?.takeIf { it.isNotEmpty() }?.let { PartyRow(it, Modifier.padding(top = Sizes.wide)) }
+                            // While a level's pick is made, its card takes the party's place under the painting.
+                            when (val levelling = page?.card?.takeIf { page.levelUp != null && page.closing == null }) {
+                                null -> page?.party?.takeIf { it.isNotEmpty() }?.let { PartyRow(it, Modifier.padding(top = Sizes.wide)) }
+                                else -> MomentCard(levelling, Modifier.padding(top = Sizes.wide))
+                            }
                         }
                         else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { HeroCard(hero) }
                     }
@@ -407,7 +411,8 @@ private fun ColumnScope.Leaf(
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
                     when (val closing = page.closing) {
                         null -> {
-                            page.card?.let { MomentCard(it) }
+                            // A desktop draws a level's card under the painting while its pick is made.
+                            page.card?.takeIf { width != WidthClass.Desktop || page.levelUp == null }?.let { MomentCard(it) }
                             // A ware or a level's pick is taken as the choice that gives its answer.
                             val chosen: (Option.Id) -> Unit = { option -> page.choiceOf(option)?.let(onChoose) }
                             val shop = page.shop

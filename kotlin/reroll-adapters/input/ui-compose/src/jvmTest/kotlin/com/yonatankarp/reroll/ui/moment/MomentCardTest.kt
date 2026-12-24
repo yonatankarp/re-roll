@@ -31,6 +31,9 @@ import kotlin.test.assertTrue
 
 // The treasure card, drawn from the first find recorded: its title, its lines and its footer, read out as news, and
 // how it comes in, timed by the test's own clock; and the camp's party after a long rest and gone up a level.
+/** Corin Vale's heading as drawn, its last word kept with the one before it. */
+private const val HEADED_CORIN = "Corin\u00A0Vale"
+
 @OptIn(ExperimentalTestApi::class)
 class MomentCardTest {
     private val treasure: Card = RecordedView.of("card-treasure").card
@@ -135,7 +138,7 @@ class MomentCardTest {
         setContent { BookTheme { MomentCard(THE_LONG_REST_TAKEN) } }
 
         // When
-        val actual = topOf("14 of 14 HP") < onNodeWithText("Corin Vale", useUnmergedTree = true).getBoundsInRoot().bottom
+        val actual = topOf("14 of 14 HP") < onNodeWithText(HEADED_CORIN, useUnmergedTree = true).getBoundsInRoot().bottom
 
         // Then
         assertTrue(actual)
@@ -147,7 +150,7 @@ class MomentCardTest {
         setContent { BookTheme { CompositionLocalProvider(LocalWidthClass provides WidthClass.Phone) { MomentCard(THE_LONG_REST_TAKEN) } } }
 
         // When
-        val actual = topOf("14 of 14 HP") >= onNodeWithText("Corin Vale", useUnmergedTree = true).getBoundsInRoot().bottom
+        val actual = topOf("14 of 14 HP") >= onNodeWithText(HEADED_CORIN, useUnmergedTree = true).getBoundsInRoot().bottom
 
         // Then
         assertTrue(actual)
