@@ -10,8 +10,10 @@ import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.Refusal
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // A monster kept for an Initiative count of a round comes into the fight as the turn passes over that count: ahead of
 // the first in the order who rolled below it, or last in the round when none of those takes a turn in it, and the turn
@@ -261,6 +263,46 @@ class CountArrivalTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with the player the only one left, a goblin kept for a count ahead of it comes in ahead of it and takes the turn`() {
+        // Given
+        val fight = theFight(keptForTheCount(behind = setOf(PLAYER)), round = 1, whose = PLAYER, second = 0).let { state ->
+            DndState(state.actors.values.map { if (it.id == FIRST) it.copy(hp = 0) else it }, state.gold, state.difficulty, state.combat)
+        }
+        val expected = Triple(listOf(LATER, PLAYER, FIRST, SECOND), 2, LATER)
+
+        // When
+        val actual = passed(fight).second
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin come in ahead of the one whose turn it is leaves the turn with that one`() {
+        // Given
+        val fight = theFight(keptForTheCount(), round = 2, whose = FIRST)
+        val expected = listOf(PLAYER, LATER, FIRST, SECOND) to FIRST
+
+        // When
+        val after = fight.apply(DndEvent.MonstersArrived(listOf(aFreshGoblin(LATER)), mapOf(LATER to Square(9, 1)), FIRST))
+        val actual = after.combat?.order to after.combat?.current
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin kept for a count is refused coming in ahead of one not in the order`() {
+        // Given
+        val fight = theFight(keptForTheCount(), round = 2, whose = FIRST)
+
+        // When / Then
+        assertFailsWith<Refusal> {
+            fight.apply(DndEvent.MonstersArrived(listOf(aFreshGoblin(LATER)), mapOf(LATER to Square(9, 1)), ActorId("nobody")))
+        }
     }
 }
 
