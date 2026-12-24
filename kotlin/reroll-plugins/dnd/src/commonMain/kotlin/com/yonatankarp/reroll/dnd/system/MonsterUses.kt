@@ -14,7 +14,7 @@ import com.yonatankarp.reroll.kernel.dice.Dice
  * an action by its printed place); null for any other.
  */
 private fun Actor.usesOf(action: KnownAction.Id, rulebook: Rulebook): Monster.Action.Uses? = when (action) {
-    is KnownAction.Id.Printed -> statBlock(rulebook).action(action.index)?.uses
+    is KnownAction.Id.Printed -> statBlock(rulebook).usesAt(action.index)
     is KnownAction.Id.Wielded, is KnownAction.Id.Thrown, KnownAction.Id.UnarmedStrike, is KnownAction.Id.Cast -> null
 }
 
@@ -36,7 +36,7 @@ internal fun Actor.useSpentOn(action: KnownAction.Id, rulebook: Rulebook): List<
  */
 internal fun Actor.recharged(rulebook: Rulebook, dice: Dice): List<DndEvent> {
     if (build != null) return emptyList()
-    return statBlock(rulebook).actions.mapNotNull { it.uses as? Monster.Action.Uses.Recharge }.flatMap { recharge ->
+    return statBlock(rulebook).recharges.flatMap { recharge ->
         val back = spent[recharge.resource] > 0 && dice.roll(Die.D6.sides) >= recharge.least
         listOfNotNull(DndEvent.ResourceRestored(id, recharge.resource, DndEvent.ResourceRestored.Restoring.All).takeIf { back })
     }

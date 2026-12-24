@@ -39,6 +39,7 @@ classDiagram
         +range: Int
         +resolves: Spell.Resolution
         +seen: Boolean
+        +trigger: Spell.Trigger?
         +upcasts: Boolean
     }
     class `Spell.CastingTime` {
@@ -291,6 +292,17 @@ classDiagram
         <<data>>
         +count: Int
     }
+    class `Spell.Trigger` {
+        <<data>>
+        +HIT: Spell.Trigger$
+        +on: Spell.Trigger.On
+        +seen: Boolean
+    }
+    class `Spell.Trigger.On` {
+        <<enum>>
+        Hit
+        Damaged
+    }
     class `SpellSlots` {
         +None: SpellSlots$
         +countLeft(spent: Function1#lt;Spell.Level, Int#gt;) Int
@@ -362,9 +374,11 @@ classDiagram
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.Area` : area
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.OnFail` : onFail
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.Together` : together
+    `Spell.Trigger` *-- `Spell.Trigger.On` : on
     `SpellSlots.Caster` --> `SpellSlots` : slots
     `Spell` *-- `Spell.CastingTime` : castingTime
     `Spell` *-- `Spell.Material` : material
     `Spell` *-- `Spell.Resolution` : resolves
+    `Spell` *-- `Spell.Trigger` : trigger
     `StorySpell` ..> `Spell` : id, level
 ```

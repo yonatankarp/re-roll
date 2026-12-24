@@ -35,6 +35,8 @@ class SavedToFilesTest {
 
         override fun open(adventure: PluginId) = Opened.Ready(ringTable)
 
+        override fun plugins() = setOf(THE_RING)
+
         override fun rootsOutside() = emptyList<String>()
     }
     private val save = SaveRunService(store)

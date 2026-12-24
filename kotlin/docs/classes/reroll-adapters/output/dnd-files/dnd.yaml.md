@@ -78,6 +78,7 @@ classDiagram
         +roughGround: Boolean
         +slot: Boolean
         +time: Spell.CastingTime
+        +trigger: Spell.Trigger?
     }
     class `ClassEntry` {
         +armorTraining: ArmorTraining
@@ -371,6 +372,9 @@ classDiagram
     class `Leaf.NoMoving` {
         <<data object>>
     }
+    class `Leaf.Reroll` {
+        <<data object>>
+    }
     class `Leaf.SwapInitiative` {
         <<data object>>
     }
@@ -410,6 +414,7 @@ classDiagram
         +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
+        +unmarked: Set#lt;Int#gt;
     }
     class `MonsterTrait` {
         <<sealed interface>>
@@ -537,6 +542,7 @@ classDiagram
     class `PrintedRead` {
         +printed: Monster.Printed
         +rampage: ReadRampage?
+        +unmarked: Boolean
     }
     class `RampageActivation` {
         +makes: String
@@ -545,6 +551,11 @@ classDiagram
     class `ReadRampage` {
         +makes: String
         +uses: Monster.Action.Uses.PerDay
+    }
+    class `ReadSave` {
+        +feet: Int
+        +pool: Pool?
+        +save: Monster.Save
     }
     class `Resolved` {
         <<sealed interface>>
@@ -705,8 +716,18 @@ classDiagram
     class `UsedFeature` {
         <<sealed interface>>
     }
+    class `UsedFeature.Lucky` {
+        <<data>>
+        +spends: Pool
+        +tests: Set#lt;Passive.Lucky.Test#gt;
+    }
     class `UsedFeature.OnTurn` {
         +activation: Feature.Activation
+    }
+    class `UsedFeature.RollsAgain` {
+        <<data>>
+        +seen: Boolean
+        +spends: Pool
     }
     class `UsedFeature.SwapsInitiative` {
         <<data object>>
@@ -791,6 +812,7 @@ classDiagram
     `Leaf` <|.. `Leaf.Lasting`
     `Leaf` <|.. `Leaf.NextAttackAdvantage`
     `Leaf` <|.. `Leaf.NoMoving`
+    `Leaf` <|.. `Leaf.Reroll`
     `Leaf` <|.. `Leaf.SwapInitiative`
     `Line` <|.. `Line.Fielded`
     `Line` <|.. `Line.LeftOut`
@@ -837,7 +859,9 @@ classDiagram
     `Step` <|.. `Step.AddTargets`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
+    `UsedFeature` <|.. `UsedFeature.Lucky`
     `UsedFeature` <|.. `UsedFeature.OnTurn`
+    `UsedFeature` <|.. `UsedFeature.RollsAgain`
     `UsedFeature` <|.. `UsedFeature.SwapsInitiative`
     `VariantChoice` <|.. `SpellChoice`
     `VariantChoice` <|.. `VariantChoice.FightingStyle`

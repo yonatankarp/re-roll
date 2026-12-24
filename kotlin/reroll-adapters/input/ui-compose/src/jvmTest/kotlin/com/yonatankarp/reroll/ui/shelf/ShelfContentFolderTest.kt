@@ -199,6 +199,26 @@ class ShelfContentFolderTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `the adventures are listed again once for each time the store is left`() {
+        // Given
+        val listing = Shelving(THE_OLD_ROAD)
+        val holder = aShelf(listing = listing)
+        table.advanceUntilIdle()
+        val expected = listOf(2, 2)
+
+        // When
+        holder.storeLeft(1)
+        table.advanceUntilIdle()
+        val once = listing.listed
+        holder.storeLeft(1)
+        table.advanceUntilIdle()
+        val actual = listOf(once, listing.listed)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     /** Where installing stands, none while the shelf is listing. */
     private val ShelfScreen.install
         get() = when (this) {

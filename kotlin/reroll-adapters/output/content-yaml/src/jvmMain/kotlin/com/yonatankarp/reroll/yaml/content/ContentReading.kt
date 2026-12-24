@@ -105,6 +105,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             else Content.Read(
                 library.library, adventures, presentations,
                 tokens(storage, selected.order.mapNotNull { catalog.plugin(it.id) }),
+                selected.order.mapNotNull { catalog.plugin(it.id) }.associate { it.manifest.id to it.root },
                 entriesOf(library.library, handed.filterNot { it in derivedTold }, precedence),
                 entriesOf(library.library, handed.filter { it in derivedTold }, precedence), notPlayed,
                 { stampsOf(storage, catalog, selected.order) },

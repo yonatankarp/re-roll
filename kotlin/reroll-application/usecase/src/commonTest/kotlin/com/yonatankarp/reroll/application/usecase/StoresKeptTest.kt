@@ -1,11 +1,15 @@
 package com.yonatankarp.reroll.application.usecase
 
+import com.yonatankarp.reroll.application.fixtures.InstallLog
 import com.yonatankarp.reroll.application.fixtures.Keyring
+import com.yonatankarp.reroll.application.fixtures.Shelf
 import com.yonatankarp.reroll.application.fixtures.StoreLedger
 import com.yonatankarp.reroll.application.fixtures.Storefronts
 import com.yonatankarp.reroll.application.port.input.store.ListedStore
 import com.yonatankarp.reroll.application.port.input.store.OfferedPackage
+import com.yonatankarp.reroll.application.port.input.store.PackageId
 import com.yonatankarp.reroll.application.port.input.store.PackageKind
+import com.yonatankarp.reroll.application.port.input.store.PackageStatus
 import com.yonatankarp.reroll.application.port.input.store.StoreOffer
 import com.yonatankarp.reroll.application.port.input.store.StoreRepo
 import com.yonatankarp.reroll.application.port.input.store.TokenKept
@@ -27,7 +31,7 @@ class StoresKeptTest {
         )
 
         // When
-        val actual = ListStoresService(StoreLedger(listOf(tales, maps)), tokens, Storefronts())()
+        val actual = ListStoresService(StoreLedger(listOf(tales, maps)), tokens, Storefronts(), InstallLog(), Shelf())()
 
         // Then
         assertEquals(expected, actual)
@@ -63,5 +67,6 @@ class StoresKeptTest {
         assertEquals(expected, actual)
     }
 
-    private fun offering(title: String) = StoreOffer.Read(listOf(OfferedPackage(title, listOf(PackageKind.Adventure), 0)))
+    private fun offering(title: String) =
+        StoreOffer.Read(listOf(OfferedPackage(PackageId.of("named"), title, listOf(PackageKind.Adventure), 0, PackageStatus.Install)))
 }

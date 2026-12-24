@@ -114,6 +114,7 @@ fun theSheetAfter(vararg answers: String, rules: DndSystem = THE_RULES_WITH_COMP
         is MakeHero -> asked.sheet
         is ChooseCharacter, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is PickTargets, is AimArea, is ChooseCommand, is GearChoice,
         is ShopChoice, is ShortRestChoice, is LevelChoice, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer,
+        is LuckOffer,
         -> error("No sheet is asked but $asked")
     }
 

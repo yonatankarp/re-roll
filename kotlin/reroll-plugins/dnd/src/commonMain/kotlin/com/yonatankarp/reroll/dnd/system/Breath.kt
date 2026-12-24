@@ -61,9 +61,13 @@ internal fun DndState.breathingAgain(): List<DndEvent> = actors.values
     // map marks air.
     .filter { it.side == Actor.Side.Party && !it.isDead }
     .mapNotNull { actor ->
-        val gained = minOf(actor.effects.count { it.what == ActiveEffect.What.Suffocated }, actor.exhaustion.levels)
+        val gained = actor.suffocatedLevels
         DndEvent.ExhaustionChanged(actor.id, -gained).takeIf { gained > 0 }
     }
+
+/** The levels of Exhaustion it gained suffocating, which come off once it breathes again. */
+internal val Actor.suffocatedLevels: Int
+    get() = minOf(effects.count { it.what == ActiveEffect.What.Suffocated }, exhaustion.levels)
 
 private val BREATH = ActiveEffect.Source.of("breath")
 

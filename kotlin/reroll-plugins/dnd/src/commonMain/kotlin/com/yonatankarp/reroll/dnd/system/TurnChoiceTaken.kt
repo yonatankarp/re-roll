@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -23,7 +24,10 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebook, dice: Dice): Stepped = when (frame.choice) {
     TurnChoice.Pass -> SystemResult(next = listOf(Next.Run(DndFrame.EndTurn)))
     TurnChoice.DeathSave -> SystemResult(
-        events = state.actors.getValue(frame.actor).deathSaving(dice, rulebook),
+        events = state.actors.getValue(frame.actor).let {
+            it.luckSpent(frame.luck, Passive.Lucky.Test.Save, rulebook) +
+                it.deathSaving(state, dice, rulebook, advantage = it.spendsLuck(frame.luck, Passive.Lucky.Test.Save, rulebook))
+        },
         next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.EndTurn)),
     )
     is TurnChoice.Move -> SystemResult(next = listOf(Next.Ask(whereTo(state, frame.actor, rulebook))))
@@ -64,7 +68,11 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
         next = doneActing(frame.actor),
     )
     is TurnChoice.BreakFree -> SystemResult(
-        events = state.brokeFree(frame.actor, frame.choice, rulebook, dice),
+        events = state.actors.getValue(frame.actor).luckSpent(frame.luck, Passive.Lucky.Test.Check, rulebook) +
+            state.brokeFree(
+                frame.actor, frame.choice, rulebook, dice,
+                lucky = state.actors.getValue(frame.actor).spendsLuck(frame.luck, Passive.Lucky.Test.Check, rulebook),
+            ),
         next = doneActing(frame.actor),
     )
     is TurnChoice.Stabilise -> SystemResult(
@@ -82,7 +90,11 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
         next = doneActing(frame.actor),
     )
     is TurnChoice.Escape -> SystemResult(
-        events = state.escaped(frame.actor, frame.choice.grappler, frame.choice.source, rulebook, dice),
+        events = state.actors.getValue(frame.actor).luckSpent(frame.luck, Passive.Lucky.Test.Check, rulebook) +
+            state.escaped(
+                frame.actor, frame.choice.grappler, frame.choice.source, rulebook, dice,
+                lucky = state.actors.getValue(frame.actor).spendsLuck(frame.luck, Passive.Lucky.Test.Check, rulebook),
+            ),
         next = doneActing(frame.actor),
     )
     is TurnChoice.OffHand -> {
@@ -143,7 +155,7 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
     }
     is TurnChoice.Smash ->
         SystemResult(events = state.smashed(frame.actor, frame.choice, rulebook, dice), next = doneActing(frame.actor))
-    is TurnChoice.Use -> {
+    is TurnChoice.Use -> state.forcedSave(frame.actor, frame.choice, rulebook, dice) ?: run {
         val (action, target) = frame.choice.action to frame.choice.target
         val attacker = state.actors.getValue(frame.actor)
         val attacks = attacker.routineOf(action, rulebook, attacker.slotFor(action, frame.choice.slot)).size

@@ -118,7 +118,9 @@ fun Desktop(
                     ContentCases(OpenContentFolderService(folder), InstallZipService(folder, ZipInstaller(folders, CONTENT_ROOTS, it), content))
                 }
             },
-            store = remember(saves) { storeCases(saves.resolveSibling("stores")) },
+            store = remember(saves, folders, content, books) {
+                books?.let { storeCases(saves.resolveSibling("stores"), saves.resolveSibling("store-installs"), ZipInstaller(folders, CONTENT_ROOTS, it), content) }
+            },
             printing = remember(books, viewer) {
                 val form = OfficialForm(books?.resolve(DND_FORM), viewer, ::dndFormFields)
                 PrintCases(PrintSheetService(PdfPrinter(viewer, ::dndPrintout)), FindOfficialSheetService(form), FillOfficialSheetService(form), PaperWay.PrintOrSave)

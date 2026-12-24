@@ -343,6 +343,20 @@ val SHIELD = Spell(
     Spell.CastingTime.Reaction,
 )
 
+/**
+ * Level 1, 60 feet, cast with the Reaction on taking damage from a creature the caster can see: that creature makes a
+ * Dexterity save, taking 2d10 Fire (1d10 more for each higher slot level) on a failure, half on a success.
+ */
+val HELLISH_REBUKE = Spell(
+    spellId("hellish-rebuke"), Spell.Level.of(1), 60,
+    Spell.Resolution.Save(
+        Ability.Dexterity,
+        Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("2d10"), DamageType.Fire, null, upcast = DiceExpression.of("1d10"), halved = true),
+    ),
+    Spell.CastingTime.Reaction,
+    trigger = Spell.Trigger(Spell.Trigger.On.Damaged, seen = true),
+)
+
 /** Level 1, a touch: one of the caster's side wearing no armour has a base Armor Class of 13 plus its Dexterity modifier. */
 val MAGE_ARMOR = Spell(
     spellId("mage-armor"), Spell.Level.of(1), 5,

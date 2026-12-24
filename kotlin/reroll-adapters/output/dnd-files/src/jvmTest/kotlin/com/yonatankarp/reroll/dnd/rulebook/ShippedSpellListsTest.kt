@@ -46,7 +46,7 @@ class ShippedSpellListsTest {
         // Given
         val expected = listOf(
             "srd52:spell/befuddlement", "srd52:spell/blight", "srd52:spell/chill-touch", "srd52:spell/circle-of-death", "srd52:spell/darkness", "srd52:spell/eldritch-blast",
-            "srd52:spell/hex", "srd52:spell/hideous-laughter", "srd52:spell/hold-monster", "srd52:spell/hold-person", "srd52:spell/poison-spray",
+            "srd52:spell/hellish-rebuke", "srd52:spell/hex", "srd52:spell/hideous-laughter", "srd52:spell/hold-monster", "srd52:spell/hold-person", "srd52:spell/poison-spray",
         )
 
         // When

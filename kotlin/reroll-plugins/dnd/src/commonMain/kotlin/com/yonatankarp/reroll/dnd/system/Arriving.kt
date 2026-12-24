@@ -28,9 +28,10 @@ internal fun DndState.arrivingOnceBloodied(rulebook: Rulebook): List<DndEvent> {
 }
 
 /**
- * The [due] monsters coming into the fight fresh, each on its kept square, or the open square nearest it when someone
- * stands there, and last in the order, underwater holding its breath from this round where it breathes only air; then
- * the fight's share of damage weighed again on the foes the party sees, kept only if lower.
+ * The [due] monsters coming into the fight fresh, or as the party left them, each on its kept square, or the open
+ * square nearest it when someone stands there, and last in the order, underwater holding its breath from this round
+ * where it breathes only air; then the fight's share of damage weighed again on the foes the party sees, kept only if
+ * lower.
  */
 private fun DndState.arriving(due: List<FightPlan.Arrival>, rulebook: Rulebook): List<DndEvent> {
     // shortcut: arrivals act last in the round they come in instead of rolling Initiative (weaker), until arrivals roll it.
@@ -45,10 +46,13 @@ private fun DndState.arriving(due: List<FightPlan.Arrival>, rulebook: Rulebook):
         at[arrival.actor] = square
         taken += square
     }
+    // One that had arrived before the party last ran from the fight comes in again as the party left it.
+    val retreat = retreats[combat.encounter]
     val monsters = due.map { arrival ->
         val statBlock = checkNotNull(rulebook.monster(arrival.monster)) { "No stat block for ${arrival.monster}" }
         val fresh = freshMonster(arrival.actor, arrival.monster, statBlock)
-        if (combat.underwater) fresh.underwaterFrom(combat.round, rulebook) else fresh
+        val arriving = retreat?.standing?.get(arrival.actor)?.let { fresh.asLeft(it, rulebook) } ?: fresh
+        if (combat.underwater) arriving.underwaterFrom(combat.round, rulebook) else arriving
     }
     val arrived = DndEvent.MonstersArrived(monsters, at)
     return listOfNotNull(arrived, reweighed(apply(arrived), rulebook))

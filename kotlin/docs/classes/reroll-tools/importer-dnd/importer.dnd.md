@@ -222,7 +222,7 @@ classDiagram
     }
     class `RequiredRules` {
         <<sealed interface>>
-        +of(reads: List#lt;RulesRead#gt;)$ RequiredRules
+        +of(reads: List#lt;RulesRead#gt;, own: PluginId?)$ RequiredRules
     }
     class `RequiredRules.Read` {
         +ids: List#lt;ContentId#gt;
@@ -233,6 +233,7 @@ classDiagram
     }
     class `RulesSpells` {
         +doesSomething(resolution: Value.Mapping) Boolean
+        +kept: List#lt;String#gt;
         +scaleActivation(activation: Value.Mapping, step: Value.Mapping, times: Double) Value.Mapping
         +spell(name: String) Value.Mapping?
     }
