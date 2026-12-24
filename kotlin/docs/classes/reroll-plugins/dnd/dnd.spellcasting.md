@@ -38,6 +38,7 @@ classDiagram
         +material: Spell.Material?
         +range: Int
         +resolves: Spell.Resolution
+        +ritual: Boolean
         +seen: Boolean
         +trigger: Spell.Trigger?
         +upcasts: Boolean
@@ -175,6 +176,7 @@ classDiagram
         <<data>>
         +base: Int
         +lingers: Boolean
+        +minutes: Int
     }
     class `Spell.Resolution.Automatic.Ward.HeldArmorClass` {
         <<data>>

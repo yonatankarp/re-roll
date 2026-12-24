@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.view.choice`, in `reroll-adapters/out
 classDiagram
     class `AskedWords` {
         +of(resume: AimArea) Map#lt;Option.Id, String#gt;
+        +of(resume: CastOn) Map#lt;Option.Id, String#gt;
         +of(resume: ChooseCharacter) Map#lt;Option.Id, String#gt;
         +of(resume: ChooseCommand) Map#lt;Option.Id, String#gt;
         +of(resume: ChooseHindrance) Map#lt;Option.Id, String#gt;

@@ -38,8 +38,13 @@ classDiagram
     }
     class `ActiveEffect.Lingers` {
         <<sealed interface>>
+        +runsDown: Boolean
     }
     class `ActiveEffect.Lingers.Hours` {
+        <<data>>
+        +hours: Int
+    }
+    class `ActiveEffect.Lingers.Lasting` {
         <<data>>
         +hours: Int
     }
@@ -874,6 +879,7 @@ classDiagram
         ~with(effects: List#lt;ActiveEffect#gt;) Retreat.Foe
     }
     `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.Hours`
+    `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.Lasting`
     `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.UntilCured`
     `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Entry`
     `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Mastery`

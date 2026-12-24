@@ -13794,6 +13794,79 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   Luck Point, so it is told and not played. With no `seen`, a point may be imposed on an attacker the bearer cannot
   see.
 
+## #312 D43a: casting between fights
+
+From #312's D43 (issuecomment-7955476800, updated by issuecomment-7973256292), the first slice only: what the party
+casts between a scene's choices, rituals, and Mage Armor lasting into the fight. Scene aids, scene spells and the other
+D43 slices are left for later. The update's rule for rituals is followed: a caster casts as a ritual a spell with the
+Ritual tag that it has prepared (a wizard's whole spellbook is owed with Ritual Adept, below).
+
+- **Before.** Nothing was cast outside a fight. A spell's Ritual tag was read and dropped. Mage Armor's ward
+  (`Ward.BaseArmorClass(13)`) ended with the fight it was cast in, weaker than its printed 8 hours.
+- **Data.** `Spell` gains `ritual`, read from the srd52 spell's `ritual` key (`SpellFile`, `spellOf`).
+  `Ward.BaseArmorClass` gains its `minutes`, the gift's `lasts` read as minutes (`GiftFile`); a base Armor Class
+  without minutes is told as before. No srd52 YAML changes: the keys were already there.
+- **Rule as built** (`CastingBetweenFights.kt`). Between a scene's choices, outside a fight, once the player has a
+  character, each party member with a character, alive, conscious and not Incapacitated may cast each spell it has
+  ready, with its material, that does something then (`Spell.castsBetweenFights`): one that heals, or wards with a
+  base Armor Class lasting an hour or more. Neither an attack, a save, darts, bonuses, a ward until the caster's next
+  turn or held with Concentration, Toughness, a cure of fight conditions, a mark, a favor nor a revival does anything
+  then, so none is offered. A spell is offered only where it helps someone in the party now (`helpedBy`): on the side it
+  strikes, of a creature type it names, healing one hurt who can regain Hit Points, warding one in no armour and not
+  yet warded by it. It is offered with its slot where the caster has one left (a cantrip with none), and as a ritual,
+  with no slot, where it has the Ritual tag; a ritual is a scene action that `needsRest`, so it is offered only where
+  the scene leaves time to rest.
+  - Answering it (`DndEffect.CastBetween`) checks that it is still offered (a `Refusal` if not), then casts on the
+    one member it helps, or on each it strikes, the most hurt first, where it strikes several. Where it helps more than
+    one and strikes one, the player is asked (`dnd5.5e:castOn:<caster>:<spell>[:ritual]`, "Cast it on whom?", each
+    member, then "Never mind", `CastOn`); a member answered runs `DndFrame.CastBetween`, which checks again that the
+    spell helps it.
+  - The cast goes through the fight's `cast` with no slot chosen (its lowest slot left) and `ritual` to spend none, so
+    its events are those of a cast in a fight without the turn's budget: the slot spent, Hit Points regained, the
+    effect added. A slot spent stays spent until a rest restores it.
+  - Companions cast by the same rules; the player answers for them, from the player's sheet.
+- **Mage Armor lasts** (`ActiveEffect.Lingers.Lasting(hours)`). A ward of a base Armor Class lasting an hour or more
+  lingers for its whole hours (`Wards.lingers`), cast in a fight or out of one. It outlasts the fight's end
+  (`outlasts`), counts down as hours pass (`lingeredLess`, like `Hours`, and like it starts the scene's clock, `runsDown`)
+  and ends when its hours are up. Putting on armour ends it (`ChangingGear`'s `wardsEndedByArmour`).
+- **Policy.** `decidePolicy` answers "Cast it on whom?" with its first member, and `isTactical` counts it among the
+  questions the tactics answer. The bots take no scene action, so they cast nothing between fights.
+- **Saves.** Additions only: the effect `castBetween {caster, spell, ritual}`, the frame
+  `castBetween {caster, spell, ritual, target}`, the resume `castOn {caster, spell, ritual, targets}`, and a lingering
+  `lasting {hours}`. `every-dnd-kind.json` +119 lines, no line changed; the first golden is byte-identical.
+  **Save shape for coordinator approval.**
+- **View** (**needs owner approval**). The player's sheet: a spell row that does something between fights answers
+  "Cast" (hint "Cast between choices, outside a fight, on someone it helps"); Rituals lists its ritual spells, each
+  "Cast as a ritual" (hint "Cast as a ritual, with no slot, where the party can rest"); Companions' help lists what each
+  companion can cast now, "<companion>: <spell>". A companion's own sheet answers nothing. Among a scene's options a
+  cast reads "Cast Mage Armor", or "Dara Wynn: cast Cure Wounds"; "Cast it on whom?" names each member.
+- **Deviations.** `shortcut:` a spell is cast with its lowest slot left, never a higher one (weaker; the sheet picks no
+  slot yet). `shortcut:` a wizard casts as a ritual only a ritual it has prepared, not one from its whole spellbook as
+  Ritual Adept allows (weaker). `shortcut:` time is counted in whole hours, so a ward of 90 minutes lasts one (weaker).
+  A ritual's extra 10 minutes pass no time on the clock, which counts whole hours; the ritual is offered only where
+  the scene leaves time to rest. The old game never cast Mage Armor between fights (its base Armor Class was not among
+  the spells it cast then); the Kotlin casts it, as printed.
+- **Owed.** Scene aids and scene spells (`sceneAid`, activations marked `outOfCombat`), which need the scene's checks
+  beside its actions; a spell whose activation is `outOfCombat: true` (Prayer of Healing); higher slots; Ritual Adept;
+  no srd52 ritual yet does something the rules play between fights, so rituals are reached only by a test spell.
+- **Tests.** `CastingBetweenFightsTest` (14), `CompanionsCastBetweenFightsTest` (8), `MageArmorBetweenFightsTest` (4),
+  `MageArmorCastTest` (the ward lasts past the fight, and its casts linger 8 hours), `CastRowsTest` (5),
+  `CastChoicesTest` (3), `EveryKindSampledTest`, `EveryKindSavedTest`, `DndSavedAsJsonTest`; the UI's
+  `SheetPicturesTest` pictures a sheet's Cast on a desktop and a phone (`sheet-cast-desktop`, `sheet-cast-phone`).
+- **Mutation**: 13 mutants on the changed lines (rules, lingering, gear, wards, sheet, words), each run alone after a
+  control that passed. Round 1 applied 12 and killed 9. The three that survived were the fight check, armour worn on the
+  one warded, and a ward under an hour. Round 2 killed them with three new tests (a hurt cleric in a fight is offered
+  nothing; a 30-minute ward is not offered; Mage Armor helps the wizard and not the fighter in chain mail), and killed
+  the 13th (a `Lasting` counted down one hour short), re-aimed at its own line. 13 of 13 killed.
+- **Parity.** No seed moved: `SmartPlayParityTest` passes as recorded.
+- **Recordings.** The old game never offered a cast between fights, so the shipped goblin ambush's camp now offers
+  Corin's Mage Armor, which its recordings lack. The harness sets these casts aside before comparing (`differences.json`,
+  `cast-between-fights`): a written screen leaves out options whose ids start `cast:` or `ritual:`, and a sheet leaves
+  out a row's answer of one (`PlayedLines.screen`, `Recorded.kt`). The camp's hand-written option lists in
+  `RestedOnDndTest` and `DiceRolledOnDndTest` gain the option.
+- **Bands** (`dndBot --args="200 --check"`, shipped plugins only, untuned): goblin-ambush story 0.0% (0-10%), normal
+  1.0% (0-15%), hard 5.0% (0-25%); haunted-house 0.0% at story, normal and hard (0-5%). All ok.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
