@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
 import com.yonatankarp.reroll.dnd.spellcasting.AID
+import com.yonatankarp.reroll.dnd.spellcasting.BANE
 import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
 import com.yonatankarp.reroll.dnd.spellcasting.DIVINE_FAVOR
@@ -47,6 +48,7 @@ class SpellsTest {
             "healing word heals with a bonus action from sixty feet" to ("srd52:spell/healing-word" to seen(HEALING_WORD)),
             "magic missile makes three darts of force and one more a slot" to ("srd52:spell/magic-missile" to seen(MAGIC_MISSILE)),
             "bless adds a d4 to attacks and saves of three allies held with concentration" to ("srd52:spell/bless" to seen(BLESS)),
+            "bane takes a d4 off attacks and saves of three foes failing a charisma save while held, and one more a slot" to ("srd52:spell/bane" to seen(BANE)),
             "sleep makes the foes chosen in a sphere save or fall asleep" to ("srd52:spell/sleep" to seen(SLEEP)),
             "shield raises its caster's armor class by five as a reaction to a hit" to ("srd52:spell/shield" to seen(SHIELD)),
             "mage armor gives an unarmoured creature touched a base armor class of thirteen" to ("srd52:spell/mage-armor" to seen(MAGE_ARMOR)),
