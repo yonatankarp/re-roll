@@ -49,6 +49,9 @@ Components: V, S
 Duration: Instantaneous
 A hex of embers strikes a creature.
 -- feats
+== ember-dangers.html
+
+-- feats
 == ember-guards.html
 
 -- feats
@@ -82,6 +85,12 @@ A hex of embers strikes a creature.
 {"id":"fixture:feat/eager","name":"Eager","category":"general","text":"You are eager.","grants":["fixture:feature/feat-eager"]} []
 {"id":"fixture:feat/wary","name":"Wary","category":"general","text":"Ability Score Increase. Increase your Wisdom score by 1.","grants":["fixture:feature/feat-wary"],"abilityIncrease":["wis"]} []
 {"id":"fixture:feat/cinder-heart","name":"Cinder Heart","category":"racial","text":"Your heart burns.","grants":["fixture:feature/feat-cinder-heart"]} []
+== ember-tables.html
+
+-- feats
+== ember-untitled.html
+
+-- feats
 == ember-workshop.html
 
 -- feats

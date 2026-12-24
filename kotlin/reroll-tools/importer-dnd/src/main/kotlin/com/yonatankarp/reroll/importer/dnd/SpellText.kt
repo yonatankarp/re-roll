@@ -22,7 +22,7 @@ private val link = JsRegex("""<a\b[^>]*>([\s\S]*?)<\/a>""", "g")
 private val listLine = JsRegex("""<(p|li)\b[^>]*>([\s\S]*?)<\/\1>""", "g")
 private val boldLabel = JsRegex("""^\s*<strong>[\s\S]*?<\/strong>""")
 private val labelEnd = JsRegex("""^[\s:.]+""")
-private val levelNote = JsRegex("""\s*\([^)]*\)$""")
+private val levelNote = JsRegex("""\s*\([^)]*\)""", "g")
 private val spellListsTitle = JsRegex("^Spell Lists$", "i")
 private val table = JsRegex("""<table\b[\s\S]*?<\/table>""", "g")
 private val row = JsRegex("""<tr\b[^>]*>([\s\S]*?)<\/tr>""", "g")
@@ -131,11 +131,12 @@ private fun olderSpellText(html: String, headings: List<Heading>): List<String> 
 }
 
 // The spells a list's line names: a line that is only a bold level label names none, one led by such a label names those
-// after it, and names on one line are parted by commas, each without a level note such as "(4th level)".
+// after it, and names on one line are parted by commas, each without a note such as "(4th level)" or "(school, ritual)",
+// taken out first since its own comma parts no names.
 private fun namesOnLine(line: String): List<String> {
     val label = boldLabel.find(line)
     val rest = labelEnd.replace(plainText(if (label == null) line else line.substring(label.range.last + 1)), "")
-    return listSeparator.split(rest).map { levelNote.replace(it.orEmpty().trimmed(), "") }.filter { it.isNotEmpty() }
+    return listSeparator.split(levelNote.replace(rest, "")).map { it.orEmpty().trimmed() }.filter { it.isNotEmpty() }
 }
 
 // [text] from [from] to [to] (the end where null) as JavaScript slices it: a negative place counts from the end, and

@@ -192,6 +192,19 @@ class FeatAbilityIncreaseTest {
     }
 
     @Test
+    fun `a plain increase of a score by more than 1 raises nothing`() {
+        // Given
+        val page = aRacialFeatPage("<ul><li>Increase your Strength score by 2, to a maximum of 20.</li></ul>\n")
+        val expected = Drafted(null, emptyList())
+
+        // When
+        val actual = draftedFeat(page)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an ability score increase heading wins over a plain increase line`() {
         // Given
         val page = aGeneralFeatPage("Twin Tide", "Increase your Wisdom score by 1.") +

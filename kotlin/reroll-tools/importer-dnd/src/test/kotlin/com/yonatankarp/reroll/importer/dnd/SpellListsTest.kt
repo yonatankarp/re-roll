@@ -35,6 +35,20 @@ class SpellListsTest {
     }
 
     @Test
+    fun `a note holding a comma parts no names`() {
+        // Given
+        val lists = "<h3>Cleric Spells</h3>\n<p><strong>1st Level</strong></p>\n<p>Brine Lash (evocation, ritual)</p>\n" +
+            "<p>Moth Hum (enchantment, ritual), Brine Lash</p>\n"
+        val expected = mapOf("Brine Lash" to listOf("Cleric", "Cleric"), "Moth Hum" to listOf("Cleric"))
+
+        // When
+        val actual = classesOn(aChapter(lists))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a list's items name its spells`() {
         // Given
         val lists = "<h3>Ranger Spells</h3>\n<p><strong>1st Level</strong></p>\n<ul><li>Brine Lash</li></ul>\n"
