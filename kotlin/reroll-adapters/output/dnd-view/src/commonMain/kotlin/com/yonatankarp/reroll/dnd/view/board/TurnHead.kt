@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
@@ -33,7 +34,7 @@ internal object TurnHead {
         is MoveTo -> of(resume.actor, state, walking)
         is PickTargets -> of(resume.actor, state, walking)
         is AimArea -> of(resume.actor, state, walking)
-        is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget,
+        is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer,
         is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice, is ShortRestChoice,
         -> null
     }

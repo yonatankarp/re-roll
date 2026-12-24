@@ -61,9 +61,7 @@ enum class Sting(val sound: String, val gain: Float = MOMENT_GAIN) {
     Shop("shop"),
 
     /** A level reached: a moment to celebrate come above the choices. */
-    // shortcut: plays the ending's CC0 jingle, since no level-up.ogg was fetched (a download needs the owner's yes); cut
-    // one from Kenney's Music Jingles, as the other stings are, credit it in credits.json and name it here.
-    LevelUp("victory"),
+    LevelUp("level-up"),
 
     /** Coins: a card of money come above the choices, such as treasure found, or a ware traded at a stall; softer than a moment. */
     Coins("coins", gain = COINS_GAIN),

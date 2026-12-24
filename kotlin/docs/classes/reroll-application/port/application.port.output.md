@@ -34,6 +34,11 @@ classDiagram
         +installers: Map#lt;Platform, Installer#gt;
         +version: Version
     }
+    class `OfficialSheet` {
+        <<interface>>
+        +fill(sheet: Sheet)* Unit
+        +found()* Boolean
+    }
     class `Opened` {
         <<sealed interface>>
     }
@@ -59,6 +64,10 @@ classDiagram
         +picture(scene: Scene.Id) PicturePath?
         +reading(text: String) SoundPath?
         +title(scene: Scene.Id) String
+    }
+    class `Printer` {
+        <<interface>>
+        +print(sheet: Sheet, place: String)* Unit
     }
     class `ReleaseSource` {
         <<interface>>
