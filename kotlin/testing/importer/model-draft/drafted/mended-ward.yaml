@@ -1,6 +1,7 @@
 sourceHash: c659c2591f158ed8c516a1eb021a677e
-status: textOnly
-notes: []
+status: encoded
+notes:
+  - mechanics reused from fixture:spell/mended-ward
 entry:
   id: ember-spells:spell/mended-ward
   name: Mended Ward
@@ -14,7 +15,7 @@ entry:
   components: V, S
   duration: instantaneous
   text: You gain 1d10 Temporary Hit Points.
-  automation: text
+  automation: partial
   lasting:
     cost:
       - action
