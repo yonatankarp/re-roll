@@ -217,7 +217,7 @@ private val firstParagraph = JsRegex("""^\s*(?:<figure\b[\s\S]*?</figure>\s*)?<p
 // The increase's sentence: what comes before "by 1", and the rest of that sentence, where a list may follow it.
 private val increaseClause = JsRegex("""Ability Score Increase\.([\s\S]*?\bby 1\b[^.\n]*)""")
 private val abilityWords = abilityByName.entries.associate { (name, key) -> key to JsRegex("""\b$name\b""") }
-private val anyAbility = JsRegex("""\bof your choice\b|\bany (?:one )?ability score\b|\bany one ability\b|\bin which you lack saving throw proficiency\b""")
+private val anyAbility = JsRegex("""\bof your choice\b|\bany (?:one )?ability\b|\bin which you lack saving throw proficiency\b""")
 
 /**
  * "Ability Score Increase. Increase your Strength or Dexterity score by 1": the abilities a feat raises by 1, by

@@ -58,6 +58,19 @@ class FeatAbilityIncreaseTest {
     }
 
     @Test
+    fun `a feat raising one ability you lack saving throw proficiency in raises any of the six`() {
+        // Given
+        val page = aGeneralFeatPage("Stubborn Root", "Increase one ability score in which you lack saving throw proficiency by 1.")
+        val expected = Drafted(listOf("str", "dex", "con", "int", "wis", "cha"), emptyList())
+
+        // When
+        val actual = draftedFeat(page)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a feat raising one fixed ability raises only that one`() {
         // Given
         val page = aGeneralFeatPage("Iron Lungs", "Increase your Constitution score by 1, to a maximum of 20.")
