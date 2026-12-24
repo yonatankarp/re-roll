@@ -13612,6 +13612,21 @@ that range: nothing comes back before a Long Rest, so nothing plays stronger tha
   580 passed, 0 failed. Merged again onto main d0d4e42d (#310 reactions): `check --continue` reran 9088 tests in the
   changed modules, 0 failed; `checkPack` over a `cp -c -R` books copy at ec87e384 0 issues, 19024 not played.
 
+## Stronger than printed: Globe of Invulnerability's barrier stays put
+
+- **Rule.** SRD 5.2.1 prints the barrier immobile (spells text line 4105), and an Emanation moves with its origin only
+  when it is not stationary (rules glossary lines 950 to 952). srd52 `globe-of-invulnerability` had `follows: true` on
+  its zone, so the barrier would have moved with its caster. The key is gone; no other key changed.
+- **Other `follows: true` zones.** Antilife Shell, Aura of Life, Conjure Woodland Beings, Antimagic Field, Spirit
+  Guardians, Conjure Minor Elementals, Holy Aura and Pass without Trace are Emanations around the caster with nothing
+  printed to make them stationary, so they follow. Flame Blade's light is on the blade in hand, and Sunbeam's sunlight
+  shines above the caster: both follow. Left as they are, in doubt: Light and Continual Flame (the light is on a touched
+  object, which follows the caster only while the caster carries it) and Gust of Wind (a Line blasting from the caster;
+  the text doesn't say whether it moves with them).
+- **Play.** None: the zone is told today, so this is data only.
+- **Test.** `ShippedZoneFollowsTest` reads the shipped entries: Globe of Invulnerability has no `follows: true`, Spirit
+  Guardians keeps it (control). Putting the key back fails it.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
