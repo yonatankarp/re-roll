@@ -98,4 +98,42 @@ class MovePathSavedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a walk still to finish whose path ends anywhere but where it goes is malformed at the walk`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.1.frame"))
+
+        // When
+        val actual = dndJsonSaves.read(
+            aSaveTextWith(
+                pushed(
+                    """{"kind":"dnd5.5e:finishMove","actor":"player","to":{"x":3,"y":6},"feet":5,"dragged":[],""" +
+                        """"path":[{"x":3,"y":5},{"x":3,"y":4}]}""",
+                ),
+            ),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a walk offered whose way ends anywhere but on its square is malformed at the walk`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.1.frame.decision.resume.walks.0"))
+
+        // When
+        val actual = dndJsonSaves.read(
+            aSaveTextWith(
+                waitingOn(
+                    """{"kind":"dnd5.5e:moveTo","actor":"player","walks":[{"square":{"x":3,"y":6},"feet":10,""" +
+                        """"path":[{"x":2,"y":6},{"x":2,"y":7}],"dragged":[]}]}""",
+                ),
+            ),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

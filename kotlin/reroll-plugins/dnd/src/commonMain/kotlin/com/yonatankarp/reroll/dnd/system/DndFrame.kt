@@ -67,6 +67,12 @@ sealed interface DndFrame : SystemFrame {
         val dragged: List<Walk.Dragged> = dragged.toList()
         val path: List<Square> = path.toList()
 
+        init {
+            require(this.path.isEmpty() || (this.path.size > 1 && this.path.last() == to)) {
+                "A walk's path runs from where it set out to $to, not ${this.path}"
+            }
+        }
+
         override fun equals(other: Any?): Boolean = other is FinishMove && other.actor == actor && other.to == to &&
             other.feet == feet && other.dragged == dragged && other.path == path
 

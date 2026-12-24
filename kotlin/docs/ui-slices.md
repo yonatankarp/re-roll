@@ -4189,7 +4189,8 @@ member changes; `ui-compose` is untouched, as it already draws every field. `Dnd
   `teleport` as not played), so none records two ends.
   - **Save shape**: `dnd5.5e:moved` and `dnd5.5e:finishMove` take `"path"`, a list of `{"x", "y"}` squares after
     their other fields, written only where the move kept one, so the goldens stay byte for byte and an older save's
-    move reads with none. A path that does not end on the move's `to` is malformed at the move.
+    move reads with none. A path that does not end on the move's `to` is malformed at the move, and so is a
+    `finishMove` or a `moveTo` walk whose path does not end on its square.
   - **Compared live**: `RecordedCuesTest` compares each step's route with the recordings; `AsideInAFight` sets aside
     only a blow's `dice` now.
   - **Tests**: `MovePathTest` (the plugin), `PushTest` and `GrappleTakenTest`'s shove with the squares pushed through,
