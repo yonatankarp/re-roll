@@ -22,7 +22,7 @@ import kotlin.test.Test
 /**
  * The board of the fight on the road in its second round, as the old game recorded it from u8a, with one moment the
  * shipped fight never brings about played over it partway, as pictures at a desktop's 1280 by 800 and a phone's 400 by
- * 860: the party surprised, the fight lost, Tobin healed, Tobin rising again, the chief's attack lost, Bram casting, a legendary action standing in on the chief, and
+ * 860: the party surprised, the fight lost, Tobin healed, Tobin and Oren rising again, the chief's attack lost, Bram casting, a legendary action standing in on the chief, and
  * a lair acting with its shadow round the board. Each is compared with its committed picture when CI verifies.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -75,7 +75,7 @@ class BoardMomentsPicturesTest {
     fun `tobin rising again on a desktop`() = inADesktopWindow { played("cue-rises-desktop", TOBIN_ROSE, INTO_A_RISING, WidthClass.Desktop) }
 
     @Test
-    fun `tobin rising again on a phone`() = onAPhone { played("cue-rises-phone", TOBIN_ROSE, INTO_A_RISING, WidthClass.Phone) }
+    fun `oren rising again on a phone`() = onAPhone { played("cue-rises-phone", OREN_ROSE, INTO_A_RISING, WidthClass.Phone) }
 
     private companion object {
         val THE_CHIEF = ActorId("rearguard:chief-1")
@@ -83,6 +83,9 @@ class BoardMomentsPicturesTest {
         val BRAM = ActorId("companion-2")
         val THE_CHIEFS_ATTACK_LOST = Cue.Lost(THE_CHIEF, "Goblin Chief's attack with Scimitar is lost: Tobin is down.")
         val TOBIN_ROSE = Cue.Rose(TOBIN, "Tobin is revived.", 0.1f)
+
+        // Oren stands in the phone's view of the board, where Tobin is at its lower edge under the caption.
+        val OREN_ROSE = Cue.Rose(ActorId("companion-3"), "Oren is revived.", 0.1f)
 
         /** Halfway into a lost attack's 900ms. */
         const val INTO_A_LOST_ATTACK = 450L

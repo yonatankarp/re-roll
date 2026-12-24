@@ -3816,7 +3816,7 @@ and R-c.
 - **Live check: none.** No recorded run (the u8 recordings in `testing/dnd-views`) has a lost attack or a Revivify, so the
   headless recorder only learned to write the two kinds (`RecordedFight`) and `RecordedView` to read them.
 - **Pictures** (`BoardMomentsPicturesTest`, recorded by CI): `cue-attack-lost-desktop` and `-phone`, the chief's attack
-  lost halfway; `cue-rises-desktop` and `-phone`, Tobin rising, 200ms in, the glow still bright.
+  lost halfway; `cue-rises-desktop`, Tobin rising, and `cue-rises-phone`, Oren rising (Tobin stands at the phone board's lower edge, under the caption), each 200ms in, the glow still bright.
 
 ### U10. D&D in the window
 
