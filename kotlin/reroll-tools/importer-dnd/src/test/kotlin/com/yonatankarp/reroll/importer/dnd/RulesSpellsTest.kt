@@ -242,6 +242,21 @@ class RulesSpellsTest {
         assertEquals(expected, actual)
     }
 
+    // Keys no map of the schema names keep the order the file writes them in, not an alphabetical one.
+    @Test
+    fun `keys no map of the schema names keep the file's order`() {
+        // Given
+        val printing = printingWith("a-book:spell/ash-lance", "zeta" to Value.Text("z"), "alpha" to Value.Text("a"))
+        val expected = listOf("zeta", "alpha")
+
+        // When
+        val read = lookupOf(printing).spell("Ash Lance")
+        val actual = read?.entries?.map { it.first }?.takeLast(2)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // A shape-change's Temporary Hit Points are the schema's default where the printing leaves them out, though its
     // targeting writes a key the schema has no map for.
     @Test
