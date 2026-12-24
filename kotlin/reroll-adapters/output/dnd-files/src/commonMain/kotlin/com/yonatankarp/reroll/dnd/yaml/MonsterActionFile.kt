@@ -274,8 +274,8 @@ private fun grapplesHolding(effects: List<Yaml>, damaging: Boolean): Boolean {
 // Whether [effect] gives a condition other than Grappled that lasts only while [grapple] holds: written `endsWith:
 // grappled` (it lasts only while the target has that condition from the same hit; `immuneWith`, which only keeps it off
 // a creature immune to that one, is not a tie and is told), at the grapple's size limit or none where it has none, its time or
-// none, no repeated save, not ended by damage, and no other piece. One tied to another condition stays told, since a
-// cure could end that one and leave it.
+// none, no repeated save, not ended by damage, and no other piece. One tied to another condition stays told, as a hit
+// that only grapples gives no other condition to tie it to.
 // shortcut: a tied Blinded on a hit that deals damage stays told, as the one printed (a Smother) grapples in place of
 // its damage; upgrade when the data writes that hit without damage.
 private fun heldWith(grapple: Yaml.Mapping, effect: Yaml, damaging: Boolean): Boolean {

@@ -144,6 +144,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             "weaponThrown",
             fieldsOf("by" to event.by.value.stored, "item" to event.item.toString().stored, "at" to event.at.stored).fields,
         )
+        is DndEvent.SearchedBlind -> Kinded("searchedBlind", fieldsOf("searcher" to event.searcher.value.stored).fields)
         is DndEvent.AttackLost -> Kinded(
             "attackLost",
             fieldsOf(
@@ -172,6 +173,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 "natural" to event.natural.value.stored,
                 "total" to event.total.stored,
                 "against" to event.against.stored,
+                "setAside" to event.setAside?.value?.stored,
             ).fields,
         )
     }
@@ -332,6 +334,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 fields.value("why") { named(DndEvent.AttackLost.Why.entries, it) },
             )
         },
+        "searchedBlind" to { fields -> DndEvent.SearchedBlind(fields.value("searcher", ::storedActorId)) },
         "itemPickedUp" to { fields -> DndEvent.ItemPickedUp(fields.actor(), fields.whole("place")) },
         "objectDamaged" to { fields ->
             DndEvent.ObjectDamaged(fields.objectId(), fields.value("by", ::storedActorId), fields.whole("amount"))
@@ -344,7 +347,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "rollReported" to { fields ->
             DndEvent.RollReported(
                 fields.actor(), D20Face.of(fields.whole("natural")), fields.whole("total"),
-                fields.record("against") { it.oneOf(AGAINST) },
+                fields.record("against") { it.oneOf(AGAINST) }, fields.wholeOrNull("setAside")?.let(D20Face::of),
             )
         },
     )

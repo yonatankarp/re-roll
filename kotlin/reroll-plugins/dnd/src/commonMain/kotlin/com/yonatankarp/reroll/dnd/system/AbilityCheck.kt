@@ -58,9 +58,10 @@ internal fun Actor.rollCheck(
     val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard || obscured ||
         effects.any { it.modifier == Modifier.DisadvantageOnChecksWith(ability) } ||
         state.hamperedByLight(this, LightSensitivity.Roll.Checks, rulebook)
-    val (natural, rolled) = rollD20Test(Edge.of(advantage, disadvantage), checkBonus(ability, skill, rulebook, toolProficient), null, dice)
-    val rescue = rescued(rolled, check.dc.value, rulebook, dice)
-    val report = DndEvent.RollReported(id, natural, rolled + rescue.bonus, DndEvent.RollReported.Against.Check(check.dc, made))
+    val test = rollD20Test(Edge.of(advantage, disadvantage), checkBonus(ability, skill, rulebook, toolProficient), null, dice)
+    val rescue = rescued(test.total, check.dc.value, rulebook, dice)
+    val against = DndEvent.RollReported.Against.Check(check.dc, made)
+    val report = DndEvent.RollReported(id, test.natural, test.total + rescue.bonus, against, test.setAside)
     return RolledCheck(rescue.spent, report)
 }
 

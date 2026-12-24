@@ -24,7 +24,7 @@ class ManifestDistributionTest {
         val world = "id: realm\nkind: world\nversion: 1.0.0\nsdk: ^1\ndistribution: private\n"
 
         // When
-        val actual = (manifestOf(world) as ManifestRead.World).distribution
+        val actual = (manifestOf(world) as ManifestRead.Written).manifest.distribution
 
         // Then
         assertEquals(Distribution.Private, actual)

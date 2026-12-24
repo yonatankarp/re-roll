@@ -78,6 +78,21 @@ internal fun DrawScope.drawPointing(
     drawRect(scheme.reachEdge, corner, size, style = Stroke(Battle.markLine.toPx() * 2, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))))
 }
 
+/**
+ * The attack the player is asked whether to react to, among [fighters], as [view] places it: dashed from the middle of the
+ * square of the one making it to the middle of the one it hits, in [scheme]'s colour for a walk that gives a foe an
+ * Opportunity Attack; nothing while no attack is asked about, or either is off the board.
+ */
+internal fun DrawScope.drawStrike(fighters: List<Combat.Fighter>, view: Framing.View, scheme: Scheme) {
+    val from = fighters.firstOrNull { it.strike == Combat.Fighter.Strike.Attacker }?.square ?: return
+    val to = fighters.firstOrNull { it.strike == Combat.Fighter.Strike.Target }?.square ?: return
+    val dash = Battle.dash.toPx()
+    drawLine(
+        scheme.riskyRoute, view.middleOf(from), view.middleOf(to), Battle.routeLine.toPx(),
+        cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
+    )
+}
+
 /** The keyboard's cursor on [square], as [view] places it: a ring of [scheme]'s focus colour inside the square's edge. */
 internal fun DrawScope.drawCursor(view: Framing.View, square: Combat.Square, scheme: Scheme) {
     val ring = Sizes.ring.toPx()

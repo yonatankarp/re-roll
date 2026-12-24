@@ -31,7 +31,7 @@ class CheckPackProgramTest {
         // Given
         val storage = aStorage().apply {
             resolve("$BOOKS/worlds/lore").createDirectories()
-            resolve("$BOOKS/worlds/lore/plugin.yaml").writeText("id: lore\nkind: world\n")
+            resolve("$BOOKS/worlds/lore/plugin.yaml").writeText("id: lore\nkind: world\nversion: 1.0.0\nsdk: ^1\ndistribution: private\n")
         }
         val expected = Checked(
             listOf("Checked 0 plugins: none", "0 issues", "1 not played yet: 1 world plugins", NONE_LEFT_OUT, NO_BOOKS),
@@ -71,12 +71,16 @@ class CheckPackProgramTest {
         // Given
         val elsewhere = Files.createTempDirectory("elsewhere").toRealPath().apply {
             resolve("worlds/lore").createDirectories()
-            resolve("worlds/lore/plugin.yaml").writeText("id: lore\nkind: world\n")
+            resolve("worlds/lore/plugin.yaml").writeText("id: lore\nkind: world\nversion: 1.0.0\nsdk: ^1\ndistribution: private\n")
         }
         val storage = aStorage().apply { resolve(BOOKS).createSymbolicLinkPointingTo(elsewhere) }
         val expected = Checked(
-            listOf("Checked 0 plugins: none", "0 issues", "0 not played yet: none", NONE_LEFT_OUT, NO_BOOKS),
-            listOf("books is a link outside this folder and is not read; clone it in instead (cp -c -R)"),
+            listOf("Checked 0 plugins: none", "2 issues", "0 not played yet: none", NONE_LEFT_OUT, NO_BOOKS),
+            listOf(
+                "books is a link outside this folder and is not read; clone it in instead (cp -c -R)",
+                "[lore] $BOOKS/worlds/lore/plugin.yaml: cannot read: path escapes storage root: $BOOKS/worlds/lore/plugin.yaml",
+                "[lore] $BOOKS/worlds/lore/plugin.yaml: missing, expected a map",
+            ),
             1,
         )
 

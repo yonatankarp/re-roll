@@ -34,9 +34,10 @@ private fun done(by: ActorId) = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.R
 
 private fun spentAction(by: ActorId) = Occurrence.Own(DndEvent.BudgetSpent(by, Actor.Budget.Part.Action))
 
-private fun checked(foe: ActorId, skill: Skill, natural: Int, total: Int) = Occurrence.Own(
+private fun checked(foe: ActorId, skill: Skill, natural: Int, total: Int, setAside: Int? = null) = Occurrence.Own(
     DndEvent.RollReported(
         PLAYER, face(natural), total, DndEvent.RollReported.Against.Check(Dc.of(15), DndEvent.RollReported.Against.Check.Made.ToStudy(skill, foe)),
+        setAside?.let(::face),
     ),
 )
 
@@ -128,7 +129,7 @@ class StudyTakenTest {
     fun `a poisoned cleric studies with disadvantage, keeping the lower d20`() {
         // Given
         val poisoned = thePlayer(SRD_CLERIC, effects = listOf(given(Condition.Poisoned, by = GOBLIN)))
-        val expected = listOf(spentAction(PLAYER), checked(GOBLIN, Skill.Arcana, 4, 6)) to done(PLAYER)
+        val expected = listOf(spentAction(PLAYER), checked(GOBLIN, Skill.Arcana, 4, 6, setAside = 15)) to done(PLAYER)
 
         // When
         val actual = studied(poisoned, aGoblin(), Skill.Arcana, 15, 4)
@@ -142,7 +143,7 @@ class StudyTakenTest {
         // Given
         val helped = thePlayer(SRD_CLERIC, effects = listOf(HELPED))
         val helpEnded = Occurrence.Own(DndEvent.EffectEnded(PLAYER, HELPED.source, null))
-        val expected = listOf(spentAction(PLAYER), checked(GOBLIN, Skill.Arcana, 13, 15), helpEnded) to done(PLAYER)
+        val expected = listOf(spentAction(PLAYER), checked(GOBLIN, Skill.Arcana, 13, 15, setAside = 4), helpEnded) to done(PLAYER)
 
         // When
         val actual = studied(helped, aGoblin(), Skill.Arcana, 4, 13)
