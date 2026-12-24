@@ -2,7 +2,7 @@
   "decision": {
     "id": "dnd5.5e:turn:player:1:ab0",
     "actor": "player",
-    "prompt": "Round 1: player's turn (12 HP).",
+    "prompt": "Round 1: player's turn (1 HP).",
     "options": [
       "weapon:srd52:item/longsword|glade:unicorn-1",
       "weapon:srd52:item/shortbow|glade:unicorn-1",
@@ -197,7 +197,7 @@
         "side": "Ally",
         "acting": true,
         "details": [
-          "HP 12 of 12"
+          "HP 1 of 12"
         ],
         "square": {
           "x": 1,
@@ -215,7 +215,7 @@
         "reach": 1,
         "whyNot": null,
         "chosen": 0,
-        "health": 1.0,
+        "health": 0.0833,
         "conditions": [],
         "armour": null,
         "kind": null,
@@ -2399,7 +2399,32 @@
         "x": 0,
         "y": 6
       },
-      "route": []
+      "route": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 0,
+          "y": 5
+        },
+        {
+          "x": 0,
+          "y": 6
+        }
+      ]
     },
     {
       "kind": "Rolled",
@@ -2470,15 +2495,24 @@
       "roll": {
         "actor": "Unicorn",
         "label": "Radiant Horn → Hollis Brand",
-        "math": "6 + 7 = 13 vs AC 19",
-        "outcome": "Miss",
+        "math": "18 + 7 = 25 vs AC 19",
+        "outcome": "Hit",
         "kept": {
           "sides": 20,
-          "face": 6
+          "face": 18
         },
         "foe": true,
         "mine": false
       }
+    },
+    {
+      "kind": "Hurt",
+      "fighter": "player",
+      "amount": 11,
+      "said": "Hollis Brand takes 11 radiant damage.",
+      "dice": null,
+      "critical": false,
+      "health": 0.0833
     },
     {
       "kind": "Turned",
@@ -2504,7 +2538,11 @@
     },
     {
       "kind": "Event",
-      "text": "Unicorn uses Radiant Horn on Hollis Brand: rolled 6, total 13 against AC 19, miss."
+      "text": "Unicorn uses Radiant Horn on Hollis Brand: rolled 18, total 25 against AC 19, hit."
+    },
+    {
+      "kind": "Event",
+      "text": "Hollis Brand takes 11 radiant damage."
     }
   ]
 }

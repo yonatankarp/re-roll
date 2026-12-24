@@ -225,10 +225,11 @@ class LegendaryMomentTest {
 
     @Test
     fun `the pouncing drake walks beside a fighter out of reach, then rends it`() {
-        // Given: the fighter on 5,7, 15 feet off; of the nearest squares beside it, 10 feet away, the walk finds 4,6 first
+        // Given: the fighter on 5,7, 15 feet off; of the nearest squares beside it, 10 feet away, the walk finds 4,6 first,
+        // through 4,5, spending none of the drake's own movement
         val drake = aDrake(statBlock = POUNCING_DRAKE)
         val expected = legendarySpent(place = 0) to listOf(
-            Next.Run(DndFrame.FinishMove(DRAKE, Square(4, 6), 0)),
+            Next.Run(DndFrame.FinishMove(DRAKE, Square(4, 6), 0, path = listOf(Square(5, 4), Square(4, 5), Square(4, 6)))),
             Next.Run(DndFrame.CheckCombatEnd),
             Next.Run(DndFrame.AttackRoll(DRAKE, DRAKE_REND, ALLY)),
             Next.Run(DndFrame.LegendaryMoment(DRAKE)),
