@@ -4339,8 +4339,58 @@ the Store and printing are U11's remainder.
 - **Owed.** The phone forms (4.4): a file picker or the share sheet for a zip, and no folder to show on iOS. A cover
   kept by the picture cache after its plugin is replaced. A zip is read whole into memory, so one over 2 GB is refused as
   it is picked (told as something gone wrong, "The zip is more than 2 GB, which is too big.") before the 4 GB check;
-  reading it from the file instead waits for a book that large. U11's remainder: the library and glossary links, the Store,
-  printing.
+  reading it from the file instead waits for a book that large. U11's remainder: the library and glossary links, the Store
+  (built, "U11 Store in detail"), printing.
+
+### U11 Store in detail
+
+The Store, U11's second part (the owner's decisions C1a, C2a and C6a). A store is a GitHub repository whose release
+tagged `store` holds a `store.json` (format 1: each package's title, size and parts) and the packages' zips, as in the
+old game.
+
+- **Built.** The shelf's Store button, on a row of its own above Open content folder and Install from a zip (C1a; the
+  Book library beside it is the library's lane). The Store (`ui.store`): the stores added, numbered rows with what each
+  offers and how its token is kept, or that it couldn't be read; a store's page, its packages with their kinds and
+  sizes, its token's line, a field for a new token where GitHub refused it or it couldn't be read, Forget its token, and
+  Remove store, asked first in a letter because the token it forgets can't be brought back (C2a); the form a store is
+  added with, its repository (`owner/repo` or a link) and a token for a private one, each refusal under its field. On a
+  desktop the list on the left page and the page or the form on the right, a store's number key or the arrows opening
+  it; on a phone the list, each page and the form apart, Back at the top and Add store pinned at the foot. Behind it the
+  application's `store` ports and use cases (`ListStores`, `AddStore`, `ForgetToken`, `RemoveStore` over `StoreList`,
+  `StoreTokens` and `StoreShelves`), and `reroll-adapters/output/github-store`: `GitHubStore` reads a public store's
+  `store.json` from the release's download and a private one's through GitHub's API with its token, sent to the API's
+  host alone, each fetch bounded in size and time, from GitHub's hosts only, redirects followed by hand;
+  `StoreListFile` keeps the stores added beside the saves; `KeptTokens` keeps each token in the system's keychain.
+- **The keychain library: java-keyring** (`com.github.javakeyring:java-keyring`, BSD-3-Clause). One Java API over
+  macOS's Keychain and Windows' Credential Manager (through JNA) and the Secret Service on Linux (GNOME Keyring,
+  KWallet, KeePassXC, through dbus-java), so the desktop game needs no native code of its own on any of the three. It is
+  on Maven Central, pure JVM with JNA's own prebuilt natives, and permissively licensed (its dependencies MIT, BSD,
+  Apache-2.0, and JNA's dual LGPL-2.1 or Apache-2.0); the old game's Rust `keyring` crate used the same three stores,
+  and each token is kept under the same service name (`app.re-roll.desktop.store`) and account (the repository); that a
+  token the old game kept is found has not been tried. Considered and not taken:
+  `microsoft/credential-secure-storage-for-java` (no Linux Secret Service without libsecret's native library), and
+  calling each system's tool (`security`, `cmdkey`, `secret-tool`), which puts the token on a command line.
+- **No keychain (C6a).** Where the keychain refuses a token (a Linux with no Secret Service, a locked one), the token
+  is kept only until the game closes, and the player is told so: "This computer has no keychain the game can use, so the
+  token is kept only until the game closes." ("device" on a phone). The store's line says "Token kept until the game
+  closes". Which it will be is known only once the token is kept, so the token's field says both beforehand: "Kept in
+  this computer's keychain if it has one the game can use, or else until the game closes; never in a save." A keychain
+  whose native library can't be loaded (JNA's `UnsatisfiedLinkError`) counts as none. The desktop's runtime carries
+  `jdk.security.auth`, which dbus-java needs to reach the Secret Service.
+- **Differences from the mocks and the old game, on purpose.** Sizes to a tenth below 10 MB ("1.2 MB"), whole from
+  there; "repository" in the player's words; "device" on a phone where a desktop says "computer"; the remove letter
+  names the token only when one is kept. As in the mocks: a store's row puts the lock before "Token kept", after its
+  packages; a store that couldn't be read says why in a tinted panel with a red edge; on a phone Forget its token and
+  Remove store stand one over the other and Use this token runs across the page. The built screens are in
+  `ui-mocks/screens/built/` beside a note.
+- **A store's list, read strictly.** `store.json` is read as the old game's `StoreIndexSchema` (tag `ts-final`) has
+  it: each package's id, title, zip, size, SHA-256, parts and plugins (with their kind, version, distribution and
+  requires) are all required, each part is a content folder and one plain name in it (so never `adventures/../x`),
+  and anything else is a list the game can't read.
+- **Owed.** Installing and updating a package from its page (Install, Update, Installed in the mocks): telling which
+  packages are installed needs the plugin ids the game has, a change to `ContentSource`, an engine port, which needs the
+  owner's approval first; until then a package shows its kinds and size only. The Book library button. The phones'
+  keychains (Android's Keystore, iOS's Keychain) behind `StoreTokens`, with the port (4.4).
 
 ### U11 printing in detail
 
@@ -4536,7 +4586,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | The book library, a book's search and its sections (`library.e2e.ts`) | none | U11 | none | owed: U11 |
 | The rulings beside a section (`library.e2e.ts`) | `Rulings`, `RulingsDrawer`, `FolderRulingsSource` (built, not placed or wired) | U11 | none | drawer built; placed by U11 |
 | A term explained in the text and in a fight, opening its section (`glossary.e2e.ts`) | none | U11 | none | owed: U11 |
-| The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | none | U11 | none | owed: U11 |
+| The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | `Store` (U11 Store) | U11 | `store-*` | built; installing a package owed ("U11 Store in detail") |
 | Open content folder, Install from a zip | none | U11a | `shelf-folder`, `shelf-folder-empty`, `shelf-folder-installed`, `shelf-folder-refused`, `shelf-folder-saves` | at parity, differences recorded in "U11a in detail" |
 | A book adventure played | listed and refused as it opens | Content roots | `shelf-books-linked` | owed: the `worlds` kind and the D&D effects behind it (the D&D track, "U10. D&D in the window") |
 
