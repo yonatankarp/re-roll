@@ -24,8 +24,16 @@ classDiagram
         +ally: Color
         +area: Color
         +areaEdge: Color
+        +arrowHead: Color
+        +arrowLength: Dp
+        +arrowShaft: Color
+        +arrowShaftWidth: Dp
         +badge: Dp
         +badgeFill: Color
+        +bolt: Dp
+        +boltGlow: Color
+        +boltGlowReach: Dp
+        +boltRim: Color
         +castGlow: Color
         +chosen: Color
         +chosenRing: Dp
