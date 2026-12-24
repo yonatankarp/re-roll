@@ -13,7 +13,8 @@ private val outerSpaces = JsRegex("""^\s+|\s+$""", "g")
 private val notSlug = JsRegex("[^a-z0-9]+", "g")
 private val outerDashes = JsRegex("^-+|-+$", "g")
 private val heading = JsRegex("""<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>""", "g")
-private val paragraph = JsRegex("""<(?:p|li|tr)\b[^>]*>([\s\S]*?)<\/(?:p|li|tr)>""", "g")
+private val textLine = JsRegex("""<(?:p|li|tr)\b[^>]*>([\s\S]*?)<\/(?:p|li|tr)>|<\/(?:ul|ol|table)>([^<]+)""", "g")
+private val cellEnd = JsRegex("""<\/t[dh]>""", "g")
 private val statBlockOpening = JsRegex("""<div class="[^"]*stat-block[^"]*"[^>]*>\s*$""")
 private val olderHeader = JsRegex("""^(?:(\d)(?:st|nd|rd|th)-level (\w+)|(\w+) cantrip)( \(ritual\))?$""", "i")
 private val spellListClass = JsRegex("^(?:Artificer|Bard|Cleric|Druid|Paladin|Ranger|Sorcerer|Warlock|Wizard)$")
@@ -46,23 +47,35 @@ fun isStatBlockTitle(html: String, start: Int): Boolean = statBlockOpening.test(
 
 private class Heading(val start: Int, val end: Int, val level: Int, val name: String)
 
+// The lines of a piece of a page: each paragraph, list item and table row, a row's cells kept apart by a space, and
+// the words left loose right after a list or a table, which a book prints as the paragraph closing a spell.
+private fun linesOf(html: String): List<String> = textLine.findAll(html).mapNotNull { match ->
+    if (match.groups[1] != null) plainText(cellEnd.replace(match.groupValues[1], "$& ")) else plainText(match.groupValues[2]).ifEmpty { null }
+}.toList()
+
 /**
  * A saved book page as the plain text spells are split from, from the page's spell blocks: each spell its name, then
  * its block's lines and the lines after it to the next heading as high (a stat block's title inside it is no such
- * heading). A block a book marks as a plain group counts where its first lines hold a Casting Time. A 2014 book's spells,
- * headed "3rd-level enchantment", follow, their classes gathered from the page's spell lists.
+ * heading), or to the end of the part of the page holding its block and the heading above its title, the end of the
+ * chapter it is printed in. A block a book marks as a plain group counts where its first lines hold a Casting Time. A
+ * 2014 book's spells, headed "3rd-level enchantment", follow, their classes gathered from the page's spell lists.
  */
 fun spellTextFromHtml(html: String): String {
     val headings = heading.findAll(html).map { match ->
         Heading(match.range.first, match.range.last + 1, match.groupValues[1].toInt(), plainText(match.groupValues[2]))
     }.toList()
+    val parts = PageParts(html)
     val blocks = spellBlock.findAll(html).mapNotNull { match ->
         val at = match.range.first
         val title = headings.lastOrNull { it.start < at } ?: return@mapNotNull null
         val next = headings.firstOrNull { it.start > at && it.level <= title.level && !isStatBlockTitle(html, it.start) }
-        val close = html.indexOf("</div>", at)
-        fun lines(from: Int, to: Int) = paragraph.findAll(slice(html, from, to)).map { plainText(it.groupValues[1]) }.toList()
-        (listOf(title.name) + lines(title.end, close) + lines(close, next?.start ?: html.length)).joinToString("\n")
+        // A part holding only this spell's own heading and block is no chapter, so the one wide enough to hold the
+        // heading above it is: a sibling spell's heading may sit in a column of its own.
+        val earlier = headings.lastOrNull { it.start < title.start && it.level < title.level }?.start ?: 0
+        val end = minOf(next?.start ?: html.length, parts.endAround(earlier, at))
+        val close = minOf(html.indexOf("</div>", at), end)
+        fun lines(from: Int, to: Int) = linesOf(slice(html, from, to))
+        (listOf(title.name) + lines(title.end, close) + lines(close, end)).joinToString("\n")
     }.toList()
     return (blocks + olderSpellText(html, headings)).joinToString("\n")
 }
@@ -100,12 +113,10 @@ private fun olderSpellText(html: String, headings: List<Heading>): List<String> 
     }
     return headings.flatMapIndexed { index, heading ->
         val next = headings.drop(index + 1).firstOrNull { it.level <= heading.level }
-        val lines = paragraph.findAll(slice(html, heading.end, next?.start ?: html.length)).map { plainText(it.groupValues[1]) }
-            .filter { it.isNotEmpty() }.toList()
+        val lines = linesOf(slice(html, heading.end, next?.start ?: html.length)).filter { it.isNotEmpty() }
         val casting = lines.getOrElse(1) { "" }
         // Checked against the text right under the heading, because a heading can also hold other spells under it.
-        val direct = paragraph.findAll(slice(html, heading.end, headings.getOrNull(index + 1)?.start))
-            .map { plainText(it.groupValues[1]) }.firstOrNull { it.isNotEmpty() }
+        val direct = linesOf(slice(html, heading.end, headings.getOrNull(index + 1)?.start)).firstOrNull { it.isNotEmpty() }
         val header = olderHeader.find(direct.orEmpty())
         if (header == null || !casting.startsWith("Casting Time:")) return@flatMapIndexed emptyList()
         val (level, levelSchool, cantripSchool, ritual) = header.groupValues.drop(1)

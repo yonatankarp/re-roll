@@ -72,6 +72,37 @@ class SplitSpellsTest {
     }
 
     @Test
+    fun `a single round lasts to the end of the next turn only where the spell keeps it open until then`() {
+        // Given
+        val names = listOf(
+            "a round kept to the end of the next turn",
+            "the next turn's end in capitals",
+            "a round with an end before the next turn's end",
+            "a longer spell whose text names the next turn's end",
+        )
+        val expected = texts.expectedFor(names)
+
+        // When
+        val actual = texts.readAll(names, ::splitValues)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a duration line naming the next turn's start or end lasts to it`() {
+        // Given
+        val names = listOf("a line lasting until the end of the next turn", "a line lasting until the start of the next turn")
+        val expected = texts.expectedFor(names)
+
+        // When
+        val actual = texts.readAll(names, ::splitValues)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a casting time naming a ritual makes the spell one`() {
         // Given
         val names = listOf("a ritual", "ritual inside a word")
