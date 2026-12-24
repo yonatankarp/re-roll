@@ -69,7 +69,6 @@ private fun aTurnOfferingToLight(item: String): SavedText {
     return SavedText(text.replace(THE_TORCH, item))
 }
 
-/** Whether [read] was refused as malformed. */
 /** The light of the Light spell [caster] cast, from [source], as a creature holds it. */
 private fun aSpellsLight(caster: ActorId, source: ActiveEffect.Source = ActiveEffect.Source.ofSpell(LIGHT.id)) = ActiveEffect(
     source, caster, ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(20, 20), null, Spell.Level.of(0))), ActiveEffect.Lasts.UntilEnded,
@@ -87,6 +86,7 @@ private fun theAllyHolding(light: ActiveEffect, build: CharacterBuild): SaveForm
 /** A hero of the light bearer's first level, knowing Light. */
 private val A_HERO_KNOWING_LIGHT = buildOf(levels = listOf(level(A_LIGHT_BEARER, spells(LIGHT)))).built()
 
+/** Whether [read] was refused as malformed. */
 private fun malformed(read: SaveFormat.Read<*, *, *, *, *>): Boolean = (read as? SaveFormat.Read.Unreadable)?.flaw is SaveFlaw.Malformed
 
 class DamagedLightSaveTest {
