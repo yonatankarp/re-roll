@@ -3,9 +3,9 @@ package com.yonatankarp.reroll.tools.narration
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-// How a scene is read aloud, as the TypeScript narrator read it (engine/shell/read-aloud.ts): game terms said as
-// words, short sentences read together so the voice keeps its tone, and each piece trimmed of the voice's own uneven
-// silence and given an even pause before it.
+// How a scene is read aloud, as the TypeScript narrator read it (engine/shell/read-aloud.ts, tag ts-last): game terms
+// said as words, short sentences read together so the voice keeps its tone, and each piece trimmed of the voice's own
+// uneven silence and given an even pause before it.
 
 private const val SENTENCE_PAUSE = 0.35 // seconds before each piece after a paragraph's first
 private const val PARAGRAPH_PAUSE = 0.7
