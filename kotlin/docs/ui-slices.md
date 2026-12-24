@@ -4202,8 +4202,9 @@ member changes; `ui-compose` is untouched, as it already draws every field. `Dnd
   too, and an attack rolled again with Heroic Inspiration sets aside whichever of the fresh d20 and the one it kept
   does not count. A save writes it as `"setAside": <face>` on `rollReported` only when
   there is one, so saves before it read with none and the golden saves are unchanged (`SetAsideSavedTest`). `dnd-view`'s
-  `Thrown` gives it as `Roll.setAside`, a d20 (`ThrownSetAsideTest`); `ui-compose` already drew it. Left as a
-  `shortcut:`: a Death Saving Throw with Advantage keeps no other die (`DeathSaveRolled` would need the field too).
+  `Thrown` gives it as `Roll.setAside`, a d20 (`ThrownSetAsideTest`); `ui-compose` already drew it. A Death Saving Throw
+  with Advantage (a Luck Point's) keeps its lower d20 the same way, as `"setAside"` on `deathSaveRolled`, and `Thrown`
+  shows it (`DeathSaveSetAsideTest`, `ThrownSetAsideTest`); the shortcut that left it out is gone.
 - **R4, a step's route** (`DndEvent.Moved.path`): a move keeps the squares it went through, in order, from the one the
   mover stood on to the one it ends on, and `DndView.cue` gives them as `Cue.Moved.route`, so the board walks a token
   along them. A walk, the hero's or a monster's, a Rampage's and a flight on a failed save among them, takes them from
@@ -4248,8 +4249,8 @@ member changes; `ui-compose` is untouched, as it already draws every field. `Dnd
   its card, and the Long Rest's Change question on a desktop and a phone).
 - **Routed, so #284 leaves nothing behind**: legendary and lair actions and Legendary Resistance on the board (`Cue.Legendary`,
   `Cue.LegendaryResistance`, `Cue.Lair`, drawn but never given) to #362; lit squares and the Light spell
-  (`combat-lit`, `fight-lit`) and water ground to #363; a Death Saving Throw's die set aside (`DeathSaveRolled` keeps
-  none, coordinator pre-approved) and a blow's damage `dice` (`Damaged` carries none) to #238; a foe arriving or
+  (`combat-lit`, `fight-lit`) and water ground to #363; a Death Saving Throw's die set aside (since landed, PR #424) and a blow's damage `dice`
+  (`Damaged` carries none) to #238; a foe arriving or
   leaving the fight, which no `Cue` kind tells (a shown change), to #391.
 
 ### U10d in detail: Rested and Level up! (#284)

@@ -366,6 +366,7 @@ classDiagram
         <<data>>
         +actor: ActorId
         +counts: D20Face
+        +setAside: D20Face?
         +total: Int
     }
     class `DndEvent.DiseaseCaught` {
