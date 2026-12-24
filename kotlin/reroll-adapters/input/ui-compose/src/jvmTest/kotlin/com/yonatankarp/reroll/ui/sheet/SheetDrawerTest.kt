@@ -331,6 +331,31 @@ class SheetDrawerTest {
     }
 
     @Test
+    fun `a barred row stays among the rows with more to it, though it shows only why`() = inADesktopWindow {
+        // Given
+        val player = THE_PARTY_CHANGING_GEAR.first()
+        val attacks = Sheet.Section(
+            "Attacks and actions",
+            Sheet.Section.Layout.List,
+            null,
+            listOf(
+                Sheet.Row("Quarterstaff", "+5, 1d6+3 bludgeoning", detail = "Versatile"),
+                Sheet.Row("Martial Arts", "", barred = "Not while wearing armour"),
+                Sheet.Row("Dash", "Action"),
+            ),
+        )
+        val barred = Sheet(player.actor, player.title, player.subtitle, player.summary, player.tags, listOf(attacks) + player.sections)
+        setContent { aPlay(theParty(listOf(barred) + THE_PARTY_CHANGING_GEAR.drop(1))) }
+        val expected = listOf("Dash", "Quarterstaff", "Martial Arts")
+
+        // When
+        val actual = expected.sortedBy { topOf(it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `what more a row has is folded away until the row is pressed`() = inADesktopWindow {
         // Given
         setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT)) }

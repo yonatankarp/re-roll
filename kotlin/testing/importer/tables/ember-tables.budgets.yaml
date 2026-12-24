@@ -1,0 +1,29 @@
+id: ember-tables:budget/xp-budget-per-character
+name: XP Budget per Character
+source: The Ember Almanac
+rows:
+  - level: 1
+    low: 50
+    moderate: 75
+    high: 100
+  - level: 2
+    low: 100
+    moderate: 150
+    high: 200
+  - level: 11
+    low: 1900
+    moderate: 2900
+    high: 4100
+  - level: 13
+    low: 0
+    moderate: 4200
+    high: 5400
+---
+id: ember-tables:budget/encounter-xp-budget-per-character
+name: Encounter XP Budget per Character
+source: The Ember Almanac
+rows:
+  - level: 1
+    low: 50
+    moderate: 75
+    high: 100

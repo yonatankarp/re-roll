@@ -123,7 +123,7 @@ class OpportunityAttackPushTest {
     fun `the warhammer's opportunity attack pushes the goblin`() {
         // Given: the goblin's turn
         val fight = anArena(theFighterMastering("warhammer") to Square(5, 5), aGoblin() to Square(5, 4)).onTurnOf(GOBLIN)
-        val expected = listOf(Occurrence.Own(DndEvent.Moved(GOBLIN, Square(5, 2), 0))) to emptyList<Next<DndFrame, DndResume>>()
+        val expected = listOf(Occurrence.Own(DndEvent.Moved(GOBLIN, Square(5, 2), 0, path = through("5,4 5,3 5,2")))) to emptyList<Next<DndFrame, DndResume>>()
 
         // When
         val actual = fight.masteryOfTheHit(swinging("warhammer"), 7)
