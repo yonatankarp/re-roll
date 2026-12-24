@@ -36,7 +36,7 @@ private fun theSheetAfterRunning(frame: DndFrame): Sheet {
         is MakeHero -> asked.sheet
         is ChooseCharacter, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is PickTargets, is AimArea, is GearChoice,
         is ShopChoice, is ShortRestChoice, is LevelChoice, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer,
-        is LuckOffer,
+        is LuckOffer, is CastOn,
         -> error("No sheet is asked but $asked")
     }
 }

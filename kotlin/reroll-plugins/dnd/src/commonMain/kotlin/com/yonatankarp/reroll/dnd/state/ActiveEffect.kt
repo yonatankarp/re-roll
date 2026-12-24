@@ -61,6 +61,23 @@ data class ActiveEffect(
 
         /** Until what gave it is cured, as a disease's symptoms: whoever left it, time does not run it down. */
         data object UntilCured : Lingers
+
+        /**
+         * For [hours] more, whoever left it, through every fight, counted down by the time that passes, as Mage Armor's
+         * eight hours, cast before a fight or in one.
+         */
+        data class Lasting(val hours: Int) : Lingers {
+            init {
+                require(hours >= 1) { "An effect lasts an hour or more, not $hours" }
+            }
+        }
+
+        /** Whether the time that passes runs it down. */
+        val runsDown: Boolean
+            get() = when (this) {
+                is Hours, is Lasting -> true
+                UntilCured -> false
+            }
     }
 
     /** What it changes about the creature, when it [What.Changes] it. */

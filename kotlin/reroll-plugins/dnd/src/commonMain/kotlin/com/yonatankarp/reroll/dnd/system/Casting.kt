@@ -245,7 +245,7 @@ private fun spellCast(
 /**
  * [caster] casts its [spell], cast without an attack roll, with the [chosen] slot or else the lowest that will do,
  * where [aimed] puts as many darts or creatures as it then has. It spends the slot, or the use of the feature that
- * lets it be cast without one, and gives the caster's hiding away; the part of the turn is its choice's cost. Darts
+ * lets it be cast without one, or nothing for one cast as a [ritual], and gives the caster's hiding away; the part of the turn is its choice's cost. Darts
  * strike one at a time, after. A saving throw's damage is rolled once, first, then each target saves, one failing it left
  * the spell's rider after the damage; one whose failure
  * afflicts begins the caster's Concentration on it first, ending any it had, and each target saves as [afflicted] says. Creatures it strikes are healed, given its
@@ -258,11 +258,12 @@ internal fun DndState.cast(
     rulebook: Rulebook,
     dice: Dice,
     free: Boolean = false,
+    ritual: Boolean = false,
     aimed: (Int) -> List<DndFrame.Dart.Aimed>,
 ): SystemResult<DndEvent, DndFrame, DndResume> {
     val casting = actors.getValue(caster)
     val known = checkNotNull(casting.spellOf(KnownAction.Id.Cast(spell))) { "${caster.value} knows no spell $spell" }
-    val slot = if (free) null else casting.slotFor(KnownAction.Id.Cast(spell), chosen)
+    val slot = if (free || ritual) null else casting.slotFor(KnownAction.Id.Cast(spell), chosen)
     val levels = slot?.let(known::levelsAbove) ?: 0
     val aims = aimed(known.targetsAbove(levels).count)
     val paid = if (free) paidFreely(casting, known, rulebook) else paidFor(casting, slot, known, rulebook)

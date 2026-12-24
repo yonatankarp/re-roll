@@ -20,8 +20,8 @@ import kotlin.jvm.JvmInline
  * keeps up with Concentration, the most minutes it lasts ([concentration]), for one that strikes only creatures of
  * some types, those types ([creatureTypes]; empty for any creature), and whether it strikes only creatures its caster
  * can see ([seen]), as one aimed at "a creature you can see" does, the costly [material] components its caster
- * must have, if any, and for one cast with the Reaction what it answers ([trigger]), an attack roll hitting its caster
- * unless written otherwise.
+ * must have, if any, for one cast with the Reaction what it answers ([trigger]), an attack roll hitting its caster
+ * unless written otherwise, and whether it has the Ritual tag ([ritual]), so it may be cast between fights without a slot.
  */
 class Spell(
     override val id: Id,
@@ -34,6 +34,7 @@ class Spell(
     val seen: Boolean = false,
     val material: Material? = null,
     val trigger: Trigger? = if (castingTime == CastingTime.Reaction) Trigger.HIT else null,
+    val ritual: Boolean = false,
 ) : ListedSpell {
     val creatureTypes: Set<CreatureType> = creatureTypes.toSet()
 
@@ -528,10 +529,14 @@ class Spell(
 
             /** What a spell does to the Armor Class of each creature it strikes. */
             sealed interface Ward : Gift {
-                /** While it wears no armour its Armor Class is [base] plus its Dexterity modifier, until the fight ends. */
-                data class BaseArmorClass(val base: Int) : Ward {
+                /**
+                 * While it wears no armour its Armor Class is [base] plus its Dexterity modifier, for [minutes], through
+                 * the fights and the time between them, as Mage Armor's eight hours.
+                 */
+                data class BaseArmorClass(val base: Int, val minutes: Int) : Ward {
                     init {
                         require(base >= 10) { "A base Armor Class is at least the 10 of no armour, not $base" }
+                        require(minutes >= 1) { "A base Armor Class lasts a minute or more, not $minutes" }
                     }
 
                     override val lingers: Boolean get() = false

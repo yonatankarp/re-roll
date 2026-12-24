@@ -93,7 +93,7 @@ class ChooseCharacterTest {
             DndFrame.EndTurn, is DndFrame.TurnEndDamage, DndFrame.FinishTurn,
             DndFrame.CheckCombatEnd, is DndFrame.GearStep, is DndFrame.Equip, DndFrame.CarryOn, is DndFrame.ShopStep,
             is DndFrame.Buy, is DndFrame.Sell, DndFrame.LeaveShop, is DndFrame.GearAtRest, is DndFrame.Stow, is DndFrame.Attune,
-            is DndFrame.Unattune,
+            is DndFrame.Unattune, is DndFrame.CastBetween,
             is DndFrame.ShortRestStep, is DndFrame.SpendHitDie, is DndFrame.GearWhileResting, is DndFrame.CompanionsSpend,
             is DndFrame.FinishRest, is DndFrame.ChooseTargets, is DndFrame.CastAt, is DndFrame.Dart,
             is DndFrame.ChooseFeatureTargets, is DndFrame.UseFeatureOn, is DndFrame.ChooseReadTargets, is DndFrame.ReadAt, is DndFrame.UsedUp,
