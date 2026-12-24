@@ -5861,8 +5861,10 @@ From #391's "Board terrain and light" bullets (the #390 review); ui-compose only
   bright light never named, always named, and the ground's plain order.
 - **Pictures** (`FightPicturesTest`): `fight-light-and-water-desktop` and `-phone`, the wizard's Light on a bare grid
   with a strip of dim light down its east edge and a pool of shallow water past it. No shipped map has water or dim
-  light yet, so the fixture (`theLightBesideDimAndWater`) adds those squares to the recorded `combat-lit` board. A
-  phone's sheet has no legend, as before. Changed: CHANGED_GOLDENS.
+  light yet, so the fixture (`theLightBesideDimAndWater`) adds those squares to the recorded `combat-lit` board. The
+  phone's is fitted whole, as it opens zoomed on the hero; a phone's sheet has no legend, as before. Changed, for the
+  legend's "Bright light" alone: `fight-lit-desktop` and `fight-no-attack-left-desktop`. No other golden has water
+  or dim light.
 
 ## 7. Ownership and parallel work
 
