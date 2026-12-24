@@ -6,7 +6,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
 /**
  * The sheet of one of the party, the [actor] it shows: its [title] and the line under it, when it has one
  * ([subtitle]); the few figures kept in view, such as hit points ([summary]); words such as its conditions ([tags]);
- * and the whole sheet, a section at a time ([sections]). Its lists are kept as they are now whatever becomes of those
+ * the whole sheet, a section at a time ([sections]); and the conditions waiting to take hold in its next fight, each by its
+ * mark, such as "frightened" ([nextFight]). Its lists are kept as they are now whatever becomes of those
  * given.
  */
 @ConsistentCopyVisibility
@@ -17,6 +18,7 @@ data class Sheet private constructor(
     val summary: List<Row>,
     val tags: List<String>,
     val sections: List<Section>,
+    val nextFight: List<String>,
 ) {
     /**
      * A figure on a sheet: what it is ([label]) and what it stands at ([value]), already written out; more of it to
@@ -76,6 +78,7 @@ data class Sheet private constructor(
             summary: List<Row>,
             tags: List<String>,
             sections: List<Section> = emptyList(),
-        ): Sheet = Sheet(actor, title, subtitle, summary.toList(), tags.toList(), sections.toList())
+            nextFight: List<String> = emptyList(),
+        ): Sheet = Sheet(actor, title, subtitle, summary.toList(), tags.toList(), sections.toList(), nextFight.toList())
     }
 }

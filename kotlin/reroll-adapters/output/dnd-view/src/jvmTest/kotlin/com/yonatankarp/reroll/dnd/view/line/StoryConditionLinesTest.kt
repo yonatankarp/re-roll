@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.dnd.system.seeded
 import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
 import com.yonatankarp.reroll.dnd.view.told
+import com.yonatankarp.reroll.dnd.view.withHollis
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
@@ -106,6 +107,18 @@ class StoryConditionLinesTest {
 
         // When
         val actual = HOLLIS_CHOSEN.toldStarting()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a dead hero's fear of a creature not in the fight is not told as dropped`() {
+        // Given
+        val expected = listOf("A fight breaks out!")
+
+        // When
+        val actual = HOLLIS_CHOSEN.withHollis(hp = 0, failures = 3).after(listOf(Occurrence.Own(DndEvent.ConditionPending(FEAR_OF_THE_CHIEF)))).toldStarting()
 
         // Then
         assertEquals(expected, actual)
