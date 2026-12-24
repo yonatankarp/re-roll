@@ -218,4 +218,28 @@ class ShippedClassesTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the wizard keeps the spellbook the rules are tested with at every level`() {
+        // Given
+        val expected = WIZARD.spellbook
+
+        // When
+        val actual = read(WIZARD).spellbook
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the cleric keeps no spellbook`() {
+        // Given
+        val expected = CLERIC.spellbook
+
+        // When
+        val actual = read(CLERIC).spellbook
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
