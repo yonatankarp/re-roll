@@ -3751,6 +3751,42 @@ Built on `claude/kotlin-board-fog`, from main at 4149c7c. The first item of U9d-
   KDoc reworded. Tests added for the fog's colours, Enter, hover and the drag on a square never seen, no risky hatching
   in the fog, and the fog laid over the map and the grid.
 
+### U9d-5 in detail
+
+Built on `claude/ui-u9d-rest`, from main at 3c37367. The rest of U9d but what waits on the rules.
+
+- **A missile in flight** (`CuesPlaying.flightOf`, drawn by `ui.board.Cues`): a roll for a shot or a throw
+  (`Cue.Rolled.attack`'s `Style.Ranged`) flies an arrow, and one for a spell attack (`Style.Spell`) a spell's bolt, from
+  the attacker's middle to its target's once the die has landed (55% into the roll), speeding up as it goes (ease-in):
+  the arrow in the old board's 300ms, the bolt to the roll's end, 405ms where the old board took 420. They are drawn as the
+  old board's were: the arrow a wooden shaft with a steel head, pointing along its way, 34dp long; the bolt a white heart
+  in a violet rim with a violet glow, 22dp across. A melee blow lunges as in U9d-3 and flies nothing; a roll at no one on
+  the board, or with no attack, flies nothing. With less motion nothing flies. The missile is read out as nothing: the
+  roll's words stay the only ones.
+- **The seam: no new field.** `Cue.Rolled.attack` (U9d-3) already says how each attack is made, from `dnd-view`'s
+  `cue/Cues.kt` (a spell's action a spell, a throw or a reach beyond melee ranged, else melee); `CuesTest` holds the
+  shortbow, scimitar, thrown dagger and Fire Bolt, and the headless `RecordedCuesTest` the live goblin ambush (u8a), the
+  wizard's dagger thrown ranged, Bram's Guiding Bolt a spell and Tobin's battleaxe melee.
+- **The made sounds** (`audio`'s `Made`): the old game's sounds made in code for a heal, a spell cast and a miss, ported
+  with the old numbers, on the Effects bus, so the Effects switch and the volume rule them, and nothing plays once the run
+  is left. A heal: three sine notes, 1047, 1319 and 1568 Hz, 80ms apart, 400ms each, at 0.35. A spell: four, 1319, 1760,
+  2093 and 2637 Hz sliding up 1%, 50ms apart, 300ms each, at 0.2, over 450ms of white noise through a high-pass filter
+  sweeping from 3 to 7 kHz, at 0.15. A miss: 220ms of noise through a band-pass sweeping from 500 Hz to 3.5 kHz, at 0.5,
+  380ms into the roll. Each note rises over 10ms and each burst over 5ms from a whisper and falls back by its end, as the
+  old exponential ramps did; the filters' Q is the old 1.5. They play at a third of the stings' level, as the old game
+  played its recordings three times as loud as its made sounds. Each plays once as its cue begins (`Accompanist.cue`),
+  so a cue skipped or played again after a change of layout is not heard twice. A miss sounds only for another fighter's
+  attack, as the old board made no sound for the player's own roll.
+- **Differences from the old board, on purpose**:
+  - **The roll's word shows as the die lands**, while the missile flies, as U9d had it; the old board showed HIT or MISS
+    once the missile arrived, after a roll longer than the mocks' 900ms.
+  - **The bolt flies 405ms**, not 420, to land within the roll.
+  - **A miss's whoosh comes 380ms in**, the old board's time for its die landing; this board's die lands at 495ms.
+- **Pictures** (`BoardMotionPicturesTest`, recorded by CI): `cue-missile-desktop` and `cue-missile-phone`, the wizard's
+  dagger halfway to the chief; `cue-bolt-desktop`, Bram's Guiding Bolt near the chief.
+- **Still to come, waiting on the rules** (R1/R2 and #363): lasting areas (clouds, auras, wall spells, a dim light's glow)
+  and the light everywhere else (a dim or dark map), which neither shipped adventure's recordings bring about.
+
 ### U10. D&D in the window
 
 - **Scope**: the D&D composition root line (`DndFiles`, `JsonSaveFormat(DndRecords)`, `DndView`), the shipped

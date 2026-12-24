@@ -194,6 +194,22 @@ object Battle {
     /** The glow round a legendary creature taking a legendary action, and the words over it. */
     val legendaryGlow: Color = Color(0xFFFFD36B)
 
+    /** An arrow flying to the one it is shot at, as the old board drew it: its wooden shaft and its steel head. */
+    val arrowShaft: Color = Color(0xFF6B4A2B)
+    val arrowHead: Color = Color(0xFFD8D8D8)
+
+    /** An arrow's length and its shaft's thickness. */
+    val arrowLength = 34.dp
+    val arrowShaftWidth = 3.dp
+
+    /** A spell's bolt streaking to the one it is cast at: white at its heart, violet round it, and the glow it gives. */
+    val boltRim: Color = Color(0xFFC9A6FF)
+    val boltGlow: Color = Color(0xFFAA78FF).copy(alpha = 0.6f)
+
+    /** A bolt's width, and how far its glow reaches beyond it. */
+    val bolt = 22.dp
+    val boltGlowReach = 18.dp
+
     /** The lair's red shadow closing in round the board. */
     val lairShadow: Color = Color(0xFF962814).copy(alpha = 0.7f)
 

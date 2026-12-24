@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import com.yonatankarp.reroll.application.port.input.shown.Combat
@@ -105,6 +107,7 @@ internal fun Cues(play: CuesPlaying, fighters: List<Combat.Fighter>, view: Frami
                 val at = landingOf(from, middleOf(cue.at), side)
                 D20(kept.face, (shown.value / TUMBLE_SHARE).coerceAtMost(1f), bodyOf(kept), Modifier.placedAt(at).size(Battle.cueDie))
             }
+            play.flightOf(fighters, view, still)?.let { Missile(it) }
             Read(cue.roll.said)
             cue.attack?.let { attack -> nameOf(cue.by)?.let { by -> Caption(listOfNotNull(by, ATTACKS, cue.at?.let(nameOf), WITH, attack.name).joinToString(" "), captionAt) } }
             if (landed) cue.roll.mark?.let { mark -> over(cue.at ?: cue.by)?.let { Slip(mark.word, it, Palette.parchment) } }
@@ -231,6 +234,39 @@ private fun Walked(route: List<Combat.Square>, view: Framing.View) {
     }
 }
 
+/** An arrow or a spell's bolt in [flight], drawn as the old board drew it, and read out as nothing. */
+@Composable
+private fun Missile(flight: CuesPlaying.Flight) {
+    Canvas(Modifier.fillMaxSize().testTag(MISSILE)) {
+        when (flight.style) {
+            Cue.Rolled.Attack.Style.Spell -> {
+                val radius = Battle.bolt.toPx() / 2
+                val glow = radius + Battle.boltGlowReach.toPx()
+                drawCircle(Brush.radialGradient(listOf(Battle.boltGlow, Battle.boltGlow.copy(alpha = 0f)), flight.at, glow), glow, flight.at)
+                drawCircle(
+                    Brush.radialGradient(0f to Color.White, BOLT_HEART to Color.White, BOLT_RIM to Battle.boltRim, 1f to Battle.boltRim.copy(alpha = 0f), center = flight.at, radius = radius),
+                    radius, flight.at,
+                )
+            }
+            else -> rotate(flight.angle * DEGREES, flight.at) {
+                val length = Battle.arrowLength.toPx()
+                val shaft = Battle.arrowShaftWidth.toPx()
+                val tail = flight.at - Offset(length / 2, 0f)
+                val tip = tail + Offset(length * ARROW_WOOD, 0f)
+                drawLine(Battle.arrowShaft, tail, tip, shaft)
+                drawLine(Battle.arrowHead, tip, tail + Offset(length, 0f), shaft)
+                val head = Path().apply {
+                    moveTo(tail.x + length + shaft * 2, tail.y)
+                    lineTo(tail.x + length - shaft, tail.y - shaft * 5 / 3)
+                    lineTo(tail.x + length - shaft, tail.y + shaft * 5 / 3)
+                    close()
+                }
+                drawPath(head, Battle.arrowHead)
+            }
+        }
+    }
+}
+
 /** [said] read out by a screen reader as it changes, drawing nothing. */
 @Composable
 private fun Read(said: String) {
@@ -313,6 +349,16 @@ private fun paceOf(cue: Cue): Int = when (cue) {
 /** How long [cue] plays where the system asks for less motion, where it is not the least of its own time and the most any shows. */
 private fun stillPaceOf(cue: Cue): Int? = (cue as? Cue.Moved)?.takeIf { it.route.size > 1 }?.let { WALK_STILL_MILLIS }
 
+/** How much of a bolt is white at its heart, and where its violet rim lies, as shares of its radius. */
+private const val BOLT_HEART = 0.25f
+private const val BOLT_RIM = 0.45f
+
+/** How much of an arrow is its wooden shaft, the rest its steel. */
+private const val ARROW_WOOD = 0.8f
+
+/** Degrees in a radian. */
+private const val DEGREES = (180 / kotlin.math.PI).toFloat()
+
 /** How long a walk takes over each square of its route. */
 private const val WALK_SQUARE_MILLIS = 60
 
@@ -324,6 +370,9 @@ private const val WALK_STILL_MILLIS = 400
 
 /** How far under a token's middle the dice of a blow stand, as a share of a square. */
 private const val UNDER = 0.85f
+
+/** The tag of a missile in flight. */
+internal const val MISSILE = "missile"
 
 /** What the words over an attack say between the attacker and the one it attacks. */
 internal const val ATTACKS = "attacks"
