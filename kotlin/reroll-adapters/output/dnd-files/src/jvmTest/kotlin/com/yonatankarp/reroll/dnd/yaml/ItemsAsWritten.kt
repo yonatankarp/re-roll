@@ -22,6 +22,8 @@ class ItemsAsWritten : SystemFiles<DndEntry> {
     override fun entry(folder: String, item: Yaml): Decoded<DndEntry> = DndFiles.entry(folder, item).also { items += item }
 
     override fun rank(plugin: PluginId): Int = DndFiles.rank(plugin)
+
+    override val leftUnread: Set<String> = DndFiles.leftUnread
 }
 
 /** Each item of a D&D rules plugin's spells file holding [written], as YAML, in the order written. */

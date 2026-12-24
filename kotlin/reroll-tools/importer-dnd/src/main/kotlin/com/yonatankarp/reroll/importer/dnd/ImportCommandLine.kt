@@ -43,7 +43,7 @@ import java.io.File
  * The importer's command line: `<command> [--books <folder>] …`, the books folder being `books` under the folder it is
  * run from unless named; a file named by `--input` is read from the folder it is run from. It exits 2, saying how it is used,
  * when no command or one it does not know is named, an option it does not know or one with no value is given, or a
- * command lacks what it needs. Each command is ported apart, and one not ported yet is refused, exit 2.
+ * command lacks what it needs.
  */
 class ImportCommandLine(
     private val out: Appendable,
@@ -66,7 +66,7 @@ class ImportCommandLine(
             ImportCommand.Draft -> draft(invocation)
             ImportCommand.Glossary -> glossary(invocation)
             ImportCommand.Eval -> eval(invocation)
-            ImportCommand.World -> notPorted(invocation.command)
+            ImportCommand.World -> world(invocation)
         }
     }
 
@@ -106,11 +106,6 @@ class ImportCommandLine(
     private fun refused(reasons: List<Issue>): Int {
         reasons.forEach { err.appendLine("$it") }
         return 1
-    }
-
-    private fun notPorted(command: ImportCommand): Int {
-        err.appendLine("${command.word} is not ported yet.")
-        return 2
     }
 
     private fun usage(): Int {
@@ -421,6 +416,13 @@ class ImportCommandLine(
     private fun glossary(invocation: Invocation): Int {
         val terms = GLOSSARY_TERMS.map { GlossaryTerm(it.id, it.entity, it.books) }
         out.appendLine(writeGlossary(invocation.books, DND, terms, GLOSSARY_BOOKS, GLOSSARY_KINDS.keys))
+        return 0
+    }
+
+    // The world step: lore, rulings, the glossary's and the other text kinds drafted from the books' libraries, with
+    // their indexes of links, kinds and rulings.
+    private fun world(invocation: Invocation): Int {
+        out.appendLine(writeWorld(invocation.books) { err.appendLine(it) })
         return 0
     }
 

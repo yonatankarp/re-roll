@@ -5,13 +5,42 @@ import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_1
 import com.yonatankarp.reroll.dnd.grid.ground.Glow
+import com.yonatankarp.reroll.dnd.equipment.Item
+import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.SRD_ARMOUR
+import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
+import com.yonatankarp.reroll.dnd.system.SRD_FIGHTER
+import com.yonatankarp.reroll.dnd.system.SRD_MONSTERS
+import com.yonatankarp.reroll.dnd.system.SRD_ROGUE
+import com.yonatankarp.reroll.dnd.system.SRD_SHIELDS
+import com.yonatankarp.reroll.dnd.system.SRD_WEAPONS
+import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
+import com.yonatankarp.reroll.dnd.system.SrdItems
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.dnd.system.TurnChoice
+import com.yonatankarp.reroll.dnd.view.DndView
+import com.yonatankarp.reroll.dnd.view.ShippedWords
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 // What each of the actions anyone can take does, under its option in Hollis Brand's turn at the roadside.
+
+/** A lamp, shedding Bright Light 15 feet and Dim Light 30 past that, burning Oil six hours to a flask. */
+private val A_LAMP = srdItem("lamp")
+private val LAMPLIGHT = Glow.Shining(15, 30)
+
+/** What the SRD's rules show with a lamp among their gear. */
+private val A_VIEW_WITH_A_LAMP: DndView = DndView(
+    (
+        Rulebook.of(
+            listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS,
+            SrdItems.catalogue + (A_LAMP to Item("Lamp", Coins.of(50), null, sheds = LAMPLIGHT, fuel = Item.Fuel(srdItem("oil"), 6))),
+        ) as? Rulebook.Result.Built
+    )?.rulebook ?: error("The rules with a lamp are refused"),
+    ShippedWords,
+)
 
 class TacticSmallPrintTest {
     @Test
@@ -51,6 +80,18 @@ class TacticSmallPrintTest {
 
         // When
         val actual = choices.map(::smallPrintOf)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lamp lit is filled from a flask of its fuel and burns for the hours the flask lasts`() {
+        // Given
+        val expected = "You fill it from a flask of its fuel. It burns in your hand, shedding its light round you, for 6 hours or until you put it out."
+
+        // When
+        val actual = smallPrintOf(TurnChoice.LightUp(A_LAMP, "Lamp", LAMPLIGHT), view = A_VIEW_WITH_A_LAMP)
 
         // Then
         assertEquals(expected, actual)

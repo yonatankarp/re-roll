@@ -1,0 +1,11 @@
+- id: ashen-world:place/gloomfen
+  name: Gloomfen
+  source: Ashen Codex
+  text: |-
+    A marsh of reeds and slow brown water, where the paths shift with every season and no map holds.
+
+    ## History
+
+    It sank long ago.
+  library:
+    - ashen/0002-gloomfen

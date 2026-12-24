@@ -78,9 +78,15 @@ sealed interface Modifier {
     /**
      * On the caster of a spell of [level] that sheds [glow], or on the bearer of a light it holds burning, with no level
      * since no magic makes it: from [at], the square it was cast on, or from wherever its bearer stands when there is
-     * none, while the effect lasts.
+     * none, while the effect lasts. A light held in hand that burns fuel, as a lamp, has [fuelLeft] hours of it left;
+     * null for any other.
      */
-    data class Lit(val glow: Glow, val at: Square?, val level: Spell.Level?) : Modifier {
+    data class Lit(val glow: Glow, val at: Square?, val level: Spell.Level?, val fuelLeft: Int? = null) : Modifier {
+        init {
+            require(fuelLeft == null || fuelLeft >= 1) { "A light burning fuel has an hour or more of it left, not $fuelLeft" }
+            require(fuelLeft == null || (at == null && level == null)) { "Only a light held in hand burns fuel" }
+        }
+
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING
     }
 

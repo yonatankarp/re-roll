@@ -614,5 +614,149 @@
       "problem": null
     }
   ],
-  "a line separator inside the classes": []
+  "a line separator inside the classes": [],
+  "a round kept to the end of the next turn": [
+    {
+      "name": "Lantern Gate",
+      "slug": "lantern-gate",
+      "text": "Lantern Gate\nLevel 5 Conjuration (Wizard)\nCasting Time: 1 minute\nRange: 10 feet\nComponents: V, M (chalk)\nDuration: 1 round\nA doorway of lamplight opens beside you and stays open until the end of your next turn.",
+      "data": {
+        "name": "Lantern Gate",
+        "level": 5,
+        "school": "conjuration",
+        "classNames": [
+          "Wizard"
+        ],
+        "castingTime": "1 minute",
+        "ritual": false,
+        "range": "10 feet",
+        "components": "V, M (chalk)",
+        "duration": {
+          "until": "yourNextTurnEnd"
+        },
+        "description": "A doorway of lamplight opens beside you and stays open until the end of your next turn."
+      },
+      "problem": null
+    }
+  ],
+  "the next turn's end in capitals": [
+    {
+      "name": "Lamp Arch",
+      "slug": "lamp-arch",
+      "text": "Lamp Arch\nLevel 4 Conjuration (Sorcerer)\nCasting Time: Action\nRange: 10 feet\nComponents: V\nDuration: 1 round\nAn arch of light stands Until the End of Your Next Turn.",
+      "data": {
+        "name": "Lamp Arch",
+        "level": 4,
+        "school": "conjuration",
+        "classNames": [
+          "Sorcerer"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "10 feet",
+        "components": "V",
+        "duration": {
+          "until": "yourNextTurnEnd"
+        },
+        "description": "An arch of light stands Until the End of Your Next Turn."
+      },
+      "problem": null
+    }
+  ],
+  "a round with an end before the next turn's end": [
+    {
+      "name": "Marking Glint",
+      "slug": "marking-glint",
+      "text": "Marking Glint\nLevel 1 Evocation (Cleric)\nCasting Time: Action\nRange: 60 feet\nComponents: V, S\nDuration: 1 round\nThe next attack roll against the target before the end of your next turn has Advantage.",
+      "data": {
+        "name": "Marking Glint",
+        "level": 1,
+        "school": "evocation",
+        "classNames": [
+          "Cleric"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "60 feet",
+        "components": "V, S",
+        "duration": {
+          "until": "yourNextTurnStart"
+        },
+        "description": "The next attack roll against the target before the end of your next turn has Advantage."
+      },
+      "problem": null
+    }
+  ],
+  "a longer spell whose text names the next turn's end": [
+    {
+      "name": "Ember Lattice",
+      "slug": "ember-lattice",
+      "text": "Ember Lattice\nLevel 2 Evocation (Wizard)\nCasting Time: Action\nRange: 30 feet\nComponents: V, S\nDuration: 1 minute\nA creature you hit glows until the end of your next turn.",
+      "data": {
+        "name": "Ember Lattice",
+        "level": 2,
+        "school": "evocation",
+        "classNames": [
+          "Wizard"
+        ],
+        "castingTime": "Action",
+        "ritual": false,
+        "range": "30 feet",
+        "components": "V, S",
+        "duration": {
+          "minutes": 1
+        },
+        "description": "A creature you hit glows until the end of your next turn."
+      },
+      "problem": null
+    }
+  ],
+  "a line lasting until the end of the next turn": [
+    {
+      "name": "Held Breath",
+      "slug": "held-breath",
+      "text": "Held Breath\nLevel 1 Transmutation (Druid)\nCasting Time: Bonus Action\nRange: Self\nComponents: V\nDuration: Until the end of your next turn\nYou need no air.",
+      "data": {
+        "name": "Held Breath",
+        "level": 1,
+        "school": "transmutation",
+        "classNames": [
+          "Druid"
+        ],
+        "castingTime": "Bonus Action",
+        "ritual": false,
+        "range": "Self",
+        "components": "V",
+        "duration": {
+          "until": "yourNextTurnEnd"
+        },
+        "description": "You need no air."
+      },
+      "problem": null
+    }
+  ],
+  "a line lasting until the start of the next turn": [
+    {
+      "name": "Brief Hush",
+      "slug": "brief-hush",
+      "text": "Brief Hush\nLevel 1 Illusion (Bard)\nCasting Time: Reaction\nRange: Self\nComponents: S\nDuration: Until the start of your next turn\nNo sound leaves you.",
+      "data": {
+        "name": "Brief Hush",
+        "level": 1,
+        "school": "illusion",
+        "classNames": [
+          "Bard"
+        ],
+        "castingTime": "Reaction",
+        "ritual": false,
+        "range": "Self",
+        "components": "S",
+        "duration": {
+          "until": "yourNextTurnStart"
+        },
+        "description": "No sound leaves you."
+      },
+      "problem": null
+    }
+  ]
 }

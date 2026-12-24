@@ -1,0 +1,14 @@
+Needle Rain
+Level 2 Conjuration (Wizard)
+Casting Time: Action
+Duration: Instantaneous
+Needles fall in a 10-foot Cube. Roll for each:
+The needle sticks.
+The needle bends.
+A bent needle can't be used again.
+Thimble Guard
+Level 1 Abjuration (Wizard)
+Casting Time: Reaction
+Duration: 1 round
+A thimble of force covers one finger.
+The thimble fades when you next move.

@@ -1,0 +1,5 @@
+id: ashen-world
+kind: world
+version: 1.0.0
+sdk: ^1
+distribution: private

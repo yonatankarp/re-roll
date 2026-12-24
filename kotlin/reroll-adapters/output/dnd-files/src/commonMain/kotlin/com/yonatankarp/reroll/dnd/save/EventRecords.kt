@@ -34,7 +34,10 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.Healed -> kinded("healed", event.actor, "amount" to event.amount.stored)
         is DndEvent.TempHpGained -> kinded("tempHpGained", event.actor, "amount" to event.amount.stored)
         is DndEvent.DeathSaveRolled ->
-            kinded("deathSaveRolled", event.actor, "counts" to event.counts.value.stored, "total" to event.total.stored)
+            kinded(
+                "deathSaveRolled", event.actor, "counts" to event.counts.value.stored, "total" to event.total.stored,
+                "setAside" to event.setAside?.value?.stored,
+            )
         is DndEvent.Stabilized -> kinded("stabilized", event.actor)
         is DndEvent.EffectAdded -> kinded("effectAdded", event.actor, "effect" to event.effect.stored)
         is DndEvent.EffectEnded -> kinded(
@@ -198,7 +201,9 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "healed" to { fields -> DndEvent.Healed(fields.actor(), fields.whole("amount")) },
         "tempHpGained" to { fields -> DndEvent.TempHpGained(fields.actor(), fields.whole("amount")) },
         "deathSaveRolled" to { fields ->
-            DndEvent.DeathSaveRolled(fields.actor(), D20Face.of(fields.whole("counts")), fields.whole("total"))
+            DndEvent.DeathSaveRolled(
+                fields.actor(), D20Face.of(fields.whole("counts")), fields.whole("total"), fields.wholeOrNull("setAside")?.let(D20Face::of),
+            )
         },
         "stabilized" to { fields -> DndEvent.Stabilized(fields.actor()) },
         "effectAdded" to { fields -> DndEvent.EffectAdded(fields.actor(), fields.record("effect") { it.activeEffect() }) },

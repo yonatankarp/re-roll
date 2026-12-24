@@ -1,0 +1,8 @@
+rules:
+  - { sections: "0001-0001", levels: [2], is: "place" }
+  - { sections: "0002-0002", levels: [2], heading: "s$", is: "monster-family" }
+  - { is: "structural" }
+members:
+  brine:monster-family/sea-things:
+    - ashen:monster/ash-wolf
+    - dusk:monster/dusk-bat
