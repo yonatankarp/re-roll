@@ -4148,7 +4148,10 @@ is the built `MomentCard`, above the choices, until the next answer.
   Rest's from `Rested.healed`, A1b), a Short Rest's Hit Dice spent and left as the mock words them ("1 Hit Die spent
   (d10), 1 of 2 left", "2 Hit Dice spent (d8), none left", from `Rested.hitDiceSpent`; a member who spent none keeps
   "1 of 2 Hit Dice left (d10)", the mock's bare line, and no "+N"), and what came back (Hit Dice, spell slots, each
-  feature's uses, by name). The player's row is first. `OwnLines` is not touched: the card needs no journal line.
+  feature's uses, by name). A living member of the party at 0 Hit Points, who begins no rest and so has no `Rested`
+  (#391), gets a row of its own after those who rested: "0 of 15 HP" over "Gained nothing from the rest at 0 HP", no
+  "+N"; the dead (`Actor.isDead`) get none, and a rest that found the whole party down still has its card, from
+  `RestFinished`. The player's row is first. `OwnLines` is not touched: the card needs no journal line.
   The live check: `RestedOnDndTest` plays s10f's short rest at the camp and reads the card, the hero's two d6 Hit Dice
   and Bram's two d8 as recorded.
 - **Differences from the mock**: a feature back after a Short Rest says its uses ("Second Wind back, 2 of 2 uses"),
@@ -4164,8 +4167,8 @@ is the built `MomentCard`, above the choices, until the next answer.
   heading with the figure and gain beside it (under it on a phone), the note under it, the mark at its end, read out
   as one. `Sting.LevelUp` plays once as a fanfare card comes on an answer, never for a run taken back to it, and plays
   whatever the motion setting; the coins now ring only for a card of money.
-- **Pictures**: `rested-short`, `rested-long`, `level-up-party`, each `-desktop` and `-phone`, over the recorded camp
-  and its party.
+- **Pictures**: `rested-short`, `rested-downed` (a short rest with Tobin at 0 HP, #391), `rested-long`,
+  `level-up-party`, each `-desktop` and `-phone`, over the recorded camp and its party.
 
 ### #376 S3 in detail: a condition that waits for the next fight
 

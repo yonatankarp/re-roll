@@ -97,6 +97,17 @@ val THE_SHORT_REST_TAKEN = Card.of(
     ),
 )
 
+/** The party at the camp after a short rest that found Tobin at 0 Hit Points, who gained nothing from it, after the rest. */
+val THE_SHORT_REST_WITH_ONE_DOWN = Card.of(
+    "Short rest", Card.Icon.ShortRest, "1 hour",
+    listOf(
+        aMember("Corin Vale", "14 of 14 HP", 5, "1 Hit Die spent (d6), 1 of 2 left"),
+        aMember("Bram", "19 of 19 HP", 6, "1 Hit Die spent (d8), 1 of 2 left · Channel Divinity back, 2 of 2 uses"),
+        aMember("Oren", "20 of 20 HP", null, "2 of 2 Hit Dice left (d10)"),
+        aMember("Tobin", "0 of 20 HP", null, "Gained nothing from the rest at 0 HP"),
+    ),
+)
+
 /** The party at the camp once it has slept the night through, what the night healed and what came back. */
 val THE_LONG_REST_TAKEN = Card.of(
     "Long rest", Card.Icon.LongRest, "8 hours",

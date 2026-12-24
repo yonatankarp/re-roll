@@ -57,6 +57,18 @@ private fun hollisAndAnAllyToLevel3(): Pair<List<Telling.Said<DndState, DndEvent
     return awarded to said(afterwards, DndEvent.CharacterAdvanced(ActorId.PLAYER, champion, 28))
 }
 
+private val DEAD = ActorId("dead")
+
+/** Corin Vale, the wizard pregen, up, with a companion fighter, Hollis Brand's build, at 0 Hit Points and alive. */
+private val CORIN_AND_A_DOWNED_ALLY = DndState(listOf(aRunAs(SRD_WIZARD).player, fighter(ALLY, hp = 0)))
+
+/** The row of a fighter at 0 Hit Points that the rest found down. */
+private val DOWNED = Card.Member("Hollis Brand", "Hollis Brand", "0 of 12 HP", null, "Gained nothing from the rest at 0 HP", null)
+
+/** Corin's rest of the kind [rest], Corin's only, as the rules end it with a member down. */
+private fun corinRested(rest: Rest, before: DndState = CORIN_AND_A_DOWNED_ALLY) =
+    said(before, DndEvent.Rested(ActorId.PLAYER, rest, 6, Actor.Spent.Nothing, 0, 0), DndEvent.RestFinished(rest, rest.hours))
+
 /** The card the view shows for what [said] told. */
 private fun shown(said: List<Telling.Said<DndState, DndEvent>>): Card? = THE_VIEW.moment(said, said.last().before)
 
@@ -168,6 +180,73 @@ class MomentsTest {
 
         // When
         val actual = shown(said(party, *rests.toTypedArray()))?.members?.map { it.name }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a short rest tells of a member at 0 hit points, after those who rested, that it gained them nothing`() {
+        // Given
+        val expected = Triple("Short rest", listOf("Corin Vale", "Hollis Brand"), DOWNED)
+
+        // When
+        val actual = shown(corinRested(Rest.Short))?.let { card -> Triple(card.title, card.members.map { it.name }, card.members.last()) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a long rest tells of a member at 0 hit points that it gained them nothing`() {
+        // Given
+        val expected = Triple("Long rest", "8 hours", DOWNED)
+
+        // When
+        val actual = shown(corinRested(Rest.Long))?.let { card -> Triple(card.title, card.aside, card.members.last()) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a dead member of the party has no row on the rest's card`() {
+        // Given
+        val party = DndState(listOf(aRunAs(SRD_WIZARD).player, fighter(DEAD, hp = 0, failures = 3)))
+        val expected = listOf("Corin Vale")
+
+        // When
+        val actual = Rest.entries.map { rest -> shown(corinRested(rest, party))?.members?.map { it.name } }.distinct().single()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rest that found every member up tells of nobody gaining nothing`() {
+        // Given
+        val party = DndState(listOf(aRunAs(SRD_WIZARD).player, fighter(ALLY)))
+        val rests = listOf(ActorId.PLAYER, ALLY).map { DndEvent.Rested(it, Rest.Long, 12, Actor.Spent.Nothing, 0, 0) }
+        val expected = listOf("Corin Vale" to null, "Hollis Brand" to null)
+
+        // When
+        val actual = shown(said(party, *rests.toTypedArray(), DndEvent.RestFinished(Rest.Long, 8)))?.members?.map { it.name to it.note }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rest that found the whole party down still has its card, the player's row first`() {
+        // Given
+        val party = DndState(listOf(fighter(ALLY, hp = 0), aRunAs(SRD_WIZARD).withHollis(hp = 0).player))
+        val note = "Gained nothing from the rest at 0 HP"
+        val expected = Triple("Long rest", "8 hours", listOf("Corin Vale" to note, "Hollis Brand" to note))
+
+        // When
+        val actual = shown(said(party, DndEvent.RestFinished(Rest.Long, 8)))?.let { card ->
+            Triple(card.title, card.aside, card.members.map { it.name to it.note })
+        }
 
         // Then
         assertEquals(expected, actual)
