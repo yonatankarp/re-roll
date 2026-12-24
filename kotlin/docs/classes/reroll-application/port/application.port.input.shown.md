@@ -32,6 +32,12 @@ classDiagram
         +mark: Icon?
         +name: String
         +note: String?
+        +step: Card.Member.Step?
+    }
+    class `Card.Member.Step` {
+        <<enum>>
+        Done
+        Choosing
     }
     class `ChapterOpening` {
         <<data>>
@@ -583,6 +589,7 @@ classDiagram
     `Cue` <|.. `Cue.Resisted`
     `Cue` <|.. `Cue.Rolled`
     `Cue` <|.. `Cue.Turned`
+    `Card.Member` *-- `Card.Member.Step` : step
     `Card.Member` --> `Icon` : mark
     `Card` *-- `Card.Icon` : icon
     `Card` *-- `Card.Member` : members
