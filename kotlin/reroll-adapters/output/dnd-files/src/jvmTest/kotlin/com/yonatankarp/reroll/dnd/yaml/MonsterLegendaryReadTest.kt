@@ -255,6 +255,21 @@ class MonsterLegendaryReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the sphinxes' arcane prowl tells its teleport and plays its claw alone`() {
+        // Given: each sphinx's first legendary option teleports up to 30 feet before its Claw
+        val sphinxes = listOf("srd52:monster/sphinx-of-lore", "srd52:monster/sphinx-of-valor")
+        val expected = sphinxes.map { listOf(NotPlayedYet("legendary.actions.0.teleport", "teleport")) to "Arcane Prowl" }
+
+        // When
+        val actual = sphinxes.map { shipped<MonsterEntry>(it) }.map { sphinx ->
+            sphinx.notPlayed.filter { it.at.endsWith(".teleport") } to sphinx.monster.legendary?.attacks?.single()?.second?.name
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
 
 /** An Ice Knife spell attack that costs the action, +11 to hit within 60 feet for 1d10 Piercing damage. */
