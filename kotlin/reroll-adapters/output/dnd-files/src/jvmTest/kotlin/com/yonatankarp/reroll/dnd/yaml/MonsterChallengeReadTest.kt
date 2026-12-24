@@ -53,6 +53,7 @@ class MonsterChallengeReadTest {
             "'1/4'" to "0.cr: expected a number, found text",
             "-1" to "0.cr: must be at least 0",
             "0.3" to "0.cr: must be one of \"0\", \"0.125\", \"0.25\", \"0.5\"",
+            "0.75" to "0.cr: must be one of \"0\", \"0.125\", \"0.25\", \"0.5\"",
             "1.5" to "0.cr: must be a whole number",
             "31" to "0.cr: must be at most 30",
             ".inf" to "0.cr: expected a number, found .inf",
