@@ -4,6 +4,8 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.LIFE_DOMAIN
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.clericPregen
+import com.yonatankarp.reroll.dnd.spellcasting.BANE
+import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.spellId
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_2
@@ -80,6 +82,20 @@ class SpellSmallPrintTest {
 
         // When
         val actual = smallPrintOf(choice, corinAtTheRoadside())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `bane, a save spell, says each slot above its own level adds a target`() {
+        // Given
+        val choice = TurnChoice.Cast(spellId("bane"), TurnChoice.Cast.Aim.Choose(Spell.Targets.Creatures(3)))
+        val state = daraAtTheRoadside().withBuild(clericPregen(1, levelled = listOf(BLESS, BANE)).built())
+        val expected = "DC 13 CHA save.\n\nEach slot level above 1 adds 1 target.\n\n${textOf("srd52:spell/bane")}"
+
+        // When
+        val actual = smallPrintOf(choice, state)
 
         // Then
         assertEquals(expected, actual)

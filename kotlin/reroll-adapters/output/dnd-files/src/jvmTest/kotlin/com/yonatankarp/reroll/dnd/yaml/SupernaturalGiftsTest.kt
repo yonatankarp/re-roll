@@ -37,9 +37,12 @@ class SupernaturalGiftsTest {
         val actual = readOf<SupernaturalGiftEntry>(
             FILE, ID,
             aGift(
-                "passives: [{ kind: x }], activations: [{ cost: [] }], resources: [{ id: r }], spells: { '1': [] , '2': ['x'] }, " +
-                    "freeCast: { resource: r }, castsOnly: ['x'], variants: [{ id: v }], choices: [{ kind: x }], " +
-                    "beasts: ['x'], underwater: true",
+                "passives: [{ kind: seesInDarkness, feet: 120 }], " +
+                    "activations: [{ cost: [bonusAction], targeting: { self: true }, resolution: { kind: automatic, effects: [{ kind: endConcentration }] } }], " +
+                    "resources: [{ id: r, max: { base: 1 }, recharge: [{ on: longRest, amount: all }] }], spells: { '1': [] , '2': ['x'] }, " +
+                    "freeCast: { resource: r }, castsOnly: ['x'], variants: [{ id: v }], " +
+                    "choices: [{ kind: spells, id: cantrip, count: 1, maxLevel: 0, list: 'srd52:class/cleric' }], " +
+                    "beasts: ['srd52:monster/wolf'], underwater: true",
             ),
         ).notPlayed
 
@@ -54,6 +57,30 @@ class SupernaturalGiftsTest {
 
         // When
         val actual = toldOf(FILE, "{ id: '$ID', name: G }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what a gift does is held to a feature's shapes though it does not play`() {
+        // Given
+        val expected = listOf("0.beasts: must list at least 1 item", "0.underwater: must be \"true\"")
+
+        // When
+        val actual = toldOf(FILE, aGift("beasts: [], underwater: false"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pick a gift asks is held to a feature's choices`() {
+        // Given
+        val expected = listOf("0.choices.0.kind")
+
+        // When
+        val actual = toldOf(FILE, aGift("passives: [{ kind: seesInDarkness, feet: 120 }], choices: [{ kind: x }]")).map { it.substringBefore(':') }
 
         // Then
         assertEquals(expected, actual)
