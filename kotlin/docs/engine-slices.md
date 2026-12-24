@@ -7474,10 +7474,12 @@ part and `ContentSource`'s row. `kotlin/CLAUDE.md`'s layout and `settings.gradle
   holds (200 aliases of one scalar cannot be read there and are read here).
 - **`worlds/` is not scanned**: world plugins are Later (14.5). A root's `worlds/` is neither read nor checked, so a
   `worlds/` copy of an id met before an adventure of that id makes the adventure a later copy there and the first
-  copy here.
+  copy here. (#280 W1 since: `worlds/` is scanned, so a `worlds/` copy is met as the old game meets it, and this is
+  no longer a difference.)
 - Registered in `differences.json`: `manifest-version-numbers` (`notWithShippedContent`), the numbers past `Int` and
   the zeros; and `manifest-yaml-edges` (`notWithShippedContent`), the directive, the tags the old engine makes its own
-  types, the edges of what the reader accepts and the `worlds/` copy, each of which changes which manifests are taken.
+  types and the edges of what the reader accepts, each of which changes which manifests are taken (the `worlds/` copy
+  was registered here until #280 W1 scanned `worlds/`).
   The key collisions change the finding of a manifest refused either way; the rest change only words, or are Later,
   which `blackbox.md` section 7 does not list.
 - **"only an adventure can set precedence"** is not reported: `precedence` is read and dropped (Later, with

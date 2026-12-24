@@ -71,6 +71,22 @@ class SelectionWorldTest {
     }
 
     @Test
+    fun `a world plugin that needs two plugins naming a rule system is refused for each, in order of their ids`() {
+        // Given
+        val installed = theTaleOfTheRealm(realmNeeds = version1Of("zine", "tome")) + plugin("zine") + plugin("tome")
+        val expected = listOf(
+            WorldNeedsSystemPlugin(id("realm"), id("tome")),
+            WorldNeedsSystemPlugin(id("realm"), id("zine")),
+        )
+
+        // When
+        val actual = runOf("tale", installed).findings()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a world plugin missing refuses the run`() {
         // Given
         val installed = theTaleOfTheRealm().dropLast(1)
