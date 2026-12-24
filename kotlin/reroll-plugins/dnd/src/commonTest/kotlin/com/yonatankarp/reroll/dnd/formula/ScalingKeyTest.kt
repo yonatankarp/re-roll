@@ -12,7 +12,7 @@ class ScalingKeyTest {
         val keys = listOf(
             "actionSurge", "bardicDie", "cantrips", "channelDivinity", "divineSpark", "eldritchInvocations",
             "favoredEnemy", "focusPoints", "indomitable", "martialArtsDie", "preparedSpells", "pullOfDeathDie",
-            "rageDamage", "rages", "secondWind", "sneakAttackD6", "sorceryPoints", "unarmoredMovement",
+            "rageDamage", "rages", "secondWind", "sneakAttackD6", "sorceryPoints", "spellbook", "unarmoredMovement",
             "weaponMastery", "wildShape", "spellDc", "spellLevel",
         )
         val expected = keys

@@ -560,6 +560,28 @@ classDiagram
         <<data>>
         +trigger: Trigger.Damaged
     }
+    class `DndFrame.PreparePick` {
+        <<data>>
+        +actor: ActorId
+        +reason: DndFrame.PrepareStep.Reason
+        +replacing: Spell.Id?
+        +spell: Spell.Id
+    }
+    class `DndFrame.PrepareReplace` {
+        <<data>>
+        +actor: ActorId
+        +replacing: Spell.Id
+    }
+    class `DndFrame.PrepareStep` {
+        <<data>>
+        +actor: ActorId
+        +reason: DndFrame.PrepareStep.Reason
+    }
+    class `DndFrame.PrepareStep.Reason` {
+        <<enum>>
+        Levelled
+        LongRest
+    }
     class `DndFrame.React` {
         <<data>>
         +reaction: Reaction
@@ -1102,6 +1124,31 @@ classDiagram
         +name: String
         +slot: Spell.Level?
         +spell: Spell.Id
+    }
+    class `PrepareChoice` {
+        <<data>>
+        +KEEP: Option$
+        +actor: ActorId
+        +answered(answer: Option.Id) DndFrame
+        ~changeOptions(prepared: List#lt;Spell.Id#gt;)$ List#lt;Option#gt;
+        +key: String
+        +mode: PrepareChoice.Mode
+        +prompt: String
+        +replaced(answer: Option.Id)$ Spell.Id?
+        ~spellOptions(spells: List#lt;Spell.Id#gt;)$ List#lt;Option#gt;
+    }
+    class `PrepareChoice.Mode` {
+        <<sealed interface>>
+    }
+    class `PrepareChoice.Mode.Change` {
+        <<data object>>
+    }
+    class `PrepareChoice.Mode.Fill` {
+        <<data object>>
+    }
+    class `PrepareChoice.Mode.Replace` {
+        <<data>>
+        +replacing: Spell.Id
     }
     class `Reaction` {
         <<sealed interface>>
@@ -1819,6 +1866,9 @@ classDiagram
     `DndFrame` <|.. `DndFrame.MasteryMiss`
     `DndFrame` <|.. `DndFrame.Move`
     `DndFrame` <|.. `DndFrame.OfferReaction`
+    `DndFrame` <|.. `DndFrame.PreparePick`
+    `DndFrame` <|.. `DndFrame.PrepareReplace`
+    `DndFrame` <|.. `DndFrame.PrepareStep`
     `DndFrame` <|.. `DndFrame.React`
     `DndFrame` <|.. `DndFrame.ReadAt`
     `DndFrame` <|.. `DndFrame.Reroll`
@@ -1852,6 +1902,7 @@ classDiagram
     `DndResume` <|.. `MissedAttack`
     `DndResume` <|.. `MoveTo`
     `DndResume` <|.. `PickTargets`
+    `DndResume` <|.. `PrepareChoice`
     `DndResume` <|.. `ReactionOffer`
     `DndResume` <|.. `ShopChoice`
     `DndResume` <|.. `ShortRestChoice`
@@ -1894,6 +1945,9 @@ classDiagram
     `Picking` <|.. `Picking.OfFeature`
     `Picking` <|.. `Picking.OfScroll`
     `Picking` <|.. `Picking.OfSpell`
+    `PrepareChoice.Mode` <|.. `PrepareChoice.Mode.Change`
+    `PrepareChoice.Mode` <|.. `PrepareChoice.Mode.Fill`
+    `PrepareChoice.Mode` <|.. `PrepareChoice.Mode.Replace`
     `ReactionOffer.Answer` <|.. `ReactionOffer.Answer.Decline`
     `ReactionOffer.Answer` <|.. `ReactionOffer.Answer.Take`
     `Reaction` <|.. `Reaction.Cast`
@@ -2006,6 +2060,8 @@ classDiagram
     `DndFrame.LetPass` --> `Trigger` : trigger
     `DndFrame.Lucked` --> `Luck` : luck
     `DndFrame.OfferReaction` --> `Trigger.Damaged` : trigger
+    `DndFrame.PreparePick` --> `DndFrame.PrepareStep.Reason` : reason
+    `DndFrame.PrepareStep` *-- `DndFrame.PrepareStep.Reason` : reason
     `DndFrame.React` --> `Reaction` : reaction
     `DndFrame.React` --> `Trigger` : trigger
     `DndFrame.Reroll` --> `Luck` : luck
@@ -2041,6 +2097,7 @@ classDiagram
     `PickTargets` *-- `PickTargets.Offered` : choices, offered
     `PickTargets` --> `Offering` : offered
     `PickTargets` --> `Picking` : picking
+    `PrepareChoice` *-- `PrepareChoice.Mode` : mode
     `ReactionOffer.Answer.Take` --> `Reaction` : reaction
     `ReactionOffer` *-- `ReactionOffer.Answer` : offered
     `ReactionOffer` --> `Offering` : offered

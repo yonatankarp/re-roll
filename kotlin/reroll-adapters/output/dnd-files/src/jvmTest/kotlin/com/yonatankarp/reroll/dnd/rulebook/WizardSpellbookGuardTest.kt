@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.DndSystem
+import com.yonatankarp.reroll.dnd.system.PrepareChoice
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
@@ -26,7 +27,7 @@ import kotlin.test.assertTrue
  * The shipped wizard's spellbook is its learned spells (#342): 6 at level 1, then at most 2 more a level, none above the
  * highest slot it has. Today its prepared spells are those it learned, fixed forever, which plays weaker than printed.
  * Guard for D43 (#312): reading the wizard's `swaps.spells: prepare` as the cleric's is read must not open the whole
- * Wizard list; a wizard prepares only from what it learned.
+ * Wizard list; a wizard prepares only from what it learned, its spellbook.
  */
 class WizardSpellbookGuardTest {
     private val rules = DndSystem(goblinAmbushRulebook)
@@ -98,12 +99,11 @@ class WizardSpellbookGuardTest {
     }
 
     /**
-     * The seam D43 (#312) touches when it reads a class's `swaps`: what each of the wizard's levels asks, and what a
-     * Long Rest asks. Neither may offer more spells than a level's gain to the book; a re-prepare from the whole Wizard
-     * list, as the cleric's `swaps.spells: prepare` would read, fails here (#342).
+     * The seam D43 (#312) touches when it reads a class's `swaps`: what each of the wizard's levels asks. None may offer
+     * more spells than a level's gain to the book (#342).
      */
     @Test
-    fun `a wizard is asked for no more spells than its book gains, at a level or at a Long Rest`() {
+    fun `a wizard is asked for no more spells than its book gains at a level`() {
         // Given
         val levels = (1..20).map(Level::of)
         val expected = levels.associateWith { if (it == Level.of(1)) 6 else 2 }
@@ -122,16 +122,40 @@ class WizardSpellbookGuardTest {
                 }
             }
         }
-        val rested = mutableListOf<Decision<DndFrame, DndResume>>()
-        val before = aRunAsTheWizard()
-        val after = before.played(rules.applyEffect(DndEffect.LongRest, before, dice), rested)
-        val spellIds = wizard.spellList.map { Option.Id(it.id.toString()) }.toSet()
 
         // Then
         levels.forEach { level ->
             assertTrue(asked.getValue(level) <= expected.getValue(level), "$level asks ${asked.getValue(level)} spells")
         }
-        assertTrue(rested.none { decision -> decision.options.any { it.id in spellIds } }, "A Long Rest offers spells")
-        assertEquals(before.player.learnedSpells, after.player.learnedSpells)
+    }
+
+    /**
+     * What a Long Rest offers the wizard to prepare: only spells its book holds, never the whole Wizard list as the
+     * cleric's `swaps.spells: prepare` reads, and it learns nothing (#312). Each prepared spell is replaced in turn.
+     */
+    @Test
+    fun `a long rest offers a wizard only spells of its book to prepare, and it learns none`() {
+        // Given
+        val before = aRunAs(SHIPPED_WIZARD).playing(DndEffect.LevelUp, times = 1)
+        val book = before.player.bookOf(wizard).map { Option.Id(it.id.toString()) }.toSet()
+        val replaced = mutableSetOf<Option.Id>()
+        val expected = before.player.learnedSpells
+
+        // When
+        val rested = before.playing(DndEffect.LongRest) { decision, _ ->
+            when ((decision.resume as? PrepareChoice)?.mode) {
+                PrepareChoice.Mode.Change -> decision.options.firstOrNull { it.id != PrepareChoice.KEEP.id && replaced.add(it.id) }?.id
+                    ?: PrepareChoice.KEEP.id
+                is PrepareChoice.Mode.Replace, PrepareChoice.Mode.Fill, null -> null
+            }
+        }
+        val offered = rested.asked.filter { (decision, _) -> (decision.resume as? PrepareChoice)?.mode is PrepareChoice.Mode.Replace }
+            .flatMap { (decision, _) -> decision.options.map { it.id } }
+        val actual = rested.state.player.learnedSpells
+
+        // Then
+        assertTrue(offered.isNotEmpty(), "A Long Rest offers nothing to prepare")
+        assertTrue(book.containsAll(offered), "A Long Rest offers ${offered - book}, outside the book")
+        assertEquals(expected, actual)
     }
 }
