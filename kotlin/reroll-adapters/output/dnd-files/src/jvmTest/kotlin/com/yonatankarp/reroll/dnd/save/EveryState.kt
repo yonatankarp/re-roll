@@ -44,10 +44,10 @@ import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.progression.Xp
-import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
-import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
-import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.shop.Merchant
+import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
+import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
@@ -57,6 +57,7 @@ import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.system.GOBLIN_CHIEF
 import com.yonatankarp.reroll.dnd.system.GOBLIN_WARRIOR
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
+import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -191,7 +192,7 @@ val A_GIFT = requireNotNull(ContentId.parse("test:supernatural-gift/blessing-of-
 /**
  * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing
  * the [pregen] it was chosen as, attuned to [attuned], going by [name], granted [granted], sick with [diseases], under an
- * [ordeal] of coming back from the dead, having chosen to prepare [prepared].
+ * [ordeal] of coming back from the dead.
  */
 fun theDyingCleric(
     pregen: Pregen.Id?,
@@ -201,7 +202,6 @@ fun theDyingCleric(
     granted: List<ContentId> = emptyList(),
     diseases: List<Actor.Infection> = emptyList(),
     ordeal: Int = 0,
-    prepared: List<Spell.Id>? = null,
 ) = Actor(
     ActorId.PLAYER, Actor.Side.Party, 0, 3, Actor.DeathSaves(2, 1), effects, Actor.Exhaustion.of(2),
     Actor.Budget(action = false, bonusAction = true, reaction = false),
@@ -209,18 +209,26 @@ fun theDyingCleric(
     Actor.Spent(mapOf(Actor.Resource.HitDice to 1, Actor.Resource.of("slot:1") to 2, Actor.Resource.of("channel-divinity") to 1)),
     Actor.Inventory(listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing")), listOf(srdItem("potion-of-healing"))),
     SRD_CLERIC.build, heroicInspiration = true, monster = null, concentratingOn = ActiveEffect.Source.of("bless"),
-    pregen = pregen, attuned = attuned, name = name, granted = granted, diseases = diseases, ordeal = ordeal, prepared = prepared,
+    pregen = pregen, attuned = attuned, name = name, granted = granted, diseases = diseases, ordeal = ordeal,
 )
 
 /**
  * The dying cleric, chosen as the cleric pregen, under every effect, attuned to two magic items, going by its hero,
- * granted a gift, sick with a disease a Long Rest from its symptoms, under an ordeal of 3, and having chosen two spells to prepare.
+ * granted a gift, sick with a disease a Long Rest from its symptoms, and under an ordeal of 3.
  */
 val THE_DYING_CLERIC = theDyingCleric(
     SRD_CLERIC.id, EVERY_EFFECT + EVERY_EFFECT_ADDED_SINCE, listOf(srdItem("ring-of-protection"), srdItem("cloak-of-protection")),
     "Dara Wynn", listOf(A_GIFT), listOf(Actor.Infection(A_DISEASE.id, onset = 1, saved = 2, failed = 1, streak = 1)), ordeal = 3,
-    prepared = listOf(GUIDING_BOLT.id, MAGIC_MISSILE.id),
 )
+
+/** A wizard in the party, playing [build], the wizard pregen's unless it says otherwise, having chosen to prepare [prepared]. */
+fun theWizard(prepared: List<Spell.Id>, build: CharacterBuild? = SRD_WIZARD.build) = Actor(
+    ActorId("wizard"), Actor.Side.Party, 6, 0, Actor.DeathSaves.None, emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+    emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), build, false, null, prepared = prepared,
+)
+
+/** The wizard, having chosen to prepare two spells of the four its book holds, the second before the first. */
+val THE_WIZARD = theWizard(listOf(SHIELD.id, MAGIC_MISSILE.id))
 
 /** A member of the party that died in the fight's first round, out of the Initiative order. */
 val THE_FALLEN = Actor(
@@ -313,7 +321,7 @@ private fun aStateOfEveryKind(actors: List<Actor>, ambient: List<ContentId> = em
 
 /** A state holding something of every kind it keeps. */
 val EVERY_STATE = aStateOfEveryKind(
-    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR, THE_FALLEN), listOf(EXTREME_COLD),
+    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR, THE_FALLEN, THE_WIZARD), listOf(EXTREME_COLD),
     theFight(THE_PLAN, objects = listOf(Combat.Thing(A_BARRICADE, 13), Combat.Thing(A_CRATE, 0)), died = mapOf(THE_FALLEN.id to 1)),
 )
 

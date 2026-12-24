@@ -110,7 +110,6 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
         )
     }
 
-    /** A spell by its name, with what it does in a line and its details; one learned for the story only rolls nothing. */
     /** A spell with its level after its name: "Shield (1)". */
     private fun levelledRow(spell: ListedSpell, print: SmallPrint): Sheet.Row =
         spellRow(spell, print).let { it.copy(label = "${it.label} (${spell.level.value})") }
@@ -126,6 +125,7 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
             listOf(list("Spellbook", build.learnedSpells.filter { it.id in unprepared }.map { levelledRow(it, print) }))
         }
 
+    /** A spell by its name, with what it does in a line and its details; one learned for the story only rolls nothing. */
     private fun spellRow(spell: ListedSpell, print: SmallPrint): Sheet.Row = when (spell) {
         is Spell -> Sheet.Row(names.nameOf(spell.id.content), print.summary(spell), print.spell(spell))
         is StorySpell -> Sheet.Row(names.nameOf(spell.id.content), "", print.story(spell.id.content))

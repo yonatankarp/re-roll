@@ -302,6 +302,15 @@ class CharacterBuild private constructor(
     fun preparedWith(prepared: List<Spell.Id>?): List<Spell.Id> =
         prepared ?: classes.flatMap { characterClass -> bookOf(characterClass).take(preparedCount(characterClass)) }.map { it.id }
 
+    /**
+     * Whether its classes' spellbooks can have [prepared] ready: each a spell one of the books holds, named once, and
+     * no more of them than the books' tables prepare at the levels it has.
+     */
+    fun prepares(prepared: List<Spell.Id>): Boolean {
+        val book = classes.flatMap(::bookOf).map { it.id }.toSet()
+        return prepared.size <= classes.sumOf(::preparedCount) && prepared.toSet().size == prepared.size && book.containsAll(prepared)
+    }
+
     /** How many spells [characterClass]'s spellbook prepares at the level the character has in it: 0 with no book. */
     fun preparedCount(characterClass: CharacterClass): Int =
         characterClass.spellbook[classLevels.getValue(characterClass.id)]?.prepared ?: 0

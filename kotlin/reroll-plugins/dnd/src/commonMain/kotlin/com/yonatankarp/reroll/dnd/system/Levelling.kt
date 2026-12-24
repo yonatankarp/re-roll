@@ -69,7 +69,7 @@ internal fun DndState.buildStepped(step: DndFrame.BuildStep, rulebook: Rulebook)
     val build = checkNotNull(actor.build) { "${actor.id.value} has no character to advance" }
     val next = rulebook.pickAhead(build, step.answered)
         ?: return SystemResult(
-            events = actor.preparedBeforeLevel(build) + actor.advanced(build, step.answered),
+            events = actor.preparedBeforeLevel(build, build.lastClass) + actor.advanced(build, step.answered),
             next = listOf(Next.Run(DndFrame.PrepareStep(actor.id, DndFrame.PrepareStep.Reason.Levelled))),
         )
     val asked = LevelChoice(actor.id, step.answered, next.level, next.choice, next.picks, next.nth)

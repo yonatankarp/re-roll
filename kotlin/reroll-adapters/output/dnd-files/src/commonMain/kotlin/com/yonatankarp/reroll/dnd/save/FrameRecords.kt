@@ -141,9 +141,9 @@ internal class FrameRecords(
         is DndFrame.GearWhileResting -> kinded("gearWhileResting", "start" to frame.start.stored)
         is DndFrame.CompanionsSpend -> kinded("companionsSpend", "start" to frame.start.stored)
         is DndFrame.FinishRest -> kinded("finishRest", "rest" to frame.rest.name.stored, "start" to frame.start.stored)
-        is DndFrame.PrepareStep -> kinded("prepareStep", "actor" to frame.actor.stored, "reason" to frame.reason.name.stored)
+        is DndFrame.PrepareStep -> kinded("prepareStep", "actor" to frame.actor.stored, "reason" to reason(frame.reason))
         is DndFrame.PreparePick -> kinded(
-            "preparePick", "actor" to frame.actor.stored, "reason" to frame.reason.name.stored,
+            "preparePick", "actor" to frame.actor.stored, "reason" to reason(frame.reason),
             "spell" to frame.spell.toString().stored, "replacing" to frame.replacing?.toString()?.stored,
         )
         is DndFrame.PrepareReplace ->
@@ -314,8 +314,14 @@ internal class FrameRecords(
 
     private fun kinded(name: String, vararg fields: Pair<String, Stored?>) = Kinded(name, fieldsOf(*fields).fields)
 
+    /** What a step of preparing spells is taken for, by its lower-camel name: `levelled` or `longRest`. */
+    private fun reason(reason: DndFrame.PrepareStep.Reason): Stored = REASONS.getValue(reason).stored
+
     private fun Fields.prepareReason(): DndFrame.PrepareStep.Reason =
-        value("reason") { named(DndFrame.PrepareStep.Reason.entries, it) }
+        value("reason") { name -> REASONS.entries.find { it.value == name }?.key }
+
+    private val REASONS: Map<DndFrame.PrepareStep.Reason, String> =
+        DndFrame.PrepareStep.Reason.entries.associateWith { it.name.replaceFirstChar(Char::lowercaseChar) }
     /** What sets off a Reaction, under its own name. */
     fun trigger(trigger: Trigger): Stored.Record = when (trigger) {
         is Trigger.Hit -> tagged(

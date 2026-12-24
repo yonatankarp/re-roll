@@ -13,6 +13,8 @@
     ability: int
   swaps:
     cantrips: longRest
+    # shortcut: the book holds only the spells its levels write in it; copying a spell from a scroll or another book
+    # into it does not play (weaker). Changing the prepared spells after a Long Rest plays.
     spells: prepare
   levels:
     - level: 1

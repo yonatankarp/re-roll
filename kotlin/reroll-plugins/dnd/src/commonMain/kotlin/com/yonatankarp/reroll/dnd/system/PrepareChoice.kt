@@ -24,7 +24,7 @@ data class PrepareChoice(val actor: ActorId, val mode: Mode) : DndResume {
         get() = when (mode) {
             Mode.Fill -> "Prepare a spell from your spellbook."
             Mode.Change -> "Change your prepared spells?"
-            is Mode.Replace -> "Choose a spell to prepare in its place."
+            is Mode.Replace -> "Prepare in place of ${mode.replacing}."
         }
 
     override fun answered(answer: Option.Id): DndFrame = when (mode) {

@@ -73,7 +73,16 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.listOrNull("diseases", Item.record { it.infection(::disease) }).orEmpty(),
         fields.wholeOrNull("ordeal") ?: 0,
         fields.listOrNull("prepared", Item.value(::spellId)),
-    )
+    ).also(::preparedAsItMay)
+
+    /**
+     * Refuses [actor] as no run could have left it, preparing what its spellbooks do not hold or more than their
+     * tables prepare, or with no character to prepare from.
+     */
+    private fun preparedAsItMay(actor: Actor) {
+        val prepared = actor.prepared ?: return
+        require(actor.build?.prepares(prepared) == true) { "${actor.id.value} can't prepare $prepared" }
+    }
 
     /** A name [text] gives, which is never blank. */
     fun name(text: String): String? = text.takeIf(String::isNotBlank)

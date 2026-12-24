@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -22,10 +23,10 @@ private typealias Prepared = SystemResult<DndEvent, DndFrame, DndResume>
 /**
  * What [step] asks the player's character: after a level, a spell of its book to prepare while it prepares fewer than
  * its classes' tables say; after a Long Rest, whether to change its prepared spells while its book holds more. Nothing
- * for a character with no spellbook.
+ * for a character with no spellbook, nor for a creature no longer in the run.
  */
 internal fun DndState.prepareStepped(step: DndFrame.PrepareStep): Prepared {
-    val actor = actors.getValue(step.actor)
+    val actor = actors[step.actor] ?: return SystemResult()
     val build = actor.build ?: return SystemResult()
     val prepared = build.preparedWith(actor.prepared)
     val unprepared = build.book().filter { it !in prepared }
@@ -43,25 +44,38 @@ internal fun DndState.prepareStepped(step: DndFrame.PrepareStep): Prepared {
     return SystemResult(next = listOf(Next.Ask(Decision(choice.key, actor.id, choice.prompt, options, choice))))
 }
 
-/** The player's character is asked which spell of its book it does not have prepared goes in place of [step]'s. */
+/**
+ * The player's character is asked which spell of its book it does not have prepared goes in place of [step]'s.
+ * Nothing, as a damaged save could ask, for a creature no longer in the run, one with no character, a spell it has
+ * not prepared, or a book holding nothing more to prepare.
+ */
 internal fun DndState.prepareReplaced(step: DndFrame.PrepareReplace): Prepared {
-    val actor = actors.getValue(step.actor)
-    val build = checkNotNull(actor.build) { "${actor.id.value} has no spellbook" }
+    val actor = actors[step.actor] ?: return SystemResult()
+    val build = actor.build ?: return SystemResult()
     val prepared = build.preparedWith(actor.prepared)
+    val unprepared = build.book().filter { it !in prepared }
+    if (step.replacing !in prepared || unprepared.isEmpty()) return SystemResult()
     val choice = PrepareChoice(actor.id, PrepareChoice.Mode.Replace(step.replacing))
-    val options = PrepareChoice.spellOptions(build.book().filter { it !in prepared })
+    val options = PrepareChoice.spellOptions(unprepared)
     return SystemResult(next = listOf(Next.Ask(Decision(choice.key, actor.id, choice.prompt, options, choice))))
 }
 
 /**
  * The spell of [pick] prepared, in place of the one it replaces or as one more, told with all the character now has
- * prepared; then it is asked again for the same reason.
+ * prepared; then it is asked again for the same reason. Nothing, as a damaged save could ask, for a creature no longer
+ * in the run, one with no character, or a pick its book can't have ready: a spell it does not hold or has prepared,
+ * one more than its tables prepare, or one more after a Long Rest, which only swaps.
  */
 internal fun DndState.preparePicked(pick: DndFrame.PreparePick): Prepared {
-    val actor = actors.getValue(pick.actor)
-    val build = checkNotNull(actor.build) { "${actor.id.value} has no spellbook" }
+    val actor = actors[pick.actor] ?: return SystemResult()
+    val build = actor.build ?: return SystemResult()
     val prepared = build.preparedWith(actor.prepared)
-    val now = pick.replacing?.let { replacing -> prepared.map { if (it == replacing) pick.spell else it } } ?: (prepared + pick.spell)
+    val now = when (pick.reason) {
+        DndFrame.PrepareStep.Reason.Levelled -> if (pick.replacing == null) prepared + pick.spell else null
+        DndFrame.PrepareStep.Reason.LongRest ->
+            pick.replacing?.takeIf { it in prepared }?.let { replacing -> prepared.map { if (it == replacing) pick.spell else it } }
+    }
+    if (now == null || !build.prepares(now)) return SystemResult()
     return SystemResult(
         events = listOf(Occurrence.Own(DndEvent.SpellsPrepared(actor.id, now))),
         next = listOf(Next.Run(DndFrame.PrepareStep(actor.id, pick.reason))),
@@ -69,11 +83,12 @@ internal fun DndState.preparePicked(pick: DndFrame.PreparePick): Prepared {
 }
 
 /**
- * What the player's character prepares before taking a level of a class with a spellbook, told so the level's new
- * spells are its to prepare: those its build prepares by default, the first time; nothing once it has chosen.
+ * What the player's character prepares before taking a level of [taken], a class with a spellbook, told so the level's
+ * new spells are its to prepare: those its [build] prepares by default, none for a first level in the class, the first
+ * time; nothing once it has chosen.
  */
-internal fun Actor.preparedBeforeLevel(build: CharacterBuild): List<Occurrence<DndEvent>> =
-    if (prepared != null || build.lastClass.spellbook.isEmpty()) {
+internal fun Actor.preparedBeforeLevel(build: CharacterBuild, taken: CharacterClass): List<Occurrence<DndEvent>> =
+    if (prepared != null || taken.spellbook.isEmpty()) {
         emptyList()
     } else {
         listOf(Occurrence.Own(DndEvent.SpellsPrepared(id, build.preparedWith(null))))
