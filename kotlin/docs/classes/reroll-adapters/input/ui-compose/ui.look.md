@@ -143,6 +143,8 @@ classDiagram
     class `Glyph` {
         <<enum>>
         Check
+        Lock
+        Info
         Print
         Document
         Trash

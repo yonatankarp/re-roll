@@ -38,7 +38,7 @@ internal class Rolls(private val names: Names) {
         is DndEvent.Stabilized, is DndEvent.InspirationGranted, is DndEvent.TreasureFound, is DndEvent.ItemUsed,
         is DndEvent.GoldSpent, is DndEvent.Traded, is DndEvent.GearChanged, is DndEvent.CharacterAdvanced,
         is DndEvent.BudgetSpent, is DndEvent.ActionRegained, is DndEvent.ReactionRegained,
-        is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet,
+        is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet, is DndEvent.ConditionPending,
         is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.SquaresSeen,
         is DndEvent.DamageShareLowered, is DndEvent.Moved, is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.ItemPickedUp,
         DndEvent.CombatEnded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,

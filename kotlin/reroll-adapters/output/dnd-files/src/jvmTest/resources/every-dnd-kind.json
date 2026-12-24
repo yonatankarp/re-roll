@@ -1203,6 +1203,12 @@
                             "xp": 450,
                             "ambient": [
                                 "test:environmental-effect/extreme-cold"
+                            ],
+                            "pending": [
+                                {
+                                    "actor": "ally",
+                                    "condition": "Poisoned"
+                                }
                             ]
                         }
                     }
@@ -7361,6 +7367,29 @@
                     }
                 },
                 {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:storyCondition",
+                                "condition": "Frightened",
+                                "of": "srd52:monster/goblin-warrior",
+                                "who": "Party",
+                                "save": {
+                                    "ability": "Wisdom",
+                                    "dc": 15
+                                },
+                                "rounds": 10,
+                                "repeats": {
+                                    "ability": "Wisdom",
+                                    "dc": 15
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
                     "kind": "dnd5.5e:damaged",
                     "actor": "player",
                     "amount": 9,
@@ -8335,6 +8364,19 @@
                     "hitDiceSpent": 0,
                     "keepHp": true,
                     "keepExhaustion": true
+                },
+                {
+                    "kind": "dnd5.5e:conditionPending",
+                    "actor": "ally",
+                    "pending": {
+                        "condition": "Frightened",
+                        "of": "srd52:monster/goblin-warrior",
+                        "rounds": 10,
+                        "repeats": {
+                            "ability": "Wisdom",
+                            "dc": 13
+                        }
+                    }
                 },
                 {
                     "kind": "dnd5.5e:ordealChanged",
