@@ -81,9 +81,9 @@ val CANDLELIGHT = Glow.Shining(5, 5)
 private val A_ROPE_AND_A_CLOAK = mapOf(
     srdItem("rope") to Item("Rope", Coins.of(100), null),
     srdItem("cloak-of-protection") to Item("Cloak of Protection", null, null, attunement = true),
-    A_TORCH to Item("Torch", Coins.of(1), null, sheds = TORCHLIGHT),
+    A_TORCH to Item("Torch", Coins.of(1), null, sheds = TORCHLIGHT, burnsFor = 1),
     A_LAMP to Item("Lamp", Coins.of(50), null, sheds = LAMPLIGHT, fuel = Item.Fuel(srdItem("oil"), 6)),
-    A_CANDLE to Item("Candle", Coins.of(1), null, sheds = CANDLELIGHT),
+    A_CANDLE to Item("Candle", Coins.of(1), null, sheds = CANDLELIGHT, burnsFor = 1),
 )
 
 /**

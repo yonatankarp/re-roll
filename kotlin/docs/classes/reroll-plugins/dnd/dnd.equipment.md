@@ -49,6 +49,8 @@ classDiagram
         +attunementBy: String?
         +bonusTo(to: Item.Bonus.To) Int
         +bonuses: List#lt;Item.Bonus#gt;
+        +burnHours: Int?
+        +burnsFor: Int?
         +category: Item.Category?
         +cost: Coins?
         +fuel: Item.Fuel?

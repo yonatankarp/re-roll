@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.system.DndSystem
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -18,7 +19,8 @@ import kotlin.test.assertEquals
 // light or darkness reaching farther than across the largest battlemap (60 squares, 300 feet), a light from neither a
 // spell nor a light held in hand, a light burning less than an hour of fuel or a spell's light burning any, and a
 // breath held that never runs out. Each is refused as malformed, never read into a fight the rules cannot reckon. So
-// is a light held burning that no item its bearer carries sheds.
+// is a light held burning that no item its bearer carries sheds, and a torch or candle burning no hour, or more than
+// its own.
 
 /** The torch the turn offers to light, as a save of it writes the choice. */
 private const val THE_TORCH = """"item":"srd52:item/torch""""
@@ -34,6 +36,9 @@ private const val THE_LAMPS_FUEL = """"glow":{"is":"shining","bright":15,"dim":3
 
 /** The light of the candle the player carries and holds burning, as a save of every kind of state writes it. */
 private const val THE_HELD_CANDLELIGHT = THE_HELD_LIGHTS_SOURCE + ""","glow":{"is":"shining","bright":5,"dim":5}"""
+
+/** The hour of burning left to the candle the player holds burning, as a save of every kind of state writes it. */
+private const val THE_CANDLES_HOUR = THE_HELD_CANDLELIGHT + ""","fuelLeft":1"""
 
 /** The same light shedding a hooded lantern's light, which the player carries no lantern to shed. */
 private const val THE_HELD_LANTERNLIGHT = THE_HELD_LIGHTS_SOURCE + ""","glow":{"is":"shining","bright":30,"dim":30}"""
@@ -205,7 +210,7 @@ class DamagedLightSaveTest {
     fun `an ally holding a candle burning that it carries is read, and one carrying none is refused at the ally`() {
         // Given: the thief holding a candle's light, carrying a candle or nothing that sheds it
         val candlelight = ActiveEffect(
-            CARRIED_LIGHT, THE_ROGUE, ActiveEffect.What.Changes(Modifier.Lit(CANDLELIGHT, null, null)), ActiveEffect.Lasts.UntilEnded,
+            CARRIED_LIGHT, THE_ROGUE, ActiveEffect.What.Changes(Modifier.Lit(CANDLELIGHT, null, null, fuelLeft = 1)), ActiveEffect.Lasts.UntilEnded,
         )
         val carried = listOf(listOf(A_CANDLE), emptyList())
         val expected = listOf(false, true)
@@ -245,6 +250,42 @@ class DamagedLightSaveTest {
 
         // When
         val actual = malformed(dndJsonSaves.read(everyStateWith(THE_SPELLS_GLOW, "$THE_SPELLS_GLOW,\"fuelLeft\":6")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a candle burning its hour reads, and one burning none, more than its hour, or with no burn time written is malformed`() {
+        // Given
+        val rows = listOf(""","fuelLeft":1""", ""","fuelLeft":0""", ""","fuelLeft":2""", "")
+        val expected = listOf(false, true, true, true)
+
+        // When
+        val actual = rows.map { left -> malformed(dndJsonSaves.read(everyStateWith(THE_CANDLES_HOUR, THE_HELD_CANDLELIGHT + left))) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save after the thief's torch burns out going on to the next scene reads, with neither the torch nor its light`() {
+        // Given: the thief holding its only torch burning, with its last hour left
+        val torchlight = ActiveEffect(
+            CARRIED_LIGHT, THE_ROGUE, ActiveEffect.What.Changes(Modifier.Lit(TORCHLIGHT, null, null, fuelLeft = 1)), ActiveEffect.Lasts.UntilEnded,
+        )
+        val thief = Actor(
+            THE_ROGUE, Actor.Side.Party, 21, 0, Actor.DeathSaves.None, listOf(torchlight), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+            emptyList(), Actor.Spent.Nothing, Actor.Inventory(listOf(A_TORCH), emptyList()), A_WOOD_ELF_THIEF, false, null,
+        )
+        val before = DndState(listOf(thief))
+        val after = DndSystem(THE_CONTENT).sceneEntered(before).fold(before, DndState::apply)
+        val expected = Triple(SaveFormat.Read.Saved(aSaveHolding(state = after)), true, true)
+
+        // When
+        val read = dndJsonSaves.read(SavedText(dndJsonSaves.write(aSaveHolding(state = after)).text))
+        val burntOut = after.actors.getValue(THE_ROGUE)
+        val actual = Triple(read, burntOut.effects.isEmpty(), burntOut.inventory.items.isEmpty())
 
         // Then
         assertEquals(expected, actual)
