@@ -197,7 +197,7 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     ActiveEffect.RunsOut(ActorId.PLAYER, 31),
 ) + ActiveEffect(ActiveEffect.Source.of("suffocation"), ActorId.PLAYER, ActiveEffect.What.Suffocated, ActiveEffect.Lasts.UntilEnded) + ActiveEffect(
     ActiveEffect.Source.of("light"), ActorId.PLAYER,
-    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(5, 5), null, null)), ActiveEffect.Lasts.UntilEnded,
+    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(5, 5), null, null, fuelLeft = 1)), ActiveEffect.Lasts.UntilEnded,
 ) + ActiveEffect(
     ActiveEffect.Source.of("spell:srd52:spell/mage-armor"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.ArmorClassBase(13)),
     ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.Lasting(8),

@@ -26,13 +26,15 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 
-// Lights a hero carries: a torch shedding Bright Light 20 feet and Dim Light 20 feet past that, and a lamp shedding 15
+// Lights a hero carries: a torch shedding Bright Light 20 feet and Dim Light 20 feet past that and a candle 5 and 5,
+// each burning itself for an hour, and a lamp shedding 15
 // and 30 and a hooded lantern 30 and 30, each burning Oil, six hours to a flask, and the Tinderbox that lights them, in
 // rules that know them beside the SRD's pregens and gear; and a made-up book's own copies of the Tinderbox, the Lamp
 // and Oil, a lamp of its own shuttered to Dim Light alone, and a flask of something else. A fight in a passage of 9 by 3 squares, the party starting on 0,1 and a
 // goblin warrior on 8,1, in Darkness, in Dim Light or in Bright Light.
 
 val TORCH: ContentId = srdItem("torch")
+val CANDLE: ContentId = srdItem("candle")
 val LAMP: ContentId = srdItem("lamp")
 val HOODED_LANTERN: ContentId = srdItem("lantern-hooded")
 val SHIELD_ITEM: ContentId = srdItem("shield")
@@ -63,6 +65,12 @@ val LAMP_SPIRIT: ContentId = bookItem("lamp-spirit")
 /** The hours a flask of Oil lasts a lamp or lantern. */
 const val OIL_HOURS = 6
 
+/** The hours a torch or a candle burns itself for. */
+const val TORCH_HOURS = 1
+
+/** What a candle sheds while it burns. */
+val CANDLELIGHT = Glow.Shining(5, 5)
+
 /** What a torch sheds while it burns. */
 val TORCHLIGHT = Glow.Shining(20, 20)
 
@@ -80,7 +88,8 @@ private val LIGHT_SHY_GOBLIN = aGoblinWarriorHamperedBy(LightSensitivity(LightSe
 private val BURNS_OIL = Item.Fuel(OIL, OIL_HOURS)
 
 private val LIGHTS = mapOf(
-    TORCH to Item("Torch", Coins.of(1), null, sheds = TORCHLIGHT),
+    TORCH to Item("Torch", Coins.of(1), null, sheds = TORCHLIGHT, burnsFor = TORCH_HOURS),
+    CANDLE to Item("Candle", Coins.of(1), null, sheds = CANDLELIGHT, burnsFor = TORCH_HOURS),
     LAMP to Item("Lamp", Coins.of(50), null, sheds = LAMPLIGHT, fuel = BURNS_OIL),
     HOODED_LANTERN to Item("Hooded Lantern", Coins.of(500), null, sheds = LANTERNLIGHT, fuel = BURNS_OIL),
     TINDERBOX to Item("Tinderbox", Coins.of(50), null, kindles = true),
@@ -124,8 +133,8 @@ fun theDragonbornWithATorch(): Actor = thePlayer(SRD_FIGHTER).copy(
     inventory = Actor.Inventory(listOf(srdItem("longsword"), srdItem("chain-mail"), TORCH, TINDERBOX), emptyList()),
 )
 
-/** The light [bearer] holds burning, shedding [glow], with [fuelLeft] hours of fuel left where it burns fuel. */
-fun burning(bearer: ActorId = ActorId.PLAYER, glow: Glow.Shining = TORCHLIGHT, fuelLeft: Int? = null) = ActiveEffect(
+/** The light [bearer] holds burning, shedding [glow], with [fuelLeft] hours of burning left: a torch just lit by default. */
+fun burning(bearer: ActorId = ActorId.PLAYER, glow: Glow.Shining = TORCHLIGHT, fuelLeft: Int = TORCH_HOURS) = ActiveEffect(
     ActiveEffect.Source.of("light"), bearer, ActiveEffect.What.Changes(Modifier.Lit(glow, null, null, fuelLeft)), ActiveEffect.Lasts.UntilEnded,
 )
 

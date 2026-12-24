@@ -665,7 +665,8 @@
                                                         "is": "shining",
                                                         "bright": 5,
                                                         "dim": 5
-                                                    }
+                                                    },
+                                                    "fuelLeft": 1
                                                 }
                                             },
                                             "lasts": "UntilEnded",

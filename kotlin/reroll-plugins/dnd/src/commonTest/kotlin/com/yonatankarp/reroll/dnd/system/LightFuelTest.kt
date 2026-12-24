@@ -16,7 +16,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A lamp or lantern burns Oil: lit, it is filled from a flask the bearer carries, six hours to a flask; it burns on past
-// the fight, the hours that pass spend its Oil, and it goes out once the Oil runs out. What lights a light, and what a
+// the fight, the hours that pass spend its Oil, and it goes out once the Oil runs out. A torch or a candle burns itself
+// for its hour alike, and is used up as it burns out or is put out. What lights a light, and what a
 // light burns, are read from the item data, so a book's copies light alike. Lighting one takes a Bonus Action.
 
 private val PLAYER = ActorId.PLAYER
@@ -140,14 +141,14 @@ class LightFuelTest {
     }
 
     @Test
-    fun `a lamp burns on past the fight with its oil, where a torch goes out with it`() {
+    fun `a lamp burns on past the fight with its oil, and a torch with its hour`() {
         // Given
         val lights = listOf(aLampBurning(4), burning())
-        val expected = listOf(listOf<Int?>(4), emptyList())
+        val expected = listOf(listOf<Int?>(4), listOf<Int?>(TORCH_HOURS))
 
         // When
         val actual = lights.map { light ->
-            theDarkWith(theRogueCarrying(LAMP, effects = listOf(light))).apply(DndEvent.CombatEnded).fuelLeft()
+            theDarkWith(theRogueCarrying(LAMP, TORCH, effects = listOf(light))).apply(DndEvent.CombatEnded).fuelLeft()
         }
 
         // Then
@@ -174,12 +175,92 @@ class LightFuelTest {
     }
 
     @Test
-    fun `going on to another scene passes an hour while a lamp burns, and none while only a torch does`() {
+    fun `going on to another scene passes an hour while a lamp burns, and burns out the torch, used up as it goes out`() {
         // Given
-        val expected = listOf(listOf<DndEvent>(DndEvent.TimePassed(1)), emptyList())
+        val expected = listOf(listOf(DndEvent.TimePassed(1)), listOf(DndEvent.TimePassed(1), DndEvent.ItemUsed(PLAYER, TORCH)))
 
         // When
         val actual = listOf(aLampBurning(), burning()).map { TORCH_RULES.sceneEntered(aPartyWith(it, LAMP, TORCH)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a torch or a candle burnt out leaves no light and one fewer in the pack, the lamp beside it kept`() {
+        // Given: the light burning, and what is carried after the scene changes
+        val rows = listOf(burning() to listOf(LAMP, TORCH), burning(glow = CANDLELIGHT) to listOf(LAMP, CANDLE))
+        val expected = rows.map { listOf(LAMP) to emptyList<Int?>() }
+
+        // When
+        val actual = rows.map { (light, carried) ->
+            val run = aPartyWith(light, *carried.toTypedArray())
+            val after = TORCH_RULES.sceneEntered(run).fold(run, DndState::apply)
+            after.actors.getValue(PLAYER).inventory.items.filter { it in setOf(LAMP, TORCH, CANDLE) } to after.fuelLeft()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rest burns out the torch held burning, using it up, where a lamp with oil enough burns on`() {
+        // Given
+        val rows = listOf(burning() to TORCH, aLampBurning() to LAMP)
+        val expected = listOf(emptyList<ContentId>() to emptyList(), listOf(LAMP) to listOf<Int?>(OIL_HOURS - Rest.Short.hours))
+
+        // When
+        val actual = rows.map { (light, item) ->
+            val run = aPartyWith(light, item)
+            val after = restFinished(Rest.Short, run.restStart(), run, TORCH_RULEBOOK).mapNotNull { (it as? Occurrence.Own)?.event }
+                .fold(run, DndState::apply)
+            after.actors.getValue(PLAYER).inventory.items.filter { it == item } to after.fuelLeft()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with two torches, the second is lit with a bonus action once the first burns out`() {
+        // Given
+        val run = aPartyWith(burning(), TORCH, TORCH)
+        val expected = listOf(
+            Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.BonusAction)),
+            Occurrence.Own(DndEvent.EffectAdded(PLAYER, burning())),
+        )
+
+        // When
+        val burntOut = TORCH_RULES.sceneEntered(run).fold(run, DndState::apply)
+        val fight = theDarkWith(burntOut.actors.getValue(PLAYER))
+        val actual = fight.played(DndFrame.TakeAction(PLAYER, TurnChoice.LightUp(TORCH, "Torch", TORCHLIGHT)), rules = TORCH_RULES).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with the only torch burnt out no light is offered to be lit`() {
+        // Given
+        val run = aPartyWith(burning(), TORCH)
+        val expected = emptyList<String>()
+
+        // When
+        val burntOut = TORCH_RULES.sceneEntered(run).fold(run, DndState::apply)
+        val fight = theDarkWith(burntOut.actors.getValue(PLAYER))
+        val actual = requireNotNull(TORCH_RULES.nextDecision(fight)).options.map { it.id.value }.filter { it == "tactic:light" }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight underwater puts out the candle held burning and uses it up`() {
+        // Given
+        val expected = listOf(DndEvent.EffectEnded(PLAYER, burning().source, PLAYER), DndEvent.ItemUsed(PLAYER, CANDLE))
+
+        // When
+        val actual = lightingAsTheFightStarts(theRogueCarrying(CANDLE, effects = listOf(burning(glow = CANDLELIGHT))), aPassage('x', underwater = true))
 
         // Then
         assertEquals(expected, actual)

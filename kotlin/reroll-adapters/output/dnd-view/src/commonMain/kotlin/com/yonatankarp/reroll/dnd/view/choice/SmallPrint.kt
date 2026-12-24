@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.TurnChoice
+import com.yonatankarp.reroll.dnd.system.burningItself
 import com.yonatankarp.reroll.dnd.system.knownActions
 import com.yonatankarp.reroll.dnd.system.numbers
 import com.yonatankarp.reroll.dnd.system.saveDamageOf
@@ -51,8 +52,8 @@ internal class SmallPrint(
         is TurnChoice.Dodge -> choice.spending.only(DODGE)
         is TurnChoice.Hide -> choice.spending.only(HIDE)
         TurnChoice.Search -> SEARCH
-        is TurnChoice.LightUp -> rulebook.item(choice.item)?.fuel?.let { fuelled(it.hours) } ?: LIGHT_UP
-        TurnChoice.Douse -> DOUSE
+        is TurnChoice.LightUp -> rulebook.item(choice.item)?.let { it.fuel?.let { fuel -> fuelled(fuel.hours) } ?: it.burnsFor?.let(::burnsItself) }
+        TurnChoice.Douse -> actor.burningItself(rulebook)?.let { rulebook.item(it)?.name }?.let { "$DOUSE Your $it is used up." } ?: DOUSE
         is TurnChoice.Study -> STUDY
         is TurnChoice.HelpAttack -> HELP_ATTACK
         is TurnChoice.Stabilise -> STABILISE
@@ -220,7 +221,13 @@ internal class SmallPrint(
 
     // What lighting a light that burns fuel does: a flask fills it for its [hours].
     private fun fuelled(hours: Int) =
-        "You fill it from a flask of its fuel. It burns in your hand, shedding its light round you, for $hours hours or until you put it out."
+        "You fill it from a flask of its fuel. It burns in your hand, shedding its light round you, for ${hours(hours)} or until you put it out."
+
+    // What lighting a light that burns itself, as a torch, does: it burns its [hours] and is used up.
+    private fun burnsItself(hours: Int) =
+        "It burns in your hand, shedding its light round you, for ${hours(hours)} or until you put it out, and then it's used up."
+
+    private fun hours(hours: Int) = if (hours == 1) "1 hour" else "$hours hours"
 
     private fun paragraphs(vararg parts: String?): String = parts.filterNotNull().joinToString("\n\n")
 
@@ -234,7 +241,6 @@ internal class SmallPrint(
         const val HIDE =
             "A Stealth check against DC 15. On a success you're Invisible until you attack, cast a spell or a foe finds you."
         const val SEARCH = "A Perception check. Each hidden foe whose Stealth total it matches is found."
-        const val LIGHT_UP = "It burns in your hand, shedding its light round you, until you put it out or the fight ends."
         const val DOUSE = "The light you hold goes out."
         const val STUDY =
             "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."

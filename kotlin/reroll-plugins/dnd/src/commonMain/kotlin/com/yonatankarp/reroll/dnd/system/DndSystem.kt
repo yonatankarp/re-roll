@@ -214,10 +214,11 @@ class DndSystem(private val rulebook: Rulebook) :
 
     override fun rests(state: DndState): List<RestOption<DndEffect>> = state.restsBetweenChoices()
 
-    // Going on to another scene takes about an hour, which runs down what lingers for hours and the fuel lights burn.
+    // Going on to another scene takes about an hour, which runs down what lingers for hours and the lights burning, a
+    // torch that burns out used up as it does.
     override fun sceneEntered(state: DndState): List<DndEvent> =
         if (state.actors.values.any { actor -> actor.effects.any { it.runsDownByTheHour } }) {
-            listOf(DndEvent.TimePassed(1))
+            listOf(DndEvent.TimePassed(1)) + state.burnedOut(1, rulebook)
         } else {
             emptyList()
         }

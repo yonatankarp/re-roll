@@ -213,12 +213,13 @@ class CarriedLightTest {
     }
 
     @Test
-    fun `putting the torch out spends the action and ends its light`() {
+    fun `putting the torch out spends the action, ends its light and uses the torch up`() {
         // Given
         val fight = theDarkWith(theRogueCarrying(TORCH, effects = listOf(burning())))
         val expected = listOf(
             Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Action)),
             Occurrence.Own(DndEvent.EffectEnded(PLAYER, burning().source, PLAYER)),
+            Occurrence.Own(DndEvent.ItemUsed(PLAYER, TORCH)),
         )
 
         // When

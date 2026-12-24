@@ -88,13 +88,14 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
     }
 
     /**
-     * Refuses [actor] holding a light burning in hand that no item it carries sheds, or burning more hours of fuel than
-     * a flask of that item's fuel lasts it: a light is lit only from one it carries, and filled from one flask.
+     * Refuses [actor] holding a light burning in hand that no item it carries sheds, or with no burn time left, or more
+     * than that item burns once lit (a flask of its fuel's hours, or its own): a light is lit only from one it carries,
+     * and burns down from there.
      */
     private fun carriesItsLight(actor: Actor) {
         val held = actor.effects.filter { it.source == CARRIED_LIGHT }.mapNotNull { (it.what as? ActiveEffect.What.Changes)?.modifier as? Modifier.Lit }
         val lights = actor.inventory.items.mapNotNull { rulebook.item(it) }.filter { it.sheds != null }
-        require(held.all { lit -> lights.any { it.sheds == lit.glow && (lit.fuelLeft ?: 0) <= (it.fuel?.hours ?: 0) } }) {
+        require(held.all { lit -> lights.any { it.sheds == lit.glow && (lit.fuelLeft ?: Int.MAX_VALUE) <= (it.burnHours ?: 0) } }) {
             "${actor.id.value} holds a light it doesn't carry"
         }
     }
