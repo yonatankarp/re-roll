@@ -19,6 +19,7 @@ classDiagram
         +immuneToExhaustion: Boolean
         +initiative: Int
         +leavingOut(places: Set#lt;Int#gt;) Monster
+        +legendaryResistance: Monster.LegendaryResistance?
         +lightSensitivity: LightSensitivity?
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
@@ -65,6 +66,10 @@ classDiagram
         +most: Int
         +pool: Pool
     }
+    class `Monster.LegendaryResistance` {
+        <<data>>
+        +perDay: Int
+    }
     class `Monster.Movement` {
         <<enum>>
         Fly
@@ -109,6 +114,7 @@ classDiagram
     `Monster.SaveAction` --> `Monster.Save` : save
     `Monster` *-- `Monster.Action.Uses.Recharge` : recharges
     `Monster` *-- `Monster.Action` : actions
+    `Monster` *-- `Monster.LegendaryResistance` : legendaryResistance
     `Monster` *-- `Monster.Movement` : speeds
     `Monster` *-- `Monster.Printed` : printed
     `Monster` *-- `Monster.SaveAction` : saveActions

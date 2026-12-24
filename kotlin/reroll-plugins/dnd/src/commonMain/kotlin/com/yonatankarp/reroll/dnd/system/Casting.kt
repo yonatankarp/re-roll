@@ -302,7 +302,7 @@ internal fun DndState.cast(
                     target to actors.getValue(target).rollSave(resolves.ability, dc, this, rulebook, dice, coverAgainst(casting, actors.getValue(target)))
                 }
                 spellCast(
-                    paid + thrown.mapNotNull { (_, it) -> it.rolled }.map { Occurrence.Own(it) },
+                    paid + thrown.flatMap { (_, it) -> it.events }.map { Occurrence.Own(it) },
                     asked = thrown.filterNot { (_, it) -> it.saved }.map { (target, _) -> commandToChoose(casting.id, spell, target, failed) },
                 )
             }
@@ -630,8 +630,9 @@ private fun DndState.afflicted(
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
     if (target.sparedBy(afflicts, rulebook)) return emptyList()
-    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target))
-    val saved = listOfNotNull(thrown.rolled).map { Occurrence.Own(it) }
+    val stakes = if (target.givenOf(afflicts, rulebook).isEmpty()) Stakes.Harmless else Stakes.Lasting
+    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target), stakes = stakes)
+    val saved = thrown.events.map { Occurrence.Own(it) }
     if (thrown.saved) return saved
     val escape = afflicts.breaksFree?.let { ActiveEffect.Escape(it, dc) }
     val repeated = ActiveEffect.RepeatedSave(ability, dc, afflicts.worse).takeIf { escape == null }

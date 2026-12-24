@@ -129,10 +129,11 @@ internal fun Actor.grapplingAndShoving(state: DndState, rulebook: Rulebook): Lis
  */
 internal fun DndState.grappled(grappler: ActorId, held: ActorId, dc: Dc, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val target = actors.getValue(held)
-    val save = target.rollSave(target.betterSave(rulebook), dc, this, rulebook, dice)
+    val immune = target.immuneTo(Condition.Grappled, rulebook)
+    val save = target.rollSave(target.betterSave(rulebook), dc, this, rulebook, dice, stakes = if (immune) Stakes.Harmless else Stakes.Lasting)
     val effect = ActiveEffect(GRAPPLE_SOURCE, grappler, ActiveEffect.What.Has(Condition.Grappled), ActiveEffect.Lasts.UntilEnded)
-    val forced = listOfNotNull(save.rolled) + extendedBy(grappler, held)
-    val holds = !save.saved && !target.immuneTo(Condition.Grappled, rulebook)
+    val forced = save.events + extendedBy(grappler, held)
+    val holds = !save.saved && !immune
     return (forced + if (holds) listOf(DndEvent.EffectAdded(held, effect)) else emptyList()).map { Occurrence.Own(it) }
 }
 
@@ -150,9 +151,6 @@ internal fun DndState.shoved(
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
     val target = actors.getValue(shoved)
-    val save = target.rollSave(target.betterSave(rulebook), dc, this, rulebook, dice)
-    val forced = listOfNotNull(save.rolled) + extendedBy(shover, shoved)
-    if (save.saved) return forced.map { Occurrence.Own(it) }
     val result = when (how) {
         TurnChoice.Shove.How.Prone -> listOf(
             DndEvent.EffectAdded(
@@ -164,6 +162,9 @@ internal fun DndState.shoved(
             listOfNotNull(pushedTo(from, target, SHOVE)?.let { DndEvent.Moved(shoved, it, 0) })
         }
     }
+    val save = target.rollSave(target.betterSave(rulebook), dc, this, rulebook, dice, stakes = if (result.isEmpty()) Stakes.Harmless else Stakes.Lasting)
+    val forced = save.events + extendedBy(shover, shoved)
+    if (save.saved) return forced.map { Occurrence.Own(it) }
     return (forced + result).map { Occurrence.Own(it) }
 }
 
