@@ -196,13 +196,6 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     ActiveEffect.Source.of("breath"), ActorId.PLAYER, ActiveEffect.What.HoldingBreath, ActiveEffect.Lasts.UntilEnded,
     ActiveEffect.RunsOut(ActorId.PLAYER, 31),
 ) + ActiveEffect(ActiveEffect.Source.of("suffocation"), ActorId.PLAYER, ActiveEffect.What.Suffocated, ActiveEffect.Lasts.UntilEnded) + ActiveEffect(
-    ActiveEffect.Source.of("spell:srd52:spell/light"), ActorId.PLAYER,
-    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(20, 10), null, Spell.Level.of(0))), ActiveEffect.Lasts.UntilEnded,
-) + ActiveEffect(
-    ActiveEffect.Source.of("spell:srd52:spell/darkness"), ActorId.PLAYER,
-    ActiveEffect.What.Changes(Modifier.Lit(Glow.Darkness(15), Square(4, 2), Spell.Level.of(3))), ActiveEffect.Lasts.WhileConcentrating,
-    ActiveEffect.RunsOut(ActorId.PLAYER, 101),
-) + ActiveEffect(
     ActiveEffect.Source.of("light"), ActorId.PLAYER,
     ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(5, 5), null, null, fuelLeft = 1)), ActiveEffect.Lasts.UntilEnded,
 ) + ActiveEffect(
@@ -283,6 +276,27 @@ val THE_THIEF = Actor(
 val THE_GOBLIN_WARRIOR = Actor(
     THE_GOBLIN, Actor.Side.Enemy, 7, 0, Actor.DeathSaves.None, emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
     emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), null, false, Monster.Id(GOBLIN_WARRIOR),
+)
+
+/**
+ * The goblin warrior holding the light of a Light spell it cast and the darkness of a Darkness spell it cast: a
+ * monster's spells are its stat block's, which no character's knowing holds to.
+ */
+val THE_GOBLIN_HOLDING_SPELLS_LIGHT = Actor(
+    THE_GOBLIN, Actor.Side.Enemy, 7, 0, Actor.DeathSaves.None,
+    listOf(
+        ActiveEffect(
+            ActiveEffect.Source.of("spell:srd52:spell/light"), THE_GOBLIN,
+            ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(20, 10), null, Spell.Level.of(0))), ActiveEffect.Lasts.UntilEnded,
+        ),
+        ActiveEffect(
+            ActiveEffect.Source.of("spell:srd52:spell/darkness"), THE_GOBLIN,
+            ActiveEffect.What.Changes(Modifier.Lit(Glow.Darkness(15), Square(4, 2), Spell.Level.of(3))), ActiveEffect.Lasts.WhileConcentrating,
+            ActiveEffect.RunsOut(THE_GOBLIN, 101),
+        ),
+    ),
+    Actor.Exhaustion.of(0), Actor.Budget.Whole, emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), null, false,
+    Monster.Id(GOBLIN_WARRIOR),
 )
 
 val THE_REARGUARD = Encounter.Id("rearguard")
@@ -380,7 +394,7 @@ private fun aStateOfEveryKind(
 
 /** A state holding something of every kind it keeps. */
 val EVERY_STATE = aStateOfEveryKind(
-    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR, THE_FALLEN, THE_WIZARD), listOf(EXTREME_COLD),
+    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_HOLDING_SPELLS_LIGHT, THE_FALLEN, THE_WIZARD), listOf(EXTREME_COLD),
     theFight(THE_PLAN, THE_FIGHT_AMONG_OBJECTS.objects, died = mapOf(THE_FALLEN.id to 1, THE_WIZARD.id to 1)),
     listOf(PendingCondition(THE_ROGUE, Condition.Poisoned)),
 )
