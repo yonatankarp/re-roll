@@ -13068,6 +13068,10 @@ in (no rebase).
   feature aimed later, an area spell, Help, and a dead party member, each not counted. A first try at the revival
   counted the dead only for a spell or a scroll; counting them for any choice changed nothing (nothing else is offered
   at the dead), so that flag went.
+- **Integration tests** (`PartyObjectivesTest`, round 3 validation): a wizard companion with no cantrip and its slots
+  spent reads its Spell Scroll of Magic Missile at a goblin out of its reach rather than attack the crate; a ranger
+  companion offered to move its mark from a dropped goblin to one out of its reach goes after it, not the crate.
+  Mutation: a scroll's aim not counted and a moved mark not counted, each killed by its test alone; control clean.
 
 ## Tools
 

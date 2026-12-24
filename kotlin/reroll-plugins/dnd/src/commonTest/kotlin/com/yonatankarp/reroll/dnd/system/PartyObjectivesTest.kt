@@ -3,8 +3,13 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.LIFE_DOMAIN
 import com.yonatankarp.reroll.dnd.character.Subclass
+import com.yonatankarp.reroll.dnd.character.SAGE
+import com.yonatankarp.reroll.dnd.character.buildOf
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.clericPregen
+import com.yonatankarp.reroll.dnd.character.wizardFirstLevelKnowing
+import com.yonatankarp.reroll.dnd.character.wizardIncrease
+import com.yonatankarp.reroll.dnd.character.wizardScores
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -14,6 +19,7 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
+import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
 import com.yonatankarp.reroll.dnd.spellcasting.SACRED_FLAME
 import com.yonatankarp.reroll.dnd.spellcasting.SHOCKING_GRASP
 import com.yonatankarp.reroll.dnd.spellcasting.THUNDERWAVE
@@ -86,6 +92,38 @@ private fun besideTheLongBurstingCrate(vararg others: Pair<Actor, Square>): DndS
 /** This object, bursting as [burst] does. */
 private fun MapObject.copyBursting(burst: MapObject.Burst) =
     MapObject(id, at, ac, maxHp, immune, resists, vulnerable, threshold, fills, burst)
+
+/**
+ * A wizard companion on 5,5 beside the crate knowing no cantrip and only Mage Armor, its slots spent, holding the Spell
+ * Scroll of Magic Missile and no weapon, the goblin on 15,5, in the scroll's range and out of reach.
+ */
+private fun aWizardWithTheScrollBesideTheCrate() = anArenaWith(
+    listOf(Combat.Thing(aCrate(Square(5, 4)), 10)),
+    aCompanion(
+        pregen = SRD_WIZARD,
+        build = buildOf(wizardScores, SAGE, wizardIncrease, listOf(wizardFirstLevelKnowing(listOf(MAGE_ARMOR), cantrips = emptyList()))).built(),
+        carrying = listOf(A_SCROLL),
+        spent = slotsSpent(1 to 2),
+    ) to Square(5, 5),
+    aGoblin(THE_GOBLIN) to Square(15, 5), thePlayer(SRD_FIGHTER) to Square(20, 20), plan = OVER_THE_CRATE,
+)
+
+/**
+ * A ranger companion with Favored Enemy and only its rapier on 5,5 beside the crate, both free marks and its slots spent,
+ * keeping up the mark it left on the goblin warrior dropped on 25,25, the goblin on 15,5, in the mark's range and out of
+ * reach.
+ */
+private fun aRangerWhoseMarkedGoblinDroppedBesideTheCrate() = anArenaWith(
+    listOf(Combat.Thing(aCrate(Square(5, 4)), 10)),
+    aCompanion(
+        pregen = SRD_FAVORED_RANGER,
+        hp = 12,
+        carrying = items("rapier"),
+        spent = Actor.Spent(mapOf(Actor.Resource.of("favored-enemy") to 2, Actor.Resource.SpellSlot(1) to 2)),
+    ).copy(concentratingOn = MARKING_FREELY) to Square(5, 5),
+    aGoblin(GOBLIN_2, effects = listOf(MARKED_FREELY.copy(caster = ALLY)), hp = 0) to Square(25, 25),
+    aGoblin(THE_GOBLIN) to Square(15, 5), thePlayer(SRD_FIGHTER) to Square(20, 20), plan = OVER_THE_CRATE,
+)
 
 /** The answer that attacks [thing] with the longsword. */
 private fun smashingWithTheLongsword(thing: MapObject.Id): Option.Id = TurnChoice.Smash(WITH_THE_LONGSWORD, thing).option.id
@@ -390,6 +428,32 @@ class PartyObjectivesTest {
 
         // When
         val actual = fight.objectiveSmash(fight.actors.getValue(ALLY), offered)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wizard companion with a scroll whose darts reach the goblin out of its reach reads it at the goblin rather than attack the crate`() {
+        // Given
+        val fight = aWizardWithTheScrollBesideTheCrate()
+        val expected = Option.Id("item:$A_SCROLL|goblin")
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a ranger companion offered to move its mark from a dropped goblin to one out of its reach goes after the goblin, not the crate`() {
+        // Given
+        val fight = aRangerWhoseMarkedGoblinDroppedBesideTheCrate()
+        val expected = MOVE_ANSWER
+
+        // When
+        val actual = fight.favoredRangersAnswer()
 
         // Then
         assertEquals(expected, actual)
