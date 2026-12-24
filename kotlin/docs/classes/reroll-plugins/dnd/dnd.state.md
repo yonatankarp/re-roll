@@ -613,6 +613,10 @@ classDiagram
         +ability: Ability
         +dc: Dc
     }
+    class `DndEvent.SearchedBlind` {
+        <<data>>
+        +searcher: ActorId
+    }
     class `DndEvent.SpellsPrepared` {
         +actor: ActorId
         +spells: List#lt;Spell.Id#gt;
@@ -962,6 +966,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.RestFinished`
     `DndEvent` <|.. `DndEvent.Retreated`
     `DndEvent` <|.. `DndEvent.RollReported`
+    `DndEvent` <|.. `DndEvent.SearchedBlind`
     `DndEvent` <|.. `DndEvent.SquaresSeen`
     `DndEvent` <|.. `DndEvent.SurpriseSet`
     `DndEvent` <|.. `DndEvent.TimePassed`

@@ -14112,6 +14112,44 @@ Rest; never from outside the book.
   after a Long Rest) by the run never ending, its test JVM out of heap. Two first tries did not compile and were
   rewritten so they do (the chosen list ignored; a Long Rest that never asks), both then killed.
 
+## #363 empty Search told: `searchedBlind`
+
+Owner approval on #363 (2026-12-24): a `searchedBlind` event and the OwnLines line "You search, but can see nothing.",
+with no cue; for a searcher other than the player, "<name> searches, but can see nothing.", also with no cue.
+
+- **Before.** A party member's Search that saw none of the foes that hid (every one on a square it doesn't see, behind
+  Total Cover, or the searcher Blinded with no Blindsight that reaches) spent the Action and used up Help, but told the
+  player nothing (`shortcut:` in `Searching.kt`, now removed).
+- **Rule.** `searched` logs `DndEvent.SearchedBlind(searcher)` on that path, before the Help it uses up. It is logged
+  only when sight is the reason: some foe hid, and the searcher saw none of them. A Search with no foe hidden at all
+  logs nothing (`maySearch` doesn't offer one). A monster's Search is never blind: under the hearing shortcut it counts
+  every hidden hero, so it always rolls, and it logs nothing. The fold changes nothing for it, like `attackLost`.
+- **Save (additions only).** `{"kind":"dnd5.5e:searchedBlind","searcher":<id>}`; the reader refuses a missing searcher
+  as malformed at `….searcher`. `every-dnd-kind.json` gains the one entry after `retreated`
+  (`EVERY_EVENT_ADDED_SINCE`); the first-saved golden is byte-identical.
+- **View.** `OwnLines`: "You search, but can see nothing." for the player, "<name> searches, but can see nothing." for a
+  companion, named as the other lines name whoever acted (only party searchers log it). `Lines` names the searcher as the one the line is about; `Cues` and `Rolls` give it nothing.
+- **Tests.** Changed to the rule: `SearchInTheDimTest` (in Darkness the fighter can't see; Blinded in Bright Light) and
+  `SearchBehindCoverTest` (behind a wall in Bright, Dim and, for the dragonborn's Darkvision, Darkness) now expect the
+  event. Unchanged and still exact, so they hold that nothing else logs it: a Search that rolls and fails or finds, a
+  Search with one foe seen and one in Darkness, every monster Search. New: `SearchedBlindSavedTest` (round trip, no
+  searcher refused), `SearchLinesTest` (the line, no cue, for the player and for a companion); a companion's
+  blind Search behind a wall in `SearchBehindCoverTest`, and a companion's round trip in `SearchedBlindSavedTest`.
+- **Mutation pass** (`<scratchpad>/impl363sb/mut.py`): never told (killed by `SearchInTheDimTest`,
+  `SearchBehindCoverTest`), told on every Search (those and `SearchTakenTest`), Help kept on the blind path (both
+  Search tests), written as `actor` (`EveryKindSavedTest`, `DndSavedAsJsonTest`, `SearchedBlindSavedTest`), a missing
+  searcher read as the player (`SearchedBlindSavedTest`), the line naming the searcher (`SearchLinesTest`); control
+  clean. 6 of 6 killed. The validator then found two survivors, the searcher always written as the player in
+  `Searching.kt` and in the save; with the companion cases (`<scratchpad>/fix363sb/mut.py`) both are killed
+  (`SearchBehindCoverTest`, `SearchedBlindSavedTest`), as is a line that ignores the searcher (`SearchLinesTest`);
+  control clean.
+- **Seeds and recordings.** The event draws no dice and changes no state, and no recorded run (headless RecordedMoments,
+  SmartPlayParity, DndBlackBoxParts) searches blind: no move.
+- **Screens** (a scratch harness, not committed): the line in the fight on the road, desktop and phone (and the phone's
+  journal), in `coord/shots/363-searched-blind/`; a companion's line, in `coord/shots/363/`.
+- **Checks:** full check (`check --rerun-tasks --continue`, fresh result files only): exit 0, 13186 tests, 0 failed,
+  5 skipped; `RecordedMomentsTest`, `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged.
+
 ## #392 A reloaded Opportunity Attack keeps its Reaction
 
 Found while integrating #357 slice B: a saved `attackRoll` step of an Opportunity Attack rolled even when its attacker
