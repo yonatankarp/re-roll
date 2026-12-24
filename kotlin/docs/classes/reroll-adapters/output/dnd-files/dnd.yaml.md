@@ -573,6 +573,9 @@ classDiagram
     class `Resolved.Save` {
         +effect: Feature.Activation.Effect.SaveDamage
     }
+    class `Resolved.Strike` {
+        <<data object>>
+    }
     class `RoughZone` {
         +radius: Int
     }
@@ -727,6 +730,9 @@ classDiagram
     class `UsedFeature` {
         <<sealed interface>>
     }
+    class `UsedFeature.ActionStrike` {
+        <<data object>>
+    }
     class `UsedFeature.Lucky` {
         <<data>>
         +spends: Pool
@@ -857,6 +863,7 @@ classDiagram
     `PregenEntry.Answer` <|.. `PregenEntry.Answer.WeaponMastery`
     `Resolved` <|.. `Resolved.Effects`
     `Resolved` <|.. `Resolved.Save`
+    `Resolved` <|.. `Resolved.Strike`
     `RulesRead` <|.. `RulesRead.Read`
     `RulesRead` <|.. `RulesRead.Refused`
     `RulesRead` <|.. `RulesRead.Unchosen`
@@ -873,6 +880,7 @@ classDiagram
     `Step` <|.. `Step.AddTargets`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
+    `UsedFeature` <|.. `UsedFeature.ActionStrike`
     `UsedFeature` <|.. `UsedFeature.Lucky`
     `UsedFeature` <|.. `UsedFeature.OnTurn`
     `UsedFeature` <|.. `UsedFeature.RollsAgain`

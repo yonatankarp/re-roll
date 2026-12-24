@@ -80,11 +80,13 @@ private val ActiveEffect.Lingers.stored: Stored.Record
     get() = when (this) {
         is ActiveEffect.Lingers.Hours -> tagged("hours", "hours" to hours.stored)
         ActiveEffect.Lingers.UntilCured -> tagged("untilCured")
+        is ActiveEffect.Lingers.Lasting -> tagged("lasting", "hours" to hours.stored)
     }
 
 private val LINGERS: Map<String, (Fields) -> ActiveEffect.Lingers> = mapOf(
     "hours" to { fields -> ActiveEffect.Lingers.Hours(fields.whole("hours")) },
     "untilCured" to { _ -> ActiveEffect.Lingers.UntilCured },
+    "lasting" to { fields -> ActiveEffect.Lingers.Lasting(fields.whole("hours")) },
 )
 
 private val ActiveEffect.What.stored: Stored.Record

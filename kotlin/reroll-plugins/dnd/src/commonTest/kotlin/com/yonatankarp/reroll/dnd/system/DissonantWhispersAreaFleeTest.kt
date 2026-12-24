@@ -38,7 +38,7 @@ class DissonantWhispersAreaFleeTest {
         // Given
         val wizard = thePlayer(SRD_WIZARD).copy(build = wizardPregen(1, levelled = listOf(A_FLEEING_WAVE)).built())
         val fight = anArena(wizard to Square(5, 5), aGoblin(hp = 20) to Square(5, 4))
-        val expected = listOf(Occurrence.Own(DndEvent.Moved(GOBLIN, Square(11, 0), 0)))
+        val expected = listOf(Occurrence.Own(DndEvent.Moved(GOBLIN, Square(11, 0), 0, path = through("5,4 6,3 7,2 8,1 9,0 10,0 11,0"))))
 
         // When
         val actual = fight.played(DndFrame.CastInArea(ActorId.PLAYER, A_FLEEING_WAVE.id, null, Square(5, 4)), 3, 5, 2, 1).events
@@ -59,8 +59,8 @@ class DissonantWhispersAreaFleeTest {
             terrain = openGround(1, 8),
         )
         val expected = listOf(
-            Occurrence.Own(DndEvent.Moved(GOBLIN, Square(0, 0), 0)),
-            Occurrence.Own(DndEvent.Moved(SECOND_GOBLIN, Square(0, 1), 0)),
+            Occurrence.Own(DndEvent.Moved(GOBLIN, Square(0, 0), 0, path = through("0,5 0,4 0,3 0,2 0,1 0,0"))),
+            Occurrence.Own(DndEvent.Moved(SECOND_GOBLIN, Square(0, 1), 0, path = through("0,4 0,3 0,2 0,1"))),
         )
 
         // When

@@ -6,6 +6,32 @@ import kotlin.test.assertEquals
 // A book's tables rolled on, read from its saved page: a die in the first column, every result covered once.
 class RollTablesTest {
     @Test
+    fun `a die heading is read in any case`() {
+        // Given
+        val slugs = listOf("upper-dice")
+        val expected = TablesPage.expected("ember-tables", "tables", slugs)
+
+        // When
+        val actual = TablesPage.actual("ember-tables", "tables", slugs)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a page with no title is its own book in a table's source`() {
+        // Given
+        val slugs = listOf("loose-sparks")
+        val expected = TablesPage.expected("ember-untitled", "tables", slugs)
+
+        // When
+        val actual = TablesPage.actual("ember-untitled", "tables", slugs)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a table before any heading is named Table, its source the book's title alone`() {
         // Given
         val slugs = listOf("table")

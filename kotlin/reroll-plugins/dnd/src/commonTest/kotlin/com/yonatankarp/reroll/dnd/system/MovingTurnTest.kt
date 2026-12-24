@@ -111,7 +111,7 @@ class MovingTurnTest {
     fun `a move out of every foe's reach finishes there for what the way costs, then asks whether the fight is over`() {
         // Given
         val expected = emptyList<Occurrence<DndEvent>>() to
-            listOf(Next.Run(DndFrame.FinishMove(PLAYER, Square(5, 5), 15)), Next.Run(DndFrame.CheckCombatEnd))
+            listOf(Next.Run(DndFrame.FinishMove(PLAYER, Square(5, 5), 15, path = through("2,4 3,3 4,4 5,5"))), Next.Run(DndFrame.CheckCombatEnd))
 
         // When
         val actual = THE_RULES.runFrame(DndFrame.Move(PLAYER, Square(5, 5)), aRoadsideFight(), noDice())

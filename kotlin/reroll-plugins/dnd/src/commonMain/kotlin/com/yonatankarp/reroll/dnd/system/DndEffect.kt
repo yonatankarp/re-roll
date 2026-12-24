@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.dice.Dice
@@ -86,6 +87,14 @@ sealed interface DndEffect : SystemEffect {
     /** The player's character drinks the [potion] it carries. */
     data class Drink(val potion: ContentId) : DndEffect {
         override val references: List<ContentId> get() = listOf(potion)
+    }
+
+    /**
+     * A member of the party, the [caster], casts its [spell] between a scene's choices, as from the player's sheet, as a
+     * ritual where [ritual] says, on whom it helps.
+     */
+    data class CastBetween(val caster: ActorId, val spell: Spell.Id, val ritual: Boolean) : DndEffect {
+        override val references: List<ContentId> get() = listOf(spell.content)
     }
 
     /** The player's character makes [change] to its gear, as from its sheet between a scene's choices. */

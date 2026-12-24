@@ -206,6 +206,35 @@
     }
   },
   {
+    "slug": "upper-dice",
+    "notes": [],
+    "entry": {
+      "id": "ember-tables:table/upper-dice",
+      "name": "Upper Dice",
+      "die": "d100",
+      "columns": [
+        "Fall"
+      ],
+      "rows": [
+        {
+          "min": 1,
+          "max": 99,
+          "cells": [
+            "Ash"
+          ]
+        },
+        {
+          "min": 100,
+          "max": 100,
+          "cells": [
+            "Flame"
+          ]
+        }
+      ],
+      "source": "The Ember Almanac: Upper Dice"
+    }
+  },
+  {
     "slug": "broken-tables",
     "notes": [],
     "entry": {

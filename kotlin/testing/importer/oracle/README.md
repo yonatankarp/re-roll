@@ -30,7 +30,7 @@ node origins.ts $F/pages/ember-origins.html $F/origins
 node classes.ts $F/classes $F/pages/ember-classes.html $F/pages/ember-handbook.html $F/pages/ember-options.html $F/pages/ember-guards.html
 node equipment.ts $F/equipment $F/pages/ember-armoury.html:equipment $F/pages/ember-workshop.html:equipment $F/pages/ember-hoard.html:magic-items
 node companions.ts $F/companions $F/pages/ember-kennel.html
-node tables.ts $F/tables $F/pages/ember-tables.html $F/pages/ember-dangers.html
+node tables.ts $F/tables $F/pages/ember-tables.html $F/pages/ember-dangers.html $F/pages/ember-untitled.html
 node printings.ts $F/monsters
 node split.ts $F/spells
 node split-page.ts $F/pages/cinder-grimoire.spells.txt > $F/pages/cinder-grimoire.split.json

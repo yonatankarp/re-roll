@@ -3,7 +3,9 @@ name: Ember Room
 type: facility
 level: 5
 order: Craft
-text: A room of embers.
+text: |-
+  Level 5 Bastion Facility
+  A room of embers.
 ---
 id: ember-dangers:bastion/ember-hall
 name: Ember Hall
@@ -54,7 +56,10 @@ text: |-
 id: ember-dangers:bastion/ember-rain
 name: Ember Rain
 type: event
-text: It rains embers.
+text: |-
+  It rains embers.
+  Ember Puddles
+  The embers pool.
 ---
 id: ember-dangers:bastion/cinder-guest
 name: Cinder Guest

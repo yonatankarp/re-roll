@@ -4074,7 +4074,7 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
   the one whose turn it is after it, and a step is `Moved`. Nothing plays out of a fight. Nothing plays of a foe the
   party sees neither before nor after, but its attack on the party, as the old board had it.
 - **Left empty, each with a `shortcut:` comment**: legendary and lair actions and Legendary Resistance (not modelled,
-  Q2); a step's `route` (R4, `Moved.path`), so a token jumps; a blow's `dice`, which no event carries; and a foe arriving or leaving the fight (#348), for which no
+  Q2); a step's `route` (R4, `Moved.path`), so a token jumped, filled since R4; a blow's `dice`, which no event carries; and a foe arriving or leaving the fight (#348), for which no
   `Cue` kind exists, so the board shows it once the moment's cues have played.
 - **Differences from the old board, on purpose**: a tactic taken (such as dodging) and Help, Sap and Vex, which the
   old board floated as a status, play nothing, as U9d's recorder mapped only conditions to `Gained`. A creature that
@@ -4203,6 +4203,23 @@ member changes; `ui-compose` is untouched, as it already draws every field. `Dnd
   there is one, so saves before it read with none and the golden saves are unchanged (`SetAsideSavedTest`). `dnd-view`'s
   `Thrown` gives it as `Roll.setAside`, a d20 (`ThrownSetAsideTest`); `ui-compose` already drew it. Left as a
   `shortcut:`: a Death Saving Throw with Advantage keeps no other die (`DeathSaveRolled` would need the field too).
+- **R4, a step's route** (`DndEvent.Moved.path`): a move keeps the squares it went through, in order, from the one the
+  mover stood on to the one it ends on, and `DndView.cue` gives them as `Cue.Moved.route`, so the board walks a token
+  along them. A walk, the hero's or a monster's, a Rampage's and a flight on a failed save among them, takes them from
+  the way its square was found (`Terrain.Reach.path`, carried to the walk's end on `DndFrame.FinishMove.path`), a leap
+  over difficult ground going straight from where it sets off to where it lands. A forced move (a shove away, the Push
+  mastery, a spell's push) takes the squares it is pushed through, one at a time (`Terrain.pushed`, now the push's
+  squares). Moves that keep none: a move in place (movement spent where the mover stands) and a creature dragged along
+  by its grappler, whose token still jumps (`shortcut:` in `draggedAlong`). No teleport plays yet (the rules read
+  `teleport` as not played), so none records two ends.
+  - **Save shape**: `dnd5.5e:moved` and `dnd5.5e:finishMove` take `"path"`, a list of `{"x", "y"}` squares after
+    their other fields, written only where the move kept one, so the goldens stay byte for byte and an older save's
+    move reads with none. A path that does not end on the move's `to` is malformed at the move, and so is a
+    `finishMove` or a `moveTo` walk whose path does not end on its square.
+  - **Compared live**: `RecordedCuesTest` compares each step's route with the recordings; `AsideInAFight` sets aside
+    only a blow's `dice` now.
+  - **Tests**: `MovePathTest` (the plugin), `PushTest` and `GrappleTakenTest`'s shove with the squares pushed through,
+    `CuesTest` in `dnd-view`, `MovePathSavedTest` in `dnd-files`.
 
 ### U10d in detail: Rested and Level up! (#284)
 
@@ -4901,7 +4918,9 @@ to be given, in About. The owner approved it on 2026-12-18.
 
 - **The prompt.** `Page.prompt` is what the decision waited on asks (`Session.pending`'s `prompt`), except where
   something else on the page says it: none for the scene's own decision, whose prompt is the scene's text, and none
-  where a card or a stall stands in for it. The UI compares the prompt with `Session.scene` and reads no option id.
+  where a card or a stall stands in for it (since #312 lane65: a card of the decision's own, such as a find, not one
+  telling of the party after a rest or a level, and none for a level's choice whose intro says what it asks). The UI
+  compares the prompt with `Session.scene` and reads no option id.
   `PlayScreen.prompt` holds it back while the board plays the cues of the last answer, so "Round 1: …'s turn (8 HP)."
   never runs ahead of the board. `table`'s `Prompt` draws it in the page's accent ink (`titleSmall`), as plain text a
   screen reader reads, directly over the choices: above a level's picks, above the story's choices, and in

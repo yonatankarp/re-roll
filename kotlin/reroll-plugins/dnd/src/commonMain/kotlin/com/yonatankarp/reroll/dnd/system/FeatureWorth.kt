@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.A_USE
@@ -12,7 +13,7 @@ import com.yonatankarp.reroll.dnd.system.Judge.Companion.HARDER_HITTING
  * A feature's worth: what it does to the creature it reaches, less a little for the use it spends. Healing is worked
  * out from the one using it; healing shared among creatures chosen one by one is weighed as if each of those it
  * would heal most got all of it; one more action (offered only once the actor's own is spent) is worth a round of
- * what it deals.
+ * what it deals; an Unarmed Strike is weighed as the attack it is.
  */
 internal fun Judge.featureWorth(actor: Actor, use: TurnChoice.UseFeature): Double {
     val (_, activation) = actor.activationOf(use)
@@ -29,6 +30,7 @@ internal fun Judge.featureWorth(actor: Actor, use: TurnChoice.UseFeature): Doubl
         Feature.Activation.Effect.ExtraAction -> rate * threat(actor)
         Feature.Activation.Effect.SteadyAim -> steadyAimWorth(actor)
         is Feature.Activation.Effect.Lasting -> lastingWorth(actor, target, use, effect)
+        Feature.Activation.Effect.UnarmedStrike -> attackWorth(actor, KnownAction.Id.UnarmedStrike, target)
     }
     if (gained <= 0) return gained
     val used = if (activation.spends == null) 0.0 else A_USE
@@ -73,7 +75,7 @@ internal fun Judge.extendWorth(actor: Actor, extending: TurnChoice.Extend): Doub
     return when (val effect = activation.effect) {
         is Feature.Activation.Effect.Lasting -> changesWorth(actor, effect)
         is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, is Feature.Activation.Effect.SaveDamage,
-        Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim,
+        Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, Feature.Activation.Effect.UnarmedStrike,
         -> 0.0
     }
 }
