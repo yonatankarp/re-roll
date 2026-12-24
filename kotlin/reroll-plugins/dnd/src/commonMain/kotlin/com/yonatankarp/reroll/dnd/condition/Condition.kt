@@ -33,6 +33,9 @@ enum class Condition {
      */
     val hampersAttacks: Boolean get() = this in HAMPERING
 
+    /** It is given by a creature, which a creature with it fears or is charmed by: Frightened or Charmed. */
+    val sourced: Boolean get() = this == Frightened || this == Charmed
+
     companion object {
         /** Every condition, from the one that hampers a creature most to the one that hampers it least. */
         val worstFirst: List<Condition> = listOf(
