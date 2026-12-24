@@ -54,17 +54,31 @@ sealed interface DndFrame : SystemFrame {
     /**
      * [actor] ends its walk on [to], having spent [feet] of its movement, once any Opportunity Attacks it provoked are
      * made: not when they left it down, nor with no movement left to spend. Those it [dragged] and still holds come
-     * along to their squares without spending their own movement.
+     * along to their squares without spending their own movement. The walk goes through the squares of [path], from
+     * the one it set out from to [to], or none where they were not kept.
      */
-    class FinishMove(val actor: ActorId, val to: Square, val feet: Int, dragged: List<Walk.Dragged> = emptyList()) : DndFrame {
+    class FinishMove(
+        val actor: ActorId,
+        val to: Square,
+        val feet: Int,
+        dragged: List<Walk.Dragged> = emptyList(),
+        path: List<Square> = emptyList(),
+    ) : DndFrame {
         val dragged: List<Walk.Dragged> = dragged.toList()
+        val path: List<Square> = path.toList()
+
+        init {
+            require(this.path.isEmpty() || (this.path.size > 1 && this.path.last() == to)) {
+                "A walk's path runs from where it set out to $to, not ${this.path}"
+            }
+        }
 
         override fun equals(other: Any?): Boolean = other is FinishMove && other.actor == actor && other.to == to &&
-            other.feet == feet && other.dragged == dragged
+            other.feet == feet && other.dragged == dragged && other.path == path
 
-        override fun hashCode(): Int = listOf(actor, to, feet, dragged).hashCode()
+        override fun hashCode(): Int = listOf(actor, to, feet, dragged, path).hashCode()
 
-        override fun toString(): String = "FinishMove(actor=$actor, to=$to, feet=$feet, dragged=$dragged)"
+        override fun toString(): String = "FinishMove(actor=$actor, to=$to, feet=$feet, dragged=$dragged, path=$path)"
     }
 
     /** [actor] has run from the fight: the party gets away unless it is down; a monster leaves it alone. */

@@ -486,9 +486,9 @@ classDiagram
         +monsters: List#lt;Actor#gt;
     }
     class `DndEvent.Moved` {
-        <<data>>
         +actor: ActorId
         +feet: Int
+        +path: List#lt;Square#gt;
         +to: Square
     }
     class `DndEvent.ObjectDamaged` {

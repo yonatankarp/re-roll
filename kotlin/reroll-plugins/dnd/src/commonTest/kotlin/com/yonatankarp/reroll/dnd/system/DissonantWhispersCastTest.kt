@@ -15,7 +15,7 @@ class DissonantWhispersCastTest {
     @Test
     fun `it spends the action and a level 1 slot, then the goblin saves and takes the damage`() {
         // Given
-        val expected = SLEEP_PAID + theGoblinSavingAgainstWhispers(2, 1) + theGoblinTakingPsychic(12) + theGoblinFleeingTo(Square(5, 2))
+        val expected = SLEEP_PAID + theGoblinSavingAgainstWhispers(2, 1) + theGoblinTakingPsychic(12) + theGoblinFleeingTo(Square(5, 2), path = through("5,8 4,7 3,6 2,5 3,4 4,3 5,2"))
 
         // When
         val actual = fight.played(whispersAtTheGoblin(), 3, 4, 5, 2).events
@@ -79,7 +79,7 @@ class DissonantWhispersCastTest {
     fun `a level 2 slot adds 1d6`() {
         // Given
         val levelThree = theWhisperingWizardOn(Square(5, 10), aSturdyGoblin() to Square(5, 8), wizard = aWhisperingWizard(3))
-        val expected = listOf(theGoblinSavingAgainstWhispers(2, 1), theGoblinTakingPsychic(18)) + theGoblinFleeingTo(Square(5, 2))
+        val expected = listOf(theGoblinSavingAgainstWhispers(2, 1), theGoblinTakingPsychic(18)) + theGoblinFleeingTo(Square(5, 2), path = through("5,8 4,7 3,6 2,5 3,4 4,3 5,2"))
 
         // When
         val actual = levelThree.whispering(3, 4, 5, 6, 2, slot = 2)

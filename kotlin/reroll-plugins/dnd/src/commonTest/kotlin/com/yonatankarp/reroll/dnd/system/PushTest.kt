@@ -18,8 +18,9 @@ import kotlin.test.assertEquals
 private val PLAYER = ActorId.PLAYER
 private val NOTHING = emptyList<Occurrence<DndEvent>>() to emptyList<Next<DndFrame, DndResume>>()
 
-private fun pushedTo(square: Square) =
-    listOf(Occurrence.Own(DndEvent.Moved(GOBLIN, square, 0))) to emptyList<Next<DndFrame, DndResume>>()
+/** The goblin pushed through [squares], from its own to the last. */
+private fun pushedAlong(vararg squares: Square) =
+    listOf(Occurrence.Own(DndEvent.Moved(GOBLIN, squares.last(), 0, squares.toList()))) to emptyList<Next<DndFrame, DndResume>>()
 
 private fun aWarhammerHit(
     fighterAt: Square,
@@ -34,7 +35,7 @@ class PushTest {
     @Test
     fun `the warhammer pushes the goblin 10 feet away`() {
         // Given
-        val expected = pushedTo(Square(5, 2))
+        val expected = pushedAlong(Square(5, 4), Square(5, 3), Square(5, 2))
 
         // When
         val actual = aWarhammerHit(Square(5, 5), Square(5, 4))
@@ -46,7 +47,7 @@ class PushTest {
     @Test
     fun `a goblin beside the fighter diagonally is pushed diagonally`() {
         // Given
-        val expected = pushedTo(Square(8, 2))
+        val expected = pushedAlong(Square(6, 4), Square(7, 3), Square(8, 2))
 
         // When
         val actual = aWarhammerHit(Square(5, 5), Square(6, 4))
@@ -58,7 +59,7 @@ class PushTest {
     @Test
     fun `a goblin 5 feet from the edge is pushed only to it`() {
         // Given
-        val expected = pushedTo(Square(5, 0))
+        val expected = pushedAlong(Square(5, 1), Square(5, 0))
 
         // When
         val actual = aWarhammerHit(Square(5, 2), Square(5, 1))
@@ -94,7 +95,7 @@ class PushTest {
     @Test
     fun `another goblin behind stops the push short`() {
         // Given
-        val expected = pushedTo(Square(5, 3))
+        val expected = pushedAlong(Square(5, 4), Square(5, 3))
 
         // When
         val actual = aWarhammerHit(Square(5, 5), Square(5, 4), aGoblin(), aGoblin(GOBLIN_2) to Square(5, 2))
@@ -106,7 +107,7 @@ class PushTest {
     @Test
     fun `a dead goblin behind is pushed past`() {
         // Given
-        val expected = pushedTo(Square(5, 2))
+        val expected = pushedAlong(Square(5, 4), Square(5, 3), Square(5, 2))
 
         // When
         val actual = aWarhammerHit(Square(5, 5), Square(5, 4), aGoblin(), aGoblin(GOBLIN_2, hp = 0) to Square(5, 3))
@@ -120,7 +121,7 @@ class PushTest {
         // Given
         val wall = terrainOf(List(30) { ".".repeat(30) }.marked('#', Square(5, 2)))
         val fight = anArena(theFighterMastering("warhammer") to Square(5, 5), aGoblin() to Square(5, 4), terrain = wall)
-        val expected = pushedTo(Square(5, 3))
+        val expected = pushedAlong(Square(5, 4), Square(5, 3))
 
         // When
         val actual = fight.masteryOfTheHit(swinging("warhammer"), 7)
@@ -173,7 +174,7 @@ class PushTest {
     fun `a heavy crossbow pushes from afar`() {
         // Given
         val fight = anArena(theFighterMastering("heavy-crossbow") to Square(5, 9), aGoblin() to Square(5, 4))
-        val expected = pushedTo(Square(5, 2))
+        val expected = pushedAlong(Square(5, 4), Square(5, 3), Square(5, 2))
 
         // When
         val actual = fight.masteryOfTheHit(swinging("heavy-crossbow"), 7)
@@ -185,7 +186,7 @@ class PushTest {
     @Test
     fun `a goblin 5 feet from the grid's far edge is pushed only to it`() {
         // Given
-        val expected = pushedTo(Square(29, 5))
+        val expected = pushedAlong(Square(28, 5), Square(29, 5))
 
         // When
         val actual = aWarhammerHit(Square(27, 5), Square(28, 5))
