@@ -4633,8 +4633,9 @@ against the Kotlin tool's run with `--out` into a scratch folder, each decoded b
 
 Deliberate differences: a piece longer than Kokoro's 510 tokens is read in parts where kokoro-js cut it off; espeak-ng
 is the system's program where kokoro-js ran its own WebAssembly build, so a word can differ where their versions do;
-and a clip made again sounds like, but is not sample for sample, the one `npm run narrate` made (the ONNX Runtime's
-version above).
+and a clip made again sounds like, but is not sample for sample, the one `npm run narrate` made, nor quite as long:
+each piece's length differs by whole 25 ms steps, up to about 0.2 s a clip, because the ONNX Runtime's version does
+(1.21.0 against 1.32.0, measured above).
 
 Owed: nothing for #240. espeak-ng and ffmpeg are programs the person installs (`brew`, `apt`, `winget`); bundling
 them, or phonemes and Opus in Kotlin, would spare that.
