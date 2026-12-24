@@ -1535,7 +1535,8 @@ told in order; a shared broken requirement told once; an item that is no id or a
 monster's spell raises is the book's own monster of that name and CR, and kept beside a plugin the book does not
 require; the book's own rules named too read once to the same drafts, and their broken requirement told once; a book
 with no rules of its own yet drafted as before, telling nothing), `DraftCommandTest` (a spell's class only the second
-plugin named holds; a spell's class only the book's own rules hold, named in `--requires` or not), `RulesSpellsTest` (an
+plugin named holds; a spell's class only the book's own rules hold, named in `--requires` or not; one the book's own rules and the Player's Handbook both
+hold, the book's own), `RulesSpellsTest` (an
 SRD monster a spell names is another plugin's at a lower or the same CR; kept and told where two share the name, the CR
 is higher or the name differs; with no CR, the other's where AC, HP and abilities are the same, kept and told where HP
 differs; a monster not the SRD's left as written), `ApproveCommandTest` (the manifest's requires in order, a bad list

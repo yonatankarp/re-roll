@@ -121,6 +121,25 @@ class DraftCommandTest {
         assertEquals(expected, actual)
     }
 
+    // The Player's Handbook ranks above every other book, yet the book's own rules rank above it.
+    @Test
+    fun `a spell's class the book's own rules and the player's handbook both hold is named from the book's own`() {
+        // Given
+        val shelf = ownClassShelf()
+        shelf.resolve("plugins/rules/phb").apply { mkdirs() }.let { phb ->
+            phb.resolve("plugin.yaml").writeText("id: phb\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n")
+            val cleric = shelf.resolve("books/rules/ember-spells/classes/core.yaml").readText()
+            phb.resolve("classes").apply { mkdirs() }.resolve("core.yaml").writeText(cleric.replace("ember-spells:class/cleric", "phb:class/cleric"))
+        }
+        val expected = 0 to ownDrafted()
+
+        // When
+        val actual = draft(shelf, *encodings(), "--requires", "fixture,phb").let { it.code to it.files }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The fixture's cleric moved to the book's own rules, as an add-on book's own class is held.
     private fun ownClassShelf(): File {
         val shelf = aShelf()
