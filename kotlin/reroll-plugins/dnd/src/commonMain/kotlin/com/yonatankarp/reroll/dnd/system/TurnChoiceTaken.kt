@@ -48,6 +48,9 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
     )
     TurnChoice.Search ->
         SystemResult(events = state.searched(frame.actor, rulebook, dice), next = doneActing(frame.actor))
+    is TurnChoice.LightUp ->
+        SystemResult(events = lightingUp(state.actors.getValue(frame.actor), frame.choice.glow), next = doneActing(frame.actor))
+    TurnChoice.Douse -> SystemResult(events = dousing(state.actors.getValue(frame.actor)), next = doneActing(frame.actor))
     is TurnChoice.Study -> SystemResult(
         events = state.studied(frame.actor, frame.choice.foe, frame.choice.skill, rulebook, dice),
         next = doneActing(frame.actor),
@@ -118,7 +121,7 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
             next = listOf(Next.Run(DndFrame.ChooseFeatureTargets(frame.actor, frame.choice.feature, frame.choice.activation, emptyList()))),
         )
         TurnChoice.UseFeature.Aim.Itself, is TurnChoice.UseFeature.Aim.At ->
-            SystemResult(events = featureUsed(frame.choice, state, rulebook, dice), next = doneActing(frame.actor))
+            featureUsed(frame.choice, state, rulebook, dice).thenDoneActing(frame.actor)
     }
     is TurnChoice.Cast -> {
         val choice = frame.choice

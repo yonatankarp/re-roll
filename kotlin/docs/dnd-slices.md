@@ -461,8 +461,9 @@ Deviations (D4b as built; oracle `oracle-dnd-d4b.ts`/`.out`, generator `gen-dnd-
   findings typed and in the order `BattlemapSchema` reports its issues: columns, rows, each row's unknown code, a
   side with no start, the row count, each row's length, each start off the map or in a wall, the monsters out of the
   party's reach. Not carried over: the image, its size and crop (the picture is the UI's and the adapter's), and
-  `light`. The codes `d`, `x` and `w` are read as open ground and not kept: dim light, darkness and water arrive
-  with the slices that read them (sight, water). "Fewer monster starts than monsters" is the encounter's check (D14).
+  `light`. The codes `d`, `x` and `w` were read as open ground and not kept then: dim light and darkness came with
+  the sight slices, `w` and `W` (shallow and deep water) with #363 W1, and the map's own `light` and the code `b`
+  (a Bright square under it) with #363 L2. "Fewer monster starts than monsters" is the encounter's check (D14).
 - A `Battlemap` holds its `Terrain` and the two sides' starts, and is built only by `of`. The walls' corners are
   opened when a fight starts (`Walls.opening`, D14 composes it with the positions `place` gives).
 - Kept as TS: cover is counted with no walls "near" as no wall cover at all, even from or into a wall square; a
@@ -13337,6 +13338,247 @@ plays whole (`SpellCensusTest` 33/15/291 to 34/14/291).
   `SpellCensusTest` with main's own move: 35/14/290. The full-check, parity, test:books and hook counts are in the merge
   commit to main.
 
+## #363 W1: shallow and deep water, and swimming
+
+The design is the #363 comment of 2026-12-23 (section 5, W1), with the owner's decisions and the review that followed
+it. Rules text: `08-rules-glossary.txt` Difficult Terrain (shin- to waist-deep liquid is Difficult Terrain), Swimming
+(each foot costs 1 extra foot, 2 extra in Difficult Terrain, unless the creature has a Swim Speed and uses it), Swim
+Speed and Speed (a creature with several speeds may switch mid-move, subtracting what it has already moved).
+
+- **Map.** Two row codes: `w` shallow water and `W` deep water (`MapRows`, `Battlemap.Marks`). `Terrain` keeps them as
+  `shallow` and `deep`; every copy (`withDifficult`, `withDifficultOnly`, `withSunlight`, `opening`) keeps them.
+- **Cost.** `Terrain.isDifficult` counts shallow water, so wading costs double and a Long Jump can clear it. Entering a
+  deep square costs 5 feet more for a creature without a Swim Speed: 10, or 15 where the square is also difficult.
+- **Swim Speed.** `Terrain.reachable(…, swim)` takes the feet a creature may swim in all, null without a Swim Speed.
+  A step into a deep square counts against that, any other step against its walking feet, so what it has spent on one
+  is taken from the other when it switches (the Speed rule). `Moving`'s `Stride` carries both through Dash, Prone's
+  crawl, a drag, Rampage's half move and a Reaction's flight. `swimSpeed` is a character's walking speed with
+  `Passive.SwimSpeed`, or a stat block's `speeds.swim` less Exhaustion and Slowed, and none while it can't move.
+  `feetLeft`, which the Move option shows, is the more of the two.
+- **Data.** A monster's `speeds.swim` plays; `MonsterFile`'s shortcut now names only fly, climb and burrow. A
+  character's `movementMode: swim` passive plays as `Passive.SwimSpeed` (Roving, Gift of the Depths). A spell's
+  `movementMode` (Alter Self, Freedom of Movement) stays told, which is weaker.
+- **Policy.** A monster's approach estimate (`walksFrom`) counts deep water at its own cost, swimming or not; its
+  tie-break stays off difficult terrain, which now counts shallow water.
+- **Save (owner-approved).** `Terrain.shallow` and `Terrain.deep` as optional `"shallow"` and `"deep"` square lists,
+  written only when not empty, so a save of dry ground, the first golden among them, is byte-identical.
+- **View (owner-approved, additive).** dnd-view's `Grounds` fills `Ground.Kind.Water` for shallow squares and the new
+  `Ground.Kind.DeepWater` for deep ones, after cover and before light. The UI draws `DeepWater` as a darker water wash
+  (`Battle.deepWater`) and names it "Deep water" in the legend, the least the exhaustive `when`s need; how it looks is
+  the UI session's call.
+- **Not taken.** Rough water's Athletics check is the GM's option. `waterWalk` stays told (weaker). A creature with a
+  Swim Speed slower than its walk always swims by it in deep water, never by its walking speed at the extra cost.
+- **Tests.** `ReachWaterTest` (10: wading, swimming without and with a Swim Speed, difficult deep water both ways,
+  switching speeds each way), `SwimmingTest` (11: the hunter shark's 40 feet, its 5-foot walk ashore, Dash, Exhaustion,
+  Slowed, Prone, feet left after swimming, a fighter without and with a Swim Speed, `Stride.half`),
+  `GroundSamenessTest` (water in sameness and in copies), `MapRowsTest`, `BattlemapsTest`, `FeaturePassivesTest`,
+  `WaterSavedTest`, `GroundsTest`, `WaterLeapsTest` (a jump over shallow water, `walksFrom` with and without
+  swimming), `ClimbingSwimmerTest` (a climber that swims, and a swimmer going after a foe by the water round a wall).
+- **Seeds.** No shipped adventure writes water, so SmartPlayParityTest and DndBlackBoxPartsTest cannot move.
+- **Mutation pass:** 34 planted defects and a control (the control survived) over `Terrain`, `Moving`, `StepToward`,
+  `Battlemap`, `MapRows`, `FightRecords`, `PassiveModifierFile` and `Grounds`. The first run killed 30. The four that
+  lived (a Long Jump not clearing shallow water, `walksFrom` never swimming, a climber's route not swimming,
+  `stepToward`'s estimate not swimming) got `WaterLeapsTest` and `ClimbingSwimmerTest`, and the second run killed all
+  of them: 34 of 34.
+
+## #363 W2: a fight wholly underwater
+
+The design is the #363 comment of 2026-12-23 (section 5, W2), with the owner's decisions: W2 ships whole, the guard
+covers only `waterSusceptible`, D6 is a shortcut, and breath gets no view field of its own. Rules text:
+`01-playing-the-game.txt` Underwater Combat (a melee attack roll with a weapon has Disadvantage for a creature with no
+Swim Speed unless the weapon deals Piercing damage; a ranged attack roll with a weapon misses past its normal range and
+has Disadvantage within it; anything underwater has Resistance to Fire damage) and `08-rules-glossary.txt` Suffocation
+(breath held 1 plus the Constitution modifier minutes, at least 30 seconds; then a level of Exhaustion at the end of each
+turn, lost once the creature can breathe).
+
+- **Encounter.** `underwater: true` (written only as true, like `sunlight`) makes `DndEncounter.underwater`. Its fight
+  is fought on `Terrain.underwater()`, every square deep water, so every square costs swimming movement (W1), and
+  `Combat.underwater` and `CombatStarted.underwater` keep it.
+- **Attacks.** `EdgeRule.Underwater` gives Disadvantage through `hamperedUnderwater`; `reachOf` cuts a ranged weapon
+  attack's reach to its normal range, read by the attack's reach, the options aimed at foes, `Approach` and
+  `stepToward`. `attacksWithAWeapon`: wielded and thrown weapons count; a stat block's printed attack counts unless it is
+  a spell's (shortcut, weaker); an Unarmed Strike and a cast spell do not.
+- **Fire.** `damageResponseOf` adds Fire Resistance underwater to how a creature takes damage (`Hit`'s `dealt`) and to
+  the estimates that read fight state (`Threat`, `ChooseOrbType`, `SpellWorth`). The estimates with no state
+  (`castDamage`, `likelySaveDamage`) still leave it out, which changes only how well a foe picks.
+- **Breath.** `breathesUnderwater`: a character's `Passive.WaterBreathing` (`waterBreathing` modifier, Gift of the
+  Depths) or a stat block's `breathes` naming water. Everyone else holds its breath from the moment it is in the water
+  (`breathRounds`: the stat block's `holdBreath.minutes`, or 1 plus its Constitution modifier minutes, at least 5
+  rounds; 10 rounds a minute), as an `ActiveEffect.What.HoldingBreath` running out at its turn in that round: the party
+  as the fight starts (`EffectAdded`), the monsters fielded and arriving with it on them.
+- **Suffocation.** At the end of its turn, a living creature underwater that breathes only air and holds no breath gets
+  an `ActiveEffect.What.Suffocated` mark and a level of Exhaustion (`exhaustionEvents`, so the sixth kills it), then a
+  look at the fight, then its turn-end damage; a stat block immune to Exhaustion never suffocates. As the fight ends,
+  each living party member loses the levels its marks count, no more than it has (`breathingAgain`), and a monster the
+  party runs from is kept without them (`suffocatedLevels`). D6, shortcut: no air pockets mid-fight, so levels come off
+  only as the fight ends (weaker).
+- **Guard.** A stat block with `waterSusceptible: true` (the fire elemental) is not fielded underwater (shortcut: its
+  harm is not played, so fielding it would play stronger).
+- **Data (srd52).** `breathes: [air, water]` on the 31 Amphibious stat blocks, `breathes: [water]` on the 8 that breathe
+  only water, `holdBreath: {minutes}` on the 7 that print it, and `waterSusceptible: true` on the fire elemental. The
+  TypeScript check-pack, which is not CI's, reports these new keys as unrecognized, as it does the other Kotlin-only
+  keys.
+- **Save (owner-approved).** `"underwater": true` on a fight and on `combatStarted`, written only when true, and the
+  effect tags `holdingBreath` and `suffocated`. The first golden save is unchanged; the golden every-kind save gains the
+  two effects on the cleric, after the effects added since.
+- **View.** No new field (owner): the marks read "holding its breath" and "suffocating" in a fighter's details. A breath
+  running out is told by the line every unnamed effect's end gets.
+- **Not taken.** Spells that grant water breathing (Water Breathing, Alter Self) stay told (weaker). A creature that
+  breathes only water out of the water is not played. Breath is not tracked out of a fight.
+- **Tests.** `UnderwaterEdgesTest` (8), `UnderwaterReachTest` (6), `UnderwaterFireTest` (3), `BreathTest` (6),
+  `UnderwaterStartTest` (8), `SuffocationTest` (9), `BreathingAgainTest` (4), `MonsterBreathReadTest` (7), and rows in
+  `EncountersTest`, `FeaturePassivesTest`, `PlayedKindsTest`, `UnderwaterSavedTest`, the golden saves and `FightsTest`.
+- **Seeds.** No shipped adventure writes `underwater`, so SmartPlayParityTest and DndBlackBoxPartsTest cannot move.
+- **Mutation pass:** 54 planted defects and a control (the control survived) over the breath, suffocation and
+  breathing again, the underwater edges, reach and Fire resistance, the fight's start and end, the readers and the save.
+  The first run killed 52. One mutant would not compile and was rewritten (then killed by `SuffocationTest`). One lived:
+  no test turned ground that already had shallow water wholly underwater; `UnderwaterGroundTest` now does. 54 of 54
+  killed.
+
+## #363 L2: a map's own light
+
+The design is the #363 comment of 2026-12-23 (section 5, L2), with the owner's decisions. Rules text:
+`01-playing-the-game.txt` Light (Bright Light, Dim Light, Darkness).
+
+- **Reader.** `battlemap.light: bright|dim|dark`, refused until now, and a new row code `b`, a Bright square under a dim
+  or dark map (`MapRows`). Under a dim map every square but a `b` or an `x` is Dim; under a dark one every square but a
+  `b` or a `d` is Dark. A map in bright light, or with none written, reads `b` as open ground in Bright Light.
+- **Model.** Nothing new: the light folds into the `dim` and `dark` sets `Terrain` already has, so sight, Hide, the fog,
+  spells needing a seen target and `HarmfulLight` read it as they read `d` and `x`. Walls take the map's light too,
+  which changes nothing in play.
+- **Sunlight.** `inSunlight` stays `sunlit` and Bright, so on a dim map under the sky only its `b` squares are in
+  sunlight.
+- **Save, view.** Nothing new: `FightRecords` writes the two sets, and `Grounds` draws them as Dim and Dark.
+- **Tests.** `BattlemapsTest` (a dim map, a dark map, `b` under no light, an unknown light refused, sunlight on a dim
+  map's `b` squares alone); the not-played test of a lit map is gone, since it plays.
+- **Seeds.** No shipped map writes `light` or `b`, so SmartPlayParityTest and DndBlackBoxPartsTest cannot move.
+- **Mutation pass:** 27 planted defects and a control (the control survived) over `MapRows` (each light's sets, the
+  `b` code, the squares counted) and `BattlemapFile` (the light read, each word, the default): 27 of 27 killed.
+
+## #363 L3: lights fixed on a map
+
+The design is the #363 comment of 2026-12-23 (section 5, L3), with the owner's decisions D2 (walls block light by the
+sight lines seeing takes) and D7 (a fixed light is never lit or put out mid-scene), and the review's finding that
+sunlight is kept apart from any other light.
+
+- **Reader.** `battlemap.lights: [{at: [c, r], bright: N, dim: M}]`, feet of each (`LightSource`). A light off the map
+  is refused at its place (`Battlemap.Finding.LightOffTheMap`).
+- **Play.** As the fight starts, once the walls' corners are opened, `Terrain.litBy` lights each square a light has a
+  line of sight to (`lineOfSight`, walls blocking): Bright within its bright feet, at least Dim within its dim feet past
+  them. The brightest light wins and nothing is darkened. It folds into the `dim` and `dark` sets, so every reader of
+  light reads it.
+- **Sunlight.** Shortcut: under the sky in daylight a map's fixed lights raise Darkness to Dim Light and no further, and
+  are told (`lights`), since the ground keeps no apart which Bright Light is the sun's, and a square lit bright would be
+  taken for sunlight (`litBy`'s `dimOnly`). Weaker: less light, and, unlike leaving them out, no square they reach
+  stays dark for a creature to hide in.
+- **Save.** Nothing new: the lit ground is saved as its `dim` and `dark` squares.
+- **View.** Owed: `Ground.Kind.Lit` on the squares a fixed light raises. Showing it needs those squares kept apart in
+  the ground, a save change beyond the approved design, so it is left out and listed in the PR.
+- **Tests.** `FixedLightsTest` (7: radius and ring, a wall's shadow, two lights overlapping, the map's own light kept
+  where brighter, a dim square raised, a light of no feet, the check), `LitFightTest` (a fight starts lit, and under the
+  sky the light is left out), `BattlemapsTest` (the reader, none written, refusals), `StoryPartsNotPlayedTest` (told in
+  sunlight, not otherwise).
+- **Seeds.** No shipped map writes `lights`, so SmartPlayParityTest and DndBlackBoxPartsTest cannot move.
+- **Mutation pass:** 33 planted defects and a control (the control survived) over `Terrain.litBy`, `LightSource`, the
+  map's check, the fight's start and the readers. The first run killed 29. Four lived, each now killed by a new test: a
+  light's dim light written over another's bright light (two lights overlapping, one's dim reaching past the other's
+  bright), a light shedding less than no feet of dim light, a light off the map's rows but not its columns, and a map
+  built though its `lights` were written wrongly. 33 of 33 killed.
+
+## #363 L4: a spell's light and darkness
+
+The design is the #363 comment of 2026-12-23 (section 5, L4), with the owner's decisions D2 (walls block light by
+sight lines) and D3 (light sensitivity reads Bright Light from any source).
+
+- **Reader.** A `zone` effect of kind `light` (Bright Light `radius` feet, Dim Light `dim` feet past that), `dim` (Dim
+  Light `radius` feet) or `darkness` (magical Darkness `radius` feet), with `follows` and a duration held with
+  Concentration, for minutes or until a moment, is the gift `Automatic.Glows`: the spell gives its caster the light or
+  darkness it sheds. It plays aimed at the caster (`targeting: { self: true }`), or at an area round a point when it
+  does not follow its caster. Every other zone kind (`area`, `sunlight`, `fog`, …) is told whole as before; `bare`,
+  `part`, `dim` on a darkness and the rest are told at their key. The SRD's Light and Darkness now play, and Flame
+  Blade as its light alone, the blade it makes (`lasting`) still told: weaker than printed. Continual Flame (its cost in
+  gold) and Dancing Lights (its moving area) stay told. Light was the tests' cantrip learned for the story only that
+  acts; Thaumaturgy is that now. The goblin ambush's wizard is offered Light on its first turn, as the old game's
+  recording shows, so the recorded boards no longer set it aside, and it is no longer folded for the story only when
+  the hero is made.
+- **Play.** Cast, it leaves `Modifier.Lit(glow, at, level)` on its caster (`glowed`), as `RoughGround` is: `at` the
+  square it was cast on, or none for a light that follows its caster, and `level` the slot's. One held with
+  Concentration begins it and lasts at most the spell's minutes; the rest last until the fight ends. `DndState.lightAt`
+  is the one reader of light: the ground's, raised by each light that falls on the square (in reach, and in a line of
+  sight from where it sheds, walls blocking), Bright within its bright feet and at least Dim past them; and Darkness
+  wherever a spell's darkness falls, whatever shines there. Sight (`seenAs`, which sees and searches read) sees into a
+  spell's darkness only by Blindsight or Truesight (`Senses.seenInMagicalDarkness`), and from inside one, its caster
+  among those there, the same (shortcut, weaker: nothing out of it is seen, however lit). `hamperedByLight` reads
+  `lightAt`, and sunlight only where no darkness falls. Darkness, cast, ends each spell's light of level 2 or lower
+  whose light falls on a square of its own (`EffectEnded`, or `ConcentrationEnded` where the light was held so).
+- **Shortcuts.** A darkness or a light round a point spreads from its caster's square, one of the points it may
+  choose (no point is aimed); a light ends with its caster's death and with the fight; a sight line through a darkness
+  is not blocked (only its own squares are dark); the tactics weigh a light or a darkness at nothing, so the smart bot
+  casts neither. All weaker than printed. Monsters' light zones are actions, which stay told until the action plays.
+- **Save.** `Modifier.Lit` is stored tagged `lit`, its glow tagged `shining` (`bright`, `dim`) or `darkness`
+  (`radius`), its `at` only where it has one, and its `level`.
+- **View.** The board's light is `lightAt`'s: `Dim` and `Dark` where it falls so now, a spell's darkness among it, and
+  `Lit` where a spell's Bright Light falls on ground of less.
+- **Tests.** `SpellLightTest`, `SpellDarknessTest`, `SpellGlowReadTest`, `GroundsTest` (two), and the saved samples of
+  `EveryState`.
+- **Mutation pass:** 38 planted defects and a control (the control survived) over `Glow`, `Glows`, `Sight`, `Senses`,
+  `SpellLight`, `HarmfulLight`, the glow reader and its records, and the board's grounds. The first run killed 29.
+  Five no longer matched or no longer compiled once the code settled and were planted again in their place, all five
+  killed. Three lived, each now killed by a new test: a darkness dispelling another darkness it overlaps, a zone of
+  Dim Light alone read wrongly, and a light's dim feet saved as its bright. One lives and is equivalent: a square a
+  light falls on is never Dark, so the guard it turned can never change what is seen. 38 of 39 killed, the 39th
+  equivalent.
+
+## #363 L5: a light carried in hand
+
+The design is the #363 comment of 2026-12-23 (section 5, L5), with the owner's decision D4 (a hero who sees nothing in
+the dark and carries a light enters a dark fight with it lit, in hand).
+
+- **Reader.** An adventuring gear item may write `sheds: { bright, dim, cone?, hours }`: Bright Light `bright` feet
+  round it and Dim Light `dim` feet past that while it burns, as `Item.sheds`. The SRD's candle, lamp, hooded lantern
+  and torch shed light; the bullseye lantern's cone is told and it sheds nothing; `hours` is told; a light of no feet
+  at all is refused, and an item of another kind writing it is refused as an unknown key.
+- **Play.** A light burning in a creature's hand is `Modifier.Lit(glow, null, null)` on it, under the source `light`:
+  it follows its bearer, has no spell level, and so a spell's Darkness outshines it where it falls and dispels
+  nothing of it. As a fight starts (not underwater), each hero above 0 Hit Points with no Darkvision who stands in
+  less than Bright Light, carries a light and holds no shield lights the first it carries (`lightsLitBy`), before
+  initiative is rolled, so a foe's light sensitivity reads it. On its turn the player's hero may light it with the Utilize action
+  (`tactic:light`, where it stands in less than Bright Light, not underwater, with no shield) or put the one it holds
+  out (`tactic:douse`), each for the action. While it burns, a Versatile weapon is swung in one hand, a Two-Handed
+  one not at all, and no off-hand attack is made.
+- **Shortcuts.** Hands are counted only so far: a shield takes the hand, and a light burning is never dropped for free
+  to swing in both hands; only the player's hero is offered the Utilize choices, and the tactics weigh them at nothing,
+  so the smart bot never lights or douses; burn time is not kept. A light is lit only by a hero carrying a Tinderbox,
+  and a lamp or lantern only with Oil, the oil-burners listed by id, so a book's copy of one doesn't light (upgrade
+  with a fuel or kindling field in the data). With a light burning and a weapon at hand, a hero casts no spell that
+  takes a hand, one with a Somatic or a Material component (`Spell.takesAHand`, read from `components`); no weapon is
+  taken for a focus and no feat lets it (`handsTooFullFor`). All weaker than printed.
+- **Save.** The light's `level` is stored only where it has one. The turn's choices `light`, its `item` alone, its name
+  and light read again from the item's `sheds`, and `douse`. A saved glow reaches no farther than across the largest
+  battlemap (300 feet), a light with no spell level comes only from the light held in hand and one with a level only
+  from a content entry, and a breath held always runs out; any other is refused as malformed.
+- **View.** "Light your <item> (Utilize)" and "Put out your light (Utilize)" (placeholder words), with their small
+  print; the board's light is `lightAt`'s, a light carried among it.
+- **Tests.** `CarriedLightTest`, `HandsFullTest`, `SheddingReadTest`, `SpellDarknessTest`, `TurnWordsTest` and
+  `TacticSmallPrintTest` (one each of the last three), `DamagedLightSaveTest`, and the saved samples of `EveryState`
+  and `EveryResume`.
+- **Mutation pass:** 38 planted defects and a control (the control survived) over `CarriedLight`, the fight's start,
+  the turn's choices, the off-hand attack, `Character`'s swings, Darkness's dispelling, the gear reader, the saves and
+  the words. The first run killed 30. Two did not compile and one no longer matched once the code settled; planted
+  again, all three killed. Six lived, five now killed by new tests: a stowed shield taken for one at hand, Utilize
+  offered underwater, initiative rolled before the party's lights, Darkness dispelling a light no magic makes, and a
+  light's dim feet lit as its bright. The sixth showed a check of death that nothing reads, since the dead do not
+  start a fight, and it is gone. 38 of 38 killed.
+- **Review fixes:** a Tinderbox and Oil to light, sight out of a spell's Darkness, a retreating monster kept without
+  the Exhaustion it gained suffocating (W2), the damaged light and breath saves, fixed lights under the sky raising
+  Darkness to Dim Light only (L3) and no spell taking a hand with the hands full. Tests: `CarriedLightTest`,
+  `HandsFullTest`, `SpellHandsReadTest`, `SpellDarknessTest`, `SearchInTheDimTest`, `BreathingAgainTest`,
+  `LitFightTest`, `DamagedLightSaveTest`. Mutation pass: 34 planted defects and a control (the control survived). The
+  first run killed 30. One did not compile and was planted again, killed. Three lived, each now killed by a new test:
+  a turn's light saved as the torch whatever it named (a lamp beside the torch), a Search from inside a Darkness read
+  from the foe's square (the fighter searching from its own darkness), and a spell spoken alone refused with the hands
+  full (Healing Word). 34 of 34 killed.
+
 ## #356 S3b: a monster breaks once objects are destroyed
 
 - **Content.** A monster's `flees` or `surrenders` may be `destroyed`: one object id, or a list of them, each named
@@ -14001,6 +14243,217 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   Luck Point, so it is told and not played. With no `seen`, a point may be imposed on an attacker the bearer cannot
   see.
 
+## #307 Q1: Bane's minus die (subtracts)
+
+From #307 (queue #238), the first of R3b's two approved follow-ups (owner approval relayed 2026-12-22 on the issue). Rules
+text: `plugins/rules/srd52` Bane (SRD 5.2.1 Bane: up to three creatures within 30 feet make a Charisma save; one that
+fails subtracts 1d4 from each attack roll and saving throw it makes before the spell ends; one more creature for each
+slot level above 1). No kernel, engine, content-yaml or view change; one save-record change, as approved.
+
+- `RollBonus(to, dice, subtracts = false)`: dice that subtract are rolled where any bonus is (after the d20, once for
+  each source, `rolledBonus`) and taken off the total. Bane and Bless on one creature each roll their d4.
+- `Spell.Resolution.Save.OnFail.Modifies(bonuses)`: a failure leaves each bonus as an `EffectAdded` of `Modifier.Adds`,
+  held with Concentration (`WhileConcentrating`, running out after the spell's minutes), so it ends with the caster's
+  Concentration as Bless's does. No new event or frame. A success leaves nothing. Cast at chosen foes only; an area
+  of it is refused by the reader, so `castInArea` errors on it.
+- The reader (`LoweredFile.kt`, `FailureFile.kt`, `SpellResolutionFile.kt`, `SpellMaking.kt`): a failed save's
+  `modifier` of `kind: bonus`, `to: attacks` or `saves`, dice alone, `subtract: true`, held with Concentration, plays;
+  several play together, each kind of roll once. Told, and the spell does not play: dice the failure adds, dice off
+  any other roll, any other modifier or key of one, a duration other than Concentration, dice off rolls beside a
+  condition or ground, two off one kind, an `edges` sparing creatures (they would save without a roll), and an aim
+  other than foes chosen. Several foes not kept together are read as such for this failure alone (other saves'
+  aims are unchanged).
+- The judge (`SpellWorth.kt`, `modifiedWorth`): a foe failing is worth, for each kind of roll, what a bonus is worth
+  to a friend (`BLESSED`) of its round, times the chance it fails; nothing on a foe anyone's Bane already holds.
+  Heuristic, not from an oracle.
+- Save: the `adds` record writes `subtracts: true` only when set, so old saves read unchanged and the first golden save
+  is byte-identical; `every-dnd-kind.json` gains one event (24 lines, additions only). The sample fixture names its
+  modifier sources as before (`EveryState.kt`), since `RollBonus`'s text now carries the sign.
+- View: none. The roll line already prints a total under the die as "9 − 3"; the minus die shows only in totals.
+- Oracle: the rule text; no TypeScript value was needed (the old resolution's `bonus ... subtract` branch is the
+  shape, not a number).
+- Census (`SpellCensusTest`): 36/14/289 to 37/14/288 (Bane whole). `ShippedSpellListsTest`: Bane leaves the warlock's
+  story spells for its cast ones.
+- Tests: `BaneTest` (12), `LoweredRollsReadTest` (3, one a table of 7), `SubtractingBonusSavedTest` (5), `SpellsTest`
+  (+1 row), `ShippedSpellListsTest`, `SpellCensusTest`, `DndSavedAsJsonTest` (the golden's new event).
+- Recorded views: this game's own recordings after the reroll (`kotlin-after-359`, camp, camp after the rest, gear)
+  show Bane's row as it plays now (`DC 12 CHA`, `DC 12 CHA save.`), that row alone. Against the old game's sheet in the
+  fight, Bane leaves the story-only list (six spells to five, the companions' at the camp five to four), and its row is
+  set aside (`UNPLAYED_IN_A_FIGHT`): the old game's small print adds "Each slot level above 1 adds 1 target.", and no
+  save spell's small print here names more targets yet. Showing it is a view change, asked on #307.
+- Mutation: 20 mutants on the changed lines (sign, the save's outcome, duration, run-out, Concentration begun, each
+  bonus, the judge's three terms, the record written and read, and the reader's refusals and aim), all killed; a
+  control run green. The judge's "a foe already baned is worth nothing" first survived and gained its test.
+- Check, with `main` merged in: `check` 13433 tests, 0 failed, 7 skipped (the Android compile left out: no SDK here; CI runs it).
+  SmartPlayParityTest and DndBlackBoxPartsTest unchanged: no seed gained or lost. `dndBot 200 --check`
+  (`RE_ROLL_ROOTS=plugins`), untuned: goblin-ambush story 0.0%, normal 1.0%, hard 4.5% (5.0% before `main` was merged in); haunted-house 0.0% at
+  each, all within their bands.
+  `checkPack` over the plugins: exit 0, not played 3180 to 3206: a failed save's other modifiers are now read, so
+  each is told by its pieces (`endsWith`, `actionLimit`, `disadvantage`, ...) in place of one "modifier is not played
+  yet"; Bane's three go.
+- Owed: the other ~30 failure modifiers (#307 notes them), each with modifier kinds of its own; a save spell's upcast
+  targets in its small print (the question on #307). `shortcut:` none added: nothing here plays weaker than printed.
+
+## #307 Q2: a save spell's extra targets in its small print
+
+Owner decision on #307 (comment 8033024166, option 1): a save spell whose higher slots add targets (`moreTargets > 0`,
+as Bane) says so in its small print, in the same words as the automatic spells. A dnd-view change, approved there.
+
+- `SmallPrint.upcast` for `Spell.Resolution.Save`: "Each slot level above N adds K target(s)." when `moreTargets > 0`,
+  else nothing, as before. The words for a count of targets are shared with the automatic spells (`targets`). A save
+  spell's higher-slot damage is still not printed (unchanged; not asked).
+- Where it shows: a cast's option detail in the turn, and the spell's row on the sheet (Bane's row on Bram's sheet in
+  the goblin ambush, `DC 12 CHA save.` then the new line, then the spell's text).
+- Tests: `SpellSmallPrintTest` +1 (Bane, the cleric pregen knowing it); `RecordedMomentsTest`: Bane's row leaves
+  `UNPLAYED_IN_A_FIGHT` and compares as the old game recorded it. This game's own recordings after the reroll
+  (`kotlin-after-359` camp, camp after the rest, gear) gain the line in Bane's row, that row alone.
+- Goldens: `every-dnd-kind.json` and `every-dnd-kind-as-first-saved.json` unchanged (no save change); no screenshot
+  golden changes.
+- Pictures: no shipped caster reaches a level-2 slot (the goblin ambush levels to 2 only; a cleric's, bard's or
+  warlock's level-2 slots come at level 3), and the player's cleric pregen does not prepare Bane before the last fight.
+  The line is shown at level 1 instead, on the companion Bram's sheet in the goblin ambush's fight (seed u8a), from the
+  real game.
+
+## #377 Arrivals at an Initiative count
+
+Design note on #377 (comment 8026531865). In print some reinforcements join at an Initiative count of a later round,
+count 0 most often. `arrives: { round: N }` brought them in as round N began, so the books wrote round N+1, which
+plays weaker.
+
+- **Before.** An arrival came in as its round began (`Arrives.Round`), last in the order, or once a creature was
+  Bloodied (`Arrives.Bloodied`).
+- **Data.** `EncounterFile` reads `arrives: { round: N, count: C }` as `Arrives.Count(N, C)`. N is 2 or later, as for
+  a round. C is any whole number. `count` without `round`, or with `bloodied`, is refused (invalid input).
+- **Rule as built.** `startFight` keeps the Initiative totals it rolled, and each count arrival's `FightPlan.Arrival`
+  holds `behind`: the creatures that rolled below the count. Ties go against the arrival, as a lair action's count
+  does. Alert's Initiative Swap trades two creatures' places in `behind` as well (`Arrival.swapped`). As a turn ends,
+  `finishTurn` looks at where the turn would pass (`arrivingAtTheCount`, before `TurnAdvanced`):
+  - In round N, if the turn passes to a creature in `behind`, the arrivals join just ahead of it
+    (`MonstersArrived.aheadOf`, `Combat.joinedBy`), the higher count first. When the count is above everyone's, this
+    is the first creature of round N.
+  - If the turn would pass out of round N with none of `behind` reached, they join last in round N. That covers a
+    count below everyone's, and the case where everyone below the count is dead and the order skips them.
+
+  Either way the turn passes to the arrivals next, and they keep that place in later rounds, so they act on their
+  count each round. A count already passed this round can't happen, because a count arrival is due from the start of
+  round N and every pass through round N crosses its count once. While a count arrival is pending, the fight is not
+  won, not lost with no foe on the map, and does not end in a stand-off (`roundArrivals`), as for a round arrival.
+  The stand-off check reads the plan before the turn passes, so arrivals that come in on this pass still hold it open.
+- **Validation fix.** When one arrival is due last in round N and another ahead in round N+1 on the same turn pass,
+  the one due last comes in first. Its turn is the one the pass goes to, and the other comes in as that turn passes
+  on. Before the fix, only the one due ahead came in, and the other was never due again, so the fight could not end.
+  `CountArrivalTest` +2 covers it: the validator's case, and four count arrivals across rounds 2 and 3 that all come
+  in. Both fail on the old line.
+- **Saves.** A plan's arrival may be `{ is: count, round, count }` and carries `behind` (actor ids) only then.
+  `monstersArrived` carries `aheadOf` only when the arrivals join ahead of someone. Both keys are left out otherwise,
+  so the first golden is byte-identical. **Save shape for coordinator approval.**
+- **Deviations.** `shortcut:` arrivals still roll no Initiative. A round arrival acts last in its round, a count arrival
+  on its count. The existing comment in `Arriving.kt` now says both.
+- **Owed.** A count in round 1, which `Arrives.Count` refuses as `Arrives.Round` does.
+- **Tests.**
+  - `CountArrivalTest` (12 with the fix's two): joins at the count, not before it, not in the round before its own, below and above
+    everyone's, the only one below it dead, two counts at once, the place kept the next round, a calm fight held
+    open, and Alert's swap.
+  - `FightPlannedTest` +2: `behind` from the rolled Initiative, and a tie.
+  - `FightPlanSavedTest` +4: a count arrival saved mid-round, `aheadOf`, no new keys written for other arrivals, and
+    a malformed count.
+  - `EncounterArrivalsTest` +3: the count read, written without a round or with `bloodied`, and a count that is no
+    number.
+  - Samples: `THE_PLAN` gains a count arrival and the events added since gain an arrival ahead of the rogue, for
+    `EveryKindSampledTest`. `every-dnd-kind.json` +72 lines, additions only, and the first golden is unchanged.
+- **Mutation** (`m377`): 16 mutants, each run alone after a control, counted by the slice's own test classes. Round 1
+  killed 13. Of the three survivors, two were killed with new tests: two counts coming up at once (higher first) and
+  a count arrival saved in round 3. The third, reading the run-outs from the state before the arrival joined, is
+  equivalent (the index arithmetic gives the same creatures passed over), so that line keeps `before`.
+- **Parity.** `dndBot --check` bands all ok, unchanged (nothing shipped has a count arrival).
+
+## #312 D43a: casting between fights
+
+From #312's D43 (issuecomment-7955476800, updated by issuecomment-7973256292), the first slice only: what the party
+casts between a scene's choices, rituals, and Mage Armor lasting into the fight. Scene aids, scene spells and the other
+D43 slices are left for later. The update's rule for rituals is followed: a caster casts as a ritual a spell with the
+Ritual tag that it has prepared (a wizard's whole spellbook is owed with Ritual Adept, below).
+
+- **Before.** Nothing was cast outside a fight. A spell's Ritual tag was read and dropped. Mage Armor's ward
+  (`Ward.BaseArmorClass(13)`) ended with the fight it was cast in, weaker than its printed 8 hours.
+- **Data.** `Spell` gains `ritual`, read from the srd52 spell's `ritual` key (`SpellFile`, `spellOf`).
+  `Ward.BaseArmorClass` gains its `minutes`, the gift's `lasts` read as minutes (`GiftFile`); a base Armor Class
+  without minutes is told as before. No srd52 YAML changes: the keys were already there.
+- **Rule as built** (`CastingBetweenFights.kt`). Between a scene's choices, outside a fight, once the player has a
+  character, each party member with a character, alive, conscious and not Incapacitated may cast each spell it has
+  ready, with its material, that does something then (`Spell.castsBetweenFights`): one that heals, or wards with a
+  base Armor Class lasting an hour or more. Neither an attack, a save, darts, bonuses, a ward until the caster's next
+  turn or held with Concentration, Toughness, a cure of fight conditions, a mark, a favor nor a revival does anything
+  then, so none is offered. A spell is offered only where it helps someone in the party now (`helpedBy`): on the side it
+  strikes, of a creature type it names, healing one hurt who can regain Hit Points, warding one in no armour and not
+  yet warded by it. It is offered with its slot where the caster has one left (a cantrip with none), and as a ritual,
+  with no slot, where it has the Ritual tag and nothing bars the caster from spells (a rage's `NoSpells`); a ritual is
+  a scene action that `needsRest`, so it is offered only where the scene leaves time to rest.
+  - Answering it (`DndEffect.CastBetween`) checks that it is still offered (a `Refusal` if not), then casts on the
+    one member it helps, or on each it strikes, the most hurt first, where it strikes several. Where it helps more than
+    one and strikes one, the player is asked (`dnd5.5e:castOn:<caster>:<spell>[:ritual]`, "Cast it on whom?", each
+    member, then "Never mind", `CastOn`); a member answered runs `DndFrame.CastBetween`, which checks again that the
+    spell helps it.
+  - The cast goes through the fight's `cast` with no slot chosen (its lowest slot left) and `ritual` to spend none, so
+    its events are those of a cast in a fight without the turn's budget: the slot spent, Hit Points regained, the
+    effect added. A slot spent stays spent until a rest restores it.
+  - Companions cast by the same rules; the player answers for them, from the player's sheet.
+- **Mage Armor lasts** (`ActiveEffect.Lingers.Lasting(hours)`). A ward of a base Armor Class lasting an hour or more
+  lingers for its whole hours (`Wards.lingers`), cast in a fight or out of one. It outlasts the fight's end
+  (`outlasts`), counts down as hours pass (`lingeredLess`, like `Hours`, and like it starts the scene's clock, `runsDown`)
+  and ends when its hours are up. Putting on armour ends it (`ChangingGear`'s `wardsEndedByArmour`).
+- **Policy.** `decidePolicy` answers "Cast it on whom?" with its first member, and `isTactical` counts it among the
+  questions the tactics answer. The bots take no scene action, so they cast nothing between fights.
+- **Saves.** Additions only: the effect `castBetween {caster, spell, ritual}`, the frame
+  `castBetween {caster, spell, ritual, target}`, the resume `castOn {caster, spell, ritual, targets}`, and a lingering
+  `lasting {hours}`. `every-dnd-kind.json` +119 lines, no line changed; the first golden is byte-identical.
+  **Save shape for coordinator approval.**
+- **View** (**needs owner approval**). The player's sheet: a spell row that does something between fights answers
+  "Cast" (hint "Cast between choices, outside a fight, on someone it helps", or "Already warded" where its ward is on
+  everyone of the party it could ward, `alreadyWardedBy`, so the greyed Cast says why); Rituals lists its ritual spells, each
+  "Cast as a ritual" (hint "Cast as a ritual, with no slot, where the party can rest"); Companions' help lists what each
+  companion can cast now, "<companion>: <spell>". A companion's own sheet answers nothing. Among a scene's options a
+  cast reads "Cast Mage Armor", or "Dara Wynn: cast Cure Wounds"; "Cast it on whom?" names each member.
+- **Deviations.** `shortcut:` a spell is cast with its lowest slot left, never a higher one (weaker; the sheet picks no
+  slot yet). `shortcut:` a wizard casts as a ritual only a ritual it has prepared, not one from its whole spellbook as
+  Ritual Adept allows (weaker; the spellbook is on main since #374, and Ritual Adept is a #312 checklist line).
+  `shortcut:` time is counted in whole hours, so a ward of 90 minutes lasts one (weaker). `shortcut:` a ritual's extra
+  10 minutes pass no time on the clock, which counts whole hours; the ritual is offered only where the scene leaves
+  time to rest. `shortcut:` only a spell cast with a slot or as a ritual is cast between fights, never a free cast or a
+  feature's spell (weaker). The old game never cast Mage Armor between fights (its base Armor Class was not among
+  the spells it cast then); the Kotlin casts it, as printed.
+- **Owed.** Scene aids and scene spells (`sceneAid`, activations marked `outOfCombat`), which need the scene's checks
+  beside its actions; a spell whose activation is `outOfCombat: true` (Prayer of Healing); higher slots; Ritual Adept;
+  no srd52 ritual yet does something the rules play between fights, so rituals are reached only by a test spell.
+- **Tests.** `CastingBetweenFightsTest` (16), `CompanionsCastBetweenFightsTest` (9), `MageArmorBetweenFightsTest` (5),
+  `MageArmorCastTest` (the ward lasts past the fight, and its casts linger 8 hours), `CastRowsTest` (6),
+  `CastChoicesTest` (3), `EveryKindSampledTest`, `EveryKindSavedTest`, `DndSavedAsJsonTest`; the UI's
+  `SheetPicturesTest` pictures a sheet's Cast on a desktop and a phone (`sheet-cast-desktop`, `sheet-cast-phone`).
+- **Mutation**: 13 mutants on the changed lines (rules, lingering, gear, wards, sheet, words), each run alone after a
+  control that passed. Round 1 applied 12 and killed 9. The three that survived were the fight check, armour worn on the
+  one warded, and a ward under an hour. Round 2 killed them with three new tests (a hurt cleric in a fight is offered
+  nothing; a 30-minute ward is not offered; Mage Armor helps the wizard and not the fighter in chain mail), and killed
+  the 13th (a `Lasting` counted down one hour short), re-aimed at its own line. 13 of 13 killed. The validator's own
+  mutants left four alive, each killed by a test added after it: a ritual for a caster under `NoSpells`, an Unconscious
+  caster above 0 Hit Points, Mage Armor alone running no hour down as a scene is entered, and the resumed frame's
+  check that the spell still helps the member answered; and the "Already warded" hint. 5 of 5 killed, after a control that passed.
+- **Integration (lane64, merged with #363 water and light).** `Spell` keeps main's `takesAHand` beside `ritual`, and
+  the srd52 reader passes both. #363's `Automatic.Glows` (Light's light) is not cast between fights: `shortcut:` its light
+  would last past a fight, offered once a scene between fights reads light (weaker). Two `CastRowsTest` rows pin the "Already
+  warded" hint across the party: a fighter in chain mail beside the warded wizard leaves it "Already warded", and an
+  unwarded wizard friend in no armour gives the usual hint. Validator mutation: 25 mutants plus a control, all killed but
+  one (`unarmoured.isNotEmpty()` dropped, which no party can reach, since a caster in armour it is untrained in has no
+  spells); the two rows kill the `any` and armour-filter mutants that survived without them.
+- **Parity.** No seed moved: `SmartPlayParityTest` passes as recorded.
+- **Recordings.** The old game never offered a cast between fights, so the shipped goblin ambush's camp now offers
+  Corin's Mage Armor, which its recordings lack. The harness sets these casts aside before comparing (`differences.json`,
+  `cast-between-fights`): a written screen leaves out options whose ids start `cast:` or `ritual:`, and a sheet leaves
+  out a row's answer of one (`PlayedLines.screen`, `Recorded.kt`). The camp's hand-written option lists in
+  `RestedOnDndTest` and `DiceRolledOnDndTest` gain the option.
+- **Bands** (`dndBot --args="200 --check"`, shipped plugins only, untuned), on the merge with main 7074f03a: goblin-ambush
+  story 0.0% (0-10%), normal 1.0% (0-15%), hard 4.5% (0-25%); haunted-house 0.0% at story, normal and hard (0-5%). All
+  ok. Hard was 5.0% before that merge; the bots take no scene action, so the change is main's.
+
 ## #312 D43 W1: the Wizard's spellbook, and the prepared spells it casts
 
 The design is #312's "D43 design, update 1", section A (the owner's answers: A1 the scaling key, A3 W1 ships with W2,
@@ -14099,7 +14552,11 @@ Rest; never from outside the book.
 - **Prompts.** "Prepare a spell from your spellbook.", "Change your prepared spells?" with "Keep my prepared spells"
   and "Replace <Spell>", approved by the owner (A6). The replace asks the fill's prompt, naming no spell, and the view
   words "Prepare in place of <Spell name>." under the Spellbook heading (`Creation.intro`, from its names), since the
-  rules know a spell's id, not its name (the owner's option A, 2026-12-24).
+  rules know a spell's id, not its name (the owner's option A, 2026-12-24). On screen (owner, #312, lane65) the
+  replace shows only that intro: the page draws no prompt over a level's choice whose intro says what it asks
+  (`Page.prompt`), so the fill alone shows "Prepare a spell from your spellbook.". "Change your prepared spells?" is
+  drawn over its choices under the Long Rest's card: a card telling of the party (a rest or a level, `Card.members`)
+  no longer hides the prompt, only a card of the decision's own, such as a find, does.
 - **Records** (dnd-files, additive; the first golden save is unchanged and `every-dnd-kind.json` only gains lines):
   actor field `prepared`, written only once it chose; event `spellsPrepared {actor, spells}`; frames
   `prepareStep {actor, reason}`, `preparePick {actor, reason, spell, replacing?}` and `prepareReplace {actor,
@@ -14264,8 +14721,204 @@ books required a world plugin was refused as missing it. checkPack and `RulesRea
   findings' words). Removing `KindFolder.Worlds` itself does not compile; skipping it in the scan is the mutant run.
 - **Parity.** No seed moved (nothing shipped has a world plugin).
 
+## #285 Magic Resistance plays
+
+The design is the #285 comment of 2026-12-24 (Magic Resistance alone, not Pack Tactics). Rules text:
+`sources/srd52/text/11-monsters-and-animals.txt` (the balor's and the devils' stat blocks): Advantage on saving throws
+against spells and other magical effects.
+
+- **Read** (`MonsterPassiveFile`, `MonsterTrait.MagicResistance`, `MonsterFile`'s `Defences`). `passives: [{ kind:
+  magicResistance }]`, no fields, is read into `Monster.magicResistance` (the last constructor parameter, false unless
+  printed) and is no longer told. `Monster.leavingOut` keeps it, so a stat block whose unmarked save actions are named
+  as spells still has it. 35 srd52 stat blocks print it.
+- **Played** (`SavingThrow.rollSave`). `rollSave` takes `againstSpell: Boolean = false`. A save against a spell by a
+  creature whose stat block has Magic Resistance (`resistsMagic`; a character never has it) has Advantage, through
+  `Edge.of`, so Disadvantage still cancels it. `againstSpell` is set by a damaging spell's save (`savedAgainst` when a
+  spell is named, a single target or an area, `savedInTurn`), an afflicting spell's (`afflicted`, Sleep among them), a
+  commanding spell's (Command), and the repeated save at a turn's end against an effect a spell left
+  (`savedAgain`, read from `ActiveEffect.Source.ofASpell`). The repeated save that damage gives (`savedOnDamage`) already
+  has Advantage, so it is left as it was. Concentration, a stat block's save actions, a feature's save, grapples,
+  shoves, mastery, diseases, exposure and scene damage are no spells.
+- **Shortcut** (in `SavingThrow.kt`, weaker than printed): other magical effects (a feature's or a magic item's that is
+  no spell) give no Advantage, since a save cannot tell it is against one yet.
+- **Not changed.** Tactics' save chances (`SpellWorth`, `Threat`) do not weigh it; `Threat` is another lane's. No
+  kernel, engine, view or save-record change: the trait is read from content, so no save shape moved.
+- **Owed** (checklist lines on #285): other magical effects; the tactics' save chances; the Robe of the Archmagi's
+  Magic Resistance for a hero; `Monster.leavingOut` drops `legendaryResistance` (found here, not changed).
+- **Tests.** `MagicResistanceTest` (7: a damaging spell with Advantage, damage from no spell without it, a goblin
+  without the trait without it, Sleep with Advantage beside a plain goblin without it, Command, the repeated save against
+  a spell with it and against no spell without it). The validation added 4 (Restrained's Disadvantage cancelling it, Legendary Resistance
+  spent after both d20s fail, a character without it, `ofASpell` only for a spell's source). `MonsterMagicResistanceReadTest` (2: read and told nothing, absent
+  is false; the srd52 census of 35, none told of it). `MonsterSaveActionSpellReadTest` (1: kept when the lash is left
+  out). `PlayedKindsTest`: 24 of 262 kinds of passive.
+- **Seeds and bands.** No shipped adventure fields one of the 35, so `SmartPlayParityTest` and `DndBlackBoxPartsTest`
+  pass unchanged. `dndBot --check` (200 runs, `RE_ROLL_ROOTS=plugins`, not tuned): goblin-ambush 0.0% story, 1.0%
+  normal, 5.0% hard; haunted-house 0.0% at each, all within their bands.
+- **Checks.** Full check on the merge with main b92f756a: exit 0, 13242 tests, 0 failed, 7 skipped. `checkPack` over
+  the shipped plugins: 0 issues, 3145 not played yet (3180 before, one `magicResistance` line fewer per stat block).
+  The books' check-pack and `npm run test:books` were not run here: this cloud machine has no `books/`.
+- **Mutation pass**: 15 mutants and a control, counted by the slice's own test classes. The control survived, and all
+  15 were killed: the trait or the spell left out of `resisted`, `resisted` left out of the edge, a character
+  resisting, the damaging save always or never against a spell, the afflicting and commanding saves not against one,
+  the repeated save always or never against one, `ofASpell` reading a feature, the reader leaving the kind unread,
+  `Defences` never setting it, `MonsterFile` passing none, and `leavingOut` dropping it. A sixteenth, the on-damage
+  repeated save never against a spell, was equivalent (that save already has Advantage), so that line was left as it
+  was.
+
+## #309 D38a1: a monster's challenge rating
+
+From #309's design (§3 D38a1, §6's `cr` keys) and the owner's decisions (Q1: Kotlin-only keys are fine). #295 had
+already read a stat block's `size` and `speeds`, so this slice adds the rating alone.
+
+- **Data.** Every srd52 stat block that prints a rating has a `cr` key, written after `proficiency`: 330 of the 332,
+  0, 0.125, 0.25 and 0.5 for 0, 1/8, 1/4 and 1/2, whole numbers otherwise. Each value is the `CR` line of its stat
+  block in `sources/srd52/text` (chapter 11, and the Giant Fly of chapter 10). The Avatar of Death prints `CR None` and
+  the Apparatus of the Crab, an object, prints none, so neither has a `cr`.
+- **Domain.** `Challenge(rating)`, a value class that holds only a printed rating (0, 1/8, 1/4, 1/2, or a whole number
+  from 1 to 30), and `Monster.challenge`, null by default and where none is written. `leavingOut` keeps it.
+- **Reader.** `MonsterFile` reads `cr` with `CHALLENGE` (`ChallengeFile.kt`). A missing key reads as null and nothing is
+  told, so `checkPack`'s counts do not move. A value that is not a number, is below 0, is under 1 but not one of the
+  printed fractions, is a fraction above 1, or is above 30 is refused at `cr`.
+- **Play.** None yet. Wild Shape's known forms (D38a3) will read it.
+- **Tests.** `MonsterChallengeTest` (4: every printed rating kept, none, a rating no stat block prints refused,
+  `leavingOut` keeping it), `MonsterChallengeReadTest` (5: the fractions, 0 and whole ratings, a missing `cr` with
+  nothing told, six malformed values refused at their place, and every shipped srd52 stat block's rating checked
+  against the SRD text's `CR` line, matched by name).
+- **Mutation pass** (13 mutants, each run alone, kills counted from the two test classes' own result files): a
+  rating of 1 to 30 needing no whole number, 31 allowed, 1/8 not printed, negatives not refused, the fraction check
+  dropped, the whole-number check dropped, 30 refused, the fractions named as `0.0`, the reader not passing the rating
+  on, `leavingOut` dropping it, the aboleth written as CR 11, the goblin warrior as CR 1/2, and the rating read under
+  another key. All 13 killed; the control (no change) has 0 failed.
+- **Seeds.** Reader-only change; nothing reads the rating in play, so no seed moves.
+- **Seen on the way.** `Monster.leavingOut` (a save action that is a spell the run doesn't hold, left out) drops a
+  stat block's `legendaryResistance`, so such a monster plays weaker. This slice leaves it alone (#362 S2 owns that
+  field) and records it on #309.
+
+## #354 part 1: a Draconic Sorcerer's always-prepared spells are Sorcerer spells
+
+From #354 (2026-12-24). SRD 5.2.1 (Draconic Spells: "When you reach a Sorcerer level specified in the Draconic Spells
+table, you thereafter always have the listed spells prepared"; Innate Sorcery: the spell save DC of your Sorcerer
+spells, Advantage on the attack rolls of Sorcerer spells you cast). The D&D plugin's `CharacterBuild.kt` and
+`ClassSpells.kt` only. No engine, kernel, content-yaml, view, save, importer or srd52 change.
+
+- **Before.** A class's spells were those answered at its levels (`spellsAnsweredAt`); `ClassSpells.kt` carried
+  `shortcut:` a subclass's always-prepared spells (Draconic Spells) aren't counted, so Innate Sorcery gave neither
+  Advantage nor +1 DC to them (weaker than printed).
+- **Rule as built.** `CharacterBuild.spellsOf(class)`: the spells answered at that class's levels, and the spells
+  every feature the class's levels grant keeps prepared (`Passive.PreparedSpells`), a feature's class being the one
+  `classGranting` names. A Draconic Sorcerer's Chromatic Orb and Command are so Sorcerer spells: under Innate Sorcery
+  the orb's attack rolls two d20s and keeps the higher, and Command's DC is 1 more. A species' or lineage's prepared
+  spell (no class grants the feature), a feat's (taken at a class level, still no class's) and another class's
+  subclass spells (a Life Domain cleric's are cleric spells) stay out. `spellsAnsweredAt` is unchanged for its other
+  reader, a cantrip rider's class list.
+- **Deviations.** None new. The prepared spells read are those dnd-files already plays: a feature's spells of the first
+  level that gives any (Draconic Spells' level 3 four, of which the rules play Chromatic Orb and Command); the later
+  levels' spells stay as before.
+- **Tests.** `ClassSpellsTest` +4 (a draconic sorcerer's sorcerer spells; a feat's prepared spell taken at a sorcerer
+  level is none; a sorcerer gone on as a life cleric has its domain spells as cleric spells and not as sorcerer
+  spells), `InnateSorceryDraconicSpellsTest` (5: the orb's two d20s unleashed and one calm, Command's DC 11 unleashed
+  and 10 calm, a feat's Command at 10 unleashed). Fixtures: `DRACONIC_SPELLS`, `DRACONIC_SORCERY`, `A_COMMANDING_FEAT`
+  (made up for a test), `draconicSorcerer()`, `sorcererTaking(feat)`, `sorcererThenLifeCleric()`.
+- **Mutation.** 8 mutants on the changed lines, each run alone, counted by `ClassSpellsTest` and the `InnateSorcery*`
+  classes, with a clean control: all 8 killed (prepared spells left out; any class's features; another class's; no
+  filter; prepared only; the old reader at the use site; the first or the last prepared spell dropped).
+- **Books.** The phb copy can be restored after merge.
+
+## #392 A reloaded Opportunity Attack keeps its Reaction
+
+Found while integrating #357 slice B: a saved `attackRoll` step of an Opportunity Attack rolled even when its attacker
+had no Reaction left, since the roll spent the Reaction only if it was still there. Only a damaged or hand-made save
+reaches it; in play an Opportunity Attack is provoked only from a creature with its Reaction.
+
+- **Save shape (approved by the coordinator on #392).** `attackRoll` gains an optional `again: true`, the mark of a
+  reroll, left out when false, so the first golden is byte-identical. The reader refuses a mark that is not `true`
+  (`again: false`, which no run writes, is malformed at the step; a mark that is no truth is malformed at `again`).
+  `EveryFrame` gains one marked step (`MARKED_REROLLS`); `every-dnd-kind.json` +19 lines, additions only.
+- **Rule as built.** `DndFrame.AttackRoll.again`. Heroic Inspiration's reroll (`rerolled`) builds its roll marked.
+  `attackRolled` lets a fresh Opportunity Attack (unmarked) whose attacker has no Reaction left pass: nothing is
+  rolled, spent, asked or thrown. A marked roll needs no Reaction, since the first roll spent it. The Reaction is still
+  spent by any Opportunity Attack roll whose attacker has it, marked or not, so a damaged save marking a fresh attack a
+  reroll plays no stronger than printed.
+- **Tests changed.** `AttackLostTest`'s "an opportunity attack rolled again with the reaction already spent spends
+  nothing more" rolled the attack again as an unmarked step; its roll is now marked `again`. `AttackReachTest`'s "on the fighter's own turn its opportunity attack at a goblin 10 feet off is
+  still made" set the fighter's Reaction spent before its fresh Opportunity Attack, a state only a damaged save holds;
+  the fighter now keeps its Reaction for it, and the test still checks the reach it was written for.
+- **Deviations.** None: nothing plays stronger, and the let-pass is reached only by a damaged save.
+- **Tests.** `OpportunityAttackReactionTest` (5), `RerollMarkSavedTest` (6), `EveryKindSavedTest`, `DndSavedAsJsonTest`.
+- **Mutation.** 10 mutants on the changed lines, each run alone after a clean control, kills counted by failing test
+  class: 10 of 10 killed (the guard ignoring the mark, ignoring `opportunity`, inverted or gone; the reroll unmarked;
+  the spend skipping a marked roll; the writer always or never writing the mark; the reader dropping it or taking
+  `false`).
+- **Bands.** `dndBot --args="200 --check"` over the shipped plugins: goblin-ambush 0.0% / 1.0% / 4.5%, haunted-house
+  0.0% / 0.0% / 0.0% (story / normal / hard), each within its band; none tuned.
+
+## #308 R7b: Martial Arts, with #381's gate
+
+- **Rules.** SRD 5.2.1 Monk, Martial Arts (`sources/srd52/text/03-classes.txt`, Level 1: Martial Arts): Monk weapons
+  are Simple Melee weapons and Martial Melee weapons with Light; while unarmed or wielding only Monk weapons, and
+  wearing no armour and no Shield, the monk gets the Bonus Unarmed Strike, the Martial Arts die in place of the normal
+  damage of Unarmed Strikes and Monk weapons, and Dexterity in place of Strength for their attack and damage rolls and
+  for the Grapple and Shove DC.
+- **Ruling: everything held counts.** Print gives the benefits "while unarmed or wielding only Monk weapons". A monk
+  holding a longsword (or a rapier beside a dagger) gets none of them, not even on an Unarmed Strike. Common practice
+  is split: one reading keeps a plain 1 + Strength Unarmed Strike and no Martial Arts while a non-Monk weapon is held,
+  another lets the monk keep punching with Martial Arts; no designer ruling was found. The weaker reading wins until
+  the owner decides. A weapon to hand is a weapon wielded here (the game has no hands), so a stowed weapon bars
+  nothing. Sources: [EN World, monk wielding non-monk weapons](https://www.enworld.org/threads/druid-monk-al-legal-stuff-pulling-out-of-a-different-thread.478624/),
+  [a tool's issue on what the bonus strike requires](https://github.com/FirebrickRed/MinecraftDndMod/issues/259),
+  [EN World, armoured monk thread](https://www.enworld.org/threads/is-a-heavy-armored-monk-feasible.712318/page-6).
+- **Reader (dnd-files).** An `attack` resolution that is exactly `{ type: weapon, ability: dex, unarmed: true }`, with
+  no rider on the hit, is an Unarmed Strike; its written damage is not read further, since the strike is the user's own
+  Unarmed Strike as Martial Arts makes it. Any other attack is told whole, as before. The strike plays only with both
+  gate keys on its activation, `armor: none` and `wielding: monkWeapon` (D9, Kotlin-only keys); any other value of
+  either is refused, and a strike without both stays told at `resolution` (`attack`), as before, so the books' ungated
+  strike never plays. The gate keys on any other activation are told. With the Bonus Action alone the strike is
+  `Effect.UnarmedStrike`; with the action alone it is the Unarmed Strike any creature makes, which needs no activation
+  and is left out untold (Martial Arts' passive improves that action). Any other cost, a label or `unmoved` is told.
+  `weaponRider` is read only in Martial Arts' shape (`with: monkWeapon`, `ability: dex`, `armor: none`, `dieAtLeast:
+  <scaling key>`) as `Passive.MartialArts(die)`; any other rider is told whole, as before, and the rider's other keys
+  are told.
+- **Rules (dnd plugin).** `Character.unarmoredWithMonkWeapons` is the gate: no armour, no Shield, every weapon to hand
+  a Monk weapon. With `Passive.MartialArts` and the gate, the Unarmed Strike and each weapon to hand (all Monk weapons
+  then), swung or thrown, use Dexterity when its modifier is greater and the Martial Arts die (the class table's
+  `martialArtsDie`) when it rolls more on average than the weapon's own die, a Versatile weapon's two-handed die
+  counted. `unarmedDc` uses the same ability. Rage's damage bonus now follows the ability the attack is really made
+  with (`Character.attackAbility`), so a Dexterity Unarmed Strike gets no Rage Damage. The Bonus Unarmed Strike is
+  offered with the Bonus Action at each foe within 5 feet while the gate holds, checked again when made (no attack if it
+  no longer holds), and runs `DndFrame.AttackRoll(user, UnarmedStrike, target)` as the off-hand attack does, so a
+  hidden monk is given away by the roll, after its Advantage, as by any attack. The judge
+  weighs it as the Unarmed Strike attack. No frame, record or save change.
+- **View (A2).** `SmallPrint.summary` and `numbers` give the Unarmed Strike's bonus and damage for `UnarmedStrike`; the
+  sheet's existing feature rows show it as **"Martial Arts"** ("+5, 1d6+3 bludgeoning").
+  While the gate fails the row stays, greyed, with only why and no numbers (owner, #308): "Not while wearing armour", "Not while holding a
+  Shield" or "Not while wielding a non-Monk weapon", the first that applies (`Character.martialArtsBar`,
+  `Sheet.Row.barred`). It keeps its place after the weapon rows: a list sorts a barred row with the rows that have more
+  to them (`SheetSection`).
+- **srd52.** Both Martial Arts strikes carry `armor: none` and `wielding: monkWeapon`.
+- **Deviations.** `shortcut:` the content has no melee or ranged field, so a Thrown weapon that is neither Light nor
+  Versatile counts as ranged and not a Monk weapon: a Dart rightly, a Javelin too (weaker); upgrade when weapons carry
+  the field. The Bonus Unarmed Strike only deals damage; its Grapple and Shove options are not offered with it (weaker).
+  The action strike is not a second
+  option beside the Unarmed Strike action.
+- **Owed.** The books' `phb:feature/monk-martial-arts` strike needs both gate keys before it plays (its passive plays
+  now); R7c Flurry of Blows and R7d.
+- **Tests.** `CharacterMartialArtsTest` (die, ability, gate, Monk weapons), `MartialArtsStrikeTest` (offer, gate when
+  made, Bonus Action, hidden monk, Grapple DC), `PartyMartialArtsTest` (companions), `MartialArtsReadTest` (reader),
+  `MartialArtsRowTest` (sheet row and small print). Mutation: 25 planted defects across the gate, Monk weapons, die,
+  ability, offer, use, judge, Grapple DC, reader and view, all killed, with a clean control; the first pass's two
+  survivors brought the hidden-monk fix and the rider read test. Validation found an off-hand Light Monk weapon (Club, Handaxe,
+  Light Hammer, Sickle) dealt Dexterity: the off-hand attack left out Strength while the damage carried Dexterity.
+  `weaponModifier` now uses the attack's own ability, which also moves Graze and the mastery DC onto it. SmartPlayParity and the black-box parts moved no seed.
+  checkPack on the books: 4 fewer not played (srd52's two strikes and rider, phb's rider).
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
-- `./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=…]"`: needs `ffmpeg` and `espeak-ng`. It keeps `.mp3` clips, which the TypeScript game still plays; `npm run narrate` refuses an index that lists `.ogg` clips.
+- `./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=…]"`: needs `ffmpeg` and `espeak-ng`. It writes Ogg Opus (`.ogg`) clips and keeps the `.mp3` ones already in a folder; `npm run narrate` refuses an index that lists `.ogg` clips.
 - `./gradlew :reroll-tools:cli:storePack --args="<root> --out <dir> [--publish <owner/repo>]"`: publishing needs `gh`.
+  - **Parity with `npm run store:pack`** (`engine/tools/store-pack.ts`): each package holds the same files with the same
+    bytes, stored or deflated alike, and `store.json` is written the same, two spaces to a level, sizes printed in MiB
+    (`StoreParityTest`, its expectations from the TypeScript tool run on the same roots). **Deviation:** the zips' bytes,
+    and so each package's size and SHA-256, differ: `java.util.zip`'s deflater and headers are not fflate's, entries are
+    sorted across a package's parts rather than part by part, and the Store checks a zip against its own `store.json` only,
+    so the same content installs the same (agreed with the coordinator, 2026-12-24).

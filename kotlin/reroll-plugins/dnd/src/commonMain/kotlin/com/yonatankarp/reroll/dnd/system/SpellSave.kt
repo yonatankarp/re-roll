@@ -62,7 +62,7 @@ internal fun DndState.savedAgainst(
     }
     // A failure that leaves a rider puts something lasting at stake; one with none, the damage alone.
     val stakes = if (spell != null && rider != null) Stakes.Lasting else Stakes.Damage(failure = takenOn(false), success = takenOn(true))
-    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, saving), advantage, stakes)
+    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, saving), advantage, stakes, againstSpell = spell != null)
     val reported = (thrown.events + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
     // The damage is dealt with the use spent, so a save it gives again counts it.
     val resisted = thrown.spent?.let { afterOwn(listOf(Occurrence.Own(it))) } ?: this
@@ -100,7 +100,7 @@ private fun DndState.riderOnAFailure(
     )
     is Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway -> {
         val pushed = actors.getValue(target).takeIf { rider.largest == null || it.noLargerThan(rider.largest, rulebook) }
-        owned(listOfNotNull(pushed?.let { pushedTo(squareOf(caster), it, rider.feet) }?.let { DndEvent.Moved(target, it, 0) }))
+        owned(listOfNotNull(pushed?.let { pushedAlong(squareOf(caster), it, rider.feet) }?.let { DndEvent.Moved(target, it.last(), 0, it) }))
     }
     Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction ->
         SystemResult(next = listOf(Next.Run(DndFrame.FleeFrom(target, caster.id))))
@@ -123,7 +123,7 @@ internal fun DndState.fledFrom(frame: DndFrame.FleeFrom, rulebook: Rulebook): St
     if (from == null || start == null || !fleeing.budget.reaction || fleeing.isDown || fleeing.isHeldInPlace) {
         return SystemResult()
     }
-    val farther = fleeing.squaresToMove(this, rulebook, fleeing.walkSpeed(rulebook))
+    val farther = fleeing.squaresToMove(this, rulebook, fleeing.fullStride(rulebook))
         .filter { it.reach.square.feetTo(from) > start.feetTo(from) }
         .map { it to provokedByWalking(fleeing, it, rulebook) }
     val (walk, attacks) = farther.minWithOrNull(
@@ -135,7 +135,7 @@ internal fun DndState.fledFrom(frame: DndFrame.FleeFrom, rulebook: Rulebook): St
     return SystemResult(
         events = listOf(Occurrence.Own(DndEvent.BudgetSpent(fleeing.id, Actor.Budget.Part.Reaction))),
         next = attacks.map { Next.Run(rollOf(it, fleeing.id)) } +
-            Next.Run(DndFrame.FinishMove(fleeing.id, walk.reach.square, 0, walk.dragged)),
+            Next.Run(DndFrame.FinishMove(fleeing.id, walk.reach.square, 0, walk.dragged, walk.pathFrom(start))),
     )
 }
 

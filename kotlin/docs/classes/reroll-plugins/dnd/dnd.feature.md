@@ -92,6 +92,9 @@ classDiagram
     class `Feature.Activation.Effect.SteadyAim` {
         <<data object>>
     }
+    class `Feature.Activation.Effect.UnarmedStrike` {
+        <<data object>>
+    }
     class `Feature.Activation.Reach` {
         <<sealed interface>>
     }
@@ -251,6 +254,11 @@ classDiagram
         Attack
         Attacked
     }
+    class `Passive.MartialArts` {
+        <<data>>
+        +die: ScalingKey
+        +summary: PassiveSummary
+    }
     class `Passive.MartialTraining` {
         <<data object>>
         +summary: PassiveSummary
@@ -322,6 +330,10 @@ classDiagram
         +feet: Int
         +summary: PassiveSummary
     }
+    class `Passive.SwimSpeed` {
+        <<data object>>
+        +summary: PassiveSummary
+    }
     class `Passive.ToolProficiency` {
         +summary: PassiveSummary
         +tools: Set#lt;ContentId#gt;
@@ -336,6 +348,10 @@ classDiagram
         +base: Int
         +summary: PassiveSummary
         +withShield: Boolean
+    }
+    class `Passive.WaterBreathing` {
+        <<data object>>
+        +summary: PassiveSummary
     }
     class `PassiveSummary` {
         <<data>>
@@ -369,6 +385,7 @@ classDiagram
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SaveDamage`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SharedHeal`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SteadyAim`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.UnarmedStrike`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Ally`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.BloodiedAllies`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Foe`
@@ -395,6 +412,7 @@ classDiagram
     `Passive` <|.. `Passive.JumpsByDexterity`
     `Passive` <|.. `Passive.LightSensitive`
     `Passive` <|.. `Passive.Lucky`
+    `Passive` <|.. `Passive.MartialArts`
     `Passive` <|.. `Passive.MartialTraining`
     `Passive` <|.. `Passive.PotentCantrip`
     `Passive` <|.. `Passive.PreparedSpells`
@@ -409,9 +427,11 @@ classDiagram
     `Passive` <|.. `Passive.SlotRecovery`
     `Passive` <|.. `Passive.SneakAttack`
     `Passive` <|.. `Passive.SpeedBonus`
+    `Passive` <|.. `Passive.SwimSpeed`
     `Passive` <|.. `Passive.ToolProficiency`
     `Passive` <|.. `Passive.TwoWeaponFighting`
     `Passive` <|.. `Passive.UnarmoredDefense`
+    `Passive` <|.. `Passive.WaterBreathing`
     `Feat` --> `Feature` : grant
     `Feat` --> `OriginChoice` : choices
     `Feature.Activation.Effect.Lasting` *-- `Feature.Activation.Effect.Lasting.Change` : changes
@@ -449,6 +469,7 @@ classDiagram
     `Passive.Lucky` *-- `Passive.Lucky.Test` : tests
     `Passive.Lucky` --> `PassiveSummary` : summary
     `Passive.Lucky` --> `Pool` : spends
+    `Passive.MartialArts` --> `PassiveSummary` : summary
     `Passive.MartialTraining` --> `PassiveSummary` : summary
     `Passive.PotentCantrip` --> `PassiveSummary` : summary
     `Passive.PreparedSpells` --> `PassiveSummary` : summary
@@ -467,8 +488,10 @@ classDiagram
     `Passive.SlotRecovery` --> `Pool` : pool
     `Passive.SneakAttack` --> `PassiveSummary` : summary
     `Passive.SpeedBonus` --> `PassiveSummary` : summary
+    `Passive.SwimSpeed` --> `PassiveSummary` : summary
     `Passive.ToolProficiency` --> `PassiveSummary` : summary
     `Passive.TwoWeaponFighting` --> `PassiveSummary` : summary
     `Passive.UnarmoredDefense` --> `PassiveSummary` : summary
+    `Passive.WaterBreathing` --> `PassiveSummary` : summary
     `Passive` --> `PassiveSummary` : summary
 ```

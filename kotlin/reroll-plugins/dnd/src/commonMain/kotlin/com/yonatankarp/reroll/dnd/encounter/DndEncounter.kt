@@ -9,7 +9,8 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 /**
  * A fight an adventure sets up: the monsters it fields, so many of each in the order listed, the [battlemap] it is
  * fought on, if it has one (without one the two sides face each other in rows), the [loot] the party finds if it
- * wins, and whether it is fought under the sky in daylight ([sunlight]). Built only by [DndEncounter.of].
+ * wins, whether it is fought under the sky in daylight ([sunlight]), and whether it is fought wholly [underwater]. Built
+ * only by [DndEncounter.of].
  */
 class DndEncounter private constructor(
     override val id: Encounter.Id,
@@ -17,6 +18,7 @@ class DndEncounter private constructor(
     val battlemap: Battlemap?,
     val loot: Loot?,
     val sunlight: Boolean,
+    val underwater: Boolean,
 ) : Encounter {
     val fielded: List<Fielded> = fielded.toList()
 
@@ -98,6 +100,7 @@ class DndEncounter private constructor(
             battlemap: Battlemap?,
             loot: Loot?,
             sunlight: Boolean = false,
+            underwater: Boolean = false,
         ): Result {
             val count = fielded.sumOf { it.count.toLong() }
             val starts = battlemap?.monsterStarts?.size
@@ -118,7 +121,7 @@ class DndEncounter private constructor(
                     .forEach { add(Finding.DestroyedBeyondMap(it)) }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
-            return Result.Built(DndEncounter(id, fielded, battlemap, loot, sunlight))
+            return Result.Built(DndEncounter(id, fielded, battlemap, loot, sunlight, underwater))
         }
     }
 }

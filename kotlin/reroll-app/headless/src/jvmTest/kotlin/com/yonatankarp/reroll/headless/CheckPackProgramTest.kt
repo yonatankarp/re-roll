@@ -32,10 +32,12 @@ class CheckPackProgramTest {
         val storage = aStorage().apply {
             resolve("$BOOKS/worlds/lore").createDirectories()
             resolve("$BOOKS/worlds/lore/plugin.yaml").writeText("id: lore\nkind: world\nversion: 1.0.0\nsdk: ^1\ndistribution: private\n")
+            resolve("$BOOKS/worlds/lore/places").createDirectories()
+            resolve("$BOOKS/worlds/lore/places/coast.yaml").writeText("")
         }
         val expected = Checked(
-            listOf("Checked 0 plugins: none", "0 issues", "1 not played yet: 1 world plugins", NONE_LEFT_OUT, NO_BOOKS),
-            listOf("[lore] $BOOKS/worlds/lore: world plugins are not played yet"),
+            listOf("Checked 0 plugins: none", "0 issues", "1 not played yet: 1 content folders of kinds not played", NONE_LEFT_OUT, NO_BOOKS),
+            listOf("[lore] $BOOKS/worlds/lore/places: content of this kind is not played yet, so it is checked only for its shape"),
             0,
         )
 

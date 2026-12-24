@@ -119,7 +119,7 @@ fun runStorePack(args: List<String>, gh: GitHub, out: (String) -> Unit, err: (St
         folder.resolve("store.json").writeText(store.index)
         for (pack in store.packages) {
             val plugins = pack.plugins.joinToString(", ") { it.id }
-            out("${pack.id}: ${"%.1f".format(java.util.Locale.ROOT, pack.size / 1e6)} MB${if (plugins.isEmpty()) "" else ", plugins $plugins"}")
+            out("${pack.id}: ${"%.1f".format(java.util.Locale.ROOT, pack.size / (1024.0 * 1024))} MB${if (plugins.isEmpty()) "" else ", plugins $plugins"}")
         }
         if (store.unpacked.isNotEmpty()) err("In no package: ${store.unpacked.joinToString(", ")}")
         if (store.untagged.isNotEmpty()) out("Left out ${store.untagged.size} pictures no art index tag shows.")

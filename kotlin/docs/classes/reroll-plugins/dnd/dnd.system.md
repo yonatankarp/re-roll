@@ -72,6 +72,23 @@ classDiagram
         +spent: List#lt;DndEvent#gt;
         +target: ActorId
     }
+    class `CastBetweenFights` {
+        +caster: ActorId
+        +effect: DndEffect.CastBetween
+        +option: Option
+        +ritual: Boolean
+        +spell: Spell
+        +targets: List#lt;ActorId#gt;
+    }
+    class `CastOn` {
+        +NEVER_MIND: Option$
+        +answered(answer: Option.Id) DndFrame
+        +caster: ActorId
+        +options: List#lt;Option#gt;
+        +ritual: Boolean
+        +spell: Spell.Id
+        +targets: List#lt;ActorId#gt;
+    }
     class `CertainCritical` {
         <<object>>
         +estimate(roll: EdgeRule.Roll) Boolean
@@ -189,6 +206,13 @@ classDiagram
         <<data>>
         +amount: Int
         +references: List#lt;ContentId#gt;
+    }
+    class `DndEffect.CastBetween` {
+        <<data>>
+        +caster: ActorId
+        +references: List#lt;ContentId#gt;
+        +ritual: Boolean
+        +spell: Spell.Id
     }
     class `DndEffect.ChangeGear` {
         <<data>>
@@ -348,6 +372,7 @@ classDiagram
     class `DndFrame.AttackRoll` {
         <<data>>
         +action: KnownAction.Id
+        +again: Boolean
         +attacker: ActorId
         +leapt: List#lt;ActorId#gt;
         +luck: Luck?
@@ -381,6 +406,13 @@ classDiagram
         +picked: List#lt;ActorId#gt;
         +slot: Spell.Level?
         +spell: Spell.Id
+    }
+    class `DndFrame.CastBetween` {
+        <<data>>
+        +caster: ActorId
+        +ritual: Boolean
+        +spell: Spell.Id
+        +target: ActorId
     }
     class `DndFrame.CastInArea` {
         <<data>>
@@ -465,6 +497,7 @@ classDiagram
         +actor: ActorId
         +dragged: List#lt;Walk.Dragged#gt;
         +feet: Int
+        +path: List#lt;Square#gt;
         +to: Square
     }
     class `DndFrame.FinishRest` {
@@ -740,6 +773,7 @@ classDiagram
         FavouredSpell
         Crowded
         LongRange
+        Underwater
         ProneAway
         TooHeavy
         GrappledElsewhere
@@ -829,6 +863,9 @@ classDiagram
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.TooHeavy` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.Underwater` {
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.UnseenInTheDark` {
@@ -1465,6 +1502,13 @@ classDiagram
     class `Stakes.Lasting` {
         <<data object>>
     }
+    class `Stride` {
+        <<data>>
+        +half() Stride
+        +most: Int
+        +swim: Int?
+        +walk: Int
+    }
     class `Struck` {
         +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
         +leaps: Boolean
@@ -1563,6 +1607,10 @@ classDiagram
         +option: Option
         +spending: TurnChoice.Spending
     }
+    class `TurnChoice.Douse` {
+        <<data object>>
+        +option: Option
+    }
     class `TurnChoice.Drink` {
         <<data>>
         +drinker: ActorId
@@ -1611,6 +1659,14 @@ classDiagram
         <<data>>
         +option: Option
         +spending: TurnChoice.Spending
+    }
+    class `TurnChoice.LightUp` {
+        <<data>>
+        +glow: Glow.Shining
+        +item: ContentId
+        +name: String
+        +of(item: ContentId, rulebook: Rulebook)$ TurnChoice.LightUp?
+        +option: Option
     }
     class `TurnChoice.Move` {
         <<data>>
@@ -1771,6 +1827,7 @@ classDiagram
     }
     class `Walk` {
         +dragged: List#lt;Walk.Dragged#gt;
+        +pathFrom(start: Square) List#lt;Square#gt;
         +reach: Terrain.Reach
     }
     class `Walk.Dragged` {
@@ -1802,6 +1859,7 @@ classDiagram
     `DndEffect.SceneDamage.Hits` <|.. `DndEffect.SceneDamage.Hits.Fixed`
     `DndEffect.SceneDamage.Hits` <|.. `DndEffect.SceneDamage.Hits.Rolled`
     `DndEffect` <|.. `DndEffect.AwardXp`
+    `DndEffect` <|.. `DndEffect.CastBetween`
     `DndEffect` <|.. `DndEffect.ChangeGear`
     `DndEffect` <|.. `DndEffect.Contagion`
     `DndEffect` <|.. `DndEffect.Drink`
@@ -1834,6 +1892,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.Buy`
     `DndFrame` <|.. `DndFrame.CarryOn`
     `DndFrame` <|.. `DndFrame.CastAt`
+    `DndFrame` <|.. `DndFrame.CastBetween`
     `DndFrame` <|.. `DndFrame.CastInArea`
     `DndFrame` <|.. `DndFrame.ChangeSheet`
     `DndFrame` <|.. `DndFrame.CharacterChosen`
@@ -1887,6 +1946,7 @@ classDiagram
     `DndPredicate` <|.. `DndPredicate.HasGold`
     `DndPredicate` <|.. `DndPredicate.HasInspiration`
     `DndResume` <|.. `AimArea`
+    `DndResume` <|.. `CastOn`
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `ChooseCommand`
     `DndResume` <|.. `ChooseHindrance`
@@ -1925,6 +1985,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.TargetInvisible`
     `EdgeRule` <|-- `EdgeRule.TargetOpen`
     `EdgeRule` <|-- `EdgeRule.TooHeavy`
+    `EdgeRule` <|-- `EdgeRule.Underwater`
     `EdgeRule` <|-- `EdgeRule.UnseenInTheDark`
     `EdgeRule` <|-- `EdgeRule.UnseenInvisible`
     `FightReads` <|.. `RulesFightReads`
@@ -2000,6 +2061,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.DeathSave`
     `TurnChoice` <|.. `TurnChoice.Disengage`
     `TurnChoice` <|.. `TurnChoice.Dodge`
+    `TurnChoice` <|.. `TurnChoice.Douse`
     `TurnChoice` <|.. `TurnChoice.Drink`
     `TurnChoice` <|.. `TurnChoice.Escape`
     `TurnChoice` <|.. `TurnChoice.Extend`
@@ -2008,6 +2070,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.HelpAttack`
     `TurnChoice` <|.. `TurnChoice.HelpCheck`
     `TurnChoice` <|.. `TurnChoice.Hide`
+    `TurnChoice` <|.. `TurnChoice.LightUp`
     `TurnChoice` <|.. `TurnChoice.MoveMark`
     `TurnChoice` <|.. `TurnChoice.Move`
     `TurnChoice` <|.. `TurnChoice.OffHand`
@@ -2034,6 +2097,7 @@ classDiagram
     `AimArea` --> `Offering` : offered
     `AttackAimed` --> `EdgeRule.Roll` : roll
     `AttackRolled` --> `D20Test.Again` : held
+    `CastBetweenFights` --> `DndEffect.CastBetween` : effect
     `ChooseCharacter` *-- `ChooseCharacter.Way` : offered
     `ChooseCharacter` --> `Offering` : offered
     `ChooseCommand` --> `Offering` : offered

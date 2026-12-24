@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.ability.AbilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.damage.Damage
+import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.Weapon
@@ -20,12 +21,14 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 /**
  * A character as it plays: its build, what it has on and to hand, and the spells of its spellbook it has [prepared]
  * (with none named, those it prepares by default), with the numbers they give, which its formulas read: its
- * abilities, proficiency, spell save DC, class levels and scaling numbers.
+ * abilities, proficiency, spell save DC, class levels and scaling numbers. A hand may be held by something that is no
+ * weapon, as a light burning in it ([aHandHeld]).
  */
 class Character(
     private val build: CharacterBuild,
     equipped: List<Equipped>,
     prepared: List<Spell.Id>? = null,
+    private val aHandHeld: Boolean = false,
 ) : Numbers {
     private val prepared: List<Spell.Id>? = prepared?.toList()
 
@@ -44,6 +47,54 @@ class Character(
     }.maxByOrNull { it.bonus }
 
     override val abilities: AbilityScores = build.abilities
+
+    private val wielded: List<Equipped.Wielded> = equipped.mapNotNull { item ->
+        when (item) {
+            is Equipped.Wielded -> item
+            is Equipped.Worn, is Equipped.Held -> null
+        }
+    }.distinctBy { it.id }
+
+    /**
+     * Whether Martial Arts' benefits may hold: no armour worn, no Shield held, and every weapon to hand a Monk weapon,
+     * or none at all; the weaker reading of "wielding only Monk weapons", since a weapon to hand is one wielded here.
+     */
+    val unarmoredWithMonkWeapons: Boolean get() = martialArtsBar == null
+
+    /** What bars Martial Arts' benefits now, the first of armour worn, a Shield held and a weapon to hand that is no Monk weapon; null when nothing does. */
+    val martialArtsBar: MartialArtsBar? = when {
+        armour.isNotEmpty() -> MartialArtsBar.Armour
+        shield != null -> MartialArtsBar.Shield
+        !wielded.all { it.weapon.isMonkWeapon } -> MartialArtsBar.NonMonkWeapon
+        else -> null
+    }
+
+    /**
+     * The die its Martial Arts rolls while its benefits hold: the sides its scaling number gives, the first feature's
+     * of several; null without Martial Arts, outside its conditions, or for a number that is no die.
+     */
+    private val martialArtsDie: Die? = build.passives.filterIsInstance<Passive.MartialArts>()
+        .firstNotNullOfOrNull { arts -> build.scaling[arts.die]?.let { sides -> Die.entries.find { it.sides == sides } } }
+        ?.takeIf { unarmoredWithMonkWeapons }
+
+    /** The ability its Unarmed Strike, Grapple and Shove use: Strength, or Dexterity when greater under Martial Arts. */
+    val unarmedAbility: Ability =
+        if (martialArtsDie != null && abilities[Ability.Dexterity].modifier > abilities[Ability.Strength].modifier) {
+            Ability.Dexterity
+        } else {
+            Ability.Strength
+        }
+
+    /** The ability its attack with [action] is made with: a wielded or thrown weapon's, the Unarmed Strike's; else null. */
+    fun attackAbility(action: KnownAction.Id): Ability? = when (action) {
+        is KnownAction.Id.Wielded -> wieldedAbility(action.weapon)
+        is KnownAction.Id.Thrown -> wieldedAbility(action.weapon)
+        KnownAction.Id.UnarmedStrike -> unarmedAbility
+        is KnownAction.Id.Printed, is KnownAction.Id.Cast -> null
+    }
+
+    private fun wieldedAbility(item: ContentId): Ability? =
+        wielded.find { it.id == item }?.weapon?.abilityFor(abilities, dexterous = martialArtsDie != null)
 
     /** The proficiency bonus at the character's level, all its classes counted. */
     override val proficiency: Int = build.proficiency
@@ -125,25 +176,21 @@ class Character(
     /**
      * Each weapon to hand once, in the order carried, each throw right after its weapon, then the Unarmed Strike, then
      * each spell it can cast that makes a spell attack, in the order answered. A weapon is swung in both hands unless a
-     * shield is held; a cantrip deals the damage of its tier at the character's level, with what its riders add.
+     * shield or something else is held, and a Two-Handed one not at all while a hand is held; while Martial Arts'
+     * benefits hold, the weapons and the Unarmed Strike are made as it says. A cantrip deals the damage of its tier at
+     * the character's level, with what its riders add.
      */
     val actions: List<KnownAction> = buildList {
-        val wielded = equipped.mapNotNull { item ->
-            when (item) {
-                is Equipped.Wielded -> item
-                is Equipped.Worn, is Equipped.Held -> null
-            }
-        }.distinctBy { it.id }
-        for (item in wielded) {
+        for (item in wielded.filterNot { aHandHeld && Weapon.Property.TwoHanded in it.weapon.properties }) {
             val proficient = Passive.MartialTraining in build.passives ||
                 build.classes.any { it.weaponTraining.covers(item.weapon) }
-            val swing = item.weapon.attack(build.abilities, proficient, twoHanded = shield == null)
+            val swing = item.weapon.attack(build.abilities, proficient, twoHanded = shield == null && !aHandHeld, martialArtsDie)
             add(KnownAction(KnownAction.Id.Wielded(item.id), attackOf(swing), KnownAction.Cost.Action))
-            item.weapon.thrown(build.abilities, proficient)?.let {
+            item.weapon.thrown(build.abilities, proficient, martialArtsDie)?.let {
                 add(KnownAction(KnownAction.Id.Thrown(item.id), attackOf(it), KnownAction.Cost.Action))
             }
         }
-        val unarmed = attackOf(Weapon.unarmedStrike(build.abilities))
+        val unarmed = attackOf(Weapon.unarmedStrike(build.abilities, martialArtsDie))
         add(KnownAction(KnownAction.Id.UnarmedStrike, unarmed, KnownAction.Cost.Action))
         val tier = CantripTier.at(build.level)
         for (spell in spells) {

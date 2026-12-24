@@ -67,10 +67,10 @@ private fun offeredOnly(fight: Any?): Any? = relabelled(fight, "fighters") { fig
 }
 
 /**
- * The options the old game offered on the hero's first turn that the rules here do not offer yet: Light, not played
- * (D32), and Help with an ally's check, offered only once it names the skill helped with (#308 R9c).
+ * The options the old game offered on the hero's first turn that the rules here do not offer yet: Help with an ally's
+ * check, offered only once it names the skill helped with (#308 R9c).
  */
-private val UNOFFERED = setOf("spell:srd52:spell/light|player", "tactic:help|companion-3")
+private val UNOFFERED = setOf("tactic:help|companion-3")
 
 /** [fight] with [keys] left out of each of its fighters. */
 internal fun withoutFighters(fight: Any?, keys: Set<String>): Any? = without(fight, AsideInAFight(fighter = keys))
@@ -101,11 +101,8 @@ private fun entries(map: Any?, keys: Set<String>, keep: (Any?, Set<String>) -> B
 /** What holds a fight's parts, kept whatever is left out of them. */
 private val PARTS = setOf("fighters", "board")
 
-/**
- * A step's route, which waits on the rules keeping a walk's path on Moved (#284 R4), and a blow's dice, which no event
- * of the rules carries (#284): left out of each cue, recorded and shown.
- */
-private val CUES_AWAITED = setOf("route", "dice")
+/** A blow's dice, which no event of the rules carries (#284): left out of each cue, recorded and shown. */
+private val CUES_AWAITED = setOf("dice")
 
 /** The fields of a cue recorded only from U9d-2 and U9d-3 on: an older recording has none, so the shown cue keeps none. */
 private val CUES_RECORDED_LATER = setOf("attack", "critical", "health", "said")

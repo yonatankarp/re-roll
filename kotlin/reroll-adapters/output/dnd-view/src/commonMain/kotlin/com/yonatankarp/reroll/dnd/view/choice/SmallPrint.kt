@@ -51,6 +51,8 @@ internal class SmallPrint(
         is TurnChoice.Dodge -> choice.spending.only(DODGE)
         is TurnChoice.Hide -> choice.spending.only(HIDE)
         TurnChoice.Search -> SEARCH
+        is TurnChoice.LightUp -> LIGHT_UP
+        TurnChoice.Douse -> DOUSE
         is TurnChoice.Study -> STUDY
         is TurnChoice.HelpAttack -> HELP_ATTACK
         is TurnChoice.Stabilise -> STABILISE
@@ -108,7 +110,8 @@ internal class SmallPrint(
         is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Damages ->
                 "${save(resolves)}, ${damage(listOf(actor.saveDamageOf(failed)))} damage on a failure."
-            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> "${save(resolves)}."
+            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies ->
+                "${save(resolves)}."
         }
         is Spell.Resolution.Automatic.Darts -> "${damage(listOf(resolves.damage))} damage, no roll."
         is Spell.Resolution.Automatic.Gives -> NO_ROLL
@@ -124,9 +127,9 @@ internal class SmallPrint(
         val above = "Each slot level above ${spell.level.value} adds"
         return when (val resolves = spell.resolves) {
             is Spell.Resolution.Attack -> resolves.upcast?.let { "$above ${dice(it)} damage." }
-            is Spell.Resolution.Save -> null
+            is Spell.Resolution.Save -> resolves.moreTargets.takeIf { it > 0 }?.let { "$above ${targets(it)}." }
             is Spell.Resolution.Automatic -> if (resolves.moreTargets > 0) {
-                "$above ${resolves.moreTargets} target${if (resolves.moreTargets > 1) "s" else ""}."
+                "$above ${targets(resolves.moreTargets)}."
             } else {
                 when (resolves) {
                     is Spell.Resolution.Automatic.Darts -> null
@@ -134,13 +137,15 @@ internal class SmallPrint(
                         is Spell.Resolution.Automatic.Healing -> "$above ${dice(gift.upcast)} healing."
                         is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward,
                         is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Cure, is Spell.Resolution.Automatic.Mark,
-                        is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival,
+                        is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival, is Spell.Resolution.Automatic.Glows,
                         -> null
                     }
                 }
             }
         }
     }
+
+    private fun targets(count: Int) = "$count target${if (count > 1) "s" else ""}"
 
     /** A feature's way of being used: a save's DC and damage, or nothing to roll; then the feature's text. */
     private fun feature(use: TurnChoice.UseFeature): String? {
@@ -149,19 +154,21 @@ internal class SmallPrint(
         return paragraphs(numbers(effect), words.text(feature.id.content))
     }
 
-    /** What a feature's way of being used does in a line: a save's DC and ability, or nothing. */
+    /** What a feature's way of being used does in a line: a save's DC and ability, an Unarmed Strike's bonus and damage, or nothing. */
     fun summary(effect: Feature.Activation.Effect): String = when (effect) {
         is Feature.Activation.Effect.SaveDamage -> "DC ${this.numbers.spellSaveDc} ${effect.ability.short}"
+        Feature.Activation.Effect.UnarmedStrike -> summary(KnownAction.Id.UnarmedStrike)
         is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
         Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
         -> ""
     }
 
-    /** What a feature's way of being used rolls: a save's DC and damage, or nothing to roll. */
+    /** What a feature's way of being used rolls: a save's DC and damage, an Unarmed Strike's attack, or nothing to roll. */
     fun numbers(effect: Feature.Activation.Effect): String {
         val numbers = when (effect) {
             is Feature.Activation.Effect.SaveDamage -> "DC ${this.numbers.spellSaveDc} ${effect.ability.short} save, " +
                 "${damage(listOf(effect.damage))} damage on a failure, half on a success."
+            Feature.Activation.Effect.UnarmedStrike -> action(KnownAction.Id.UnarmedStrike).orEmpty()
             is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
             Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
             -> NO_ROLL
@@ -215,6 +222,8 @@ internal class SmallPrint(
         const val HIDE =
             "A Stealth check against DC 15. On a success you're Invisible until you attack, cast a spell or a foe finds you."
         const val SEARCH = "A Perception check. Each hidden foe whose Stealth total it matches is found."
+        const val LIGHT_UP = "It burns in your hand, shedding its light round you, until you put it out or the fight ends."
+        const val DOUSE = "The light you hold goes out."
         const val STUDY =
             "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
         const val HELP_ATTACK = "On a foe beside you, the next attack an ally makes against it before your next turn has Advantage."

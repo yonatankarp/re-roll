@@ -56,6 +56,7 @@ classDiagram
         +name: String
         +rarity: Item.Rarity?
         +resale: Coins?
+        +sheds: Glow.Shining?
         +spell: Spell?
         +toolAbility: Ability?
         +weight: Double?
@@ -112,16 +113,17 @@ classDiagram
         +bonus: Int
     }
     class `Weapon` {
-        +abilityFor(abilities: AbilityScores) Ability
-        +attack(abilities: AbilityScores, proficient: Boolean, twoHanded: Boolean) Weapon.Attack
+        +abilityFor(abilities: AbilityScores, dexterous: Boolean) Ability
+        +attack(abilities: AbilityScores, proficient: Boolean, twoHanded: Boolean, martialArts: Die?) Weapon.Attack
         +averageDamage: Double
         +baseDamage: Weapon.BaseDamage
         +category: Weapon.Category
+        +isMonkWeapon: Boolean
         +mastery: Weapon.Mastery?
         +properties: Set#lt;Weapon.Property#gt;
-        +thrown(abilities: AbilityScores, proficient: Boolean) Weapon.Attack?
+        +thrown(abilities: AbilityScores, proficient: Boolean, martialArts: Die?) Weapon.Attack?
         +tooHeavyFor(abilities: AbilityScores) Boolean
-        +unarmedStrike(abilities: AbilityScores)$ Weapon.Attack
+        +unarmedStrike(abilities: AbilityScores, martialArts: Die?)$ Weapon.Attack
     }
     class `Weapon.Attack` {
         +ability: Ability
@@ -133,17 +135,17 @@ classDiagram
     class `Weapon.BaseDamage` {
         <<sealed interface>>
         +average: Double
-        +dealt(ability: Ability, larger: Boolean)* Damage
+        +dealt(ability: Ability, larger: Boolean, atLeast: Die?)* Damage
     }
     class `Weapon.BaseDamage.Flat` {
         +average: Double
-        +dealt(ability: Ability, larger: Boolean) Damage
+        +dealt(ability: Ability, larger: Boolean, atLeast: Die?) Damage
         +points: Int
         +type: DamageType
     }
     class `Weapon.BaseDamage.Rolled` {
         +average: Double
-        +dealt(ability: Ability, larger: Boolean) Damage
+        +dealt(ability: Ability, larger: Boolean, atLeast: Die?) Damage
         +dice: DiceExpression
         +type: DamageType
     }

@@ -4,7 +4,8 @@ import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// An entry of a kind the rules do not play is kept by its id and told whole as not played, unless the rules build it in.
+// An entry of a kind the rules do not play is held to its shape, kept by its id and told whole as not played, unless
+// the rules build it in.
 class UnplayedKindsTest {
     @Test
     fun `a condition the rules build in is read without a word`() {
@@ -36,7 +37,7 @@ class UnplayedKindsTest {
         val expected = listOf(NotPlayedYet("", "condition"))
 
         // When
-        val actual = readOf<UnplayedEntry>("conditions/c.yaml", "a:condition/dazed", "{ id: 'a:condition/dazed', name: Dazed }").notPlayed
+        val actual = readOf<UnplayedEntry>("conditions/c.yaml", "a:condition/dazed", "{ id: 'a:condition/dazed', name: Dazed, source: Here, text: Dazed. }").notPlayed
 
         // Then
         assertEquals(expected, actual)
@@ -64,7 +65,7 @@ class UnplayedKindsTest {
         val expected = listOf("0.id: missing, expected text")
 
         // When
-        val actual = toldOf("conditions/c.yaml", "{ name: X }")
+        val actual = toldOf("conditions/c.yaml", "{ name: X, source: Here, text: X. }")
 
         // Then
         assertEquals(expected, actual)
@@ -90,7 +91,7 @@ class UnplayedKindsTest {
         // When
         val read = readOf<UnplayedEntry>(
             "companions/c.yaml", "a:companion/x",
-            "{ id: 'a:companion/x', replaces: 'srd52:companion/draconic-spirit', name: X, text: anything at all, source: Here }",
+            "{ id: 'a:companion/x', replaces: 'srd52:companion/draconic-spirit', name: X, ac: '12', hp: '10', speed: 30 ft., abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, text: anything at all }",
         )
         val actual = read.replaces.toString() to read.references.map { it.toString() }
 
@@ -104,7 +105,10 @@ class UnplayedKindsTest {
         val expected = listOf("0.id: missing, expected text")
 
         // When
-        val actual = toldOf("companions/c.yaml", "{ name: X }")
+        val actual = toldOf(
+            "companions/c.yaml",
+            "{ name: X, ac: '12', hp: '10', speed: 30 ft., abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }, text: anything at all }",
+        )
 
         // Then
         assertEquals(expected, actual)

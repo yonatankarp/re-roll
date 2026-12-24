@@ -160,6 +160,7 @@ class DndState(
                     picture = event.picture,
                     plan = event.plan,
                     objects = event.objects.map { Combat.Thing(it, it.maxHp) },
+                    underwater = event.underwater,
                 ),
             ).also {
                 if (!it.ordersEveryoneInItsFight) throw Refusal("A fight's order is not everyone in it once")
@@ -301,17 +302,18 @@ class DndState(
         )
     }
 
-    // Only monsters a fight keeps for later arrive in it, each once, on a square only if it is one of them.
+    // Only monsters a fight keeps for later arrive in it, each once, on a square only if it is one of them, and ahead of
+    // someone only if that one is in the order.
     private fun arrived(event: DndEvent.MonstersArrived): DndState {
         val arriving = event.monsters.map { it.id }
         val kept = combat?.plan?.arrivals?.map { it.actor }.orEmpty()
         if (combat == null || arriving.isEmpty() || arriving.distinct() != arriving || !kept.containsAll(arriving) ||
             arriving.any(actors::containsKey) || event.monsters.any { it.side != Actor.Side.Enemy } ||
-            !arriving.containsAll(event.at.keys)
+            !arriving.containsAll(event.at.keys) || (event.aheadOf != null && event.aheadOf !in combat.order)
         ) {
             throw Refusal("Only monsters a fight keeps for later arrive in it")
         }
-        return copy(actors = actors.values + event.monsters, combat = combat.joinedBy(arriving, event.at))
+        return copy(actors = actors.values + event.monsters, combat = combat.joinedBy(arriving, event.at, event.aheadOf))
     }
 
     // Only a monster in a fight leaves it.
@@ -341,16 +343,16 @@ class DndState(
     )
 
     // An effect that lingers for hours outlasts the fight when a creature of the other side left it, and one that
-    // lingers until cured always does.
+    // lingers until cured, or lasts for hours whoever left it, always does.
     internal fun outlasts(effect: ActiveEffect, bearer: Actor): Boolean = when (effect.lingers) {
         null -> false
         is ActiveEffect.Lingers.Hours -> actors[effect.caster]?.let { it.side != bearer.side } ?: false
-        ActiveEffect.Lingers.UntilCured -> true
+        ActiveEffect.Lingers.UntilCured, is ActiveEffect.Lingers.Lasting -> true
     }
 
     // Every effect that lingers for hours has [hours] fewer, and ends once it has none left.
     private fun lingeredLess(hours: Int): List<Actor> = actors.values.map { actor ->
-        if (actor.effects.none { it.lingers is ActiveEffect.Lingers.Hours }) return@map actor
+        if (actor.effects.none { it.lingers?.runsDown == true }) return@map actor
         actor.copy(effects = actor.effects.lingeredLess(hours))
     }
 
@@ -494,6 +496,8 @@ private fun List<ActiveEffect>.lingeredLess(hours: Int): List<ActiveEffect> = ma
         null, ActiveEffect.Lingers.UntilCured -> effect
         is ActiveEffect.Lingers.Hours ->
             if (lingers.hours > hours) effect.copy(lingers = ActiveEffect.Lingers.Hours(lingers.hours - hours)) else null
+        is ActiveEffect.Lingers.Lasting ->
+            if (lingers.hours > hours) effect.copy(lingers = ActiveEffect.Lingers.Lasting(lingers.hours - hours)) else null
     }
 }
 

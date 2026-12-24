@@ -41,6 +41,7 @@ import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.GridSize
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -109,7 +110,9 @@ val EVERY_EFFECT: List<ActiveEffect> = listOf(
     Modifier.Adds(RollBonus(RollBonus.Roll.SavingThrows, DiceExpression.of("1d4"))), Modifier.ArmorClassBase(13),
     Modifier.ArmorClassBonus(2), Modifier.MaxHpBonus(5), Modifier.DamageAtTurnEnd(DiceExpression.of("2d4"), DamageType.Acid),
 ).zip(ActiveEffect.Lasts.entries.let { lasts -> List(12) { lasts[it % lasts.size] } }) { modifier, lasts ->
-    ActiveEffect(ActiveEffect.Source.of("source-$modifier"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
+    // Each source is named as the golden save was written, before a bonus's dice could subtract.
+    val named = modifier.toString().replace(", subtracts=false", "")
+    ActiveEffect(ActiveEffect.Source.of("source-$named"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
 }
 
 /** A disease that blinds at once those it catches, a story exposing them to it. */
@@ -127,7 +130,8 @@ val A_DISEASE = Disease(
  * on a goblin, broken free of with Athletics, then rough ground of another side, aimed elsewhere, then a goblin's
  * Blinded lingering three hours past its fight, then the cleric's Blinded by a disease, until cured, then the Vex the
  * player's hit left on the cleric, until the end of the player's next turn, then a venom's Paralyzed on the cleric,
- * lasting while it is Poisoned by the venom.
+ * lasting while it is Poisoned by the venom, then the breath the cleric holds underwater, running out in round 31, and a
+ * level of Exhaustion it gained suffocating.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -187,6 +191,22 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.of("test:venom"), THE_GOBLIN, ActiveEffect.What.Has(Condition.Paralyzed),
     ActiveEffect.Lasts.UntilEnded, endsWith = Condition.Poisoned,
+) + ActiveEffect(
+    ActiveEffect.Source.of("breath"), ActorId.PLAYER, ActiveEffect.What.HoldingBreath, ActiveEffect.Lasts.UntilEnded,
+    ActiveEffect.RunsOut(ActorId.PLAYER, 31),
+) + ActiveEffect(ActiveEffect.Source.of("suffocation"), ActorId.PLAYER, ActiveEffect.What.Suffocated, ActiveEffect.Lasts.UntilEnded) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/light"), ActorId.PLAYER,
+    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(20, 10), null, Spell.Level.of(0))), ActiveEffect.Lasts.UntilEnded,
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/darkness"), ActorId.PLAYER,
+    ActiveEffect.What.Changes(Modifier.Lit(Glow.Darkness(15), Square(4, 2), Spell.Level.of(3))), ActiveEffect.Lasts.WhileConcentrating,
+    ActiveEffect.RunsOut(ActorId.PLAYER, 101),
+) + ActiveEffect(
+    ActiveEffect.Source.of("light"), ActorId.PLAYER,
+    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(5, 5), null, null)), ActiveEffect.Lasts.UntilEnded,
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/mage-armor"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.ArmorClassBase(13)),
+    ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.Lasting(8),
 )
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */
@@ -308,14 +328,16 @@ val THE_FIGHT_AMONG_OBJECTS = theFight(objects = listOf(Combat.Thing(A_BARRICADE
 val THE_FIGHT = theFight()
 
 /**
- * Monsters the rearguard fight keeps out: the chief until round 3, a second goblin until a goblin warrior is Bloodied;
- * the goblin fleeing once Bloodied and surrendering once the barricade and the crate are destroyed, and the chief, with
- * its whole line, fleeing at 3 Hit Points or surrendering once a goblin warrior falls.
+ * Monsters the rearguard fight keeps out: the chief until round 3, a second goblin until a goblin warrior is Bloodied,
+ * and a third until Initiative count 10 of round 4, ahead of the rogue, who rolled below it; the goblin fleeing once
+ * Bloodied and surrendering once the barricade and the crate are destroyed, and the chief, with its whole line,
+ * fleeing at 3 Hit Points or surrendering once a goblin warrior falls.
  */
 val THE_PLAN = FightPlan(
     listOf(
         FightPlan.Arrival(Arrives.Round(3), ActorId("rearguard:chief-1"), Monster.Id(GOBLIN_CHIEF), Square(10, 7)),
         FightPlan.Arrival(Arrives.Bloodied(GOBLIN_WARRIOR), ActorId("rearguard:goblin-warrior-2"), Monster.Id(GOBLIN_WARRIOR), null),
+        FightPlan.Arrival(Arrives.Count(4, 10), ActorId("rearguard:goblin-warrior-3"), Monster.Id(GOBLIN_WARRIOR), Square(11, 7), setOf(THE_ROGUE)),
     ),
     mapOf(
         THE_GOBLIN to FightPlan.Breaks(Break.Bloodied(), Break.Destroyed(listOf(A_BARRICADE.id, A_CRATE.id), count = 2)),

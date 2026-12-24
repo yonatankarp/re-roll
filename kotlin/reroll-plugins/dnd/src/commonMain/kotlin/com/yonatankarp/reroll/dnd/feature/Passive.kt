@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -165,12 +166,31 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
+    /** A Swim Speed equal to its Speed, as Roving gives. */
+    data object SwimSpeed : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Breathing underwater, as Gift of the Depths lets its warlock. */
+    data object WaterBreathing : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
     /**
      * As a Short Rest ends, spent spell slots of level 5 or lower come back, the highest first, while their levels add
      * up to no more than [budget], for a use of the feature counted in [pool], as Arcane Recovery's half the Wizard
      * level rounded up. The use is kept when no slot comes back.
      */
     class SlotRecovery(val budget: Formula, val pool: Pool) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
+     * Martial Arts: while its character wears no armour, holds no Shield and wields only Monk weapons, its Unarmed
+     * Strikes and Monk weapons use the better of Strength and Dexterity, and roll at least a die of the sides its [die]
+     * scaling number gives (the martialArtsDie of the Monk table), as do its Grapple and Shove DCs.
+     */
+    data class MartialArts(val die: ScalingKey) : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 

@@ -243,6 +243,9 @@ classDiagram
     class `Gift.Favors` {
         +favor: Spell.Resolution.Automatic.Favor
     }
+    class `Gift.Glows` {
+        +glows: Spell.Resolution.Automatic.Glows
+    }
     class `Gift.Heals` {
         +dice: DiceExpression
     }
@@ -383,10 +386,13 @@ classDiagram
     class `Line.LeftOut` {
         +monster: ContentId
     }
+    class `Lowered` {
+        +bonus: RollBonus
+    }
     class `MapRows` {
         +findings: List#lt;MapRows.Finding#gt;
         +marks: Battlemap.Marks
-        +of(codes: List#lt;String#gt;, columns: Int, rows: Int)$ MapRows
+        +of(codes: List#lt;String#gt;, columns: Int, rows: Int, light: Light)$ MapRows
     }
     class `MapRows.Finding` {
         <<sealed interface>>
@@ -444,6 +450,9 @@ classDiagram
         <<data>>
         +sensitivity: LightSensitivity
     }
+    class `MonsterTrait.MagicResistance` {
+        <<data object>>
+    }
     class `MonsterTrait.Resists` {
         <<data>>
         +type: DamageType
@@ -477,6 +486,9 @@ classDiagram
     }
     class `Part.FlatHeal` {
         +points: Int
+    }
+    class `Part.Glows` {
+        +glows: Spell.Resolution.Automatic.Glows
     }
     class `Part.Heal` {
         +dice: DiceExpression
@@ -532,6 +544,7 @@ classDiagram
         +answers: List#lt;PregenEntry.Answer#gt;
         +characterClass: ContentId
         +hitPointGain: Int
+        +named: List#lt;ContentId#gt;
         +references: List#lt;ContentId#gt;
     }
     class `PrintedRead` {
@@ -560,6 +573,9 @@ classDiagram
     }
     class `Resolved.Save` {
         +effect: Feature.Activation.Effect.SaveDamage
+    }
+    class `Resolved.Strike` {
+        <<data object>>
     }
     class `RoughZone` {
         +radius: Int
@@ -665,6 +681,10 @@ classDiagram
         +halved: Boolean
         +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
     }
+    class `SpellResolved.SaveModifier` {
+        +ability: Ability
+        +modifies: Spell.Resolution.Save.OnFail.Modifies
+    }
     class `Step` {
         <<sealed interface>>
         +word: String
@@ -710,6 +730,9 @@ classDiagram
     }
     class `UsedFeature` {
         <<sealed interface>>
+    }
+    class `UsedFeature.ActionStrike` {
+        <<data object>>
     }
     class `UsedFeature.Lucky` {
         <<data>>
@@ -778,11 +801,13 @@ classDiagram
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Wielded`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Worn`
     `Failure` <|.. `Afflicted`
+    `Failure` <|.. `Lowered`
     `Failure` <|.. `RoughZone`
     `Gift` <|.. `Gift.Bonuses`
     `Gift` <|.. `Gift.Cures`
     `Gift` <|.. `Gift.Darts`
     `Gift` <|.. `Gift.Favors`
+    `Gift` <|.. `Gift.Glows`
     `Gift` <|.. `Gift.Heals`
     `Gift` <|.. `Gift.Marks`
     `Gift` <|.. `Gift.Revives`
@@ -820,6 +845,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.ImmuneToExhaustion`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
     `MonsterTrait` <|.. `MonsterTrait.LightSensitive`
+    `MonsterTrait` <|.. `MonsterTrait.MagicResistance`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
     `OriginQuestion` <|.. `OriginQuestion.Asked`
@@ -827,6 +853,7 @@ classDiagram
     `OriginQuestion` <|.. `OriginQuestion.OriginFeat`
     `Part` <|.. `Part.Cure`
     `Part` <|.. `Part.FlatHeal`
+    `Part` <|.. `Part.Glows`
     `Part` <|.. `Part.Heal`
     `Part` <|.. `Part.Lasting`
     `PregenEntry.Answer` <|.. `PregenEntry.Answer.Expertise`
@@ -837,6 +864,7 @@ classDiagram
     `PregenEntry.Answer` <|.. `PregenEntry.Answer.WeaponMastery`
     `Resolved` <|.. `Resolved.Effects`
     `Resolved` <|.. `Resolved.Save`
+    `Resolved` <|.. `Resolved.Strike`
     `RulesRead` <|.. `RulesRead.Read`
     `RulesRead` <|.. `RulesRead.Refused`
     `RulesRead` <|.. `RulesRead.Unchosen`
@@ -847,11 +875,13 @@ classDiagram
     `SpellResolved` <|.. `SpellResolved.SaveAffliction`
     `SpellResolved` <|.. `SpellResolved.SaveCommand`
     `SpellResolved` <|.. `SpellResolved.SaveDamage`
+    `SpellResolved` <|.. `SpellResolved.SaveModifier`
     `Step` <|.. `Step.AddBonus`
     `Step` <|.. `Step.AddDice`
     `Step` <|.. `Step.AddTargets`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
+    `UsedFeature` <|.. `UsedFeature.ActionStrike`
     `UsedFeature` <|.. `UsedFeature.Lucky`
     `UsedFeature` <|.. `UsedFeature.OnTurn`
     `UsedFeature` <|.. `UsedFeature.RollsAgain`

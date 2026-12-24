@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.board
 
+import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
@@ -61,7 +62,7 @@ internal object Aims {
                 }
             }
             is ChooseRetarget -> resume.offered.map { it.what to it.option.id }
-            is InitiativeSwap, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap,
+            is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap,
             is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice, is ShortRestChoice,
             is PrepareChoice,
             -> decision.options.map { asked to it.id }
@@ -76,7 +77,7 @@ internal object Aims {
     fun targets(decision: Decision<DndFrame, DndResume>): Set<ActorId> = when (val resume = decision.resume) {
         is TurnOf -> resume.choices.mapNotNull { targetOf(it, resume.actor) }.toSet()
         is ChooseRetarget -> resume.candidates.toSet()
-        is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance,
+        is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance,
         is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice, is PrepareChoice,
         -> emptySet()
@@ -85,7 +86,7 @@ internal object Aims {
     /** The option that ends the turn [decision] asks, none for any other decision. */
     fun endTurn(decision: Decision<DndFrame, DndResume>): Option.Id? = when (val resume = decision.resume) {
         is TurnOf -> resume.choices.firstOrNull { it is TurnChoice.Pass }?.option?.id
-        is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance,
+        is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance,
         is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice, is PrepareChoice,
         -> null
@@ -98,8 +99,8 @@ internal object Aims {
      */
     private fun targetOf(choice: TurnChoice, actor: ActorId): ActorId? = when (choice) {
         is TurnChoice.Move, is TurnChoice.Smash -> null
-        TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.StandUp, is TurnChoice.Dash,
-        is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, is TurnChoice.Flee, is TurnChoice.PickUp,
+        TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse, is TurnChoice.StandUp,
+        is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, is TurnChoice.Flee, is TurnChoice.PickUp,
         -> actor
         is TurnChoice.Study -> choice.foe
         is TurnChoice.HelpAttack -> choice.foe

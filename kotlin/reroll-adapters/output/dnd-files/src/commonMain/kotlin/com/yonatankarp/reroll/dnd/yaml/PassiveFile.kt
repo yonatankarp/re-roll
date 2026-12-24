@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
@@ -51,6 +52,7 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
         "saveAdvantage" to { saveAdvantage() },
         "evasion" to { evasion() },
         "aura" to { aura() },
+        "weaponRider" to { martialArts() },
         "toolProficiency" to {
             required("tools", Values.list(Values.contentId, atLeastOne = true))?.let { listOf(Passive.ToolProficiency(it.toSet())) }?.takeIf { allPlayed }
         },
@@ -72,6 +74,22 @@ private fun Keys.modifier(): List<Passive>? {
     notPlayedWhenTrue(*KnownKeys.passiveModifierWhenTrue)
     notPlayed(*KnownKeys.passiveModifier)
     return passives.takeIf { allPlayed }
+}
+
+// Martial Arts' rider, with Monk weapons and the Unarmed Strike, out of armour and a Shield: Dexterity, and at least the
+// die of a scaling number. Any other rider on weapons is told whole, left unread.
+private fun Keys.martialArts(): List<Passive>? {
+    val keys = (written("with") to written("ability")) to written("armor")
+    if (keys != ((Yaml.Text("monkWeapon") to Yaml.Text("dex")) to Yaml.Text("none")) || !has("dieAtLeast")) {
+        leaveTheRest()
+        return tellWhole("weaponRider")
+    }
+    required("with", ANYTHING)
+    required("ability", ANYTHING)
+    required("armor", ANYTHING)
+    val die = required("dieAtLeast", SCALING_KEY)
+    notPlayed("oneHanded", "attack", "damage", "types", "reach", "while", "ownTurn", "attackMod")
+    return die?.let { listOf(Passive.MartialArts(it)) }?.takeIf { allPlayed }
 }
 
 private val RESTS = mapOf("short" to Rest.Short, "long" to Rest.Long)

@@ -59,8 +59,8 @@ import kotlinx.coroutines.delay
  * places their squares, each told to [onPlaying] by its place as it begins, then put away ([onDone]): another fighter's
  * d20 tumbling down between it and the one it rolled at, or over it where it rolled at no one, with how it came out over
  * that one; a blow's damage rising from the one it landed on, a heal's points, "Down!", a condition's word, a save
- * resisted, a legendary action or Legendary Resistance over the one it names; a glow round a fighter casting a spell or
- * taking a legendary action, the lair's shadow round the board; and a banner across the board as the fight begins, with
+ * resisted, a legendary action or Legendary Resistance over the one it names; a glow round a fighter casting a spell,
+ * taking a legendary action or rising again, with who rose across the board, an attack lost told across it, the lair's shadow round the board; and a banner across the board as the fight begins, with
  * who is surprised, ends, or its lair acts. The player's own die is thrown on the table instead, so only how it came out
  * shows here; the turn passing and a step show on the tokens themselves. Where the system asks for less motion
  * ([LocalStill]) nothing moves and each shows for less time. A screen reader reads each out as it plays, in the system's
@@ -125,6 +125,16 @@ internal fun Cues(play: CuesPlaying, fighters: List<Combat.Fighter>, view: Frami
         is Cue.Down -> {
             Read(cue.said)
             rising(cue.fighter, FALLEN, Battle.health)
+        }
+        // Brought back: a heal's glow swelling round the one risen, which less motion leaves out, and who rose across the board.
+        is Cue.Rose -> {
+            Read(cue.said)
+            if (!still) middleOf(cue.fighter)?.let { Glow(it, side, Battle.healed, shown.value, Modifier.testTag(RISING)) }
+            nameOf(cue.fighter)?.let { Caption("$it $RISES", captionAt) }
+        }
+        is Cue.Lost -> {
+            Read(cue.said)
+            nameOf(cue.fighter)?.let { Caption("$it$ATTACK_LOST", captionAt) }
         }
         is Cue.Gained -> {
             Read(cue.said)
@@ -291,10 +301,10 @@ private fun Slip(text: String, at: Offset, colour: Color, style: TextStyle = Mat
 
 /** A glow of [colour] round the token whose middle stands at [at], a square of [side] across, swelling and fading as it plays ([shown]). */
 @Composable
-private fun Glow(at: Offset, side: Float, colour: Color, shown: Float) {
+private fun Glow(at: Offset, side: Float, colour: Color, shown: Float, modifier: Modifier = Modifier) {
     val across = with(LocalDensity.current) { (side * Battle.GLOW_SHARE).toDp() }
     Box(
-        Modifier.placedAt(at).size(across).alpha(1f - shown)
+        modifier.placedAt(at).size(across).alpha(1f - shown)
             .background(Brush.radialGradient(listOf(colour, colour.copy(alpha = 0f))), CircleShape),
     )
 }
@@ -333,8 +343,9 @@ private fun Modifier.placedAt(at: Offset): Modifier = layout { measurable, const
 
 /** How long [cue] plays, in milliseconds. */
 private fun paceOf(cue: Cue): Int = when (cue) {
-    is Cue.Rolled -> ROLLED_MILLIS
-    is Cue.Hurt, is Cue.Healed -> HURT_MILLIS
+    // An attack lost takes the time of the roll it stands for, a rising that of a heal.
+    is Cue.Rolled, is Cue.Lost -> ROLLED_MILLIS
+    is Cue.Hurt, is Cue.Healed, is Cue.Rose -> HURT_MILLIS
     is Cue.Gained, is Cue.Resisted -> GAINED_MILLIS
     is Cue.Down -> DOWN_MILLIS
     is Cue.Began -> if (cue.surprised == null) BANNER_MILLIS else BANNER_MILLIS * 2
@@ -380,6 +391,9 @@ private const val WALK_STILL_MILLIS = 400
 
 /** How far under a token's middle the dice of a blow stand, as a share of a square. */
 private const val UNDER = 0.85f
+
+/** The tag of the glow round a fighter rising again. */
+internal const val RISING = "rising"
 
 /** The tag of a missile in flight. */
 internal const val MISSILE = "missile"
@@ -440,6 +454,12 @@ internal const val TURNS = "'s turn"
 
 /** What a fighter stepping to a square is read out as, after its name. */
 internal const val MOVES = "moves"
+
+/** What the words across the board say of a fighter brought back, after its name. */
+internal const val RISES = "rises"
+
+/** What the words across the board say of an attack lost, after its maker's name. */
+internal const val ATTACK_LOST = "'s attack is lost"
 
 /** What rises over a fighter going down. */
 internal const val FALLEN = "Down!"

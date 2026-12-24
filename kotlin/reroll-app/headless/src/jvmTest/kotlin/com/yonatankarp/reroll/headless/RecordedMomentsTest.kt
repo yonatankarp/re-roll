@@ -67,16 +67,16 @@ class RecordedMomentsTest {
     }
 
     @Test
-    fun `the spells set aside as learned for the story only are the six the old game showed otherwise, the companions' again at the camp`() {
+    fun `the spells set aside as learned for the story only are the five the old game showed otherwise, the companions' again at the camp`() {
         // Given
         val fight = recordedView("sheet-in-a-fight").at("party")
         val camp = recordedView("camp").at("party").items().take(1)
         val companions = recordedView("camp").at("party").items().drop(1)
         val expected = listOf(
-            "Tobin: Spells: Divine Smite (1)", "Bram: Spells: Bane (1)", "Oren: Spells: Jump (1)", "Oren: Spells: Longstrider (1)",
+            "Tobin: Spells: Divine Smite (1)", "Oren: Spells: Jump (1)", "Oren: Spells: Longstrider (1)",
             "Oren: Spells: Hunter\u2019s Mark (1)", "Corin Vale: Spells: Burning Hands (1)",
-            // The companions at the camp: the same five as in the fight.
-            "Tobin: Spells: Divine Smite (1)", "Bram: Spells: Bane (1)", "Oren: Spells: Jump (1)", "Oren: Spells: Longstrider (1)",
+            // The companions at the camp: the same four as in the fight.
+            "Tobin: Spells: Divine Smite (1)", "Oren: Spells: Jump (1)", "Oren: Spells: Longstrider (1)",
             "Oren: Spells: Hunter\u2019s Mark (1)",
         )
 
