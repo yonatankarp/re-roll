@@ -4241,6 +4241,11 @@ member changes; `ui-compose` is untouched, as it already draws every field. `Dnd
 - **Mutation pass** (4 planted defects, with a control, counted by `ThrownSetAsideTest` and `PlayedOnTheDesktopTest`):
   the shown roll setting no die aside, the rules setting aside the die that counts under Advantage (killed only by the
   new roll the rules make), a click on a token picking no one, and nothing aimed at a foe. All 4 killed.
+- **The page's prompt beside a card** (`Page.of`, #284's last line): the clause that kept a level pick's prompt beside a
+  card without members is dropped. Since 4f661891 a party card (with members) never hides the prompt, and a level
+  pick's card is always the level's party card, so no real state reached the clause and removing it survived every
+  test. The rule left is pinned: with the party-card arm removed too, three prompt tests fail (a level's pick beside
+  its card, and the Long Rest's Change question on a desktop and a phone).
 - **Routed, so #284 leaves nothing behind**: legendary and lair actions and Legendary Resistance on the board (`Cue.Legendary`,
   `Cue.LegendaryResistance`, `Cue.Lair`, drawn but never given) to #362; lit squares and the Light spell
   (`combat-lit`, `fight-lit`) and water ground to #363; a Death Saving Throw's die set aside (`DeathSaveRolled` keeps
