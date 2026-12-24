@@ -150,6 +150,14 @@ letters and digits, at most 48, or `section`. `writeLibrary` replaces `<books>/l
 `index.json` (`plugin`, `title`, `entries`: `path`, `anchor`, `file`, `words`, `kind`). `libraryHtml` makes a page
 again from a library's sections, for `--library`, which `parse` takes.
 
+**Deliberate difference: a bold line above a table stays a paragraph as well as the table's caption (#384).** The
+oracle turns a paragraph that is only bold text, right above a table, into the table's `<caption>` alone. The parsers
+read a feature's (or any entry's) text by its paragraphs, list items and rows, never a caption, so an entry drafted
+from a library lost that line, which a book's own import kept: three Sword Coast features in the book import audit.
+Kotlin writes the line as its paragraph and also as the caption, so the text keeps it just before the table's rows
+and a caption is still read where a parser looks for one (a class's tables, the equipment's). Only a page made again
+from a library changes; a saved page is read as before. The two `*.rebuilt.html` fixtures each gain that paragraph.
+
 D&D's word on a section is `libraryKindOf` in `reroll-tools/importer-dnd`: a monster where the body gives an armour
 class and hit points, a spell where it gives a casting time and a duration, a magic item where a line in its first
 600 characters names an item's type then its rarity. Another `--system` gives no word, as before.
