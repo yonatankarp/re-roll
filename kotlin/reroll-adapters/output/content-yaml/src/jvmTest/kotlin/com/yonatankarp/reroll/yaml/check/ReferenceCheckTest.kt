@@ -20,7 +20,7 @@ class ReferenceCheckTest {
         val expected = listOf(Issue("keep", "$KEEP/sidekicks/a.yaml", "unknown reference \"keep:foe/gone\""))
 
         // When
-        val actual = storage.checked(unplayed = setOf("sidekicks"), references = listOf(UnreadReference("sidekicks", listOf("levels", "features"))))
+        val actual = storage.checked(unread = mapOf("sidekicks" to "sidekick"), references = listOf(UnreadReference("sidekicks", listOf("levels", "features"))))
             .findings.filterIsInstance<PackFinding.Broken>().map { it.issue }
 
         // Then

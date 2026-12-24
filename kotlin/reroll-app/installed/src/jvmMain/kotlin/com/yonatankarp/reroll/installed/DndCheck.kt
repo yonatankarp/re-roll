@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.installed
 
 import com.yonatankarp.reroll.dnd.rulebook.leftOutAtAssembly
-import com.yonatankarp.reroll.dnd.yaml.UNPLAYED_FOLDERS
+import com.yonatankarp.reroll.dnd.yaml.UNREAD_KINDS
 import com.yonatankarp.reroll.dnd.yaml.lintEntry
 import com.yonatankarp.reroll.yaml.check.PackReport
 import com.yonatankarp.reroll.yaml.check.UnreadReference
@@ -15,7 +15,7 @@ private val DND_UNREAD_REFERENCES = listOf(UnreadReference("sidekick-classes", l
 /**
  * The plugins under [roots] of [storage] checked for D&D: each adventure refused for what keeps [InstalledDnd] from
  * binding its run, each folder of a kind D&D does not read
- * yet left out but a sidekick class's features held to the run, each entry held to what D&D finds would play wrong in it, and each book's library and manifest held
+ * yet left out but its entries held to their shape and a sidekick class's features held to the run, each entry held to what D&D finds would play wrong in it, and each book's library and manifest held
  * to the entities as D&D reads them. Each save action an adventure's run leaves out at assembly, unmarked and named as
  * a spell, goes into [leftOut] as its stat block's id and place.
  */
@@ -26,4 +26,4 @@ fun dndCheck(storage: Path, roots: List<String>, leftOut: MutableSet<String> = m
             is Bound.Ready -> emptyList()
             is Bound.Refused -> bound.issues
         }
-    }, UNPLAYED_FOLDERS, DND_UNREAD_REFERENCES, ::lintEntry, dndCoverage)
+    }, UNREAD_KINDS, DND_UNREAD_REFERENCES, ::lintEntry, dndCoverage)

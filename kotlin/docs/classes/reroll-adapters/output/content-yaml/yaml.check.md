@@ -70,6 +70,10 @@ classDiagram
         +plugin: PluginId
         +reason: String
     }
+    class `PackFinding.Misshapen` {
+        <<data>>
+        +issue: Issue
+    }
     class `PackFinding.NeedsWorld` {
         <<data>>
         +issue: Issue
@@ -153,9 +157,20 @@ classDiagram
         +findings: List#lt;PackFinding#gt;
         +manifests: ManifestReport?
     }
+    class `UnreadFiles` {
+        +files: List#lt;String#gt;
+        +plugin: PluginId
+        +root: String
+    }
     class `UnreadReference` {
         +folder: String
         +path: List#lt;String#gt;
+    }
+    class `Written.Read` {
+        +yaml: Yaml
+    }
+    class `Written.Unreadable` {
+        +reason: String
     }
     `PackFinding.Broken` <|.. `PackFinding.BookPictureMissing`
     `PackFinding.Broken` <|.. `PackFinding.ChapterOfNoScene`
@@ -165,6 +180,7 @@ classDiagram
     `PackFinding.Broken` <|.. `PackFinding.EncounterPictureMissing`
     `PackFinding.Broken` <|.. `PackFinding.IndexNotAList`
     `PackFinding.Broken` <|.. `PackFinding.Lint`
+    `PackFinding.Broken` <|.. `PackFinding.Misshapen`
     `PackFinding.Broken` <|.. `PackFinding.NoSuchPicture`
     `PackFinding.Broken` <|.. `PackFinding.NotAPicture`
     `PackFinding.Broken` <|.. `PackFinding.NotLoadedContent`
@@ -179,5 +195,7 @@ classDiagram
     `PackFinding.NotPlayedYet` <|.. `PackFinding.WorldPlugin`
     `PackFinding` <|.. `PackFinding.Broken`
     `PackFinding` <|.. `PackFinding.NotPlayedYet`
+    `Written` <|.. `Written.Read`
+    `Written` <|.. `Written.Unreadable`
     `PackReport` --> `PackFinding` : findings
 ```

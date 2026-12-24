@@ -224,6 +224,16 @@ classDiagram
         +message: String
         +stops: Boolean
     }
+    class `Problem.NotABookPicture` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.NotADie` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
     class `Problem.NotCaretRange` {
         <<data object>>
         +message: String
@@ -289,6 +299,12 @@ classDiagram
     class `Problem.OutsideAssets` {
         <<data object>>
         +message: String
+        +stops: Boolean
+    }
+    class `Problem.RowMisfit` {
+        <<data>>
+        +message: String
+        +row: Int
         +stops: Boolean
     }
     class `Problem.TooBig` {
@@ -414,6 +430,8 @@ classDiagram
     `Problem` <|.. `Problem.Missing`
     `Problem` <|.. `Problem.NeedsBound`
     `Problem` <|.. `Problem.NoSuchKind`
+    `Problem` <|.. `Problem.NotABookPicture`
+    `Problem` <|.. `Problem.NotADie`
     `Problem` <|.. `Problem.NotCaretRange`
     `Problem` <|.. `Problem.NotContentId`
     `Problem` <|.. `Problem.NotOneOf`
@@ -427,6 +445,7 @@ classDiagram
     `Problem` <|.. `Problem.NotVersion`
     `Problem` <|.. `Problem.NotWhole`
     `Problem` <|.. `Problem.OutsideAssets`
+    `Problem` <|.. `Problem.RowMisfit`
     `Problem` <|.. `Problem.TooBig`
     `Problem` <|.. `Problem.TooFew`
     `Problem` <|.. `Problem.TooShort`

@@ -161,8 +161,8 @@ class PluginsCheckTest {
         // Given
         val storage = aStorage {
             manifest("main/rules/keep")
-            file("main/rules/keep/rumours/a.yaml", "- 3\n")
-            file("main/rules/keep/rulings/a.yaml", "- 3\n")
+            file("main/rules/keep/rumours/a.yaml", "- { id: keep:rumour/a }\n")
+            file("main/rules/keep/rulings/a.yaml", "- { id: keep:ruling/a, name: A ruling, source: A book, text: It rules. }\n")
         }
         val expected = listOf(
             PackFinding.UnplayedFolder(keep, "main/rules/keep/rulings"),
@@ -170,7 +170,7 @@ class PluginsCheckTest {
         )
 
         // When
-        val actual = storage.checked(unplayed = setOf("rumours")).findings
+        val actual = storage.checked(unread = mapOf("rumours" to "rumour")).findings
 
         // Then
         assertEquals(expected, actual)

@@ -54,7 +54,7 @@ class FolderKindsTest {
         val expected = listOf("id \"a:spell/x\" must start with \"a:${DndFiles.folderKinds.getValue("conditions")}/\"")
 
         // When
-        val actual = toldOf("conditions/c.yaml", "{ id: 'a:spell/x' }")
+        val actual = toldOf("conditions/c.yaml", "{ id: 'a:spell/x', name: X, source: Here, text: X. }")
 
         // Then
         assertEquals(expected, actual)

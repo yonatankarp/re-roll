@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.SystemFiles
+import com.yonatankarp.reroll.yaml.content.UnreadKind
 import com.yonatankarp.reroll.yaml.content.readContent
 import com.yonatankarp.reroll.yaml.library.CoverageSystem
 import com.yonatankarp.reroll.yaml.library.checkCoverage
@@ -42,18 +43,14 @@ private const val WORLDS = "worlds"
 /** The kind a world plugin's manifest names. */
 private const val WORLD_KIND = "world"
 
-/** The content folders of world plugins' kinds, which no rule system reads. */
-private val WORLD_FOLDERS = setOf(
-    "places", "deities", "pantheons", "factions", "npcs", "peoples", "adventures", "eras", "events", "calendar-days",
-    "phenomena", "settings", "materials", "areas", "rulings",
-)
 
 /**
  * Checks every plugin under the [roots] of [storage] for a rule [system] whose content is read through [files] and
  * whose parts of an adventure through [story]: what the scan finds, then each plugin, by id, read with everything it
  * requires as a run of it would be, an adventure also handed to [bound] for what the system refuses in its content.
- * The files in a content folder of a kind the system knows of and does not read yet, one of [unplayed] or of a world
- * plugin's kinds, are left out of every run and told as not played yet. The pictures of the books every plugin's own
+ * The files in a content folder of a kind the system knows of and does not read yet, one of [unread] or of a world
+ * plugin's kinds, are left out of every run and told as not played yet; each of their entries, world plugins' among
+ * them, is held to its kind's shape. The pictures of the books every plugin's own
  * entries name, a lookup's among them, are there. Of a plugin that loads, its pictures are checked, the ids its own
  * entries of a folder not read name where [references] say are held by its run, of a plugin shipped with the game
  * every content id its own entries name held by its run too, and each of its
@@ -70,14 +67,15 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     files: SystemFiles<T>,
     story: StoryFiles<E, P, C, N>,
     bound: (PluginId, Adventure<E, P, C, N>, Content.Read<T, E, P, C, N>) -> List<Issue>,
-    unplayed: Set<String>,
+    unread: Map<String, UnreadKind>,
     references: List<UnreadReference>,
     lint: (Yaml) -> List<String>,
     coverage: CoverageSystem,
 ): PackReport {
     // World plugins are scanned, and told below as not played yet; their lore is checked on its own, never as a run.
     val met = scanPlugins(storage, roots).withoutWorlds()
-    fun isUnplayed(file: String) = file.substringBefore('/', "").let { it in unplayed + WORLD_FOLDERS && it !in system.contentKinds }
+    val unreadKinds = (unread + WORLD_UNREAD).filterKeys { it !in system.contentKinds }
+    fun isUnplayed(file: String) = file.substringBefore('/', "") in unreadKinds
     val catalog = met.keeping { _, file -> !isUnplayed(file) }
     val worlds = foldersIn(storage, roots, WORLDS) { it.resolve("plugin.yaml").isRegularFile() }
     val found = linkedMapOf<Issue, PackFinding>()
@@ -94,11 +92,15 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     // Read as written, a plugin's own entries name the books' pictures whether or not its run can be read yet, world
     // plugins' and the world kinds' folders in other plugins included.
     for (plugin in met.plugins.sortedBy { it.manifest.id.value }) {
-        bookPicturesOf(storage, plugin.manifest.id, plugin.root, plugin.files, system.contentKinds.keys + unplayed + WORLD_FOLDERS).forEach(::tell)
+        bookPicturesOf(storage, plugin.manifest.id, plugin.root, plugin.files, system.contentKinds.keys + unreadKinds.keys).forEach(::tell)
     }
-    for (world in shelf(storage, roots).filter { it.kind == WORLD_KIND }.sortedBy { it.id }) {
+    val shelved = shelf(storage, roots).filter { it.kind == WORLD_KIND }.sortedBy { it.id }
+    val unreadFiles = met.plugins.sortedBy { it.manifest.id.value }.map { UnreadFiles(it.manifest.id, it.root, it.files) } +
+        shelved.mapNotNull { world -> PluginId.parse(world.id)?.let { UnreadFiles(it, world.root, world.files) } }
+    unreadShapesOf(storage, unreadFiles, unreadKinds).forEach(::tell)
+    for (world in shelved) {
         val id = PluginId.parse(world.id) ?: continue
-        bookPicturesOf(storage, id, world.root, world.files, WORLD_FOLDERS).forEach(::tell)
+        bookPicturesOf(storage, id, world.root, world.files, WORLD_UNREAD.keys).forEach(::tell)
     }
     val worldIds = worlds.map { it.first }.toSet()
     val ids = catalog.plugins.map { it.manifest.id.value }.toSet() + worldIds

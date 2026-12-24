@@ -12152,6 +12152,26 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   Left as recorded: `shelf` keeps a plugin whose manifest the scan refuses (the scan's finding fails the check all the
   same); a picture path with a no-break space, a folder named like a picture, and a manifest file named only
   `.manifest.yaml` differ from the old check at edges no book reaches.
+- **#281 C3, the shapes of the kinds kept by id (2026-12-24).** Every entry of a kind no rule reads is held to its
+  kind's shape, as the old loader's schemas held it. `checkPack` takes the system's `UnreadKind`s (content-yaml's
+  `yaml.content`: the id kind and a reader), D&D's `UNREAD_KINDS`, one for each folder of `UNPLAYED_FOLDERS`, and adds
+  the world kinds' (`WORLD_UNREAD`, a world entry's keys, an area's `place` required, a ruling's `about`); over every
+  plugin's own files in those folders, world plugins' included, `unreadShapesOf` tells a file that cannot be read or is
+  no list, each flaw of an entry, an id not of its plugin and folder, and an id declared twice in one plugin, as
+  `PackFinding.Misshapen`; an entry that plays as another is read as that entry fills it, and one that plays as none is
+  told. D&D's readers: tables (a die, a row's results in order and a cell under each column, a row's `passives` by the
+  passive reader), lookups (a book's picture for `art` and `back`), Bastions, traps and hazards, poisons, encounter
+  budgets, puzzles, sidekick classes, monster families and lairs (their `members` and `owners` ids), the glossary's
+  shape for the glossary kinds, curses, downtime and variant rules, and the supernatural gift's reader for the other
+  granted options. Companions and conditions, kinds the run reads, are held to their shape there too (a companion's
+  `play` with its passives by the monster passive reader and its actions' activations by the feature activation
+  reader), and the importer's `RulesRead` holds its unread folders to the same readers. Differences, recorded: flaws are
+  worded by the reader kit, not by zod; a text the old schema needed one character in must also not be blank; a
+  granted option's workings (passives, activations, resources, choices) are checked as far as the supernatural gift's
+  reader checks them, its shape only, until a story plays them; a `playsAs` target is found among every plugin's
+  entries of the kind, not only the run's. Measured against the owner's books: 48 plugins, 0 issues, the same counts
+  of not played as before. Tests: `UnreadShapeCheckTest` (10), `UnreadTablesTest` (9), `UnreadEntriesTest` (10),
+  `CompanionShapeTest` (4).
 
 ## 58. T18, `play` with no window and its `--script` lines, in detail
 

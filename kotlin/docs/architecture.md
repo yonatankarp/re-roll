@@ -441,6 +441,7 @@ flowchart BT
             package_yaml_check --> package_yaml_library
             package_yaml_check --> package_yaml_plugin
             package_yaml_check --> package_yaml_run
+            package_yaml_check --> package_yaml_system
             package_yaml_content --> package_yaml_adventure
             package_yaml_content --> package_yaml_art
             package_yaml_content --> package_yaml_library
@@ -1833,7 +1834,7 @@ yaml.adventure -> application.port.input.content, application.port.input.picture
                   story.adventure, story.finding, story.party, story.scene, yaml.plugin
 yaml.art -> application.port.input.picture, application.port.output, kernel.content, yaml.plugin
 yaml.check -> kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.selection, kernel.system,
-              story.adventure, yaml.adventure, yaml.art, yaml.content, yaml.library, yaml.plugin, yaml.run
+              story.adventure, yaml.adventure, yaml.art, yaml.content, yaml.library, yaml.plugin, yaml.run, yaml.system
 yaml.content -> application.port.input.picture, application.port.output, kernel.check, kernel.content, kernel.encounter,
                 kernel.library, kernel.plugin, kernel.selection, kernel.system, story.adventure, yaml.adventure,
                 yaml.art, yaml.library, yaml.plugin
