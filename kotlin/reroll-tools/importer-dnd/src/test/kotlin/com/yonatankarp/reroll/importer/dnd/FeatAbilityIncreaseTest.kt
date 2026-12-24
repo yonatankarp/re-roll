@@ -135,6 +135,75 @@ class FeatAbilityIncreaseTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a racial feat raising a score in a line of its benefits raises the abilities it lists`() {
+        // Given
+        val page = aRacialFeatPage("<p>You gain these invented benefits:</p>\n<ul><li>Increase your Dexterity, Wisdom, or Charisma score by 1, to a maximum of 20.</li>\n<li>You hum an invented tune.</li></ul>\n")
+        val expected = Drafted(listOf("dex", "wis", "cha"), emptyList())
+
+        // When
+        val actual = draftedFeat(page)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a racial feat raising a score in a paragraph of its own raises that one`() {
+        // Given
+        val page = aRacialFeatPage("<p>Increase your Constitution score by 1, to a maximum of 20.</p>\n<p>You shrug off an invented chill.</p>\n")
+        val expected = Drafted(listOf("con"), emptyList())
+
+        // When
+        val actual = draftedFeat(page)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a racial feat's plain increase naming no ability is told and raises nothing`() {
+        // Given
+        val page = aRacialFeatPage("<ul><li>Increase the score your kin favours by 1, to a maximum of 20.</li></ul>\n")
+        val expected = Drafted(null, listOf("ability score increase names no ability it can be read as"))
+
+        // When
+        val actual = draftedFeat(page)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an increase told inside a sentence or of no score raises nothing`() {
+        // Given
+        val page = aRacialFeatPage(
+            "<p>When the moon rises you may increase your Strength score by 1 until dawn.</p>\n" +
+                "<ul><li>Increase your walking speed by 1 foot.</li></ul>\n",
+        )
+        val expected = Drafted(null, emptyList())
+
+        // When
+        val actual = draftedFeat(page)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ability score increase heading wins over a plain increase line`() {
+        // Given
+        val page = aGeneralFeatPage("Twin Tide", "Increase your Wisdom score by 1.") +
+            "<p>Increase your Strength score by 1 while you swim.</p>\n"
+        val expected = Drafted(listOf("wis"), emptyList())
+
+        // When
+        val actual = draftedFeat(page)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     /** What a feat's draft holds of its increase: the abilities it raises, null where none, and what is told of it. */
     private data class Drafted(val abilityIncrease: List<String>?, val notes: List<String>)
 
@@ -143,6 +212,11 @@ class FeatAbilityIncreaseTest {
         "<h3 id=\"feat\">$name</h3>\n<p><em>General Feat (Prerequisite: Level 4+)</em></p>\n" +
             (increase?.let { "<p><strong><em>Ability Score Increase.</em></strong> $it</p>\n" } ?: "") +
             "<p><strong><em>Knack.</em></strong> You do a small invented thing.</p>\n"
+
+    // A 2014 chapter of racial feats printing one invented feat, whose text is [body].
+    private fun aRacialFeatPage(body: String): String =
+        "<h1 id=\"racial\">Invented Racial Feats</h1>\n<h2 id=\"kin\">By Kin</h2>\n<h3 id=\"feat\">Moth Kin</h3>\n" +
+            "<p><em>Prerequisite: Moth kin</em></p>\n$body"
 
     private fun draftedFeat(page: String): Drafted {
         val feat = parseFeatsFromHtml(page, "invented-feats").single()

@@ -216,6 +216,8 @@ private val featLine = JsRegex("""^(Origin|General|Fighting Style|Epic Boon|Dark
 private val firstParagraph = JsRegex("""^\s*(?:<figure\b[\s\S]*?</figure>\s*)?<p\b[^>]*>([\s\S]*?)</p>""")
 // The increase's sentence: what comes before "by 1", and the rest of that sentence, where a list may follow it.
 private val increaseClause = JsRegex("""Ability Score Increase\.([\s\S]*?\bby 1\b[^.\n]*)""")
+// An older feat's increase is a plain line of its own, often one of a list of benefits: "Increase your … score by 1".
+private val plainIncrease = JsRegex("""(?:^|\n)[ \t]*(Increase\b[^.\n]*?\bscore\b[^.\n]*?\bby 1\b[^.\n]*)""")
 private val abilityWords = abilityByName.entries.associate { (name, key) -> key to JsRegex("""\b$name\b""") }
 private val anyAbility = JsRegex("""\bof your choice\b|\bany (?:one )?ability\b|\bin which you lack saving throw proficiency\b""")
 
@@ -223,10 +225,11 @@ private val anyAbility = JsRegex("""\bof your choice\b|\bany (?:one )?ability\b|
  * "Ability Score Increase. Increase your Strength or Dexterity score by 1": the abilities a feat raises by 1, by
  * their content keys, those its sentence names, a list after "by 1" included; one "of your choice", "any one", or one
  * "in which you lack saving throw proficiency" is any of them. A sentence naming none and offering none of those is
- * [AbilityIncrease.Unread], never all six. Null where the feat raises none.
+ * [AbilityIncrease.Unread], never all six. A feat with no such heading, as 2014 books print them, is read from a line
+ * of its own that starts "Increase" and raises a score by 1. Null where the feat raises none.
  */
 fun abilityIncreaseOf(text: String): AbilityIncrease? {
-    val clause = increaseClause.find(text)?.groups?.get(1) ?: return null
+    val clause = (increaseClause.find(text) ?: plainIncrease.find(text))?.groups?.get(1) ?: return null
     val named = DndWords.abilities.filter { abilityWords.getValue(it).test(clause) }
     return when {
         named.isNotEmpty() -> AbilityIncrease.Raises(named)

@@ -19,8 +19,11 @@ private val olderHeader = JsRegex("""^(?:(\d)(?:st|nd|rd|th)-level (\w+)|(\w+) c
 private val spellListClass = JsRegex("^(?:Artificer|Bard|Cleric|Druid|Paladin|Ranger|Sorcerer|Warlock|Wizard)$")
 private val classSpells = JsRegex("""^(\w+) Spells$""")
 private val link = JsRegex("""<a\b[^>]*>([\s\S]*?)<\/a>""", "g")
-private val listLine = JsRegex("""<p>(?!<strong>)([\s\S]*?)<\/p>""", "g")
+private val listLine = JsRegex("""<(p|li)\b[^>]*>([\s\S]*?)<\/\1>""", "g")
+private val boldLabel = JsRegex("""^\s*<strong>[\s\S]*?<\/strong>""")
+private val labelEnd = JsRegex("""^[\s:.]+""")
 private val levelNote = JsRegex("""\s*\([^)]*\)$""")
+private val spellListsTitle = JsRegex("^Spell Lists$", "i")
 private val table = JsRegex("""<table\b[\s\S]*?<\/table>""", "g")
 private val row = JsRegex("""<tr\b[^>]*>([\s\S]*?)<\/tr>""", "g")
 private val cell = JsRegex("""<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>""", "g")
@@ -74,12 +77,17 @@ private fun capitalized(word: String): String = word.take(1).uppercase() + word.
 private fun olderSpellText(html: String, headings: List<Heading>): List<String> {
     val onLists = LinkedHashMap<String, MutableList<String>>()
     headings.forEachIndexed { index, heading ->
-        val className = classSpells.find(heading.name)?.groupValues?.get(1) ?: return@forEachIndexed
+        // Under a "Spell Lists" heading, a class's list can be headed by the class's name alone.
+        val underLists = headings.take(index).lastOrNull { it.level < heading.level }?.name?.let(spellListsTitle::test) == true
+        val className = classSpells.find(heading.name)?.groupValues?.get(1)
+            ?: heading.name.takeIf { underLists && spellListClass.test(it) } ?: return@forEachIndexed
         val body = slice(html, heading.end, headings.getOrNull(index + 1)?.start)
+        // A list in lines runs over the class's own subheadings (a level each) to the next heading as high as its own.
+        val whole = slice(html, heading.end, headings.drop(index + 1).firstOrNull { it.level <= heading.level }?.start)
         val names = when {
             "compendium-spell-lists" in body -> link.findAll(body).map { plainText(it.groupValues[1]) }.toList()
             // A page made again from the library has no links: a class's list is one spell a line, under bold level labels.
-            spellListClass.test(className) -> listLine.findAll(body).map { levelNote.replace(plainText(it.groupValues[1]), "") }.toList()
+            spellListClass.test(className) -> listLine.findAll(whole).flatMap { namesOnLine(it.groupValues[2]) }.toList()
             else -> emptyList()
         }
         for (name in names) onLists.getOrPut(slugOf(name)) { mutableListOf() } += className
@@ -120,6 +128,14 @@ private fun olderSpellText(html: String, headings: List<Heading>): List<String> 
                 ).joinToString("\n"),
         )
     }
+}
+
+// The spells a list's line names: a line that is only a bold level label names none, one led by such a label names those
+// after it, and names on one line are parted by commas, each without a level note such as "(4th level)".
+private fun namesOnLine(line: String): List<String> {
+    val label = boldLabel.find(line)
+    val rest = labelEnd.replace(plainText(if (label == null) line else line.substring(label.range.last + 1)), "")
+    return listSeparator.split(rest).map { levelNote.replace(it.orEmpty().trimmed(), "") }.filter { it.isNotEmpty() }
 }
 
 // [text] from [from] to [to] (the end where null) as JavaScript slices it: a negative place counts from the end, and
