@@ -13070,6 +13070,41 @@ sight lines) and D3 (light sensitivity reads Bright Light from any source).
   light falls on is never Dark, so the guard it turned can never change what is seen. 38 of 39 killed, the 39th
   equivalent.
 
+## #363 L5: a light carried in hand
+
+The design is the #363 comment of 2026-12-23 (section 5, L5), with the owner's decision D4 (a hero who sees nothing in
+the dark and carries a light enters a dark fight with it lit, in hand).
+
+- **Reader.** An adventuring gear item may write `sheds: { bright, dim, cone?, hours }`: Bright Light `bright` feet
+  round it and Dim Light `dim` feet past that while it burns, as `Item.sheds`. The SRD's candle, lamp, hooded lantern
+  and torch shed light; the bullseye lantern's cone is told and it sheds nothing; `hours` is told; a light of no feet
+  at all is refused, and an item of another kind writing it is refused as an unknown key.
+- **Play.** A light burning in a creature's hand is `Modifier.Lit(glow, null, null)` on it, under the source `light`:
+  it follows its bearer, has no spell level, and so a spell's Darkness outshines it where it falls and dispels
+  nothing of it. As a fight starts (not underwater), each hero above 0 Hit Points with no Darkvision who stands in
+  less than Bright Light, carries a light and holds no shield lights the first it carries (`lightsLitBy`), before
+  initiative is rolled, so a foe's light sensitivity reads it. On its turn the player's hero may light it with the Utilize action
+  (`tactic:light`, where it stands in less than Bright Light, not underwater, with no shield) or put the one it holds
+  out (`tactic:douse`), each for the action. While it burns, a Versatile weapon is swung in one hand, a Two-Handed
+  one not at all, and no off-hand attack is made.
+- **Shortcuts.** Hands are counted only so far: a shield takes the hand, and a light burning is never dropped for free
+  to swing in both hands; only the player's hero is offered the Utilize choices, and the tactics weigh them at nothing,
+  so the smart bot never lights or douses; burn time is not kept, nor the tinderbox to light with or the oil a lamp or
+  lantern burns. All weaker than printed except the last, which the PR asks the owner about.
+- **Save.** The light's `level` is stored only where it has one. The turn's choices `light` (`name`, `bright`, `dim`)
+  and `douse`.
+- **View.** "Light your <item> (Utilize)" and "Put out your light (Utilize)" (placeholder words), with their small
+  print; the board's light is `lightAt`'s, a light carried among it.
+- **Tests.** `CarriedLightTest`, `SheddingReadTest`, `SpellDarknessTest`, `TurnWordsTest` and
+  `TacticSmallPrintTest` (one each of the last three), and the saved samples of `EveryState` and `EveryResume`.
+- **Mutation pass:** 38 planted defects and a control (the control survived) over `CarriedLight`, the fight's start,
+  the turn's choices, the off-hand attack, `Character`'s swings, Darkness's dispelling, the gear reader, the saves and
+  the words. The first run killed 30. Two did not compile and one no longer matched once the code settled; planted
+  again, all three killed. Six lived, five now killed by new tests: a stowed shield taken for one at hand, Utilize
+  offered underwater, initiative rolled before the party's lights, Darkness dispelling a light no magic makes, and a
+  light's dim feet lit as its bright. The sixth showed a check of death that nothing reads, since the dead do not
+  start a fight, and it is gone. 38 of 38 killed.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

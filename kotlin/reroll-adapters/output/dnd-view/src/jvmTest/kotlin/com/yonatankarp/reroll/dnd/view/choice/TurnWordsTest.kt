@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.spellId
@@ -12,9 +13,9 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_FIGHT
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_1
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
+import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.system.aRunAs
 import com.yonatankarp.reroll.dnd.system.fighting
-import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
@@ -94,6 +95,19 @@ class TurnWordsTest {
 
         // When
         val actual = wordsFor(choice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `lighting a light names what it lights, and putting it out names nothing`() {
+        // Given
+        val choices = listOf(TurnChoice.LightUp("Lantern", Glow.Shining(30, 30)), TurnChoice.Douse)
+        val expected = listOf("Light your Lantern (Utilize)", "Put out your light (Utilize)")
+
+        // When
+        val actual = choices.map(::wordsFor)
 
         // Then
         assertEquals(expected, actual)

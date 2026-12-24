@@ -161,6 +161,21 @@ class SpellDarknessTest {
     }
 
     @Test
+    fun `the darkness leaves a torch an ally holds burning, no magic making its light`() {
+        // Given: the ally stands where the darkness falls
+        val torchbearer = ActorId("torchbearer")
+        val fight = theShadowWizardAmong(anAlly(torchbearer).copy(effects = listOf(burning(torchbearer))) to Square(10, 5))
+        val expected = emptyList<DndEvent>()
+
+        // When
+        val actual = fight.played(castingOnItself(DARKNESS)).events.mapNotNull { (it as? Occurrence.Own)?.event }
+            .filterIsInstance<DndEvent.EffectEnded>()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the darkness leaves another darkness it overlaps as it was`() {
         // Given: an ally's darkness of level 2 spread 15 feet round 7,5, two squares from the wizard
         val other = anAlly(ALLY).copy(

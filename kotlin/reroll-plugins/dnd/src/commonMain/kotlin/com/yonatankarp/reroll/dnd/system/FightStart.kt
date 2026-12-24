@@ -72,21 +72,26 @@ internal fun startFight(
     val terrain = if (encounter.underwater) ground.underwater() else ground
     val fighters =
         party.map { it to partyInitiative(it) } + monsters.map { it.actor to it.monster.initiative }
-    // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere. Initiative is a
-    // Dexterity check, so the light that harms a creature where it starts hampers it.
-    val order = fighters.mapIndexed { place, (actor, initiative) ->
-        val inHarmfulLight = actor.hamperedByLight(LightSensitivity.Roll.Checks, terrain, placement.positions[actor.id], rulebook)
-        Triple(actor.id, place, rolledInitiative(actor, initiative, state.surprise, inHarmfulLight, dice))
-    }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
-    fun started(share: PartyShare?) = DndEvent.CombatStarted(
+    fun started(order: List<ActorId>, share: PartyShare?) = DndEvent.CombatStarted(
         encounter.id, monsters.map { it.actor }, order, placement, terrain, options, encounter.loot, share,
         encounter.battlemap?.picture, planOf(fielded, setOut), encounter.battlemap?.objects.orEmpty(), encounter.underwater,
     )
+    // The party lights what it carries as the fight starts, where it would see nothing without; no flame burns underwater.
+    val setUp = state.apply(started(fighters.map { it.first.id }, null))
+    val lights = if (encounter.underwater) emptyList() else setUp.lightsLitBy(party, rulebook)
+    val lit = lights.fold(setUp, DndState::apply)
+    // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere. Initiative is a
+    // Dexterity check, so the light that harms a creature where it starts hampers it, the party's lights among it.
+    val order = fighters.mapIndexed { place, (actor, initiative) ->
+        val inHarmfulLight = lit.hamperedByLight(actor, LightSensitivity.Roll.Checks, rulebook)
+        Triple(actor.id, place, rolledInitiative(actor, initiative, state.surprise, inHarmfulLight, dice))
+    }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
     // Weighed as the fight starts, on everyone in it the party sees, and kept unless it later sees more foes.
-    val share = state.apply(started(null)).weighedShare(rulebook)
+    val share = state.apply(started(order, null)).weighedShare(rulebook)
     val breath = party.takeIf { encounter.underwater }.orEmpty()
         .mapNotNull { member -> member.breathHeld(1, rulebook)?.let { Occurrence.Own(DndEvent.EffectAdded(member.id, it)) } }
-    return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(share))) + breath
+    return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(order, share))) +
+        breath + lights.map { Occurrence.Own(it) }
 }
 
 // One creature an encounter fields, with the line it is fielded on and its stat block.

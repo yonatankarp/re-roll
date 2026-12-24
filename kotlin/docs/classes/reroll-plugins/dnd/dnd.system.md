@@ -1433,6 +1433,10 @@ classDiagram
         +option: Option
         +spending: TurnChoice.Spending
     }
+    class `TurnChoice.Douse` {
+        <<data object>>
+        +option: Option
+    }
     class `TurnChoice.Drink` {
         <<data>>
         +drinker: ActorId
@@ -1481,6 +1485,12 @@ classDiagram
         <<data>>
         +option: Option
         +spending: TurnChoice.Spending
+    }
+    class `TurnChoice.LightUp` {
+        <<data>>
+        +glow: Glow.Shining
+        +name: String
+        +option: Option
     }
     class `TurnChoice.Move` {
         <<data>>
@@ -1854,6 +1864,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.DeathSave`
     `TurnChoice` <|.. `TurnChoice.Disengage`
     `TurnChoice` <|.. `TurnChoice.Dodge`
+    `TurnChoice` <|.. `TurnChoice.Douse`
     `TurnChoice` <|.. `TurnChoice.Drink`
     `TurnChoice` <|.. `TurnChoice.Escape`
     `TurnChoice` <|.. `TurnChoice.Extend`
@@ -1862,6 +1873,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.HelpAttack`
     `TurnChoice` <|.. `TurnChoice.HelpCheck`
     `TurnChoice` <|.. `TurnChoice.Hide`
+    `TurnChoice` <|.. `TurnChoice.LightUp`
     `TurnChoice` <|.. `TurnChoice.MoveMark`
     `TurnChoice` <|.. `TurnChoice.Move`
     `TurnChoice` <|.. `TurnChoice.OffHand`

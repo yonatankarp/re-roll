@@ -24,6 +24,8 @@ internal class TurnWords(
         is TurnChoice.Dodge -> tactic(Tactic.Dodge, choice.spending, "attacks against you have Disadvantage")
         is TurnChoice.Hide -> tactic(Tactic.Hide, choice.spending, "Stealth, DC 15")
         TurnChoice.Search -> "Search for hidden foes (Perception)"
+        is TurnChoice.LightUp -> "Light your ${choice.name} (Utilize)"
+        TurnChoice.Douse -> "Put out your light (Utilize)"
         is TurnChoice.Study -> "Study ${name(choice.foe)} (${choice.skill.name})"
         is TurnChoice.HelpAttack -> "Help an ally attack ${name(choice.foe)}"
         is TurnChoice.HelpCheck -> "Help ${name(choice.ally)} with a check"

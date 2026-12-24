@@ -790,7 +790,7 @@ classDiagram
         <<data>>
         +at: Square?
         +glow: Glow
-        +level: Spell.Level
+        +level: Spell.Level?
         +summary: ModifierSummary
     }
     class `Modifier.Marked` {

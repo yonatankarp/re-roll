@@ -16,15 +16,6 @@ private fun Actor.lightSensitivities(rulebook: Rulebook): List<LightSensitivity>
         ?: listOfNotNull(statBlock(rulebook).lightSensitivity)
 
 /**
- * Whether the light on [square] of [terrain], as the ground's own light falls before any spell sheds its own, hampers
- * its [roll]: never with no square.
- */
-internal fun Actor.hamperedByLight(roll: LightSensitivity.Roll, terrain: Terrain, square: Square?, rulebook: Rulebook): Boolean {
-    if (square == null) return false
-    return lightSensitivities(rulebook).any { it.hampers(roll, terrain.light(square), terrain.inSunlight(square)) }
-}
-
-/**
  * Whether the light where [actor] stands in this fight hampers its [roll], Bright Light from any source among it
  * ([lightAt]), and sunlight only where a spell's Darkness doesn't fall: never out of a fight.
  */

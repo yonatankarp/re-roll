@@ -76,10 +76,11 @@ sealed interface Modifier {
     }
 
     /**
-     * On the caster of a spell of [level] that sheds [glow]: from [at], the square it was cast on, or from wherever its
-     * caster stands when there is none, as a light it holds, while the effect lasts.
+     * On the caster of a spell of [level] that sheds [glow], or on the bearer of a light it holds burning, with no level
+     * since no magic makes it: from [at], the square it was cast on, or from wherever its bearer stands when there is
+     * none, while the effect lasts.
      */
-    data class Lit(val glow: Glow, val at: Square?, val level: Spell.Level) : Modifier {
+    data class Lit(val glow: Glow, val at: Square?, val level: Spell.Level?) : Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING
     }
 

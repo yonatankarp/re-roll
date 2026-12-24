@@ -686,6 +686,24 @@
                                             },
                                             "endsOnDamage": false,
                                             "shaken": false
+                                        },
+                                        {
+                                            "source": "light",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "lit",
+                                                    "glow": {
+                                                        "is": "shining",
+                                                        "bright": 5,
+                                                        "dim": 5
+                                                    }
+                                                }
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "endsOnDamage": false,
+                                            "shaken": false
                                         }
                                     ],
                                     "exhaustion": 2,
@@ -7100,6 +7118,41 @@
                                 }
                             ],
                             "resume": {
+                                "kind": "dnd5.5e:turnOf",
+                                "actor": "player",
+                                "choices": [
+                                    {
+                                        "is": "light",
+                                        "name": "Torch",
+                                        "bright": 20,
+                                        "dim": 10
+                                    },
+                                    {
+                                        "is": "douse"
+                                    },
+                                    {
+                                        "is": "pass"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-51",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
                                 "kind": "dnd5.5e:chooseRetarget",
                                 "attacker": "player",
                                 "action": {
@@ -7122,7 +7175,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-51",
+                            "id": "asked-52",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [

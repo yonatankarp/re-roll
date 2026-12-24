@@ -189,6 +189,9 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     ActiveEffect.Source.of("spell:srd52:spell/darkness"), ActorId.PLAYER,
     ActiveEffect.What.Changes(Modifier.Lit(Glow.Darkness(15), Square(4, 2), Spell.Level.of(3))), ActiveEffect.Lasts.WhileConcentrating,
     ActiveEffect.RunsOut(ActorId.PLAYER, 101),
+) + ActiveEffect(
+    ActiveEffect.Source.of("light"), ActorId.PLAYER,
+    ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(5, 5), null, null)), ActiveEffect.Lasts.UntilEnded,
 )
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */

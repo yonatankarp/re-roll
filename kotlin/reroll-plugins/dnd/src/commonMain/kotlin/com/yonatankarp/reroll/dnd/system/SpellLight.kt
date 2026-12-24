@@ -39,11 +39,12 @@ internal fun DndState.glowed(caster: Actor, spell: Spell, source: ActiveEffect.S
     return (begun + dispelled + DndEvent.EffectAdded(caster.id, effect)).distinct()
 }
 
-// Each spell's light of level 2 or lower that [darkness] overlaps, ended, with the Concentration it was held by.
+// Each spell's light of level 2 or lower that [darkness] overlaps, ended, with the Concentration it was held by; a
+// light no magic makes, as a torch's, has no level and is only outshone where the darkness falls.
 private fun DndState.dispelledBy(darkness: Shed): List<DndEvent> {
     val terrain = checkNotNull(combat) { "No fight is on" }.terrain
     val dark = darkness.squares(terrain)
-    return shed.filter { it.lit.glow is Glow.Shining && it.lit.level <= DISPELLED_UP_TO && it.squares(terrain).any(dark::contains) }
+    return shed.filter { it.lit.glow is Glow.Shining && it.lit.level.dispelled() && it.squares(terrain).any(dark::contains) }
         .map { light ->
             val caster = actors[light.effect.caster]
             if (caster != null && caster.concentratingOn == light.effect.source) {
@@ -53,3 +54,6 @@ private fun DndState.dispelledBy(darkness: Shed): List<DndEvent> {
             }
         }.distinct()
 }
+
+// Whether a light of this level is ended by a darkness: a spell's of level 2 or lower, never one no magic makes.
+private fun Spell.Level?.dispelled(): Boolean = this != null && this <= DISPELLED_UP_TO

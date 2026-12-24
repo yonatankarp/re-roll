@@ -55,7 +55,8 @@ internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice
     if (id != ActorId.PLAYER) return choices
     choices += TurnChoice.Disengage(action)
     if (mayHide(state, rulebook)) choices += TurnChoice.Hide(action)
-    return choices + studying(state, rulebook) + helping(state, rulebook) + grapplingAndShoving(state, rulebook)
+    return choices + studying(state, rulebook) + helping(state, rulebook) + grapplingAndShoving(state, rulebook) +
+        lighting(state, rulebook)
 }
 
 /** [actor] stands up from Prone: no longer Prone. The movement it spends is its choice's cost ([TurnCost.Movement]). */

@@ -91,8 +91,8 @@ internal object Aims {
      */
     private fun targetOf(choice: TurnChoice, actor: ActorId): ActorId? = when (choice) {
         is TurnChoice.Move, is TurnChoice.Smash -> null
-        TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.StandUp, is TurnChoice.Dash,
-        is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, is TurnChoice.Flee, is TurnChoice.PickUp,
+        TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse, is TurnChoice.StandUp,
+        is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, is TurnChoice.Flee, is TurnChoice.PickUp,
         -> actor
         is TurnChoice.Study -> choice.foe
         is TurnChoice.HelpAttack -> choice.foe

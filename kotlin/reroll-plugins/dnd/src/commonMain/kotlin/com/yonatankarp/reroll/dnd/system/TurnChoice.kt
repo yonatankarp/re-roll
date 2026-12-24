@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -70,6 +71,16 @@ sealed interface TurnChoice {
     /** Search for the foes that hid, with a Wisdom (Perception) check. */
     data object Search : TurnChoice {
         override val option = Option(Option.Id("tactic:search"), "Search for hidden foes (Perception)")
+    }
+
+    /** Light the light it carries named [name], with the Utilize action: it burns in hand, shedding [glow]. */
+    data class LightUp(val name: String, val glow: Glow.Shining) : TurnChoice {
+        override val option get() = Option(Option.Id("tactic:light"), "Light your $name (Utilize)")
+    }
+
+    /** Put out the light it holds burning, with the Utilize action. */
+    data object Douse : TurnChoice {
+        override val option = Option(Option.Id("tactic:douse"), "Put out your light (Utilize)")
     }
 
     /** Study [foe] with a check of [skill], to learn what it is. */
