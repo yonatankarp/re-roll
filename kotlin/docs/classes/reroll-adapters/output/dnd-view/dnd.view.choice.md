@@ -17,6 +17,7 @@ classDiagram
         +of(resume: GearChoice) Map#lt;Option.Id, String#gt;
         +of(resume: InitiativeSwap) Map#lt;Option.Id, String#gt;
         +of(resume: LevelChoice) Map#lt;Option.Id, String#gt;
+        +of(resume: LuckOffer) Map#lt;Option.Id, String#gt;
         +of(resume: MakeHero) Map#lt;Option.Id, String#gt;
         +of(resume: MissedAttack) Map#lt;Option.Id, String#gt;
         +of(resume: MoveTo) Map#lt;Option.Id, String#gt;
