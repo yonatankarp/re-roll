@@ -382,6 +382,9 @@ classDiagram
     class `Line.LeftOut` {
         +monster: ContentId
     }
+    class `Lowered` {
+        +bonus: RollBonus
+    }
     class `MapRows` {
         +findings: List#lt;MapRows.Finding#gt;
         +marks: Battlemap.Marks
@@ -664,6 +667,10 @@ classDiagram
         +halved: Boolean
         +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
     }
+    class `SpellResolved.SaveModifier` {
+        +ability: Ability
+        +modifies: Spell.Resolution.Save.OnFail.Modifies
+    }
     class `Step` {
         <<sealed interface>>
         +word: String
@@ -777,6 +784,7 @@ classDiagram
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Wielded`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Worn`
     `Failure` <|.. `Afflicted`
+    `Failure` <|.. `Lowered`
     `Failure` <|.. `RoughZone`
     `Gift` <|.. `Gift.Bonuses`
     `Gift` <|.. `Gift.Cures`
@@ -846,6 +854,7 @@ classDiagram
     `SpellResolved` <|.. `SpellResolved.SaveAffliction`
     `SpellResolved` <|.. `SpellResolved.SaveCommand`
     `SpellResolved` <|.. `SpellResolved.SaveDamage`
+    `SpellResolved` <|.. `SpellResolved.SaveModifier`
     `Step` <|.. `Step.AddBonus`
     `Step` <|.. `Step.AddDice`
     `Step` <|.. `Step.AddTargets`

@@ -7,12 +7,13 @@ import com.yonatankarp.reroll.kernel.dice.Dice
 
 /**
  * What the effects on [this] creature add to a roll of the kind [roll], rolled now: each one's dice, in the order the
- * effects came, though only once for each source, as two casters' Bless add one d4 between them.
+ * effects came, though only once for each source, as two casters' Bless add one d4 between them; a bonus that
+ * subtracts, as Bane's, takes its dice off instead.
  */
 internal fun Actor.rolledBonus(roll: RollBonus.Roll, dice: Dice): Int = effects
     .mapNotNull { effect -> bonusOf(effect)?.takeIf { it.to == roll }?.let { effect.source to it } }
     .distinctBy { (source, _) -> source }
-    .sumOf { (_, bonus) -> bonus.dice.roll(dice, times = 1) }
+    .sumOf { (_, bonus) -> bonus.dice.roll(dice, times = 1).let { if (bonus.subtracts) -it else it } }
 
 private fun bonusOf(effect: ActiveEffect): RollBonus? = when (val what = effect.what) {
     is ActiveEffect.What.Changes -> what.modifier.summary.rolls

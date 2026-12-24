@@ -13794,6 +13794,56 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   Luck Point, so it is told and not played. With no `seen`, a point may be imposed on an attacker the bearer cannot
   see.
 
+## #307 Q1: Bane's minus die (subtracts)
+
+From #307 (queue #238), the first of R3b's two approved follow-ups (owner approval relayed 2026-12-22 on the issue). Rules
+text: `plugins/rules/srd52` Bane (SRD 5.2.1 Bane: up to three creatures within 30 feet make a Charisma save; one that
+fails subtracts 1d4 from each attack roll and saving throw it makes before the spell ends; one more creature for each
+slot level above 1). No kernel, engine, content-yaml or view change; one save-record change, as approved.
+
+- `RollBonus(to, dice, subtracts = false)`: dice that subtract are rolled where any bonus is (after the d20, once for
+  each source, `rolledBonus`) and taken off the total. Bane and Bless on one creature each roll their d4.
+- `Spell.Resolution.Save.OnFail.Modifies(bonuses)`: a failure leaves each bonus as an `EffectAdded` of `Modifier.Adds`,
+  held with Concentration (`WhileConcentrating`, running out after the spell's minutes), so it ends with the caster's
+  Concentration as Bless's does. No new event or frame. A success leaves nothing. Cast at chosen foes only; an area
+  of it is refused by the reader, so `castInArea` errors on it.
+- The reader (`LoweredFile.kt`, `FailureFile.kt`, `SpellResolutionFile.kt`, `SpellMaking.kt`): a failed save's
+  `modifier` of `kind: bonus`, `to: attacks` or `saves`, dice alone, `subtract: true`, held with Concentration, plays;
+  several play together, each kind of roll once. Told, and the spell does not play: dice the failure adds, dice off
+  any other roll, any other modifier or key of one, a duration other than Concentration, dice off rolls beside a
+  condition or ground, two off one kind, an `edges` sparing creatures (they would save without a roll), and an aim
+  other than foes chosen. Several foes not kept together are read as such for this failure alone (other saves'
+  aims are unchanged).
+- The judge (`SpellWorth.kt`, `modifiedWorth`): a foe failing is worth, for each kind of roll, what a bonus is worth
+  to a friend (`BLESSED`) of its round, times the chance it fails; nothing on a foe anyone's Bane already holds.
+  Heuristic, not from an oracle.
+- Save: the `adds` record writes `subtracts: true` only when set, so old saves read unchanged and the first golden save
+  is byte-identical; `every-dnd-kind.json` gains one event (24 lines, additions only). The sample fixture names its
+  modifier sources as before (`EveryState.kt`), since `RollBonus`'s text now carries the sign.
+- View: none. The roll line already prints a total under the die as "9 − 3"; the minus die shows only in totals.
+- Oracle: the rule text; no TypeScript value was needed (the old resolution's `bonus ... subtract` branch is the
+  shape, not a number).
+- Census (`SpellCensusTest`): 36/14/289 to 37/14/288 (Bane whole). `ShippedSpellListsTest`: Bane leaves the warlock's
+  story spells for its cast ones.
+- Tests: `BaneTest` (12), `LoweredRollsReadTest` (3, one a table of 7), `SubtractingBonusSavedTest` (5), `SpellsTest`
+  (+1 row), `ShippedSpellListsTest`, `SpellCensusTest`, `DndSavedAsJsonTest` (the golden's new event).
+- Recorded views: this game's own recordings after the reroll (`kotlin-after-359`, camp, camp after the rest, gear)
+  show Bane's row as it plays now (`DC 12 CHA`, `DC 12 CHA save.`), that row alone. Against the old game's sheet in the
+  fight, Bane leaves the story-only list (six spells to five, the companions' at the camp five to four), and its row is
+  set aside (`UNPLAYED_IN_A_FIGHT`): the old game's small print adds "Each slot level above 1 adds 1 target.", and no
+  save spell's small print here names more targets yet. Showing it is a view change, asked on #307.
+- Mutation: 20 mutants on the changed lines (sign, the save's outcome, duration, run-out, Concentration begun, each
+  bonus, the judge's three terms, the record written and read, and the reader's refusals and aim), all killed; a
+  control run green. The judge's "a foe already baned is worth nothing" first survived and gained its test.
+- Check: `check` 13248 tests, 0 failed, 7 skipped (the Android compile left out: no SDK here; CI runs it).
+  SmartPlayParityTest and DndBlackBoxPartsTest unchanged: no seed gained or lost. `dndBot 200 --check`
+  (`RE_ROLL_ROOTS=plugins`), untuned: goblin-ambush story 0.0%, normal 1.0%, hard 5.0%; haunted-house 0.0% at each.
+  `checkPack` over the plugins: exit 0, not played 3180 to 3206: a failed save's other modifiers are now read, so
+  each is told by its pieces (`endsWith`, `actionLimit`, `disadvantage`, ...) in place of one "modifier is not played
+  yet"; Bane's three go.
+- Owed: the other ~30 failure modifiers (#307 notes them), each with modifier kinds of its own; a save spell's upcast
+  targets in its small print (the question on #307). `shortcut:` none added: nothing here plays weaker than printed.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

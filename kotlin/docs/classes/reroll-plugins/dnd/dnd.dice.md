@@ -50,6 +50,7 @@ classDiagram
     class `RollBonus` {
         <<data>>
         +dice: DiceExpression
+        +subtracts: Boolean
         +to: RollBonus.Roll
     }
     class `RollBonus.Roll` {

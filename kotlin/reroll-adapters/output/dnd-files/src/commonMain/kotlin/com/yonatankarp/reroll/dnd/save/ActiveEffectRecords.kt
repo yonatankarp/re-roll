@@ -16,7 +16,8 @@ import com.yonatankarp.reroll.save.record.Stored
 // An effect on a creature as a save holds it: what gave it, who did, what it does, how long it lasts and what ends it;
 // whether its caster extends it turn by turn, or damage gives its creature its save again, only when it does, as a save
 // from before those were kept reads neither; a repeated save's worse condition only where it has one; and the check
-// that breaks free of it only where there is one, and how long it outlasts its fight only where it does.
+// that breaks free of it only where there is one, and how long it outlasts its fight only where it does. Dice a
+// modifier adds are marked as subtracting only where they do, so a save from before Bane reads as it was.
 
 internal val ActiveEffect.stored: Stored.Record
     get() = fieldsOf(
@@ -92,7 +93,8 @@ private val Modifier.stored: Stored.Record
         Modifier.CannotMove -> tagged("cannotMove")
         Modifier.Halted -> tagged("halted")
         is Modifier.RoughGround -> tagged("roughGround", "at" to at.stored, "side" to side.stored)
-        is Modifier.Adds -> tagged("adds", "to" to bonus.to.name.stored, "dice" to bonus.dice.stored)
+        is Modifier.Adds ->
+            tagged("adds", "to" to bonus.to.name.stored, "dice" to bonus.dice.stored, "subtracts" to bonus.subtracts.takeIf { it }?.stored)
         is Modifier.ArmorClassBase -> tagged("armorClassBase", "base" to base.stored)
         is Modifier.ArmorClassBonus -> tagged("armorClassBonus", "bonus" to bonus.stored)
         is Modifier.MaxHpBonus -> tagged("maxHpBonus", "bonus" to bonus.stored)
@@ -123,7 +125,13 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "halted" to { _ -> Modifier.Halted },
     "roughGround" to { fields -> Modifier.RoughGround(fields.record("at") { it.square() }, fields.whole("side")) },
     "adds" to { fields ->
-        Modifier.Adds(RollBonus(fields.value("to") { named(RollBonus.Roll.entries, it) }, fields.value("dice", DiceExpression::parse)))
+        Modifier.Adds(
+            RollBonus(
+                fields.value("to") { named(RollBonus.Roll.entries, it) },
+                fields.value("dice", DiceExpression::parse),
+                fields.truthOrNull("subtracts") ?: false,
+            ),
+        )
     },
     "armorClassBase" to { fields -> Modifier.ArmorClassBase(fields.whole("base")) },
     "armorClassBonus" to { fields -> Modifier.ArmorClassBonus(fields.whole("bonus")) },

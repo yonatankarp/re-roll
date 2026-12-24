@@ -9920,6 +9920,30 @@
                     ]
                 },
                 {
+                    "kind": "dnd5.5e:effectAdded",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "effect": {
+                        "source": "spell:srd52:spell/bane",
+                        "caster": "ally",
+                        "what": {
+                            "is": "changes",
+                            "modifier": {
+                                "is": "adds",
+                                "to": "AttackRolls",
+                                "dice": "1d4",
+                                "subtracts": true
+                            }
+                        },
+                        "lasts": "WhileConcentrating",
+                        "runsOut": {
+                            "actor": "ally",
+                            "round": 11
+                        },
+                        "endsOnDamage": false,
+                        "shaken": false
+                    }
+                },
+                {
                     "kind": "runStarted",
                     "state": {
                         "dice": {

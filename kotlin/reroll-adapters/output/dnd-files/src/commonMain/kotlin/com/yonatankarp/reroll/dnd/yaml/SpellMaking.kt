@@ -156,6 +156,15 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
                 else -> misaimed(false)
             }
         }
+        // Rolls modified play on foes the caster chooses, as many as it names, kept together where it says so.
+        is SpellResolved.SaveModifier -> when (val aim = cast.aim) {
+            is Aim.Creatures -> if (aim.side == Spell.Side.Foes && !darted) {
+                Save(resolved.ability, resolved.modifies, moreTargets = steps.upcastTargets(level), targets = aim.count, together = aim.kept)
+            } else {
+                misaimed(darted)
+            }
+            Aim.Itself, is Aim.Area, is Aim.Cube, is Aim.CubeAt, is Aim.ChosenInCube -> misaimed(darted)
+        }
         is SpellResolved.SaveCommand -> if (oneFoe && !darted) Save(resolved.ability, resolved.commanded, moreTargets = steps.upcastTargets(level)) else misaimed(darted)
         is SpellResolved.Automatic -> automaticOf(resolved.gives, cast, oneFoe, level, steps)
     }
@@ -233,11 +242,12 @@ private fun chosenTargets(chosen: Pair<Int, Save.Together?>?, level: Spell.Level
 private fun Keys.misaimed(byDarts: Boolean): Nothing? =
     if (byDarts) tellAt("activation.projectiles", "projectiles") else tellAt("activation.targeting", "targeting")
 
-// Whether what a spell leaves on the creatures it strikes lasts: a condition from a failed save, bonuses, or a ward held.
+// Whether what a spell leaves on the creatures it strikes lasts: a condition or dice off rolls from a failed save,
+// bonuses, or a ward held.
 private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
     is Spell.Resolution.Attack -> false
     is Save -> when (resolves.onFail) {
-        is Save.OnFail.Afflicts -> true
+        is Save.OnFail.Afflicts, is Save.OnFail.Modifies -> true
         is Save.OnFail.Damages, is Save.OnFail.Commanded -> false
     }
     is Automatic -> resolves.lingers
