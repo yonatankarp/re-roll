@@ -13,6 +13,11 @@ classDiagram
         <<data>>
         +monster: ContentId
     }
+    class `Arrives.Count` {
+        <<data>>
+        +count: Int
+        +round: Int
+    }
     class `Arrives.Round` {
         <<data>>
         +round: Int
@@ -100,6 +105,7 @@ classDiagram
         +findings: List#lt;DndEncounter.Finding#gt;
     }
     `Arrives` <|.. `Arrives.Bloodied`
+    `Arrives` <|.. `Arrives.Count`
     `Arrives` <|.. `Arrives.Round`
     `Break` <|.. `Break.AtHp`
     `Break` <|.. `Break.Bloodied`

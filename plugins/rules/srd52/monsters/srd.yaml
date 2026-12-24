@@ -17,6 +17,7 @@
     wis: 15
     cha: 18
   proficiency: 4
+  cr: 10
   saves:
     - dex
     - con
@@ -196,6 +197,7 @@
     wis: 10
     cha: 6
   proficiency: 3
+  cr: 5
   saves: []
   passives:
     - kind: modifier
@@ -340,6 +342,7 @@
     wis: 3
     cha: 1
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: modifier
@@ -417,6 +420,7 @@
     wis: 5
     cha: 1
   proficiency: 2
+  cr: 0.25
   saves:
     - dex
   passives:
@@ -491,6 +495,7 @@
     wis: 3
     cha: 1
   proficiency: 2
+  cr: 2
   saves: []
   passives:
     - kind: modifier
@@ -587,6 +592,7 @@
     wis: 13
     cha: 6
   proficiency: 2
+  cr: 2
   saves: []
   passives:
     - kind: moveThrough
@@ -685,6 +691,7 @@
     wis: 11
     cha: 10
   proficiency: 3
+  cr: 8
   saves:
     - dex
     - int
@@ -791,6 +798,7 @@
     wis: 10
     cha: 6
   proficiency: 2
+  cr: 0
   saves: []
   passives:
     - kind: modifier
@@ -850,6 +858,7 @@
     wis: 10
     cha: 5
   proficiency: 2
+  cr: 0.25
   saves: []
   initiative: 1
   multiattack: 1
@@ -901,6 +910,7 @@
     wis: 13
     cha: 10
   proficiency: 2
+  cr: 2
   saves:
     - con
   passives:
@@ -998,6 +1008,7 @@
     wis: 16
     cha: 22
   proficiency: 6
+  cr: 19
   saves:
     - con
     - wis
@@ -1176,6 +1187,7 @@
     wis: 10
     cha: 10
   proficiency: 2
+  cr: 0.125
   saves: []
   initiative: 1
   multiattack: 1
@@ -1251,6 +1263,7 @@
     wis: 11
     cha: 14
   proficiency: 2
+  cr: 2
   saves:
     - str
     - dex
@@ -1350,6 +1363,7 @@
     wis: 14
     cha: 14
   proficiency: 3
+  cr: 5
   saves:
     - str
     - con
@@ -1492,6 +1506,7 @@
     wis: 8
     cha: 7
   proficiency: 2
+  cr: 3
   saves: []
   initiative: -1
   multiattack: 1
@@ -1581,6 +1596,7 @@
     wis: 11
     cha: 14
   proficiency: 2
+  cr: 3
   saves:
     - str
     - con
@@ -1695,6 +1711,7 @@
     wis: 14
     cha: 12
   proficiency: 4
+  cr: 11
   saves: []
   passives:
     - kind: modifier
@@ -1881,6 +1898,7 @@
     wis: 11
     cha: 9
   proficiency: 2
+  cr: 2
   saves: []
   passives:
     - kind: attackAdvantage
@@ -1952,6 +1970,7 @@
     wis: 11
     cha: 13
   proficiency: 2
+  cr: 2
   saves:
     - dex
     - wis
@@ -2047,6 +2066,7 @@
     wis: 11
     cha: 15
   proficiency: 3
+  cr: 7
   saves:
     - dex
     - wis
@@ -2142,6 +2162,7 @@
     wis: 13
     cha: 19
   proficiency: 5
+  cr: 14
   saves:
     - dex
     - wis
@@ -2418,6 +2439,7 @@
     wis: 15
     cha: 22
   proficiency: 7
+  cr: 21
   saves:
     - dex
     - wis
@@ -2693,6 +2715,7 @@
     wis: 6
     cha: 1
   proficiency: 2
+  cr: 4
   saves: []
   passives:
     - kind: modifier
@@ -2812,6 +2835,7 @@
     wis: 13
     cha: 11
   proficiency: 2
+  cr: 0.25
   saves: []
   initiative: 3
   multiattack: 1
@@ -2884,6 +2908,7 @@
     wis: 11
     cha: 15
   proficiency: 2
+  cr: 3
   saves:
     - dex
     - wis
@@ -2976,6 +3001,7 @@
     wis: 13
     cha: 17
   proficiency: 4
+  cr: 9
   saves:
     - dex
     - wis
@@ -3068,6 +3094,7 @@
     wis: 15
     cha: 20
   proficiency: 5
+  cr: 16
   saves:
     - dex
     - wis
@@ -3278,6 +3305,7 @@
     wis: 17
     cha: 25
   proficiency: 7
+  cr: 23
   saves:
     - dex
     - wis
@@ -3487,6 +3515,7 @@
     wis: 14
     cha: 16
   proficiency: 4
+  cr: 9
   saves:
     - str
     - int
@@ -3604,6 +3633,7 @@
     wis: 11
     cha: 13
   proficiency: 2
+  cr: 1
   saves:
     - dex
     - wis
@@ -3725,6 +3755,7 @@
     wis: 11
     cha: 15
   proficiency: 3
+  cr: 6
   saves:
     - dex
     - wis
@@ -3847,6 +3878,7 @@
     wis: 13
     cha: 17
   proficiency: 5
+  cr: 13
   saves:
     - dex
     - wis
@@ -4064,6 +4096,7 @@
     wis: 15
     cha: 22
   proficiency: 6
+  cr: 20
   saves:
     - dex
     - wis
@@ -4282,6 +4315,7 @@
     wis: 11
     cha: 15
   proficiency: 2
+  cr: 2
   saves:
     - dex
     - wis
@@ -4404,6 +4438,7 @@
     wis: 13
     cha: 17
   proficiency: 3
+  cr: 8
   saves:
     - dex
     - wis
@@ -4526,6 +4561,7 @@
     wis: 15
     cha: 20
   proficiency: 5
+  cr: 15
   saves:
     - dex
     - wis
@@ -4756,6 +4792,7 @@
     wis: 17
     cha: 25
   proficiency: 7
+  cr: 22
   saves:
     - dex
     - wis
@@ -4981,6 +5018,7 @@
     wis: 12
     cha: 11
   proficiency: 2
+  cr: 3
   saves:
     - con
     - wis
@@ -5115,6 +5153,7 @@
     wis: 11
     cha: 9
   proficiency: 2
+  cr: 1
   saves: []
   initiative: 2
   passives:
@@ -5229,6 +5268,7 @@
     wis: 10
     cha: 5
   proficiency: 3
+  cr: 5
   saves: []
   initiative: 0
   multiattack: 2
@@ -5330,6 +5370,7 @@
     wis: 13
     cha: 11
   proficiency: 2
+  cr: 2
   saves: []
   initiative: 2
   multiattack: 2
@@ -5443,6 +5484,7 @@
     wis: 12
     cha: 14
   proficiency: 3
+  cr: 8
   saves:
     - con
     - wis
@@ -5618,6 +5660,7 @@
     wis: 14
     cha: 10
   proficiency: 3
+  cr: 6
   saves: []
   initiative: 0
   multiattack: 3
@@ -5755,6 +5798,7 @@
     wis: 11
     cha: 5
   proficiency: 2
+  cr: 4
   saves: []
   passives:
     - kind: modifier
@@ -5862,6 +5906,7 @@
     wis: 8
     cha: 1
   proficiency: 4
+  cr: 9
   saves: []
   passives:
     - kind: modifier
@@ -5985,6 +6030,7 @@
     wis: 14
     cha: 7
   proficiency: 3
+  cr: 8
   saves: []
   passives:
     - kind: conditionImmunity
@@ -6112,6 +6158,7 @@
     wis: 16
     cha: 16
   proficiency: 4
+  cr: 9
   saves:
     - con
     - wis
@@ -6287,6 +6334,7 @@
     wis: 13
     cha: 5
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: conditionImmunity
@@ -6365,6 +6413,7 @@
     wis: 11
     cha: 13
   proficiency: 2
+  cr: 1
   saves:
     - dex
     - wis
@@ -6482,6 +6531,7 @@
     wis: 13
     cha: 15
   proficiency: 3
+  cr: 7
   saves:
     - dex
     - wis
@@ -6600,6 +6650,7 @@
     wis: 15
     cha: 18
   proficiency: 5
+  cr: 14
   saves:
     - dex
     - wis
@@ -6846,6 +6897,7 @@
     wis: 17
     cha: 22
   proficiency: 7
+  cr: 21
   saves:
     - dex
     - wis
@@ -7091,6 +7143,7 @@
     wis: 20
     cha: 18
   proficiency: 2
+  cr: 4
   saves:
     - con
     - wis
@@ -7336,6 +7389,7 @@
     wis: 10
     cha: 4
   proficiency: 2
+  cr: 3
   saves: []
   passives:
     - kind: modifier
@@ -7457,6 +7511,7 @@
     wis: 11
     cha: 10
   proficiency: 2
+  cr: 0.125
   saves:
     - wis
   initiative: 1
@@ -7514,6 +7569,7 @@
     wis: 14
     cha: 13
   proficiency: 2
+  cr: 2
   saves:
     - wis
   initiative: 2
@@ -7713,6 +7769,7 @@
     wis: 10
     cha: 5
   proficiency: 2
+  cr: 0.5
   saves: []
   initiative: 3
   multiattack: 1
@@ -7792,6 +7849,7 @@
     wis: 13
     cha: 6
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: conditionImmunity
@@ -7877,6 +7935,7 @@
     wis: 20
     cha: 20
   proficiency: 4
+  cr: 10
   saves:
     - wis
     - cha
@@ -8015,6 +8074,7 @@
     wis: 16
     cha: 20
   proficiency: 4
+  cr: 11
   saves:
     - dex
     - wis
@@ -8181,6 +8241,7 @@
     wis: 12
     cha: 14
   proficiency: 2
+  cr: 3
   saves: []
   passives:
     - kind: conditionImmunity
@@ -8313,6 +8374,7 @@
     wis: 12
     cha: 12
   proficiency: 6
+  cr: 17
   saves:
     - con
     - wis
@@ -8433,6 +8495,7 @@
     wis: 8
     cha: 3
   proficiency: 2
+  cr: 0.25
   saves: []
   passives:
     - kind: modifier
@@ -8543,6 +8606,7 @@
     wis: 16
     cha: 12
   proficiency: 3
+  cr: 6
   saves: []
   passives:
     - kind: lightSensitive
@@ -8751,6 +8815,7 @@
     wis: 16
     cha: 11
   proficiency: 2
+  cr: 2
   saves: []
   initiative: 1
   multiattack: 2
@@ -8972,6 +9037,7 @@
     wis: 15
     cha: 18
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: magicResistance
@@ -9179,6 +9245,7 @@
     wis: 10
     cha: 5
   proficiency: 3
+  cr: 5
   saves: []
   passives:
     - kind: modifier
@@ -9291,6 +9358,7 @@
     wis: 15
     cha: 19
   proficiency: 4
+  cr: 11
   saves:
     - wis
     - cha
@@ -9454,6 +9522,7 @@
     wis: 14
     cha: 18
   proficiency: 4
+  cr: 12
   saves:
     - dex
     - con
@@ -9583,6 +9652,7 @@
     wis: 12
     cha: 8
   proficiency: 2
+  cr: 2
   saves: []
   initiative: 2
   multiattack: 2
@@ -9726,6 +9796,7 @@
     wis: 10
     cha: 8
   proficiency: 2
+  cr: 4
   saves: []
   passives:
     - kind: conditionImmunity
@@ -9829,6 +9900,7 @@
     wis: 10
     cha: 7
   proficiency: 3
+  cr: 5
   saves: []
   passives:
     - kind: modifier
@@ -9964,6 +10036,7 @@
     wis: 14
     cha: 13
   proficiency: 4
+  cr: 9
   saves:
     - dex
     - con
@@ -10064,6 +10137,7 @@
     wis: 10
     cha: 5
   proficiency: 3
+  cr: 5
   saves: []
   passives:
     - kind: modifier
@@ -10159,6 +10233,7 @@
     wis: 10
     cha: 12
   proficiency: 3
+  cr: 8
   saves:
     - con
     - wis
@@ -10290,6 +10365,7 @@
     wis: 3
     cha: 1
   proficiency: 2
+  cr: 0
   saves: []
   passives:
     - kind: conditionImmunity
@@ -10328,6 +10404,7 @@
     wis: 3
     cha: 1
   proficiency: 2
+  cr: 0.25
   saves: []
   passives:
     - kind: conditionImmunity
@@ -10389,6 +10466,7 @@
     wis: 11
     cha: 7
   proficiency: 2
+  cr: 2
   saves: []
   passives:
     - kind: modifier
@@ -10454,6 +10532,7 @@
     wis: 6
     cha: 1
   proficiency: 2
+  cr: 2
   saves: []
   passives:
     - kind: modifier
@@ -10581,6 +10660,7 @@
     wis: 10
     cha: 8
   proficiency: 2
+  cr: 2
   saves:
     - wis
   passives:
@@ -10722,6 +10802,7 @@
     wis: 12
     cha: 17
   proficiency: 2
+  cr: 4
   saves: []
   passives:
     - kind: modifier
@@ -10936,6 +11017,7 @@
     wis: 10
     cha: 6
   proficiency: 2
+  cr: 2
   saves: []
   passives:
     - kind: conditionImmunity
@@ -11062,6 +11144,7 @@
     wis: 17
     cha: 16
   proficiency: 4
+  cr: 9
   saves:
     - str
     - con
@@ -11281,6 +11364,7 @@
     wis: 12
     cha: 15
   proficiency: 3
+  cr: 5
   saves:
     - str
     - dex
@@ -11410,6 +11494,7 @@
     wis: 10
     cha: 7
   proficiency: 2
+  cr: 0.5
   saves: []
   initiative: 1
   multiattack: 1
@@ -11502,6 +11587,7 @@
     wis: 8
     cha: 8
   proficiency: 2
+  cr: 0.125
   saves: []
   passives:
     - kind: bonusTactics
@@ -11588,6 +11674,7 @@
     wis: 11
     cha: 16
   proficiency: 2
+  cr: 3
   saves:
     - dex
     - wis
@@ -11734,6 +11821,7 @@
     wis: 13
     cha: 20
   proficiency: 4
+  cr: 10
   saves:
     - dex
     - wis
@@ -11880,6 +11968,7 @@
     wis: 15
     cha: 24
   proficiency: 6
+  cr: 17
   saves:
     - dex
     - wis
@@ -12165,6 +12254,7 @@
     wis: 17
     cha: 28
   proficiency: 7
+  cr: 24
   saves:
     - dex
     - wis
@@ -12442,6 +12532,7 @@
     wis: 12
     cha: 7
   proficiency: 3
+  cr: 5
   saves: []
   passives:
     - kind: conditionImmunity
@@ -12564,6 +12655,7 @@
     wis: 6
     cha: 2
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: modifier
@@ -12659,6 +12751,7 @@
     wis: 11
     cha: 13
   proficiency: 2
+  cr: 2
   saves:
     - dex
     - wis
@@ -12756,6 +12849,7 @@
     wis: 13
     cha: 15
   proficiency: 3
+  cr: 8
   saves:
     - dex
     - wis
@@ -12853,6 +12947,7 @@
     wis: 15
     cha: 18
   proficiency: 5
+  cr: 15
   saves:
     - dex
     - wis
@@ -13050,6 +13145,7 @@
     wis: 17
     cha: 22
   proficiency: 7
+  cr: 22
   saves:
     - dex
     - wis
@@ -13284,6 +13380,7 @@
     wis: 14
     cha: 14
   proficiency: 2
+  cr: 3
   saves: []
   initiative: 1
   multiattack: 2
@@ -13410,6 +13507,7 @@
     wis: 14
     cha: 5
   proficiency: 2
+  cr: 2
   saves: []
   initiative: 2
   multiattack: 2
@@ -13499,6 +13597,7 @@
     wis: 13
     cha: 8
   proficiency: 2
+  cr: 2
   saves: []
   initiative: 2
   multiattack: 2
@@ -13565,6 +13664,7 @@
     wis: 8
     cha: 6
   proficiency: 2
+  cr: 0.25
   saves: []
   initiative: 1
   multiattack: 1
@@ -13623,6 +13723,7 @@
     wis: 19
     cha: 18
   proficiency: 4
+  cr: 10
   saves:
     - dex
     - con
@@ -13798,6 +13899,7 @@
     wis: 11
     cha: 10
   proficiency: 2
+  cr: 0.125
   saves: []
   initiative: 1
   multiattack: 1
@@ -13872,6 +13974,7 @@
     wis: 14
     cha: 13
   proficiency: 2
+  cr: 4
   saves: []
   initiative: 4
   multiattack: 2
@@ -13970,6 +14073,7 @@
     wis: 15
     cha: 14
   proficiency: 3
+  cr: 5
   saves:
     - dex
     - wis
@@ -14081,6 +14185,7 @@
     wis: 10
     cha: 13
   proficiency: 2
+  cr: 1
   saves: []
   initiative: 1
   multiattack: 1
@@ -14135,6 +14240,7 @@
     wis: 13
     cha: 6
   proficiency: 2
+  cr: 3
   saves: []
   passives:
     - kind: modifier
@@ -14224,6 +14330,7 @@
     wis: 12
     cha: 13
   proficiency: 3
+  cr: 8
   saves:
     - str
     - con
@@ -14343,6 +14450,7 @@
     wis: 9
     cha: 6
   proficiency: 3
+  cr: 5
   saves: []
   initiative: 2
   multiattack: 2
@@ -14435,6 +14543,7 @@
     wis: 12
     cha: 8
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: noOpportunityAttacks
@@ -14491,6 +14600,7 @@
     wis: 10
     cha: 9
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: packTactics
@@ -14573,6 +14683,7 @@
     wis: 10
     cha: 13
   proficiency: 2
+  cr: 3
   saves: []
   passives:
     - kind: aura
@@ -14674,6 +14785,7 @@
     wis: 10
     cha: 7
   proficiency: 2
+  cr: 0
   saves:
     - wis
     - cha
@@ -14757,6 +14869,7 @@
     wis: 16
     cha: 18
   proficiency: 4
+  cr: 11
   saves:
     - str
     - dex
@@ -14891,6 +15004,7 @@
     wis: 10
     cha: 7
   proficiency: 3
+  cr: 8
   saves: []
   passives:
     - kind: conditionImmunity
@@ -14967,6 +15081,7 @@
     wis: 15
     cha: 18
   proficiency: 5
+  cr: 14
   saves:
     - dex
     - con
@@ -15171,6 +15286,7 @@
     wis: 12
     cha: 14
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: modifier
@@ -15343,6 +15459,7 @@
     wis: 12
     cha: 20
   proficiency: 2
+  cr: 4
   saves: []
   passives:
     - kind: modifier
@@ -15506,6 +15623,7 @@
     wis: 15
     cha: 11
   proficiency: 3
+  cr: 6
   saves: []
   passives:
     - kind: modifier
@@ -15644,6 +15762,7 @@
     wis: 11
     cha: 1
   proficiency: 5
+  cr: 16
   saves: []
   passives:
     - kind: modifier
@@ -15778,6 +15897,7 @@
     wis: 11
     cha: 15
   proficiency: 2
+  cr: 3
   saves:
     - con
     - wis
@@ -15879,6 +15999,7 @@
     wis: 7
     cha: 8
   proficiency: 2
+  cr: 0.125
   saves: []
   passives:
     - kind: packTactics
@@ -15968,6 +16089,7 @@
     wis: 18
     cha: 20
   proficiency: 7
+  cr: 23
   saves:
     - str
     - dex
@@ -16209,6 +16331,7 @@
     wis: 15
     cha: 16
   proficiency: 2
+  cr: 4
   saves: []
   initiative: 1
   multiattack: 2
@@ -16322,6 +16445,7 @@
     wis: 11
     cha: 3
   proficiency: 2
+  cr: 0
   saves: []
   passives:
     - kind: modifier
@@ -16391,6 +16515,7 @@
     wis: 14
     cha: 16
   proficiency: 7
+  cr: 21
   saves:
     - dex
     - con
@@ -16832,6 +16957,7 @@
     wis: 12
     cha: 11
   proficiency: 3
+  cr: 6
   saves:
     - int
     - wis
@@ -17068,6 +17194,7 @@
     wis: 15
     cha: 16
   proficiency: 4
+  cr: 12
   saves:
     - int
     - wis
@@ -17312,6 +17439,7 @@
     wis: 11
     cha: 10
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: modifier
@@ -17392,6 +17520,7 @@
     wis: 12
     cha: 8
   proficiency: 2
+  cr: 3
   saves: []
   initiative: 3
   multiattack: 3
@@ -17471,6 +17600,7 @@
     wis: 16
     cha: 20
   proficiency: 5
+  cr: 16
   saves:
     - str
     - con
@@ -17632,6 +17762,7 @@
     wis: 13
     cha: 15
   proficiency: 3
+  cr: 6
   saves:
     - wis
   initiative: 6
@@ -17774,6 +17905,7 @@
     wis: 11
     cha: 10
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: modifier
@@ -17932,6 +18064,7 @@
     wis: 11
     cha: 12
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: modifier
@@ -18075,6 +18208,7 @@
     wis: 10
     cha: 10
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: modifier
@@ -18192,6 +18326,7 @@
     wis: 10
     cha: 12
   proficiency: 2
+  cr: 0.25
   saves: []
   passives:
     - kind: modifier
@@ -18309,6 +18444,7 @@
     wis: 14
     cha: 12
   proficiency: 2
+  cr: 0.125
   saves: []
   initiative: 1
   multiattack: 1
@@ -18392,6 +18528,7 @@
     wis: 10
     cha: 9
   proficiency: 2
+  cr: 2
   saves: []
   initiative: 2
   multiattack: 2
@@ -18529,6 +18666,7 @@
     wis: 13
     cha: 8
   proficiency: 2
+  cr: 2
   saves: []
   passives:
     - kind: modifier
@@ -18672,6 +18810,7 @@
     wis: 16
     cha: 9
   proficiency: 2
+  cr: 3
   saves: []
   initiative: 0
   multiattack: 1
@@ -18753,6 +18892,7 @@
     wis: 12
     cha: 12
   proficiency: 2
+  cr: 3
   saves:
     - wis
   passives:
@@ -18865,6 +19005,7 @@
     wis: 19
     cha: 16
   proficiency: 5
+  cr: 15
   saves:
     - int
     - wis
@@ -19219,6 +19360,7 @@
     wis: 12
     cha: 15
   proficiency: 5
+  cr: 13
   saves:
     - con
     - int
@@ -19380,6 +19522,7 @@
     wis: 14
     cha: 16
   proficiency: 3
+  cr: 5
   saves: []
   passives:
     - kind: modifier
@@ -19572,6 +19715,7 @@
     wis: 13
     cha: 15
   proficiency: 2
+  cr: 3
   saves: []
   passives:
     - kind: modifier
@@ -19647,6 +19791,7 @@
     wis: 14
     cha: 16
   proficiency: 2
+  cr: 0.125
   saves: []
   initiative: 1
   multiattack: 1
@@ -19718,6 +19863,7 @@
     wis: 6
     cha: 1
   proficiency: 2
+  cr: 2
   saves: []
   passives:
     - kind: modifier
@@ -19825,6 +19971,7 @@
     wis: 7
     cha: 7
   proficiency: 2
+  cr: 2
   saves: []
   initiative: -1
   multiattack: 1
@@ -19925,6 +20072,7 @@
     wis: 12
     cha: 15
   proficiency: 3
+  cr: 7
   saves:
     - dex
     - con
@@ -20204,6 +20352,7 @@
     wis: 13
     cha: 6
   proficiency: 3
+  cr: 5
   saves:
     - con
   initiative: 0
@@ -20336,6 +20485,7 @@
     wis: 12
     cha: 7
   proficiency: 2
+  cr: 3
   saves: []
   initiative: 1
   multiattack: 2
@@ -20391,6 +20541,7 @@
     wis: 15
     cha: 13
   proficiency: 2
+  cr: 2
   saves:
     - dex
     - con
@@ -20452,6 +20603,7 @@
     wis: 10
     cha: 6
   proficiency: 2
+  cr: 3
   saves: []
   initiative: 3
   multiattack: 2
@@ -20521,6 +20673,7 @@
     wis: 12
     cha: 14
   proficiency: 2
+  cr: 1
   saves:
     - dex
     - cha
@@ -20625,6 +20778,7 @@
     wis: 14
     cha: 17
   proficiency: 3
+  cr: 6
   saves:
     - str
     - dex
@@ -20758,6 +20912,7 @@
     wis: 18
     cha: 24
   proficiency: 6
+  cr: 20
   saves:
     - dex
     - wis
@@ -20977,6 +21132,7 @@
     wis: 22
     cha: 25
   proficiency: 5
+  cr: 16
   saves:
     - str
     - con
@@ -21164,6 +21320,7 @@
     wis: 14
     cha: 11
   proficiency: 2
+  cr: 0.25
   saves: []
   initiative: 0
   multiattack: 1
@@ -21309,6 +21466,7 @@
     wis: 16
     cha: 13
   proficiency: 2
+  cr: 2
   saves: []
   initiative: 0
   multiattack: 2
@@ -21538,6 +21696,7 @@
     wis: 12
     cha: 10
   proficiency: 2
+  cr: 0.25
   saves: []
   passives:
     - kind: magicResistance
@@ -21627,6 +21786,7 @@
     wis: 8
     cha: 4
   proficiency: 5
+  cr: 15
   saves:
     - con
     - wis
@@ -21792,6 +21952,7 @@
     wis: 10
     cha: 10
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: modifier
@@ -21995,6 +22156,7 @@
     wis: 16
     cha: 20
   proficiency: 5
+  cr: 13
   saves: []
   passives:
     # shortcut: the Vulnerability holds only against weapons wielded by a creature under Bless; here it holds against
@@ -22134,6 +22296,7 @@
     wis: 11
     cha: 15
   proficiency: 2
+  cr: 4
   saves:
     - dex
     - wis
@@ -22226,6 +22389,7 @@
     wis: 11
     cha: 19
   proficiency: 4
+  cr: 10
   saves:
     - dex
     - wis
@@ -22318,6 +22482,7 @@
     wis: 13
     cha: 23
   proficiency: 6
+  cr: 17
   saves:
     - dex
     - wis
@@ -22630,6 +22795,7 @@
     wis: 15
     cha: 27
   proficiency: 7
+  cr: 24
   saves:
     - dex
     - wis
@@ -22940,6 +23106,7 @@
     wis: 10
     cha: 5
   proficiency: 4
+  cr: 11
   saves: []
   passives:
     - kind: modifier
@@ -23100,6 +23267,7 @@
     wis: 10
     cha: 9
   proficiency: 4
+  cr: 11
   saves:
     - dex
     - wis
@@ -23202,6 +23370,7 @@
     wis: 16
     cha: 6
   proficiency: 3
+  cr: 5
   saves: []
   initiative: 5
   multiattack: 2
@@ -23262,6 +23431,7 @@
     wis: 13
     cha: 6
   proficiency: 2
+  cr: 0.5
   saves: []
   initiative: 1
   multiattack: 1
@@ -23326,6 +23496,7 @@
     wis: 13
     cha: 9
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: modifier
@@ -23400,6 +23571,7 @@
     wis: 10
     cha: 12
   proficiency: 3
+  cr: 5
   saves: []
   passives:
     - kind: modifier
@@ -23553,6 +23725,7 @@
     wis: 10
     cha: 14
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: magicResistance
@@ -23637,6 +23810,7 @@
     wis: 13
     cha: 11
   proficiency: 2
+  cr: 0.5
   saves: []
   initiative: 2
   multiattack: 2
@@ -23717,6 +23891,7 @@
     wis: 12
     cha: 13
   proficiency: 2
+  cr: 2
   saves: []
   passives:
     - kind: aura
@@ -23809,6 +23984,7 @@
     wis: 10
     cha: 8
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: modifier
@@ -23934,6 +24110,7 @@
     wis: 10
     cha: 5
   proficiency: 3
+  cr: 5
   saves: []
   passives:
     - kind: modifier
@@ -24076,6 +24253,7 @@
     wis: 10
     cha: 3
   proficiency: 3
+  cr: 7
   saves: []
   passives:
     - kind: modifier
@@ -24162,6 +24340,7 @@
     wis: 11
     cha: 15
   proficiency: 2
+  cr: 2
   saves:
     - dex
     - wis
@@ -24284,6 +24463,7 @@
     wis: 11
     cha: 19
   proficiency: 4
+  cr: 9
   saves:
     - dex
     - wis
@@ -24406,6 +24586,7 @@
     wis: 13
     cha: 22
   proficiency: 5
+  cr: 16
   saves:
     - dex
     - wis
@@ -24691,6 +24872,7 @@
     wis: 15
     cha: 26
   proficiency: 7
+  cr: 23
   saves:
     - dex
     - wis
@@ -24972,6 +25154,7 @@
     wis: 8
     cha: 5
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: modifier
@@ -25036,6 +25219,7 @@
     wis: 8
     cha: 5
   proficiency: 2
+  cr: 2
   saves: []
   passives:
     - kind: modifier
@@ -25127,6 +25311,7 @@
     wis: 25
     cha: 30
   proficiency: 7
+  cr: 21
   saves: []
   passives:
     - kind: modifier
@@ -25395,6 +25580,7 @@
     wis: 10
     cha: 11
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: modifier
@@ -25522,6 +25708,7 @@
     wis: 12
     cha: 11
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: modifier
@@ -25623,6 +25810,7 @@
     wis: 18
     cha: 18
   proficiency: 4
+  cr: 11
   saves: []
   passives:
     - kind: modifier
@@ -25790,6 +25978,7 @@
     wis: 23
     cha: 18
   proficiency: 6
+  cr: 17
   saves:
     - dex
     - con
@@ -25959,6 +26148,7 @@
     wis: 15
     cha: 16
   proficiency: 3
+  cr: 8
   saves:
     - dex
     - con
@@ -26129,6 +26319,7 @@
     wis: 13
     cha: 11
   proficiency: 2
+  cr: 0.25
   saves: []
   initiative: 4
   multiattack: 1
@@ -26233,6 +26424,7 @@
     wis: 14
     cha: 16
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: bonusTactics
@@ -26325,6 +26517,7 @@
     wis: 8
     cha: 6
   proficiency: 2
+  cr: 0.125
   saves: []
   initiative: 3
   multiattack: 1
@@ -26385,6 +26578,7 @@
     wis: 12
     cha: 9
   proficiency: 3
+  cr: 7
   saves:
     - dex
     - con
@@ -26510,6 +26704,7 @@
     wis: 11
     cha: 1
   proficiency: 4
+  cr: 10
   saves: []
   passives:
     - kind: modifier
@@ -26679,6 +26874,7 @@
     wis: 20
     cha: 18
   proficiency: 5
+  cr: 13
   saves:
     - str
     - con
@@ -26834,6 +27030,7 @@
     wis: 12
     cha: 20
   proficiency: 2
+  cr: 4
   saves: []
   passives:
     - kind: modifier
@@ -27021,6 +27218,7 @@
     wis: 11
     cha: 11
   proficiency: 9
+  cr: 30
   saves:
     - dex
     - int
@@ -27324,6 +27522,7 @@
     wis: 10
     cha: 11
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: packTactics
@@ -27403,6 +27602,7 @@
     wis: 10
     cha: 11
   proficiency: 2
+  cr: 4
   saves:
     - str
     - con
@@ -27490,6 +27690,7 @@
     wis: 16
     cha: 12
   proficiency: 4
+  cr: 9
   saves: []
   passives:
     - kind: modifier
@@ -27584,6 +27785,7 @@
     wis: 9
     cha: 7
   proficiency: 3
+  cr: 5
   saves: []
   passives:
     - kind: regeneration
@@ -27654,6 +27856,7 @@
     wis: 9
     cha: 1
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: regeneration
@@ -27714,6 +27917,7 @@
     wis: 17
     cha: 16
   proficiency: 3
+  cr: 5
   saves: []
   passives:
     - kind: modifier
@@ -27993,6 +28197,7 @@
     wis: 10
     cha: 14
   proficiency: 2
+  cr: 3
   saves:
     - dex
     - wis
@@ -28095,6 +28300,7 @@
     wis: 10
     cha: 12
   proficiency: 3
+  cr: 5
   saves:
     - dex
     - wis
@@ -28224,6 +28430,7 @@
     wis: 15
     cha: 18
   proficiency: 5
+  cr: 13
   saves:
     - dex
     - con
@@ -28542,6 +28749,7 @@
     wis: 13
     cha: 8
   proficiency: 3
+  cr: 6
   saves:
     - dex
     - wis
@@ -28696,6 +28904,7 @@
     wis: 11
     cha: 8
   proficiency: 2
+  cr: 0.125
   saves: []
   passives:
     - kind: packTactics
@@ -28774,6 +28983,7 @@
     wis: 11
     cha: 10
   proficiency: 2
+  cr: 3
   saves: []
   initiative: 3
   multiattack: 2
@@ -28870,6 +29080,7 @@
     wis: 10
     cha: 8
   proficiency: 3
+  cr: 5
   saves: []
   passives:
     - kind: modifier
@@ -29032,6 +29243,7 @@
     wis: 12
     cha: 12
   proficiency: 3
+  cr: 5
   saves: []
   initiative: 3
   multiattack: 2
@@ -29248,6 +29460,7 @@
     wis: 11
     cha: 8
   proficiency: 2
+  cr: 4
   saves: []
   initiative: 2
   multiattack: 2
@@ -29468,6 +29681,7 @@
     wis: 10
     cha: 8
   proficiency: 2
+  cr: 2
   saves: []
   initiative: 3
   multiattack: 2
@@ -29658,6 +29872,7 @@
     wis: 13
     cha: 11
   proficiency: 2
+  cr: 4
   saves: []
   initiative: 2
   multiattack: 2
@@ -29858,6 +30073,7 @@
     wis: 11
     cha: 10
   proficiency: 2
+  cr: 3
   saves: []
   passives:
     - kind: packTactics
@@ -30054,6 +30270,7 @@
     wis: 10
     cha: 11
   proficiency: 2
+  cr: 2
   saves:
     - dex
     - wis
@@ -30149,6 +30366,7 @@
     wis: 11
     cha: 12
   proficiency: 3
+  cr: 6
   saves:
     - dex
     - wis
@@ -30244,6 +30462,7 @@
     wis: 12
     cha: 12
   proficiency: 5
+  cr: 13
   saves:
     - dex
     - wis
@@ -30421,6 +30640,7 @@
     wis: 13
     cha: 18
   proficiency: 6
+  cr: 20
   saves:
     - dex
     - wis
@@ -30593,6 +30813,7 @@
     wis: 13
     cha: 15
   proficiency: 2
+  cr: 3
   saves: []
   passives:
     - kind: modifier
@@ -30724,6 +30945,7 @@
     wis: 14
     cha: 11
   proficiency: 2
+  cr: 2
   saves: []
   passives:
     - kind: modifier
@@ -30891,6 +31113,7 @@
     wis: 12
     cha: 8
   proficiency: 2
+  cr: 3
   saves: []
   passives:
     - kind: modifier
@@ -30983,6 +31206,7 @@
     wis: 11
     cha: 8
   proficiency: 2
+  cr: 0.5
   saves: []
   initiative: 1
   multiattack: 1
@@ -31044,6 +31268,7 @@
     wis: 14
     cha: 15
   proficiency: 3
+  cr: 5
   saves: []
   passives:
     - kind: modifier
@@ -31182,6 +31407,7 @@
     wis: 12
     cha: 6
   proficiency: 3
+  cr: 6
   saves: []
   initiative: 0
   multiattack: 2
@@ -31269,6 +31495,7 @@
     wis: 10
     cha: 11
   proficiency: 3
+  cr: 5
   saves: []
   passives:
     - kind: modifier
@@ -31367,6 +31594,7 @@
     wis: 6
     cha: 5
   proficiency: 2
+  cr: 2
   saves:
     - wis
   passives:
@@ -31430,6 +31658,7 @@
     wis: 12
     cha: 5
   proficiency: 2
+  cr: 2
   saves: []
   initiative: 1
   multiattack: 1
@@ -31505,6 +31734,7 @@
     wis: 12
     cha: 5
   proficiency: 2
+  cr: 3
   saves:
     - str
   initiative: 0
@@ -31568,6 +31798,7 @@
     wis: 12
     cha: 7
   proficiency: 2
+  cr: 0.5
   saves: []
   initiative: 2
   multiattack: 2
@@ -31650,6 +31881,7 @@
     wis: 14
     cha: 6
   proficiency: 2
+  cr: 4
   saves: []
   initiative: 3
   multiattack: 2
@@ -31707,6 +31939,7 @@
     wis: 12
     cha: 6
   proficiency: 2
+  cr: 0
   saves: []
   passives:
     - kind: packTactics
@@ -31765,6 +31998,7 @@
     wis: 12
     cha: 5
   proficiency: 2
+  cr: 0
   saves: []
   passives:
     - kind: modifier
@@ -31823,6 +32057,7 @@
     wis: 12
     cha: 4
   proficiency: 2
+  cr: 0
   saves: []
   initiative: 2
   multiattack: 1
@@ -31877,6 +32112,7 @@
     wis: 12
     cha: 7
   proficiency: 2
+  cr: 0.5
   saves: []
   initiative: 1
   multiattack: 2
@@ -31932,6 +32168,7 @@
     wis: 14
     cha: 5
   proficiency: 2
+  cr: 0.125
   saves: []
   passives:
     - kind: packTactics
@@ -31988,6 +32225,7 @@
     wis: 9
     cha: 5
   proficiency: 2
+  cr: 0.25
   saves: []
   passives:
     - kind: attackAdvantage
@@ -32049,6 +32287,7 @@
     wis: 13
     cha: 7
   proficiency: 2
+  cr: 1
   saves: []
   initiative: 1
   multiattack: 2
@@ -32131,6 +32370,7 @@
     wis: 11
     cha: 5
   proficiency: 2
+  cr: 0.125
   saves:
     - con
   initiative: -1
@@ -32186,6 +32426,7 @@
     wis: 12
     cha: 7
   proficiency: 2
+  cr: 0
   saves:
     - dex
   passives:
@@ -32246,6 +32487,7 @@
     wis: 10
     cha: 3
   proficiency: 2
+  cr: 0.25
   saves: []
   initiative: 2
   multiattack: 1
@@ -32331,6 +32573,7 @@
     wis: 8
     cha: 2
   proficiency: 2
+  cr: 0
   saves: []
   initiative: 0
   multiattack: 1
@@ -32387,6 +32630,7 @@
     wis: 10
     cha: 5
   proficiency: 2
+  cr: 0.5
   saves:
     - con
   initiative: 0
@@ -32457,6 +32701,7 @@
     wis: 14
     cha: 5
   proficiency: 2
+  cr: 0
   saves: []
   passives:
     - kind: noOpportunityAttacks
@@ -32509,6 +32754,7 @@
     wis: 12
     cha: 7
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: packTactics
@@ -32571,6 +32817,7 @@
     wis: 11
     cha: 7
   proficiency: 2
+  cr: 0.25
   saves: []
   initiative: 0
   multiattack: 1
@@ -32625,6 +32872,7 @@
     wis: 14
     cha: 7
   proficiency: 2
+  cr: 0
   saves: []
   initiative: 2
   multiattack: 1
@@ -32676,6 +32924,7 @@
     wis: 11
     cha: 6
   proficiency: 2
+  cr: 4
   saves: []
   initiative: -1
   multiattack: 2
@@ -32757,6 +33006,7 @@
     wis: 10
     cha: 6
   proficiency: 2
+  cr: 0.25
   saves: []
   initiative: 0
   multiattack: 1
@@ -32814,6 +33064,7 @@
     wis: 12
     cha: 5
   proficiency: 2
+  cr: 0.125
   saves: []
   passives:
     - kind: noOpportunityAttacks
@@ -32875,6 +33126,7 @@
     wis: 8
     cha: 3
   proficiency: 2
+  cr: 0
   saves: []
   passives:
     - kind: jump
@@ -32935,6 +33187,7 @@
     wis: 12
     cha: 7
   proficiency: 3
+  cr: 7
   saves: []
   initiative: 5
   multiattack: 2
@@ -33038,6 +33291,7 @@
     wis: 12
     cha: 5
   proficiency: 2
+  cr: 0.25
   saves: []
   passives:
     - kind: modifier
@@ -33097,6 +33351,7 @@
     wis: 12
     cha: 6
   proficiency: 2
+  cr: 0.25
   saves: []
   initiative: 3
   multiattack: 1
@@ -33148,6 +33403,7 @@
     wis: 7
     cha: 5
   proficiency: 2
+  cr: 2
   saves:
     - str
   passives:
@@ -33210,6 +33466,7 @@
     wis: 7
     cha: 3
   proficiency: 2
+  cr: 0.25
   saves: []
   initiative: 2
   multiattack: 1
@@ -33271,6 +33528,7 @@
     wis: 10
     cha: 3
   proficiency: 2
+  cr: 2
   saves: []
   initiative: 2
   multiattack: 1
@@ -33360,6 +33618,7 @@
     wis: 9
     cha: 3
   proficiency: 2
+  cr: 0.125
   saves: []
   initiative: 1
   multiattack: 1
@@ -33427,6 +33686,7 @@
     wis: 10
     cha: 7
   proficiency: 3
+  cr: 5
   saves: []
   initiative: -1
   multiattack: 2
@@ -33531,6 +33791,7 @@
     wis: 14
     cha: 10
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: modifier
@@ -33595,6 +33856,7 @@
     wis: 14
     cha: 10
   proficiency: 2
+  cr: 2
   saves:
     - str
     - dex
@@ -33665,6 +33927,7 @@
     wis: 7
     cha: 3
   proficiency: 2
+  cr: 0
   saves: []
   passives:
     - kind: modifier
@@ -33736,6 +33999,7 @@
     wis: 10
     cha: 3
   proficiency: 2
+  cr: 0.25
   saves: []
   passives:
     - kind: jump
@@ -33808,6 +34072,7 @@
     wis: 12
     cha: 6
   proficiency: 2
+  cr: 0.5
   saves:
     - str
   initiative: 1
@@ -33862,6 +34127,7 @@
     wis: 12
     cha: 7
   proficiency: 2
+  cr: 1
   saves: []
   initiative: 2
   multiattack: 1
@@ -33933,6 +34199,7 @@
     wis: 10
     cha: 5
   proficiency: 2
+  cr: 0.25
   saves:
     - dex
   initiative: 1
@@ -33992,6 +34259,7 @@
     wis: 10
     cha: 4
   proficiency: 2
+  cr: 1
   saves: []
   initiative: 1
   multiattack: 1
@@ -34071,6 +34339,7 @@
     wis: 14
     cha: 10
   proficiency: 2
+  cr: 0.25
   saves:
     - wis
   passives:
@@ -34140,6 +34409,7 @@
     wis: 10
     cha: 4
   proficiency: 2
+  cr: 0.125
   saves:
     - dex
   passives:
@@ -34196,6 +34466,7 @@
     wis: 9
     cha: 3
   proficiency: 2
+  cr: 3
   saves: []
   initiative: 1
   multiattack: 3
@@ -34288,6 +34559,7 @@
     wis: 12
     cha: 5
   proficiency: 2
+  cr: 0.5
   saves: []
   # shortcut: Bubble Dash left out: it works only underwater, and fights are on land; no field gates it on water.
   passives: []
@@ -34359,6 +34631,7 @@
     wis: 10
     cha: 5
   proficiency: 3
+  cr: 5
   saves: []
   initiative: 3
   multiattack: 2
@@ -34417,6 +34690,7 @@
     wis: 11
     cha: 4
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: webWalker
@@ -34514,6 +34788,7 @@
     wis: 10
     cha: 3
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: jump
@@ -34589,6 +34864,7 @@
     wis: 10
     cha: 3
   proficiency: 2
+  cr: 0.25
   saves: []
   initiative: 4
   multiattack: 1
@@ -34646,6 +34922,7 @@
     wis: 12
     cha: 7
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: modifier
@@ -34714,6 +34991,7 @@
     wis: 10
     cha: 3
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: noOpportunityAttacks
@@ -34775,6 +35053,7 @@
     wis: 12
     cha: 5
   proficiency: 2
+  cr: 0.125
   saves: []
   initiative: 3
   multiattack: 1
@@ -34829,6 +35108,7 @@
     wis: 12
     cha: 4
   proficiency: 2
+  cr: 0.25
   saves: []
   initiative: 3
   multiattack: 1
@@ -34888,6 +35168,7 @@
     wis: 10
     cha: 5
   proficiency: 2
+  cr: 0
   saves:
     - str
   initiative: 0
@@ -34949,6 +35230,7 @@
     wis: 14
     cha: 6
   proficiency: 2
+  cr: 0
   saves: []
   initiative: 3
   multiattack: 1
@@ -35003,6 +35285,7 @@
     wis: 12
     cha: 4
   proficiency: 2
+  cr: 4
   saves:
     - str
   initiative: -2
@@ -35062,6 +35345,7 @@
     wis: 10
     cha: 4
   proficiency: 2
+  cr: 2
   saves: []
   initiative: 2
   multiattack: 1
@@ -35116,6 +35400,7 @@
     wis: 12
     cha: 5
   proficiency: 2
+  cr: 0
   saves: []
   passives:
     - kind: packTactics
@@ -35168,6 +35453,7 @@
     wis: 12
     cha: 6
   proficiency: 2
+  cr: 0
   saves: []
   initiative: 2
   multiattack: 1
@@ -35223,6 +35509,7 @@
     wis: 12
     cha: 7
   proficiency: 2
+  cr: 3
   saves: []
   initiative: 2
   multiattack: 1
@@ -35276,6 +35563,7 @@
     wis: 12
     cha: 8
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: packTactics
@@ -35365,6 +35653,7 @@
     wis: 8
     cha: 3
   proficiency: 2
+  cr: 0
   saves: []
   initiative: 0
   multiattack: 1
@@ -35417,6 +35706,7 @@
     wis: 11
     cha: 6
   proficiency: 3
+  cr: 6
   saves:
     - str
     - con
@@ -35499,6 +35789,7 @@
     wis: 12
     cha: 7
   proficiency: 2
+  cr: 0.125
   saves:
     - wis
   initiative: 2
@@ -35558,6 +35849,7 @@
     wis: 10
     cha: 5
   proficiency: 2
+  cr: 0.125
   saves:
     - str
   initiative: 0
@@ -35615,6 +35907,7 @@
     wis: 14
     cha: 7
   proficiency: 2
+  cr: 0.25
   saves: []
   passives:
     - kind: bonusTactics
@@ -35677,6 +35970,7 @@
     wis: 7
     cha: 2
   proficiency: 2
+  cr: 0
   saves: []
   initiative: 3
   multiattack: 1
@@ -35734,6 +36028,7 @@
     wis: 12
     cha: 5
   proficiency: 2
+  cr: 2
   saves: []
   initiative: 2
   multiattack: 1
@@ -35790,6 +36085,7 @@
     wis: 13
     cha: 7
   proficiency: 2
+  cr: 2
   saves: []
   passives:
     - kind: modifier
@@ -35847,6 +36143,7 @@
     wis: 11
     cha: 7
   proficiency: 2
+  cr: 0.125
   saves:
     - str
   initiative: 0
@@ -35902,6 +36199,7 @@
     wis: 9
     cha: 5
   proficiency: 2
+  cr: 0.25
   saves: []
   passives:
     - kind: noOpportunityAttacks
@@ -35960,6 +36258,7 @@
     wis: 10
     cha: 4
   proficiency: 2
+  cr: 0
   saves: []
   passives:
     - kind: noOpportunityAttacks
@@ -36017,6 +36316,7 @@
     wis: 13
     cha: 6
   proficiency: 2
+  cr: 0
   saves: []
   initiative: 2
   multiattack: 1
@@ -36073,6 +36373,7 @@
     wis: 10
     cha: 4
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: packTactics
@@ -36129,6 +36430,7 @@
     wis: 12
     cha: 6
   proficiency: 2
+  cr: 2
   saves: []
   initiative: -1
   multiattack: 1
@@ -36182,6 +36484,7 @@
     wis: 11
     cha: 7
   proficiency: 2
+  cr: 0.25
   saves: []
   initiative: 1
   multiattack: 1
@@ -36233,6 +36536,7 @@
     wis: 12
     cha: 8
   proficiency: 2
+  cr: 2
   saves:
     - str
     - dex
@@ -36299,6 +36603,7 @@
     wis: 8
     cha: 2
   proficiency: 2
+  cr: 0
   saves: []
   initiative: 0
   multiattack: 1
@@ -36356,6 +36661,7 @@
     wis: 10
     cha: 2
   proficiency: 2
+  cr: 0
   saves: []
   initiative: 1
   multiattack: 1
@@ -36393,6 +36699,7 @@
     wis: 10
     cha: 2
   proficiency: 2
+  cr: 0
   saves: []
   passives:
     - kind: webWalker
@@ -36454,6 +36761,7 @@
     wis: 12
     cha: 4
   proficiency: 2
+  cr: 0.25
   saves: []
   passives:
     - kind: modifier
@@ -36552,6 +36860,7 @@
     wis: 7
     cha: 1
   proficiency: 2
+  cr: 0.5
   saves: []
   passives:
     - kind: modifier
@@ -36658,6 +36967,7 @@
     wis: 7
     cha: 2
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: modifier
@@ -36764,6 +37074,7 @@
     wis: 10
     cha: 3
   proficiency: 2
+  cr: 0.25
   saves:
     - dex
   passives:
@@ -36863,6 +37174,7 @@
     wis: 12
     cha: 6
   proficiency: 2
+  cr: 0.25
   saves: []
   passives:
     - kind: modifier
@@ -36992,6 +37304,7 @@
     wis: 10
     cha: 3
   proficiency: 2
+  cr: 2
   saves: []
   passives:
     - kind: modifier
@@ -37096,6 +37409,7 @@
     wis: 12
     cha: 8
   proficiency: 2
+  cr: 1
   saves: []
   passives:
     - kind: bonusTactics
@@ -37161,6 +37475,7 @@
     wis: 11
     cha: 5
   proficiency: 3
+  cr: 5
   saves: []
   initiative: -1
   multiattack: 2
@@ -37215,6 +37530,7 @@
     wis: 12
     cha: 9
   proficiency: 3
+  cr: 8
   saves:
     - str
     - wis
@@ -37318,6 +37634,7 @@
     wis: 10
     cha: 3
   proficiency: 2
+  cr: 0.125
   saves: []
   initiative: 2
   multiattack: 1
@@ -37375,6 +37692,7 @@
     wis: 12
     cha: 4
   proficiency: 2
+  cr: 0
   saves: []
   passives:
     - kind: packTactics
@@ -37427,6 +37745,7 @@
     wis: 12
     cha: 7
   proficiency: 2
+  cr: 0.5
   saves:
     - wis
   initiative: 1
@@ -37484,6 +37803,7 @@
     wis: 12
     cha: 3
   proficiency: 2
+  cr: 0
   saves: []
   initiative: 3
   multiattack: 1
@@ -37534,6 +37854,7 @@
     wis: 12
     cha: 6
   proficiency: 2
+  cr: 0.25
   saves: []
   passives:
     - kind: packTactics

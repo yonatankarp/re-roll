@@ -1302,6 +1302,22 @@
                                             },
                                             "actor": "rearguard:goblin-warrior-2",
                                             "monster": "srd52:monster/goblin-warrior"
+                                        },
+                                        {
+                                            "arrives": {
+                                                "is": "count",
+                                                "round": 4,
+                                                "count": 10
+                                            },
+                                            "actor": "rearguard:goblin-warrior-3",
+                                            "monster": "srd52:monster/goblin-warrior",
+                                            "at": {
+                                                "x": 11,
+                                                "y": 7
+                                            },
+                                            "behind": [
+                                                "ally"
+                                            ]
                                         }
                                     ],
                                     "breaks": [
@@ -4030,6 +4046,25 @@
                         "kind": "dnd5.5e:prepareReplace",
                         "actor": "player",
                         "replacing": "srd52:spell/guiding-bolt"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:attackRoll",
+                        "attacker": "player",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "withoutModifier": false,
+                        "opportunity": true,
+                        "provokedFrom": {
+                            "x": 3,
+                            "y": 6
+                        },
+                        "again": true
                     }
                 },
                 {
@@ -9418,6 +9453,22 @@
                                 },
                                 "actor": "rearguard:goblin-warrior-2",
                                 "monster": "srd52:monster/goblin-warrior"
+                            },
+                            {
+                                "arrives": {
+                                    "is": "count",
+                                    "round": 4,
+                                    "count": 10
+                                },
+                                "actor": "rearguard:goblin-warrior-3",
+                                "monster": "srd52:monster/goblin-warrior",
+                                "at": {
+                                    "x": 11,
+                                    "y": 7
+                                },
+                                "behind": [
+                                    "ally"
+                                ]
                             }
                         ],
                         "breaks": [
@@ -9657,6 +9708,46 @@
                             "y": 5
                         }
                     ]
+                },
+                {
+                    "kind": "dnd5.5e:monstersArrived",
+                    "monsters": [
+                        {
+                            "id": "rearguard:goblin-warrior-1",
+                            "side": "Enemy",
+                            "hp": 7,
+                            "tempHp": 0,
+                            "deathSaves": {
+                                "successes": 0,
+                                "failures": 0
+                            },
+                            "effects": [],
+                            "exhaustion": 0,
+                            "budget": {
+                                "action": true,
+                                "bonusAction": true,
+                                "reaction": true
+                            },
+                            "usedThisTurn": [],
+                            "spent": {},
+                            "inventory": {
+                                "items": [],
+                                "stowed": []
+                            },
+                            "heroicInspiration": false,
+                            "monster": "srd52:monster/goblin-warrior"
+                        }
+                    ],
+                    "at": [
+                        {
+                            "actor": "rearguard:goblin-warrior-1",
+                            "square": {
+                                "x": 4,
+                                "y": 1
+                            }
+                        }
+                    ],
+                    "aheadOf": "ally"
                 },
                 {
                     "kind": "dnd5.5e:spellsPrepared",
@@ -10342,6 +10433,30 @@
                             }
                         }
                     ]
+                },
+                {
+                    "kind": "dnd5.5e:effectAdded",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "effect": {
+                        "source": "spell:srd52:spell/bane",
+                        "caster": "ally",
+                        "what": {
+                            "is": "changes",
+                            "modifier": {
+                                "is": "adds",
+                                "to": "AttackRolls",
+                                "dice": "1d4",
+                                "subtracts": true
+                            }
+                        },
+                        "lasts": "WhileConcentrating",
+                        "runsOut": {
+                            "actor": "ally",
+                            "round": 11
+                        },
+                        "endsOnDamage": false,
+                        "shaken": false
+                    }
                 },
                 {
                     "kind": "runStarted",

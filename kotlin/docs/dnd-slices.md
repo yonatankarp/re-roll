@@ -14243,6 +14243,110 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   Luck Point, so it is told and not played. With no `seen`, a point may be imposed on an attacker the bearer cannot
   see.
 
+## #307 Q1: Bane's minus die (subtracts)
+
+From #307 (queue #238), the first of R3b's two approved follow-ups (owner approval relayed 2026-12-22 on the issue). Rules
+text: `plugins/rules/srd52` Bane (SRD 5.2.1 Bane: up to three creatures within 30 feet make a Charisma save; one that
+fails subtracts 1d4 from each attack roll and saving throw it makes before the spell ends; one more creature for each
+slot level above 1). No kernel, engine, content-yaml or view change; one save-record change, as approved.
+
+- `RollBonus(to, dice, subtracts = false)`: dice that subtract are rolled where any bonus is (after the d20, once for
+  each source, `rolledBonus`) and taken off the total. Bane and Bless on one creature each roll their d4.
+- `Spell.Resolution.Save.OnFail.Modifies(bonuses)`: a failure leaves each bonus as an `EffectAdded` of `Modifier.Adds`,
+  held with Concentration (`WhileConcentrating`, running out after the spell's minutes), so it ends with the caster's
+  Concentration as Bless's does. No new event or frame. A success leaves nothing. Cast at chosen foes only; an area
+  of it is refused by the reader, so `castInArea` errors on it.
+- The reader (`LoweredFile.kt`, `FailureFile.kt`, `SpellResolutionFile.kt`, `SpellMaking.kt`): a failed save's
+  `modifier` of `kind: bonus`, `to: attacks` or `saves`, dice alone, `subtract: true`, held with Concentration, plays;
+  several play together, each kind of roll once. Told, and the spell does not play: dice the failure adds, dice off
+  any other roll, any other modifier or key of one, a duration other than Concentration, dice off rolls beside a
+  condition or ground, two off one kind, an `edges` sparing creatures (they would save without a roll), and an aim
+  other than foes chosen. Several foes not kept together are read as such for this failure alone (other saves'
+  aims are unchanged).
+- The judge (`SpellWorth.kt`, `modifiedWorth`): a foe failing is worth, for each kind of roll, what a bonus is worth
+  to a friend (`BLESSED`) of its round, times the chance it fails; nothing on a foe anyone's Bane already holds.
+  Heuristic, not from an oracle.
+- Save: the `adds` record writes `subtracts: true` only when set, so old saves read unchanged and the first golden save
+  is byte-identical; `every-dnd-kind.json` gains one event (24 lines, additions only). The sample fixture names its
+  modifier sources as before (`EveryState.kt`), since `RollBonus`'s text now carries the sign.
+- View: none. The roll line already prints a total under the die as "9 − 3"; the minus die shows only in totals.
+- Oracle: the rule text; no TypeScript value was needed (the old resolution's `bonus ... subtract` branch is the
+  shape, not a number).
+- Census (`SpellCensusTest`): 36/14/289 to 37/14/288 (Bane whole). `ShippedSpellListsTest`: Bane leaves the warlock's
+  story spells for its cast ones.
+- Tests: `BaneTest` (12), `LoweredRollsReadTest` (3, one a table of 7), `SubtractingBonusSavedTest` (5), `SpellsTest`
+  (+1 row), `ShippedSpellListsTest`, `SpellCensusTest`, `DndSavedAsJsonTest` (the golden's new event).
+- Recorded views: this game's own recordings after the reroll (`kotlin-after-359`, camp, camp after the rest, gear)
+  show Bane's row as it plays now (`DC 12 CHA`, `DC 12 CHA save.`), that row alone. Against the old game's sheet in the
+  fight, Bane leaves the story-only list (six spells to five, the companions' at the camp five to four), and its row is
+  set aside (`UNPLAYED_IN_A_FIGHT`): the old game's small print adds "Each slot level above 1 adds 1 target.", and no
+  save spell's small print here names more targets yet. Showing it is a view change, asked on #307.
+- Mutation: 20 mutants on the changed lines (sign, the save's outcome, duration, run-out, Concentration begun, each
+  bonus, the judge's three terms, the record written and read, and the reader's refusals and aim), all killed; a
+  control run green. The judge's "a foe already baned is worth nothing" first survived and gained its test.
+- Check, with `main` merged in: `check` 13433 tests, 0 failed, 7 skipped (the Android compile left out: no SDK here; CI runs it).
+  SmartPlayParityTest and DndBlackBoxPartsTest unchanged: no seed gained or lost. `dndBot 200 --check`
+  (`RE_ROLL_ROOTS=plugins`), untuned: goblin-ambush story 0.0%, normal 1.0%, hard 4.5% (5.0% before `main` was merged in); haunted-house 0.0% at
+  each, all within their bands.
+  `checkPack` over the plugins: exit 0, not played 3180 to 3206: a failed save's other modifiers are now read, so
+  each is told by its pieces (`endsWith`, `actionLimit`, `disadvantage`, ...) in place of one "modifier is not played
+  yet"; Bane's three go.
+- Owed: the other ~30 failure modifiers (#307 notes them), each with modifier kinds of its own; a save spell's upcast
+  targets in its small print (the question on #307). `shortcut:` none added: nothing here plays weaker than printed.
+
+## #377 Arrivals at an Initiative count
+
+Design note on #377 (comment 8026531865). In print some reinforcements join at an Initiative count of a later round,
+count 0 most often. `arrives: { round: N }` brought them in as round N began, so the books wrote round N+1, which
+plays weaker.
+
+- **Before.** An arrival came in as its round began (`Arrives.Round`), last in the order, or once a creature was
+  Bloodied (`Arrives.Bloodied`).
+- **Data.** `EncounterFile` reads `arrives: { round: N, count: C }` as `Arrives.Count(N, C)`. N is 2 or later, as for
+  a round. C is any whole number. `count` without `round`, or with `bloodied`, is refused (invalid input).
+- **Rule as built.** `startFight` keeps the Initiative totals it rolled, and each count arrival's `FightPlan.Arrival`
+  holds `behind`: the creatures that rolled below the count. Ties go against the arrival, as a lair action's count
+  does. Alert's Initiative Swap trades two creatures' places in `behind` as well (`Arrival.swapped`). As a turn ends,
+  `finishTurn` looks at where the turn would pass (`arrivingAtTheCount`, before `TurnAdvanced`):
+  - In round N, if the turn passes to a creature in `behind`, the arrivals join just ahead of it
+    (`MonstersArrived.aheadOf`, `Combat.joinedBy`), the higher count first. When the count is above everyone's, this
+    is the first creature of round N.
+  - If the turn would pass out of round N with none of `behind` reached, they join last in round N. That covers a
+    count below everyone's, and the case where everyone below the count is dead and the order skips them.
+
+  Either way the turn passes to the arrivals next, and they keep that place in later rounds, so they act on their
+  count each round. A count already passed this round can't happen, because a count arrival is due from the start of
+  round N and every pass through round N crosses its count once. While a count arrival is pending, the fight is not
+  won, not lost with no foe on the map, and does not end in a stand-off (`roundArrivals`), as for a round arrival.
+  The stand-off check reads the plan before the turn passes, so arrivals that come in on this pass still hold it open.
+- **Validation fix.** When one arrival is due last in round N and another ahead in round N+1 on the same turn pass,
+  the one due last comes in first. Its turn is the one the pass goes to, and the other comes in as that turn passes
+  on. Before the fix, only the one due ahead came in, and the other was never due again, so the fight could not end.
+  `CountArrivalTest` +2 covers it: the validator's case, and four count arrivals across rounds 2 and 3 that all come
+  in. Both fail on the old line.
+- **Saves.** A plan's arrival may be `{ is: count, round, count }` and carries `behind` (actor ids) only then.
+  `monstersArrived` carries `aheadOf` only when the arrivals join ahead of someone. Both keys are left out otherwise,
+  so the first golden is byte-identical. **Save shape for coordinator approval.**
+- **Deviations.** `shortcut:` arrivals still roll no Initiative. A round arrival acts last in its round, a count arrival
+  on its count. The existing comment in `Arriving.kt` now says both.
+- **Owed.** A count in round 1, which `Arrives.Count` refuses as `Arrives.Round` does.
+- **Tests.**
+  - `CountArrivalTest` (12 with the fix's two): joins at the count, not before it, not in the round before its own, below and above
+    everyone's, the only one below it dead, two counts at once, the place kept the next round, a calm fight held
+    open, and Alert's swap.
+  - `FightPlannedTest` +2: `behind` from the rolled Initiative, and a tie.
+  - `FightPlanSavedTest` +4: a count arrival saved mid-round, `aheadOf`, no new keys written for other arrivals, and
+    a malformed count.
+  - `EncounterArrivalsTest` +3: the count read, written without a round or with `bloodied`, and a count that is no
+    number.
+  - Samples: `THE_PLAN` gains a count arrival and the events added since gain an arrival ahead of the rogue, for
+    `EveryKindSampledTest`. `every-dnd-kind.json` +72 lines, additions only, and the first golden is unchanged.
+- **Mutation** (`m377`): 16 mutants, each run alone after a control, counted by the slice's own test classes. Round 1
+  killed 13. Of the three survivors, two were killed with new tests: two counts coming up at once (higher first) and
+  a count arrival saved in round 3. The third, reading the run-outs from the state before the arrival joined, is
+  equivalent (the index arithmetic gives the same creatures passed over), so that line keeps `before`.
+- **Parity.** `dndBot --check` bands all ok, unchanged (nothing shipped has a count arrival).
+
 ## #312 D43 W1: the Wizard's spellbook, and the prepared spells it casts
 
 The design is #312's "D43 design, update 1", section A (the owner's answers: A1 the scaling key, A3 W1 ships with W2,
@@ -14505,6 +14609,137 @@ books required a world plugin was refused as missing it. checkPack and `RulesRea
   `rulings/` refused or skipped in every plugin, checkPack running worlds or dropping their scan findings, and both
   findings' words). Removing `KindFolder.Worlds` itself does not compile; skipping it in the scan is the mutant run.
 - **Parity.** No seed moved (nothing shipped has a world plugin).
+
+## #285 Magic Resistance plays
+
+The design is the #285 comment of 2026-12-24 (Magic Resistance alone, not Pack Tactics). Rules text:
+`sources/srd52/text/11-monsters-and-animals.txt` (the balor's and the devils' stat blocks): Advantage on saving throws
+against spells and other magical effects.
+
+- **Read** (`MonsterPassiveFile`, `MonsterTrait.MagicResistance`, `MonsterFile`'s `Defences`). `passives: [{ kind:
+  magicResistance }]`, no fields, is read into `Monster.magicResistance` (the last constructor parameter, false unless
+  printed) and is no longer told. `Monster.leavingOut` keeps it, so a stat block whose unmarked save actions are named
+  as spells still has it. 35 srd52 stat blocks print it.
+- **Played** (`SavingThrow.rollSave`). `rollSave` takes `againstSpell: Boolean = false`. A save against a spell by a
+  creature whose stat block has Magic Resistance (`resistsMagic`; a character never has it) has Advantage, through
+  `Edge.of`, so Disadvantage still cancels it. `againstSpell` is set by a damaging spell's save (`savedAgainst` when a
+  spell is named, a single target or an area, `savedInTurn`), an afflicting spell's (`afflicted`, Sleep among them), a
+  commanding spell's (Command), and the repeated save at a turn's end against an effect a spell left
+  (`savedAgain`, read from `ActiveEffect.Source.ofASpell`). The repeated save that damage gives (`savedOnDamage`) already
+  has Advantage, so it is left as it was. Concentration, a stat block's save actions, a feature's save, grapples,
+  shoves, mastery, diseases, exposure and scene damage are no spells.
+- **Shortcut** (in `SavingThrow.kt`, weaker than printed): other magical effects (a feature's or a magic item's that is
+  no spell) give no Advantage, since a save cannot tell it is against one yet.
+- **Not changed.** Tactics' save chances (`SpellWorth`, `Threat`) do not weigh it; `Threat` is another lane's. No
+  kernel, engine, view or save-record change: the trait is read from content, so no save shape moved.
+- **Owed** (checklist lines on #285): other magical effects; the tactics' save chances; the Robe of the Archmagi's
+  Magic Resistance for a hero; `Monster.leavingOut` drops `legendaryResistance` (found here, not changed).
+- **Tests.** `MagicResistanceTest` (7: a damaging spell with Advantage, damage from no spell without it, a goblin
+  without the trait without it, Sleep with Advantage beside a plain goblin without it, Command, the repeated save against
+  a spell with it and against no spell without it). The validation added 4 (Restrained's Disadvantage cancelling it, Legendary Resistance
+  spent after both d20s fail, a character without it, `ofASpell` only for a spell's source). `MonsterMagicResistanceReadTest` (2: read and told nothing, absent
+  is false; the srd52 census of 35, none told of it). `MonsterSaveActionSpellReadTest` (1: kept when the lash is left
+  out). `PlayedKindsTest`: 24 of 262 kinds of passive.
+- **Seeds and bands.** No shipped adventure fields one of the 35, so `SmartPlayParityTest` and `DndBlackBoxPartsTest`
+  pass unchanged. `dndBot --check` (200 runs, `RE_ROLL_ROOTS=plugins`, not tuned): goblin-ambush 0.0% story, 1.0%
+  normal, 5.0% hard; haunted-house 0.0% at each, all within their bands.
+- **Checks.** Full check on the merge with main b92f756a: exit 0, 13242 tests, 0 failed, 7 skipped. `checkPack` over
+  the shipped plugins: 0 issues, 3145 not played yet (3180 before, one `magicResistance` line fewer per stat block).
+  The books' check-pack and `npm run test:books` were not run here: this cloud machine has no `books/`.
+- **Mutation pass**: 15 mutants and a control, counted by the slice's own test classes. The control survived, and all
+  15 were killed: the trait or the spell left out of `resisted`, `resisted` left out of the edge, a character
+  resisting, the damaging save always or never against a spell, the afflicting and commanding saves not against one,
+  the repeated save always or never against one, `ofASpell` reading a feature, the reader leaving the kind unread,
+  `Defences` never setting it, `MonsterFile` passing none, and `leavingOut` dropping it. A sixteenth, the on-damage
+  repeated save never against a spell, was equivalent (that save already has Advantage), so that line was left as it
+  was.
+
+## #309 D38a1: a monster's challenge rating
+
+From #309's design (§3 D38a1, §6's `cr` keys) and the owner's decisions (Q1: Kotlin-only keys are fine). #295 had
+already read a stat block's `size` and `speeds`, so this slice adds the rating alone.
+
+- **Data.** Every srd52 stat block that prints a rating has a `cr` key, written after `proficiency`: 330 of the 332,
+  0, 0.125, 0.25 and 0.5 for 0, 1/8, 1/4 and 1/2, whole numbers otherwise. Each value is the `CR` line of its stat
+  block in `sources/srd52/text` (chapter 11, and the Giant Fly of chapter 10). The Avatar of Death prints `CR None` and
+  the Apparatus of the Crab, an object, prints none, so neither has a `cr`.
+- **Domain.** `Challenge(rating)`, a value class that holds only a printed rating (0, 1/8, 1/4, 1/2, or a whole number
+  from 1 to 30), and `Monster.challenge`, null by default and where none is written. `leavingOut` keeps it.
+- **Reader.** `MonsterFile` reads `cr` with `CHALLENGE` (`ChallengeFile.kt`). A missing key reads as null and nothing is
+  told, so `checkPack`'s counts do not move. A value that is not a number, is below 0, is under 1 but not one of the
+  printed fractions, is a fraction above 1, or is above 30 is refused at `cr`.
+- **Play.** None yet. Wild Shape's known forms (D38a3) will read it.
+- **Tests.** `MonsterChallengeTest` (4: every printed rating kept, none, a rating no stat block prints refused,
+  `leavingOut` keeping it), `MonsterChallengeReadTest` (5: the fractions, 0 and whole ratings, a missing `cr` with
+  nothing told, six malformed values refused at their place, and every shipped srd52 stat block's rating checked
+  against the SRD text's `CR` line, matched by name).
+- **Mutation pass** (13 mutants, each run alone, kills counted from the two test classes' own result files): a
+  rating of 1 to 30 needing no whole number, 31 allowed, 1/8 not printed, negatives not refused, the fraction check
+  dropped, the whole-number check dropped, 30 refused, the fractions named as `0.0`, the reader not passing the rating
+  on, `leavingOut` dropping it, the aboleth written as CR 11, the goblin warrior as CR 1/2, and the rating read under
+  another key. All 13 killed; the control (no change) has 0 failed.
+- **Seeds.** Reader-only change; nothing reads the rating in play, so no seed moves.
+- **Seen on the way.** `Monster.leavingOut` (a save action that is a spell the run doesn't hold, left out) drops a
+  stat block's `legendaryResistance`, so such a monster plays weaker. This slice leaves it alone (#362 S2 owns that
+  field) and records it on #309.
+
+## #354 part 1: a Draconic Sorcerer's always-prepared spells are Sorcerer spells
+
+From #354 (2026-12-24). SRD 5.2.1 (Draconic Spells: "When you reach a Sorcerer level specified in the Draconic Spells
+table, you thereafter always have the listed spells prepared"; Innate Sorcery: the spell save DC of your Sorcerer
+spells, Advantage on the attack rolls of Sorcerer spells you cast). The D&D plugin's `CharacterBuild.kt` and
+`ClassSpells.kt` only. No engine, kernel, content-yaml, view, save, importer or srd52 change.
+
+- **Before.** A class's spells were those answered at its levels (`spellsAnsweredAt`); `ClassSpells.kt` carried
+  `shortcut:` a subclass's always-prepared spells (Draconic Spells) aren't counted, so Innate Sorcery gave neither
+  Advantage nor +1 DC to them (weaker than printed).
+- **Rule as built.** `CharacterBuild.spellsOf(class)`: the spells answered at that class's levels, and the spells
+  every feature the class's levels grant keeps prepared (`Passive.PreparedSpells`), a feature's class being the one
+  `classGranting` names. A Draconic Sorcerer's Chromatic Orb and Command are so Sorcerer spells: under Innate Sorcery
+  the orb's attack rolls two d20s and keeps the higher, and Command's DC is 1 more. A species' or lineage's prepared
+  spell (no class grants the feature), a feat's (taken at a class level, still no class's) and another class's
+  subclass spells (a Life Domain cleric's are cleric spells) stay out. `spellsAnsweredAt` is unchanged for its other
+  reader, a cantrip rider's class list.
+- **Deviations.** None new. The prepared spells read are those dnd-files already plays: a feature's spells of the first
+  level that gives any (Draconic Spells' level 3 four, of which the rules play Chromatic Orb and Command); the later
+  levels' spells stay as before.
+- **Tests.** `ClassSpellsTest` +4 (a draconic sorcerer's sorcerer spells; a feat's prepared spell taken at a sorcerer
+  level is none; a sorcerer gone on as a life cleric has its domain spells as cleric spells and not as sorcerer
+  spells), `InnateSorceryDraconicSpellsTest` (5: the orb's two d20s unleashed and one calm, Command's DC 11 unleashed
+  and 10 calm, a feat's Command at 10 unleashed). Fixtures: `DRACONIC_SPELLS`, `DRACONIC_SORCERY`, `A_COMMANDING_FEAT`
+  (made up for a test), `draconicSorcerer()`, `sorcererTaking(feat)`, `sorcererThenLifeCleric()`.
+- **Mutation.** 8 mutants on the changed lines, each run alone, counted by `ClassSpellsTest` and the `InnateSorcery*`
+  classes, with a clean control: all 8 killed (prepared spells left out; any class's features; another class's; no
+  filter; prepared only; the old reader at the use site; the first or the last prepared spell dropped).
+- **Books.** The phb copy can be restored after merge.
+
+## #392 A reloaded Opportunity Attack keeps its Reaction
+
+Found while integrating #357 slice B: a saved `attackRoll` step of an Opportunity Attack rolled even when its attacker
+had no Reaction left, since the roll spent the Reaction only if it was still there. Only a damaged or hand-made save
+reaches it; in play an Opportunity Attack is provoked only from a creature with its Reaction.
+
+- **Save shape (approved by the coordinator on #392).** `attackRoll` gains an optional `again: true`, the mark of a
+  reroll, left out when false, so the first golden is byte-identical. The reader refuses a mark that is not `true`
+  (`again: false`, which no run writes, is malformed at the step; a mark that is no truth is malformed at `again`).
+  `EveryFrame` gains one marked step (`MARKED_REROLLS`); `every-dnd-kind.json` +19 lines, additions only.
+- **Rule as built.** `DndFrame.AttackRoll.again`. Heroic Inspiration's reroll (`rerolled`) builds its roll marked.
+  `attackRolled` lets a fresh Opportunity Attack (unmarked) whose attacker has no Reaction left pass: nothing is
+  rolled, spent, asked or thrown. A marked roll needs no Reaction, since the first roll spent it. The Reaction is still
+  spent by any Opportunity Attack roll whose attacker has it, marked or not, so a damaged save marking a fresh attack a
+  reroll plays no stronger than printed.
+- **Tests changed.** `AttackLostTest`'s "an opportunity attack rolled again with the reaction already spent spends
+  nothing more" rolled the attack again as an unmarked step; its roll is now marked `again`. `AttackReachTest`'s "on the fighter's own turn its opportunity attack at a goblin 10 feet off is
+  still made" set the fighter's Reaction spent before its fresh Opportunity Attack, a state only a damaged save holds;
+  the fighter now keeps its Reaction for it, and the test still checks the reach it was written for.
+- **Deviations.** None: nothing plays stronger, and the let-pass is reached only by a damaged save.
+- **Tests.** `OpportunityAttackReactionTest` (5), `RerollMarkSavedTest` (6), `EveryKindSavedTest`, `DndSavedAsJsonTest`.
+- **Mutation.** 10 mutants on the changed lines, each run alone after a clean control, kills counted by failing test
+  class: 10 of 10 killed (the guard ignoring the mark, ignoring `opportunity`, inverted or gone; the reroll unmarked;
+  the spend skipping a marked roll; the writer always or never writing the mark; the reader dropping it or taking
+  `false`).
+- **Bands.** `dndBot --args="200 --check"` over the shipped plugins: goblin-ambush 0.0% / 1.0% / 4.5%, haunted-house
+  0.0% / 0.0% / 0.0% (story / normal / hard), each within its band; none tuned.
 
 ## Tools
 

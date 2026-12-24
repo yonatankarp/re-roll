@@ -32,7 +32,7 @@ data class Card private constructor(
     /**
      * One of the party as a card tells of them: by their [name], under a [heading] that names them too, with a [figure]
      * beside it, such as their hit points, the [gain] the moment brought to it, a [note] under it, and the [mark] of what
-     * they are, such as their class, after it.
+     * they are, such as their class, after it; and the [step] they stand at in a moment still under way, if it is one.
      */
     data class Member(
         val name: String,
@@ -41,7 +41,17 @@ data class Card private constructor(
         val gain: Int?,
         val note: String?,
         val mark: com.yonatankarp.reroll.application.port.input.shown.Icon?,
-    )
+        val step: Step? = null,
+    ) {
+        /** Where a member stands in a moment still under way: done, or the one the decision waited on is about. */
+        enum class Step {
+            /** Their part of the moment is over, such as a level taken. */
+            Done,
+
+            /** The decision waited on is theirs to make, such as a level's pick. */
+            Choosing,
+        }
+    }
 
     companion object {
         operator fun invoke(title: String, icon: Icon?, lines: List<String>, footer: String?): Card =
