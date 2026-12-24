@@ -12205,6 +12205,12 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   keeps, art dropped, the headings of a page made again). Left to the slices that port their code (#282): the roll tables, dangers, poisons and budgets
   (slice 20) and the rulings index and the world draft (slices 8 and 11); a ruling's `about` stays unread with the
   rulings (#280 W2).
+- **#281, the old data tests after slices 20 and 8 (2026-12-24).** Their roll-table, danger, poison and budget cases and
+  the rulings index's are held by those slices' own tests (`RollTablesTest`, `DangersTest`, `PoisonsTest`,
+  `BudgetsTest`, `MentionsTest`, `SubjectsOfTest`, `RulingIndexTest`). Added: every entry the table parsers draft from
+  the importer's pages is one its kind's reader takes, as the old tests held each to its schema
+  (`TableDraftShapesTest`, 2), and a ruling's `about` is a soft link no plugin has to hold (`DndCheckReferencesTest` +1, `UnreadShapeCheckTest`
+  +1). Left to slice 11: a ruling draft's file named from a long question.
 
 ## 58. T18, `play` with no window and its `--script` lines, in detail
 
