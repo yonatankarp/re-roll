@@ -24,4 +24,18 @@ class ButtonLookTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a destructive quiet button writes its words in danger's red, an ordinary one in ink`() {
+        // Given
+        val expected = listOf(Scheme.Light, Scheme.Dark).map { scheme -> scheme.danger to scheme.ink }
+
+        // When
+        val actual = listOf(Scheme.Light, Scheme.Dark).map { scheme ->
+            ButtonLook.Quiet.text(scheme, destructive = true) to ButtonLook.Quiet.text(scheme, destructive = false)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

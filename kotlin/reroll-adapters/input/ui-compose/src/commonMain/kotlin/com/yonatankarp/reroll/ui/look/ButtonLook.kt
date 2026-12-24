@@ -36,6 +36,9 @@ enum class ButtonLook {
         Quiet -> scheme.ink
     }
 
+    /** This look's words in [scheme]: a [destructive] quiet button's in danger's red, as what it does cannot be taken back. */
+    fun text(scheme: Scheme, destructive: Boolean): Color = if (destructive && this == Quiet) scheme.danger else text(scheme)
+
     /** This look's border in [scheme]. */
     fun border(scheme: Scheme): Color = when (this) {
         Primary -> scheme.ink

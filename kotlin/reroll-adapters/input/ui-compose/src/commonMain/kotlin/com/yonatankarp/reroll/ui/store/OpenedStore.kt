@@ -164,7 +164,7 @@ internal fun StoreFoot(store: ListedStore, busy: Boolean, intents: StoreIntents,
     val remove = @Composable {
         BookButton(
             REMOVE_STORE, { intents.askToRemove(store.repo) },
-            look = ButtonLook.Quiet, enabled = !busy, glyph = Glyph.Trash, description = "Remove ${store.repo}",
+            look = ButtonLook.Quiet, enabled = !busy, glyph = Glyph.Trash, description = "Remove ${store.repo}", destructive = true,
         )
     }
     if (phone) {

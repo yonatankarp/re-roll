@@ -5941,7 +5941,7 @@ The core idea it serves: the player plays their own hero among AI-driven compani
   medallions) is a size, not a space, and keeps its measure.
 - **Buttons** (`look/ButtonLook.kt`, `BookButton`). Two looks, at least 48dp tall, corners of 6: `Primary`, filled ink
   with its words in the page's colour, and `Quiet`, ink words in a 1.5dp gold rule. Words in the book face at 18, no
-  capitals. Filled became Primary; Plain, Text and Destructive became Quiet; Leather had no reader on main and went.
+  capitals. Filled became Primary; Plain, Text and Destructive became Quiet, a destructive one (`BookButton(destructive = true)`) writing its words in `danger` (owner, #416); Leather had no reader on main and went.
 - **Seals and dice.** A seal is an ink disc with its number in the page's colour. An ordinary roll's die is the cover's
   dark with gold numbers; the highest and lowest faces keep gilt and leather.
 
@@ -5963,7 +5963,7 @@ How each use was re-mapped, by meaning ("the player's own, chosen or gained?" go
 | A slider's thumb, the notice line, refusals, a ware's note | `accent` | ink |
 | The Store's refused field (edge, label, why) and its unread-store notice (edge, glyph): a refusal, not danger | `danger` | ink |
 | The phone bottom bar's selected tab label | `gold` | `leatherInk`; the glyph and rule stay gold |
-| A button that deletes, removes or ends the adventure (`Destructive`) | danger's words and edge | `Quiet`: the words ("Delete", "End the adventure") carry the danger, never a third look |
+| A button that deletes, removes or ends the adventure (`Destructive`) | danger's words and edge | `Quiet` with its words in `danger` (owner's answer on #416): Delete, Remove and the Confirmation's leaving answer; never a third look |
 | The attack's caption across the board | Mr Eaves 17 | the book face at 18, so it wraps as before |
 
 Counts: 48 reads of `accent` and 24 of the `label` role (the other `.label`s are data) re-mapped: 54 to ink (20 of
@@ -5975,12 +5975,12 @@ outcome, the journal's Now) take `titleSmall`.
 
 - Tests: `ContrastTest` re-cut for the roles (text 4.5:1, graphics 3:1, both schemes, on parchment, the page's centre
   and edge, panel, slip, chosen slip); `TypeScaleTest` (every slot in the four sizes, the title face never under 28, no
-  small capitals, no style in gold or red); `RhythmTest`; `ButtonLookTest` (two looks, their fill, edge and words);
+  small capitals, no style in gold or red); `RhythmTest`; `ButtonLookTest` (two looks, their fill, edge and words, a destructive quiet button's words in `danger` and an ordinary one's in ink); `ContrastTest` also holds the red words on the page, its edge, a letter, and pressed;
   `OwnLookTest`, reading the UI's source: outside `look/` no colour or size written out, no type sized by hand but on a
   token, a die and a shrunk title, and no button of Material's; and anywhere, `look/` too, no words in gold: no text,
   text style, style copy or content colour given a gold role (`edge`, `foil`, `cardEdge`, `wash`, `gold`, `brass*`,
   `gilt*`) or a local value set from one, read to the call's closing bracket. Changed with the look: `ConfirmationTest` (the leaving
-  answer is a quiet button, no longer the danger look), `StoryLinesTest` (the drop cap, now ink, is marked in the test's
+  answer is a quiet button, its words in `danger`, the keeping one's not), `StoryLinesTest` (the drop cap, now ink, is marked in the test's
   own colour to tell its pixels from the lines'), `TextSizeTest` (the heading's first line is measured, since the 48
   title wraps at the largest text). Every golden re-recorded.
 ### #391 objects: an attack on a map object in the rolls, and its wound words

@@ -143,6 +143,32 @@ class ConfirmationTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `the answer that leaves writes its words in danger's red`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme { anEndingQuestion(mutableListOf()) } }
+        val expected = true
+
+        // When
+        val actual = Scheme.Light.danger in onNode(hasText(LEAVE) and hasClickAction()).colours()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the answer that keeps writes its words in ink`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme { anEndingQuestion(mutableListOf()) } }
+        val expected = false
+
+        // When
+        val actual = Scheme.Light.danger in onNode(hasText(KEEP) and hasClickAction()).colours()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
         const val QUESTION = "End the adventure here?"
         const val BODY = "This choice ends the adventure here."

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
  * as unavailable and does nothing when pressed, but keeps its place in the keyboard's order and the focus it has. One
  * with nothing to offer now ([unoffered], read out after its description) looks faded too, but is still pressed.
  * A [glyph] may lead its label, and a [keycap] follow it, naming the key that presses it too.
+ * A [destructive] one, deleting or ending what cannot be had back, keeps its look but writes its words in danger's red.
  */
 @Composable
 fun BookButton(
@@ -48,6 +49,7 @@ fun BookButton(
     keycap: String? = null,
     unoffered: String? = null,
     command: FrameShortcut? = null,
+    destructive: Boolean = false,
 ) {
     // A key that would do nothing now is not named.
     val live = enabled && unoffered == null
@@ -72,7 +74,7 @@ fun BookButton(
         shape = Corners,
         colors = ButtonDefaults.buttonColors(
             containerColor = if ((pressed || focused) && enabled) look.pressed else look.rest,
-            contentColor = look.text.copy(alpha = faded),
+            contentColor = look.text(Palette, destructive).copy(alpha = faded),
         ),
         border = BorderStroke(look.borderWidth, look.border.copy(alpha = faded)),
         contentPadding = PaddingValues(horizontal = look.inset, vertical = Sizes.near),

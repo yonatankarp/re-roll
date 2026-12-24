@@ -128,7 +128,7 @@ fun Store(screen: StoreScreen, width: WidthClass, intents: StoreIntents, onBack:
             body = { Text(removingWords(token), style = MaterialTheme.typography.bodyLarge) },
         ) { first ->
             BookButton("Cancel", intents.keep, first, keycap = ESC)
-            BookButton("Remove", intents.remove, look = ButtonLook.Quiet, glyph = Glyph.Trash, description = "Remove $repo")
+            BookButton("Remove", intents.remove, look = ButtonLook.Quiet, glyph = Glyph.Trash, description = "Remove $repo", destructive = true)
         }
     }
 }

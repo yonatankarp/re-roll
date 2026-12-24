@@ -149,7 +149,7 @@ fun Saves(
     val delete = @Composable { save: SaveEntry, modifier: Modifier ->
         BookButton(
             "Delete", { asked = save.name; onDelete(save) }, modifier,
-            look = ButtonLook.Quiet, enabled = !busy, description = "Delete ${save.label}", glyph = Glyph.Trash,
+            look = ButtonLook.Quiet, enabled = !busy, description = "Delete ${save.label}", glyph = Glyph.Trash, destructive = true,
         )
     }
     val load = @Composable { save: SaveEntry, modifier: Modifier ->
@@ -201,7 +201,7 @@ fun Saves(
             body = { Text("${deleting.label}. A deleted save can't be brought back.", style = MaterialTheme.typography.bodyLarge) },
         ) { first ->
             BookButton("Keep it", keep, first, keycap = ESC)
-            BookButton("Delete", onConfirmDelete, look = ButtonLook.Quiet, glyph = Glyph.Trash)
+            BookButton("Delete", onConfirmDelete, look = ButtonLook.Quiet, glyph = Glyph.Trash, destructive = true)
         }
     }
 }
