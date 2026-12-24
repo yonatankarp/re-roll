@@ -27,7 +27,8 @@ private typealias Said = Telling.Said<DndState, DndEvent>
  * What the last answer brought about, as a card above the choices: the party going up a level, "Level up!", a fanfare
  * where the answer awarded it, a row for each member with the level reached, its class, its Hit Point maximum, the
  * features and spell slots the level gave and what was picked for it; or else a rest taken, a row for each member with
- * its Hit Points, what the rest healed of them, the Hit Dice a Short Rest spent and left, and what came back. The player's row comes first. None for anything else.
+ * its Hit Points, what the rest healed of them, the Hit Dice a Short Rest spent and left, and what came back, and for
+ * each living member at 0 Hit Points, that it gained nothing. The player's row comes first. None for anything else.
  */
 internal class Moments(private val rulebook: Rulebook, private val names: Names) {
     fun of(said: List<Said>): Card? = levelUp(said) ?: rested(said)
@@ -131,9 +132,12 @@ internal class Moments(private val rulebook: Rulebook, private val names: Names)
 
     private fun rested(said: List<Said>): Card? {
         val rested = said.mapNotNull { told -> (told.own as? DndEvent.Rested)?.let { it to told.before } }
-        val rest = rested.firstOrNull()?.first?.rest ?: return null
-        val hours = said.firstNotNullOfOrNull { it.own as? DndEvent.RestFinished }?.hours ?: rest.hours
-        val rows = rested.mapNotNull { (event, before) -> member(event, before)?.let { event.actor to it } }.playerFirst()
+        val finished = said.firstOrNull { it.own is DndEvent.RestFinished }
+        val rest = rested.firstOrNull()?.first?.rest ?: (finished?.own as? DndEvent.RestFinished)?.rest ?: return null
+        val hours = (finished?.own as? DndEvent.RestFinished)?.hours ?: rest.hours
+        val ended = rested.firstOrNull()?.second ?: checkNotNull(finished).before
+        val rows = (rested.mapNotNull { (event, before) -> member(event, before)?.let { event.actor to it } } + down(ended, rested.map { it.first.actor }))
+            .playerFirst().ifEmpty { return null }
         return when (rest) {
             Rest.Short -> Card.of("Short rest", Card.Icon.ShortRest, hours(hours), rows)
             Rest.Long -> Card.of("Long rest", Card.Icon.LongRest, hours(hours), rows)
@@ -157,6 +161,16 @@ internal class Moments(private val rulebook: Rulebook, private val names: Names)
         val name = names.of(event.actor, before)
         return Card.Member(name, name, "${now.hp} of ${now.maxHp(rulebook)} HP", gain, note, null)
     }
+
+    /**
+     * "0 of 15 HP" over "Gained nothing from the rest at 0 HP": each living member of the party at 0 Hit Points as the
+     * rest ended, who began none and so has no `Rested`. The dead rest no more than they are told of here.
+     */
+    private fun down(ended: DndState, rested: List<ActorId>): List<Pair<ActorId, Card.Member>> =
+        ended.actors.values.filter { it.side == Actor.Side.Party && !it.isDead && it.hp == 0 && it.build != null && it.id !in rested }.map {
+            val name = names.of(it.id, ended)
+            it.id to Card.Member(name, name, "0 of ${it.maxHp(rulebook)} HP", null, "Gained nothing from the rest at 0 HP", null)
+        }
 
     /**
      * "1 Hit Die spent (d10), 1 of 2 left", or "2 Hit Dice spent (d8), none left", after a Short Rest; "1 of 2 Hit Dice

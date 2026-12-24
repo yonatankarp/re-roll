@@ -18,8 +18,8 @@ import kotlin.jvm.JvmInline
  * A class as a build reads it: its hit die, the saving throws it makes a character proficient in when taken first,
  * the [levels] it has data for, whether its slots are Pact Magic's, the weapons and armour it trains a character
  * with, the ability it casts spells with, if it casts any, the features and scaling numbers each level gives, what
- * each level asks of a character going up to it, its [subclasses], its [spellList], the abilities it relies on most and
- * the [tools] a character of the class starts with.
+ * each level asks of a character going up to it, its [subclasses], its [spellList], the abilities it relies on most,
+ * the [tools] a character of the class starts with and, for a class that keeps one, as the Wizard, its [spellbook].
  */
 class CharacterClass(
     val id: Id,
@@ -38,6 +38,7 @@ class CharacterClass(
     spellList: List<ListedSpell>,
     primaryAbilities: List<Ability>,
     tools: List<ContentId>,
+    spellbook: Map<Level, Spellbook> = emptyMap(),
 ) {
     val primaryAbilities: List<Ability> = primaryAbilities.toList()
 
@@ -60,6 +61,12 @@ class CharacterClass(
      * don't cast yet among them.
      */
     val spellList: List<ListedSpell> = spellList.toList()
+
+    /**
+     * The spellbook the class keeps at each of its levels that gives one, as the Wizard's: empty for a class that keeps
+     * none, whose spells answered are all prepared.
+     */
+    val spellbook: Map<Level, Spellbook> = spellbook.toMap()
 
     /** Each level the class has data for, with the spell slots it gives at that level (none for most classes). */
     val levels: Map<Level, SpellSlots> = levels.toMap()
@@ -241,6 +248,16 @@ class CharacterClass(
             override fun hashCode(): Int = listOf(id, count, from).hashCode()
 
             override fun toString(): String = "SpellsFrom($id, $count of ${from.size})"
+        }
+    }
+
+    /**
+     * A spellbook at one of the class's levels: it holds [size] levelled spells, and [prepared] of them are prepared,
+     * as the Wizard's 6 and 4 at level 1.
+     */
+    data class Spellbook(val size: Int, val prepared: Int) {
+        init {
+            require(size >= 0 && prepared >= 0) { "A spellbook holds no fewer than no spells, not $size with $prepared prepared" }
         }
     }
 

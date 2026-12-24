@@ -3218,10 +3218,9 @@ U9b-5, below.
   no key picks it. On the sheet a square tapped once puts Confirm in its place, the next step.
 - **The phone's sheet in a fight** (`Play`'s `Leaf`, found by the validator): the sheet let down below the board heads
   with whose turn it is, as `a-fight-phone` draws it, with no scene title or lines above it. Every line told since the
-  last answer is left off the sheet, the system's words for what happened as well as the scene's: the board's cues play
-  the rolls, blows and conditions as they happen, and the journal's story holds every line. A difference on purpose,
-  for the owner to weigh: a line no cue plays (a foe fleeing, a spell's words) is read on a phone in a fight only in
-  the journal; the refusal of an answer stays on the sheet. The lowered sheet takes 55% of the room under the bars (it took
+  last answer was at first left off the sheet, leaving a line no cue plays (a lost attack, a foe fleeing, a spell's
+  words) to the journal alone on a phone; #391 L-a puts the system's words for what happened back on the sheet, under
+  the turn's head (below), the scene's words still left to the journal. The refusal of an answer stays on the sheet. The lowered sheet takes 55% of the room under the bars (it took
   42%), so the first two actions show whole above End turn (`FightSheetTest`). A desktop's panel keeps the scene's words.
 - **A foe's armour class** (`table.AimedAt`): under "Aimed at <name>", in the system's words.
 - **The legend** (`board.Legend`), on a desktop's panel under the turn's head: each mark the board has now, drawn as it
@@ -3751,6 +3750,48 @@ Built on `claude/kotlin-board-fog`, from main at 4149c7c. The first item of U9d-
   KDoc reworded. Tests added for the fog's colours, Enter, hover and the drag on a square never seen, no risky hatching
   in the fog, and the fog laid over the map and the grid.
 
+### U9d-5 in detail
+
+Built on `claude/ui-u9d-rest`, from main at 3c37367. The rest of U9d but what waits on the rules.
+
+- **A missile in flight** (`CuesPlaying.flightOf`, drawn by `ui.board.Cues`): a roll for a shot or a throw
+  (`Cue.Rolled.attack`'s `Style.Ranged`) flies an arrow, and one for a spell attack (`Style.Spell`) a spell's bolt, from
+  the attacker's middle to its target's once the die has landed (55% into the roll), speeding up as it goes (ease-in):
+  the arrow in the old board's 300ms, the bolt to the roll's end, 405ms where the old board took 420. They are drawn as the
+  old board's were: the arrow a wooden shaft with a steel head, pointing along its way, 34dp long; the bolt a white heart
+  in a violet rim with a violet glow, 22dp across. The bolt is matched to the old CSS: its gradient's stops (white to 25%,
+  violet at 45%, clear at 70%) were measured against the corner of its 22px box, 15.6px out, so the heart reaches 3.9px
+  and the rim 7px of its 11px radius (0.35 and 0.64 here), fading to clear violet at its edge; its glow, a box-shadow of
+  18px blur and 8px spread at 0.6, stays near 0.6 out to about 10px, is half that at the spread's edge (19px) and gone by
+  about 37px, drawn as a radial glow reaching 26dp beyond the bolt with alphas 0.6, 0.6, 0.3 and 0 at 0, 0.27, 0.51 and 1
+  of the way out (the validator's fix: it was smaller and fainter). A melee blow lunges as in U9d-3 and flies nothing; a roll at no one on
+  the board, or with no attack, flies nothing. With less motion nothing flies. The missile is read out as nothing: the
+  roll's words stay the only ones.
+- **The seam: no new field.** `Cue.Rolled.attack` (U9d-3) already says how each attack is made, from `dnd-view`'s
+  `cue/Cues.kt` (a spell's action a spell, a throw or a reach beyond melee ranged, else melee); `CuesTest` holds the
+  shortbow, scimitar, thrown dagger and Fire Bolt, and the headless `RecordedCuesTest` the live goblin ambush (u8a), the
+  wizard's dagger thrown ranged, Bram's Guiding Bolt a spell and Tobin's battleaxe melee.
+- **The made sounds** (`audio`'s `Made`): the old game's sounds made in code for a heal, a spell cast and a miss, ported
+  with the old numbers, on the Effects bus, so the Effects switch and the volume rule them, and nothing plays once the run
+  is left. A heal: three sine notes, 1047, 1319 and 1568 Hz, 80ms apart, 400ms each, at 0.35. A spell: four, 1319, 1760,
+  2093 and 2637 Hz sliding up 1%, 50ms apart, 300ms each, at 0.2, over 450ms of white noise through a high-pass filter
+  sweeping from 3 to 7 kHz, at 0.15. A miss: 220ms of noise through a band-pass sweeping from 500 Hz to 3.5 kHz, at 0.5,
+  380ms into the roll. Each note rises over 10ms and each burst over 5ms from a whisper and falls back by its end, as the
+  old exponential ramps did; the filters' Q is the old 1.5. They play at a third of the stings' level, as the old game
+  played its recordings three times as loud as its made sounds. Each plays once as its cue begins (`Accompanist.cue`),
+  so a cue skipped or played again after a change of layout is not heard twice. A miss sounds only for another fighter's
+  attack, as the old board made no sound for the player's own roll.
+- **Differences from the old board, on purpose**:
+  - **The roll's word shows as the die lands**, while the missile flies, as U9d had it; the old board showed HIT or MISS
+    once the missile arrived, after a roll longer than the mocks' 900ms.
+  - **The bolt flies 405ms**, not 420, to land within the roll.
+  - **A miss's whoosh comes 380ms in**, the old board's time for its die landing; this board's die lands at 495ms.
+- **Pictures** (`BoardMotionPicturesTest`, recorded by CI): `cue-missile-desktop` and `cue-missile-phone`, the wizard's
+  dagger halfway to the chief; `cue-bolt-desktop`, Bram's Guiding Bolt halfway, 700ms into the roll, clear of Bram and the
+  die (the validator's fix: at 800ms it sat on the die).
+- **Still to come, waiting on the rules** (R1/R2 and #363): lasting areas (clouds, auras, wall spells, a dim light's glow)
+  and the light everywhere else (a dim or dark map), which neither shipped adventure's recordings bring about.
+
 ### U10. D&D in the window
 
 - **Scope**: the D&D composition root line (`DndFiles`, `JsonSaveFormat(DndRecords)`, `DndView`), the shipped
@@ -3955,7 +3996,7 @@ track's R1 to R4). Built so far: S1, S2 and S5, on `claude/ui-284t`, S4, on `cla
 - **S1, the hero's own roll** (`dnd-view` `roll/Thrown.kt`): `DndView.roll` marks a roll `mine` when the hero rolled
   its d20, a check, an attack, a saving throw or a Death Saving Throw; anyone else's, and the damage the hero takes, are
   not. So the window throws the die for the hero's rolls. `Rolls.kt` is not touched: `Thrown` reads what `Rolls`
-  made. `setAside` stays none until a d20 rolled with Advantage or Disadvantage keeps the other die (R3).
+  made. `setAside` came with R3, below.
 - **S2, the board from the run alone** (`board/Fights.kt`, `board/Grounds.kt`): `DndView.combat` gives the round as its
   title, everyone in the Initiative order but a foe the party does not see now, the one acting, each one's square
   and side, how each stands (a party member by "HP 7 of 12", a foe by how hurt it looks, then what its sheet says of
@@ -4129,6 +4170,14 @@ member changes; `ui-compose` is untouched, as it already draws every field. `Dnd
   last is equivalent, as the rules give a creature no cover against itself. The walk asked where to survived the first
   pass, until `WalksTest` checked a walk after the hero had moved.
 - **Left to S6b**: R3, the die set aside (`Roll.setAside`), and R4, a step's route (`Cue.Moved.route`).
+- **R3, the die set aside** (the rules track, for S6b): D&D's `RollReported` keeps the other d20 of a roll with
+  Advantage or Disadvantage as `setAside`, the lower under Advantage and the higher under Disadvantage, none for one
+  die; every check, saving throw and attack roll, on a creature or an object, sets it, Advantage from a Luck Point
+  too, and an attack rolled again with Heroic Inspiration sets aside whichever of the fresh d20 and the one it kept
+  does not count. A save writes it as `"setAside": <face>` on `rollReported` only when
+  there is one, so saves before it read with none and the golden saves are unchanged (`SetAsideSavedTest`). `dnd-view`'s
+  `Thrown` gives it as `Roll.setAside`, a d20 (`ThrownSetAsideTest`); `ui-compose` already drew it. Left as a
+  `shortcut:`: a Death Saving Throw with Advantage keeps no other die (`DeathSaveRolled` would need the field too).
 
 ### U10d in detail: Rested and Level up! (#284)
 
@@ -4148,7 +4197,10 @@ is the built `MomentCard`, above the choices, until the next answer.
   Rest's from `Rested.healed`, A1b), a Short Rest's Hit Dice spent and left as the mock words them ("1 Hit Die spent
   (d10), 1 of 2 left", "2 Hit Dice spent (d8), none left", from `Rested.hitDiceSpent`; a member who spent none keeps
   "1 of 2 Hit Dice left (d10)", the mock's bare line, and no "+N"), and what came back (Hit Dice, spell slots, each
-  feature's uses, by name). The player's row is first. `OwnLines` is not touched: the card needs no journal line.
+  feature's uses, by name). A living member of the party at 0 Hit Points, who begins no rest and so has no `Rested`
+  (#391), gets a row of its own after those who rested: "0 of 15 HP" over "Gained nothing from the rest at 0 HP", no
+  "+N"; the dead (`Actor.isDead`) get none, and a rest that found the whole party down still has its card, from
+  `RestFinished`. The player's row is first. `OwnLines` is not touched: the card needs no journal line.
   The live check: `RestedOnDndTest` plays s10f's short rest at the camp and reads the card, the hero's two d6 Hit Dice
   and Bram's two d8 as recorded.
 - **Differences from the mock**: a feature back after a Short Rest says its uses ("Second Wind back, 2 of 2 uses"),
@@ -4162,8 +4214,8 @@ is the built `MomentCard`, above the choices, until the next answer.
   heading with the figure and gain beside it (under it on a phone), the note under it, the mark at its end, read out
   as one. `Sting.LevelUp` plays once as a fanfare card comes on an answer, never for a run taken back to it, and plays
   whatever the motion setting; the coins now ring only for a card of money.
-- **Pictures**: `rested-short`, `rested-long`, `level-up-party`, each `-desktop` and `-phone`, over the recorded camp
-  and its party.
+- **Pictures**: `rested-short`, `rested-downed` (a short rest with Tobin at 0 HP, #391, the party beside it showing him at 0 too), `rested-long`,
+  `level-up-party`, each `-desktop` and `-phone`, over the recorded camp and its party.
 
 ### Level up! during the player's pick (#284)
 
@@ -5765,6 +5817,33 @@ rule changes, and no oracle, since the old game drew none; the mocks' `icons.svg
   2. A picture on a background's tile: none (built, recommended: no mock draws one), or one each, from the same set.
   3. The pictures' size: 24dp on every width (built, recommended: the drawings' own grid), or larger on a phone, as
      `a-class-phone` draws them, at the cost of the label's room in a two-column row.
+
+### #391 L-a in detail: a lost attack re-targeted on the board, and the fight's lines on a phone's sheet
+
+From #391's "A lost attack re-targeted (#357)" bullets, under #357's approved design; no new screen.
+
+- **Re-targeting on the board** (dnd-view `board/Spots.kt`, `Aims.kt`, `Fights.kt`). Asked where a lost attack goes
+  (`ChooseRetarget`), each foe it may go to answers on the square it stands on: a spot with its option, said as the list
+  words it, costing nothing, and landing on that square alone (`area`), as an area aimed does. So the board washes the
+  candidates' squares, a click (or Enter under the cursor) on one sends the attack there at once, a first tap by touch
+  shows it with Confirm on the sheet and a second takes it, and the hero's token is not dragged onto one. The option
+  list is unchanged, for the keyboard. Each candidate's token already held its option (`Aims.of`, from #357 slice B);
+  `Aims.targets` now names the candidates too, so a foe the attack cannot go to says "<name> is out of the attack's
+  reach." rather than "You have no attack left this turn", with no word of moving closer, since nobody moves before it
+  goes. `targetOf` reads a turn's choices only, so it is not where a re-target is aimed. `ChooseLeap`, which the
+  brief named as the model, is still answered in the list alone.
+- **The fight's lines on a phone's sheet** (ui-compose `table/Play.kt`'s `Leaf`). On a phone or a tablet in a fight the
+  sheet heads with the pick bar and whose turn it is, then the system's words for what happened since the last answer
+  (a lost attack's line among them), then the refusal and the actions. The scene's own words, which the page repeats on
+  every answer of the fight and which the board's room cannot spare, stay in the journal's story, as before. The lines
+  keep at least two event lines of room and scroll (`FIGHT_LINES`); the actions take the rest, laid out by the page's
+  `StoryAndChoices` as the desktop's panel is. With a line told, the lowered sheet shows the first action whole and the
+  second only in part above End turn (it scrolls, and the handle pulls the sheet up); with none, the first two show
+  whole as before.
+- Tests: dnd-view `RetargetAimsTest` (7); ui-compose `RetargetOnTheBoardTest` (5), `PlayFightHolderTest` (one more),
+  `FightSheetTest` (three more, and the scene's words still left to the journal with a line told); pictures in
+  `FightPicturesTest`: `fight-retarget-desktop`, `fight-retarget-pointed-desktop`, `fight-retarget-phone`,
+  `fight-retarget-tapped-phone`, `fight-lost-attack-phone`.
 
 ## 7. Ownership and parallel work
 

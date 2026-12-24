@@ -9,9 +9,16 @@ classDiagram
     class `CuesPlaying` {
         +cue: Cue?
         +cues: List#lt;Cue#gt;
+        +flightOf(fighters: List#lt;Combat.Fighter#gt;, view: Framing.View, still: Boolean) CuesPlaying.Flight?
         +playing: Int
         +shiftOf(fighter: ActorId, square: Combat.Square, fighters: List#lt;Combat.Fighter#gt;, view: Framing.View, still: Boolean) Offset
         +shown: Animatable#lt;Float, AnimationVector1D#gt;
+    }
+    class `CuesPlaying.Flight` {
+        <<data>>
+        +angle: Float
+        +at: Offset
+        +style: Cue.Rolled.Attack.Style
     }
     class `Framing` {
         <<data>>

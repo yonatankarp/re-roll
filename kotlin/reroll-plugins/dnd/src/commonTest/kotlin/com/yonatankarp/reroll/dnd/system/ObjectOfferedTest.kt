@@ -90,7 +90,7 @@ class ObjectOfferedTest {
     }
 
     @Test
-    fun `a companion beside a crate is offered no attack on it, as only the player attacks objects yet`() {
+    fun `a companion beside a crate no foe gives up over is offered no attack on it`() {
         // Given
         val ally = anAlly()
         val fight = anArenaWith(
@@ -148,7 +148,7 @@ class ObjectOfferedTest {
         // Given
         val prone = thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Prone, by = ActorId.PLAYER)))
         val fight = anArenaWith(listOf(Combat.Thing(aCrate(), 10)), prone to Square(5, 5), aGoblin() to Square(20, 20))
-        val expected = listOf(rolledAgainst(3, 8, 15, hit = false))
+        val expected = listOf(rolledAgainst(3, 8, 15, hit = false, setAside = 15))
 
         // When
         val actual = fight.smashing(15, 3)

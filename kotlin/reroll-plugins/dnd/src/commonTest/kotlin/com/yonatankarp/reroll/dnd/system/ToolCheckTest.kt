@@ -78,8 +78,8 @@ private fun carrying(pregen: Pregen, vararg items: ContentId): DndState =
     aRunAs(pregen, RULES_WITH_LOCKS).withPlayer { it.copy(inventory = Actor.Inventory(items.toList(), emptyList())) }
 
 // The player's roll of [check] made with [tool], as the log keeps it.
-private fun withTools(check: DndCheck.Rolled, natural: Int, total: Int, tool: ContentId = SrdItems.thievesTools) =
-    rolled(DndEvent.RollReported.Against.Check.Made.WithTool(tool, (check as? DndCheck.OfSkill)?.skill), natural, total, check.dc.value)
+private fun withTools(check: DndCheck.Rolled, natural: Int, total: Int, tool: ContentId = SrdItems.thievesTools, setAside: Int? = null) =
+    rolled(DndEvent.RollReported.Against.Check.Made.WithTool(tool, (check as? DndCheck.OfSkill)?.skill), natural, total, check.dc.value, setAside = setAside)
 
 // The player's check not even tried, for want of [tool].
 private fun missing(tool: ContentId): Occurrence<DndEvent> = Occurrence.Own(DndEvent.ToolMissing(ActorId.PLAYER, tool))
@@ -93,7 +93,7 @@ class ToolCheckTest {
     fun `the rogue picks the lock with its tools and sleight of hand at advantage adding its proficiency once`() {
         // Given
         val rogue = aRunAs(SRD_ROGUE, RULES_WITH_LOCKS)
-        val expected = Checked(SUCCESS, listOf(withTools(SLEIGHT_OF_HAND, natural = 12, total = 17)), listOf(d20(8), d20(12)))
+        val expected = Checked(SUCCESS, listOf(withTools(SLEIGHT_OF_HAND, natural = 12, total = 17, setAside = 8)), listOf(d20(8), d20(12)))
 
         // When
         val actual = pickedOn(rogue, LOCKED_DOOR, 8, 12)
@@ -106,7 +106,7 @@ class ToolCheckTest {
     fun `the rogue's advantage keeps the higher die when it comes first`() {
         // Given
         val rogue = aRunAs(SRD_ROGUE, RULES_WITH_LOCKS)
-        val expected = Checked(SUCCESS, listOf(withTools(SLEIGHT_OF_HAND, natural = 12, total = 17)), listOf(d20(12), d20(8)))
+        val expected = Checked(SUCCESS, listOf(withTools(SLEIGHT_OF_HAND, natural = 12, total = 17, setAside = 8)), listOf(d20(12), d20(8)))
 
         // When
         val actual = pickedOn(rogue, LOCKED_DOOR, 12, 8)
@@ -197,7 +197,7 @@ class ToolCheckTest {
     fun `tools of the same name from another book are the same tool to carry and to be proficient with`() {
         // Given
         val rogue = carrying(SRD_ROGUE, OTHER_THIEVES_TOOLS)
-        val expected = Checked(SUCCESS, listOf(withTools(SLEIGHT_OF_HAND, natural = 12, total = 17)), listOf(d20(8), d20(12)))
+        val expected = Checked(SUCCESS, listOf(withTools(SLEIGHT_OF_HAND, natural = 12, total = 17, setAside = 8)), listOf(d20(8), d20(12)))
 
         // When
         val actual = pickedOn(rogue, LOCKED_DOOR, 8, 12)
@@ -236,7 +236,7 @@ class ToolCheckTest {
     fun `a fighter with a criminal past picks the door with sleight of hand at advantage`() {
         // Given
         val fighter = aRunAs(FIGHTER_WITH_A_PAST, RULES_WITH_LOCKS)
-        val expected = Checked(SUCCESS, listOf(withTools(SLEIGHT_OF_HAND, natural = 12, total = 16)), listOf(d20(3), d20(12)))
+        val expected = Checked(SUCCESS, listOf(withTools(SLEIGHT_OF_HAND, natural = 12, total = 16, setAside = 3)), listOf(d20(3), d20(12)))
 
         // When
         val actual = pickedOn(fighter, LOCKED_DOOR, 3, 12)
@@ -290,7 +290,7 @@ class ToolCheckTest {
         // Given
         val rogue = aRunAs(SRD_ROGUE, RULES_WITH_LOCKS)
         val perception = DndCheck.OfSkill(Skill.Perception, Dc.of(15))
-        val expected = Checked(SUCCESS, listOf(withTools(perception, natural = 12, total = 18)), listOf(d20(3), d20(12)))
+        val expected = Checked(SUCCESS, listOf(withTools(perception, natural = 12, total = 18, setAside = 3)), listOf(d20(3), d20(12)))
 
         // When
         val actual = pickedOn(rogue, TRAPPED_LOCK, 3, 12)

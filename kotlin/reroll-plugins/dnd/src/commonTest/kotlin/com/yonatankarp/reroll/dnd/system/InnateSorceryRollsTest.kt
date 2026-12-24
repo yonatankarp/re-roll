@@ -52,10 +52,11 @@ private fun DndState.attacking(action: KnownAction.Id, vararg faces: Int): Pair<
     return running(DndFrame.AttackRoll(PLAYER, action, GOBLIN), dice).events to faces.take(faces.size - dice.left.size)
 }
 
-private fun hitting(action: KnownAction.Id, natural: Int, total: Int) = listOf(
+private fun hitting(action: KnownAction.Id, natural: Int, total: Int, setAside: Int? = null) = listOf(
     Occurrence.Own(
         DndEvent.RollReported(
             PLAYER, face(natural), total, DndEvent.RollReported.Against.Attack(GOBLIN, 15, AttackOutcome.Hit(critical = false), action),
+            setAside?.let(::face),
         ),
     ),
 )
@@ -76,7 +77,7 @@ class InnateSorceryRollsTest {
     @Test
     fun `an unleashed sorcerer's fire bolt keeps the higher of two d20s, the second`() {
         // Given
-        val expected = hitting(FIRING, 17, 19) to listOf(5, 17)
+        val expected = hitting(FIRING, 17, 19, setAside = 5) to listOf(5, 17)
 
         // When
         val actual = aGoblinOffFromTheSorcerer(active()).attacking(FIRING, 5, 17)
@@ -88,7 +89,7 @@ class InnateSorceryRollsTest {
     @Test
     fun `an unleashed sorcerer's fire bolt keeps the higher of two d20s, the first`() {
         // Given
-        val expected = hitting(FIRING, 17, 19) to listOf(17, 5)
+        val expected = hitting(FIRING, 17, 19, setAside = 5) to listOf(17, 5)
 
         // When
         val actual = aGoblinOffFromTheSorcerer(active()).attacking(FIRING, 17, 5)
@@ -100,7 +101,7 @@ class InnateSorceryRollsTest {
     @Test
     fun `an unleashed sorcerer's ray of frost keeps the higher of two d20s`() {
         // Given
-        val expected = hitting(FREEZING, 17, 19) to listOf(5, 17)
+        val expected = hitting(FREEZING, 17, 19, setAside = 5) to listOf(5, 17)
 
         // When
         val actual = aGoblinOffFromTheSorcerer(active()).attacking(FREEZING, 5, 17)

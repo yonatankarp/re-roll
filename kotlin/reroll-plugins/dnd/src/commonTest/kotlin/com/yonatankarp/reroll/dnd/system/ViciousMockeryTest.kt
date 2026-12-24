@@ -81,7 +81,7 @@ class ViciousMockeryTest {
         val mocked = theClericFacing(at = Square(5, 4)).mocking(3, 4).state.atTurnOf(GOBLIN)
         val expected = listOf(
             Occurrence.Own(DndEvent.BudgetSpent(GOBLIN, Actor.Budget.Part.Action)),
-            reported(GOBLIN, SCIMITAR, 5, 9, PLAYER, 16, A_MISS),
+            reported(GOBLIN, SCIMITAR, 5, 9, PLAYER, 16, A_MISS, setAside = 15),
             Occurrence.Own(DndEvent.EffectEnded(GOBLIN, mockedBy(PLAYER).source, null)),
         )
 
