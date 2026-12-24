@@ -25,12 +25,14 @@ import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.restsBetweenChoices
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
+import com.yonatankarp.reroll.dnd.system.Trigger
 import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.spells
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.coins
 import com.yonatankarp.reroll.dnd.view.words.words
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.turn.Pending
@@ -64,9 +66,22 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
                 ),
             )
             is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is MoveTo, is PickTargets,
-            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer,
+            is ReactionOffer -> reaction(resume, options, state)
+            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is LuckOffer,
             -> plain(options)
         }
+    }
+
+    /**
+     * A Reaction's options in one list, under the name of the one an attack hits ("Goblin Warrior 1 is hit") where that
+     * is not the hero, whose own needs no name.
+     */
+    private fun reaction(offer: ReactionOffer, options: List<Pair<Option.Id, String>>, state: DndState): List<ChoiceGroup> {
+        val hit = when (val trigger = offer.trigger) {
+            is Trigger.Hit -> trigger.hit.target.takeIf { it != ActorId.PLAYER }
+            is Trigger.Damaged -> null
+        } ?: return plain(options)
+        return listOf(ChoiceGroup("${names.of(hit, state)} is hit", options.map(::choice)))
     }
 
     /** The words for each option [resume] offers, by the option's id, worded from what it holds. */
