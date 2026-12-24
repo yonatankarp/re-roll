@@ -91,8 +91,8 @@ class BoardMotionPicturesTest {
         /** Halfway through an arrow's flight, from 495ms to 795ms into the roll. */
         const val INTO_THE_ARROWS_FLIGHT = 645L
 
-        /** Most of the way through a bolt's flight, from 495ms to the roll's end at 900ms. */
-        const val INTO_THE_BOLTS_FLIGHT = 800L
+        /** Halfway through a bolt's flight, from 495ms to the roll's end at 900ms, clear of Bram and of the die. */
+        const val INTO_THE_BOLTS_FLIGHT = 700L
 
         /** Most of the way into a blow's 650ms. */
         const val INTO_A_BLOW = 400L

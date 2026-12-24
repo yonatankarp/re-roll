@@ -204,11 +204,12 @@ object Battle {
 
     /** A spell's bolt streaking to the one it is cast at: white at its heart, violet round it, and the glow it gives. */
     val boltRim: Color = Color(0xFFC9A6FF)
-    val boltGlow: Color = Color(0xFFAA78FF).copy(alpha = 0.6f)
+    val boltFade: Color = Color(0x008C5AFF)
+    val boltGlow: Color = Color(0xFFAA78FF)
 
-    /** A bolt's width, and how far its glow reaches beyond it. */
+    /** A bolt's width, and how far its glow reaches beyond it: the old shadow's 8px spread and 18px blur. */
     val bolt = 22.dp
-    val boltGlowReach = 18.dp
+    val boltGlowReach = 26.dp
 
     /** The lair's red shadow closing in round the board. */
     val lairShadow: Color = Color(0xFF962814).copy(alpha = 0.7f)

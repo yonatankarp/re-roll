@@ -3760,7 +3760,12 @@ Built on `claude/ui-u9d-rest`, from main at 3c37367. The rest of U9d but what wa
   the attacker's middle to its target's once the die has landed (55% into the roll), speeding up as it goes (ease-in):
   the arrow in the old board's 300ms, the bolt to the roll's end, 405ms where the old board took 420. They are drawn as the
   old board's were: the arrow a wooden shaft with a steel head, pointing along its way, 34dp long; the bolt a white heart
-  in a violet rim with a violet glow, 22dp across. A melee blow lunges as in U9d-3 and flies nothing; a roll at no one on
+  in a violet rim with a violet glow, 22dp across. The bolt is matched to the old CSS: its gradient's stops (white to 25%,
+  violet at 45%, clear at 70%) were measured against the corner of its 22px box, 15.6px out, so the heart reaches 3.9px
+  and the rim 7px of its 11px radius (0.35 and 0.64 here), fading to clear violet at its edge; its glow, a box-shadow of
+  18px blur and 8px spread at 0.6, stays near 0.6 out to about 10px, is half that at the spread's edge (19px) and gone by
+  about 37px, drawn as a radial glow reaching 26dp beyond the bolt with alphas 0.6, 0.6, 0.3 and 0 at 0, 0.27, 0.51 and 1
+  of the way out (the validator's fix: it was smaller and fainter). A melee blow lunges as in U9d-3 and flies nothing; a roll at no one on
   the board, or with no attack, flies nothing. With less motion nothing flies. The missile is read out as nothing: the
   roll's words stay the only ones.
 - **The seam: no new field.** `Cue.Rolled.attack` (U9d-3) already says how each attack is made, from `dnd-view`'s
@@ -3783,7 +3788,8 @@ Built on `claude/ui-u9d-rest`, from main at 3c37367. The rest of U9d but what wa
   - **The bolt flies 405ms**, not 420, to land within the roll.
   - **A miss's whoosh comes 380ms in**, the old board's time for its die landing; this board's die lands at 495ms.
 - **Pictures** (`BoardMotionPicturesTest`, recorded by CI): `cue-missile-desktop` and `cue-missile-phone`, the wizard's
-  dagger halfway to the chief; `cue-bolt-desktop`, Bram's Guiding Bolt near the chief.
+  dagger halfway to the chief; `cue-bolt-desktop`, Bram's Guiding Bolt halfway, 700ms into the roll, clear of Bram and the
+  die (the validator's fix: at 800ms it sat on the die).
 - **Still to come, waiting on the rules** (R1/R2 and #363): lasting areas (clouds, auras, wall spells, a dim light's glow)
   and the light everywhere else (a dim or dark map), which neither shipped adventure's recordings bring about.
 

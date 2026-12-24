@@ -242,9 +242,10 @@ private fun Missile(flight: CuesPlaying.Flight) {
             Cue.Rolled.Attack.Style.Spell -> {
                 val radius = Battle.bolt.toPx() / 2
                 val glow = radius + Battle.boltGlowReach.toPx()
-                drawCircle(Brush.radialGradient(listOf(Battle.boltGlow, Battle.boltGlow.copy(alpha = 0f)), flight.at, glow), glow, flight.at)
+                val shine = { alpha: Float -> Battle.boltGlow.copy(alpha = alpha) }
+                drawCircle(Brush.radialGradient(*GLOW.map { (at, alpha) -> at to shine(alpha) }.toTypedArray(), center = flight.at, radius = glow), glow, flight.at)
                 drawCircle(
-                    Brush.radialGradient(0f to Color.White, BOLT_HEART to Color.White, BOLT_RIM to Battle.boltRim, 1f to Battle.boltRim.copy(alpha = 0f), center = flight.at, radius = radius),
+                    Brush.radialGradient(0f to Color.White, BOLT_HEART to Color.White, BOLT_RIM to Battle.boltRim, 1f to Battle.boltFade, center = flight.at, radius = radius),
                     radius, flight.at,
                 )
             }
@@ -349,9 +350,18 @@ private fun paceOf(cue: Cue): Int = when (cue) {
 /** How long [cue] plays where the system asks for less motion, where it is not the least of its own time and the most any shows. */
 private fun stillPaceOf(cue: Cue): Int? = (cue as? Cue.Moved)?.takeIf { it.route.size > 1 }?.let { WALK_STILL_MILLIS }
 
-/** How much of a bolt is white at its heart, and where its violet rim lies, as shares of its radius. */
-private const val BOLT_HEART = 0.25f
-private const val BOLT_RIM = 0.45f
+/**
+ * How much of a bolt is white at its heart, and where its violet rim lies, as shares of its radius: the old CSS
+ * gradient's 25% and 45% measured to the corner of its 22px box (15.6px), so 3.9px and 7px of its 11px radius.
+ */
+private const val BOLT_HEART = 0.35f
+private const val BOLT_RIM = 0.64f
+
+/**
+ * A bolt's glow, as the old box-shadow of 18px blur and 8px spread at 0.6 falls off: its alpha at each share of the way
+ * out, 0.6 near the middle, half that at the spread's edge (19px of 37), nothing by the blur's end.
+ */
+private val GLOW = listOf(0f to 0.6f, 0.27f to 0.6f, 0.51f to 0.3f, 1f to 0f)
 
 /** How much of an arrow is its wooden shaft, the rest its steel. */
 private const val ARROW_WOOD = 0.8f

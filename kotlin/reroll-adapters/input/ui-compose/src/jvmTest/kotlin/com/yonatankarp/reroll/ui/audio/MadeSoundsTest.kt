@@ -102,13 +102,15 @@ class MadeSoundsTest {
 
     @Test
     fun `a heal played on the board is heard once with the effects on`() {
-        // Given
+        // Given: the heal's chime alone, played once on the Effects bus of a mixer of its own; it draws no noise, so it
+        // sounds the same each time
         val accompaniment = anAccompaniment(effects)
-        val expected = 7 to 0
+        val expected = Mixer(effects.volume).also { it.play(Made.Heal.source(), Bus.Effects) }.render(SECOND).toList()
 
         // When
         accompaniment.cue(TOBIN_HEALED)
-        val actual = tenthsHeard(7) to tenthsHeard(10)
+        scope.testScheduler.advanceUntilIdle()
+        val actual = mixer.render(SECOND).toList()
 
         // Then
         assertEquals(expected, actual)
