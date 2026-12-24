@@ -13097,7 +13097,9 @@ sight lines) and D3 (light sensitivity reads Bright Light from any source).
   `part`, `dim` on a darkness and the rest are told at their key. The SRD's Light and Darkness now play, and Flame
   Blade as its light alone, the blade it makes (`lasting`) still told: weaker than printed. Continual Flame (its cost in
   gold) and Dancing Lights (its moving area) stay told. Light was the tests' cantrip learned for the story only that
-  acts; Thaumaturgy is that now.
+  acts; Thaumaturgy is that now. The goblin ambush's wizard is offered Light on its first turn, as the old game's
+  recording shows, so the recorded boards no longer set it aside, and it is no longer folded for the story only when
+  the hero is made.
 - **Play.** Cast, it leaves `Modifier.Lit(glow, at, level)` on its caster (`glowed`), as `RoughGround` is: `at` the
   square it was cast on, or none for a light that follows its caster, and `level` the slot's. One held with
   Concentration begins it and lasts at most the spell's minutes; the rest last until the fight ends. `DndState.lightAt`
