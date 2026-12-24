@@ -612,6 +612,10 @@ classDiagram
         +ability: Ability
         +dc: Dc
     }
+    class `DndEvent.SearchedBlind` {
+        <<data>>
+        +searcher: ActorId
+    }
     class `DndEvent.SquaresSeen` {
         +cells: Set#lt;Square#gt;
         +picture: Picture.Id
@@ -956,6 +960,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.RestFinished`
     `DndEvent` <|.. `DndEvent.Retreated`
     `DndEvent` <|.. `DndEvent.RollReported`
+    `DndEvent` <|.. `DndEvent.SearchedBlind`
     `DndEvent` <|.. `DndEvent.SquaresSeen`
     `DndEvent` <|.. `DndEvent.SurpriseSet`
     `DndEvent` <|.. `DndEvent.TimePassed`

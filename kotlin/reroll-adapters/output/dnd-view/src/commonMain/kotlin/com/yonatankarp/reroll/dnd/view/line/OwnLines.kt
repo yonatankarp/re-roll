@@ -53,6 +53,7 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
             "${names.nameOf(event.item)} for ${coins(event.price)}."
         is DndEvent.GearChanged -> "${name(event.actor)} changes gear."
         is DndEvent.AttackLost -> lost(event)
+        is DndEvent.SearchedBlind -> "You search, but can see nothing."
         is DndEvent.MonstersArrived -> arrived(event)
         is DndEvent.ObjectDamaged -> if (event.amount == 0) {
             "${thing(event.thing)} shrugs it off."

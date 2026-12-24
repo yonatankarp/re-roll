@@ -523,6 +523,12 @@ sealed interface DndEvent : SystemEvent {
     data class InitiativeSwapped(val actor: ActorId, val ally: ActorId) : DndEvent
 
     /**
+     * [searcher] searched for the foes that hid but saw none of them, in the dark or behind Total Cover, so it found no
+     * one. It changes nothing.
+     */
+    data class SearchedBlind(val searcher: ActorId) : DndEvent
+
+    /**
      * [attacker]'s attack with its [action] at [target] was lost, not made, for the reason [why]: nothing is rolled or spent
      * for it. It changes nothing.
      */
