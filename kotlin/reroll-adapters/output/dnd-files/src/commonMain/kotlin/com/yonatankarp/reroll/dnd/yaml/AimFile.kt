@@ -77,6 +77,9 @@ internal val AIM: Reads<Aim> = { value, at, found ->
     form(value, at, found)
 }
 
+/** The causes of death a raising of the dead is kept from: only old age, which nothing in play dies of. */
+internal val NOT_DIED_OF = Values.list(Values.oneOf(mapOf("oldAge" to Unit)), atLeastOne = true)
+
 private val ITSELF: Reads<Aim> = Keys.map {
     val itself = required("self", Values.trueOrFalse)
     if (itself == false) refuse("self", Problem.NotOneOf(listOf("true")))
@@ -103,7 +106,7 @@ private val CREATURES: Reads<Aim> = Keys.map {
     val dead = optional("dead", Values.trueOrFalse) == true
     val rounds = if (dead) optional("diedWithinRounds", Values.whole(least = 1)) else null
     val hours = if (dead) optional("diedWithin", Values.whole(least = 0)) else null
-    optional("notDiedOf", Values.list(Values.oneOf(mapOf("oldAge" to Unit)), atLeastOne = true))
+    optional("notDiedOf", NOT_DIED_OF)
     val revives = rounds?.takeIf { side == Spell.Side.Allies && (hours == null || hours == 0) }
     val read = if (revives != null) arrayOf("diedWithinRounds", "diedWithin") else emptyArray()
     // One way of keeping them together, for foes alone.
