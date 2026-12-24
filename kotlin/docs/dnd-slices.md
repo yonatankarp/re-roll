@@ -12196,6 +12196,28 @@ Darkness; Hide: the Stealth total is the DC to find the hider with Perception; B
   finding the rogue beside it unhampered. Mutation: Blinded ignoring Blindsight (R12), the empty path keeping Help,
   and the empty path rolling anyway, plus a control (clean): all 3 killed by `SearchInTheDimTest`.
 
+## #363 L1 follow-up: a Search doesn't reach through Total Cover
+
+Rules text: `sources/srd52/text/08-rules-glossary.txt` (Blindsight: within its range it sees what isn't behind Total
+Cover, even Blinded or in Darkness; Total Cover: a target can't be targeted directly).
+
+- **Before.** `searched` asked only light and senses, never cover, so Blindsight (or Truesight, Darkvision or plain
+  sight) found a hidden creature through a wall.
+- **Rule.** A hidden foe the searcher has Total Cover against (`coverAgainst`, the same cover attacks and Frightened
+  use) is unseen by every sense for the Search: it is left out before the light split, so it is never found and never
+  sets the DC. For a monster searcher it counts as a hero it doesn't see, so it lifts no Disadvantage (a Bright hero
+  behind a wall no longer makes the roll unhampered); when every hidden foe is behind Total Cover the Search is the
+  empty one (no roll, Help used up). Half and Three-Quarters Cover don't block. `seesCreature` is unchanged: its doc
+  already leaves Total Cover to the caller, and its one caller (`choosableBy`, a spell's seen target) sits beside
+  `inReach`, which drops Total Cover itself. No save, view, prompt, engine or kernel change. Plays weaker only.
+- **Not here.** `maySearch` still offers a Search when every hidden foe is behind Total Cover (out of fog); the action
+  then finds nothing, as for a foe on an unseen square.
+- **Tests.** `SearchBehindCoverTest`: Blindsight (and Blinded with Blindsight, and Truesight) beside a hero behind a
+  wall finds nothing; Blindsight through Half Cover finds unhampered; the fighter finds through Three-Quarters Cover
+  and finds nothing behind a wall; a monster's search with one hero behind a wall and one in Dim Light is hampered and
+  its DC is the Dim hero's, while the same hero behind Half Cover lifts the hampering and is found.
+- **Mutation pass.** 7 defects plus a control (clean): all 7 killed by `SearchBehindCoverTest` (no cover filter; Half Cover blocking; Three-Quarters blocking; the filter for the party only; for the monsters only; a blocked foe unseen but still findable and in the DC; a Blinded searcher's Blindsight ignoring cover).
+
 ## #357 slice B: re-targeting a lost attack, the lost attack told, thrown weapons
 
 From #357's design (comment of 2026-12-23) with the owner's answers (D1 to D7, relayed by the rules coordinator), after
