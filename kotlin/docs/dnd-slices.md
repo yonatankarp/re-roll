@@ -14077,8 +14077,9 @@ Ritual tag that it has prepared (a wizard's whole spellbook is owed with Ritual 
   `cast-between-fights`): a written screen leaves out options whose ids start `cast:` or `ritual:`, and a sheet leaves
   out a row's answer of one (`PlayedLines.screen`, `Recorded.kt`). The camp's hand-written option lists in
   `RestedOnDndTest` and `DiceRolledOnDndTest` gain the option.
-- **Bands** (`dndBot --args="200 --check"`, shipped plugins only, untuned): goblin-ambush story 0.0% (0-10%), normal
-  1.0% (0-15%), hard 5.0% (0-25%); haunted-house 0.0% at story, normal and hard (0-5%). All ok.
+- **Bands** (`dndBot --args="200 --check"`, shipped plugins only, untuned), on the merge with main 7074f03a: goblin-ambush
+  story 0.0% (0-10%), normal 1.0% (0-15%), hard 4.5% (0-25%); haunted-house 0.0% at story, normal and hard (0-5%). All
+  ok. Hard was 5.0% before that merge; the bots take no scene action, so the change is main's.
 
 ## #312 D43 W1: the Wizard's spellbook, and the prepared spells it casts
 
