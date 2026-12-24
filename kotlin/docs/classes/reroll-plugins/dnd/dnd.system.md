@@ -348,6 +348,7 @@ classDiagram
     class `DndFrame.AttackRoll` {
         <<data>>
         +action: KnownAction.Id
+        +again: Boolean
         +attacker: ActorId
         +leapt: List#lt;ActorId#gt;
         +luck: Luck?

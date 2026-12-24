@@ -110,7 +110,9 @@ val EVERY_EFFECT: List<ActiveEffect> = listOf(
     Modifier.Adds(RollBonus(RollBonus.Roll.SavingThrows, DiceExpression.of("1d4"))), Modifier.ArmorClassBase(13),
     Modifier.ArmorClassBonus(2), Modifier.MaxHpBonus(5), Modifier.DamageAtTurnEnd(DiceExpression.of("2d4"), DamageType.Acid),
 ).zip(ActiveEffect.Lasts.entries.let { lasts -> List(12) { lasts[it % lasts.size] } }) { modifier, lasts ->
-    ActiveEffect(ActiveEffect.Source.of("source-$modifier"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
+    // Each source is named as the golden save was written, before a bonus's dice could subtract.
+    val named = modifier.toString().replace(", subtracts=false", "")
+    ActiveEffect(ActiveEffect.Source.of("source-$named"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
 }
 
 /** A disease that blinds at once those it catches, a story exposing them to it. */

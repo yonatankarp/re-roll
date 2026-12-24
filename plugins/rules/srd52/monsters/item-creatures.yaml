@@ -64,6 +64,7 @@
     wis: 10
     cha: 3
   proficiency: 2
+  cr: 0
   saves: []
   initiative: 1
   multiattack: 1
