@@ -13832,7 +13832,7 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   weighs it as the Unarmed Strike attack. No frame, record or save change.
 - **View (A2).** `SmallPrint.summary` and `numbers` give the Unarmed Strike's bonus and damage for `UnarmedStrike`; the
   sheet's existing feature rows show it as **"Martial Arts"** ("+5, 1d6+3 bludgeoning").
-  While the gate fails the row stays, greyed, with why (owner, #308): "Not while wearing armour", "Not while holding a
+  While the gate fails the row stays, greyed, with only why and no numbers (owner, #308): "Not while wearing armour", "Not while holding a
   Shield" or "Not while wielding a non-Monk weapon", the first that applies (`Character.martialArtsBar`,
   `Sheet.Row.barred`).
 - **srd52.** Both Martial Arts strikes carry `armor: none` and `wielding: monkWeapon`.

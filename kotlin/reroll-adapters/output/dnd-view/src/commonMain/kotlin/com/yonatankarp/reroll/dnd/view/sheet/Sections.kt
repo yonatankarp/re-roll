@@ -130,10 +130,14 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
         }
         val uses = build.features.flatMap { feature ->
             feature.activations.map { use ->
-                Sheet.Row(
-                    use.label?.let { "${feature.name} ($it)" } ?: feature.name, print.summary(use.effect), print.numbers(use.effect),
-                    barred = if (use.effect == Feature.Activation.Effect.UnarmedStrike) actor.martialArtsBar(rulebook)?.let(::whyBarred) else null,
-                )
+                val name = use.label?.let { "${feature.name} ($it)" } ?: feature.name
+                val barred = if (use.effect == Feature.Activation.Effect.UnarmedStrike) actor.martialArtsBar(rulebook)?.let(::whyBarred) else null
+                // A barred strike shows only why (owner, #308): no numbers for an attack it cannot make.
+                if (barred != null) {
+                    Sheet.Row(name, "", barred = barred)
+                } else {
+                    Sheet.Row(name, print.summary(use.effect), print.numbers(use.effect))
+                }
             }
         }
         val drinks = actor.atHand().distinct().filter { rulebook.item(it)?.healing != null }.map { potion ->

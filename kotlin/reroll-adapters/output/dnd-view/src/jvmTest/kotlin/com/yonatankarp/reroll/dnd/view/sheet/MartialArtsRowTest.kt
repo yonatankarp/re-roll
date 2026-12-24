@@ -46,12 +46,12 @@ class MartialArtsRowTest {
     }
 
     @Test
-    fun `in armour the row shows the plain unarmed strike`() {
+    fun `in armour the row shows only why, no attack numbers`() {
         // Given
-        val expected = "+2, 1 bludgeoning"
+        val expected = Triple("", null, "Not while wearing armour")
 
         // When
-        val actual = rowOf(theMonkWith("leather-armor"), "Martial Arts").value
+        val actual = rowOf(theMonkWith("leather-armor"), "Martial Arts").let { Triple(it.value, it.detail, it.barred) }
 
         // Then
         assertEquals(expected, actual)

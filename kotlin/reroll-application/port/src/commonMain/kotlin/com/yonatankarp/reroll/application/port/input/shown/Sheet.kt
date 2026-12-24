@@ -25,7 +25,7 @@ data class Sheet private constructor(
      * open on demand ([detail]); a small line under the value ([note]); whether it is marked, such as a proficient
      * saving throw ([marked]); the [answer] it can give, such as equipping the item it is; the picture before its
      * label, such as the kind of thing carried ([icon]); and, while it cannot be used, why not ([barred]), such as "Not
-     * while wearing armour", for which it is drawn greyed with that hint.
+     * while wearing armour", for which it is drawn greyed with that hint, its value then left empty.
      */
     data class Row(
         val label: String,
