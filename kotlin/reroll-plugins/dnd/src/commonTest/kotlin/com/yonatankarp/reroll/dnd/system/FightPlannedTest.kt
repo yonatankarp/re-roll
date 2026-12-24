@@ -81,6 +81,36 @@ class FightPlannedTest {
     }
 
     @Test
+    fun `a monster kept for an initiative count comes in ahead of those who rolled below it`() {
+        // Given
+        val encounter = encounterOf(
+            "roadside", null, DndEncounter.Fielded(GOBLIN_WARRIOR, 2), DndEncounter.Fielded(GOBLIN_CHIEF, 1, arrives = Arrives.Count(2, 6)),
+        )
+        val expected = setOf(ROADSIDE_GOBLIN_2)
+
+        // When
+        val actual = aRunAs(SRD_FIGHTER).fighting(encounter, "start-0").combat?.plan?.arrivals?.single()?.behind
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monster kept for an initiative count comes in after one who rolled the count itself`() {
+        // Given
+        val encounter = encounterOf(
+            "roadside", null, DndEncounter.Fielded(GOBLIN_WARRIOR, 2), DndEncounter.Fielded(GOBLIN_CHIEF, 1, arrives = Arrives.Count(2, 5)),
+        )
+        val expected = emptySet<ActorId>()
+
+        // When
+        val actual = aRunAs(SRD_FIGHTER).fighting(encounter, "start-0").combat?.plan?.arrivals?.single()?.behind
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `with no map a monster still to arrive is set out in the rows with the rest`() {
         // Given
         val encounter = encounterOf(

@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.Passive
@@ -24,14 +25,17 @@ import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
- * The start of [encounter] in [state]: its monsters join (in sunlight, all but those it would burn), each fresh at its stat block's Hit Points under
- * `<encounter>:<monster>-<n>`, or as the party left it when it last ran from the fight, the dead and those that left
- * it not fielded again, everyone rolls Initiative (the side the story caught unaware with Disadvantage), the
+ * The start of [encounter] in [state]: its monsters join (in sunlight, all but those it would burn, and underwater, all
+ * but those water harms), each fresh at its stat block's Hit Points under `<encounter>:<monster>-<n>`, or as the party
+ * left it when it last ran from the fight, the dead and those that left it not fielded again, everyone rolls
+ * Initiative (the side the story caught unaware with Disadvantage), the
  * party that still lives first and then the monsters as listed, and each side takes its place on the map, or in rows without one, on the map's ground or on open ground. A
- * monster still to arrive rolls no Initiative and stands nowhere yet, but its square is kept for it. The fight keeps
+ * monster still to arrive rolls no Initiative and stands nowhere yet, but its square is kept for it, and one arriving at
+ * an Initiative count is kept ahead of those that rolled below it. The fight keeps
  * the adventure's [options] for how it may end, the encounter's loot, the picture its map is cropped from, the share
  * of damage the party takes, weighed as it starts, and what the encounter says of who arrives, who gives up and what
- * wins it early. The conditions the story left the party take hold as it starts.
+ * wins it early. Underwater, every square is deep water, and each creature that breathes only air holds its breath
+ * from the start. The conditions the story left the party take hold as it starts.
  */
 internal fun startFight(
     encounter: DndEncounter,
@@ -49,9 +53,14 @@ internal fun startFight(
         // shortcut: a stat block whose sensitivity burns it in sunlight is not fielded in a sunlit fight, as without its
         // burn it would play stronger than printed; field it when the burn at the start of its turn plays.
         if (encounter.sunlight && monster.lightSensitivity?.burns == true) return@flatMap emptyList()
+        // shortcut: a stat block that water harms is not fielded underwater, as without the harm it would play stronger
+        // than printed; field it when the harm plays.
+        if (encounter.underwater && monster.waterSusceptible) return@flatMap emptyList()
         (1..line.count).mapNotNull { number ->
             val fresh = freshMonster(ActorId("${encounter.id}:${line.monster.name}-$number"), id, monster)
-            fresh.asRetreatLeftIt(retreat, rulebook)?.let { Fielded(line, it, monster) } ?: null.also { gone += line.monster }
+            fresh.asRetreatLeftIt(retreat, rulebook)
+                ?.let { Fielded(line, if (encounter.underwater) it.underwaterFrom(1, rulebook) else it, monster) }
+                ?: null.also { gone += line.monster }
         }
     }
     val monsters = fielded.filter { it.line.arrives == null }
@@ -61,29 +70,45 @@ internal fun startFight(
     val setOut = encounter.battlemap?.place(partyIds, everyMonster) ?: Placement.sides(partyIds, everyMonster)
     val arriving = fielded.filter { it.line.arrives != null }.map { it.actor.id }.toSet()
     val placement = Placement(setOut.grid, setOut.positions - arriving)
-    // The map's walls with the corners opened that keep the party from being shut in where it starts.
-    val terrain = encounter.battlemap?.terrain?.opening(
-        partyIds.mapNotNull { placement.positions[it] },
-        monsters.mapNotNull { placement.positions[it.actor.id] },
-    )?.withSunlight(encounter.sunlight)
+    // The map's walls with the corners opened that keep the party from being shut in where it starts, lit by its lights.
+    // shortcut: under the sky in daylight its lights raise Darkness to Dim Light and no further, since the ground keeps
+    // no apart which Bright Light is the sun's and a square they lit bright would be taken for sunlight (weaker: less
+    // light, and none left dark to hide in); upgrade when it does.
+    val ground = encounter.battlemap?.let { map ->
+        map.terrain.opening(
+            partyIds.mapNotNull { placement.positions[it] },
+            monsters.mapNotNull { placement.positions[it.actor.id] },
+        ).litBy(map.lights, dimOnly = encounter.sunlight)
+    }?.withSunlight(encounter.sunlight)
         ?: Terrain(placement.grid, Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet(), sunlit = encounter.sunlight)
+    val terrain = if (encounter.underwater) ground.underwater() else ground
     val fighters =
         party.map { it to partyInitiative(it) } + monsters.map { it.actor to it.monster.initiative }
+    // Before Initiative is rolled no one is yet behind a count, as the party lights what it carries.
+    fun started(order: List<ActorId>, share: PartyShare?, initiatives: Map<ActorId, Int> = emptyMap()) = DndEvent.CombatStarted(
+        encounter.id, monsters.map { it.actor }, order, placement, terrain, options, encounter.loot, share,
+        encounter.battlemap?.picture, planOf(fielded, setOut, gone.groupingBy { it }.eachCount(), initiatives),
+        encounter.battlemap?.objects.orEmpty(), encounter.underwater,
+    )
+    // The party lights what it carries as the fight starts, where it would see nothing without; no flame burns underwater.
+    val setUp = state.apply(started(fighters.map { it.first.id }, null))
+    val lights = if (encounter.underwater) emptyList() else setUp.lightsLitBy(party, rulebook)
+    val lit = lights.fold(setUp, DndState::apply)
     // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere. Initiative is a
-    // Dexterity check, so the light that harms a creature where it starts hampers it.
-    val order = fighters.mapIndexed { place, (actor, initiative) ->
-        val inHarmfulLight = actor.hamperedByLight(LightSensitivity.Roll.Checks, terrain, placement.positions[actor.id], rulebook)
+    // Dexterity check, so the light that harms a creature where it starts hampers it, the party's lights among it.
+    val rolled = fighters.mapIndexed { place, (actor, initiative) ->
+        val inHarmfulLight = lit.hamperedByLight(actor, LightSensitivity.Roll.Checks, rulebook)
         val hampered = inHarmfulLight || state.incapacitatedByStory(actor.id)
         Triple(actor.id, place, rolledInitiative(actor, initiative, state.surprise, hampered, dice))
-    }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
-    fun started(share: PartyShare?) = DndEvent.CombatStarted(
-        encounter.id, monsters.map { it.actor }, order, placement, terrain, options, encounter.loot, share,
-        encounter.battlemap?.picture, planOf(fielded, setOut, gone.groupingBy { it }.eachCount()), encounter.battlemap?.objects.orEmpty(),
-    )
+    }
+    val order = rolled.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
+    val initiatives = rolled.associate { it.first to it.third }
     // Weighed as the fight starts, on everyone in it the party sees, and kept unless it later sees more foes.
-    val share = state.apply(started(null)).weighedShare(rulebook)
-    return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(share))) +
-        takingHold(state, party, monsters.map { it.actor })
+    val share = state.apply(started(order, null, initiatives)).weighedShare(rulebook)
+    val breath = party.takeIf { encounter.underwater }.orEmpty()
+        .mapNotNull { member -> member.breathHeld(1, rulebook)?.let { Occurrence.Own(DndEvent.EffectAdded(member.id, it)) } }
+    return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(order, share, initiatives))) +
+        takingHold(state, party, monsters.map { it.actor }) + breath + lights.map { Occurrence.Own(it) }
 }
 
 // One creature an encounter fields, with the line it is fielded on and its stat block.
@@ -91,11 +116,13 @@ private class Fielded(val line: DndEncounter.Fielded, val actor: Actor, val mons
 
 // What the encounter's lines say of how the fight goes on, each by the creatures fielded on it, set out on [setOut]. A
 // line's creatures gone since the party last ran from its fight have fallen already, so fewer of those fielded need fall,
-// and the creatures of each stat block [gone] count as fallen to the breaks that wait on them.
-private fun planOf(fielded: List<Fielded>, setOut: Placement, gone: Map<ContentId, Int>): FightPlan = FightPlan(
+// and the creatures of each stat block [gone] count as fallen to the breaks that wait on them. One arriving at a count
+// comes in ahead of those whose [initiatives] are below it.
+private fun planOf(fielded: List<Fielded>, setOut: Placement, gone: Map<ContentId, Int>, initiatives: Map<ActorId, Int>): FightPlan = FightPlan(
     arrivals = fielded.mapNotNull { each ->
         each.line.arrives?.let { arrives ->
-            FightPlan.Arrival(arrives, each.actor.id, checkNotNull(each.actor.monster), setOut.positions[each.actor.id])
+            val behind = (arrives as? Arrives.Count)?.let { at -> initiatives.filterValues { it < at.count }.keys }.orEmpty()
+            FightPlan.Arrival(arrives, each.actor.id, checkNotNull(each.actor.monster), setOut.positions[each.actor.id], behind)
         }
     },
     breaks = fielded.filter { it.line.flees != null || it.line.surrenders != null }

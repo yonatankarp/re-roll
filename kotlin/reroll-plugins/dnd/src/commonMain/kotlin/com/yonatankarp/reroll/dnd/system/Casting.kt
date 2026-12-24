@@ -29,13 +29,15 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * The spells [this] creature can choose to cast on its turn: first those a feature lets it cast without a slot
  * ([freeCastChoices]), then each in the order known, a spell attack as offered among the [attacks] and its beams spread
  * as [spreadChoices] offers them, and a spell cast without an attack roll as [castChoices] offers it, then the moves of
- * its mark ([markMoves]). None is cast without its costly components ([hasMaterialFor]).
+ * its mark ([markMoves]). None is cast without its costly components ([hasMaterialFor]), nor with its hands too full
+ * ([handsTooFullFor]).
  */
 internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val known = spells(rulebook)
-    return known.filter { state.hasMaterialFor(this, it, rulebook) }.flatMap { freeCastChoices(it, state, rulebook) } + known.flatMap { spell ->
+    fun castable(spell: Spell) = state.hasMaterialFor(this, spell, rulebook) && !handsTooFullFor(spell, rulebook)
+    return known.filter(::castable).flatMap { freeCastChoices(it, state, rulebook) } + known.flatMap { spell ->
         when {
-            !state.hasMaterialFor(this, spell, rulebook) -> emptyList()
+            !castable(spell) -> emptyList()
             spell.resolves is Spell.Resolution.Attack -> attacks.filter { it.action == KnownAction.Id.Cast(spell.id) }.let { it + spreadChoices(spell.id, it) }
             spell.resolves is Spell.Resolution.Save && spell.resolves.area != null -> areaChoices(spell, state, rulebook)
             else -> castChoices(spell, state, rulebook)
@@ -299,7 +301,7 @@ internal fun DndState.cast(
             is Spell.Resolution.Save.OnFail.Commanded -> {
                 val dc = Dc.of(casting.spellSaveDc(spell, rulebook))
                 val thrown = chosenTargets().map { target ->
-                    target to actors.getValue(target).rollSave(resolves.ability, dc, this, rulebook, dice, coverAgainst(casting, actors.getValue(target)))
+                    target to actors.getValue(target).rollSave(resolves.ability, dc, this, rulebook, dice, coverAgainst(casting, actors.getValue(target)), againstSpell = true)
                 }
                 spellCast(
                     paid + thrown.flatMap { (_, it) -> it.events }.map { Occurrence.Own(it) },
@@ -318,6 +320,7 @@ internal fun DndState.cast(
                 is Automatic.Favor -> favored(casting, source, gift, chosenTargets())
                 is Automatic.Bonuses -> blessed(casting, known, gift, chosenTargets())
                 is Automatic.Revival -> chosenTargets().flatMap { revivedBy(gift, it) }
+                is Automatic.Glows -> glowed(casting, known, source, gift, slot ?: known.level)
             }
             val hindering = (resolves.gift as? Automatic.Mark)?.hinders.orEmpty()
             val asked = if (hindering.isEmpty()) emptyList() else chosenTargets().map { hindranceToChoose(caster, source, it, hindering) }
@@ -499,7 +502,7 @@ private fun DndState.curedOf(cure: Automatic.Cure, target: ActorId): List<DndEve
 }
 
 /** [caster] begins to concentrate on the spell that is [source], ending any Concentration it had. */
-private fun concentrationBegun(caster: Actor, source: ActiveEffect.Source): List<DndEvent> =
+internal fun concentrationBegun(caster: Actor, source: ActiveEffect.Source): List<DndEvent> =
     listOfNotNull(caster.concentratingOn?.let { DndEvent.ConcentrationEnded(caster.id) }) +
         DndEvent.ConcentrationStarted(caster.id, source)
 
@@ -642,7 +645,7 @@ private fun DndState.afflicted(
 ): List<Occurrence<DndEvent>> {
     if (target.sparedBy(afflicts, rulebook)) return emptyList()
     val stakes = if (target.givenOf(afflicts, rulebook).isEmpty()) Stakes.Harmless else Stakes.Lasting
-    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target), stakes = stakes)
+    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target), stakes = stakes, againstSpell = true)
     val saved = thrown.events.map { Occurrence.Own(it) }
     if (thrown.saved) return saved
     val escape = afflicts.breaksFree?.let { ActiveEffect.Escape(it, dc) }

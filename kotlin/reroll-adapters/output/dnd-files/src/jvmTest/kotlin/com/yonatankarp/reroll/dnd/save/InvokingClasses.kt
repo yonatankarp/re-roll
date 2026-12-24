@@ -22,6 +22,7 @@ import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.system.EVERY_SRD_SPECIES
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.SRD_PRICES
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.system.SrdItems
 import com.yonatankarp.reroll.dnd.system.aRulebookWithCompanions
 import com.yonatankarp.reroll.dnd.treasure.Coins
@@ -58,10 +59,24 @@ val AN_INVOKING_DRUID: CharacterClass = characterClass(
     choices = mapOf(Level.of(1) to listOf(TWO_INVOCATIONS, PRIMAL_ORDER_ASKING, FIGHTING_STYLE_ASKING)),
 )
 
-/** A rope and a Cloak of Protection, carried in a save of every kind beside the SRD's gear. */
+/** A torch, which a save names by its id alone when a turn offers to light it. */
+val A_TORCH = srdItem("torch")
+
+/** What [A_TORCH] sheds while it burns. */
+val TORCHLIGHT = Glow.Shining(20, 20)
+
+/** A lamp, a second light a turn may offer to light. */
+val A_LAMP = srdItem("lamp")
+
+/** What [A_LAMP] sheds while it burns. */
+val LAMPLIGHT = Glow.Shining(15, 30)
+
+/** A rope, a Cloak of Protection, a torch and a lamp, carried in a save of every kind beside the SRD's gear. */
 private val A_ROPE_AND_A_CLOAK = mapOf(
     srdItem("rope") to Item("Rope", Coins.of(100), null),
     srdItem("cloak-of-protection") to Item("Cloak of Protection", null, null, attunement = true),
+    A_TORCH to Item("Torch", Coins.of(1), null, sheds = TORCHLIGHT),
+    A_LAMP to Item("Lamp", Coins.of(50), null, sheds = LAMPLIGHT),
 )
 
 /**

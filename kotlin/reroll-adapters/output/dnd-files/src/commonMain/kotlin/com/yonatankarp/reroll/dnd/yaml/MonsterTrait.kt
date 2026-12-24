@@ -32,6 +32,9 @@ internal sealed interface MonsterTrait {
     /** Immunity to Exhaustion. */
     data object ImmuneToExhaustion : MonsterTrait
 
+    /** Advantage on saving throws against spells. */
+    data object MagicResistance : MonsterTrait
+
     /** Dice its hits deal besides when the attack roll had Advantage. */
     data class AdvantageDamage(val dice: DiceExpression) : MonsterTrait
 }

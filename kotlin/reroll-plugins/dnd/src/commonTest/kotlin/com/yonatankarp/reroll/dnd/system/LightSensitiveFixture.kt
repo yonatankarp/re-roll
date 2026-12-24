@@ -27,7 +27,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 /** Hampered on attack rolls and ability checks while in sunlight. */
 val SUN_SHY = LightSensitivity(Harmful.Sunlight, setOf(Roll.Attacks, Roll.Checks))
 
-private fun aGoblinWarriorHamperedBy(sensitivity: LightSensitivity) = Monster(
+/** A goblin warrior hampered as [sensitivity] says. */
+fun aGoblinWarriorHamperedBy(sensitivity: LightSensitivity) = Monster(
     15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
     listOf(
         action("Scimitar", 4, 5, printed("1d6", 2, DamageType.Slashing)),
