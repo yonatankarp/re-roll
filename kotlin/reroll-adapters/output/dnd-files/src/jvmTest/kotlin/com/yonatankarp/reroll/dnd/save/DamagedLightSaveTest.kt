@@ -50,10 +50,16 @@ private fun malformed(read: SaveFormat.Read<*, *, *, *, *>): Boolean = (read as?
 
 class DamagedLightSaveTest {
     @Test
-    fun `a turn offering to light the torch is read with the name and light the content gives the torch`() {
-        // Given: the turn as saved names the torch otherwise and sheds otherwise
-        val saved = TurnOf(ActorId.PLAYER, listOf(TurnChoice.LightUp(A_TORCH, "Brand", Glow.Shining(1, 1)), TurnChoice.Pass))
-        val read = TurnOf(ActorId.PLAYER, listOf(TurnChoice.LightUp(A_TORCH, "Torch", TORCHLIGHT), TurnChoice.Pass))
+    fun `a turn offering to light the torch or the lamp is read with the name and light the content gives each`() {
+        // Given: the turn as saved names each otherwise and sheds otherwise
+        val saved = TurnOf(
+            ActorId.PLAYER,
+            listOf(TurnChoice.LightUp(A_TORCH, "Brand", Glow.Shining(1, 1)), TurnChoice.LightUp(A_LAMP, "Glim", Glow.Shining(1, 1)), TurnChoice.Pass),
+        )
+        val read = TurnOf(
+            ActorId.PLAYER,
+            listOf(TurnChoice.LightUp(A_TORCH, "Torch", TORCHLIGHT), TurnChoice.LightUp(A_LAMP, "Lamp", LAMPLIGHT), TurnChoice.Pass),
+        )
         val expected = SaveFormat.Read.Saved(aSaveHolding(resumes = listOf(read)))
 
         // When

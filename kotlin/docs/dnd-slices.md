@@ -13420,6 +13420,15 @@ the dark and carries a light enters a dark fight with it lit, in hand).
   offered underwater, initiative rolled before the party's lights, Darkness dispelling a light no magic makes, and a
   light's dim feet lit as its bright. The sixth showed a check of death that nothing reads, since the dead do not
   start a fight, and it is gone. 38 of 38 killed.
+- **Review fixes:** a Tinderbox and Oil to light, sight out of a spell's Darkness, a retreating monster kept without
+  the Exhaustion it gained suffocating (W2), the damaged light and breath saves, fixed lights under the sky raising
+  Darkness to Dim Light only (L3) and no spell taking a hand with the hands full. Tests: `CarriedLightTest`,
+  `HandsFullTest`, `SpellHandsReadTest`, `SpellDarknessTest`, `SearchInTheDimTest`, `BreathingAgainTest`,
+  `LitFightTest`, `DamagedLightSaveTest`. Mutation pass: 34 planted defects and a control (the control survived). The
+  first run killed 30. One did not compile and was planted again, killed. Three lived, each now killed by a new test:
+  a turn's light saved as the torch whatever it named (a lamp beside the torch), a Search from inside a Darkness read
+  from the foe's square (the fighter searching from its own darkness), and a spell spoken alone refused with the hands
+  full (Healing Word). 34 of 34 killed.
 
 ## #372 and #373: a rest needs 1 Hit Point to start
 
