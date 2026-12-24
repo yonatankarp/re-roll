@@ -4,6 +4,10 @@ import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.dnd.grid.ground.Glow
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -13,8 +17,8 @@ import kotlin.test.assertEquals
 // D&D saves holding a light or a breath no run could have left: a turn offering to light an item that sheds no light, a
 // light or darkness reaching farther than across the largest battlemap (60 squares, 300 feet), a light from neither a
 // spell nor a light held in hand, a light burning less than an hour of fuel or a spell's light burning any, and a
-// breath held that never runs out. Each is refused as malformed, never read into
-// a fight the rules cannot reckon.
+// breath held that never runs out. Each is refused as malformed, never read into a fight the rules cannot reckon. So
+// is a light held burning that no item its bearer carries sheds.
 
 /** The torch the turn offers to light, as a save of it writes the choice. */
 private const val THE_TORCH = """"item":"srd52:item/torch""""
@@ -27,6 +31,15 @@ private const val THE_HELD_LIGHTS_SOURCE = """"source":"light","caster":"player"
 
 /** The lamp an ally holds burning, with its fuel left, as a save of every kind of state writes it. */
 private const val THE_LAMPS_FUEL = """"glow":{"is":"shining","bright":15,"dim":30},"fuelLeft":6"""
+
+/** The light of the candle the player carries and holds burning, as a save of every kind of state writes it. */
+private const val THE_HELD_CANDLELIGHT = THE_HELD_LIGHTS_SOURCE + ""","glow":{"is":"shining","bright":5,"dim":5}"""
+
+/** The same light shedding a hooded lantern's light, which the player carries no lantern to shed. */
+private const val THE_HELD_LANTERNLIGHT = THE_HELD_LIGHTS_SOURCE + ""","glow":{"is":"shining","bright":30,"dim":30}"""
+
+/** Where the player is in a save of every kind of state, as a damaged save's flaw names it. */
+private const val THE_PLAYER_IN_THE_STATE = "save.log.0.events.0.state.system.actors.0"
 
 /** The source of the Light spell's light on the player, as a save of every kind of state writes it. */
 private const val THE_SPELLS_SOURCE = """"source":"spell:srd52:spell/light""""
@@ -152,10 +165,69 @@ class DamagedLightSaveTest {
     }
 
     @Test
-    fun `a lamp burning an hour of fuel reads, and one burning none is malformed`() {
+    fun `a player holding burning the candle it carries is read as it was saved`() {
         // Given
-        val fuel = listOf(1, 0)
+        val saved = aSaveHolding(state = EVERY_STATE)
+        val expected = SaveFormat.Read.Saved(saved)
+
+        // When
+        val actual = dndJsonSaves.read(SavedText(dndJsonSaves.write(saved).text))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a player holding a lantern burning while it carries a candle and a lamp and no lantern is refused at the player`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_PLAYER_IN_THE_STATE))
+
+        // When
+        val actual = dndJsonSaves.read(everyStateWith(THE_HELD_CANDLELIGHT, THE_HELD_LANTERNLIGHT))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a player holding a light as bright as its candle's but reaching farther is refused at the player`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_PLAYER_IN_THE_STATE))
+
+        // When
+        val actual = dndJsonSaves.read(everyStateWith(THE_HELD_CANDLELIGHT, THE_HELD_CANDLELIGHT.replace("\"dim\":5", "\"dim\":10")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally holding a candle burning that it carries is read, and one carrying none is refused at the ally`() {
+        // Given: the thief holding a candle's light, carrying a candle or nothing that sheds it
+        val candlelight = ActiveEffect(
+            CARRIED_LIGHT, THE_ROGUE, ActiveEffect.What.Changes(Modifier.Lit(CANDLELIGHT, null, null)), ActiveEffect.Lasts.UntilEnded,
+        )
+        val carried = listOf(listOf(A_CANDLE), emptyList())
         val expected = listOf(false, true)
+
+        // When
+        val actual = carried.map { items ->
+            val thief = Actor(
+                THE_ROGUE, Actor.Side.Party, 21, 0, Actor.DeathSaves.None, listOf(candlelight), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+                emptyList(), Actor.Spent.Nothing, Actor.Inventory(items, emptyList()), A_WOOD_ELF_THIEF, false, null,
+            )
+            malformed(dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = DndState(listOf(thief))))))
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lamp burning an hour of fuel, or a flask's six, reads, and one burning none or more than a flask holds is malformed`() {
+        // Given
+        val fuel = listOf(1, 6, 0, 7)
+        val expected = listOf(false, false, true, true)
 
         // When
         val actual = fuel.map { left ->

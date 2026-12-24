@@ -110,7 +110,7 @@ data class Page(
                 // after a rest says nothing of what is asked either; a level's intro that says it stands in for it.
                 session.pending?.prompt?.takeIf {
                     it != session.scene &&
-                        session.card.let { card -> card == null || card.members.isNotEmpty() || session.creation?.makesAHero == false } &&
+                        session.card.let { card -> card == null || card.members.isNotEmpty() } &&
                         session.shop == null &&
                         session.creation?.intro == null
                 },

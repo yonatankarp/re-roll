@@ -221,6 +221,22 @@ class UnreadShapeCheckTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `what a ruling rules on is a soft link no plugin has to hold`() {
+        // Given
+        val storage = aStorage {
+            manifest(KEEP)
+            file("$KEEP/rulings/a.yaml", "- { id: keep:ruling/hush, name: Hush?, source: Keep, text: Yes., about: [elsewhere:spell/hush] }\n")
+        }
+        val expected = emptyList<PackFinding>()
+
+        // When
+        val actual = storage.checkedWith(mapOf("rumours" to RUMOURS)).findings.filterIsInstance<PackFinding.Broken>()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The issues told of entries held to their shape, with rumours a kind no rule reads, each needing a name.
     private fun Storage.misshapen(): List<Issue> = checkedWith(mapOf("rumours" to RUMOURS))
         .findings.filterIsInstance<PackFinding.Misshapen>().map { it.issue }

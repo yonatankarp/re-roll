@@ -13579,6 +13579,19 @@ the dark and carries a light enters a dark fight with it lit, in hand).
   from the foe's square (the fighter searching from its own darkness), and a spell spoken alone refused with the hands
   full (Healing Word). 34 of 34 killed.
 
+## #363 a held light refused unless its bearer carries what sheds it (PR #422)
+
+- **Save.** A creature's record holding a light burning in hand (source `light`) is refused as malformed, at that
+  creature, unless an item it carries, at hand or stowed, sheds exactly that glow (`Item.sheds`): the light's record
+  names only its glow, so the glow is what is matched. A spell's light is not checked here. Refused, never cleared.
+- **Golden.** `every-dnd-kind.json` gains a candle among the dying cleric's items, which sheds the 5/5 light it holds;
+  nothing else changes. `every-dnd-kind-as-first-saved.json` is byte-identical.
+- **Not done:** a hand-made save's Light spell its caster doesn't know (the rest of the #363 checklist line).
+- **Tests.** `DamagedLightSaveTest`: a lamp's light held beside only a candle, a light as bright as the candle's but
+  reaching farther, and an ally holding a candle's light with and without a candle. Mutation pass: 9 planted defects
+  and a control (the control survived); two lived (the ally unchecked, the bright feet alone compared) and are killed
+  by the last two tests; one did not compile and was planted again. 9 of 9 killed.
+
 ## #356 S3b: a monster breaks once objects are destroyed
 
 - **Content.** A monster's `flees` or `surrenders` may be `destroyed`: one object id, or a list of them, each named
@@ -14294,6 +14307,26 @@ slot level above 1). No kernel, engine, content-yaml or view change; one save-re
 - Owed: the other ~30 failure modifiers (#307 notes them), each with modifier kinds of its own; a save spell's upcast
   targets in its small print (the question on #307). `shortcut:` none added: nothing here plays weaker than printed.
 
+## #307 Q2: a save spell's extra targets in its small print
+
+Owner decision on #307 (comment 8033024166, option 1): a save spell whose higher slots add targets (`moreTargets > 0`,
+as Bane) says so in its small print, in the same words as the automatic spells. A dnd-view change, approved there.
+
+- `SmallPrint.upcast` for `Spell.Resolution.Save`: "Each slot level above N adds K target(s)." when `moreTargets > 0`,
+  else nothing, as before. The words for a count of targets are shared with the automatic spells (`targets`). A save
+  spell's higher-slot damage is still not printed (unchanged; not asked).
+- Where it shows: a cast's option detail in the turn, and the spell's row on the sheet (Bane's row on Bram's sheet in
+  the goblin ambush, `DC 12 CHA save.` then the new line, then the spell's text).
+- Tests: `SpellSmallPrintTest` +1 (Bane, the cleric pregen knowing it); `RecordedMomentsTest`: Bane's row leaves
+  `UNPLAYED_IN_A_FIGHT` and compares as the old game recorded it. This game's own recordings after the reroll
+  (`kotlin-after-359` camp, camp after the rest, gear) gain the line in Bane's row, that row alone.
+- Goldens: `every-dnd-kind.json` and `every-dnd-kind-as-first-saved.json` unchanged (no save change); no screenshot
+  golden changes.
+- Pictures: no shipped caster reaches a level-2 slot (the goblin ambush levels to 2 only; a cleric's, bard's or
+  warlock's level-2 slots come at level 3), and the player's cleric pregen does not prepare Bane before the last fight.
+  The line is shown at level 1 instead, on the companion Bram's sheet in the goblin ambush's fight (seed u8a), from the
+  real game.
+
 ## #377 Arrivals at an Initiative count
 
 Design note on #377 (comment 8026531865). In print some reinforcements join at an Initiative count of a later round,
@@ -14934,6 +14967,13 @@ Tinderbox, Oil and the oil-burners by srd52 id.
   (six hours less four). Two showed code that nothing reads, now gone: the reader's refusal of a `fuel` with no
   `hours`, which the missing key's flaw refuses already, and the flask's kind, since what a hero carries is all items.
   22 of 22 killed.
+- **Validator fixes (integration).** Selling the last item that sheds the light held burning puts it out
+  (`lightGoneWith`, from `sold`): a lamp now outlasts the fight, so it could be sold between fights and its light
+  kept, and the save of that run would be refused by #422's check. With #422 the load refuses a held light burning
+  more hours of fuel than a flask of a carried item's fuel lasts it, so a hand-made `fuelLeft` can't burn past the
+  printed six hours. `every-dnd-kind.json`: the dying cleric also carries the lamp its ally lit for it (additions
+  only). Tests: `LightFuelTest` (+1, sales), `DamagedLightSaveTest` (one widened, 6 and 7 hours). Validator mutation
+  pass: 18 planted defects and a control (the control survived), 18 of 18 killed.
 
 ## Tools
 

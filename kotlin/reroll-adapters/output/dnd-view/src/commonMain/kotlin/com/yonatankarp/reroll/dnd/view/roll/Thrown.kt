@@ -17,7 +17,7 @@ internal object Thrown {
         (event as? DndEvent.RollReported)?.actor ?: (event as? DndEvent.DeathSaveRolled)?.actor
 
     // shortcut: a Death Saving Throw with Advantage shows only the die that counted, since `DeathSaveRolled` keeps no
-    // other; give it the die set aside as `RollReported` has it when the board shows one (a save change).
+    // other; give it the die set aside as `RollReported` has it when the board shows one (a save change, #238).
     private fun setAside(event: DndEvent): Roll.Kept? =
         (event as? DndEvent.RollReported)?.setAside?.let { Roll.Kept(Die.D20.sides, it.value) }
 }
