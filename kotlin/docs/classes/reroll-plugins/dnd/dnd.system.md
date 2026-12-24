@@ -59,6 +59,12 @@ classDiagram
     class `AttackAim.Unmade` {
         <<data object>>
     }
+    class `AttackAimed` {
+        +attacking: Actor
+        +known: KnownAction
+        +roll: EdgeRule.Roll
+        +target: Actor
+    }
     class `AttackRolled` {
         +edge: Edge
         +held: D20Test.Again
@@ -343,6 +349,8 @@ classDiagram
         +action: KnownAction.Id
         +attacker: ActorId
         +leapt: List#lt;ActorId#gt;
+        +luck: Luck?
+        +lucked(luck: Luck) DndFrame.AttackRoll
         +opportunity: Boolean
         +provokedFrom: Square?
         +slot: Spell.Level?
@@ -569,6 +577,7 @@ classDiagram
         +attacker: ActorId
         +kept: D20Face?
         +leapt: List#lt;ActorId#gt;
+        +luck: Luck?
         +opportunity: Boolean
         +provokedFrom: Square?
         +slot: Spell.Level?
@@ -722,8 +731,10 @@ classDiagram
         +estimate(roll: EdgeRule.Roll) Boolean
         +estimate(roll: EdgeRule.Roll)$ Edge
         +exact(roll: EdgeRule.Roll)* Boolean
-        +exact(roll: EdgeRule.Roll)$ Edge
+        +exact(roll: EdgeRule.Roll, plus: Edge)$ Edge
+        +favoured(roll: EdgeRule.Roll)$ Boolean
         +gives: Edge
+        +hampered(roll: EdgeRule.Roll)$ Boolean
     }
     class `EdgeRule.AttackerBlinded` {
         +exact(arg0: EdgeRule.Roll) Boolean
@@ -937,10 +948,12 @@ classDiagram
         <<enum>>
         Spent
         Declined
+        Imposed
     }
     class `LuckOffer` {
         <<data>>
         +DECLINE: Option$
+        +LET_IT_ROLL: Option$
         +SPEND: Option$
         +answered(answer: Option.Id) DndFrame
         +bearer: ActorId
@@ -969,6 +982,7 @@ classDiagram
         +attacker: ActorId
         +kept: D20Face?
         +leapt: List#lt;ActorId#gt;
+        +luck: Luck?
         +offered: List#lt;Offering#lt;MissedAttack.Answer#gt;#gt;
         +opportunity: Boolean
         +options: List#lt;Option#gt;
@@ -1758,6 +1772,7 @@ classDiagram
     `DndFrame.ChoosingGear` <|.. `DndFrame.GearAtRest`
     `DndFrame.ChoosingGear` <|.. `DndFrame.GearStep`
     `DndFrame.Dart.Aimed` <|.. `DndFrame.Dart.Aimed.At`
+    `DndFrame.Lucked` <|.. `DndFrame.AttackRoll`
     `DndFrame.Lucked` <|.. `DndFrame.ConcentrationSave`
     `DndFrame.Lucked` <|.. `DndFrame.SavesAgainst`
     `DndFrame.Lucked` <|.. `DndFrame.TakeAction`
@@ -1766,7 +1781,6 @@ classDiagram
     `DndFrame` <|.. `DndFrame.AimingArea`
     `DndFrame` <|.. `DndFrame.ApplyHit`
     `DndFrame` <|.. `DndFrame.ApplyMiss`
-    `DndFrame` <|.. `DndFrame.AttackRoll`
     `DndFrame` <|.. `DndFrame.Attune`
     `DndFrame` <|.. `DndFrame.BuildStep`
     `DndFrame` <|.. `DndFrame.Buy`
@@ -1963,6 +1977,7 @@ classDiagram
     `AimArea` *-- `AimArea.Aim` : squares
     `AimArea` *-- `AimArea.Aimed` : offered
     `AimArea` --> `Offering` : offered
+    `AttackAimed` --> `EdgeRule.Roll` : roll
     `AttackRolled` --> `D20Test.Again` : held
     `ChooseCharacter` *-- `ChooseCharacter.Way` : offered
     `ChooseCharacter` --> `Offering` : offered
@@ -1977,6 +1992,7 @@ classDiagram
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Save` : save
     `DndEffect.SceneDamage` *-- `DndEffect.SceneDamage.Whom` : whom
     `DndEffect.StoryCondition` --> `DndEffect.Contagion.Who` : who
+    `DndFrame.AttackRoll` --> `Luck` : luck
     `DndFrame.Attune` --> `DndFrame.ChoosingGear` : step
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
     `DndFrame.ChangeSheet` --> `SheetChange` : change
@@ -1990,6 +2006,7 @@ classDiagram
     `DndFrame.OfferReaction` --> `Trigger.Damaged` : trigger
     `DndFrame.React` --> `Reaction` : reaction
     `DndFrame.React` --> `Trigger` : trigger
+    `DndFrame.Reroll` --> `Luck` : luck
     `DndFrame.SavesAgainst` --> `DndFrame` : released
     `DndFrame.SavesAgainst` --> `Luck` : luck
     `DndFrame.Sell` --> `DndFrame.ShopStep` : step
@@ -2010,6 +2027,7 @@ classDiagram
     `MakeHero` --> `Sheet` : sheet
     `MasteryPlayed` --> `DndFrame` : next
     `MissedAttack` *-- `MissedAttack.Answer` : offered
+    `MissedAttack` --> `Luck` : luck
     `MissedAttack` --> `Offering` : offered
     `MoveTo.Step.Walking` --> `Walk` : walk
     `MoveTo` *-- `MoveTo.Step` : offered
