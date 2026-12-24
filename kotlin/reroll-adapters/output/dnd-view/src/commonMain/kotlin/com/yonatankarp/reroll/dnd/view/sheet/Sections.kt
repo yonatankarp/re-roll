@@ -130,8 +130,8 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
     }
 
     /**
-     * On the player's sheet, what each companion can cast between fights now, by its name and the spell's, "Sister
-     * Garaele: Cure Wounds", as a ritual where it says so; the sheet the player answers from holds the party's casts.
+     * On the player's sheet, what each companion can cast between fights now, by its name and the spell's, "Bram:
+     * Cure Wounds", as a ritual where it says so; the sheet the player answers from holds the party's casts.
      */
     private fun companionsHelp(actor: Actor, state: DndState): List<Sheet.Row> =
         if (actor.id != ActorId.PLAYER) emptyList() else state.castsBetweenFights(rulebook).filter { it.caster != actor.id }.map { cast ->
