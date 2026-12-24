@@ -104,7 +104,7 @@ class TurnWordsTest {
     fun `lighting a light names what it lights, and putting it out names nothing`() {
         // Given
         val choices = listOf(TurnChoice.LightUp(srdItem("lamp"), "Lamp", Glow.Shining(15, 30)), TurnChoice.Douse)
-        val expected = listOf("Light your Lamp (Utilize)", "Put out your light (Utilize)")
+        val expected = listOf("Light your Lamp (Bonus Action)", "Put out your light (Utilize)")
 
         // When
         val actual = choices.map(::wordsFor)

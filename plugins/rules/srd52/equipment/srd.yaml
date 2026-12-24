@@ -801,7 +801,7 @@
   category: adventuring
   costCp: 50
   weightLb: 1
-  sheds: { bright: 15, dim: 30, hours: 6 }
+  sheds: { bright: 15, dim: 30, hours: 6, fuel: srd52:item/oil }
   text: A Lamp burns Oil as fuel to cast Bright Light in a 15foot radius and Dim Light for an additional 30 feet.
 - id: srd52:item/lance
   name: Lance
@@ -823,7 +823,7 @@
   category: adventuring
   costCp: 1000
   weightLb: 2
-  sheds: { bright: 60, dim: 60, cone: true, hours: 6 }
+  sheds: { bright: 60, dim: 60, cone: true, hours: 6, fuel: srd52:item/oil }
   text: A Bullseye Lantern burns Oil as fuel to cast Bright Light in a 60-foot Cone and Dim Light for an additional 60 feet.
 - id: srd52:item/lantern-hooded
   name: Lantern, Hooded
@@ -831,7 +831,7 @@
   category: adventuring
   costCp: 500
   weightLb: 2
-  sheds: { bright: 30, dim: 30, hours: 6 }
+  sheds: { bright: 30, dim: 30, hours: 6, fuel: srd52:item/oil }
   text: A Hooded Lantern burns Oil as fuel to cast Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. As a Bonus Action, you can lower the hood, reducing the light to Dim Light in a 5-foot radius, or raise it again.
 - id: srd52:item/leatherworker-s-tools
   name: Leatherworker’s Tools
@@ -1418,6 +1418,7 @@
   category: adventuring
   costCp: 50
   weightLb: 1
+  kindles: true
   text: A Tinderbox is a small container holding flint, fire steel, and tinder (usually dry cloth soaked in light oil) used to kindle a fire. Using it to light a Candle, Lamp, Lantern, or Torch—or anything else with exposed fuel—takes a Bonus Action. Lighting any other fire takes 1 minute.
 - id: srd52:item/tinker-s-tools
   name: Tinker’s Tools

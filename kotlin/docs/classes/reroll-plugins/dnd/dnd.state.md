@@ -9,6 +9,7 @@ classDiagram
     class `ActiveEffect` {
         <<data>>
         value Source(name: String)
+        +burning: Modifier.Lit?
         +caster: ActorId
         +endsOnDamage: Boolean
         +endsWith: Condition?
@@ -18,6 +19,7 @@ classDiagram
         +lingers: ActiveEffect.Lingers?
         +modifier: Modifier?
         +repeats: ActiveEffect.RepeatedSave?
+        +runsDownByTheHour: Boolean
         +runsOut: ActiveEffect.RunsOut?
         +savesOnDamage: Boolean
         +shaken: Boolean
@@ -821,6 +823,7 @@ classDiagram
     class `Modifier.Lit` {
         <<data>>
         +at: Square?
+        +fuelLeft: Int?
         +glow: Glow
         +level: Spell.Level?
         +summary: ModifierSummary
@@ -1038,6 +1041,7 @@ classDiagram
     `ActiveEffect` *-- `ActiveEffect.RepeatedSave` : repeats
     `ActiveEffect` *-- `ActiveEffect.RunsOut` : runsOut
     `ActiveEffect` *-- `ActiveEffect.What` : what
+    `ActiveEffect` --> `Modifier.Lit` : burning
     `ActiveEffect` --> `Modifier` : modifier
     `Actor.Spent` --> `Actor.Resource` : counts
     `Actor` *-- `Actor.Budget` : budget
