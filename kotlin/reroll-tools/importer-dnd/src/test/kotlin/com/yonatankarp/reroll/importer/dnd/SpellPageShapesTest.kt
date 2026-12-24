@@ -44,6 +44,33 @@ class SpellPageShapesTest {
         assertEquals(expected, actual)
     }
 
+    // A page set in two columns: the left one holds the spell before and this spell's block, and closes before the
+    // description, which follows the column with the art. A column is no chapter, so the description is kept.
+    @Test
+    fun `a spell whose block ends a column runs on past the column`() {
+        // Given
+        val expected = printedTextOf("loom-columns")
+
+        // When
+        val actual = spellTextOf("loom-columns")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Words loose after an ordered list, and a close that matches no part open, which ends no chapter.
+    @Test
+    fun `loose words after an ordered list are kept and a stray close ends nothing`() {
+        // Given
+        val expected = printedTextOf("spindle-strays")
+
+        // When
+        val actual = spellTextOf("spindle-strays")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The closing words loose after a 2024 spell's list and a 2014 spell's table, and only spaces after an ordered list.
     @Test
     fun `a spell's last sentence after a list or a table is kept`() {
