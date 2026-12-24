@@ -4387,7 +4387,8 @@ old game.
   it: each package's id, title, zip, size, SHA-256, parts and plugins (with their kind, version, distribution and
   requires) are all required, each part is a content folder and one plain name in it (so never `adventures/../x`),
   and anything else is a list the game can't read.
-- **Installing (built; the design is in PR #367, `kotlin/docs/store-install-design.md` on its branch).** Each package's row has Install, Update or Installed beside it:
+- **Installing (built; the design is [store-install-design.md](store-install-design.md), from PR #367).** Each
+  package's row has Install, Update or Installed beside it:
   installed from this store with its plugins still in the game, Installed while its zip is the one the store lists and
   Update once it lists a new one; otherwise Installed where it holds plugins and all are in the game
   (`ContentSource.plugins`), else Install. Installing puts in first the packages giving what it needs, looked for in
