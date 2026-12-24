@@ -6,6 +6,12 @@ The classes of `com.yonatankarp.reroll.dnd.monster`, in `reroll-plugins/dnd`. Ge
 
 ```mermaid
 classDiagram
+    class `Challenge` {
+        <<value>>
+        +BELOW_ONE: List#lt;Double#gt;$
+        +HIGHEST: Int$
+        +rating: Double
+    }
     class `Monster` {
         value Id(id: ContentId)
         +action(place: Int) Monster.Action?
@@ -13,6 +19,7 @@ classDiagram
         +actionsAt(current: Int) List#lt;KnownAction#gt;
         +advantageDamage: DiceExpression?
         +bonusTactics: Set#lt;Tactic#gt;
+        +challenge: Challenge?
         +creatureType: CreatureType?
         +damageResponse: DamageResponse
         +immuneTo(condition: Condition) Boolean
@@ -118,6 +125,7 @@ classDiagram
     `Monster` *-- `Monster.Movement` : speeds
     `Monster` *-- `Monster.Printed` : printed
     `Monster` *-- `Monster.SaveAction` : saveActions
+    `Monster` --> `Challenge` : challenge
     `Monster` --> `Rampage` : rampage
     `Rampage` --> `Monster.Action.Uses.PerDay` : uses
 ```

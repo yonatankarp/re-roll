@@ -13950,6 +13950,12 @@ already read a stat block's `size` and `speeds`, so this slice adds the rating a
   `leavingOut` keeping it), `MonsterChallengeReadTest` (5: the fractions, 0 and whole ratings, a missing `cr` with
   nothing told, six malformed values refused at their place, and every shipped srd52 stat block's rating checked
   against the SRD text's `CR` line, matched by name).
+- **Mutation pass** (13 mutants, each run alone, kills counted from the two test classes' own result files): a
+  rating of 1 to 30 needing no whole number, 31 allowed, 1/8 not printed, negatives not refused, the fraction check
+  dropped, the whole-number check dropped, 30 refused, the fractions named as `0.0`, the reader not passing the rating
+  on, `leavingOut` dropping it, the aboleth written as CR 11, the goblin warrior as CR 1/2, and the rating read under
+  another key. All 13 killed; the control (no change) has 0 failed.
+- **Seeds.** Reader-only change; nothing reads the rating in play, so no seed moves.
 - **Seen on the way.** `Monster.leavingOut` (a save action that is a spell the run doesn't hold, left out) drops a
   stat block's `legendaryResistance`, so such a monster plays weaker. This slice leaves it alone (#362 S2 owns that
   field) and records it on #309.
