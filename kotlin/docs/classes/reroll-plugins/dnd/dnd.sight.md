@@ -10,4 +10,12 @@ classDiagram
         <<interface>>
         +sensesOf(actor: Actor)* Senses
     }
+    class `Shed` {
+        +bearer: Actor
+        +effect: ActiveEffect
+        +fallsOn(square: Square, terrain: Terrain) Boolean
+        +from: Square
+        +lit: Modifier.Lit
+        +squares(terrain: Terrain) Set#lt;Square#gt;
+    }
 ```

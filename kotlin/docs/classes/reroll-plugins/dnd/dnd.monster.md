@@ -19,15 +19,18 @@ classDiagram
         +actionsAt(current: Int) List#lt;KnownAction#gt;
         +advantageDamage: DiceExpression?
         +bonusTactics: Set#lt;Tactic#gt;
+        +breathesWater: Boolean
         +challenge: Challenge?
         +creatureType: CreatureType?
         +damageResponse: DamageResponse
+        +holdBreath: Int?
         +immuneTo(condition: Condition) Boolean
         +immuneToExhaustion: Boolean
         +initiative: Int
         +leavingOut(places: Set#lt;Int#gt;) Monster
         +legendaryResistance: Monster.LegendaryResistance?
         +lightSensitivity: LightSensitivity?
+        +magicResistance: Boolean
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
         +saveAction(place: Int) Monster.SaveAction?
@@ -39,6 +42,7 @@ classDiagram
         +speeds: Map#lt;Monster.Movement, Int#gt;
         +stats() Stats
         +usesAt(place: Int) Monster.Action.Uses?
+        +waterSusceptible: Boolean
     }
     class `Monster.Action` {
         +attack: Attack

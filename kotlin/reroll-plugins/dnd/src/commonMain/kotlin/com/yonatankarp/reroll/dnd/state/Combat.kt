@@ -19,9 +19,9 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
  * ([calmRounds]), the feet each creature has moved this turn of its own, the share of damage the party takes in
  * this fight, weighed as it began ([partyShare]; null for the difficulty's own), the weapons thrown and lying where
  * they landed ([dropped]), in the order they landed, and the [picture] its map is cropped from, which hides from the
- * party what it has not seen (null: nothing is hidden), what the encounter said of how it goes on ([plan]), and the
- * [objects] on its map that can be broken, each with the Hit Points it has left, and the round each member of the
- * party who died in it died in ([died]).
+ * party what it has not seen (null: nothing is hidden), what the encounter said of how it goes on ([plan]), the
+ * [objects] on its map that can be broken, each with the Hit Points it has left, the round each member of the party
+ * who died in it died in ([died]), and whether it is fought wholly [underwater].
  */
 class Combat(
     val encounter: Encounter.Id,
@@ -40,6 +40,7 @@ class Combat(
     val plan: FightPlan = FightPlan.NONE,
     objects: List<Thing> = emptyList(),
     died: Map<ActorId, Int> = emptyMap(),
+    val underwater: Boolean = false,
 ) {
     /** The round each member of the party who died in this fight, and is dead still, died in. */
     val died: Map<ActorId, Int> = died.toMap()
@@ -118,12 +119,19 @@ class Combat(
         moved = moved + (actor to moved(actor) + feet),
     )
 
-    /** The same fight with [arriving] come into it, last in the order, each on its square of [at], kept for later no more. */
-    internal fun joinedBy(arriving: List<ActorId>, at: Map<ActorId, Square>) = copy(
-        order = order + arriving,
-        placement = Placement(placement.grid, placement.positions + at),
-        plan = FightPlan(plan.arrivals.filter { it.actor !in arriving }, plan.breaks, plan.endings),
-    )
+    /**
+     * The same fight with [arriving] come into it, each on its square of [at], kept for later no more: in the order just
+     * ahead of [aheadOf], or last when null. The turn stays with whoever has it.
+     */
+    internal fun joinedBy(arriving: List<ActorId>, at: Map<ActorId, Square>, aheadOf: ActorId?): Combat {
+        val place = aheadOf?.let(order::indexOf) ?: order.size
+        return copy(
+            order = order.take(place) + arriving + order.drop(place),
+            index = if (place <= index) index + arriving.size else index,
+            placement = Placement(placement.grid, placement.positions + at),
+            plan = FightPlan(plan.arrivals.filter { it.actor !in arriving }, plan.breaks, plan.endings),
+        )
+    }
 
     /**
      * The same fight with [actor] gone from it: out of the order and off the map, giving up no more. The turn stays with
@@ -160,7 +168,8 @@ class Combat(
 
     /**
      * The same fight with [one] and [other] trading places in the order; the turn stays at its place in the order, so
-     * it is the other's turn now when it was one's.
+     * it is the other's turn now when it was one's. A monster arriving at a count ahead of one arrives ahead of the
+     * other instead.
      */
     internal fun swapped(one: ActorId, other: ActorId) = copy(
         order = order.map {
@@ -170,6 +179,7 @@ class Combat(
                 else -> it
             }
         },
+        plan = FightPlan(plan.arrivals.map { it.swapped(one, other) }, plan.breaks, plan.endings),
     )
 
     private fun copy(
@@ -202,6 +212,7 @@ class Combat(
         plan = plan,
         objects = objects,
         died = died,
+        underwater = underwater,
     )
 
     override fun equals(other: Any?): Boolean = other is Combat && other.encounter == encounter &&
@@ -210,16 +221,16 @@ class Combat(
         other.terrain == terrain && other.options == options && other.loot == loot &&
         other.calmRounds == calmRounds && other.moved == moved && other.partyShare == partyShare &&
         other.dropped == dropped && other.picture == picture && other.plan == plan && other.objects == objects &&
-        other.died == died
+        other.died == died && other.underwater == underwater
 
     override fun hashCode(): Int = listOf(
         encounter, order, index, round, placement.grid, placement.positions, terrain, options, loot, calmRounds, moved,
-        partyShare, dropped, picture, plan, objects, died,
+        partyShare, dropped, picture, plan, objects, died, underwater,
     ).hashCode()
 
     override fun toString(): String =
         "Combat(encounter=$encounter, order=$order, index=$index, round=$round, grid=${placement.grid}, " +
             "positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
             "calmRounds=$calmRounds, moved=$moved, partyShare=$partyShare, dropped=$dropped, picture=$picture, plan=$plan, " +
-            "objects=$objects, died=$died)"
+            "objects=$objects, died=$died, underwater=$underwater)"
 }

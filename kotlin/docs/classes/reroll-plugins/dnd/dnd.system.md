@@ -740,6 +740,7 @@ classDiagram
         FavouredSpell
         Crowded
         LongRange
+        Underwater
         ProneAway
         TooHeavy
         GrappledElsewhere
@@ -829,6 +830,9 @@ classDiagram
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.TooHeavy` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.Underwater` {
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `EdgeRule.UnseenInTheDark` {
@@ -1465,6 +1469,13 @@ classDiagram
     class `Stakes.Lasting` {
         <<data object>>
     }
+    class `Stride` {
+        <<data>>
+        +half() Stride
+        +most: Int
+        +swim: Int?
+        +walk: Int
+    }
     class `Struck` {
         +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
         +leaps: Boolean
@@ -1563,6 +1574,10 @@ classDiagram
         +option: Option
         +spending: TurnChoice.Spending
     }
+    class `TurnChoice.Douse` {
+        <<data object>>
+        +option: Option
+    }
     class `TurnChoice.Drink` {
         <<data>>
         +drinker: ActorId
@@ -1611,6 +1626,14 @@ classDiagram
         <<data>>
         +option: Option
         +spending: TurnChoice.Spending
+    }
+    class `TurnChoice.LightUp` {
+        <<data>>
+        +glow: Glow.Shining
+        +item: ContentId
+        +name: String
+        +of(item: ContentId, rulebook: Rulebook)$ TurnChoice.LightUp?
+        +option: Option
     }
     class `TurnChoice.Move` {
         <<data>>
@@ -1925,6 +1948,7 @@ classDiagram
     `EdgeRule` <|-- `EdgeRule.TargetInvisible`
     `EdgeRule` <|-- `EdgeRule.TargetOpen`
     `EdgeRule` <|-- `EdgeRule.TooHeavy`
+    `EdgeRule` <|-- `EdgeRule.Underwater`
     `EdgeRule` <|-- `EdgeRule.UnseenInTheDark`
     `EdgeRule` <|-- `EdgeRule.UnseenInvisible`
     `FightReads` <|.. `RulesFightReads`
@@ -2000,6 +2024,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.DeathSave`
     `TurnChoice` <|.. `TurnChoice.Disengage`
     `TurnChoice` <|.. `TurnChoice.Dodge`
+    `TurnChoice` <|.. `TurnChoice.Douse`
     `TurnChoice` <|.. `TurnChoice.Drink`
     `TurnChoice` <|.. `TurnChoice.Escape`
     `TurnChoice` <|.. `TurnChoice.Extend`
@@ -2008,6 +2033,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.HelpAttack`
     `TurnChoice` <|.. `TurnChoice.HelpCheck`
     `TurnChoice` <|.. `TurnChoice.Hide`
+    `TurnChoice` <|.. `TurnChoice.LightUp`
     `TurnChoice` <|.. `TurnChoice.MoveMark`
     `TurnChoice` <|.. `TurnChoice.Move`
     `TurnChoice` <|.. `TurnChoice.OffHand`
