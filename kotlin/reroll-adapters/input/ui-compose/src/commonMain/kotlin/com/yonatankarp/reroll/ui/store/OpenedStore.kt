@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import com.yonatankarp.reroll.application.port.input.store.ListedStore
 import com.yonatankarp.reroll.application.port.input.store.OfferedPackage
+import com.yonatankarp.reroll.application.port.input.store.PackageStatus
 import com.yonatankarp.reroll.application.port.input.store.StoreOffer
 import com.yonatankarp.reroll.application.port.input.store.TokenKept
 import com.yonatankarp.reroll.ui.frame.Notice
@@ -36,8 +37,9 @@ import com.yonatankarp.reroll.ui.look.Subheading
 
 /**
  * A store's page: its name, how its token is kept, said of this [device] ("computer" or "device"), then what it offers,
- * a package a row; or, where it couldn't be read, why, in a tinted panel, with a field for a new token and Use this
- * token, across the page on a [phone]. A store with a token offers to forget it.
+ * a package a row with Install, Update or Installed beside it; or, where it couldn't be read, why, in a tinted panel,
+ * with a field for a new token and Use this token, across the page on a [phone]. A store with a token offers to forget
+ * it.
  */
 @Composable
 internal fun ColumnScope.OpenedStore(
@@ -55,7 +57,7 @@ internal fun ColumnScope.OpenedStore(
         }
     }
     when (val offer = store.offer) {
-        is StoreOffer.Read -> Packages(offer.packages)
+        is StoreOffer.Read -> Packages(screen, store, offer.packages, intents, phone)
         is StoreOffer.Unread -> {
             Unread(Notice(if (offer.tokenRefused) TOKEN_REFUSED else CANT_READ_STORE, listOf(offer.said)))
             StoreField(
@@ -95,17 +97,56 @@ private fun Unread(notice: Notice) {
     }
 }
 
-/** What the store offers, each package's title over what it brings and its size, between hairlines. */
+/**
+ * What the store offers, each package's title over what it brings and its size, between hairlines, with what installs
+ * it beside it, or under the title at full width on a [phone]: Install, Update, or Installed, which presses nothing;
+ * Installing while it goes in, and none pressable while a change is made.
+ */
 @Composable
-private fun Packages(packages: List<OfferedPackage>) {
+private fun Packages(screen: StoreScreen.Listed, store: ListedStore, packages: List<OfferedPackage>, intents: StoreIntents, phone: Boolean) {
     Subheading(PACKAGES, Modifier.padding(top = Sizes.near))
     if (packages.isEmpty()) Text("This store offers nothing yet.", style = MaterialTheme.typography.bodyLarge)
     packages.forEach { offered ->
-        Column(Modifier.fillMaxWidth().padding(vertical = Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
-            Text(offered.title, style = MaterialTheme.typography.bodyLarge)
-            Text(offered.words(), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+        val title = @Composable { modifier: Modifier ->
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
+                Text(offered.title, style = MaterialTheme.typography.bodyLarge)
+                Text(offered.words(), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+            }
+        }
+        val button = @Composable { modifier: Modifier ->
+            PackageButton(offered, installing = screen.installing == offered.id, busy = screen.busy, modifier) { intents.install(store.repo, offered.id) }
+        }
+        if (phone) {
+            Column(Modifier.fillMaxWidth().padding(vertical = Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.apart)) {
+                title(Modifier)
+                button(Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = Sizes.near),
+                horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                title(Modifier.weight(1f))
+                button(Modifier)
+            }
         }
         HorizontalDivider(thickness = Sizes.line, color = Palette.edge)
+    }
+}
+
+@Composable
+private fun PackageButton(offered: OfferedPackage, installing: Boolean, busy: Boolean, modifier: Modifier, install: () -> Unit) {
+    when {
+        installing -> BookButton(INSTALLING, {}, modifier, enabled = false, description = "Installing ${offered.title}")
+        else -> when (offered.status) {
+            PackageStatus.Install -> BookButton(INSTALL, install, modifier, look = ButtonLook.Filled, enabled = !busy, description = "Install ${offered.title}")
+            PackageStatus.Update -> BookButton(UPDATE, install, modifier, look = ButtonLook.Filled, enabled = !busy, description = "Update ${offered.title}")
+            PackageStatus.Installed -> Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Glyph.Check.vector, null, Modifier.size(Sizes.icon), tint = Palette.label)
+                Text(INSTALLED, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+            }
+        }
     }
 }
 
@@ -166,5 +207,11 @@ internal const val CANT_READ_STORE = "This store couldn't be read. Check the rep
 internal const val USE_TOKEN = "Use this token"
 internal const val FORGET_TOKEN = "Forget its token"
 internal const val REMOVE_STORE = "Remove store"
+
+/** What a package's row offers: to install it, to update it, that it is installed, and that it is going in now. */
+internal const val INSTALL = "Install"
+internal const val UPDATE = "Update"
+internal const val INSTALLED = "Installed"
+internal const val INSTALLING = "Installing…"
 
 private const val PACKAGES = "Packages"

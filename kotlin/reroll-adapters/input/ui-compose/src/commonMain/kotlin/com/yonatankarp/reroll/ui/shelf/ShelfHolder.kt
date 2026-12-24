@@ -54,6 +54,7 @@ class ShelfHolder(
     private var continuing: ShelfScreen.Continuing? = null
     private var attempts = 0
     private var away = false
+    private var storeLefts = 0
 
     val screen: StateFlow<ShelfScreen> = shown.asStateFlow()
 
@@ -132,6 +133,17 @@ class ShelfHolder(
             away = false
             listTheAdventures()
         }
+    }
+
+    /**
+     * Lists the adventures again once the Store has been left [times] times in all, more than when last told, as it
+     * may have installed some; told the same count again, as when the shelf is shown again after a setup, it does
+     * nothing, and before they were first listed it only counts, their first listing being under way.
+     */
+    fun storeLeft(times: Int) {
+        if (times <= storeLefts) return
+        storeLefts = times
+        if (shown.value is ShelfScreen.Listed) listTheAdventures()
     }
 
     /** Shows the content folder; where it cannot be shown, says so. */

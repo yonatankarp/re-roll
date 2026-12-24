@@ -10,6 +10,7 @@ classDiagram
         +adventures() List#lt;AdventureCard#gt;
         +forget() Unit
         +open(adventure: PluginId) Opened
+        +plugins() Set#lt;PluginId#gt;
         +rootsOutside() List#lt;String#gt;
     }
     `ContentSource` <|.. `YamlContentSource`

@@ -57,6 +57,7 @@ classDiagram
         +retry() Unit
         +screen: StateFlow#lt;ShelfScreen#gt;
         +showSaves() Unit
+        +storeLeft(times: Int) Unit
         +windowFocused(focused: Boolean) Unit
     }
     class `ShelfScreen` {
