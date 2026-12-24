@@ -398,7 +398,7 @@ sealed interface DndFrame : SystemFrame {
     /** The player's character ends its attunement to the magic [item], then chooses again after [step]. */
     data class Unattune(val item: ContentId, val step: ChoosingGear) : DndFrame
 
-    /** The player's character keeps its gear as it is. */
+    /** The player's character keeps its gear, or its prepared spells, as they are. */
     data object CarryOn : DndFrame
 
     /** The player is shown the wares of [shop], having traded there [step] times already. */
@@ -431,6 +431,29 @@ sealed interface DndFrame : SystemFrame {
 
     /** The party's [rest], begun as [start] has it, ends, and gives back what it gives. */
     data class FinishRest(val rest: Rest, val start: RestStart) : DndFrame
+
+    /**
+     * The player's character [actor] is asked what to prepare of its spellbook, for the [reason] it is asked: after a
+     * level, a spell for each one more it prepares; after a Long Rest, whether to change what it has prepared.
+     */
+    data class PrepareStep(val actor: ActorId, val reason: Reason) : DndFrame {
+        /** Going up a level, or finishing a Long Rest. */
+        enum class Reason { Levelled, LongRest }
+    }
+
+    /**
+     * The [actor] prepares [spell] of its spellbook in place of [replacing], or with none, as one more, then is asked
+     * again for the same [reason].
+     */
+    data class PreparePick(
+        val actor: ActorId,
+        val reason: PrepareStep.Reason,
+        val spell: Spell.Id,
+        val replacing: Spell.Id?,
+    ) : DndFrame
+
+    /** The [actor] is asked which spell of its spellbook to prepare in place of [replacing]. */
+    data class PrepareReplace(val actor: ActorId, val replacing: Spell.Id) : DndFrame
 
     /** Every living party member goes up a level: the player answering what it asks, the others by the policy. */
     data object AdvanceParty : DndFrame

@@ -34,6 +34,7 @@ Duplicate names skipped: Ember-Dart
 - **Hand Dice:** mechanics rejected: The dice 4d6 don't appear in the spell's text.
 - **Hand Extra:** mechanics rejected: Unrecognized key: "foo"
 - **Ember Ward:** mechanics reused from fixture:spell/ember-ward
+- **Mended Ward:** mechanics reused from fixture:spell/mended-ward
 - **Glare Shot:** mechanics rejected: The effect cure can't be encoded yet.
 - **Broken Spell:** not imported: missing field: Range
 - **Quiet Word:** unknown class dropped: Bard
