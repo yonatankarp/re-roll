@@ -105,6 +105,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.DiseaseCaught -> kinded("diseaseCaught", event.actor, "infection" to event.infection.stored)
         is DndEvent.DiseaseChanged -> kinded("diseaseChanged", event.actor, "infection" to event.infection.stored)
         is DndEvent.DiseaseCured -> kinded("diseaseCured", event.actor, "disease" to event.disease.toString().stored)
+        is DndEvent.ConditionPending -> kinded("conditionPending", event.actor, "pending" to fieldsOf(*event.pending.written()))
         is DndEvent.InspirationSpent -> kinded("inspirationSpent", event.actor)
         is DndEvent.CombatStarted -> Kinded(
             "combatStarted",
@@ -156,6 +157,8 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.ObjectDestroyed ->
             Kinded("objectDestroyed", fieldsOf("object" to event.thing.value.stored, "opened" to squares(event.opened)).fields)
         DndEvent.CombatEnded -> Kinded("combatEnded", fieldsOf().fields)
+        is DndEvent.Retreated ->
+            Kinded("retreated", fieldsOf("encounter" to event.encounter.value.stored, "retreat" to event.retreat.stored).fields)
         DndEvent.TurnAdvanced -> Kinded("turnAdvanced", fieldsOf().fields)
         is DndEvent.InitiativeSwapped ->
             Kinded("initiativeSwapped", fieldsOf("actor" to event.actor.value.stored, "ally" to event.ally.value.stored).fields)
@@ -280,6 +283,9 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "diseaseCaught" to { fields -> DndEvent.DiseaseCaught(fields.actor(), fields.record("infection") { it.infection(actors::disease) }) },
         "diseaseChanged" to { fields -> DndEvent.DiseaseChanged(fields.actor(), fields.record("infection") { it.infection(actors::disease) }) },
         "diseaseCured" to { fields -> DndEvent.DiseaseCured(fields.actor(), fields.value("disease", actors::disease)) },
+        "conditionPending" to { fields ->
+            DndEvent.ConditionPending(fields.record("pending") { it.pendingCondition(fields.actor(), actors::monster) })
+        },
         "inspirationSpent" to { fields -> DndEvent.InspirationSpent(fields.actor()) },
         "combatStarted" to { fields ->
             DndEvent.CombatStarted(
@@ -327,6 +333,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         },
         "objectDestroyed" to { fields -> DndEvent.ObjectDestroyed(fields.objectId(), fields.squares("opened").toSet()) },
         "combatEnded" to { _ -> DndEvent.CombatEnded },
+        "retreated" to { fields -> DndEvent.Retreated(fields.value("encounter", Encounter::Id), fields.record("retreat") { it.retreat() }) },
         "turnAdvanced" to { _ -> DndEvent.TurnAdvanced },
         "initiativeSwapped" to { fields -> DndEvent.InitiativeSwapped(fields.actor(), fields.value("ally", ::storedActorId)) },
         "rollReported" to { fields ->

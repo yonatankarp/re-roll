@@ -12,13 +12,15 @@ import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SystemState
 
 /**
  * What the D&D rules keep about a run: its actors, each under its own id, the party's [gold], the [difficulty] the
  * player chose, the [combat] going on, if any, what each merchant has sold the party, how long since it last had a
- * Long Rest, the player's [xp], and the environmental effects the story put the party in.
+ * Long Rest, the player's [xp], the environmental effects the story put the party in, and what each encounter's
+ * monsters were as the party last ran from its fight.
  */
 // The defaults keep the states built before a difficulty was chosen or a fight began as they were.
 class DndState(
@@ -35,11 +37,19 @@ class DndState(
     /** The Experience Points the player's character has earned. */
     val xp: Xp = Xp.of(0),
     ambient: List<ContentId> = emptyList(),
+    pending: List<PendingCondition> = emptyList(),
+    retreats: Map<Encounter.Id, Retreat> = emptyMap(),
 ) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
 
+    /** The conditions the story left on the party for its next fight, in the order left: neither a rest nor time ends them. */
+    val pending: List<PendingCondition> = pending.toList()
+
     /** The environmental effects the story last put the party in, which it stays in until the story says otherwise. */
     val ambient: List<ContentId> = ambient.toList()
+
+    /** What each encounter's monsters were as the party ran from its fight, until that fight ends another way; a Long Rest freshens those standing. */
+    val retreats: Map<Encounter.Id, Retreat> = retreats.toMap()
 
     /** The cells of each battle map picture the party has ever seen, kept from fight to fight. */
     val revealed: Map<Picture.Id, Set<Square>> = revealed.mapValues { it.value.toSet() }
@@ -102,18 +112,29 @@ class DndState(
         // Rests are all that passes time, so they are the clock a Long Rest a day is counted by; what lingers runs down
         // by the rest's hours.
         is DndEvent.RestFinished -> when (event.rest) {
-            Rest.Long -> copy(sinceLongRest = event.hours, actors = lingeredLess(event.hours))
-            Rest.Short -> copy(sinceLongRest = sinceLongRest?.plus(Rest.Short.hours), actors = lingeredLess(event.hours))
+            // A Long Rest is the monsters' too: those still standing in each fight the party ran from come to it fresh,
+            // and the gone stay gone.
+            Rest.Long -> copy(
+                sinceLongRest = event.hours,
+                actors = lingeredLess(event.hours),
+                retreats = retreats.mapValues { (_, it) -> Retreat(emptyMap(), it.toArrive + it.standing.keys) },
+            )
+            Rest.Short -> copy(
+                sinceLongRest = sinceLongRest?.plus(Rest.Short.hours),
+                actors = lingeredLess(event.hours),
+                retreats = retreatsLingeredLess(event.hours),
+            )
         }
-        is DndEvent.TimePassed -> copy(actors = lingeredLess(event.hours))
+        is DndEvent.TimePassed -> copy(actors = lingeredLess(event.hours), retreats = retreatsLingeredLess(event.hours))
         is DndEvent.RollReported -> this
         is DndEvent.XpAwarded -> {
             if (event.amount > Int.MAX_VALUE - xp.value) throw Refusal("Experience Points can't go past ${Int.MAX_VALUE}")
             copy(xp = xp + event.amount)
         }
         is DndEvent.SurpriseSet -> copy(surprise = event.caught)
+        is DndEvent.ConditionPending -> copy(pending = pending + event.pending).also { actorNamedBy(event) }
         is DndEvent.EnvironmentEntered -> copy(ambient = event.effects)
-        // The surprise was for this fight, so it is spent as the fight begins.
+        // The surprise and the conditions the story left were for this fight, so they are spent as the fight begins.
         is DndEvent.CombatStarted -> {
             val fielded = event.monsters.map { it.id }
             if (fielded.distinct() != fielded || fielded.any(actors::containsKey)) {
@@ -121,6 +142,7 @@ class DndState(
             }
             copy(
                 surprise = null,
+                pending = emptyList(),
                 actors = actors.values.toList() + event.monsters,
                 combat = Combat(
                     encounter = event.encounter,
@@ -151,6 +173,7 @@ class DndState(
             copy(revealed = revealed + (event.picture to revealed[event.picture].orEmpty() + event.cells))
         is DndEvent.DamageShareLowered -> copy(combat = combat?.sharing(event.share))
         is DndEvent.CombatEnded -> ended()
+        is DndEvent.Retreated -> copy(retreats = retreats + (event.encounter to event.retreat))
         is DndEvent.LeftFight -> left(event)
         is DndEvent.MonstersArrived -> arrived(event)
         is DndEvent.TurnAdvanced -> combat?.let {
@@ -221,6 +244,8 @@ class DndState(
         revealed: Map<Picture.Id, Set<Square>> = this.revealed,
         xp: Xp = this.xp,
         ambient: List<ContentId> = this.ambient,
+        retreats: Map<Encounter.Id, Retreat> = this.retreats,
+        pending: List<PendingCondition> = this.pending,
     ) = DndState(
         actors = actors,
         gold = gold,
@@ -232,6 +257,8 @@ class DndState(
         revealed = revealed,
         xp = xp,
         ambient = ambient,
+        retreats = retreats,
+        pending = pending,
     )
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
@@ -297,8 +324,9 @@ class DndState(
     }
 
     // Only the party stays once a fight is over, with what it threw back: the downed get up, the dead stay dead, and
-    // nothing lasts past it, Concentration included, but what lingers.
+    // nothing lasts past it, Concentration included, but what lingers. What its monsters were kept as goes with them.
     private fun ended(): DndState = copy(
+        retreats = combat?.let { retreats - it.encounter } ?: retreats,
         actors = gatheredUp().filter { it.side == Actor.Side.Party }.map {
             it.copy(
                 hp = if (it.isDown && !it.isDead) 1 else it.hp,
@@ -314,7 +342,7 @@ class DndState(
 
     // An effect that lingers for hours outlasts the fight when a creature of the other side left it, and one that
     // lingers until cured always does.
-    private fun outlasts(effect: ActiveEffect, bearer: Actor): Boolean = when (effect.lingers) {
+    internal fun outlasts(effect: ActiveEffect, bearer: Actor): Boolean = when (effect.lingers) {
         null -> false
         is ActiveEffect.Lingers.Hours -> actors[effect.caster]?.let { it.side != bearer.side } ?: false
         ActiveEffect.Lingers.UntilCured -> true
@@ -323,16 +351,12 @@ class DndState(
     // Every effect that lingers for hours has [hours] fewer, and ends once it has none left.
     private fun lingeredLess(hours: Int): List<Actor> = actors.values.map { actor ->
         if (actor.effects.none { it.lingers is ActiveEffect.Lingers.Hours }) return@map actor
-        actor.copy(
-            effects = actor.effects.mapNotNull { effect ->
-                when (val lingers = effect.lingers) {
-                    null, ActiveEffect.Lingers.UntilCured -> effect
-                    is ActiveEffect.Lingers.Hours ->
-                        if (lingers.hours > hours) effect.copy(lingers = ActiveEffect.Lingers.Hours(lingers.hours - hours)) else null
-                }
-            },
-        )
+        actor.copy(effects = actor.effects.lingeredLess(hours))
     }
+
+    // The same for the monsters each fight the party ran from keeps.
+    private fun retreatsLingeredLess(hours: Int): Map<Encounter.Id, Retreat> =
+        retreats.mapValues { (_, retreat) -> retreat.withEffects { it.lingeredLess(hours) } }
 
     // Each weapon lying where it landed goes back to whoever threw it, while it is still in the run.
     private fun gatheredUp(): List<Actor> = actors.values.map { actor ->
@@ -351,6 +375,8 @@ class DndState(
             is DndEvent.OptionGranted -> actor.copy(granted = actor.granted + event.option)
             // Told only: a check not even tried changes nothing.
             is DndEvent.ToolMissing -> actor
+            // Held by the state until the next fight, not by the actor.
+            is DndEvent.ConditionPending -> actor
             is DndEvent.DiseaseCaught -> actor.copy(diseases = actor.diseases.with(event.infection))
             is DndEvent.DiseaseChanged -> actor.copy(diseases = actor.diseases.with(event.infection))
             is DndEvent.DiseaseCured -> actor.copy(
@@ -446,14 +472,24 @@ class DndState(
     override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold &&
         other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
         other.sinceLongRest == sinceLongRest && other.surprise == surprise && other.revealed == revealed &&
-        other.xp == xp && other.ambient == ambient
+        other.xp == xp && other.ambient == ambient && other.retreats == retreats && other.pending == pending
 
     override fun hashCode(): Int =
-        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient).hashCode()
+        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending).hashCode()
 
     override fun toString(): String =
         "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
-            "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed, xp=$xp, ambient=$ambient)"
+            "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed, xp=$xp, ambient=$ambient, retreats=$retreats, " +
+            "pending=$pending)"
+}
+
+// Each effect that lingers for hours has [hours] fewer, and ends once it has none left.
+private fun List<ActiveEffect>.lingeredLess(hours: Int): List<ActiveEffect> = mapNotNull { effect ->
+    when (val lingers = effect.lingers) {
+        null, ActiveEffect.Lingers.UntilCured -> effect
+        is ActiveEffect.Lingers.Hours ->
+            if (lingers.hours > hours) effect.copy(lingers = ActiveEffect.Lingers.Hours(lingers.hours - hours)) else null
+    }
 }
 
 // The effects [caster] kept up with its Concentration end, and it concentrates on nothing.

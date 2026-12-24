@@ -24,13 +24,15 @@ internal fun DndState.sceneDamaged(damage: DndEffect.SceneDamage, rulebook: Rule
     val rolled = (1..hits).sumOf { maxOf(0, damage.dice.roll(dice, 1) + damage.bonus) }
     return caughtBy(damage.whom).flatMap { target ->
         val save = damage.save?.let { target.rollSave(it.ability, it.dc, this, rulebook, dice) }
+        val evaded = damage.save?.let { target.evaded(it.ability, it.half, save?.saved == true, rolled) }
         val taken = when {
+            evaded != null -> evaded
             save?.saved != true -> rolled
             damage.save.half -> halved(rolled)
             else -> 0
         }
         val damaged = sceneHurt(target, taken, damage.type, rulebook)
-        listOfNotNull(save?.rolled, damaged).map { Occurrence.Own(it) } +
+        (save?.events.orEmpty() + listOfNotNull(damaged)).map { Occurrence.Own(it) } +
             damaged?.let { afterOwn(listOf(Occurrence.Own(it))).laughedOutOfAFight(target.id, damage.type, rulebook, dice) }.orEmpty()
     }
 }
@@ -55,7 +57,7 @@ private fun DndState.laughedOutOfAFight(target: ActorId, type: DamageType, ruleb
         val laughing = now.actors.getValue(target)
         val save = laughing.rollSave(laughter.save.ability, laughter.save.dc, now, rulebook, dice)
         val hurt = if (save.saved) null else afterOwn(events).sceneHurt(laughing, laughter.damage.roll(dice, 1), laughter.type, rulebook)
-        events += listOfNotNull(save.rolled, hurt).map { Occurrence.Own(it) }
+        events += (save.events + listOfNotNull(hurt)).map { Occurrence.Own(it) }
     }
     return events
 }

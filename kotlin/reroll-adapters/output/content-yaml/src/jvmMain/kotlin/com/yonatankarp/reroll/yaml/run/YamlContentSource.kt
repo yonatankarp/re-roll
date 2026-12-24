@@ -62,6 +62,9 @@ class YamlContentSource<T : ContentEntry, E : SystemEffect, P : SystemPredicate,
         }
     }
 
+    /** The id of every plugin under the roots, of whatever kind, scanned afresh each time. */
+    override fun plugins(): Set<PluginId> = scanPlugins(storage, roots).installed.map { it.id }.toSet()
+
     override fun rootsOutside(): List<String> = rootsOutside(storage, roots)
 
     /** Lets go of every adventure set out, so each is read afresh the next time it opens. */

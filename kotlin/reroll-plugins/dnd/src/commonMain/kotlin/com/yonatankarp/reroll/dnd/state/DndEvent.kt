@@ -286,6 +286,11 @@ sealed interface DndEvent : SystemEvent {
     /** The story caught the [caught] side unaware in the party's next fight, as after a Stealth check. */
     data class SurpriseSet(val caught: Actor.Side) : DndEvent
 
+    /** The story left the [pending] condition on its bearer for the party's next fight. */
+    data class ConditionPending(val pending: PendingCondition) : ToActor {
+        override val actor: ActorId get() = pending.actor
+    }
+
     /** The party paid [gold], or all it had when that was less. */
     data class GoldSpent(val gold: Coins) : DndEvent
 
@@ -482,9 +487,16 @@ sealed interface DndEvent : SystemEvent {
     /**
      * The fight ended: weapons lying where they landed go back to whoever threw them, the monsters leave, and the party
      * gets back its whole turn, up from 0 Hit Points at 1 unless dead, with no Death Saving Throws counted unless dead,
-     * and with no effect left on it.
+     * and with no effect left on it. What its encounter's monsters were kept as since the party last ran from it is
+     * gone with them.
      */
     data object CombatEnded : DndEvent
+
+    /**
+     * The party ran from the fight of [encounter], and its monsters stay as [retreat] says they were until a Long Rest,
+     * or until that fight ends another way.
+     */
+    data class Retreated(val encounter: Encounter.Id, val retreat: Retreat) : DndEvent
 
     /**
      * The [monsters] the fight's encounter keeps for later came into it as a round began, each on its square of [at]

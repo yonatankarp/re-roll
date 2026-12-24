@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 /**
  * Content that names its entries by [names] and gives its entries' rules [texts], how much of each feature is in play
  * ([inPlay]), each species' [sizes], how each spell is cast ([castings]), each item's [weights] and the picture of each
- * monster's token ([tokens]), each by the entry's id.
+ * monster's token ([tokens]), each by the entry's id, and its pictures under the adventure's folder [root], none without one.
  */
 class WordsOf(
     private val names: Map<String, String>,
@@ -18,6 +18,7 @@ class WordsOf(
     private val castings: Map<String, ContentWords.Casting> = emptyMap(),
     private val weights: Map<String, Double> = emptyMap(),
     private val tokens: Map<String, String> = emptyMap(),
+    private val root: String? = null,
 ) : ContentWords {
     override fun name(entry: ContentId): String? = names[entry.toString()]
 
@@ -32,6 +33,8 @@ class WordsOf(
     override fun casting(entry: ContentId): ContentWords.Casting? = castings[entry.toString()]
 
     override fun token(monster: ContentId): PicturePath? = tokens[monster.toString()]?.let(PicturePath::of)
+
+    override fun picture(image: String): PicturePath? = root?.let { PicturePath.parse("$it/$image") }
 }
 
 /** The tokens the goblin ambush's art index draws its monsters with, as the index names them. */
@@ -92,6 +95,8 @@ val SHIPPED_NAMES = mapOf(
     "srd52:spell/magic-missile" to "Magic Missile",
     "srd52:spell/ray-of-frost" to "Ray of Frost",
     "srd52:spell/sacred-flame" to "Sacred Flame",
+    "srd52:spell/hellish-rebuke" to "Hellish Rebuke",
+    "test:feature/second-chance" to "Second Chance",
     "srd52:spell/shield" to "Shield",
     "srd52:spell/shield-of-faith" to "Shield of Faith",
     "srd52:spell/sleep" to "Sleep",

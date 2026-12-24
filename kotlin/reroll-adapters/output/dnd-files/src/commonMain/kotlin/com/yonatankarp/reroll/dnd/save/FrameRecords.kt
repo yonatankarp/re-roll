@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.system.DndFrame
+import com.yonatankarp.reroll.dnd.system.Luck
 import com.yonatankarp.reroll.dnd.system.Reaction
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.Trigger
@@ -36,7 +37,9 @@ internal class FrameRecords(
         is DndFrame.StartSheet -> kinded("startSheet", "ready" to frame.ready?.id?.toString()?.stored)
         is DndFrame.ChangeSheet ->
             kinded("changeSheet", "sheet" to sheets.write(frame.sheet), "change" to sheets.write(frame.change))
-        is DndFrame.TakeAction -> kinded("takeAction", "actor" to frame.actor.stored, "choice" to choices.write(frame.choice))
+        is DndFrame.TakeAction -> kinded(
+            "takeAction", "actor" to frame.actor.stored, "choice" to choices.write(frame.choice), "luck" to frame.luck?.name?.stored,
+        )
         is DndFrame.Move -> kinded("move", "actor" to frame.actor.stored, "to" to frame.to.stored)
         is DndFrame.FinishMove -> kinded(
             "finishMove", "actor" to frame.actor.stored, "to" to frame.to.stored, "feet" to frame.feet.stored,
@@ -49,6 +52,7 @@ internal class FrameRecords(
             "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored, "leapt" to leapt(frame.leapt),
             "type" to frame.type?.name?.stored,
             "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
+            "luck" to frame.luck?.name?.stored,
         )
         is DndFrame.ApplyHit -> kinded("applyHit", *applyHitFields(frame))
         is DndFrame.Leap -> kinded(
@@ -65,6 +69,7 @@ internal class FrameRecords(
             "type" to frame.type?.name?.stored,
             "opportunity" to frame.opportunity.takeIf { it }?.stored, "provokedFrom" to frame.provokedFrom?.stored,
             "kept" to frame.kept?.value?.stored, "added" to frame.added.takeIf { it != 0 }?.stored,
+            "luck" to frame.luck?.name?.stored,
         )
         is DndFrame.KeepTheMiss -> kinded(
             "keepTheMiss", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
@@ -111,7 +116,9 @@ internal class FrameRecords(
                 is DndFrame.Dart.Aimed.At -> tagged("at", "target" to aimed.target.stored)
             },
         )
-        is DndFrame.ConcentrationSave -> kinded("concentrationSave", "actor" to frame.actor.stored, "dc" to frame.dc.value.stored)
+        is DndFrame.ConcentrationSave -> kinded(
+            "concentrationSave", "actor" to frame.actor.stored, "dc" to frame.dc.value.stored, "luck" to frame.luck?.name?.stored,
+        )
         DndFrame.ChooseSomethingElse -> kinded("chooseSomethingElse")
         is DndFrame.AfterAction -> kinded("afterAction", "actor" to frame.actor.stored)
         DndFrame.EndTurn -> kinded("endTurn")
@@ -121,6 +128,13 @@ internal class FrameRecords(
             "react", "reactor" to frame.reactor.stored, "reaction" to reaction(frame.reaction), "trigger" to trigger(frame.trigger),
         )
         is DndFrame.LetPass -> kinded("letPass", "reactor" to frame.reactor.stored, "trigger" to trigger(frame.trigger))
+        is DndFrame.OfferReaction -> kinded("offerReaction", "trigger" to trigger(frame.trigger))
+        is DndFrame.SavesAgainst -> kinded(
+            "savesAgainst", "caster" to frame.caster.stored, "spell" to frame.spell.toString().stored,
+            "rolled" to Stored.Record(frame.rolled.map { (type, amount) -> type.name to amount.stored }.toMap()),
+            "targets" to objects(frame.targets) { it.stored }, "released" to objects(frame.released, ::nested),
+            "luck" to frame.luck?.name?.stored,
+        )
         is DndFrame.TurnEndDamage ->
             kinded("turnEndDamage", "actor" to frame.actor.stored, "source" to frame.source.toString().stored)
         DndFrame.FinishTurn -> kinded("finishTurn")
@@ -156,7 +170,7 @@ internal class FrameRecords(
         "changeSheet" to { fields ->
             DndFrame.ChangeSheet(fields.record("sheet", sheets::sheet), fields.record("change", sheets::change))
         },
-        "takeAction" to { fields -> DndFrame.TakeAction(fields.actor("actor"), fields.record("choice", choices::read)) },
+        "takeAction" to { fields -> DndFrame.TakeAction(fields.actor("actor"), fields.record("choice", choices::read), fields.luck()) },
         "move" to { fields -> DndFrame.Move(fields.actor("actor"), fields.record("to") { it.square() }) },
         "finishMove" to { fields ->
             DndFrame.FinishMove(
@@ -166,13 +180,7 @@ internal class FrameRecords(
         },
         "escape" to { fields -> DndFrame.Escape(fields.actor("actor")) },
         "stay" to { fields -> DndFrame.Stay(fields.actor("actor")) },
-        "attackRoll" to { fields ->
-            DndFrame.AttackRoll(
-                fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
-                fields.truth("withoutModifier"), fields.slot(), fields.leapt(), fields.damageType(),
-                fields.truthOrNull("opportunity") ?: false, fields.recordOrNull("provokedFrom") { it.square() },
-            )
-        },
+        "attackRoll" to { fields -> fields.attackRoll() },
         "applyHit" to { fields -> fields.applyHit() },
         "leap" to { fields ->
             DndFrame.Leap(
@@ -188,7 +196,7 @@ internal class FrameRecords(
                 fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
                 fields.truth("withoutModifier"), fields.slot(), fields.leapt(), fields.damageType(),
                 fields.truthOrNull("opportunity") ?: false, fields.recordOrNull("provokedFrom") { it.square() },
-                fields.wholeOrNull("kept")?.let(D20Face::of), fields.wholeOrNull("added") ?: 0,
+                fields.wholeOrNull("kept")?.let(D20Face::of), fields.wholeOrNull("added") ?: 0, fields.luck(),
             )
         },
         "keepTheMiss" to { fields ->
@@ -251,7 +259,7 @@ internal class FrameRecords(
         "dart" to { fields ->
             DndFrame.Dart(fields.actor("caster"), fields.value("spell", ::spellId), fields.record("aimed") { it.oneOf(AIMED) })
         },
-        "concentrationSave" to { fields -> DndFrame.ConcentrationSave(fields.actor("actor"), fields.dc("dc")) },
+        "concentrationSave" to { fields -> DndFrame.ConcentrationSave(fields.actor("actor"), fields.dc("dc"), fields.luck()) },
         "chooseSomethingElse" to { _ -> DndFrame.ChooseSomethingElse },
         "afterAction" to { fields -> DndFrame.AfterAction(fields.actor("actor")) },
         "endTurn" to { _ -> DndFrame.EndTurn },
@@ -261,6 +269,8 @@ internal class FrameRecords(
             DndFrame.React(fields.actor("reactor"), fields.record("reaction") { it.reaction() }, fields.record("trigger") { it.trigger() })
         },
         "letPass" to { fields -> DndFrame.LetPass(fields.actor("reactor"), fields.record("trigger") { it.trigger() }) },
+        "offerReaction" to { fields -> DndFrame.OfferReaction(fields.record("trigger") { it.oneOf(DAMAGED) }) },
+        "savesAgainst" to { fields -> fields.savesAgainst() },
         "turnEndDamage" to { fields ->
             DndFrame.TurnEndDamage(fields.actor("actor"), fields.value("source", ::storedSource))
         },
@@ -300,11 +310,33 @@ internal class FrameRecords(
 
     private fun kinded(name: String, vararg fields: Pair<String, Stored?>) = Kinded(name, fieldsOf(*fields).fields)
 
+    /** A step held inside another, under its own name. */
+    private fun nested(frame: DndFrame): Stored.Record = write(frame).let { Stored.Record(mapOf(IS to it.name.stored) + it.fields.fields) }
+
+    // Damage rolled is never less than none.
+    private fun Fields.savesAgainst() = DndFrame.SavesAgainst(
+        actor("caster"), value("spell", ::spellId),
+        map("rolled", { named(DamageType.entries, it) }, Item.whole).also { rolled ->
+            require(rolled.values.all { it >= 0 }) { "Damage rolled is never negative: $rolled" }
+        },
+        list("targets", Item.value(::storedActorId)), list("released", Item.record { it.nested() }), luck(),
+    )
+
+    private fun Fields.attackRoll(): DndFrame.AttackRoll = DndFrame.AttackRoll(
+        actor("attacker"), record("action") { it.knownAction() }, actor("target"), truth("withoutModifier"), slot(), leapt(),
+        damageType(), truthOrNull("opportunity") ?: false, recordOrNull("provokedFrom") { it.square() }, luck(),
+    )
+
+    private fun Fields.nested(): DndFrame = value(IS) { readers[it] }(this)
+
     /** What sets off a Reaction, under its own name. */
     fun trigger(trigger: Trigger): Stored.Record = when (trigger) {
         is Trigger.Hit -> tagged(
             "hit", "hit" to fieldsOf(*applyHitFields(trigger.hit)), "total" to trigger.total.stored,
             "armorClass" to trigger.armorClass.stored,
+        )
+        is Trigger.Damaged -> tagged(
+            "damaged", "bearer" to trigger.bearer.stored, "source" to trigger.source.stored, "amount" to trigger.amount.stored,
         )
     }
 
@@ -313,16 +345,38 @@ internal class FrameRecords(
     /** A Reaction taken or offered, under its own name. */
     fun reaction(reaction: Reaction): Stored.Record = when (reaction) {
         is Reaction.Cast -> tagged("cast", "spell" to reaction.spell.toString().stored, "slot" to reaction.slot.stored)
+        is Reaction.Feature -> tagged("feature", "feature" to reaction.feature.toString().stored)
     }
 
     fun Fields.reaction(): Reaction = oneOf(REACTIONS)
 
-    private val TRIGGERS: Map<String, (Fields) -> Trigger> = mapOf(
+    /** A roll's step as a Luck Point is asked before it: one of those that roll a D20 Test a point may go on. */
+    fun lucked(frame: DndFrame.Lucked): Stored.Record = nested(frame)
+
+    fun Fields.lucked(): DndFrame.Lucked = value(IS) { LUCKED[it] }(this)
+
+    private val LUCKED: Map<String, (Fields) -> DndFrame.Lucked> = mapOf(
+        "takeAction" to { fields -> DndFrame.TakeAction(fields.actor("actor"), fields.record("choice", choices::read), fields.luck()) },
+        "concentrationSave" to { fields -> DndFrame.ConcentrationSave(fields.actor("actor"), fields.dc("dc"), fields.luck()) },
+        "savesAgainst" to { fields -> fields.savesAgainst() },
+        "attackRoll" to { fields -> fields.attackRoll() },
+    )
+
+    private val DAMAGED: Map<String, (Fields) -> Trigger.Damaged> = mapOf(
+        // Damage taken that sets off a Reaction is at least 1.
+        "damaged" to { fields ->
+            val amount = fields.whole("amount").also { require(it >= 1) { "Damage taken is at least 1: $it" } }
+            Trigger.Damaged(fields.actor("bearer"), fields.actor("source"), amount)
+        },
+    )
+
+    private val TRIGGERS: Map<String, (Fields) -> Trigger> = DAMAGED + mapOf(
         "hit" to { fields -> Trigger.Hit(fields.record("hit") { it.applyHit() }, fields.whole("total"), fields.whole("armorClass")) },
     )
 
     private val REACTIONS: Map<String, (Fields) -> Reaction> = mapOf(
         "cast" to { fields -> Reaction.Cast(fields.value("spell", ::spellId), Spell.Level.of(fields.whole("slot"))) },
+        "feature" to { fields -> Reaction.Feature(fields.value("feature", ::featureId)) },
     )
 
     private fun applyHitFields(hit: DndFrame.ApplyHit) = arrayOf(
@@ -378,6 +432,9 @@ internal fun leapt(struck: List<ActorId>): Stored? = struck.takeIf { it.isNotEmp
 internal fun Fields.leapt(): List<ActorId> = listOrNull("leapt", Item.value(::storedActorId)).orEmpty()
 
 internal val Spell.Level.stored get() = value.stored
+
+/** What was chosen of a Luck Point before a roll, left out until it is asked. */
+internal fun Fields.luck(): Luck? = valueOrNull("luck") { named(Luck.entries, it) }
 
 /** The damage type a spell attack's caster picked under "type", none where none was picked. */
 internal fun Fields.damageType(): DamageType? = valueOrNull("type") { named(DamageType.entries, it) }

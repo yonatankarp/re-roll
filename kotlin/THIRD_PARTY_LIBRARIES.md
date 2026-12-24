@@ -27,9 +27,16 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 | androidx.savedstate:savedstate-compose-desktop | 1.5.0 | The Apache Software License, Version 2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.savedstate:savedstate-desktop | 1.5.0 | The Apache Software License, Version 2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.window:window-core-jvm | 1.5.0 | The Apache Software License, Version 2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| at.favre.lib:hkdf | 1.1.0 | Apache License, Version 2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
+| com.github.hypfvieh:dbus-java-core | 4.2.1 | MIT License | https://github.com/hypfvieh/dbus-java/blob/master/LICENSE |
+| com.github.hypfvieh:dbus-java-transport-native-unixsocket | 4.2.1 | MIT License | https://github.com/hypfvieh/dbus-java/blob/master/LICENSE |
+| com.github.javakeyring:java-keyring | 1.0.4 | BSD-3 | https://opensource.org/licenses/BSD-3-Clause |
 | com.squareup.okio:okio-jvm | 3.18.2 | The Apache Software License, Version 2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | commons-logging:commons-logging | 1.4.0 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
+| de.swiesend:secret-service | 1.8.1-jdk17 | MIT License | https://opensource.org/licenses/MIT |
 | it.krzeminski:snakeyaml-engine-kmp-jvm | 5.0.0 | Apache-2.0 | https://opensource.org/licenses/Apache-2.0 |
+| net.java.dev.jna:jna-platform | 5.13.0 | LGPL-2.1-or-later; Apache-2.0 | https://www.gnu.org/licenses/old-licenses/lgpl-2.1 https://www.apache.org/licenses/LICENSE-2.0.txt |
+| net.java.dev.jna:jna | 5.13.0 | LGPL-2.1-or-later; Apache-2.0 | https://www.gnu.org/licenses/old-licenses/lgpl-2.1 https://www.apache.org/licenses/LICENSE-2.0.txt |
 | net.thauvin.erik.urlencoder:urlencoder-lib-jvm | 1.6.0 | The Apache License, Version 2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.apache.pdfbox:fontbox | 3.0.8 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.apache.pdfbox:pdfbox-io | 3.0.8 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
@@ -79,6 +86,8 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 | org.jetbrains.skiko:skiko-awt | 0.156.1 | The Apache License, Version 2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains:annotations | 23.0.0 | The Apache Software License, Version 2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jspecify:jspecify | 1.0.0 | The Apache License, Version 2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| org.slf4j:slf4j-api | 2.0.7 | MIT License | http://www.opensource.org/licenses/mit-license.php |
+| pt.davidafsilva.apple:jkeychain | 1.1.0 | BSD 2-Clause License | https://opensource.org/licenses/BSD-2-Clause |
 
 ## Native code inside skiko 0.156.1
 

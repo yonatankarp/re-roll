@@ -19,8 +19,9 @@ import kotlin.jvm.JvmInline
  * throw, or landing on its targets without a roll), the part of a turn [castingTime] spends, for one its caster
  * keeps up with Concentration, the most minutes it lasts ([concentration]), for one that strikes only creatures of
  * some types, those types ([creatureTypes]; empty for any creature), and whether it strikes only creatures its caster
- * can see ([seen]), as one aimed at "a creature you can see" does, and the costly [material] components its caster
- * must have, if any.
+ * can see ([seen]), as one aimed at "a creature you can see" does, the costly [material] components its caster
+ * must have, if any, and for one cast with the Reaction what it answers ([trigger]), an attack roll hitting its caster
+ * unless written otherwise.
  */
 class Spell(
     override val id: Id,
@@ -32,11 +33,13 @@ class Spell(
     creatureTypes: Set<CreatureType> = emptySet(),
     val seen: Boolean = false,
     val material: Material? = null,
+    val trigger: Trigger? = if (castingTime == CastingTime.Reaction) Trigger.HIT else null,
 ) : ListedSpell {
     val creatureTypes: Set<CreatureType> = creatureTypes.toSet()
 
     init {
         require(range >= TOUCH) { "A spell reaches at least $TOUCH feet, not $range" }
+        require((trigger != null) == (castingTime == CastingTime.Reaction)) { "Exactly a spell cast with the Reaction answers a trigger" }
         val grows = when (resolves) {
             is Resolution.Attack -> resolves.upgrade != null || resolves.moreBeams > 0
             is Resolution.Save -> when (val failed = resolves.onFail) {
@@ -128,10 +131,23 @@ class Spell(
     }
 
     /**
-     * The part of a turn a caster spends casting a spell: its action, its Bonus Action, or its Reaction, taken when an
-     * attack roll hits it.
+     * The part of a turn a caster spends casting a spell: its action, its Bonus Action, or its Reaction, taken when its
+     * [trigger] comes.
      */
     enum class CastingTime { Action, BonusAction, Reaction }
+
+    /**
+     * What a spell cast with the Reaction answers: an attack roll hitting its caster ([On.Hit]), or its caster taking
+     * damage from a creature ([On.Damaged]), only one it can see where [seen] says so.
+     */
+    data class Trigger(val on: On, val seen: Boolean = false) {
+        enum class On { Hit, Damaged }
+
+        companion object {
+            /** Being hit by an attack roll, as Shield answers. */
+            val HIT: Trigger = Trigger(On.Hit)
+        }
+    }
 
     /**
      * Which side of the caster a spell strikes, or the caster alone. [OtherAllies] is the caster's own side without

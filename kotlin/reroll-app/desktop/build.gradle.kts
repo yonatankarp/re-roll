@@ -18,6 +18,8 @@ kotlin {
             implementation(project(":reroll-adapters:output:save-json"))
             // The game's releases on GitHub, which an installed game looks for an update in.
             implementation(project(":reroll-adapters:output:github-releases"))
+            // The player's stores on GitHub, their tokens in the system's keychain.
+            implementation(project(":reroll-adapters:output:github-store"))
             // The rule systems the game is installed with, D&D's among them; never the harness or its fixtures.
             implementation(project(":reroll-app:installed"))
             implementation(compose.desktop.currentOs)
@@ -88,31 +90,37 @@ val libraries = runtimeJars.map { jars ->
                 ?.let { pom.id to it.file }
         }.toMap()
     val xpath = javax.xml.xpath.XPathFactory.newInstance().newXPath()
+    val read = { file: File -> javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file) }
+    // The licences a POM names, or where it names none, those of the parent it names, and so up (dbus-java's modules
+    // name theirs only in their parent's).
+    fun licencesOf(pom: org.w3c.dom.Document): List<Pair<String, String>> {
+        val own = (1..xpath.evaluate("count(/project/licenses/license)", pom).toDouble().toInt()).map { n ->
+            xpath.evaluate("/project/licenses/license[$n]/name", pom).trim() to
+                xpath.evaluate("/project/licenses/license[$n]/url", pom).trim()
+        }
+        val parent = listOf("groupId", "artifactId", "version").map { xpath.evaluate("/project/parent/$it", pom).trim() }
+        if (own.isNotEmpty() || parent.any(String::isEmpty)) return own
+        val (group, module, version) = parent
+        val file = dependencies.createArtifactResolutionQuery().forModule(group, module, version)
+            .withArtifacts(MavenModule::class.java, MavenPomArtifact::class.java).execute().resolvedComponents
+            .flatMap { it.getArtifacts(MavenPomArtifact::class.java) }.filterIsInstance<ResolvedArtifactResult>()
+            .singleOrNull()?.file ?: throw GradleException("notices: no POM for $group:$module:$version")
+        return licencesOf(read(file))
+    }
     val rows = ids.sortedBy { it.displayName }.map { id ->
-        val read = { file: File -> javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file) }
-        val licencesIn = { pom: org.w3c.dom.Document ->
-            (1..xpath.evaluate("count(/project/licenses/license)", pom).toDouble().toInt()).map { n ->
-                xpath.evaluate("/project/licenses/license[$n]/name", pom).trim() to
-                    xpath.evaluate("/project/licenses/license[$n]/url", pom).trim()
-            }
-        }
-        // A POM that names no licence inherits its parent's (commons-logging's is in commons-parent), so the parents
-        // are followed up to the first that names one.
-        var pom = read(poms[id] ?: throw GradleException("notices: no POM for ${id.displayName}"))
-        var licences = licencesIn(pom)
-        while (licences.isEmpty() && xpath.evaluate("count(/project/parent)", pom).toDouble() > 0) {
-            val parent = listOf("groupId", "artifactId", "version").joinToString(":") {
-                xpath.evaluate("/project/parent/$it", pom).trim()
-            }
-            pom = read(configurations.detachedConfiguration(dependencies.create("$parent@pom")).singleFile)
-            licences = licencesIn(pom)
-        }
+        val pom = read(poms[id] ?: throw GradleException("notices: no POM for ${id.displayName}"))
+        val licences = licencesOf(pom)
         if (licences.isEmpty() || licences.any { (name, _) -> name.isEmpty() }) {
             throw GradleException("notices: ${id.displayName}'s POM names no licence")
         }
+        // A licence named with no link is linked to its text where the name is one reviewed here (java-keyring's
+        // parent names "BSD-3" alone); any other fails, so a library is never listed without a link.
+        val linked = licences.map { (name, url) ->
+            name to url.ifEmpty { LICENCE_LINKS[name] ?: throw GradleException("notices: ${id.displayName}'s licence $name has no link") }
+        }
         val cell = { text: String -> text.replace("|", "\\|") }
-        "| ${id.group}:${id.module} | ${id.version} | ${licences.joinToString("; ") { cell(it.first) }} | " +
-            "${licences.joinToString(" ") { cell(it.second) }} |"
+        "| ${id.group}:${id.module} | ${id.version} | ${linked.joinToString("; ") { cell(it.first) }} | " +
+            "${linked.joinToString(" ") { cell(it.second) }} |"
     }
     // The native code inside skiko's runtime jar, which no POM describes: Skia and the libraries it builds in, as
     // pinned by the DEPS of the Skia commit skiko's build names (its gradle.properties' dependencies.skia), each seen
@@ -266,9 +274,10 @@ compose.desktop {
             copyright = "Copyright © 2026 the Re-roll contributors. Licensed under GPL-3.0-or-later."
             licenseFile = repository.resolve("LICENSE")
             appResourcesRootDir = layout.dir(packs.map { it.destinationDir })
-            // The runtime's own modules the game needs beyond the base: those suggestRuntimeModules finds, and the
-            // update check's HTTPS client with its Ed25519 and elliptic-curve TLS, which it cannot see.
-            modules("java.instrument", "jdk.unsupported", "java.net.http", "jdk.crypto.ec")
+            // The runtime's own modules the game needs beyond the base: those suggestRuntimeModules finds (with
+            // jdk.security.auth, which dbus-java reads the Linux user's id through to reach the Secret Service), and
+            // the update check's HTTPS client with its Ed25519 and elliptic-curve TLS, which it cannot see.
+            modules("java.instrument", "jdk.unsupported", "java.net.http", "jdk.security.auth", "jdk.crypto.ec")
             macOS {
                 bundleID = "app.re-roll.desktop"
                 iconFile = project.file("icons/icon.icns")
@@ -305,3 +314,6 @@ tasks.withType<Test> {
         outputs.cacheIf { false }
     }
 }
+
+// The texts of licences a POM names without a link, by the name it gives.
+val LICENCE_LINKS = mapOf("BSD-3" to "https://opensource.org/licenses/BSD-3-Clause")

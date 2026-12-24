@@ -115,6 +115,13 @@
 //                     an exception), each installer downloaded within bounds and given only once its SHA-256 and
 //                     size are the ones listed. JVM code. Depends on reroll-application/port;
 //                     kotlinx-serialization-json is its own.
+//   reroll-adapters/output/github-store
+//                     Driven adapter: the stores on GitHub (U11). GitHubStore, the application's StoreShelves: a
+//                     store's store.json from its "store" release, a private one's through GitHub's API with its
+//                     token, within bounds and from GitHub's hosts only (anything else a StoreOffer.Unread, never an
+//                     exception). StoreListFile, its StoreList; KeptTokens, its StoreTokens, over the system's
+//                     keychain (java-keyring), or until the game closes. JVM code, but offerOf. Depends on
+//                     reroll-application/port; kotlinx-serialization-json and java-keyring are its own.
 //   reroll-adapters/output/dnd-files
 //                     Driven adapter, the D&D track's: D&D's files and saves. dnd.save: DndRecords, D&D's
 //                     SystemRecords, its state, frames, resumes, effects and events as stored values, content written
@@ -289,6 +296,7 @@ include(":reroll-adapters:output:content-yaml")
 include(":reroll-adapters:output:save")
 include(":reroll-adapters:output:save-json")
 include(":reroll-adapters:output:github-releases")
+include(":reroll-adapters:output:github-store")
 include(":reroll-adapters:output:dnd-files")
 include(":reroll-adapters:output:dnd-view")
 include(":reroll-adapters:input:bot")

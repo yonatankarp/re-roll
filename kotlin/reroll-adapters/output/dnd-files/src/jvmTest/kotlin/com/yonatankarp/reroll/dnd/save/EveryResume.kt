@@ -22,6 +22,7 @@ import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.THAUMATURGE
 import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
@@ -47,6 +48,8 @@ import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.Luck
+import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
@@ -61,6 +64,7 @@ import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.dnd.condition.Condition
 
 // One of every question the D&D rules ask, of every turn choice and pick they offer, and of every effect a story makes
 // them do: it says nothing a run could play, only what a save can hold.
@@ -259,7 +263,12 @@ val EVERY_RESUME: List<DndResume> =
         MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN, kept = D20Face.of(14), added = 3) +
         SMASHING +
         ChooseRetarget(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), FIRST_LEVEL, DamageType.Fire, true, listOf(THE_GOBLIN, THE_ROGUE)) +
-        ReactionOffer(PLAYER, A_HIT_OFFERED, listOf(SHIELD_CAST))
+        ReactionOffer(PLAYER, A_HIT_OFFERED, listOf(SHIELD_CAST)) + ReactionOffer(PLAYER, A_DAMAGE_OFFERED, listOf(REBUKE_CAST)) +
+        ReactionOffer(PLAYER, A_HIT_OFFERED, listOf(SHIELD_CAST, ROLLING_AGAIN)) +
+        LuckOffer(PLAYER, Passive.Lucky.Test.Check, ESCAPING_LUCKY, 3) + LuckOffer(PLAYER, Passive.Lucky.Test.Save, CONCENTRATING_LUCKY, 2) +
+        LuckOffer(THE_ROGUE, Passive.Lucky.Test.Save, SAVING_LUCKY, 1) +
+        LuckOffer(PLAYER, Passive.Lucky.Test.Attack, ATTACKING_LUCKY, 3) + LuckOffer(PLAYER, Passive.Lucky.Test.Attacked, ATTACKED_LUCKY, 1) +
+        MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN, kept = D20Face.of(9), luck = Luck.Spent)
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(
@@ -278,7 +287,7 @@ val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(
 /**
  * Every effect a story can make the rules do, then those added since the first golden save: a change of gear, a
  * trap's damage with rolled hits and a save, and a hazard's with fixed hits and none, an environment for hours and
- * minutes, a gift granted, and the player exposed to a disease.
+ * minutes, a gift granted, the player exposed to a disease, and a fear left on the party for its next fight.
  */
 val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + listOf(
     DndEffect.ChangeGear(GearChoice.Change.Attune(srdItem("ring-of-protection"), "Ring of Protection")),
@@ -294,6 +303,10 @@ val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + lis
     DndEffect.GrantOption(A_GIFT),
     DndEffect.Contagion(A_DISEASE.id, DndEffect.Contagion.Who.Player),
     DndEffect.Contagion(A_DISEASE.id, DndEffect.Contagion.Who.Party, Disease.Save(Ability.Constitution, Dc.of(10))),
+    DndEffect.StoryCondition(
+        Condition.Frightened, GOBLIN_WARRIORS, DndEffect.Contagion.Who.Party, Disease.Save(Ability.Wisdom, Dc.of(15)), rounds = 10,
+        repeats = ActiveEffect.RepeatedSave(Ability.Wisdom, Dc.of(15)),
+    ),
 )
 
 /** Every question as the first golden save held them, when an area's squares kept only words for whom they caught. */

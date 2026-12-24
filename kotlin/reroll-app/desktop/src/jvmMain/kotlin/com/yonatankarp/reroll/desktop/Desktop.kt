@@ -53,7 +53,8 @@ import kotlin.coroutines.CoroutineContext
  * ([onPreferences]), and the game is heard on the speakers [speakers] opens. An installed game is offered a newer
  * release through [updates]. Nothing moves while the system asks
  * for less motion ([still]). Where the player has a content folder ([books]), its adventures are on the shelf, read from
- * there when it is [placed] apart from [storage], and the shelf offers to show it and to install a zip in it. A sheet
+ * there when it is [placed] apart from [storage], and the shelf offers to show it and to install a zip in it. The shelf
+ * leads to the Store, the player's stores kept beside the saves and their tokens in the system's keychain. A sheet
  * of the party is put on paper as a PDF shown in the system's [viewer], and D&D's own sheet, where the player keeps its
  * form in their content folder, filled and shown there too.
  */
@@ -116,6 +117,9 @@ fun Desktop(
                     val folder = DesktopFolder(it)
                     ContentCases(OpenContentFolderService(folder), InstallZipService(folder, ZipInstaller(folders, CONTENT_ROOTS, it), content))
                 }
+            },
+            store = remember(saves, folders, content, books) {
+                books?.let { storeCases(saves.resolveSibling("stores"), saves.resolveSibling("store-installs"), ZipInstaller(folders, CONTENT_ROOTS, it), content) }
             },
             printing = remember(books, viewer) {
                 val form = OfficialForm(books?.resolve(DND_FORM), viewer, ::dndFormFields)

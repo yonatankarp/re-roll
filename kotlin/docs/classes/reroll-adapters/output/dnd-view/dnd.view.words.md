@@ -11,6 +11,7 @@ classDiagram
         +casting(entry: ContentId)* ContentWords.Casting?
         +inPlay(entry: ContentId)* InPlay?
         +name(entry: ContentId)* String?
+        +picture(image: String)* PicturePath?
         +size(entry: ContentId)* String?
         +text(entry: ContentId)* String?
         +token(monster: ContentId)* PicturePath?

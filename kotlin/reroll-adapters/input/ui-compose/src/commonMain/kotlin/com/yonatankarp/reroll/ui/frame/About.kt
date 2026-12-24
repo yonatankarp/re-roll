@@ -48,6 +48,8 @@ fun About(content: List<String>) {
         CODE_CREDITS.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
         NATIVE_CREDITS.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
         NATIVE_LICENCES.forEach { (name, file) -> Licence(name, file) }
+        Text(KEYCHAIN_CREDIT, style = MaterialTheme.typography.bodyMedium)
+        KEYCHAIN_LICENCES.forEach { (name, file) -> Licence(name, file) }
         Text(
             "The Java libraries the game runs on are listed with their licences in THIRD_PARTY_LIBRARIES.md, which comes " +
                 "with the game; those under the Apache License 2.0 are under this text:",
@@ -112,6 +114,20 @@ private val NATIVE_LICENCES = listOf(
     "Spider Symbol, a font Skia embeds" to "spider-symbol",
 )
 
+/** What keeps the Store's tokens in the system's keychain, whose licences ask to be carried with the game. */
+internal const val KEYCHAIN_CREDIT =
+    "The Store keeps tokens in the system's keychain with java-keyring, jkeychain, dbus-java and secret-service, which " +
+        "log through SLF4J; each name opens its licence."
+
+/** Each of those libraries, by name, and the file in the game's licences its licence text is in. */
+private val KEYCHAIN_LICENCES = listOf(
+    "java-keyring" to "java-keyring",
+    "jkeychain" to "jkeychain",
+    "dbus-java" to "dbus-java",
+    "secret-service" to "secret-service",
+    "SLF4J" to "slf4j",
+)
+
 /** The notice of the code the game is built with that asks to be carried with it: Concentus's, under its BSD licence. */
 private val CODE_CREDITS = listOf(
     "The game's sounds are decoded with Concentus (https://github.com/lostromb/concentus), Logan Stromberg's Java port " +
@@ -160,5 +176,9 @@ private val SOUND_CREDITS = listOf(
     "Sounds from https://kenney.nl/assets/impact-sounds by Kenney (kenney.nl), under CC0 1.0 (public domain, " +
         "https://creativecommons.org/publicdomain/zero/1.0/).",
     "Sounds from https://kenney.nl/assets/interface-sounds by Kenney (kenney.nl), under CC0 1.0 (public domain, " +
+        "https://creativecommons.org/publicdomain/zero/1.0/).",
+    "Sound from https://opengameart.org/node/78965 (Just a random fanfare) by Spring Spring, under CC0 1.0 (public " +
+        "domain, https://creativecommons.org/publicdomain/zero/1.0/).",
+    "Sound from https://opengameart.org/node/69666 (Triumphant) by Emma_MA, under CC0 1.0 (public domain, " +
         "https://creativecommons.org/publicdomain/zero/1.0/).",
 )

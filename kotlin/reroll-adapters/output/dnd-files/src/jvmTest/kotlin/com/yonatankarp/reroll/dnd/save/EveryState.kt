@@ -60,6 +60,7 @@ import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.dnd.state.PendingCondition
 
 // A D&D state holding something of every kind the state keeps: it says nothing a run could play, only what a save
 // can hold.
@@ -309,7 +310,12 @@ val THE_PLAN = FightPlan(
  * A state holding something of every kind it keeps, its creatures [actors], in the environmental effects [ambient], in
  * [fight].
  */
-private fun aStateOfEveryKind(actors: List<Actor>, ambient: List<ContentId> = emptyList(), fight: Combat = THE_FIGHT) = DndState(
+private fun aStateOfEveryKind(
+    actors: List<Actor>,
+    ambient: List<ContentId> = emptyList(),
+    fight: Combat = THE_FIGHT,
+    pending: List<PendingCondition> = emptyList(),
+) = DndState(
     actors,
     Coins.of(12345),
     Difficulty.Hard,
@@ -320,13 +326,18 @@ private fun aStateOfEveryKind(actors: List<Actor>, ambient: List<ContentId> = em
     revealed = mapOf(THE_PICTURE.id to setOf(Square(1, 1), Square(2, 2))),
     xp = Xp.of(450),
     ambient = ambient,
+    pending = pending,
 )
 
 /** A state holding something of every kind it keeps. */
 val EVERY_STATE = aStateOfEveryKind(
     listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR, THE_FALLEN), listOf(EXTREME_COLD),
     theFight(THE_PLAN, THE_FIGHT_AMONG_OBJECTS.objects, died = mapOf(THE_FALLEN.id to 1)),
+    listOf(PendingCondition(THE_ROGUE, Condition.Poisoned)),
 )
+
+/** The goblin warriors' stat block, which a fear the story leaves may be of. */
+val GOBLIN_WARRIORS = Monster.Id(GOBLIN_WARRIOR)
 
 /** That state as the first golden save held it, when a creature kept no pregen and was under none of the effects added since. */
 val EVERY_STATE_AS_FIRST_SAVED = aStateOfEveryKind(listOf(theDyingCleric(pregen = null), THE_THIEF, THE_GOBLIN_WARRIOR))

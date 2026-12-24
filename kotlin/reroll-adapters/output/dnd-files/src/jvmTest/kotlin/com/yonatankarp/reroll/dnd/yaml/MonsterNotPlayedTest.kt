@@ -20,9 +20,9 @@ class MonsterNotPlayedTest {
     }
 
     @Test
-    fun `legendary actions and resistance are told`() {
+    fun `legendary actions are told and legendary resistance is not`() {
         // Given
-        val expected = listOf(NotPlayedYet("legendary", "legendary"), NotPlayedYet("legendaryResistance", "legendaryResistance"))
+        val expected = listOf(NotPlayedYet("legendary", "legendary"))
 
         // When
         val actual = aMonsterWith(

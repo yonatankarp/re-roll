@@ -4,6 +4,8 @@ import com.yonatankarp.reroll.tools.narration.ClipEncoder
 import com.yonatankarp.reroll.tools.narration.FfmpegOpusEncoder
 import com.yonatankarp.reroll.tools.narration.ModelFile
 import com.yonatankarp.reroll.tools.narration.ModelFiles
+import com.yonatankarp.reroll.tools.narration.NarrationClip
+import com.yonatankarp.reroll.tools.narration.SpeechSynthesizer
 import com.yonatankarp.reroll.tools.narration.readNarrationIndex
 import com.yonatankarp.reroll.tools.narration.runNarrate
 import com.yonatankarp.reroll.yaml.adventure.textHash
@@ -171,5 +173,74 @@ class NarrationTest {
         assertEquals(expected, actual)
         assertEquals(expectedMp3s, actualMp3s)
         assertFalse(actualKept)
+    }
+
+    private fun files(at: Path) = at.toFile().walk().filter { it.isFile }.associate { it.path to it.readText() }
+
+    private fun readInto(log: MutableList<String>) = SpeechSynthesizer { text, voice -> FloatArray(24000) { 0.5f }.also { log += "$voice: $text" } }
+
+    private val expectedReads = listOf("af_heart: First.", "af_heart: Second.", "af_heart: Third.")
+
+    private val expectedClips = mapOf(
+        oggOf("First.") to NarrationClip("a", "af_heart", 1.0),
+        oggOf("Second.") to NarrationClip("b", "af_heart", 1.0),
+        oggOf("Third.") to NarrationClip("b", "af_heart", 1.0),
+    )
+
+    @Test
+    fun `a run with --root and --out reads the same scenes and writes nothing outside the out folder`() {
+        // Given: the tool runs somewhere else, told where the adventures are and where to write
+        val elsewhere = createTempDirectory("cwd")
+        val scratch = createTempDirectory("out")
+        val expectedCode = 0
+        val expectedFiles = files(repository) + files(elsewhere)
+        val expectedOnDisk = true
+        val actualRead = mutableListOf<String>()
+
+        // When
+        val actualCode = runNarrate(listOf("x", "--root=$repository", "--out=$scratch"), elsewhere, readInto(actualRead), stub, said::add, said::add)
+        val actualFiles = files(repository) + files(elsewhere)
+        val actualClips = readNarrationIndex(scratch.resolve("x/index.yaml"))
+        val actualOnDisk = actualClips.keys.all { scratch.resolve("x/$it").exists() }
+
+        // Then
+        assertEquals(expectedCode, actualCode)
+        assertEquals(expectedReads, actualRead)
+        assertEquals(expectedFiles, actualFiles)
+        assertEquals(expectedClips, actualClips)
+        assertEquals(expectedOnDisk, actualOnDisk)
+    }
+
+    @Test
+    fun `a relative --out is taken from the repository, not the working directory`() {
+        // Given
+        val expectedCode = 0
+        val expectedIndex = repository.resolve("scratch/x/index.yaml")
+
+        // When
+        val actualCode = runNarrate(listOf("x", "--out=scratch"), repository, readInto(mutableListOf()), stub, said::add, said::add)
+        val actualClips = if (expectedIndex.exists()) readNarrationIndex(expectedIndex) else emptyMap()
+
+        // Then
+        assertEquals(expectedCode, actualCode)
+        assertEquals(expectedClips, actualClips)
+    }
+
+    @Test
+    fun `an unknown flag is refused with the usage`() {
+        // Given
+        val expectedCode = 1
+        val expectedUsage = true
+        val expectedWritten = false
+
+        // When
+        val actualCode = narrate("x", "--outt=y")
+        val actualUsage = said.last().startsWith("Usage:")
+        val actualWritten = folder.exists()
+
+        // Then
+        assertEquals(expectedCode, actualCode)
+        assertEquals(expectedUsage, actualUsage)
+        assertEquals(expectedWritten, actualWritten)
     }
 }

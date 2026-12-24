@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -63,13 +64,13 @@ class ShortRestStepTest {
     }
 
     @Test
-    fun `a dying character may spend a hit die`() {
+    fun `a dying character, which a rest needs 1 hit point to start, is asked nothing and the others spend theirs`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayer { it.copy(hp = 0, deathSaves = Actor.DeathSaves(1, 1)) }
-        val expected = question("You rest with 0 of 12 HP and 1 Hit Dice left.", spend("d10"), FINISH)
+        val expected = listOf(Next.Run(DndFrame.CompanionsSpend(run.restStart())))
 
         // When
-        val actual = run.shortRestAsked().question()
+        val actual = run.running(DndFrame.ShortRestStep(run.restStart())).next
 
         // Then
         assertEquals(expected, actual)

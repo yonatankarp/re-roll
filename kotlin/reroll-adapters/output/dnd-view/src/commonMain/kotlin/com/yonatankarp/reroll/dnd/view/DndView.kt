@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
+import com.yonatankarp.reroll.dnd.system.FightReads
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.view.board.Fights
 import com.yonatankarp.reroll.dnd.view.card.Cards
@@ -55,7 +56,7 @@ class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, Dn
     private val rolls = Rolls(names)
     private val restPlans = RestPlans(rulebook, names)
     private val creations = Creations(rulebook, names, words)
-    private val fights = Fights(rulebook, names, sheets, words, choices)
+    private val fights = Fights(rulebook, names, sheets, words, choices, FightReads.of(rulebook))
     private val cues = Cues(rulebook, names, lines, ::roll)
 
     override fun line(occurrence: Occurrence<DndEvent>, before: DndState): String? = lines.of(occurrence, before)

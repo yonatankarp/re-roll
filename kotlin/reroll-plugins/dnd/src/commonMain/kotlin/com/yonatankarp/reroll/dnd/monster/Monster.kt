@@ -32,8 +32,9 @@ import kotlin.jvm.JvmInline
  * hampers its rolls ([lightSensitivity]), if any, and the [rampage] its Bonus Action makes after it damages a creature
  * already Bloodied, where it prints one. Its [size], null where it prints none, limits what pushes, shoves and grapples
  * it; its other [speeds], in feet, are kept to be read, and play nothing yet. Each printed action keeps its place, one
- * the rules leave out ([Told]) as well as one that plays, so an action is known by its printed place whatever is left
- * out before it.
+ * the rules leave out ([Told]) as well as one that plays, an attack ([Action]) or a saving throw it forces
+ * ([SaveAction]), so an action is known by its printed place whatever is left out before it. Its [legendaryResistance],
+ * where it prints one, turns a save it fails into a success.
  */
 class Monster(
     private val armorClass: Int,
@@ -56,6 +57,7 @@ class Monster(
     val immuneToExhaustion: Boolean = false,
     speeds: Map<Movement, Int> = emptyMap(),
     val size: Size? = null,
+    val legendaryResistance: LegendaryResistance? = null,
 ) {
     val speeds: Map<Movement, Int> = speeds.toMap()
 
@@ -63,6 +65,13 @@ class Monster(
 
     /** The printed actions it plays, in the order printed. */
     val actions: List<Action> = this.printed.filterIsInstance<Action>()
+
+    /** The printed actions that force a saving throw and play, by their places, in the order printed. */
+    val saveActions: Map<Int, SaveAction> =
+        this.printed.withIndex().mapNotNull { (place, it) -> (it as? SaveAction)?.let { place to it } }.toMap()
+
+    /** How often each of its actions that recharges can be used, attack or save, in the order printed. */
+    val recharges: List<Action.Uses.Recharge> = this.printed.mapNotNull { usesOf(it) as? Action.Uses.Recharge }
 
     val bonusTactics: Set<Tactic> = bonusTactics.toSet()
 
@@ -96,6 +105,7 @@ class Monster(
             val routine = when (action) {
                 is Action -> action.uses == null
                 is Told -> action.attackWithTheAction
+                is SaveAction -> false
             }
             (KnownAction.Id.Printed(place) to action.name).takeIf { routine }
         }
@@ -114,8 +124,22 @@ class Monster(
         )
     }
 
+    /** This stat block with its save actions at [places] left out, each told by its name; itself where none is. */
+    fun leavingOut(places: Set<Int>): Monster = if (places.none { it in saveActions }) this else Monster(
+        armorClass, hp, abilities, proficiency, multiattack,
+        printed.mapIndexed { place, it -> if (it is SaveAction && place in places) Told(it.name, attackWithTheAction = false) else it },
+        text, initiative, speed, damageResponse, advantageDamage, bonusTactics, creatureType, saves, conditionImmunities,
+        lightSensitivity, rampage, immuneToExhaustion, speeds, size,
+    )
+
     /** Its action printed at [place], the first being 0; null where none is printed there or it is left out. */
     fun action(place: Int): Action? = printed.getOrNull(place) as? Action
+
+    /** Its action printed at [place] that forces a saving throw; null where none that plays is printed there. */
+    fun saveAction(place: Int): SaveAction? = saveActions[place]
+
+    /** How often its action printed at [place] can be used, attack or save, where that is limited; null otherwise. */
+    fun usesAt(place: Int): Action.Uses? = printed.getOrNull(place)?.let(::usesOf)
 
     /** What it adds to a saving throw of [ability]: the ability's modifier, and its proficiency bonus where it prints the save. */
     fun saveModifier(ability: Ability): Int = abilities[ability].modifier + if (ability in saves) proficiency else 0
@@ -148,10 +172,20 @@ class Monster(
         override fun toString(): String = id.toString()
     }
 
+    /** Legendary Resistance: [perDay] times, when it fails a saving throw, it can choose to succeed instead. */
+    data class LegendaryResistance(val perDay: Int) {
+        init {
+            require(perDay >= 1) { "Legendary Resistance is used at least once a day, not $perDay" }
+        }
+    }
+
     /** A way a stat block moves besides walking, at a speed of its own. */
     enum class Movement { Fly, Swim, Climb, Burrow }
 
-    /** One of its printed actions, which keeps its place whether the rules play it ([Action]) or leave it out ([Told]). */
+    /**
+     * One of its printed actions, which keeps its place whether the rules play it ([Action], [SaveAction]) or leave it
+     * out ([Told]).
+     */
     sealed interface Printed {
         /** What it is called, which its Multiattack sentence names. */
         val name: String
@@ -164,6 +198,36 @@ class Monster(
     class Told(override val name: String, val attackWithTheAction: Boolean) : Printed {
         init {
             require(name.isNotEmpty()) { "An action has a name" }
+        }
+    }
+
+    /**
+     * One of its printed actions that plays by forcing a saving throw on one foe it sees within [feet]: what it is
+     * called, the [save] it forces, how often it can be used where that is limited ([uses]; null for every turn), and
+     * whether it is a spell its Spellcasting casts ([spell]), so nothing barred from spells makes it.
+     */
+    class SaveAction(
+        override val name: String,
+        val feet: Int,
+        val save: Save,
+        val uses: Action.Uses? = null,
+        val spell: Boolean = false,
+    ) : Printed {
+        init {
+            require(name.isNotEmpty()) { "An action has a name" }
+            require(feet >= 1) { "A save action reaches at least 1 foot, not $feet" }
+        }
+    }
+
+    /**
+     * A saving throw a stat block forces: of [ability] against its printed [dc], the [damage] a failure takes, rolled
+     * once, and on a success half of it, rounded down, where [halved], or else none.
+     */
+    class Save(val ability: Ability, val dc: Dc, damage: List<Damage>, val halved: Boolean) {
+        val damage: List<Damage> = damage.toList()
+
+        init {
+            require(this.damage.isNotEmpty()) { "A save action deals at least one kind of damage" }
         }
     }
 
@@ -238,5 +302,12 @@ class Monster(
 }
 
 private const val UNARMORED = 10
+
+// How often a printed action can be used, where that is limited.
+private fun usesOf(printed: Monster.Printed): Monster.Action.Uses? = when (printed) {
+    is Monster.Action -> printed.uses
+    is Monster.SaveAction -> printed.uses
+    is Monster.Told -> null
+}
 
 private const val LOWEST_RECHARGE = 2

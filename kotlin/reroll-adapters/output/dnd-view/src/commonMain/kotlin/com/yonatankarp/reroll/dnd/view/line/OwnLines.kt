@@ -1,10 +1,12 @@
 package com.yonatankarp.reroll.dnd.view.line
 
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.state.PendingCondition
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.armorClass
 import com.yonatankarp.reroll.dnd.view.words.Names
@@ -27,7 +29,7 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.TempHpGained -> "${name(event.actor)} gains ${event.amount} temporary HP."
         is DndEvent.EffectAdded -> (event.effect.modifier as? Modifier.RoughGround)?.let { ground ->
             "${names.sourceOf(event.effect.source)} takes hold in a ${ground.side / 2}-foot radius."
-        } ?: "${name(event.actor)} is ${effect(event)}."
+        } ?: takingHold(event) ?: "${name(event.actor)} is ${effect(event)}."
         is DndEvent.EffectEnded -> "${names.sourceOf(event.source)} ends on ${name(event.actor)}."
         is DndEvent.HaltEnded -> "${name(event.actor)} is no longer halted."
         is DndEvent.EffectExtended -> "${name(event.actor)} keeps up ${names.sourceOf(event.source)}."
@@ -58,6 +60,8 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
             "${thing(event.thing)} takes ${event.amount} damage."
         }
         is DndEvent.ObjectDestroyed -> "${thing(event.thing)} is destroyed."
+        is DndEvent.ConditionPending -> waiting(event.pending)
+        is DndEvent.CombatStarted -> shakenOff(event)
         is DndEvent.LeftFight -> when (event.way) {
             DndEvent.LeftFight.Way.Fled -> "${name(event.actor)} flees the fight."
             DndEvent.LeftFight.Way.Surrendered -> "${name(event.actor)} surrenders."
@@ -68,9 +72,9 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.BudgetSpent -> event.spell?.let { "${name(event.actor)} uses ${names.nameOf(it.content)}." }
         is DndEvent.ActionRegained, is DndEvent.ReactionRegained,
         is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet,
-        is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.SquaresSeen,
+        is DndEvent.InspirationSpent, is DndEvent.SquaresSeen,
         is DndEvent.DamageShareLowered, is DndEvent.Moved, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp,
-        DndEvent.CombatEnded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,
+        DndEvent.CombatEnded, is DndEvent.Retreated, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,
         // An environment entered and an option granted are silent, as the story tells them; a disease nearer to its
         // symptoms or fought is told by its save and what the save did.
         is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.DiseaseChanged,
@@ -163,6 +167,24 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
 
     /** What an effect leaves the creature: a tactic's or a condition's word, or affected by where it came from. */
     private fun effect(event: DndEvent.EffectAdded): String = event.effect.reads(names)
+
+    /** "Hollis Brand is frightened of the Goblin Warrior until the next fight." */
+    private fun waiting(pending: PendingCondition): String =
+        "${name(pending.actor)} is ${pending.condition.reads}${pending.of?.let { " of the ${names.nameOf(it.content)}" }.orEmpty()} until the next fight."
+
+    /** A condition the story left taking hold as the fight starts: "Hollis Brand starts the fight frightened of Goblin Warrior 1." */
+    private fun takingHold(event: DndEvent.EffectAdded): String? {
+        val condition = (event.effect.what as? ActiveEffect.What.Has)?.condition ?: return null
+        if (event.effect.source != ActiveEffect.Source.ofStory(condition)) return null
+        val of = event.effect.caster.takeIf { it != event.actor }?.let { " of ${name(it)}" }.orEmpty()
+        return "${name(event.actor)} starts the fight ${condition.reads}$of."
+    }
+
+    /** Each condition the story left that the fight starting drops, as no creature it was of is there. */
+    private fun shakenOff(event: DndEvent.CombatStarted): String? = before.pending.mapNotNull { pending ->
+        val of = pending.of?.takeIf { of -> pending.actor in event.order && event.monsters.none { it.monster == of } }
+        of?.let { "${name(pending.actor)} is no longer ${pending.condition.reads}, with no ${names.nameOf(it.content)} in the fight." }
+    }.joinToString(" ").ifEmpty { null }
 
     private fun exhaustion(event: DndEvent.ExhaustionChanged): String {
         val levels = kotlin.math.abs(event.levels)

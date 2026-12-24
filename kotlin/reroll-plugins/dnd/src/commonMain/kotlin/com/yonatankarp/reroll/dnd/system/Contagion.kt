@@ -28,11 +28,11 @@ internal fun DndState.exposedTo(contagion: DndEffect.Contagion, rulebook: Rulebo
     val disease = rulebook.diseaseNamed(contagion.disease)
     return actors.values
         .filter { it.side == Actor.Side.Party && it.monster == null && !it.isDead }
-        .filter { contagion.who == DndEffect.Contagion.Who.Party || it.id == ActorId.PLAYER }
+        .filter { contagion.who.reaches(it.id) }
         .filter { it.canCatch(disease) }
         .flatMap { member ->
             val save = (contagion.save ?: disease.caught)?.let { member.rollSave(it.ability, it.dc, this, rulebook, dice) }
-            val rolled = listOfNotNull(save?.rolled).map { Occurrence.Own(it) }
+            val rolled = save?.events.orEmpty().map { Occurrence.Own(it) }
             if (save?.saved == true) return@flatMap rolled
             val infection = Actor.Infection(disease.id, disease.onsetDice?.roll(dice, 1) ?: disease.onsetRests)
             val symptoms = if (infection.onset == 0) member.symptomsOf(disease) else emptyList()
@@ -42,17 +42,19 @@ internal fun DndState.exposedTo(contagion: DndEffect.Contagion, rulebook: Rulebo
 
 /**
  * After a Long Rest, what each disease the member [id] has does, one after another, the member as the rest and the
- * diseases before left it: one whose symptoms have not set in comes a Long Rest nearer to them, and they set in once
- * none is left; one whose symptoms have is fought with its save, a success counted and a failure ending the successes
- * in a row, the save's Exhaustion given or taken, and cured once it has been fought off, the Exhaustion it held until
- * then taken away.
+ * diseases before left it: one whose symptoms have not set in comes a Long Rest nearer to them, as the days pass, and
+ * they set in once none is left; one whose symptoms have is fought with its save, only where the member [rested], a
+ * success counted and a failure ending the successes in a row, the save's Exhaustion given or taken, and cured once it
+ * has been fought off, the Exhaustion it held until then taken away.
  */
-internal fun DndState.diseasesAfterLongRest(id: ActorId, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+internal fun DndState.diseasesAfterLongRest(id: ActorId, rested: Boolean, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val events = mutableListOf<Occurrence<DndEvent>>()
     actors.getValue(id).diseases.forEach { infection ->
         val state = afterOwn(events)
         val now = state.actors.getValue(id).takeUnless { it.isDead } ?: return events
-        events += now.foughtAfterLongRest(infection, rulebook.diseaseNamed(infection.disease), state, rulebook, dice)
+        if (infection.onset > 0 || rested) {
+            events += now.foughtAfterLongRest(infection, rulebook.diseaseNamed(infection.disease), state, rulebook, dice)
+        }
     }
     return events
 }
@@ -72,7 +74,7 @@ private fun Actor.foughtAfterLongRest(
     }
     val fight = disease.fight ?: return listOf(Occurrence.Own(DndEvent.DiseaseChanged(id, infection)))
     val save = rollSave(fight.save.ability, fight.save.dc, state, rulebook, dice)
-    val events = listOfNotNull(save.rolled).map { Occurrence.Own(it) }.toMutableList<Occurrence<DndEvent>>()
+    val events = save.events.map { Occurrence.Own(it) }.toMutableList<Occurrence<DndEvent>>()
     var levels = exhaustion.levels
     val fought = if (save.saved) {
         if (fight.successLessens && levels > 0) {
@@ -165,7 +167,7 @@ internal fun DndState.laughed(target: ActorId, types: Set<DamageType>, rulebook:
         val now = afterOwn(events)
         val laughing = now.actors.getValue(target).takeUnless { it.isDead } ?: return events
         val save = laughing.rollSave(laughter.save.ability, laughter.save.dc, now, rulebook, dice)
-        events += listOfNotNull(save.rolled).map { Occurrence.Own(it) }
+        events += save.events.map { Occurrence.Own(it) }
         if (save.saved) return@forEach
         val hurt = now.dealt(target, mapOf(laughter.type to laughter.damage.roll(dice, 1)), critical = false, rulebook, dice, laughs = false)
         val incapacitated = combat?.let { fight ->

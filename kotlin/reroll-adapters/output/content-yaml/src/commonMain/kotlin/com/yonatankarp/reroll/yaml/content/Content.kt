@@ -27,7 +27,9 @@ sealed interface Content<
      * [adventures] holds the adventure of each adventure plugin of the run, by its id, in the order they load, and
      * [presentations] how each shows its scenes, by the same id. [tokens] holds the picture of each monster the art
      * indexes of the run's plugins draw, by the monster's id: the last plugin to load that names it gives it, so an
-     * adventure's own art, loaded after the rules it requires, draws a monster in place of the rules'.
+     * adventure's own art, loaded after the rules it requires, draws a monster in place of the rules'. [roots] holds the
+     * folder of each plugin of the run in the content's storage, by its id, so what a plugin names of its own files is
+     * found there.
      *
      * [entries] holds every entry that plays under its own id, so none another replaces: the entries of the plugin
      * that comes first in the run's precedence, then the next one's, and each plugin's by id, code unit by code unit.
@@ -56,6 +58,7 @@ sealed interface Content<
         adventures: Map<PluginId, Adventure<E, P, C, N>>,
         presentations: Map<PluginId, Presentation>,
         tokens: Map<ContentId, PicturePath>,
+        roots: Map<PluginId, String>,
         entries: List<T>,
         derived: List<T>,
         notPlayed: List<NotPlayed>,
@@ -67,6 +70,7 @@ sealed interface Content<
         val adventures: Map<PluginId, Adventure<E, P, C, N>> = adventures.toMap()
         val presentations: Map<PluginId, Presentation> = presentations.toMap()
         val tokens: Map<ContentId, PicturePath> = tokens.toMap()
+        val roots: Map<PluginId, String> = roots.toMap()
         val entries: List<T> = entries.toList()
         val derived: List<T> = derived.toList()
         val notPlayed: List<NotPlayed> = notPlayed.toList()
