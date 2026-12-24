@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.state.lessOne
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
@@ -104,6 +105,15 @@ internal fun Actor.lightingOffered(state: DndState, rulebook: Rulebook): TurnCho
     holdsALight || state.combat?.underwater == true || state.lightAt(state.squareOf(this)) == Light.Bright ||
         !hasAHandToSpare(rulebook) -> null
     else -> lightCarried(rulebook)
+}
+
+/**
+ * The light it holds burning going out as [item] leaves it, when nothing else it still carries sheds that light; null
+ * when it holds none, or keeps another.
+ */
+internal fun Actor.lightGoneWith(item: ContentId, rulebook: Rulebook): DndEvent? {
+    val glow = (effects.firstOrNull { it.source == CARRIED_LIGHT }?.modifier as? Modifier.Lit)?.glow ?: return null
+    return DndEvent.EffectEnded(id, CARRIED_LIGHT, id).takeIf { inventory.items.lessOne(item).none { rulebook.item(it)?.sheds == glow } }
 }
 
 /** The Utilize action's choice of putting out the light it holds burning; null with none. */

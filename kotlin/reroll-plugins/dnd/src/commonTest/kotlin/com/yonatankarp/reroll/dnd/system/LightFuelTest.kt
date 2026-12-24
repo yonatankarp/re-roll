@@ -233,4 +233,22 @@ class LightFuelTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `selling the lamp that burns puts its light out, where selling one of two lamps, or the oil, leaves it burning`() {
+        // Given: what the rogue carries besides the lamp burning, and what it sells
+        val rows = listOf(listOf(LAMP) to LAMP, listOf(LAMP, LAMP) to LAMP, listOf(LAMP, OIL) to OIL)
+        val expected = listOf(emptyList(), listOf<Int?>(5), listOf<Int?>(5))
+
+        // When
+        val actual = rows.map { (carried, sold) ->
+            val run = aPartyWith(aLampBurning(5), *carried.toTypedArray())
+            val events = TORCH_RULES.runFrame(DndFrame.Sell(sold, DndFrame.ShopStep(0, TAMS_SHOP)), run, noDice()).events
+            events.mapNotNull { (it as? Occurrence.Own)?.event }.fold(run, DndState::apply).fuelLeft()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
+
