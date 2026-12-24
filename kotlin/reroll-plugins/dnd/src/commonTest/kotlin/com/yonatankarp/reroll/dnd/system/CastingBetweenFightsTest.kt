@@ -1,5 +1,9 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.character.WIZARD_LEVELLED
+import com.yonatankarp.reroll.dnd.character.built
+import com.yonatankarp.reroll.dnd.character.wizardPregen
+import com.yonatankarp.reroll.dnd.spellcasting.A_SHORT_WARD
 import com.yonatankarp.reroll.dnd.spellcasting.A_WARDING_RITUAL
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
@@ -159,6 +163,43 @@ class CastingBetweenFightsTest {
 
         // When
         val actual = run.castsOffered()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+    @Test
+    fun `in a fight a hurt cleric is offered nothing to cast between choices`() {
+        // Given
+        val expected = emptyList<Pair<String, Boolean>>()
+
+        // When
+        val actual = aSkirmish(aCleric(1).copy(hp = 3)).castsOffered()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a ward of less than an hour is not offered between fights`() {
+        // Given
+        val run = aRunAs(SRD_WIZARD).let { it.withPlayerAt(it.player.hp, build = wizardPregen(1, WIZARD_LEVELLED + A_SHORT_WARD).built()) }
+        val expected = listOf("cast:player:srd52:spell/mage-armor" to false)
+
+        // When
+        val actual = run.castsOffered()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `mage armor helps the wizard in no armour and not the fighter beside it in chain mail`() {
+        // Given
+        val run = aRunAs(SRD_WIZARD).joinedBy(aCompanion())
+        val expected = listOf(PLAYER)
+
+        // When
+        val actual = run.castsBetweenFights(SRD_RULEBOOK).single().targets
 
         // Then
         assertEquals(expected, actual)
