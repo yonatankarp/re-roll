@@ -49,6 +49,18 @@ class DamagedPreparingSaveTest {
     }
 
     @Test
+    fun `a wizard naming one prepared spell twice, though within what its table allows, is malformed where it stands`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_WIZARD_SAVED))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveOf(theWizard(listOf(SHIELD.id, SHIELD.id))))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a creature with no character preparing a spell is malformed where it stands`() {
         // Given
         val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_WIZARD_SAVED))
