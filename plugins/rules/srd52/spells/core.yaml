@@ -8746,6 +8746,7 @@
       - slot
     trigger:
       damaged: true
+      seen: true
     targeting:
       creatures: 1
       range: 60

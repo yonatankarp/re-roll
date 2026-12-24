@@ -51,6 +51,11 @@ sealed interface Trigger {
         override val source: ActorId get() = hit.attacker
         override val letPass: String get() = "Take the hit"
     }
+
+    /** [bearer] taking [amount] damage from [source], which a Reaction may strike back at. */
+    data class Damaged(val bearer: ActorId, override val source: ActorId, val amount: Int) : Trigger {
+        override val letPass: String get() = "Let it pass"
+    }
 }
 
 /** What a creature does with its Reaction, told apart from the others offered with it by its [key]. */
@@ -67,5 +72,11 @@ sealed interface Reaction {
     data class Cast(val spell: Spell.Id, val slot: Spell.Level) : Reaction {
         override val key: String get() = "cast:$spell"
         override val label: String get() = "Cast $spell (level ${slot.value} slot)"
+    }
+
+    /** Using [feature], as Second Chance's making a foe roll again. */
+    data class Feature(val feature: com.yonatankarp.reroll.dnd.feature.Feature.Id) : Reaction {
+        override val key: String get() = "feature:$feature"
+        override val label: String get() = "Use $feature"
     }
 }

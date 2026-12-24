@@ -3569,6 +3569,142 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:offerReaction",
+                        "trigger": {
+                            "is": "damaged",
+                            "bearer": "player",
+                            "source": "rearguard:goblin-warrior-1",
+                            "amount": 7
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:react",
+                        "reactor": "player",
+                        "reaction": {
+                            "is": "cast",
+                            "spell": "srd52:spell/hellish-rebuke",
+                            "slot": 1
+                        },
+                        "trigger": {
+                            "is": "damaged",
+                            "bearer": "player",
+                            "source": "rearguard:goblin-warrior-1",
+                            "amount": 7
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:letPass",
+                        "reactor": "ally",
+                        "trigger": {
+                            "is": "damaged",
+                            "bearer": "ally",
+                            "source": "player",
+                            "amount": 3
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:savesAgainst",
+                        "caster": "player",
+                        "spell": "srd52:spell/magic-missile",
+                        "rolled": {
+                            "Fire": 7,
+                            "Thunder": 2
+                        },
+                        "targets": [
+                            "rearguard:goblin-warrior-1",
+                            "ally"
+                        ],
+                        "released": [
+                            {
+                                "is": "fleeFrom",
+                                "actor": "rearguard:goblin-warrior-1",
+                                "from": "player"
+                            },
+                            {
+                                "is": "checkCombatEnd"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:react",
+                        "reactor": "player",
+                        "reaction": {
+                            "is": "feature",
+                            "feature": "test:feature/second-chance"
+                        },
+                        "trigger": {
+                            "is": "hit",
+                            "hit": {
+                                "attacker": "rearguard:goblin-warrior-1",
+                                "action": {
+                                    "is": "printed",
+                                    "index": 0
+                                },
+                                "target": "player",
+                                "critical": false,
+                                "edge": "Disadvantage",
+                                "withoutModifier": false
+                            },
+                            "total": 14,
+                            "armorClass": 12
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:takeAction",
+                        "actor": "player",
+                        "choice": {
+                            "is": "escape",
+                            "grappler": "rearguard:goblin-warrior-1",
+                            "source": "grapple",
+                            "dc": 11,
+                            "present": true
+                        },
+                        "luck": "Spent"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:concentrationSave",
+                        "actor": "player",
+                        "dc": 12,
+                        "luck": "Declined"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:savesAgainst",
+                        "caster": "player",
+                        "spell": "srd52:spell/magic-missile",
+                        "rolled": {
+                            "Fire": 7
+                        },
+                        "targets": [
+                            "rearguard:goblin-warrior-1"
+                        ],
+                        "released": [],
+                        "luck": "Spent"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -7094,6 +7230,185 @@
                                         "slot": 2
                                     }
                                 ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-52",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:reactionOffer",
+                                "reactor": "player",
+                                "trigger": {
+                                    "is": "damaged",
+                                    "bearer": "player",
+                                    "source": "rearguard:goblin-warrior-1",
+                                    "amount": 7
+                                },
+                                "reactions": [
+                                    {
+                                        "is": "cast",
+                                        "spell": "srd52:spell/hellish-rebuke",
+                                        "slot": 1
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-53",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:reactionOffer",
+                                "reactor": "player",
+                                "trigger": {
+                                    "is": "hit",
+                                    "hit": {
+                                        "attacker": "rearguard:goblin-warrior-1",
+                                        "action": {
+                                            "is": "printed",
+                                            "index": 0
+                                        },
+                                        "target": "player",
+                                        "critical": false,
+                                        "edge": "Disadvantage",
+                                        "withoutModifier": false
+                                    },
+                                    "total": 14,
+                                    "armorClass": 12
+                                },
+                                "reactions": [
+                                    {
+                                        "is": "cast",
+                                        "spell": "srd52:spell/shield",
+                                        "slot": 2
+                                    },
+                                    {
+                                        "is": "feature",
+                                        "feature": "test:feature/second-chance"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-54",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:luckOffer",
+                                "bearer": "player",
+                                "test": "Check",
+                                "roll": {
+                                    "is": "takeAction",
+                                    "actor": "player",
+                                    "choice": {
+                                        "is": "escape",
+                                        "grappler": "rearguard:goblin-warrior-1",
+                                        "source": "grapple",
+                                        "dc": 11,
+                                        "present": true
+                                    }
+                                },
+                                "left": 3
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-55",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:luckOffer",
+                                "bearer": "player",
+                                "test": "Save",
+                                "roll": {
+                                    "is": "concentrationSave",
+                                    "actor": "player",
+                                    "dc": 12
+                                },
+                                "left": 2
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-56",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:luckOffer",
+                                "bearer": "ally",
+                                "test": "Save",
+                                "roll": {
+                                    "is": "savesAgainst",
+                                    "caster": "player",
+                                    "spell": "srd52:spell/magic-missile",
+                                    "rolled": {
+                                        "Fire": 7
+                                    },
+                                    "targets": [
+                                        "rearguard:goblin-warrior-1"
+                                    ],
+                                    "released": []
+                                },
+                                "left": 1
                             }
                         }
                     }

@@ -281,9 +281,9 @@ internal fun DndState.cast(
                 // One roll of the damage, at the caster's tier, for every creature it strikes, before any of them saves.
                 val damage = casting.saveDamageOf(failed, levels)
                 val rolled = mapOf(damage.type to damage.amount.roll(casting.numbers(rulebook), dice, times = 1))
-                val onSuccess = casting.savedDamageOf(known)
-                val struck = chosenTargets().map { savedAgainst(casting, resolves.ability, rolled, onSuccess, it, rulebook, dice, known.id, failed.rider) }
-                SystemResult(events = paid + struck.flatMap { it.events }, next = struck.flatMap { it.next })
+                // Each target saves in the state the one before it left.
+                val struck = savedInTurn(caster, known.id, rolled, chosenTargets(), rulebook, dice)
+                SystemResult(events = paid + struck.events, next = struck.next)
             }
             is Spell.Resolution.Save.OnFail.Afflicts -> {
                 val source = ActiveEffect.Source.ofSpell(spell)
@@ -582,13 +582,9 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
         is Spell.Resolution.Save.OnFail.Damages -> {
             val damage = caster.saveDamageOf(failed, slot?.let(area.spell::levelsAbove) ?: 0)
             val rolled = mapOf(damage.type to damage.amount.roll(caster.numbers(rulebook), dice, times = 1))
-            val onSuccess = caster.savedDamageOf(area.spell)
-            var now = this
-            val struck = caught.map { creature ->
-                now.savedAgainst(caster, area.ability, rolled, onSuccess, creature.id, rulebook, dice, frame.spell, failed.rider)
-                    .also { now = now.afterOwn(it.events) }
-            }
-            SystemResult(events = paid + struck.flatMap { it.events }, next = struck.flatMap { it.next })
+            // Each creature caught saves in the state the one before it left.
+            val struck = savedInTurn(caster.id, frame.spell, rolled, caught.map { it.id }, rulebook, dice)
+            SystemResult(events = paid + struck.events, next = struck.next)
         }
         is Spell.Resolution.Save.OnFail.Commanded -> error("${frame.spell} commands one foe")
     }

@@ -40,6 +40,7 @@ internal fun Actor.rollCheck(
     dice: Dice,
     tool: ContentId? = null,
     made: DndEvent.RollReported.Against.Check.Made = tool?.let { check.madeWith(it) } ?: check.made,
+    lucky: Boolean = false,
     obscured: Boolean = false,
 ): RolledCheck {
     val (written, skill) = when (check) {
@@ -53,11 +54,7 @@ internal fun Actor.rollCheck(
     val skilled = skill != null && build != null && skill in build.skills
     val hampered = build != null && ability in UNTRAINED_ARMOUR_HAMPERS && build.untrainedIn(armour)
     val heard = skill == Skill.Stealth && armour.any { it.hampersStealth }
-    val passives = build?.passives.orEmpty()
-    val advantage = effects.any { it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks) } ||
-        effects.any { it.modifier == Modifier.AdvantageOnChecksWith(ability) } ||
-        (skill != null && Passive.AdvantageOnChecks(skill) in passives) ||
-        (toolProficient && skilled)
+    val advantage = checksWithAdvantage(ability, skill, toolProficient && skilled) || lucky
     val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard || obscured ||
         effects.any { it.modifier == Modifier.DisadvantageOnChecksWith(ability) } ||
         state.hamperedByLight(this, LightSensitivity.Roll.Checks, rulebook)
@@ -97,9 +94,10 @@ internal fun DndState.checkedInAFight(
     rulebook: Rulebook,
     dice: Dice,
     made: DndEvent.RollReported.Against.Check.Made = check.made,
+    lucky: Boolean = false,
     obscured: Boolean = false,
 ): CheckInAFight {
-    val rolled = actor.rollCheck(check, this, rulebook, dice, made = made, obscured = obscured)
+    val rolled = actor.rollCheck(check, this, rulebook, dice, made = made, lucky = lucky, obscured = obscured)
     return CheckInAFight(rolled.events + actor.helpSpent(), rolled.report.total, rolled.report.success)
 }
 
@@ -108,6 +106,15 @@ internal fun Actor.helpSpent(): List<Occurrence<DndEvent>> {
     val helped = effects.any { it.source == HELP_SOURCE && it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks) }
     return if (helped) listOf(Occurrence.Own(DndEvent.EffectEnded(id, HELP_SOURCE, null))) else emptyList()
 }
+
+/**
+ * Whether [this] creature's check of [ability] with [skill] has Advantage of its own: an effect giving it, one favouring
+ * the ability, a feature's for the skill, or a tool it is proficient with used for a skill it has ([toolAndSkill]).
+ */
+internal fun Actor.checksWithAdvantage(ability: Ability, skill: Skill?, toolAndSkill: Boolean = false): Boolean =
+    effects.any { it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks) } ||
+        effects.any { it.modifier == Modifier.AdvantageOnChecksWith(ability) } ||
+        (skill != null && Passive.AdvantageOnChecks(skill) in build?.passives.orEmpty()) || toolAndSkill
 
 /**
  * What [this] creature adds to a check of [ability] with [skill]: a character's ability modifier, proficiency bonus with
