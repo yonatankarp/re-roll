@@ -203,6 +203,10 @@ classDiagram
         +feet: Int
         +summary: PassiveSummary
     }
+    class `Passive.Evasion` {
+        <<data object>>
+        +summary: PassiveSummary
+    }
     class `Passive.FreeCasts` {
         +pool: Pool
         +spells: Set#lt;Spell.Id#gt;
@@ -264,6 +268,22 @@ classDiagram
     class `Passive.SavageAttacker` {
         <<data object>>
         +summary: PassiveSummary
+    }
+    class `Passive.SaveAdvantage` {
+        +abilities: Set#lt;Ability#gt;
+        +summary: PassiveSummary
+        +unlessIncapacitated: Boolean
+    }
+    class `Passive.SaveAura` {
+        +bonus: Formula
+        +feet: Int
+        +summary: PassiveSummary
+        +wider: Passive.SaveAura.Wider?
+    }
+    class `Passive.SaveAura.Wider` {
+        +characterClass: String
+        +feet: Int
+        +level: Int
     }
     class `Passive.SlotHealing` {
         +bonus: Formula
@@ -347,6 +367,7 @@ classDiagram
     `Passive` <|.. `Passive.ClimbSpeed`
     `Passive` <|.. `Passive.CriticalRange`
     `Passive` <|.. `Passive.Darkvision`
+    `Passive` <|.. `Passive.Evasion`
     `Passive` <|.. `Passive.FreeCasts`
     `Passive` <|.. `Passive.HitPointPerLevel`
     `Passive` <|.. `Passive.InitiativeAdvantage`
@@ -361,6 +382,8 @@ classDiagram
     `Passive` <|.. `Passive.RescuedCheck`
     `Passive` <|.. `Passive.Resistance`
     `Passive` <|.. `Passive.SavageAttacker`
+    `Passive` <|.. `Passive.SaveAdvantage`
+    `Passive` <|.. `Passive.SaveAura`
     `Passive` <|.. `Passive.SlotHealing`
     `Passive` <|.. `Passive.SlotRecovery`
     `Passive` <|.. `Passive.SneakAttack`
@@ -393,6 +416,7 @@ classDiagram
     `Passive.ClimbSpeed` --> `PassiveSummary` : summary
     `Passive.CriticalRange` --> `PassiveSummary` : summary
     `Passive.Darkvision` --> `PassiveSummary` : summary
+    `Passive.Evasion` --> `PassiveSummary` : summary
     `Passive.FreeCasts` --> `PassiveSummary` : summary
     `Passive.FreeCasts` --> `Pool` : pool
     `Passive.HitPointPerLevel` --> `PassiveSummary` : summary
@@ -409,6 +433,9 @@ classDiagram
     `Passive.RescuedCheck` --> `Pool` : pool
     `Passive.Resistance` --> `PassiveSummary` : summary
     `Passive.SavageAttacker` --> `PassiveSummary` : summary
+    `Passive.SaveAdvantage` --> `PassiveSummary` : summary
+    `Passive.SaveAura` *-- `Passive.SaveAura.Wider` : wider
+    `Passive.SaveAura` --> `PassiveSummary` : summary
     `Passive.SlotHealing` --> `PassiveSummary` : summary
     `Passive.SlotRecovery` --> `PassiveSummary` : summary
     `Passive.SlotRecovery` --> `Pool` : pool
