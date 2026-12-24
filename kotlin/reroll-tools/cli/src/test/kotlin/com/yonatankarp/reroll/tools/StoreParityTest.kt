@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.tools
 
+import com.yonatankarp.reroll.tools.store.GhCli
 import com.yonatankarp.reroll.tools.store.packStore
+import com.yonatankarp.reroll.tools.store.runStorePack
 import java.io.ByteArrayInputStream
 import java.nio.file.Path
 import java.util.zip.ZipEntry
@@ -8,6 +10,7 @@ import java.util.zip.ZipInputStream
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.readBytes
+import kotlin.io.path.writeBytes
 import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -130,6 +133,25 @@ class StoreParityTest {
 
         // When
         val actual = store.index
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a package's size is told in mebibytes`() {
+        // Given: 1,100,000 bytes stored, 1.0 in mebibytes where it would be 1.1 in megabytes
+        val root = createTempDirectory("sized").apply {
+            resolve("assets/art").createDirectories()
+            resolve("assets/art/map.png").writeBytes(ByteArray(1_100_000))
+            resolve("store.yaml").writeText("packages:\n  - {id: art, title: Art, parts: [assets/art]}\n")
+        }
+        val expected = "art: 1.0 MB"
+        val said = mutableListOf<String>()
+
+        // When
+        runStorePack(listOf("$root", "--out", "${createTempDirectory("out")}"), GhCli(), said::add, said::add)
+        val actual = said.first()
 
         // Then
         assertEquals(expected, actual)
