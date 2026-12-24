@@ -420,6 +420,72 @@ class ParseCommandTest {
         )
     }
 
+    // The book's own rules rank first, read though `--requires` names only the SRD, so their printing of a spell is cast.
+    @Test
+    fun `a book's monsters cast a spell its own rules print as they print it, not as the srd does`() {
+        // Given
+        val shelf = castingShelf(own = fireBolt("ember-bestiary", OWN_DICE))
+        val expected = listOf(true, false)
+
+        // When
+        val drafts = parse(shelf, "--plugin", "ember-bestiary", "--kind", "monsters", "--requires", "srd52", "--input", pages.resolve("ember-bestiary.html").path).drafts.values
+        val actual = listOf(drafts.any { "dice: $OWN_DICE" in it }, drafts.any { "dice: $SRD_DICE" in it })
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The Player's Handbook ranks above the SRD, whichever `--requires` names first.
+    @Test
+    fun `a book's monsters cast a spell the player's handbook and the srd both print as the handbook prints it`() {
+        // Given
+        val shelf = castingShelf(handbook = fireBolt("phb", HANDBOOK_DICE))
+        val expected = listOf(true, false)
+
+        // When
+        val drafts = parse(shelf, "--plugin", "ember-bestiary", "--kind", "monsters", "--requires", "srd52,phb", "--input", pages.resolve("ember-bestiary.html").path).drafts.values
+        val actual = listOf(drafts.any { "dice: $HANDBOOK_DICE" in it }, drafts.any { "dice: $SRD_DICE" in it })
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Where neither the book's own rules nor the handbook print the spell, the SRD's printing is cast.
+    @Test
+    fun `a book's monsters cast a spell only the srd prints as the srd prints it`() {
+        // Given
+        val shelf = castingShelf(own = "", handbook = "")
+        val expected = true
+
+        // When
+        val drafts = parse(shelf, "--plugin", "ember-bestiary", "--kind", "monsters", "--requires", "srd52,phb", "--input", pages.resolve("ember-bestiary.html").path).drafts.values
+        val actual = drafts.any { "dice: $SRD_DICE" in it }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A shelf where the SRD prints an invented Fire Bolt of [SRD_DICE], beside the book's own rules and a handbook
+    // printing the spells [own] and [handbook] write, each left out where null.
+    private fun castingShelf(own: String? = null, handbook: String? = null): File {
+        val manifest = { plugin: String, requires: String ->
+            "id: $plugin\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n$requires" + "distribution: shipped\n"
+        }
+        val needsSrd = "requires:\n  - { plugin: srd52, version: ^1 }\n"
+        val files = mapOf(
+            "plugins/rules/srd52/plugin.yaml" to manifest("srd52", ""),
+            "plugins/rules/srd52/spells/core.yaml" to fireBolt("srd52", SRD_DICE),
+        ) + own?.let { mapOf("books/rules/ember-bestiary/plugin.yaml" to manifest("ember-bestiary", needsSrd), "books/rules/ember-bestiary/spells/core.yaml" to it.ifEmpty { "[]\n" }) }.orEmpty() +
+            handbook?.let { mapOf("plugins/rules/phb/plugin.yaml" to manifest("phb", needsSrd), "plugins/rules/phb/spells/core.yaml" to it.ifEmpty { "[]\n" }) }.orEmpty()
+        return aShelf(others = files)
+    }
+
+    // An invented Fire Bolt of [plugin]'s, a spell attack of [dice] Fire damage.
+    private fun fireBolt(plugin: String, dice: String) =
+        "- { id: $plugin:spell/fire-bolt, name: Fire Bolt, level: 0, school: evocation, classes: [], castingTime: Action, range: 60 feet, " +
+            "components: V, duration: instantaneous, text: T, automation: full, activation: { cost: [action], " +
+            "targeting: { creatures: 1, range: 60, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: $dice }, type: fire }] } } }\n"
+
     // An invented thrall of [plugin]'s, CR 1/4.
     private fun thrall(plugin: String) =
         "- { id: $plugin:monster/thrall, name: Thrall, size: medium, creatureType: undead, ac: 8, hp: 15, speed: 20, initiative: -2, " +
@@ -734,5 +800,10 @@ class ParseCommandTest {
 
         // A slug a draft's file may be named by.
         val FILE_NAME = Regex("[a-z0-9][a-z0-9.-]*")
+
+        // The dice each invented printing of Fire Bolt rolls, none a die the bestiary prints.
+        const val OWN_DICE = "7d6"
+        const val HANDBOOK_DICE = "15d6"
+        const val SRD_DICE = "11d12"
     }
 }

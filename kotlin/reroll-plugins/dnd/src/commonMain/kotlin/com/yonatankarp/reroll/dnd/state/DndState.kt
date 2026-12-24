@@ -456,6 +456,11 @@ class DndState(
                         throw Refusal("${actor.id.value} can't take ${event.entry}: ${advanced.findings}")
                 }
             }
+            is DndEvent.SpellsPrepared -> {
+                val build = actor.build ?: throw Refusal("${actor.id.value} has no spellbook to prepare from")
+                if (!build.prepares(event.spells)) throw Refusal("${actor.id.value} can't prepare ${event.spells}")
+                actor.copy(prepared = event.spells)
+            }
             is DndEvent.InspirationGranted -> actor.copy(heroicInspiration = true)
             is DndEvent.InspirationSpent -> actor.copy(heroicInspiration = false)
         }
