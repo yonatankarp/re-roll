@@ -251,3 +251,19 @@ fun aRetargetOnTheRoad(): Walk {
     )
     return Walk(mapOf(FIGHTING to here), Seed("1"), FIGHTING, RecordedView.of("sheet-in-a-fight").party, fight = asking)
 }
+
+/**
+ * A walk standing where the run [view] recorded stands, all of it the recording's own: its scene, the scene's title,
+ * the lines told since the last answer, the story before them, the choices and what they ask, the party, the rolls and
+ * the fight, the credits its content asks for and whether it takes answers back, drawn without a painting where the scene has none ([view] records none).
+ */
+fun aWalkAsRecorded(view: RecordedView, seed: String): Walk {
+    val lines = view.lines
+    val story = view.story
+    require(story.takeLast(lines.size) == lines) { "The recorded story ends with the lines told last" }
+    val here = Stop(view.scene, lines, view.choices, title = view.sceneTitle, prompt = view.decision.prompt)
+    return Walk(
+        mapOf(FIGHTING to here), Seed(seed), FIGHTING, view.party, past = story.dropLast(lines.size), rolls = view.rolls, fight = view.combat, credits = view.credits,
+        unforgiving = view.unforgiving,
+    )
+}

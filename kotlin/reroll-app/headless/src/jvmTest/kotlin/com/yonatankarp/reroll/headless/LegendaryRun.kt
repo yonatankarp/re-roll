@@ -18,7 +18,7 @@ import kotlin.io.path.readText
 // view in testing/dnd-views/unicorn-glade was recorded from, and that view as recorded.
 
 /** The test adventures beside the shipped plugins, the glade among them. */
-private const val LEGENDARY_ADVENTURES = "kotlin/testing/dnd-legendary"
+internal const val LEGENDARY_ADVENTURES = "kotlin/testing/dnd-legendary"
 
 /** The view recorded at the moment [name] of the unicorn's glade, its JSON read as the YAML it also is. */
 internal fun recordedInTheGlade(name: String): Any? =

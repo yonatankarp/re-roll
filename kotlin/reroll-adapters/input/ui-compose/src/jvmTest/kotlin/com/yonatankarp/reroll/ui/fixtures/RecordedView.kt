@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.fixtures
 
+import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
@@ -7,11 +8,13 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Icon
+import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.input.shown.Shop
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -59,6 +62,29 @@ class RecordedView private constructor(private val json: JsonObject) {
 
     /** The words the system told of what the last input brought about, in order. */
     val told: List<String> get() = json.list("lines") { it.string("text") }
+
+    /** What the system told of what the last input brought about, each line with its kind, in order. */
+    val lines: List<Line> get() = json.list("lines", ::line)
+
+    /** The run's whole story as its journal tells it, each line with its kind. */
+    val story: List<Line> get() = json.list("story", ::line)
+
+    /** The words of the scene the story stands in. */
+    val scene: String get() = json.string("scene")
+
+    /** The title of the scene the story stands in, null where it has none. */
+    val sceneTitle: String? get() = json.text("sceneTitle")
+
+    /** The credits the run's content asks to be given. */
+    val credits: List<String> get() = json.strings("credits")
+
+    /** Whether the run takes no answer back, whatever the table allows. */
+    val unforgiving: Boolean get() = json.flag("unforgiving")
+
+    /** The adventure's card, as the shelf lists it. */
+    val adventure: AdventureCard get() = json.getValue("adventure").jsonObject.let {
+        AdventureCard(PluginId.of(it.string("id")), it.string("title"), it.text("blurb"), it.text("levels"), it.text("cover")?.let(PicturePath::of))
+    }
 
     /** The rests offered apart from the choices, each as the option it is. */
     val rests: List<ChoiceGroup.Choice> get() = json.list("rests", ::choice)
@@ -206,6 +232,8 @@ private fun board(json: JsonObject) = Combat.Board(
 )
 
 private fun square(json: JsonObject) = Combat.Square(json.number("x"), json.number("y"))
+
+private fun line(json: JsonObject) = Line(Line.Kind.valueOf(json.string("kind")), json.string("text"))
 
 private fun choice(json: JsonObject) = ChoiceGroup.Choice(json.option("option"), json.string("label"), json.text("detail"))
 
