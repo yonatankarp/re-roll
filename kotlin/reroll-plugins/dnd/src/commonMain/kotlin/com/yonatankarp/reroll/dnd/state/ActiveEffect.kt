@@ -104,6 +104,9 @@ data class ActiveEffect(
                 return ContentId.parse(entry)?.let(Origin::Entry) ?: Origin.Unnamed
             }
 
+        /** Whether casting a spell left it, with a slot or without one. */
+        val ofASpell: Boolean get() = name.startsWith(SPELL)
+
         /** The place of the stat block action whose hit left it, for a grapple a printed action made; null otherwise. */
         val printedPlace: Int? get() = name.substringAfter(PLACE, "").toIntOrNull()
 

@@ -21,6 +21,7 @@ classDiagram
         +leavingOut(places: Set#lt;Int#gt;) Monster
         +legendaryResistance: Monster.LegendaryResistance?
         +lightSensitivity: LightSensitivity?
+        +magicResistance: Boolean
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
         +saveAction(place: Int) Monster.SaveAction?

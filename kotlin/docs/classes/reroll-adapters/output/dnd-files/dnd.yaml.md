@@ -443,6 +443,9 @@ classDiagram
         <<data>>
         +sensitivity: LightSensitivity
     }
+    class `MonsterTrait.MagicResistance` {
+        <<data object>>
+    }
     class `MonsterTrait.Resists` {
         <<data>>
         +type: DamageType
@@ -819,6 +822,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.ImmuneToExhaustion`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
     `MonsterTrait` <|.. `MonsterTrait.LightSensitive`
+    `MonsterTrait` <|.. `MonsterTrait.MagicResistance`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
     `OriginQuestion` <|.. `OriginQuestion.Asked`
