@@ -50,7 +50,7 @@ internal fun DndState.searched(searcher: ActorId, rulebook: Rulebook, dice: Dice
     // through walls.
     val sights = actor.hiddenFoes(this).map { (foe, stealth) ->
         val unseen = coverAgainst(actor, foe) == Cover.Total || blindedTo(actor, foe, rulebook)
-        Triple(foe, stealth, if (unseen) null else seenAs(senses, feetBetween(actor, foe), squareOf(foe)))
+        Triple(foe, stealth, if (unseen) null else seenAs(senses, feetBetween(actor, foe), squareOf(foe), squareOf(actor)))
     }
     val party = actor.side == Actor.Side.Party
     val sought = if (party) sights.filter { it.third != null } else sights

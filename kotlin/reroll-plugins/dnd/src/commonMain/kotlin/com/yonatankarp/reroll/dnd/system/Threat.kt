@@ -33,7 +33,8 @@ internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckon
         } / foes.size
         maxOf(most, each)
     }
-    val bestCast = actor.spells(rulebook).filter { actor.canCast(it) && hasMaterialFor(actor, it, rulebook) && reckoning.counts(it) }.fold(best) { most, spell ->
+    val bestCast = actor.spells(rulebook)
+        .filter { actor.canCast(it) && hasMaterialFor(actor, it, rulebook) && !actor.handsTooFullFor(it, rulebook) && reckoning.counts(it) }.fold(best) { most, spell ->
         maxOf(most, castDamage(actor, spell, foes, rulebook, reckoning))
     }
     // A Spell Scroll it can read counts however the threat is reckoned, as reading it spends no slot.

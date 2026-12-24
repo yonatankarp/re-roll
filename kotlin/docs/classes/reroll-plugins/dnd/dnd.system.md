@@ -1553,7 +1553,9 @@ classDiagram
     class `TurnChoice.LightUp` {
         <<data>>
         +glow: Glow.Shining
+        +item: ContentId
         +name: String
+        +of(item: ContentId, rulebook: Rulebook)$ TurnChoice.LightUp?
         +option: Option
     }
     class `TurnChoice.Move` {

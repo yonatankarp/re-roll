@@ -7265,9 +7265,7 @@
                                 "choices": [
                                     {
                                         "is": "light",
-                                        "name": "Torch",
-                                        "bright": 20,
-                                        "dim": 10
+                                        "item": "srd52:item/torch"
                                     },
                                     {
                                         "is": "douse"

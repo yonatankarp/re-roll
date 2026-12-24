@@ -35,7 +35,10 @@ internal fun Fields.grid(): GridSize = GridSize(whole("width"), whole("height"))
 // shortcut: a saved grid holds at most the largest battlemap's squares (60 by 60), so a damaged save can't hold one too
 // large to reckon sight and cover over; a fight set out with no map is at most 14 squares across and reaches that only
 // past about 1,500 monsters. Raise it when a map or an encounter is larger.
-private const val MOST_SQUARES = 60 * 60
+/** The squares along a side of the largest battlemap. */
+internal const val LARGEST_MAP_SIDE = 60
+
+private const val MOST_SQUARES = LARGEST_MAP_SIDE * LARGEST_MAP_SIDE
 
 internal val Placement.stored: Stored.Record
     get() = fieldsOf(

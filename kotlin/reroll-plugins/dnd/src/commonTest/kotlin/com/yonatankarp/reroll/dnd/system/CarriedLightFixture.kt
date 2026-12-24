@@ -26,18 +26,25 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 // Lights a hero carries: a torch shedding Bright Light 20 feet and Dim Light 20 feet past that, and a lamp shedding 15
-// and 30, in rules that know them beside the SRD's pregens and gear. A fight in a passage of 9 by 3 squares, the party
-// starting on 0,1 and a goblin warrior on 8,1, in Darkness, in Dim Light or in Bright Light.
+// and 30 and a hooded lantern 30 and 30, each while it has Oil, in rules that know them beside the SRD's pregens and
+// gear. A fight in a passage of 9 by 3 squares, the party starting on 0,1 and a goblin warrior on 8,1, in Darkness, in
+// Dim Light or in Bright Light.
 
 val TORCH: ContentId = srdItem("torch")
 val LAMP: ContentId = srdItem("lamp")
+val HOODED_LANTERN: ContentId = srdItem("lantern-hooded")
 val SHIELD_ITEM: ContentId = srdItem("shield")
+val TINDERBOX: ContentId = srdItem("tinderbox")
+val OIL: ContentId = srdItem("oil")
 
 /** What a torch sheds while it burns. */
 val TORCHLIGHT = Glow.Shining(20, 20)
 
 /** What a lamp sheds while it burns. */
 val LAMPLIGHT = Glow.Shining(15, 30)
+
+/** What a hooded lantern sheds while it burns. */
+val LANTERNLIGHT = Glow.Shining(30, 30)
 
 /** A goblin warrior made up hampered on its ability checks, Initiative among them, in Bright Light. */
 val LIGHT_SHY: ContentId = testMonster("light-shy")
@@ -47,6 +54,7 @@ private val LIGHT_SHY_GOBLIN = aGoblinWarriorHamperedBy(LightSensitivity(LightSe
 private val LIGHTS = mapOf(
     TORCH to Item("Torch", Coins.of(1), null, sheds = TORCHLIGHT),
     LAMP to Item("Lamp", Coins.of(50), null, sheds = LAMPLIGHT),
+    HOODED_LANTERN to Item("Hooded Lantern", Coins.of(500), null, sheds = LANTERNLIGHT),
 )
 
 val TORCH_RULEBOOK: Rulebook = when (
@@ -62,15 +70,20 @@ val TORCH_RULEBOOK: Rulebook = when (
 /** Rules that know the torch, the lamp and the goblin shy of light. */
 val TORCH_RULES = DndSystem(TORCH_RULEBOOK)
 
-/** The rogue pregen, carrying [carried] besides its shortsword, shortbow, leather armour and thieves' tools. */
-fun theRogueCarrying(vararg carried: ContentId, effects: List<ActiveEffect> = emptyList()): Actor = thePlayer(SRD_ROGUE, effects).let {
-    it.copy(inventory = Actor.Inventory(it.inventory.items + carried, it.inventory.stowed))
-}
+/**
+ * The rogue pregen, carrying [carried] besides its shortsword, shortbow, leather armour and thieves' tools, and a
+ * Tinderbox unless [withATinderbox] is false.
+ */
+fun theRogueCarrying(vararg carried: ContentId, effects: List<ActiveEffect> = emptyList(), withATinderbox: Boolean = true): Actor =
+    thePlayer(SRD_ROGUE, effects).let {
+        val kindling = listOfNotNull(TINDERBOX.takeIf { withATinderbox })
+        it.copy(inventory = Actor.Inventory(it.inventory.items + carried + kindling, it.inventory.stowed))
+    }
 
-/** The fighter pregen as a dragonborn who sees 60 feet into Darkness, with no shield, carrying a torch. */
+/** The fighter pregen as a dragonborn who sees 60 feet into Darkness, with no shield, carrying a torch and a Tinderbox. */
 fun theDragonbornWithATorch(): Actor = thePlayer(SRD_FIGHTER).copy(
     build = fighterPregen(1, SIGHTED_DRAGONBORN).built(),
-    inventory = Actor.Inventory(listOf(srdItem("longsword"), srdItem("chain-mail"), TORCH), emptyList()),
+    inventory = Actor.Inventory(listOf(srdItem("longsword"), srdItem("chain-mail"), TORCH, TINDERBOX), emptyList()),
 )
 
 /** The light [bearer] holds burning, shedding [glow]. */

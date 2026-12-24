@@ -21,8 +21,8 @@ import com.yonatankarp.reroll.yaml.system.Values
  * An encounter of an adventure, all but what the story does when it ends: its `id`, the `battlemap` it is fought on, if
  * any, the `monsters` it fields, each by id and so many of it, 1 unless written, and the `loot` the party finds if it
  * wins, each monster with what the fight does with it as it goes on ([fielded]), and whether it is fought in
- * `sunlight` or wholly `underwater`, each written only as true; in sunlight its map's fixed lights are told and left
- * out. Fought in a lair, it is not played yet and its lair's actions are left off. Once its
+ * `sunlight` or wholly `underwater`, each written only as true; in sunlight its map's fixed lights are told, lighting
+ * no square brighter than Dim. Fought in a lair, it is not played yet and its lair's actions are left off. Once its
  * keys read well, what the rules find wrong with the encounter as a whole is told at the key it is about.
  */
 internal fun readEncounter(encounter: Yaml.Mapping): Decoded<DndEncounter> {
@@ -36,8 +36,8 @@ internal fun readEncounter(encounter: Yaml.Mapping): Decoded<DndEncounter> {
         notPlayedWhenTrue("lair")
         val sunlight = optional("sunlight", onlyTrue)
         val underwater = optional("underwater", onlyTrue)
-        // shortcut: a map's fixed lights under the sky in daylight are not played, as nothing keeps their light apart
-        // from the sun's (weaker: less light); upgrade when the ground does.
+        // shortcut: a map's fixed lights under the sky in daylight light no square brighter than Dim, as nothing keeps
+        // their light apart from the sun's (weaker: less light); upgrade when the ground does.
         if (sunlight == true && map?.lights.orEmpty().isNotEmpty()) tellAt("battlemap", "lights")
         val wellWritten = (map != null || !has("battlemap")) && (spoils != null || !has("loot")) &&
             (sunlight != null || !has("sunlight")) && (underwater != null || !has("underwater"))

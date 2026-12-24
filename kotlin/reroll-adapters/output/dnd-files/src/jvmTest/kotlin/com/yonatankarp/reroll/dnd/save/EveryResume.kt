@@ -27,7 +27,6 @@ import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.THAUMATURGE
 import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
 import com.yonatankarp.reroll.dnd.grid.Square
-import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.progression.Level
@@ -215,7 +214,7 @@ private val CASTING_FREELY =
     TurnOf(PLAYER, listOf(TurnChoice.Cast(GUIDING_BOLT.id, TurnChoice.Cast.Aim.At(THE_GOBLIN, AT_SEVEN_HP), free = true), TurnChoice.Pass))
 
 /** A turn offering to light a torch carried and to put a light out, asked since the first golden save. */
-private val LIGHTING = TurnOf(PLAYER, listOf(TurnChoice.LightUp("Torch", Glow.Shining(20, 10)), TurnChoice.Douse, TurnChoice.Pass))
+private val LIGHTING = TurnOf(PLAYER, listOf(TurnChoice.LightUp(A_TORCH, "Torch", TORCHLIGHT), TurnChoice.Douse, TurnChoice.Pass))
 
 /** A turn offering to move a mark, asked since the first golden save. */
 private val SMASHING = TurnOf(PLAYER, listOf(TurnChoice.Smash(A_DAGGER, A_CRATE.id), TurnChoice.Pass))

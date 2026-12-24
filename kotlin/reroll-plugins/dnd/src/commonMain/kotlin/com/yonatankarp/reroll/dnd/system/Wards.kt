@@ -28,13 +28,14 @@ internal fun wardOf(caster: Actor, spell: Spell, ward: Ward, runsOut: ActiveEffe
  * The Reaction [this] creature may take when an attack roll of [total] hits it at [armorClass] (its cover counted):
  * casting the first spell it knows cast so that raises its Armor Class enough to turn the hit into a miss, with the
  * lowest slot left that will do. None on a Critical Hit, nor while it has no Reaction or no such slot or is
- * Incapacitated (an attack is never rolled at a creature already down). A slot already spent on its own turn doesn't
- * stop it.
+ * Incapacitated (an attack is never rolled at a creature already down), nor with its hands too full for the spell
+ * ([handsTooFullFor]). A slot already spent on its own turn doesn't stop it.
  */
 internal fun Actor.wardFor(total: Int, armorClass: Int, critical: Boolean, rulebook: Rulebook): Reaction.Cast? {
     if (critical || !budget.reaction || isIncapacitated) return null
     return spells(rulebook).firstNotNullOfOrNull { spell ->
-        raisedBy(spell)?.takeIf { total < armorClass + it.bonus }?.let { slotToSpend(spell) }?.let { Reaction.Cast(spell.id, it) }
+        raisedBy(spell)?.takeIf { total < armorClass + it.bonus && !handsTooFullFor(spell, rulebook) }
+            ?.let { slotToSpend(spell) }?.let { Reaction.Cast(spell.id, it) }
     }
 }
 

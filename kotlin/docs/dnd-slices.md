@@ -13260,8 +13260,9 @@ turn, lost once the creature can breathe).
 - **Suffocation.** At the end of its turn, a living creature underwater that breathes only air and holds no breath gets
   an `ActiveEffect.What.Suffocated` mark and a level of Exhaustion (`exhaustionEvents`, so the sixth kills it), then a
   look at the fight, then its turn-end damage; a stat block immune to Exhaustion never suffocates. As the fight ends,
-  each living party member loses the levels its marks count, no more than it has (`breathingAgain`). D6, shortcut: no
-  air pockets mid-fight, so levels come off only as the fight ends (weaker).
+  each living party member loses the levels its marks count, no more than it has (`breathingAgain`), and a monster the
+  party runs from is kept without them (`suffocatedLevels`). D6, shortcut: no air pockets mid-fight, so levels come off
+  only as the fight ends (weaker).
 - **Guard.** A stat block with `waterSusceptible: true` (the fire elemental) is not fielded underwater (shortcut: its
   harm is not played, so fielding it would play stronger).
 - **Data (srd52).** `breathes: [air, water]` on the 31 Amphibious stat blocks, `breathes: [water]` on the 8 that breathe
@@ -13317,9 +13318,10 @@ sunlight is kept apart from any other light.
   line of sight to (`lineOfSight`, walls blocking): Bright within its bright feet, at least Dim within its dim feet past
   them. The brightest light wins and nothing is darkened. It folds into the `dim` and `dark` sets, so every reader of
   light reads it.
-- **Sunlight.** Shortcut: under the sky in daylight a map's fixed lights are left out and told (`lights`), since the
-  ground keeps no apart which Bright Light is the sun's, and a lit square would be taken for sunlight. Weaker: less
-  light.
+- **Sunlight.** Shortcut: under the sky in daylight a map's fixed lights raise Darkness to Dim Light and no further, and
+  are told (`lights`), since the ground keeps no apart which Bright Light is the sun's, and a square lit bright would be
+  taken for sunlight (`litBy`'s `dimOnly`). Weaker: less light, and, unlike leaving them out, no square they reach
+  stays dark for a creature to hide in.
 - **Save.** Nothing new: the lit ground is saved as its `dim` and `dark` squares.
 - **View.** Owed: `Ground.Kind.Lit` on the squares a fixed light raises. Showing it needs those squares kept apart in
   the ground, a save change beyond the approved design, so it is left out and listed in the PR.
@@ -13356,7 +13358,8 @@ sight lines) and D3 (light sensitivity reads Bright Light from any source).
   is the one reader of light: the ground's, raised by each light that falls on the square (in reach, and in a line of
   sight from where it sheds, walls blocking), Bright within its bright feet and at least Dim past them; and Darkness
   wherever a spell's darkness falls, whatever shines there. Sight (`seenAs`, which sees and searches read) sees into a
-  spell's darkness only by Blindsight or Truesight (`Senses.seenInMagicalDarkness`). `hamperedByLight` reads
+  spell's darkness only by Blindsight or Truesight (`Senses.seenInMagicalDarkness`), and from inside one, its caster
+  among those there, the same (shortcut, weaker: nothing out of it is seen, however lit). `hamperedByLight` reads
   `lightAt`, and sunlight only where no darkness falls. Darkness, cast, ends each spell's light of level 2 or lower
   whose light falls on a square of its own (`EffectEnded`, or `ConcentrationEnded` where the light was held so).
 - **Shortcuts.** A darkness or a light round a point spreads from its caster's square, one of the points it may
@@ -13396,14 +13399,20 @@ the dark and carries a light enters a dark fight with it lit, in hand).
   one not at all, and no off-hand attack is made.
 - **Shortcuts.** Hands are counted only so far: a shield takes the hand, and a light burning is never dropped for free
   to swing in both hands; only the player's hero is offered the Utilize choices, and the tactics weigh them at nothing,
-  so the smart bot never lights or douses; burn time is not kept, nor the tinderbox to light with or the oil a lamp or
-  lantern burns. All weaker than printed except the last, which the PR asks the owner about.
-- **Save.** The light's `level` is stored only where it has one. The turn's choices `light` (`name`, `bright`, `dim`)
-  and `douse`.
+  so the smart bot never lights or douses; burn time is not kept. A light is lit only by a hero carrying a Tinderbox,
+  and a lamp or lantern only with Oil, the oil-burners listed by id, so a book's copy of one doesn't light (upgrade
+  with a fuel or kindling field in the data). With a light burning and a weapon at hand, a hero casts no spell that
+  takes a hand, one with a Somatic or a Material component (`Spell.takesAHand`, read from `components`); no weapon is
+  taken for a focus and no feat lets it (`handsTooFullFor`). All weaker than printed.
+- **Save.** The light's `level` is stored only where it has one. The turn's choices `light`, its `item` alone, its name
+  and light read again from the item's `sheds`, and `douse`. A saved glow reaches no farther than across the largest
+  battlemap (300 feet), a light with no spell level comes only from the light held in hand and one with a level only
+  from a content entry, and a breath held always runs out; any other is refused as malformed.
 - **View.** "Light your <item> (Utilize)" and "Put out your light (Utilize)" (placeholder words), with their small
   print; the board's light is `lightAt`'s, a light carried among it.
-- **Tests.** `CarriedLightTest`, `SheddingReadTest`, `SpellDarknessTest`, `TurnWordsTest` and
-  `TacticSmallPrintTest` (one each of the last three), and the saved samples of `EveryState` and `EveryResume`.
+- **Tests.** `CarriedLightTest`, `HandsFullTest`, `SheddingReadTest`, `SpellDarknessTest`, `TurnWordsTest` and
+  `TacticSmallPrintTest` (one each of the last three), `DamagedLightSaveTest`, and the saved samples of `EveryState`
+  and `EveryResume`.
 - **Mutation pass:** 38 planted defects and a control (the control survived) over `CarriedLight`, the fight's start,
   the turn's choices, the off-hand attack, `Character`'s swings, Darkness's dispelling, the gear reader, the saves and
   the words. The first run killed 30. Two did not compile and one no longer matched once the code settled; planted

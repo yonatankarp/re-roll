@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 
 // Darkness in the shadow wizard's hands: cast with its action and a level 2 slot, held with Concentration for 10 minutes
 // at most, it spreads magical Darkness 15 feet round the square the wizard stands on, 5,5, and stays there. Darkvision
-// doesn't see into it, Blindsight and Truesight do, and no light lights it. A light of a spell of level 2 or lower whose
+// doesn't see into it nor out of it, Blindsight and Truesight do, and no light lights it. A light of a spell of level 2 or lower whose
 // light falls on a square of it ends as it is cast. The ground is in Bright Light.
 
 private val PLAYER = ActorId.PLAYER
@@ -112,6 +112,30 @@ class SpellDarknessTest {
 
         // When
         val actual = listOf(darkvision, blindsight, truesight).map { fight.sees(fight.actors.getValue(it), WIZARDS_SQUARE, SIGHT_RULEBOOK) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `from inside the darkness its caster and a darkvision goblin see nothing out of it, though blindsight and truesight do`() {
+        // Given: each 10 feet from 9,5, in Bright Light beyond the darkness; the last goblin stands outside it
+        val darkvision = goblinNumbered(1)
+        val blindsight = goblinNumbered(2)
+        val truesight = goblinNumbered(3)
+        val outside = goblinNumbered(4)
+        val fight = theDarkenedField(
+            WIZARDS_SQUARE,
+            aDarkvisionGoblin(darkvision) to Square(7, 5),
+            aBlindsightGoblin(blindsight) to Square(7, 4),
+            aTruesightGoblin(truesight) to Square(7, 6),
+            aDarkvisionGoblin(outside) to Square(11, 5),
+        )
+        val expected = listOf(false, false, true, true, true)
+
+        // When
+        val actual = listOf(PLAYER, darkvision, blindsight, truesight, outside)
+            .map { fight.sees(fight.actors.getValue(it), Square(9, 5), SIGHT_RULEBOOK) }
 
         // Then
         assertEquals(expected, actual)

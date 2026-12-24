@@ -56,7 +56,60 @@ class CarriedLightTest {
         val expected = listOf(DndEvent.EffectAdded(PLAYER, burning(glow = LAMPLIGHT)))
 
         // When
+        val actual = lightsLitAsTheFightStarts(theRogueCarrying(LAMP, TORCH, OIL), aPassage('x'))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lamp carried with no oil is passed over for the torch carried after it`() {
+        // Given
+        val expected = listOf(DndEvent.EffectAdded(PLAYER, burning()))
+
+        // When
         val actual = lightsLitAsTheFightStarts(theRogueCarrying(LAMP, TORCH), aPassage('x'))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lamp or a hooded lantern carried with no oil lights nothing`() {
+        // Given
+        val oilBurners = listOf(LAMP, HOODED_LANTERN)
+        val expected = oilBurners.map { emptyList<DndEvent.EffectAdded>() }
+
+        // When
+        val actual = oilBurners.map { lightsLitAsTheFightStarts(theRogueCarrying(it), aPassage('x')) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hooded lantern carried with oil is lit`() {
+        // Given
+        val expected = listOf(DndEvent.EffectAdded(PLAYER, burning(glow = LANTERNLIGHT)))
+
+        // When
+        val actual = lightsLitAsTheFightStarts(theRogueCarrying(HOODED_LANTERN, OIL), aPassage('x'))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with no tinderbox neither the fight's start nor the utilize action lights the torch`() {
+        // Given
+        val rogue = theRogueCarrying(TORCH, withATinderbox = false)
+        val expected = listOf(emptyList<Any>(), emptyList())
+
+        // When
+        val actual = listOf(
+            lightsLitAsTheFightStarts(rogue, aPassage('x')),
+            rogue.lighting(theDarkWith(rogue), TORCH_RULEBOOK).map { it.option }.lighting(),
+        )
 
         // Then
         assertEquals(expected, actual)
@@ -149,7 +202,7 @@ class CarriedLightTest {
         )
 
         // When
-        val actual = fight.played(DndFrame.TakeAction(PLAYER, TurnChoice.LightUp("Torch", TORCHLIGHT)), rules = TORCH_RULES).events
+        val actual = fight.played(DndFrame.TakeAction(PLAYER, TurnChoice.LightUp(TORCH, "Torch", TORCHLIGHT)), rules = TORCH_RULES).events
 
         // Then
         assertEquals(expected, actual)

@@ -39,6 +39,7 @@ classDiagram
         +range: Int
         +resolves: Spell.Resolution
         +seen: Boolean
+        +takesAHand: Boolean
         +trigger: Spell.Trigger?
         +upcasts: Boolean
     }

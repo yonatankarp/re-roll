@@ -3,8 +3,8 @@ package com.yonatankarp.reroll.dnd.view.choice
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
-import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_1
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
@@ -43,7 +43,7 @@ class TacticSmallPrintTest {
     @Test
     fun `a light lit burns in hand until it is put out or the fight ends, and put out it goes out`() {
         // Given
-        val choices = listOf(TurnChoice.LightUp("Torch", Glow.Shining(20, 20)), TurnChoice.Douse)
+        val choices = listOf(TurnChoice.LightUp(srdItem("torch"), "Torch", Glow.Shining(20, 20)), TurnChoice.Douse)
         val expected = listOf(
             "It burns in your hand, shedding its light round you, until you put it out or the fight ends.",
             "The light you hold goes out.",

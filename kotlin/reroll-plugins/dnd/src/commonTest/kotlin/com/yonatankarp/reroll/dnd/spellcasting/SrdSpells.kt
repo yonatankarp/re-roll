@@ -40,7 +40,8 @@ fun spellAttack(
     upcast: DiceExpression? = null,
     onHit: Spell.Resolution.Attack.OnHit? = null,
     halvesOnAMiss: Boolean = false,
-) = Spell(id, level, range, Spell.Resolution.Attack(dice, type, upgrade, upcast, onHit, halvesOnAMiss))
+    takesAHand: Boolean = false,
+) = Spell(id, level, range, Spell.Resolution.Attack(dice, type, upgrade, upcast, onHit, halvesOnAMiss), takesAHand = takesAHand)
 
 /** The spell attack [this] spell makes. */
 val Spell.attack: Spell.Resolution.Attack
@@ -69,7 +70,7 @@ fun aMadeUpCantrip(name: String, dice: String, upgrade: String) = spellAttack(
 
 val FIRE_BOLT = spellAttack(
     spellId("fire-bolt"), Spell.Level.of(0), DiceExpression.of("1d10"), DamageType.Fire, DiceExpression.of("1d10"),
-    range = 120,
+    range = 120, takesAHand = true,
 )
 val RAY_OF_FROST = spellAttack(
     spellId("ray-of-frost"), Spell.Level.of(0), DiceExpression.of("1d8"), DamageType.Cold, DiceExpression.of("1d8"),
@@ -341,6 +342,7 @@ val SHIELD = Spell(
         Automatic.Ward.RaisedArmorClass(5),
     ),
     Spell.CastingTime.Reaction,
+    takesAHand = true,
 )
 
 /**

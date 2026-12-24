@@ -69,13 +69,14 @@ internal fun startFight(
     val arriving = fielded.filter { it.line.arrives != null }.map { it.actor.id }.toSet()
     val placement = Placement(setOut.grid, setOut.positions - arriving)
     // The map's walls with the corners opened that keep the party from being shut in where it starts, lit by its lights.
-    // shortcut: under the sky in daylight its lights are left out, since the ground keeps no apart which Bright Light
-    // is the sun's and a lit square would be taken for sunlight (weaker: less light); upgrade when it does.
+    // shortcut: under the sky in daylight its lights raise Darkness to Dim Light and no further, since the ground keeps
+    // no apart which Bright Light is the sun's and a square they lit bright would be taken for sunlight (weaker: less
+    // light, and none left dark to hide in); upgrade when it does.
     val ground = encounter.battlemap?.let { map ->
         map.terrain.opening(
             partyIds.mapNotNull { placement.positions[it] },
             monsters.mapNotNull { placement.positions[it.actor.id] },
-        ).let { opened -> if (encounter.sunlight) opened else opened.litBy(map.lights) }
+        ).litBy(map.lights, dimOnly = encounter.sunlight)
     }?.withSunlight(encounter.sunlight)
         ?: Terrain(placement.grid, Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet(), sunlit = encounter.sunlight)
     val terrain = if (encounter.underwater) ground.underwater() else ground

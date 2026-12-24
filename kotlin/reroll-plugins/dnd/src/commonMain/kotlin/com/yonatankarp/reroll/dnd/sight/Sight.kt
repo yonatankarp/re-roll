@@ -84,12 +84,15 @@ fun DndState.lightAt(square: Square?): Light {
 }
 
 /**
- * The light [senses] see [at] in from [feet] away, or null when they don't see it: in a spell's magical Darkness only by
- * Blindsight or Truesight, as Darkvision doesn't see through it.
+ * The light [senses] standing on [from] see [at] in from [feet] away, or null when they don't see it: in a spell's
+ * magical Darkness only by Blindsight or Truesight, as Darkvision doesn't see through it, and from inside one the same.
  */
-internal fun DndState.seenAs(senses: Senses, feet: Int, at: Square?): Light? {
+internal fun DndState.seenAs(senses: Senses, feet: Int, at: Square?, from: Square?): Light? {
     val light = lightAt(at)
-    return if (light == Light.Dark && magicallyDark(at)) senses.seenInMagicalDarkness(feet) else senses.seenAs(feet, light)
+    // shortcut: a creature standing in a spell's Darkness sees nothing out of it, however lit, but by Blindsight or
+    // Truesight (weaker: it is as blind as one looking into it); upgrade when sight out of a darkness is ruled on.
+    val darkened = (light == Light.Dark && magicallyDark(at)) || magicallyDark(from)
+    return if (darkened) senses.seenInMagicalDarkness(feet) else senses.seenAs(feet, light)
 }
 
 /** Where it stands in this fight: null out of one, or with no square. */
@@ -103,7 +106,7 @@ private fun feet(from: Square?, to: Square?): Int = if (from == null || to == nu
  * Light, and in Darkness only by a sense that reaches it. Being Blinded is asked apart ([blindedTo]).
  */
 internal fun DndState.sees(viewer: Actor, at: Square?, senses: SensesOf, from: Square? = squareOf(viewer)): Boolean =
-    seenAs(senses.sensesOf(viewer), feet(from, at), at) != null
+    seenAs(senses.sensesOf(viewer), feet(from, at), at, from) != null
 
 /** Whether [viewer] is Blinded and its Blindsight, if any, doesn't reach [target]. */
 internal fun DndState.blindedTo(viewer: Actor, target: Actor, senses: SensesOf): Boolean =

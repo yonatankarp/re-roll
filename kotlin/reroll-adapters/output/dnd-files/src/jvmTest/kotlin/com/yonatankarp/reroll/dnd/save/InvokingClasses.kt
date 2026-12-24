@@ -22,6 +22,7 @@ import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.system.EVERY_SRD_SPECIES
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.SRD_PRICES
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.system.SrdItems
 import com.yonatankarp.reroll.dnd.system.aRulebookWithCompanions
 import com.yonatankarp.reroll.dnd.treasure.Coins
@@ -59,9 +60,16 @@ val AN_INVOKING_DRUID: CharacterClass = characterClass(
 )
 
 /** A rope and a Cloak of Protection, carried in a save of every kind beside the SRD's gear. */
+/** A torch, which a save names by its id alone when a turn offers to light it. */
+val A_TORCH = srdItem("torch")
+
+/** What [A_TORCH] sheds while it burns. */
+val TORCHLIGHT = Glow.Shining(20, 20)
+
 private val A_ROPE_AND_A_CLOAK = mapOf(
     srdItem("rope") to Item("Rope", Coins.of(100), null),
     srdItem("cloak-of-protection") to Item("Cloak of Protection", null, null, attunement = true),
+    A_TORCH to Item("Torch", Coins.of(1), null, sheds = TORCHLIGHT),
 )
 
 /**

@@ -21,8 +21,8 @@ import kotlin.jvm.JvmInline
  * keeps up with Concentration, the most minutes it lasts ([concentration]), for one that strikes only creatures of
  * some types, those types ([creatureTypes]; empty for any creature), and whether it strikes only creatures its caster
  * can see ([seen]), as one aimed at "a creature you can see" does, the costly [material] components its caster
- * must have, if any, and for one cast with the Reaction what it answers ([trigger]), an attack roll hitting its caster
- * unless written otherwise.
+ * must have, if any, for one cast with the Reaction what it answers ([trigger]), an attack roll hitting its caster
+ * unless written otherwise, and whether casting it [takesAHand], with a Somatic or a Material component.
  */
 class Spell(
     override val id: Id,
@@ -35,6 +35,7 @@ class Spell(
     val seen: Boolean = false,
     val material: Material? = null,
     val trigger: Trigger? = if (castingTime == CastingTime.Reaction) Trigger.HIT else null,
+    val takesAHand: Boolean = false,
 ) : ListedSpell {
     val creatureTypes: Set<CreatureType> = creatureTypes.toSet()
 

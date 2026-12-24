@@ -56,9 +56,9 @@ class LitFightTest {
     }
 
     @Test
-    fun `under the sky in daylight the brazier is left out, so no square it lights is taken for sunlight`() {
+    fun `under the sky in daylight the brazier lights its squares dim and no brighter, so none is taken for sunlight`() {
         // Given
-        val expected = listOf("XXXXX", "XXXXX")
+        val expected = listOf("DDXXX", "DDXXX")
 
         // When
         val actual = lightAsTheFightStarts(theCellar(sunlight = true))

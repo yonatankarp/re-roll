@@ -95,9 +95,9 @@ class Terrain(
     /**
      * This ground lit by [sources]: each lights the squares it has a line of sight to, walls blocking it, Bright within
      * its bright feet and at least Dim within its dim feet past them, the brightest light on a square winning over the
-     * ground's own.
+     * ground's own. With [dimOnly], each lights no square brighter than Dim.
      */
-    fun litBy(sources: List<LightSource>): Terrain {
+    fun litBy(sources: List<LightSource>, dimOnly: Boolean = false): Terrain {
         if (sources.isEmpty()) return this
         val bright = mutableSetOf<Square>()
         val dimmed = mutableSetOf<Square>()
@@ -105,7 +105,7 @@ class Terrain(
             for (square in lineOfSight(source.at)) {
                 val feet = source.at.feetTo(square)
                 when {
-                    feet <= source.bright -> bright += square
+                    feet <= source.bright && !dimOnly -> bright += square
                     feet <= source.bright + source.dim -> dimmed += square
                 }
             }

@@ -53,7 +53,24 @@ internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
     truthOrNull("savesOnDamage") ?: false,
     recordOrNull("escape") { ActiveEffect.Escape(it.value("skill", ::skill), it.dc("dc")) },
     recordOrNull("lingers") { it.oneOf(LINGERS) },
-)
+).also(::heldWhole)
+
+/**
+ * Refuses [effect] where no run could have left it: a breath held that never runs out, or a light or darkness from no
+ * spell of the content that holds no light in hand (one with no spell level).
+ */
+private fun heldWhole(effect: ActiveEffect) {
+    require(effect.what != ActiveEffect.What.HoldingBreath || effect.runsOut != null) { "A breath held runs out" }
+    val lit = (effect.what as? ActiveEffect.What.Changes)?.modifier as? Modifier.Lit ?: return
+    val known = when (lit.level) {
+        null -> effect.source == CARRIED_LIGHT
+        else -> effect.source.origin is ActiveEffect.Source.Origin.Entry
+    }
+    require(known) { "A light comes from a spell or from a light held in hand" }
+}
+
+/** Where a light held in hand reads in effects. */
+private val CARRIED_LIGHT = ActiveEffect.Source.of("light")
 
 private val ActiveEffect.Lingers.stored: Stored.Record
     get() = when (this) {
@@ -165,9 +182,16 @@ private val Glow.stored: Stored.Record
     }
 
 private val GLOWS: Map<String, (Fields) -> Glow> = mapOf(
-    "shining" to { fields -> Glow.Shining(fields.whole("bright"), fields.whole("dim")) },
-    "darkness" to { fields -> Glow.Darkness(fields.whole("radius")) },
+    "shining" to { fields -> Glow.Shining(fields.whole("bright"), fields.whole("dim")).withinTheLargestMap() },
+    "darkness" to { fields -> Glow.Darkness(fields.whole("radius")).withinTheLargestMap() },
 )
+
+/** [this] glow, reaching no farther than across the largest battlemap; one reaching farther is refused. */
+private fun <T : Glow> T.withinTheLargestMap(): T = also {
+    require(reaches <= LARGEST_MAP_SIDE * FEET_A_SQUARE) { "A light or darkness reaches no farther than across the largest map, not $reaches feet" }
+}
+
+private const val FEET_A_SQUARE = 5
 
 /** Dice are written as the rules write them, as 2d6. */
 internal val DiceExpression.stored: Stored.Text get() = "${count}d${die.sides}".stored
