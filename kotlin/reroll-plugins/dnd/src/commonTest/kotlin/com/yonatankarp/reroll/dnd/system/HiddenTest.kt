@@ -31,7 +31,7 @@ class HiddenTest {
     @Test
     fun `the hidden rogue hitting a goblin, with advantage for being unseen, gives itself away`() {
         // Given
-        val expected = listOf(lightAttack(PLAYER, SHORTSWORD), reported(PLAYER, SHORTSWORD, 12, 17, GOBLIN, 15, A_HIT), GIVEN_AWAY)
+        val expected = listOf(lightAttack(PLAYER, SHORTSWORD), reported(PLAYER, SHORTSWORD, 12, 17, GOBLIN, 15, A_HIT, setAside = 5), GIVEN_AWAY)
 
         // When
         val actual = theHiddenRogueBesideAGoblin().rolling(PLAYER, SHORTSWORD, GOBLIN, 12, 5).events
@@ -43,7 +43,7 @@ class HiddenTest {
     @Test
     fun `the hidden rogue missing a goblin gives itself away too`() {
         // Given
-        val expected = listOf(lightAttack(PLAYER, SHORTSWORD), reported(PLAYER, SHORTSWORD, 2, 7, GOBLIN, 15, A_MISS), GIVEN_AWAY)
+        val expected = listOf(lightAttack(PLAYER, SHORTSWORD), reported(PLAYER, SHORTSWORD, 2, 7, GOBLIN, 15, A_MISS, setAside = 1), GIVEN_AWAY)
 
         // When
         val actual = theHiddenRogueBesideAGoblin().rolling(PLAYER, SHORTSWORD, GOBLIN, 2, 1).events
@@ -55,7 +55,7 @@ class HiddenTest {
     @Test
     fun `the hidden rogue asked whether to reroll a miss is not given away yet`() {
         // Given
-        val expected = listOf(lightAttack(PLAYER, SHORTSWORD), reported(PLAYER, SHORTSWORD, 2, 7, GOBLIN, 15, A_MISS)) to "dnd5.5e:inspiration:player"
+        val expected = listOf(lightAttack(PLAYER, SHORTSWORD), reported(PLAYER, SHORTSWORD, 2, 7, GOBLIN, 15, A_MISS, setAside = 1)) to "dnd5.5e:inspiration:player"
 
         // When
         val result = theHiddenRogueBesideAGoblin(heroicInspiration = true).rolling(PLAYER, SHORTSWORD, GOBLIN, 2, 1)
@@ -78,7 +78,7 @@ class HiddenTest {
         )
         val expected = listOf(
             lightAttack(PLAYER, SHORTSWORD),
-            reported(PLAYER, SHORTSWORD, 12, 17, GOBLIN, 15, A_HIT),
+            reported(PLAYER, SHORTSWORD, 12, 17, GOBLIN, 15, A_HIT, setAside = 5),
             Occurrence.Own(DndEvent.EffectEnded(GOBLIN, ActiveEffect.Source.of("tactic:help"), ALLY)),
             GIVEN_AWAY,
         )
@@ -95,7 +95,7 @@ class HiddenTest {
         // Given
         val fight = anArena(aGoblin(effects = hiding(GOBLIN)) to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
         val expected = listOf(
-            reported(GOBLIN, SCIMITAR, 18, 22, PLAYER, 19, A_HIT),
+            reported(GOBLIN, SCIMITAR, 18, 22, PLAYER, 19, A_HIT, setAside = 5),
             Occurrence.Own(DndEvent.EffectEnded(GOBLIN, ActiveEffect.Source.of("tactic:hide"), null)),
         )
 

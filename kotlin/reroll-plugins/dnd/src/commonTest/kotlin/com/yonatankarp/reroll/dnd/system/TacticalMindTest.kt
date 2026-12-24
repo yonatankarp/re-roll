@@ -163,7 +163,7 @@ class TacticalMindTest {
         val hiding = DndFrame.TakeAction(ActorId.PLAYER, TurnChoice.Hide(TurnChoice.Spending.Action))
         val expected = listOf(
             Occurrence.Own(DndEvent.BudgetSpent(ActorId.PLAYER, Actor.Budget.Part.Action)), A_USE_SPENT,
-            rolled(DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.Stealth), natural = 4, total = 15, dc = 15),
+            rolled(DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.Stealth), natural = 4, total = 15, dc = 15, setAside = 6),
         )
 
         // When

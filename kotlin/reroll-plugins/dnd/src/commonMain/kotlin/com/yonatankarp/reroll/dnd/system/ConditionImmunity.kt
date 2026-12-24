@@ -14,11 +14,12 @@ internal fun Actor.immuneTo(condition: Condition, rulebook: Rulebook): Boolean =
 
 /**
  * The conditions of [afflicts] [this] creature is given, in their order: each but one it is immune to, or immune to the
- * condition that one is given with.
+ * condition that one is given with or ends with.
  */
 internal fun Actor.givenOf(afflicts: Spell.Resolution.Save.OnFail.Afflicts, rulebook: Rulebook): List<Condition> =
     afflicts.conditions.filterNot { condition ->
-        immuneTo(condition, rulebook) || afflicts.immuneWith[condition]?.let { immuneTo(it, rulebook) } == true
+        immuneTo(condition, rulebook) ||
+            listOfNotNull(afflicts.immuneWith[condition], afflicts.endsWith[condition]).any { immuneTo(it, rulebook) }
     }
 
 /**

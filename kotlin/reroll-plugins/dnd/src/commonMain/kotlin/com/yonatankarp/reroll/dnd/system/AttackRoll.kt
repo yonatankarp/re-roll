@@ -121,7 +121,7 @@ internal fun DndState.attackRoll(
     val against = DndEvent.RollReported.Against.Attack(aimed.id, armorClass, outcome, action)
     val spent = attacking.nextAttackSpent() + aimed.openingsSpent(attacking.id) + attacking.givenAway()
     return AttackRolled(
-        DndEvent.RollReported(attacker, natural, total, against), aimed.id, edge, spent,
+        DndEvent.RollReported(attacker, natural, total, against, made.setAside), aimed.id, edge, spent,
         D20Test.Again(made.kept, made.added),
     )
 }
