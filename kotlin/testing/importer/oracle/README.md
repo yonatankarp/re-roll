@@ -1,7 +1,7 @@
 # The oracle behind the parsers' fixtures
 
 The expected reads of the parsers' fixtures (`../shapes.json`, `../reactions/`, `../oneoffs/`, `../readers/`,
-`../monsters/`, `../origins/`, `../classes/`, `../equipment/`, `../companions/`, `../spells/`, `../glossary/`) come from the TypeScript importer at the tag `ts-final`, run by the scripts here. Some read functions
+`../monsters/`, `../origins/`, `../classes/`, `../equipment/`, `../companions/`, `../tables/`, `../spells/`, `../glossary/`) come from the TypeScript importer at the tag `ts-final`, run by the scripts here. Some read functions
 the oracle keeps private, or answer at the spells' seam, so they run in a copy of the oracle with `instrument.patch`
 applied. The patch changes no output: it exports the attack reader and the area-trait reader, and records each call the
 monster parser makes into its pieces, the general readers and the spells' rules (`REC`, a JSON-lines file), which only
@@ -30,6 +30,7 @@ node origins.ts $F/pages/ember-origins.html $F/origins
 node classes.ts $F/classes $F/pages/ember-classes.html $F/pages/ember-handbook.html $F/pages/ember-options.html $F/pages/ember-guards.html
 node equipment.ts $F/equipment $F/pages/ember-armoury.html:equipment $F/pages/ember-workshop.html:equipment $F/pages/ember-hoard.html:magic-items
 node companions.ts $F/companions $F/pages/ember-kennel.html
+node tables.ts $F/tables $F/pages/ember-tables.html $F/pages/ember-dangers.html
 node printings.ts $F/monsters
 node split.ts $F/spells
 node split-page.ts $F/pages/cinder-grimoire.spells.txt > $F/pages/cinder-grimoire.split.json

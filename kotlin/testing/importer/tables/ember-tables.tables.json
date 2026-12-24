@@ -1,0 +1,274 @@
+[
+  {
+    "slug": "table",
+    "notes": [],
+    "entry": {
+      "id": "ember-tables:table/table",
+      "name": "Table",
+      "die": "d2",
+      "columns": [
+        "Spark"
+      ],
+      "rows": [
+        {
+          "min": 1,
+          "max": 1,
+          "cells": [
+            "Red"
+          ]
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "cells": [
+            "Blue"
+          ]
+        }
+      ],
+      "source": "The Ember Almanac"
+    }
+  },
+  {
+    "slug": "cinder-finds",
+    "notes": [],
+    "entry": {
+      "id": "ember-tables:table/cinder-finds",
+      "name": "Cinder Finds",
+      "die": "d100",
+      "columns": [
+        "Find"
+      ],
+      "rows": [
+        {
+          "min": 1,
+          "max": 50,
+          "cells": [
+            "Ash"
+          ]
+        },
+        {
+          "min": 51,
+          "max": 99,
+          "cells": [
+            "Soot"
+          ]
+        },
+        {
+          "min": 100,
+          "max": 100,
+          "cells": [
+            "Ember"
+          ]
+        }
+      ],
+      "source": "The Ember Almanac: Market Finds"
+    }
+  },
+  {
+    "slug": "market",
+    "notes": [],
+    "entry": {
+      "id": "ember-tables:table/market",
+      "name": "Market",
+      "die": "d2",
+      "columns": [
+        "R"
+      ],
+      "rows": [
+        {
+          "min": 1,
+          "max": 1,
+          "cells": [
+            "x"
+          ]
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "cells": [
+            "y"
+          ]
+        }
+      ],
+      "source": "The Ember Almanac: Market"
+    }
+  },
+  {
+    "slug": "market-2",
+    "notes": [],
+    "entry": {
+      "id": "ember-tables:table/market-2",
+      "name": "Market",
+      "die": "d2",
+      "columns": [
+        "R"
+      ],
+      "rows": [
+        {
+          "min": 1,
+          "max": 1,
+          "cells": [
+            "x"
+          ]
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "cells": [
+            "y"
+          ]
+        }
+      ],
+      "source": "The Ember Almanac: Market"
+    }
+  },
+  {
+    "slug": "coal-shapes",
+    "notes": [],
+    "entry": {
+      "id": "ember-tables:table/coal-shapes",
+      "name": "Coal Shapes",
+      "die": "d4",
+      "columns": [
+        "Coal"
+      ],
+      "rows": [
+        {
+          "min": 1,
+          "max": 1,
+          "cells": [
+            "Lump"
+          ]
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "cells": [
+            "Chip"
+          ]
+        },
+        {
+          "min": 3,
+          "max": 3,
+          "cells": [
+            "Dust"
+          ]
+        },
+        {
+          "min": 4,
+          "max": 4,
+          "cells": [
+            "Slab"
+          ]
+        }
+      ],
+      "source": "The Ember Almanac: Coal Shapes"
+    }
+  },
+  {
+    "slug": "paired-sparks",
+    "notes": [],
+    "entry": {
+      "id": "ember-tables:table/paired-sparks",
+      "name": "Paired Sparks",
+      "die": "2d6",
+      "columns": [
+        "Spark",
+        "Column 2"
+      ],
+      "rows": [
+        {
+          "min": 2,
+          "max": 6,
+          "cells": [
+            "Dim",
+            "Low"
+          ]
+        },
+        {
+          "min": 7,
+          "max": 11,
+          "cells": [
+            "Warm",
+            "Mid"
+          ]
+        },
+        {
+          "min": 12,
+          "max": 12,
+          "cells": [
+            "Bright",
+            "High"
+          ]
+        }
+      ],
+      "source": "The Ember Almanac: Paired Sparks"
+    }
+  },
+  {
+    "slug": "broken-tables",
+    "notes": [],
+    "entry": {
+      "id": "ember-tables:table/broken-tables",
+      "name": "Broken Tables",
+      "die": "d4",
+      "columns": [
+        "x"
+      ],
+      "rows": [
+        {
+          "min": 1,
+          "max": 4,
+          "cells": [
+            "A"
+          ]
+        }
+      ],
+      "source": "The Ember Almanac: Broken Tables"
+    }
+  },
+  {
+    "slug": "broken-tables-2",
+    "notes": [],
+    "entry": {
+      "id": "ember-tables:table/broken-tables-2",
+      "name": "Broken Tables",
+      "die": "d8",
+      "columns": [
+        "Glow"
+      ],
+      "rows": [
+        {
+          "min": 1,
+          "max": 8,
+          "cells": [
+            "All"
+          ]
+        }
+      ],
+      "source": "The Ember Almanac: Broken Tables"
+    }
+  },
+  {
+    "slug": "moss-hoards",
+    "notes": [],
+    "entry": {
+      "id": "ember-tables:table/moss-hoards",
+      "name": "Moss Hoards",
+      "die": "d6",
+      "columns": [
+        "Result"
+      ],
+      "rows": [
+        {
+          "min": 1,
+          "max": 6,
+          "cells": [
+            "None"
+          ]
+        }
+      ],
+      "source": "The Ember Almanac: Moss Hoards"
+    }
+  }
+]

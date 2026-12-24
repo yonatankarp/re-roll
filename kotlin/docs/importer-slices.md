@@ -1202,7 +1202,8 @@ the drafts D&D's parser for the folder reads from a book's page (`importParsed`)
 printed: `Written: n`, `Invalid: <slugs>` (or `none`), `Duplicates: n` and `Abilities not automated: n`. The folders
 it reads, `DndImportSystem`'s parsers: `classes`, `subclasses`, `features`, `species`, `backgrounds`, `feats`,
 `equipment`, whose drafts hold the page's magic items too, as the old system's did (it had no folder of magic items
-apart; nor has D&D's reader, which reads them as equipment), `companions` and `monsters`, whose spells are read from
+apart; nor has D&D's reader, which reads them as equipment), `companions`, the seven folders of slice 20 (`tables`,
+`lookups`, `bastions`, `traps`, `hazards`, `poisons`, `budgets`) and `monsters`, whose spells are read from
 the rules (below, "Parse monsters"). `DndImportSystem` is now made with the ids the book can
 name, read before the page: the `--requires` plugin (`srd52` by default) and every plugin it requires, out of
 `plugins` and the books folder beside it, through `RulesRead.of` (IR2, `dnd-files`). Those two roots are always under
@@ -1210,7 +1211,7 @@ the `--books` folder's parent; `RE_ROLL_ROOTS`, which the game reads, is not rea
 either. Each id is written as its file writes it (`srd52:spell/fireball`), and they are ranked as D&D ranks its plugins, then by id. Classes, subclasses and backgrounds read them.
 
 Refused: no `--plugin`, no `--kind`, a `--plugin` that is not lower-case letters, digits and dashes, a `--requires`
-that is no plugin id, a system but D&D, or neither `--input` nor a library print the usage and exit 2; any other folder with no parser (`tables`, `lookups`, …) prints `System dnd5.5e can't
+that is no plugin id, a system but D&D, or neither `--input` nor a library print the usage and exit 2; any other folder with no parser (`curses`, …) prints `System dnd5.5e can't
 parse "<folder>" yet`, exit 2. Rules that cannot be chosen (a plugin missing, a cycle, …) or read (an entry its reader
 refuses) print each finding or issue on a line of the error stream and exit 1, writing nothing. A finding is told as
 the game tells it (`RulesRead.Unchosen.issues`, content-yaml's `Selection.Refused.issues`, #299): a required plugin that is not installed as `[id]
@@ -1230,8 +1231,6 @@ change a draft; none of the command's own does, and the companion parser has non
 - A `--requires` that is no plugin id prints the usage and exits 2, as the other wrong arguments do; the old command
   exited 1.
 - A library that cannot be read is told on a line, exit 1, where the old command threw.
-- The old command's folders the port has no parser for yet (`tables`, `lookups`, `bastions`, `traps`, `hazards`,
-  `poisons`, `budgets`) are refused as above until slice 20 ports them.
 - Which drafts are written still follows `DndImportSystem.accepts`, D&D's reader, not the old schemas (slice 4).
 
 Tests (`ParseCommandTest`): each wired folder through the command over the invented pages, beside a rules plugin made
@@ -1562,9 +1561,54 @@ no CR, the other's where AC, HP and abilities are the same, kept and told where 
 as written), `ApproveCommandTest` (the manifest's requires in order, a bad list refused writing nothing), `ApproveTest`
 (the manifest's requires in order). The single-plugin tests are unchanged.
 
+## Slice 20: tables, lookups, Bastions, traps, hazards, poisons and budgets
+
+In `reroll-tools/importer-dnd`, one file a parser, each reading a page with the kit (slice 9) and what `TableKit.kt`
+shares: the page's title (`book` where it has none), a table's cells as plain text, a slug kept unique within the page
+(`market`, `market-2`; an empty one `table`), the heading before a table, a line's labelled value and the DCs printed.
+None needs the run's content. Every id is `<plugin>:<kind>/<slug>`.
+
+- `parseTablesFromHtml` (`RollTables.kt`): each table whose first heading is a die (`d6`, `2d6`, `d100`, `d%`, spaces
+  left out) and whose rows cover every result once from the dice's count to their top (`parseRollTable`, which tells
+  why a table is none: a ragged row, a row with no roll, no rows, a gap or overlap, short of the die's top). A short row
+  with no roll at the foot is a footnote; `00` on a d100 is 100; a range's dashes are any of `–—−-`. A table short of
+  its top followed by one with the same heading row is joined to it, as a long table printed in halves. Named by its
+  caption, else the heading before it, else `Table`; an unnamed column `Column N`; its source the title and that
+  heading.
+- `parseLookupsFromHtml` (`Lookups.kt`): a table looked up by its first column, where that column's heading is one of
+  the keys books print (`CR`, `Theme`, `Check Total`, `Monster Size`, …, in any case), `Level` beside an XP column,
+  `Item` beside `Attune?` or `Evolved Item`, `Name` beside `Represents`, a die in a spanning label over the key, or a
+  die heading over a table that is no roll table (an open end such as "2 or lower"). A spanning label (`— … —`) puts
+  the headings on the next row: the key's too where the label row leaves the key's cell empty or labels it. Rows of
+  another length or with no key are left out; a table with no column or no row is none.
+- `parseBastionsFromHtml` (`Bastions.kt`): the facilities a chapter whose title holds "Bastion" describes under level-3
+  headings the Special Facilities table lists, with its level (a number only), prerequisite (not None, a dash or
+  nothing) and order; a facility printed alone, its first line `Level N Bastion Facility` and its labelled lines
+  giving its facts; then each level-4 heading under Event Descriptions, as an event.
+- `parseTrapsFromHtml` and `parseHazardsFromHtml` (`Dangers.kt`): a heading whose first line is `Nuisance|Deadly
+  Trap|Hazard (<levels>)`, with lines after it: its severity, its level bands (each range, or one number; where the line
+  names two dangers, each band with its own severity), its trigger and duration, the rows of its `Levels` table
+  (taken out of its text; another table, as one of effects, stays), and its DCs.
+- `parsePoisonsFromHtml` (`Poisons.kt`): a heading `<name> (<price> GP)` whose first line is `Contact|Ingested|Inhaled|
+  Injury Poison`, with lines after it: its price without commas, its delivery, its first DC.
+- `parseBudgetsFromHtml` (`Budgets.kt`): a table captioned `XP Budget per Character`, its rows of four whole numbers
+  after its first row headed level and low (an empty cell is 0, as the page's script reads one).
+
+D&D's reader reads all seven folders as kinds the rules do not play (`readUnplayed`), so every draft is written.
+
+Wired to `parse`. Tested on two invented pages (`pages/ember-tables.html`: tables rolled on, looked up and budgets;
+`pages/ember-dangers.html`: Bastions, traps, hazards and poisons), every parser over each, against the oracle's reads
+(`testing/importer/tables/`, `oracle/tables.ts`): `RollTablesTest`, `LookupsTest`, `BastionsTest`, `DangersTest`,
+`PoisonsTest`, `BudgetsTest`, and each folder through the command in `ParseCommandTest`. No deliberate difference.
+
+**Checked over the books.** Each of the seven parsers by the oracle and by the port over the 32 saved pages, the page's
+name as the plugin: 224 reads, 1,217 entries (810 tables, 261 lookups, 75 Bastion entries, 16 traps, 21 hazards, 32
+poisons, 2 budgets), the 448 files of reads and drafts identical byte for byte.
+
+The rest of slices 9 and 10 is done: the kit and the skills reader landed with R5 (above), and what is left of them,
+the family links' and the SRD originals' reader in main code, is the world step's (slice 11).
+
 ## Next
 
-- Skills (slice 10) and the parser kit (slice 9) wait on R5; the rulings index (8) and the world step (11) on R9's
-  library members and R2.
-- Slice 20.
+- The world step (11), then the rulings index (8).
 - The parse command's parity run over the 32 saved pages, folder by folder through the command (local, not committed).
