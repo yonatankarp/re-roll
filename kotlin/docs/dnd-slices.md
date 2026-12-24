@@ -13956,6 +13956,11 @@ plays weaker.
   round N and every pass through round N crosses its count once. While a count arrival is pending, the fight is not
   won, not lost with no foe on the map, and does not end in a stand-off (`roundArrivals`), as for a round arrival.
   The stand-off check reads the plan before the turn passes, so arrivals that come in on this pass still hold it open.
+- **Validation fix.** When one arrival is due last in round N and another ahead in round N+1 on the same turn pass,
+  the one due last comes in first. Its turn is the one the pass goes to, and the other comes in as that turn passes
+  on. Before the fix, only the one due ahead came in, and the other was never due again, so the fight could not end.
+  `CountArrivalTest` +2 covers it: the validator's case, and four count arrivals across rounds 2 and 3 that all come
+  in. Both fail on the old line.
 - **Saves.** A plan's arrival may be `{ is: count, round, count }` and carries `behind` (actor ids) only then.
   `monstersArrived` carries `aheadOf` only when the arrivals join ahead of someone. Both keys are left out otherwise,
   so the first golden is byte-identical. **Save shape for coordinator approval.**
@@ -13963,7 +13968,7 @@ plays weaker.
   on its count. The existing comment in `Arriving.kt` now says both.
 - **Owed.** A count in round 1, which `Arrives.Count` refuses as `Arrives.Round` does.
 - **Tests.**
-  - `CountArrivalTest` (10): joins at the count, not before it, not in the round before its own, below and above
+  - `CountArrivalTest` (12 with the fix's two): joins at the count, not before it, not in the round before its own, below and above
     everyone's, the only one below it dead, two counts at once, the place kept the next round, a calm fight held
     open, and Alert's swap.
   - `FightPlannedTest` +2: `behind` from the rolled Initiative, and a tie.

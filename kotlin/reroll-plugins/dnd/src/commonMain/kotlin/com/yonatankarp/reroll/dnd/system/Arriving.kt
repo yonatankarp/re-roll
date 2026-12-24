@@ -21,7 +21,7 @@ internal fun DndState.arrivingAsTheRoundBegins(round: Int, rulebook: Rulebook): 
  * The monsters the fight keeps for an Initiative count coming into it ([arriving]) as the turn passes, those of the higher
  * count first: in their round, ahead of the next to take a turn when that one rolled below their count, which is the
  * first to when the count is above everyone's, or last as the turn would pass out of their round with none of those
- * having taken one.
+ * having taken one. Those due last come in before those due ahead in the next round, which come in as their turn passes.
  */
 internal fun DndState.arrivingAtTheCount(rulebook: Rulebook): List<DndEvent> {
     val combat = combat ?: return emptyList()
@@ -32,7 +32,9 @@ internal fun DndState.arrivingAtTheCount(rulebook: Rulebook): List<DndEvent> {
     val last = combat.plan.arrivals.filter { arrival ->
         (arrival.arrives as? Arrives.Count)?.round?.let { due -> due == combat.round && next.round > due } == true
     }
-    val (due, aheadOf) = if (ahead.isNotEmpty()) ahead to next.current else last to null
+    // Those due last in the round ending come in first: theirs is the turn it passes to, and those due ahead in the next
+    // round come in as that turn passes on, so none is passed over for good.
+    val (due, aheadOf) = if (last.isNotEmpty()) last to null else ahead to next.current
     return arriving(due.sortedByDescending { (it.arrives as? Arrives.Count)?.count }, rulebook, aheadOf)
 }
 

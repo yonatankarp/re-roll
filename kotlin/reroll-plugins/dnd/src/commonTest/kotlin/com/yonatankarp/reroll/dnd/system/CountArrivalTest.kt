@@ -23,6 +23,8 @@ private val FIRST = ActorId("goblin-1")
 private val SECOND = ActorId("goblin-2")
 private val LATER = ActorId("goblin-3")
 private val LAST = ActorId("goblin-4")
+private val LATEST = ActorId("goblin-5")
+private val LATE = ActorId("goblin-6")
 
 /** [LATER], a goblin warrior, kept for an Initiative count of [round], ahead of those of [behind], on 9,1. */
 private fun keptForTheCount(round: Int = 2, behind: Set<ActorId> = setOf(SECOND), count: Int = 10) = FightPlan(
@@ -211,6 +213,51 @@ class CountArrivalTest {
 
         // When
         val actual = fight.apply(DndEvent.InitiativeSwapped(FIRST, SECOND)).combat?.plan?.arrivals?.single()?.behind
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin due last in round 2 comes in before one due first in round 3 as the same turn passes`() {
+        // Given
+        val plan = FightPlan(
+            listOf(
+                FightPlan.Arrival(Arrives.Count(2, 0), LATER, Monster.Id(GOBLIN_WARRIOR), Square(9, 1)),
+                FightPlan.Arrival(Arrives.Count(3, 99), LAST, Monster.Id(GOBLIN_WARRIOR), Square(9, 2), setOf(PLAYER, FIRST, SECOND)),
+            ),
+            emptyMap(),
+            emptyList(),
+        )
+        val fight = theFight(plan, round = 2, whose = SECOND)
+        val expected = Triple(listOf(LAST, PLAYER, FIRST, SECOND, LATER), 3, LAST)
+
+        // When
+        val after = ran(ran(fight, DndFrame.EndTurn).second, DndFrame.EndTurn).second
+        val actual = Triple(after.combat?.order, after.combat?.round, after.combat?.current)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every goblin kept for a count comes in, however their counts and rounds fall together`() {
+        // Given
+        val plan = FightPlan(
+            listOf(
+                FightPlan.Arrival(Arrives.Count(2, 0), LATER, Monster.Id(GOBLIN_WARRIOR), Square(9, 1)),
+                FightPlan.Arrival(Arrives.Count(3, 99), LAST, Monster.Id(GOBLIN_WARRIOR), Square(9, 2), setOf(PLAYER, FIRST, SECOND)),
+                FightPlan.Arrival(Arrives.Count(3, 10), LATEST, Monster.Id(GOBLIN_WARRIOR), Square(9, 3), setOf(SECOND)),
+                FightPlan.Arrival(Arrives.Count(2, 10), LATE, Monster.Id(GOBLIN_WARRIOR), Square(9, 4), setOf(SECOND)),
+            ),
+            emptyMap(),
+            emptyList(),
+        )
+        val expected = emptyList<ActorId>() to listOf(LAST, PLAYER, FIRST, LATE, LATEST, SECOND, LATER)
+
+        // When
+        val after = (1..MAX_TURNS / 2).fold(theFight(plan, round = 1, whose = PLAYER)) { state, _ -> ran(state, DndFrame.EndTurn).second }
+        val actual = after.combat?.plan?.arrivals?.map { it.actor } to after.combat?.order
 
         // Then
         assertEquals(expected, actual)
