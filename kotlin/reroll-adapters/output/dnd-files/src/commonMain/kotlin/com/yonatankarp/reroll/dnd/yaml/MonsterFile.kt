@@ -28,7 +28,7 @@ private val SIZE = Values.oneOf(Words.sizeOf).toldFor(Words.unplayedSizes)
  * Rampage it prints ([rampageOf]) and printed text, what it breathes (`breathes`: air, water or both, air alone unless
  * written), how long it holds its breath (`holdBreath`, in minutes), and whether water harms it (`waterSusceptible`). A shape-changer plays the actions of the first shape it prints,
  * as it starts in that one and keeps it.
- * Its size limits what pushes, shoves and grapples it, a size the rules do not play whole told as well; its other speeds are kept to be read, and play nothing yet. Its Legendary Resistance plays; its features, shapes, legendary and lair actions, and every passive
+ * Its size limits what pushes, shoves and grapples it, a size the rules do not play whole told as well; its other speeds and its challenge rating (`cr`) are kept to be read, and play nothing yet. Its Legendary Resistance plays; its features, shapes, legendary and lair actions, and every passive
  * and action the rules do not play are told. An attack plays without its riders on a hit or a miss, each
  * told, as they only add to what it does. An action left out keeps its place, so the actions after it are known by
  * theirs, and a stat block plays the actions it can, with the rest told. One printing actions of which none plays is
@@ -42,6 +42,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     val speed = required("speed", Values.whole())
     val speeds = optional("speeds", SPEEDS).orEmpty()
     val size = optional("size", SIZE)
+    val challenge = optional("cr", CHALLENGE)
     val abilities = required("abilities", ABILITY_SCORES)
     val proficiency = required("proficiency", Values.whole())
     val saves = optional("saves", Values.list(Values.oneOf(Words.abilities))).orEmpty()
@@ -87,6 +88,8 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             holdBreath = holdBreath,
             waterSusceptible = waterSusceptible,
             legendaryResistance = legendaryResistance,
+            magicResistance = defences.magicResistance,
+            challenge = challenge,
         )
         MonsterEntry(id, replaces, name, monster, printed.withIndex().filter { it.value.unmarked }.map { it.index }.toSet())
     } else {
@@ -144,6 +147,7 @@ private class Defences {
     val tactics = mutableSetOf<Tactic>()
     val advantageDamage = mutableListOf<DiceExpression>()
     var lightSensitivity: LightSensitivity? = null
+    var magicResistance = false
 
     fun take(trait: MonsterTrait) {
         when (trait) {
@@ -156,6 +160,7 @@ private class Defences {
             is MonsterTrait.BonusTactics -> tactics += trait.tactics
             is MonsterTrait.AdvantageDamage -> advantageDamage += trait.dice
             is MonsterTrait.LightSensitive -> lightSensitivity = trait.sensitivity
+            MonsterTrait.MagicResistance -> magicResistance = true
         }
     }
 

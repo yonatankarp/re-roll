@@ -3792,6 +3792,31 @@ Built on `claude/ui-u9d-rest`, from main at 3c37367. The rest of U9d but what wa
 - **Still to come, waiting on the rules** (R1/R2 and #363): lasting areas (clouds, auras, wall spells, a dim light's glow)
   and the light everywhere else (a dim or dark map), which neither shipped adventure's recordings bring about.
 
+### #391 cues
+
+Built on `claude/ui-cues-391`, from main at 242d31ca: the two cue items of #391 the owner approved (2026-12-24), L-b
+and R-c.
+
+- **The seam: two new `Cue` cases.** `Cue.Lost(fighter, said)`, an attack lost before it was made, and
+  `Cue.Rose(fighter, said, health)`, a fighter brought back from none of its hit points. In `dnd-view`'s `cue/Cues.kt`,
+  `DndEvent.AttackLost` (off the no-cue list) gives `Lost` on the attacker in the line the journal tells, and
+  `DndEvent.Revived` gives `Rose` in place of the heal it played as, with the share of hit points it revives to. A lost
+  attack of a foe the party sees neither before nor after plays nothing, as with every other cue of an unseen fighter.
+- **L-b, the lost attack's caption** (`ui.board.Cues`): "<Name>'s attack is lost" across the board on the dark slip
+  the attack's caption uses, where that caption stands (`captionAt`), for a roll's time (900ms). The screen reader reads
+  the journal's line, which says why. No sound.
+- **R-c, the rising**: a glow in the heal's green swelling and fading round the one risen, the cast glow's size, with
+  "<Name> rises" across the board as the caption, for a heal's time (650ms); no "+N", so it reads apart from a heal. Its
+  token takes the health the cue tells as it plays (`standing`). With less motion (`LocalStill`) there is no glow, only
+  the caption. The screen reader reads the system's line once. It sounds as the heal it is (`Made.Heal`), with no sting.
+- **Tests**: `dnd-view` `CuesTest` (a goblin's attack lost is `Lost`; Hollis revived, from 0 and from dead, is `Rose`, not
+  `Healed`); `ui-compose` `RoseAndLostCuesTest` (the caption, the glow and the caption, one read-out each, and no glow
+  with less motion), `StandingTest`, `CueStingTest`, `MadeSoundsTest`.
+- **Live check: none.** No recorded run (the u8 recordings in `testing/dnd-views`) has a lost attack or a Revivify, so the
+  headless recorder only learned to write the two kinds (`RecordedFight`) and `RecordedView` to read them.
+- **Pictures** (`BoardMomentsPicturesTest`, recorded by CI): `cue-attack-lost-desktop` and `-phone`, the chief's attack
+  lost halfway; `cue-rises-desktop`, Tobin rising, and `cue-rises-phone`, Oren rising (Tobin stands at the phone board's lower edge, under the caption), each 200ms in, the glow still bright.
+
 ### U10. D&D in the window
 
 - **Scope**: the D&D composition root line (`DndFiles`, `JsonSaveFormat(DndRecords)`, `DndView`), the shipped
@@ -4208,17 +4233,51 @@ is the built `MomentCard`, above the choices, until the next answer.
 - **Left out, with `shortcut:`**: `Sting.LevelUp` played the ending's CC0
   jingle at first, then Kenney's jingles_PIZZI02; the owner found both too small for a level reached, so it now plays
   the last flourish of Spring Spring's "Just a random fanfare" (OpenGameArt, CC0), and the ending's `victory.ogg` the
-  closing swell of Emma_MA's "Triumphant" (OpenGameArt, CC0), each credited in `credits.json` and About. The level-up pick mock
-  (`u-levelup-pick`: the card in the Party row's slot during the player's own pick) is not built; during a pick the
-  card shows the companions already levelled above the picks, and the player's row comes with their last pick,
-  shown plainly: only the answer that awarded the level (`XpAwarded` among what it said) is a fanfare, so the sting is
-  heard once.
+  closing swell of Emma_MA's "Triumphant" (OpenGameArt, CC0), each credited in `credits.json` and About. The level-up pick mock is built: see "Level up! during the
+  player's pick" below.
 - **UI** (`MomentCard`): a fanfare has a 4dp accent rule and its title centred; a member row is a medallion, the
   heading with the figure and gain beside it (under it on a phone), the note under it, the mark at its end, read out
   as one. `Sting.LevelUp` plays once as a fanfare card comes on an answer, never for a run taken back to it, and plays
   whatever the motion setting; the coins now ring only for a card of money.
 - **Pictures**: `rested-short`, `rested-downed` (a short rest with Tobin at 0 HP, #391, the party beside it showing him at 0 too), `rested-long`,
   `level-up-party`, each `-desktop` and `-phone`, over the recorded camp and its party.
+
+### Level up! during the player's pick (#284)
+
+The "Level up!" card while the player picks what their level gives (mocks `u-levelup-pick`, `u-levelup-pick-phone`;
+owner's A2a, A3a, L2 A, "Yes, add the Done/Choosing step", and L3 A, recorded on #284, 2026-12-24).
+
+- **Seam, additive**: `Card.Member.step: Card.Member.Step?`, defaulting to none, with `Step { Done, Choosing }`: where a
+  member stands in a moment still under way; and `SystemView.moment(said, pending, state)`, the moment as it stands
+  while a decision waits, defaulting to `moment(said, state)`, which `BoundSession.card` asks where `card` shows none.
+  No other port type changes.
+- **D&D** (`dnd-view` `card/Moments.kt`): `card` shows nothing for a `LevelChoice`; while one is pending, `moment`
+  shows "Level up!" with the player's level the last answer finished, if it did (from its `CharacterAdvanced` in what
+  the answer said), done; then the player's row choosing: "Corin Vale reaches level 2" over "Wizard · choosing a
+  spell", the level the choice's own and the pick's kind from the choice asked, with the class's mark; then each
+  companion one level above the player, who took the level being picked in this award (the party goes up together),
+  worded as their `CharacterAdvanced` row is (from their build without its last level), done. After the last pick no
+  `LevelChoice` waits, so the card is the built `moment` one, `level-up-party`'s shape, with no step.
+- **Two levels in one award**: the player's level 2 is told as a done row over their level 3's pick, on the card of
+  the answer that took it; the next pick of level 3 says what it says (`AwardMomentsTest` plays a cleric given 900
+  points through the rules).
+- **Sting**: the card is a fanfare only on the answer that awarded the points (`XpAwarded` among what it said), so
+  `Sting.LevelUp` is heard once an award, however many levels and picks it asks (`AwardMomentsTest`,
+  `LevelPickCardTest`, and `LevelUpPickOnDndTest` over the live u8a run). A level with no pick is celebrated by its
+  `moment` card as before. The pick's prompt ("Choose a spell.", "(2 of 4)") is asked over the picks beside the card.
+- **UI** (`MomentCard`, `Play`): a done row has a check in the colour of success in place of the class mark; the
+  choosing row stands on the band, its note in the accent, with a quill before the class mark; each row is read out
+  with "done" or "choosing" last, so neither rests on colour. On a desktop the card takes the party row's place under
+  the painting while a level's pick is shown on the right page; on a phone and a tablet it stays above the picks, as
+  the phone mock has it. The card comes in, and is read out, only when what it says changes, not when its fanfare look
+  goes on the next pick. The tiles keep their number keys and focus order.
+- **Differences from the mock**: the fanfare look (the broad rule, the title centred) is on the awarding answer's pick
+  only; the next picks draw the card plainly. The player's level finished on one answer of a two-level award is shown
+  done on that answer's card only, not on the further picks of the next level. The choosing row has a quill before its class mark, where the mock has the class
+  mark alone, so the row is not marked by its band's colour only. A card whose pick changes kind ("choosing a skill",
+  then "choosing a spell") comes in and is read out again with the new words. The mock's chooser is a companion; here
+  only the player is ever asked (companions pick by policy, A3a).
+- **Pictures**: `level-up-pick-desktop` and `level-up-pick-phone`, a spell picked at level 2 with the party gone up.
 
 ### #376 S3 in detail: a condition that waits for the next fight
 

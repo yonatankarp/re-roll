@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.Passive
@@ -29,7 +30,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * left it when it last ran from the fight, the dead and those that left it not fielded again, everyone rolls
  * Initiative (the side the story caught unaware with Disadvantage), the
  * party that still lives first and then the monsters as listed, and each side takes its place on the map, or in rows without one, on the map's ground or on open ground. A
- * monster still to arrive rolls no Initiative and stands nowhere yet, but its square is kept for it. The fight keeps
+ * monster still to arrive rolls no Initiative and stands nowhere yet, but its square is kept for it, and one arriving at
+ * an Initiative count is kept ahead of those that rolled below it. The fight keeps
  * the adventure's [options] for how it may end, the encounter's loot, the picture its map is cropped from, the share
  * of damage the party takes, weighed as it starts, and what the encounter says of who arrives, who gives up and what
  * wins it early. Underwater, every square is deep water, and each creature that breathes only air holds its breath
@@ -82,9 +84,10 @@ internal fun startFight(
     val terrain = if (encounter.underwater) ground.underwater() else ground
     val fighters =
         party.map { it to partyInitiative(it) } + monsters.map { it.actor to it.monster.initiative }
-    fun started(order: List<ActorId>, share: PartyShare?) = DndEvent.CombatStarted(
+    // Before Initiative is rolled no one is yet behind a count, as the party lights what it carries.
+    fun started(order: List<ActorId>, share: PartyShare?, initiatives: Map<ActorId, Int> = emptyMap()) = DndEvent.CombatStarted(
         encounter.id, monsters.map { it.actor }, order, placement, terrain, options, encounter.loot, share,
-        encounter.battlemap?.picture, planOf(fielded, setOut, gone.groupingBy { it }.eachCount()),
+        encounter.battlemap?.picture, planOf(fielded, setOut, gone.groupingBy { it }.eachCount(), initiatives),
         encounter.battlemap?.objects.orEmpty(), encounter.underwater,
     )
     // The party lights what it carries as the fight starts, where it would see nothing without; no flame burns
@@ -94,16 +97,18 @@ internal fun startFight(
     val lit = lights.fold(setUp, DndState::apply)
     // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere. Initiative is a
     // Dexterity check, so the light that harms a creature where it starts hampers it, the party's lights among it.
-    val order = fighters.mapIndexed { place, (actor, initiative) ->
+    val rolled = fighters.mapIndexed { place, (actor, initiative) ->
         val inHarmfulLight = lit.hamperedByLight(actor, LightSensitivity.Roll.Checks, rulebook)
         val hampered = inHarmfulLight || state.incapacitatedByStory(actor.id)
         Triple(actor.id, place, rolledInitiative(actor, initiative, state.surprise, hampered, dice))
-    }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
+    }
+    val order = rolled.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
+    val initiatives = rolled.associate { it.first to it.third }
     // Weighed as the fight starts, on everyone in it the party sees, and kept unless it later sees more foes.
-    val share = state.apply(started(order, null)).weighedShare(rulebook)
+    val share = state.apply(started(order, null, initiatives)).weighedShare(rulebook)
     val breath = party.takeIf { encounter.underwater }.orEmpty()
         .mapNotNull { member -> member.breathHeld(1, rulebook)?.let { Occurrence.Own(DndEvent.EffectAdded(member.id, it)) } }
-    return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(order, share))) +
+    return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(order, share, initiatives))) +
         takingHold(state, party, monsters.map { it.actor }) + breath + lights.map { Occurrence.Own(it) }
 }
 
@@ -112,11 +117,13 @@ private class Fielded(val line: DndEncounter.Fielded, val actor: Actor, val mons
 
 // What the encounter's lines say of how the fight goes on, each by the creatures fielded on it, set out on [setOut]. A
 // line's creatures gone since the party last ran from its fight have fallen already, so fewer of those fielded need fall,
-// and the creatures of each stat block [gone] count as fallen to the breaks that wait on them.
-private fun planOf(fielded: List<Fielded>, setOut: Placement, gone: Map<ContentId, Int>): FightPlan = FightPlan(
+// and the creatures of each stat block [gone] count as fallen to the breaks that wait on them. One arriving at a count
+// comes in ahead of those whose [initiatives] are below it.
+private fun planOf(fielded: List<Fielded>, setOut: Placement, gone: Map<ContentId, Int>, initiatives: Map<ActorId, Int>): FightPlan = FightPlan(
     arrivals = fielded.mapNotNull { each ->
         each.line.arrives?.let { arrives ->
-            FightPlan.Arrival(arrives, each.actor.id, checkNotNull(each.actor.monster), setOut.positions[each.actor.id])
+            val behind = (arrives as? Arrives.Count)?.let { at -> initiatives.filterValues { it < at.count }.keys }.orEmpty()
+            FightPlan.Arrival(arrives, each.actor.id, checkNotNull(each.actor.monster), setOut.positions[each.actor.id], behind)
         }
     },
     breaks = fielded.filter { it.line.flees != null || it.line.surrenders != null }

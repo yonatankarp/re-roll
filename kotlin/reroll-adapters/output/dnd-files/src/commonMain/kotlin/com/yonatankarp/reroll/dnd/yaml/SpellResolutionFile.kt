@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Attack.OnHit
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Afflicts
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Commanded
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Damages.Rider
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Modifies
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
@@ -26,6 +27,9 @@ internal sealed interface SpellResolved {
 
     /** A save of [ability] against the spell save DC, whose failure [afflicts], and the ground its area roughens, if any. */
     class SaveAffliction(val ability: Ability, val afflicts: Afflicts, val roughZone: RoughZone?) : SpellResolved
+
+    /** A save of [ability] against the spell save DC, whose failure [modifies] the creature's rolls. */
+    class SaveModifier(val ability: Ability, val modifies: Modifies) : SpellResolved
 
     /** A save of [ability] against the spell save DC, whose failure leaves a command for the caster to pick. */
     class SaveCommand(val ability: Ability, val commanded: Commanded) : SpellResolved
@@ -122,13 +126,17 @@ private fun Keys.save(): SpellResolved? {
         else -> failures()
     }
     val afflicted = failures?.filterIsInstance<Afflicted>()
-    // Ground roughened with no condition given is no affliction.
-    if (afflicted != null && afflicted.isEmpty() && failures.isNotEmpty()) tellAt("onFail", "onFail")
+    val lowered = failures.orEmpty().filterIsInstance<Lowered>()
+    // Ground roughened with no condition given is no affliction; dice off rolls play alone, each kind of roll once.
+    val modifies = lowered.takeIf { it.isNotEmpty() && it.size == failures?.size }?.map { it.bonus }
+        ?.takeIf { bonuses -> bonuses.distinctBy { it.to } == bonuses }?.let(::Modifies)
+    if (afflicted != null && afflicted.isEmpty() && failures.isNotEmpty() && modifies == null) tellAt("onFail", "onFail")
+    if (lowered.isNotEmpty() && afflicted?.isNotEmpty() == true) tellAt("onFail", "onFail")
     val spared = edges.mapNotNull { it.spares }
     // Creatures spared a save are played only where the failure afflicts; elsewhere they would take what it does.
-    if (spared.isNotEmpty() && afflicted == null) tellAt("edges", "edges")
-    val afflicts = afflicted?.let { afflictionOf(it, spared) }
-    val fair = edges.none { it.favoursTheTarget } && (spared.isEmpty() || afflicted != null)
+    if (spared.isNotEmpty() && (afflicted == null || modifies != null)) tellAt("edges", "edges")
+    val afflicts = afflicted?.takeIf { lowered.isEmpty() }?.let { afflictionOf(it, spared) }
+    val fair = edges.none { it.favoursTheTarget } && (spared.isEmpty() || afflicted != null && modifies == null)
     val zones = failures.orEmpty().filterIsInstance<RoughZone>()
     if (zones.size > 1) tellAt("onFail", "onFail")
     val readOnSuccess = halved != null || !has("onSuccessDamage")
@@ -136,12 +144,14 @@ private fun Keys.save(): SpellResolved? {
         ability == null || dc == null || damage == null || !readOnSuccess || other || !fair -> null
         damage.size == 1 -> SpellResolved.SaveDamage(ability, damage.single(), riders.singleOrNull(), halved == true)
         damage.isEmpty() -> commanded?.let { SpellResolved.SaveCommand(ability, it) }
+            ?: modifies?.let { SpellResolved.SaveModifier(ability, it) }
             ?: afflicts?.takeIf { zones.size <= 1 }?.let { SpellResolved.SaveAffliction(ability, it, zones.singleOrNull()) }
         else -> tellAt("damage", "damage")
     }
 }
 
-// The pieces of what a failed save does, when it deals no damage: the conditions it gives and the ground it roughens.
+// The pieces of what a failed save does, when it deals no damage: the conditions it gives, the ground it roughens and
+// the dice it takes off rolls.
 private fun Keys.failures(): List<Failure>? {
     val onFail = if (has("onFail")) required("onFail", every(FAILURE)) else emptyList()
     if (onFail != null && onFail.isEmpty()) tellAt("onFail", "onFail")

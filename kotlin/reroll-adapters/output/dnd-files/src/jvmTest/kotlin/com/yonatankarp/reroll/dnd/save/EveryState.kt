@@ -110,7 +110,9 @@ val EVERY_EFFECT: List<ActiveEffect> = listOf(
     Modifier.Adds(RollBonus(RollBonus.Roll.SavingThrows, DiceExpression.of("1d4"))), Modifier.ArmorClassBase(13),
     Modifier.ArmorClassBonus(2), Modifier.MaxHpBonus(5), Modifier.DamageAtTurnEnd(DiceExpression.of("2d4"), DamageType.Acid),
 ).zip(ActiveEffect.Lasts.entries.let { lasts -> List(12) { lasts[it % lasts.size] } }) { modifier, lasts ->
-    ActiveEffect(ActiveEffect.Source.of("source-$modifier"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
+    // Each source is named as the golden save was written, before a bonus's dice could subtract.
+    val named = modifier.toString().replace(", subtracts=false", "")
+    ActiveEffect(ActiveEffect.Source.of("source-$named"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
 }
 
 /** A disease that blinds at once those it catches, a story exposing them to it. */
@@ -327,14 +329,16 @@ val THE_FIGHT_AMONG_OBJECTS = theFight(objects = listOf(Combat.Thing(A_BARRICADE
 val THE_FIGHT = theFight()
 
 /**
- * Monsters the rearguard fight keeps out: the chief until round 3, a second goblin until a goblin warrior is Bloodied;
- * the goblin fleeing once Bloodied and surrendering once the barricade and the crate are destroyed, and the chief, with
- * its whole line, fleeing at 3 Hit Points or surrendering once a goblin warrior falls.
+ * Monsters the rearguard fight keeps out: the chief until round 3, a second goblin until a goblin warrior is Bloodied,
+ * and a third until Initiative count 10 of round 4, ahead of the rogue, who rolled below it; the goblin fleeing once
+ * Bloodied and surrendering once the barricade and the crate are destroyed, and the chief, with its whole line,
+ * fleeing at 3 Hit Points or surrendering once a goblin warrior falls.
  */
 val THE_PLAN = FightPlan(
     listOf(
         FightPlan.Arrival(Arrives.Round(3), ActorId("rearguard:chief-1"), Monster.Id(GOBLIN_CHIEF), Square(10, 7)),
         FightPlan.Arrival(Arrives.Bloodied(GOBLIN_WARRIOR), ActorId("rearguard:goblin-warrior-2"), Monster.Id(GOBLIN_WARRIOR), null),
+        FightPlan.Arrival(Arrives.Count(4, 10), ActorId("rearguard:goblin-warrior-3"), Monster.Id(GOBLIN_WARRIOR), Square(11, 7), setOf(THE_ROGUE)),
     ),
     mapOf(
         THE_GOBLIN to FightPlan.Breaks(Break.Bloodied(), Break.Destroyed(listOf(A_BARRICADE.id, A_CRATE.id), count = 2)),

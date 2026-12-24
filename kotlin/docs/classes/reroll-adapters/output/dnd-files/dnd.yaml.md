@@ -386,6 +386,9 @@ classDiagram
     class `Line.LeftOut` {
         +monster: ContentId
     }
+    class `Lowered` {
+        +bonus: RollBonus
+    }
     class `MapRows` {
         +findings: List#lt;MapRows.Finding#gt;
         +marks: Battlemap.Marks
@@ -446,6 +449,9 @@ classDiagram
     class `MonsterTrait.LightSensitive` {
         <<data>>
         +sensitivity: LightSensitivity
+    }
+    class `MonsterTrait.MagicResistance` {
+        <<data object>>
     }
     class `MonsterTrait.Resists` {
         <<data>>
@@ -671,6 +677,10 @@ classDiagram
         +halved: Boolean
         +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
     }
+    class `SpellResolved.SaveModifier` {
+        +ability: Ability
+        +modifies: Spell.Resolution.Save.OnFail.Modifies
+    }
     class `Step` {
         <<sealed interface>>
         +word: String
@@ -784,6 +794,7 @@ classDiagram
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Wielded`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Worn`
     `Failure` <|.. `Afflicted`
+    `Failure` <|.. `Lowered`
     `Failure` <|.. `RoughZone`
     `Gift` <|.. `Gift.Bonuses`
     `Gift` <|.. `Gift.Cures`
@@ -827,6 +838,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.ImmuneToExhaustion`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
     `MonsterTrait` <|.. `MonsterTrait.LightSensitive`
+    `MonsterTrait` <|.. `MonsterTrait.MagicResistance`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
     `OriginQuestion` <|.. `OriginQuestion.Asked`
@@ -855,6 +867,7 @@ classDiagram
     `SpellResolved` <|.. `SpellResolved.SaveAffliction`
     `SpellResolved` <|.. `SpellResolved.SaveCommand`
     `SpellResolved` <|.. `SpellResolved.SaveDamage`
+    `SpellResolved` <|.. `SpellResolved.SaveModifier`
     `Step` <|.. `Step.AddBonus`
     `Step` <|.. `Step.AddDice`
     `Step` <|.. `Step.AddTargets`

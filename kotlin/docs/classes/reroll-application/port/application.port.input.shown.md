@@ -32,6 +32,12 @@ classDiagram
         +mark: Icon?
         +name: String
         +note: String?
+        +step: Card.Member.Step?
+    }
+    class `Card.Member.Step` {
+        <<enum>>
+        Done
+        Choosing
     }
     class `ChapterOpening` {
         <<data>>
@@ -372,6 +378,11 @@ classDiagram
         +left: Int
         +said: String
     }
+    class `Cue.Lost` {
+        <<data>>
+        +fighter: ActorId
+        +said: String
+    }
     class `Cue.Moved` {
         <<data>>
         +fighter: ActorId
@@ -407,6 +418,12 @@ classDiagram
         Melee
         Ranged
         Spell
+    }
+    class `Cue.Rose` {
+        <<data>>
+        +fighter: ActorId
+        +health: Float?
+        +said: String
     }
     class `Cue.Surprised` {
         <<enum>>
@@ -586,10 +603,13 @@ classDiagram
     `Cue` <|.. `Cue.Lair`
     `Cue` <|.. `Cue.LegendaryResistance`
     `Cue` <|.. `Cue.Legendary`
+    `Cue` <|.. `Cue.Lost`
     `Cue` <|.. `Cue.Moved`
     `Cue` <|.. `Cue.Resisted`
     `Cue` <|.. `Cue.Rolled`
+    `Cue` <|.. `Cue.Rose`
     `Cue` <|.. `Cue.Turned`
+    `Card.Member` *-- `Card.Member.Step` : step
     `Card.Member` --> `Icon` : mark
     `Card` *-- `Card.Icon` : icon
     `Card` *-- `Card.Member` : members
