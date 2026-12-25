@@ -15281,3 +15281,34 @@ shape, kernel, engine, content-yaml, dnd-files or dnd-view change; srd52 data un
   frames it stacks settle (Desktop's `told` shows it as a failure). The remainder needs a run change (#307 line).
   12 mutants and a control, each confirmed compiled by its class hash: 11 killed at once; one (the policy picking the
   first option for a caster not knowing the spell) after the item policy test was changed to a goblin immune to Blinded.
+
+## #307: a Refusal while an answer's frames settle is refused, never thrown (lane98)
+
+The engine change the owner approved on #307 (2026-12-25): a damaged save whose waiting question names something the
+rules refuse, as a `chooseCondition` for a spell its caster doesn't cast, loads as playing (folding asks the rules
+nothing), and answering it threw the rules' `Refusal` out of `Session.answer`, since `Stepping` caught one only while
+the answer was handled, not while the frames it stacks settle. Desktop showed it as a failed press, and headless
+crashed.
+
+- Fix (`reroll-domain/run` `Stepping.kt`): the `try` now holds the settle too, so a `Refusal` raised there is refused as
+  `Step.Refused.Unplayable` in the rules' words, the outcome a damaged save's answer already had. No new outcome, port
+  or API: `Session.answer` and `AnswerDecisionService` hand it on as `Answered.Refused`, as before. Only a `Refusal` is
+  caught: a plain `require`, `check` or any other throwable still escapes.
+- Also changed by it: a scene the adventure doesn't have, entered while settling (the adventure's `Refusal`), is now
+  refused the same way instead of thrown. `StepUnplayableTest`'s "fault escapes" case moved to the croupier's chalk
+  snapping (a plain `require` folding a mark).
+- Six more "knows no spell" sites in the dnd plugin, `checkNotNull` before, now refuse (`Refusal`) in the same words:
+  `picked` (targets to pick, Casting.kt), `areaSpell` (an area to aim and its cast, Casting.kt), `markMoved`
+  (MarkMoving.kt), `castWorth` and `moveWorth` (SpellWorth.kt), `castingCost` (TurnCost.kt). The frames that reach them
+  (`ChooseTargets`, `AimingArea`, `CastAt`, `CastInArea`, `TakeAction`) and the policy for an actor the player doesn't
+  control all run while the run settles, so a damaged save's answer is refused there. Not caught: the same policies
+  asked for a suggestion (`DndSystem.tactical`, through `Session.suggested`), which runs outside a step; a damaged save
+  waiting on such a decision throws the `Refusal` there still (follow-up on #307).
+- A stacked `giveCondition` for a spell the caster doesn't cast never takes this path: load refuses it as `Unsettled`.
+- Screen: the words are the rules' own (`player casts no spell <id>`, approved on #307); Desktop now shows them on the
+  refusal line above the choices, as for any damaged save's answer, where before it showed the failed-press note.
+- Tests: `UnknownSpellRefusedTest` (dnd, new, 6): each converted site refuses the fighter's unknown spell, through
+  `runFrame` for the frames and the judge for the two worths (each threw `IllegalStateException` before). `StepUnplayableTest` +2 (a frame the answer stacks refused while settling; an unknown scene entered while
+  settling), 1 changed (the fault case); `DamagedDndAnswerTest` (headless, new, 3): the damaged save loaded through the
+  real `LoadRunService` and answered through `Session` and through `AnswerDecisionService` is refused in the rules'
+  words (both threw a `Refusal` before the fix), and the stacked `giveCondition` is refused as `Unsettled` at load.
