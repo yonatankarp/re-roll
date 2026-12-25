@@ -15513,3 +15513,15 @@ is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52
   ally's damage struck back, no pool spent, no Reaction spent, the dice plus one, the wrong type, not a Reaction attack,
   `within` ignored, two pools played, no Reaction needed, a React not checked again, Incapacitated striking, the melee
   reach unchecked, a companion asked, `seen` dropped by the reader).
+- **Validation** (val83): the print checked against `sources/srd52/text`. Neither Storm's Thunder nor Retaliation says
+  "you can see", so both read `seen: false`; a strike back that asks for sight is refused against an invisible foe in
+  play, and one that asks none is offered (`FeatureStrikeBackTest`). Retaliation's `AttackRoll(opportunity = true)`
+  with no `provokedFrom`: the flag's readers are the Reaction gate and spend, the skipped reach check (the React checks
+  reach again), the Light mark (none off the Attack action) and Second Chance's shortcut; nothing plays
+  Opportunity-Attack-only rules (no Sentinel, Polearm Master, War Caster or Mobile plays), so it plays no stronger.
+  Books: 2 entries go from told to played, the book copies of Storm's Thunder and Retaliation, written as srd52's. With
+  Hellish Rebuke too, the player is offered the spell first, then the feature, as one Reaction; a companion takes the
+  spell at once, spending a slot where Storm's Thunder would spend a Giant Ancestry use (a known waste, not stronger).
+  11 own mutants and a control: 5 killed at once; 6 more (an extra effect played as damage alone, `damaged: false`
+  played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
+  back's pool unspent) after added tests.

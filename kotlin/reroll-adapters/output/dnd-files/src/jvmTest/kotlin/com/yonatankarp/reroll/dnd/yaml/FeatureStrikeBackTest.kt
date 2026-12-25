@@ -133,4 +133,25 @@ class FeatureStrikeBackTest {
         // Then
         assertEquals(emptyList<Passive>() to NotPlayedYet("activations.0.resolution", "resolution"), actual.passives to actual.notPlayed.last())
     }
+
+    @Test
+    fun `damage with an effect besides is told and the feature does not strike back`() {
+        // Given
+        val more = "resolution: { kind: automatic, damage: [{ amount: { dice: 1d8 }, type: thunder }], effects: [{ kind: swapInitiative }] }"
+
+        // When
+        val actual = activation("cost: [reaction], trigger: { damaged: true }, $onTheFoe, $more")
+
+        // Then
+        assertEquals(emptyList<Passive>() to true, actual.passives to actual.notPlayed.isNotEmpty())
+    }
+
+    @Test
+    fun `a trigger of damage written false is told and the feature does not strike back`() {
+        // When
+        val actual = activation("cost: [reaction], trigger: { damaged: false }, $onTheFoe, $thunder")
+
+        // Then
+        assertEquals(emptyList<Passive>() to true, actual.passives to actual.notPlayed.isNotEmpty())
+    }
 }

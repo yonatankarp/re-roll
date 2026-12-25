@@ -70,6 +70,8 @@ private fun DndState.distance(one: ActorId, other: ActorId): Int? {
 /**
  * The melee attack [attacker] makes striking back at a creature [feet] away: the first it may make an Opportunity
  * Attack with that reaches so far.
+ * shortcut: the first such action, not one the player picks among its weapons and Unarmed Strike; upgrade with a pick
+ * when a Retaliation hero is played.
  */
 private fun retaliationOf(attacker: Actor, feet: Int, rulebook: Rulebook) =
     attacker.opportunityActions(rulebook).firstOrNull { it.attack.range.feet >= feet }

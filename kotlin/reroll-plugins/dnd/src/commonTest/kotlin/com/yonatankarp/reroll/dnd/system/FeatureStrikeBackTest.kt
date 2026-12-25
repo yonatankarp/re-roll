@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.spells
 import com.yonatankarp.reroll.dnd.character.wizardIncrease
 import com.yonatankarp.reroll.dnd.character.wizardScores
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -25,7 +26,9 @@ import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.HELLISH_REBUKE
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -43,6 +46,8 @@ import kotlin.test.assertEquals
 // Retaliation). A goblin warrior (10 HP) on 5,8 dealt it 6 damage; a 5 on the d8 deals the goblin 5.
 
 private val PLAYER = ActorId.PLAYER
+
+private val RIVAL = ActorId("rival")
 
 private val THUNDERS = Pool.of("thunders")
 
@@ -63,12 +68,12 @@ private fun aFeatStriking(strikes: Passive.StrikeBack) = Feat(
 )
 
 /** The wizard pregen at level 1 taking the feat for its Versatile one. */
-private fun aWizardStriking(strikes: Passive.StrikeBack = THUNDER, spent: Actor.Spent = Actor.Spent.Nothing): Actor =
+private fun aWizardStriking(strikes: Passive.StrikeBack = THUNDER, spent: Actor.Spent = Actor.Spent.Nothing, levelled: Spell = MAGIC_MISSILE): Actor =
     thePlayer(SRD_WIZARD).copy(
         build = buildOf(
             wizardScores, SAGE, wizardIncrease,
             listOf(
-                level(WIZARD, skills(Skill.Investigation, Skill.Insight), spells(FIRE_BOLT), spells(MAGIC_MISSILE), skills(Skill.Perception), feats(aFeatStriking(strikes))),
+                level(WIZARD, skills(Skill.Investigation, Skill.Insight), spells(FIRE_BOLT), spells(levelled), skills(Skill.Perception), feats(aFeatStriking(strikes))),
             ),
         ).built(),
         spent = spent,
@@ -250,6 +255,97 @@ class FeatureStrikeBackTest {
 
         // Then
         assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `a strike back that asks for sight is not offered against an invisible goblin`() {
+        // Given
+        val fight = anArena(aWizardStriking(THUNDER.copy(seen = true)) to Square(5, 9), aGoblin(effects = listOf(given(Condition.Invisible, GOBLIN))) to Square(5, 8))
+
+        // When
+        val actual = fight.offered().next
+
+        // Then
+        assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `a strike back that asks for no sight, as Storm's Thunder, is offered against an invisible goblin`() {
+        // Given
+        val fight = anArena(aWizardStriking() to Square(5, 9), aGoblin(effects = listOf(given(Condition.Invisible, GOBLIN))) to Square(5, 8))
+
+        // When
+        val actual = fight.offered().offer() != null
+
+        // Then
+        assertEquals(true, actual)
+    }
+
+    @Test
+    fun `a wizard knowing hellish rebuke too is offered the spell first, then the feature, as one reaction`() {
+        // Given
+        val fight = theGoblinAt(wizard = aWizardStriking(levelled = HELLISH_REBUKE))
+        val expected = listOf("cast:${HELLISH_REBUKE.id}", "feature:$THUNDER_ID", "decline")
+
+        // When
+        val actual = fight.offered().offer()?.question()?.options?.map { it.id.value }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion knowing hellish rebuke too casts it at once rather than use the feature`() {
+        // Given
+        val fight = anArena(asACompanion(aWizardStriking(levelled = HELLISH_REBUKE)) to Square(5, 9), aGoblin() to Square(5, 8))
+        val trigger = Trigger.Damaged(ALLY, GOBLIN, 6)
+        val expected = listOf<Next<DndFrame, DndResume>>(Next.Run(DndFrame.React(ALLY, Reaction.Cast(HELLISH_REBUKE.id, Spell.Level.of(1)), trigger)))
+
+        // When
+        val actual = fight.offered(trigger).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the thunder lets a rival that knows hellish rebuke strike back in turn, and tests its concentration`() {
+        // Given
+        val rival = asACompanion(aWizardOnlyKnowing(HELLISH_REBUKE, 1, 20), RIVAL, Actor.Side.Enemy).copy(concentratingOn = BLESSING)
+        val fight = anArena(aWizardStriking() to Square(5, 9), rival to Square(5, 8))
+        val trigger = Trigger.Damaged(PLAYER, RIVAL, 6)
+        val expected = listOf(DndFrame.OfferReaction(Trigger.Damaged(RIVAL, PLAYER, 5)), DndFrame.ConcentrationSave(RIVAL, Dc.of(10)), DndFrame.CheckCombatEnd)
+
+        // When
+        val actual = fight.struckBack(5, trigger = trigger).next.filterIsInstance<Next.Run<DndFrame>>().map { it.frame }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a downed wizard is offered nothing`() {
+        // Given
+        val fight = theGoblinAt(wizard = aWizardStriking().copy(hp = 0))
+
+        // When
+        val actual = fight.offered().next
+
+        // Then
+        assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `a melee strike back that spends a pool spends a use of it`() {
+        // Given
+        val fight = theGoblinAt(wizard = aWizardStriking(RETALIATION.copy(spends = THUNDERS)))
+        val expected = listOf<DndEvent>(DndEvent.ResourceSpent(PLAYER, Actor.Resource.of("thunders"), 1))
+
+        // When
+        val actual = fight.struckBack().events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
