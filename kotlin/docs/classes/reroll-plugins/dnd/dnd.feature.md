@@ -28,6 +28,7 @@ classDiagram
     class `Feature.Activation` {
         +cost: Feature.Activation.Cost
         +effect: Feature.Activation.Effect
+        +insteadOf: Pool?
         +label: String?
         +magic: Boolean
         +reaches: Feature.Activation.Reach
@@ -515,6 +516,7 @@ classDiagram
     `Feature.Activation` *-- `Feature.Activation.Effect` : effect
     `Feature.Activation` *-- `Feature.Activation.Reach` : reaches
     `Feature.Activation` *-- `Feature.Activation.Spend` : spends
+    `Feature.Activation` --> `Pool` : insteadOf
     `Feature.Uses` *-- `Feature.Uses.Recharge` : recharges
     `Feature.Uses` --> `Pool` : pool
     `Feature.Variant` --> `Passive` : passives

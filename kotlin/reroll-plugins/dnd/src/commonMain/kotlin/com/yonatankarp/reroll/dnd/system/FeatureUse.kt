@@ -135,7 +135,8 @@ internal fun featureUsed(
  * fight, until [user]'s turn comes round ten rounds on for each of its minutes; one the user extends turn by turn lasts
  * until the end of the user's next turn. Then the end of the user's Concentration when the effect ends it and the user
  * holds one. A bonus to damage or to a save DC is worked out from the user now; a change to the spells of the class that
- * grants the feature is left out for a feature no class grants.
+ * grants the feature is left out for a feature no class grants. One used instead of another feature's pool leaves that
+ * feature's effects.
  */
 private fun DndState.lastingFrom(
     user: Actor,
@@ -144,11 +145,11 @@ private fun DndState.lastingFrom(
     effect: Feature.Activation.Effect.Lasting,
     rulebook: Rulebook,
 ): List<Occurrence<DndEvent>> {
-    val source = use.source
+    val (leaving, source) = user.leaverOf(use)
     val runsOut = combat?.let { ActiveEffect.RunsOut(user.id, it.round + ROUNDS_A_MINUTE * effect.minutes) }
     val numbers = user.numbers(rulebook)
     val lasts = if (effect.extended) ActiveEffect.Lasts.UntilCastersNextTurnEnds else ActiveEffect.Lasts.UntilEnded
-    val granting = user.build?.classGranting(use.feature)
+    val granting = user.build?.classGranting(leaving)
     val added = effect.changes.mapNotNull { change ->
         val modifier = when (change) {
             is Feature.Activation.Effect.Lasting.Change.Resistance -> Modifier.Resists(change.type)
@@ -168,6 +169,33 @@ private fun DndState.lastingFrom(
     }
     val unconcentrated = DndEvent.ConcentrationEnded(user.id).takeIf { effect.endsConcentration && user.concentratingOn != null }
     return (added + listOfNotNull(unconcentrated)).map { Occurrence.Own(it) }
+}
+
+/**
+ * The feature whose lasting effects [use] leaves, and what they came from: its own feature's way of being used, or for
+ * one used instead of another feature's pool, that feature's way of spending it, so the two are one feature's and
+ * never stack.
+ */
+private fun Actor.leaverOf(use: TurnChoice.UseFeature): Pair<Feature.Id, ActiveEffect.Source> {
+    val (_, activation) = activationOf(use)
+    val (feature, index) = activation.insteadOf?.let(::spenderOf) ?: return use.feature to use.source
+    return feature.id to featureSource(feature.id, index)
+}
+
+/** The feature of [this] creature's that counts [pool], and the index of its way of being used that spends it. */
+private fun Actor.spenderOf(pool: Pool): Pair<Feature, Int>? {
+    val owner = build?.features?.firstOrNull { it.uses?.pool == pool } ?: return null
+    return owner.activations.indexOfFirst { activation -> activation.spends.any { it.pool == pool } }.takeIf { it >= 0 }?.let { owner to it }
+}
+
+/**
+ * Whether [this] creature can pay for [activation] besides the part of its turn: as many uses left of the pool it
+ * spends as it spends, and for one used instead of another feature's pool, that feature's, with none of it left.
+ */
+internal fun Actor.canPayFor(activation: Feature.Activation, rulebook: Rulebook): Boolean {
+    if (activation.spends.any { usesLeft(it.pool, rulebook) < it.count }) return false
+    val instead = activation.insteadOf ?: return true
+    return spenderOf(instead) != null && !hasUseLeft(instead, rulebook)
 }
 
 /** What the effects a use of a feature leaves came from: the feature's way of being used. */
@@ -303,7 +331,7 @@ internal fun Actor.usesLeft(pool: Pool, rulebook: Rulebook): Int {
 }
 
 private fun Actor.canUse(activation: Feature.Activation, state: DndState, rulebook: Rulebook): Boolean {
-    if (activation.spends.any { usesLeft(it.pool, rulebook) < it.count }) return false
+    if (!canPayFor(activation, rulebook)) return false
     val turnAllows = when (activation.cost) {
         Feature.Activation.Cost.Action -> budget.action && !(activation.magic && onSurgedAction)
         Feature.Activation.Cost.BonusAction -> budget.bonusAction
