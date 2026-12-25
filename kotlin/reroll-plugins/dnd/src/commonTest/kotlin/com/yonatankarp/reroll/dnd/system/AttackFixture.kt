@@ -132,6 +132,7 @@ val MADE_UP_GOBLINS = mapOf(
         ),
     ),
     "slash-resistant" to aGoblinWarriorWith(damageResponse(resistances = SLASHING)),
+    "slash-resistant-to-nonmagical" to aGoblinWarriorWith(damageResponse(nonmagicalResistances = SLASHING)),
     "slash-vulnerable" to aGoblinWarriorWith(damageResponse(vulnerabilities = SLASHING)),
     "slash-immune" to aGoblinWarriorWith(damageResponse(immunities = SLASHING)),
     "resist-and-vulnerable" to aGoblinWarriorWith(damageResponse(resistances = SLASHING, vulnerabilities = SLASHING)),
@@ -169,6 +170,8 @@ val MADE_UP_GOBLINS = mapOf(
         ),
     ),
     "radiant-and-slash-resistant" to aGoblinWarriorWith(damageResponse(resistances = SLASHING + DamageType.Radiant)),
+    "radiant-resistant-nonmagical-slash-resistant" to
+        aGoblinWarriorWith(damageResponse(resistances = setOf(DamageType.Radiant), nonmagicalResistances = SLASHING)),
     "dexterity-saving" to aGoblinWarriorWith(saves = setOf(Ability.Dexterity)),
     "stabilizing" to aGoblinWarriorWith(stabilizes = true),
 ).mapKeys { (name, _) -> Monster.Id(testMonster(name)) }
