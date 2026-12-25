@@ -18,8 +18,8 @@ internal fun tableRunsIn(lines: List<String>, entry: Regex?): List<IntRange> {
         ) {
             first++
         }
-        while (last - first >= MIN_CELLS && wordCount(lines, runs[last - 1]) >= LONG && proseAtTheEnd(lines, runs[last - 1]) &&
-            !lines[runs[last - 1].first].startsWith(CHOICE)
+        while (last - first >= MIN_CELLS && !lines[runs[last - 1].first].startsWith(CHOICE) &&
+            ((wordCount(lines, runs[last - 1]) >= LONG && proseAtTheEnd(lines, runs[last - 1])) || headedParagraph(lines.slice(runs[last - 1])))
         ) {
             last--
         }
@@ -73,6 +73,14 @@ private fun wide(text: List<String>): Boolean = text.size >= 3 && text.dropLast(
 // A run at a table's end that is prose: going on from a sentence, set wide, or going on to the next.
 private fun proseAtTheEnd(lines: List<String>, run: IntRange): Boolean =
     lowerStart(lines[run.first]) || wide(lines.slice(run)) || !ended(lines[run.last])
+
+// A heading and the sentence under it, run together with no blank line between, after a table: "Combat Encounters"
+// over "The following features can make…".
+private fun headedParagraph(text: List<String>): Boolean =
+    text.size >= 2 && titleCase(text[0]) && !ended(text[0]) && upperStart(text[1]) && wordsOf(text.drop(1).joinToString(" ")).size >= SENTENCE
+
+// The fewest words of the sentence under such a heading.
+private const val SENTENCE = 8
 
 // Whether the runs read as headings each followed by a paragraph, prose rather than a table.
 private fun prosePairs(lines: List<String>, runs: List<IntRange>): Boolean {

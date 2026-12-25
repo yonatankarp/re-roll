@@ -308,4 +308,18 @@ class SrdConverterTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a heading and the sentence under it after a table are left out of it`() {
+        // Given
+        val lines = ("Levels\n\nDamage\n\n5–10\n\n10 (3d6)\n\n11–16\n\n21 (6d6)\n\n" +
+            "Combat Encounters\nThe following features can make a combat encounter more interesting:").split("\n")
+        val expected = listOf(0..10)
+
+        // When
+        val actual = tableRunsIn(lines, null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
