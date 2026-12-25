@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.readContent
+import com.yonatankarp.reroll.yaml.library.BookSections
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import java.nio.file.Path
@@ -23,7 +24,7 @@ class LibraryWordsTokensTest {
             is Selection.Refused -> error("Refused: ${selection.findings}")
         }
         return when (content) {
-            is Content.Read -> LibraryWords(content.library, content.tokens, content.roots.getValue(PluginId.of("goblin-ambush")))
+            is Content.Read -> LibraryWords(content.library, content.tokens, content.roots.getValue(PluginId.of("goblin-ambush")), BookSections.under(Folders(repository), listOf("plugins")))
             is Content.Refused -> error("Refused: ${content.issues}")
         }
     }

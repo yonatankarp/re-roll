@@ -119,17 +119,9 @@ fun checkCoverage(storage: Folders, roots: List<String>, system: CoverageSystem)
     }
     val index = EntityIndex(entities)
     // Each book's record of its section ids, through whose aliases an id an earlier save had still leads to its heading.
-    val records = mutableMapOf<String, SectionIds>()
-    for (root in roots) for ((book, _) in libraryOf(storage, root)) {
-        val path = "$root/library/$book/${SectionIds.FILE}"
-        if (!storage.locate(path).file.isRegularFile()) continue
-        val record = SectionIds.of(textAt(storage, path))
-        if (record == null) issues += Issue(book, path, "${SectionIds.FILE} is no record of section ids") else records[book] = record
-    }
-    fun resolved(id: String): String {
-        val book = id.substringBefore('/')
-        return records[book]?.resolve(id.substringAfter('/'))?.let { "$book/$it" } ?: id
-    }
+    val records = sectionRecords(storage, roots) { book, path -> issues += Issue(book, path, "${SectionIds.FILE} is no record of section ids") }
+    val sections = BookSections { records }
+    fun resolved(id: String): String = sections.resolve(id) ?: id
     val linkedBy = mutableMapOf<String, String>()
     for (entity in entities) for (id in entity.library) linkedBy[resolved(id)] = entity.id
 
@@ -226,7 +218,7 @@ private fun entitiesOf(storage: Folders, plugin: ShelvedPlugin, book: String?, e
 }
 
 // Each book's library under the [root], by name, with the names of its Markdown files, each in code-point order.
-private fun libraryOf(storage: Folders, root: String): List<Pair<String, List<String>>> {
+internal fun libraryOf(storage: Folders, root: String): List<Pair<String, List<String>>> {
     val (folder, inside) = storage.locate("$root/library")
     if (!folder.isDirectory() || !folder.toRealPath().startsWith(inside.toRealPath())) return emptyList()
     return folder.listDirectoryEntries().filter { it.isDirectory() }.map { book ->
@@ -241,4 +233,4 @@ private fun coverageFileAt(storage: Folders, path: String): Decoded<CoverageFile
     return CoverageFile.of(yamlAt(storage, path))
 }
 
-private fun textAt(storage: Folders, path: String): String = storage.locate(path).file.readText()
+internal fun textAt(storage: Folders, path: String): String = storage.locate(path).file.readText()

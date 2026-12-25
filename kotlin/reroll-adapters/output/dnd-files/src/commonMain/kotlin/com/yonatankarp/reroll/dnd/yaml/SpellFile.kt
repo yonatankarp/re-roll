@@ -28,7 +28,7 @@ private val LEVEL: Reads<Spell.Level> = { value, at, found ->
  * between fights, a companion it gives, and more). A spell that does nothing the rules play in a fight is read with no spell, and what it does told.
  */
 internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val level = required("level", LEVEL)
     val school = required("school", Values.oneOf(SCHOOLS))
@@ -66,7 +66,7 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
         castingTime != null && range != null && components != null
     ) {
         SpellEntry(
-            id, replaces, name, level, classes, spell, text, acts(written("activation")), ritual, school, castingTime, range,
+            id, replaces, library, name, level, classes, spell, text, acts(written("activation")), ritual, school, castingTime, range,
             components,
         )
     } else {

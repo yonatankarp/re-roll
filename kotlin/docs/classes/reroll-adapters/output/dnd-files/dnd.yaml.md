@@ -67,11 +67,18 @@ classDiagram
         +abilities: List#lt;Ability#gt;
         +feat: ContentId?
         +id: ContentId
+        +library: List#lt;String#gt;
         +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +skills: List#lt;Skill#gt;
         +tool: ContentId?
+    }
+    class `Base` {
+        <<data>>
+        +id: ContentId?
+        +library: List#lt;String#gt;
+        +replaces: ContentId?
     }
     class `Cast` {
         +aim: Aim
@@ -87,6 +94,7 @@ classDiagram
         +hitDie: CharacterClass.HitDie
         +id: ContentId
         +levels: List#lt;ClassEntry.AtLevel#gt;
+        +library: List#lt;String#gt;
         +name: String
         +pactMagic: Boolean
         +primaryAbilities: List#lt;Ability#gt;
@@ -118,12 +126,14 @@ classDiagram
     class `DiseaseEntry` {
         +disease: Disease
         +id: ContentId
+        +library: List#lt;String#gt;
         +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
     class `DndEntry` {
         <<sealed interface>>
+        +library: List#lt;String#gt;
     }
     class `DndFiles` {
         <<object>>
@@ -149,12 +159,14 @@ classDiagram
     class `DungeonFeatureEntry` {
         +check: FeatureCheck?
         +id: ContentId
+        +library: List#lt;String#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
     class `EnvironmentalEffectEntry` {
         +environment: Environment
         +id: ContentId
+        +library: List#lt;String#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
@@ -162,6 +174,7 @@ classDiagram
         +gear: EquipmentEntry.Gear?
         +id: ContentId
         +item: Item
+        +library: List#lt;String#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +spell: ContentId?
@@ -189,6 +202,7 @@ classDiagram
         +category: FeatEntry.Category?
         +grants: List#lt;ContentId#gt;
         +id: ContentId
+        +library: List#lt;String#gt;
         +name: String
         +ownRules: Boolean
         +questions: List#lt;OriginQuestion#gt;
@@ -212,6 +226,7 @@ classDiagram
         +follows: Boolean
         +freeCasts: Pool?
         +id: ContentId
+        +library: List#lt;String#gt;
         +name: String
         +passives: List#lt;Passive#gt;
         +prerequisite: Invocation.Prerequisite
@@ -416,6 +431,7 @@ classDiagram
     }
     class `MonsterEntry` {
         +id: ContentId
+        +library: List#lt;String#gt;
         +monster: Monster
         +name: String
         +references: List#lt;ContentId#gt;
@@ -510,6 +526,7 @@ classDiagram
         +hero: String?
         +id: ContentId
         +levels: List#lt;PregenEntry.Level#gt;
+        +library: List#lt;String#gt;
         +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
@@ -620,6 +637,7 @@ classDiagram
     class `SpeciesEntry` {
         +creatureType: CreatureType
         +id: ContentId
+        +library: List#lt;String#gt;
         +name: String
         +questions: List#lt;OriginQuestion#gt;
         +references: List#lt;ContentId#gt;
@@ -649,6 +667,7 @@ classDiagram
         +components: String
         +id: ContentId
         +level: Spell.Level
+        +library: List#lt;String#gt;
         +name: String
         +range: String
         +references: List#lt;ContentId#gt;
@@ -722,17 +741,20 @@ classDiagram
         +edition2014: Boolean
         +grants: Map#lt;Level, List#lt;ContentId#gt;#gt;
         +id: ContentId
+        +library: List#lt;String#gt;
         +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
     class `SupernaturalGiftEntry` {
         +id: ContentId
+        +library: List#lt;String#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
     class `UnplayedEntry` {
         +id: ContentId
+        +library: List#lt;String#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }

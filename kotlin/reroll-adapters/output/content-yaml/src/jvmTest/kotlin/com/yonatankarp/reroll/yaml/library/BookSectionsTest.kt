@@ -1,0 +1,96 @@
+package com.yonatankarp.reroll.yaml.library
+
+import com.yonatankarp.reroll.yaml.plugin.Folders
+import com.yonatankarp.reroll.yaml.plugin.Storage
+import com.yonatankarp.reroll.yaml.plugin.aStorage
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// Where each heading an entry names is now in the books under the roots: through its book's record of section ids,
+// aliases included, so a section a re-save moved still opens; and nowhere where no record leads it.
+class BookSectionsTest {
+    @Test
+    fun `a heading leads to itself, to its alias, and through its file's alias with its anchor`() {
+        // Given
+        val sections = aStorage { aHandbookSavedAgain() }.sections()
+        val asked = listOf("hb/0002-gloom#night-words", "hb/0001-gloom", "hb/0001-gloom#night-words")
+        val expected = listOf("hb/0002-gloom#night-words", "hb/0002-gloom", "hb/0002-gloom#night-words")
+
+        // When
+        val actual = asked.map(sections::resolve)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a heading no record leads to a heading of leads nowhere`() {
+        // Given
+        val sections = aStorage { aHandbookSavedAgain() }.sections()
+        val asked = listOf("hb/0009-gone", "hb/0001-gloom#attic", "xb/0002-gloom", "hb", "0002-gloom")
+        val expected = listOf<String?>(null, null, null, null, null)
+
+        // When
+        val actual = asked.map(sections::resolve)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book whose record cannot be read has no section, and the other books' still lead`() {
+        // Given
+        val sections = aStorage {
+            aHandbookSavedAgain()
+            file("books/library/ob/0001-murk.md", "## Murk\n")
+            file("books/library/ob/ids.json", "{ not json")
+        }.sections()
+        val asked = listOf("ob/0001-murk", "hb/0001-gloom")
+        val expected = listOf(null, "hb/0002-gloom")
+
+        // When
+        val actual = asked.map(sections::resolve)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book with no record has no section`() {
+        // Given
+        val sections = aStorage { file("books/library/ob/0001-murk.md", "## Murk\n") }.sections()
+        val expected = null
+
+        // When
+        val actual = sections.resolve("ob/0001-murk")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a record is read from the root that holds its book`() {
+        // Given
+        val sections = aStorage {
+            file("plugins/library/sb/0002-dawn.md", "## Dawn\n")
+            file("plugins/library/sb/ids.json", """{"ids": ["0002-dawn"], "aliases": {"0001-dawn": "0002-dawn"}}""")
+            aHandbookSavedAgain()
+        }.sections()
+        val asked = listOf("sb/0001-dawn", "hb/0001-gloom")
+        val expected = listOf("sb/0002-dawn", "hb/0002-gloom")
+
+        // When
+        val actual = asked.map(sections::resolve)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private fun Storage.sections(): BookSections = BookSections.under(Folders(folder), listOf("plugins", "books"))
+
+    // A handbook whose Gloom section moved from file 0001 to 0002, with its record of section ids saying so.
+    private fun Storage.aHandbookSavedAgain() {
+        file("books/library/hb/0002-gloom.md", "## Gloom\n### Night Words\n")
+        file("books/library/hb/ids.json", """{"ids": ["0002-gloom", "0002-gloom#night-words"], "aliases": {"0001-gloom": "0002-gloom"}}""")
+    }
+}
