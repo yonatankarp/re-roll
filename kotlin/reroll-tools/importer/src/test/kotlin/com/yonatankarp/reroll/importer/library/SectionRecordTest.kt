@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.yaml.library.headingsOf
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // The record of a library's section ids a save writes: an alias for each id that moved, to the heading it became.
 class SectionRecordTest {
@@ -174,6 +175,23 @@ class SectionRecordTest {
         writeLibrary(folder, "tome", second)
         val again = folder.resolve(SectionIds.FILE).readText()
         val actual = again to SectionIds.of(again)?.aliases
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A save over a damaged record would write a fresh one without the aliases it held, so it stops before touching the folder.
+    @Test
+    fun `a damaged record stops the save and leaves the library as it was`() {
+        // Given
+        val folder = createTempDirectory("library").toFile()
+        writeLibrary(folder, "tome", Library("Tome", mapOf("0001-moss.md" to "## Moss\n"), emptyList()))
+        folder.resolve(SectionIds.FILE).writeText("{ \"ids\": 3 }\n")
+        val expected = listOf("0001-moss.md", SectionIds.FILE, "index.json") to "{ \"ids\": 3 }\n"
+
+        // When
+        assertFailsWith<IllegalStateException> { writeLibrary(folder, "tome", Library("Tome", mapOf("0002-moss.md" to "## Moss\n"), emptyList())) }
+        val actual = folder.list().orEmpty().sorted() to folder.resolve(SectionIds.FILE).readText()
 
         // Then
         assertEquals(expected, actual)

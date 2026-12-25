@@ -36,6 +36,7 @@ classDiagram
         +level: Spell.Level
         +levelsAbove(slot: Spell.Level) Int
         +material: Spell.Material?
+        +onlyBetweenFights: Boolean
         +range: Int
         +resolves: Spell.Resolution
         +ritual: Boolean

@@ -82,6 +82,7 @@ classDiagram
     }
     class `Cast` {
         +aim: Aim
+        +betweenFights: Boolean
         +darts: Int?
         +resolved: SpellResolved
         +roughGround: Boolean

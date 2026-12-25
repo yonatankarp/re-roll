@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.system.castsBetweenFights
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Problem
@@ -25,7 +26,9 @@ private val LEVEL: Reads<Spell.Level> = { value, at, found ->
  * between fights without a slot.
  * Whether its components take a hand, a Somatic or a Material one, is read; the rest of what they ask (a voice among
  * it) plays nothing yet and is told, as is every other thing a spell may do (any other action while it lasts, its use
- * between fights, a companion it gives, and more). A spell that does nothing the rules play in a fight is read with no spell, and what it does told.
+ * between fights for a scene's checks, a companion it gives, and more). A spell whose casting time is longer than a
+ * fight leaves (`outOfCombat: castingTime`), or whose activation is kept for outside one, is cast only between fights,
+ * and plays only where it does something then. A spell that does nothing the rules play in a fight is read with no spell, and what it does told.
  */
 internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     val (id, replaces, library) = base()
@@ -52,15 +55,22 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     notPlayed("scene", "granted", "spheres", "companion", "familiar")
     val other = tells {
         notPlayed("castRounds", "rolled")
-        optional("outOfCombat", Values.oneOf(emptyMap<String, Unit>(), setOf("castingTime", "utility")))
+        optional("outOfCombat", Values.oneOf(mapOf("castingTime" to Unit), setOf("utility")))
     }
+    // A spell that takes longer to cast than a fight leaves, or whose activation is kept for outside one.
+    val longCast = written("outOfCombat") == Yaml.Text("castingTime")
     if (!has("activation")) tellWhole("spell")
     val steps = Steps(upcast, cantrip)
-    val spell = if (id != null && level != null && lasts != null && cast != null && !other && !unpaid) {
-        spellOf(Spell.Id(id), level, lasts, cast, steps, moved, material, components?.let(::takesAHand) == true, ritual)
+    val made = if (id != null && level != null && lasts != null && cast != null && !other && !unpaid) {
+        val between = longCast || cast.betweenFights
+        spellOf(Spell.Id(id), level, lasts, cast, steps, moved, material, components?.let(::takesAHand) == true, ritual, between)
     } else {
         null
     }
+    // A spell cast only between fights plays only where it does something then; any other is told.
+    val idle = made != null && made.onlyBetweenFights && !made.castsBetweenFights
+    if (idle) tellAt(if (longCast) "outOfCombat" else "activation.outOfCombat", "outOfCombat")
+    val spell = made.takeIf { !idle }
     steps.tellUntaken(this)
     if (id != null && name != null && level != null && classes != null && text != null && school != null &&
         castingTime != null && range != null && components != null

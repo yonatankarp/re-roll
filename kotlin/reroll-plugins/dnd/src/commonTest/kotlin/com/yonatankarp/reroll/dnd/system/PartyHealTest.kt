@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.clericPregen
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.spellcasting.A_LONG_PRAYER
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.HEALING_WORD
@@ -236,6 +237,19 @@ class PartyHealTest {
     fun `a cleric knowing no healing spends its last slot on guiding bolt`() {
         // Given
         val fight = theCompanionAmong(aClericKnowing(GUIDING_BOLT, spent = slotsSpent(1 to 1)), THE_GOBLIN)
+        val expected = casting(GUIDING_BOLT_KEY, GOBLIN)
+
+        // When
+        val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cleric whose only heal is cast only between fights spends its last slot on guiding bolt`() {
+        // Given
+        val fight = theCompanionAmong(aClericKnowing(GUIDING_BOLT, A_LONG_PRAYER, spent = slotsSpent(1 to 1)), THE_GOBLIN)
         val expected = casting(GUIDING_BOLT_KEY, GOBLIN)
 
         // When
