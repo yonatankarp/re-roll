@@ -29,8 +29,9 @@ class Repository(val folder: Path) {
 }
 
 /**
- * Two adventures' art and sounds credited, the clips of their narration in two voices beside each folder's index (a
- * file named as one in a voice's folder is a clip), an adventure with no narration and a rules plugin's folder named
+ * Two adventures' art and sounds credited, the clips of their narration in two voices beside each folder's index, which
+ * lists each with its model (a file named as one in a voice's folder is a clip, and an Ogg clip is listed by the mp3 of
+ * its name), an adventure with no narration and a rules plugin's folder named
  * narration, one credit with a pipe in its title and one with no changes, the UI's
  * sounds credited, a build's and Gradle's copies of a credits file, the fonts' two licence files (one with Windows line ends and
  * a fence of backticks inside) beside a file not named as a licence, and Concentus with no licence file.
@@ -48,11 +49,18 @@ fun aRepositoryWithCreditsAndLicences(): Path = aRepository {
         "kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/credits.json",
         """[{"file":"dice.ogg","title":"Dice","author":"A Sound Maker","source":"https://example.org/dice","licence":"CC0-1.0","changes":"trimmed"}]""" + "\n",
     )
-    file("plugins/adventures/tale/narration/index.yaml", "version: 1\n")
+    file(
+        "plugins/adventures/tale/narration/index.yaml",
+        "version: 1\nclips:\n" +
+            "  bm_george/f2.ogg: {scene: a, voice: bm_george, seconds: 1, model: Kokoro-82M}\n" +
+            "  af_heart/a1.mp3: {scene: a, voice: af_heart, seconds: 1, model: Kokoro-82M}\n" +
+            "  af_heart/index.yaml: {scene: a, voice: af_heart, seconds: 1, model: Kokoro-82M}\n",
+    )
     file("plugins/adventures/tale/narration/bm_george/f2.ogg", "clip\n")
     file("plugins/adventures/tale/narration/af_heart/a1.ogg", "clip\n")
     file("plugins/adventures/tale/narration/af_heart/a1.mp3", "clip\n")
     file("plugins/adventures/tale/narration/af_heart/index.yaml", "clip\n")
+    file("plugins/adventures/alpha/narration/index.yaml", "version: 1\nclips:\n  af_heart/c3.ogg: {scene: a, voice: af_heart, seconds: 1, model: Kokoro-82M}\n")
     file("plugins/adventures/alpha/narration/af_heart/c3.ogg", "clip\n")
     file("plugins/adventures/quiet/plugin.yaml", "id: quiet\n")
     file("plugins/rules/lore/narration/af_heart/r4.ogg", "clip\n")
@@ -62,6 +70,12 @@ fun aRepositoryWithCreditsAndLicences(): Path = aRepository {
     fontsFile("COPYING", "Copying terms\n")
     fontsFile("OFL.txt", "Not a licence by its name\n")
     concentusFile("README.md", "Concentus\n")
+}
+
+/** A repository whose one adventure carries a narration clip, [listed] in its narration index as written. */
+fun aRepositoryNarrated(listed: String): Path = aRepository {
+    file("plugins/adventures/tale/narration/index.yaml", "version: 1\nclips:\n$listed")
+    file("plugins/adventures/tale/narration/af_heart/a1.ogg", "clip\n")
 }
 
 /** Nothing credited, and the fonts and Concentus carrying the same licence text. */

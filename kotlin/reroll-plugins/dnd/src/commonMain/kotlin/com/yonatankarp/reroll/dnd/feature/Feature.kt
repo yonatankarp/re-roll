@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.feature
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.formula.Amount
@@ -70,19 +72,37 @@ class Feature(
     }
 
     /**
-     * Using a feature on a turn: the part of the turn it takes, the pool of uses it [spends] one of, if any (Second
-     * Wind's own), what it does, the [label] it is known by among the feature's ways of being used, if any (Channel
-     * Divinity's Divine Spark), whom it [reaches], and whether its action is the Magic action ([magic]), as Divine
-     * Spark's, which the action Action Surge gives can't be.
+     * Using a feature on a turn: the part of the turn it takes, the uses of pools it [spends], in the order written
+     * (Second Wind's one of its own; Wild Resurgence's one of Wild Shape's and one of its own; a Lay On Hands cure's
+     * five of its pool), what it does, the [label] it is known by among the feature's ways of being used, if any
+     * (Channel Divinity's Divine Spark), whom it [reaches], and whether its action is the Magic action ([magic]), as
+     * Divine Spark's, which the action Action Surge gives can't be.
      */
     class Activation(
         val cost: Cost,
-        val spends: Pool?,
+        spends: List<Spend>,
         val effect: Effect,
         val label: String?,
         val reaches: Reach,
         val magic: Boolean = false,
     ) {
+        val spends: List<Spend> = spends.toList()
+
+        init {
+            require(effect !is Effect.Tactics || cost == Cost.BonusAction) { "Tactics a feature gives take the Bonus Action" }
+        }
+
+        /** One that spends one use of [pool], or nothing where it is null. */
+        constructor(cost: Cost, pool: Pool?, effect: Effect, label: String?, reaches: Reach, magic: Boolean = false) :
+            this(cost, listOfNotNull(pool?.let { Spend(it, 1) }), effect, label, reaches, magic)
+
+        /** [count] uses of [pool], spent each time it is used. */
+        data class Spend(val pool: Pool, val count: Int) {
+            init {
+                require(count >= 1) { "A feature spends at least one use of a pool, not $count" }
+            }
+        }
+
         /**
          * The part of the turn using it takes: the action, as Divine Spark's, the Bonus Action, as Second Wind's, or
          * none, as Action Surge's.
@@ -146,6 +166,52 @@ class Feature(
              * made only while the user wears no armour, holds no Shield and wields only Monk weapons.
              */
             data object UnarmedStrike : Effect
+
+            /**
+             * It regains Hit Points from the user's [pool]: as many as it has room for, up to what the pool has left,
+             * each one spent from the pool, as Lay On Hands heals. shortcut: the user can't pick fewer than that;
+             * upgrade when an amount can be asked for.
+             */
+            data class PoolHeal(val pool: Pool) : Effect
+
+            /** Each of [conditions] it has ends, as Lay On Hands ends Poisoned. */
+            class EndConditions(conditions: Set<Condition>) : Effect {
+                val conditions: Set<Condition> = conditions.toSet()
+
+                init {
+                    require(this.conditions.isNotEmpty()) { "An effect ends at least one condition" }
+                }
+            }
+
+            /**
+             * The user takes each of [tactics] with its Bonus Action, which the activation takes, as Patient Defense's
+             * Disengage and Dodge.
+             */
+            class Tactics(tactics: Set<Tactic>) : Effect {
+                val tactics: Set<Tactic> = tactics.toSet()
+
+                init {
+                    require(this.tactics.isNotEmpty()) { "An effect takes at least one tactic" }
+                }
+            }
+
+            /** The user gets back one of what [regained] names, of what it has spent, as Wild Resurgence's spell slot. */
+            data class Regain(val regained: Regained) : Effect {
+                /** What comes back: a spell slot of a [Slot.level], or one use of a [Use.pool]. */
+                sealed interface Regained {
+                    data class Slot(val level: Int) : Regained {
+                        init {
+                            require(level in 1..HIGHEST_SLOT) { "A spell slot is of level 1 to $HIGHEST_SLOT, not $level" }
+                        }
+                    }
+
+                    data class Use(val pool: Pool) : Regained
+                }
+
+                private companion object {
+                    const val HIGHEST_SLOT = 9
+                }
+            }
 
             /** It takes one more action this turn, as Action Surge gives, once a turn. */
             data object ExtraAction : Effect

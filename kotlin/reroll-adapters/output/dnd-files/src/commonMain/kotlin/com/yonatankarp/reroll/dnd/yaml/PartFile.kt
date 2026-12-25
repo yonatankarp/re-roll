@@ -19,7 +19,7 @@ private val ADDED_TO = mapOf(
 /**
  * One effect of a spell landing without a roll, by its `kind`, as far as the rules read it: a `modifier` of a bonus, a
  * base Armor Class, extra damage on hits or Disadvantage on one ability's checks, given under the `option` its caster
- * picks it by or under none, a `heal`, a `cure` or a `zone` of light or darkness ([glowing]). Any other kind, and an effect with a piece not played in what it
+ * picks it by or under none, a `heal`, a `cure`, a `zone` of light or darkness ([glowing]) or `stabilize`, the dying made Stable. Any other kind, and an effect with a piece not played in what it
  * gives, is told and does not play.
  */
 internal val PART: Reads<Part> = kinded(
@@ -28,6 +28,7 @@ internal val PART: Reads<Part> = kinded(
         "heal" to { heal() },
         "cure" to { cure() },
         "zone" to { glowing() },
+        "stabilize" to { Part.Stabilize },
     ),
     KnownKinds.effects,
 )
@@ -48,7 +49,7 @@ private fun Keys.optioned(): Part? {
     val part = modifierEffect(GIVEN, "option") ?: return null
     return when (part) {
         is Part.Lasting -> Part.Lasting(part.modifier, part.lasts, option)
-        is Part.Heal, is Part.FlatHeal, is Part.Cure, is Part.Glows -> part
+        is Part.Heal, is Part.FlatHeal, is Part.Cure, is Part.Glows, Part.Stabilize -> part
     }
 }
 
