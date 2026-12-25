@@ -146,9 +146,14 @@ data class Walk(
     override fun saved(): SavedText = error("A walk is never kept")
 }
 
-/** This sheet with its Hit Points as [fight]'s turn order tells them of the same member, as it stands where it tells none. */
+/**
+ * This sheet with its Hit Points as [fight]'s turn order tells them of the same member, as it stands where it tells none;
+ * a sheet whose member the fight names otherwise fails, as a fixture pairing two runs' parties.
+ */
 private fun Sheet.hurtAsIn(fight: Combat?): Sheet {
-    val (now, max) = fight?.fighters?.firstOrNull { it.id == actor }?.details?.firstNotNullOfOrNull(HP_OF::matchEntire)?.destructured ?: return this
+    val fighter = fight?.fighters?.firstOrNull { it.id == actor } ?: return this
+    check(fighter.name == title) { "The sheet of $title stands for ${fighter.name} in the fight" }
+    val (now, max) = fighter.details.firstNotNullOfOrNull(HP_OF::matchEntire)?.destructured ?: return this
     return Sheet(actor, title, subtitle, summary.map { if (it.label == "HP") it.copy(value = "$now/$max") else it }, tags, sections, nextFight)
 }
 
