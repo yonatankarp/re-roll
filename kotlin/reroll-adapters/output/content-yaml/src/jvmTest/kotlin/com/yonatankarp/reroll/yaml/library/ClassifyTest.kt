@@ -180,6 +180,34 @@ class ClassifyTest {
     }
 
     @Test
+    fun `a heading called structural that prints a roll table no entry links is missing its table`() {
+        // Given
+        val rolled = "Pick one.\n\n| **d4** | Omen |\n|---|---|\n| 1 | A crow |\n| 2-4 | Rain |"
+        val headings = listOf(
+            aHeading("0001-a.md", 2, "Omens", body = rolled),
+            aHeading("0001-a.md", 3, "Linked Omens", body = rolled),
+            aHeading("0001-a.md", 3, "Prices", body = "| Level | Cost |\n|---|---|\n| 1 | 2 gp |"),
+            aHeading("0001-a.md", 3, "Second Table", body = "| Level | Cost |\n|---|---|\n| 1 | 2 gp |\n\n| 1d100 | Find |\n|---|---|\n| 1-100 | Coin |"),
+            aHeading("0001-a.md", 3, "Die in a Row", body = "| Level | Cost |\n|---|---|\n| d6 | 2 gp |"),
+            aHeading("0001-a.md", 3, "Chapter 9: Omens", body = "| d% | Omen |\n|---|---|\n| 1-100 | A crow |"),
+        )
+        val expected = listOf(
+            "Omens: missing table",
+            "Linked Omens: linked hb:spell/gloom",
+            "Prices: structural structural",
+            "Second Table: missing table",
+            "Die in a Row: structural structural",
+            "Chapter 9: Omens: missing table",
+        )
+
+        // When
+        val actual = classified(headings, "rules:\n  - { is: structural }\nlinks:\n  \"bk/0001-a.md#Linked Omens\": [hb:spell/gloom]\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a heading's emphasis is not part of its words`() {
         // Given
         val expected = listOf("Bold x c")
@@ -192,7 +220,8 @@ class ClassifyTest {
     }
 
     // A heading of the made-up book bk.
-    private fun aHeading(file: String, level: Int, text: String, id: String = "bk/$file#$text") = Heading(id, "bk", file, level, text, "")
+    private fun aHeading(file: String, level: Int, text: String, id: String = "bk/$file#$text", body: String = "") =
+        Heading(id, "bk", file, level, text, body)
 
     // What each of [headings] is, as "<text>: <status> <entity or kind>", by the [rules] written.
     private fun classified(
