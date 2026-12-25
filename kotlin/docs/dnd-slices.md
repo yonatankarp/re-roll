@@ -15589,3 +15589,29 @@ is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52
   11 own mutants and a control: 5 killed at once; 6 more (an extra effect played as damage alone, `damaged: false`
   played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
   back's pool unspent) after added tests.
+
+## #307: a condition picked from a spell the caster doesn't know is refused, never thrown
+
+From the #307 body line: `GiveCondition` and the policy's `conditionPolicy` found their spell with `pickedSpell` among
+the spells the caster knows only, with `checkNotNull` and `error`, so a cast from anywhere else would crash. No save
+shape, kernel, engine, content-yaml, dnd-files or dnd-view change; srd52 data unchanged.
+
+- Routes checked (shipped srd52 and a `cp -c -R` books copy, read only): every route into `ChooseCondition` is `cast`,
+  which needs the caster to know the spell (class, species, feat and feature spells are all known spells). A Spell
+  Scroll reads darts only (`scrollsToRead`); a magic item's `casts` are not played yet (EquipmentFile `CHARGED`), and
+  no book item casts Blindness/Deafness (a staff in the books casts Command, an artifact Eyebite, still told); monster
+  Spellcasting, its `makes` and legendary options are the stat block's own actions, never a `Spell`, and no srd52 stat
+  block casts Blindness/Deafness. So today only a damaged save reaches it: a waiting `chooseCondition` or a stacked
+  `giveCondition` naming a spell its caster doesn't cast.
+- Fix: `Actor.castingSpell(id, rulebook)` finds the spell as the cast's own sources hold it, known or else held by an
+  item (the dart's lookup, now shared with `dartStruck`). `pickedSpell(id, rulebook)` refuses (`Refusal`) a spell the
+  caster casts from neither, one saved against by no one, and one whose failure gives no condition picked;
+  `conditionGiven` refuses a condition the spell doesn't give. As `castBetween` does for a spell no longer offered.
+  `shortcut: a spell an item holds saves at its caster's DC, not the item's; upgrade once an item casts a save spell`.
+- Command checked: `commanded` reads only the frame (its command and spell id) and never looks the spell up, so it has
+  no such crash; `ChooseCommand`'s policy takes the first command offered.
+- Tests: `PickedConditionTest` +7: the condition given and the policy's pick from an item holding the spell, by a wizard
+  who doesn't know it; refused for a spell neither known nor held (frame and policy), a condition the spell doesn't
+  give, a spell saved against by no one, and a spell of that id whose failure gives no condition picked. Before the fix these threw
+  `IllegalStateException` instead (the six run before the fix).
+- Goldens: `every-dnd-kind.json` and `every-dnd-kind-as-first-saved.json` unchanged.
