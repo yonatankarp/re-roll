@@ -131,6 +131,11 @@ fun FightBoard(
         var pointed by remember(board) { mutableStateOf<Combat.Square?>(null) }
         var looked by remember(board, fighters) { mutableStateOf<ActorId?>(null) }
         var dragged by remember(board) { mutableStateOf(Offset.Zero) }
+        // The square whose shorter way's button shows: the last pointed at or tapped once, kept as the mouse leaves it
+        // for the button, and put away as another square is, or a tap lands where nothing answers.
+        var offered by remember(board) { mutableStateOf<Combat.Square?>(null) }
+        // The squares the hero's token is dragged across, to tell which way to its end it went.
+        val crossed = remember(board) { mutableSetOf<Combat.Square>() }
         var cursor by remember(board) { mutableStateOf<Combat.Square?>(null) }
         var focused by remember { mutableStateOf(false) }
         val walk by rememberUpdatedState(onWalk)
@@ -157,6 +162,7 @@ fun FightBoard(
         // by touch it is kept in view as the board is given less room. One the hero's token is dragged over is not, as
         // telling it would bring the sheet back over the board shown alone mid-drag.
         LaunchedEffect(board, pointed) { if (dragged == Offset.Zero) preview(spotAt(pointed)) }
+        LaunchedEffect(board, pointed) { if (pointed != null) offered = pointed.takeIf { spotAt(it)?.shorter != null } }
         LaunchedEffect(framing, pointed) { pointed?.takeIf { touched }?.let { view = framing.kept(view, it) } }
         // Tapping the fighter picked puts the pick away; any other picks it.
         val toggle = { id: ActorId -> pick(id.takeUnless { it == chosen }) }
@@ -169,6 +175,7 @@ fun FightBoard(
             // A tap on a token's square beside its disc picks it, so the whole square is its target.
             val there = fighterAt(square).takeIf { aimedAt(square) == null }
             if (there == null && chosen != null) pick(null)
+            offered = null
             when {
                 there != null -> {
                     pointed = null
@@ -239,7 +246,7 @@ fun FightBoard(
         ) {
             drawBoard(board, map, view, scheme, fog)
             val shown = fighters.firstOrNull { it.id != ActorId.PLAYER && (it.id == looked || it.id == picked) } ?: atCursor?.takeIf { it.id != ActorId.PLAYER }
-            drawPointing(board, view, pointed, hero?.square, shown, scheme)
+            drawPointing(board, view, pointed ?: offered, hero?.square, shown, scheme)
             drawStrike(fighters, view, scheme)
             if (focused) cursor?.let { drawCursor(view, it, scheme) }
         }
@@ -278,12 +285,18 @@ fun FightBoard(
                 } else {
                     Modifier.pointerInput(framing, board, square) {
                         detectDragGestures(
-                            onDragStart = { dragged = Offset.Zero },
+                            onDragStart = {
+                                dragged = Offset.Zero
+                                crossed.clear()
+                            },
                             onDragEnd = {
                                 val spot = spotAt(pointed)
+                                // Dragged across a square only the shorter way crosses, the token went the shorter way.
+                                val shorter = spot?.shorter?.route.orEmpty().any { it in crossed && it !in spot?.route.orEmpty() }
                                 dragged = Offset.Zero
                                 pointed = null
-                                spot?.let(walk)
+                                offered = null
+                                (if (shorter) spot?.shorterWay else spot)?.let(walk)
                             },
                             onDragCancel = {
                                 dragged = Offset.Zero
@@ -294,7 +307,9 @@ fun FightBoard(
                             dragged += by
                             // Where the token's middle is now, as the board is drawn now, however it was zoomed or moved.
                             val middle = view.corner(square) + Offset(view.side / 2, view.side / 2)
-                            pointed = framing.squareAt(view, middle + dragged)?.takeIf { spotAt(it) != null }
+                            val under = framing.squareAt(view, middle + dragged)
+                            under?.let(crossed::add)
+                            pointed = under?.takeIf { spotAt(it) != null }
                         }
                     }
                 }
@@ -316,13 +331,15 @@ fun FightBoard(
         // The slip over the square pointed at, or under it where over it would be cut off or cover a fighter.
         val measurer = rememberTextMeasurer()
         val slipStyle = MaterialTheme.typography.titleSmall
-        val slip = spotAt(pointed)?.let { spot ->
+        val slip = spotAt(pointed ?: offered)?.let { spot ->
             val words = measurer.measure(spot.cost ?: spot.said, slipStyle).size
             val size = with(density) { Size(words.width + (Sizes.near * 2).toPx(), words.height + (Sizes.near / 2).toPx()) }
             val below = slipBelow(spot.square, view, framing.frame.height, size, fighters.mapNotNull { it.square })
             Cost(spot, view, below)
             slipAt(spot.square, view, size, below)
         }
+        // The shorter way's button, not while the hero's token is dragged, which takes a way of its own.
+        spotAt(offered)?.takeIf { dragged == Offset.Zero }?.let { ShorterWayButton(it, view, framing.frame, walk) }
         // By touch the zooms are one row, so a short board keeps room, in a corner where it covers no token, nor the square
         // tapped once and its slip, over it or under it, or else never the fighter picked.
         val corner = if (!touched) {

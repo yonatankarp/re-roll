@@ -15,13 +15,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.look.Battle
+import com.yonatankarp.reroll.ui.look.Battle.riskyRoute
 import com.yonatankarp.reroll.ui.look.Battle.safe
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
  * The key to the marks on [board] now, only those it has: each a swatch drawn as the mark is on a square, so none needs
- * pointing at to be read, and its words beside it; first, while there are squares to walk to, those the one whose turn it
+ * pointing at to be read, and its words beside it, the dotted line of a shorter way that gives a foe an Opportunity
+ * Attack among them where a square has one; first, while there are squares to walk to, those the one whose turn it
  * is ([acting], by name) can reach.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -38,7 +40,8 @@ fun Legend(board: Combat.Board, acting: String?, modifier: Modifier = Modifier) 
         null -> RISKY.takeIf { board.risky.isNotEmpty() }?.let { it to Combat.Board(1, 1, null, emptySet(), emptyList(), setOf(here)) }
         else -> SAFE to Combat.Board(1, 1, null, emptySet(), emptyList(), emptySet())
     }
-    val shown = listOfNotNull(reaching) + listOfNotNull(risky) +
+    val shorter = SHORTER.takeIf { board.spots.any { it.shorter != null } }?.let { it to Combat.Board(1, 1, null, emptySet(), emptyList(), emptySet()) }
+    val shown = listOfNotNull(reaching) + listOfNotNull(risky) + listOfNotNull(shorter) +
         Combat.Board.Ground.Kind.entries.filter { kind -> board.ground.any { it.kind == kind } }.mapNotNull { kind ->
             kind.said?.let { it to Combat.Board(1, 1, null, emptySet(), listOf(Combat.Board.Ground(here, kind)), emptySet()) }
         }
@@ -51,6 +54,7 @@ fun Legend(board: Combat.Board, acting: String?, modifier: Modifier = Modifier) 
                     drawBoard(swatch, null, view, scheme)
                     drawPointing(swatch, view, null, null, null, scheme)
                     if (said == SAFE) dot(Offset.Zero, view.side, scheme.safe)
+                    if (said == SHORTER) drawRoute(listOf(Offset(0f, size.height / 2), Offset(size.width, size.height / 2)), scheme.riskyRoute, shorter = true)
                 }
                 Text(said, style = MaterialTheme.typography.bodyMedium, color = Palette.ink)
             }
@@ -79,6 +83,9 @@ internal const val CAN_REACH = " can reach"
 
 /** What the squares in reach that give no foe an Opportunity Attack are called in the legend, where they are marked. */
 internal const val SAFE = "Safe from Opportunity Attacks"
+
+/** What the dotted route of a shorter way that gives a foe an Opportunity Attack is called in the legend, where there is one. */
+internal const val SHORTER = "Shorter way, gives a foe an Opportunity Attack"
 
 /** What the squares that give a foe an Opportunity Attack are called in the legend. */
 internal const val RISKY = "Gives a foe an Opportunity Attack"

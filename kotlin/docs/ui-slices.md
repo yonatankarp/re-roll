@@ -6025,6 +6025,29 @@ From #321 and the owner's ruling of 2026-12-25 (a real `licence` field, an SPDX 
 - Tests: `ManifestKeptTest` (2), `ManifestShapeTest` (2 more, and 2 shapes), `ShippedPluginsTest`, `PluginCreditsTest`
   (1), `LicenceCheckTest` (2), `ShippedCreditsTest`, the notices tests and `BundledNoticesTest`.
 
+### #416 (b) safer routes on the board: the shorter way that provokes
+
+On lane85b's port (`Combat.Board.Spot.shorter: Way?`), owner-approved shape; no port, engine or rules change.
+
+- **Default.** A click on a square, a second tap on touch, Enter on the board's cursor and Confirm on the sheet take the
+  safe way (`Spot.answers`), as before.
+- **The shorter way's button** (`board/ShorterWay.kt`). Where the square pointed at, tapped once or under the cursor has
+  a shorter way, a button stands beside it: `Way.cost`, the hatch a square giving an Opportunity Attack is marked with,
+  and `×N` when it gives more than one. A fingertip at least either way, read out as `Way.said`, it sends `Way.answers`
+  (as `Spot.shorterWay`, which `PlayHolder.walk` takes beside the board's own spots). It stands after the square, or
+  before it where that runs off the board, always inside the board's frame, so on a phone never under the sheet. It
+  stays while the mouse leaves the square for it, and goes as another square is pointed at or a tap lands elsewhere.
+- **Drag.** The hero's token dragged across a square only `shorter.route` crosses, not the safe route, takes the shorter
+  way; any other drag the safe way.
+- **Drawing** (`Pointing.kt` `drawRoute`). The shorter route is dotted in `riskyRoute`, under the safe route's dashes
+  (red where it provokes), so the two read apart without colour. Tapping a line chooses nothing: a tap goes to its square.
+- **Keyboard and phone list.** Unchanged: lane85b lists `K10 (25 ft, the shorter way, gives an Opportunity Attack)` right
+  after the safe option. The Legend gains "Shorter way, gives a foe an Opportunity Attack" (a dotted line) only where a
+  spot has a shorter way.
+- Tests: `ShorterWayTest` (click, second tap, the button on desktop and phone, its name, size and place, no button on a
+  one-way square, drags along each way, the legend line both ways, `shorterWayAt`), and `PlayFightHolderTest`'s walk of
+  the shorter way.
+
 ## 7. Ownership and parallel work
 
 - **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26
