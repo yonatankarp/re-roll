@@ -132,13 +132,13 @@ object Battle {
     val Scheme.reachEdge: Color get() = danger.copy(alpha = 0.6f)
 
     /** The wash of the squares an area aimed at the square pointed at lands on. */
-    val Scheme.area: Color get() = accent.copy(alpha = 0.28f)
+    val Scheme.area: Color get() = danger.copy(alpha = 0.28f)
 
     /** The edge of each square an area lands on. */
-    val Scheme.areaEdge: Color get() = accent.copy(alpha = 0.8f)
+    val Scheme.areaEdge: Color get() = danger.copy(alpha = 0.8f)
 
     /** The ring round a fighter chosen as a target, outside its side's, and the mark telling how many times. */
-    val Scheme.chosen: Color get() = selected
+    val Scheme.chosen: Color get() = edge
 
     /** The ring round a fighter chosen as a target. */
     val chosenRing = 3.dp
@@ -182,7 +182,7 @@ object Battle {
     /** How tall a badge's letters are, as a share of the badge. */
     const val BADGE_LETTER_SHARE = 0.5f
 
-    /** A condition's badge, dark as the old seals' wax, its letters and edge parchment. */
+    /** A condition's badge, dark oxblood, its letters and edge parchment. */
     val badgeFill: Color = Color(0xFF3A120C)
 
     /** The die another fighter throws, landing between it and the one it is thrown at. */
@@ -206,6 +206,7 @@ object Battle {
     val arrowShaftWidth = 3.dp
 
     /** A spell's bolt streaking to the one it is cast at: white at its heart, violet round it, and the glow it gives. */
+    val boltHeart: Color = Color.White
     val boltRim: Color = Color(0xFFC9A6FF)
     val boltFade: Color = Color(0x008C5AFF)
     val boltGlow: Color = Color(0xFFAA78FF)

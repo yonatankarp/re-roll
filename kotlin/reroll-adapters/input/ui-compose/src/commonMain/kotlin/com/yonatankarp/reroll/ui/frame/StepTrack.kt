@@ -38,7 +38,7 @@ import com.yonatankarp.reroll.ui.look.focusRing
 
 /**
  * Where the making of a hero stands among its [steps], in the bar between Back and Menu. On a desktop each step along
- * it in small capitals, a dash between: a step done after a gold check, the current one in the leather's ink after a
+ * it in bold sans, a dash between: a step done after a gold check, the current one in the leather's ink after a
  * gold dot, one to come muted after an open ring; only a step done is a link, going back to it ([onStep]), never the
  * current one or one to come, even where it has an answer. Before any is entered, every step is muted and none is a link. On a tablet or phone, short of room, the
  * current step's title over how far along it is. Each step is read out with its title and how far along it is.

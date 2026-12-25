@@ -162,12 +162,12 @@ private fun CloseButton(onClose: () -> Unit) {
         Modifier.focusRing(focused, CircleShape, Palette.focus)
             .size(Sizes.fingertip)
             .background(if (pressed) Palette.wash else Color.Transparent, CircleShape)
-            .border(Sizes.control, Palette.label, CircleShape)
+            .border(Sizes.control, Palette.edge, CircleShape)
             .clickable(presses, null, role = Role.Button, onClick = onClose)
             .semantics { contentDescription = CLOSE },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Glyph.Close.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent)
+        Icon(Glyph.Close.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink)
     }
 }
 

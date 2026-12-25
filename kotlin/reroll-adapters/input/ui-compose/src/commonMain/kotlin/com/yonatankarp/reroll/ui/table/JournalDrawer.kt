@@ -38,8 +38,8 @@ import com.yonatankarp.reroll.ui.sheet.RoundHead
 import com.yonatankarp.reroll.ui.sheet.glyph
 
 /**
- * The journal in a folio, at the screen's ribbon: the story told since the run began, each scene in small capitals
- * set off by a rule and the rule system's words plain after their pictures, the rounds of a fight headed, where it
+ * The journal in a folio, at the screen's ribbon: the story told since the run began, each scene in the book face
+ * set off by a gold rule and the rule system's words plain after their pictures, the rounds of a fight headed, where it
  * stands now at its foot, scrolled to the newest line; the rolls made, the newest answer's
  * first; or the leads found, each secret's clues
  * on a card of their own, the newest first, a clue found since the leads were last looked at marked New, and the Leads
@@ -78,8 +78,7 @@ fun JournalDrawer(screen: PlayScreen, page: Page, width: WidthClass, intents: Pl
 }
 
 /**
- * Every line of the story, in order: a scene by its title in small capitals in the accent, set off by a rule of the
- * accent down its leading side, the rule system's words plain after their picture, when they have one, and the round of
+ * Every line of the story, in order: a scene in the book face, set off by a gold rule down its leading side, the rule system's words plain after their picture, when they have one, and the round of
  * a fight headed where it changes from the line above; at its foot, where the story stands [now].
  */
 @Composable
@@ -91,18 +90,17 @@ private fun Story(story: List<Line>, now: String?) {
             above = line.round
             when (line.kind) {
                 Line.Kind.Scene -> {
-                    val rule = Palette.accent
+                    val rule = Palette.edge
                     Text(
                         line.text,
                         Modifier.padding(top = Sizes.apart).drawBehind {
                             drawLine(rule, Offset.Zero, Offset(0f, size.height), Sizes.rule.toPx())
                         }.padding(start = Sizes.margin),
-                        color = Palette.accent,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.bodyLarge,
                     )
                 }
                 Line.Kind.Event -> Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near)) {
-                    Box(Modifier.size(Sizes.icon)) { line.icon?.let { Icon(it.glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent) } }
+                    Box(Modifier.size(Sizes.icon)) { line.icon?.let { Icon(it.glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink) } }
                     Text(line.text, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                 }
             }
@@ -117,7 +115,7 @@ private fun Now(title: String) {
     Column(Modifier.padding(top = Sizes.apart).semantics(mergeDescendants = true) {}) {
         HorizontalDivider(thickness = Sizes.line, color = Palette.edge)
         Row(Modifier.padding(top = Sizes.near), horizontalArrangement = Arrangement.spacedBy(Sizes.apart), verticalAlignment = Alignment.CenterVertically) {
-            Text(NOW, style = MaterialTheme.typography.labelLarge, color = Palette.label)
+            Text(NOW, style = MaterialTheme.typography.titleSmall)
             Text(title, style = MaterialTheme.typography.titleSmall, color = Palette.muted)
         }
     }
@@ -154,11 +152,11 @@ private fun Leads(leads: List<Lead>, isNew: (Lead.Clue) -> Boolean) {
 /** The mark on a clue found since the leads were last seen. */
 @Composable
 private fun NewMark() {
-    Surface(shape = MaterialTheme.shapes.extraLarge, color = Palette.accent) {
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = Palette.ink) {
         Text(
             "New",
             Modifier.padding(horizontal = Sizes.near),
-            color = Palette.accentInk,
+            color = Palette.parchment,
             style = MaterialTheme.typography.labelMedium,
         )
     }

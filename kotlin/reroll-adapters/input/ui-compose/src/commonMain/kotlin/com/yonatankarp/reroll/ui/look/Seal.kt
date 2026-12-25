@@ -11,9 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.LayoutModifier
@@ -25,7 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * A wax seal with the number-row key that picks the [number]th of what it stands beside struck into it: 1 to 9, then
+ * A seal of ink with the number-row key that picks the [number]th of what it stands beside struck into it in the page's colour: 1 to 9, then
  * 0, − and = for the tenth to the twelfth. Past the twelfth, or with no number, the seal's place is kept empty so a
  * list's words stay in line. A [small] seal sits on a tile's corner. The disc grows round its key as the text does.
  */
@@ -38,22 +35,18 @@ fun Seal(number: Int?, modifier: Modifier = Modifier, small: Boolean = false) {
         return
     }
     val scheme = Palette
-    val wax = Brush.radialGradient(
-        0f to scheme.waxLight, WAX_MIDDLE to scheme.wax, 1f to scheme.waxDeep,
-        center = Offset(SEAL_LIGHT_X, SEAL_LIGHT_Y), radius = SEAL_RADIUS,
-    )
     Box(
-        modifier.shadow(1.dp, CircleShape, ambientColor = scheme.shade, spotColor = scheme.shade).background(wax, CircleShape).round(size),
+        modifier.shadow(1.dp, CircleShape, ambientColor = scheme.shade, spotColor = scheme.shade).background(scheme.ink, CircleShape).round(size),
         contentAlignment = Alignment.Center,
     ) {
         when (key) {
             is Key.Typed -> {
-                val style = if (small) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleMedium
-                Text(key.digit, style = style.copy(color = scheme.accentInk, shadow = Shadow(scheme.waxDeep, Offset(0f, 1f))))
+                val style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleMedium
+                Text(key.digit, style = style.copy(color = scheme.parchment))
             }
             is Key.Drawn -> Icon(
                 key.glyph.vector, key.said,
-                Modifier.size(if (small) Sizes.keyGlyph else Sizes.icon), tint = scheme.accentInk,
+                Modifier.size(if (small) Sizes.keyGlyph else Sizes.icon), tint = scheme.parchment,
             )
         }
     }
@@ -98,8 +91,3 @@ private data class Round(val least: Dp) : LayoutModifier {
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int) = side(measurable)
 }
 
-// The light falls on the wax from its upper left; the radius reaches past its far edge, so the shade gathers there.
-private const val WAX_MIDDLE = 0.58f
-private const val SEAL_LIGHT_X = 30f
-private const val SEAL_LIGHT_Y = 24f
-private const val SEAL_RADIUS = 60f

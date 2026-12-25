@@ -21,7 +21,7 @@ import com.yonatankarp.reroll.ui.look.Subheading
 
 /**
  * The choices of the decision waited on, each group under its heading where it has one, numbered across the groups
- * in the order drawn, each a slip of vellum with the wax seal of the number key that picks it, where there is one. A
+ * in the order drawn, each a slip of vellum with the seal of the number key that picks it, where there is one. A
  * choice shows its small print under its label, and says so when it ends the adventure ([endsEarly]). Pressing one
  * sends it up ([onChoose]).
  */
@@ -56,7 +56,7 @@ internal fun Choice(number: Int?, choice: ChoiceGroup.Choice, ends: Boolean, onC
             Column(verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
                 Text(choice.label, style = MaterialTheme.typography.bodyLarge)
                 choice.detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                if (ends) Text(ENDS_HERE, style = MaterialTheme.typography.bodyMedium, color = Palette.accent)
+                if (ends) Text(ENDS_HERE, style = MaterialTheme.typography.bodyMedium, color = Palette.danger)
             }
         }
     }

@@ -41,7 +41,7 @@ import kotlin.math.roundToInt
 @Composable
 fun TurnOrder(combat: Combat, pictures: Map<PicturePath, ImageBitmap>, compact: Boolean, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-        Text(combat.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = Palette.label)
+        Text(combat.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
         val along = rememberScrollState()
         val entry = if (compact) Battle.orderToken + Sizes.near * 2 else Battle.orderEntry
         val (step, gap) = with(LocalDensity.current) { (entry + Sizes.near).toPx() to Sizes.near.toPx() }

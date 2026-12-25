@@ -65,7 +65,7 @@ internal fun StoreRows(
 
 /**
  * A store's row: the seal of its [number], its name, and what it offers, then its token kept behind a lock, or that it
- * couldn't be read; deep oxblood where [chosen].
+ * couldn't be read; washed in gold where [chosen].
  */
 @Composable
 private fun StoreRow(store: ListedStore, number: Int, chosen: Boolean, onOpen: (StoreRepo) -> Unit, modifier: Modifier) {
@@ -77,9 +77,9 @@ private fun StoreRow(store: ListedStore, number: Int, chosen: Boolean, onOpen: (
         ) {
             Seal(number, if (chosen) Modifier.border(Sizes.rule, Palette.parchment, CircleShape).padding(Sizes.rule) else Modifier)
             Column(verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
-                Text(store.repo.value, style = MaterialTheme.typography.titleMedium, color = if (chosen) Palette.foil else Color.Unspecified)
+                Text(store.repo.value, style = MaterialTheme.typography.titleMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near / 2), verticalAlignment = Alignment.CenterVertically) {
-                    val ink = if (chosen) Palette.accentInk else Palette.muted
+                    val ink = Palette.muted
                     if (store.offer is StoreOffer.Unread) Icon(Glyph.Info.vector, null, Modifier.size(Sizes.keyGlyph), tint = ink)
                     Text(store.offered(), style = MaterialTheme.typography.bodyMedium, color = ink)
                     store.kept()?.let { kept ->
@@ -107,7 +107,7 @@ private fun AddRow(open: Boolean, onAdd: () -> Unit) {
             Icon(Glyph.Plus.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink)
             Text(ADD_A_STORE, style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.weight(1f))
-            Icon(Glyph.Onward.vector, null, Modifier.size(Sizes.icon), tint = Palette.label)
+            Icon(Glyph.Onward.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink)
         }
         HorizontalDivider(thickness = Sizes.rule, color = Palette.edge)
     }
