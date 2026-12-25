@@ -15217,6 +15217,11 @@ on #362 (comment 8052316669). Rules text: `sources/srd52/text/11-monsters-and-an
   lair, `without` keeping it, `copy` losing it (killed once the kept-through-a-turn test was added), the state's and
   the event's lair not written or not read, an unfielded lair allowed, `true` as no one's, `false` as the legend's, and
   the read lair not kept.
+- **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1973 files) on the merge with
+  main 63104f93: 14385 tests, 1 failed, 5 skipped. The one failure, desktop's `DndPrintoutTest` (a wizard's sheet
+  listing "Companions' help"), passed on its own on the branch and on main and in a rerun of the whole desktop module
+  (`allTests --rerun-tasks`, exit 0), so it is flaky, not this slice's. `checkPack` over the books (a `cp -c -R` copy
+  at books a5ec7d1e): 48 plugins, 0 issues.
 
 ## Tools
 
