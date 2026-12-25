@@ -11,3 +11,7 @@
 - { id: ember-rules:item/strike-box, name: Strike Box, type: gear, category: adventuring, kindles: true }
 # The page's Slow Box lights a fire in a minute, not as a Bonus Action.
 - { id: ember-rules:item/slow-box, name: Slow Box, type: gear, category: adventuring, kindles: true }
+# The page prints other dim feet for the Faint Lamp and two burn times for the Twin Taper, and its Glimmer Kit is a tool, not gear.
+- { id: ember-rules:item/faint-lamp, name: Faint Lamp, type: gear, category: adventuring, sheds: { bright: 10, dim: 20, hours: 2 } }
+- { id: ember-rules:item/twin-taper, name: Twin Taper, type: gear, category: adventuring, sheds: { bright: 5, dim: 5, hours: 2 } }
+- { id: ember-rules:item/glimmer-kit, name: Glimmer Kit, type: gear, category: adventuring, sheds: { bright: 10, dim: 10, hours: 2 } }

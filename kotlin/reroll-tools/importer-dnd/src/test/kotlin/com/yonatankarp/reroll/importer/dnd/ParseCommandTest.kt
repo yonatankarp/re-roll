@@ -787,6 +787,19 @@ class ParseCommandTest {
         assertEquals(expected, actual)
     }
 
+    // The book's own item that sheds light lends it before the rules it requires, whose item of that name the page does not bear out.
+    @Test
+    fun `a book's own item that sheds light lends it ahead of the rules it requires`() {
+        // Given
+        val expected = listOf("beam-lantern", "ember-lamp", "glow-stick", "short-taper", "strike-box").map { "equipment/$it" }
+
+        // When
+        val actual = lightsParsed(own = mapOf("equipment/core.yaml" to "- { id: ember-lights:item/short-taper, name: Short Taper, type: gear, category: adventuring, sheds: { bright: 5, dim: 5, hours: 1 } }\n"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a thrown weapon is drafted with the range its row prints`() {
         // Given

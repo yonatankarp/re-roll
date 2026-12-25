@@ -65,6 +65,37 @@ class EquipmentLightsTest {
     }
 
     @Test
+    fun `gear whose text prints other dim feet or a second burn time, or that is no gear, sheds nothing`() {
+        // Given
+        val expected = listOf<String?>(null, null, null)
+
+        // When
+        val actual = listOf("faint-lamp", "twin-taper", "glimmer-kit").map { lit(it, "sheds") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The page bears out the Odd Lamp's feet and hours, but not the key these rules write besides.
+    @Test
+    fun `gear whose rules' light writes a key the page cannot bear out sheds nothing`() {
+        // Given
+        val odd = readYamlValue("{ name: Odd Lamp, sheds: { bright: 10, dim: 10, hours: 2, flicker: 3 } }") as Value.Mapping
+        val oddRules = object : LightRules {
+            override fun light(name: String) = odd.takeIf { name == "Odd Lamp" }
+
+            override fun nameOf(id: String): String? = null
+        }
+        val expected: Value? = null
+
+        // When
+        val actual = (parseEquipmentFromHtml(fixtures.resolve("ember-lights.html").readText(), "ember-lights", oddRules).single { it.slug == "odd-lamp" }.entry as Value.Mapping)["sheds"]
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `gear kindles where its text says lighting with it takes a bonus action, and not where it takes longer`() {
         // Given
         val expected = listOf("true", null)
