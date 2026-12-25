@@ -39,6 +39,7 @@ classDiagram
         +books: List#lt;CoverageReport.Book#gt;
         +entities: List#lt;Entity#gt;
         +fails: Boolean
+        +failures: Int
         +issues: List#lt;Issue#gt;
         +lines() List#lt;String#gt;
     }
@@ -151,6 +152,7 @@ classDiagram
     class `ManifestReport` {
         +books: List#lt;Pair#lt;String, List#lt;ItemVerdict#gt;#gt;#gt;
         +fails: Boolean
+        +failures: Int
         +issues: List#lt;Issue#gt;
         +lines() List#lt;String#gt;
     }
@@ -169,6 +171,13 @@ classDiagram
         +path: Regex?
         +table: Regex?
         +what: List#lt;What#gt;?
+    }
+    class `SectionIds` {
+        +FILE: String$
+        +aliases: Map#lt;String, String#gt;
+        +ids: List#lt;String#gt;
+        +of(text: String)$ SectionIds?
+        +resolve(id: String) String?
     }
     class `ShelvedPlugin` {
         +edition: String?

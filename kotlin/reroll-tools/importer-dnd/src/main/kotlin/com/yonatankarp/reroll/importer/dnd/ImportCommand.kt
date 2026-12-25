@@ -2,7 +2,7 @@ package com.yonatankarp.reroll.importer.dnd
 
 /** A command of the importer's command line, by its [word], with the arguments it takes. */
 enum class ImportCommand(val word: String, val arguments: String) {
-    Library("library", "--plugin <id> --input <book.html> [--system <id>]"),
+    Library("library", "--plugin <id> (--input <book.html> [--system <id>] | --from <older library folder>)"),
     Srd("srd", "[--input <text folder>] [--output <library folder>]"),
     Parse("parse", "--plugin <id> --kind <folder> (--input <book.html> | --library <book>) [--requires <id,id,…>]"),
     Extract("extract", "--input <book.html> --output <file>"),

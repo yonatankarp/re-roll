@@ -7,11 +7,29 @@ private val ALWAYS_STRUCTURAL = pattern("""^(?:chapter|appendix|part)\s+\w+\b|^c
 internal val KEYED = pattern("""^(?:Area\s+)?[A-Z]{0,2}\d{1,3}(?:[a-z](?:\s*[–-]\s*[a-z])?)?\s*[.:]\s*\S""", ignoreCase = false)
 private val SITE_PART = Regex("(?:Features|Locations)$")
 
+/** The kind a heading printing a table rolled on should link, whatever rule calls it structural. */
+private const val TABLE = "table"
+
+// A Markdown table's heading row whose first cell is a die, as `d6`, `1d100` or `d%`.
+private val DIE_FIRST = Regex("""^\|[\s*_`]*\d*d(?:\d+|%)[\s*_`]*\|""", RegexOption.IGNORE_CASE)
+
+// Whether a heading's [body] prints a table rolled on: a Markdown table whose heading row starts with a die.
+private fun printsRollTable(body: String): Boolean {
+    var inTable = false
+    for (line in body.lines().map(String::trim)) {
+        val row = line.startsWith("|")
+        if (row && !inTable && DIE_FIRST.containsMatchIn(line)) return true
+        inTable = row
+    }
+    return false
+}
+
 /**
  * What each of a [book]'s [headings] is, in reading order across its files, the book of an [edition] read by its
  * [coverage] rules, or by none: linked by an entity naming it ([linkedBy]) or by the coverage file, else structural by
  * its wording, else as the book's first rule that applies decides, each matching an entity among its own kinds, else
- * linked to the entity [index] finds by its name, else unclassified.
+ * linked to the entity [index] finds by its name, else unclassified. A heading called structural that prints a table
+ * rolled on, its first column a die, is missing its table.
  */
 fun classifyBook(
     book: String,
@@ -28,8 +46,12 @@ fun classifyBook(
         val level = headings[at].level
         return (at + 1 until headings.size).takeWhile { headings[it].level > level }
     }
-    fun decide(heading: Heading, kind: String): Verdict =
-        if (kind == STRUCTURAL) Verdict.Structural(heading) else Verdict.Missing(heading, kind)
+    // A roll table no entry links can't hide behind a rule that calls its heading structural (re-roll#275).
+    fun decide(heading: Heading, kind: String): Verdict = when {
+        kind != STRUCTURAL -> Verdict.Missing(heading, kind)
+        printsRollTable(heading.body) -> Verdict.Missing(heading, TABLE)
+        else -> Verdict.Structural(heading)
+    }
 
     return headings.mapIndexed { at, heading ->
         val explicit = (listOfNotNull(linkedBy[heading.id]) + links[heading.id].orEmpty()).firstNotNullOfOrNull { index.byId[it] }

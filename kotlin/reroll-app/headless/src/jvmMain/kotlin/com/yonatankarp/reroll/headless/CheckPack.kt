@@ -21,8 +21,8 @@ fun main() {
  * Checks the D&D plugins under [storage]'s content roots, or the roots [written] in their place, writing each finding
  * to [err] and the counts to [out], then each book's library coverage and manifest, on [err] when either fails, and
  * gives the exit code: 0 when nothing broken was found, what is not played yet told and counted but passing, 1 when
- * anything broken was, a library heading or manifest item misses its entity, or a root is a link leading outside the
- * storage, and 2,
+ * anything broken was, a library heading or manifest item misses its entity, a coverage or manifest file can't be
+ * read, or a root is a link leading outside the storage, each of them counted in the issues, and 2,
  * checking nothing, when a root would read outside the storage as written.
  */
 internal fun checkPack(storage: Path, written: String?, out: (String) -> Unit, err: (String) -> Unit): Int {
@@ -39,14 +39,17 @@ internal fun checkPack(storage: Path, written: String?, out: (String) -> Unit, e
     val broken = report.findings.filterIsInstance<PackFinding.Broken>()
     val notPlayed = report.findings.filterIsInstance<PackFinding.NotPlayedYet>()
     out("Checked ${report.checked.size} plugins: ${report.checked.joinToString(", ").ifEmpty { "none" }}")
-    out("${broken.size} issues")
+    // Every failure is counted here, the books' coverage and manifests among them, so the count and the exit code agree (#276).
+    val issues = broken.size + outside.size + report.coverage.failures + (report.manifests?.failures ?: 0)
+    out("$issues issues")
     out("${notPlayed.size} not played yet: ${countsOf(notPlayed).ifEmpty { "none" }}")
     out("Left out at assembly (unmarked spell-named save actions): ${leftOut.size}")
     val coverage = report.coverage
     val manifests = report.manifests
     if (manifests == null) {
+        coverage.issues.forEach { err("$it") }
         out("Library coverage: no books")
-        return if (broken.isEmpty() && outside.isEmpty()) 0 else 1
+        return if (issues == 0) 0 else 1
     }
     val told = if (coverage.fails) err else out
     coverage.issues.forEach { told("$it") }
@@ -54,7 +57,7 @@ internal fun checkPack(storage: Path, written: String?, out: (String) -> Unit, e
     val said = if (manifests.fails) err else out
     manifests.issues.forEach { said("$it") }
     manifests.lines().forEach(said)
-    return if (broken.isEmpty() && outside.isEmpty() && !coverage.fails && !manifests.fails) 0 else 1
+    return if (issues == 0) 0 else 1
 }
 
 // How many of [found] there are of each kind of finding, most first.

@@ -1775,7 +1775,7 @@ importer.dnd.srd -> importer.library
 importer.draft -> importer.json, importer.model, importer.page, importer.value, importer.yaml, kernel.dice
 importer.glossary -> importer.json, importer.page, importer.value, importer.yaml
 importer.json -> importer.page, importer.value
-importer.library -> importer.json, importer.page, importer.value
+importer.library -> importer.json, importer.page, importer.value, yaml.library
 importer.model -> importer.json, importer.value
 importer.picture -> importer.page, importer.value, importer.yaml
 importer.rulings -> application.port.input.library, importer.json, importer.page, importer.value, yaml.library
