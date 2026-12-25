@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.offered
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.system.SRD_ARMOUR
@@ -18,6 +19,7 @@ import com.yonatankarp.reroll.dnd.system.SRD_WEAPONS
 import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
 import com.yonatankarp.reroll.dnd.system.SrdItems
 import com.yonatankarp.reroll.dnd.yaml.ACreature
+import com.yonatankarp.reroll.dnd.yaml.DamageSeen
 import com.yonatankarp.reroll.dnd.yaml.seen
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -208,6 +210,46 @@ class ShippedRulebookTest {
 
         // When
         val actual = goblinAmbushRulebook.monster(Monster.Id(id("srd52:monster/green-hag")))?.stats()?.actions?.map { it.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The first attack [id]'s stat block prints: its occasion, its damage then, and its printed damage otherwise.
+    private fun occasionOf(id: String): Triple<Monster.Action.Occasional.On?, List<DamageSeen>?, List<DamageSeen>> {
+        val monster = requireNotNull(goblinAmbushRulebook.monster(Monster.Id(id(id))))
+        val first = monster.actions.first()
+        val stats = monster.stats()
+        return Triple(first.occasional?.on, first.occasional?.damage?.map { it.seen(stats) }, first.attack.damage.map { it.seen(stats) })
+    }
+
+    @Test
+    fun `the blood hawk's beak deals 1d8 plus 2 piercing against a bloodied target and 1d4 plus 2 otherwise as printed`() {
+        // Given
+        val expected = Triple(
+            Monster.Action.Occasional.On.BloodiedTarget,
+            listOf(DamageSeen(DamageType.Piercing, listOf(8), 3)),
+            listOf(DamageSeen(DamageType.Piercing, listOf(4), 3)),
+        )
+
+        // When
+        val actual = occasionOf("srd52:monster/blood-hawk")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the chimera's bite deals 4d6 plus 4 piercing with advantage and 2d6 plus 4 otherwise as printed`() {
+        // Given
+        val expected = Triple(
+            Monster.Action.Occasional.On.Advantage,
+            listOf(DamageSeen(DamageType.Piercing, listOf(6, 6, 6, 6), 8)),
+            listOf(DamageSeen(DamageType.Piercing, listOf(6, 6), 6)),
+        )
+
+        // When
+        val actual = occasionOf("srd52:monster/chimera")
 
         // Then
         assertEquals(expected, actual)
