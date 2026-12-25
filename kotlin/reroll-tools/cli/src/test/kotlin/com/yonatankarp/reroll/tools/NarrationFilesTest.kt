@@ -44,7 +44,7 @@ class NarrationFilesTest {
 
     @Test
     fun `an index reads back as it was written`() {
-        val clips = mapOf("af_heart/0a.ogg" to NarrationClip("a", "af_heart", 1.5), "bm_george/0b.mp3" to NarrationClip("b", "bm_george", 2.0))
+        val clips = mapOf("af_heart/0a.ogg" to NarrationClip("a", "af_heart", 1.5, "Kokoro-82M"), "bm_george/0b.mp3" to NarrationClip("b", "bm_george", 2.0, "Elder-1"))
         val file = repository.resolve("index.yaml")
 
         for (index in listOf(clips, emptyMap())) {
@@ -57,8 +57,16 @@ class NarrationFilesTest {
     @Test
     fun `a clip that isn't named for a hash is refused`() {
         val file = repository.resolve("index.yaml")
-        file.writeText(writtenIndex(mapOf("af_heart/road.ogg" to NarrationClip("a", "af_heart", 1.0))))
+        file.writeText(writtenIndex(mapOf("af_heart/road.ogg" to NarrationClip("a", "af_heart", 1.0, "Kokoro-82M"))))
 
         assertFailsWith<ToolError> { readNarrationIndex(file) }
+    }
+
+    @Test
+    fun `a clip whose index names no model is refused`() {
+        val file = repository.resolve("index.yaml")
+        file.writeText("version: 1\nclips:\n  af_heart/0a.ogg: {scene: a, voice: af_heart, seconds: 1}\n")
+
+        assertEquals("$file lists af_heart/0a.ogg with no model", assertFailsWith<ToolError> { readNarrationIndex(file) }.message)
     }
 }

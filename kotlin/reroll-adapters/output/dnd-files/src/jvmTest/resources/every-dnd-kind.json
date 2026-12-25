@@ -893,7 +893,10 @@
                                             "streak": 1
                                         }
                                     ],
-                                    "ordeal": 3
+                                    "ordeal": 3,
+                                    "fuelKept": {
+                                        "srd52:item/lamp": 4
+                                    }
                                 },
                                 {
                                     "id": "ally",
@@ -4198,6 +4201,14 @@
                     "frame": {
                         "kind": "dnd5.5e:legendaryMoment",
                         "after": "rearguard:goblin-warrior-1"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:legendaryMoment",
+                        "after": "rearguard:goblin-warrior-1",
+                        "luck": "Spent"
                     }
                 },
                 {
@@ -8206,6 +8217,33 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-67",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:luckOffer",
+                                "bearer": "player",
+                                "test": "Save",
+                                "roll": {
+                                    "is": "legendaryMoment",
+                                    "after": "rearguard:goblin-warrior-1"
+                                },
+                                "left": 3
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -8518,6 +8556,18 @@
                                 "caster": "ally",
                                 "spell": "srd52:spell/mage-armor",
                                 "ritual": true
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:douse",
+                                "bearer": "player"
                             }
                         ]
                     }
@@ -10014,6 +10064,17 @@
                         "srd52:spell/guiding-bolt",
                         "srd52:spell/magic-missile"
                     ]
+                },
+                {
+                    "kind": "dnd5.5e:fuelKept",
+                    "actor": "player",
+                    "item": "srd52:item/lamp",
+                    "hours": 4
+                },
+                {
+                    "kind": "dnd5.5e:fuelKept",
+                    "actor": "player",
+                    "item": "srd52:item/lamp"
                 },
                 {
                     "kind": "dnd5.5e:attackLost",

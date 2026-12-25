@@ -238,6 +238,7 @@ fun theDyingCleric(
     diseases: List<Actor.Infection> = emptyList(),
     ordeal: Int = 0,
     items: List<ContentId> = listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing")),
+    fuelKept: Map<ContentId, Int> = emptyMap(),
 ) = Actor(
     ActorId.PLAYER, Actor.Side.Party, 0, 3, Actor.DeathSaves(2, 1), effects, Actor.Exhaustion.of(2),
     Actor.Budget(action = false, bonusAction = true, reaction = false),
@@ -246,17 +247,19 @@ fun theDyingCleric(
     Actor.Inventory(items, listOf(srdItem("potion-of-healing"))),
     SRD_CLERIC.build, heroicInspiration = true, monster = null, concentratingOn = ActiveEffect.Source.of("bless"),
     pregen = pregen, attuned = attuned, name = name, granted = granted, diseases = diseases, ordeal = ordeal,
+    fuelKept = fuelKept,
 )
 
 /**
  * The dying cleric, chosen as the cleric pregen, under every effect, attuned to two magic items, going by its hero,
  * granted a gift, sick with a disease a Long Rest from its symptoms, under an ordeal of 3, and carrying the candle it
- * holds burning and the lamp its ally lit for it.
+ * holds burning and the lamp its ally lit for it, put out with four hours of Oil kept in it.
  */
 val THE_DYING_CLERIC = theDyingCleric(
     SRD_CLERIC.id, EVERY_EFFECT + EVERY_EFFECT_ADDED_SINCE, listOf(srdItem("ring-of-protection"), srdItem("cloak-of-protection")),
     "Dara Wynn", listOf(A_GIFT), listOf(Actor.Infection(A_DISEASE.id, onset = 1, saved = 2, failed = 1, streak = 1)), ordeal = 3,
     items = listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing"), A_CANDLE, A_LAMP),
+    fuelKept = mapOf(A_LAMP to 4),
 )
 
 /**

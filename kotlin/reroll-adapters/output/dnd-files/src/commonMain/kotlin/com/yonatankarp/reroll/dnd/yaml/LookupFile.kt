@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.yaml.system.Values
  * have its own picture (`art`), as a card's face.
  */
 internal fun readLookup(item: Yaml): Decoded<UnplayedEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val keyedBy = required("keyedBy", Values.words)
     val columns = required("columns", Values.list(Values.text, atLeastOne = true))
@@ -23,7 +23,7 @@ internal fun readLookup(item: Yaml): Decoded<UnplayedEntry> = Keys.entry(item) {
     optional("back", BOOK_PICTURE)
     val source = required("source", Values.words)
     if (id != null && name != null && keyedBy != null && columns != null && rows != null && source != null) {
-        UnplayedEntry(id, replaces)
+        UnplayedEntry(id, replaces, library)
     } else {
         null
     }

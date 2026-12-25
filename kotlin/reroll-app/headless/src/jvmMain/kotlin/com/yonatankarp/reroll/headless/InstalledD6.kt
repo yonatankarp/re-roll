@@ -19,6 +19,7 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.content.Content
+import com.yonatankarp.reroll.yaml.library.BookSections
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 
 /** d6 as the harness installs it: read from its own files, every run played, saved and shown by the same three. */
@@ -31,5 +32,6 @@ object InstalledD6 : InstalledSystem<D6State, D6Check, D6Encounter, D6Frame, Gai
         id: PluginId,
         adventure: Adventure<GainLuck, HasLuck, D6Check, D6Encounter>,
         content: Content.Read<D6Entry, GainLuck, HasLuck, D6Check, D6Encounter>,
+        sections: BookSections,
     ): Bound<D6State, D6Check, D6Encounter, D6Frame, GainLuck, HasLuck, LuckChanged, ChooseCost> = Bound.Ready(D6System, D6Records, D6View)
 }

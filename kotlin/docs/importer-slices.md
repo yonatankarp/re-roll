@@ -168,6 +168,22 @@ under a heading) and `mirefen-hollow.html`, each with its library, its printed l
 library, under `kotlin/testing/importer/library/`. The coverage reader in `content-yaml`
 (`headingsOf`) reads the headings of the library the command writes.
 
+**Stable section ids (#276 B0, a Kotlin addition the oracle never had).** A section id is `<book>/<file stem>` for a
+file's first heading, else `…#<anchor>` (`headingsOf`), so a save that puts a section in front renumbers every file
+after it. `writeLibrary` therefore also writes `ids.json`, the record of section ids: `ids`, every heading's id in
+reading order without the book, and `aliases`, each id an earlier save had that no heading has now, to the heading it
+became (`sectionIds` in `importer.library`). It reads the old files and the old record before it replaces the folder,
+and matches old headings to new ones by the longest run kept in order with the same name, anchor and text, then by
+name and anchor (the same text, then the nearest number), by text, and by the words of the name. A heading matched to
+none gets no alias, so a link to it is refused, and the save names it on stderr; so it does an old id that a heading
+still has though its own heading moved on (the id itself is read first). An anchor whose file's alias already leads to it by the same anchor gets no
+alias of its own, and the earlier aliases are led on to the new headings, so a chain of saves stays one step. The
+same page saved again writes the same record, byte for byte. `library --plugin <id> --from <older library folder>`
+writes only the record of a library against an older copy of it, for a library saved before the record existed.
+`SectionIds.resolve` in `content-yaml` reads an id through the record: coverage links and entities' `library:` ids,
+and `FolderRulingsSource.section` for a file that moved. Library coverage (checkPack) tells a heading the record
+lacks, a recorded id no heading has and no alias leads from, and an alias leading to no heading.
+
 **Checked over the books.** A local run (not committed) wrote the library of each of the 32 saved pages with the
 Kotlin command into an empty folder: the libraries committed under `books/library/` differ from what it writes in 30
 books, so they come from older runs of the importer or later edits; running `library` again over a book would change them.

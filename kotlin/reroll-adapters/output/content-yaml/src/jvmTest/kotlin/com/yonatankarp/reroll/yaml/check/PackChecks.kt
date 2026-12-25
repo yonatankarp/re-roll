@@ -21,7 +21,7 @@ internal const val TALE = "main/adventures/tale"
 
 /**
  * The plugins under [roots] of this storage checked for d6: each adventure refused for what [bound] finds, the
- * folders of the kinds [unread] names (folder to kind) left out and taken in any shape, but the ids [references] say they name held to the run, each entry handed to [lint], and the libraries held to the entities.
+ * folders of the kinds [unread] names (folder to kind) left out, by d6's files as by its runs, and taken in any shape, but the ids [references] say they name held to the run, each entry handed to [lint], and the libraries held to the entities.
  */
 internal fun Storage.checked(
     vararg roots: String = arrayOf("main"),
@@ -29,11 +29,17 @@ internal fun Storage.checked(
     unread: Map<String, String> = emptyMap(),
     references: List<UnreadReference> = emptyList(),
     lint: (Yaml) -> List<String> = { emptyList() },
-): PackReport = checkPack(Folders(folder), roots.toList(), D6System.definition, D6Entries(), D6Story(), bound, unread.mapValues { (_, kind) -> anyShape(kind) }, references, lint, D6_COVERAGE)
+): PackReport = checkPack(Folders(folder), roots.toList(), D6System.definition, unreadBy(unread.keys), D6Story(), bound, unread.mapValues { (_, kind) -> anyShape(kind) }, references, lint, D6_COVERAGE)
 
-/** The plugins under main/ of this storage checked for d6, with the kinds no rule reads that [unread] holds. */
-internal fun Storage.checkedWith(unread: Map<String, UnreadKind>): PackReport =
-    checkPack(Folders(folder), listOf("main"), D6System.definition, D6Entries(), D6Story(), { _, _, _ -> emptyList() }, unread, emptyList(), { emptyList() }, D6_COVERAGE)
+/**
+ * The plugins under main/ of this storage checked for d6, with the kinds no rule reads that [unread] holds, of which
+ * d6's files leave [leftOut] out of a run.
+ */
+internal fun Storage.checkedWith(unread: Map<String, UnreadKind>, leftOut: Set<String> = unread.keys): PackReport =
+    checkPack(Folders(folder), listOf("main"), D6System.definition, unreadBy(leftOut), D6Story(), { _, _, _ -> emptyList() }, unread, emptyList(), { emptyList() }, D6_COVERAGE)
+
+/** d6's files, leaving a rules plugin's rulings and [folders] out of a run, as D&D's leave its kinds not played yet. */
+private fun unreadBy(folders: Set<String>) = D6Entries(leftUnread = setOf("rulings") + folders)
 
 /** A kind no rule reads, of the [kind] its ids carry, whose entries may take any shape. */
 internal fun anyShape(kind: String) = UnreadKind(kind) { Decoded.Read(Unit) }
