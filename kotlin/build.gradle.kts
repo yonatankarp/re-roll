@@ -8,6 +8,44 @@ plugins {
     alias(libs.plugins.roborazzi) apply false
 }
 
+// ktlint over every Kotlin file and build script, by the rules .editorconfig sets (#256). Run as its own command line,
+// so the build needs no plugin for it: ktlintCheck tells what is out of format, ktlintFormat fixes what it can.
+val ktlint: Configuration = configurations.create("ktlint")
+dependencies {
+    ktlint(libs.ktlint.cli) {
+        attributes { attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL)) }
+    }
+}
+val ktlintPatterns = listOf("**/*.kt", "**/*.kts", "!**/build/**", "!**/.gradle/**", "!**/.kotlin/**")
+val ktlintSources = fileTree(layout.projectDirectory) {
+    include("**/*.kt", "**/*.kts")
+    exclude("**/build/**", "**/.gradle/**", "**/.kotlin/**")
+}
+
+val ktlintCheck = tasks.register<JavaExec>("ktlintCheck") {
+    group = "verification"
+    description = "Fails when a Kotlin file or build script is out of the format .editorconfig sets (#256)."
+    classpath = ktlint
+    mainClass = "com.pinterest.ktlint.Main"
+    workingDir = layout.projectDirectory.asFile
+    args(ktlintPatterns + "--relative")
+    inputs.files(ktlintSources).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file(layout.projectDirectory.file(".editorconfig")).withPathSensitivity(PathSensitivity.RELATIVE)
+    val done = layout.buildDirectory.file("ktlint/checked")
+    outputs.file(done)
+    outputs.cacheIf { true }
+    doLast { done.get().asFile.writeText("ok\n") }
+}
+
+tasks.register<JavaExec>("ktlintFormat") {
+    group = "formatting"
+    description = "Rewrites the Kotlin files and build scripts into the format .editorconfig sets (#256)."
+    classpath = ktlint
+    mainClass = "com.pinterest.ktlint.Main"
+    workingDir = layout.projectDirectory.asFile
+    args(ktlintPatterns + listOf("--relative", "--format"))
+}
+
 class CountRow(val path: String, val ran: Int?, val floor: Int?, val status: String, val message: String?)
 
 // Fails when a module ran fewer tests than its floor, so a run cut short can't pass as green (#274).

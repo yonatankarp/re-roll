@@ -1,0 +1,35 @@
+# The Kotlin code's format, read by ktlint (`./gradlew ktlintCheck`, part of `check`; `./gradlew ktlintFormat` fixes it)
+# and by the IDE. #256.
+root = true
+
+[*.{kt,kts}]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+# The width to aim for, as the architecture check's Baseline.kt assumes. Not enforced yet: about 12,000 lines are
+# wider, and wrapping them is a rewrite of its own (#256). The rules that wrap by width are off until it lands.
+max_line_length = 120
+ktlint_code_style = intellij_idea
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
+# Off because the code is written in another style that is kept on purpose, not by drift: calls and signatures kept
+# on one wide line, a lambda's parameters beside its brace, `when` branches with no blank line between them, and an
+# `if`/`else` split over lines without braces.
+ktlint_standard_max-line-length = disabled
+ktlint_standard_argument-list-wrapping = disabled
+ktlint_standard_parameter-list-wrapping = disabled
+ktlint_standard_function-signature = disabled
+ktlint_standard_class-signature = disabled
+ktlint_standard_binary-expression-wrapping = disabled
+ktlint_standard_property-wrapping = disabled
+ktlint_standard_function-literal = disabled
+ktlint_standard_blank-line-between-when-conditions = disabled
+ktlint_standard_multiline-if-else = disabled
+# Off because what they ask for is a rename or a rewrite, not a format: a file named for its one class, constant-style
+# property names, parentheses around mixed `&&`/`||`, a KDoc on nothing.
+ktlint_standard_filename = disabled
+ktlint_standard_property-naming = disabled
+ktlint_standard_mixed-condition-operators = disabled
+ktlint_standard_kdoc = disabled
