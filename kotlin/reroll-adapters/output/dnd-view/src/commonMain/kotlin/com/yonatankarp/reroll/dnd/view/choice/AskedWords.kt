@@ -40,7 +40,6 @@ import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.system.name
 import com.yonatankarp.reroll.dnd.system.spells
-import com.yonatankarp.reroll.dnd.view.board.opportunityAttacks
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -306,3 +305,6 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
         const val SOMETHING_ELSE = "Choose something else"
     }
 }
+
+/** [count] Opportunity Attacks, as "an Opportunity Attack" or "2 Opportunity Attacks". */
+internal fun opportunityAttacks(count: Int): String = if (count == 1) "an Opportunity Attack" else "$count Opportunity Attacks"

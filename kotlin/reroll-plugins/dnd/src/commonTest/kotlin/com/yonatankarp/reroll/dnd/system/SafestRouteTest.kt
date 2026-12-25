@@ -26,6 +26,12 @@ private fun DndState.wayTo(to: Square, actor: ActorId = PLAYER): Pair<Int, List<
 private fun theFighterNearAGoblin(moved: Int = 0) =
     anArena(thePlayer(SRD_FIGHTER) to Square(3, 5), aGoblin() to Square(5, 4)).standing(PLAYER, Square(3, 5), moved)
 
+/** The toll of a goblin's step from [from] to [to], away from the fighter on 5,5 with a glaive (10 feet) and a dagger (5 feet). */
+private fun aGoblinSteppingAwayFromTheGlaive(from: Square, to: Square): Int {
+    val fight = anArena(theFighterMastering("glaive", "dagger") to Square(5, 5), aGoblin() to from)
+    return fight.provocations(fight.actors.getValue(GOBLIN), MASTERY_RULEBOOK)(from, to)
+}
+
 class SafestRouteTest {
     @Test
     fun `the fighter walks round the goblin's reach to a square past it for 5 feet more, provoking nothing`() {
@@ -130,6 +136,47 @@ class SafestRouteTest {
 
         // When
         val actual = fight.wayTo(Square(7, 4))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a step out of the glaive's 10 feet is tolled, though the dagger's 5 feet were already behind`() {
+        // Given: from 10 feet off the fighter to 15
+        val expected = 1
+
+        // When
+        val actual = aGoblinSteppingAwayFromTheGlaive(Square(5, 3), Square(5, 2))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a step out of the dagger's 5 feet is tolled, as the attack it provokes is made with the dagger`() {
+        // Given: from beside the fighter to 10 feet off, still in the glaive's reach
+        val expected = 1
+
+        // When
+        val actual = aGoblinSteppingAwayFromTheGlaive(Square(5, 4), Square(5, 3))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a climber beside the goblin climbs the brambles in its reach for the shorter way, not the walk that leaves the reach at once`() {
+        // Given: brambles on 4,4, 5,3, 5,4 and 6,3, in and round the reach of the goblin on 5,5; walking, the cheapest
+        // way from 4,5 to 6,2 leaves the reach on its first step for 20 feet; climbing, the way through the brambles
+        // leaves it on its second for 15, and each gives the goblin one attack
+        val map = List(30) { ".".repeat(30) }.marked('~', Square(4, 4), Square(5, 3), Square(5, 4), Square(6, 3))
+        val climber = aSwimmingFighter(A_CLIMBING_SWIMMING_FIGHTER)
+        val fight = anArena(climber to Square(4, 5), aGoblin() to Square(5, 5), terrain = terrainOf(map))
+        val expected = 15 to listOf(GOBLIN)
+
+        // When
+        val actual = fight.wayTo(Square(6, 2))
 
         // Then
         assertEquals(expected, actual)

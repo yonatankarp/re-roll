@@ -46,6 +46,3 @@ internal class Walking(private val reads: FightReads, private val names: Names) 
     /** The whole of [mover]'s movement this turn: what is left and what it has moved. */
     fun whole(state: DndState, mover: Actor): Int = left(state, mover) + (state.combat?.moved(mover.id) ?: 0)
 }
-
-/** [count] Opportunity Attacks, as "an Opportunity Attack" or "2 Opportunity Attacks". */
-internal fun opportunityAttacks(count: Int): String = if (count == 1) "an Opportunity Attack" else "$count Opportunity Attacks"
