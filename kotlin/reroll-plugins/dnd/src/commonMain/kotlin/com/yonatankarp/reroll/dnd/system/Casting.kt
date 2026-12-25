@@ -394,12 +394,30 @@ private fun conditionToChoose(
  */
 internal fun DndState.conditionGiven(frame: DndFrame.GiveCondition, rulebook: Rulebook): List<Occurrence<DndEvent>> {
     val caster = actors.getValue(frame.caster)
-    val spell = checkNotNull(caster.spellOf(KnownAction.Id.Cast(frame.spell))) { "${frame.caster.value} knows no spell ${frame.spell}" }
-    val save = spell.resolves as Spell.Resolution.Save
-    val picked = save.onFail as Spell.Resolution.Save.OnFail.Picked
-    val afflicts = checkNotNull(picked.of(frame.condition)) { "${frame.spell} gives no ${frame.condition}" }
+    val known = caster.pickedSpell(frame.spell)
+    val afflicts = checkNotNull(known.picked.of(frame.condition)) { "${frame.spell} gives no ${frame.condition}" }
     val dc = Dc.of(caster.spellSaveDc(frame.spell, rulebook))
-    return given(caster, actors.getValue(frame.target), ActiveEffect.Source.ofSpell(frame.spell), save.ability, dc, afflicts, afflictionRunsOut(caster, spell, afflicts), rulebook)
+    val runsOut = afflictionRunsOut(caster, known.spell, afflicts)
+    return given(caster, actors.getValue(frame.target), ActiveEffect.Source.ofSpell(frame.spell), known.ability, dc, afflicts, runsOut, rulebook)
+}
+
+/** A spell a creature knows whose failed save gives a condition [picked] from several: the [spell], and the [ability] saved with. */
+internal class PickedSpell(val spell: Spell, val ability: Ability, val picked: Spell.Resolution.Save.OnFail.Picked)
+
+/** The spell [this] creature knows by [id] whose failed save gives a condition picked. */
+internal fun Actor.pickedSpell(id: Spell.Id): PickedSpell {
+    val spell = checkNotNull(spellOf(KnownAction.Id.Cast(id))) { "${this.id.value} knows no spell $id" }
+    val save = when (val resolves = spell.resolves) {
+        is Spell.Resolution.Save -> resolves
+        is Spell.Resolution.Attack, is Automatic -> error("$id is saved against by no one")
+    }
+    val picked = when (val failed = save.onFail) {
+        is Spell.Resolution.Save.OnFail.Picked -> failed
+        is Spell.Resolution.Save.OnFail.Damages, is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded,
+        is Spell.Resolution.Save.OnFail.Modifies,
+        -> error("$id gives no condition picked")
+    }
+    return PickedSpell(spell, save.ability, picked)
 }
 
 /** [caster]'s choice of which of the [abilities] its mark from [source] hinders on [target]. */

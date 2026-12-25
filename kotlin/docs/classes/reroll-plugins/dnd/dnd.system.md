@@ -1152,6 +1152,11 @@ classDiagram
         <<data>>
         +candidate: PickTargets.Candidate
     }
+    class `PickedSpell` {
+        +ability: Ability
+        +picked: Spell.Resolution.Save.OnFail.Picked
+        +spell: Spell
+    }
     class `Picking` {
         <<sealed interface>>
         +again(actor: ActorId, picked: List#lt;ActorId#gt;)* DndFrame
