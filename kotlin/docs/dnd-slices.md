@@ -15165,6 +15165,13 @@ which "doesn't need to be consecutive"), Torch.
   it is killed. 15 of 15 killed.
 - **Checks.** Full check (`check --rerun-tasks --continue`): 14567 tests, 0 failed, 5 skipped. checkPack on the books:
   0 issues. No shipped adventure carries a light, so no bot seed moves.
+- **Validation.** Probed: a lamp at six with a flask carried, put out and lit again, keeps six and pours nothing; one
+  at its last hour put out spends nothing over five scenes, and left burning it burns out on the next; a torch put out
+  between choices is used up; a companion holding a light is offered no douse; two lamps of one glow keep only what
+  was poured. A save holding the `fuelKept` events replays to the actor the stored key gives, and lit again to the
+  actor before. Found: a lamp lit only for fights and put out between them never has those fights' minutes taken off
+  its oil (stronger by about a minute a fight; the shortcut now says so, filed on #396). The sheet's douse row in a
+  fight lived as a mutant; `LightRowTest` now pins it. 14 mutants and a control: 14 of 14 killed.
 
 ## #362 S2: Legendary Actions that make a printed attack
 

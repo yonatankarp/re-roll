@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.dnd.view.DndView
 import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
 import com.yonatankarp.reroll.dnd.view.ShippedWords
+import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
 import com.yonatankarp.reroll.dnd.view.withHollis
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -52,11 +53,15 @@ private fun aLampBurning(left: Int) = ActiveEffect(
 
 class LightRowTest {
     @Test
-    fun `the hero's lamp burning outside a fight offers to be put out, and out it offers nothing`() {
+    fun `the hero's lamp burning outside a fight offers to be put out, and out, or burning in a fight, it offers nothing`() {
         // Given
         val lamp = Actor.Inventory(listOf(A_LAMP), emptyList())
-        val states = listOf(HOLLIS_CHOSEN.withHollis(effects = listOf(aLampBurning(4)), inventory = lamp), HOLLIS_CHOSEN.withHollis(inventory = lamp))
-        val expected = listOf(Sheet.Answer(Option.Id("douse:player"), "Put out your Lamp", null), null)
+        val states = listOf(
+            HOLLIS_CHOSEN.withHollis(effects = listOf(aLampBurning(4)), inventory = lamp),
+            HOLLIS_CHOSEN.withHollis(inventory = lamp),
+            THE_ROADSIDE.withHollis(effects = listOf(aLampBurning(4)), inventory = lamp),
+        )
+        val expected = listOf(Sheet.Answer(Option.Id("douse:player"), "Put out your Lamp", null), null, null)
 
         // When
         val actual = states.map { state ->

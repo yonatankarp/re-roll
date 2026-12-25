@@ -32,8 +32,10 @@ import com.yonatankarp.reroll.kernel.system.SceneAction
 // shortcut: a light that burns itself, as a torch or a candle, keeps no burn time while it is out, so one put out, or
 // put out as a fight underwater starts, is used up whatever it had left (the Torch prints no relighting); fuel is kept
 // apart by the item's id, so of two lamps alike only one keeps its oil and the other is filled again from a flask; a
-// fight's minutes spend none, and each scene gone on to spends an hour (weaker: more burnt); upgrade when burn time is
-// kept in minutes and items one by one.
+// fight's minutes spend none, and each scene gone on to spends an hour (weaker: more burnt), but a lamp lit only for
+// fights and put out between them keeps the whole hours it was lit with, so the minutes those fights burn are never
+// taken off (stronger by about a minute of Oil a fight, as a fight is ten rounds or so; filed on #396); upgrade when
+// burn time is kept in minutes and items one by one.
 // shortcut: between a scene's choices only the player puts out its light, so a companion's burns on through rests
 // (weaker: more fuel burnt); upgrade once a companion's sheet offers it.
 
