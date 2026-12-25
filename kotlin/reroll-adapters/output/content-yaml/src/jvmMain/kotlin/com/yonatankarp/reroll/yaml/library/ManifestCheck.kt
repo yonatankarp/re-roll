@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.yaml.library
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Folders
+import com.yonatankarp.reroll.yaml.plugin.YamlDocument
+import com.yonatankarp.reroll.yaml.plugin.documentAt
 import com.yonatankarp.reroll.yaml.plugin.mapping
 import com.yonatankarp.reroll.yaml.plugin.sequence
 import com.yonatankarp.reroll.yaml.plugin.text
@@ -45,8 +47,11 @@ class ManifestReport(books: List<Pair<String, List<ItemVerdict>>>, issues: List<
     val issues: List<Issue> = issues.toList()
 
     /** Whether the check fails: an issue, or an item no rule reads or one missing the entity a rule says it names. */
-    val fails: Boolean
-        get() = issues.isNotEmpty() || books.any { (_, verdicts) -> verdicts.any { it is ItemVerdict.Missing || it is ItemVerdict.Unmapped } }
+    val fails: Boolean get() = failures > 0
+
+    /** How many things fail the check: each issue, and each item no rule reads or missing the entity a rule says it names. */
+    val failures: Int
+        get() = issues.size + books.sumOf { (_, verdicts) -> verdicts.count { it is ItemVerdict.Missing || it is ItemVerdict.Unmapped } }
 
     /** One line per book, then each of its items missing or unmapped, with its table where it names one. */
     fun lines(): List<String> = books.flatMap { (book, verdicts) ->
@@ -116,12 +121,23 @@ fun checkManifests(storage: Folders, roots: List<String>, coverage: CoverageRepo
     for (root in roots) {
         for (book in manifestsIn(storage, root)) {
             val path = "$root/coverage/$book$MANIFEST_FILE"
-            val items = when (val read = manifestItemsOf(yamlAt(storage, path))) {
+            // A file that is no YAML document is told, never read as one with no items or no rules (#276).
+            val written = documentAt(storage, path)
+            if (written is YamlDocument.Unreadable) {
+                issues += Issue(book, path, "cannot read: ${written.reason}")
+                continue
+            }
+            val items = when (val read = manifestItemsOf((written as? YamlDocument.Read)?.yaml)) {
                 is Decoded.Read -> read.value
                 is Decoded.Refused -> null.also { issues += read.flaws.map { Issue(book, path, it.message) } }
             } ?: continue
             val rulesPath = "$root/coverage/$book.yaml"
-            val file = if (storage.locate(rulesPath).file.isRegularFile()) yamlAt(storage, rulesPath) else null
+            val rulesDocument = if (storage.locate(rulesPath).file.isRegularFile()) documentAt(storage, rulesPath) else null
+            if (rulesDocument is YamlDocument.Unreadable) {
+                issues += Issue(book, rulesPath, "cannot read: ${rulesDocument.reason}")
+                continue
+            }
+            val file = (rulesDocument as? YamlDocument.Read)?.yaml
             val coverageFile = when (val read = if (file == null) null else CoverageFile.of(file)) {
                 null -> null
                 is Decoded.Read -> read.value
