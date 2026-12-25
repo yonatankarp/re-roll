@@ -200,6 +200,7 @@ class SubjectsOfTest {
             "a species trait of the species named" to listOf("hb:feature/mossling-bark-hide"),
             "a species named as the end of a longer one" to listOf("hb:feature/half-thorn-stubborn"),
             "a feature of an owner the books hold no entry for" to listOf("hb:feature/warden-watch", "hb:feature/keeper-watch"),
+            "a species named alone, a longer one ending in its name unnamed" to listOf("hb:feature/thorn-stubborn"),
         )
         val expected = cases.values.toList()
 

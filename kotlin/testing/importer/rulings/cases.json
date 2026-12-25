@@ -1067,6 +1067,12 @@
         "Can Watch be used twice?",
         "missing",
         "ruling"
+      ],
+      [
+        3,
+        "Does a thorn stay Stubborn?",
+        "missing",
+        "ruling"
       ]
     ],
     "cases": [
@@ -1277,6 +1283,10 @@
       {
         "name": "about: a feature of an owner the books hold no entry for",
         "at": 56
+      },
+      {
+        "name": "about: a species named alone, a longer one ending in its name unnamed",
+        "at": 57
       }
     ]
   },
