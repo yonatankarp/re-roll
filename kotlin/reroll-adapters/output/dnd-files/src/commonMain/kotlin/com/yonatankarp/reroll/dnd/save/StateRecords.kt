@@ -60,7 +60,7 @@ internal class StateRecords(private val actors: ActorRecords) {
     ).also {
         require(it.ordersEveryoneInItsFight) { "A fight's order is not everyone in it once" }
         require(it.fightsOnlyCharactersAndMonsters) { "A fight holds someone the rules have no numbers for" }
-        require(it.plansOnlyItsMonsters) { "A fight's plan names someone not among its monsters" }
+        require(it.plansOnlyItsMonsters) { "A fight's plan or lair names someone not among its monsters" }
         require(it.diedOnlyTheDead) { "A fight keeps a death for someone not a dead member of the party" }
     }
 }
@@ -90,6 +90,7 @@ private val Combat.stored: Stored.Record
         "died" to objects(died.entries) { (actor, round) -> fieldsOf("actor" to actor.value.stored, "round" to round.stored) }
             .takeIf { died.isNotEmpty() },
         "underwater" to true.stored.takeIf { underwater },
+        "lair" to lair?.value?.stored,
     )
 
 /** A fight going on, each item in it, dropped or its loot, read by [item], and each monster still to arrive by [monster]. */
@@ -114,4 +115,5 @@ private fun Fields.combat(item: (String) -> ContentId?, monster: (String) -> Mon
     listOrNull("died", Item.record { it.value("actor", ::storedActorId) to it.whole("round") }).orEmpty()
         .let { died -> died.toMap().also { require(it.size == died.size) { "A fight keeps a death twice" } } },
     truthOrNull("underwater") ?: false,
+    valueOrNull("lair", ::storedActorId),
 )

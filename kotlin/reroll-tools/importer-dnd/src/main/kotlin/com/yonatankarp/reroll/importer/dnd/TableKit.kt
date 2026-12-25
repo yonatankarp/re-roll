@@ -13,7 +13,19 @@ internal val tableTag = JsRegex("""<table\b[\s\S]*?<\/table>""", "g")
 
 internal fun bookTitle(html: String): String = plainText(titleTag.find(html)?.groupValues?.get(1).orEmpty()).ifEmpty { "book" }
 
-internal fun cellsOf(table: String): List<List<String>> = rowsOf(table).map { row -> row.map(::plainText) }
+internal fun cellsOf(table: String): List<List<String>> = spannedRowsOf(table).map { row -> row.map(::plainText) }
+
+private val startsWithDigit = JsRegex("""^\d""")
+
+/**
+ * [rows] without the footnotes under a table [width] columns wide: the last rows that start with no number and are
+ * short or hold nothing past a first cell spanning the row.
+ */
+internal fun withoutFootnotes(rows: List<List<String>>, width: Int): List<List<String>> {
+    fun isFootnote(row: List<String>) =
+        (row.size < width || row.drop(1).all { it.isEmpty() }) && !startsWithDigit.test(row.firstOrNull().orEmpty())
+    return rows.dropLastWhile(::isFootnote)
+}
 
 // Names that stay unique within one book, so same-named tables don't overwrite each other.
 internal fun uniqueSlugs(): (String) -> String {

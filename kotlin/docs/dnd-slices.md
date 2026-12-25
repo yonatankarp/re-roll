@@ -14256,6 +14256,48 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   Luck Point, so it is told and not played. With no `seen`, a point may be imposed on an attacker the bearer cannot
   see.
 
+## #310 follow-up: Luck and strike-back on a stat block's save actions
+
+From #310's follow-up line (found integrating #375): a hero saving against a stat block's save action (#277 S1) got
+neither the Luck Point offer nor the strike-back a save spell gives. SRD 5.2.1's Hellish Rebuke fires "in response to
+taking damage from a creature that you can see within 60 feet", which a breath or gaze is; common practice agrees a
+breath weapon sets it off ([dumbestdnd.com](https://dumbestdnd.com/p/hellish-rebuke-5e-getting-hurt-is-the-casting-cost/),
+[Black Citadel](https://blackcitadelrpg.com/spells/hellish-rebuke-5e/)). No other SRD Reaction spell triggers on a
+save's damage (Shield and Counterspell answer attacks and casting). Lucky is books-only, as in L2.
+
+- **Rule as built.** `luckBefore(TakeAction)` asks, before a monster's save action is paid for or rolled, its one
+  foe's Luck Point (`luckBeforeSaving`, the same check the save spells now share: not Incapacitated, not failing
+  unrolled, no Advantage already), the same `dnd5.5e:luck:player:save` offer and words as L2; the offer's `roll` is
+  the monster's own `TakeAction`, rerun with the mark, so nothing is paid twice. `savedFrom` spends the point and rolls
+  with Advantage where it is marked, and after the damage offers the foe a strike-back at the monster
+  (`strikeBackOffer`, the same `OfferReaction`/`ReactionOffer` as after a save spell), before Concentration and what
+  follows the action. Companions spend inline as on a save spell; a monster has none.
+- **Legendary Actions.** A Legendary Action's save strikes back the same way. `shortcut:` its save is never asked
+  about a Luck Point (weaker): its step, `LegendaryMoment`, saves no choice of one. That needs a save shape (a `luck` on
+  `legendaryMoment`), sent to the coordinator.
+- **Saves.** None changed: `luckOffer`'s `roll` may already be a `takeAction` with its `luck`, and `offerReaction` is
+  saved already.
+- **Out of scope.** Feature and gift activations with a `damaged` trigger (#310's own line) stay told: nothing here
+  reads them.
+- **Tests.** `MonsterSaveReactionsTest` (10, 13 after validation): asked before the save with nothing paid, spending rolls two d20s and keeps
+  the higher, declining rolls one, not asked while Incapacitated or with Advantage already, a companion spends
+  unasked, Hellish Rebuke offered at the monster after the damage and asked of the player, none for no damage or for
+  a hero knowing no rebuke.
+- **Mutation** (lane81): 10 mutants and a control, run non-incrementally, each alone: all 10 killed (no ask on a save
+  action, no Advantage, no point spent, no offer, the offer's source the target, Incapacitated still asked, the turn
+  step dropping the mark, asked as a check, the offer's damage zero, Advantage already not checked).
+- **Parity.** No seed moved: SmartPlayParity and DndBlackBoxParts pass unchanged.
+- **Validation.** Probed (not committed): the Spark's Recharge is paid once across the ask and the rerun, and the point
+  once; no ask with no point left; no rebuke asked with no Reaction left or while Blinded (the shared
+  `strikeBackFor`). Other SRD Reactions on taking damage (Superior Hunter's Defense, Stone's Endurance, Storm's
+  Thunder) are feature activations, told everywhere (#310's `damaged` line); Countercharm's reroll of a failed save
+  plays nowhere yet. `SaveActionLuckSavedTest` (dnd-files) round-trips a `luckOffer` whose `roll` is a monster's
+  `takeAction`, before and after the point is chosen. The validator's 13 mutants and a control (each alone, against
+  the dnd plugin's tests): 9 killed at once; 3 survived and are killed by three tests it added to
+  `MonsterSaveReactionsTest` (a Legendary Action's save offers the rebuke, the rebuke comes before the Concentration
+  save, the Advantage asked about is the save's own ability); 1 is equivalent (`failsUnrolled` dropped from the ask:
+  every condition that fails a save unrolled also Incapacitates).
+
 ## #307 Q1: Bane's minus die (subtracts)
 
 From #307 (queue #238), the first of R3b's two approved follow-ups (owner approval relayed 2026-12-22 on the issue). Rules
@@ -15225,6 +15267,56 @@ spell, with #362's checklist line on marking them (comment 8018242666). Rules te
 - **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1969 files) on the merge with
   main 6ae94998: exit 0, 14347 tests, 0 failed, 5 skipped. `checkPack` over the books (a `cp -c -R` copy at books
   1e3a0f23): 48 plugins, 0 issues.
+
+## #362 S4: a lair's counts
+
+The design is the #362 comment's S4 section with the owner's Q21 answer, and the save shape the coordinator approved
+on #362 (comment 8052316669). Rules text: `sources/srd52/text/11-monsters-and-animals.txt`, each legendary stat block's
+"(N/Day, or M/Day in Lair)" and "Legendary Action Uses: N (M in Lair)".
+
+- **Read.** A stat block's `legendaryResistance.inLair` and `legendary.usesInLair` are kept (`Monster.LegendaryResistance.inLair`,
+  `Monster.Legendary.usesInLair`), no fewer than the base counts. An encounter's `lair` (`EncounterFile.kt`) is `true`,
+  the lair of the one legendary creature it fields, or a monster's id, the lair of the first creature of it; `false`
+  is no one's. An id the encounter does not field is refused (`DndEncounter.Finding.LairUnfielded`), as is anything else.
+  It is no longer told.
+- **Fight start** (`FightStart.kt`). The lair resolves to the creature's `ActorId` and goes on `CombatStarted.lair`, then
+  `Combat.lair`; one fielded later (`arrives`) counts. A lair whose creature is gone since a retreat is no one's.
+- **Played.** In its lair a monster resists `inLair` times (`legendaryResistanceLeft`, `resisting`) and takes
+  `usesInLair` Legendary Actions (`LegendaryMoment`); outside it, or in another's, the base counts. Uses spent count
+  against the higher count. The lair is no one's once its creature leaves the fight (`Combat.without`).
+- **Save** (approved shape). `"lair": "<actor id>"` on the fight (`StateRecords.kt`) and on `combatStarted`
+  (`EventRecords.kt`), written only when set. A lair naming no monster of the fight is refused as Malformed at the
+  state (`plansOnlyItsMonsters`), and one that is no text at its key. `every-dnd-kind.json` gains the key on its fight
+  and on its planned `combatStarted` (additions only); `every-dnd-kind-as-first-saved.json` is unchanged.
+- **Lair Actions on count 20: closed, nothing to play.** SRD 5.2.1 prints no Lair Actions and no Initiative count 20
+  (`grep -rni "lair action\|initiative count 20" sources/srd52/text` finds nothing), srd52 writes no `lairActions`, the
+  shipped adventures field no legendary stat block, and the books' Lair Actions are 2014 text whose monsters have 2024
+  versions, so they stay reference text (CLAUDE.md). `Cue.Lair` stays unreachable; its `shortcut:` in dnd-view's
+  `cue/Cues.kt` now says why.
+- **Shortcut** (weaker than printed). `lair: true` with more than one legendary creature plays outside the lair untold,
+  as the reader sees no stat blocks to tell it by (`FightStart.kt`); a `- [ ]` line on #362.
+- **Not changed.** No kernel, engine or application-port change, and no screen: the shipped adventures write no lair.
+- **Tests.** `LairCountsTest` (14: a fourth Legendary Action in the lair, none with four spent, none outside it or in
+  another drake's; a second Legendary Resistance in the lair, none with both spent, none outside it, the count left in
+  and out; the lair of a monster fielded twice, of the one legendary creature, of two legendary ones; the lair kept
+  through a turn and a move, no one's once its creature flees; a party member's lair refused). `EncounterLairReadTest` (5). `LairSavedTest` (6: the fight
+  and its start read back, no key out of a lair, a party member's, an unknown and a numeric lair refused).
+  `MonsterLegendaryReadTest` and `MonsterLegendaryResistanceReadTest` read the lair counts; `StoryPartsNotPlayedTest`
+  tells nothing of a lair now.
+- **Seeds.** The shipped adventures write no lair, so no seed moves.
+- **Mutation pass** (`<scratchpad>/lane79/mut/`): 24 mutants and a control, counted by `*Lair*`, `*Legendary*` and
+  `FightPlannedTest` in the rules and `*Lair*`, `MonsterLegendary*`, `DndSavedAsJsonTest` and `EncountersTest` in the
+  reader. The control passed and all 24 were killed: the base counts in the lair (moment, resistance, no fight passed
+  to the save, both `most`), any lair counting as one's own, the reader dropping either lair count, the start passing
+  no lair, the last copy, any legendary creature or the first creature of all, the fold dropping or not checking the
+  lair, `without` keeping it, `copy` losing it (killed once the kept-through-a-turn test was added), the state's and
+  the event's lair not written or not read, an unfielded lair allowed, `true` as no one's, `false` as the legend's, and
+  the read lair not kept.
+- **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1973 files) on the merge with
+  main 63104f93: 14385 tests, 1 failed, 5 skipped. The one failure, desktop's `DndPrintoutTest` (a wizard's sheet
+  listing "Companions' help"), passed on its own on the branch and on main and in a rerun of the whole desktop module
+  (`allTests --rerun-tasks`, exit 0), so it is flaky, not this slice's. `checkPack` over the books (a `cp -c -R` copy
+  at books a5ec7d1e): 48 plugins, 0 issues.
 
 ## Tools
 

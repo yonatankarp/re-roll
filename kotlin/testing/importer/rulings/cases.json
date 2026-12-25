@@ -236,6 +236,65 @@
     {
       "id": "hb:spell/buckler",
       "name": "Buckler"
+    },
+    {
+      "id": "hb:weapon-property/sharp",
+      "name": "Sharp",
+      "lore": true
+    },
+    {
+      "id": "hb:rule-term/sharp",
+      "name": "Sharp",
+      "lore": true
+    },
+    {
+      "id": "fs:rule-term/sharp",
+      "name": "Sharp",
+      "lore": true
+    },
+    {
+      "id": "hb:feature/warden-spellwork-options",
+      "name": "Spellwork Options"
+    },
+    {
+      "id": "hb:feature/warden-one-with-dusk",
+      "name": "One with Dusk"
+    },
+    {
+      "id": "hb:species/mossling",
+      "name": "Mossling"
+    },
+    {
+      "id": "hb:feature/mossling-bark-hide",
+      "name": "Bark Hide"
+    },
+    {
+      "id": "hb:species/thorn",
+      "name": "Thorn"
+    },
+    {
+      "id": "hb:species/half-thorn",
+      "name": "Half-Thorn"
+    },
+    {
+      "id": "hb:feature/thorn-stubborn",
+      "name": "Stubborn"
+    },
+    {
+      "id": "hb:feature/half-thorn-stubborn",
+      "name": "Stubborn"
+    },
+    {
+      "id": "hb:feature/warden-watch",
+      "name": "Watch"
+    },
+    {
+      "id": "hb:feature/keeper-watch",
+      "name": "Watch"
+    },
+    {
+      "id": "hb:feature/helper-scout-watch",
+      "name": "Watch"
     }
   ],
   "mentions": [
@@ -978,6 +1037,42 @@
         "Does Buckler end early?",
         "missing",
         "ruling"
+      ],
+      [
+        2,
+        "Creatures",
+        "structural",
+        "structural"
+      ],
+      [
+        3,
+        "Does Bark Hide stack with armor?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Does a mossling’s Bark Hide stack?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Can a half-thorn stay Stubborn when the thorn falls?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Can Watch be used twice?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Does a thorn stay Stubborn?",
+        "missing",
+        "ruling"
       ]
     ],
     "cases": [
@@ -1172,6 +1267,26 @@
       {
         "name": "about: a name of two kinds, uncounted",
         "at": 51
+      },
+      {
+        "name": "about: a species trait whose species goes unnamed",
+        "at": 53
+      },
+      {
+        "name": "about: a species trait of the species named",
+        "at": 54
+      },
+      {
+        "name": "about: a species named as the end of a longer one",
+        "at": 55
+      },
+      {
+        "name": "about: a feature of an owner the books hold no entry for",
+        "at": 56
+      },
+      {
+        "name": "about: a species named alone, a longer one ending in its name unnamed",
+        "at": 57
       }
     ]
   },
