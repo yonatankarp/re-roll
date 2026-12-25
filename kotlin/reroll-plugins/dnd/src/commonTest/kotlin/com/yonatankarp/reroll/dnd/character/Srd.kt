@@ -326,6 +326,11 @@ val SORCERER = characterClass(
         Level.of(1) to listOf(INNATE_SORCERY), Level.of(2) to listOf(FONT_OF_MAGIC), Level.of(7) to listOf(SORCERY_INCARNATE),
     ),
 )
+/** A class granting Font of Magic and Sorcery Incarnate but not Innate Sorcery, as a book's feature lists could. */
+val SORCERER_WITHOUT_INNATE_SORCERY = characterClass(
+    "srd52:class/sorcerer-without-innate-sorcery", D6, setOf(Constitution, Charisma), byLevel(FULL_CASTER), spellcasting = Charisma,
+    grants = mapOf(Level.of(2) to listOf(FONT_OF_MAGIC), Level.of(7) to listOf(SORCERY_INCARNATE)),
+)
 val WARLOCK = characterClass(
     "srd52:class/warlock", D8, setOf(Wisdom, Charisma), byLevel(PACT_MAGIC), pactMagic = true,
     armor = ArmorTraining(setOf(LIGHT), shields = false), spellcasting = Charisma,
