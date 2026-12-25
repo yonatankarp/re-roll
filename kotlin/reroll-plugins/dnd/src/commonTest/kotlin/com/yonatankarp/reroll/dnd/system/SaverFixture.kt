@@ -38,6 +38,9 @@ val A_GAZER: ContentId = requireNotNull(ContentId.parse("test:monster/gazer"))
 /** The id of the stat block made up to leave an immunity on a success, from every creature of its stat block. */
 val A_KIN_GAZER: ContentId = requireNotNull(ContentId.parse("test:monster/kin-gazer"))
 
+/** The id of the stat block made up to give conditions lasting an hour or more. */
+val A_LINGERER: ContentId = requireNotNull(ContentId.parse("test:monster/lingerer"))
+
 /** The pool the Spark's use is counted in. */
 val THE_SPARKS_USE: Pool = Pool.of("recharge:spark")
 
@@ -49,6 +52,24 @@ val SAVERS: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(A_GLARER) to aGlarer(),
     Monster.Id(A_GAZER) to aGazer(kin = false),
     Monster.Id(A_KIN_GAZER) to aGazer(kin = true),
+    Monster.Id(A_LINGERER) to aLingerer(),
+)
+
+// The lingerer: Armor Class 12, 30 Hit Points, a Charm at monster:0 (Wisdom DC 13, 60 feet, Charmed while it keeps
+// Concentration, for 1 hour) and a Daze at monster:1 (Wisdom DC 13, 60 feet, Incapacitated for 90 minutes).
+private fun aLingerer() = Monster(
+    12, 30, abilityScores(10, 12, 12, 10, 12, 10), 2, 1,
+    listOf(
+        aGiver("Charm", 60, Ability.Wisdom, 13, Monster.Afflict(Condition.Charmed, Monster.Lasting.Minutes(60, concentration = true))),
+        aGiver("Daze", 60, Ability.Wisdom, 13, Monster.Afflict(Condition.Incapacitated, Monster.Lasting.Minutes(90))),
+    ),
+    null,
+    initiative = 1,
+    speed = 30,
+    damageResponse = DamageResponse.None,
+    advantageDamage = null,
+    bonusTactics = emptySet(),
+    creatureType = CreatureType.Aberration,
 )
 
 // A gazer: Armor Class 12, 30 Hit Points, a Gaze at monster:0 (Wisdom DC 13, one creature it sees within 60 feet,

@@ -66,6 +66,19 @@ class MonsterImmuneAfterSaveTest {
     }
 
     @Test
+    fun `an immunity written as its own kind, with no modifier, is told and leaves the save out`() {
+        // Given
+        val expected = listOf(NotPlayedYet("actions.1.activation.resolution.onSuccess.0.kind", "areaImmunity")) to emptyMap<Int, Any>()
+
+        // When
+        val read = readWith(gaze(onSuccess = "{ kind: areaImmunity, duration: { minutes: 1440 } }"))
+        val actual = read.notPlayed to read.monster.saveActions
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an immunity a failure leaves is told by it and leaves the save out`() {
         // Given
         val expected = listOf(NotPlayedYet("actions.1.activation.resolution.onFail.0", "areaImmunity")) to emptyMap<Int, Any>()

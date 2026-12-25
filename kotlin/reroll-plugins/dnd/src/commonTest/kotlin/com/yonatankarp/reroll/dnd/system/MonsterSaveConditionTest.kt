@@ -56,6 +56,22 @@ private fun given(place: Int, condition: Condition, lasts: ActiveEffect.Lasts, r
 
 class MonsterSaveConditionTest {
     @Test
+    fun `a condition held with Concentration lingers past no fight, and one of 90 minutes lingers 1 hour, rounded down`() {
+        // Given
+        val expected = listOf(null, ActiveEffect.Lingers.Hours(1))
+
+        // When
+        val lingerer = fighter(GLARER, Actor.Side.Enemy, hp = 30, statBlock = A_LINGERER)
+        val actual = listOf(0, 1).map { place ->
+            val fight = anArena(lingerer to Square(5, 1), thePlayer(SRD_FIGHTER) to Square(5, 2))
+            fight.answering(answer(place), 2).map { (it as Occurrence.Own).event }.filterIsInstance<DndEvent.EffectAdded>().single().effect.lingers
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a failed glare frightens the fighter until the end of the glarer's next turn`() {
         // Given
         val expected = listOf(

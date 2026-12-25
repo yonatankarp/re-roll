@@ -15301,3 +15301,15 @@ TypeScript change.
   `MonsterSaves.kt` and the generated class docs), fixed in the follow-up commit and rerun (`:reroll-tools:architecture:test`
   140, 0 failed; the plugin's `*MonsterSave*` 49, 0 failed). `checkPack` on a `cp -c -R` books copy: 0 issues.
   `:reroll-tools:architecture:generate` run, `dnd.monster.md` and `dnd.state.md` updated.
+- **Validation and integration (validator, 2026-12-25).** The 9 actions checked against `11-monsters-and-animals.txt`
+  (conditions, times, repeat saves, ends on damage, Concentration, one target each): none plays longer or at more
+  targets than printed. Weaker, and left so: the pseudodragon's Sting plays its Poisoned for 1 hour without the
+  Unconscious a failure by 5 or more adds (the data writes no key for it), and the lion's Roar and the quasit's Scare
+  only at a creature the monster sees. Merged with #362 S3: `foesSaving` takes the action's place and checks the
+  conditions' immunities and `sparedFrom`, so a Legendary Action that makes a save action (the mummy lord's Glare, now
+  played: `MonsterLegendaryReadTest` counts it) spares what the turn's action spares, and `savedFrom` gives the
+  conditions and the immunity. Fixed: an `areaImmunity` written as its own kind, with no modifier, was dropped silently
+  and the save played without it; it is now told `areaImmunity`. Added tests for three surviving mutants: a condition
+  held with Concentration lingers past no fight and 90 minutes lingers 1 hour (`MonsterSaveConditionTest`, the lingerer
+  in `SaverFixture`), and a Legendary jolt spares a fighter its needle's immunity covers (`LegendarySpellsTest`). The
+  three lane commits were squashed into one so each landed commit passes `:reroll-tools:architecture:test`.
