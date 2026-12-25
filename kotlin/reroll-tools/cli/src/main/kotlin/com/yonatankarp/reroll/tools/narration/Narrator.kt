@@ -59,7 +59,7 @@ fun readNarrationIndex(file: Path): Map<String, NarrationClip> {
         val scene = value["scene"] as? String ?: throw bad
         val voice = value["voice"] as? String ?: throw bad
         val seconds = (value["seconds"] as? Number)?.toDouble() ?: throw bad
-        key to NarrationClip(scene, voice, seconds, value["model"] as? String ?: throw bad)
+        key to NarrationClip(scene, voice, seconds, value["model"] as? String ?: throw ToolError("$file lists $key with no model"))
     }
 }
 

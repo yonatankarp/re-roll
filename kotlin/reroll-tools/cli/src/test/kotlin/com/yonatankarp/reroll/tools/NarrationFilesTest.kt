@@ -67,6 +67,6 @@ class NarrationFilesTest {
         val file = repository.resolve("index.yaml")
         file.writeText("version: 1\nclips:\n  af_heart/0a.ogg: {scene: a, voice: af_heart, seconds: 1}\n")
 
-        assertFailsWith<ToolError> { readNarrationIndex(file) }
+        assertEquals("$file lists af_heart/0a.ogg with no model", assertFailsWith<ToolError> { readNarrationIndex(file) }.message)
     }
 }
