@@ -1,0 +1,152 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
+import com.yonatankarp.reroll.dnd.equipment.Weapon
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// A defence held only against nonmagical attacks: a goblin warrior made up with Slashing Resistance only against them,
+// at 10 Hit Points, beside the fighter carrying only a longsword, so held in both hands (1d10 + 3 Slashing), rolled
+// once with its Savage Attacker spent. A magic longsword is a longsword whose attacks are magical.
+
+private val PLAYER = ActorId.PLAYER
+
+private val MAGIC_LONGSWORD_ID = requireNotNull(ContentId.parse("test:item/magic-longsword"))
+private val MAGIC_LONGSWORD = KnownAction.Id.Wielded(MAGIC_LONGSWORD_ID)
+private val GREATSWORD = KnownAction.Id.Wielded(srdItem("greatsword"))
+
+private val MAGIC_RULEBOOK: Rulebook =
+    when (
+        val result = Rulebook.of(
+            listOf(SRD_FIGHTER), SRD_ARMOUR,
+            SRD_WEAPONS + (srdItem("greatsword") to SrdEquipment.greatsword) + (MAGIC_LONGSWORD_ID to magical(SrdEquipment.longsword)),
+            SRD_SHIELDS, SRD_MONSTERS + MADE_UP_GOBLINS,
+            items = emptyMap(),
+        )
+    ) {
+        is Rulebook.Result.Built -> result.rulebook
+        is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+    }
+
+private val MAGIC_RULES = DndSystem(MAGIC_RULEBOOK)
+
+private fun magical(weapon: Weapon) = Weapon(weapon.category, weapon.baseDamage, weapon.properties, null, weapon.mastery, magical = true)
+
+private fun aGoblinResistingNonmagicalSlashing() = aGoblin(hp = 10, statBlock = testMonster("slash-resistant-to-nonmagical"))
+
+// The fighter carrying [item] beside that goblin, with [effects] on it.
+private fun theFighterWith(item: ContentId, effects: List<ActiveEffect> = emptyList()) = anArena(
+    thePlayer(SRD_FIGHTER, effects).copy(usedThisTurn = listOf(SAVAGE_ATTACKER_MARK), inventory = Actor.Inventory(listOf(item), emptyList())) to
+        Square(5, 5),
+    aGoblinResistingNonmagicalSlashing() to Square(5, 4),
+)
+
+private fun swingWith(item: ContentId, action: KnownAction.Id, vararg faces: Int, effects: List<ActiveEffect> = emptyList()) =
+    MAGIC_RULES.runFrame(DndFrame.ApplyHit(PLAYER, action, GOBLIN, critical = false, Edge.None), theFighterWith(item, effects), ScriptedDice(faces.toList()))
+        .events
+
+class NonmagicalAttackTest {
+    @Test
+    fun `each attack is nonmagical but a spell's and a magic weapon's`() {
+        // Given
+        val expected = mapOf(
+            "a plain longsword" to true, "a magic longsword" to false, "a dagger thrown" to true, "an unarmed strike" to true,
+            "a stat block's own attack" to true, "a spell" to false,
+        )
+        val actions = mapOf(
+            "a plain longsword" to LONGSWORD, "a magic longsword" to MAGIC_LONGSWORD, "a dagger thrown" to THROWN_DAGGER,
+            "an unarmed strike" to UNARMED_STRIKE, "a stat block's own attack" to SCIMITAR, "a spell" to CAST_FIRE_BOLT,
+        )
+        val rulebook = MAGIC_RULEBOOK
+
+        // When
+        val actual = actions.mapValues { (_, action) -> action.isNonmagicalAttack(rulebook) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a plain longsword's hit is halved by a resistance to nonmagical slashing, rounded down`() {
+        // Given: 7
+        val expected = listOf(damagedBy(GOBLIN, 3, DamageType.Slashing))
+
+        // When
+        val actual = swingWith(srdItem("longsword"), LONGSWORD, 4)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a magic longsword's hit is dealt whole past a resistance to nonmagical slashing`() {
+        // Given
+        val expected = listOf(damagedBy(GOBLIN, 7, DamageType.Slashing))
+
+        // When
+        val actual = swingWith(MAGIC_LONGSWORD_ID, MAGIC_LONGSWORD, 4)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a favor's dice a plain longsword's hit carries are dealt whole, as a spell's`() {
+        // Given: the hit's 7 halved to 3, then the favor's 4 whole
+        val favor = ActiveEffect(
+            ActiveEffect.Source.of("test:favor"), PLAYER,
+            ActiveEffect.What.Changes(Modifier.Favored(DiceExpression.of("1d4"), DamageType.Slashing)), ActiveEffect.Lasts.UntilEnded,
+        )
+        val expected = listOf(damagedBy(GOBLIN, 3, DamageType.Slashing), damagedBy(GOBLIN, 4, DamageType.Slashing))
+
+        // When
+        val actual = swingWith(srdItem("longsword"), LONGSWORD, 4, 4, effects = listOf(favor))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a plain greatsword's graze is halved by a resistance to nonmagical slashing`() {
+        // Given: the fighter's Strength modifier, 3, halved
+        val expected = listOf(damagedBy(GOBLIN, 1, DamageType.Slashing))
+        val fight = anArena(theFighterMastering("greatsword") to Square(5, 5), aGoblinResistingNonmagicalSlashing() to Square(5, 4))
+
+        // When
+        val actual = MAGIC_RULES.runFrame(DndFrame.MasteryMiss(PLAYER, GREATSWORD, GOBLIN), fight, noDice()).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the likely damage of a plain longsword at a goblin resisting nonmagical slashing is halved`() {
+        // Given: held in both hands with nothing else carried, 1d10 + 3 averages 8.5, halved and rounded down to 4,
+        // against 8.5 whole for the magic longsword, each a twentieth more for Critical Hits
+        val expected = listOf(4.0, 8.5).map { it * 1.05 }
+        val rulebook = MAGIC_RULEBOOK
+
+        // When
+        val actual = listOf(srdItem("longsword") to LONGSWORD, MAGIC_LONGSWORD_ID to MAGIC_LONGSWORD).map { (item, action) ->
+            val fight = theFighterWith(item)
+            val fighter = fight.actors.getValue(PLAYER)
+            val known = fighter.knownActions(rulebook).single { it.id == action }
+            fight.likelyDamage(fighter, fight.actors.getValue(GOBLIN), known, rulebook, Reckoning.Sure)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

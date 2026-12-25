@@ -156,4 +156,16 @@ class MonsterPickedTypeTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a target resisting slashing only from nonmagical attacks counts as resisting it, so the type written first is dealt`() {
+        // Given: radiant resisted outright and slashing only against nonmagical attacks, as the scimitar's is, 6 halved
+        val expected = listOf(damagedBy(GOBLIN, 3, DamageType.Radiant))
+
+        // When
+        val actual = slashAt(aDefendedGoblin("radiant-resistant-nonmagical-slash-resistant"), 4).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -15118,6 +15118,42 @@ its uses at the start of its own turn.
   SDK, CI compiles it) on the merge with main 5444e4fa: exit 0, 13788 tests, 0 failed, 7 skipped; `verifyTestCounts` passes on the raised floors. Check-pack over the books and `npm run test:books` were not run
   here: this cloud machine has no `books/`.
 
+## #279 Defences only against nonmagical attacks
+
+- **Rule** (SRD 5.2.1 `08-rules-glossary.txt`, Resistance, Immunity and Magical Effect; `10-magic-items.txt`, magic
+  weapons). A stat block's Resistance or Immunity printed only "from nonmagical attacks" holds against damage from an
+  attack that is not magical, and not against anything else (owner decisions Q1 to Q3 on #279, 2026-12-22).
+- **Built.** `DamageResponse` carries `nonmagicalResistances` and `nonmagicalImmunities`; `taken`, `takenOnAverage` and
+  `mostTakenOf` take `nonmagicalAttack` (false unless the caller knows the damage is a nonmagical attack's, the weaker
+  side), and `resisting` keeps both sets, so Rage and Petrified don't drop them. Two of a type count once.
+  `Weapon.magical` marks a magic weapon. `isNonmagicalAttack` (system) says a wielded or thrown weapon's attack is
+  nonmagical unless the weapon is magical, an Unarmed Strike's and a stat block's own attack's are, and a spell's is
+  not. `dealt` passes it on: a hit's own damage (with Sneak Attack, a stat block's Advantage dice and damage bonuses
+  folded into it) and Graze; a miss's half damage is only ever a spell's. A favor's or a mark's dice come from a spell, so they are dealt as
+  magical. Every other damage (saves, darts, turn-end, scene, objects, laughter) is not an attack and stays as it was.
+  The bot's likely damage and a stat block's `types` pick read the same flag.
+- **Reader.** `MonsterPassiveFile` reads `nonmagical` on a `resistance` or `immunity` modifier into
+  `MonsterTrait.Resists`/`ImmuneTo(nonmagicalOnly)`, no longer told; `Defences` collects the two sets. A passive gated
+  by `while`, `bloodied` and the rest is still told and left out whole. `EquipmentFile` reads a weapon written with
+  `baseWeapon` (a magic weapon made from a plain one, as `DerivedItem` writes every one) or with `bonuses` as magical;
+  `baseWeapon` is no longer told, `bonuses` still is (a +1 is not added yet, weaker than printed).
+- **Shortcuts.** A silvered or adamantine exception is not written in the data, so such a weapon's nonmagical attack is
+  resisted like any; no weapon can be silvered or adamantine yet (`MonsterPassiveFile`). A stat block's own attack is
+  never magical: none the rules play prints itself so (its spell attacks are left out), and no played item, feature or
+  spell makes a weapon or an Unarmed Strike magical; Magic Weapon's bonuses are told whole (`NonmagicalAttack.kt`).
+- **Common practice** (EN World threads on spell damage and nonmagical resistance; a Stack Exchange answer on silvered
+  weapons): spells and magic weapons get past the defence, a silvered weapon doesn't unless the stat block names it,
+  and a monster's magic weapon counts as magical. That matches the build.
+- **2024 data.** srd52 has no `nonmagical` defence (`MonstersTest` pins none); the users are 2014 book stat blocks with
+  no 2024 version. **Deliberate difference:** the old engine held a `nonmagical` defence against every attack; here
+  it holds only against nonmagical attacks.
+- **Tests.** `NonmagicalDefenceTest` (8: halved, whole otherwise, immunity, another type, counted once, kept through
+  `resisting`, `mostTakenOf`, averages); `NonmagicalAttackTest` (6: which attacks are nonmagical; a plain longsword
+  halved, a magic one whole, a favor's dice whole, Graze halved, the likely damage halved); `MonsterPassivesTest` (3
+  replace the told one); `MonstersTest` (the three physical types against nonmagical attacks, and no srd52 stat block
+  has such a defence); `EquipmentReadTest` (plain, `baseWeapon` and `bonuses` weapons); `DerivedItemsTest` no longer
+  tells `baseWeapon`.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

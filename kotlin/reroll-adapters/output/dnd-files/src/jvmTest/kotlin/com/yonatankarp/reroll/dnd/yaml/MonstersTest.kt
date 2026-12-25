@@ -5,6 +5,8 @@ import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Senses
 import com.yonatankarp.reroll.dnd.creature.size.Size
+import com.yonatankarp.reroll.dnd.damage.DamageTaken
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.SrdMonsters
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
@@ -65,6 +67,44 @@ class MonstersTest {
                 }
             }
             .eachCount()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block resisting bludgeoning piercing and slashing from nonmagical attacks halves only a nonmagical attack of each`() {
+        // Given
+        val physical = listOf(DamageType.Bludgeoning, DamageType.Piercing, DamageType.Slashing)
+        val expected = Triple(emptyList<NotPlayedYet>(), physical.map { DamageTaken.Hurt(5) }, physical.map { DamageTaken.Hurt(10) })
+
+        // When
+        val read = aMonsterWith(
+            "passives: [" + physical.joinToString { "{ kind: modifier, modifier: { kind: resistance, damage: ${it.name.lowercase()}, nonmagical: true } }" } + "]",
+        )
+        val response = read.monster.damageResponse
+        val actual = Triple(
+            read.notPlayed,
+            physical.map { response.taken(10, it, nonmagicalAttack = true) },
+            physical.map { response.taken(10, it, nonmagicalAttack = false) },
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no stat block the srd ships has a defence only against nonmagical attacks`() {
+        // Given: the 2024 stat blocks print none, so each type is taken alike from a nonmagical attack and from any other
+        val expected = emptyList<String>()
+
+        // When
+        val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
+            .filter { entry ->
+                val response = entry.monster.damageResponse
+                DamageType.entries.any { response.taken(10, it, nonmagicalAttack = true) != response.taken(10, it) }
+            }
+            .map { it.id.toString() }
 
         // Then
         assertEquals(expected, actual)
