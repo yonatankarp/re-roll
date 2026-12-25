@@ -1663,8 +1663,8 @@ bot -> application.port.input.content, application.port.input.play, kernel.conte
        kernel.plugin, kernel.system, run.start, run.turn, story.scene, story.state
 desktop -> application.port.input.shown, application.port.input.update, application.port.output, application.usecase,
            github.release, github.store, installed, json.store, kernel.version, run.start, ui, ui.audio, ui.frame,
-           ui.look, ui.preferences, ui.print, ui.shelf, ui.store, ui.table, ui.update, yaml.art, yaml.install,
-           yaml.plugin, yaml.sound
+           ui.library, ui.look, ui.preferences, ui.print, ui.shelf, ui.store, ui.table, ui.update, yaml.art,
+           yaml.install, yaml.library, yaml.plugin, yaml.sound
 dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
 dnd.character -> dnd.ability, dnd.action, dnd.creature.size, dnd.creature.type, dnd.damage, dnd.dice, dnd.equipment,
                  dnd.feature, dnd.formula, dnd.progression, dnd.spellcasting, kernel.content
@@ -1767,10 +1767,11 @@ headless -> application.port.input.play, application.port.output, application.us
             yaml.plugin
 headless.replay -> application.port.input.play, application.port.input.save, run.turn
 importer.approve -> importer.draft, importer.page, importer.value, importer.yaml
-importer.dnd -> dnd.ability, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml, importer.approve, importer.draft,
-                importer.glossary, importer.json, importer.library, importer.model, importer.page, importer.picture,
-                importer.rulings, importer.value, importer.world, importer.yaml, installed, kernel.content, kernel.dice,
-                kernel.plugin, kernel.selection, yaml.check, yaml.library, yaml.plugin
+importer.dnd -> dnd.ability, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml, importer.approve, importer.dnd.srd,
+                importer.draft, importer.glossary, importer.json, importer.library, importer.model, importer.page,
+                importer.picture, importer.rulings, importer.value, importer.world, importer.yaml, installed,
+                kernel.content, kernel.dice, kernel.plugin, kernel.selection, yaml.check, yaml.library, yaml.plugin
+importer.dnd.srd -> importer.library
 importer.draft -> importer.json, importer.model, importer.page, importer.value, importer.yaml, kernel.dice
 importer.glossary -> importer.json, importer.page, importer.value, importer.yaml
 importer.json -> importer.page, importer.value
@@ -1825,7 +1826,7 @@ tools -> yaml.document
 tools.narration -> tools, tools.store, yaml.adventure
 tools.store -> tools, yaml.document, yaml.install
 ui -> application.port.input.content, application.port.input.play, application.port.input.save, ui.audio, ui.frame,
-      ui.look, ui.preferences, ui.print, ui.saves, ui.shelf, ui.store, ui.table, ui.update
+      ui.library, ui.look, ui.preferences, ui.print, ui.saves, ui.shelf, ui.store, ui.table, ui.update
 ui.audio -> application.port.input.play, application.port.input.shown, application.port.input.sound, run.turn,
             story.state, ui.dice, ui.look
 ui.board -> application.port.input.picture, application.port.input.shown, kernel.actor, ui.dice, ui.look
@@ -1833,7 +1834,7 @@ ui.creation -> application.port.input.shown, kernel.decision, ui.frame, ui.look,
 ui.dice -> application.port.input.play, application.port.input.shown, ui.look
 ui.frame -> application.port.input.content, application.port.input.picture, application.port.input.save,
             application.port.input.shown, kernel.decision, kernel.plugin, kernel.system, ui.audio, ui.look
-ui.library -> application.port.input.library, ui.look
+ui.library -> application.port.input.library, ui.frame, ui.look
 ui.moment -> application.port.input.shown, kernel.decision, ui.creation, ui.frame, ui.look, ui.sheet
 ui.preferences -> ui.audio, ui.frame
 ui.print -> application.port.input.print, application.port.input.shown, ui.frame, ui.look
@@ -2115,7 +2116,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `reroll-tools/cli` | [`tools`](classes/reroll-tools/cli/tools.md), [`tools.narration`](classes/reroll-tools/cli/tools.narration.md), [`tools.store`](classes/reroll-tools/cli/tools.store.md) |
 | `reroll-tools/fidelity` | [`fidelity`](classes/reroll-tools/fidelity/fidelity.md), [`fidelity.readaloud`](classes/reroll-tools/fidelity/fidelity.readaloud.md) |
 | `reroll-tools/importer` | [`importer.approve`](classes/reroll-tools/importer/importer.approve.md), [`importer.draft`](classes/reroll-tools/importer/importer.draft.md), [`importer.glossary`](classes/reroll-tools/importer/importer.glossary.md), [`importer.json`](classes/reroll-tools/importer/importer.json.md), [`importer.library`](classes/reroll-tools/importer/importer.library.md), [`importer.model`](classes/reroll-tools/importer/importer.model.md), [`importer.page`](classes/reroll-tools/importer/importer.page.md), [`importer.picture`](classes/reroll-tools/importer/importer.picture.md), [`importer.rulings`](classes/reroll-tools/importer/importer.rulings.md), [`importer.value`](classes/reroll-tools/importer/importer.value.md), [`importer.world`](classes/reroll-tools/importer/importer.world.md), [`importer.yaml`](classes/reroll-tools/importer/importer.yaml.md) |
-| `reroll-tools/importer-dnd` | [`importer.dnd`](classes/reroll-tools/importer-dnd/importer.dnd.md) |
+| `reroll-tools/importer-dnd` | [`importer.dnd`](classes/reroll-tools/importer-dnd/importer.dnd.md), [`importer.dnd.srd`](classes/reroll-tools/importer-dnd/importer.dnd.srd.md) |
 | `reroll-tools/notices` | [`notices`](classes/reroll-tools/notices/notices.md) |
 | `third-party/concentus` |  |
 | `reroll-adapters/input/blackbox` | [`blackbox`](classes/reroll-adapters/input/blackbox/blackbox.md) |
