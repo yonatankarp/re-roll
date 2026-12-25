@@ -166,4 +166,26 @@ class SubjectsOfTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // A name of two kinds that the question pins down: a class beside a monster where the question also names the
+    // class's feature or subclass, and an item beside a spell where it counts the thing ("a +1 Buckler", "Bucklers").
+    @Test
+    fun `a question's own words settle a name of two kinds`() {
+        // Given
+        val cases = mapOf(
+            "a class whose feature is named, not the monster of its name" to listOf("hb:class/tender", "hb:feature/tender-graft"),
+            "a class ending its named subclass's name" to listOf("hb:subclass/tender-circle-of-moss", "hb:class/tender"),
+            "a class and a monster of one name" to emptyList(),
+            "an item counted with a bonus" to listOf("hb:item/buckler"),
+            "an item counted in the plural" to listOf("hb:item/buckler"),
+            "a name of two kinds, uncounted" to emptyList(),
+        )
+        val expected = cases.values.toList()
+
+        // When
+        val actual = cases.keys.map { ruledOn("about: $it") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

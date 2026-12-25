@@ -212,6 +212,30 @@
     {
       "id": "hb:feature/keeper-chant",
       "name": "Chant"
+    },
+    {
+      "id": "hb:class/tender",
+      "name": "Tender"
+    },
+    {
+      "id": "hb:monster/tender",
+      "name": "Tender"
+    },
+    {
+      "id": "hb:feature/tender-graft",
+      "name": "Graft"
+    },
+    {
+      "id": "hb:subclass/tender-circle-of-moss",
+      "name": "Circle of Moss"
+    },
+    {
+      "id": "hb:item/buckler",
+      "name": "Buckler"
+    },
+    {
+      "id": "hb:spell/buckler",
+      "name": "Buckler"
     }
   ],
   "mentions": [
@@ -860,7 +884,7 @@
       ],
       [
         3,
-        "Is a Hush loud?",
+        "Is Hush loud?",
         "missing",
         "ruling"
       ],
@@ -910,6 +934,48 @@
       [
         3,
         "Can a warden Chant twice?",
+        "missing",
+        "ruling"
+      ],
+      [
+        2,
+        "Groves",
+        "structural",
+        "structural"
+      ],
+      [
+        3,
+        "Can a Tender’s Graft be dispelled?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Does a Circle of Moss Tender graft twice?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Can a Tender fly?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Can you hold a +1 Buckler and cast Hush?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Do Bucklers stack?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Does Buckler end early?",
         "missing",
         "ruling"
       ]
@@ -1082,6 +1148,30 @@
       {
         "name": "about: a copy that leaves out its owner's class",
         "at": 44
+      },
+      {
+        "name": "about: a class whose feature is named, not the monster of its name",
+        "at": 46
+      },
+      {
+        "name": "about: a class ending its named subclass's name",
+        "at": 47
+      },
+      {
+        "name": "about: a class and a monster of one name",
+        "at": 48
+      },
+      {
+        "name": "about: an item counted with a bonus",
+        "at": 49
+      },
+      {
+        "name": "about: an item counted in the plural",
+        "at": 50
+      },
+      {
+        "name": "about: a name of two kinds, uncounted",
+        "at": 51
       }
     ]
   },

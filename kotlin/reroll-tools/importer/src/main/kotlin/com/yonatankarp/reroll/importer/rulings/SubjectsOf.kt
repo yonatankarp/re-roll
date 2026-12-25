@@ -90,6 +90,13 @@ private fun misnamed(entity: Entity, text: String): Boolean {
     }
 }
 
+// Whether a question counts [entity]'s name as a thing, never calling it a spell: "a Shield", "a +2 Shield", "Shields".
+private fun counted(entity: Entity, text: String): Boolean {
+    val name = Regex.escape(PARENTHESES.replace(entity.name, "").trim())
+    return !Regex("""\b$name\s+spell""", RegexOption.IGNORE_CASE).containsMatchIn(text) &&
+        Regex("""(?:\b(?:a|an)\s+(?:\+\d+\s+)?|\+\d+\s+)$name\b|\b${name}e?s\b""", RegexOption.IGNORE_CASE).containsMatchIn(text)
+}
+
 // What a question's [named] entities rule on besides its section's [owner] (of the class or species [section]), by
 // their ids and not their names alone. None the question misnames, unless it is the section's own ("the warden's
 // Deep Spellwork" in the Warden's). Of a name several entries share:
@@ -103,16 +110,22 @@ private fun unambiguous(named: List<String>, owner: Entity?, section: String?, t
     val runs = words.indices.flatMapTo(mutableSetOf()) { at ->
         (1..minOf(MAX_OWNER_WORDS, words.size - at)).map { singular(words.subList(at, at + it).joinToString("-")) }
     }
-    val entities = named.mapNotNull(index.byId::get).filter { entity ->
+    val all = named.mapNotNull(index.byId::get)
+    val owned = all.mapNotNull(::ownerOf)
+    // A class whose feature or subclass the question names too ("a College of Lore Bard", "a Druid's Wild Shape").
+    fun ownsNamed(entity: Entity) = entity.kind == "class" && entity.id.substringAfter('/').let { own -> owned.any { it == own || it.startsWith("$own-") } }
+    val entities = all.filter { entity ->
         val whose = ownerOf(entity)
-        (whose != null && section != null && related(whose, section)) || !misnamed(entity, text)
+        (whose != null && section != null && related(whose, section)) || ownsNamed(entity) || !misnamed(entity, text)
     }
     val groups = entities.groupBy { singular(bare(it)) }
     val kept = groups.flatMap { (key, same) ->
         if (same.map { it.kind }.distinct().size > 1) {
             if (same.all { it.lore }) return@flatMap same
             val own = same.filter { it.id == owner?.id }.mapTo(mutableSetOf()) { it.kind }
-            return@flatMap same.filter { it.kind in own }
+            val classes = same.filter(::ownsNamed)
+            val items = same.filter { it.kind == "item" }.takeIf { it.isNotEmpty() && counted(same.first(), text) }.orEmpty()
+            return@flatMap same.filter { it.kind in own }.ifEmpty { classes }.ifEmpty { items }
         }
         val owners = same.mapNotNull(::ownerOf).distinct()
         if (owners.all { whose -> owners.all { oneOwner(whose, it) } }) return@flatMap same
