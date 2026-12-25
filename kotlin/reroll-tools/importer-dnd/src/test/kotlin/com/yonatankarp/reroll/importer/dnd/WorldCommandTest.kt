@@ -30,8 +30,9 @@ class WorldCommandTest {
         folder.walk().filter { it.isFile }.map { it.relativeTo(folder).invariantSeparatorsPath to it }
             .filter { (path, _) -> picked(path) }.associate { (path, file) -> path to file.readText() }
 
-    // The files the old command left over the shelf that [picked] picks.
-    private fun leftByTheOldStep(picked: (String) -> Boolean) = filesOf(fixture.resolve("after/content"), picked)
+    // The files the old command left over the shelf, run twice, that [picked] picks: one run of the step leaves them,
+    // where the old command's first run left dusk's links.json out (`after`) until the entries it wrote were read.
+    private fun leftByTheOldStep(picked: (String) -> Boolean) = filesOf(fixture.resolve("second/content"), picked)
 
     // The files the step leaves over a copy of the shelf that [picked] picks.
     private fun leftByTheStep(picked: (String) -> Boolean): Map<String, String> {
@@ -184,6 +185,24 @@ class WorldCommandTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    // One run leaves what a second run over it leaves, the shelf's files laid down in either order.
+    @Test
+    fun `one run leaves byte for byte what running it again leaves whatever order the shelf was copied in`() {
+        // Given
+        val once = createTempDirectory("shelf").toFile().resolve("books")
+        val source = fixture.resolve("before/content")
+        source.walk().filter { it.isFile }.sortedByDescending { it.path }.forEach { it.copyTo(once.resolve(it.relativeTo(source))) }
+        val twice = shelfBefore()
+        val _ = worldStep(twice)
+
+        // When
+        val _ = worldStep(once)
+        val _ = worldStep(twice)
+
+        // Then
+        assertEquals(filesOf(twice), filesOf(once))
     }
 
     // A deliberate difference: the old step failed on a rules manifest that requires nothing; it gains the list at
