@@ -15628,3 +15628,44 @@ the fixed value: before this slice, a Constitution of 3 or less on a d6 class co
   `DieRolled(what = HitDie)` once that lands. Upgrade then, so the UI can throw the die.
 - The bot command line has no flag for the setting, so bot runs play Average.
 - Pictures (the setting row, the Ask choice, a thrown Hit Die) are taken jointly with the UI track.
+
+## Lane 93: a creature's attunement counts in its sameness
+
+`Actor` keeps hand-written `equals` and `hashCode` because its list fields (`effects`, `attuned`, `granted`,
+`diseases`, `prepared`, `usedThisTurn`) are constructor parameters copied with `toList()`, which a data class can't do.
+`attuned` came in with S10 (a3b4ed3a) and never joined either method or `toString`. No memo, cache or comment left it
+out on purpose. Every other field the constructor takes was already in all three.
+
+- **Fixed** (`Actor.kt`). `attuned` is in `equals`, `hashCode` and `toString`, in attunement order, as `granted` is.
+- **Who relied on it.** No main code compares whole creatures or states, puts them in a set or map key, or dedupes
+  them. The kernel's replay check compares event logs, and `GearChanged.equals` already holds `attuned`. Saves,
+  SmartPlayParity and the bot compare text. The fold has no no-op check, Cues compare ids and fields, and the Compose
+  `StateFlow`s hold screens, not D&D state. What it did hurt: every test that judges `DndState` equality, the save
+  round trips (`StateSavedTest`, `SaveFormat.Read.Saved`) above all, could not see an attunement a reader or writer
+  lost.
+- **Tests.** `ActorSamenessTest` (4 new): same attunements are equal with equal hashes, attuned and unattuned differ,
+  another order differs, and attuned and unattuned hash apart. `StateSavedTest` (2 new): a run with a hero attuned to
+  a ring reads back as it was, and it does not read back as the same run with the hero attuned to nothing. That last
+  test and 3 of the sameness tests failed before the fix.
+- **Saves and screen.** Unchanged: `ActorRecords` already wrote and read `attuned`, and goldens are untouched.
+
+## #416 no-slop slice 5: a Hit Die spent on a Short Rest is reported as a die roll (lane90)
+
+- **Rule.** SRD 5.2 rules glossary, Short Rest, Spend Hit Point Dice: roll the die and add the Constitution modifier;
+  regain that total, at least 1 Hit Point. The roll and the healing are unchanged; the die, its face, the bonus and the
+  total, lost until now, are kept as an event the view can throw.
+- **Event** (save shape approved by the coordinator on #416): `DndEvent.DieRolled(actor, what, sides, face, bonus,
+  total)`, `what` a typed `DieRolled.What` (`HitDie`), `total = face + bonus` before the 1-HP floor, a disease's
+  halving and the cap at maximum HP. It changes nothing in the state. Each Hit Die spent on a Short Rest, by the player
+  or a companion, comes as `ResourceSpent(HitDice, 1)`, `DieRolled`, `Healed(amount)`. A level-up Hit Point roll
+  (lane91) can reuse `HitDie`.
+- **Save.** `{"kind":"dnd5.5e:dieRolled","actor":…,"what":"hitDie","sides":…,"face":…,"bonus":…,"total":…}`. Refused
+  as Malformed: an unknown `what`, a missing field, `sides` under 2, a face outside 1 to `sides`, and a total other
+  than face plus bonus. `every-dnd-kind.json`: one record added; `every-dnd-kind-as-first-saved.json` unchanged.
+- **View.** dnd-view maps the new kind to nothing (no roll, cue or line yet; the `Healed` line still tells the HP).
+  Showing the thrown die is the UI track's work, on top of this branch.
+- **Outcomes.** One die is still rolled per Hit Die, in the same order, so no seed moves; the replay log leaves the
+  event out.
+- **Tests.** `HitDieTest`, `CompanionsSpendTest` and `HalvedHitDiceTest` pin the die, face, bonus and total beside
+  the healing (a frail fighter's total of -2 still heals 1). `DieRolledSavedTest` (dnd-files): read back, written
+  form, each refusal at its field.

@@ -201,7 +201,7 @@ class DndState(
             if (combat != null && event.to !in combat.placement.grid) throw Refusal("A creature can't move off the fight's grid")
             copy(combat = combat?.movedTo(event.actor, event.to, event.feet))
         }
-        is DndEvent.AttackLost, is DndEvent.SearchedBlind -> this
+        is DndEvent.AttackLost, is DndEvent.DieRolled, is DndEvent.SearchedBlind -> this
         is DndEvent.WeaponThrown -> copy(
             actors = actors.values.map { if (it.id == event.by) it.without(event.item) else it },
             combat = combat?.landed(event.item, event.at, event.by),
