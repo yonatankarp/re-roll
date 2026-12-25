@@ -743,6 +743,7 @@ flowchart BT
             package_dnd_feature --> package_dnd_equipment
             package_dnd_feature --> package_dnd_formula
             package_dnd_feature --> package_dnd_grid_ground
+            package_dnd_feature --> package_dnd_progression
             package_dnd_feature --> package_dnd_rest
             package_dnd_feature --> package_dnd_spellcasting
             package_dnd_fog --> package_dnd_grid
@@ -1673,8 +1674,8 @@ dnd.encounter -> dnd.grid.battlemap, dnd.treasure, kernel.content, kernel.encoun
 dnd.environment -> dnd.ability, dnd.check, dnd.damage
 dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula, dnd.grid.ground, dnd.spellcasting, dnd.treasure,
                  kernel.content
-dnd.feature -> dnd.ability, dnd.action, dnd.damage, dnd.dice, dnd.equipment, dnd.formula, dnd.grid.ground, dnd.rest,
-               dnd.spellcasting, kernel.content
+dnd.feature -> dnd.ability, dnd.action, dnd.damage, dnd.dice, dnd.equipment, dnd.formula, dnd.grid.ground,
+               dnd.progression, dnd.rest, dnd.spellcasting, kernel.content
 dnd.fog -> dnd.grid, dnd.grid.ground, dnd.sight, dnd.state, kernel.actor
 dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
 dnd.grid.area -> dnd.grid

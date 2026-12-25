@@ -22,6 +22,7 @@ classDiagram
         +name: String
         +passives: List#lt;Passive#gt;
         +passivesWith(picked: Collection#lt;Feature.Variant#gt;) List#lt;Passive#gt;
+        +starts: Level
         +uses: Feature.Uses?
         +variants: List#lt;Feature.Variant#gt;
     }
