@@ -41,6 +41,9 @@ private const val THE_HELD_LIGHTS_SOURCE = """"source":"light","caster":"player"
 /** The lamp an ally holds burning, with its fuel left, as a save of every kind of state writes it. */
 private const val THE_LAMPS_FUEL = """"glow":{"is":"shining","bright":15,"dim":30},"fuelLeft":6"""
 
+/** The oil the player's lamp, put out, keeps, as a save of every kind of state writes it. */
+private const val THE_LAMPS_OIL_KEPT = """"fuelKept":{"srd52:item/lamp":4}"""
+
 /** The light of the candle the player carries and holds burning, as a save of every kind of state writes it. */
 private const val THE_HELD_CANDLELIGHT = THE_HELD_LIGHTS_SOURCE + ""","glow":{"is":"shining","bright":5,"dim":5}"""
 
@@ -347,6 +350,22 @@ class DamagedLightSaveTest {
 
         // When
         val actual = malformed(theAllyHolding(aSpellsLight(ActorId.PLAYER), A_HERO_KNOWING_LIGHT))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `oil kept in a lamp put out reads up to a flask's six hours, and is malformed at none, past a flask, or in what keeps no oil`() {
+        // Given: the lamp's six and seven hours and none, the candle it carries, which burns no oil, and a torch and rope it doesn't carry
+        val kept = listOf(
+            """"srd52:item/lamp":6""", """"srd52:item/lamp":7""", """"srd52:item/lamp":0""", """"srd52:item/candle":1""",
+            """"srd52:item/torch":1""", """"srd52:item/rope":1""",
+        )
+        val expected = listOf(false, true, true, true, true, true)
+
+        // When
+        val actual = kept.map { malformed(dndJsonSaves.read(everyStateWith(THE_LAMPS_OIL_KEPT, """"fuelKept":{$it}"""))) }
 
         // Then
         assertEquals(expected, actual)

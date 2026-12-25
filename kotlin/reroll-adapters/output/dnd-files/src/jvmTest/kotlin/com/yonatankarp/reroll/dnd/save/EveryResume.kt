@@ -318,6 +318,7 @@ val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + lis
     ),
     DndEffect.CastBetween(PLAYER, CURE_WOUNDS.id, ritual = false),
     DndEffect.CastBetween(THE_ROGUE, MAGE_ARMOR.id, ritual = true),
+    DndEffect.Douse(PLAYER),
 )
 
 /** Every question as the first golden save held them, when an area's squares kept only words for whom they caught. */

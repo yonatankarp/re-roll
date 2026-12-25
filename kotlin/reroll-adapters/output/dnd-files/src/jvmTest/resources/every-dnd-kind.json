@@ -893,7 +893,10 @@
                                             "streak": 1
                                         }
                                     ],
-                                    "ordeal": 3
+                                    "ordeal": 3,
+                                    "fuelKept": {
+                                        "srd52:item/lamp": 4
+                                    }
                                 },
                                 {
                                     "id": "ally",
@@ -8486,6 +8489,18 @@
                     }
                 },
                 {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:douse",
+                                "bearer": "player"
+                            }
+                        ]
+                    }
+                },
+                {
                     "kind": "dnd5.5e:damaged",
                     "actor": "player",
                     "amount": 9,
@@ -9977,6 +9992,17 @@
                         "srd52:spell/guiding-bolt",
                         "srd52:spell/magic-missile"
                     ]
+                },
+                {
+                    "kind": "dnd5.5e:fuelKept",
+                    "actor": "player",
+                    "item": "srd52:item/lamp",
+                    "hours": 4
+                },
+                {
+                    "kind": "dnd5.5e:fuelKept",
+                    "actor": "player",
+                    "item": "srd52:item/lamp"
                 },
                 {
                     "kind": "dnd5.5e:attackLost",

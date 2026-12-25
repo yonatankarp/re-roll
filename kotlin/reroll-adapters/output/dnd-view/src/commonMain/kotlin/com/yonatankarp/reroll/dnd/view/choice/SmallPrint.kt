@@ -52,7 +52,9 @@ internal class SmallPrint(
         is TurnChoice.Dodge -> choice.spending.only(DODGE)
         is TurnChoice.Hide -> choice.spending.only(HIDE)
         TurnChoice.Search -> SEARCH
-        is TurnChoice.LightUp -> rulebook.item(choice.item)?.let { it.fuel?.let { fuel -> fuelled(fuel.hours) } ?: it.burnsFor?.let(::burnsItself) }
+        is TurnChoice.LightUp -> rulebook.item(choice.item)?.let { item ->
+            item.fuel?.let { fuel -> actor.fuelKept[choice.item]?.let(::burnsOn) ?: fuelled(fuel.hours) } ?: item.burnsFor?.let(::burnsItself)
+        }
         TurnChoice.Douse -> actor.burningItself(rulebook)?.let { rulebook.item(it)?.name }?.let { "$DOUSE Your $it is used up." } ?: DOUSE
         is TurnChoice.Study -> STUDY
         is TurnChoice.HelpAttack -> HELP_ATTACK
@@ -222,6 +224,9 @@ internal class SmallPrint(
     // What lighting a light that burns fuel does: a flask fills it for its [hours].
     private fun fuelled(hours: Int) =
         "You fill it from a flask of its fuel. It burns in your hand, shedding its light round you, for ${hours(hours)} or until you put it out."
+
+    // What lighting a light that burns fuel does when it kept [hours] of it from when it was put out: no flask is poured.
+    private fun burnsOn(hours: Int) = "It burns in your hand, shedding its light round you, for ${hours(hours)} or until you put it out."
 
     // What lighting a light that burns itself, as a torch, does: it burns its [hours] and is used up.
     private fun burnsItself(hours: Int) =
