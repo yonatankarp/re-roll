@@ -37,6 +37,11 @@ classDiagram
         +anchor: String
         +text: String
     }
+    class `SectionRecord` {
+        +ids: SectionIds
+        +reused: List#lt;String#gt;
+        +unmatched: List#lt;String#gt;
+    }
     `LibraryEntry` --> `LibraryKind` : kind
     `Library` --> `LibraryEntry` : entries
 ```
