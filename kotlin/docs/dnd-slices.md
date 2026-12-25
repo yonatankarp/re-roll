@@ -15665,3 +15665,8 @@ revived.
   attuned with the bonus; a revived hero is attuned to nothing; a companion's death ends its attunement, not the
   hero's beside it. `DamagedAttunementSaveTest` (2): a dead hero still attuned is malformed where it stands; dead and
   attuned to nothing reads back as it was.
+- **The sheet** (`EquipmentRows`, coordinator's direction, owner approval pending): a dead hero is offered no gear
+  answer (no Attune, End attunement, Equip, Stow or Drink); its rows still show their state. A dying hero is offered
+  what it was standing. Before, the player's sheet offered gear answers dead or alive; companions' sheets offer none.
+  `DeadHeroGearTest` (2). The moment is not reachable with shipped content: the ring is the rearguard's loot,
+  attunement waits for the camp after it, and the player's death ends the run.
