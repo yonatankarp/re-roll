@@ -6,10 +6,14 @@ import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.formula.Numbers
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
+import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.TurnChoice
+import com.yonatankarp.reroll.dnd.system.burningItself
 import com.yonatankarp.reroll.dnd.system.knownActions
 import com.yonatankarp.reroll.dnd.system.numbers
 import com.yonatankarp.reroll.dnd.system.saveDamageOf
@@ -24,13 +28,19 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * slot adds, and the content's own text, each a paragraph; or what one of the actions anyone can take does. Null for
  * an option that says nothing more.
  */
-internal class SmallPrint(private val rulebook: Rulebook, private val words: ContentWords, private val actor: Actor) {
+internal class SmallPrint(
+    private val rulebook: Rulebook,
+    private val words: ContentWords,
+    private val actor: Actor,
+    private val combat: Combat? = null,
+) {
     private val numbers: Numbers = actor.numbers(rulebook)
     private val actions: List<KnownAction> = actor.knownActions(rulebook)
     private val spells: List<Spell> = actor.spells(rulebook)
 
     fun of(choice: TurnChoice): String? = when (choice) {
         is TurnChoice.Use -> action(choice.action)
+        is TurnChoice.Smash -> paragraphs(thing(choice.thing), action(choice.action))
         is TurnChoice.Cast -> spells.find { it.id == choice.spell }?.let(::spell)
         is TurnChoice.MoveMark -> spells.find { it.id == choice.spell }?.let(::spell)
         is TurnChoice.UseFeature -> feature(choice)
@@ -42,6 +52,8 @@ internal class SmallPrint(private val rulebook: Rulebook, private val words: Con
         is TurnChoice.Dodge -> choice.spending.only(DODGE)
         is TurnChoice.Hide -> choice.spending.only(HIDE)
         TurnChoice.Search -> SEARCH
+        is TurnChoice.LightUp -> rulebook.item(choice.item)?.let { it.fuel?.let { fuel -> fuelled(fuel.hours) } ?: it.burnsFor?.let(::burnsItself) }
+        TurnChoice.Douse -> actor.burningItself(rulebook)?.let { rulebook.item(it)?.name }?.let { "$DOUSE Your $it is used up." } ?: DOUSE
         is TurnChoice.Study -> STUDY
         is TurnChoice.HelpAttack -> HELP_ATTACK
         is TurnChoice.Stabilise -> STABILISE
@@ -75,6 +87,19 @@ internal class SmallPrint(private val rulebook: Rulebook, private val words: Con
         is Spell.Resolution.Automatic.Gives -> ""
     }
 
+    /** What the player sees of an object on the map: its Armor Class and how broken it looks, "AC 14, hurt". */
+    private fun thing(id: MapObject.Id): String? = combat?.thing(id)?.let { thing ->
+        "AC ${thing.of.ac}, ${broken(Wounds.of(thing.hp, thing.of.maxHp))}"
+    }
+
+    /** How broken an object looks, in the words a DM gives an object's damage, never a creature's blood. */
+    private fun broken(wounds: Wounds): String = when (wounds) {
+        Wounds.Unhurt -> "unhurt"
+        Wounds.Wounded -> "hurt"
+        Wounds.Bloodied -> "badly hurt"
+        Wounds.Down -> "destroyed"
+    }
+
     /** An attack the creature knows: its numbers, and for a spell what a higher slot adds and the spell's text. */
     fun action(id: KnownAction.Id): String? {
         val known = actions.find { it.id == id } ?: return null
@@ -94,7 +119,8 @@ internal class SmallPrint(private val rulebook: Rulebook, private val words: Con
         is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Damages ->
                 "${save(resolves)}, ${damage(listOf(actor.saveDamageOf(failed)))} damage on a failure."
-            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> "${save(resolves)}."
+            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies ->
+                "${save(resolves)}."
         }
         is Spell.Resolution.Automatic.Darts -> "${damage(listOf(resolves.damage))} damage, no roll."
         is Spell.Resolution.Automatic.Gives -> NO_ROLL
@@ -110,9 +136,9 @@ internal class SmallPrint(private val rulebook: Rulebook, private val words: Con
         val above = "Each slot level above ${spell.level.value} adds"
         return when (val resolves = spell.resolves) {
             is Spell.Resolution.Attack -> resolves.upcast?.let { "$above ${dice(it)} damage." }
-            is Spell.Resolution.Save -> null
+            is Spell.Resolution.Save -> resolves.moreTargets.takeIf { it > 0 }?.let { "$above ${targets(it)}." }
             is Spell.Resolution.Automatic -> if (resolves.moreTargets > 0) {
-                "$above ${resolves.moreTargets} target${if (resolves.moreTargets > 1) "s" else ""}."
+                "$above ${targets(resolves.moreTargets)}."
             } else {
                 when (resolves) {
                     is Spell.Resolution.Automatic.Darts -> null
@@ -120,13 +146,15 @@ internal class SmallPrint(private val rulebook: Rulebook, private val words: Con
                         is Spell.Resolution.Automatic.Healing -> "$above ${dice(gift.upcast)} healing."
                         is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward,
                         is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Cure, is Spell.Resolution.Automatic.Mark,
-                        is Spell.Resolution.Automatic.Favor,
+                        is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival, is Spell.Resolution.Automatic.Glows,
                         -> null
                     }
                 }
             }
         }
     }
+
+    private fun targets(count: Int) = "$count target${if (count > 1) "s" else ""}"
 
     /** A feature's way of being used: a save's DC and damage, or nothing to roll; then the feature's text. */
     private fun feature(use: TurnChoice.UseFeature): String? {
@@ -135,19 +163,21 @@ internal class SmallPrint(private val rulebook: Rulebook, private val words: Con
         return paragraphs(numbers(effect), words.text(feature.id.content))
     }
 
-    /** What a feature's way of being used does in a line: a save's DC and ability, or nothing. */
+    /** What a feature's way of being used does in a line: a save's DC and ability, an Unarmed Strike's bonus and damage, or nothing. */
     fun summary(effect: Feature.Activation.Effect): String = when (effect) {
         is Feature.Activation.Effect.SaveDamage -> "DC ${this.numbers.spellSaveDc} ${effect.ability.short}"
+        Feature.Activation.Effect.UnarmedStrike -> summary(KnownAction.Id.UnarmedStrike)
         is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
         Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
         -> ""
     }
 
-    /** What a feature's way of being used rolls: a save's DC and damage, or nothing to roll. */
+    /** What a feature's way of being used rolls: a save's DC and damage, an Unarmed Strike's attack, or nothing to roll. */
     fun numbers(effect: Feature.Activation.Effect): String {
         val numbers = when (effect) {
             is Feature.Activation.Effect.SaveDamage -> "DC ${this.numbers.spellSaveDc} ${effect.ability.short} save, " +
                 "${damage(listOf(effect.damage))} damage on a failure, half on a success."
+            Feature.Activation.Effect.UnarmedStrike -> action(KnownAction.Id.UnarmedStrike).orEmpty()
             is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
             Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
             -> NO_ROLL
@@ -189,6 +219,16 @@ internal class SmallPrint(private val rulebook: Rulebook, private val words: Con
         TurnChoice.Spending.BonusAction -> null
     }
 
+    // What lighting a light that burns fuel does: a flask fills it for its [hours].
+    private fun fuelled(hours: Int) =
+        "You fill it from a flask of its fuel. It burns in your hand, shedding its light round you, for ${hours(hours)} or until you put it out."
+
+    // What lighting a light that burns itself, as a torch, does: it burns its [hours] and is used up.
+    private fun burnsItself(hours: Int) =
+        "It burns in your hand, shedding its light round you, for ${hours(hours)} or until you put it out, and then it's used up."
+
+    private fun hours(hours: Int) = if (hours == 1) "1 hour" else "$hours hours"
+
     private fun paragraphs(vararg parts: String?): String = parts.filterNotNull().joinToString("\n\n")
 
     private companion object {
@@ -201,6 +241,7 @@ internal class SmallPrint(private val rulebook: Rulebook, private val words: Con
         const val HIDE =
             "A Stealth check against DC 15. On a success you're Invisible until you attack, cast a spell or a foe finds you."
         const val SEARCH = "A Perception check. Each hidden foe whose Stealth total it matches is found."
+        const val DOUSE = "The light you hold goes out."
         const val STUDY =
             "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
         const val HELP_ATTACK = "On a foe beside you, the next attack an ally makes against it before your next turn has Advantage."

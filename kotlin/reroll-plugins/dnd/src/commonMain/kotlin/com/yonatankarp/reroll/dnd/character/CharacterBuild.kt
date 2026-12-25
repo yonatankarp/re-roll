@@ -258,19 +258,90 @@ class CharacterBuild private constructor(
 
     /**
      * Every spell answered, in the order answered, then those its features keep prepared, as the Life Domain's: each
-     * once.
+     * once. A class's spellbook gives only the spells it prepares by default.
      */
-    val spells: List<Spell>
-        get() = (answeredSpells + passives.flatMap { it.summary.preparedSpells }).distinctBy { it.id }
+    val spells: List<Spell> get() = spellsWith(null)
 
-    /** Every spell answered that the rules cast, in the order answered: not those its features keep prepared. */
-    internal val answeredSpells: List<Spell>
-        get() = learnedSpells.mapNotNull { spell ->
+    /**
+     * Every spell answered, in the order answered, then those its features keep prepared, each once: of a class's
+     * spellbook only those [prepared] names, or with none named, those it prepares by default.
+     */
+    fun spellsWith(prepared: List<Spell.Id>?): List<Spell> =
+        (answeredSpells(prepared) + passives.flatMap { it.summary.preparedSpells }).distinctBy { it.id }
+
+    /**
+     * Every spell answered that the rules cast and that is prepared, in the order answered: not those its features keep
+     * prepared, nor those a class's spellbook holds that [prepared] does not name, or with none named, past the ones it
+     * prepares by default.
+     */
+    private fun answeredSpells(prepared: List<Spell.Id>?): List<Spell> {
+        val notPrepared = unpreparedWith(prepared)
+        return learnedSpells.filter { it.id !in notPrepared }.mapNotNull { spell ->
             when (spell) {
                 is Spell -> spell
                 is StorySpell -> null
             }
         }
+    }
+
+    /** The spells its classes' spellbooks hold that are not prepared by default, those learned for the story too. */
+    val unprepared: Set<Spell.Id> get() = unpreparedWith(null)
+
+    /**
+     * The spells its classes' spellbooks hold that [prepared] does not name, or with none named, that are not prepared
+     * by default; those learned for the story too.
+     */
+    fun unpreparedWith(prepared: List<Spell.Id>?): Set<Spell.Id> = classes.flatMap { characterClass ->
+        if (prepared == null) unpreparedOf(characterClass) else bookOf(characterClass).filter { it.id !in prepared }
+    }.map { it.id }.toSet()
+
+    /**
+     * The spells its classes' spellbooks prepare: those [prepared] names, or with none named, the first so many of each
+     * book its class's table prepares at the level the character has in it, in the order learned.
+     */
+    fun preparedWith(prepared: List<Spell.Id>?): List<Spell.Id> =
+        prepared ?: classes.flatMap { characterClass -> bookOf(characterClass).take(preparedCount(characterClass)) }.map { it.id }
+
+    /**
+     * Whether its classes' spellbooks can have [prepared] ready: each a spell one of the books holds, named once, and
+     * no more of them than the books' tables prepare at the levels it has.
+     */
+    fun prepares(prepared: List<Spell.Id>): Boolean {
+        val book = classes.flatMap(::bookOf).map { it.id }.toSet()
+        return prepared.size <= classes.sumOf(::preparedCount) && prepared.toSet().size == prepared.size && book.containsAll(prepared)
+    }
+
+    /** How many spells [characterClass]'s spellbook prepares at the level the character has in it: 0 with no book. */
+    fun preparedCount(characterClass: CharacterClass): Int =
+        characterClass.spellbook[classLevels.getValue(characterClass.id)]?.prepared ?: 0
+
+    /**
+     * The spells [characterClass]'s spellbook holds, in the order learned: at each level taken in the class, the first
+     * levelled spells of its list answered there, as many as the book grows by at that level. Empty for a class that
+     * keeps no spellbook.
+     */
+    fun bookOf(characterClass: CharacterClass): List<ListedSpell> {
+        val listed = characterClass.spellList.map { it.id }.toSet()
+        var taken = 0
+        var size = 0
+        return levels.filter { it.characterClass == characterClass }.flatMap { entry ->
+            taken++
+            val book = characterClass.spellbook[Level.of(taken)] ?: return@flatMap emptyList()
+            val grows = maxOf(0, book.size - size)
+            size = book.size
+            entry.answers.flatMap { it.summary.spells }.filter { !it.level.isCantrip && it.id in listed }.take(grows)
+        }
+    }
+
+    /**
+     * The spells [characterClass]'s spellbook holds that are not prepared: those past the first so many the class's
+     * table prepares at the level the character has in it.
+     */
+    private fun unpreparedOf(characterClass: CharacterClass): List<ListedSpell> {
+        // shortcut: a companion prepares the book's first N in learned order; only the player chooses (PrepareChoice).
+        val prepared = characterClass.spellbook[classLevels.getValue(characterClass.id)]?.prepared ?: return emptyList()
+        return bookOf(characterClass).drop(prepared)
+    }
 
     /** Every spell answered, in the order answered, those learned for the story too. */
     val learnedSpells: List<ListedSpell> = levels.flatMap { entry -> entry.answers.flatMap { it.summary.spells } }
@@ -280,6 +351,14 @@ class CharacterBuild private constructor(
         .filter { it.characterClass.id == characterClass }
         .flatMap { entry -> entry.answers.flatMap { it.summary.spells } }
         .map { it.id }.toSet()
+
+    /**
+     * The spells of [characterClass]: those answered at its levels, and those the features its levels grant keep
+     * prepared, as a Draconic Sorcerer's Draconic Spells are sorcerer spells.
+     */
+    fun spellsOf(characterClass: CharacterClass.Id): Set<Spell.Id> = spellsAnsweredAt(characterClass) +
+        features.filter { classGranting(it.id) == characterClass }
+            .flatMap { it.passives }.flatMap { it.summary.preparedSpells }.map { it.id }
 
     /**
      * The class whose levels grant [feature], with its subclass and the invocations picked at them; null for one the

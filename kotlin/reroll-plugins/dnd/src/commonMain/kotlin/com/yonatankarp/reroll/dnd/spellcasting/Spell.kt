@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
@@ -19,8 +20,10 @@ import kotlin.jvm.JvmInline
  * throw, or landing on its targets without a roll), the part of a turn [castingTime] spends, for one its caster
  * keeps up with Concentration, the most minutes it lasts ([concentration]), for one that strikes only creatures of
  * some types, those types ([creatureTypes]; empty for any creature), and whether it strikes only creatures its caster
- * can see ([seen]), as one aimed at "a creature you can see" does, and the costly [material] components its caster
- * must have, if any.
+ * can see ([seen]), as one aimed at "a creature you can see" does, the costly [material] components its caster
+ * must have, if any, for one cast with the Reaction what it answers ([trigger]), an attack roll hitting its caster
+ * unless written otherwise, whether casting it [takesAHand], with a Somatic or a Material component, and whether it has
+ * the Ritual tag ([ritual]), so it may be cast between fights without a slot.
  */
 class Spell(
     override val id: Id,
@@ -32,16 +35,20 @@ class Spell(
     creatureTypes: Set<CreatureType> = emptySet(),
     val seen: Boolean = false,
     val material: Material? = null,
+    val trigger: Trigger? = if (castingTime == CastingTime.Reaction) Trigger.HIT else null,
+    val takesAHand: Boolean = false,
+    val ritual: Boolean = false,
 ) : ListedSpell {
     val creatureTypes: Set<CreatureType> = creatureTypes.toSet()
 
     init {
         require(range >= TOUCH) { "A spell reaches at least $TOUCH feet, not $range" }
+        require((trigger != null) == (castingTime == CastingTime.Reaction)) { "Exactly a spell cast with the Reaction answers a trigger" }
         val grows = when (resolves) {
             is Resolution.Attack -> resolves.upgrade != null || resolves.moreBeams > 0
             is Resolution.Save -> when (val failed = resolves.onFail) {
                 is Resolution.Save.OnFail.Damages -> failed.upgrade != null
-                is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Commanded -> false
+                is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Commanded, is Resolution.Save.OnFail.Modifies -> false
             }
             is Resolution.Automatic -> false
         }
@@ -56,11 +63,17 @@ class Spell(
         }
     }
 
-    /** Whether what it leaves on the creatures it strikes lasts: bonuses given, a ward held up, or a condition from a failed save. */
+    /**
+     * Whether what it leaves on the creatures it strikes lasts: bonuses given, a ward held up, or a condition or dice off
+     * rolls from a failed save.
+     */
     private val lingers: Boolean
         get() = when (resolves) {
             is Resolution.Attack -> false
-            is Resolution.Save -> resolves.onFail is Resolution.Save.OnFail.Afflicts
+            is Resolution.Save -> when (resolves.onFail) {
+                is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Modifies -> true
+                is Resolution.Save.OnFail.Damages, is Resolution.Save.OnFail.Commanded -> false
+            }
             is Resolution.Automatic -> resolves.lingers
         }
 
@@ -79,7 +92,7 @@ class Spell(
                 is Resolution.Automatic.Healing -> true
                 is Resolution.Automatic.Toughness -> gift.upcast > 0
                 is Resolution.Automatic.Bonuses, is Resolution.Automatic.Ward, is Resolution.Automatic.Cure, is Resolution.Automatic.Mark,
-                is Resolution.Automatic.Favor, null,
+                is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, is Resolution.Automatic.Glows, null,
                 -> false
             }
         }
@@ -128,10 +141,23 @@ class Spell(
     }
 
     /**
-     * The part of a turn a caster spends casting a spell: its action, its Bonus Action, or its Reaction, taken when an
-     * attack roll hits it.
+     * The part of a turn a caster spends casting a spell: its action, its Bonus Action, or its Reaction, taken when its
+     * [trigger] comes.
      */
     enum class CastingTime { Action, BonusAction, Reaction }
+
+    /**
+     * What a spell cast with the Reaction answers: an attack roll hitting its caster ([On.Hit]), or its caster taking
+     * damage from a creature ([On.Damaged]), only one it can see where [seen] says so.
+     */
+    data class Trigger(val on: On, val seen: Boolean = false) {
+        enum class On { Hit, Damaged }
+
+        companion object {
+            /** Being hit by an attack roll, as Shield answers. */
+            val HIT: Trigger = Trigger(On.Hit)
+        }
+    }
 
     /**
      * Which side of the caster a spell strikes, or the caster alone. [OtherAllies] is the caster's own side without
@@ -343,7 +369,9 @@ class Spell(
                  * again, with Advantage, when it [savesOnDamage]. One it [breaksFree] of makes no saves again: it can
                  * take its action to make a check with that skill against the caster's spell save DC instead, a success
                  * ending them all. A creature immune to the condition one of them is given [immuneWith] is not given
-                 * that one either. A creature of one of the [sparedTypes], or a character of one of the [sparedPeoples]
+                 * that one either. One of them that [endsWith] another of them lasts only while the creature has that
+                 * other from the same save: a cure that ends the other ends it too, and a creature immune to the other
+                 * is not given it. A creature of one of the [sparedTypes], or a character of one of the [sparedPeoples]
                  * (its species, by the name of its id), succeeds on the save without a roll, as does a creature
                  * immune to Exhaustion where the affliction [sparesExhaustionImmune].
                  */
@@ -358,10 +386,13 @@ class Spell(
                     sparedTypes: Set<CreatureType> = emptySet(),
                     sparedPeoples: Set<String> = emptySet(),
                     val sparesExhaustionImmune: Boolean = false,
+                    endsWith: Map<Condition, Condition> = emptyMap(),
                 ) : OnFail {
                     val conditions: List<Condition> = conditions.toList()
 
                     val immuneWith: Map<Condition, Condition> = immuneWith.toMap()
+
+                    val endsWith: Map<Condition, Condition> = endsWith.toMap()
 
                     val sparedTypes: Set<CreatureType> = sparedTypes.toSet()
 
@@ -374,16 +405,36 @@ class Spell(
                             "A creature that breaks free of a condition makes no saves against it again"
                         }
                         require(this.immuneWith.keys.all { it in this.conditions }) { "Only a condition the save gives is kept off with another" }
+                        require(this.endsWith.all { (tied, root) -> tied in this.conditions && root in this.conditions && tied != root }) {
+                            "A condition the save gives ends only with another it gives"
+                        }
                     }
 
                     override fun equals(other: Any?): Boolean = other is Afflicts && other.conditions == conditions &&
                         other.worse == worse && other.endsOnDamage == endsOnDamage && other.shaken == shaken &&
                         other.savesOnDamage == savesOnDamage && other.breaksFree == breaksFree && other.immuneWith == immuneWith &&
                         other.sparedTypes == sparedTypes && other.sparedPeoples == sparedPeoples &&
-                        other.sparesExhaustionImmune == sparesExhaustionImmune
+                        other.sparesExhaustionImmune == sparesExhaustionImmune && other.endsWith == endsWith
 
                     override fun hashCode(): Int =
-                        listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith, sparedTypes, sparedPeoples, sparesExhaustionImmune).hashCode()
+                        listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith, sparedTypes, sparedPeoples, sparesExhaustionImmune, endsWith).hashCode()
+                }
+
+                /**
+                 * The creature's rolls of the kinds the [bonuses] name take their dice, or lose them where they subtract,
+                 * while the caster keeps Concentration, as Bane takes a d4 off its attack rolls and saving throws.
+                 */
+                class Modifies(bonuses: List<RollBonus>) : OnFail {
+                    val bonuses: List<RollBonus> = bonuses.toList()
+
+                    init {
+                        require(this.bonuses.isNotEmpty()) { "A failed save that modifies rolls modifies at least one kind" }
+                        require(this.bonuses.distinctBy { it.to } == this.bonuses) { "A failed save modifies each kind of roll once" }
+                    }
+
+                    override fun equals(other: Any?): Boolean = other is Modifies && other.bonuses == bonuses
+
+                    override fun hashCode(): Int = bonuses.hashCode()
                 }
 
                 /** The creature follows one of the [commands] on its next turn, whichever its caster picks. */
@@ -492,7 +543,7 @@ class Spell(
 
             /**
              * What a spell landing without a roll gives each creature it strikes: [Bonuses], [Healing], a [Ward],
-             * [Toughness], a [Cure], a [Mark] or a [Favor].
+             * [Toughness], a [Cure], a [Mark], a [Favor], a [Revival] or [Glows].
              */
             sealed interface Gift {
                 /** Whether it lasts while its caster keeps Concentration. */
@@ -512,10 +563,14 @@ class Spell(
 
             /** What a spell does to the Armor Class of each creature it strikes. */
             sealed interface Ward : Gift {
-                /** While it wears no armour its Armor Class is [base] plus its Dexterity modifier, until the fight ends. */
-                data class BaseArmorClass(val base: Int) : Ward {
+                /**
+                 * While it wears no armour its Armor Class is [base] plus its Dexterity modifier, for [minutes], through
+                 * the fights and the time between them, as Mage Armor's eight hours.
+                 */
+                data class BaseArmorClass(val base: Int, val minutes: Int) : Ward {
                     init {
                         require(base >= 10) { "A base Armor Class is at least the 10 of no armour, not $base" }
+                        require(minutes >= 1) { "A base Armor Class lasts a minute or more, not $minutes" }
                     }
 
                     override val lingers: Boolean get() = false
@@ -605,6 +660,26 @@ class Spell(
                 fun worstOf(has: (Condition) -> Boolean): Condition? =
                     Condition.worstFirst.firstOrNull { it in conditions && has(it) }
             }
+
+            /**
+             * A member of its caster's side that died in this fight fewer than [withinRounds] rounds ago, as a minute is
+             * ten, returns to life with [hp] Hit Points. Nothing in play dies of old age, so none is kept from it for that.
+             */
+            data class Revival(val hp: Int, val withinRounds: Int) : Gift {
+                init {
+                    require(hp >= 1) { "A creature revives with 1 or more Hit Points, not $hp" }
+                    require(withinRounds >= 1) { "A revival reaches back a round or more, not $withinRounds" }
+                }
+
+                override val lingers: Boolean get() = false
+            }
+
+            /**
+             * Its caster sheds [glow]: from wherever it stands while it [follows] it, as a light it holds; else from the
+             * square it stood on as it cast, as a darkness spread there. It [lingers] while its caster keeps
+             * Concentration, and otherwise until the fight ends.
+             */
+            data class Glows(val glow: Glow, val follows: Boolean, override val lingers: Boolean) : Gift
 
             /**
              * Hit Points a creature regains: [dice] plus its caster's spellcasting ability modifier, and [upcast] more

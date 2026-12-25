@@ -22,9 +22,10 @@ import com.yonatankarp.reroll.run.turn.Pending
 /**
  * What one rule system, typed by its classes, shows of its runs, worked out by its own rules so whoever draws it
  * reckons nothing: the words for what happened, the decision's options gathered for the page, the party's sheets,
- * and what a decision is drawn as beside or in place of its options. A system that shows none of the last, rolls
- * nothing worth listing, draws no fight, tells no clue found or counts no moments for an ending's tally, leaves those members as they
- * are, answering none.
+ * and what a decision is drawn as beside or in place of its options, with the moment the last answer brought about
+ * ([moment]) and the fight as its board answers the decision waited on ([combat]). A system that shows none of these,
+ * rolls nothing worth listing, draws no fight, tells no clue found or counts no moments for an ending's tally, leaves
+ * those members as they are, answering none.
  */
 interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : SystemEvent> {
     /**
@@ -54,6 +55,18 @@ interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : System
 
     /** A moment to show above the options of [pending] at [state], such as treasure just found; none for most. */
     fun card(pending: Pending<F, R>, state: S): Card? = null
+
+    /**
+     * A moment the last answer brought about, from what it [said], shown above the options at [state] where [card]
+     * shows none, until the next answer: such as a rest taken or a level gained; none for most.
+     */
+    fun moment(said: List<Telling.Said<S, V>>, state: S): Card? = null
+
+    /**
+     * The moment the last answer brought about, from what it [said], as it stands while [pending] waits at [state], shown
+     * where [card] shows none: such as a level gained while a pick it asks is still to make; [moment] by default.
+     */
+    fun moment(said: List<Telling.Said<S, V>>, pending: Pending<F, R>, state: S): Card? = moment(said, state)
 
     /** The rest offered as [option] at [state], as the camp shows it in full; none for a system that shows rests plainly. */
     fun rest(option: Option.Id, state: S): Rest? = null

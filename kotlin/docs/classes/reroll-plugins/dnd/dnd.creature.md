@@ -12,6 +12,8 @@ classDiagram
         +blindsight: Int
         +blindsightReaches(feet: Int) Boolean
         +darkvision: Int
+        +seenAs(feet: Int, light: Light) Light?
+        +seenInMagicalDarkness(feet: Int) Light?
         +sees(feet: Int, light: Light) Boolean
         +seesInvisibleAt(feet: Int) Boolean
         +truesight: Int

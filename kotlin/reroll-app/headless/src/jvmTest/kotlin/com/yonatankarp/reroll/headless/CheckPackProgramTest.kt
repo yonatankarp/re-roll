@@ -17,7 +17,7 @@ class CheckPackProgramTest {
     fun `a storage with nothing to find passes and says so`() {
         // Given
         val storage = aStorage()
-        val expected = Checked(listOf("Checked 0 plugins: none", "0 issues", "0 not played yet: none", NO_BOOKS), emptyList(), 0)
+        val expected = Checked(listOf("Checked 0 plugins: none", "0 issues", "0 not played yet: none", NONE_LEFT_OUT, NO_BOOKS), emptyList(), 0)
 
         // When
         val actual = storage.checkPack(written = null)
@@ -31,11 +31,13 @@ class CheckPackProgramTest {
         // Given
         val storage = aStorage().apply {
             resolve("$BOOKS/worlds/lore").createDirectories()
-            resolve("$BOOKS/worlds/lore/plugin.yaml").writeText("id: lore\nkind: world\n")
+            resolve("$BOOKS/worlds/lore/plugin.yaml").writeText("id: lore\nkind: world\nversion: 1.0.0\nsdk: ^1\ndistribution: private\n")
+            resolve("$BOOKS/worlds/lore/places").createDirectories()
+            resolve("$BOOKS/worlds/lore/places/coast.yaml").writeText("")
         }
         val expected = Checked(
-            listOf("Checked 0 plugins: none", "0 issues", "1 not played yet: 1 world plugins", NO_BOOKS),
-            listOf("[lore] $BOOKS/worlds/lore: world plugins are not played yet"),
+            listOf("Checked 0 plugins: none", "0 issues", "1 not played yet: 1 content folders of kinds not played", NONE_LEFT_OUT, NO_BOOKS),
+            listOf("[lore] $BOOKS/worlds/lore/places: content of this kind is not played yet, so it is checked only for its shape"),
             0,
         )
 
@@ -54,7 +56,7 @@ class CheckPackProgramTest {
             resolve("$DND_PLUGINS/rules/bad/plugin.yaml").writeText("id: bad\n")
         }
         val expected = Checked(
-            listOf("Checked 0 plugins: none", "1 issues", "0 not played yet: none", NO_BOOKS),
+            listOf("Checked 0 plugins: none", "1 issues", "0 not played yet: none", NONE_LEFT_OUT, NO_BOOKS),
             listOf("[bad] $DND_PLUGINS/rules/bad/plugin.yaml: kind: must be one of \"rules\", \"adventure\", \"world\""),
             1,
         )
@@ -71,12 +73,16 @@ class CheckPackProgramTest {
         // Given
         val elsewhere = Files.createTempDirectory("elsewhere").toRealPath().apply {
             resolve("worlds/lore").createDirectories()
-            resolve("worlds/lore/plugin.yaml").writeText("id: lore\nkind: world\n")
+            resolve("worlds/lore/plugin.yaml").writeText("id: lore\nkind: world\nversion: 1.0.0\nsdk: ^1\ndistribution: private\n")
         }
         val storage = aStorage().apply { resolve(BOOKS).createSymbolicLinkPointingTo(elsewhere) }
         val expected = Checked(
-            listOf("Checked 0 plugins: none", "0 issues", "0 not played yet: none", NO_BOOKS),
-            listOf("books is a link outside this folder and is not read; clone it in instead (cp -c -R)"),
+            listOf("Checked 0 plugins: none", "2 issues", "0 not played yet: none", NONE_LEFT_OUT, NO_BOOKS),
+            listOf(
+                "books is a link outside this folder and is not read; clone it in instead (cp -c -R)",
+                "[lore] $BOOKS/worlds/lore/plugin.yaml: cannot read: path escapes storage root: $BOOKS/worlds/lore/plugin.yaml",
+                "[lore] $BOOKS/worlds/lore/plugin.yaml: missing, expected a map",
+            ),
             1,
         )
 
@@ -93,7 +99,7 @@ class CheckPackProgramTest {
         val storage = aStorage().aBook(heading = "Chapter 1: Intro", rule = "is: structural")
         val expected = Checked(
             listOf(
-                "Checked 0 plugins: none", "0 issues", "0 not played yet: none",
+                "Checked 0 plugins: none", "0 issues", "0 not played yet: none", NONE_LEFT_OUT,
                 "Library coverage, 1 books, 1 headings: 0 linked, 1 structural, 0 missing",
                 "  handbook: 1 headings: 0 linked, 1 structural, 0 missing",
                 "Missing by kind: none",
@@ -115,7 +121,7 @@ class CheckPackProgramTest {
         // Given
         val storage = aStorage().aBook(heading = "Gloom", rule = "is: spell")
         val expected = Checked(
-            listOf("Checked 0 plugins: none", "0 issues", "0 not played yet: none"),
+            listOf("Checked 0 plugins: none", "0 issues", "0 not played yet: none", NONE_LEFT_OUT),
             listOf(
                 "Library coverage, 1 books, 1 headings: 0 linked, 0 structural, 1 missing",
                 "  handbook: 1 headings: 0 linked, 0 structural, 1 missing (unclassified 1)",
@@ -146,6 +152,9 @@ class CheckPackProgramTest {
         assertEquals(expected, actual)
     }
 }
+
+/** What the check says when no run leaves a save action out at assembly. */
+private const val NONE_LEFT_OUT = "Left out at assembly (unmarked spell-named save actions): 0"
 
 /** What the check says when the roots hold no book's library. */
 private const val NO_BOOKS = "Library coverage: no books"

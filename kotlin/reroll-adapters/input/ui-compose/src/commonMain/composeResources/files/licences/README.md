@@ -1,7 +1,7 @@
 # Licences
 
-About shows these texts, which the licences of the native code inside skiko ask to be carried with the game's
-binaries. Each is copied unchanged from the file at the commit Skia pins, as `kotlin/THIRD_PARTY_LIBRARIES.md` lists
+About shows these texts, which the licences of the native code inside skiko, and of the Java libraries the Store keeps
+tokens in the system's keychain with, ask to be carried with the game's binaries. Each is copied unchanged from the file at the commit Skia pins, as `kotlin/THIRD_PARTY_LIBRARIES.md` lists
 them:
 
 | File | Component | Copied from |
@@ -17,6 +17,11 @@ them:
 | `expat.txt` | Expat | https://chromium.googlesource.com/external/github.com/libexpat/libexpat.git/+/6154446fccefbf3ca644894f598969113b0c7bcd/expat/COPYING |
 | `apache-2.0.txt` | Wuffs and Piex (the same text), and the Java libraries | https://skia.googlesource.com/external/github.com/google/wuffs-mirror-release-c.git/+/e3f919ccfe3ef542cfc983a82146070258fb57f8/LICENSE |
 | `dng-sdk.txt` | the DNG SDK | https://android.googlesource.com/platform/external/dng_sdk.git/+/dbe0a676450d9b8c71bf00688bb306409b779e90/LICENSE |
+| `java-keyring.txt` | java-keyring 1.0.4 (the repository tags no 1.0.4, so its LICENSE as it stands; its copyright runs to 2023, the year 1.0.4 came out) | https://github.com/javakeyring/java-keyring/blob/master/LICENSE |
+| `jkeychain.txt` | jkeychain 1.1.0 | its jar's `META-INF/LICENSE.txt` |
+| `dbus-java.txt` | dbus-java 4.2.1 | https://github.com/hypfvieh/dbus-java/blob/dbus-java-parent-4.2.1/LICENSE |
+| `secret-service.txt` | secret-service 1.8.1-jdk17 | https://github.com/swiesend/secret-service/blob/v1.8.1-jdk17/LICENSE |
+| `slf4j.txt` | SLF4J API 2.0.7 | its jar's `META-INF/LICENSE.txt` |
 | `spider-symbol.txt` | Spider Symbol | https://openfontlicense.org/documents/OFL.txt, its template's copyright lines replaced by the font's own, `Copyright (c) 2015, Google.` |
 
 `skiko-version.txt` names the skiko these were reviewed for. `./gradlew :reroll-app:desktop:notices` and

@@ -9,7 +9,8 @@ import kotlin.test.assertEquals
 // Conditions a failed save gives, as Hideous Laughter's: several at once, each held with Concentration and saved against
 // again at the end of each turn and, with Advantage, when damage hurts; Prone the creature cannot end by standing plays
 // beside Incapacitated from the same save; one saved against again with nothing else ending it, as Hold Person's, plays
-// too. Conditions held or ended otherwise than each other are told.
+// too. One that ends with another the same save gives is tied to it; one tied to a condition the save doesn't give, or
+// to itself, is told, as are conditions held or ended otherwise than each other.
 
 /** A level 1 spell held for a minute, whose Wisdom save's failure gives the [onFail] conditions. */
 private fun aSpellFailing(onFail: String): SpellEntry = aSpellWith(
@@ -186,6 +187,64 @@ class SpellAfflictionReadTest {
         // When
         val actual = aSpellFailing("${held("poisoned", "")}, ${held("unconscious", ", immuneWith: poisoned")}")
             .let { it.notPlayed.drop(1) to (it.spell?.resolves as? Spell.Resolution.Save)?.onFail }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition that ends with another the same save gives plays tied to it`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to Spell.Resolution.Save.OnFail.Afflicts(
+            listOf(Condition.Poisoned, Condition.Unconscious), endsWith = mapOf(Condition.Unconscious to Condition.Poisoned),
+        )
+        val held = { condition: String, more: String -> laughing(condition, more).replace(", saveOnDamage: advantage", "") }
+
+        // When
+        val actual = aSpellFailing("${held("poisoned", "")}, ${held("unconscious", ", endsWith: poisoned")}")
+            .let { it.notPlayed.drop(1) to (it.spell?.resolves as? Spell.Resolution.Save)?.onFail }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition that ends with one the save does not give is told at the failure`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.onFail", "onFail")) to null
+        val held = { condition: String, more: String -> laughing(condition, more).replace(", saveOnDamage: advantage", "") }
+
+        // When
+        val actual = aSpellFailing("${held("blinded", "")}, ${held("unconscious", ", endsWith: poisoned")}")
+            .let { it.notPlayed.drop(1) to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition that ends with itself is told at the failure`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.onFail", "onFail")) to null
+        val held = { condition: String, more: String -> laughing(condition, more).replace(", saveOnDamage: advantage", "") }
+
+        // When
+        val actual = aSpellFailing("${held("poisoned", "")}, ${held("unconscious", ", endsWith: unconscious")}")
+            .let { it.notPlayed.drop(1) to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition that ends with Prone is told at the failure, since standing up ends Prone alone`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.onFail", "onFail")) to null
+        val held = { condition: String, more: String -> laughing(condition, more).replace(", saveOnDamage: advantage", "") }
+
+        // When
+        val actual = aSpellFailing("${held("prone", "")}, ${held("blinded", ", endsWith: prone")}")
+            .let { it.notPlayed.drop(1) to it.spell }
 
         // Then
         assertEquals(expected, actual)

@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -104,6 +105,29 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
+    /**
+     * Before it rolls a D20 Test of one of [tests], it may spend a use of [spends] for Advantage on it, as Lucky's Luck
+     * Points; or, where [tests] holds [Test.Attacked], before a foe's attack roll against it, to give that roll
+     * Disadvantage.
+     */
+    data class Lucky(val spends: Pool, val tests: Set<Test>) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        /**
+         * A D20 Test a Luck Point is spent on: the bearer's own saving throw, ability check or attack roll, or an attack
+         * roll a foe makes against it ([Attacked]).
+         */
+        enum class Test { Save, Check, Attack, Attacked }
+    }
+
+    /**
+     * When a foe's attack roll hits it, it may make the foe roll again with its Reaction, spending a use of [spends],
+     * where [seen] only a foe it can see, as Second Chance.
+     */
+    data class RollAgain(val spends: Pool, val seen: Boolean) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
     /** Checks with [skill] rolled with Advantage, as Remarkable Athlete's Athletics. */
     data class AdvantageOnChecks(val skill: Skill) : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
@@ -142,6 +166,16 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
+    /** A Swim Speed equal to its Speed, as Roving gives. */
+    data object SwimSpeed : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Breathing underwater, as Gift of the Depths lets its warlock. */
+    data object WaterBreathing : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
     /**
      * As a Short Rest ends, spent spell slots of level 5 or lower come back, the highest first, while their levels add
      * up to no more than [budget], for a use of the feature counted in [pool], as Arcane Recovery's half the Wizard
@@ -151,16 +185,26 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
+    /**
+     * Martial Arts: while its character wears no armour, holds no Shield and wields only Monk weapons, its Unarmed
+     * Strikes and Monk weapons use the better of Strength and Dexterity, and roll at least a die of the sides its [die]
+     * scaling number gives (the martialArtsDie of the Monk table), as do its Grapple and Shove DCs.
+     */
+    data class MartialArts(val die: ScalingKey) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
     /** A cantrip's spell attack that misses still deals half its damage, as the Evoker's Potent Cantrip. */
     data object PotentCantrip : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
     /**
-     * What it adds to its known cantrip that makes a spell attack and whose dice come to most over all its beams, the
-     * first known of equals: [damage] to its first damage, and [range] feet to a range beyond a touch.
+     * What it adds to one cantrip of the class [list], one learned at that class's levels, that makes a spell attack and
+     * whose dice come to most over all its beams, the first known of equals: [damage] to its first damage, and [range]
+     * feet to a range beyond a touch.
      */
-    class CantripRider(val damage: Formula?, val range: Formula?) : Passive {
+    class CantripRider(val list: ContentId, val damage: Formula?, val range: Formula?) : Passive {
         init {
             require(damage != null || range != null) { "A cantrip rider adds damage, range, or both" }
         }
@@ -212,5 +256,42 @@ sealed interface Passive {
         val types: Set<Armor.Type> = types.toSet()
 
         override val summary: PassiveSummary get() = PassiveSummary(armorTraining = types)
+    }
+
+    /**
+     * Advantage on saving throws of the [abilities], and only while not Incapacitated where [unlessIncapacitated], as
+     * Danger Sense's Dexterity saves.
+     */
+    class SaveAdvantage(abilities: Set<Ability>, val unlessIncapacitated: Boolean) : Passive {
+        val abilities: Set<Ability> = abilities.toSet()
+
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        override fun equals(other: Any?): Boolean =
+            other is SaveAdvantage && other.abilities == abilities && other.unlessIncapacitated == unlessIncapacitated
+
+        override fun hashCode(): Int = listOf(abilities, unlessIncapacitated).hashCode()
+
+        override fun toString(): String = "SaveAdvantage(abilities=$abilities, unlessIncapacitated=$unlessIncapacitated)"
+    }
+
+    /**
+     * A Dexterity save against damage halved on a success takes none on a success and half on a failure, while not
+     * Incapacitated, as Evasion.
+     */
+    data object Evasion : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
+     * [bonus], worked out from its owner, added to the saving throws of its owner and of each ally within [feet] of it
+     * while the owner is not Incapacitated, as Aura of Protection's Charisma modifier (at least 1) within 10 feet; [wider]
+     * where a class's level widens it. A creature in several takes only the best.
+     */
+    class SaveAura(val bonus: Formula, val feet: Int, val wider: Wider?) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        /** [feet] instead from [level] in the class whose name is [characterClass], as a Paladin's 30 at level 18. */
+        class Wider(val characterClass: String, val level: Int, val feet: Int)
     }
 }

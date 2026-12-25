@@ -36,8 +36,8 @@ private fun DndState.hidingAs(hider: ActorId, spending: TurnChoice.Spending, var
 
 private fun spent(by: ActorId, part: Actor.Budget.Part) = Occurrence.Own(DndEvent.BudgetSpent(by, part))
 
-private fun stealth(by: ActorId, natural: Int, total: Int) =
-    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(HIDE_DC, WITH_STEALTH)))
+private fun stealth(by: ActorId, natural: Int, total: Int, setAside: Int? = null) =
+    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(HIDE_DC, WITH_STEALTH), setAside?.let(::face)))
 
 private val WITH_STEALTH = DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.Stealth)
 
@@ -74,7 +74,7 @@ class HideTakenTest {
     @Test
     fun `the fighter hides with disadvantage in its chain mail`() {
         // Given
-        val expected = listOf(spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 3, 4)) to DONE
+        val expected = listOf(spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 3, 4, setAside = 18)) to DONE
 
         // When
         val actual = thePlayerHiding(SRD_FIGHTER, 18, 3)
@@ -99,7 +99,7 @@ class HideTakenTest {
     fun `a poisoned rogue hides with disadvantage`() {
         // Given
         val poisoned = listOf(given(Condition.Poisoned, by = GOBLIN))
-        val expected = listOf(spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 9, 16)) + hid(PLAYER, 16) to DONE
+        val expected = listOf(spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 9, 16, setAside = 18)) + hid(PLAYER, 16) to DONE
 
         // When
         val actual = thePlayerHiding(SRD_ROGUE, 18, 9, effects = poisoned)
@@ -113,7 +113,7 @@ class HideTakenTest {
         // Given
         val helped = listOf(helpedWithChecksBy(ALLY))
         val expected = listOf(
-            spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 12, 19),
+            spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 12, 19, setAside = 3),
             Occurrence.Own(DndEvent.EffectEnded(PLAYER, ActiveEffect.Source.of("tactic:help"), null)),
         ) + hid(PLAYER, 19) to DONE
 
@@ -146,6 +146,22 @@ class HideTakenTest {
         // Given
         val fight = anArena(
             aGoblin(exhaustion = 1) to Square(5, 4),
+            thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Blinded, by = GOBLIN))) to Square(5, 5),
+        )
+        val expected = listOf(spent(GOBLIN, Actor.Budget.Part.BonusAction), stealth(GOBLIN, 13, 13)) to GOBLIN_DONE
+
+        // When
+        val actual = fight.hidingAs(GOBLIN, TurnChoice.Spending.BonusAction, 13)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin under an ordeal of 2 falls short of the check as one level of exhaustion does`() {
+        // Given
+        val fight = anArena(
+            aGoblin().copy(ordeal = 2) to Square(5, 4),
             thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Blinded, by = GOBLIN))) to Square(5, 5),
         )
         val expected = listOf(spent(GOBLIN, Actor.Budget.Part.BonusAction), stealth(GOBLIN, 13, 13)) to GOBLIN_DONE

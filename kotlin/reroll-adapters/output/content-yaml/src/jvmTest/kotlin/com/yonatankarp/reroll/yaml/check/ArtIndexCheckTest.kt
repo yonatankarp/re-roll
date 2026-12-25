@@ -72,9 +72,9 @@ class ArtIndexCheckTest {
     fun `a cover of a world plugin is a cover of a plugin`() {
         // Given
         val storage = aTaleWhoseIndexLists("""{ "file": "road.webp", "cover": ["lore"] }""").apply {
-            file("main/worlds/lore/plugin.yaml", "id: lore\nkind: world\n")
+            world("main/worlds/lore")
         }
-        val expected = listOf(PackFinding.WorldPlugin("lore", "main/worlds/lore"))
+        val expected = emptyList<PackFinding>()
 
         // When
         val actual = storage.checked().findings

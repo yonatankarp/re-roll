@@ -152,6 +152,12 @@ sealed interface Problem {
         override val stops: Boolean get() = false
     }
 
+    /** A licence that is no SPDX licence expression. */
+    data object NotSpdxExpression : Problem {
+        override val message: String get() = "must be an SPDX licence expression such as GPL-3.0-or-later"
+        override val stops: Boolean get() = false
+    }
+
     data object NotSystemRequirement : Problem {
         override val message: String get() = "must look like system-id@^1"
         override val stops: Boolean get() = false
@@ -181,6 +187,24 @@ sealed interface Problem {
     data object InvalidKey : Problem {
         override val message: String get() = "not a key allowed here"
         override val stops: Boolean get() = true
+    }
+
+    /** A die that is none, as a table's: a d100 or a 2d6 is one. */
+    data object NotADie : Problem {
+        override val message: String get() = "must be a die, such as d100 or 2d6"
+        override val stops: Boolean get() = true
+    }
+
+    /** A path that is no book's picture, which lies in the books' own assets. */
+    data object NotABookPicture : Problem {
+        override val message: String get() = "must be a book's picture, such as books/assets/<book>/<file>.webp"
+        override val stops: Boolean get() = true
+    }
+
+    /** A table's [row], counted from 1, whose results run backwards or whose cells are not one under each column. */
+    data class RowMisfit(val row: Int) : Problem {
+        override val message: String get() = "row $row doesn't fit the table"
+        override val stops: Boolean get() = false
     }
 
     /** Keys a map may not have, in the order written: one or more, kept as they were handed over. */

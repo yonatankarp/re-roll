@@ -85,6 +85,14 @@ internal enum class EdgeRule(val gives: Edge) {
         override fun exact(roll: Roll): Boolean = roll.action.attack.range.normal?.let { roll.feet > it } ?: false
     },
 
+    /**
+     * Underwater, the attack is with a weapon, ranged, or melee by a creature with no Swim Speed with a weapon that does
+     * not pierce.
+     */
+    Underwater(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean = roll.state.hamperedUnderwater(roll.attacker, roll.action, roll.rulebook)
+    },
+
     /** The target is Prone further off than 5 feet. The judge takes a melee attack reaching 5 feet to step beside it. */
     ProneAway(Edge.Disadvantage) {
         override fun exact(roll: Roll): Boolean = roll.target.has(Condition.Prone) && !roll.beside
@@ -186,8 +194,20 @@ internal enum class EdgeRule(val gives: Edge) {
     }
 
     companion object {
-        /** The edge the attack roll is made with: Advantage and Disadvantage from every rule that holds. */
-        fun exact(roll: Roll): Edge = edgeWhere { it.exact(roll) }
+        /**
+         * The edge the attack roll is made with: Advantage and Disadvantage from every rule that holds, and from [plus]
+         * besides, as a Luck Point spent on it gives.
+         */
+        fun exact(roll: Roll, plus: Edge = Edge.None): Edge = Edge.of(
+            advantage = favoured(roll) || plus == Edge.Advantage,
+            disadvantage = hampered(roll) || plus == Edge.Disadvantage,
+        )
+
+        /** Whether a rule gives the attack roll Advantage, whatever gives it Disadvantage. */
+        fun favoured(roll: Roll): Boolean = entries.any { it.gives == Edge.Advantage && it.exact(roll) }
+
+        /** Whether a rule gives the attack roll Disadvantage, whatever gives it Advantage. */
+        fun hampered(roll: Roll): Boolean = entries.any { it.gives == Edge.Disadvantage && it.exact(roll) }
 
         /** The edge the attack roll likely has, as a judge of the fight weighs it before anyone moves. */
         fun estimate(roll: Roll): Edge = edgeWhere { it.estimate(roll) }

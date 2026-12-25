@@ -27,8 +27,9 @@ fun main() {
  */
 internal fun checkPack(storage: Path, written: String?, out: (String) -> Unit, err: (String) -> Unit): Int {
     val roots = contentRoots(written)
+    val leftOut = mutableSetOf<String>()
     val report = try {
-        dndCheck(storage, roots)
+        dndCheck(storage, roots, leftOut)
     } catch (refused: IllegalArgumentException) {
         err(refused.message.orEmpty())
         return 2
@@ -40,6 +41,7 @@ internal fun checkPack(storage: Path, written: String?, out: (String) -> Unit, e
     out("Checked ${report.checked.size} plugins: ${report.checked.joinToString(", ").ifEmpty { "none" }}")
     out("${broken.size} issues")
     out("${notPlayed.size} not played yet: ${countsOf(notPlayed).ifEmpty { "none" }}")
+    out("Left out at assembly (unmarked spell-named save actions): ${leftOut.size}")
     val coverage = report.coverage
     val manifests = report.manifests
     if (manifests == null) {
@@ -60,8 +62,6 @@ private fun countsOf(found: List<PackFinding.NotPlayedYet>): String =
     found.groupingBy { kindOf(it) }.eachCount().entries.sortedByDescending { it.value }.joinToString(", ") { "${it.value} ${it.key}" }
 
 private fun kindOf(finding: PackFinding.NotPlayedYet): String = when (finding) {
-    is PackFinding.WorldPlugin -> "world plugins"
     is PackFinding.UnplayedFolder -> "content folders of kinds not played"
-    is PackFinding.NeedsWorld -> "requirements of a world plugin"
     is PackFinding.Piece -> "pieces of content"
 }

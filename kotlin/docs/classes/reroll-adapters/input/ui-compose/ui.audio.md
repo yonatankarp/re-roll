@@ -104,6 +104,42 @@ classDiagram
         +close() Unit
         +feed(fill: Function1#lt;Int, FloatArray#gt;) Unit
     }
+    class `Made` {
+        <<enum>>
+        Heal
+        Cast
+        Miss
+        +of(cue: Cue)$ Made?
+        +source(random: Random) Source
+    }
+    class `Made.Part` {
+        <<sealed interface>>
+        +at: Float
+        +start(random: Random)* Made.Playing
+    }
+    class `Made.Part.Hiss` {
+        <<data>>
+        +at: Float
+        +from: Float
+        +kind: Biquad.Kind
+        +length: Float
+        +peak: Float
+        +start(random: Random) Made.Playing
+        +to: Float
+    }
+    class `Made.Part.Note` {
+        <<data>>
+        +at: Float
+        +from: Float
+        +length: Float
+        +peak: Float
+        +start(random: Random) Made.Playing
+        +to: Float
+    }
+    class `Made.Playing` {
+        +ended(frame: Int) Boolean
+        +next(frame: Int) Float
+    }
     class `Mixer` {
         +ASKED_KEPT: Int$
         +duck(bus: Bus, ducked: Boolean) Unit
@@ -211,6 +247,7 @@ classDiagram
         FightOver
         Rest
         Shop
+        LevelUp
         Coins
         +between(before: Session?, after: Session, begun: Boolean)$ List#lt;Sting#gt;
         +gain: Float
@@ -234,6 +271,8 @@ classDiagram
     `Layer` <|.. `Layer.Burst`
     `Layer` <|.. `Layer.Ping`
     `Layer` <|.. `Layer.Tone`
+    `Made.Part` <|.. `Made.Part.Hiss`
+    `Made.Part` <|.. `Made.Part.Note`
     `OggOpus` <|.. `OggOpus.Read`
     `OggOpus` <|.. `OggOpus.Refused`
     `Source` <|.. `OpusSource`
@@ -255,6 +294,9 @@ classDiagram
     `Layer.Tone` *-- `Layer.Tone.Wave` : wave
     `Layer.Tone` --> `Sway` : gainSway
     `LineSpeaker` --> `SoundLine` : first, reopen
+    `Made.Part.Hiss` --> `Biquad.Kind` : kind
+    `Made.Playing` --> `Swell` : swell
+    `Made` *-- `Made.Part` : parts
     `Mixer.Voice` --> `Bus` : bus
     `Mixer.Voice` --> `Fade` : fade
     `Mixer.Voice` --> `Source` : source

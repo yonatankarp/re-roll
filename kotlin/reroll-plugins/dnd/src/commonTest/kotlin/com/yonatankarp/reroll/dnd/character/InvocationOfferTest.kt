@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
-import com.yonatankarp.reroll.dnd.spellcasting.LIGHT
+import com.yonatankarp.reroll.dnd.spellcasting.THAUMATURGY
 import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
 import com.yonatankarp.reroll.dnd.spellcasting.SACRED_FLAME
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -128,7 +128,7 @@ class InvocationOfferTest {
         val expected = listOf(TAKING_ELDRITCH_MIND, TAKING_PACT_OF_THE_BLADE).map(Pick::Invocation)
 
         // When
-        val actual = offeredAt(2, cantrips = listOf(LIGHT))
+        val actual = offeredAt(2, cantrips = listOf(THAUMATURGY))
 
         // Then
         assertEquals(expected, actual)
@@ -177,6 +177,19 @@ class InvocationOfferTest {
 
         // When
         val actual = offeredAt(2, cantrips = listOf(GUIDING_BOLT))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fire bolt learned at a sorcerer level meets no warlock cantrip prerequisite`() {
+        // Given
+        val build = buildOf(levels = listOf(level(SORCERER, spells(FIRE_BOLT)), level(WARLOCK))).built()
+        val expected = listOf(TAKING_ELDRITCH_MIND, TAKING_PACT_OF_THE_BLADE).map(Pick::Invocation)
+
+        // When
+        val actual = build.offered(invocations, WARLOCK, Level.of(2), emptyMap())
 
         // Then
         assertEquals(expected, actual)

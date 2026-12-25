@@ -4,6 +4,8 @@ import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.plugin.Catalog
+import com.yonatankarp.reroll.yaml.plugin.Flaw
+import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.aStorage
 import com.yonatankarp.reroll.yaml.run.manifest
@@ -39,7 +41,7 @@ class PluginsCheckTest {
         val storage = aStorage {
             manifest("main/rules/keep")
             file("main/rules/keep/foes/a.yaml", "- 3\n")
-            manifest(TALE, requires = listOf("keep" to "^1"))
+            manifest(TALE, requires = listOf("keep" to "^1"), licence = "GPL-3.0-or-later")
             story(TALE)
             file("main/rules/stray.yaml")
         }
@@ -56,16 +58,13 @@ class PluginsCheckTest {
     }
 
     @Test
-    fun `a plugin that needs a world plugin is not played yet rather than missing what it needs`() {
+    fun `a plugin that needs a world plugin loads with it and nothing is told`() {
         // Given
         val storage = aStorage {
             manifest("main/rules/keep", requires = listOf("lore" to "^1"))
-            file("main/worlds/lore/plugin.yaml", "id: lore\nkind: world\n")
+            world("main/worlds/lore")
         }
-        val expected = listOf(
-            PackFinding.WorldPlugin("lore", "main/worlds/lore"),
-            PackFinding.NeedsWorld(keep, PluginId.of("lore")),
-        )
+        val expected = emptyList<PackFinding>()
 
         // When
         val actual = storage.checked().findings
@@ -75,17 +74,65 @@ class PluginsCheckTest {
     }
 
     @Test
-    fun `a plugin that needs a world plugin is read without it and what is wrong in it told`() {
+    fun `a plugin that needs a world plugin that requires a rules plugin is refused`() {
+        // Given
+        val storage = aStorage {
+            manifest("main/rules/keep", requires = listOf("lore" to "^1"))
+            manifest("main/rules/base")
+            world("main/worlds/lore", requires = listOf("base"))
+        }
+        val expected = listOf(PackFinding.Refused(Issue("lore", null, "a world plugin can require only world plugins, not \"base\"")))
+
+        // When
+        val actual = storage.checked().findings
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a plugin that needs a world plugin is read with it and what is wrong in it told`() {
         // Given
         val storage = aStorage {
             manifest("main/rules/keep", requires = listOf("lore" to "^1"))
             file("main/rules/keep/foes/a.yaml", "- 3\n")
-            file("main/worlds/lore/plugin.yaml", "id: lore\nkind: world\n")
+            world("main/worlds/lore")
         }
         val expected = listOf(PackFinding.Refused(Issue("keep", "main/rules/keep/foes/a.yaml", "0: expected a map, found a number")))
 
         // When
         val actual = storage.checked().findings.filterIsInstance<PackFinding.Broken>()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a world plugin is checked by the scan and never as a run of its own`() {
+        // Given
+        val storage = aStorage {
+            manifest("main/rules/keep", requires = listOf("lore" to "^1"))
+            world("main/worlds/lore")
+        }
+        val expected = listOf(keep)
+
+        // When
+        val actual = storage.checked().checked
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what the scan finds wrong with a world plugin is told`() {
+        // Given
+        val storage = aStorage { file("main/worlds/lore/plugin.yaml", "id: lore\nkind: world\nversion: 1.0.0\nsdk: ^1\n") }
+        val expected = listOf(
+            PackFinding.Scanned(Catalog.Finding.Malformed("lore", "main/worlds/lore/plugin.yaml", Flaw("distribution", Problem.NotOneOf(listOf("shipped", "private"))))),
+        )
+
+        // When
+        val actual = storage.checked().findings
 
         // Then
         assertEquals(expected, actual)
@@ -110,7 +157,7 @@ class PluginsCheckTest {
         val storage = aStorage {
             manifest("main/rules/keep")
             file("main/rules/keep/foes/a.yaml", "- { id: keep:foe/x, menace: 2 }\n")
-            manifest(TALE, requires = listOf("keep" to "^1"))
+            manifest(TALE, requires = listOf("keep" to "^1"), licence = "GPL-3.0-or-later")
             story(TALE)
         }
         val expected = listOf(PackFinding.Piece(Content.NotPlayed(keep, "main/rules/keep/foes/a.yaml", "0.menace", "menace")))
@@ -127,8 +174,8 @@ class PluginsCheckTest {
         // Given
         val storage = aStorage {
             manifest("main/rules/keep")
-            file("main/rules/keep/rumours/a.yaml", "- 3\n")
-            file("main/rules/keep/rulings/a.yaml", "- 3\n")
+            file("main/rules/keep/rumours/a.yaml", "- { id: keep:rumour/a }\n")
+            file("main/rules/keep/rulings/a.yaml", "- { id: keep:ruling/a, name: A ruling, source: A book, text: It rules. }\n")
         }
         val expected = listOf(
             PackFinding.UnplayedFolder(keep, "main/rules/keep/rulings"),
@@ -136,7 +183,7 @@ class PluginsCheckTest {
         )
 
         // When
-        val actual = storage.checked(unplayed = setOf("rumours")).findings
+        val actual = storage.checked(unread = mapOf("rumours" to "rumour")).findings
 
         // Then
         assertEquals(expected, actual)
@@ -182,7 +229,7 @@ class PluginsCheckTest {
         val storage = aStorage {
             manifest("main/rules/keep")
             file("main/rules/keep/foes/a.yaml", "- { id: keep:foe/x }\n- { id: keep:foe/y }\n")
-            manifest(TALE, requires = listOf("keep" to "^1"))
+            manifest(TALE, requires = listOf("keep" to "^1"), licence = "GPL-3.0-or-later")
             story(TALE)
             file("$TALE/foes/a.yaml", "- { id: tale:foe/z }\n")
         }

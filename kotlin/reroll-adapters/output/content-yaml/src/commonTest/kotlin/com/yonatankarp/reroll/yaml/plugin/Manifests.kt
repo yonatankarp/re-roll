@@ -19,27 +19,35 @@ internal fun manifestOf(text: String): ManifestRead = when (val document = YamlD
 /** What its author is told is wrong with a manifest written as [text], in order: nothing when it reads. */
 internal fun flawsOf(text: String): List<String> = when (val read = manifestOf(text)) {
     is ManifestRead.Refused -> read.flaws.map { it.message }
-    is ManifestRead.Written, is ManifestRead.World -> emptyList()
+    is ManifestRead.Written -> emptyList()
 }
 
-/** The manifest written as [text], as its parts print: id, kind, version, SDK, system and each requirement. */
+/** The manifest written as [text], as its parts print: id, kind, version, SDK, system (a world names none) and each requirement. */
 internal fun keptOf(text: String): List<String> = when (val read = manifestOf(text)) {
     is ManifestRead.Written -> with(read.manifest) {
-        listOf(id.value, read.kind.word, version.toString(), sdk.toString(), "${system.system}@${system.range}") +
-            requires.map { "${it.plugin} ${it.range}" }
+        listOf(id.value, read.kind.word, version.toString(), sdk.toString()) +
+            listOfNotNull(system?.let { "${it.system}@${it.range}" }) + requires.map { "${it.plugin} ${it.range}" }
     }
-    is ManifestRead.World -> listOf(read.id.value, Kind.World.word)
     is ManifestRead.Refused -> error("Refused: ${read.flaws.map { it.message }}")
 }
 
 /** The attribution the manifest written as [text] asks for, or null when it asks none. */
 internal fun attributionOf(text: String): String? = when (val read = manifestOf(text)) {
     is ManifestRead.Written -> read.attribution
-    is ManifestRead.World, is ManifestRead.Refused -> error("No manifest of a rules or adventure plugin: $text")
+    is ManifestRead.Refused -> error("No manifest of a rules or adventure plugin: $text")
 }
+
+/** The licence the manifest written as [text] names, or null when it names none. */
+internal fun licenceOf(text: String): String? = when (val read = manifestOf(text)) {
+    is ManifestRead.Written -> read.licence
+    is ManifestRead.Refused -> error("Refused: ${read.flaws.map { it.message }}")
+}
+
+/** The manifest of an adventure, tale, as an author writes one, naming no licence. */
+internal val TALE = tomeWith("kind", "kind: adventure").replace("id: tome", "id: tale")
 
 /** The precedence of the manifest written as [text], each plugin by id as written, or null when it sets none. */
 internal fun precedenceOf(text: String): List<String>? = when (val read = manifestOf(text)) {
     is ManifestRead.Written -> read.precedence?.map { it.value }
-    is ManifestRead.World, is ManifestRead.Refused -> error("No manifest of a rules or adventure plugin: $text")
+    is ManifestRead.Refused -> error("No manifest of a rules or adventure plugin: $text")
 }

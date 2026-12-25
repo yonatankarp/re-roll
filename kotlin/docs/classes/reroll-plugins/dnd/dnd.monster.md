@@ -6,6 +6,12 @@ The classes of `com.yonatankarp.reroll.dnd.monster`, in `reroll-plugins/dnd`. Ge
 
 ```mermaid
 classDiagram
+    class `Challenge` {
+        <<value>>
+        +BELOW_ONE: List#lt;Double#gt;$
+        +HIGHEST: Int$
+        +rating: Double
+    }
     class `Monster` {
         value Id(id: ContentId)
         +action(place: Int) Monster.Action?
@@ -13,19 +19,31 @@ classDiagram
         +actionsAt(current: Int) List#lt;KnownAction#gt;
         +advantageDamage: DiceExpression?
         +bonusTactics: Set#lt;Tactic#gt;
+        +breathesWater: Boolean
+        +challenge: Challenge?
         +creatureType: CreatureType?
         +damageResponse: DamageResponse
+        +holdBreath: Int?
         +immuneTo(condition: Condition) Boolean
         +immuneToExhaustion: Boolean
         +initiative: Int
+        +leavingOut(places: Set#lt;Int#gt;) Monster
+        +legendary: Monster.Legendary?
+        +legendaryResistance: Monster.LegendaryResistance?
         +lightSensitivity: LightSensitivity?
+        +magicResistance: Boolean
         +rampage: Rampage?
+        +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
+        +saveAction(place: Int) Monster.SaveAction?
+        +saveActions: Map#lt;Int, Monster.SaveAction#gt;
         +saveModifier(ability: Ability) Int
         +senses() Senses
         +size: Size?
         +speed: Int
         +speeds: Map#lt;Monster.Movement, Int#gt;
         +stats() Stats
+        +usesAt(place: Int) Monster.Action.Uses?
+        +waterSusceptible: Boolean
     }
     class `Monster.Action` {
         +attack: Attack
@@ -42,6 +60,7 @@ classDiagram
         <<data>>
         +escape: Dc
         +largest: Size?
+        +whileHeld: Set#lt;Condition#gt;
     }
     class `Monster.Action.Uses` {
         <<sealed interface>>
@@ -59,6 +78,28 @@ classDiagram
         +most: Int
         +pool: Pool
     }
+    class `Monster.Legendary` {
+        +attacks: List#lt;Pair#lt;Int, Monster.Legendary.Option.Attack#gt;#gt;
+        +options: List#lt;Monster.Legendary.Option#gt;
+        +uses: Int
+    }
+    class `Monster.Legendary.Option` {
+        <<sealed interface>>
+    }
+    class `Monster.Legendary.Option.Attack` {
+        <<data>>
+        +makes: Int
+        +moves: Boolean
+        +name: String
+        +oncePerRound: Boolean
+    }
+    class `Monster.Legendary.Option.Told` {
+        <<data object>>
+    }
+    class `Monster.LegendaryResistance` {
+        <<data>>
+        +perDay: Int
+    }
     class `Monster.Movement` {
         <<enum>>
         Fly
@@ -69,6 +110,19 @@ classDiagram
     class `Monster.Printed` {
         <<sealed interface>>
         +name: String
+    }
+    class `Monster.Save` {
+        +ability: Ability
+        +damage: List#lt;Damage#gt;
+        +dc: Dc
+        +halved: Boolean
+    }
+    class `Monster.SaveAction` {
+        +feet: Int
+        +name: String
+        +save: Monster.Save
+        +spell: Boolean
+        +uses: Monster.Action.Uses?
     }
     class `Monster.Told` {
         +attackWithTheAction: Boolean
@@ -81,13 +135,25 @@ classDiagram
     }
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.PerDay`
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.Recharge`
+    `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Attack`
+    `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Told`
     `Monster.Printed` <|.. `Monster.Action`
+    `Monster.Printed` <|.. `Monster.SaveAction`
     `Monster.Printed` <|.. `Monster.Told`
     `Monster.Action` *-- `Monster.Action.Grapple` : grapple
     `Monster.Action` *-- `Monster.Action.Uses` : uses
+    `Monster.Legendary` *-- `Monster.Legendary.Option.Attack` : attacks
+    `Monster.Legendary` *-- `Monster.Legendary.Option` : options
+    `Monster.SaveAction` --> `Monster.Action.Uses` : uses
+    `Monster.SaveAction` --> `Monster.Save` : save
+    `Monster` *-- `Monster.Action.Uses.Recharge` : recharges
     `Monster` *-- `Monster.Action` : actions
+    `Monster` *-- `Monster.LegendaryResistance` : legendaryResistance
+    `Monster` *-- `Monster.Legendary` : legendary
     `Monster` *-- `Monster.Movement` : speeds
     `Monster` *-- `Monster.Printed` : printed
+    `Monster` *-- `Monster.SaveAction` : saveActions
+    `Monster` --> `Challenge` : challenge
     `Monster` --> `Rampage` : rampage
     `Rampage` --> `Monster.Action.Uses.PerDay` : uses
 ```

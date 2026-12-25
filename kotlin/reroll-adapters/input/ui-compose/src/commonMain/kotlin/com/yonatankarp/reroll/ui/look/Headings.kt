@@ -24,11 +24,11 @@ fun Heading(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
 }
 
-/** A group's head, in small capitals, over a hairline. */
+/** A group's head, a label over a hairline. */
 @Composable
 fun Subheading(text: String, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() }) {
-        Text(text, Modifier.padding(bottom = Sizes.near / 2), style = MaterialTheme.typography.titleSmall, color = Palette.label)
+        Text(text, Modifier.padding(bottom = Sizes.near / 2), style = MaterialTheme.typography.titleSmall)
         HorizontalDivider(thickness = Sizes.line, color = Palette.edge)
     }
 }

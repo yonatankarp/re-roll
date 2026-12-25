@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -21,13 +22,30 @@ class FightPlan(arrivals: List<Arrival>, breaks: Map<ActorId, Breaks>, endings: 
     }
 
     /**
-     * The monster [actor], of the stat block [monster], arriving on [at] as [round], 2 or later, begins; with no square
-     * where the map had no room left for it as the fight began.
+     * The monster [actor], of the stat block [monster], arriving on [at] when it [arrives]; with no square where the map
+     * had no room left for it as the fight began. One arriving at an Initiative count comes in ahead of the first of
+     * those that rolled below the count ([behind]) to take a turn in its round, or last in its round when none does.
      */
-    data class Arrival(val round: Int, val actor: ActorId, val monster: Monster.Id, val at: Square?) {
+    class Arrival(val arrives: Arrives, val actor: ActorId, val monster: Monster.Id, val at: Square?, behind: Set<ActorId> = emptySet()) {
+        val behind: Set<ActorId> = behind.toSet()
+
         init {
-            require(round >= 2) { "A monster arrives in round 2 or later, not $round" }
+            require(this.behind.isEmpty() || arrives is Arrives.Count) { "Only a monster arriving at a count comes in ahead of some" }
+            require(actor !in this.behind) { "A monster does not come in ahead of itself" }
         }
+
+        /** The same arrival with [one] and [other] trading places among those it comes in ahead of. */
+        internal fun swapped(one: ActorId, other: ActorId): Arrival {
+            if ((one in behind) == (other in behind)) return this
+            return Arrival(arrives, actor, monster, at, behind.map { if (it == one) other else if (it == other) one else it }.toSet())
+        }
+
+        override fun equals(other: Any?): Boolean = other is Arrival && other.arrives == arrives && other.actor == actor &&
+            other.monster == monster && other.at == at && other.behind == behind
+
+        override fun hashCode(): Int = listOf(arrives, actor, monster, at, behind).hashCode()
+
+        override fun toString(): String = "Arrival(arrives=$arrives, actor=$actor, monster=$monster, at=$at, behind=$behind)"
     }
 
     /** When a monster flees ([flees]) and when it surrenders ([surrenders]): one of them at least. */

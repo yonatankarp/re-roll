@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
@@ -18,7 +19,9 @@ import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.StartsChangingGear
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_ROLLS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_AFRAID_AT_CAMP
 import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_AT_CAMP
+import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_CASTING_AT_CAMP
 import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_IN_A_FIGHT
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TheGame
@@ -45,7 +48,7 @@ import kotlin.test.Test
  * The party's sheets and the journal's rolls as pictures, at a desktop's 1280 by 800 and a phone's 400 by 860, drawn
  * from what the old game showed in the goblin ambush: Corin Vale's sheet in the first fight; the party changing gear,
  * reached through the game's own routes with the hero's figures in the top bar, the shortbow's Stow offered and the
- * potion's Drink not, with its hint; Tobin's sheet at the goblins' camp; and the rolls from the start to the merchant.
+ * potion's Drink not, with its hint; Tobin's sheet at the goblins' camp; Corin's at the camp with a fear waiting for the next fight on him and Tobin; Corin's Mage Armor answering Cast between choices; and the rolls from the start to the merchant.
  * Each is compared with its committed picture when CI verifies.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -113,6 +116,34 @@ class SheetPicturesTest {
     }
 
     @Test
+    fun `casting between choices from a sheet on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { Box(Modifier.fillMaxSize().paper()) { aPlay(theParty(THE_PARTY_CASTING_AT_CAMP)) } }
+        val expected = "sheet-cast-desktop"
+
+        // When
+        onNodeWithText("Burning Hands", substring = true, useUnmergedTree = true).performScrollTo()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `casting between choices from a sheet on a phone`() = onAPhone {
+        // Given
+        setContent { Box(Modifier.fillMaxSize().paper()) { aPlay(theParty(THE_PARTY_CASTING_AT_CAMP), width = WidthClass.Phone) } }
+        val expected = "sheet-cast-phone"
+
+        // When
+        onNodeWithText("Burning Hands", substring = true, useUnmergedTree = true).performScrollTo()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
     fun `a friend's sheet at camp on a desktop`() = inADesktopWindow {
         // Given
         val expected = "sheet-camp-desktop"
@@ -132,6 +163,32 @@ class SheetPicturesTest {
 
         // When
         setContent { Box(Modifier.fillMaxSize().paper()) { aPlay(theParty(THE_PARTY_AT_CAMP, ActorId("companion-1")), width = WidthClass.Phone) } }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a fear waiting for the next fight on a desktop`() = inADesktopWindow {
+        // Given
+        val expected = "sheet-next-fight-desktop"
+
+        // When
+        setContent { Box(Modifier.fillMaxSize().paper()) { aPlay(theParty(THE_PARTY_AFRAID_AT_CAMP)) } }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a fear waiting for the next fight on a phone`() = onAPhone {
+        // Given
+        val expected = "sheet-next-fight-phone"
+
+        // When
+        setContent { Box(Modifier.fillMaxSize().paper()) { aPlay(theParty(THE_PARTY_AFRAID_AT_CAMP), width = WidthClass.Phone) } }
         val actual = window()
 
         // Then

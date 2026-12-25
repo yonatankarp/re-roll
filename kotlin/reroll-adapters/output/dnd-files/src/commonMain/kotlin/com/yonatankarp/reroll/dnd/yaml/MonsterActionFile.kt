@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -39,11 +40,13 @@ private const val LOWEST_RECHARGE = 2
  * otherwise told by its `shapes` and left out. One set off by damage (`trigger.afterDamage`) is read as a Rampage
  * ([RAMPAGE_ACTIVATION]) and keeps its place as an action left out of the attacks; one set off by a kill
  * (`trigger.afterKill`) is told by it and left out at its place, whatever else it writes. Any other action, and one with any other piece the rules do not play, is
- * left out, and each piece told. Its name, and the name of each shape it is printed for, may be anything but empty.
+ * left out, and each piece told. An action that forces a saving throw is read as [SAVE_ACTIVATION] says, its uses as an
+ * attack's; `spell: true` beside it says it casts a spell, and `spell` beside any other action is told and leaves it out. Its name, and the name of each shape it is printed for, may be anything but empty.
  */
 internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     val toldBefore = told
     val name = required("name", PRINTED_NAME)
+    val spell = optional("spell", Values.trueOrFalse)
     val recharge = optional("recharge", Values.whole(least = LOWEST_RECHARGE, most = Die.D6.sides))
     val perDay = optional("perDay", Values.whole(least = 1))
     val printedFor = optional("shapes", Values.list(PRINTED_NAME, atLeastOne = true))
@@ -62,19 +65,22 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
         val played = rampage?.takeIf { told == toldBefore }?.let { ReadRampage(Monster.Action.Uses.PerDay(it.pool, perDay ?: 1), it.makes) }
         return@map name?.let { PrintedRead(Monster.Told(it, attackWithTheAction = false), played) }
     }
-    val attack = required("activation", ATTACK_ACTIVATION)
-    val withTheAction = attacksWithTheAction(written("activation"))
-    val uses = when {
-        !spendsAUse(written("activation")) -> {
-            if (recharge != null) tellAt("recharge", "recharge")
-            if (perDay != null) tellAt("perDay", "perDay")
-            null
-        }
-        recharge != null && perDay != null -> tellAt("perDay", "perDay")
-        else -> attack?.pool?.let { pool ->
-            recharge?.let { Monster.Action.Uses.Recharge(pool, it) } ?: Monster.Action.Uses.PerDay(pool, perDay ?: 1)
+    if (resolvesBySave(written("activation"))) {
+        val save = required("activation", SAVE_ACTIVATION)
+        val uses = usesOf(save?.pool, recharge, perDay)
+        val plays = save?.takeIf { told == toldBefore }
+        return@map name?.let {
+            PrintedRead(
+                plays?.let { Monster.SaveAction(name, it.feet, it.save, uses, spell = spell == true) } ?: Monster.Told(name, attackWithTheAction = false),
+                rampage = null,
+                unmarked = plays != null && spell == null,
+            )
         }
     }
+    if (spell != null) tellAt("spell", "spell")
+    val attack = required("activation", ATTACK_ACTIVATION)
+    val withTheAction = attacksWithTheAction(written("activation"))
+    val uses = usesOf(attack?.pool, recharge, perDay)
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
     name?.let {
         PrintedRead(
@@ -84,8 +90,24 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     }
 }
 
-/** A printed action as read: what it plays as at its place, and the [rampage] it is where it is one that plays. */
-internal class PrintedRead(val printed: Monster.Printed, val rampage: ReadRampage?)
+// How often an action that spends a use of [pool] can be used: on its [recharge] number, or else [perDay] times (once where
+// it prints neither); null for one that spends no use, with a `recharge` or `perDay` written beside it told, as is a
+// `perDay` beside a `recharge`.
+private fun Keys.usesOf(pool: Pool?, recharge: Int?, perDay: Int?): Monster.Action.Uses? = when {
+    !spendsAUse(written("activation")) -> {
+        if (recharge != null) tellAt("recharge", "recharge")
+        if (perDay != null) tellAt("perDay", "perDay")
+        null
+    }
+    recharge != null && perDay != null -> tellAt("perDay", "perDay")
+    else -> pool?.let { recharge?.let { least -> Monster.Action.Uses.Recharge(it, least) } ?: Monster.Action.Uses.PerDay(it, perDay ?: 1) }
+}
+
+/**
+ * A printed action as read: what it plays as at its place, the [rampage] it is where it is one that plays, and whether
+ * it is a save action that plays with no `spell` key written ([unmarked]), which may yet be a spell it casts.
+ */
+internal class PrintedRead(val printed: Monster.Printed, val rampage: ReadRampage?, val unmarked: Boolean = false)
 
 // An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, the
 // damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, whether
@@ -130,7 +152,8 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
     // A cost of parts each read, other than the action alone, is told as a whole; a part told already says enough.
     if (cost != null && action == null && cost.size == partsOf(written("cost"))) tellAt("cost", "cost")
     val feet = when (reach) {
-        is Feature.Activation.Reach.Foe -> reach.feet
+        // A stat block's attack doesn't check sight, so one only at a creature its user sees is told.
+        is Feature.Activation.Reach.Foe -> if (reach.seen) tellAt("targeting.seen", "seen") else reach.feet
         null -> null
         Feature.Activation.Reach.Itself, is Feature.Activation.Reach.Ally, is Feature.Activation.Reach.BloodiedAllies ->
             tellAt("targeting", "targeting")
@@ -181,7 +204,8 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
     mapOf(
         "attack" to {
             val roll = required("attack", ATTACK_ROLL)
-            val damage = required("damage", Values.list(PICKED_DEALT, atLeastOne = true))
+            // An attack deals damage, or leaves effects on a hit in its place: with neither it is refused.
+            val damage = required("damage", Values.list(PICKED_DEALT, atLeastOne = leaves(written("onHit")).isEmpty()))
             // An Oathbow's sworn enemy also puts Disadvantage on the bearer's other attacks, so it is never left off.
             notPlayed("sworn")
             val plays = roll != null && damage != null && allPlayed
@@ -191,11 +215,12 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
                 damage?.let { printed -> printed.whileNotBloodied(more) ?: tellAt("altDamage.damage", "altDamage") }
             }
             val onHit = leaves(written("onHit"))
-            // A hit that only stabilizes, or only grapples at the escape DC written beside it, plays whole; one with any
-            // other effect is a rider, told, beside it.
+            // A hit that only stabilizes, or only grapples at the escape DC written beside it, with the conditions that
+            // last while it holds, plays whole; one with any other effect is a rider, told, beside it.
             val grapple = when {
                 onHit.all(::stabilizes) -> null.also { optional("onHit", Values.list(STABILIZE)) }
-                onHit.singleOrNull()?.let(::grapplesAlone) == true -> optional("onHit", Values.list(GRAPPLED))?.singleOrNull()
+                grapplesHolding(onHit, damaging = leaves(written("damage")).isNotEmpty()) ->
+                    optional("onHit", Values.list(HELD))?.let(::grappleOf)
                 else -> null.also { notPlayed("onHit") }
             }
             notPlayed(*RIDERS)
@@ -211,7 +236,10 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
             listOf("onFail", "onSuccess").forEach {
                 softening(leaves(natural20Save?.get(it)), "natural20.onHitSave.$it", stabilizing = false)
             }
-            if (plays) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes), roll.canCrit, grapple, roll.spell) else null
+            // A hit written with no damage plays only for the grapple it leaves; with none that plays, the hit is told.
+            val idle = leaves(written("damage")).isEmpty() && grapple == null
+            if (idle && onHit.all(::stabilizes)) tellAt("onHit", "onHit")
+            if (plays && !idle) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes), roll.canCrit, grapple, roll.spell) else null
         },
     ),
     KnownKinds.resolutions,
@@ -220,16 +248,53 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
 // A hit's effect that leaves a creature it drops to 0 Hit Points Stable, written as its kind alone.
 private val STABILIZE: Reads<Unit> = Keys.map { required("kind", Values.oneOf(mapOf("stabilize" to Unit))) }
 
-// A hit's effect that grapples its target, written as [grapplesAlone] says, each other piece checked there: its escape DC
-// and the largest size it holds, if written.
-private val GRAPPLED: Reads<Monster.Action.Grapple> = Keys.map {
+// A hit's effect that grapples its target, or that gives a condition lasting while that grapple holds, written as
+// [grapplesHolding] says, each other piece checked there: its condition, and for the grapple its escape DC and the
+// largest size it holds, if written.
+private val HELD: Reads<Pair<Condition, Monster.Action.Grapple?>> = Keys.map {
     required("kind", Values.oneOf(mapOf("applyCondition" to Unit)))
-    required("condition", Values.oneOf(mapOf("grappled" to Unit)))
-    val escape = required("escapeDc", Values.whole(least = 1))
+    val condition = required("condition", Values.oneOf(Words.conditions))
+    val escape = optional("escapeDc", Values.whole(least = 1))
     val largest = optional("maxSize", Values.oneOf(Words.sizeOf))
     leaveTheRest()
-    escape?.let { Monster.Action.Grapple(Dc.of(it), largest) }
+    condition?.let { it to escape?.let { dc -> Monster.Action.Grapple(Dc.of(dc), largest) } }
 }
+
+// The one grapple among a hit's effects, holding the other conditions while it holds.
+private fun grappleOf(pieces: List<Pair<Condition, Monster.Action.Grapple?>>): Monster.Action.Grapple? =
+    pieces.firstNotNullOfOrNull { it.second }?.copy(whileHeld = pieces.filter { it.second == null }.map { it.first }.toSet())
+
+// Whether a hit's effects only grapple its target, as [grapplesAlone] says of the one grapple among them, and give
+// conditions that last only while that grapple holds, each as [heldWith] says.
+private fun grapplesHolding(effects: List<Yaml>, damaging: Boolean): Boolean {
+    val grapple = effects.singleOrNull(::grapplesAlone) as? Yaml.Mapping ?: return false
+    return effects.filter { it !== grapple }.all { heldWith(grapple, it, damaging) }
+}
+
+// Whether [effect] gives a condition other than Grappled that lasts only while [grapple] holds: written `endsWith:
+// grappled` (it lasts only while the target has that condition from the same hit; `immuneWith`, which only keeps it off
+// a creature immune to that one, is not a tie and is told), at the grapple's size limit or none where it has none, its time or
+// none, no repeated save, not ended by damage, and no other piece. One tied to another condition stays told, as a hit
+// that only grapples gives no other condition to tie it to.
+// shortcut: a tied Blinded on a hit that deals damage stays told, as the one printed (a Smother) grapples in place of
+// its damage; upgrade when the data writes that hit without damage.
+private fun heldWith(grapple: Yaml.Mapping, effect: Yaml, damaging: Boolean): Boolean {
+    if (effect !is Yaml.Mapping || kindOf(effect) != "applyCondition" || effect["condition"].says("grappled")) return false
+    val duration = effect["duration"]
+    return effect["endsWith"].says("grappled") && effect.entries.all { (key, _) -> key in HELD_PIECES } &&
+        Words.conditions.keys.any { effect["condition"].says(it) } &&
+        !(damaging && effect["condition"].says("blinded")) &&
+        effect["maxSize"] == grapple["maxSize"] &&
+        (duration == null || minutesOf(duration) != null && minutesOf(duration) == minutesOf(grapple["duration"])) &&
+        effect["repeatSave"].let { it == null || it == Yaml.TrueOrFalse(false) } &&
+        effect["endsOnDamage"].let { it == null || it == Yaml.TrueOrFalse(false) }
+}
+
+private val HELD_PIECES = setOf("kind", "condition", "endsWith", "maxSize", "duration", "repeatSave", "endsOnDamage")
+
+// The minutes a time written as minutes alone holds, or null.
+private fun minutesOf(duration: Yaml?): Yaml? =
+    (duration as? Yaml.Mapping)?.takeIf { it.entries.map { entry -> entry.first } == listOf("minutes") }?.get("minutes")
 
 // Whether a hit's effect only grapples its target, until it escapes or the grapple ends: the Grappled condition with
 // its escape DC (`escapeDc`, a number; without it the grapple is a rider, told) and no other piece but a size limit, a
@@ -287,7 +352,7 @@ private fun leaves(written: Yaml?): List<Yaml> = when (written) {
 // A stat block attack's damage: as [DEALT] reads it, or of whichever of `types` its creature picks on each use, each
 // written once, its `type` among them. A `types` empty, of a type the rules do not know, written twice or leaving out
 // the `type` beside it is refused.
-private val PICKED_DEALT: Reads<Damage> = Keys.map {
+internal val PICKED_DEALT: Reads<Damage> = Keys.map {
     val amount = required("amount", AMOUNT)
     val type = optional("type", Values.oneOf(Words.damageTypes))
     val types = optional("types", Values.list(Values.oneOf(Words.damageTypes), atLeastOne = true)).orEmpty()

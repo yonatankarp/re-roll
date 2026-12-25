@@ -12,17 +12,24 @@ import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
+import com.yonatankarp.reroll.dnd.spellcasting.BANE
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndEvent.RollReported.Against.Check.Made as CheckMade
+import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.state.PendingCondition
+import com.yonatankarp.reroll.dnd.state.Retreat
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -38,6 +45,20 @@ private val PLAYER = ActorId.PLAYER
 private val HOLD_PERSON = EVERY_EFFECT.first()
 
 private val RAGING = EVERY_EFFECT_ADDED_SINCE.first { it.lasts == ActiveEffect.Lasts.UntilCastersNextTurnEnds }
+
+/**
+ * The rearguard as the party ran from it: the goblin standing hurt, with Temporary Hit Points, a use spent, a Blinded
+ * lingering three hours and a level of Exhaustion, and the chief still to arrive.
+ */
+private val THE_RETREAT = Retreat(
+    mapOf(
+        THE_GOBLIN to Retreat.Foe(
+            3, 2, Actor.Spent(mapOf(Actor.Resource.of("monster:srd52:monster/goblin-warrior:1") to 1)),
+            EVERY_EFFECT_ADDED_SINCE.filter { it.lingers is ActiveEffect.Lingers.Hours }, Actor.Exhaustion.of(1),
+        ),
+    ),
+    setOf(ActorId("rearguard:chief-1")),
+)
 
 /** Every D&D event, in the order they are declared, as the first golden save held them. */
 val EVERY_EVENT_AS_FIRST_SAVED: List<DndEvent> = listOf(
@@ -139,8 +160,10 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
  * The events added since the first golden save: two creatures trading places in the Initiative order, a Rage
  * extended, a command's halt ended, Hit Points lowered to a maximum that fell, damage with the Death Saving Throws
  * it left, a hold that ran out, a Rage narrowed to the turn it started, the party put in two environmental effects,
- * a supernatural gift granted, a tool missing, three hours passing, a disease caught, fought and cured, and a Long
- * Rest a disease hampered.
+ * a supernatural gift granted, a tool missing, three hours passing, a disease caught, fought and cured, a Long
+ * Rest a disease hampered, the thief's ordeal eased to 3 and the thief revived with 2 Hit Points, a fight begun under
+ * a plan keeping monsters out, a fight begun among objects, attacks on them, one damaged and destroyed, a fear left for the
+ * next fight, the party running from the rearguard, two spells prepared, and a blind Search.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
@@ -158,6 +181,11 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.DiseaseChanged(THE_ROGUE, Actor.Infection(A_DISEASE.id, onset = 0, saved = 2, failed = 1, streak = 1)),
     DndEvent.DiseaseCured(PLAYER, A_DISEASE.id),
     DndEvent.Rested(PLAYER, Rest.Long, 10, Actor.Spent.Nothing, 0, 0, keepHp = true, keepExhaustion = true),
+    DndEvent.ConditionPending(
+        PendingCondition(THE_ROGUE, Condition.Frightened, GOBLIN_WARRIORS, rounds = 10, repeats = ActiveEffect.RepeatedSave(Ability.Wisdom, Dc.of(13))),
+    ),
+    DndEvent.OrdealChanged(THE_ROGUE, 3),
+    DndEvent.Revived(THE_ROGUE, 2),
     DndEvent.RollReported(
         PLAYER, D20Face.of(11), 15,
         DndEvent.RollReported.Against.Check(Dc.of(15), CheckMade.WithTool(srdItem("thieves-tools"), Skill.SleightOfHand)),
@@ -165,12 +193,46 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.RollReported(
         PLAYER, D20Face.of(6), 8, DndEvent.RollReported.Against.Check(Dc.of(10), CheckMade.WithTool(srdItem("gaming-set"), null)),
     ),
-)
+    DndEvent.CombatStarted(
+        THE_REARGUARD, listOf(THE_GOBLIN_WARRIOR), listOf(THE_GOBLIN, PLAYER, THE_ROGUE), THE_PLACEMENT, THE_GROUND,
+        SOMEWHERE_TO_FLEE, THE_LOOT, PartyShare.of(1.5), THE_PICTURE, THE_PLAN,
+    ),
+    DndEvent.CombatStarted(
+        THE_REARGUARD, emptyList(), listOf(PLAYER), THE_PLACEMENT, THE_GROUND, SOMEWHERE_TO_FLEE, null, null, null,
+        objects = listOf(A_BARRICADE, A_CRATE),
+    ),
+    DndEvent.RollReported(
+        PLAYER, D20Face.of(20), 25,
+        DndEvent.RollReported.Against.Object(A_CRATE.id, 13, AttackOutcome.Hit(critical = true), KnownAction.Id.UnarmedStrike),
+    ),
+    DndEvent.RollReported(
+        PLAYER, D20Face.of(4), 9,
+        DndEvent.RollReported.Against.Object(A_BARRICADE.id, 15, AttackOutcome.Miss, KnownAction.Id.Wielded(srdItem("longsword"))),
+    ),
+    DndEvent.ObjectDamaged(A_BARRICADE.id, PLAYER, 14),
+    DndEvent.ObjectDestroyed(A_BARRICADE.id, setOf(Square(6, 4), Square(6, 5))),
+    DndEvent.MonstersArrived(listOf(THE_GOBLIN_WARRIOR), mapOf(THE_GOBLIN to Square(4, 1)), THE_ROGUE),
+    DndEvent.SpellsPrepared(PLAYER, listOf(GUIDING_BOLT.id, MAGIC_MISSILE.id)),
+) + DndEvent.AttackLost.Why.entries.map { why -> DndEvent.AttackLost(PLAYER, KnownAction.Id.Thrown(srdItem("dagger")), THE_GOBLIN, why) } +
+    DndEvent.Retreated(THE_REARGUARD, THE_RETREAT) +
+    DndEvent.SearchedBlind(PLAYER)
 
+/** Bane's d4 taken off a goblin's attack rolls, the dice of a bonus that subtracts. */
+val EVERY_EVENT_SUBTRACTING: List<DndEvent> = listOf(
+    DndEvent.EffectAdded(
+        THE_GOBLIN,
+        ActiveEffect(
+            ActiveEffect.Source.ofSpell(BANE.id), THE_ROGUE,
+            ActiveEffect.What.Changes(Modifier.Adds(RollBonus(RollBonus.Roll.AttackRolls, DiceExpression.of("1d4"), subtracts = true))),
+            ActiveEffect.Lasts.WhileConcentrating, ActiveEffect.RunsOut(THE_ROGUE, 11),
+        ),
+    ),
+)
 
 /**
  * Every D&D event, in the order they are declared, then each with what it has kept since the first golden save, then
- * those added since, then those naming every value of the closed sets they hold.
+ * those added since, then those naming every value of the closed sets they hold, then a bonus's dice that subtract.
  */
-val EVERY_EVENT: List<DndEvent> = EVERY_EVENT_AS_FIRST_SAVED + EVERY_EVENT_TOLD_SINCE + EVERY_EVENT_ADDED_SINCE + EVERY_EVENT_OF_EVERY_NAME
+val EVERY_EVENT: List<DndEvent> =
+    EVERY_EVENT_AS_FIRST_SAVED + EVERY_EVENT_TOLD_SINCE + EVERY_EVENT_ADDED_SINCE + EVERY_EVENT_OF_EVERY_NAME + EVERY_EVENT_SUBTRACTING
 

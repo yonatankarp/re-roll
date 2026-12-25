@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
@@ -66,9 +67,11 @@ sealed interface DndEvent : SystemEvent {
 
     /**
      * The [actor] rolled a Death Saving Throw: [counts] is the roll the d20 counts as (the natural roll, or what a
-     * feature turns it into), and [total] that with what is added.
+     * feature turns it into), [total] that with what is added, and [setAside] the other d20 of a save with Advantage,
+     * null for one die.
      */
-    data class DeathSaveRolled(override val actor: ActorId, val counts: D20Face, val total: Int) : ToActor
+    data class DeathSaveRolled(override val actor: ActorId, val counts: D20Face, val total: Int, val setAside: D20Face? = null) :
+        ToActor
 
     /** Someone made the dying [actor] Stable. */
     data class Stabilized(override val actor: ActorId) : ToActor
@@ -129,6 +132,23 @@ sealed interface DndEvent : SystemEvent {
     data class HitPointsLowered(override val actor: ActorId, val hp: Int) : ToActor {
         init {
             require(hp >= 0) { "Hit Points can't be $hp" }
+        }
+    }
+
+    /** The [actor]'s ordeal of coming back from the dead now takes [penalty] off its D20 Tests: 0 when it is over. */
+    data class OrdealChanged(override val actor: ActorId, val penalty: Int) : ToActor {
+        init {
+            require(penalty >= 0) { "An ordeal's penalty can't be $penalty" }
+        }
+    }
+
+    /**
+     * The dead [actor] returned to life with [hp] Hit Points, its Death Saving Throws reset and attuned to no magic item
+     * any more, as the dead come back.
+     */
+    data class Revived(override val actor: ActorId, val hp: Int) : ToActor {
+        init {
+            require(hp >= 1) { "A creature revives with 1 or more Hit Points, not $hp" }
         }
     }
 
@@ -268,6 +288,11 @@ sealed interface DndEvent : SystemEvent {
     /** The story caught the [caught] side unaware in the party's next fight, as after a Stealth check. */
     data class SurpriseSet(val caught: Actor.Side) : DndEvent
 
+    /** The story left the [pending] condition on its bearer for the party's next fight. */
+    data class ConditionPending(val pending: PendingCondition) : ToActor {
+        override val actor: ActorId get() = pending.actor
+    }
+
     /** The party paid [gold], or all it had when that was less. */
     data class GoldSpent(val gold: Coins) : DndEvent
 
@@ -334,6 +359,17 @@ sealed interface DndEvent : SystemEvent {
         }
     }
 
+    /** The [actor] now has [spells] of its spellbook prepared, in the order it prepared them: all it has prepared. */
+    class SpellsPrepared(override val actor: ActorId, spells: List<Spell.Id>) : ToActor {
+        val spells: List<Spell.Id> = spells.toList()
+
+        override fun equals(other: Any?): Boolean = other is SpellsPrepared && other.actor == actor && other.spells == spells
+
+        override fun hashCode(): Int = listOf(actor, spells).hashCode()
+
+        override fun toString(): String = "SpellsPrepared(actor=$actor, spells=$spells)"
+    }
+
     /** The [actor] has Heroic Inspiration, whether or not it had it already. */
     data class InspirationGranted(override val actor: ActorId) : ToActor
 
@@ -359,8 +395,8 @@ sealed interface DndEvent : SystemEvent {
      * A fight began: the [monsters] it fields joined the run, the [order] is everyone's Initiative, highest first,
      * [placement] is where each stood, [terrain] the ground it is fought on, [options] what the adventure planned for
      * how it may end, [loot] what the party finds if it wins, and [picture] the picture its map is cropped from, which
-     * hides from the party what it has not seen (null: nothing is hidden), and [plan] what the encounter said of how
-     * it goes on.
+     * hides from the party what it has not seen (null: nothing is hidden), [plan] what the encounter said of how
+     * it goes on, and [objects] what stands on its map that can be broken, each whole.
      */
     class CombatStarted(
         val encounter: Encounter.Id,
@@ -374,9 +410,13 @@ sealed interface DndEvent : SystemEvent {
         val partyShare: PartyShare?,
         val picture: Picture? = null,
         val plan: FightPlan = FightPlan.NONE,
+        objects: List<MapObject> = emptyList(),
+        /** Whether the fight is fought wholly underwater. */
+        val underwater: Boolean = false,
     ) : DndEvent {
         val monsters: List<Actor> = monsters.toList()
         val order: List<ActorId> = order.toList()
+        val objects: List<MapObject> = objects.toList()
 
         init {
             require(this.order.isNotEmpty()) { "A fight has someone in it" }
@@ -386,16 +426,34 @@ sealed interface DndEvent : SystemEvent {
             other.monsters == monsters && other.order == order && other.placement.grid == placement.grid &&
             other.placement.positions == placement.positions && other.terrain == terrain &&
             other.options == options && other.loot == loot && other.partyShare == partyShare &&
-            other.picture == picture && other.plan == plan
+            other.picture == picture && other.plan == plan && other.objects == objects && other.underwater == underwater
 
         override fun hashCode(): Int = listOf(
             encounter, monsters, order, placement.grid, placement.positions, terrain, options, loot, partyShare, picture,
-            plan,
+            plan, objects, underwater,
         ).hashCode()
 
         override fun toString(): String = "CombatStarted(encounter=$encounter, monsters=$monsters, order=$order, " +
             "grid=${placement.grid}, positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
-            "partyShare=$partyShare, picture=$picture, plan=$plan)"
+            "partyShare=$partyShare, picture=$picture, plan=$plan, objects=$objects, underwater=$underwater)"
+    }
+
+    /** The object [thing] on the fight's map took [amount] damage from [by], 0 or more, its defences and threshold had. */
+    data class ObjectDamaged(val thing: MapObject.Id, val by: ActorId, val amount: Int) : DndEvent {
+        init {
+            require(amount >= 0) { "An object takes 0 damage or more, not $amount" }
+        }
+    }
+
+    /** The object [thing] on the fight's map is destroyed, and the squares it filled ([opened]) are open ground. */
+    class ObjectDestroyed(val thing: MapObject.Id, opened: Set<Square>) : DndEvent {
+        val opened: Set<Square> = opened.toSet()
+
+        override fun equals(other: Any?): Boolean = other is ObjectDestroyed && other.thing == thing && other.opened == opened
+
+        override fun hashCode(): Int = listOf(thing, opened).hashCode()
+
+        override fun toString(): String = "ObjectDestroyed(thing=$thing, opened=$opened)"
     }
 
     /** The party saw the [cells] of [picture]'s grid for the first time. */
@@ -416,11 +474,26 @@ sealed interface DndEvent : SystemEvent {
     /** The party's share of damage in this fight was weighed again, on more foes seen, and came to less: [share]. */
     data class DamageShareLowered(val share: PartyShare) : DndEvent
 
-    /** In a fight, the [actor] moved to [to], spending [feet] of its movement. */
-    data class Moved(val actor: ActorId, val to: Square, val feet: Int) : DndEvent {
+    /**
+     * In a fight, the [actor] moved to [to], spending [feet] of its movement, through the squares of [path] in order:
+     * from the one it stood on to [to], or none where they were not kept, as for a move in place or a creature dragged.
+     */
+    class Moved(val actor: ActorId, val to: Square, val feet: Int, path: List<Square> = emptyList()) : DndEvent {
+        val path: List<Square> = path.toList()
+
         init {
             require(feet >= 0) { "A move spends no feet or more, not $feet" }
+            require(this.path.isEmpty() || (this.path.size > 1 && this.path.last() == to)) {
+                "A move's path runs from where it stood to $to, not ${this.path}"
+            }
         }
+
+        override fun equals(other: Any?): Boolean =
+            other is Moved && other.actor == actor && other.to == to && other.feet == feet && other.path == path
+
+        override fun hashCode(): Int = listOf(actor, to, feet, path).hashCode()
+
+        override fun toString(): String = "Moved(actor=$actor, to=$to, feet=$feet, path=$path)"
     }
 
     /** In a fight, [by] threw [item], which left its hand and landed on [at]. */
@@ -444,15 +517,23 @@ sealed interface DndEvent : SystemEvent {
     /**
      * The fight ended: weapons lying where they landed go back to whoever threw them, the monsters leave, and the party
      * gets back its whole turn, up from 0 Hit Points at 1 unless dead, with no Death Saving Throws counted unless dead,
-     * and with no effect left on it.
+     * and with no effect left on it. What its encounter's monsters were kept as since the party last ran from it is
+     * gone with them.
      */
     data object CombatEnded : DndEvent
 
     /**
-     * The [monsters] the fight's encounter keeps for later came into it as a round began, each on its square of [at]
-     * (none where the map had no room), and last in the order.
+     * The party ran from the fight of [encounter], and its monsters stay as [retreat] says they were until a Long Rest,
+     * or until that fight ends another way.
      */
-    data class MonstersArrived(val monsters: List<Actor>, val at: Map<ActorId, Square>) : DndEvent
+    data class Retreated(val encounter: Encounter.Id, val retreat: Retreat) : DndEvent
+
+    /**
+     * The [monsters] the fight's encounter keeps for later came into it, each on its square of [at] (none where the map
+     * had no room): as a round began, or as their Initiative count came up, last in the order or just ahead of
+     * [aheadOf].
+     */
+    data class MonstersArrived(val monsters: List<Actor>, val at: Map<ActorId, Square>, val aheadOf: ActorId? = null) : DndEvent
 
     /**
      * [actor], a monster, gave up the fight the [way] it did and is gone from it: out of the run, off the map and out of
@@ -473,18 +554,38 @@ sealed interface DndEvent : SystemEvent {
     data class InitiativeSwapped(val actor: ActorId, val ally: ActorId) : DndEvent
 
     /**
-     * The [actor] rolled a d20 for the log: [natural] is the die that counted, [total] that with its bonus, and
-     * [against] what it was rolled against. It changes nothing.
+     * [searcher] searched for the foes that hid but saw none of them, in the dark or behind Total Cover, so it found no
+     * one. It changes nothing.
      */
-    data class RollReported(val actor: ActorId, val natural: D20Face, val total: Int, val against: Against) : DndEvent {
+    data class SearchedBlind(val searcher: ActorId) : DndEvent
+
+    /**
+     * [attacker]'s attack with its [action] at [target] was lost, not made, for the reason [why]: nothing is rolled or spent
+     * for it. It changes nothing.
+     */
+    data class AttackLost(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId, val why: Why) : DndEvent {
+        /** Why an attack was lost: its target [Down], standing [OutOfReach] of it, or [Moved] off where it provoked it. */
+        enum class Why { Down, OutOfReach, Moved }
+    }
+
+    /**
+     * The [actor] rolled a d20 for the log: [natural] is the die that counted, [total] that with its bonus, [against]
+     * what it was rolled against, and [setAside] the other d20 of a roll with Advantage or Disadvantage, null for one die
+     * and in a save from before rolls kept it. It changes nothing.
+     */
+    data class RollReported(
+        val actor: ActorId,
+        val natural: D20Face,
+        val total: Int,
+        val against: Against,
+        val setAside: D20Face? = null,
+    ) : DndEvent {
         /** A check or a saving throw reaches its DC; an attack roll succeeds when it hits. */
         val success: Boolean get() = when (against) {
             is Against.Check -> total >= against.dc.value
             is Against.Save -> total >= against.dc.value
-            is Against.Attack -> when (against.outcome) {
-                AttackOutcome.Miss -> false
-                is AttackOutcome.Hit -> true
-            }
+            is Against.Attack -> against.outcome.hits
+            is Against.Object -> against.outcome.hits
         }
 
         /** What a d20 was rolled against. */
@@ -527,6 +628,24 @@ sealed interface DndEvent : SystemEvent {
                 val outcome: AttackOutcome,
                 val action: KnownAction.Id? = null,
             ) : Against
+
+            /**
+             * An attack roll with [action] at the object [thing] on the fight's map, whose Armor Class was [armorClass],
+             * and what came of it.
+             */
+            data class Object(
+                val thing: MapObject.Id,
+                val armorClass: Int,
+                val outcome: AttackOutcome,
+                val action: KnownAction.Id,
+            ) : Against
         }
     }
 }
+
+// Whether an attack roll with this outcome hits.
+private val AttackOutcome.hits: Boolean
+    get() = when (this) {
+        AttackOutcome.Miss -> false
+        is AttackOutcome.Hit -> true
+    }

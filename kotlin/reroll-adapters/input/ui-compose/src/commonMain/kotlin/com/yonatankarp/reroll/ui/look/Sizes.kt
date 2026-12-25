@@ -1,10 +1,9 @@
 package com.yonatankarp.reroll.ui.look
 
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
- * The book's sizes: the space between things, the widths of its columns and drawer, the heights of its cards and
+ * The book's sizes: the space between things, each a step of the rhythm 8, 16, 24 and 40 ([rhythm]), the widths of its columns and drawer, the heights of its cards and
  * paintings, the room a page keeps to be read in, the lines it draws and how far a sheet stands off the page.
  */
 object Sizes {
@@ -12,7 +11,7 @@ object Sizes {
     val near = 8.dp
 
     /** Between the parts of a drawer. */
-    val apart = 12.dp
+    val apart = 16.dp
 
     /** A page's margin, and the space between cards. */
     val margin = 16.dp
@@ -43,10 +42,10 @@ object Sizes {
 
 
     /** A desktop page's margin inside the book, and the most of a shelf's spacing. */
-    val pagePad = 48.dp
+    val pagePad = 40.dp
 
     /** A phone page's margin. */
-    val phoneMargin = 20.dp
+    val phoneMargin = 16.dp
 
     /** How tall the leather bar is on a desktop or a tablet. */
     val bar = 60.dp
@@ -86,10 +85,10 @@ object Sizes {
     /** A plate's gilt moulding around its painting. */
     val moulding = 9.dp
 
-    /** A wax seal beside a choice. */
+    /** A seal beside a choice. */
     val seal = 32.dp
 
-    /** A wax seal on a tile's corner, and how far it stands out past the corner. */
+    /** A seal on a tile's corner, and how far it stands out past the corner. */
     val tileSeal = 24.dp
     val sealOut = 8.dp
 
@@ -102,7 +101,7 @@ object Sizes {
 
     /** The widest a letter stands over the book, and its margin. */
     val letter = 520.dp
-    val letterPad = 32.dp
+    val letterPad = 24.dp
 
     /** A medallion in the party row under the plate, and in the bar beside the hero's figures. */
     val medallion = 40.dp
@@ -157,7 +156,7 @@ object Sizes {
     val leastBanner = 96.dp
 
     /** Between a scene's drop cap and the lines beside it. */
-    val capGap = 4.dp
+    val capGap = 8.dp
 
     /** The width of the number before a choice. */
     val number = 28.dp
@@ -182,9 +181,18 @@ object Sizes {
     /** A coin beside money: a treasure card's title, a shop's purse. */
     val coin = 24.dp
 
+    /** The rule along the top of a moment to celebrate, such as a level reached. */
+    val fanfareRule = 4.dp
+
     /** The widest a column of a book's table grows before its words wrap. */
     val tableColumn = 240.dp
 
     /** How far a moment drawn above the choices, such as treasure found, rises as it comes in. */
     val rise = 10.dp
+
+    /** Every space between things, each a step of the book's rhythm. */
+    internal val spaces = listOf(near, apart, margin, sheetFoot, wide, pagePad, phoneMargin, letterPad, capGap)
+
+    /** The book's rhythm: the only steps space between things is measured in. */
+    internal val rhythm = listOf(8.dp, 16.dp, 24.dp, 40.dp)
 }

@@ -11,14 +11,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // When the wizard casts Shield: an attack roll hitting it below its Armor Class and 5, no Critical Hit, while it has
-// its Reaction and a slot, and is neither down nor Incapacitated. It is cast unasked, the player's too. A goblin
-// warrior's scimitar (+4) at the wizard (Armor Class 12) on 5,9 from 5,8; what the attack roll alone gives.
+// its Reaction and a slot, and is neither down nor Incapacitated. The player is offered it and takes it here; a
+// companion casts it unasked. A goblin warrior's scimitar (+4) at the wizard (Armor Class 12) on 5,9 from 5,8; what the
+// attack roll alone gives, then the Reaction taken.
 
 private val PLAYER = ActorId.PLAYER
 
 private fun theGoblinBeside(wizard: Actor = aWizard(1)): DndState = anArena(wizard to Square(5, 9), aGoblin() to Square(5, 8))
 
-private fun DndState.scimitarRolling(vararg faces: Int) = attacked(this, GOBLIN, SCIMITAR, PLAYER, *faces).events
+private fun DndState.scimitarRolling(vararg faces: Int) = attackedTakingTheReaction(this, GOBLIN, SCIMITAR, PLAYER, *faces)
 
 class ShieldReactionTest {
     @Test
@@ -168,7 +169,7 @@ class ShieldReactionTest {
     fun `a hidden wizard casting it stays hidden`() {
         // Given
         val fight = theGoblinBeside(aWizard(1).copy(effects = hiding(PLAYER)))
-        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT, setAside = 10)) + shieldTaken()
 
         // When
         val actual = fight.scimitarRolling(10, 10)
@@ -200,7 +201,7 @@ class ShieldReactionTest {
         val expected = listOf(reported(GOBLIN, GOBLIN_SHORTBOW, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
 
         // When
-        val actual = attacked(fight, GOBLIN, GOBLIN_SHORTBOW, PLAYER, 10).events
+        val actual = attackedTakingTheReaction(fight, GOBLIN, GOBLIN_SHORTBOW, PLAYER, 10)
 
         // Then
         assertEquals(expected, actual)
@@ -214,7 +215,7 @@ class ShieldReactionTest {
         val expected = listOf(reported(GOBLIN, GOBLIN_SHORTBOW, 14, 18, PLAYER, 14, A_HIT)) + shieldTaken()
 
         // When
-        val actual = attacked(fight, GOBLIN, GOBLIN_SHORTBOW, PLAYER, 14).events
+        val actual = attackedTakingTheReaction(fight, GOBLIN, GOBLIN_SHORTBOW, PLAYER, 14)
 
         // Then
         assertEquals(expected, actual)
@@ -229,7 +230,7 @@ class ShieldReactionTest {
         val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
 
         // When
-        val actual = attacked(fight, GOBLIN, SCIMITAR, ALLY, 10).events
+        val actual = attackedTakingTheReaction(fight, GOBLIN, SCIMITAR, ALLY, 10)
 
         // Then
         assertEquals(expected, actual)

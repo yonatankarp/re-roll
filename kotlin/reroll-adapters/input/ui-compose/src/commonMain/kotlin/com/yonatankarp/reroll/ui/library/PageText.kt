@@ -25,7 +25,7 @@ internal fun PageText(page: List<PageBlock>, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Sizes.apart)) {
         page.forEach { block ->
             when (block) {
-                is PageBlock.Heading -> Text(block.text, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = Palette.label)
+                is PageBlock.Heading -> Text(block.text, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
                 is PageBlock.Paragraph -> Text(runsText(block.runs), style = MaterialTheme.typography.bodyLarge)
                 is PageBlock.Table -> PageTable(block)
                 is PageBlock.Item -> Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near)) {

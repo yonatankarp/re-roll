@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
@@ -12,12 +13,16 @@ import com.yonatankarp.reroll.yaml.system.Values
  * neither, and a use of a pool; `magic` for an action that is the Magic action), its label, whom it reaches and what it does; or, right after Initiative is rolled at
  * no cost, swapping Initiative with an ally, as Alert's. An activation with any piece the rules do not play is left out
  * whole, and each piece told; so is one whose effects make none of the uses the rules know: healing, healing shared
- * out, damage on a failed save, one more action, or Steady Aim's Advantage and standing still before moving. Any other
+ * out, damage on a failed save, one more action, or Steady Aim's Advantage and standing still before moving. An Unarmed
+ * Strike plays only with Martial Arts' gate written ([striking]). Any other
  * trigger is told. Changes that last some minutes of a fight, as Rage's, are played together when they last the same
  * minutes, with the end of the user's Concentration written after them; those that spend a rage are extended turn by
  * turn, as a Rage is, and they alone play ending early when the user is Incapacitated.
  */
 internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
+    if (written("trigger").isAFoesHit()) return@map rollingAgain()
+    written("trigger").ownRollsBefore()?.let { rolls -> return@map lucky(rolls) }
+    if (written("trigger").isAttacked() && written("cost").isOnePool()) return@map lucky(setOf(ATTACKED))
     val atInitiative = written("trigger").isAtInitiative()
     if (atInitiative) required("trigger", ANYTHING) else notPlayed("trigger")
     val cost = required("cost", Values.list(COST_PART))
@@ -25,8 +30,12 @@ internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     val label = optional("label", Values.words)
     val reaches = required("targeting", REACH)
     val resolved = required("resolution", RESOLUTION)
+    val unarmored = optional("armor", Values.oneOf(mapOf("none" to Unit))) != null
+    val monkWeapons = optional("wielding", Values.oneOf(mapOf("monkWeapon" to Unit))) != null
     notPlayed(*KnownKeys.activation.without("trigger", "unmoved", "label"))
     if (atInitiative) return@map swapping(cost, reaches, resolved)
+    if (resolved == Resolved.Strike) return@map striking(cost, reaches, unarmored && monkWeapons, unmoved, label)
+    if (has("armor") || has("wielding")) notPlayed("armor", "wielding")
     val turn = cost?.let(::turnCost)
     val pools = cost.orEmpty().mapNotNull { it.pool }
     if (cost != null && (turn == null || pools.size > 1)) notPlayed("cost")
@@ -45,11 +54,149 @@ internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     }
 }
 
-/** A way of using a feature the rules play: on a turn, or swapping Initiative right after it is rolled. */
+/**
+ * A way of using a feature the rules play: on a turn, swapping Initiative right after it is rolled, or making a foe
+ * whose attack roll hit roll again, spending a use of [RollsAgain.spends], only a foe seen where [RollsAgain.seen].
+ */
 internal sealed interface UsedFeature {
     class OnTurn(val activation: Feature.Activation) : UsedFeature
 
     data object SwapsInitiative : UsedFeature
+
+    data class RollsAgain(val spends: Pool, val seen: Boolean) : UsedFeature
+
+    /** The Unarmed Strike any creature makes with its action, as Martial Arts' first strike, which it improves. */
+    data object ActionStrike : UsedFeature
+
+    /**
+     * Spending a use of [spends] for Advantage before its user rolls one of [tests], or for Disadvantage on a foe's
+     * attack roll against it, as Lucky's Luck Points.
+     */
+    data class Lucky(val spends: Pool, val tests: Set<Passive.Lucky.Test>) : UsedFeature
+}
+
+// Before the one using it rolls one of the rolls the trigger names, at the cost of a use of one pool and nothing else,
+// on itself, with no effect written: Advantage on that roll, a save, a check or an attack roll. Before a creature's
+// attack roll against it (`attacked`), the same: Disadvantage on that roll. Any other cost, reach or effect is told.
+private fun Keys.lucky(rolls: Set<String>): UsedFeature? {
+    required("trigger", ANYTHING)
+    val cost = required("cost", Values.list(COST_PART))
+    val reaches = required("targeting", REACH)
+    val resolved = required("resolution", RESOLUTION)
+    notPlayed(*KnownKeys.activation.without("trigger"), "unmoved", "label")
+    val pool = cost?.singleOrNull()?.pool
+    if (cost != null && pool == null) notPlayed("cost")
+    if (reaches != null && reaches != Feature.Activation.Reach.Itself) notPlayed("targeting")
+    if (resolved != null && !(resolved is Resolved.Effects && resolved.leaves.isEmpty())) notPlayed("resolution")
+    val tests = rolls.mapNotNull(LUCKY_TESTS::get).toSet()
+    val lucky = pool?.let { UsedFeature.Lucky(it, tests) }?.takeIf { allPlayed && tests.isNotEmpty() }
+    return lucky
+}
+
+private const val ATTACKED = "attacked"
+
+private val LUCKY_TESTS = mapOf(
+    "save" to Passive.Lucky.Test.Save, "check" to Passive.Lucky.Test.Check, "attack" to Passive.Lucky.Test.Attack,
+    ATTACKED to Passive.Lucky.Test.Attacked,
+)
+
+// A trigger before a creature's attack roll against the one using it, and nothing else.
+private fun Yaml?.isAttacked(): Boolean {
+    val trigger = this as? Yaml.Mapping ?: return false
+    return trigger.entries.map { it.first } == listOf(ATTACKED) && trigger[ATTACKED] == Yaml.TrueOrFalse(true)
+}
+
+// A cost of one use of one pool and nothing else, as a Luck Point's; a Reaction's, as a Shadowy Dodge's, is not.
+private fun Yaml?.isOnePool(): Boolean {
+    val part = (this as? Yaml.Sequence)?.items?.singleOrNull() as? Yaml.Mapping ?: return false
+    return part.entries.map { it.first } == listOf("resource")
+}
+
+// The rolls a trigger names when it is the one using it about to roll them (`before`), and nothing else: attacks,
+// saves and checks. Null for any other trigger.
+private fun Yaml?.ownRollsBefore(): Set<String>? {
+    val trigger = this as? Yaml.Mapping ?: return null
+    if (trigger.entries.map { it.first }.toSet() != setOf("rolled", "before") || trigger["before"] != Yaml.TrueOrFalse(true)) return null
+    val rolled = trigger["rolled"] as? Yaml.Mapping ?: return null
+    if (rolled.entries.map { it.first }.toSet() != setOf("rolls", "by") || rolled["by"] != Yaml.Text("self")) return null
+    val rolls = (rolled["rolls"] as? Yaml.Sequence)?.items?.map { (it as? Yaml.Text)?.text } ?: return null
+    return rolls.filterNotNull().toSet().takeIf { it.isNotEmpty() && rolls.size == it.size && it.all { roll -> roll in OWN_ROLLS } }
+}
+
+private val OWN_ROLLS = setOf("attack", "save", "check")
+
+// When a foe's attack roll hits the one using it, a creature it sees where `seen` asks: with its Reaction and a use
+// of one pool, the foe rolls again, the new roll standing. Any other cost or effect then is told; whom it targets is
+// read and the foe that rolled is the one it works on.
+private fun Keys.rollingAgain(): UsedFeature? {
+    val seen = required("trigger", FOES_HIT)
+    val cost = required("cost", Values.list(REACTION_COST))
+    required("targeting", REACH)
+    val resolved = required("resolution", RESOLUTION)
+    notPlayed(*KnownKeys.activation.without("trigger"), "unmoved", "label")
+    val pool = cost?.mapNotNull { it.pool }?.singleOrNull()
+    if (cost != null && (cost.size != 2 || pool == null)) notPlayed("cost")
+    val rerolls = resolved is Resolved.Effects && resolved.leaves == listOf(Leaf.Reroll)
+    if (resolved != null && !rerolls) notPlayed("resolution")
+    return if (seen != null && pool != null && rerolls && allPlayed) UsedFeature.RollsAgain(pool, seen) else null
+}
+
+// Whether a trigger is a foe's attack roll hitting the one using it, and nothing else but whether it must be seen.
+private fun Yaml?.isAFoesHit(): Boolean {
+    val trigger = this as? Yaml.Mapping ?: return false
+    if (trigger.entries.any { (key, _) -> key != "rolled" && key != "seen" }) return false
+    val rolled = trigger["rolled"] as? Yaml.Mapping ?: return false
+    val rolls = (rolled["rolls"] as? Yaml.Sequence)?.items
+    return rolled.entries.map { it.first }.toSet() == setOf("rolls", "by", "when") && rolls == listOf(Yaml.Text("attack")) &&
+        rolled["by"] == Yaml.Text("foe") && rolled["when"] == Yaml.Text("hit")
+}
+
+// A foe's hit, and whether the one using it must see the foe.
+private val FOES_HIT: Reads<Boolean> = Keys.map {
+    required("rolled", ANYTHING)
+    optional("seen", Values.trueOrFalse) ?: true
+}
+
+// One part of what making a foe roll again costs: the Reaction, or a use of a pool.
+private class ReactionCost(val pool: Pool?)
+
+private val REACTION_COST: Reads<ReactionCost> = { value, at, found ->
+    when (value) {
+        is Yaml.Mapping -> Keys.map {
+            val pool = required("resource", POOL)
+            notPlayed("count")
+            pool?.let(::ReactionCost)?.takeIf { allPlayed }
+        }(value, at, found)
+        null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing ->
+            Values.oneOf(mapOf("reaction" to ReactionCost(null)), setOf("action", "bonusAction", "magic", "slot"))(value, at, found)
+    }
+}
+
+// An Unarmed Strike with Dexterity, played only with the gate Martial Arts prints, no armour or Shield and only Monk
+// weapons (`armor: none`, `wielding: monkWeapon`), so it never plays without it; told by its resolution otherwise. With
+// the Bonus Action alone it is Martial Arts' Bonus Unarmed Strike; with the action alone, the Unarmed Strike any
+// creature makes with it. Any other cost, a label or standing still is told.
+private fun Keys.striking(
+    cost: List<CostPart>?,
+    reaches: Feature.Activation.Reach?,
+    gated: Boolean,
+    unmoved: Boolean,
+    label: String?,
+): UsedFeature? {
+    if (!gated) return tellAt("resolution", "attack")
+    if (unmoved) tellAt("unmoved", "unmoved")
+    if (label != null) tellAt("label", "label")
+    if (reaches != null && reaches !is Feature.Activation.Reach.Foe) notPlayed("targeting")
+    val turn = cost?.singleOrNull()?.takeIf { it.pool == null && !it.magic }?.turn
+    if (cost != null && turn == null) notPlayed("cost")
+    val used = when (turn) {
+        Feature.Activation.Cost.BonusAction -> reaches?.let {
+            UsedFeature.OnTurn(Feature.Activation(turn, null, Feature.Activation.Effect.UnarmedStrike, null, it))
+        }
+        Feature.Activation.Cost.Action -> UsedFeature.ActionStrike
+        Feature.Activation.Cost.Free, null -> null
+    }
+    return used.takeIf { allPlayed }
 }
 
 // Right after Initiative is rolled, at no cost, on the one using it, nothing but swapping Initiative is played; any
@@ -67,7 +214,7 @@ private fun Yaml?.isAtInitiative(): Boolean = when (this) {
 }
 
 // Any value at all, read as written.
-private val ANYTHING: Reads<Unit> = { _, _, _ -> Unit }
+internal val ANYTHING: Reads<Unit> = { _, _, _ -> Unit }
 
 // One part of what an activation costs: a part of the turn, the Magic action among actions, or a use of a pool.
 internal class CostPart(val turn: Feature.Activation.Cost?, val pool: Pool?, val magic: Boolean = false)
@@ -108,6 +255,8 @@ private fun turnCost(parts: List<CostPart>): Feature.Activation.Cost? {
 // What the resolution's effects make together, if they make one the rules know; what spends a use of [pool].
 private fun effectOf(resolved: Resolved, unmoved: Boolean, pool: Pool?): Feature.Activation.Effect? = when (resolved) {
     is Resolved.Save -> resolved.effect.takeUnless { unmoved }
+    // An Unarmed Strike is read on its own ([striking]).
+    Resolved.Strike -> null
     is Resolved.Effects -> {
         val leaves = resolved.leaves
         val single = leaves.singleOrNull()
@@ -128,7 +277,7 @@ private fun lastingOf(leaves: List<Leaf>, extended: Boolean): Feature.Activation
         when (leaf) {
             is Leaf.Lasting -> leaf
             is Leaf.Heal, Leaf.ExtraAction, Leaf.NextAttackAdvantage, Leaf.NoMoving, Leaf.SwapInitiative,
-            Leaf.EndConcentration,
+            Leaf.EndConcentration, Leaf.Reroll,
             -> return null
         }
     }

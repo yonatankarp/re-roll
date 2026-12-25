@@ -24,15 +24,26 @@ classDiagram
         +ally: Color
         +area: Color
         +areaEdge: Color
+        +arrowHead: Color
+        +arrowLength: Dp
+        +arrowShaft: Color
+        +arrowShaftWidth: Dp
         +badge: Dp
         +badgeFill: Color
+        +bolt: Dp
+        +boltFade: Color
+        +boltGlow: Color
+        +boltGlowReach: Dp
+        +boltHeart: Color
+        +boltRim: Color
         +castGlow: Color
         +chosen: Color
         +chosenRing: Dp
-        +cover: Color
+        +coverEdge: Color
         +cueDie: Dp
         +dark: Color
         +dash: Dp
+        +deepWater: Color
         +difficult: Color
         +dim: Color
         +grid(onMap: Boolean) Color
@@ -79,18 +90,13 @@ classDiagram
     }
     class `ButtonLook` {
         <<enum>>
-        Filled
-        Plain
-        Leather
-        Destructive
-        Text
+        Primary
+        Quiet
         +border(scheme: Scheme) Color
         +border: Color
         +borderWidth: Dp
         +inset: Dp
         +least: Dp
-        +lit(scheme: Scheme) Color
-        +lit: Color
         +pressed(scheme: Scheme) Color
         +pressed: Color
         +rest(scheme: Scheme) Color
@@ -98,6 +104,7 @@ classDiagram
         +ring(scheme: Scheme) Color
         +ring: Color
         +text(scheme: Scheme) Color
+        +text(scheme: Scheme, destructive: Boolean) Color
         +text: Color
     }
     class `Dice` {
@@ -143,6 +150,10 @@ classDiagram
     class `Glyph` {
         <<enum>>
         Check
+        Lock
+        Info
+        Print
+        Document
         Trash
         Dying
         Back
@@ -234,11 +245,33 @@ classDiagram
         +command(letter: String) String?
         +spoken: Boolean
     }
+    class `Printed` {
+        +ABILITY_COLUMN: Dp$
+        +BOX_RULE: Dp$
+        +CORNER: Dp$
+        +DOT: Dp$
+        +FIGURE: Dp$
+        +GUTTER: Dp$
+        +HAIRLINE: Dp$
+        +INK: Color$
+        +MARGIN: Dp$
+        +NEAR: Dp$
+        +PAGE_HEIGHT: Dp$
+        +PAGE_WIDTH: Dp$
+        +PAPER: Color$
+        +figure: TextStyle
+        +heading: TextStyle
+        +label: TextStyle
+        +name: TextStyle
+        +number: TextStyle
+        +small: TextStyle
+        +subtitle: TextStyle
+        +tags: TextStyle
+        +text: TextStyle
+    }
     class `Scheme` {
         +Dark: Scheme$
         +Light: Scheme$
-        +accent: Color
-        +accentInk: Color
         +band: Color
         +brass: Color
         +brassDeep: Color
@@ -248,9 +281,6 @@ classDiagram
         +danger: Color
         +dangerWash: Color
         +edge: Color
-        +fill: Color
-        +fillEdge: Color
-        +fillPressed: Color
         +focus: Color
         +focusDark: Color
         +foil: Color
@@ -261,7 +291,7 @@ classDiagram
         +gold: Color
         +gutter: Color
         +ink: Color
-        +label: Color
+        +inkPressed: Color
         +leather: Color
         +leatherDeep: Color
         +leatherInk: Color
@@ -273,13 +303,8 @@ classDiagram
         +pageDeep: Color
         +panel: Color
         +parchment: Color
-        +selected: Color
-        +selectedDeep: Color
-        +selectedEdge: Color
-        +selectedLight: Color
         +shade: Color
         +stitch: Color
-        +success: Color
         +table: Color
         +tableLit: Color
         +tooling: Color
@@ -287,9 +312,6 @@ classDiagram
         +trackOff: Color
         +vellum: Color
         +wash: Color
-        +wax: Color
-        +waxDeep: Color
-        +waxLight: Color
     }
     class `Sizes` {
         <<object>>
@@ -308,6 +330,7 @@ classDiagram
         +control: Dp
         +cover: Dp
         +drawer: Dp
+        +fanfareRule: Dp
         +fingertip: Dp
         +fleuronHeight: Dp
         +fleuronWidth: Dp
@@ -335,6 +358,7 @@ classDiagram
         +phoneBar: Dp
         +phoneMargin: Dp
         +readingRoom: Dp
+        ~rhythm: List#lt;Dp#gt;
         +ring: Dp
         +ringGap: Dp
         +rise: Dp
@@ -343,6 +367,7 @@ classDiagram
         +sealOut: Dp
         +sheetFoot: Dp
         +smallMedallion: Dp
+        ~spaces: List#lt;Dp#gt;
         +stepperNumber: Dp
         +stepperValue: Dp
         +stitch: Dp
@@ -366,6 +391,15 @@ classDiagram
         +fastSpatialSpec() FiniteAnimationSpec#lt;T#gt;
         +slowEffectsSpec() FiniteAnimationSpec#lt;T#gt;
         +slowSpatialSpec() FiniteAnimationSpec#lt;T#gt;
+    }
+    class `TypeScale` {
+        <<object>>
+        +LABEL: TextUnit
+        +PHONE_SCREEN: TextUnit
+        +READ: TextUnit
+        +SCREEN: TextUnit
+        +SECTION: TextUnit
+        +all: List#lt;TextUnit#gt;
     }
     `Key` <|.. `Key.Drawn`
     `Key` <|.. `Key.Typed`

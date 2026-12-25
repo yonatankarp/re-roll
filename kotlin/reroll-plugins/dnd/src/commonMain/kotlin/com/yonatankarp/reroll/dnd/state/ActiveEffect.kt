@@ -21,7 +21,10 @@ import kotlin.jvm.JvmInline
  * caster keeps [extendable] turn by turn, as Rage, lasts until the end of the caster's next turn and is extended by an
  * attack roll the caster makes against a foe, a save it forces on one, or a Bonus Action it spends on it; it ends early
  * when the caster is Incapacitated or down, or wears Heavy armour. A source may leave several effects, and two casters
- * may leave effects from the same source; they end together by their source. One that [lingers] outlasts the fight.
+ * may leave effects from the same source; they end together by their source. One that [lingers] outlasts the fight, and
+ * so does a light burning fuel ([burning]), until its fuel runs out.
+ * One that [endsWith] a condition lasts only while the creature has that condition from the same source and caster: a
+ * cure that ends that condition ends it too.
  */
 data class ActiveEffect(
     val source: Source,
@@ -36,9 +39,11 @@ data class ActiveEffect(
     val savesOnDamage: Boolean = false,
     val escape: Escape? = null,
     val lingers: Lingers? = null,
+    val endsWith: Condition? = null,
 ) {
     init {
         require(!savesOnDamage || repeats != null) { "Damage gives a creature its save again only against an effect it saves against" }
+        require(endsWith == null || what != What.Has(endsWith)) { "A condition does not end with itself" }
     }
 
     /**
@@ -61,13 +66,36 @@ data class ActiveEffect(
 
         /** Until what gave it is cured, as a disease's symptoms: whoever left it, time does not run it down. */
         data object UntilCured : Lingers
+
+        /**
+         * For [hours] more, whoever left it, through every fight, counted down by the time that passes, as Mage Armor's
+         * eight hours, cast before a fight or in one.
+         */
+        data class Lasting(val hours: Int) : Lingers {
+            init {
+                require(hours >= 1) { "An effect lasts an hour or more, not $hours" }
+            }
+        }
+
+        /** Whether the time that passes runs it down. */
+        val runsDown: Boolean
+            get() = when (this) {
+                is Hours, is Lasting -> true
+                UntilCured -> false
+            }
     }
+
+    /** The light it sheds, burning fuel, as a lamp held in hand; null for anything else. */
+    val burning: Modifier.Lit? get() = (modifier as? Modifier.Lit)?.takeIf { it.fuelLeft != null }
+
+    /** Whether the hours that pass run it down: it lingers for hours, or it is a light burning its fuel. */
+    val runsDownByTheHour: Boolean get() = lingers?.runsDown == true || burning != null
 
     /** What it changes about the creature, when it [What.Changes] it. */
     val modifier: Modifier?
         get() = when (what) {
             is What.Changes -> what.modifier
-            is What.Has, is What.Took, is What.Hidden -> null
+            is What.Has, is What.Took, is What.Hidden, What.HoldingBreath, What.Suffocated -> null
         }
 
     /**
@@ -103,6 +131,9 @@ data class ActiveEffect(
                 val entry = name.replace(KIND, "").replace(USE, "")
                 return ContentId.parse(entry)?.let(Origin::Entry) ?: Origin.Unnamed
             }
+
+        /** Whether casting a spell left it, with a slot or without one. */
+        val ofASpell: Boolean get() = name.startsWith(SPELL)
 
         /** The place of the stat block action whose hit left it, for a grapple a printed action made; null otherwise. */
         val printedPlace: Int? get() = name.substringAfter(PLACE, "").toIntOrNull()
@@ -145,17 +176,21 @@ data class ActiveEffect(
             /** What the symptoms of [disease] leave. */
             fun ofDisease(disease: ContentId): Source = of("$DISEASE$disease")
 
+            /** What the story leaves when it gives a creature [condition] for its next fight: it names no content. */
+            fun ofStory(condition: Condition): Source = of("$STORY${condition.name.lowercase()}")
+
             /** What a hit with a weapon's [mastery] leaves. */
             fun ofMastery(mastery: Weapon.Mastery): Source = of("$MASTERY${mastery.name.lowercase()}")
 
             private const val SPELL = "spell:"
             private const val FEATURE = "feature:"
             private const val DISEASE = "disease:"
+            private const val STORY = "story:"
             private const val FREE = ":free"
             private const val TACTIC = "tactic:"
             private const val MASTERY = "mastery:"
             private const val PLACE = "@"
-            private val KIND = Regex("^($SPELL|$FEATURE|$DISEASE)")
+            private val KIND = Regex("^($SPELL|$FEATURE|$DISEASE|$STORY)")
             private val USE = Regex("(?::\\d+|$FREE)+$")
         }
     }
@@ -172,6 +207,12 @@ data class ActiveEffect(
 
         /** The creature hid with a Stealth total of [stealth], which a Search must reach to find it. */
         data class Hidden(val stealth: Dc) : What
+
+        /** The creature holds its breath underwater until the effect runs out, and then suffocates. */
+        data object HoldingBreath : What
+
+        /** The creature gained a level of Exhaustion suffocating, which it loses once it can breathe again. */
+        data object Suffocated : What
     }
 
     /**

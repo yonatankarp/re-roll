@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
 import com.yonatankarp.reroll.dnd.spellcasting.AID
+import com.yonatankarp.reroll.dnd.spellcasting.BANE
 import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
 import com.yonatankarp.reroll.dnd.spellcasting.DIVINE_FAVOR
@@ -47,13 +48,14 @@ class SpellsTest {
             "healing word heals with a bonus action from sixty feet" to ("srd52:spell/healing-word" to seen(HEALING_WORD)),
             "magic missile makes three darts of force and one more a slot" to ("srd52:spell/magic-missile" to seen(MAGIC_MISSILE)),
             "bless adds a d4 to attacks and saves of three allies held with concentration" to ("srd52:spell/bless" to seen(BLESS)),
+            "bane takes a d4 off attacks and saves of three foes failing a charisma save while held, and one more a slot" to ("srd52:spell/bane" to seen(BANE)),
             "sleep makes the foes chosen in a sphere save or fall asleep" to ("srd52:spell/sleep" to seen(SLEEP)),
             "shield raises its caster's armor class by five as a reaction to a hit" to ("srd52:spell/shield" to seen(SHIELD)),
             "mage armor gives an unarmoured creature touched a base armor class of thirteen" to ("srd52:spell/mage-armor" to seen(MAGE_ARMOR)),
             "aid raises three allies' hit points by five, and five more a slot" to ("srd52:spell/aid" to seen(AID)),
             "scorching ray makes three rays of 2d6 fire, and one more a slot" to ("srd52:spell/scorching-ray" to seen(SCORCHING_RAY)),
             "hold monster paralyzes a foe failing its wisdom save while held, and one more a slot" to ("srd52:spell/hold-monster" to seen(HOLD_MONSTER)),
-            "lesser restoration ends a condition with a bonus action, its disease left off" to ("srd52:spell/lesser-restoration" to seen(LESSER_RESTORATION)),
+            "lesser restoration ends a condition with a bonus action" to ("srd52:spell/lesser-restoration" to seen(LESSER_RESTORATION)),
             "shield of faith raises an ally's armor class by two while held" to ("srd52:spell/shield-of-faith" to seen(SHIELD_OF_FAITH)),
             "hex curses a foe with a d6 of necrotic and a hindered ability while held, and moves" to ("srd52:spell/hex" to seen(HEX)),
             "divine favor adds a d4 of radiant to its caster's weapon hits for a minute" to ("srd52:spell/divine-favor" to seen(DIVINE_FAVOR)),

@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.Weapon
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.Decoded
@@ -57,12 +58,15 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
     val attunementBy = if (type == Type.MagicItem) optional("attunementBy", Values.words) else null
     val artisan = type == Type.Tool && optional("artisan", Values.trueOrFalse) == true
     val toolAbility = if (type == Type.Tool) optional("ability", Values.oneOf(Words.abilities)) else null
+    val shedding = if (type == Type.Gear) optional("sheds", SHEDS) else null
+    val kindles = type == Type.Gear && optional("kindles", Values.trueOrFalse) == true
     val playsAsGear = type == Type.Weapon || type == Type.Armor || type == Type.Shield
     if (id != null && name != null && type != null && (gear != null || !playsAsGear)) {
         val item = Item(
             name, cost, healing, magic.attunement, magic.bonuses, described.category, described.rarity,
             weight = weight, attunementBy = attunementBy, artisan = artisan, attunedBy = magic.attunedBy,
-            toolAbility = toolAbility,
+            toolAbility = toolAbility, sheds = shedding?.glow, fuel = shedding?.fuel, kindles = kindles,
+            burnsFor = shedding?.burnsFor,
         )
         EquipmentEntry(id, replaces, item, gear, tool = type == Type.Tool, described.text, weight, spell)
     } else {
@@ -137,7 +141,29 @@ private val DAMAGE: Reads<Weapon.BaseDamage> = Keys.map {
     }
 }
 
+// The light gear sheds while it burns in hand, and the fuel it burns, where it burns one, or else the hours it burns
+// itself for.
+private data class Shedding(val glow: Glow.Shining, val fuel: Item.Fuel?, val burnsFor: Int?)
+
+// The light gear sheds while it burns in hand, Bright Light for its bright feet and Dim Light its dim feet past them,
+// and the `hours` it burns: those a flask of the `fuel` it burns lasts it, as a lamp burns Oil, or, with none, those it
+// burns itself for before it is used up, as a torch.
+// shortcut: a light cast in a cone, as a bullseye lantern's, is told whole, since a light all round would play stronger.
+private val SHEDS: Reads<Shedding> = Keys.map {
+    val bright = required("bright", Values.whole(least = 0))
+    val dim = required("dim", Values.whole(least = 0))
+    val fuel = optional("fuel", Values.contentId)
+    val hours = required("hours", Values.whole(least = 1))
+    when {
+        optional("cone", Values.trueOrFalse) == true -> null.also { tellAt("cone", "cone") }
+        bright == null || dim == null || hours == null -> null
+        bright + dim == 0 -> refuse("dim", Problem.TooSmall(1))
+        else -> Shedding(Glow.Shining(bright, dim), fuel?.let { Item.Fuel(it, hours) }, hours.takeIf { fuel == null })
+    }
+}
+
 // How far a fired or thrown weapon reaches, the long range no shorter than the normal one.
+
 private val RANGE: Reads<Weapon.Range> = Keys.map {
     val normal = required("normal", Values.whole(least = LEAST_RANGE))
     val long = required("long", Values.whole(least = LEAST_RANGE))

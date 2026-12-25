@@ -1,13 +1,18 @@
 package com.yonatankarp.reroll.headless
 
+import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The goblin ambush's fight played from seed u8a, as its views were recorded: what the live board shows at each moment
-// the run reaches as recorded is what the recorded view shows, field by field, but for what waits on something named.
+// the run reaches as recorded is what the recorded view shows, field by field, but for the hero's reach, which the old
+// game left out on purpose (comparableFights).
+// The run leaves the recording at the hero's Heroic Inspiration reroll, which rolls one d20 here and two there; the
+// moments after it are compared with this game's own recording in RecordedAfterTheRerollTest.
 class RecordedFightTest {
     @Test
-    fun `the board on the hero's first turn is shown as recorded, but for what waits on something named`() {
+    fun `the board on the hero's first turn is shown as recorded, but for the hero's reach`() {
         // Given
         val recorded = recordedView("combat-first-round").at("combat")
 
@@ -33,33 +38,7 @@ class RecordedFightTest {
     }
 
     @Test
-    fun `the board once the hero's dagger struck is shown as recorded, but for what waits on something named`() {
-        // Given
-        val recorded = recordedView("combat-struck").at("combat")
-
-        // When
-        val shown = u8a.waitingOn("dnd5.5e:turn:player:1:b0").combat.recorded()
-        val (expected, actual) = comparableFights(recorded, shown)
-
-        // Then
-        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
-    }
-
-    @Test
-    fun `the board on the hero's second turn is shown as recorded, but for what waits on something named`() {
-        // Given
-        val recorded = recordedView("combat-round-two").at("combat")
-
-        // When
-        val shown = u8a.waitingOn("dnd5.5e:turn:player:2").combat.recorded()
-        val (expected, actual) = comparableFights(recorded, shown)
-
-        // Then
-        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
-    }
-
-    @Test
-    fun `the board as the fight began is shown as recorded, but for what waits on something named`() {
+    fun `the board as the fight began is shown as recorded, but for the hero's reach`() {
         // Given
         val recorded = recordedView("combat-begun").at("combat")
 
@@ -78,14 +57,14 @@ class RecordedFightTest {
 
         // When
         val shown = withoutFighters(firstTurn.given(MOVE).combat.recorded(), setOf(DYING))
-        val (expected, actual) = comparableFights(recorded, shown, onSquares = true)
+        val (expected, actual) = comparableFights(recorded, shown)
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
     }
 
     @Test
-    fun `the board once the hero walked is shown as first recorded, but for what waits on something named`() {
+    fun `the board once the hero walked is shown as first recorded, but for the hero's reach`() {
         // Given
         val recorded = recordedView("combat-walked").at("combat")
 
@@ -127,7 +106,7 @@ class RecordedFightTest {
     }
 
     @Test
-    fun `the board as the hero aims sleep is shown as first recorded, but for the squares to aim at`() {
+    fun `the board as the hero aims sleep is shown as first recorded, each square to aim at with the squares it lands on`() {
         // Given
         val recorded = recordedView("combat-aiming").at("combat")
 
@@ -140,17 +119,87 @@ class RecordedFightTest {
     }
 
     @Test
-    fun `as the hero aims sleep nothing on the board casts it, so a click on the chief or a dropped token turns nothing loose`() {
+    fun `as the hero aims sleep, the chief's square aims it there over the squares round it, and picks no chief`() {
         // Given
-        val expected = listOf(BACK)
+        val aiming = firstTurn.given(SLEEP)
+        val recorded = recordedView("combat-aiming").at("combat").at("board").at("spots").items()
+            .first { it.at("answers").items() == listOf(CHIEFS_SQUARE) }.at("area").items()
+        val expected = Triple(listOf(CHIEFS_SQUARE), recorded.map { Combat.Square(it.at("x").toString().toInt(), it.at("y").toString().toInt()) }.toSet(), emptyList<String>())
 
         // When
-        val board = firstTurn.given(SLEEP).combat
-        val actual = board?.board?.spots.orEmpty().flatMap { it.answers }.map { it.value } +
-            board?.fighters.orEmpty().flatMap { it.aimedAt }.map { it.value }
+        val board = aiming.combat
+        val chief = board?.fighters.orEmpty().first { it.id.value == CHIEF }
+        val spot = board?.board?.spots.orEmpty().first { it.square == chief.square }
+        val actual = Triple(spot.answers.map { it.value }, spot.area, chief.aimedAt.map { it.value })
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `as the hero aims sleep, taking the chief's square on the board casts it there`() {
+        // Given
+        val aiming = firstTurn.given(SLEEP)
+        val expected = true
+
+        // When
+        val spot = aiming.combat?.board?.spots.orEmpty().first { it.answers == listOf(Option.Id(CHIEFS_SQUARE)) }
+        val cast = spot.answers.fold(aiming) { session, answer -> session.given(answer.value) }
+        val actual = cast.pending?.id != aiming.pending?.id && cast.pending?.options.orEmpty().none { it.id.value == BACK }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the hero's first turn each square to walk to answers move and then a square the rules then offer to walk to`() {
+        // Given
+        val moving = firstTurn.given(MOVE).pending?.options.orEmpty().map { it.id.value }.filterNot { it == STAY }.toSet()
+        val expected = moving.map { listOf(MOVE, it) }.toSet()
+
+        // When
+        val actual = firstTurn.combat?.board?.spots.orEmpty().map { spot -> spot.answers.map { it.value } }.toSet()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the hero's first turn a walk that gives an opportunity attack is risky and says so, and no other is`() {
+        // Given
+        val expected = setOf(Combat.Square(10, 9), Combat.Square(11, 9), Combat.Square(11, 10))
+
+        // When
+        val board = firstTurn.combat?.board
+        val said = board?.spots.orEmpty().filter { it.said.endsWith(GIVES_AN_OPPORTUNITY_ATTACK) }.map { it.square }.toSet()
+        val actual = board?.risky.takeIf { it == said }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the board on the hero's first turn shows reach, cover, the armor class it gives and risky squares as recorded`() {
+        // Given
+        val recorded = recordedView("combat-first-round").at("combat")
+
+        // When
+        val (expected, actual) = onlyAside(recorded, firstTurn.combat.recorded(), RULES_READS)
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `the board on the hero's first turn is drawn on the road's map, cropped as recorded`() {
+        // Given
+        val recorded = recordedView("combat-first-round").at("combat")
+
+        // When
+        val (expected, actual) = onlyAside(recorded, firstTurn.combat.recorded(), MAP)
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
     }
 
     @Test
@@ -166,14 +215,14 @@ class RecordedFightTest {
     }
 
     @Test
-    fun `the hero's own rolls are thrown as the hero's, every other roll as another's`() {
+    fun `the hero's own rolls up to the reroll are thrown as the hero's, every other roll as another's`() {
         // Given
-        val expected = recordedView("rolls").at("rolls").items().map { rolls ->
+        val expected = recordedView("rolls").at("rolls").items().take(BEFORE_THE_REROLL).map { rolls ->
             rolls.items().map { it.at("actor") == HERO && it.at("label") != DAMAGE_TAKEN }
         }
 
         // When
-        val actual = u8a.last.rolls.recordedMine()
+        val actual = u8a.last.rolls.recordedMine().take(BEFORE_THE_REROLL)
 
         // Then
         assertEquals(expected, actual)
@@ -189,8 +238,12 @@ class RecordedFightTest {
         const val MISSILES = "spell:srd52:spell/magic-missile|pick"
         const val ONE_AT_THE_CHIEF = "+rearguard:chief-1"
         const val SLEEP = "spell:srd52:spell/sleep|aim"
-        /** Turning back from aiming an area, the one answer on its board until the rules show where it lands (#284 R1). */
+        /** Turning back from aiming an area. */
         const val BACK = "back"
+        const val STAY = "stay"
+        const val CHIEF = "rearguard:chief-1"
+        const val CHIEFS_SQUARE = "10,7"
+        const val GIVES_AN_OPPORTUNITY_ATTACK = ", gives an Opportunity Attack"
         const val HERO = "Corin Vale"
         const val DAMAGE_TAKEN = "Damage taken"
     }

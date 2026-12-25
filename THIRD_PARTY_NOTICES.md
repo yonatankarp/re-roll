@@ -6,7 +6,7 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 
 ## Bundled or required at runtime
 
-- **Kokoro-82M** voice model and its af_heart voice (Apache-2.0), which spoke the shipped adventures' recorded narration (`plugins/adventures/*/narration`). Source: https://huggingface.co/hexgrad/Kokoro-82M
+- **Kokoro-82M** voice model and its af_heart voice (Apache-2.0), which spoke the shipped adventures' recorded narration (`plugins/adventures/*/narration`). Source: https://huggingface.co/hexgrad/Kokoro-82M. Each clip is listed under Recorded narration below.
 - **Solbera's D&D 5e fonts** (CC BY-SA 4.0): Bookinsanity, Mr Eaves Small Caps, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps, unchanged from https://github.com/jonathonf/solbera-dnd-fonts, except that the Kotlin game's copies of Bookinsanity, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps set OS/2 fsSelection bit 7 (USE_TYPO_METRICS), with the OS/2 version raised to 4 where it was lower, so Windows lays them out as other systems do (modified 2026-12-11). Their licence is below.
 - **Art in the shipped adventures**: public-domain paintings from Wikimedia Commons, and icons by Lorc and Delapouite from game-icons.net (CC BY 3.0), resized or drawn onto tokens and a map. Each file is listed under Music, sounds and art below, and a game's About credits its own.
 - **Music and sounds**: Kevin MacLeod's music from incompetech.com (CC BY 4.0) and Kenney's audio packs from kenney.nl (CC0 1.0), trimmed and re-encoded. Each file is listed under Music, sounds and art below, and the game's About credits them.
@@ -39,7 +39,7 @@ Each file's credit, from the `credits.json` beside it (`plugins/adventures/gobli
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/music-explore.ogg | Suonatore di Liuto | Kevin MacLeod (incompetech.com) | CC-BY-4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400023 | the first 100 seconds, loudness-normalised and faded in and out, re-encoded to Opus |
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/music-tension.ogg | Gathering Darkness | Kevin MacLeod (incompetech.com) | CC-BY-4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100849 | the first 100 seconds, loudness-normalised and faded in and out, re-encoded to Opus |
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/music-combat.ogg | Five Armies | Kevin MacLeod (incompetech.com) | CC-BY-4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100875 | the first 100 seconds, loudness-normalised and faded in and out, re-encoded to Opus |
-| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/victory.ogg | jingles_PIZZI12 from Music Jingles | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/music-jingles | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/victory.ogg | Triumphant | Emma_MA (opengameart.org) | CC0-1.0 | https://opengameart.org/node/69666 | its closing swell and last chord, 21.6 s to 26.5 s, faded out, peak-normalised, re-encoded to mono Opus |
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/defeat.ogg | jingles_PIZZI01 from Music Jingles | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/music-jingles | peak-normalised, re-encoded to mono Opus |
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/page.ogg | bookFlip2 from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/dice.ogg | dice-throw-1 from Casino Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/casino-audio | peak-normalised, re-encoded to mono Opus |
@@ -57,6 +57,40 @@ Each file's credit, from the `credits.json` beside it (`plugins/adventures/gobli
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/rest.ogg | jingles_PIZZI13 from Music Jingles | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/music-jingles | peak-normalised, re-encoded to mono Opus |
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/shop.ogg | handleCoins2 from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/coins.ogg | handleCoins from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/level-up.ogg | Just a random fanfare | Spring Spring (opengameart.org) | CC0-1.0 | https://opengameart.org/node/78965 | its last flourish and ring-out, 5.25 s to 10.25 s, faded out, peak-normalised, re-encoded to mono Opus |
+
+## Recorded narration
+
+Each clip the shipped adventures carry in their `narration` folders, read aloud from the adventure's own scene text by the Kokoro-82M voice model in the voice named, as the ONNX build onnx-community/Kokoro-82M-v1.0-ONNX. The model and its voices are licensed Apache-2.0, at https://www.apache.org/licenses/LICENSE-2.0.
+
+| File | Voice | Read by | Licence | Source |
+| --- | --- | --- | --- | --- |
+| plugins/adventures/goblin-ambush/narration/af_heart/1b43481aedafb7.mp3 | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/goblin-ambush/narration/af_heart/1b43481aedafb7.ogg | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/goblin-ambush/narration/af_heart/1d1166ccf3d52f.mp3 | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/goblin-ambush/narration/af_heart/1d1166ccf3d52f.ogg | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/goblin-ambush/narration/af_heart/1e616eb988b700.mp3 | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/goblin-ambush/narration/af_heart/1e616eb988b700.ogg | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/goblin-ambush/narration/af_heart/bbabfafd9dc0d.mp3 | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/goblin-ambush/narration/af_heart/bbabfafd9dc0d.ogg | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/goblin-ambush/narration/af_heart/c412f108e893e.mp3 | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/goblin-ambush/narration/af_heart/c412f108e893e.ogg | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/goblin-ambush/narration/af_heart/e7d1206a96ff4.mp3 | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/goblin-ambush/narration/af_heart/e7d1206a96ff4.ogg | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/haunted-house/narration/af_heart/134cb5c53e8b44.mp3 | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/haunted-house/narration/af_heart/134cb5c53e8b44.ogg | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/haunted-house/narration/af_heart/15bc91486ce71a.mp3 | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/haunted-house/narration/af_heart/15bc91486ce71a.ogg | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/haunted-house/narration/af_heart/1cf1cd6ff7c2e7.mp3 | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/haunted-house/narration/af_heart/1cf1cd6ff7c2e7.ogg | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/haunted-house/narration/af_heart/1d08100b2d3107.mp3 | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/haunted-house/narration/af_heart/1d08100b2d3107.ogg | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/haunted-house/narration/af_heart/500ec746a79e6.mp3 | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/haunted-house/narration/af_heart/500ec746a79e6.ogg | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/haunted-house/narration/af_heart/515a387e5f6d7.mp3 | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/haunted-house/narration/af_heart/515a387e5f6d7.ogg | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/haunted-house/narration/af_heart/e5a5b7da32077.mp3 | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/haunted-house/narration/af_heart/e5a5b7da32077.ogg | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
 
 ## Licence texts
 

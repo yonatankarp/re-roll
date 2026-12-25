@@ -35,6 +35,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -51,11 +53,12 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * [fighter]'s token, [size] across: its [picture] in a disc, or its initials where it has none (the first letters of
  * its name's first two words, so "Goblin 1" and "Goblin 2" stay apart), ringed in its side's
  * colour, with a gilt ring outside that while it is its turn, a ring of the selection's colour outside that while it is
- * chosen as a target, with how many times at its foot where it is more than once, and the [shield] it has against the
+ * chosen as a target, or while it is the one an attack hits that the player is asked whether to react to, with how many
+ * times at its foot where it is chosen more than once, and the [shield] it has against the
  * player, if it is shown, on its shoulder. Inside the gilt, a ring drained clockwise from the top tells how much of its
  * hit points it has left, where the system shows it, and a badge over its head for each condition it is under. A fighter
  * with none left is down: drawn faint and grey, with no ring or badges. The ring drains as a blow lands, at once where the
- * system asks for less motion. It is read out by its fighter's name, then whether it is down, then whether it is chosen and how many times, then its conditions, then its cover's words while the shield shows, which are
+ * system asks for less motion. It is read out by its fighter's name, then whether it is down, then whether it is chosen and how many times, then whether it makes or is hit by the attack the player is asked to react to, then its conditions, then its cover's words while the shield shows, which are
  * read out as it shows.
  */
 @Composable
@@ -66,11 +69,19 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
         Combat.Side.Enemy -> scheme.danger
     }
     val acting = if (fighter.acting) Modifier.border(Battle.actingRing, scheme.gilt, CircleShape).padding(Battle.actingRing) else Modifier
-    val marked = if (fighter.chosen > 0) Modifier.border(Battle.chosenRing, scheme.chosen, CircleShape).padding(Battle.chosenRing) else Modifier
+    // The one an attack hits, while the player is asked whether to react to it, is ringed as a target chosen is.
+    val hit = fighter.strike == Combat.Fighter.Strike.Target
+    val ringed = fighter.chosen > 0 || hit
+    val marked = if (ringed) Modifier.border(Battle.chosenRing, scheme.chosen, CircleShape).padding(Battle.chosenRing) else Modifier
     val chosenSaid = when (fighter.chosen) {
         0 -> null
         1 -> CHOSEN
         else -> "$CHOSEN ${fighter.chosen} $TIMES"
+    }
+    val struck = when (fighter.strike) {
+        null -> null
+        Combat.Fighter.Strike.Attacker -> ATTACKING
+        Combat.Fighter.Strike.Target -> BEING_HIT
     }
     val down = fighter.health == 0f
     // The ring drains to what is left as a blow lands, at once where the system asks for less motion.
@@ -86,8 +97,9 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
     } ?: dyingRing(fighter.dying && down)
     Box(
         modifier.size(size).clearAndSetSemantics {
-            contentDescription = (listOfNotNull(fighter.name, DOWN.takeIf { down }, DYING.takeIf { down && fighter.dying }, chosenSaid) + fighter.conditions.map { it.said } + listOfNotNull(shield?.said)).joinToString(", ")
+            contentDescription = (listOfNotNull(fighter.name, DOWN.takeIf { down }, DYING.takeIf { down && fighter.dying }, chosenSaid, struck) + fighter.conditions.map { it.said } + listOfNotNull(shield?.said)).joinToString(", ")
             if (shield != null) liveRegion = LiveRegionMode.Polite
+            this.ringed = ringed
         },
     ) {
         Box(
@@ -100,7 +112,7 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
                 null -> {
                     // The initials grow with the token, so a zoomed board's stay in proportion.
                     val letter = with(LocalDensity.current) { (size * Battle.INITIAL_SHARE).toSp() }
-                    Text(initials(fighter.name), style = MaterialTheme.typography.titleMedium.copy(fontSize = letter, lineHeight = letter), color = scheme.parchment)
+                    Text(initials(fighter.name), style = MaterialTheme.typography.headlineMedium.copy(fontSize = letter, lineHeight = letter), color = scheme.parchment)
                 }
                 else -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = if (down) GREY else null)
             }
@@ -159,6 +171,14 @@ private fun DyingBadge(modifier: Modifier) {
     }
 }
 
+/**
+ * Whether a token is drawn with the ring of the selection's colour, chosen as a target or the one an attack hits, for a
+ * test to tell; a screen reader says nothing of it.
+ */
+internal val Ringed = SemanticsPropertyKey<Boolean>("Ringed")
+
+private var SemanticsPropertyReceiver.ringed by Ringed
+
 /** What a fighter down and dying is read out as, after "down". */
 internal const val DYING = "dying"
 
@@ -180,10 +200,16 @@ private const val QUARTER_TURN = 90f
 /** How many times a fighter is [chosen] as a target, on a mark at its token's foot. */
 @Composable
 private fun Count(chosen: Int, modifier: Modifier) {
-    Box(modifier.background(Palette.chosen, CircleShape).padding(horizontal = Sizes.near / 2), contentAlignment = Alignment.Center) {
-        Text("×$chosen", style = MaterialTheme.typography.labelSmall, color = Palette.vellum, softWrap = false)
+    Box(modifier.background(Palette.ink, CircleShape).padding(horizontal = Sizes.near / 2), contentAlignment = Alignment.Center) {
+        Text("×$chosen", style = MaterialTheme.typography.labelSmall, color = Palette.parchment, softWrap = false)
     }
 }
+
+/** What the token of the one making an attack that hits is read out as, while the player is asked whether to react to it. */
+internal const val ATTACKING = "attacking"
+
+/** What the token of the one an attack hits is read out as, while the player is asked whether to react to it. */
+internal const val BEING_HIT = "being hit"
 
 /** What a token chosen as a target is read out as, after its name. */
 internal const val CHOSEN = "chosen"

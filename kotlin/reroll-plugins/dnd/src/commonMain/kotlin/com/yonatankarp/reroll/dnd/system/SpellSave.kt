@@ -33,10 +33,13 @@ fun Actor.saveDamageOf(damages: Spell.Resolution.Save.OnFail.Damages, levelsAbov
     }
 
 /**
- * [target]'s saving throw of [ability] against [caster]'s spell save DC (for its [spell], when a spell forces it), a Dexterity save with what its cover from the
+ * [target]'s saving throw of [ability] against [dc], [caster]'s spell save DC unless a stat block prints another (for its [spell], when a spell forces it), a Dexterity save with what its cover from the
  * caster adds, against damage already [rolled]: a failure takes all of it, and a success what [onSuccess] leaves of
  * each, each dealt as a hit's damage is, and a failure what the spell's [rider] leaves on it besides, after the damage,
- * with what is still to happen of it to run next. The save forced on a foe extends what the caster keeps up turn by turn.
+ * with what is still to happen of it to run next: first the save to keep Concentration where the damage hurt a creature
+ * concentrating. A Dexterity save of damage halved on a success takes what Evasion leaves ([evaded]). The save has
+ * Advantage where [advantage] says, as a Luck Point spent on it gives. The save forced on a foe extends what the caster
+ * keeps up turn by turn.
  */
 internal fun DndState.savedAgainst(
     caster: Actor,
@@ -48,15 +51,26 @@ internal fun DndState.savedAgainst(
     dice: Dice,
     spell: Spell.Id? = null,
     rider: Spell.Resolution.Save.OnFail.Damages.Rider? = null,
+    dc: Dc = Dc.of(caster.spellSaveDc(spell, rulebook)),
+    advantage: Boolean = false,
 ): Stepped {
     val saving = actors.getValue(target)
-    val dc = Dc.of(caster.spellSaveDc(spell, rulebook))
-    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, saving))
-    val reported = (listOfNotNull(thrown.rolled) + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
-    val taken = if (thrown.saved) rolled.mapValues { (_, amount) -> onSuccess.kept(amount) } else rolled
-    val damaged = reported + dealt(target, taken, critical = false, rulebook, dice)
+    val halves = onSuccess == SavedDamage.Half
+    // What each damage type deals on a success or a failure, with what Evasion leaves.
+    fun takenOn(saved: Boolean) = rolled.mapValues { (_, amount) ->
+        saving.evaded(ability, halves, saved, amount) ?: if (saved) onSuccess.kept(amount) else amount
+    }
+    // A failure that leaves a rider puts something lasting at stake; one with none, the damage alone.
+    val stakes = if (spell != null && rider != null) Stakes.Lasting else Stakes.Damage(failure = takenOn(false), success = takenOn(true))
+    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, saving), advantage, stakes, againstSpell = spell != null)
+    val reported = (thrown.events + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
+    // The damage is dealt with the use spent, so a save it gives again counts it.
+    val resisted = thrown.spent?.let { afterOwn(listOf(Occurrence.Own(it))) } ?: this
+    val damaged = reported + resisted.dealt(target, takenOn(thrown.saved), critical = false, rulebook, dice)
     val left = spell?.takeIf { !thrown.saved }?.let { riderOnAFailure(caster, it, rider, target, rulebook) } ?: SystemResult()
-    return SystemResult(events = damaged + left.events, next = left.next)
+    // Keeping Concentration through the damage comes before what the spell leaves on a failure.
+    val kept = listOfNotNull(concentrationTested(target, damaged.damageTo(target))).map { Next.Run(it) }
+    return SystemResult(events = damaged + left.events, next = kept + left.next)
 }
 
 /**
@@ -86,7 +100,7 @@ private fun DndState.riderOnAFailure(
     )
     is Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway -> {
         val pushed = actors.getValue(target).takeIf { rider.largest == null || it.noLargerThan(rider.largest, rulebook) }
-        owned(listOfNotNull(pushed?.let { pushedTo(squareOf(caster), it, rider.feet) }?.let { DndEvent.Moved(target, it, 0) }))
+        owned(listOfNotNull(pushed?.let { pushedAlong(squareOf(caster), it, rider.feet) }?.let { DndEvent.Moved(target, it.last(), 0, it) }))
     }
     Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction ->
         SystemResult(next = listOf(Next.Run(DndFrame.FleeFrom(target, caster.id))))
@@ -109,7 +123,7 @@ internal fun DndState.fledFrom(frame: DndFrame.FleeFrom, rulebook: Rulebook): St
     if (from == null || start == null || !fleeing.budget.reaction || fleeing.isDown || fleeing.isHeldInPlace) {
         return SystemResult()
     }
-    val farther = fleeing.squaresToMove(this, rulebook, fleeing.walkSpeed(rulebook))
+    val farther = fleeing.squaresToMove(this, rulebook, fleeing.fullStride(rulebook))
         .filter { it.reach.square.feetTo(from) > start.feetTo(from) }
         .map { it to provokedByWalking(fleeing, it, rulebook) }
     val (walk, attacks) = farther.minWithOrNull(
@@ -119,9 +133,9 @@ internal fun DndState.fledFrom(frame: DndFrame.FleeFrom, rulebook: Rulebook): St
             .thenBy { (walk, _) -> walk.reach.feet },
     ) ?: return SystemResult()
     return SystemResult(
-        events = listOf(Occurrence.Own(DndEvent.BudgetSpent(fleeing.id, Actor.Budget.Part.Reaction))) + attacks.map { reactionSpent(it) },
+        events = listOf(Occurrence.Own(DndEvent.BudgetSpent(fleeing.id, Actor.Budget.Part.Reaction))),
         next = attacks.map { Next.Run(rollOf(it, fleeing.id)) } +
-            Next.Run(DndFrame.FinishMove(fleeing.id, walk.reach.square, 0, walk.dragged)),
+            Next.Run(DndFrame.FinishMove(fleeing.id, walk.reach.square, 0, walk.dragged, walk.pathFrom(start))),
     )
 }
 

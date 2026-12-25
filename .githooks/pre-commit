@@ -9,13 +9,5 @@ if git diff --cached --name-only --diff-filter=ACMR | grep -iE '(^|/)(books|priv
   exit 1
 fi
 
-# Nothing here checks kotlin/: the compiler (warnings are errors) runs only through Gradle, which takes tens of
-# seconds to configure the Kotlin build, so ./gradlew check and CI's kotlin job check it.
-npm run typecheck
-npm run lint
-
-# CI's format:check checks every file; checking only the staged ones keeps this quick.
-staged=$(git diff --cached --name-only --diff-filter=ACMR)
-if [ -n "$staged" ]; then
-  echo "$staged" | tr '\n' '\0' | xargs -0 npx prettier --check --ignore-unknown
-fi
+# Nothing else is checked here: the Kotlin compiler (warnings are errors) runs only through Gradle, so
+# ./gradlew check and CI's kotlin job check it.

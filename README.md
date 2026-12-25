@@ -49,18 +49,11 @@ Run from a checkout, the game reads a `books/` folder at the root of the checkou
 
 The game is in [`kotlin/`](kotlin), a Kotlin Multiplatform build with a Compose UI; [`kotlin/CLAUDE.md`](kotlin/CLAUDE.md) describes its modules and commands, and `./gradlew check` from that folder builds and tests everything. The rules come from the D&D plugin, and the content from data plugins (`plugins/adventures`, `plugins/rules`). [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for changes, [docs/writing-an-adventure.md](docs/writing-an-adventure.md) a short guide to writing an adventure, and [SECURITY.md](SECURITY.md) how to report a vulnerability.
 
-The game was first written in TypeScript. Its UI, Tauri app and game tests are gone; the tag `ts-final` keeps the last tree with all of it, and [docs/technical-design.md](docs/technical-design.md) describes that design. The TypeScript left serves the tools that have no Kotlin version yet, and runs on **Node** at the version in [`.nvmrc`](.nvmrc), after `npm ci`:
+The game was first written in TypeScript, now removed: the tag `ts-last` keeps the last tree that had it, and [docs/technical-design.md](docs/technical-design.md) describes that design. The tools run from `kotlin/` with Gradle:
 
-```sh
-npm test
-npm run lint
-npm run typecheck   # four tsc projects, one per layer
-npm run format:check
-```
-
-- `npm run check-pack` checks every plugin's content.
-- The importer turns your saved book pages into plugins under `books/`: `./gradlew -q :reroll-tools:importer-dnd:import --args="<command> …"` from `kotlin/`, with `library`, `parse`, `extract`, `split`, `draft`, `approve`, `glossary`, `eval` and `webp`. Section 11 of the design doc explains them and names the steps that still run in the TypeScript (`parse` of the kinds slice 20 ports, `npm run import:world`).
-- `npm run narrate -- <adventure>` reads an adventure's scenes aloud once with Kokoro-82M, with `ffmpeg` on your `PATH`, and keeps the clips beside it in `narration/`, where the game plays them.
+- `./gradlew :reroll-app:headless:checkPack` checks every plugin's content, `books/` included when it is there.
+- The importer turns your saved book pages into plugins under `books/`: `./gradlew -q :reroll-tools:importer-dnd:import --args="<command> …"`, with `library`, `parse`, `extract`, `split`, `draft`, `approve`, `glossary`, `eval`, `world` and `webp`. Section 11 of the design doc and [kotlin/docs/importer-slices.md](kotlin/docs/importer-slices.md) explain them.
+- `./gradlew :reroll-tools:cli:narrate --args="<adventure>"` reads an adventure's scenes aloud once with Kokoro-82M, with `ffmpeg` and `espeak-ng` on your `PATH`, and keeps the clips beside it in `narration/`, where the game plays them.
 
 ### Making a store
 
@@ -73,7 +66,7 @@ packages:
     parts: [rules/phb, assets/phb, library/phb, library/glossary.json]
 ```
 
-The game has no Store screen yet (the TypeScript app had one). `npm run store:pack -- <folder> --out <dir>` checks each package and writes one zip per package and a `store.json` index to `<dir>`. Adding `--publish owner/repo` uploads them to that repo's `store` release with the `gh` CLI. It refuses to publish plugins marked `distribution: private` to a public repo.
+The game has no Store screen yet. `./gradlew :reroll-tools:cli:storePack --args="<folder> --out <dir>"` in `kotlin/` checks each package and writes one zip per package and a `store.json` index to `<dir>`. Adding `--publish owner/repo` to the arguments uploads them to that repo's `store` release with the `gh` CLI. It refuses to publish plugins marked `distribution: private` to a public repo.
 
 ## Credits
 
@@ -82,7 +75,7 @@ The game has no Store screen yet (the TypeScript app had one). `npm run store:pa
 - **Narration:** the shipped adventures' recorded narration was read by [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), as the ONNX build [onnx-community/Kokoro-82M-v1.0-ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), through [kokoro-js](https://github.com/hexgrad/kokoro), all under the Apache 2.0 licence.
 - **Screenshots:** they show adventures loaded from the owner's own books. That art and text belong to their publisher, are not part of this program, and are not covered by its licence.
 
-The game shows every loaded plugin's attribution in About, in the Journal drawer.
+The game shows every loaded plugin's attribution in About, in the Journal drawer, and the licence an adventure names in its manifest's `licence`, an SPDX expression such as `GPL-3.0-or-later`.
 
 ## Licence
 

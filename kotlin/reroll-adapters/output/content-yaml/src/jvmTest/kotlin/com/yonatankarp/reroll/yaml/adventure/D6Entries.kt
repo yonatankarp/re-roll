@@ -28,6 +28,8 @@ internal class D6Entry(
 internal class D6Entries(private val ranks: Map<String, Int> = emptyMap()) : SystemFiles<D6Entry> {
     override fun rank(plugin: PluginId): Int = ranks[plugin.value] ?: super.rank(plugin)
 
+    override val leftUnread: Set<String> = setOf("rulings")
+
     override fun entry(folder: String, item: Yaml): Decoded<D6Entry> {
         val map = when (item) {
             is Yaml.Mapping -> item

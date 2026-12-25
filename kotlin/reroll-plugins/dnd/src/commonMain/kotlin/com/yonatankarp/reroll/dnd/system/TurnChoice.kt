@@ -5,6 +5,8 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -69,6 +71,22 @@ sealed interface TurnChoice {
     /** Search for the foes that hid, with a Wisdom (Perception) check. */
     data object Search : TurnChoice {
         override val option = Option(Option.Id("tactic:search"), "Search for hidden foes (Perception)")
+    }
+
+    /** Light the [item] it carries, named [name], with a Bonus Action: it burns in hand, shedding [glow]. */
+    data class LightUp(val item: ContentId, val name: String, val glow: Glow.Shining) : TurnChoice {
+        override val option get() = Option(Option.Id("tactic:light"), "Light your $name (Bonus Action)")
+
+        companion object {
+            /** Lighting [item], named and shedding as the [rulebook] has it; null for one it doesn't hold or that sheds no light. */
+            fun of(item: ContentId, rulebook: Rulebook): LightUp? =
+                rulebook.item(item)?.let { found -> found.sheds?.let { LightUp(item, found.name, it) } }
+        }
+    }
+
+    /** Put out the light it holds burning, with the Utilize action. */
+    data object Douse : TurnChoice {
+        override val option = Option(Option.Id("tactic:douse"), "Put out your light (Utilize)")
     }
 
     /** Study [foe] with a check of [skill], to learn what it is. */
@@ -276,6 +294,11 @@ sealed interface TurnChoice {
                 override val text get() = wounds.name.lowercase()
             }
         }
+    }
+
+    /** Attack the object [thing] on the fight's map with [action]. */
+    data class Smash(val action: KnownAction.Id, val thing: MapObject.Id) : TurnChoice {
+        override val option get() = Option(Option.Id("smash:${action.key}|$thing"), "Smash $thing with ${action.key}")
     }
 
     /**

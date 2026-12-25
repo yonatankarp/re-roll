@@ -6,6 +6,9 @@ The classes of `com.yonatankarp.reroll.application.usecase`, in `reroll-applicat
 
 ```mermaid
 classDiagram
+    class `AddStoreService` {
+        +invoke(repo: String, token: String) StoreAdded
+    }
     class `AnswerDecisionService` {
         +invoke(session: Session, option: Option.Id) Answered
     }
@@ -83,6 +86,35 @@ classDiagram
     class `DeleteSaveService` {
         +invoke(name: SaveName) Deleted
     }
+    class `FillOfficialSheetService` {
+        +invoke(sheet: Sheet) Unit
+    }
+    class `FindOfficialSheetService` {
+        +invoke() Boolean
+    }
+    class `ForgetTokenService` {
+        +invoke(repo: StoreRepo) Unit
+    }
+    class `InstallOrder` {
+        <<sealed interface>>
+    }
+    class `InstallOrder.Missing` {
+        <<data>>
+        +plugin: PluginId
+        +title: String
+    }
+    class `InstallOrder.Steps` {
+        <<data>>
+        +steps: List#lt;InstallStep#gt;
+    }
+    class `InstallPackageService` {
+        +invoke(repo: StoreRepo, pkg: PackageId) PackageInstalled
+    }
+    class `InstallStep` {
+        <<data>>
+        +pkg: IndexedPackage
+        +repo: StoreRepo
+    }
     class `InstallUpdateService` {
         +invoke(update: Update) Installed
     }
@@ -99,11 +131,17 @@ classDiagram
     class `ListSavesService` {
         +invoke(playing: Session?) List#lt;ListedSave#gt;
     }
+    class `ListStoresService` {
+        +invoke() List#lt;ListedStore#gt;
+    }
     class `LoadRunService` {
         +invoke(name: SaveName) Restored
     }
     class `OpenContentFolderService` {
         +invoke() Unit
+    }
+    class `PrintSheetService` {
+        +invoke(sheet: Sheet, place: String) Unit
     }
     class `ReadPictureService` {
         +invoke(path: PicturePath) Picture
@@ -113,6 +151,9 @@ classDiagram
     }
     class `ReadSoundService` {
         +invoke(path: SoundPath) Sound
+    }
+    class `RemoveStoreService` {
+        +invoke(repo: StoreRepo) Unit
     }
     class `ReplayRunService` {
         <<object>>
@@ -145,21 +186,31 @@ classDiagram
     class `UndoAnswerService` {
         +invoke(session: Session) Undone
     }
+    `AddStore` <|.. `AddStoreService`
     `AnswerDecision` <|.. `AnswerDecisionService`
     `Autosave` <|.. `AutosaveService`
     `ChapterOpenings` <|.. `ChapterOpeningService`
     `CheckForUpdate` <|.. `CheckForUpdateService`
     `DeleteSave` <|.. `DeleteSaveService`
+    `FillOfficialSheet` <|.. `FillOfficialSheetService`
+    `FindOfficialSheet` <|.. `FindOfficialSheetService`
+    `ForgetToken` <|.. `ForgetTokenService`
+    `InstallOrder` <|.. `InstallOrder.Missing`
+    `InstallOrder` <|.. `InstallOrder.Steps`
+    `InstallPackage` <|.. `InstallPackageService`
     `InstallUpdate` <|.. `InstallUpdateService`
     `InstallZip` <|.. `InstallZipService`
     `ListAdventures` <|.. `ListAdventuresService`
     `ListBooks` <|.. `ListBooksService`
     `ListSaves` <|.. `ListSavesService`
+    `ListStores` <|.. `ListStoresService`
     `LoadRun` <|.. `LoadRunService`
     `OpenContentFolder` <|.. `OpenContentFolderService`
+    `PrintSheet` <|.. `PrintSheetService`
     `ReadPicture` <|.. `ReadPictureService`
     `ReadSection` <|.. `ReadSectionService`
     `ReadSound` <|.. `ReadSoundService`
+    `RemoveStore` <|.. `RemoveStoreService`
     `ReplayRun` <|.. `ReplayRunService`
     `RestartRun` <|.. `RestartRunService`
     `Rulings` <|.. `RulingsService`
@@ -172,4 +223,5 @@ classDiagram
     `TryChoice` <|.. `TryChoiceService`
     `UndoAnswer` <|.. `UndoAnswerService`
     `BoundSession` --> `BoundTable` : table
+    `InstallOrder.Steps` --> `InstallStep` : steps
 ```

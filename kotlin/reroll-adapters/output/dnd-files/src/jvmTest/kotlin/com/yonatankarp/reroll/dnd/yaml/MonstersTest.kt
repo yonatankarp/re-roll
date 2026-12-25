@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Senses
 import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -20,11 +21,13 @@ class MonstersTest {
             "goblin-warrior" to SrdMonsters.goblinWarrior, "commoner" to SrdMonsters.commoner,
             "giant-fly" to SrdMonsters.giantFly, "apparatus-of-the-crab" to SrdMonsters.apparatusOfTheCrab,
             "avatar-of-death" to SrdMonsters.avatarOfDeath, "xorn" to SrdMonsters.xorn,
-            "guard-captain" to SrdMonsters.guardCaptain, "ape" to SrdMonsters.ape,
-        ).mapValues { (_, monster) -> seen(monster) }
+            "guard-captain" to SrdMonsters.guardCaptain, "ape" to SrdMonsters.ape, "roc" to SrdMonsters.roc,
+        ).mapValues { (_, monster) -> seen(monster) to monster.actions.map { it.grapple } }
 
         // When
-        val actual = expected.keys.associateWith { name -> shipped<MonsterEntry>("srd52:monster/$name").monster.let(::seen) }
+        val actual = expected.keys.associateWith { name ->
+            shipped<MonsterEntry>("srd52:monster/$name").monster.let { seen(it) to it.actions.map { action -> action.grapple } }
+        }
 
         // Then
         assertEquals(expected, actual)
@@ -45,9 +48,10 @@ class MonstersTest {
     @Test
     fun `every stat block the srd ships plays, all its actions, some of them or none`() {
         // Given: an action left out keeps its place, so the actions after it play at theirs; an attack plays without its
-        // riders on a hit or a miss; a spell attack plays, its burst left off, so each stat block with one gains it, and
-        // keeps the save actions it prints left out; a shape-changer plays the actions of the shape it starts in
-        val expected = mapOf("all" to 172, "some" to 160)
+        // riders on a hit or a miss; a spell attack plays, its burst left off, so each stat block with one gains it; the
+        // damage-only save actions at one foe play, so the satyr and the horned devil play all their actions; a
+        // shape-changer plays the actions of the shape it starts in
+        val expected = mapOf("all" to 174, "some" to 158)
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
@@ -99,10 +103,25 @@ class MonstersTest {
 
     @Test
     fun `each action the srd ships whose hit only grapples plays at the escape DC and up to the size written beside it, the ones printed`() {
-        // Given: the actions with a rider besides the grapple (a restrained one, or a blinding one) play without it
+        // Given: the actions with any other rider besides the grapple play without it; those with conditions that end
+        // with the grapple play holding them too, the rug's Smother grappling in place of damage
         val large = Size.Large
         val medium = Size.Medium
-        val expected = mapOf(
+        val restrained = setOf(Condition.Restrained)
+        val holding = mapOf(
+            "animated-rug-of-smothering: Smother" to Monster.Action.Grapple(Dc.of(13), medium, setOf(Condition.Blinded, Condition.Restrained)),
+            "chain-devil: Chain" to Monster.Action.Grapple(Dc.of(14), large, restrained),
+            "crocodile: Bite" to Monster.Action.Grapple(Dc.of(12), medium, restrained),
+            "giant-crocodile: Bite" to Monster.Action.Grapple(Dc.of(15), large, restrained),
+            "giant-octopus: Tentacles" to Monster.Action.Grapple(Dc.of(13), medium, restrained),
+            "kraken: Tentacle" to Monster.Action.Grapple(Dc.of(20), null, restrained),
+            "purple-worm: Bite" to Monster.Action.Grapple(Dc.of(19), large, restrained),
+            "remorhaz: Bite" to Monster.Action.Grapple(Dc.of(17), large, restrained),
+            "roc: Talons" to Monster.Action.Grapple(Dc.of(19), Size.Huge, restrained),
+            "tarrasque: Bite" to Monster.Action.Grapple(Dc.of(20), null, restrained),
+            "tyrannosaurus-rex: Bite" to Monster.Action.Grapple(Dc.of(17), large, restrained),
+        )
+        val expected = holding + mapOf(
             "aboleth: Tentacle" to (14 to large), "ankheg: Bite" to (13 to large), "barbed-devil: Claws" to (13 to large),
             "bugbear-warrior: Grab" to (12 to medium), "chuul: Pincer" to (14 to large), "giant-crab: Claw" to (11 to medium),
             "giant-frog: Bite" to (11 to medium), "giant-scorpion: Claw" to (13 to large), "giant-toad: Bite" to (12 to medium),
@@ -116,6 +135,33 @@ class MonstersTest {
             .flatMap { entry ->
                 entry.monster.actions.mapNotNull { action ->
                     action.grapple?.let { "${entry.id.toString().substringAfter("/")}: ${action.name}" to it }
+                }
+            }
+            .toMap()
+
+        // Then
+        assertEquals(expected.toSortedMap(), actual.toSortedMap())
+    }
+
+    @Test
+    fun `each save action the srd ships that deals damage alone at one foe plays at its printed DC, reach and success`() {
+        // Given
+        val expected = mapOf(
+            "adult-copper-dragon#2" to "Wisdom DC 17, 120 feet, half", "adult-green-dragon#2" to "Wisdom DC 17, 120 feet, half",
+            "ancient-copper-dragon#2" to "Wisdom DC 21, 120 feet, half", "ancient-green-dragon#2" to "Wisdom DC 21, 120 feet, half",
+            "horned-devil#2" to "Dexterity DC 17, 10 feet, none", "kraken#2" to "Dexterity DC 23, 120 feet, half",
+            "lich#8" to "Constitution DC 20, 60 feet, half, 1 a day", "satyr#1" to "Wisdom DC 12, 90 feet, none",
+            "solar#2" to "Dexterity DC 21, 600 feet, none",
+        )
+
+        // When
+        val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
+            .flatMap { entry ->
+                entry.monster.saveActions.map { (place, action) ->
+                    val save = action.save
+                    val uses = (action.uses as? Monster.Action.Uses.PerDay)?.let { ", ${it.most} a day" }.orEmpty()
+                    "${entry.id.toString().substringAfter("/")}#$place" to
+                        "${save.ability} ${save.dc}, ${action.feet} feet, ${if (save.halved) "half" else "none"}$uses"
                 }
             }
             .sortedBy { it.first }

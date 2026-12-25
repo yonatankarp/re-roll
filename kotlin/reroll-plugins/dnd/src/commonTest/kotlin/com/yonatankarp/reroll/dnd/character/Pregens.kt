@@ -24,6 +24,7 @@ import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.LevelEntry
 import com.yonatankarp.reroll.dnd.feature.ALERT
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
 import com.yonatankarp.reroll.dnd.feature.THAUMATURGE
@@ -113,6 +114,31 @@ fun sorcererThenWizard() = buildOf(
     listOf(
         level(SORCERER, skills(Arcana, Insight), spells(FIRE_BOLT), spells(MAGIC_MISSILE)),
         level(WIZARD, spells(RAY_OF_FROST)),
+    ),
+)
+
+/** That sorcerer at level 3, taking Draconic Sorcery at its third level. */
+fun draconicSorcerer() = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    listOf(
+        level(SORCERER, skills(Arcana, Insight), spells(FIRE_BOLT, RAY_OF_FROST), spells(MAGIC_MISSILE)),
+        level(SORCERER),
+        level(SORCERER, subclass(DRACONIC_SORCERY)),
+    ),
+)
+
+/** That sorcerer at level 1, taking [feat] at its sorcerer level. */
+fun sorcererTaking(feat: Feat) = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    listOf(level(SORCERER, skills(Arcana, Insight), spells(FIRE_BOLT, RAY_OF_FROST), spells(MAGIC_MISSILE), feats(feat))),
+)
+
+/** That sorcerer at level 1, then three Cleric levels, taking the Life Domain at its third. */
+fun sorcererThenLifeCleric() = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    listOf(
+        level(SORCERER, skills(Arcana, Insight), spells(FIRE_BOLT, RAY_OF_FROST), spells(MAGIC_MISSILE)),
+        level(CLERIC), level(CLERIC), level(CLERIC, subclass(LIFE_DOMAIN)),
     ),
 )
 

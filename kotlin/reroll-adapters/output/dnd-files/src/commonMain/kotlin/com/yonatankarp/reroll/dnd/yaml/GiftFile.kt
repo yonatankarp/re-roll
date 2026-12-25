@@ -30,6 +30,12 @@ internal sealed interface Gift {
     class Marks(val mark: Automatic.Mark) : Gift
 
     class Favors(val favor: Automatic.Favor) : Gift
+
+    /** Hit Points a dead creature returns to life with, as Revivify's 1. */
+    class Revives(val hp: Int) : Gift
+
+    /** A light or a darkness its caster sheds. */
+    class Glows(val glows: Automatic.Glows) : Gift
 }
 
 /**
@@ -46,6 +52,9 @@ internal sealed interface Part {
 
     /** One condition ended or more. */
     class Cure(val conditions: Set<Condition>) : Part
+
+    /** A light or a darkness its caster sheds. */
+    class Glows(val glows: Automatic.Glows) : Part
 }
 
 /** A modifier one effect gives, before how long it lasts is known. */
@@ -76,7 +85,8 @@ private val UNTIL_NEXT_TURN_STARTS = Lasts.Until("yourNextTurnStart")
  * What a spell's effects give together, if they make one gift the rules know: a mark under Concentration, alone or with
  * the abilities it may hinder for as long, each under its own name as the option, a favor for whole minutes, dice added to rolls under Concentration,
  * healing of dice and the spellcasting modifier, a base Armor Class without armour for minutes, Armor Class raised until
- * the caster's next turn or under Concentration, a raised Hit Point maximum healed by as much, or conditions ended.
+ * the caster's next turn or under Concentration, a raised Hit Point maximum healed by as much, conditions ended, or a
+ * light or a darkness shed.
  */
 internal fun giftOf(parts: List<Part>): Gift? {
     if (parts.any { it is Part.Lasting && it.option != null }) return hinderingMarkOf(parts)?.let(Gift::Marks)
@@ -87,6 +97,8 @@ internal fun giftOf(parts: List<Part>): Gift? {
         parts.isNotEmpty() && heldRolls.size == parts.size -> Gift.Bonuses(heldRolls)
         one is Part.Heal -> Gift.Heals(one.dice)
         one is Part.Cure -> Gift.Cures(Automatic.Cure(one.conditions))
+        one is Part.FlatHeal -> Gift.Revives(one.points)
+        one is Part.Glows -> Gift.Glows(one.glows)
         one is Part.Lasting -> markOf(one.modifier, one.lasts)?.let(Gift::Marks) ?: wardOf(one.modifier, one.lasts)?.let(Gift::Wards)
         else -> toughnessOf(parts)?.let(Gift::Toughens)
     }
@@ -98,12 +110,12 @@ private fun heldRoll(part: Part): RollBonus? = when (part) {
         is Given.Roll -> given.bonus.takeIf { part.lasts is Lasts.Concentration }
         is Given.ArmorBonus, is Given.MaxHp, is Given.BaseArmor, is Given.Mark, is Given.Favor, is Given.Hindrance -> null
     }
-    is Part.Heal, is Part.FlatHeal, is Part.Cure -> null
+    is Part.Heal, is Part.FlatHeal, is Part.Cure, is Part.Glows -> null
 }
 
 private fun wardOf(given: Given, lasts: Lasts): Automatic.Ward? = when (given) {
-    is Given.BaseArmor -> given.base.takeIf { it >= LEAST_BASE_ARMOR && lasts is Lasts.Minutes }
-        ?.let(Automatic.Ward::BaseArmorClass)
+    is Given.BaseArmor -> (lasts as? Lasts.Minutes)?.let { wholeMinutes(it.minutes) }?.takeIf { given.base >= LEAST_BASE_ARMOR }
+        ?.let { Automatic.Ward.BaseArmorClass(given.base, it) }
     is Given.ArmorBonus -> when {
         given.bonus < 1 -> null
         lasts == UNTIL_NEXT_TURN_STARTS -> Automatic.Ward.RaisedArmorClass(given.bonus)
@@ -145,11 +157,11 @@ private fun toughnessOf(parts: List<Part>): Automatic.Toughness? {
             is Given.MaxHp -> given.points.takeIf { first.lasts is Lasts.Minutes }
             is Given.Roll, is Given.ArmorBonus, is Given.BaseArmor, is Given.Mark, is Given.Favor, is Given.Hindrance -> null
         }
-        is Part.Heal, is Part.FlatHeal, is Part.Cure, null -> null
+        is Part.Heal, is Part.FlatHeal, is Part.Cure, is Part.Glows, null -> null
     }
     val regained = when (val second = parts.getOrNull(1)) {
         is Part.FlatHeal -> second.points
-        is Part.Lasting, is Part.Heal, is Part.Cure, null -> null
+        is Part.Lasting, is Part.Heal, is Part.Cure, is Part.Glows, null -> null
     }
     return if (parts.size == 2 && raised != null && raised >= 1 && regained == raised) Automatic.Toughness(raised) else null
 }

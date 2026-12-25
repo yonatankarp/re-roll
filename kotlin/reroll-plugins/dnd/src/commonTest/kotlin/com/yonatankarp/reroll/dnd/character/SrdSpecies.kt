@@ -91,11 +91,14 @@ val ELF = Species(
 
 val FOREST_GNOME = trait("gnome-forest-gnome-lineage", "Forest Gnome")
 
-/** A gnome, who sees 60 feet in the dark, and chooses its lineage, then the ability its lineage's spells are cast with. */
+/** A gnome, who sees 60 feet in the dark, has Advantage on Intelligence, Wisdom and Charisma saves, and chooses its lineage, then the ability its lineage's spells are cast with. */
 val GNOME = Species(
     srdSpecies("gnome"),
     30,
-    listOf(trait("gnome-darkvision", "Darkvision", Passive.Darkvision(60))),
+    listOf(
+        trait("gnome-darkvision", "Darkvision", Passive.Darkvision(60)),
+        trait("gnome-gnomish-cunning", "Gnomish Cunning", Passive.SaveAdvantage(setOf(Intelligence, Wisdom, Charisma), unlessIncapacitated = false)),
+    ),
     listOf(OriginChoice.Lineage("gnomish-lineage", listOf(FOREST_GNOME, trait("gnome-rock-gnome-lineage", "Rock Gnome"))), MENTAL_SPELLCASTING),
     size = Size.Small,
 )

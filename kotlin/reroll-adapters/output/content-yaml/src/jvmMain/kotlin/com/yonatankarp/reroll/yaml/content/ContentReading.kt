@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.yaml.adventure.presentationOf
 import com.yonatankarp.reroll.yaml.adventure.readAdventure
 import com.yonatankarp.reroll.yaml.art.chapters
 import com.yonatankarp.reroll.yaml.art.tokens
+import com.yonatankarp.reroll.yaml.library.WORLD_KINDS
 import com.yonatankarp.reroll.yaml.plugin.Catalog
 import com.yonatankarp.reroll.yaml.plugin.FileText
 import com.yonatankarp.reroll.yaml.plugin.Folders
@@ -49,7 +50,9 @@ private const val LIBRARY = "library"
  * written; an adventure is put together once its plugin's files are read, and the content it names is held to what
  * its plugin may name. An item that plays as another entry is read last, once every plugin is, as a [Twin], and after
  * it each entry the system makes for content named and declared nowhere, as a version of an item. What is wrong with
- * the precedence the plugins' manifests set is told before all that reading the files finds.
+ * the precedence the plugins' manifests set is told before all that reading the files finds. A world plugin's lore,
+ * and the folders of a rules plugin the system leaves unread ([SystemFiles.leftUnread]), are read by no rule system, so
+ * they are not read here: only a folder of a world plugin that holds no world kind is told.
  */
 fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> readContent(
     storage: Folders,
@@ -108,6 +111,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             else Content.Read(
                 library.library, adventures, presentations,
                 tokens(storage, selected.order.mapNotNull { catalog.plugin(it.id) }),
+                selected.order.mapNotNull { catalog.plugin(it.id) }.associate { it.manifest.id to it.root },
                 entriesOf(library.library, handed.filterNot { it in derivedTold }, precedence),
                 entriesOf(library.library, handed.filter { it in derivedTold }, precedence), notPlayed,
                 { stampsOf(storage, catalog, selected.order) },
@@ -166,6 +170,9 @@ private fun <T : ContentEntry> told(
         }
         adventure && folder in NOT_CONTENT_OF_AN_ADVENTURE -> emptyList()
         kind == null && plugin.folder == KindFolder.Rules && folder == LIBRARY -> emptyList()
+        plugin.folder == KindFolder.Worlds ->
+            if (folder in WORLD_KINDS) emptyList() else listOf(Told.UnknownFolder(id, path, folder, system.id))
+        plugin.folder == KindFolder.Rules && folder in files.leftUnread -> emptyList()
         kind == null -> listOf(Told.UnknownFolder(id, path, folder, system.id))
         extensionOf(file) != YAML -> listOf(Told.NotYaml(id, path))
         else -> items(storage, plugin, path, folder, kind, files, twins, places)

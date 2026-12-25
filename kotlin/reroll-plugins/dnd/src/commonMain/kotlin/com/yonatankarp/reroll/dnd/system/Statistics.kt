@@ -4,8 +4,10 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Character
 import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.character.MartialArtsBar
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
@@ -15,6 +17,7 @@ import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // A creature's numbers in play: a character's from its build and the gear at hand, a monster's from its stat block.
@@ -29,7 +32,10 @@ fun Actor.atHand(): List<ContentId> {
 /** The armour this creature wears: the armour among what it has at hand. */
 internal fun Actor.armourWorn(rulebook: Rulebook): List<Armor> = atHand().mapNotNull(rulebook::armor)
 
-/** The character it plays, with the weapons, armour and shields it has at hand; null for a creature with no build. */
+/**
+ * The character it plays, with the weapons, armour and shields it has at hand, the spells it has prepared and a hand
+ * taken by a light it holds burning; null for a creature with no build.
+ */
 private fun Actor.character(rulebook: Rulebook): Character? = build?.let { build ->
     Character(
         build,
@@ -38,8 +44,25 @@ private fun Actor.character(rulebook: Rulebook): Character? = build?.let { build
                 ?: rulebook.armor(item)?.let { Character.Equipped.Worn(it) }
                 ?: rulebook.shield(item)?.let { Character.Equipped.Held(it) }
         },
+        prepared,
+        aHandHeld = holdsALight,
     )
 }
+
+/**
+ * Whether [this] creature is a character in no armour, with no Shield, wielding only Monk weapons or none, as Martial
+ * Arts' strikes need; never a monster.
+ */
+internal fun Actor.unarmoredWithMonkWeapons(rulebook: Rulebook): Boolean = character(rulebook)?.unarmoredWithMonkWeapons == true
+
+/** What keeps [this] character from Martial Arts' benefits now ([Character.martialArtsBar]); null when nothing does or for a monster. */
+fun Actor.martialArtsBar(rulebook: Rulebook): MartialArtsBar? = character(rulebook)?.martialArtsBar
+
+/** The ability [this] character makes its attack with [action] with ([Character.attackAbility]); null for a monster. */
+internal fun Actor.attackAbility(action: KnownAction.Id, rulebook: Rulebook): Ability? = character(rulebook)?.attackAbility(action)
+
+/** The ability [this] character's Grapple and Shove use ([Character.unarmedAbility]); null for a monster. */
+internal fun Actor.unarmedAbility(rulebook: Rulebook): Ability? = character(rulebook)?.unarmedAbility
 
 /** Its stat block: it has no character, so it is a monster. */
 internal fun Actor.statBlock(rulebook: Rulebook): Monster {
@@ -123,6 +146,12 @@ internal fun Actor.damageResponse(rulebook: Rulebook): DamageResponse {
     } ?: statBlock(rulebook).damageResponse
     val affected = own.resisting(effects.mapNotNull { it.modifier?.summary?.resists }.toSet())
     return if (has(Condition.Petrified)) affected.resistingAll() else affected
+}
+
+/** How [actor] takes damage in [this] state: as it always does, and with Resistance to Fire in a fight underwater. */
+internal fun DndState.damageResponseOf(actor: Actor, rulebook: Rulebook): DamageResponse {
+    val own = actor.damageResponse(rulebook)
+    return if (combat?.underwater == true) own.resisting(setOf(DamageType.Fire)) else own
 }
 
 /** What its damage formulas read: its stat block's numbers, or its character's. */

@@ -6,7 +6,7 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 
 ## Bundled or required at runtime
 
-- **Kokoro-82M** voice model and its af_heart voice (Apache-2.0), which spoke the shipped adventures' recorded narration (`plugins/adventures/*/narration`). Source: https://huggingface.co/hexgrad/Kokoro-82M
+- **Kokoro-82M** voice model and its af_heart voice (Apache-2.0), which spoke the shipped adventures' recorded narration (`plugins/adventures/*/narration`). Source: https://huggingface.co/hexgrad/Kokoro-82M. Each clip is listed under Recorded narration below.
 - **Solbera's D&D 5e fonts** (CC BY-SA 4.0): Bookinsanity, Mr Eaves Small Caps, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps, unchanged from https://github.com/jonathonf/solbera-dnd-fonts, except that the Kotlin game's copies of Bookinsanity, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps set OS/2 fsSelection bit 7 (USE_TYPO_METRICS), with the OS/2 version raised to 4 where it was lower, so Windows lays them out as other systems do (modified 2026-12-11). Their licence is below.
 - **Art in the shipped adventures**: public-domain paintings from Wikimedia Commons, and icons by Lorc and Delapouite from game-icons.net (CC BY 3.0), resized or drawn onto tokens and a map. Each file is listed under Music, sounds and art below, and a game's About credits its own.
 - **Music and sounds**: Kevin MacLeod's music from incompetech.com (CC BY 4.0) and Kenney's audio packs from kenney.nl (CC0 1.0), trimmed and re-encoded. Each file is listed under Music, sounds and art below, and the game's About credits them.
@@ -25,6 +25,18 @@ Each file's credit, from the `credits.json` beside it (`plugins/adventures/alpha
 | plugins/adventures/tale/assets/cover.webp | A Road \| Pines | A Painter | PD | https://example.org/road | resized, WebP |
 | plugins/adventures/tale/assets/wind.ogg | Wind | A Recorder | CC0-1.0 | https://example.org/wind |  |
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/dice.ogg | Dice | A Sound Maker | CC0-1.0 | https://example.org/dice | trimmed |
+
+## Recorded narration
+
+Each clip the shipped adventures carry in their `narration` folders, read aloud from the adventure's own scene text by the Kokoro-82M voice model in the voice named, as the ONNX build onnx-community/Kokoro-82M-v1.0-ONNX. The model and its voices are licensed Apache-2.0, at https://www.apache.org/licenses/LICENSE-2.0.
+
+| File | Voice | Read by | Licence | Source |
+| --- | --- | --- | --- | --- |
+| plugins/adventures/alpha/narration/af_heart/c3.ogg | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/tale/narration/af_heart/a1.mp3 | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/tale/narration/af_heart/a1.ogg | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/tale/narration/af_heart/index.yaml | af_heart | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
+| plugins/adventures/tale/narration/bm_george/f2.ogg | bm_george | Kokoro-82M | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
 
 ## Licence texts
 

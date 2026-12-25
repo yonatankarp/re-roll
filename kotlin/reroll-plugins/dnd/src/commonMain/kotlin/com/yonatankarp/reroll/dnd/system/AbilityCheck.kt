@@ -30,8 +30,8 @@ internal class RolledCheck(val spent: DndEvent.ResourceSpent?, val report: DndEv
  * the check's ability, as Rage does Strength's, or a feature does with its skill, or it is proficient with both the
  * tool and the skill, and the lower when it is Poisoned or Frightened of something it can see in [state], when it stands in the light that harms it, when an effect
  * gives its checks of the check's ability Disadvantage, as Hex does, when
- * it makes a Strength or Dexterity check in armour it isn't trained with, and when it makes a Stealth check in armour
- * that hampers stealth. A failed check may then be rescued by a feature, as Tactical Mind.
+ * it makes a Strength or Dexterity check in armour it isn't trained with, when it makes a Stealth check in armour
+ * that hampers stealth, and when the caller finds it [obscured], as a Search into Dim Light. A failed check may then be rescued by a feature, as Tactical Mind.
  */
 internal fun Actor.rollCheck(
     check: DndCheck.Rolled,
@@ -40,6 +40,8 @@ internal fun Actor.rollCheck(
     dice: Dice,
     tool: ContentId? = null,
     made: DndEvent.RollReported.Against.Check.Made = tool?.let { check.madeWith(it) } ?: check.made,
+    lucky: Boolean = false,
+    obscured: Boolean = false,
 ): RolledCheck {
     val (written, skill) = when (check) {
         is DndCheck.OfSkill -> check.skill.ability to check.skill
@@ -52,17 +54,14 @@ internal fun Actor.rollCheck(
     val skilled = skill != null && build != null && skill in build.skills
     val hampered = build != null && ability in UNTRAINED_ARMOUR_HAMPERS && build.untrainedIn(armour)
     val heard = skill == Skill.Stealth && armour.any { it.hampersStealth }
-    val passives = build?.passives.orEmpty()
-    val advantage = effects.any { it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks) } ||
-        effects.any { it.modifier == Modifier.AdvantageOnChecksWith(ability) } ||
-        (skill != null && Passive.AdvantageOnChecks(skill) in passives) ||
-        (toolProficient && skilled)
-    val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard ||
+    val advantage = checksWithAdvantage(ability, skill, toolProficient && skilled) || lucky
+    val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard || obscured ||
         effects.any { it.modifier == Modifier.DisadvantageOnChecksWith(ability) } ||
         state.hamperedByLight(this, LightSensitivity.Roll.Checks, rulebook)
-    val (natural, rolled) = rollD20Test(Edge.of(advantage, disadvantage), checkBonus(ability, skill, rulebook, toolProficient), null, dice)
-    val rescue = rescued(rolled, check.dc.value, rulebook, dice)
-    val report = DndEvent.RollReported(id, natural, rolled + rescue.bonus, DndEvent.RollReported.Against.Check(check.dc, made))
+    val test = rollD20Test(Edge.of(advantage, disadvantage), checkBonus(ability, skill, rulebook, toolProficient), null, dice)
+    val rescue = rescued(test.total, check.dc.value, rulebook, dice)
+    val against = DndEvent.RollReported.Against.Check(check.dc, made)
+    val report = DndEvent.RollReported(id, test.natural, test.total + rescue.bonus, against, test.setAside)
     return RolledCheck(rescue.spent, report)
 }
 
@@ -87,7 +86,8 @@ private fun Actor.rescued(rolled: Int, dc: Int, rulebook: Rulebook, dice: Dice):
 internal class CheckInAFight(val events: List<Occurrence<DndEvent>>, val total: Int, val success: Boolean)
 
 /**
- * [actor]'s [check] in a fight, reported as [made]: the roll, then the end of the Help that gave it Advantage, if any.
+ * [actor]'s [check] in a fight, reported as [made], with Disadvantage when [obscured]: the roll, then the end of the Help
+ * that gave it Advantage, if any.
  */
 internal fun DndState.checkedInAFight(
     actor: Actor,
@@ -95,14 +95,27 @@ internal fun DndState.checkedInAFight(
     rulebook: Rulebook,
     dice: Dice,
     made: DndEvent.RollReported.Against.Check.Made = check.made,
+    lucky: Boolean = false,
+    obscured: Boolean = false,
 ): CheckInAFight {
-    val rolled = actor.rollCheck(check, this, rulebook, dice, made = made)
-    val helped = actor.effects.any {
-        it.source == HELP_SOURCE && it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks)
-    }
-    val spent = if (helped) listOf(Occurrence.Own(DndEvent.EffectEnded(actor.id, HELP_SOURCE, null))) else emptyList()
-    return CheckInAFight(rolled.events + spent, rolled.report.total, rolled.report.success)
+    val rolled = actor.rollCheck(check, this, rulebook, dice, made = made, lucky = lucky, obscured = obscured)
+    return CheckInAFight(rolled.events + actor.helpSpent(), rolled.report.total, rolled.report.success)
 }
+
+/** The end of the Help that gave [this] creature's next check Advantage, if any: a check made or failed uses it up. */
+internal fun Actor.helpSpent(): List<Occurrence<DndEvent>> {
+    val helped = effects.any { it.source == HELP_SOURCE && it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks) }
+    return if (helped) listOf(Occurrence.Own(DndEvent.EffectEnded(id, HELP_SOURCE, null))) else emptyList()
+}
+
+/**
+ * Whether [this] creature's check of [ability] with [skill] has Advantage of its own: an effect giving it, one favouring
+ * the ability, a feature's for the skill, or a tool it is proficient with used for a skill it has ([toolAndSkill]).
+ */
+internal fun Actor.checksWithAdvantage(ability: Ability, skill: Skill?, toolAndSkill: Boolean = false): Boolean =
+    effects.any { it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks) } ||
+        effects.any { it.modifier == Modifier.AdvantageOnChecksWith(ability) } ||
+        (skill != null && Passive.AdvantageOnChecks(skill) in build?.passives.orEmpty()) || toolAndSkill
 
 /**
  * What [this] creature adds to a check of [ability] with [skill]: a character's ability modifier, proficiency bonus with
@@ -116,7 +129,7 @@ fun Actor.checkBonus(ability: Ability, skill: Skill?, rulebook: Rulebook, toolPr
     } else {
         statBlock(rulebook).stats().abilities[ability].modifier
     }
-    return bonus - exhaustion.d20Penalty
+    return bonus - d20Penalty
 }
 
 /**

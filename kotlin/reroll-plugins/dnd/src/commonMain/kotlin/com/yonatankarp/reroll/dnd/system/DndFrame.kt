@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -22,6 +23,17 @@ import com.yonatankarp.reroll.kernel.frame.SystemFrame
 
 /** A step the D&D rules run themselves. */
 sealed interface DndFrame : SystemFrame {
+    /**
+     * A step that rolls a D20 Test of a creature that may spend a Luck Point on it first: [luck] says what it chose,
+     * null until it is asked, so it is asked once.
+     */
+    sealed interface Lucked : DndFrame {
+        val luck: Luck?
+
+        /** The same step, with what was chosen. */
+        fun lucked(luck: Luck): Lucked
+    }
+
     /** The player chose to play [pregen]. */
     data class CharacterChosen(val pregen: Pregen) : DndFrame
 
@@ -32,7 +44,9 @@ sealed interface DndFrame : SystemFrame {
     data class ChangeSheet(val sheet: Sheet, val change: SheetChange) : DndFrame
 
     /** [actor] does what it chose with its turn. */
-    data class TakeAction(val actor: ActorId, val choice: TurnChoice) : DndFrame
+    data class TakeAction(val actor: ActorId, val choice: TurnChoice, override val luck: Luck? = null) : Lucked {
+        override fun lucked(luck: Luck): TakeAction = copy(luck = luck)
+    }
 
     /** [actor] moves to [to], along the cheapest way there. */
     data class Move(val actor: ActorId, val to: Square) : DndFrame
@@ -40,17 +54,31 @@ sealed interface DndFrame : SystemFrame {
     /**
      * [actor] ends its walk on [to], having spent [feet] of its movement, once any Opportunity Attacks it provoked are
      * made: not when they left it down, nor with no movement left to spend. Those it [dragged] and still holds come
-     * along to their squares without spending their own movement.
+     * along to their squares without spending their own movement. The walk goes through the squares of [path], from
+     * the one it set out from to [to], or none where they were not kept.
      */
-    class FinishMove(val actor: ActorId, val to: Square, val feet: Int, dragged: List<Walk.Dragged> = emptyList()) : DndFrame {
+    class FinishMove(
+        val actor: ActorId,
+        val to: Square,
+        val feet: Int,
+        dragged: List<Walk.Dragged> = emptyList(),
+        path: List<Square> = emptyList(),
+    ) : DndFrame {
         val dragged: List<Walk.Dragged> = dragged.toList()
+        val path: List<Square> = path.toList()
+
+        init {
+            require(this.path.isEmpty() || (this.path.size > 1 && this.path.last() == to)) {
+                "A walk's path runs from where it set out to $to, not ${this.path}"
+            }
+        }
 
         override fun equals(other: Any?): Boolean = other is FinishMove && other.actor == actor && other.to == to &&
-            other.feet == feet && other.dragged == dragged
+            other.feet == feet && other.dragged == dragged && other.path == path
 
-        override fun hashCode(): Int = listOf(actor, to, feet, dragged).hashCode()
+        override fun hashCode(): Int = listOf(actor, to, feet, dragged, path).hashCode()
 
-        override fun toString(): String = "FinishMove(actor=$actor, to=$to, feet=$feet, dragged=$dragged)"
+        override fun toString(): String = "FinishMove(actor=$actor, to=$to, feet=$feet, dragged=$dragged, path=$path)"
     }
 
     /** [actor] has run from the fight: the party gets away unless it is down; a monster leaves it alone. */
@@ -66,7 +94,9 @@ sealed interface DndFrame : SystemFrame {
      * whose caster picks its damage type deals the [type] picked as it was cast, or with none picked yet the one its
      * target takes the most from. An [opportunity] attack is an Opportunity Attack [target] provoked, standing on
      * [provokedFrom] (none for a creature with no square), where it stood as it set out: the walk's Opportunity Attacks
-     * come before it moves.
+     * come before it moves. Its [luck] is what was chosen of a Luck Point before it is rolled: the attacker's for
+     * Advantage, or the target's to give it Disadvantage ([Luck.Imposed]). A roll made [again] is the reroll of one already
+     * made, which spent the Reaction an Opportunity Attack costs on the first roll.
      */
     data class AttackRoll(
         val attacker: ActorId,
@@ -78,7 +108,11 @@ sealed interface DndFrame : SystemFrame {
         val type: DamageType? = null,
         val opportunity: Boolean = false,
         val provokedFrom: Square? = null,
-    ) : DndFrame
+        override val luck: Luck? = null,
+        val again: Boolean = false,
+    ) : Lucked {
+        override fun lucked(luck: Luck): AttackRoll = copy(luck = luck)
+    }
 
     /**
      * [attacker]'s hit with its [action] on [target] is dealt: a [critical] one, rolled with [edge] (Advantage only when
@@ -117,7 +151,8 @@ sealed interface DndFrame : SystemFrame {
      * [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again, a levelled
      * spell with the [slot] already spent on it, one that [leapt] to it from the creatures it struck before, of the
      * damage [type] picked for it, an [opportunity] attack still the Opportunity Attack [target] provoked from
-     * [provokedFrom].
+     * [provokedFrom], keeping the higher of its two d20s ([kept], null for one die) and what its effects' dice [added],
+     * and the Luck Point chosen before its first roll ([luck]), so it is not asked again.
      */
     data class Reroll(
         val attacker: ActorId,
@@ -129,16 +164,58 @@ sealed interface DndFrame : SystemFrame {
         val type: DamageType? = null,
         val opportunity: Boolean = false,
         val provokedFrom: Square? = null,
+        val kept: D20Face? = null,
+        val added: Int = 0,
+        val luck: Luck? = null,
     ) : DndFrame
 
-    /** [attacker] keeps its miss at [target]. */
-    data class KeepTheMiss(val attacker: ActorId, val target: ActorId) : DndFrame
+    /** [attacker] keeps its miss with [action] at [target]. */
+    data class KeepTheMiss(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
 
     /** [actor] swaps Initiative with [ally], right after Initiative is rolled. */
     data class SwapInitiative(val actor: ActorId, val ally: ActorId) : DndFrame
 
     /** The one asked to swap Initiative keeps its place in the order. */
     data object KeepPlace : DndFrame
+
+    /** Between fights, [caster] casts its [spell] on [target], as a ritual where [ritual] says. */
+    data class CastBetween(val caster: ActorId, val spell: Spell.Id, val ritual: Boolean, val target: ActorId) : DndFrame
+
+    /** [reactor] takes [reaction] with its Reaction to what [trigger] tells of. */
+    data class React(val reactor: ActorId, val reaction: Reaction, val trigger: Trigger) : DndFrame
+
+    /** [reactor] lets what [trigger] tells of pass, keeping its Reaction. */
+    data class LetPass(val reactor: ActorId, val trigger: Trigger) : DndFrame
+
+    /**
+     * The [targets] still to save against [caster]'s [spell], one after another, against damage already [rolled], then
+     * what the failures before them [released] (a flight), once a target before them was offered a Reaction.
+     */
+    class SavesAgainst(
+        val caster: ActorId,
+        val spell: Spell.Id,
+        rolled: Map<DamageType, Int>,
+        targets: List<ActorId>,
+        released: List<DndFrame>,
+        override val luck: Luck? = null,
+    ) : Lucked {
+        val rolled: Map<DamageType, Int> = rolled.toMap()
+        val targets: List<ActorId> = targets.toList()
+        val released: List<DndFrame> = released.toList()
+
+        override fun lucked(luck: Luck): SavesAgainst = SavesAgainst(caster, spell, rolled, targets, released, luck)
+
+        override fun equals(other: Any?): Boolean = other is SavesAgainst && other.caster == caster && other.spell == spell &&
+            other.rolled == rolled && other.targets == targets && other.released == released && other.luck == luck
+
+        override fun hashCode(): Int = listOf(caster, spell, rolled, targets, released, luck).hashCode()
+
+        override fun toString(): String =
+            "SavesAgainst(caster=$caster, spell=$spell, rolled=$rolled, targets=$targets, released=$released, luck=$luck)"
+    }
+
+    /** Whether the one [trigger] befell may react to it, looked at once what set it off has landed. */
+    data class OfferReaction(val trigger: Trigger.Damaged) : DndFrame
 
     /**
      * What [attacker]'s miss with its [action] at [target] still deals: half its damage, as Potent Cantrip or the spell
@@ -275,7 +352,9 @@ sealed interface DndFrame : SystemFrame {
     }
 
     /** [actor] makes a Constitution save against [dc] to keep its Concentration through the damage it just took. */
-    data class ConcentrationSave(val actor: ActorId, val dc: Dc) : DndFrame
+    data class ConcentrationSave(val actor: ActorId, val dc: Dc, override val luck: Luck? = null) : Lucked {
+        override fun lucked(luck: Luck): ConcentrationSave = copy(luck = luck)
+    }
 
     /** The creature whose turn it is chose to do something else after all. */
     data object ChooseSomethingElse : DndFrame
@@ -294,6 +373,16 @@ sealed interface DndFrame : SystemFrame {
 
     /** The turn of whoever's turn it is ends, once what its end deals is dealt, and the next one's begins. */
     data object FinishTurn : DndFrame
+
+    /**
+     * The moment right after the turn of whoever's turn it is ended, when the monsters after [after] in the Initiative
+     * order, round to that one, may each take a Legendary Action: [after] is the one whose turn ended as the moment
+     * opens, and then the last that took one.
+     */
+    data class LegendaryMoment(val after: ActorId) : DndFrame
+
+    /** The turn of whoever's turn it is, ended, passes to the next one's. */
+    data object PassTurn : DndFrame
 
     /** Whether the fight is over: one side beaten, or the player's character dead. */
     data object CheckCombatEnd : DndFrame
@@ -338,7 +427,7 @@ sealed interface DndFrame : SystemFrame {
     /** The player's character ends its attunement to the magic [item], then chooses again after [step]. */
     data class Unattune(val item: ContentId, val step: ChoosingGear) : DndFrame
 
-    /** The player's character keeps its gear as it is. */
+    /** The player's character keeps its gear, or its prepared spells, as they are. */
     data object CarryOn : DndFrame
 
     /** The player is shown the wares of [shop], having traded there [step] times already. */
@@ -371,6 +460,29 @@ sealed interface DndFrame : SystemFrame {
 
     /** The party's [rest], begun as [start] has it, ends, and gives back what it gives. */
     data class FinishRest(val rest: Rest, val start: RestStart) : DndFrame
+
+    /**
+     * The player's character [actor] is asked what to prepare of its spellbook, for the [reason] it is asked: after a
+     * level, a spell for each one more it prepares; after a Long Rest, whether to change what it has prepared.
+     */
+    data class PrepareStep(val actor: ActorId, val reason: Reason) : DndFrame {
+        /** Going up a level, or finishing a Long Rest. */
+        enum class Reason { Levelled, LongRest }
+    }
+
+    /**
+     * The [actor] prepares [spell] of its spellbook in place of [replacing], or with none, as one more, then is asked
+     * again for the same [reason].
+     */
+    data class PreparePick(
+        val actor: ActorId,
+        val reason: PrepareStep.Reason,
+        val spell: Spell.Id,
+        val replacing: Spell.Id?,
+    ) : DndFrame
+
+    /** The [actor] is asked which spell of its spellbook to prepare in place of [replacing]. */
+    data class PrepareReplace(val actor: ActorId, val replacing: Spell.Id) : DndFrame
 
     /** Every living party member goes up a level: the player answering what it asks, the others by the policy. */
     data object AdvanceParty : DndFrame

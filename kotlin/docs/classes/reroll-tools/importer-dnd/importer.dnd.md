@@ -6,6 +6,16 @@ The classes of `com.yonatankarp.reroll.importer.dnd`, in `reroll-tools/importer-
 
 ```mermaid
 classDiagram
+    class `AbilityIncrease` {
+        <<sealed interface>>
+    }
+    class `AbilityIncrease.Raises` {
+        <<data>>
+        +abilities: List#lt;String#gt;
+    }
+    class `AbilityIncrease.Unread` {
+        <<data object>>
+    }
     class `ActionReader` {
         <<interface>>
         +read(text: String, left: List#lt;String#gt;)* ParsedAction?
@@ -179,6 +189,9 @@ classDiagram
         +effect: Value.Mapping
         +left: List#lt;String#gt;
     }
+    class `PageParts` {
+        +endAround(from: Int, to: Int) Int
+    }
     class `Paragraph` {
         +attributes: String
         +inner: String
@@ -221,14 +234,37 @@ classDiagram
         Lair
         Owner
     }
+    class `RequiredRules` {
+        <<sealed interface>>
+        +of(reads: List#lt;RulesRead#gt;, own: PluginId?)$ RequiredRules
+    }
+    class `RequiredRules.Read` {
+        +ids: List#lt;ContentId#gt;
+        +written(id: ContentId) Yaml.Mapping?
+    }
+    class `RequiredRules.Refused` {
+        +issues: List#lt;Issue#gt;
+    }
+    class `RollRow` {
+        <<data>>
+        +cells: List#lt;String#gt;
+        +max: Double
+        +min: Double
+    }
     class `RulesSpells` {
         +doesSomething(resolution: Value.Mapping) Boolean
+        +kept: List#lt;String#gt;
         +scaleActivation(activation: Value.Mapping, step: Value.Mapping, times: Double) Value.Mapping
         +spell(name: String) Value.Mapping?
     }
     class `Shapes` {
         +cost: String
         +shapes: List#lt;Value.Mapping#gt;
+    }
+    class `ShownSection` {
+        <<data>>
+        +heading: String
+        +kind: String
     }
     class `SkillRow` {
         <<data>>
@@ -291,6 +327,21 @@ classDiagram
         +label: String
         +text: String
     }
+    class `TableParse` {
+        <<sealed interface>>
+    }
+    class `TableParse.Problem` {
+        <<data>>
+        +problem: String
+    }
+    class `TableParse.Rolled` {
+        <<data>>
+        +columns: List#lt;String#gt;
+        +die: String
+        +rows: List#lt;RollRow#gt;
+    }
+    `AbilityIncrease` <|.. `AbilityIncrease.Raises`
+    `AbilityIncrease` <|.. `AbilityIncrease.Unread`
     `ImportCommandLine.Encodings` <|.. `ImportCommandLine.Encodings.Read`
     `ImportCommandLine.Encodings` <|.. `ImportCommandLine.Encodings.Refused`
     `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Read`
@@ -298,7 +349,11 @@ classDiagram
     `ImportKind` <|.. `SpellImportKind` : ImportKind#lt;SpellSource#gt;
     `ImportSource` <|.. `SpellSource`
     `ImportSystem` <|.. `DndImportSystem`
+    `RequiredRules` <|.. `RequiredRules.Read`
+    `RequiredRules` <|.. `RequiredRules.Refused`
     `SpellRules` <|.. `RulesSpells`
+    `TableParse` <|.. `TableParse.Problem`
+    `TableParse` <|.. `TableParse.Rolled`
     `BookSubclass` --> `BookFeature` : features
     `BookSubclass` --> `CastingLevel` : castingTable
     `ClassChapter` --> `BookFeature` : features, subclassFeatures
@@ -309,4 +364,5 @@ classDiagram
     `Readers` --> `ActionReader` : attack, save
     `SpellBook` --> `SpellRules` : rules
     `SpellSource` --> `SpellFacts` : facts
+    `TableParse.Rolled` --> `RollRow` : rows
 ```

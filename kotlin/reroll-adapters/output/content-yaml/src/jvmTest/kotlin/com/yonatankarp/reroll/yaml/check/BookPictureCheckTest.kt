@@ -66,7 +66,7 @@ class BookPictureCheckTest {
         val storage = aStorage {
             manifest(DECK, requires = listOf("lore" to "^1"))
             file("$DECK/lookups/cards.yaml", "- { id: deck:lookup/cards, back: books/assets/cards/back.webp }\n")
-            file("main/worlds/lore/plugin.yaml", "id: lore\nkind: world\n")
+            world("main/worlds/lore")
         }
         val expected = listOf(Issue("deck", null, "deck:lookup/cards: names the picture books/assets/cards/back.webp, which isn't there"))
 
@@ -115,9 +115,11 @@ class BookPictureCheckTest {
         file("$DECK/lookups/cards.yaml", "- { id: deck:lookup/cards, back: $back, rows: [{ card: Fool, art: $art }] }\n")
     }
 
-    // The issues found with lookups a folder of a kind not played, leaving out the telling of that folder.
+    // The issues found with lookups a folder of a kind not played, leaving out the telling of that folder and what
+    // their shapes break.
     private fun Storage.lookupsChecked(): List<Issue> =
-        checked(unplayed = setOf("lookups")).findings.filterIsInstance<PackFinding.Broken>().map { it.issue }
+        checked(unread = mapOf("lookups" to "lookup")).findings.filterIsInstance<PackFinding.Broken>()
+            .filter { it !is PackFinding.Misshapen }.map { it.issue }
 
     private companion object {
         const val DECK = "main/rules/deck"

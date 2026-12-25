@@ -18,7 +18,7 @@ import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
 import com.yonatankarp.reroll.dnd.feature.WARDEN
 import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.progression.Level
-import com.yonatankarp.reroll.dnd.spellcasting.LIGHT
+import com.yonatankarp.reroll.dnd.spellcasting.THAUMATURGY
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_HAND
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 import kotlin.test.Test
@@ -48,7 +48,7 @@ class PicksAskedAfterTest {
     private fun casterAsking(vararg asked: CharacterClass.Choice) = characterClass(
         "srd52:class/warlock",
         choices = mapOf(Level.of(1) to asked.toList()),
-        spellList = listOf(LIGHT, MAGE_HAND, RAY_OF_FROST),
+        spellList = listOf(THAUMATURGY, MAGE_HAND, RAY_OF_FROST),
     )
 
     private fun nextAsked(characterClass: CharacterClass, vararg answered: CharacterBuild.Answer): CharacterClass.Choice? =

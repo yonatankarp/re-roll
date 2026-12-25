@@ -8,8 +8,11 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.LEGENDARY_RESISTANCE
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.knownActions
+import com.yonatankarp.reroll.dnd.system.legendaryOptionNamed
+import com.yonatankarp.reroll.dnd.system.legendaryResistanceLeft
 import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.view.line.Lines
 import com.yonatankarp.reroll.dnd.view.words.Names
@@ -22,8 +25,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
  * What the board plays of each thing that happens in a fight, read against the run [before][of] it and after it: an
- * attack, a check or a Death Saving Throw rolled, a save resisted, damage taken, a condition gained, Hit Points
- * regained, a fighter down, the fight's start and end, a spell slot spent, the turn passing and a step. Nothing out of
+ * attack, a check or a Death Saving Throw rolled, an attack lost, a save resisted, a use of Legendary Resistance, a Legendary Action, damage taken, a condition gained, Hit Points
+ * regained, a fighter down or revived, the fight's start and end, a spell slot spent, the turn passing and a step. Nothing out of
  * a fight, and nothing of a foe the party sees neither before nor after, but for its attack on the party; the [roll]
  * of the dice an event rolled is the journal's.
  */
@@ -33,8 +36,7 @@ internal class Cues(
     private val lines: Lines,
     private val roll: (DndEvent, DndState) -> Roll?,
 ) {
-    // shortcut: no Legendary, LegendaryResistance or Lair cues, as the rules model no legendary or lair actions yet;
-    // add them once they do (#284 Q2).
+    // shortcut: no Lair cue, as the rules model no lair actions, only a lair's counts (#362 S4).
     fun of(occurrence: Occurrence<DndEvent>, before: DndState): Cue? {
         val own = (occurrence as? Occurrence.Own)?.event
         if (before.combat == null && own !is DndEvent.CombatStarted) return null
@@ -67,15 +69,28 @@ internal class Cues(
         return when (val event = occurrence.event) {
             is DndEvent.RollReported -> rolled(event, before)
             is DndEvent.DeathSaveRolled -> roll(event, before)?.let { Cue.Rolled(event.actor, null, it) }
-            // shortcut: no dice, since Damaged does not carry the attack's damage dice; add them if it ever does (#284).
+            // shortcut: no dice, since Damaged does not carry the attack's damage dice; add them if it ever does (#238).
             is DndEvent.Damaged -> said()?.let { Cue.Hurt(event.actor, event.amount, it, event.critical, health(event.actor, after)) }
             is DndEvent.Healed -> said()?.let { Cue.Healed(event.actor, event.amount, it, health(event.actor, after)) }
+            // Coming back plays as a rising of its own, to the Hit Points it revives with.
+            is DndEvent.Revived -> said()?.let { Cue.Rose(event.actor, it, health(event.actor, after)) }
+            is DndEvent.AttackLost -> said()?.let { Cue.Lost(event.attacker, it) }
             // Hiding marks its creature hidden, not with the Invisible it also gives, as on the old board.
             is DndEvent.EffectAdded -> (event.effect.what as? ActiveEffect.What.Has)?.takeIf { event.effect.source != HIDING }?.let { has ->
                 said()?.let { Cue.Gained(event.actor, has.condition.name, it) }
             }
-            is DndEvent.ResourceSpent ->
-                if (event.resource is Actor.Resource.SpellSlot) Cue.Cast(event.actor, said()) else null
+            is DndEvent.ResourceSpent -> when {
+                event.resource is Actor.Resource.SpellSlot -> Cue.Cast(event.actor, said())
+                // A save failed with or without a roll and turned into a success: told by the use spent alone.
+                event.resource == LEGENDARY_RESISTANCE -> after.actors[event.actor]?.legendaryResistanceLeft(rulebook)?.let { left ->
+                    said()?.let { Cue.LegendaryResistance(event.actor, left, it) }
+                }
+                // A Legendary Action plays as the option taken, told by the use of its own pool, spent right after the
+                // monster's use of its Legendary Actions.
+                else -> before.actors[event.actor]?.legendaryOptionNamed(event.resource, rulebook)?.let { option ->
+                    said()?.let { Cue.Legendary(event.actor, option, it) }
+                }
+            }
             is DndEvent.CombatStarted -> Cue.Began(
                 when (before.surprise) {
                     Actor.Side.Party -> Cue.Surprised.Party
@@ -84,25 +99,30 @@ internal class Cues(
                 },
             )
             DndEvent.TurnAdvanced -> after.combat?.let { Cue.Turned(it.current) }
-            // shortcut: no route, as Moved keeps only where the step ends, so the token jumps there; walk it once
-            // Moved keeps its path (#284 R4).
-            is DndEvent.Moved -> Cue.Moved(event.actor, Combat.Square(event.to.x, event.to.y))
+            is DndEvent.Moved -> Cue.Moved(
+                event.actor, Combat.Square(event.to.x, event.to.y), event.path.map { Combat.Square(it.x, it.y) },
+            )
             is DndEvent.CharacterChosen, is DndEvent.XpAwarded, is DndEvent.Rested, is DndEvent.TempHpGained,
             is DndEvent.EffectEnded, is DndEvent.HaltEnded, is DndEvent.EffectExtended, is DndEvent.ExhaustionChanged,
             is DndEvent.ExhaustedToDeath, is DndEvent.ConditionRemoved, is DndEvent.ConcentrationStarted,
-            is DndEvent.ConcentrationEnded, is DndEvent.Stabilized, is DndEvent.InspirationGranted,
+            is DndEvent.ConcentrationEnded, is DndEvent.Stabilized, is DndEvent.InspirationGranted, is DndEvent.SpellsPrepared,
             is DndEvent.TreasureFound, is DndEvent.ItemUsed, is DndEvent.GoldSpent, is DndEvent.Traded,
             is DndEvent.GearChanged, is DndEvent.CharacterAdvanced, is DndEvent.BudgetSpent, is DndEvent.ActionRegained,
             is DndEvent.ReactionRegained, is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored,
-            is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.InspirationSpent, is DndEvent.SquaresSeen,
-            is DndEvent.DamageShareLowered, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, DndEvent.CombatEnded,
+            is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.ConditionPending, is DndEvent.InspirationSpent, is DndEvent.SquaresSeen,
+            is DndEvent.DamageShareLowered, is DndEvent.WeaponThrown, is DndEvent.SearchedBlind,
+            is DndEvent.ItemPickedUp, DndEvent.CombatEnded, is DndEvent.Retreated,
             is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut,
             is DndEvent.EffectNarrowed, is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.ToolMissing,
             is DndEvent.TimePassed, is DndEvent.DiseaseCaught, is DndEvent.DiseaseChanged, is DndEvent.DiseaseCured,
+            is DndEvent.OrdealChanged,
             -> null
             // shortcut: a foe arriving or leaving plays nothing, as no Cue tells either, so the board shows it only once
             // the moment's cues have played; add a cue for each if the board should play them (#348).
             is DndEvent.MonstersArrived, is DndEvent.LeftFight -> null
+            // shortcut: an object damaged or destroyed plays nothing, as the board draws no objects yet; add cues with
+            // the board's things (#356 S3e).
+            is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed -> null
         }
     }
 
@@ -123,6 +143,8 @@ internal class Cues(
         } else {
             null
         }
+        // shortcut: an attack on an object plays no roll on the board, which draws no objects yet (#356 S3e).
+        is DndEvent.RollReported.Against.Object -> null
     }
 
     /** An attack by its name, made as a spell, as a throw or by how far the action reaches. */
@@ -141,12 +163,14 @@ internal class Cues(
 
     private fun unseen(id: ActorId, before: DndState, after: DndState) = names.unseen(id, before) && names.unseen(id, after)
 
-    /** The fighter [cue] plays on: the one rolling, hurt, healed, under a condition, down, casting, on its turn or stepping. */
+    /** The fighter [cue] plays on: the one rolling, losing its attack, hurt, healed or risen, under a condition, down, casting, on its turn or stepping. */
     private fun fighterOf(cue: Cue): ActorId? = when (cue) {
         is Cue.Rolled -> cue.by
         is Cue.Hurt -> cue.fighter
         is Cue.Gained -> cue.fighter
         is Cue.Healed -> cue.fighter
+        is Cue.Rose -> cue.fighter
+        is Cue.Lost -> cue.fighter
         is Cue.Down -> cue.fighter
         is Cue.Cast -> cue.fighter
         is Cue.Turned -> cue.fighter

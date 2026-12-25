@@ -73,7 +73,7 @@ fun scanPlugins(storage: Folders, roots: List<String>): Catalog {
                 val first = firstAt[name]
                 if (first != null) findings += Finding.InstalledTwice(name, "$pluginRoot/$MANIFEST", first)
                 else firstAt[name] = pluginRoot
-                met += Catalog.Plugin(folder, pluginRoot, written.manifest, files, written.precedence, written.attribution)
+                met += Catalog.Plugin(folder, pluginRoot, written.manifest, files, written.precedence, written.attribution, written.licence)
             }
         }
     }
@@ -102,14 +102,14 @@ private fun read(
         is YamlDocument.Read -> document.yaml
         is YamlDocument.Unreadable -> return unreadable(document.reason)
     }
-    val (id, kind, written) = when (val read = ManifestRead.of(yaml)) {
+    val written = when (val read = ManifestRead.of(yaml)) {
         is ManifestRead.Refused -> return null.also { findings += read.flaws.map { Finding.Malformed(name, path, it) } }
-        is ManifestRead.World -> Triple(read.id, Kind.World, null)
-        is ManifestRead.Written -> Triple(read.manifest.id, read.kind, read)
+        is ManifestRead.Written -> read
     }
+    val id = written.manifest.id
     return when {
         id.value != name -> null.also { findings += Finding.IdNotFolder(name, path, id) }
-        kind != folder.kind -> null.also { findings += Finding.KindNotFolder(name, path, kind, folder) }
+        written.kind != folder.kind -> null.also { findings += Finding.KindNotFolder(name, path, written.kind, folder) }
         else -> written
     }
 }

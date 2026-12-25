@@ -21,7 +21,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // About, in the bar's Menu: the credits the licences of what the game carries ask for in so many words, and the
-// licence texts the native code it draws with asks to be carried with it, each folded under its name.
+// licence texts the native code it draws with and the libraries the Store's keychain is reached through ask to be
+// carried with it, each folded under its name.
 @OptIn(ExperimentalTestApi::class)
 class AboutTest {
     @Test
@@ -40,15 +41,45 @@ class AboutTest {
     }
 
     @Test
-    fun `each library's name in about opens the licence text it asks to be carried with the game`() = inADesktopWindow {
+    fun `each name of Skia and the first libraries it is built with opens the licence it asks to be carried with the game`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
-        val expected = LICENCES.keys.toList()
+        val expected = SKIA_LICENCES.keys.toList()
 
         // When
         openAbout()
         settled()
-        val actual = LICENCES.filter { (name, line) -> opens(name, line) }.keys.toList()
+        val actual = SKIA_LICENCES.filter { (name, line) -> opens(name, line) }.keys.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each name of the rest of the native code opens the licence it asks to be carried with the game`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        val expected = NATIVE_LICENCES.keys.toList()
+
+        // When
+        openAbout()
+        settled()
+        val actual = NATIVE_LICENCES.filter { (name, line) -> opens(name, line) }.keys.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each name of the Java libraries opens the licence they ask to be carried with the game`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        val expected = JAVA_LICENCES.keys.toList()
+
+        // When
+        openAbout()
+        settled()
+        val actual = JAVA_LICENCES.filter { (name, line) -> opens(name, line) }.keys.toList()
 
         // Then
         assertEquals(expected, actual)
@@ -116,16 +147,24 @@ class AboutTest {
                 "rights reserved.",
             "This software is based in part on the work of the Independent JPEG Group.",
             "This product includes DNG technology under license by Adobe Systems Incorporated.",
+            KEYCHAIN_CREDIT,
         )
 
-        /** Each name About lists, and a line of the licence text it opens: a copyright holder's or the licence's title. */
-        val LICENCES = linkedMapOf(
+        // Each name About lists, and a line of the licence text it opens: a copyright holder's or the licence's title. Three
+        // lists, each one test, so that no test presses so many that it outlasts a test's minute on a loaded machine.
+
+        /** Skia and the first of the libraries it is built with. */
+        val SKIA_LICENCES = linkedMapOf(
             SKIA to SKIAS_COPYRIGHT,
             "ICU" to "Copyright © 2016-2025 Unicode, Inc.",
             "HarfBuzz" to "Ebrahim Byagowi",
             "FreeType" to "David Turner, Robert Wilhelm, and Werner Lemberg",
             "libpng" to "Copyright (c) 1995-2026 The PNG Reference Library Authors.",
             "zlib" to "Copyright (C) 1995-2022 Jean-loup Gailly and Mark Adler",
+        )
+
+        /** The rest of the native code. */
+        val NATIVE_LICENCES = linkedMapOf(
             "libjpeg-turbo" to "Copyright (C)2009-2024 D. R. Commander.",
             "libwebp" to "Copyright (c) 2010, Google Inc. All rights reserved.",
             "Expat" to "Copyright (c) 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper",
@@ -133,6 +172,15 @@ class AboutTest {
             "Piex" to APACHE_TITLE,
             "DNG SDK" to "DNG SDK License Agreement",
             "Spider Symbol, a font Skia embeds" to "Copyright (c) 2015, Google.",
+        )
+
+        /** The Java libraries: those the Store's keychain is reached through, then the Apache License the rest are under. */
+        val JAVA_LICENCES = linkedMapOf(
+            "java-keyring" to "Copyright (c) 2016-2023, Rex Hoffman and contributors",
+            "jkeychain" to "Copyright (c) 2011, Conor McDermottroe",
+            "dbus-java" to "Copyright (c) 2005-2006 Matthew Johnson",
+            "secret-service" to "Copyright (c) 2019 Sebastian Wiesendahl",
+            "SLF4J" to "Copyright (c) 2004-2023 QOS.ch",
             APACHE_LICENCE to APACHE_TITLE,
         )
 

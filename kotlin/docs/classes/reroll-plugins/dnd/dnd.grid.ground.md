@@ -14,6 +14,21 @@ classDiagram
         Total
         +acBonus: Int
     }
+    class `Glow` {
+        <<sealed interface>>
+        +reaches: Int
+    }
+    class `Glow.Darkness` {
+        <<data>>
+        +radius: Int
+        +reaches: Int
+    }
+    class `Glow.Shining` {
+        <<data>>
+        +bright: Int
+        +dim: Int
+        +reaches: Int
+    }
     class `Light` {
         <<enum>>
         Bright
@@ -38,6 +53,12 @@ classDiagram
         Saves
         Checks
     }
+    class `LightSource` {
+        <<data>>
+        +at: Square
+        +bright: Int
+        +dim: Int
+    }
     class `LongJump` {
         <<data>>
         +runUp: Int
@@ -46,8 +67,10 @@ classDiagram
     }
     class `Terrain` {
         +allBright: Boolean
+        +cleared(squares: Set#lt;Square#gt;) Terrain
         +cover(from: Square, to: Square, creatures: Set#lt;Square#gt;) Cover
         +dark: Set#lt;Square#gt;
+        +deep: Set#lt;Square#gt;
         +difficult: Set#lt;Square#gt;
         +dim: Set#lt;Square#gt;
         +grid: GridSize
@@ -56,12 +79,15 @@ classDiagram
         +isDifficult(square: Square) Boolean
         +light(square: Square) Light
         ~lineOfSight(from: Square) Set#lt;Square#gt;
+        +litBy(sources: List#lt;LightSource#gt;, dimOnly: Boolean) Terrain
         +opening(party: List#lt;Square#gt;, foes: List#lt;Square#gt;) Terrain
-        +pushed(from: Square, start: Square, feet: Int, blocked: Set#lt;Square#gt;) Square?
-        +reachable(start: Square, feet: Int, blocked: Set#lt;Square#gt;, occupied: Set#lt;Square#gt;, squeeze: Boolean, jump: LongJump?) List#lt;Terrain.Reach#gt;
+        +pushed(from: Square, start: Square, feet: Int, blocked: Set#lt;Square#gt;) List#lt;Square#gt;?
+        +reachable(start: Square, feet: Int, blocked: Set#lt;Square#gt;, occupied: Set#lt;Square#gt;, squeeze: Boolean, jump: LongJump?, swim: Int?) List#lt;Terrain.Reach#gt;
+        +shallow: Set#lt;Square#gt;
         +sunlit: Boolean
         +threeQuarters: Set#lt;Square#gt;
-        +walksFrom(start: Square) Map#lt;Square, Int#gt;
+        +underwater() Terrain
+        +walksFrom(start: Square, swims: Boolean) Map#lt;Square, Int#gt;
         +walls: Walls
         +withDifficult(more: Set#lt;Square#gt;) Terrain
         +withDifficultOnly(squares: Set#lt;Square#gt;) Terrain
@@ -84,6 +110,8 @@ classDiagram
         +x: Int
         +y: Int
     }
+    `Glow` <|.. `Glow.Darkness`
+    `Glow` <|.. `Glow.Shining`
     `LightSensitivity` *-- `LightSensitivity.Harmful` : light
     `LightSensitivity` *-- `LightSensitivity.Roll` : rolls
     `Terrain` --> `Walls` : walls

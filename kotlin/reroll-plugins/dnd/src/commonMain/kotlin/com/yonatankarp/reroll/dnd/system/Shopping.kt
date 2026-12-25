@@ -37,7 +37,7 @@ internal fun bought(
     return SystemResult(events = listOf(Occurrence.Own(traded)), next = listOf(Next.Run(buy.step.again())))
 }
 
-/** The player sells [sell]'s item, when it is still on offer. */
+/** The player sells [sell]'s item, when it is still on offer: the light it holds burning goes out with the last item that sheds it. */
 internal fun sold(
     sell: DndFrame.Sell,
     state: DndState,
@@ -48,7 +48,8 @@ internal fun sold(
     }
     val merchant = sell.step.shop.merchant
     val traded = DndEvent.Traded(ActorId.PLAYER, merchant, sell.item, offer.price, bought = false, stowed = false)
-    return SystemResult(events = listOf(Occurrence.Own(traded)), next = listOf(Next.Run(sell.step.again())))
+    val out = state.actors[ActorId.PLAYER]?.lightGoneWith(sell.item, rulebook)
+    return SystemResult(events = listOfNotNull(traded, out).map { Occurrence.Own(it) }, next = listOf(Next.Run(sell.step.again())))
 }
 
 /**

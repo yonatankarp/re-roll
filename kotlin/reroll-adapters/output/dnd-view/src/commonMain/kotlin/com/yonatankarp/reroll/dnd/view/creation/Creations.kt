@@ -2,34 +2,40 @@ package com.yonatankarp.reroll.dnd.view.creation
 
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.PrepareChoice
+import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.turn.Pending
 
 /**
  * A step of making or levelling up a character, drawn in place of its decision's options: the ways in before a hero is
  * chosen, the hero sheet as each of its parts, and a level's pick as its cards; none for any other decision.
  */
-internal class Creations(rulebook: Rulebook, names: Names, words: ContentWords) {
+internal class Creations(rulebook: Rulebook, private val names: Names, words: ContentWords) {
     private val cards = PickCards(names, words)
     private val waysIn = WaysIn(rulebook, names)
     private val heroSheets = HeroSheets(rulebook, names, words)
@@ -38,11 +44,37 @@ internal class Creations(rulebook: Rulebook, names: Names, words: ContentWords) 
         is Pending.OfStory -> null
         is Pending.OfSystem -> when (val resume = pending.decision.resume) {
             is LevelChoice -> levelUp(resume)
+            is PrepareChoice -> preparing(resume, pending.decision.options, state)
             is ChooseCharacter -> waysIn.of(resume, state)
             is MakeHero -> heroSheets.of(resume, state)
-            is GearChoice, is ShopChoice, is TurnOf, is MissedAttack, is InitiativeSwap, is ChooseCommand, is ChooseHindrance, is MoveTo, is PickTargets,
-            is ShortRestChoice, is AimArea, is ChooseOrbType, is ChooseLeap,
+            is GearChoice, is ShopChoice, is TurnOf, is MissedAttack, is InitiativeSwap, is CastOn, is ChooseCommand, is ChooseHindrance, is MoveTo, is PickTargets,
+            is ShortRestChoice, is AimArea, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer,
             -> null
+        }
+    }
+
+    /**
+     * A spell of the book to prepare, as a level's spell picks are drawn: a card for each spell offered, in the order
+     * offered, under the name of the spell it goes in place of; none for whether to change the prepared spells, which is
+     * asked as a choice.
+     */
+    private fun preparing(choice: PrepareChoice, options: List<Option>, state: DndState): Creation? = when (choice.mode) {
+        PrepareChoice.Mode.Change -> null
+        PrepareChoice.Mode.Fill, is PrepareChoice.Mode.Replace -> {
+            val learned = state.actors[choice.actor]?.build?.learnedSpells.orEmpty().associateBy { it.id.toString() }
+            Creation(
+                steps = emptyList(),
+                heading = SPELLBOOK,
+                intro = (choice.mode as? PrepareChoice.Mode.Replace)?.let { "Prepare in place of ${names.nameOf(it.replacing.content)}." },
+                choices = options.mapNotNull { option -> learned[option.id.value]?.let { cards.spell(option.id, it) } },
+                summary = emptyList(),
+                doors = emptyList(),
+                groups = emptyList(),
+                steppers = null,
+                hero = null,
+                review = emptyList(),
+                next = null,
+            )
         }
     }
 
@@ -61,3 +93,6 @@ internal class Creations(rulebook: Rulebook, names: Names, words: ContentWords) 
         next = null,
     )
 }
+
+/** The heading of a choice of what to prepare from the spellbook. */
+private const val SPELLBOOK = "Spellbook"

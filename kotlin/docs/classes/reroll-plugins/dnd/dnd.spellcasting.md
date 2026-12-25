@@ -38,7 +38,10 @@ classDiagram
         +material: Spell.Material?
         +range: Int
         +resolves: Spell.Resolution
+        +ritual: Boolean
         +seen: Boolean
+        +takesAHand: Boolean
+        +trigger: Spell.Trigger?
         +upcasts: Boolean
     }
     class `Spell.CastingTime` {
@@ -140,6 +143,12 @@ classDiagram
         +targets: Spell.Targets.Creatures
         +targetsAbove(levelsAbove: Int) Spell.Targets.Creatures
     }
+    class `Spell.Resolution.Automatic.Glows` {
+        <<data>>
+        +follows: Boolean
+        +glow: Glow
+        +lingers: Boolean
+    }
     class `Spell.Resolution.Automatic.Healing` {
         +diceAbove(levelsAbove: Int) DiceExpression
         +lingers: Boolean
@@ -153,6 +162,12 @@ classDiagram
         +lingers: Boolean
         +moves: Boolean
         +type: DamageType
+    }
+    class `Spell.Resolution.Automatic.Revival` {
+        <<data>>
+        +hp: Int
+        +lingers: Boolean
+        +withinRounds: Int
     }
     class `Spell.Resolution.Automatic.Toughness` {
         <<data>>
@@ -168,6 +183,7 @@ classDiagram
         <<data>>
         +base: Int
         +lingers: Boolean
+        +minutes: Int
     }
     class `Spell.Resolution.Automatic.Ward.HeldArmorClass` {
         <<data>>
@@ -200,6 +216,7 @@ classDiagram
         +breaksFree: Skill?
         +conditions: List#lt;Condition#gt;
         +endsOnDamage: Boolean
+        +endsWith: Map#lt;Condition, Condition#gt;
         +immuneWith: Map#lt;Condition, Condition#gt;
         +savesOnDamage: Boolean
         +shaken: Boolean
@@ -240,6 +257,9 @@ classDiagram
         +feet: Int
         +largest: Size?
     }
+    class `Spell.Resolution.Save.OnFail.Modifies` {
+        +bonuses: List#lt;RollBonus#gt;
+    }
     class `Spell.Resolution.Save.Sphere` {
         <<data>>
         +chosen: Boolean
@@ -279,6 +299,17 @@ classDiagram
         <<data>>
         +count: Int
     }
+    class `Spell.Trigger` {
+        <<data>>
+        +HIT: Spell.Trigger$
+        +on: Spell.Trigger.On
+        +seen: Boolean
+    }
+    class `Spell.Trigger.On` {
+        <<enum>>
+        Hit
+        Damaged
+    }
     class `SpellSlots` {
         +None: SpellSlots$
         +countLeft(spent: Function1#lt;Spell.Level, Int#gt;) Int
@@ -309,8 +340,10 @@ classDiagram
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Bonuses`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Cure`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Favor`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Glows`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Healing`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Mark`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Revival`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Toughness`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Ward`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.BaseArmorClass`
@@ -325,6 +358,7 @@ classDiagram
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
+    `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Modifies`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.InACube`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.NearTheFirst`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.WithinEachOther`
@@ -348,9 +382,11 @@ classDiagram
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.Area` : area
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.OnFail` : onFail
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.Together` : together
+    `Spell.Trigger` *-- `Spell.Trigger.On` : on
     `SpellSlots.Caster` --> `SpellSlots` : slots
     `Spell` *-- `Spell.CastingTime` : castingTime
     `Spell` *-- `Spell.Material` : material
     `Spell` *-- `Spell.Resolution` : resolves
+    `Spell` *-- `Spell.Trigger` : trigger
     `StorySpell` ..> `Spell` : id, level
 ```

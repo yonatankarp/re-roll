@@ -38,6 +38,7 @@ private fun DndState.met(actor: Actor, at: Break, rulebook: Rulebook): Boolean =
     is Break.Bloodied -> actor.hp * 2 <= actor.maxHp(rulebook)
     is Break.AtHp -> actor.hp <= at.hp
     is Break.Falls -> at.monsters.all { monster -> actors.values.count { it.monster?.content == monster && it.isDown } >= at.count }
+    is Break.Destroyed -> combat?.objects.orEmpty().count { it.of.id in at.objects && it.destroyed } >= at.count
 }
 
 // A creature gets away on its own feet: not held in place, not Incapacitated, and with some speed to walk.
@@ -76,7 +77,7 @@ internal fun DndState.givingUpAsTheTurnEnds(combat: Combat, rulebook: Rulebook):
     val runner = giving.firstOrNull { it.second == Way.Fled }?.first ?: return SystemResult(surrendered, looked)
     val attacks = after.provokedByFleeing(after.actors.getValue(runner.id), rulebook)
     return SystemResult(
-        events = surrendered + attacks.map { reactionSpent(it) },
+        events = surrendered,
         next = attacks.map { Next.Run(after.rollOf(it, runner.id)) } +
             Next.Run(DndFrame.Escape(runner.id)) + looked,
     )

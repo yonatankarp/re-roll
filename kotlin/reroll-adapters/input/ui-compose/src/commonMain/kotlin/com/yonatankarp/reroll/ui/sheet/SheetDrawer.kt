@@ -1,9 +1,14 @@
 package com.yonatankarp.reroll.ui.sheet
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,17 +23,20 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.frame.Drawer
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.Heading
+import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Ribbons
 import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
  * The party's sheets in a folio: a ribbon for each, the player's first, when there is more than one, each turned to by
  * [onShow], the arrows turning from one to the next; then the sheet of [shown], or the player's when none is or it is no longer in the party: its title, the line
- * under it, its words, such as its conditions, and each of its sections that has rows, on a desktop two lists or marks
+ * under it, its words, such as its conditions, a muted chip for each condition waiting for its next fight (its tab marked
+ * too, and read out with them), and each of its sections that has rows, on a desktop two lists or marks
  * running one after the other side by side, in two columns, as the cartouches and shields keep the folio's width. A row's answer is given by
- * [onAnswer]. The tab shown takes the keyboard as the drawer opens, so a screen reader starts there, or with no tabs the
- * drawer's Close.
+ * [onAnswer]. Under the sheet's words, what it offers of paper, where the game puts sheets on paper ([paper]). The tab
+ * shown takes the keyboard as the drawer opens, so a screen reader starts there, or with no tabs the drawer's Close.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SheetDrawer(
     party: List<Sheet>,
@@ -37,11 +45,14 @@ fun SheetDrawer(
     onShow: (ActorId) -> Unit,
     onAnswer: (Sheet.Answer) -> Unit,
     onClose: () -> Unit,
+    paper: @Composable (Sheet) -> Unit = {},
 ) {
     val sheet = party.firstOrNull { it.actor == shown } ?: party.firstOrNull() ?: return
     val turnedTo = remember { FocusRequester() }
     val tabs: @Composable () -> Unit = {
-        if (party.size > 1) Ribbons(party, sheet, { it.title }, { onShow(it.actor) }, opened = turnedTo)
+        if (party.size > 1) {
+            Ribbons(party, sheet, { it.title }, { onShow(it.actor) }, opened = turnedTo, marked = { it.nextFight.isNotEmpty() }, description = ::readOut)
+        }
         // Here, with the tabs, since on a phone the drawer's sheet is drawn apart from the page.
         LaunchedEffect(Unit) { turnedTo.requestFocus() }
     }
@@ -52,7 +63,13 @@ fun SheetDrawer(
             Heading(sheet.title)
             sheet.subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic) }
             if (sheet.tags.isNotEmpty()) Text(sheet.tags.joinToString(" · "), style = MaterialTheme.typography.bodyLarge)
+            if (sheet.nextFight.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
+                    sheet.nextFight.forEach { NextFightChip(it) }
+                }
+            }
         }
+        paper(sheet)
         val sections = sheet.sections.filter { it.rows.isNotEmpty() }
         if (width == WidthClass.Desktop) {
             sideBySide(sections).forEach { beside ->
@@ -65,6 +82,24 @@ fun SheetDrawer(
         }
     }
 }
+
+/** A condition waiting for the next fight, "frightened · next fight": a condition's badge drawn out to its words, muted, as it is not on yet. */
+@Composable
+private fun NextFightChip(mark: String) {
+    val scheme = Palette
+    Text(
+        "$mark · $NEXT_FIGHT",
+        Modifier.border(Sizes.line, scheme.muted, CircleShape).padding(horizontal = Sizes.near, vertical = Sizes.near / 4),
+        style = MaterialTheme.typography.titleSmall,
+        color = scheme.muted,
+    )
+}
+
+/** A member's tab read out by their name, then each condition waiting for their next fight. */
+private fun readOut(sheet: Sheet): String = (listOf(sheet.title) + sheet.nextFight.map { "$it · $NEXT_FIGHT" }).joinToString(", ")
+
+/** What a condition waiting to take hold says it waits for. */
+internal const val NEXT_FIGHT = "next fight"
 
 /** The title of the party's drawer, the words on the button that opens it. */
 const val PARTY = "Party"

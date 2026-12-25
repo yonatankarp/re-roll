@@ -77,7 +77,7 @@ fun Library(
                     Spacer(Modifier.weight(1f))
                 }
                 Row(Modifier.padding(top = Sizes.margin)) {
-                    BookButton(BACK, onBack, look = ButtonLook.Text, description = BACK_SAID, glyph = Glyph.Back, keycap = ESC)
+                    BookButton(BACK, onBack, look = ButtonLook.Quiet, description = BACK_SAID, glyph = Glyph.Back, keycap = ESC)
                 }
             },
         )
@@ -87,18 +87,18 @@ fun Library(
                     Modifier.weight(1f).padding(horizontal = Sizes.phoneMargin, vertical = Sizes.margin),
                     verticalArrangement = Arrangement.spacedBy(Sizes.margin),
                 ) {
-                    BookButton(BACK, onBack, look = ButtonLook.Text, description = BACK_SAID, glyph = Glyph.Back)
+                    BookButton(BACK, onBack, look = ButtonLook.Quiet, description = BACK_SAID, glyph = Glyph.Back)
                     Heading(TITLE)
                     Shelves(screen, true, onOpenBook, onSearch, onRead, Modifier.weight(1f))
                 }
-                if (screen is LibraryScreen.Failed) Pinned { BookButton(TRY_AGAIN, onRetry, Modifier.weight(1f), look = ButtonLook.Filled) }
+                if (screen is LibraryScreen.Failed) Pinned { BookButton(TRY_AGAIN, onRetry, Modifier.weight(1f), look = ButtonLook.Primary) }
             }
         } else {
             // The platform's back takes the player back to the headings before it leaves the library.
             NavigationBackHandler(state = rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = onCloseSection)
             Column(Modifier.fillMaxSize().paper()) {
                 Column(Modifier.weight(1f).padding(horizontal = Sizes.phoneMargin, vertical = Sizes.margin)) {
-                    BookButton(HEADINGS, onCloseSection, look = ButtonLook.Text, description = HEADINGS_SAID, glyph = Glyph.Back)
+                    BookButton(HEADINGS, onCloseSection, look = ButtonLook.Quiet, description = HEADINGS_SAID, glyph = Glyph.Back)
                     Section(reading, readRuling, true, Modifier.weight(1f).padding(top = Sizes.near))
                 }
                 Pinned { BookButton(BACK, onBack, Modifier.weight(1f), description = BACK_SAID, glyph = Glyph.Back) }
@@ -131,8 +131,7 @@ private fun Shelves(
                     FoldingRow(
                         AnnotatedString(book.title), { onOpenBook(book.id) },
                         words = book.licence?.let { "$RULES, $it" } ?: YOURS,
-                        wordsColour = if (book.licence != null) Palette.accent else Palette.muted,
-                        glyph = Glyph.Story, unfolded = open, chosen = open,
+                                                glyph = Glyph.Story, unfolded = open, chosen = open,
                     )
                 }
             }
@@ -152,7 +151,7 @@ private fun Section(reading: LibraryScreen.Reading, readRuling: suspend (RulingR
     key(reading.book, reading.section) {
         Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
             val chapter = reading.section.path.first().takeIf { reading.section.path.size > 1 }
-            Text(listOfNotNull(reading.title, chapter).joinToString(" · "), style = MaterialTheme.typography.labelMedium, color = Palette.label)
+            Text(listOfNotNull(reading.title, chapter).joinToString(" · "), style = MaterialTheme.typography.labelMedium)
             Display(reading.section.heading, phone, Modifier.padding(top = Sizes.near))
             when (val text = reading.text) {
                 null -> Waiting(ONE_MOMENT, Modifier.padding(top = Sizes.margin))

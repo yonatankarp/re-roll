@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.audio
 
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.run.turn.Input
 import com.yonatankarp.reroll.story.state.EndReason
@@ -59,15 +60,20 @@ enum class Sting(val sound: String, val gain: Float = MOMENT_GAIN) {
     /** A merchant's stall opened. */
     Shop("shop"),
 
-    /** Coins: a card come above the choices, such as treasure found, or a ware traded at a stall; softer than a moment. */
+    /** A level reached: a moment to celebrate come above the choices. */
+    LevelUp("level-up"),
+
+    /** Coins: a card of money come above the choices, such as treasure found, or a ware traded at a stall; softer than a moment. */
     Coins("coins", gain = COINS_GAIN),
     ;
 
     companion object {
         /**
          * The moments the run went through from [before] to [after]: its ending, or its defeat, or else the player's dice
-         * thrown, or else a new scene; and beside that a rest taken, a stall opened, and the coins of a card come or a
-         * ware traded. A run just begun, started again or taken up from a save ([begun]) has gone through none.
+         * thrown, or else a new scene; and beside that a rest taken, a stall opened, the fanfare of a moment to celebrate
+         * come as the run went on, such as a level reached, which a run taken back to it does not reach again, and the
+         * coins of a card of money come or a ware traded. A run just begun, started again or taken up from a save
+         * ([begun]) has gone through none.
          */
         fun between(before: Session?, after: Session, begun: Boolean): List<Sting> {
             if (begun || before == null) return emptyList()
@@ -83,19 +89,20 @@ enum class Sting(val sound: String, val gain: Float = MOMENT_GAIN) {
                 },
                 Rest.takeIf { before.rests.any { it.option in answered } },
                 Shop.takeIf { after.shop != null && before.shop == null },
-                Coins.takeIf { answered.any { it in wares } || (after.card != null && after.card != before.card) },
+                LevelUp.takeIf { after.card?.fanfare == true && after.card != before.card && after.inputs.size > before.inputs.size },
+                Coins.takeIf { answered.any { it in wares } || (after.card?.icon == Card.Icon.Coin && after.card != before.card) },
             )
         }
 
         /**
          * The sounds [cue] makes as the board plays it, together: none for the player's own roll, whose dice clatter as
-         * they are thrown, nor for a spell cast or a heal, which have no sound of their own; a critical hit rings over its blow.
+         * they are thrown, nor for an attack lost; nor for a spell cast, a heal or a rising, whose sounds are made in code ([Made]); a critical hit rings over its blow.
          */
         fun of(cue: Cue): List<Sting> = when (cue) {
             is Cue.Rolled -> if (cue.roll.mine) emptyList() else listOf(Dice)
             is Cue.Hurt -> if (cue.critical) listOf(Hit, Critical) else listOf(Hit)
             is Cue.Gained, is Cue.Resisted -> listOf(Status)
-            is Cue.Healed, is Cue.Cast -> emptyList()
+            is Cue.Healed, is Cue.Rose, is Cue.Cast, is Cue.Lost -> emptyList()
             is Cue.Down -> listOf(Down)
             is Cue.Began -> listOf(FightBegun)
             is Cue.Ended -> listOf(FightOver)

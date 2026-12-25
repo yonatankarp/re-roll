@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.dice.face
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
@@ -40,7 +41,7 @@ class BlessedRollTest {
     fun `with advantage the d4 is rolled after both d20s`() {
         // Given
         val fight = theBlessedFighter(*blessedBy(ALLY).toTypedArray(), goblin = listOf(given(Condition.Prone, by = PLAYER)))
-        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 9, 16, GOBLIN, 15, A_HIT)), listOf(4, 9, 2))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 9, 16, GOBLIN, 15, A_HIT, setAside = 4)), listOf(4, 9, 2))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 4, 9, 2)
@@ -96,7 +97,7 @@ class BlessedRollTest {
         val expected = listOf(Occurrence.Own(DndEvent.DeathSaveRolled(ALLY, face(9), 10)))
 
         // When
-        val actual = dying.deathSaving(ScriptedDice(listOf(9, 1)), SRD_RULEBOOK)
+        val actual = dying.deathSaving(DndState(listOf(dying)), ScriptedDice(listOf(9, 1)), SRD_RULEBOOK)
 
         // Then
         assertEquals(expected, actual)
@@ -109,7 +110,7 @@ class BlessedRollTest {
         val expected = listOf(Occurrence.Own(DndEvent.DeathSaveRolled(ALLY, face(5), 9)))
 
         // When
-        val actual = dying.deathSaving(ScriptedDice(listOf(5, 4)), SRD_RULEBOOK)
+        val actual = dying.deathSaving(DndState(listOf(dying)), ScriptedDice(listOf(5, 4)), SRD_RULEBOOK)
 
         // Then
         assertEquals(expected, actual)

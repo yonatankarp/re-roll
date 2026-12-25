@@ -13,12 +13,16 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 /**
  * The rolls of the dice the journal lists, each told against the run before it, and whether a foe of the party rolled
  * it (for damage, took it): a check, an attack, a saving throw and a Death Saving Throw with the d20 that counted, what
- * was added and what it had to reach, an attack as a hit or a miss; damage taken with its amount and type; nothing for
- * any other event.
+ * was added and what it had to reach, an attack, on a creature or an object on the map, as a hit or a miss; damage taken,
+ * by a creature with its amount and type, by an object with its amount; nothing for any other event.
  */
 internal class Rolls(private val names: Names) {
     fun of(event: DndEvent, before: DndState): Roll? = when (event) {
         is DndEvent.RollReported -> reported(event, before)
+        is DndEvent.ObjectDamaged -> Roll(
+            names.objectOf(event.thing, before).replaceFirstChar(Char::uppercaseChar), "Damage taken", "${event.amount}",
+            Roll.Outcome.None,
+        )
         is DndEvent.DeathSaveRolled -> Roll(
             names.of(event.actor, before), "Death save", "${event.total} vs $DEATH_SAVE_DC", event.saved.outcome,
             Roll.Kept(Die.D20.sides, event.counts.value), foe(event.actor, before),
@@ -31,21 +35,22 @@ internal class Rolls(private val names: Names) {
         )
         is DndEvent.CharacterChosen, is DndEvent.XpAwarded, is DndEvent.Rested, is DndEvent.ResourceSpent,
         is DndEvent.Healed, is DndEvent.TempHpGained, is DndEvent.EffectAdded, is DndEvent.EffectEnded, is DndEvent.HaltEnded,
-        is DndEvent.EffectExtended, is DndEvent.ExhaustionChanged, is DndEvent.ExhaustedToDeath,
+        is DndEvent.EffectExtended, is DndEvent.ExhaustionChanged, is DndEvent.ExhaustedToDeath, is DndEvent.OrdealChanged, is DndEvent.Revived,
         is DndEvent.ConditionRemoved, is DndEvent.ConcentrationStarted, is DndEvent.ConcentrationEnded,
-        is DndEvent.Stabilized, is DndEvent.InspirationGranted, is DndEvent.TreasureFound, is DndEvent.ItemUsed,
+        is DndEvent.Stabilized, is DndEvent.InspirationGranted, is DndEvent.SpellsPrepared, is DndEvent.TreasureFound, is DndEvent.ItemUsed,
         is DndEvent.GoldSpent, is DndEvent.Traded, is DndEvent.GearChanged, is DndEvent.CharacterAdvanced,
         is DndEvent.BudgetSpent, is DndEvent.ActionRegained, is DndEvent.ReactionRegained,
-        is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet,
+        is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet, is DndEvent.ConditionPending,
         is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.SquaresSeen,
-        is DndEvent.DamageShareLowered, is DndEvent.Moved, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp,
-        DndEvent.CombatEnded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,
+        is DndEvent.DamageShareLowered, is DndEvent.Moved, is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.SearchedBlind, is DndEvent.ItemPickedUp,
+        DndEvent.CombatEnded, is DndEvent.Retreated, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,
         is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.LeftFight, is DndEvent.MonstersArrived,
         is DndEvent.ToolMissing, is DndEvent.DiseaseCaught, is DndEvent.DiseaseChanged, is DndEvent.DiseaseCured,
+        is DndEvent.ObjectDestroyed,
         -> null
     }
 
-    private fun reported(event: DndEvent.RollReported, before: DndState): Roll {
+    private fun reported(event: DndEvent.RollReported, before: DndState): Roll? {
         val actor = names.of(event.actor, before)
         val outcome = event.success.outcome
         val kept = Roll.Kept(Die.D20.sides, event.natural.value)
@@ -59,6 +64,14 @@ internal class Rolls(private val names: Names) {
                 actor, "${against.ability.words} save", math(event.natural, event.total, "DC ${against.dc.value}"),
                 outcome, kept, foe,
             )
+            is DndEvent.RollReported.Against.Object -> {
+                val natural = event.natural.takeIf { it == D20Face.ONE || it == D20Face.TWENTY }?.let { ", natural $it" }
+                Roll(
+                    actor, "${names.actionOf(event.actor, against.action, before)} → ${names.objectOf(against.thing, before)}",
+                    math(event.natural, event.total, "AC ${against.armorClass}") + natural.orEmpty(),
+                    if (event.success) Roll.Outcome.Hit else Roll.Outcome.Miss, kept, foe,
+                )
+            }
             is DndEvent.RollReported.Against.Attack -> {
                 val with = against.action?.let { names.actionOf(event.actor, it, before) } ?: "Attack"
                 // A natural 1 or 20 decides an attack whatever the total, so the math says why.

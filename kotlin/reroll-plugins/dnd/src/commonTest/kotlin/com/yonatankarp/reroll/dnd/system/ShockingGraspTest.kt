@@ -38,12 +38,12 @@ private fun DndState.graspedWith(vararg faces: Int): List<Occurrence<DndEvent>> 
 /** What the wizard walking to [to] gives: what happened, and the frames to run next. */
 private fun DndState.walkingTo(to: Square) = ARENA_RULES.runFrame(DndFrame.Move(PLAYER, to), this, noDice()).let { it.events to it.next }
 
-/** What a walk to 5,7, 10 feet, gives once the goblin's Opportunity Attacks, [slashing] or not, are provoked. */
-private fun walkingOff(slashing: Boolean): Pair<List<Occurrence<DndEvent>>, List<Next<DndFrame, DndResume>>> {
+/** What a walk to 5,7, 10 feet through [path], gives once the goblin's Opportunity Attacks, [slashing] or not, are provoked. */
+private fun walkingOff(slashing: Boolean, path: List<Square>): Pair<List<Occurrence<DndEvent>>, List<Next<DndFrame, DndResume>>> {
     val provoked = if (slashing) listOf(GOBLIN to SCIMITAR) else emptyList<Pair<ActorId, KnownAction.Id>>()
-    return provoked.map { (foe, _) -> Occurrence.Own(DndEvent.BudgetSpent(foe, Actor.Budget.Part.Reaction)) } to
+    return emptyList<Occurrence<DndEvent>>() to
         provoked.map { (foe, action) -> Next.Run(DndFrame.AttackRoll(foe, action, PLAYER, opportunity = true, provokedFrom = Square(5, 5))) } +
-        Next.Run(DndFrame.FinishMove(PLAYER, Square(5, 7), 10)) + Next.Run(DndFrame.CheckCombatEnd)
+        Next.Run(DndFrame.FinishMove(PLAYER, Square(5, 7), 10, path = path)) + Next.Run(DndFrame.CheckCombatEnd)
 }
 
 private fun aGoblinWith(effect: ActiveEffect) = aGoblin(hp = 14, effects = listOf(effect))
@@ -101,7 +101,7 @@ class ShockingGraspTest {
     fun `the wizard walking off a goblin its shocking grasp hit provokes nothing`() {
         // Given
         val fight = theWizardBesideTheGoblin(goblin = aGoblinWith(shockedBy(PLAYER, GOBLIN, round = 1)))
-        val expected = walkingOff(slashing = false)
+        val expected = walkingOff(slashing = false, path = through("5,5 4,6 5,7"))
 
         // When
         val actual = fight.walkingTo(Square(5, 7))
@@ -114,7 +114,7 @@ class ShockingGraspTest {
     fun `the wizard walking off a goblin its chill touch hit is slashed at`() {
         // Given
         val fight = theWizardBesideTheGoblin(goblin = aGoblinWith(chillTouchedBy(PLAYER)))
-        val expected = walkingOff(slashing = true)
+        val expected = walkingOff(slashing = true, path = through("5,5 4,6 5,7"))
 
         // When
         val actual = fight.walkingTo(Square(5, 7))

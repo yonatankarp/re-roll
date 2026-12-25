@@ -108,6 +108,7 @@ class RulesSpellsTest {
         assertEquals(expected, actual)
     }
 
+    // Stray Key writes a targeting key at its top, a key another map of the schema names: refused, not kept as newer.
     @Test
     fun `a printing the schema refuses keeps its place before a later one`() {
         // Given
@@ -226,6 +227,65 @@ class RulesSpellsTest {
         assertEquals(expected, actual)
     }
 
+    // A key written since the schema was, one no map of it names, is kept as written after the keys the printing reads.
+    @Test
+    fun `a key no map of the schema names is kept after the keys a printing reads, its defaults filled`() {
+        // Given
+        val printing = printingWith("a-book:spell/ash-lance", "tone" to Value.Text("low"))
+        val expected = jsonText(Value.Sequence(listOf(Value.Flag(false), Value.Text("tone"), Value.Text("low"))))
+
+        // When
+        val read = lookupOf(printing).spell("Ash Lance")
+        val actual = jsonText(Value.Sequence(listOf(read?.get("ritual") ?: Value.Null, Value.Text(read?.entries?.last()?.first.orEmpty()), read?.get("tone") ?: Value.Null)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Keys no map of the schema names keep the order the file writes them in, not an alphabetical one.
+    @Test
+    fun `keys no map of the schema names keep the file's order`() {
+        // Given
+        val printing = printingWith("a-book:spell/ash-lance", "zeta" to Value.Text("z"), "alpha" to Value.Text("a"))
+        val expected = listOf("zeta", "alpha")
+
+        // When
+        val read = lookupOf(printing).spell("Ash Lance")
+        val actual = read?.entries?.map { it.first }?.takeLast(2)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A shape-change's Temporary Hit Points are the schema's default where the printing leaves them out, though its
+    // targeting writes a key the schema has no map for.
+    @Test
+    fun `an activation with a key no map of the schema names is still read with its defaults`() {
+        // Given
+        val activation = readYamlValue(
+            """
+            cost: [action, slot]
+            targeting: { creatures: 1, range: 60, side: any, glimpsed: true }
+            resolution:
+              kind: save
+              ability: wis
+              dc: { add: [{ kind: spellSaveDc }] }
+              onFail: [{ kind: polymorph, duration: { concentration: true, minutes: 60 } }]
+            """.trimIndent(),
+        )
+        val printing = printingWith("b-book:spell/ash-lance", "activation" to activation)
+        val expected = jsonText(Value.Sequence(listOf(Value.Flag(true), Value.Text("glimpsed"))))
+
+        // When
+        val read = lookupOf(printing).spell("Ash Lance")?.get("activation") as? Value.Mapping
+        val targeting = read?.get("targeting") as? Value.Mapping
+        val shape = ((read?.get("resolution") as? Value.Mapping)?.get("onFail") as? Value.Sequence)?.items?.firstOrNull() as? Value.Mapping
+        val actual = jsonText(Value.Sequence(listOf(shape?.get("tempHp") ?: Value.Null, Value.Text(targeting?.entries?.last()?.first.orEmpty()))))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // A value the schema takes as anything is kept as written, and the rest of the printing read with its defaults.
     @Test
     fun `a value the schema takes as anything is kept within a printing it reads`() {
@@ -268,6 +328,118 @@ class RulesSpellsTest {
         val actual = calls.map {
             jsonText(printings.scaleActivation(it["activation"] as Value.Mapping, it["step"] as Value.Mapping, (it["times"] as Value.Number).number))
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // An invented spell raising [raised], read beside the SRD's thrall (CR 1/4) and the [others] monsters, each as
+    // its id, name and CR; what it names it raises, and what was told of it.
+    private fun raising(vararg others: Triple<String, String, String>, raised: String = "srd52:monster/thrall"): Pair<String, List<String>> =
+        raisingAmong(
+            (listOf(Triple("srd52:monster/thrall", "Thrall", "1/4")) + others).map { (id, name, cr) ->
+                """{"id": "$id", "name": "$name", "text": "An invented monster. CR $cr (XP 0)"}"""
+            },
+            raised,
+        )
+
+    // An invented thrall of [plugin]'s printing no CR, with AC 8, [hp] and its six abilities.
+    private fun uncounted(plugin: String, hp: Int) =
+        """{"id": "$plugin:monster/thrall", "name": "Thrall", "ac": 8, "hp": $hp, "abilities": {"str": 13, "dex": 6, "con": 16, "int": 3, "wis": 6, "cha": 5}}"""
+
+    // An invented spell raising [raised], read beside the [monsters] written as JSON; what it names it raises, and what
+    // was told of it.
+    private fun raisingAmong(monsters: List<String>, raised: String = "srd52:monster/thrall"): Pair<String, List<String>> {
+        val spell = readYamlValue(
+            """{"id": "a-book:spell/raise-thrall", "name": "Raise Thrall", "level": 3, "activation": {"cost": ["action"], """ +
+                """"targeting": {"self": true}, "resolution": {"kind": "automatic", "effects": [{"kind": "animate", "monster": "$raised"}]}}}""",
+        ) as Value.Mapping
+        val entries = listOf(spell) + monsters.map { readYamlValue(it) as Value.Mapping }
+        val lookup = RulesSpells(entries.map { checkNotNull(ContentId.parse((it["id"] as Value.Text).text)) }) { id -> entries.firstOrNull { it["id"] == Value.Text("$id") }?.let(::yamlOf) }
+        val named = Regex(""""monster": "([^"]+)"""").find(jsonText(lookup.spell("Raise Thrall") ?: Value.Null))?.groupValues?.get(1).orEmpty()
+        return named to lookup.kept
+    }
+
+    @Test
+    fun `an srd monster printing no cr is the other plugin's where their ac hp and abilities are the same`() {
+        // Given
+        val expected = "a-book:monster/thrall" to emptyList<String>()
+
+        // When
+        val actual = raisingAmong(listOf(uncounted("srd52", 15), uncounted("a-book", 15)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an srd monster printing no cr is kept and told where the other's hp differs`() {
+        // Given
+        val expected = "srd52:monster/thrall" to
+            listOf("srd52:monster/thrall kept: a-book:monster/thrall or the SRD's prints no CR, and their AC, HP or abilities differ")
+
+        // When
+        val actual = raisingAmong(listOf(uncounted("srd52", 15), uncounted("a-book", 22)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an srd monster a spell names is the one of its name another plugin read holds at a lower or the same cr`() {
+        // Given
+        val expected = listOf("a-book:monster/thrall" to emptyList<String>(), "a-book:monster/thrall" to emptyList())
+
+        // When
+        val actual = listOf("1/8", "1/4").map { cr -> raising(Triple("a-book:monster/thrall", "THRALL", cr)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an srd monster a spell names is kept where two other plugins hold one of its name`() {
+        // Given
+        val expected = "srd52:monster/thrall" to listOf("srd52:monster/thrall kept: a-book:monster/thrall, b-book:monster/thrall share its name")
+
+        // When
+        val actual = raising(Triple("a-book:monster/thrall", "Thrall", "1/4"), Triple("b-book:monster/thrall", "Thrall", "1/4"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an srd monster a spell names is kept, the weaker, where the other is of a higher cr`() {
+        // Given
+        val expected = "srd52:monster/thrall" to listOf("srd52:monster/thrall kept: a-book:monster/thrall has a higher CR")
+
+        // When
+        val actual = raising(Triple("a-book:monster/thrall", "Thrall", "1"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an srd monster a spell names is kept where the other is named otherwise but for case and punctuation`() {
+        // Given
+        val expected = "srd52:monster/thrall" to listOf("srd52:monster/thrall kept: a-book:monster/thrall is not named as it is")
+
+        // When
+        val actual = raising(Triple("a-book:monster/thrall", "Thrall Lord", "1/8"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monster a spell names that is not the srd's is left as written`() {
+        // Given
+        val expected = "c-book:monster/thrall" to emptyList<String>()
+
+        // When
+        val actual = raising(Triple("a-book:monster/thrall", "Thrall", "1/8"), Triple("c-book:monster/thrall", "Thrall", "1/8"), raised = "c-book:monster/thrall")
 
         // Then
         assertEquals(expected, actual)

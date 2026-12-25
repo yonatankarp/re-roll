@@ -8,12 +8,15 @@ import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
 import com.yonatankarp.reroll.application.usecase.AutosaveService
 import com.yonatankarp.reroll.application.usecase.ChapterOpeningService
 import com.yonatankarp.reroll.application.usecase.DeleteSaveService
+import com.yonatankarp.reroll.application.usecase.FillOfficialSheetService
+import com.yonatankarp.reroll.application.usecase.FindOfficialSheetService
 import com.yonatankarp.reroll.application.usecase.InstallZipService
 import com.yonatankarp.reroll.application.usecase.ListAdventuresService
 import com.yonatankarp.reroll.application.usecase.ListBooksService
 import com.yonatankarp.reroll.application.usecase.ListSavesService
 import com.yonatankarp.reroll.application.usecase.LoadRunService
 import com.yonatankarp.reroll.application.usecase.OpenContentFolderService
+import com.yonatankarp.reroll.application.usecase.PrintSheetService
 import com.yonatankarp.reroll.application.usecase.ReadPictureService
 import com.yonatankarp.reroll.application.usecase.ReadSectionService
 import com.yonatankarp.reroll.application.usecase.ReadSoundService
@@ -33,6 +36,8 @@ import com.yonatankarp.reroll.ui.library.LibraryCases
 import com.yonatankarp.reroll.ui.look.KeyNames
 import com.yonatankarp.reroll.ui.look.LocalKeyNames
 import com.yonatankarp.reroll.ui.preferences.Preferences
+import com.yonatankarp.reroll.ui.print.PaperWay
+import com.yonatankarp.reroll.ui.print.PrintCases
 import com.yonatankarp.reroll.ui.shelf.ContentCases
 import com.yonatankarp.reroll.ui.table.RunCases
 import com.yonatankarp.reroll.ui.update.UpdateCases
@@ -54,8 +59,11 @@ import kotlin.coroutines.CoroutineContext
  * ([onPreferences]), and the game is heard on the speakers [speakers] opens. An installed game is offered a newer
  * release through [updates]. Nothing moves while the system asks
  * for less motion ([still]). Where the player has a content folder ([books]), its adventures are on the shelf, read from
- * there when it is [placed] apart from [storage], and the shelf offers to show it and to install a zip in it. The book
- * library reads the shipped rules' libraries and the player's books under the same roots, with the rulings of each.
+ * there when it is [placed] apart from [storage], and the shelf offers to show it and to install a zip in it. The shelf
+ * leads to the Store, the player's stores kept beside the saves and their tokens in the system's keychain. A sheet
+ * of the party is put on paper as a PDF shown in the system's [viewer], and D&D's own sheet, where the player keeps its
+ * form in their content folder, filled and shown there too.
+ * The book library reads the shipped rules' libraries and the player's books under the same roots, with the rulings of each.
  */
 @Composable
 fun Desktop(
@@ -72,6 +80,7 @@ fun Desktop(
     still: Boolean = false,
     books: Path? = null,
     placed: Boolean = false,
+    viewer: Viewer = SystemViewer(),
 ) {
     val apart = remember(books, placed) { if (placed && books != null) mapOf(BOOKS to books) else emptyMap() }
     val folders = remember(storage, apart) { Folders(storage, apart) }
@@ -115,6 +124,13 @@ fun Desktop(
                     val folder = DesktopFolder(it)
                     ContentCases(OpenContentFolderService(folder), InstallZipService(folder, ZipInstaller(folders, CONTENT_ROOTS, it), content))
                 }
+            },
+            store = remember(saves, folders, content, books) {
+                books?.let { storeCases(saves.resolveSibling("stores"), saves.resolveSibling("store-installs"), ZipInstaller(folders, CONTENT_ROOTS, it), content) }
+            },
+            printing = remember(books, viewer) {
+                val form = OfficialForm(books?.resolve(DND_FORM), viewer, ::dndFormFields)
+                PrintCases(PrintSheetService(PdfPrinter(viewer, ::dndPrintout)), FindOfficialSheetService(form), FillOfficialSheetService(form), PaperWay.PrintOrSave)
             },
             library = remember(folders) {
                 val library = FolderLibrary(folders, CONTENT_ROOTS)

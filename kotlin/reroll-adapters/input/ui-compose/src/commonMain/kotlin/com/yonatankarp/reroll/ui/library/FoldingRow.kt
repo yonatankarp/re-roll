@@ -34,8 +34,8 @@ import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.focusRing
 
 /**
- * A row of the library over a hairline, pressed as a whole: a [glyph] before its [title], the [words] under it in
- * [wordsColour], and a chevron after it, down where it is [unfolded], onward where it is not, none where it neither
+ * A row of the library over a hairline, pressed as a whole: a [glyph] before its [title], the [words] under it, and
+ * a chevron after it, down where it is [unfolded], onward where it is not, none where it neither
  * folds nor leads on ([unfolded] null and not [leads]); the band of a selected row where [chosen]. It is read out as
  * [description], and as open or closed where it folds.
  */
@@ -45,7 +45,6 @@ internal fun FoldingRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     words: String? = null,
-    wordsColour: Color = Palette.muted,
     glyph: Glyph? = null,
     unfolded: Boolean? = null,
     leads: Boolean = false,
@@ -70,17 +69,17 @@ internal fun FoldingRow(
             horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            glyph?.let { Icon(it.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent) }
+            glyph?.let { Icon(it.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink) }
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge)
-                words?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = wordsColour) }
+                words?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
             }
             val chevron = when (unfolded) {
                 true -> Glyph.Unfold
                 false -> Glyph.Onward
                 null -> Glyph.Onward.takeIf { leads }
             }
-            chevron?.let { Icon(it.vector, null, Modifier.size(Sizes.icon), tint = Palette.label) }
+            chevron?.let { Icon(it.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink) }
         }
         HorizontalDivider(thickness = Sizes.line, color = Palette.edge)
     }

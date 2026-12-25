@@ -14,7 +14,8 @@ private enum class Side { Ally, Foe }
 
 /**
  * Whom an activation reaches, as the rules play it: the one using it, one creature of its side or one foe within a
- * number of feet, or Bloodied creatures of its side, up to a count, within a number of feet. An area, a range of 0 feet
+ * number of feet, or Bloodied creatures of its side, up to a count, within a number of feet, each of them only one its
+ * user sees where it says `seen`. An area, a range of 0 feet
  * or of a word, and every other way of picking creatures, is told as not played.
  */
 internal val REACH: Reads<Feature.Activation.Reach> = { value, at, found ->
@@ -47,7 +48,9 @@ internal class AttackReach(val reach: Feature.Activation.Reach, val sparesItsGra
 private val SELF: Reads<Feature.Activation.Reach> = Keys.map {
     val itself = required("self", Values.trueOrFalse)
     if (itself == false) refuse("self", Problem.NotOneOf(listOf("true")))
-    Feature.Activation.Reach.Itself.takeIf { itself == true }
+    // shortcut: `seen` on a reach of its user alone is told, never played, until a self reach that checks sight is wanted.
+    notPlayedWhenTrue("seen")
+    Feature.Activation.Reach.Itself.takeIf { itself == true && allPlayed }
 }
 
 // An area is not played yet: told whole, its keys left unchecked.
@@ -75,20 +78,25 @@ private fun Keys.creatures(vararg read: String): Feature.Activation.Reach? {
     val side = required("side", Values.oneOf(SIDES, setOf("any")))
     val bloodied = optional("bloodied", Values.trueOrFalse) == true
     val notSelf = optional("notSelf", Values.trueOrFalse) == true
+    // Only the creatures its user can see, as Divine Spark's "another creature you can see".
+    val seen = optional("seen", Values.trueOrFalse) == true
     notPlayed(*KnownKeys.creatures)
     notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue.without("bloodied", *read))
-    val reach = if (count != null && feet != null && side != null) reachOf(count, feet, side, bloodied, notSelf) else null
+    // shortcut: a cause of death kept from reaching the dead is told, as the dead (`dead`) are, until a stat block or
+    // feature reaches the dead; read first, so a cause the rules don't know refuses the content.
+    if (optional("notDiedOf", NOT_DIED_OF) != null) tellAt("notDiedOf", "notDiedOf")
+    val reach = if (count != null && feet != null && side != null) reachOf(count, feet, side, bloodied, notSelf, seen) else null
     if (count != null && feet != null && side != null && reach == null) tellWhole("creatures")
     return reach?.takeIf { allPlayed }
 }
 
 private val ANY_RANGE = Values.whole(least = 1)
 
-private fun reachOf(count: Int, feet: Int, side: Side, bloodied: Boolean, notSelf: Boolean): Feature.Activation.Reach? = when {
-    bloodied -> Feature.Activation.Reach.BloodiedAllies(feet, count, notSelf).takeIf { side == Side.Ally }
+private fun reachOf(count: Int, feet: Int, side: Side, bloodied: Boolean, notSelf: Boolean, seen: Boolean): Feature.Activation.Reach? = when {
+    bloodied -> Feature.Activation.Reach.BloodiedAllies(feet, count, notSelf, seen).takeIf { side == Side.Ally }
     count != 1 -> null
     else -> when (side) {
-        Side.Ally -> Feature.Activation.Reach.Ally(feet, notSelf)
-        Side.Foe -> Feature.Activation.Reach.Foe(feet)
+        Side.Ally -> Feature.Activation.Reach.Ally(feet, notSelf, seen)
+        Side.Foe -> Feature.Activation.Reach.Foe(feet, seen)
     }
 }

@@ -2,22 +2,19 @@
 
 A single-player D&D 5.5e game, written in Kotlin Multiplatform with a Compose UI in `kotlin/`. Its rules are in `kotlin/CLAUDE.md`; follow them for any work there. The game reads the adventure and rules plugins in `plugins/adventures` and `plugins/rules` as data.
 
-The TypeScript game it replaced (its UI, Tauri app, saves, bot and game tests) is deleted; the tag `ts-final` keeps the last tree that had all of it, and `docs/technical-design.md` describes that design. What TypeScript remains serves only the tools that have no Kotlin version yet: the importer's steps the Kotlin importer does not run yet (`parse` of the kinds slice 20 ports, `import:world`; the rest runs in Kotlin, `kotlin/docs/importer-slices.md`), `check-pack`, `narrate` and `store:pack`, with the D&D rules engine (`plugins/systems/dnd5.5e/core`) and the parts of `engine/` they load. They go when Kotlin replaces them (#281, #282).
-
-**No new work in TypeScript.** The TypeScript left (`engine/`, `plugins/systems/`, `app/`, `tests/`) is frozen so it can be removed once Kotlin replaces it. Build features and fixes in `kotlin/` only. Book data in `books/` may still change. If something can only be fixed in TypeScript, say so and ask the owner; don't patch it.
+The project is Kotlin only. The TypeScript game and tools it replaced are deleted: the tag `ts-last` keeps the last tree that had them (`ts-final` the older one that still had the TS UI and Tauri app), and `docs/technical-design.md` describes that design as history. Build features and fixes in `kotlin/`. Book data in `books/` may still change.
 
 ## Running things
 
-- Node 26 comes from nvm and isn't on the default PATH. Prefix commands with `PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH"`.
-- Don't run the test suites (`npm test`) locally. CI on GitHub runs them on Linux, Windows and macOS. Running the one test file you're changing is fine.
+- CI on GitHub runs `./gradlew check` on Linux, Windows and macOS.
   - Before you call work done, merge `origin/main` into your branch and push it.
   - Then run CI on the branch with `gh workflow run ci.yml --ref <branch>`. A branch push alone doesn't start CI.
   - Merge into `main` only when that run passes. Watch it with `gh run list --branch <branch>`.
-- The pre-commit hook runs `npm run typecheck` (four tsc projects) and `npm run lint`.
-- A change that touches only `kotlin/` is checked with `cd kotlin && ./gradlew --no-daemon --offline check`, not the TypeScript typecheck, lint or tests. Agents may run `./gradlew --offline …` in `kotlin/` without asking.
-- Book-gated tests (none remain since the game tests and `tests/srd-twins.test.ts` went) skip without `books/`, so public CI never runs them. `npm run test:books` runs the unit suite with `books/` loaded and fails if it's missing. The private books repo's `Book tests` workflow runs it nightly on golem, the owner's self-hosted runner, with Kotlin's `checkPack` (results in that run's summary). Golem's runners are for private repositories only, so never point this public repository's workflows at them. The nightly checks `main` after the fact, so a session that changes engine, plugin or test code still runs it locally before merging and records the counts in its merge commit, for example `test:books: 176 passed, 0 failed`. That line is the last visible result.
-- CI's Kotlin `checkPack` reads only the shipped plugins, so the books need it run locally: `./gradlew :reroll-app:headless:checkPack` in `kotlin/`, which reads the plugins and `books/` beside them. Before starting anything long, check that total CPU is under 700% (`ps -A -o %cpu | awk '{s+=$1} END {print s}'`).
-- `npm run narrate -- <adventure> [--voice=…]` reads a book or shipped adventure's scenes aloud once with Kokoro-82M (needs `ffmpeg`), into its `narration/` folder. For a book adventure, run it from the main checkout, since a worktree's `books/` is only a copy.
+- A change is checked with `cd kotlin && ./gradlew --no-daemon --offline check`. Agents may run `./gradlew --offline …` in `kotlin/` without asking.
+- The private books repo's `Book tests` workflow runs Kotlin's `checkPack` over `books/` nightly on golem, the owner's self-hosted runner (results in that run's summary). Golem's runners are for private repositories only, so never point this public repository's workflows at them.
+- CI's Kotlin `checkPack` reads only the shipped plugins, so the books need it run locally: `./gradlew :reroll-app:headless:checkPack` in `kotlin/`, which reads the plugins and `books/` beside them. A change merges on `./gradlew check` and `checkPack`, and its merge commit carries the checkPack counts. Before starting anything long, check that total CPU is under 700% (`ps -A -o %cpu | awk '{s+=$1} END {print s}'`).
+- `./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=…] [--root=<folder>] [--out=<folder>]"` in `kotlin/` reads a book or shipped adventure's scenes aloud once with Kokoro-82M into its `narration/` folder, as Ogg Opus. It needs `ffmpeg` and `espeak-ng` on `PATH`: espeak-ng is an outside install on every OS, accepted because this is a dev-only tool that ships with nothing. For a book adventure, run it from the main checkout, since a worktree's `books/` is only a copy.
+- `./gradlew :reroll-tools:cli:storePack --args="<root> --out <dir> [--publish <owner/repo>]"` in `kotlin/` packs a store's zips and `store.json` from its `store.yaml`, and with `--publish` uploads them to the repository's `store` release (needs `gh`).
 
 ## Book content: `books/`
 
@@ -33,7 +30,7 @@ The TypeScript game it replaced (its UI, Tauri app, saves, bot and game tests) i
 
 - Commit or push only when asked. Never add Co-Authored-By or other attribution lines to commits or PRs.
 - Merge session branches straight into `main` with `--no-ff`, naming them `refs/heads/claude/...`. There is no integration branch; never recreate `feat/foundations`.
-- Run `git config core.hooksPath .githooks` once per clone. The pre-commit hook runs typecheck and lint and rejects staged `books/` paths. It needs Node on PATH, so commit with the same `PATH=…` prefix.
+- Run `git config core.hooksPath .githooks` once per clone. The pre-commit hook rejects staged `books/` paths.
 
 ## Sessions
 
@@ -41,7 +38,7 @@ Every side session is archived when its work is done, and leaves no worktree or 
 
 - **A session that leaves nothing to merge** (a check, a review, a no-change result) archives itself as its last step.
 - **A session that leaves a branch merges it into `main` itself**, then cleans up and archives itself:
-  1. Merge `origin/main` into the branch, push it, and run CI on it (`gh workflow run ci.yml --ref <branch>`) until it passes. Run Kotlin's `checkPack` locally (`./gradlew :reroll-app:headless:checkPack` in `kotlin/`), and `npm run test:books` when the change touches engine, plugin or test code. Put its counts in the merge commit.
+  1. Merge `origin/main` into the branch, push it, and run CI on it (`gh workflow run ci.yml --ref <branch>`) until it passes. Run Kotlin's `checkPack` locally (`./gradlew :reroll-app:headless:checkPack` in `kotlin/`), besides `./gradlew check`. Put the counts in the merge commit.
   2. In its worktree: `git fetch origin && git checkout --detach origin/main && git merge --no-ff refs/heads/claude/<branch>`, then `git push origin HEAD:main`. If the push is rejected, another session got there first: fetch, redo the merge, and push again. CI on `main` checks the result.
   3. Fast-forward the main checkout (`git -C ~/Projects/re-roll pull --ff-only`), and watch the CI run on `main` until it passes. Fix anything it breaks.
   4. Delete the branch (`git branch -D`, plus `git push origin --delete` if it was pushed), and archive itself, which also removes its worktree.

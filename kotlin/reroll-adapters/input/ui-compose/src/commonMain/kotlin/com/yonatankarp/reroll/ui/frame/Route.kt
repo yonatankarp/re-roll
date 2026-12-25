@@ -19,6 +19,10 @@ sealed interface Route {
     @Serializable
     data object Saves : Route
 
+    /** The Store: the stores the player added, what each offers, and a store added or removed. */
+    @Serializable
+    data object Store : Route
+
     /** The book library, its books and their sections, with the rulings beside a section. */
     @Serializable
     data object Library : Route

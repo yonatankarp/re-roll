@@ -6,6 +6,8 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 
 /** What an effect changes about the creature it is on, other than giving it a condition. */
 sealed interface Modifier {
@@ -70,6 +72,21 @@ sealed interface Modifier {
      * square a cube is aimed at, as the grid lays it out) is Difficult Terrain for every creature while the effect lasts.
      */
     data class RoughGround(val at: Square, val side: Int) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
+    /**
+     * On the caster of a spell of [level] that sheds [glow], or on the bearer of a light it holds burning, with no level
+     * since no magic makes it: from [at], the square it was cast on, or from wherever its bearer stands when there is
+     * none, while the effect lasts. A light held in hand that burns fuel, as a lamp, has [fuelLeft] hours of it left;
+     * null for any other.
+     */
+    data class Lit(val glow: Glow, val at: Square?, val level: Spell.Level?, val fuelLeft: Int? = null) : Modifier {
+        init {
+            require(fuelLeft == null || fuelLeft >= 1) { "A light burning fuel has an hour or more of it left, not $fuelLeft" }
+            require(fuelLeft == null || (at == null && level == null)) { "Only a light held in hand burns fuel" }
+        }
+
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING
     }
 

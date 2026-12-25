@@ -30,20 +30,25 @@ internal fun Actor.shakenAwake(): List<Occurrence<DndEvent>> =
  * the caster's Concentration, damage or a shake, or nothing where it is immune to the worse condition.
  */
 internal fun DndState.savedAgain(actor: Actor, rulebook: Rulebook, dice: Dice): List<DndEvent> =
-    actor.effects.filter { it.repeats != null }.distinctBy { it.source to it.caster }.flatMap { effect ->
+    actor.effects.filter { it.repeats != null }.distinctBy { it.source to it.caster }.fold(emptyList()) { events, effect ->
+        // Each save is made as the ones before it left the creature, so a use of Legendary Resistance is spent once.
+        val now = afterOwn(events.map { Occurrence.Own(it) })
+        val saving = now.actors.getValue(actor.id)
         val repeated = checkNotNull(effect.repeats)
-        val thrown = actor.rollSave(repeated.ability, repeated.dc, this, rulebook, dice)
         val ended = DndEvent.EffectEnded(actor.id, effect.source, effect.caster)
-        val worse = repeated.worse?.takeUnless { actor.immuneTo(it, rulebook) }?.let { condition ->
+        val worse = repeated.worse?.takeUnless { saving.immuneTo(it, rulebook) }?.let { condition ->
             ActiveEffect(
                 effect.source, effect.caster, ActiveEffect.What.Has(condition), effect.lasts,
                 endsOnDamage = effect.endsOnDamage, shaken = effect.shaken,
             )
         }
-        when {
-            thrown.saved -> listOfNotNull(thrown.rolled, ended)
-            repeated.worse != null -> listOfNotNull(thrown.rolled, ended, worse?.let { DndEvent.EffectAdded(actor.id, it) })
-            else -> listOfNotNull(thrown.rolled)
+        // A failure that ends the effect for a worse condition it is immune to leaves it as a success would.
+        val stakes = if (repeated.worse != null && worse == null) Stakes.Harmless else Stakes.Lasting
+        val thrown = saving.rollSave(repeated.ability, repeated.dc, now, rulebook, dice, stakes = stakes, againstSpell = effect.source.ofASpell)
+        events + when {
+            thrown.saved -> thrown.events + ended
+            repeated.worse != null -> thrown.events + listOfNotNull(ended, worse?.let { DndEvent.EffectAdded(actor.id, it) })
+            else -> thrown.events
         }
     }
 
@@ -54,10 +59,12 @@ internal fun DndState.savedAgain(actor: Actor, rulebook: Rulebook, dice: Dice): 
  */
 internal fun DndState.savedOnDamage(actor: Actor, rulebook: Rulebook, dice: Dice): List<DndEvent> {
     if (actor.isDead) return emptyList()
-    return actor.effects.filter { it.savesOnDamage }.distinctBy { it.source to it.caster }.flatMap { effect ->
+    return actor.effects.filter { it.savesOnDamage }.distinctBy { it.source to it.caster }.fold(emptyList()) { events, effect ->
+        // Each save is made as the ones before it left the creature, so a use of Legendary Resistance is spent once.
+        val now = afterOwn(events.map { Occurrence.Own(it) })
         val repeated = checkNotNull(effect.repeats)
-        val thrown = actor.rollSave(repeated.ability, repeated.dc, this, rulebook, dice, advantage = true)
-        listOfNotNull(thrown.rolled, DndEvent.EffectEnded(actor.id, effect.source, effect.caster).takeIf { thrown.saved })
+        val thrown = now.actors.getValue(actor.id).rollSave(repeated.ability, repeated.dc, now, rulebook, dice, advantage = true)
+        events + thrown.events + listOfNotNull(DndEvent.EffectEnded(actor.id, effect.source, effect.caster).takeIf { thrown.saved })
     }
 }
 

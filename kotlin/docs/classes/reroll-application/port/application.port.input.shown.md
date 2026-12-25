@@ -8,15 +8,36 @@ The classes of `com.yonatankarp.reroll.application.port.input.shown`, in `reroll
 classDiagram
     class `Card` {
         <<data>>
+        +aside: String?
+        +fanfare: Boolean
         +footer: String?
         +icon: Card.Icon?
         +invoke(title: String, icon: Card.Icon?, lines: List#lt;String#gt;, footer: String?)$ Card
         +lines: List#lt;String#gt;
+        +members: List#lt;Card.Member#gt;
+        +of(title: String, icon: Card.Icon?, aside: String?, members: List#lt;Card.Member#gt;, fanfare: Boolean)$ Card
         +title: String
     }
     class `Card.Icon` {
         <<enum>>
         Coin
+        ShortRest
+        LongRest
+    }
+    class `Card.Member` {
+        <<data>>
+        +figure: String?
+        +gain: Int?
+        +heading: String
+        +mark: Icon?
+        +name: String
+        +note: String?
+        +step: Card.Member.Step?
+    }
+    class `Card.Member.Step` {
+        <<enum>>
+        Done
+        Choosing
     }
     class `ChapterOpening` {
         <<data>>
@@ -89,6 +110,7 @@ classDiagram
         HalfCover
         ThreeQuartersCover
         Water
+        DeepWater
         Dim
         Dark
         Lit
@@ -126,19 +148,25 @@ classDiagram
         +dying: Boolean
         +health: Float?
         +id: ActorId
-        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?, armour: String?, dying: Boolean)$ Combat.Fighter
+        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?, armour: String?, dying: Boolean, strike: Combat.Fighter.Strike?)$ Combat.Fighter
         +kind: Combat.Fighter.Kind?
         +name: String
         +picture: PicturePath?
         +reach: Int?
         +side: Combat.Side
         +square: Combat.Square?
+        +strike: Combat.Fighter.Strike?
         +whyNot: String?
     }
     class `Combat.Fighter.Kind` {
         <<data>>
         +name: String
         +picture: PicturePath
+    }
+    class `Combat.Fighter.Strike` {
+        <<enum>>
+        Attacker
+        Target
     }
     class `Combat.Picking` {
         <<data>>
@@ -350,6 +378,11 @@ classDiagram
         +left: Int
         +said: String
     }
+    class `Cue.Lost` {
+        <<data>>
+        +fighter: ActorId
+        +said: String
+    }
     class `Cue.Moved` {
         <<data>>
         +fighter: ActorId
@@ -385,6 +418,12 @@ classDiagram
         Melee
         Ranged
         Spell
+    }
+    class `Cue.Rose` {
+        <<data>>
+        +fighter: ActorId
+        +health: Float?
+        +said: String
     }
     class `Cue.Surprised` {
         <<enum>>
@@ -497,7 +536,8 @@ classDiagram
     class `Sheet` {
         <<data>>
         +actor: ActorId
-        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;)$ Sheet
+        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;, nextFight: List#lt;String#gt;)$ Sheet
+        +nextFight: List#lt;String#gt;
         +sections: List#lt;Sheet.Section#gt;
         +subtitle: String?
         +summary: List#lt;Sheet.Row#gt;
@@ -514,6 +554,7 @@ classDiagram
     class `Sheet.Row` {
         <<data>>
         +answer: Sheet.Answer?
+        +barred: String?
         +detail: String?
         +icon: Icon?
         +label: String
@@ -563,11 +604,16 @@ classDiagram
     `Cue` <|.. `Cue.Lair`
     `Cue` <|.. `Cue.LegendaryResistance`
     `Cue` <|.. `Cue.Legendary`
+    `Cue` <|.. `Cue.Lost`
     `Cue` <|.. `Cue.Moved`
     `Cue` <|.. `Cue.Resisted`
     `Cue` <|.. `Cue.Rolled`
+    `Cue` <|.. `Cue.Rose`
     `Cue` <|.. `Cue.Turned`
+    `Card.Member` *-- `Card.Member.Step` : step
+    `Card.Member` --> `Icon` : mark
     `Card` *-- `Card.Icon` : icon
+    `Card` *-- `Card.Member` : members
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
     `Combat.Board.BattleMap` *-- `Combat.Board.BattleMap.Crop` : crop
     `Combat.Board.Fog` --> `Combat.Square` : revealed, seen
@@ -580,6 +626,7 @@ classDiagram
     `Combat.Board` *-- `Combat.Board.Spot` : spots
     `Combat.Board` --> `Combat.Square` : risky, walls
     `Combat.Fighter` *-- `Combat.Fighter.Kind` : kind
+    `Combat.Fighter` *-- `Combat.Fighter.Strike` : strike
     `Combat.Fighter` --> `Combat.Condition` : conditions
     `Combat.Fighter` --> `Combat.Cover` : cover
     `Combat.Fighter` --> `Combat.Side` : side

@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
@@ -32,8 +33,8 @@ import androidx.compose.ui.unit.dp
  * A slip of vellum to press, laid on the page and lifted a little off it, holding [content]: an adventure to pick, a
  * choice, or, when it says whether it is [chosen], one option among others, read out as a radio button. It is at least
  * a fingertip tall; one that [checks], such as one of several picks to have or not, is read out as a checkbox instead. Pressed, it goes down onto the page and darkens; with the keyboard's focus its cut edge darkens
- * and it wears the ring a button wears. A chosen option is deep oxblood leather with a gold foil check at its top
- * right; its words are the caller's to strike in [Scheme.foil]. With a [number], the wax seal of the key that picks it
+ * and it wears the ring a button wears. A chosen option is washed in gold leaf, edged with the gold rule and
+ * checked in gold at its top right; its words stay in ink. With a [number], the seal of the key that picks it
  * sits on its top left corner, standing out past it, read out with it.
  */
 @Composable
@@ -56,12 +57,12 @@ fun BookCard(
         else -> Modifier.selectable(chosen, presses, null, role = Role.RadioButton, onClick = onClick)
     }
     val ground = when {
-        chosen == true -> Brush.linearGradient(0f to scheme.selectedLight, LEATHER_MIDDLE to scheme.selected, 1f to scheme.selectedDeep)
+        chosen == true -> Brush.verticalGradient(listOf(scheme.wash.compositeOver(scheme.vellum), scheme.wash.compositeOver(scheme.panel)))
         pressed -> SolidColor(scheme.band)
         else -> Brush.verticalGradient(listOf(scheme.vellum, scheme.panel))
     }
     val (edgeWidth, edge) = when {
-        chosen == true -> Sizes.rule to scheme.selectedEdge
+        chosen == true -> Sizes.rule to scheme.edge
         focused -> Sizes.line to scheme.edge
         else -> Sizes.line to scheme.cardEdge
     }
@@ -76,7 +77,7 @@ fun BookCard(
         )
         Box(Modifier.clip(shape)) { content() }
         if (chosen == true) {
-            Icon(Glyph.Check.vector, null, Modifier.align(Alignment.TopEnd).padding(Sizes.near).size(Sizes.icon), tint = scheme.foil)
+            Icon(Glyph.Check.vector, null, Modifier.align(Alignment.TopEnd).padding(Sizes.near).size(Sizes.icon), tint = scheme.edge)
         }
         if (number != null) {
             Seal(
@@ -88,6 +89,3 @@ fun BookCard(
         }
     }
 }
-
-/** Where the light leaves the chosen leather for its middle, from its top left. */
-private const val LEATHER_MIDDLE = 0.55f

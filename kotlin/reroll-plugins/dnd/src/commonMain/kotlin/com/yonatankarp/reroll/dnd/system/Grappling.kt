@@ -57,7 +57,8 @@ private fun Actor.printedGrapple(grapple: ActiveEffect, rulebook: Rulebook): Mon
 /**
  * [hitting]'s hit on [target] with [action], a stat block action printed to grapple, once its damage is [dealt]: Grappled
  * by it until it escapes or the grapple ends, unless the hit killed it, it is immune to being Grappled, it is larger than
- * the action holds, or the action holds it already. The action lets go of any other creature it holds first: one creature per grappling action.
+ * the action holds, or the action holds it already; with it, each condition the action holds it with, but one it is immune
+ * to, ended with the grapple. The action lets go of any other creature it holds first: one creature per grappling action.
  */
 internal fun DndState.grappledOnAHit(
     hitting: Actor,
@@ -78,14 +79,20 @@ internal fun DndState.grappledOnAHit(
     val others = actors.values.filter { other -> other.grapples().any { it.caster == hitting.id && it.source == source } }
     // shortcut: one creature per grappling action (SRD One Grapple per Hand), upgrade when parts are counted.
     val letGo = others.map { DndEvent.EffectEnded(it.id, source, hitting.id) }
-    return (letGo + DndEvent.EffectAdded(target, effect)).map { Occurrence.Own(it) }
+    // Each condition held with it shares the grapple's source, so whatever ends the grapple ends it too.
+    val tied = grapple.whileHeld.filterNot { held.immuneTo(it, rulebook) }
+        .map { DndEvent.EffectAdded(target, effect.copy(what = ActiveEffect.What.Has(it))) }
+    return (letGo + DndEvent.EffectAdded(target, effect) + tied).map { Occurrence.Own(it) }
 }
 
-/** [this] creature's DC for a Grapple or a Shove: 8, its Strength modifier and its proficiency bonus. */
+/**
+ * [this] creature's DC for a Grapple or a Shove: 8, its Strength modifier (a character's Dexterity's when greater under
+ * Martial Arts) and its proficiency bonus.
+ */
 internal fun Actor.unarmedDc(rulebook: Rulebook): Dc {
     val build = build
     val (strength, proficiency) = if (build != null) {
-        build.abilities[Ability.Strength].modifier to build.proficiency
+        build.abilities[unarmedAbility(rulebook) ?: Ability.Strength].modifier to build.proficiency
     } else {
         statBlock(rulebook).stats().let { it.abilities[Ability.Strength].modifier to it.proficiency }
     }
@@ -110,7 +117,7 @@ internal fun Actor.grapplingAndShoving(state: DndState, rulebook: Rulebook): Lis
         .filter { state.feetBetween(this, it) <= BESIDE && it.noLargerThan(largest, rulebook) }
         .flatMap { foe ->
             val held = foe.effects.any { it.source == GRAPPLE_SOURCE && it.caster == id }
-            val pushable = state.pushedTo(from, foe, SHOVE) != null
+            val pushable = state.pushedAlong(from, foe, SHOVE) != null
             listOfNotNull(
                 TurnChoice.Grapple(foe.id, dc).takeUnless { held },
                 TurnChoice.Shove(foe.id, TurnChoice.Shove.How.Prone, dc).takeUnless { foe.has(Condition.Prone) },
@@ -125,10 +132,11 @@ internal fun Actor.grapplingAndShoving(state: DndState, rulebook: Rulebook): Lis
  */
 internal fun DndState.grappled(grappler: ActorId, held: ActorId, dc: Dc, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val target = actors.getValue(held)
-    val save = target.rollSave(target.betterSave(rulebook), dc, this, rulebook, dice)
+    val immune = target.immuneTo(Condition.Grappled, rulebook)
+    val save = target.rollSave(target.betterSave(rulebook), dc, this, rulebook, dice, stakes = if (immune) Stakes.Harmless else Stakes.Lasting)
     val effect = ActiveEffect(GRAPPLE_SOURCE, grappler, ActiveEffect.What.Has(Condition.Grappled), ActiveEffect.Lasts.UntilEnded)
-    val forced = listOfNotNull(save.rolled) + extendedBy(grappler, held)
-    val holds = !save.saved && !target.immuneTo(Condition.Grappled, rulebook)
+    val forced = save.events + extendedBy(grappler, held)
+    val holds = !save.saved && !immune
     return (forced + if (holds) listOf(DndEvent.EffectAdded(held, effect)) else emptyList()).map { Occurrence.Own(it) }
 }
 
@@ -146,9 +154,6 @@ internal fun DndState.shoved(
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
     val target = actors.getValue(shoved)
-    val save = target.rollSave(target.betterSave(rulebook), dc, this, rulebook, dice)
-    val forced = listOfNotNull(save.rolled) + extendedBy(shover, shoved)
-    if (save.saved) return forced.map { Occurrence.Own(it) }
     val result = when (how) {
         TurnChoice.Shove.How.Prone -> listOf(
             DndEvent.EffectAdded(
@@ -157,15 +162,19 @@ internal fun DndState.shoved(
         ).takeUnless { target.immuneTo(Condition.Prone, rulebook) }.orEmpty()
         TurnChoice.Shove.How.Away -> {
             val from = combat?.placement?.positions?.get(shover)
-            listOfNotNull(pushedTo(from, target, SHOVE)?.let { DndEvent.Moved(shoved, it, 0) })
+            listOfNotNull(pushedAlong(from, target, SHOVE)?.let { DndEvent.Moved(shoved, it.last(), 0, it) })
         }
     }
+    val save = target.rollSave(target.betterSave(rulebook), dc, this, rulebook, dice, stakes = if (result.isEmpty()) Stakes.Harmless else Stakes.Lasting)
+    val forced = save.events + extendedBy(shover, shoved)
+    if (save.saved) return forced.map { Occurrence.Own(it) }
     return (forced + result).map { Occurrence.Own(it) }
 }
 
 /**
  * [escaper]'s check to escape [grappler]'s grapple left by [source]: Athletics or Acrobatics, whichever it adds more to
- * (Athletics on a tie), against the escape DC; a success ends the grapple.
+ * (Athletics on a tie), against the escape DC, with Advantage where a Luck Point was spent on it ([lucky]); a success
+ * ends the grapple.
  */
 internal fun DndState.escaped(
     escaper: ActorId,
@@ -173,16 +182,15 @@ internal fun DndState.escaped(
     source: ActiveEffect.Source,
     rulebook: Rulebook,
     dice: Dice,
+    lucky: Boolean = false,
 ): List<Occurrence<DndEvent>> {
     val actor = actors.getValue(escaper)
     val grapple = checkNotNull(actor.grapples().find { it.caster == grappler && it.source == source }) {
         "${escaper.value} isn't held by ${grappler.value}"
     }
-    val athletics = actor.checkBonus(Ability.Strength, Skill.Athletics, rulebook) >=
-        actor.checkBonus(Ability.Dexterity, Skill.Acrobatics, rulebook)
-    val skill = if (athletics) Skill.Athletics else Skill.Acrobatics
+    val skill = actor.escapeSkill(rulebook)
     val escape = DndEvent.RollReported.Against.Check.Made.ToEscape(skill)
-    val rolled = checkedInAFight(actor, DndCheck.OfSkill(skill, escapeDc(grapple, rulebook)), rulebook, dice, escape)
+    val rolled = checkedInAFight(actor, DndCheck.OfSkill(skill, escapeDc(grapple, rulebook)), rulebook, dice, made = escape, lucky = lucky)
     val freed = Occurrence.Own(DndEvent.EffectEnded(escaper, source, grappler))
     return if (rolled.success) rolled.events + freed else rolled.events
 }
@@ -217,8 +225,11 @@ internal fun Actor.noLargerThan(largest: Size, rulebook: Rulebook): Boolean = si
 /** One size larger than [this] creature, the largest it may grapple or shove: null where its size is unknown. */
 private fun Actor.oneSizeUp(rulebook: Rulebook): Size? = size(rulebook)?.let { Size.entries.getOrElse(it.ordinal + 1) { _ -> it } }
 
-/** Where [target] ends up pushed [feet] straight away from [from]: null when it can't move, or either has no square. */
-internal fun DndState.pushedTo(from: Square?, target: Actor, feet: Int): Square? {
+/**
+ * The squares [target] is pushed through [feet] straight away from [from], from its own to where it ends up: null when
+ * it can't move, or either has no square.
+ */
+internal fun DndState.pushedAlong(from: Square?, target: Actor, feet: Int): List<Square>? {
     val combat = combat ?: return null
     val start = combat.placement.positions[target.id] ?: return null
     if (from == null) return null
@@ -233,3 +244,9 @@ private const val GRAPPLER_GONE = 10
 private const val BESIDE = 5
 
 private const val SHOVE = 5
+
+/** The skill [this] creature escapes a grapple with: Athletics or Acrobatics, whichever it adds more to, Athletics on a tie. */
+internal fun Actor.escapeSkill(rulebook: Rulebook): Skill {
+    val athletics = checkBonus(Ability.Strength, Skill.Athletics, rulebook) >= checkBonus(Ability.Dexterity, Skill.Acrobatics, rulebook)
+    return if (athletics) Skill.Athletics else Skill.Acrobatics
+}

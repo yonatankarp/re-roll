@@ -9,14 +9,17 @@ classDiagram
     class `ActiveEffect` {
         <<data>>
         value Source(name: String)
+        +burning: Modifier.Lit?
         +caster: ActorId
         +endsOnDamage: Boolean
+        +endsWith: Condition?
         +escape: ActiveEffect.Escape?
         +extendable: Boolean
         +lasts: ActiveEffect.Lasts
         +lingers: ActiveEffect.Lingers?
         +modifier: Modifier?
         +repeats: ActiveEffect.RepeatedSave?
+        +runsDownByTheHour: Boolean
         +runsOut: ActiveEffect.RunsOut?
         +savesOnDamage: Boolean
         +shaken: Boolean
@@ -38,8 +41,13 @@ classDiagram
     }
     class `ActiveEffect.Lingers` {
         <<sealed interface>>
+        +runsDown: Boolean
     }
     class `ActiveEffect.Lingers.Hours` {
+        <<data>>
+        +hours: Int
+    }
+    class `ActiveEffect.Lingers.Lasting` {
         <<data>>
         +hours: Int
     }
@@ -91,6 +99,12 @@ classDiagram
         <<data>>
         +stealth: Dc
     }
+    class `ActiveEffect.What.HoldingBreath` {
+        <<data object>>
+    }
+    class `ActiveEffect.What.Suffocated` {
+        <<data object>>
+    }
     class `ActiveEffect.What.Took` {
         <<data>>
         +tactic: Tactic
@@ -102,6 +116,7 @@ classDiagram
         +build: CharacterBuild?
         +cannotHeal: Boolean
         +concentratingOn: ActiveEffect.Source?
+        +d20Penalty: Int
         +deathSaves: Actor.DeathSaves
         +diseases: List#lt;Actor.Infection#gt;
         +effects: List#lt;ActiveEffect#gt;
@@ -123,7 +138,9 @@ classDiagram
         +isUnconscious: Boolean
         +monster: Monster.Id?
         +name: String?
+        +ordeal: Int
         +pregen: Pregen.Id?
+        +prepared: List#lt;Spell.Id#gt;?
         +side: Actor.Side
         +spent: Actor.Spent
         +tempHp: Int
@@ -216,16 +233,21 @@ classDiagram
         ~at(index: Int, round: Int) Combat
         +calmRounds: Int
         +current: ActorId
+        ~damaged(id: MapObject.Id, amount: Int) Combat
+        ~deathOf(actor: ActorId, dead: Boolean) Combat
+        ~destroyed(id: MapObject.Id, opened: Set#lt;Square#gt;) Combat
+        +died: Map#lt;ActorId, Int#gt;
         +dropped: List#lt;Combat.Dropped#gt;
         +encounter: Encounter.Id
         ~hurt() Combat
         +index: Int
-        ~joinedBy(arriving: List#lt;ActorId#gt;, at: Map#lt;ActorId, Square#gt;) Combat
+        ~joinedBy(arriving: List#lt;ActorId#gt;, at: Map#lt;ActorId, Square#gt;, aheadOf: ActorId?) Combat
         ~landed(item: ContentId, at: Square, by: ActorId) Combat
         +loot: DndEncounter.Loot?
         +moved(actor: ActorId) Int
         +moved: Map#lt;ActorId, Int#gt;
         ~movedTo(actor: ActorId, square: Square, feet: Int) Combat
+        +objects: List#lt;Combat.Thing#gt;
         +options: Encounter.Options
         +order: List#lt;ActorId#gt;
         +partyShare: PartyShare?
@@ -237,6 +259,8 @@ classDiagram
         ~sharing(share: PartyShare?) Combat
         ~swapped(one: ActorId, other: ActorId) Combat
         +terrain: Terrain
+        +thing(id: MapObject.Id) Combat.Thing?
+        +underwater: Boolean
         ~without(actor: ActorId) Combat
     }
     class `Combat.Dropped` {
@@ -245,12 +269,31 @@ classDiagram
         +by: ActorId
         +item: ContentId
     }
+    class `Combat.Thing` {
+        <<data>>
+        +destroyed: Boolean
+        +hp: Int
+        +of: MapObject
+    }
     class `DndEvent` {
         <<sealed interface>>
     }
     class `DndEvent.ActionRegained` {
         <<data>>
         +actor: ActorId
+    }
+    class `DndEvent.AttackLost` {
+        <<data>>
+        +action: KnownAction.Id
+        +attacker: ActorId
+        +target: ActorId
+        +why: DndEvent.AttackLost.Why
+    }
+    class `DndEvent.AttackLost.Why` {
+        <<enum>>
+        Down
+        OutOfReach
+        Moved
     }
     class `DndEvent.BudgetSpent` {
         <<data>>
@@ -279,6 +322,7 @@ classDiagram
         +encounter: Encounter.Id
         +loot: DndEncounter.Loot?
         +monsters: List#lt;Actor#gt;
+        +objects: List#lt;MapObject#gt;
         +options: Encounter.Options
         +order: List#lt;ActorId#gt;
         +partyShare: PartyShare?
@@ -286,6 +330,7 @@ classDiagram
         +placement: Placement
         +plan: FightPlan
         +terrain: Terrain
+        +underwater: Boolean
     }
     class `DndEvent.ConcentrationEnded` {
         <<data>>
@@ -295,6 +340,11 @@ classDiagram
         <<data>>
         +actor: ActorId
         +source: ActiveEffect.Source
+    }
+    class `DndEvent.ConditionPending` {
+        <<data>>
+        +actor: ActorId
+        +pending: PendingCondition
     }
     class `DndEvent.ConditionRemoved` {
         <<data>>
@@ -318,6 +368,7 @@ classDiagram
         <<data>>
         +actor: ActorId
         +counts: D20Face
+        +setAside: D20Face?
         +total: Int
     }
     class `DndEvent.DiseaseCaught` {
@@ -433,14 +484,25 @@ classDiagram
     }
     class `DndEvent.MonstersArrived` {
         <<data>>
+        +aheadOf: ActorId?
         +at: Map#lt;ActorId, Square#gt;
         +monsters: List#lt;Actor#gt;
     }
     class `DndEvent.Moved` {
-        <<data>>
         +actor: ActorId
         +feet: Int
+        +path: List#lt;Square#gt;
         +to: Square
+    }
+    class `DndEvent.ObjectDamaged` {
+        <<data>>
+        +amount: Int
+        +by: ActorId
+        +thing: MapObject.Id
+    }
+    class `DndEvent.ObjectDestroyed` {
+        +opened: Set#lt;Square#gt;
+        +thing: MapObject.Id
     }
     class `DndEvent.OncePerTurnUsed` {
         <<data>>
@@ -451,6 +513,11 @@ classDiagram
         <<data>>
         +actor: ActorId
         +option: ContentId
+    }
+    class `DndEvent.OrdealChanged` {
+        <<data>>
+        +actor: ActorId
+        +penalty: Int
     }
     class `DndEvent.ReactionRegained` {
         <<data>>
@@ -494,11 +561,22 @@ classDiagram
         +rest: Rest
         +spent: Actor.Spent
     }
+    class `DndEvent.Retreated` {
+        <<data>>
+        +encounter: Encounter.Id
+        +retreat: Retreat
+    }
+    class `DndEvent.Revived` {
+        <<data>>
+        +actor: ActorId
+        +hp: Int
+    }
     class `DndEvent.RollReported` {
         <<data>>
         +actor: ActorId
         +against: DndEvent.RollReported.Against
         +natural: D20Face
+        +setAside: D20Face?
         +success: Boolean
         +total: Int
     }
@@ -542,10 +620,25 @@ classDiagram
         +skill: Skill?
         +tool: ContentId
     }
+    class `DndEvent.RollReported.Against.Object` {
+        <<data>>
+        +action: KnownAction.Id
+        +armorClass: Int
+        +outcome: AttackOutcome
+        +thing: MapObject.Id
+    }
     class `DndEvent.RollReported.Against.Save` {
         <<data>>
         +ability: Ability
         +dc: Dc
+    }
+    class `DndEvent.SearchedBlind` {
+        <<data>>
+        +searcher: ActorId
+    }
+    class `DndEvent.SpellsPrepared` {
+        +actor: ActorId
+        +spells: List#lt;Spell.Id#gt;
     }
     class `DndEvent.SquaresSeen` {
         +cells: Set#lt;Square#gt;
@@ -610,11 +703,15 @@ classDiagram
         +ambient: List#lt;ContentId#gt;
         +apply(event: DndEvent) DndState
         +combat: Combat?
+        +diedOnlyTheDead: Boolean
         +difficulty: Difficulty
         +fightsOnlyCharactersAndMonsters: Boolean
         +gold: Coins
         +ordersEveryoneInItsFight: Boolean
+        ~outlasts(effect: ActiveEffect, bearer: Actor) Boolean
+        +pending: List#lt;PendingCondition#gt;
         +plansOnlyItsMonsters: Boolean
+        +retreats: Map#lt;Encounter.Id, Retreat#gt;
         +revealed: Map#lt;Picture.Id, Set#lt;Square#gt;#gt;
         +shopBought: Map#lt;Merchant, List#lt;ContentId#gt;#gt;
         +sinceLongRest: Int?
@@ -630,11 +727,12 @@ classDiagram
         +isEmpty: Boolean
     }
     class `FightPlan.Arrival` {
-        <<data>>
         +actor: ActorId
+        +arrives: Arrives
         +at: Square?
+        +behind: Set#lt;ActorId#gt;
         +monster: Monster.Id
-        +round: Int
+        ~swapped(one: ActorId, other: ActorId) FightPlan.Arrival
     }
     class `FightPlan.Breaks` {
         <<data>>
@@ -722,6 +820,14 @@ classDiagram
         <<data object>>
         +summary: ModifierSummary
     }
+    class `Modifier.Lit` {
+        <<data>>
+        +at: Square?
+        +fuelLeft: Int?
+        +glow: Glow
+        +level: Spell.Level?
+        +summary: ModifierSummary
+    }
     class `Modifier.Marked` {
         <<data>>
         +dice: DiceExpression
@@ -783,7 +889,29 @@ classDiagram
         +resists: DamageType?
         +rolls: RollBonus?
     }
+    class `PendingCondition` {
+        <<data>>
+        +actor: ActorId
+        +condition: Condition
+        +of: Monster.Id?
+        +repeats: ActiveEffect.RepeatedSave?
+        +rounds: Int?
+    }
+    class `Retreat` {
+        +standing: Map#lt;ActorId, Retreat.Foe#gt;
+        +toArrive: Set#lt;ActorId#gt;
+        ~withEffects(change: Function1#lt;List#lt;ActiveEffect#gt;, List#lt;ActiveEffect#gt;#gt;) Retreat
+    }
+    class `Retreat.Foe` {
+        +effects: List#lt;ActiveEffect#gt;
+        +exhaustion: Actor.Exhaustion
+        +hp: Int
+        +spent: Actor.Spent
+        +tempHp: Int
+        ~with(effects: List#lt;ActiveEffect#gt;) Retreat.Foe
+    }
     `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.Hours`
+    `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.Lasting`
     `ActiveEffect.Lingers` <|.. `ActiveEffect.Lingers.UntilCured`
     `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Entry`
     `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Mastery`
@@ -792,6 +920,8 @@ classDiagram
     `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Has`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Hidden`
+    `ActiveEffect.What` <|.. `ActiveEffect.What.HoldingBreath`
+    `ActiveEffect.What` <|.. `ActiveEffect.What.Suffocated`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Took`
     `Actor.Resource` <|.. `Actor.Resource.HitDice`
     `Actor.Resource` <|.. `Actor.Resource.Pool`
@@ -808,12 +938,14 @@ classDiagram
     `DndEvent.RollReported.Against.Check.Made` <|.. `DndEvent.RollReported.Against.Check.Made.WithTool`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Attack`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Check`
+    `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Object`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Save`
     `DndEvent.ToActor` <|.. `DndEvent.ActionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.BudgetSpent`
     `DndEvent.ToActor` <|.. `DndEvent.CharacterAdvanced`
     `DndEvent.ToActor` <|.. `DndEvent.CharacterChosen`
     `DndEvent.ToActor` <|.. `DndEvent.ConcentrationStarted`
+    `DndEvent.ToActor` <|.. `DndEvent.ConditionPending`
     `DndEvent.ToActor` <|.. `DndEvent.ConditionRemoved`
     `DndEvent.ToActor` <|.. `DndEvent.Damaged`
     `DndEvent.ToActor` <|.. `DndEvent.DeathSaveRolled`
@@ -836,15 +968,19 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.ItemUsed`
     `DndEvent.ToActor` <|.. `DndEvent.OncePerTurnUsed`
     `DndEvent.ToActor` <|.. `DndEvent.OptionGranted`
+    `DndEvent.ToActor` <|.. `DndEvent.OrdealChanged`
     `DndEvent.ToActor` <|.. `DndEvent.ReactionRegained`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceRestored`
     `DndEvent.ToActor` <|.. `DndEvent.ResourceSpent`
     `DndEvent.ToActor` <|.. `DndEvent.Rested`
+    `DndEvent.ToActor` <|.. `DndEvent.Revived`
+    `DndEvent.ToActor` <|.. `DndEvent.SpellsPrepared`
     `DndEvent.ToActor` <|.. `DndEvent.Stabilized`
     `DndEvent.ToActor` <|.. `DndEvent.TempHpGained`
     `DndEvent.ToActor` <|.. `DndEvent.ToolMissing`
     `DndEvent.ToActor` <|.. `DndEvent.Traded`
     `DndEvent.ToActor` <|.. `DndEvent.TreasureFound`
+    `DndEvent` <|.. `DndEvent.AttackLost`
     `DndEvent` <|.. `DndEvent.CombatEnded`
     `DndEvent` <|.. `DndEvent.CombatStarted`
     `DndEvent` <|.. `DndEvent.ConcentrationEnded`
@@ -856,8 +992,12 @@ classDiagram
     `DndEvent` <|.. `DndEvent.LeftFight`
     `DndEvent` <|.. `DndEvent.MonstersArrived`
     `DndEvent` <|.. `DndEvent.Moved`
+    `DndEvent` <|.. `DndEvent.ObjectDamaged`
+    `DndEvent` <|.. `DndEvent.ObjectDestroyed`
     `DndEvent` <|.. `DndEvent.RestFinished`
+    `DndEvent` <|.. `DndEvent.Retreated`
     `DndEvent` <|.. `DndEvent.RollReported`
+    `DndEvent` <|.. `DndEvent.SearchedBlind`
     `DndEvent` <|.. `DndEvent.SquaresSeen`
     `DndEvent` <|.. `DndEvent.SurpriseSet`
     `DndEvent` <|.. `DndEvent.TimePassed`
@@ -880,6 +1020,7 @@ classDiagram
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.Favored`
     `Modifier` <|.. `Modifier.Halted`
+    `Modifier` <|.. `Modifier.Lit`
     `Modifier` <|.. `Modifier.Marked`
     `Modifier` <|.. `Modifier.MaxHpBonus`
     `Modifier` <|.. `Modifier.NoHealing`
@@ -900,6 +1041,7 @@ classDiagram
     `ActiveEffect` *-- `ActiveEffect.RepeatedSave` : repeats
     `ActiveEffect` *-- `ActiveEffect.RunsOut` : runsOut
     `ActiveEffect` *-- `ActiveEffect.What` : what
+    `ActiveEffect` --> `Modifier.Lit` : burning
     `ActiveEffect` --> `Modifier` : modifier
     `Actor.Spent` --> `Actor.Resource` : counts
     `Actor` *-- `Actor.Budget` : budget
@@ -912,11 +1054,14 @@ classDiagram
     `Actor` --> `ActiveEffect` : effects
     `Actor` ..> `ActiveEffect` : concentratingOn
     `Combat` *-- `Combat.Dropped` : dropped
+    `Combat` *-- `Combat.Thing` : objects
     `Combat` --> `FightPlan` : plan
+    `DndEvent.AttackLost` *-- `DndEvent.AttackLost.Why` : why
     `DndEvent.BudgetSpent` --> `Actor.Budget.Part` : part
     `DndEvent.CombatStarted` --> `Actor` : monsters
     `DndEvent.CombatStarted` --> `FightPlan` : plan
     `DndEvent.ConcentrationStarted` ..> `ActiveEffect` : source
+    `DndEvent.ConditionPending` --> `PendingCondition` : pending
     `DndEvent.Damaged` --> `Actor.DeathSaves` : deathSaves
     `DndEvent.DiseaseCaught` --> `Actor.Infection` : infection
     `DndEvent.DiseaseChanged` --> `Actor.Infection` : infection
@@ -932,13 +1077,17 @@ classDiagram
     `DndEvent.ResourceRestored` --> `Actor.Resource` : resource
     `DndEvent.ResourceSpent` --> `Actor.Resource` : resource
     `DndEvent.Rested` --> `Actor.Spent` : spent
+    `DndEvent.Retreated` --> `Retreat` : retreat
     `DndEvent.RollReported.Against.Attack` --> `AttackOutcome` : outcome
     `DndEvent.RollReported.Against.Check` *-- `DndEvent.RollReported.Against.Check.Made` : made
+    `DndEvent.RollReported.Against.Object` --> `AttackOutcome` : outcome
     `DndEvent.RollReported` *-- `DndEvent.RollReported.Against` : against
     `DndEvent.SurpriseSet` --> `Actor.Side` : caught
     `DndState` --> `Actor.Side` : surprise
     `DndState` --> `Actor` : actors
     `DndState` --> `Combat` : combat
+    `DndState` --> `PendingCondition` : pending
+    `DndState` --> `Retreat` : retreats
     `FightPlan` *-- `FightPlan.Arrival` : arrivals
     `FightPlan` *-- `FightPlan.Breaks` : breaks
     `FightPlan` *-- `FightPlan.Ending` : endings
@@ -957,6 +1106,7 @@ classDiagram
     `Modifier.DisadvantageOnItsNextAttack` --> `ModifierSummary` : summary
     `Modifier.Favored` --> `ModifierSummary` : summary
     `Modifier.Halted` --> `ModifierSummary` : summary
+    `Modifier.Lit` --> `ModifierSummary` : summary
     `Modifier.Marked` --> `ModifierSummary` : summary
     `Modifier.MaxHpBonus` --> `ModifierSummary` : summary
     `Modifier.NoHealing` --> `ModifierSummary` : summary
@@ -969,4 +1119,9 @@ classDiagram
     `Modifier.SpellSaveDcBonusFor` --> `ModifierSummary` : summary
     `Modifier.Vexed` --> `ModifierSummary` : summary
     `Modifier` --> `ModifierSummary` : summary
+    `PendingCondition` --> `ActiveEffect.RepeatedSave` : repeats
+    `Retreat.Foe` --> `ActiveEffect` : effects
+    `Retreat.Foe` --> `Actor.Spent` : spent
+    `Retreat.Foe` ..> `Actor` : exhaustion
+    `Retreat` *-- `Retreat.Foe` : standing
 ```

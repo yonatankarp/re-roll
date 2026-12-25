@@ -6,7 +6,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
 /**
  * The sheet of one of the party, the [actor] it shows: its [title] and the line under it, when it has one
  * ([subtitle]); the few figures kept in view, such as hit points ([summary]); words such as its conditions ([tags]);
- * and the whole sheet, a section at a time ([sections]). Its lists are kept as they are now whatever becomes of those
+ * the whole sheet, a section at a time ([sections]); and the conditions waiting to take hold in its next fight, each by its
+ * mark, such as "frightened" ([nextFight]). Its lists are kept as they are now whatever becomes of those
  * given.
  */
 @ConsistentCopyVisibility
@@ -17,12 +18,14 @@ data class Sheet private constructor(
     val summary: List<Row>,
     val tags: List<String>,
     val sections: List<Section>,
+    val nextFight: List<String>,
 ) {
     /**
      * A figure on a sheet: what it is ([label]) and what it stands at ([value]), already written out; more of it to
      * open on demand ([detail]); a small line under the value ([note]); whether it is marked, such as a proficient
-     * saving throw ([marked]); the [answer] it can give, such as equipping the item it is; and the picture before its
-     * label, such as the kind of thing carried ([icon]).
+     * saving throw ([marked]); the [answer] it can give, such as equipping the item it is; the picture before its
+     * label, such as the kind of thing carried ([icon]); and, while it cannot be used, why not ([barred]), such as "Not
+     * while wearing armour", for which it is drawn greyed with that hint, its value then left empty.
      */
     data class Row(
         val label: String,
@@ -32,6 +35,7 @@ data class Sheet private constructor(
         val marked: Boolean = false,
         val answer: Answer? = null,
         val icon: Icon? = null,
+        val barred: String? = null,
     )
 
     /**
@@ -76,6 +80,7 @@ data class Sheet private constructor(
             summary: List<Row>,
             tags: List<String>,
             sections: List<Section> = emptyList(),
-        ): Sheet = Sheet(actor, title, subtitle, summary.toList(), tags.toList(), sections.toList())
+            nextFight: List<String> = emptyList(),
+        ): Sheet = Sheet(actor, title, subtitle, summary.toList(), tags.toList(), sections.toList(), nextFight.toList())
     }
 }

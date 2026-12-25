@@ -1,6 +1,10 @@
 package com.yonatankarp.reroll.dnd.view.board
 
 import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -11,8 +15,10 @@ import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.after
+import com.yonatankarp.reroll.dnd.system.openGround
 import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
+import com.yonatankarp.reroll.dnd.view.anEffect
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -35,9 +41,9 @@ private fun marks(action: Boolean, bonusAction: Boolean, reaction: Boolean) = li
 
 class TurnHeadTest {
     @Test
-    fun `a turn begun has its action, bonus action and reaction all to spend`() {
+    fun `a turn begun has its action, bonus action, reaction and all its 30 feet of movement to spend`() {
         // Given
-        val expected = Combat.Turn(marks(action = false, bonusAction = false, reaction = false), movement = null)
+        val expected = Combat.Turn(marks(action = false, bonusAction = false, reaction = false), Combat.Turn.Movement(1f, "30 of 30 ft left"))
 
         // When
         val actual = theTurnWhile(PASSING, PASSING.choices.map { it.option })
@@ -85,5 +91,51 @@ class TurnHeadTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once hollis has walked 10 feet, 20 of its 30 feet are left`() {
+        // Given
+        val expected = Combat.Turn.Movement(2f / 3, "20 of 30 ft left")
+
+        // When
+        val actual = theTurnWhile(PASSING, PASSING.choices.map { it.option }, IN_THE_OPEN.after(listOf(walkedTen)))?.movement
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once hollis has dashed and walked 10 feet, 50 of the turn's 60 feet are left`() {
+        // Given
+        val dashed = Occurrence.Own(DndEvent.EffectAdded(ActorId.PLAYER, anEffect("tactic:dash", ActiveEffect.What.Took(Tactic.Dash))))
+        val expected = Combat.Turn.Movement(5f / 6, "50 of 60 ft left")
+
+        // When
+        val actual = theTurnWhile(PASSING, PASSING.choices.map { it.option }, IN_THE_OPEN.after(listOf(dashed, walkedTen)))?.movement
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `hollis held in place has no movement to show`() {
+        // Given
+        val grappled = Occurrence.Own(DndEvent.EffectAdded(ActorId.PLAYER, anEffect("test", ActiveEffect.What.Has(Condition.Grappled))))
+        val expected = null
+
+        // When
+        val actual = theTurnWhile(PASSING, PASSING.choices.map { it.option }, IN_THE_OPEN.after(listOf(grappled)))?.movement
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private companion object {
+        /** Hollis on 0,0 of open ground, a goblin warrior far off on 5,5. */
+        val IN_THE_OPEN = aFightOn(openGround(6, 6), HOLLIS to Square(0, 0), aGoblin() to Square(5, 5))
+
+        /** Hollis walking 10 feet, to 2,0. */
+        val walkedTen = Occurrence.Own(DndEvent.Moved(ActorId.PLAYER, Square(2, 0), 10))
     }
 }

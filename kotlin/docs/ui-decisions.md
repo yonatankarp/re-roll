@@ -486,7 +486,8 @@ What was decided before the spike, kept as history:
   A candidate passes if it plays from bytes; plays OGG, or there is a plan for OGG; runs on desktop with no JavaFX;
   runs on Android and iOS; and is maintained.
 - If none passes, the owner decides again. A, our own sound port, is the fallback to put to them; it is not decided.
-- Narration is clip-only either way, so the Kotlin narration tool is still owed before the old app goes (#240).
+- Narration is clip-only either way, so the Kotlin narration tool is still owed before the old app goes (#240). Built
+  since: `./gradlew :reroll-tools:cli:narrate`.
 
 Today: ambience, music and effects (OGG, M4A and MP3 files; the shipped adventures hold about as many OGG as M4A),
 and narration that is either a recorded clip or made on the device by a downloaded voice model.
@@ -515,8 +516,8 @@ converted to M4A or decoded by our own code. That is to be checked when the port
 - **D. No sound at first**, added later.
 
 **Recommended: A.** Every shipped scene already has a recorded clip, and a book adventure gets its clips once, ahead
-of time, from the narration tool. That tool is TypeScript today (`npm run narrate`) and goes with the old app
-(#240), so with A a Kotlin narration tool is owed before then (the plan's section 4.3), or no new clips are made
+of time, from the narration tool. That tool was TypeScript then (`npm run narrate`), to go
+with the old app (#240; Kotlin's `narrate` replaced it), so with A a Kotlin narration tool is owed before then (the plan's section 4.3), or no new clips are made
 after it.
 
 **Mobile:** changed the recommendation. It was "Java's own audio", which works on desktop only. It is now our own

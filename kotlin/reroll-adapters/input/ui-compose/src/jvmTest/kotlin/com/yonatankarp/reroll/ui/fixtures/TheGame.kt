@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.ui.frame.PictureCache
 import com.yonatankarp.reroll.ui.library.LibraryCases
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.shelf.ContentCases
+import com.yonatankarp.reroll.ui.store.StoreCases
 import com.yonatankarp.reroll.ui.table.RunCases
 import com.yonatankarp.reroll.ui.update.UpdateCases
 import kotlinx.datetime.TimeZone
@@ -97,6 +98,7 @@ fun TheGame(
     onPreferences: (Preferences) -> Unit = {},
     updates: UpdateCases? = null,
     content: ContentCases? = null,
+    store: StoreCases? = null,
     library: LibraryCases? = null,
     worker: CoroutineContext = EmptyCoroutineContext,
     dark: Boolean = false,
@@ -106,7 +108,7 @@ fun TheGame(
     ReRoll(
         listing, settings, chest, chest.deleteSave, theRuns(starts, answers, chest, restarts, pictures), StoppedClock(), TimeZone.UTC,
         onTitle, onUnkept, worker, preferences = preferences, onPreferences = onPreferences, updates = updates,
-        content = content, library = library, dark = dark, still = still, backTakesSteps = backTakesSteps,
+        content = content, store = store, library = library, dark = dark, still = still, backTakesSteps = backTakesSteps,
     )
 }
 

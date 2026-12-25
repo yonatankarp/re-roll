@@ -7,7 +7,7 @@ import kotlin.test.assertFailsWith
 // The packages and modules the sources refer to, and what of it is refused.
 class PackageGraphTest {
     private companion object {
-        const val THE_ENCODINGS = "[reroll-adapters/input/blackbox, reroll-adapters/input/bot, reroll-adapters/input/ui-compose, reroll-adapters/output/content-yaml, reroll-adapters/output/github-releases, reroll-adapters/output/save-json, reroll-tools/importer]"
+        const val THE_ENCODINGS = "[reroll-adapters/input/blackbox, reroll-adapters/input/bot, reroll-adapters/input/ui-compose, reroll-adapters/output/content-yaml, reroll-adapters/output/github-releases, reroll-adapters/output/github-store, reroll-adapters/output/save-json, reroll-tools/importer]"
     }
 
     @Test

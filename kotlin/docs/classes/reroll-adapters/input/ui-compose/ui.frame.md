@@ -137,6 +137,9 @@ classDiagram
     class `Route.Shelf` {
         <<data object>>
     }
+    class `Route.Store` {
+        <<data object>>
+    }
     class `TextSize` {
         <<enum>>
         Regular
@@ -162,6 +165,7 @@ classDiagram
     `Route` <|.. `Route.Saves`
     `Route` <|.. `Route.Setup`
     `Route` <|.. `Route.Shelf`
+    `Route` <|.. `Route.Store`
     `GameBar` *-- `GameBar.Opened` : open
     `GameBar` --> `BarIntents` : intents
 ```

@@ -7,6 +7,8 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -16,7 +18,9 @@ import com.yonatankarp.reroll.save.record.Stored
 // An effect on a creature as a save holds it: what gave it, who did, what it does, how long it lasts and what ends it;
 // whether its caster extends it turn by turn, or damage gives its creature its save again, only when it does, as a save
 // from before those were kept reads neither; a repeated save's worse condition only where it has one; and the check
-// that breaks free of it only where there is one, and how long it outlasts its fight only where it does.
+// that breaks free of it only where there is one, how long it outlasts its fight only where it does, and the condition it
+// ends with only where it ends with one. Dice a modifier adds are marked as subtracting only where they do, so a save
+// from before Bane reads as it was.
 
 internal val ActiveEffect.stored: Stored.Record
     get() = fieldsOf(
@@ -29,13 +33,12 @@ internal val ActiveEffect.stored: Stored.Record
         },
         "endsOnDamage" to endsOnDamage.stored,
         "shaken" to shaken.stored,
-        "repeats" to repeats?.let {
-            fieldsOf("ability" to it.ability.name.stored, "dc" to it.dc.value.stored, "worse" to it.worse?.name?.stored)
-        },
+        "repeats" to repeats?.stored,
         "extendable" to extendable.takeIf { it }?.stored,
         "savesOnDamage" to savesOnDamage.takeIf { it }?.stored,
         "escape" to escape?.let { fieldsOf("skill" to it.skill.name.stored, "dc" to it.dc.value.stored) },
         "lingers" to lingers?.stored,
+        "endsWith" to endsWith?.name?.stored,
     )
 
 internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
@@ -48,24 +51,42 @@ internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
     },
     truth("endsOnDamage"),
     truth("shaken"),
-    recordOrNull("repeats") {
-        ActiveEffect.RepeatedSave(it.value("ability", ::ability), it.dc("dc"), it.valueOrNull("worse", ::condition))
-    },
+    recordOrNull("repeats") { it.repeatedSave() },
     truthOrNull("extendable") ?: false,
     truthOrNull("savesOnDamage") ?: false,
     recordOrNull("escape") { ActiveEffect.Escape(it.value("skill", ::skill), it.dc("dc")) },
     recordOrNull("lingers") { it.oneOf(LINGERS) },
-)
+    valueOrNull("endsWith", ::condition),
+).also(::heldWhole)
+
+/**
+ * Refuses [effect] where no run could have left it: a breath held that never runs out, or a light or darkness from no
+ * spell of the content that holds no light in hand (one with no spell level).
+ */
+private fun heldWhole(effect: ActiveEffect) {
+    require(effect.what != ActiveEffect.What.HoldingBreath || effect.runsOut != null) { "A breath held runs out" }
+    val lit = (effect.what as? ActiveEffect.What.Changes)?.modifier as? Modifier.Lit ?: return
+    val known = when (lit.level) {
+        null -> effect.source == CARRIED_LIGHT
+        else -> effect.source.origin is ActiveEffect.Source.Origin.Entry
+    }
+    require(known) { "A light comes from a spell or from a light held in hand" }
+}
+
+/** Where a light held in hand reads in effects. */
+internal val CARRIED_LIGHT = ActiveEffect.Source.of("light")
 
 private val ActiveEffect.Lingers.stored: Stored.Record
     get() = when (this) {
         is ActiveEffect.Lingers.Hours -> tagged("hours", "hours" to hours.stored)
         ActiveEffect.Lingers.UntilCured -> tagged("untilCured")
+        is ActiveEffect.Lingers.Lasting -> tagged("lasting", "hours" to hours.stored)
     }
 
 private val LINGERS: Map<String, (Fields) -> ActiveEffect.Lingers> = mapOf(
     "hours" to { fields -> ActiveEffect.Lingers.Hours(fields.whole("hours")) },
     "untilCured" to { _ -> ActiveEffect.Lingers.UntilCured },
+    "lasting" to { fields -> ActiveEffect.Lingers.Lasting(fields.whole("hours")) },
 )
 
 private val ActiveEffect.What.stored: Stored.Record
@@ -74,6 +95,8 @@ private val ActiveEffect.What.stored: Stored.Record
         is ActiveEffect.What.Changes -> tagged("changes", "modifier" to modifier.stored)
         is ActiveEffect.What.Took -> tagged("took", "tactic" to tactic.name.stored)
         is ActiveEffect.What.Hidden -> tagged("hidden", "stealth" to stealth.value.stored)
+        ActiveEffect.What.HoldingBreath -> tagged("holdingBreath")
+        ActiveEffect.What.Suffocated -> tagged("suffocated")
     }
 
 private val WHAT: Map<String, (Fields) -> ActiveEffect.What> = mapOf(
@@ -81,6 +104,8 @@ private val WHAT: Map<String, (Fields) -> ActiveEffect.What> = mapOf(
     "changes" to { fields -> ActiveEffect.What.Changes(fields.record("modifier") { it.oneOf(MODIFIERS) }) },
     "took" to { fields -> ActiveEffect.What.Took(fields.value("tactic") { named(Tactic.entries, it) }) },
     "hidden" to { fields -> ActiveEffect.What.Hidden(fields.dc("stealth")) },
+    "holdingBreath" to { _ -> ActiveEffect.What.HoldingBreath },
+    "suffocated" to { _ -> ActiveEffect.What.Suffocated },
 )
 
 private val Modifier.stored: Stored.Record
@@ -96,7 +121,10 @@ private val Modifier.stored: Stored.Record
         Modifier.CannotMove -> tagged("cannotMove")
         Modifier.Halted -> tagged("halted")
         is Modifier.RoughGround -> tagged("roughGround", "at" to at.stored, "side" to side.stored)
-        is Modifier.Adds -> tagged("adds", "to" to bonus.to.name.stored, "dice" to bonus.dice.stored)
+        is Modifier.Lit ->
+            tagged("lit", "glow" to glow.stored, "at" to at?.stored, "level" to level?.stored, "fuelLeft" to fuelLeft?.stored)
+        is Modifier.Adds ->
+            tagged("adds", "to" to bonus.to.name.stored, "dice" to bonus.dice.stored, "subtracts" to bonus.subtracts.takeIf { it }?.stored)
         is Modifier.ArmorClassBase -> tagged("armorClassBase", "base" to base.stored)
         is Modifier.ArmorClassBonus -> tagged("armorClassBonus", "bonus" to bonus.stored)
         is Modifier.MaxHpBonus -> tagged("maxHpBonus", "bonus" to bonus.stored)
@@ -126,8 +154,22 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "cannotMove" to { _ -> Modifier.CannotMove },
     "halted" to { _ -> Modifier.Halted },
     "roughGround" to { fields -> Modifier.RoughGround(fields.record("at") { it.square() }, fields.whole("side")) },
+    "lit" to { fields ->
+        Modifier.Lit(
+            fields.record("glow") { it.oneOf(GLOWS) },
+            fields.recordOrNull("at") { it.square() },
+            fields.wholeOrNull("level")?.let(Spell.Level::of),
+            fields.wholeOrNull("fuelLeft"),
+        )
+    },
     "adds" to { fields ->
-        Modifier.Adds(RollBonus(fields.value("to") { named(RollBonus.Roll.entries, it) }, fields.value("dice", DiceExpression::parse)))
+        Modifier.Adds(
+            RollBonus(
+                fields.value("to") { named(RollBonus.Roll.entries, it) },
+                fields.value("dice", DiceExpression::parse),
+                fields.truthOrNull("subtracts") ?: false,
+            ),
+        )
     },
     "armorClassBase" to { fields -> Modifier.ArmorClassBase(fields.whole("base")) },
     "armorClassBonus" to { fields -> Modifier.ArmorClassBonus(fields.whole("bonus")) },
@@ -150,6 +192,25 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "advantageOnSpellAttacksOf" to { fields -> Modifier.AdvantageOnSpellAttacksOf(fields.value("class", ::classId)) },
     "spellSaveDcBonusFor" to { fields -> Modifier.SpellSaveDcBonusFor(fields.value("class", ::classId), fields.whole("bonus")) },
 )
+
+// A spell's light as a save holds it: Bright and Dim Light by their feet, or Darkness by its radius.
+private val Glow.stored: Stored.Record
+    get() = when (this) {
+        is Glow.Shining -> tagged("shining", "bright" to bright.stored, "dim" to dim.stored)
+        is Glow.Darkness -> tagged("darkness", "radius" to radius.stored)
+    }
+
+private val GLOWS: Map<String, (Fields) -> Glow> = mapOf(
+    "shining" to { fields -> Glow.Shining(fields.whole("bright"), fields.whole("dim")).withinTheLargestMap() },
+    "darkness" to { fields -> Glow.Darkness(fields.whole("radius")).withinTheLargestMap() },
+)
+
+/** [this] glow, reaching no farther than across the largest battlemap; one reaching farther is refused. */
+private fun <T : Glow> T.withinTheLargestMap(): T = also {
+    require(reaches <= LARGEST_MAP_SIDE * FEET_A_SQUARE) { "A light or darkness reaches no farther than across the largest map, not $reaches feet" }
+}
+
+private const val FEET_A_SQUARE = 5
 
 /** Dice are written as the rules write them, as 2d6. */
 internal val DiceExpression.stored: Stored.Text get() = "${count}d${die.sides}".stored

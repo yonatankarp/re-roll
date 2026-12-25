@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.run.log.Telling
 import com.yonatankarp.reroll.run.turn.Pending
 
 /**
@@ -21,13 +22,20 @@ import com.yonatankarp.reroll.run.turn.Pending
  * cost of winning through, the goblin's purse with the luck there is; the cost itself as a step of making the hero;
  * every story choice as a pedlar's stall, its purse the luck there is, each choice a ware; and the hero standing alone
  * on a duelling ground, the luck there is beside their name, whatever is waited on, luck spent played as a blow to the
- * one who spent it, a foe defeated as its going down, and luck gained as their coming under luck's favour.
+ * one who spent it, and above the choices of any answer that changed the luck, by how much; a foe defeated as its going down, and luck gained as their coming under luck's favour.
  */
 internal object Showcase : SystemView<D6State, D6Frame, ChooseCost, LuckChanged> by Chronicle {
     override fun card(pending: Pending<D6Frame, ChooseCost>, state: D6State): Card? = when (pending) {
         is Pending.OfStory -> null
         is Pending.OfSystem -> theGoblinsPurse(state.luckOfTheHero())
     }
+
+    override fun moment(said: List<Telling.Said<D6State, LuckChanged>>, state: D6State): Card? =
+        said.mapNotNull { (it.occurrence as? Occurrence.Own)?.event?.by }.takeIf { it.isNotEmpty() }?.let { theLuckChanged(it.sum()) }
+
+    // Delegated to Chronicle, the moment while a decision waits would read Chronicle's own moment, not this one.
+    override fun moment(said: List<Telling.Said<D6State, LuckChanged>>, pending: Pending<D6Frame, ChooseCost>, state: D6State): Card? =
+        moment(said, state)
 
     override fun shop(pending: Pending<D6Frame, ChooseCost>, state: D6State): Shop? = when (pending) {
         is Pending.OfStory -> thePedlarsStall(state.luckOfTheHero(), pending.decision.options)
@@ -51,6 +59,9 @@ internal object Showcase : SystemView<D6State, D6Frame, ChooseCost, LuckChanged>
 
 /** The card of the goblin's purse, with the [luck] there is. */
 internal fun theGoblinsPurse(luck: Long) = Card("The goblin's purse", Card.Icon.Coin, listOf("You have $luck luck"), "Spend it well")
+
+/** The card of the luck the last answer changed, [by] how much. */
+internal fun theLuckChanged(by: Int) = Card("Luck changed", null, listOf("By $by"), null)
 
 /** The pedlar's stall, its purse the [luck] there is, each of [choices] a ware, leaving by the first. */
 internal fun thePedlarsStall(luck: Long, choices: List<Option>) = Shop(

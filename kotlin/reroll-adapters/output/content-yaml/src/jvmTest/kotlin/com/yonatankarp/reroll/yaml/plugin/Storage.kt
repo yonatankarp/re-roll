@@ -33,6 +33,13 @@ internal class Storage(val folder: Path) {
         file("$at/plugin.yaml", manifest)
     }
 
+    /** A world plugin's `plugin.yaml` in [at], whose id is the folder's name: naming no rule system, for SDK ^1. */
+    fun world(at: String, version: String = "1.0.0", requires: List<String> = emptyList()) {
+        val requirements = requires.joinToString("") { "  - { plugin: $it, version: ^1 }\n" }
+        val listed = if (requires.isEmpty()) "" else "requires:\n$requirements"
+        file("$at/plugin.yaml", "id: ${at.substringAfterLast('/')}\nkind: world\nversion: $version\nsdk: ^1\n${listed}distribution: private\n")
+    }
+
     fun file(path: String, text: String = "x") {
         val file = folder.resolve(path)
         file.parent.createDirectories()

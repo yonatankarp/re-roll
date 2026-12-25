@@ -20,8 +20,29 @@ class ReferenceCheckTest {
         val expected = listOf(Issue("keep", "$KEEP/sidekicks/a.yaml", "unknown reference \"keep:foe/gone\""))
 
         // When
-        val actual = storage.checked(unplayed = setOf("sidekicks"), references = listOf(UnreadReference("sidekicks", listOf("levels", "features"))))
+        val actual = storage.checked(unread = mapOf("sidekicks" to "sidekick"), references = listOf(UnreadReference("sidekicks", listOf("levels", "features"))))
             .findings.filterIsInstance<PackFinding.Broken>().map { it.issue }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an id of a kind no rule reads that the run's plugins declare is held`() {
+        // Given
+        val storage = aStorage {
+            manifest(BASE)
+            file("$BASE/boons/a.yaml", "- { id: base:boon/luck }\n")
+            manifest(KEEP, requires = listOf("base" to "^1"))
+            file("$KEEP/sidekicks/a.yaml", "- { id: keep:sidekick/guard, levels: [{ features: [base:boon/luck, keep:boon/gone] }] }\n")
+        }
+        val expected = listOf(Issue("keep", "$KEEP/sidekicks/a.yaml", "unknown reference \"keep:boon/gone\""))
+
+        // When
+        val actual = storage.checked(
+            unread = mapOf("sidekicks" to "sidekick", "boons" to "boon"),
+            references = listOf(UnreadReference("sidekicks", listOf("levels", "features"))),
+        ).findings.filterIsInstance<PackFinding.Broken>().map { it.issue }
 
         // Then
         assertEquals(expected, actual)
@@ -29,5 +50,6 @@ class ReferenceCheckTest {
 
     private companion object {
         const val KEEP = "main/rules/keep"
+        const val BASE = "main/rules/base"
     }
 }

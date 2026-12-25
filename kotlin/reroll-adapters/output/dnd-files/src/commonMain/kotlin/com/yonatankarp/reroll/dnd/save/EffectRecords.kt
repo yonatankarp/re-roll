@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.disease.Disease
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.system.DndEffect
@@ -33,6 +34,10 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
         DndEffect.LevelUp -> Kinded("levelUp", fieldsOf().fields)
         is DndEffect.Drink -> Kinded("drink", fieldsOf("potion" to effect.potion.toString().stored).fields)
         is DndEffect.ChangeGear -> Kinded("changeGear", fieldsOf("change" to effect.change.stored).fields)
+        is DndEffect.CastBetween -> Kinded(
+            "castBetween",
+            fieldsOf("caster" to effect.caster.stored, "spell" to effect.spell.content.toString().stored, "ritual" to effect.ritual.stored).fields,
+        )
         is DndEffect.SceneDamage -> Kinded("sceneDamage", effect.stored.fields)
         is DndEffect.GrantOption -> Kinded("grantOption", fieldsOf("option" to effect.option.toString().stored).fields)
         is DndEffect.Contagion -> Kinded(
@@ -40,6 +45,14 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
             fieldsOf(
                 "disease" to effect.disease.toString().stored, "who" to effect.who.name.stored,
                 "save" to effect.save?.let { fieldsOf("ability" to it.ability.name.stored, "dc" to it.dc.value.stored) },
+            ).fields,
+        )
+        is DndEffect.StoryCondition -> Kinded(
+            "storyCondition",
+            fieldsOf(
+                "condition" to effect.condition.name.stored, "of" to effect.of?.toString()?.stored, "who" to effect.who.name.stored,
+                "save" to effect.save?.let { fieldsOf("ability" to it.ability.name.stored, "dc" to it.dc.value.stored) },
+                "rounds" to effect.rounds?.stored, "repeats" to effect.repeats?.stored,
             ).fields,
         )
         is DndEffect.Environment -> Kinded(
@@ -64,12 +77,21 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
         "levelUp" to { _ -> DndEffect.LevelUp },
         "drink" to { fields -> DndEffect.Drink(fields.value("potion", item)) },
         "changeGear" to { fields -> DndEffect.ChangeGear(fields.record("change") { it.oneOf(gearChanges(item)) }) },
+        "castBetween" to { fields -> DndEffect.CastBetween(fields.actor("caster"), fields.value("spell", ::spellId), fields.truth("ritual")) },
         "sceneDamage" to { fields -> fields.sceneDamage() },
         "grantOption" to { fields -> DndEffect.GrantOption(fields.value("option", ContentId::parse)) },
         "contagion" to { fields ->
             DndEffect.Contagion(
                 fields.value("disease", ContentId::parse), fields.value("who") { named(DndEffect.Contagion.Who.entries, it) },
                 fields.recordOrNull("save") { Disease.Save(it.value("ability", ::ability), it.dc("dc")) },
+            )
+        },
+        "storyCondition" to { fields ->
+            DndEffect.StoryCondition(
+                fields.value("condition", ::condition), fields.valueOrNull("of") { ContentId.parse(it)?.let(Monster::Id) },
+                fields.value("who") { named(DndEffect.Contagion.Who.entries, it) },
+                fields.recordOrNull("save") { Disease.Save(it.value("ability", ::ability), it.dc("dc")) },
+                fields.wholeOrNull("rounds"), fields.recordOrNull("repeats") { it.repeatedSave() },
             )
         },
         "environment" to { fields ->

@@ -7,13 +7,15 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 
 /**
  * Content held in memory: the [cards] of the adventures on the shelf, in the order they were put there, each opening
- * as [opens] gives it, its roots [outside] never read. It counts how often its list is read and how often it is told
- * to forget what it read, and keeps every adventure asked for, in order.
+ * as [opens] gives it, its roots [outside] never read, and the plugins it [holds], its adventures unless given. It
+ * counts how often its list is read and how often it is told to forget what it read, and keeps every adventure asked
+ * for, in order.
  */
 internal class Shelf(
     private val cards: List<AdventureCard>,
     private val opens: Map<PluginId, Opened>,
     private val outside: List<String> = emptyList(),
+    private val holds: Set<PluginId> = cards.map { it.id }.toSet(),
 ) : ContentSource {
     /** A shelf of [adventures], each titled by its id and opening as it was given. */
     constructor(vararg adventures: Pair<PluginId, Opened>) :
@@ -34,6 +36,8 @@ internal class Shelf(
         opened += adventure
         return opens.getValue(adventure)
     }
+
+    override fun plugins(): Set<PluginId> = holds
 
     override fun rootsOutside(): List<String> = outside
 

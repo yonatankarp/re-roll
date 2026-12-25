@@ -97,19 +97,22 @@ class Feature(
         sealed interface Reach {
             data object Itself : Reach
 
-            data class Ally(val feet: Int, val notSelf: Boolean = false) : Reach {
+            /** One creature of its side within [feet]; with [notSelf] another than its user, with [seen] one its user sees. */
+            data class Ally(val feet: Int, val notSelf: Boolean = false, val seen: Boolean = false) : Reach {
                 init {
                     require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
                 }
             }
 
-            data class Foe(val feet: Int) : Reach {
+            /** One foe within [feet]; with [seen], one its user sees. */
+            data class Foe(val feet: Int, val seen: Boolean = false) : Reach {
                 init {
                     require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
                 }
             }
 
-            data class BloodiedAllies(val feet: Int, val count: Int, val notSelf: Boolean = false) : Reach {
+            /** Up to [count] Bloodied creatures of its side within [feet], with [notSelf] and [seen] as [Ally]'s. */
+            data class BloodiedAllies(val feet: Int, val count: Int, val notSelf: Boolean = false, val seen: Boolean = false) : Reach {
                 init {
                     require(feet >= 1) { "A feature reaches at least 1 foot, not $feet" }
                     require(count >= 1) { "A feature works on at least one creature, not $count" }
@@ -137,6 +140,12 @@ class Feature(
              * from the user, on a failure and half of it on a success, as Divine Spark's Radiant and Necrotic sparks.
              */
             class SaveDamage(val ability: Ability, val damage: Damage) : Effect
+
+            /**
+             * The user makes an Unarmed Strike at the foe it reaches, as Martial Arts' Bonus Unarmed Strike, offered and
+             * made only while the user wears no armour, holds no Shield and wields only Monk weapons.
+             */
+            data object UnarmedStrike : Effect
 
             /** It takes one more action this turn, as Action Surge gives, once a turn. */
             data object ExtraAction : Effect

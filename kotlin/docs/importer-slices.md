@@ -150,6 +150,14 @@ letters and digits, at most 48, or `section`. `writeLibrary` replaces `<books>/l
 `index.json` (`plugin`, `title`, `entries`: `path`, `anchor`, `file`, `words`, `kind`). `libraryHtml` makes a page
 again from a library's sections, for `--library`, which `parse` takes.
 
+**Deliberate difference: a bold line above a table stays a paragraph as well as the table's caption (#384).** The
+oracle turns a paragraph that is only bold text, right above a table, into the table's `<caption>` alone. The parsers
+read a feature's (or any entry's) text by its paragraphs, list items and rows, never a caption, so an entry drafted
+from a library lost that line, which a book's own import kept: three Sword Coast features in the book import audit.
+Kotlin writes the line as its paragraph and also as the caption, so the text keeps it just before the table's rows
+and a caption is still read where a parser looks for one (a class's tables, the equipment's). Only a page made again
+from a library changes; a saved page is read as before. The two `*.rebuilt.html` fixtures each gain that paragraph.
+
 D&D's word on a section is `libraryKindOf` in `reroll-tools/importer-dnd`: a monster where the body gives an armour
 class and hit points, a spell where it gives a casting time and a duration, a magic item where a line in its first
 600 characters names an item's type then its rarity. Another `--system` gives no word, as before.
@@ -444,6 +452,9 @@ Deliberate differences:
   spells): every default filled and each map in the schema's order, so drafts and the rules files approved from them
   read alike, and the check's comparison with a rules file holds. One that schema refuses, though the reader reads it,
   is kept as written. A reviewed spell is read the same way. Mechanics written by hand are kept as written, as before.
+  A key no map of that schema names, one written since (`seen`, `endsWith`, `material`), is no refusal: it is kept as
+  written after the keys its map reads, and the rest is read with its defaults, so a cast spell whose rules gained
+  `seen` still gets a shape-change's Temporary Hit Points (#384). A key another map names, misplaced, still refuses.
   `OldSpellSchema` now fills each default as a value of its own: two empty lists filled in one resolution printed as
   an anchor and an alias (`&a1 []`, `*a1`).
 - **An invalid draft is told in the reader's words**, its flaws joined by `; `.
@@ -954,6 +965,15 @@ carry their line); the review's own left two more alive, killed since (see the r
 `parse` loads them by default, and the Kotlin parsers read the same: species 77, their traits 299, backgrounds 79, feats
 259 and the features they grant 259, all 973 identical as values and as the YAML their drafts print.
 
+**Deliberate difference: a feat's ability increase keeps its listed subset (#384).** The oracle reads the increase only
+up to "by 1" and, finding no ability named there, writes all six, so an increase offering a few abilities listed after
+"by 1" played as any of them, stronger than printed. `abilityIncreaseOf` reads the rest of that sentence too and keeps
+the abilities it names; all six only where it offers one "of your choice", "any one" ability score, or one "in which you
+lack saving throw proficiency". A sentence naming no ability and offering none of those writes no `abilityIncrease` and
+is noted on the draft ("ability score increase names no ability it can be read as"), never all six. A subset is written
+as srd52's feats write one, the abilities' keys in order (`[int, wis, cha]`). The fixture page's feats read as before.
+Tested on invented feats (`FeatAbilityIncreaseTest`).
+
 ## Slice 17: classes, subclasses and features
 
 In `reroll-tools/importer-dnd`, a page's classes (`parseClassesFromHtml`, `Classes.kt`), each a chapter found by its core
@@ -1182,7 +1202,8 @@ the drafts D&D's parser for the folder reads from a book's page (`importParsed`)
 printed: `Written: n`, `Invalid: <slugs>` (or `none`), `Duplicates: n` and `Abilities not automated: n`. The folders
 it reads, `DndImportSystem`'s parsers: `classes`, `subclasses`, `features`, `species`, `backgrounds`, `feats`,
 `equipment`, whose drafts hold the page's magic items too, as the old system's did (it had no folder of magic items
-apart; nor has D&D's reader, which reads them as equipment), `companions` and `monsters`, whose spells are read from
+apart; nor has D&D's reader, which reads them as equipment), `companions`, the seven folders of slice 20 (`tables`,
+`lookups`, `bastions`, `traps`, `hazards`, `poisons`, `budgets`) and `monsters`, whose spells are read from
 the rules (below, "Parse monsters"). `DndImportSystem` is now made with the ids the book can
 name, read before the page: the `--requires` plugin (`srd52` by default) and every plugin it requires, out of
 `plugins` and the books folder beside it, through `RulesRead.of` (IR2, `dnd-files`). Those two roots are always under
@@ -1190,7 +1211,7 @@ the `--books` folder's parent; `RE_ROLL_ROOTS`, which the game reads, is not rea
 either. Each id is written as its file writes it (`srd52:spell/fireball`), and they are ranked as D&D ranks its plugins, then by id. Classes, subclasses and backgrounds read them.
 
 Refused: no `--plugin`, no `--kind`, a `--plugin` that is not lower-case letters, digits and dashes, a `--requires`
-that is no plugin id, a system but D&D, or neither `--input` nor a library print the usage and exit 2; any other folder with no parser (`tables`, `lookups`, …) prints `System dnd5.5e can't
+that is no plugin id, a system but D&D, or neither `--input` nor a library print the usage and exit 2; any other folder with no parser (`curses`, …) prints `System dnd5.5e can't
 parse "<folder>" yet`, exit 2. Rules that cannot be chosen (a plugin missing, a cycle, …) or read (an entry its reader
 refuses) print each finding or issue on a line of the error stream and exit 1, writing nothing. A finding is told as
 the game tells it (`RulesRead.Unchosen.issues`, content-yaml's `Selection.Refused.issues`, #299): a required plugin that is not installed as `[id]
@@ -1210,8 +1231,6 @@ change a draft; none of the command's own does, and the companion parser has non
 - A `--requires` that is no plugin id prints the usage and exits 2, as the other wrong arguments do; the old command
   exited 1.
 - A library that cannot be read is told on a line, exit 1, where the old command threw.
-- The old command's folders the port has no parser for yet (`tables`, `lookups`, `bastions`, `traps`, `hazards`,
-  `poisons`, `budgets`) are refused as above until slice 20 ports them.
 - Which drafts are written still follows `DndImportSystem.accepts`, D&D's reader, not the old schemas (slice 4).
 
 Tests (`ParseCommandTest`): each wired folder through the command over the invented pages, beside a rules plugin made
@@ -1500,9 +1519,317 @@ again, both print the committed reads byte for byte (`shapes.json`, `monsters/pr
 of the 27 scripts' strings and comments against the books' `sources/` and `library/` (the SRD left out, the PDFs and
 pictures not read) finds only `shapes.ts`'s shapechanger lines, each of whose shingles the SRD 5.2.1 also prints.
 
+## Several rules plugins required (#387)
+
+A book's manifest can require several rules plugins (a book of monsters that casts spells only the Player's Handbook
+prints, beside the SRD; a book of spells whose classes include one only an add-on book holds). `parse`, `draft` and
+`approve` take `--requires` as a comma-separated list, as `approve`'s `--slugs` is (`--requires srd52,phb`); one id
+alone reads as before. `parse` and `draft` read each plugin named through `RulesRead.of`, with all it requires
+(`RequiredRules`), and first the plugin being imported (`--plugin`), named or not: its own monsters and classes are read
+where `--requires` leaves it out, its ids ranked first, ahead of every plugin named. Named too, it is read once; not
+installed yet, before its first import, it reads nothing and tells nothing. The rest are ranked as D&D ranks plugins
+(`precedence`: the Player's Handbook, the Monster Manual and the Dungeon Master's Guide first, every other book alike,
+the SRD last), then in the order named, each plugin's in its own rank, an id met again left where first met; each entry
+as written comes from the first plugin read that holds it. So `srd52,phb` resolves as the game does: a class, spell or
+feat looked up among the ids is the Player's Handbook's where both hold it, and of two books ranked alike the first
+named's. A monster's spell is the first printing with an activation in that order, or the first where none has one
+(`RulesSpells`, unchanged), so a better-ranked printing without an activation gives way to a lower one with one. An SRD
+monster that printing names (`monster:`, as a creature it raises) is named as the one monster of its slug the other
+plugins read hold (the book's own, or one it requires through its manifest or `--requires`; a plugin not required is
+never read), where its name is the SRD's but for case and punctuation and the CR its text prints is no higher, or, where
+either prints no CR (the SRD's monsters print none), where the two have the same AC, HP and six abilities, the same
+printed creature. Otherwise the SRD's, the weaker, is kept, and where another plugin holds one of that slug `parse`
+tells why on a line of its own (two share the name, the name differs, the CR is higher, or one prints none and their AC,
+HP or abilities differ), exit 0. Any other monster id is left as written. What the plugins that cannot be read find is
+told once each, in the order named (a broken requirement two of them share told once), exit 1; an item that is no plugin
+id, or a plugin named twice, prints the usage, exit 2, for `approve` too, which writes each plugin named into a manifest
+it writes, in order. `eval` still takes one plugin, the one its spells encoded by hand are compared with.
+
+A deliberate difference: the old importer took one plugin, so a spell or class only another required book holds went
+missing from the drafts; and it read the book's own rules only when named, so a monster's raised creature named the
+SRD's monster where the book holds its own, and a spell's class only the book holds was dropped. Tests:
+`ParseCommandTest` (a monster's spells only the second plugin named holds; a spell and a feat the SRD named first and
+the book named after both hold, the book's; a feat two books ranked alike hold, the first named's; plugins not installed
+told in order; a shared broken requirement told once; an item that is no id or a plugin twice; an SRD creature a
+monster's spell raises is the book's own monster of that name and CR, and kept beside a plugin the book does not
+require; the book's own rules named too read once to the same drafts, and their broken requirement told once; a book
+with no rules of its own yet drafted as before, telling nothing), `DraftCommandTest` (a spell's class only the second
+plugin named holds; a spell's class only the book's own rules hold, named in `--requires` or not; one the book's own
+rules and the Player's Handbook both hold, the book's own), `RulesSpellsTest` (an SRD monster a spell names is another
+plugin's at a lower or the same CR; kept and told where two share the name, the CR is higher or the name differs; with
+no CR, the other's where AC, HP and abilities are the same, kept and told where HP differs; a monster not the SRD's left
+as written), `ApproveCommandTest` (the manifest's requires in order, a bad list refused writing nothing), `ApproveTest`
+(the manifest's requires in order). The single-plugin tests are unchanged.
+
+## Slice 20: tables, lookups, Bastions, traps, hazards, poisons and budgets
+
+In `reroll-tools/importer-dnd`, one file a parser, each reading a page with the kit (slice 9) and what `TableKit.kt`
+shares: the page's title (`book` where it has none), a table's cells as plain text, a slug kept unique within the page
+(`market`, `market-2`; an empty one `table`), the heading before a table, a line's labelled value and the DCs printed.
+None needs the run's content. Every id is `<plugin>:<kind>/<slug>`.
+
+- `parseTablesFromHtml` (`RollTables.kt`): each table whose first heading is a die (`d6`, `2d6`, `d100`, `d%`, spaces
+  left out) and whose rows cover every result once from the dice's count to their top (`parseRollTable`, which tells
+  why a table is none: a ragged row, a row with no roll, no rows, a gap or overlap, short of the die's top). A short row
+  with no roll at the foot is a footnote; `00` on a d100 is 100; a range's dashes are any of `–—−-`. A table short of
+  its top followed by one with the same heading row is joined to it, as a long table printed in halves. Named by its
+  caption, else the heading before it, else `Table`; an unnamed column `Column N`; its source the title and that
+  heading.
+- `parseLookupsFromHtml` (`Lookups.kt`): a table looked up by its first column, where that column's heading is one of
+  the keys books print (`CR`, `Theme`, `Check Total`, `Monster Size`, …, in any case), `Level` beside an XP column,
+  `Item` beside `Attune?` or `Evolved Item`, `Name` beside `Represents`, a die in a spanning label over the key, or a
+  die heading over a table that is no roll table (an open end such as "2 or lower"). A spanning label (`— … —`) puts
+  the headings on the next row: the key's too where the label row leaves the key's cell empty or labels it. Rows of
+  another length or with no key are left out; a table with no column or no row is none.
+- `parseBastionsFromHtml` (`Bastions.kt`): the facilities a chapter whose title holds "Bastion" describes under level-3
+  headings the Special Facilities table lists, with its level (a number only), prerequisite (not None, a dash or
+  nothing) and order; a facility printed alone, its first line `Level N Bastion Facility` and its labelled lines
+  giving its facts; then each level-4 heading under Event Descriptions, as an event.
+- `parseTrapsFromHtml` and `parseHazardsFromHtml` (`Dangers.kt`): a heading whose first line is `Nuisance|Deadly
+  Trap|Hazard (<levels>)`, with lines after it: its severity, its level bands (each range, or one number; where the line
+  names two dangers, each band with its own severity), its trigger and duration, the rows of its `Levels` table
+  (taken out of its text; another table, as one of effects, stays), and its DCs.
+- `parsePoisonsFromHtml` (`Poisons.kt`): a heading `<name> (<price> GP)` whose first line is `Contact|Ingested|Inhaled|
+  Injury Poison`, with lines after it: its price without commas, its delivery, its first DC.
+- `parseBudgetsFromHtml` (`Budgets.kt`): a table captioned `XP Budget per Character`, its rows of four whole numbers
+  after its first row headed level and low (an empty cell is 0, as the page's script reads one).
+
+D&D's reader reads all seven folders as kinds the rules do not play (`readUnplayed`), so every draft is written.
+
+Wired to `parse`. Tested on two invented pages (`pages/ember-tables.html`: tables rolled on, looked up and budgets;
+`pages/ember-dangers.html`: Bastions, traps, hazards and poisons; `pages/ember-untitled.html`, a page with no title), every parser over each, against the oracle's reads
+(`testing/importer/tables/`, `oracle/tables.ts`): `RollTablesTest`, `LookupsTest`, `BastionsTest`, `DangersTest`,
+`PoisonsTest`, `BudgetsTest`, and each folder through the command in `ParseCommandTest`. No deliberate difference.
+
+The validator's review (side by side, 28 planted defects, 209 fuzzed pages, all seven parsers) found no difference
+from the oracle; four defects survived for want of a case (a die heading in capitals, a page with no title, a heading
+under an event, a listed facility whose first line is its level line), and the pages now hold each.
+
+**Checked over the books.** Each of the seven parsers by the oracle and by the port over the 32 saved pages, the page's
+name as the plugin: 224 reads, 1,217 entries (810 tables, 261 lookups, 75 Bastion entries, 16 traps, 21 hazards, 32
+poisons, 2 budgets), the 448 files of reads and drafts identical byte for byte.
+
+The rest of slices 9 and 10 is done: the kit and the skills reader landed with R5 (above), and what is left of them,
+the family links' and the SRD originals' reader in main code, is the world step's (slice 11).
+
+## Slice 8: the rulings index
+
+`importer.rulings` in `reroll-tools/importer` finds what each Sage Advice answer or erratum rules on and builds the
+reader's index of rulings beside each section they rule on, as `engine/tools/rulings.ts` did. It names no rule system:
+D&D's rules terms, glossary kinds, lower-case kinds and words come from the caller as `RulesTerms`. It reads library
+coverage through `content-yaml`'s `Entity`, `EntityIndex` (its `match`), `Verdict`, `Heading`, `slug` and `singular`,
+now a dependency of the importer (`api`). Its caller is the world step (slice 11), still to port; until then its
+readers are its tests.
+
+- `mentions(index, text, edition, terms)`: the entities of an edition a question names: a run of capitalized words up
+  to six (joiners inside), any words before a kind word (`spell`, `feat`, `weapon`, …), lower-case words that are a
+  whole name, one lower-case spell of five letters or more after a word that introduces one, one lower-case word of a
+  kind the glossary says books print that way (or a term the glossary's `words` list). A possessive ends a name; one
+  capitalized word before another, or a sentence's first word, names nothing alone; a rules term's name names the
+  term's entity, unless the next word says otherwise; a thing itself wins over its variants. Lore, tables, lookups,
+  budgets, Bastion orders and rulings are no subjects. Every pattern goes through `JsRegex`.
+- `subjectsOf(verdicts, at, edition, index, bookOf, terms)`: an erratum, under a top heading `bookOf` reads as a
+  `TopHeading.Book`, rules on its entry in that book (`index.match`, by name, never a ruling or another book's entry; a
+  rules term's erratum on its glossary entity, other lore only where nothing else has its name); under one the library
+  lacks (`Unheld`) on nothing; a question (`NotABook`) on its linked section's class, subclass, feat, species or
+  background and on what it mentions.
+- `rulingIndex(rulings, verdicts, same)`: for each ruling book, the sections (`<book>/<file>`) linked to what its
+  `Ruling`s are about, or to a copy `same` gives, never the ruling books' own; rulings in reading order, sections
+  sorted; `rulingsJson` writes one book's `rulings.json` as `JSON.stringify` with two spaces and a line break after, the
+  entries the game's `RulingRef`.
+
+The old `localeCompare` order of section keys is code-unit order here, the same for the lower-case ASCII book ids and
+file names a library has (a `shortcut:` comment marks it).
+
+**Deliberate differences**, both where the old finder throws or caches wrongly and the port follows a fresh,
+well-formed read; the books reach neither (the parity below):
+
+- A word after a name that is a built-in member of a JavaScript object (`constructor`, `__proto__`) was read as a kind
+  hint and threw. It names no kind here, so the name reads as with no word after it. The oracle cannot record a throw:
+  `MentionsTest`'s Kotlin-only case expects the oracle's read of the same question without the word.
+- The old finder cached an edition's term names per index in a `WeakMap` under one key for no kinds and an empty set
+  of kinds, so after a read with every lore kind as terms, a read with none still took the first's names. The port
+  reads them on each call. The oracle records the empty set's read on an index of its own (`fresh` in
+  `cases.json`), and the Kotlin test expects it after a read with no kinds on the shared index.
+
+Made public in `content-yaml` for it: `EntityIndex.bySlug` (the entities each key names) and `WORLD_KINDS`.
+
+Tests: `MentionsTest` (21), `SubjectsOfTest` (10), `RulingIndexTest` (4) over invented entities, questions and headings
+(`testing/importer/rulings/cases.json`: the old tests' cases and more for each branch), expected values the oracle's
+(`recorded.json`, `oracle/rulings.ts`), the index compared as the files written, byte for byte.
+
+**Checked over the books.** The old `subjectsOf` and `rulingIndex`, called as `import-world` calls them over the old
+coverage of `plugins` and `books`, against the port over the Kotlin coverage (`dndCoverage`), with the old run's rules
+terms, book titles and SRD copies as inputs: all 1,073 ruling entities' subjects equal (473 rule on something), and
+both `rulings.json` files byte for byte (`sage-advice-2014`, 193 sections; `sage-advice-errata`, 513).
+
+Mutation pass: all 38 planted defects killed, 12 of them only once the cases gained what they lacked (an item before
+`weapon`, the cue `for`, a six-word name, lower-case words ending in a joiner or in the plural, a capitalized name of
+other lore, a listed word of no term, a name that starts with `+`, two words parted by a no-break space, a question
+under a feat's section, other lore's erratum outside the glossary's kinds, two subjects in one section). The others:
+each subject kind left out, the hints and term hints, the cue length, the first word, the possessive's reach, the
+clause marks, the term checks, the edition of the glossary names, the heading depth, the section kinds, the erratum's
+book, ruling and label, the unheld book, the own books, the copies, the reading order and the sections' order.
+
+The validator's review re-ran the parity on the books (12,821 entities, 19,594 verdicts, 1,073 subjects, 19,594
+mentions, both `rulings.json` files, byte-identical) and its own 38 mutants, 30 killed. The 8 left were closed with
+new invented cases, each recorded through the oracle, failing with its mutant and passing reverted: `of` dropped from
+the joiners (other lore with `of` in its capitalized name), the possessive check inside a run dropped (a possessive
+before a capitalized word), the rules-term filter after a word that allows terms dropped (a weapon property outside
+the glossary's kinds before `weapon`), the `trait` hint (a name of a species and a spell before `trait`), the
+one-lower-case-word check without `kinds == null` (a cued lower-case spell with the lower-case kinds set), the
+erratum's lore-name check (other lore found by another name), the subjects' `distinct` (a question in a class's
+section naming the class) and the erratum's two matches swapped (a spell and other lore of one name). Test names
+that claimed more than their cases now have the cases or say less.
+
+## Slice 11: the world step
+
+The old `import:world`, ported as `import world [--books <folder>]`, the last of #282's importer to leave the
+TypeScript. It reads the plugins and libraries of `plugins` and the books folder, as the glossary command reads its
+roots: the books folder named and `plugins` beside it.
+
+- `importer.world` in `reroll-tools/importer`, naming no rule system: `draftWorld(book, source, verdicts, taken, more,
+  world)`, a `WorldDraft` (its file and `WorldEntry`) for each heading coverage says is missing an entity of a world
+  kind or of the system's text kinds (`more`, id kind to folder), or linked only to another book's: its name the
+  heading's (a text kind's label, price or `Variant:` left out), its id that name's slug with its marks taken off
+  (`untitled` when nothing is left, a ruling's cut at a word near 60 letters, an area's after its place's, numbered past
+  a file taken), its text its own and its structural parts' (`#` headings kept), and its place, pantheon and faction
+  above it; an area with no place is `homeless`. `isLore(folder)`: every world kind but rulings. Lore goes in the
+  `world` plugin, the rest in the book's.
+- `writeWorld(books, warn)` in `importer-dnd`, the command's D&D wiring: D&D's coverage (`dndCoverage`), each book's
+  title from its `index.json`, its rulings' top headings read as a book by title (an alias for the 2014 Player's
+  Handbook, Sage Advice none), the in-Lair stat blocks, the SRD's copies (`srdOwners` over its classes and subclasses),
+  each book's drafts (a heading linked to another edition's entity left out as a reprint), family links and the
+  coverage file's `members`, a family whose name another family of the edition owns skipped and listed as that one,
+  each book's `links.json` (another book's sections one way), `kinds.json` (`SHOWN_KINDS`), a new world plugin where
+  lore needs one, the drafts written (`members`, `owners`, a ruling's `about` from `subjectsOf` with D&D's terms), the
+  skills of the fullest table of skills not written before, each ruling book's `rulings.json`, and the summary line.
+  The text kinds it drafts (the glossary's, monster families and lairs, the environment's, downtime's and options') have
+  no grouped list on the Kotlin side, so `importer-dnd` owns them (`WORLD_TEXT_KINDS`).
+- Made public in `content-yaml` for it: `CoverageReport.Book.members`, the coverage file's members by family.
+
+**The manifest edited in place.** Making a world plugin, the old step parsed the book's manifest as a YAML document,
+added the world to `requires` and wrote the document out again; the port edits the text instead, every line it does
+not add kept byte for byte. A block list gains `- plugin: <world>` and `version: ^1` after its last item, at its items'
+own indent (comments, blank lines and quoting such as `version: '1.0.0'` and `sdk: "^1"` kept, as the old step kept
+them); a one-line flow list, `requires: []` among them, gains `{ plugin: <world>, version: ^1 }` on its line, a comment
+after it kept, as the old step wrote it. The edited text is read back, and must hold the manifest's values with the
+world added; where it does not, or the list is laid out so the edit cannot place the world (a flow list over several
+lines, a list with no item on a line of its own), the manifest is written again from its values: valid, its layout
+lost. A `shortcut:` comment marks that fallback. Accepted differences, in layouts no book's manifest has: the old step
+laid a block list out again at two spaces (a list at no indent or at four, a comment at the margin between its items)
+where the port keeps it as written; it wrote a several-line flow list on one line where the port writes a block list;
+it kept a list under a quoted name (`"requires": []`) as a flow list where the port writes the manifest from its values;
+and it wrote CRLF lines as LF, added a missing final newline, spaced a tight flow item (`{plugin: x}` as
+`{ plugin: x }`) and dropped spaces after `requires:`, all of which the port leaves as written. Pinned by
+`WorldManifestTest`. Over the 25 manifest layouts of the second review, each run through both commands over the
+fixture shelf: 15 written byte for byte as the old step wrote them, 10 valid and different as recorded here (the old
+step failed on one, the manifest that requires nothing), none invalid; the rest of each tree the same. Of 12 defects
+planted in the edit, 10 killed; a check the read-back made needless was removed, and one is equivalent (an item's
+indent taken from the list's last `-` line, not its first, which differ only in a manifest the game refuses).
+
+**Deliberate difference: a required plugin the game refuses.** Where a rules plugin's manifest is refused (say
+`version: one`) and another book requires it, the old step's coverage had none of its entities, so its headings were
+missing entities (11 for the fixture's `ashen`, where the port counts 10) and the books requiring it drafted families
+the refused plugin holds (a `gloom-hounds` family in `brine`), wrote no `about:` naming its entities and no
+`links.json` to its sections. The port's coverage, the one `checkPack` reads, still reads the refused plugin's entities,
+so it links those headings to them, drafts no such family, and writes that `about:` and that `links.json`. Matching it
+would change what coverage reads for `checkPack` too; no book's manifest is refused (`checkPack` passes), so it is
+left.
+
+**Deliberate difference: a rules manifest with no `requires`.** The old step set an empty list and then failed adding
+to it (a plain array is not a YAML list there), so it stopped with an error after writing the world's manifest. The
+port appends `requires:` with the world plugin at the manifest's end, the rest kept byte for byte. Pinned by
+`WorldCommandTest`'s manifest that requires nothing.
+
+**A manifest the game refuses.** A rules plugin is one the game's own manifest reader (`scanPlugins`, the one
+`checkPack` reads) accepts, as the old step's catalog was: a manifest with an unknown key or no `distribution` is no
+plugin, its book told `no rules plugin for its N entities` and nothing written for it.
+
+**Deliberate difference: a title that is no text.** A book's `index.json` title that is not text (`"title": 5`) is
+written as it stands as the entries' `source` (`source: 5`), as the old step wrote it. The old step failed reading it
+as a book's title for errata when the book had entities (it lowered the number's case); the port reads it as naming no
+book.
+
+Tests: `DraftWorldTest` (3: the old tests' cases, a long and an empty ruling's name added, a name of exactly 61
+letters among them) over `testing/importer/world/drafts/cases.json`, expected as the oracle drafted them
+(`recorded.json`); `WorldCommandTest` (11) over `testing/importer/world/command/before/content` (a books folder), an
+invented shelf of ten books, one behaviour a test over the same recorded tree: lore into a world plugin that exists and
+into four made, each manifest edited (a block list with comments and quoting, `requires: []` and a flow list with an
+item); rulings (a book's questions, errata of a book by its title and by its alias and an unheld book) and
+`rulings.json`; families with members by their stat blocks, their list or the coverage file (a book not required left
+out), a family another book owns skipped, one with none told, and lairs by name and under a family narrowed to the
+in-lair stat blocks; `links.json`, an entity's first own heading of two named; `kinds.json`; the skills of the later of
+two tables of one size, a smaller after it, one written before kept, a text past 80 columns unfolded; the other text
+kinds; nothing else written (a heading linked to the 2014 edition's place skipped as a reprint; a manifest with an
+unknown key and one with no `distribution`, both no plugin; a title that is a number, and one that is null, read
+as the book's id); the warnings and summary; and
+a second run over what the first left, `Wrote nothing`, both sides also writing dusk's `links.json`, which the first
+run did not. The tree and lines are what the old command wrote over the same shelf, run twice
+(`oracle/world.ts`). `WorldManifestTest` (13): each manifest layout above, the old step's output where it is the
+same (taken from its runs over the shelf with that manifest), the port's own where a difference is recorded.
+
+**Checked over the books.** The old command (from `ts-final`) and the port, each over its own fresh copy of the main
+checkout's `plugins` and `books`, run twice: the first run wrote 3 entries (`Wrote rule-terms 2,
+environmental-effects 1`), the second rewrote 35 indexes (13 `links.json`, 20 `kinds.json`, 2 `rulings.json`,
+sage-advice-errata's among them, identically) and said `Wrote nothing`; no warnings, exit 0 each time, the same files
+written in each run and the two trees identical (`diff -r`).
+
+Mutation pass: 40 of 44 planted defects killed, 9 of them only once the fixtures gained what they lacked (a ruling's
+name between 61 and 70 letters, and one cut where a dash falls at the 61st, a labelled heading of a world kind, a
+coverage member of a book not required, a lair narrowed to its in-lair stat block, a family listing another book's
+stat block placed in a third book, a family another book drafted, an erratum under the 2014 Player's Handbook's alias,
+a lair named for a monster outside any family, a skill's text past 80 columns). The others: the place and pantheon
+search, the numbering past a file taken, lore's owner, a label left out of a text kind only, the placed kinds,
+rulings out of lore, a part's text, the marks, another book's linked lore, the skip and its remapping, the kept skill,
+the coverage members, the summary's kinds, the rules-plugin check, Sage Advice, an empty `about`, a world made only
+once, the warnings, the draft's own id in the links, the manifest's list, the world's distribution and version, another
+book's link, the shown kinds, the text kinds, the people a lair is named for, the drafts' folding and the titles'
+quotes. The reprint skip was not among the killed: no fixture had a reprint until the validator's review. The 4
+survivors cannot change what is written: the place search going on at depth 1 (no heading is shallower), a skipped
+family's heading cleared in the links index (its id is in no link once remapped), another book's section asked for an
+entity of this book (one this book places is found first), and a stat block named in another book's family list (the
+links are narrowed to the books seen anyway).
+
+Validator's review: it judged every test by name and planted 32 defects of its own, 25 killed; of the 7 that lived, 5
+were closed by the cases above (the cut at exactly 61 letters, two skills tables of one size, the summary `Wrote
+nothing`, the first of an entity's own headings, the reprint skip), each now killed and passing reverted, and 2 are
+equivalent (the place search past depth 1, and the family skip's `other != entry.id`). The findings' own defects were
+planted too, all 11 killed: the five above, the refused manifest left in, a non-text title read as none, and the
+manifest edit's flow list, block list's last item and indentation.
+
+## Spell text: table cells, a chapter's end, a last sentence, the next turn's end (#384)
+
+Four deliberate differences from `ts-final` in `spellTextFromHtml` (`SpellText.kt`, `PageParts.kt`) and `parseDuration`
+(`SpellDuration.kt`), each a parse gap the books replay with `draft --no-own-reuse` found (#384). Fixtures and expected
+text are invented; the expected reads are written by hand from print and from srd52's rules, since the oracle has the gaps.
+
+- **A table's cells keep a space between them.** A row's cells printed with nothing between them ran together
+  (`1–2Dawn`, and a saved page made again from a library always prints them so). Each cell now ends with a space before
+  the row's text is run together, so cells printed with spaces between read as before. Both the 2024 and 2014 spell paths.
+- **A chapter's last spell stops at the chapter's end.** A 2024 spell ran on to the next heading as high as its title,
+  so where the next chapter opens with prose and lower headings, its text joined the spell. It now also stops where the
+  innermost part of the page (`body`, `section`, `article`, `main`, `aside`, `div`) opened before the heading ahead of
+  its title and still open at its block closes. The heading ahead is used, not the title, so a part holding only a
+  spell's own heading and block is no chapter. A part never closed runs to the page's end, and a close that matches no
+  part open is passed over. 2014 spells, with no block, are unchanged.
+- **A last sentence after a list or a table is kept.** Only paragraphs, list items and table rows were read, so words
+  left loose right after a closing `</ul>`, `</ol>` or `</table>` were dropped. This is the shape taken for phb Antimagic
+  Field's lost last sentence, which no fixture here can confirm (the coordinator question on #384). They are now a line of their own. Only spaces there
+  give nothing. Both paths.
+- **"Until the end of your next turn" lasts to that turn's end.** "1 round" was always `yourNextTurnStart`. Where the
+  spell's description says something lasts "until the end of your next turn" (any case), it is `yourNextTurnEnd`, as
+  srd52 encodes Teleportation Circle. "Before the end of your next turn" stays at the start (srd52's Guiding Bolt). A
+  Duration line saying "Until the end of your next turn" or "Until the start of your next turn" lasts to that turn's end
+  or start; it read nothing before. No other line changed: every other phrase drafts no longer than printed ("up to N"
+  as N, a special or dispelled duration as its words).
+
+Tests: `SpellPageShapesTest` (one invented page per gap: `tallow-almanac.html`, `wax-chapters.html`,
+`ember-litany.html`; and every fixture page from before, read as it was, `spells/page-texts.json`), `SplitSpellsTest`
+(a single round to the next turn's end only where the description keeps it open so, in capitals too, not before it, and
+not for a longer duration; a Duration line naming the next turn's start or end), `SpellDurationTest` unchanged.
+
 ## Next
 
-- Skills (slice 10) and the parser kit (slice 9) wait on R5; the rulings index (8) and the world step (11) on R9's
-  library members and R2.
-- Slice 20.
+- Nothing of #282's importer is left in the TypeScript: every step runs in Kotlin.
 - The parse command's parity run over the 32 saved pages, folder by folder through the command (local, not committed).

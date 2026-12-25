@@ -58,6 +58,7 @@ the same commit (`kotlin/CLAUDE.md`, "How a slice is done").
 [u6]: ui-slices.md#u6-in-detail
 [u10b]: ui-slices.md#u10b-in-detail
 [u11a]: ui-slices.md#u11a-in-detail
+[u11store]: ui-slices.md#u11-store-in-detail
 [u11b]: ui-slices.md#u11b-in-detail
 
 ## 1. Context (C4 level 1)
@@ -121,6 +122,7 @@ flowchart TB
 | Game core | `reroll-domain/kernel`, `reroll-domain/story`, `reroll-fixtures/system-d6` and `reroll-domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and the application's playing (`reroll-application/port` and `reroll-application/usecase`, slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`, and D30's `SuggestAnswer`, the rule system's tactics asked with the asker's dice through the kernel's open `GameSystem.tactical`, never logged) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`); `reroll-plugins/dnd` built, D1 to D12 (on `main` since `5765cab`, #235) and D13 to D26b, D27, D28a and D28b on `claude/kotlin-dnd-rules` | section 3 |
 | Content folders | scanned for plugins and their manifests read (slice 24, `reroll-adapters/output/content-yaml`), each run's content entries read through the rule system's `SystemFiles` (slice 25), and each adventure plugin's story files read into its adventure through the system's `StoryFiles` (slice 26a); a run of an adventure opened, `YamlContentSource` implementing `ContentSource` (slice 26b); d6's own `SystemFiles` and `StoryFiles`, `D6Files` (slice 27), with which the d6 fixture packs open and play; what a system does not play yet told as `NotPlayedYet`, and a run's entries listed by precedence and handed to its table (slice 33); U11a: an installed game's `books` root is the player's content folder, kept elsewhere (`Folders`, a root placed in its own folder), and a zip installed in it (`yaml.install`) | [24][p24] to [27][p27], [33][p33]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
 | Releases on GitHub | built (U6, `reroll-adapters/output/github-releases`): `GitHubReleases`, the application's `ReleaseSource`, reading the newest release's `latest.json` once its signature, `latest.json.sig`, is the release key's | [U6 in detail][u6] |
+| Stores on GitHub | built (U11 Store, `reroll-adapters/output/github-store`): `GitHubStore`, the application's `StoreShelves`, reading a store's `store.json` from its `store` release, a private one's through GitHub's API with its token; `StoreListFile`, the stores added, a line each; `KeptTokens` over the desktop's keychain (`SystemKeychain`, java-keyring), a token kept only until the game closes where there is none | [U11 Store in detail][u11store] |
 | Save store | built (slice 28, `reroll-adapters/output/save-json`): `FileSaveStore`, a folder for each adventure and a file for each save, written as JSON by `JsonSaveFormat`, the encoding of what a save stores in `reroll-adapters/output/save` (slice 32), with its card beside it (U3) | [28][p28], [32][p32] |
 
 ## 3. Components (C4 level 3): the Gradle modules
@@ -145,6 +147,7 @@ flowchart BT
         save["reroll-adapters/output/save<br/>module · built<br/>what a save stores in no encoding: stored values, the record reader, a save's records, a rule system's SystemRecords"]
         json["reroll-adapters/output/save-json<br/>module · built<br/>the save format, the JSON encoding of a save's records, and the file store"]
         releases["reroll-adapters/output/github-releases<br/>module · built<br/>the game's releases on GitHub: latest.json read once its signature checks"]
+        stores["reroll-adapters/output/github-store<br/>module · built<br/>the stores on GitHub: store.json read, the stores added kept, their tokens in the keychain"]
         bot["reroll-adapters/input/bot<br/>module · built<br/>the random bot, a driver of use cases: plays runs at random, replays each, reports; its command line"]
         bbx["reroll-adapters/input/blackbox<br/>module · built<br/>the black box, a driver of use cases: plays a case's commands, gives each screen"]
         ui["reroll-adapters/input/ui-compose<br/>module · built in part<br/>the Compose UI, a driver of use cases: the look, the frame, the menu's shelf, the setup, the game screen and its sound"]
@@ -178,6 +181,7 @@ flowchart BT
     fidelity --> importer
     notices --> installed
     importer --> kernel
+    importer --> yaml
     d6 --> kernel
     dnd --> kernel
     run --> story
@@ -271,8 +275,10 @@ flowchart BT
     desktop --> run
     desktop --> kernel
     desktop --> releases
+    desktop --> stores
     desktop --> json
     releases --> port
+    stores --> port
     releases --> kernel
 
     classDef planned stroke-dasharray: 5 5
@@ -301,6 +307,7 @@ the driving ports and the kernel types they name.
 | `reroll-adapters/output/content-yaml` | built: `yaml.plugin` (slice 24), the scan of plugin roots and the manifests read from YAML, with snakeyaml-engine-kmp; `yaml.content` (slice 25), a run's content entries read through the rule system's `SystemFiles` into the kernel's `Library`; `yaml.adventure` (slice 26a), an adventure's story files read into its parts, the system's own read through its `StoryFiles`, and put together by the story's `Adventure.of`; `yaml.run` (slice 26b), `YamlContentSource`, the application's `ContentSource`: a run's plugins chosen, a refused choice told, and each adventure that opens set out once at the table its wiring makes, handed all the content of its run and free to refuse it; JVM file access. Slice 33: `Decoded.Read`'s `NotPlayedYet` pieces of entries and of story parts whose rest plays as written, told in `Content.Read.notPlayed`, refusing nothing (a story part the system cannot play at all is refused, and the system's rulebook builder leaves unplayed entries out or refuses the run), and `Content.Read.entries`, by the run's precedence (a manifest's `precedence:` kept, `SystemFiles.rank`). U1: `yaml.adventure`'s cards, read laxly from each `adventure.yaml`, and `yaml.art`, the covers the plugins' `assets/index.json` tag and `FilePictureSource`, the application's `PictureSource`, which reads no file outside the content folder. U2: each scene's title and art kept beside its story as a `Presentation` (`Content.Read.presentations`), handed to the table. U5: the sound each scene's text is heard with (the one it names, else the one its words suggest, else its place's) and where each text's recorded reading is kept, named by its hash, in the `Presentation` too, and `yaml.sound`, `FileSoundSource`, the application's `SoundSource`, which reads no file outside the content folder. `yaml.system`: the reader kit a rule system's own files are read with (`Keys`, `Values`, `Found`, `Reads`), shared by `D6Files` and `DndFiles`. U12b: a manifest's `attribution` kept, and each plugin's `assets/credits.json` read by `yaml.art`'s `Credits`, shared by the check and the run, into `Content.Read.credits`; and `yaml.check` (T22), every plugin under the roots checked for one rule system, as the old check-pack did: `checkPack` and its `PackReport` of typed `PackFinding`s, `Broken` or `NotPlayedYet`, and `yaml.library` (#281), each book's library coverage and manifest held to the entities of every plugin, world plugins' included. U11a: `yaml.plugin`'s `Folders`, the storage with a root placed in a folder of its own, never read outside it; and `yaml.install`, `ZipInstaller`, the application's `ContentInstaller`. U11b: `yaml.library`'s `FolderLibrary`, the application's `LibrarySource`, the shipped rules plugins' libraries and the player's books, and `FolderRulingsSource`, its `RulingsSource`; a rules plugin's `library` folder is not read for content. It depends on `reroll-domain/kernel`, `reroll-domain/story` and `reroll-application/port` | [24][p24], [25][p25], [26][p26], [33][p33] |
 | `reroll-adapters/output/save-json` | built (slice 28; JSON only since slice 32): `json.save`, `JsonSaveFormat`, the application's `SaveFormat` for one rule system, the JSON encoding of the save's records (`StoredSaves`) with kotlinx-serialization-json's tree (no compiler plugin), its format version, and the refusals only a text meets; `json.store`, `FileSaveStore`, the application's `SaveStore` as files, on the JVM. `api` on `reroll-application/port` and `reroll-adapters/output/save`; the JSON library is `implementation`, part of no seam | [28][p28], [32][p32] |
 | `reroll-adapters/output/github-releases` | built (U6): `github.release`, `GitHubReleases`, the application's `ReleaseSource` over HTTPS with the JDK's client, `latestOf`, the newest release read from its `latest.json` with kotlinx-serialization-json's tree (anything that is not one a `Latest.Failed`, never an exception), and `ReleaseKey`, the public half of the release key, checking `latest.json`'s Ed25519 signature with the JDK's own Ed25519; each fetch bounded in size and time and made only to GitHub's hosts over HTTPS, redirects followed by hand. `api` on `reroll-application/port`; the JSON library is `implementation` | [U6 in detail][u6] |
+| `reroll-adapters/output/github-store` | built (U11 Store): `github.store`, `GitHubStore`, the application's `StoreShelves` over HTTPS with the JDK's client, each fetch bounded in size and time, made only to GitHub's hosts, redirects followed by hand and the token sent only to GitHub's API; `offerOf`, a `store.json` read with kotlinx-serialization-json's tree; `StoreListFile`, the application's `StoreList`; `KeptTokens`, its `StoreTokens`, over `SystemKeychain` (java-keyring: macOS's Keychain, Windows' Credential Manager, the Secret Service on Linux). `api` on `reroll-application/port`; the JSON and keychain libraries are `implementation` | [U11 Store in detail][u11store] |
 | `reroll-adapters/output/save` | built (slice 32): `save.record`, `Stored`, the closed set of values a save stores in no encoding, and `Fields`, the reader of a stored record, a required and an optional reader for each kind, whose refusals are the application's `SaveFlaw`; `save.system`, `SystemRecords`, the seam a rule system implements to have its own things stored, and `Kinded`; `save.run`, `StoredSaves`, a save as its records lay it out: whose run it is and its log, every run, story and told event, frame and effect under its own kind, the system's own through its `SystemRecords`. Every save format and every rule system's save code depends on it; it depends on no serialization library. `api` on `reroll-application/port` | [32][p32] |
 | `reroll-adapters/input/bot` | built (slice 30): `bot`, `RandomBot`, which plays runs through the application's `StartRun`, `AnswerDecision` and `ReplayRun` and reports them (`Report`, `BotRun`, `Outcome`, `Tested`); `api` on `reroll-application/port`; of the application it reads the driving ports alone, and of the domain beside them the kernel's dice for its own. Its `NumberedSeeds` moved to `reroll-app/headless` in slice 30's validator round | [30][p30] |
 | `reroll-fixtures/system-d6-files` | built: `fixtures.d6.yaml` (slice 27), `D6Files`, d6's `SystemFiles` and `StoryFiles`; `fixtures.d6.save` (slice 28, which took slice 29 whole; on the save adapter's records since slice 32), `D6Records`, d6's `SystemRecords`; `fixtures.d6.view` (U7), `D6View`, d6's `SystemView`, which has no words, sheets or deaths and lists each decision's options plainly; `api` on `reroll-fixtures/system-d6`, `reroll-adapters/output/content-yaml`, `reroll-adapters/output/save` and `reroll-application/port`, and `reroll-adapters/output/save-json` in its tests only | [27][p27], [28][p28], [U7][u7] |
@@ -308,13 +315,13 @@ the driving ports and the kernel types they name.
 | `reroll-adapters/input/blackbox` | built (slice 31): `blackbox`, `BlackBox`, which plays a black-box case's `Command`s through the application's `StartRun`, `AnswerDecision`, `SaveRun`, `LoadRun`, `ListSaves` and `DeleteSave`, each start and answer kept under its autosave by the start and answer use cases it is handed (the session layer, section 52), and gives each as `Played`: the `Screen` with the `Refusal` met and a listing's `KeptSave`s, or `Stopped`; the contract as JSON (`commandOf`, `Screen.json()`, `KeptSave.json()`) and `PlayCommandLine`, the game with no window in words or as `--script` JSON lines (T18, section 58); `api` on `reroll-application/port` and kotlinx-serialization-json | [31][p31] |
 | `reroll-app/installed` | built (U10b): `installed`, the rule systems the game is installed with, shared by both composition roots. A rule system arrives as one value, an `InstalledSystem` (its definition, its files and story files, and `bound`), implemented once per system, so its parts cannot fall out of step. `installed` is the one generic line that binds a system's eight types, and the content entry `T` (a `YamlContentSource` whose tables are `BoundTable`s with a `JsonSaveFormat` and the system's `SystemView`), each run's system, records and view made by a function of the content it read (`Bound`: ready, or refused with issues), so a system put together from its content, as D&D's, is made anew for each run (D30); `InstalledDnd` is D&D's, which `dndAdventures` installs through it over the roots it is given (`CONTENT_ROOTS`, the shipped `plugins` (`DND_PLUGINS`) then `books`, or `contentRoots`, those written in their place), each run's rulebook assembled from the run's entries (`dnd-files`' `assembled`, refused through its `issues`) and given to `DndSystem`, `DndRecords` and `DndView`, whose `ContentWords` are the run's library's names and heroes (`LibraryWords`) (D30a); `DndView` itself tells a clue found as it reads and counts the ending's foes defeated and levels gained (U10a moved both in from U10b's `CompletedDndView`). It moved out of `reroll-app/headless` in U10b so the desktop could install D&D without depending on the harness, which wires d6, a test rule system, and so on the fixtures: the shipped game depends on this module, never on `reroll-fixtures/`. The architecture check refuses a composition root but the harness naming the harness or a test rule system | [U10b in detail][u10b] |
 | `reroll-app/headless` | built (slice 31): `headless`, the harness. `InstalledD6` is d6's `InstalledSystem`, which `d6Adventures` installs through `reroll-app/installed`'s `installed` with the same three for every run, `blackBox` and `botCommandLine` hand the use cases to the drivers, `main` runs the bot's command line over the d6 packs (`./gradlew :reroll-app:headless:bot`) and `DndBot`'s over the D&D adventures (`dndBot`), and `CheckPack`'s `checkPack` over `reroll-app/installed`'s `dndCheck` (`./gradlew :reroll-app:headless:checkPack`, T22), and `soak` (`./gradlew :reroll-app:headless:soak`, T34, outside `check`), the bot's runs of every adventure each saved, taken up again and replayed through `ReloadedAndReplayed` (`headless.replay`, its one package that opts into `PlaysTheRun`), of the content roots or those `RE_ROLL_ROOTS` names, read there and nowhere below. Its jvmTest is the black-box runner, over the d6 cases and the D&D ones. It wires d6, a test rule system, so it is a harness that never ships | [31][p31], [U10b in detail][u10b] |
-| `reroll-adapters/output/dnd-files` | built in part, the D&D track's: `DndRecords` built (D29c, package `dnd.save`), `DndFiles` built (D29b1a to D29b1d and D29b3, package `dnd.yaml`, read with the YAML adapter's reader kit `yaml.system`: classes, subclasses, backgrounds, equipment, features, feats, species, spells, monsters and pregens read into `DndEntry`s, each piece the rules do not play told through `Decoded.Read`, conditions and companions kept by id and told whole as not played; an adventure's effects, predicates, checks and encounters read into D&D's own, a piece the rules do not play told where leaving it off changes nothing the rules work out, and refused at its place where it would, as a part they cannot play at all is); the `Rulebook` put together from a run's entries (D29b2a, package `dnd.rulebook`: `assembled`, giving `Assembled.Built` or `Assembled.Refused` with typed findings, and their `issues` for the table callback D30 wires); D&D's file and save adapter, `DndFiles` (D&D's `SystemFiles` and `StoryFiles`, D29) and `DndRecords` (D&D's `SystemRecords`) beside it, as d6's `D6Files` and `D6Records` sit in `reroll-fixtures/system-d6-files`. For tools that write D&D content (the importer, RQ4a), it makes public `DndWords`, the words of six closed sets exactly as the readers read them, and `DndFiles.folderKinds`, each folder read with its entries' id kind, beside `UNPLAYED_FOLDERS`. It depends on `reroll-plugins/dnd`, `reroll-adapters/output/content-yaml` and `reroll-adapters/output/save`, never on `save-json`; no module under `reroll-plugins/` depends on an adapter, so `reroll-plugins/dnd` stays on the kernel alone ([32][p32]) | [D&D 5.2][dyaml], [32][p32] |
+| `reroll-adapters/output/dnd-files` | built in part, the D&D track's: `DndRecords` built (D29c, package `dnd.save`), `DndFiles` built (D29b1a to D29b1d and D29b3, package `dnd.yaml`, read with the YAML adapter's reader kit `yaml.system`: classes, subclasses, backgrounds, equipment, features, feats, species, spells, monsters and pregens read into `DndEntry`s, each piece the rules do not play told through `Decoded.Read`, conditions and companions held to their shapes and kept by id, told whole as not played; an adventure's effects, predicates, checks and encounters read into D&D's own, a piece the rules do not play told where leaving it off changes nothing the rules work out, and refused at its place where it would, as a part they cannot play at all is); the `Rulebook` put together from a run's entries (D29b2a, package `dnd.rulebook`: `assembled`, giving `Assembled.Built` or `Assembled.Refused` with typed findings, and their `issues` for the table callback D30 wires); D&D's file and save adapter, `DndFiles` (D&D's `SystemFiles` and `StoryFiles`, D29) and `DndRecords` (D&D's `SystemRecords`) beside it, as d6's `D6Files` and `D6Records` sit in `reroll-fixtures/system-d6-files`. For tools that write D&D content (the importer, RQ4a), it makes public `DndWords`, the words of six closed sets exactly as the readers read them, and `DndFiles.folderKinds`, each folder read with its entries' id kind. It depends on `reroll-plugins/dnd`, `reroll-adapters/output/content-yaml` and `reroll-adapters/output/save`, never on `save-json`; no module under `reroll-plugins/` depends on an adapter, so `reroll-plugins/dnd` stays on the kernel alone ([32][p32]) | [D&D 5.2][dyaml], [32][p32] |
 | `reroll-adapters/output/dnd-view` | built in part (D29d1), the D&D track's: `dnd.view`, `DndView`, D&D's `SystemView`, made for a run from its `Rulebook` and the `ContentWords` (`dnd.view.words`) its content names entries and pregens' heroes in, since the rules name nothing: `dnd.view.line`, the line for each shared and D&D event, from the state before it, a foe the party does not see left out; `dnd.view.choice`, each decision's options in words from the typed choices it offers, a full turn in a fight grouped under headings; `dnd.view.sheet`, the party's sheets and each one's sections, with each row's answer and its hint; `dnd.view.card`, the treasure found; `dnd.view.shop`, a merchant's stall; `dnd.view.roll`, the rolls the journal lists; `dnd.view.creation`, the ways into a run, the hero sheet as a step of making a hero and a level's picks (U10a); `dnd.view.ending`, what the ending counts, and a clue found told as it reads (U10b's, moved in by U10a); and whether the hero died. The small print of each option, and the words of the decisions not yet worded, are owed (D29d2). It depends on `reroll-plugins/dnd` and `reroll-application/port` only; the composition root (D30) builds it beside the `Rulebook` for each run | [D&D plan][dnd] |
 | `reroll-adapters/input/ui-compose` | built in part (U0): `ui.look`, the book's theme over Material 3 (`Palette`, `Sizes`, `Faces` with the Solbera fonts as Compose resources, `bookType`, `BookTheme` with the ripple off, `BookButton` and its `ButtonLook`, `Heading`, `Subheading`, `paper`, and with R2 `Keycap`, `KeyHint` and the phone's `Pinned` strip); `ui.frame`, `Frame` with the leather `TopBar` and its `TextSize`, the screens' `Route`s for the navigation library, the `WidthClass` read from `material3-adaptive`, `Drawer`, `Confirmation` and `About`, `PictureCache`, the pictures decoded once for every screen, the 32 most recently asked for kept, made once by `ReRoll` and handed to the shelf's, the setup's, the saves' and the game screen's holders, and with R2 the `Letter` over the book, `NumberKeys` (moved from `ui.table`, 1 to 12) and the arrows' `movedByArrows`; `ui.shelf`, the menu's shelf and the setup of a run (U1: `ShelfScreen`, `ShelfHolder`, `Shelf`, `ShelfRoute`, `SetupScreen`, `SetupHolder`, `Setup`, `SetupRoute`); `ui.table`, the game screen (U2: `PlayScreen`, `PlayHolder`, `Play`, `PlayRoute`, `Page`, `Closing`, `Painting`, `ChoiceList`; U3: Save, the autosave after each answer and what came of it, Restart, a run loaded through `Opening.Load`); `ui.saves`, the saved games (U3: `SavesScreen`, `SavesHolder`, `Saves`, `SavesRoute`, `SaveEntry`), and Continue on the shelf (`ShelfScreen.Continuing`); `ui.audio`, the game's own sound (U5: `readOggOpus`, the Ogg demuxer, with `OpusHead`, `OggFlaw` and `OggOpus`; `OpusSource`, a sound decoded packet by packet through an `OpusDecoder`; the `Mixer` of its `Bus`es, with `Fade` and `Glide`; `toPcm16`; the `Speaker`; `Accompaniment`, what a run sounds like, told of each session through `Accompanist` and opened by `accompanied`: the place's `Soundscape` made as it plays from `Layer`s, `Biquad` filters, `Sway`s, `Swell`s and an `Echo`, the `Mood`'s music, each moment's `Sting`, the recorded reading through `ReadSound`, as the `SoundSettings` allow, and `gameSound`, the game's own sounds); `ui.preferences`, the player's `Preferences` as text (U5); `ui.look`'s `Scheme`, the day's and the night's, and `ui.frame`'s `SoundPanel` (U5); `ui.update`, an update offered over the shelf (U6: `UpdateCases`, `UpdateScreen`, `UpdateHolder`, `UpdateOffer`, `UpdateRoute`); `ui.sheet`, the party's sheets and the journal's rolls (U8b: `SheetDrawer`, `SheetSection`, `ListedRow`, `RollList`), and the player's figures in `ui.frame`'s `TopBar`; `ui.creation`, a step of making a character drawn in place of the game screen's choices (U8c: `CreationStep`, with the ways in, the question and the ready heroes, the steps along the top, the picks as cards and chips, the steppers, the review and the way on; `Making`, where the player looks among the ways in; `CreationIntents`, answered by `PlayHolder`; `HeroCard`; `ChoiceDetails`); `ui.moment`, a rule system's moments on the game screen (U8d: `MomentCard`, the treasure card above the choices, with its `Coin`; `Stall`, a merchant's stall in their place, and its `ShopTab`; `LevelUp`, a level's choice, a step that makes no hero, on `ui.creation`'s pick cards, and `PickDetails`), drawn by `ui.table`, which it never names; `ui.board`, a fight drawn from `Session.combat`, read-only, in the painting's place (U9a: `Fight`, `TurnOrder`, `FightBoard` drawing its `Squares` and each `Token`, its `ZoomButton`s and `Framing`, the zoom's arithmetic), drawn by `ui.table`, which it never names, and `ui.look`'s `Battle`; `ui.dice`, the player's own d20s thrown on the table for an answer (U9c: `ThrownDice`, each a `D20` drawn as a solid from `D20Shape`, turned by `Turn` in `Vector`s, `thrownBetween`, which rolls are thrown, and `skipsTheDice`, any press or key putting them away, and `Mark`, how a roll came out, which the journal's rows share), drawn by `ui.table` and heard as `ui.audio`'s `Sting.Dice`, and `ui.look`'s `Dice`; `ui`, `ReRoll`, following the system's dark mode. All of it in `commonMain`, for the JVM and, compiled as a check, Android, but for the `actual`s each platform answers for itself: the desktop's `Speaker` (javax.sound's `SourceDataLine`) and `OpusDecoder` (Concentus) in `jvmMain`, and Android's, not written yet and plainly unimplemented, in `androidMain`. `api` on `reroll-application/port`; Compose, the navigation library and kotlinx-serialization (its routes, in `ui.frame` alone) are its own, and `third-party/concentus` its desktop code's | [UI plan][ui], [U0][u0] |
-| `reroll-tools/importer` | built in part (#282, slice 0, `docs/importer-slices.md`): the importer, which turns a book the owner bought into rules files and names no rule system. `importer.page`, `JsRegex`, a pattern in the flavour the book's parsers are written in, compiled to match what it matches there (its spaces, line ends, letters under `i`, braces and empty classes) and replacing the first match or every one as its `g` flag says, and (slice 2) `blocksOf`, a saved page read into its title and `Block`s by its tags alone, with `decodeEntities`, `tableMarkdown` and `render`; `importer.library` (slice 3), the page cut into its library (`buildLibrary`, `kindOf`, `wordCount`, `slugOf`, `writeLibrary`) and a page made again from a library (`libraryHtml`); `importer.draft` (slice 4), a draft's file, the `ImportSystem` seam a rule system fills, and `importParsed`, and (slice 24) `runJob`, a `ModelJob` asked of a model in up to three attempts, each answer checked and its `JobReview` asked; `importer.model` (slice 24), the `ModelClient` port, its `ModelRequest`, `ModelResponse` and `ModelFailure`, and `LlamaClient`, a llama-server on this machine (`isLoopbackUrl`) asked through its chat completions; `importer.approve` (slice 5), the three-way merge (`mergeEntry`, `same`) and (slice 6) `approveImport`, drafts and rules files read back through `importer.yaml`'s `readYamlValue` (snakeyaml-engine-kmp) and a merged entry written in place by `rewriteEntry`; `importer.picture` (slice 12), the pictures converted to WebP and battle maps cropped (`convertBooks`), its encoder behind `PictureCodec` (`CwebpCodec`); `importer.value`, `Value`, what a file holds, a mapping's names in the order its writers list them, and `numberText`; `importer.json`, `jsonText`, the JSON a library's index and the glossary are written as, `jsonLine`, a value on one line as a model's request sends it, and `jsonValue`, a model's answer read as strict JSON (kotlinx-serialization-json); `importer.yaml` (slice 1), `yamlText`, a value printed as the drafts and rules files are, with its `YamlContext`, the string styles and the folding. A tool: it never ships, and no other layer may depend on it. It may name a serialization library (the drafts it reads back, a model's replies) | [importer plan][importer] |
-| `reroll-tools/importer-dnd` | built in part (#282, slice 0): `importer.dnd`, the importer's command line over D&D (`ImportCommandLine`, its `ImportCommand`s, its options and `--books`; `library` ported with D&D's `libraryKindOf`, `srd` (the SRD 5.2.1's book library from its text, `importer.dnd.srd`), `approve` (ending with `reroll-app/installed`'s `dndCheck`), `webp`, `extract` (D&D's `spellTextFromHtml`) and `split` (D&D's `splitSpells` and `parseDuration`), D&D's entry check `DndImportSystem` (`DndFiles.entry` over `content-yaml`'s `readYaml`), each other command refused until it is ported; `./gradlew -q :reroll-tools:importer-dnd:import --args="<command> …"`). Depends on `reroll-tools/importer` | [importer plan][importer] |
+| `reroll-tools/importer` | built in part (#282, slice 0, `docs/importer-slices.md`): the importer, which turns a book the owner bought into rules files and names no rule system. `importer.page`, `JsRegex`, a pattern in the flavour the book's parsers are written in, compiled to match what it matches there (its spaces, line ends, letters under `i`, braces and empty classes) and replacing the first match or every one as its `g` flag says, and (slice 2) `blocksOf`, a saved page read into its title and `Block`s by its tags alone, with `decodeEntities`, `tableMarkdown` and `render`; `importer.library` (slice 3), the page cut into its library (`buildLibrary`, `kindOf`, `wordCount`, `slugOf`, `writeLibrary`) and a page made again from a library (`libraryHtml`); `importer.draft` (slice 4), a draft's file, the `ImportSystem` seam a rule system fills, and `importParsed`, and (slice 24) `runJob`, a `ModelJob` asked of a model in up to three attempts, each answer checked and its `JobReview` asked; `importer.model` (slice 24), the `ModelClient` port, its `ModelRequest`, `ModelResponse` and `ModelFailure`, and `LlamaClient`, a llama-server on this machine (`isLoopbackUrl`) asked through its chat completions; `importer.approve` (slice 5), the three-way merge (`mergeEntry`, `same`) and (slice 6) `approveImport`, drafts and rules files read back through `importer.yaml`'s `readYamlValue` (snakeyaml-engine-kmp) and a merged entry written in place by `rewriteEntry`; `importer.picture` (slice 12), the pictures converted to WebP and battle maps cropped (`convertBooks`), its encoder behind `PictureCodec` (`CwebpCodec`); `importer.rulings` (slice 8), what each ruling names and rules on and the index of rulings beside the sections they rule on (`mentions`, `subjectsOf`, `rulingIndex`, `rulingsJson`), over `reroll-adapters/output/content-yaml`'s library coverage, which it depends on; `importer.world` (slice 11), the world entities a book's headings should have, drafted from coverage's verdicts (`draftWorld`, `WorldDraft`, `WorldEntry`, `isLore`); `importer.value`, `Value`, what a file holds, a mapping's names in the order its writers list them, and `numberText`; `importer.json`, `jsonText`, the JSON a library's index and the glossary are written as, `jsonLine`, a value on one line as a model's request sends it, and `jsonValue`, a model's answer read as strict JSON (kotlinx-serialization-json); `importer.yaml` (slice 1), `yamlText`, a value printed as the drafts and rules files are, with its `YamlContext`, the string styles and the folding. A tool: it never ships, and no other layer may depend on it. It may name a serialization library (the drafts it reads back, a model's replies) | [importer plan][importer] |
+| `reroll-tools/importer-dnd` | built in part (#282, slice 0): `importer.dnd`, the importer's command line over D&D (`ImportCommandLine`, its `ImportCommand`s, its options and `--books`; `library` ported with D&D's `libraryKindOf`, `srd` (the SRD 5.2.1's book library from its text, `importer.dnd.srd`), `approve` (ending with `reroll-app/installed`'s `dndCheck`), `webp`, `extract` (D&D's `spellTextFromHtml`) and `split` (D&D's `splitSpells` and `parseDuration`), D&D's entry check `DndImportSystem` (`DndFiles.entry` over `content-yaml`'s `readYaml`), and (slice 11) `world`, the world step (`writeWorld` over `reroll-app/installed`'s D&D library coverage and `importer.world`'s `draftWorld`, D&D's text kinds `WORLD_TEXT_KINDS`); `./gradlew -q :reroll-tools:importer-dnd:import --args="<command> …"`). Depends on `reroll-tools/importer` | [importer plan][importer] |
 | `reroll-tools/fidelity` | built in part: `fidelity`, the books' fidelity tools over `reroll-app/installed`'s D&D library coverage: `headingsJson`, every library heading with its body, its verdict and its entity, and every entity's library headings, as one line of JSON for the text check (`HeadingsCommandLine`, `./gradlew -q :reroll-tools:fidelity:headings --args="<out.json>"`); `fidelity.readaloud`, a book's read-aloud boxes copied into an adventure's `scenes.yaml` in place (`readAloudText`, `fillScenes`, `ReadAloudCommandLine`, `./gradlew -q :reroll-tools:fidelity:readAloud --args="<book.html> <scenes.yaml> <map.json>"`). Depends on `reroll-app/installed` and `reroll-tools/importer` | #240, the TypeScript deleted |
-| `reroll-tools/notices` | built: `notices`, `THIRD_PARTY_NOTICES.md`, the third-party work the archives carry, its licence texts (each once, with every work that carries it) and every bundled file's credit from the `credits.json` beside it, read with `reroll-app/installed`'s YAML reader (`thirdPartyNotices`, `NoticesCommandLine`: `./gradlew :reroll-tools:notices:notices` writes it, `checkNotices`, part of `check`, fails when it is stale). Depends on `reroll-app/installed` | #240, the TypeScript deleted |
+| `reroll-tools/notices` | built: `notices`, `THIRD_PARTY_NOTICES.md`, the third-party work the archives carry, its licence texts (each once, with every work that carries it) and every bundled file's credit from the `credits.json` beside it, and every narration clip of the shipped adventures (`narrationClips`, #321), read with `reroll-app/installed`'s YAML reader (`thirdPartyNotices`, `NoticesCommandLine`: `./gradlew :reroll-tools:notices:notices` writes it, `checkNotices`, part of `check`, fails when it is stale). Depends on `reroll-app/installed` | #240, the TypeScript deleted |
 | `third-party/concentus` | built (U5): Concentus, a BSD-licensed Java port of libopus, vendored unchanged from its upstream source at the commit its README pins, with its licence; a plain Java library the UI's desktop code decodes Opus with. Outside the hexagon: it names nothing of ours | [UI plan][ui] |
 | `reroll-app/desktop` | built (U2): `desktop`, the window (`main`, 1280 by 800, titled Re-roll, asking before it closes over a run not kept, U3) and `Desktop`, the UI's use cases wired over the shipped D&D adventures and any books beside them (`shippedAdventures`, through `reroll-app/installed`'s `dndAdventures` over `CONTENT_ROOTS`, U10b; `./gradlew :reroll-app:desktop:run` hands it the checkout), `FilePictureSource` and `FileSaveStore` in `savesFolder` (U3), each run from `RandomSeeds`; `./gradlew :reroll-app:desktop:run`. U6: its archives (Compose's packaging, `plugins/adventures` and `plugins/rules/srd52` and `THIRD_PARTY_NOTICES.md` bundled as its resources since U10b, and `kotlin/THIRD_PARTY_LIBRARIES.md`, the Maven libraries on its runtime classpath with their POMs' licences, written by its `notices` task and held current by `checkNotices`, part of `check`, never the d6 packs or `plugins/systems`) and `updatesOf`, the update use cases over `GitHubReleases` and `ThisComputer`, the application's `ThisMachine`, for an installed copy whose launcher tells its version and a build with the release key. U11a: the player's content folder (`playersFolder`, made with its folders if missing) as an installed game's `books` root, and `DesktopFolder`, the application's `ContentFolder`. It depends on no fixture; the only module with desktop code | [UI plan][ui], [U2][u2], [U10b in detail][u10b] |
 
@@ -357,9 +364,11 @@ flowchart BT
             package_ui_look["look"]
             package_ui_moment["moment"]
             package_ui_preferences["preferences"]
+            package_ui_print["print"]
             package_ui_saves["saves"]
             package_ui_sheet["sheet"]
             package_ui_shelf["shelf"]
+            package_ui_store["store"]
             package_ui_table["table"]
             package_ui_update["update"]
             package_ui --> package_ui_audio
@@ -367,8 +376,10 @@ flowchart BT
             package_ui --> package_ui_library
             package_ui --> package_ui_look
             package_ui --> package_ui_preferences
+            package_ui --> package_ui_print
             package_ui --> package_ui_saves
             package_ui --> package_ui_shelf
+            package_ui --> package_ui_store
             package_ui --> package_ui_table
             package_ui --> package_ui_update
             package_ui_audio --> package_ui_dice
@@ -386,8 +397,11 @@ flowchart BT
             package_ui_moment --> package_ui_creation
             package_ui_moment --> package_ui_frame
             package_ui_moment --> package_ui_look
+            package_ui_moment --> package_ui_sheet
             package_ui_preferences --> package_ui_audio
             package_ui_preferences --> package_ui_frame
+            package_ui_print --> package_ui_frame
+            package_ui_print --> package_ui_look
             package_ui_saves --> package_ui_frame
             package_ui_saves --> package_ui_look
             package_ui_sheet --> package_ui_dice
@@ -396,6 +410,9 @@ flowchart BT
             package_ui_shelf --> package_ui_frame
             package_ui_shelf --> package_ui_look
             package_ui_shelf --> package_ui_saves
+            package_ui_store --> package_ui_creation
+            package_ui_store --> package_ui_frame
+            package_ui_store --> package_ui_look
             package_ui_table --> package_ui_audio
             package_ui_table --> package_ui_board
             package_ui_table --> package_ui_creation
@@ -403,6 +420,7 @@ flowchart BT
             package_ui_table --> package_ui_frame
             package_ui_table --> package_ui_look
             package_ui_table --> package_ui_moment
+            package_ui_table --> package_ui_print
             package_ui_table --> package_ui_sheet
             package_ui_update --> package_ui_frame
             package_ui_update --> package_ui_look
@@ -427,8 +445,10 @@ flowchart BT
             package_yaml_check --> package_yaml_library
             package_yaml_check --> package_yaml_plugin
             package_yaml_check --> package_yaml_run
+            package_yaml_check --> package_yaml_system
             package_yaml_content --> package_yaml_adventure
             package_yaml_content --> package_yaml_art
+            package_yaml_content --> package_yaml_library
             package_yaml_content --> package_yaml_plugin
             package_yaml_install --> package_yaml_plugin
             package_yaml_library --> package_yaml_plugin
@@ -475,6 +495,7 @@ flowchart BT
             package_dnd_view_board --> package_dnd_view_choice
             package_dnd_view_board --> package_dnd_view_sheet
             package_dnd_view_board --> package_dnd_view_words
+            package_dnd_view_card --> package_dnd_view_creation
             package_dnd_view_card --> package_dnd_view_words
             package_dnd_view_choice --> package_dnd_view_words
             package_dnd_view_creation --> package_dnd_view_choice
@@ -492,6 +513,9 @@ flowchart BT
         end
         subgraph module_reroll_adapters_output_github_releases["The game's releases on GitHub, for updates — reroll-adapters/output/github-releases"]
             package_github_release["release"]
+        end
+        subgraph module_reroll_adapters_output_github_store["The stores on GitHub: what they offer, and their tokens kept — reroll-adapters/output/github-store"]
+            package_github_store["store"]
         end
         subgraph module_reroll_adapters_output_save["What a save stores, in no encoding — reroll-adapters/output/save"]
             package_save_record["record"]
@@ -525,9 +549,11 @@ flowchart BT
             package_application_port_input_library["port.input.library"]
             package_application_port_input_picture["port.input.picture"]
             package_application_port_input_play["port.input.play"]
+            package_application_port_input_print["port.input.print"]
             package_application_port_input_save["port.input.save"]
             package_application_port_input_shown["port.input.shown"]
             package_application_port_input_sound["port.input.sound"]
+            package_application_port_input_store["port.input.store"]
             package_application_port_input_update["port.input.update"]
             package_application_port_output["port.output"]
             package_application_port_input_content --> package_application_port_input_picture
@@ -535,6 +561,7 @@ flowchart BT
             package_application_port_input_play --> package_application_port_input_picture
             package_application_port_input_play --> package_application_port_input_shown
             package_application_port_input_play --> package_application_port_input_sound
+            package_application_port_input_print --> package_application_port_input_shown
             package_application_port_input_save --> package_application_port_input_content
             package_application_port_input_save --> package_application_port_input_picture
             package_application_port_input_save --> package_application_port_input_play
@@ -546,6 +573,7 @@ flowchart BT
             package_application_port_output --> package_application_port_input_save
             package_application_port_output --> package_application_port_input_shown
             package_application_port_output --> package_application_port_input_sound
+            package_application_port_output --> package_application_port_input_store
             package_application_port_output --> package_application_port_input_update
         end
         subgraph module_reroll_application_usecase["The use cases — reroll-application/usecase"]
@@ -708,6 +736,7 @@ flowchart BT
             package_dnd_equipment --> package_dnd_damage
             package_dnd_equipment --> package_dnd_dice
             package_dnd_equipment --> package_dnd_formula
+            package_dnd_equipment --> package_dnd_grid_ground
             package_dnd_equipment --> package_dnd_spellcasting
             package_dnd_equipment --> package_dnd_treasure
             package_dnd_feature --> package_dnd_ability
@@ -726,6 +755,10 @@ flowchart BT
             package_dnd_formula --> package_dnd_ability
             package_dnd_formula --> package_dnd_dice
             package_dnd_grid_area --> package_dnd_grid
+            package_dnd_grid_battlemap --> package_dnd_ability
+            package_dnd_grid_battlemap --> package_dnd_check
+            package_dnd_grid_battlemap --> package_dnd_damage
+            package_dnd_grid_battlemap --> package_dnd_dice
             package_dnd_grid_battlemap --> package_dnd_grid
             package_dnd_grid_battlemap --> package_dnd_grid_ground
             package_dnd_grid_ground --> package_dnd_grid
@@ -755,6 +788,7 @@ flowchart BT
             package_dnd_spellcasting --> package_dnd_damage
             package_dnd_spellcasting --> package_dnd_dice
             package_dnd_spellcasting --> package_dnd_formula
+            package_dnd_spellcasting --> package_dnd_grid_ground
             package_dnd_spellcasting --> package_dnd_progression
             package_dnd_spellcasting --> package_dnd_treasure
             package_dnd_state --> package_dnd_ability
@@ -833,7 +867,9 @@ flowchart BT
             package_importer_model["model"]
             package_importer_page["page"]
             package_importer_picture["picture"]
+            package_importer_rulings["rulings"]
             package_importer_value["value"]
+            package_importer_world["world"]
             package_importer_yaml["yaml"]
             package_importer_approve --> package_importer_draft
             package_importer_approve --> package_importer_page
@@ -858,6 +894,11 @@ flowchart BT
             package_importer_picture --> package_importer_page
             package_importer_picture --> package_importer_value
             package_importer_picture --> package_importer_yaml
+            package_importer_rulings --> package_importer_json
+            package_importer_rulings --> package_importer_page
+            package_importer_rulings --> package_importer_value
+            package_importer_world --> package_importer_page
+            package_importer_world --> package_importer_value
             package_importer_yaml --> package_importer_json
             package_importer_yaml --> package_importer_page
             package_importer_yaml --> package_importer_value
@@ -901,6 +942,8 @@ flowchart BT
     module_reroll_adapters_output_dnd_view --> module_reroll_plugins_dnd
     module_reroll_adapters_output_github_releases --> module_reroll_application_port
     module_reroll_adapters_output_github_releases --> module_reroll_domain_kernel
+    module_reroll_adapters_output_github_store --> module_reroll_application_port
+    module_reroll_adapters_output_github_store --> module_reroll_domain_kernel
     module_reroll_adapters_output_save --> module_reroll_application_port
     module_reroll_adapters_output_save --> module_reroll_domain_kernel
     module_reroll_adapters_output_save --> module_reroll_domain_run
@@ -912,6 +955,7 @@ flowchart BT
     module_reroll_app_desktop --> module_reroll_adapters_input_ui_compose
     module_reroll_app_desktop --> module_reroll_adapters_output_content_yaml
     module_reroll_app_desktop --> module_reroll_adapters_output_github_releases
+    module_reroll_app_desktop --> module_reroll_adapters_output_github_store
     module_reroll_app_desktop --> module_reroll_adapters_output_save_json
     module_reroll_app_desktop --> module_reroll_app_installed
     module_reroll_app_desktop --> module_reroll_application_port
@@ -967,6 +1011,8 @@ flowchart BT
     module_reroll_tools_fidelity --> module_reroll_adapters_output_content_yaml
     module_reroll_tools_fidelity --> module_reroll_app_installed
     module_reroll_tools_fidelity --> module_reroll_tools_importer
+    module_reroll_tools_importer --> module_reroll_adapters_output_content_yaml
+    module_reroll_tools_importer --> module_reroll_application_port
     module_reroll_tools_importer --> module_reroll_domain_kernel
     module_reroll_tools_importer_dnd --> module_reroll_adapters_output_content_yaml
     module_reroll_tools_importer_dnd --> module_reroll_adapters_output_dnd_files
@@ -1483,7 +1529,7 @@ repeat it. Each package's line names the packages it refers to; the last line na
 
 <!-- generated: baseline -->
 ```text
-modules: reroll-adapters/input/blackbox, reroll-adapters/input/bot, reroll-adapters/input/ui-compose, reroll-adapters/output/content-yaml, reroll-adapters/output/dnd-files, reroll-adapters/output/dnd-view, reroll-adapters/output/github-releases, reroll-adapters/output/save, reroll-adapters/output/save-json, reroll-app/desktop, reroll-app/headless, reroll-app/installed, reroll-application/port, reroll-application/usecase, reroll-domain/kernel, reroll-domain/run, reroll-domain/story, reroll-fixtures/system-d6, reroll-fixtures/system-d6-files, reroll-fixtures/test-kit, reroll-plugins/dnd, reroll-tools/cli, reroll-tools/fidelity, reroll-tools/importer, reroll-tools/importer-dnd, reroll-tools/notices, third-party/concentus
+modules: reroll-adapters/input/blackbox, reroll-adapters/input/bot, reroll-adapters/input/ui-compose, reroll-adapters/output/content-yaml, reroll-adapters/output/dnd-files, reroll-adapters/output/dnd-view, reroll-adapters/output/github-releases, reroll-adapters/output/github-store, reroll-adapters/output/save, reroll-adapters/output/save-json, reroll-app/desktop, reroll-app/headless, reroll-app/installed, reroll-application/port, reroll-application/usecase, reroll-domain/kernel, reroll-domain/run, reroll-domain/story, reroll-fixtures/system-d6, reroll-fixtures/system-d6-files, reroll-fixtures/test-kit, reroll-plugins/dnd, reroll-tools/cli, reroll-tools/fidelity, reroll-tools/importer, reroll-tools/importer-dnd, reroll-tools/notices, third-party/concentus
 module: reroll-adapters/input/blackbox -> reroll-application/port
 module: reroll-adapters/input/blackbox -> reroll-domain/kernel
 module: reroll-adapters/input/blackbox -> reroll-domain/run
@@ -1510,6 +1556,8 @@ module: reroll-adapters/output/dnd-view -> reroll-domain/run
 module: reroll-adapters/output/dnd-view -> reroll-plugins/dnd
 module: reroll-adapters/output/github-releases -> reroll-application/port
 module: reroll-adapters/output/github-releases -> reroll-domain/kernel
+module: reroll-adapters/output/github-store -> reroll-application/port
+module: reroll-adapters/output/github-store -> reroll-domain/kernel
 module: reroll-adapters/output/save -> reroll-application/port
 module: reroll-adapters/output/save -> reroll-domain/kernel
 module: reroll-adapters/output/save -> reroll-domain/run
@@ -1521,6 +1569,7 @@ module: reroll-adapters/output/save-json -> reroll-domain/run
 module: reroll-app/desktop -> reroll-adapters/input/ui-compose
 module: reroll-app/desktop -> reroll-adapters/output/content-yaml
 module: reroll-app/desktop -> reroll-adapters/output/github-releases
+module: reroll-app/desktop -> reroll-adapters/output/github-store
 module: reroll-app/desktop -> reroll-adapters/output/save-json
 module: reroll-app/desktop -> reroll-app/installed
 module: reroll-app/desktop -> reroll-application/port
@@ -1576,6 +1625,8 @@ module: reroll-tools/cli -> reroll-adapters/output/content-yaml
 module: reroll-tools/fidelity -> reroll-adapters/output/content-yaml
 module: reroll-tools/fidelity -> reroll-app/installed
 module: reroll-tools/fidelity -> reroll-tools/importer
+module: reroll-tools/importer -> reroll-adapters/output/content-yaml
+module: reroll-tools/importer -> reroll-application/port
 module: reroll-tools/importer -> reroll-domain/kernel
 module: reroll-tools/importer-dnd -> reroll-adapters/output/content-yaml
 module: reroll-tools/importer-dnd -> reroll-adapters/output/dnd-files
@@ -1589,29 +1640,31 @@ application.port.input.content -> application.port.input.picture, application.po
 application.port.input.play -> application.port.input.picture, application.port.input.shown,
                                application.port.input.sound, kernel.decision, kernel.dice, kernel.plugin, kernel.system,
                                run.log, run.start, run.turn, story.scene, story.state
+application.port.input.print -> application.port.input.shown
 application.port.input.save -> application.port.input.content, application.port.input.picture,
                                application.port.input.play, kernel.content, kernel.plugin
 application.port.input.shown -> application.port.input.picture, kernel.actor, kernel.decision
 application.port.input.update -> kernel.version
 application.port.output -> application.port.input.content, application.port.input.library,
                            application.port.input.picture, application.port.input.play, application.port.input.save,
-                           application.port.input.shown, application.port.input.sound, application.port.input.update,
-                           kernel.content, kernel.decision, kernel.event, kernel.frame, kernel.plugin, kernel.system,
-                           kernel.version, run.log, run.start, run.turn, story.scene
+                           application.port.input.shown, application.port.input.sound, application.port.input.store,
+                           application.port.input.update, kernel.content, kernel.decision, kernel.event, kernel.frame,
+                           kernel.plugin, kernel.system, kernel.version, run.log, run.start, run.turn, story.scene
 application.usecase -> application.port.input.content, application.port.input.library, application.port.input.picture,
-                       application.port.input.play, application.port.input.save, application.port.input.shown,
-                       application.port.input.sound, application.port.input.update, application.port.output,
-                       kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame,
-                       kernel.plugin, kernel.system, run.log, run.start, run.state, run.turn, story.adventure,
-                       story.scene, story.state
+                       application.port.input.play, application.port.input.print, application.port.input.save,
+                       application.port.input.shown, application.port.input.sound, application.port.input.store,
+                       application.port.input.update, application.port.output, kernel.check, kernel.decision,
+                       kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system, run.log,
+                       run.start, run.state, run.turn, story.adventure, story.scene, story.state
 blackbox -> application.port.input.content, application.port.input.play, application.port.input.save,
             application.port.input.shown, kernel.actor, kernel.decision, kernel.plugin, kernel.system, run.start,
             story.state
 bot -> application.port.input.content, application.port.input.play, kernel.content, kernel.decision, kernel.dice,
        kernel.plugin, kernel.system, run.start, run.turn, story.scene, story.state
-desktop -> application.port.input.update, application.port.output, application.usecase, github.release, installed,
-           json.store, kernel.version, run.start, ui, ui.audio, ui.frame, ui.library, ui.look, ui.preferences, ui.shelf,
-           ui.table, ui.update, yaml.art, yaml.install, yaml.library, yaml.plugin, yaml.sound
+desktop -> application.port.input.shown, application.port.input.update, application.port.output, application.usecase,
+           github.release, github.store, installed, json.store, kernel.version, run.start, ui, ui.audio, ui.frame,
+           ui.look, ui.preferences, ui.print, ui.shelf, ui.store, ui.table, ui.update, yaml.art, yaml.install,
+           yaml.plugin, yaml.sound
 dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
 dnd.character -> dnd.ability, dnd.action, dnd.creature.size, dnd.creature.type, dnd.damage, dnd.dice, dnd.equipment,
                  dnd.feature, dnd.formula, dnd.progression, dnd.spellcasting, kernel.content
@@ -1623,13 +1676,14 @@ dnd.dice -> kernel.dice
 dnd.disease -> dnd.ability, dnd.check, dnd.creature.type, dnd.damage, dnd.dice, kernel.content
 dnd.encounter -> dnd.grid.battlemap, dnd.treasure, kernel.content, kernel.encounter
 dnd.environment -> dnd.ability, dnd.check, dnd.damage
-dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula, dnd.spellcasting, dnd.treasure, kernel.content
+dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula, dnd.grid.ground, dnd.spellcasting, dnd.treasure,
+                 kernel.content
 dnd.feature -> dnd.ability, dnd.action, dnd.damage, dnd.dice, dnd.equipment, dnd.formula, dnd.grid.ground, dnd.rest,
                dnd.spellcasting, kernel.content
 dnd.fog -> dnd.grid, dnd.grid.ground, dnd.sight, dnd.state, kernel.actor
 dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
 dnd.grid.area -> dnd.grid
-dnd.grid.battlemap -> dnd.grid, dnd.grid.ground, kernel.actor
+dnd.grid.battlemap -> dnd.ability, dnd.check, dnd.damage, dnd.dice, dnd.grid, dnd.grid.ground, kernel.actor
 dnd.grid.ground -> dnd.grid
 dnd.health -> dnd.dice
 dnd.monster -> dnd.ability, dnd.action, dnd.check, dnd.condition, dnd.creature, dnd.creature.size, dnd.creature.type,
@@ -1645,7 +1699,7 @@ dnd.save -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dn
 dnd.shop -> dnd.equipment, dnd.treasure, kernel.content
 dnd.sight -> dnd.condition, dnd.creature, dnd.grid, dnd.grid.ground, dnd.state, kernel.actor
 dnd.spellcasting -> dnd.ability, dnd.condition, dnd.creature.size, dnd.creature.type, dnd.damage, dnd.dice, dnd.formula,
-                    dnd.progression, dnd.treasure, kernel.content
+                    dnd.grid.ground, dnd.progression, dnd.treasure, kernel.content
 dnd.state -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.difficulty,
              dnd.encounter, dnd.equipment, dnd.feature, dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.health,
              dnd.monster, dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.treasure, kernel.actor,
@@ -1661,34 +1715,36 @@ dnd.view -> application.port.input.shown, application.port.output, dnd.state, dn
             dnd.view.roll, dnd.view.sheet, dnd.view.shop, dnd.view.words, kernel.actor, kernel.decision, kernel.event,
             run.log, run.turn
 dnd.view.board -> application.port.input.picture, application.port.input.shown, dnd.condition, dnd.grid,
-                  dnd.grid.battlemap, dnd.health, dnd.state, dnd.system, dnd.view.choice, dnd.view.sheet, dnd.view.words,
-                  kernel.actor, kernel.decision, run.turn
-dnd.view.card -> application.port.input.shown, dnd.state, dnd.system, dnd.treasure, dnd.view.words, run.turn
+                  dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.sight, dnd.state, dnd.system, dnd.view.choice,
+                  dnd.view.sheet, dnd.view.words, kernel.actor, kernel.decision, run.turn
+dnd.view.card -> application.port.input.shown, dnd.character, dnd.rest, dnd.state, dnd.system, dnd.treasure,
+                 dnd.view.creation, dnd.view.words, kernel.actor, kernel.event, run.log, run.turn
 dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.damage, dnd.dice,
-                   dnd.feature, dnd.formula, dnd.grid, dnd.spellcasting, dnd.state, dnd.system, dnd.view.words,
-                   kernel.actor, kernel.content, kernel.decision, run.turn
+                   dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.health, dnd.spellcasting, dnd.state,
+                   dnd.system, dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
 dnd.view.creation -> application.port.input.shown, dnd.ability, dnd.character, dnd.equipment, dnd.feature,
                      dnd.progression, dnd.spellcasting, dnd.state, dnd.system, dnd.view.choice, dnd.view.sheet,
                      dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
 dnd.view.cue -> application.port.input.shown, dnd.action, dnd.state, dnd.system, dnd.view.line, dnd.view.words,
                 kernel.actor, kernel.encounter, kernel.event
 dnd.view.ending -> dnd.state, kernel.actor, kernel.event, run.log
-dnd.view.line -> application.port.input.shown, dnd.state, dnd.system, dnd.view.roll, dnd.view.words, kernel.actor,
-                 kernel.encounter, kernel.event
+dnd.view.line -> application.port.input.shown, dnd.grid.battlemap, dnd.state, dnd.system, dnd.view.roll, dnd.view.words,
+                 kernel.actor, kernel.encounter, kernel.event
 dnd.view.rest -> application.port.input.shown, dnd.rest, dnd.state, dnd.system, dnd.view.words, kernel.decision
 dnd.view.roll -> application.port.input.shown, dnd.dice, dnd.state, dnd.view.words, kernel.actor
-dnd.view.sheet -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.spellcasting, dnd.state,
-                  dnd.system, dnd.view.choice, dnd.view.words, kernel.actor, kernel.content
+dnd.view.sheet -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.feature, dnd.spellcasting,
+                  dnd.state, dnd.system, dnd.view.choice, dnd.view.words, kernel.actor, kernel.content
 dnd.view.shop -> application.port.input.shown, dnd.formula, dnd.state, dnd.system, dnd.view.words, kernel.actor,
                  kernel.content, kernel.decision, run.turn
 dnd.view.words -> application.port.input.picture, dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.damage,
-                  dnd.equipment, dnd.fog, dnd.formula, dnd.state, dnd.system, dnd.treasure, kernel.actor, kernel.content
+                  dnd.equipment, dnd.fog, dnd.formula, dnd.grid.battlemap, dnd.state, dnd.system, dnd.treasure,
+                  kernel.actor, kernel.content
 dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature.size, dnd.creature.type,
             dnd.damage, dnd.dice, dnd.disease, dnd.encounter, dnd.environment, dnd.equipment, dnd.feature, dnd.formula,
             dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.monster, dnd.progression, dnd.rest, dnd.shop,
             dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.content, kernel.encounter, kernel.library,
-            kernel.plugin, kernel.selection, kernel.system, kernel.version, yaml.adventure, yaml.content, yaml.library,
-            yaml.plugin, yaml.run, yaml.system
+            kernel.plugin, kernel.selection, kernel.system, kernel.version, yaml.adventure, yaml.content, yaml.plugin,
+            yaml.run, yaml.system
 fidelity -> installed, yaml.library, yaml.plugin
 fidelity.readaloud -> importer.page, importer.value, importer.yaml
 fixtures.adventure -> fixtures.d6, kernel.check, kernel.content, kernel.encounter, kernel.system, story.adventure,
@@ -1704,23 +1760,25 @@ fixtures.dice -> kernel.dice
 fixtures.play -> application.port.input.play, kernel.decision
 fixtures.seed -> application.port.output, run.start
 github.release -> application.port.input.update, application.port.output, kernel.version
+github.store -> application.port.input.store, application.port.output, kernel.plugin
 headless -> application.port.input.play, application.port.output, application.usecase, blackbox, bot, fixtures.d6,
             fixtures.d6.save, fixtures.d6.view, fixtures.d6.yaml, headless.replay, installed, json.store,
             kernel.decision, kernel.plugin, run.start, story.adventure, yaml.adventure, yaml.check, yaml.content,
             yaml.plugin
 headless.replay -> application.port.input.play, application.port.input.save, run.turn
 importer.approve -> importer.draft, importer.page, importer.value, importer.yaml
-importer.dnd -> dnd.ability, dnd.progression, dnd.spellcasting, dnd.yaml, importer.approve, importer.dnd.srd,
-                importer.draft, importer.glossary, importer.json, importer.library, importer.model, importer.page,
-                importer.picture, importer.value, importer.yaml, installed, kernel.content, kernel.dice, kernel.plugin,
-                yaml.check, yaml.plugin
-importer.dnd.srd -> importer.library
+importer.dnd -> dnd.ability, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml, importer.approve, importer.draft,
+                importer.glossary, importer.json, importer.library, importer.model, importer.page, importer.picture,
+                importer.rulings, importer.value, importer.world, importer.yaml, installed, kernel.content, kernel.dice,
+                kernel.plugin, kernel.selection, yaml.check, yaml.library, yaml.plugin
 importer.draft -> importer.json, importer.model, importer.page, importer.value, importer.yaml, kernel.dice
 importer.glossary -> importer.json, importer.page, importer.value, importer.yaml
 importer.json -> importer.page, importer.value
 importer.library -> importer.json, importer.page, importer.value
 importer.model -> importer.json, importer.value
 importer.picture -> importer.page, importer.value, importer.yaml
+importer.rulings -> application.port.input.library, importer.json, importer.page, importer.value, yaml.library
+importer.world -> importer.page, importer.value, yaml.library
 importer.yaml -> importer.json, importer.page, importer.value
 installed -> application.port.input.picture, application.port.output, application.usecase, dnd.ability, dnd.check,
              dnd.condition, dnd.creature.type, dnd.encounter, dnd.equipment, dnd.rulebook, dnd.save, dnd.state,
@@ -1767,7 +1825,7 @@ tools -> yaml.document
 tools.narration -> tools, tools.store, yaml.adventure
 tools.store -> tools, yaml.document, yaml.install
 ui -> application.port.input.content, application.port.input.play, application.port.input.save, ui.audio, ui.frame,
-      ui.library, ui.look, ui.preferences, ui.saves, ui.shelf, ui.table, ui.update
+      ui.look, ui.preferences, ui.print, ui.saves, ui.shelf, ui.store, ui.table, ui.update
 ui.audio -> application.port.input.play, application.port.input.shown, application.port.input.sound, run.turn,
             story.state, ui.dice, ui.look
 ui.board -> application.port.input.picture, application.port.input.shown, kernel.actor, ui.dice, ui.look
@@ -1775,28 +1833,30 @@ ui.creation -> application.port.input.shown, kernel.decision, ui.frame, ui.look,
 ui.dice -> application.port.input.play, application.port.input.shown, ui.look
 ui.frame -> application.port.input.content, application.port.input.picture, application.port.input.save,
             application.port.input.shown, kernel.decision, kernel.plugin, kernel.system, ui.audio, ui.look
-ui.library -> application.port.input.library, ui.frame, ui.look
-ui.moment -> application.port.input.shown, kernel.decision, ui.creation, ui.frame, ui.look
+ui.library -> application.port.input.library, ui.look
+ui.moment -> application.port.input.shown, kernel.decision, ui.creation, ui.frame, ui.look, ui.sheet
 ui.preferences -> ui.audio, ui.frame
+ui.print -> application.port.input.print, application.port.input.shown, ui.frame, ui.look
 ui.saves -> application.port.input.content, application.port.input.picture, application.port.input.play,
             application.port.input.save, ui.frame, ui.look
 ui.sheet -> application.port.input.shown, kernel.actor, ui.dice, ui.frame, ui.look
 ui.shelf -> application.port.input.content, application.port.input.save, kernel.content, kernel.decision, kernel.plugin,
             kernel.system, ui.frame, ui.look, ui.saves
+ui.store -> application.port.input.store, ui.creation, ui.frame, ui.look
 ui.table -> application.port.input.content, application.port.input.picture, application.port.input.play,
             application.port.input.save, application.port.input.shown, application.port.input.sound, kernel.actor,
             kernel.content, kernel.decision, kernel.system, story.state, ui.audio, ui.board, ui.creation, ui.dice,
-            ui.frame, ui.look, ui.moment, ui.sheet
+            ui.frame, ui.look, ui.moment, ui.print, ui.sheet
 ui.update -> application.port.input.update, ui.frame, ui.look
 yaml.adventure -> application.port.input.content, application.port.input.picture, application.port.input.sound,
                   application.port.output, kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.system,
                   story.adventure, story.finding, story.party, story.scene, yaml.plugin
 yaml.art -> application.port.input.picture, application.port.output, kernel.content, yaml.plugin
 yaml.check -> kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.selection, kernel.system,
-              story.adventure, yaml.adventure, yaml.art, yaml.content, yaml.library, yaml.plugin, yaml.run
+              story.adventure, yaml.adventure, yaml.art, yaml.content, yaml.library, yaml.plugin, yaml.run, yaml.system
 yaml.content -> application.port.input.picture, application.port.output, kernel.check, kernel.content, kernel.encounter,
                 kernel.library, kernel.plugin, kernel.selection, kernel.system, story.adventure, yaml.adventure,
-                yaml.art, yaml.plugin
+                yaml.art, yaml.library, yaml.plugin
 yaml.install -> application.port.input.content, application.port.output, kernel.plugin, yaml.plugin
 yaml.library -> application.port.input.library, application.port.output, kernel.content, yaml.plugin, yaml.system
 yaml.plugin -> kernel.content, kernel.plugin, kernel.version
@@ -1805,9 +1865,10 @@ yaml.run -> application.port.input.content, application.port.input.play, applica
             yaml.adventure, yaml.art, yaml.content, yaml.plugin
 yaml.sound -> application.port.input.sound, application.port.output, yaml.plugin
 yaml.system -> kernel.content, yaml.plugin
-application.port.input.library, application.port.input.picture, application.port.input.sound, dnd.ability, dnd.condition,
-dnd.creature.size, dnd.difficulty, dnd.grid, dnd.progression, dnd.treasure, importer.page, importer.value, kernel.actor,
-kernel.dice, kernel.frame, kernel.version, ui.look, yaml.document -> (none)
+application.port.input.library, application.port.input.picture, application.port.input.sound,
+application.port.input.store, dnd.ability, dnd.condition, dnd.creature.size, dnd.difficulty, dnd.grid, dnd.progression,
+dnd.treasure, importer.page, importer.value, kernel.actor, kernel.dice, kernel.frame, kernel.version, ui.look,
+yaml.document -> (none)
 ```
 <!-- end generated: baseline -->
 
@@ -1834,6 +1895,7 @@ flowchart LR
         uccontent["content<br/>ListAdventures, SettingsFor, ReadPicture, StartRun"]
         ucsave["save<br/>SaveRun, LoadRun, Autosave, ListSaves, DeleteSave"]
         ucupdate["update<br/>CheckForUpdate, InstallUpdate · U6"]
+        ucstore["store<br/>ListStores, AddStore, ForgetToken, RemoveStore · U11"]
     end
     subgraph core["application.usecase (reroll-application/usecase) and the domain"]
         svc["…Service<br/>usecase · built<br/>one implementation per use case"]
@@ -1853,6 +1915,7 @@ flowchart LR
         rs["ReleaseSource<br/>U6"]
         tm["ThisMachine<br/>U6"]
         cf["ContentFolder<br/>U11a"]
+        sl["StoreList, StoreTokens, StoreShelves, StoreInstalls<br/>U11"]
         ci["ContentInstaller<br/>U11a"]
         ls["LibrarySource<br/>U11b"]
         rls["RulingsSource<br/>U11b"]
@@ -1872,6 +1935,7 @@ flowchart LR
         d6rec["D6Records<br/>reroll-fixtures/system-d6-files · built<br/>d6's stored records"]
         d6view["D6View<br/>reroll-fixtures/system-d6-files · built (U7)<br/>d6 shown: no words, no sheets, options in a plain list"]
         gh["GitHubReleases<br/>reroll-adapters/output/github-releases · built (U6)<br/>latest.json read once signed"]
+        ghs["GitHubStore, StoreListFile, KeptTokens<br/>reroll-adapters/output/github-store · built (U11)<br/>a store's store.json read; the stores added and their tokens kept"]
         pc["ThisComputer<br/>reroll-app/desktop · built (U6)<br/>this computer's version and platform; a release's page opened in the browser"]
         df["DesktopFolder<br/>reroll-app/desktop · built (U11a)<br/>the content folder shown in the file manager; a zip picked"]
         zi["ZipInstaller<br/>reroll-adapters/output/content-yaml · built (U11a)<br/>a zip planned, unpacked inside its part and put in place"]
@@ -1886,6 +1950,7 @@ flowchart LR
     uid --> uccontent
     uid -.-> ucsave
     uid -.-> ucupdate
+    uid -.-> ucstore
     bbd --> ucplay
     bbd --> uccontent
     bbd --> ucsave
@@ -1896,6 +1961,7 @@ flowchart LR
     uccontent ---|"implemented by"| svc
     ucsave ---|"implemented by"| svc
     ucupdate ---|"implemented by"| svc
+    ucstore ---|"implemented by"| svc
     ucplay ---|"Table, Session implemented by"| bound
     bound --> game
     game --> seam
@@ -1917,6 +1983,8 @@ flowchart LR
     ci ---|"implemented by"| zi
     ls ---|"implemented by"| fl
     rls ---|"implemented by"| frs
+    svc --> sl
+    sl ---|"implemented by"| ghs
     bound --> sf
     bound --> sv
     sv ---|"implemented by"| d6view
@@ -1960,13 +2028,17 @@ Driven side:
 
 | Port or seam | Kind | Implemented by | Status | Plan |
 |---|---|---|---|---|
-| `ContentSource` (`adventures`, `open`, `forget`) | driven port, `port.output` | `YamlContentSource` in `reroll-adapters/output/content-yaml` (built, 26b): the adventures it lists are the scan's `Catalog.adventures`, each as an `AdventureCard` since U1; `open` chooses the run's plugins, tells a refused choice, reads the content, and hands the adventure, with its id and the run's `Content.Read`, to the function its wiring gives, which makes the `Table` or refuses the run (`Opened`); one table an adventure, until `forget` (U11a) lets go of them after an install | built | [22][p22], [24][p24], [26][p26], [33][p33] |
+| `ContentSource` (`adventures`, `plugins`, `open`, `forget`) | driven port, `port.output` | `YamlContentSource` in `reroll-adapters/output/content-yaml` (built, 26b): the adventures it lists are the scan's `Catalog.adventures`, each as an `AdventureCard` since U1; `open` chooses the run's plugins, tells a refused choice, reads the content, and hands the adventure, with its id and the run's `Content.Read`, to the function its wiring gives, which makes the `Table` or refuses the run (`Opened`); one table an adventure, until `forget` (U11a) lets go of them after an install | built | [22][p22], [24][p24], [26][p26], [33][p33] |
 | `PictureSource` (`read`) | driven port, `port.output` | `FilePictureSource` in `reroll-adapters/output/content-yaml` (built, U1): a picture's bytes at a `PicturePath` under the content folder, or `Missing` for a file that is not there, is a folder, or lies outside the folder through a link | built | [U1][u1] |
 | `SeedSource` | driven port, `port.output` | `NumberedSeeds` in `reroll-app/headless` (built, 30; moved from `reroll-adapters/input/bot` in its validator round): `<prefix>-0`, `<prefix>-1`, …, handed to `StartRunService` by the composition root, a fresh one for each adventure the bot plays; a random one is Later | built | [22][p22], [30][p30], [Later][s145] |
 | `SaveFormat` (typed) | driven port, `port.output`, held by the `BoundTable` | `JsonSaveFormat` in `reroll-adapters/output/save-json` (built, 28; JSON only since 32), encoding the records `StoredSaves` lays out with the rule system's `SystemRecords`; reading gives the save or the `SaveFlaw` that leaves the text unreadable | built | [23][p23], [28][p28] |
 | `SystemView` (typed: `line`, `choices`, `party`, `playerDied`) | driven port, `port.output`, held by the `BoundTable` | `D6View` in `reroll-fixtures/system-d6-files` (built, U7), which shows nothing of d6's own; D&D's `DndView` in `reroll-adapters/output/dnd-view` (built in part, D29d1). What it gives is plain data of `port.input.shown`, which `Session` carries to the UI and the black box | built | [U7][u7] |
 | `SaveStore` | driven port, `port.output` | `FileSaveStore` in `reroll-adapters/output/save-json` (built, 28, JVM): a folder for each adventure, a file for each save, replaced whole, its card beside it in a `.card` file, listed and deleted (U3) | built | [23][p23], [28][p28] |
 | `ReleaseSource` (`latest`) | driven port, `port.output` | `GitHubReleases` in `reroll-adapters/output/github-releases` (built, U6): the newest release's `latest.json`, `Latest.Found` only once its Ed25519 signature is the release key's, else `Latest.Failed` | built | [U6 in detail][u6] |
+| `StoreList` (`repos`, `keep`) | driven port, `port.output` | `StoreListFile` in `reroll-adapters/output/github-store` (built, U11 Store): the stores added, a repository a line, replaced whole beside the saves | built | [U11 Store in detail][u11store] |
+| `StoreTokens` (`keep`, `forget`, `kept`, `token`) | driven port, `port.output` | `KeptTokens` in `reroll-adapters/output/github-store` (built, U11 Store): a store's token in the system's keychain (`SystemKeychain`, java-keyring), or kept only until the game closes where the keychain refuses it | built | [U11 Store in detail][u11store] |
+| `StoreShelves` (`index`, `download`) | driven port, `port.output` | `GitHubStore` in `reroll-adapters/output/github-store` (built, U11 Store): a store's `store.json` from its `store` release, through GitHub's API with a token, anything else a `StoreIndex.Unread` in the player's words; a package's zip downloaded within its listed size and held to its SHA-256, a `Downloaded.Failed` otherwise; never an exception | built | [U11 Store in detail][u11store] |
+| `StoreInstalls` (`installed`, `keep`) | driven port, `port.output` | `StoreInstallsFile` in `reroll-adapters/output/github-store` (built, U11 Store install): each package installed from a store, its store and its zip's SHA-256, a line each beside the saves | built | [U11 Store in detail][u11store] |
 | `ContentFolder` (`open`, `pickZip`) | driven port, `port.output` | `DesktopFolder` in `reroll-app/desktop` (built, U11a): the player's content folder opened with `open`, `explorer` or `xdg-open`, and a zip picked with the system's file dialog; a phone answers with its file picker or share sheet | built | [U11a in detail][u11a] |
 | `LibrarySource` (`books`, `section`) | driven port, `port.output` | `FolderLibrary` in `reroll-adapters/output/content-yaml` (built, U11b): each root's rules plugins' `library` folder, shipped, its `index.json`'s licence told, then the player's `library/<book>` folders, a book whose index cannot be read told with why; a section read only by a plain file name inside its book's folder | built | [U11b in detail][u11b] |
 | `RulingsSource` (`rulings`, `section`) | driven port, `port.output` | `FolderRulingsSource` in `reroll-adapters/output/content-yaml` (built, U11b): each book's `rulings.json`, over the folders `FolderLibrary` finds | built | [U11b in detail][u11b] |
@@ -2031,7 +2103,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `reroll-app/desktop` | [`desktop`](classes/reroll-app/desktop/desktop.md) |
 | `reroll-app/headless` | [`headless`](classes/reroll-app/headless/headless.md), [`headless.replay`](classes/reroll-app/headless/headless.replay.md) |
 | `reroll-app/installed` | [`installed`](classes/reroll-app/installed/installed.md) |
-| `reroll-application/port` | [`application.port.input.content`](classes/reroll-application/port/application.port.input.content.md), [`application.port.input.library`](classes/reroll-application/port/application.port.input.library.md), [`application.port.input.picture`](classes/reroll-application/port/application.port.input.picture.md), [`application.port.input.play`](classes/reroll-application/port/application.port.input.play.md), [`application.port.input.save`](classes/reroll-application/port/application.port.input.save.md), [`application.port.input.shown`](classes/reroll-application/port/application.port.input.shown.md), [`application.port.input.sound`](classes/reroll-application/port/application.port.input.sound.md), [`application.port.input.update`](classes/reroll-application/port/application.port.input.update.md), [`application.port.output`](classes/reroll-application/port/application.port.output.md) |
+| `reroll-application/port` | [`application.port.input.content`](classes/reroll-application/port/application.port.input.content.md), [`application.port.input.library`](classes/reroll-application/port/application.port.input.library.md), [`application.port.input.picture`](classes/reroll-application/port/application.port.input.picture.md), [`application.port.input.play`](classes/reroll-application/port/application.port.input.play.md), [`application.port.input.print`](classes/reroll-application/port/application.port.input.print.md), [`application.port.input.save`](classes/reroll-application/port/application.port.input.save.md), [`application.port.input.shown`](classes/reroll-application/port/application.port.input.shown.md), [`application.port.input.sound`](classes/reroll-application/port/application.port.input.sound.md), [`application.port.input.store`](classes/reroll-application/port/application.port.input.store.md), [`application.port.input.update`](classes/reroll-application/port/application.port.input.update.md), [`application.port.output`](classes/reroll-application/port/application.port.output.md) |
 | `reroll-application/usecase` | [`application.usecase`](classes/reroll-application/usecase/application.usecase.md) |
 | `reroll-domain/kernel` | [`kernel.actor`](classes/reroll-domain/kernel/kernel.actor.md), [`kernel.check`](classes/reroll-domain/kernel/kernel.check.md), [`kernel.content`](classes/reroll-domain/kernel/kernel.content.md), [`kernel.decision`](classes/reroll-domain/kernel/kernel.decision.md), [`kernel.dice`](classes/reroll-domain/kernel/kernel.dice.md), [`kernel.encounter`](classes/reroll-domain/kernel/kernel.encounter.md), [`kernel.event`](classes/reroll-domain/kernel/kernel.event.md), [`kernel.frame`](classes/reroll-domain/kernel/kernel.frame.md), [`kernel.library`](classes/reroll-domain/kernel/kernel.library.md), [`kernel.plugin`](classes/reroll-domain/kernel/kernel.plugin.md), [`kernel.selection`](classes/reroll-domain/kernel/kernel.selection.md), [`kernel.system`](classes/reroll-domain/kernel/kernel.system.md), [`kernel.version`](classes/reroll-domain/kernel/kernel.version.md) |
 | `reroll-domain/run` | [`run.log`](classes/reroll-domain/run/run.log.md), [`run.start`](classes/reroll-domain/run/run.start.md), [`run.state`](classes/reroll-domain/run/run.state.md), [`run.turn`](classes/reroll-domain/run/run.turn.md) |
@@ -2042,17 +2114,18 @@ included, so a box can hold more than its members show: what a class holds is it
 | `reroll-plugins/dnd` | [`dnd.ability`](classes/reroll-plugins/dnd/dnd.ability.md), [`dnd.action`](classes/reroll-plugins/dnd/dnd.action.md), [`dnd.character`](classes/reroll-plugins/dnd/dnd.character.md), [`dnd.check`](classes/reroll-plugins/dnd/dnd.check.md), [`dnd.condition`](classes/reroll-plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/reroll-plugins/dnd/dnd.creature.md), [`dnd.creature.size`](classes/reroll-plugins/dnd/dnd.creature.size.md), [`dnd.creature.type`](classes/reroll-plugins/dnd/dnd.creature.type.md), [`dnd.damage`](classes/reroll-plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/reroll-plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/reroll-plugins/dnd/dnd.difficulty.md), [`dnd.disease`](classes/reroll-plugins/dnd/dnd.disease.md), [`dnd.encounter`](classes/reroll-plugins/dnd/dnd.encounter.md), [`dnd.environment`](classes/reroll-plugins/dnd/dnd.environment.md), [`dnd.equipment`](classes/reroll-plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/reroll-plugins/dnd/dnd.feature.md), [`dnd.fog`](classes/reroll-plugins/dnd/dnd.fog.md), [`dnd.formula`](classes/reroll-plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/reroll-plugins/dnd/dnd.grid.md), [`dnd.grid.area`](classes/reroll-plugins/dnd/dnd.grid.area.md), [`dnd.grid.battlemap`](classes/reroll-plugins/dnd/dnd.grid.battlemap.md), [`dnd.grid.ground`](classes/reroll-plugins/dnd/dnd.grid.ground.md), [`dnd.health`](classes/reroll-plugins/dnd/dnd.health.md), [`dnd.monster`](classes/reroll-plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/reroll-plugins/dnd/dnd.progression.md), [`dnd.rest`](classes/reroll-plugins/dnd/dnd.rest.md), [`dnd.shop`](classes/reroll-plugins/dnd/dnd.shop.md), [`dnd.sight`](classes/reroll-plugins/dnd/dnd.sight.md), [`dnd.spellcasting`](classes/reroll-plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/reroll-plugins/dnd/dnd.state.md), [`dnd.system`](classes/reroll-plugins/dnd/dnd.system.md), [`dnd.treasure`](classes/reroll-plugins/dnd/dnd.treasure.md) |
 | `reroll-tools/cli` | [`tools`](classes/reroll-tools/cli/tools.md), [`tools.narration`](classes/reroll-tools/cli/tools.narration.md), [`tools.store`](classes/reroll-tools/cli/tools.store.md) |
 | `reroll-tools/fidelity` | [`fidelity`](classes/reroll-tools/fidelity/fidelity.md), [`fidelity.readaloud`](classes/reroll-tools/fidelity/fidelity.readaloud.md) |
-| `reroll-tools/importer` | [`importer.approve`](classes/reroll-tools/importer/importer.approve.md), [`importer.draft`](classes/reroll-tools/importer/importer.draft.md), [`importer.glossary`](classes/reroll-tools/importer/importer.glossary.md), [`importer.json`](classes/reroll-tools/importer/importer.json.md), [`importer.library`](classes/reroll-tools/importer/importer.library.md), [`importer.model`](classes/reroll-tools/importer/importer.model.md), [`importer.page`](classes/reroll-tools/importer/importer.page.md), [`importer.picture`](classes/reroll-tools/importer/importer.picture.md), [`importer.value`](classes/reroll-tools/importer/importer.value.md), [`importer.yaml`](classes/reroll-tools/importer/importer.yaml.md) |
-| `reroll-tools/importer-dnd` | [`importer.dnd`](classes/reroll-tools/importer-dnd/importer.dnd.md), [`importer.dnd.srd`](classes/reroll-tools/importer-dnd/importer.dnd.srd.md) |
+| `reroll-tools/importer` | [`importer.approve`](classes/reroll-tools/importer/importer.approve.md), [`importer.draft`](classes/reroll-tools/importer/importer.draft.md), [`importer.glossary`](classes/reroll-tools/importer/importer.glossary.md), [`importer.json`](classes/reroll-tools/importer/importer.json.md), [`importer.library`](classes/reroll-tools/importer/importer.library.md), [`importer.model`](classes/reroll-tools/importer/importer.model.md), [`importer.page`](classes/reroll-tools/importer/importer.page.md), [`importer.picture`](classes/reroll-tools/importer/importer.picture.md), [`importer.rulings`](classes/reroll-tools/importer/importer.rulings.md), [`importer.value`](classes/reroll-tools/importer/importer.value.md), [`importer.world`](classes/reroll-tools/importer/importer.world.md), [`importer.yaml`](classes/reroll-tools/importer/importer.yaml.md) |
+| `reroll-tools/importer-dnd` | [`importer.dnd`](classes/reroll-tools/importer-dnd/importer.dnd.md) |
 | `reroll-tools/notices` | [`notices`](classes/reroll-tools/notices/notices.md) |
 | `third-party/concentus` |  |
 | `reroll-adapters/input/blackbox` | [`blackbox`](classes/reroll-adapters/input/blackbox/blackbox.md) |
 | `reroll-adapters/input/bot` | [`bot`](classes/reroll-adapters/input/bot/bot.md) |
-| `reroll-adapters/input/ui-compose` | [`ui`](classes/reroll-adapters/input/ui-compose/ui.md), [`ui.audio`](classes/reroll-adapters/input/ui-compose/ui.audio.md), [`ui.board`](classes/reroll-adapters/input/ui-compose/ui.board.md), [`ui.creation`](classes/reroll-adapters/input/ui-compose/ui.creation.md), [`ui.dice`](classes/reroll-adapters/input/ui-compose/ui.dice.md), [`ui.frame`](classes/reroll-adapters/input/ui-compose/ui.frame.md), [`ui.library`](classes/reroll-adapters/input/ui-compose/ui.library.md), [`ui.look`](classes/reroll-adapters/input/ui-compose/ui.look.md), [`ui.moment`](classes/reroll-adapters/input/ui-compose/ui.moment.md), [`ui.preferences`](classes/reroll-adapters/input/ui-compose/ui.preferences.md), [`ui.saves`](classes/reroll-adapters/input/ui-compose/ui.saves.md), [`ui.sheet`](classes/reroll-adapters/input/ui-compose/ui.sheet.md), [`ui.shelf`](classes/reroll-adapters/input/ui-compose/ui.shelf.md), [`ui.table`](classes/reroll-adapters/input/ui-compose/ui.table.md), [`ui.update`](classes/reroll-adapters/input/ui-compose/ui.update.md) |
+| `reroll-adapters/input/ui-compose` | [`ui`](classes/reroll-adapters/input/ui-compose/ui.md), [`ui.audio`](classes/reroll-adapters/input/ui-compose/ui.audio.md), [`ui.board`](classes/reroll-adapters/input/ui-compose/ui.board.md), [`ui.creation`](classes/reroll-adapters/input/ui-compose/ui.creation.md), [`ui.dice`](classes/reroll-adapters/input/ui-compose/ui.dice.md), [`ui.frame`](classes/reroll-adapters/input/ui-compose/ui.frame.md), [`ui.library`](classes/reroll-adapters/input/ui-compose/ui.library.md), [`ui.look`](classes/reroll-adapters/input/ui-compose/ui.look.md), [`ui.moment`](classes/reroll-adapters/input/ui-compose/ui.moment.md), [`ui.preferences`](classes/reroll-adapters/input/ui-compose/ui.preferences.md), [`ui.print`](classes/reroll-adapters/input/ui-compose/ui.print.md), [`ui.saves`](classes/reroll-adapters/input/ui-compose/ui.saves.md), [`ui.sheet`](classes/reroll-adapters/input/ui-compose/ui.sheet.md), [`ui.shelf`](classes/reroll-adapters/input/ui-compose/ui.shelf.md), [`ui.store`](classes/reroll-adapters/input/ui-compose/ui.store.md), [`ui.table`](classes/reroll-adapters/input/ui-compose/ui.table.md), [`ui.update`](classes/reroll-adapters/input/ui-compose/ui.update.md) |
 | `reroll-adapters/output/content-yaml` | [`yaml.adventure`](classes/reroll-adapters/output/content-yaml/yaml.adventure.md), [`yaml.art`](classes/reroll-adapters/output/content-yaml/yaml.art.md), [`yaml.check`](classes/reroll-adapters/output/content-yaml/yaml.check.md), [`yaml.content`](classes/reroll-adapters/output/content-yaml/yaml.content.md), [`yaml.document`](classes/reroll-adapters/output/content-yaml/yaml.document.md), [`yaml.install`](classes/reroll-adapters/output/content-yaml/yaml.install.md), [`yaml.library`](classes/reroll-adapters/output/content-yaml/yaml.library.md), [`yaml.plugin`](classes/reroll-adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/reroll-adapters/output/content-yaml/yaml.run.md), [`yaml.sound`](classes/reroll-adapters/output/content-yaml/yaml.sound.md), [`yaml.system`](classes/reroll-adapters/output/content-yaml/yaml.system.md) |
 | `reroll-adapters/output/dnd-files` | [`dnd.rulebook`](classes/reroll-adapters/output/dnd-files/dnd.rulebook.md), [`dnd.save`](classes/reroll-adapters/output/dnd-files/dnd.save.md), [`dnd.yaml`](classes/reroll-adapters/output/dnd-files/dnd.yaml.md) |
 | `reroll-adapters/output/dnd-view` | [`dnd.view`](classes/reroll-adapters/output/dnd-view/dnd.view.md), [`dnd.view.board`](classes/reroll-adapters/output/dnd-view/dnd.view.board.md), [`dnd.view.card`](classes/reroll-adapters/output/dnd-view/dnd.view.card.md), [`dnd.view.choice`](classes/reroll-adapters/output/dnd-view/dnd.view.choice.md), [`dnd.view.creation`](classes/reroll-adapters/output/dnd-view/dnd.view.creation.md), [`dnd.view.cue`](classes/reroll-adapters/output/dnd-view/dnd.view.cue.md), [`dnd.view.ending`](classes/reroll-adapters/output/dnd-view/dnd.view.ending.md), [`dnd.view.line`](classes/reroll-adapters/output/dnd-view/dnd.view.line.md), [`dnd.view.rest`](classes/reroll-adapters/output/dnd-view/dnd.view.rest.md), [`dnd.view.roll`](classes/reroll-adapters/output/dnd-view/dnd.view.roll.md), [`dnd.view.sheet`](classes/reroll-adapters/output/dnd-view/dnd.view.sheet.md), [`dnd.view.shop`](classes/reroll-adapters/output/dnd-view/dnd.view.shop.md), [`dnd.view.words`](classes/reroll-adapters/output/dnd-view/dnd.view.words.md) |
 | `reroll-adapters/output/github-releases` | [`github.release`](classes/reroll-adapters/output/github-releases/github.release.md) |
+| `reroll-adapters/output/github-store` | [`github.store`](classes/reroll-adapters/output/github-store/github.store.md) |
 | `reroll-adapters/output/save` | [`save.record`](classes/reroll-adapters/output/save/save.record.md), [`save.run`](classes/reroll-adapters/output/save/save.run.md), [`save.system`](classes/reroll-adapters/output/save/save.system.md) |
 | `reroll-adapters/output/save-json` | [`json.save`](classes/reroll-adapters/output/save-json/json.save.md), [`json.store`](classes/reroll-adapters/output/save-json/json.store.md) |
 <!-- end generated: index -->
@@ -2830,6 +2903,7 @@ classDiagram
         +adventures()* List#lt;AdventureCard#gt;
         +forget() Unit
         +open(adventure: PluginId)* Opened
+        +plugins()* Set#lt;PluginId#gt;
         +rootsOutside()* List#lt;String#gt;
     }
     class `Line` {
@@ -3095,7 +3169,8 @@ classDiagram
     class `Sheet` {
         <<data>>
         +actor: ActorId
-        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;)$ Sheet
+        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;, nextFight: List#lt;String#gt;)$ Sheet
+        +nextFight: List#lt;String#gt;
         +sections: List#lt;Sheet.Section#gt;
         +subtitle: String?
         +summary: List#lt;Sheet.Row#gt;
@@ -3112,6 +3187,7 @@ classDiagram
     class `Sheet.Row` {
         <<data>>
         +answer: Sheet.Answer?
+        +barred: String?
         +detail: String?
         +icon: Icon?
         +label: String
@@ -3160,6 +3236,8 @@ classDiagram
         +cue(occurrence: Occurrence#lt;V#gt;, before: S) Cue?
         +icon(occurrence: Occurrence#lt;V#gt;, before: S) Icon?
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
+        +moment(said: List#lt;Telling.Said#lt;S, V#gt;#gt;, pending: Pending#lt;F, R#gt;, state: S) Card?
+        +moment(said: List#lt;Telling.Said#lt;S, V#gt;#gt;, state: S) Card?
         +party(state: S)* List#lt;Sheet#gt;
         +playerDied(state: S)* Boolean
         +rest(option: Option.Id, state: S) Rest?
@@ -3926,6 +4004,7 @@ classDiagram
         +adventures()* List#lt;AdventureCard#gt;
         +forget() Unit
         +open(adventure: PluginId)* Opened
+        +plugins()* Set#lt;PluginId#gt;
         +rootsOutside()* List#lt;String#gt;
     }
     class `FilePictureSource` {
@@ -3992,6 +4071,7 @@ classDiagram
         +adventures() List#lt;AdventureCard#gt;
         +forget() Unit
         +open(adventure: PluginId) Opened
+        +plugins() Set#lt;PluginId#gt;
         +rootsOutside() List#lt;String#gt;
     }
     `ContentSource` <|.. `YamlContentSource`

@@ -1,16 +1,61 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
-import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_1
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
+import com.yonatankarp.reroll.dnd.equipment.Item
+import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.SRD_ARMOUR
+import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
+import com.yonatankarp.reroll.dnd.system.SRD_FIGHTER
+import com.yonatankarp.reroll.dnd.system.SRD_MONSTERS
+import com.yonatankarp.reroll.dnd.system.SRD_ROGUE
+import com.yonatankarp.reroll.dnd.system.SRD_SHIELDS
+import com.yonatankarp.reroll.dnd.system.SRD_WEAPONS
+import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
+import com.yonatankarp.reroll.dnd.system.SrdItems
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.dnd.system.TurnChoice
+import com.yonatankarp.reroll.dnd.view.DndView
+import com.yonatankarp.reroll.dnd.view.ShippedWords
+import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
+import com.yonatankarp.reroll.dnd.view.withHollis
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 // What each of the actions anyone can take does, under its option in Hollis Brand's turn at the roadside.
+
+/** A lamp, shedding Bright Light 15 feet and Dim Light 30 past that, burning Oil six hours to a flask. */
+private val A_LAMP = srdItem("lamp")
+private val LAMPLIGHT = Glow.Shining(15, 30)
+
+/** A torch, shedding Bright Light 20 feet and Dim Light 20 past that, burning itself an hour; and a candle, 5 and 5. */
+private val A_TORCH = srdItem("torch")
+private val TORCHLIGHT = Glow.Shining(20, 20)
+private val A_CANDLE = srdItem("candle")
+private val CANDLELIGHT = Glow.Shining(5, 5)
+
+/** What the SRD's rules show with a lamp, a torch and a candle among their gear. */
+private val A_VIEW_WITH_A_LAMP: DndView = DndView(
+    (
+        Rulebook.of(
+            listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS,
+            SrdItems.catalogue + mapOf(
+                A_LAMP to Item("Lamp", Coins.of(50), null, sheds = LAMPLIGHT, fuel = Item.Fuel(srdItem("oil"), 6)),
+                A_TORCH to Item("Torch", Coins.of(1), null, sheds = TORCHLIGHT, burnsFor = 1),
+                A_CANDLE to Item("Candle", Coins.of(1), null, sheds = CANDLELIGHT, burnsFor = 1),
+            ),
+        ) as? Rulebook.Result.Built
+    )?.rulebook ?: error("The rules with a lamp are refused"),
+    ShippedWords,
+)
 
 class TacticSmallPrintTest {
     @Test
@@ -34,6 +79,53 @@ class TacticSmallPrintTest {
 
         // When
         val actual = smallPrintOf(TurnChoice.Search)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a torch or a candle lit burns in hand for its hour, then is used up`() {
+        // Given
+        val choices = listOf(TurnChoice.LightUp(A_TORCH, "Torch", TORCHLIGHT), TurnChoice.LightUp(A_CANDLE, "Candle", CANDLELIGHT))
+        val expected = choices.map {
+            "It burns in your hand, shedding its light round you, for 1 hour or until you put it out, and then it's used up."
+        }
+
+        // When
+        val actual = choices.map { smallPrintOf(it, view = A_VIEW_WITH_A_LAMP) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `putting out a torch uses it up, where putting out a lamp only puts it out`() {
+        // Given: Hollis holding burning a torch or a lamp it carries
+        val held = listOf(A_TORCH to TORCHLIGHT, A_LAMP to LAMPLIGHT)
+        val expected = listOf("The light you hold goes out. Your Torch is used up.", "The light you hold goes out.")
+
+        // When
+        val actual = held.map { (item, glow) ->
+            val light = ActiveEffect(
+                ActiveEffect.Source.of("light"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.Lit(glow, null, null, fuelLeft = 1)),
+                ActiveEffect.Lasts.UntilEnded,
+            )
+            val state = THE_ROADSIDE.withHollis(effects = listOf(light), inventory = Actor.Inventory(listOf(item), emptyList()))
+            smallPrintOf(TurnChoice.Douse, state = state, view = A_VIEW_WITH_A_LAMP)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lamp lit is filled from a flask of its fuel and burns for the hours the flask lasts`() {
+        // Given
+        val expected = "You fill it from a flask of its fuel. It burns in your hand, shedding its light round you, for 6 hours or until you put it out."
+
+        // When
+        val actual = smallPrintOf(TurnChoice.LightUp(A_LAMP, "Lamp", LAMPLIGHT), view = A_VIEW_WITH_A_LAMP)
 
         // Then
         assertEquals(expected, actual)

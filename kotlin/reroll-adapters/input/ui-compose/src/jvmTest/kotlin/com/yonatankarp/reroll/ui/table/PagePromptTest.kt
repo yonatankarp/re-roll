@@ -4,10 +4,12 @@ import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.THE_ANSWER_TAKEN
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTamsStall
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheFind
+import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheLevelPicked
 import com.yonatankarp.reroll.ui.fixtures.aWalkFrom
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheShortRest
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
+import com.yonatankarp.reroll.ui.fixtures.theLevelBeingPicked
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -97,6 +99,18 @@ class PagePromptTest {
 
         // When
         val actual = screen.prompt
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a level's pick is asked beside the card that tells of the level`() {
+        // Given
+        val expected = RecordedView.of("level-up-spell").decision.prompt
+
+        // When
+        val actual = Page.of(aWalkAtTheLevelPicked(theLevelBeingPicked("a spell"), "level-up-spell")).prompt
 
         // Then
         assertEquals(expected, actual)

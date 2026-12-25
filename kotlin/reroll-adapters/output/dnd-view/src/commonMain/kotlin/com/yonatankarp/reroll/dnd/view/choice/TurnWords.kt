@@ -24,6 +24,8 @@ internal class TurnWords(
         is TurnChoice.Dodge -> tactic(Tactic.Dodge, choice.spending, "attacks against you have Disadvantage")
         is TurnChoice.Hide -> tactic(Tactic.Hide, choice.spending, "Stealth, DC 15")
         TurnChoice.Search -> "Search for hidden foes (Perception)"
+        is TurnChoice.LightUp -> "Light your ${choice.name} (Bonus Action)"
+        TurnChoice.Douse -> "Put out your light (Utilize)"
         is TurnChoice.Study -> "Study ${name(choice.foe)} (${choice.skill.name})"
         is TurnChoice.HelpAttack -> "Help an ally attack ${name(choice.foe)}"
         is TurnChoice.HelpCheck -> "Help ${name(choice.ally)} with a check"
@@ -31,6 +33,7 @@ internal class TurnWords(
         is TurnChoice.BreakFree -> "Break free (${choice.skill.ability.words} (${choice.skill.words}), DC ${choice.dc.value})"
         is TurnChoice.Stabilise -> "Stabilize ${name(choice.ally)} (Medicine, DC 10)"
         is TurnChoice.PickUp -> "Pick up ${names.nameOf(choice.item)}"
+        is TurnChoice.Smash -> "Attack ${names.objectOf(choice.thing, state)} with ${action(choice.action)}"
         is TurnChoice.Grapple -> "Grapple ${name(choice.foe)} (DC ${choice.dc.value})"
         is TurnChoice.Shove -> "Shove ${name(choice.foe)} ${choice.how.words} (DC ${choice.dc.value})"
         is TurnChoice.Escape -> "Escape ${if (choice.present) "${name(choice.grappler)}'s" else "the"} grapple " +

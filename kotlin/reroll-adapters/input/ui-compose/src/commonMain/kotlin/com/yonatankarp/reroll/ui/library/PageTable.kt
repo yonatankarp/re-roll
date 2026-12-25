@@ -72,7 +72,7 @@ private fun Dp.roundOrInfinite(toPx: (Dp) -> Int): Int = if (this == Dp.Infinity
 // A cell: a header's in bold over its part of the rule, a row's on the band every other row.
 @Composable
 private fun Cell(cell: PageBlock.Cell, bold: Boolean, banded: Boolean) {
-    val rule = Palette.label
+    val rule = Palette.edge
     val look = when {
         bold -> Modifier.drawBehind { drawLine(rule, Offset(0f, size.height), Offset(size.width, size.height), Sizes.line.toPx()) }
         banded -> Modifier.background(Palette.band)

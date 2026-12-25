@@ -5,7 +5,8 @@ import androidx.compose.ui.unit.dp
 
 /**
  * How a thrown die is drawn: its size, and the size of a die rolled beside it and set aside, drawn faint; the light it
- * is lit by; and the colours of its body, wax red, gilt for the highest face and dark leather for the lowest.
+ * is lit by; and the colours of its body, the cover's dark with gold numbers, gilt for the highest face and dark leather for the
+ * lowest.
  */
 object Dice {
     /** A die thrown on the table. */
@@ -32,8 +33,8 @@ object Dice {
     /** A die's colours: its faces in full [light] and in [shade], the lines of its [edge]s, and its [numbers]. */
     data class Body(val light: Color, val shade: Color, val edge: Color, val numbers: Color)
 
-    /** An ordinary roll's die, red wax. */
-    val Scheme.plain: Body get() = Body(waxLight, waxDeep, waxDeep, leatherInk)
+    /** An ordinary roll's die, the cover's dark leather, its numbers in gold foil. */
+    val Scheme.plain: Body get() = Body(cover, coverDeep, tooling, foil)
 
     /** The die showing its highest face, gilt. */
     val Scheme.highest: Body get() = Body(giltLight, giltDeep, giltDeep, leatherDeep)

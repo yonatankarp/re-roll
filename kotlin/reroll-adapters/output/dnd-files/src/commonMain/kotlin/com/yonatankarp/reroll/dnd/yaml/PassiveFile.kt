@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
@@ -48,6 +49,10 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
         "spellHealing" to { spellHealing() },
         "armorTraining" to { armorTraining() },
         "lightSensitive" to { lightSensitivity()?.let { listOf(Passive.LightSensitive(it)) } },
+        "saveAdvantage" to { saveAdvantage() },
+        "evasion" to { evasion() },
+        "aura" to { aura() },
+        "weaponRider" to { martialArts() },
         "toolProficiency" to {
             required("tools", Values.list(Values.contentId, atLeastOne = true))?.let { listOf(Passive.ToolProficiency(it.toSet())) }?.takeIf { allPlayed }
         },
@@ -69,6 +74,22 @@ private fun Keys.modifier(): List<Passive>? {
     notPlayedWhenTrue(*KnownKeys.passiveModifierWhenTrue)
     notPlayed(*KnownKeys.passiveModifier)
     return passives.takeIf { allPlayed }
+}
+
+// Martial Arts' rider, with Monk weapons and the Unarmed Strike, out of armour and a Shield: Dexterity, and at least the
+// die of a scaling number. Any other rider on weapons is told whole, left unread.
+private fun Keys.martialArts(): List<Passive>? {
+    val keys = (written("with") to written("ability")) to written("armor")
+    if (keys != ((Yaml.Text("monkWeapon") to Yaml.Text("dex")) to Yaml.Text("none")) || !has("dieAtLeast")) {
+        leaveTheRest()
+        return tellWhole("weaponRider")
+    }
+    required("with", ANYTHING)
+    required("ability", ANYTHING)
+    required("armor", ANYTHING)
+    val die = required("dieAtLeast", SCALING_KEY)
+    notPlayed("oneHanded", "attack", "damage", "types", "reach", "while", "ownTurn", "attackMod")
+    return die?.let { listOf(Passive.MartialArts(it)) }?.takeIf { allPlayed }
 }
 
 private val RESTS = mapOf("short" to Rest.Short, "long" to Rest.Long)
@@ -154,17 +175,20 @@ private fun Keys.spellHealing(): List<Passive>? {
 }
 
 /**
- * What a cantrip rider adds: a bonus to its damage, and feet of range for each level of a class. Only a cantrip making a
- * spell attack is ridden, so `attackOnly` changes nothing; a class's list, a flat range, a rider on a hit and effects on
- * the caster are told, and so is a rider adding none of the two.
+ * What a cantrip rider adds to one cantrip of the class its `list` names: a bonus to its damage, and feet of range for
+ * each level of a class. Only a cantrip making a spell attack is ridden, so `attackOnly` changes nothing; a flat range,
+ * a rider on a hit and effects on the caster are told, and so is a rider adding none of the two, or one kept to no
+ * class's cantrips, which would ride a cantrip from any source.
  */
 private fun Keys.cantripRider(): List<Passive>? {
+    val list = optional("list", Values.contentId)
     val damage = optional("damage", FORMULA)
     val range = optional("rangePerLevel", RANGE_PER_LEVEL)
     optional("attackOnly", Values.trueOrFalse)
-    notPlayed("list", "range", "onHit", "selfEffects")
+    notPlayed("range", "onHit", "selfEffects")
     if (damage == null && range == null && !has("damage") && !has("rangePerLevel")) tellWhole("cantripRider")
-    return if ((damage != null || range != null) && allPlayed) listOf(Passive.CantripRider(damage, range)) else null
+    if (!has("list") && (damage != null || range != null)) tellWhole("cantripRider")
+    return if (list != null && (damage != null || range != null) && allPlayed) listOf(Passive.CantripRider(list, damage, range)) else null
 }
 
 // Feet for each level of a class, as a formula of the class's levels.

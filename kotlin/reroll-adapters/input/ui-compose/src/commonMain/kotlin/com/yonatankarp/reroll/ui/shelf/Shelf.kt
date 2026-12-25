@@ -98,7 +98,7 @@ const val COVER = "cover"
  * so; where they or the saves cannot be read, it says that, with Try again ([onRetry]). Where the game has a content
  * folder, the shelf offers to show it ([onOpenFolder]) and to install a zip in it ([onInstallZip]), with what came of
  * the last press above them: under the adventures on a phone, and at the foot of a desktop's left page. Where the game
- * has a book library, its button ([onLibrary]) stands on a row of its own above them.
+ * has a Store or a book library, their buttons ([onStore], [onLibrary]) stand on a row of their own above them.
  */
 @Composable
 fun Shelf(
@@ -111,13 +111,14 @@ fun Shelf(
     onRetry: () -> Unit = {},
     onOpenFolder: () -> Unit = {},
     onInstallZip: () -> Unit = {},
+    onStore: (() -> Unit)? = null,
     onLibrary: (() -> Unit)? = null,
 ) {
     val folder = @Composable { modifier: Modifier ->
         val install = (screen as? ShelfScreen.Listed)?.install
-        if (screen is ShelfScreen.Listed && (install != null || onLibrary != null)) {
+        if (screen is ShelfScreen.Listed && (install != null || onStore != null || onLibrary != null)) {
             Column(modifier, verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-                onLibrary?.let { BooksRow(it) }
+                if (onStore != null || onLibrary != null) BooksRow(onStore, onLibrary)
                 if (install != null) ContentFolder(install, onOpenFolder, onInstallZip, Modifier)
             }
         }
@@ -212,7 +213,7 @@ private fun Unread(failed: ShelfScreen.Failed, width: WidthClass, onRetry: () ->
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Sizes.phoneMargin, vertical = Sizes.margin),
             ) { told(true) }
-            Pinned { BookButton(TRY_AGAIN, onRetry, Modifier.weight(1f), look = ButtonLook.Filled) }
+            Pinned { BookButton(TRY_AGAIN, onRetry, Modifier.weight(1f), look = ButtonLook.Primary) }
         }
     }
 }
@@ -241,7 +242,7 @@ private fun ColumnScope.Kept(screen: ShelfScreen.Listed, onContinue: (ListedSave
         Resume(latest, Modifier.padding(top = Sizes.wide))
     }
     Row(Modifier.padding(top = Sizes.wide), horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
-        latest?.let { BookButton(CONTINUE, { onContinue(it.save) }, look = ButtonLook.Filled) }
+        latest?.let { BookButton(CONTINUE, { onContinue(it.save) }, look = ButtonLook.Primary) }
         BookButton("Load a game (${screen.saves.size})", onSaves)
     }
 }
@@ -260,7 +261,7 @@ private fun Resume(latest: ShelfScreen.Continuing, modifier: Modifier = Modifier
 @Composable
 private fun PinnedButtons(screen: ShelfScreen.Listed, onContinue: (ListedSave.Kept) -> Unit, onSaves: () -> Unit) {
     Pinned {
-        screen.continuing?.let { BookButton(CONTINUE, { onContinue(it.save) }, Modifier.weight(1f), look = ButtonLook.Filled) }
+        screen.continuing?.let { BookButton(CONTINUE, { onContinue(it.save) }, Modifier.weight(1f), look = ButtonLook.Primary) }
         BookButton("Load a game (${screen.saves.size})", onSaves)
     }
 }
@@ -353,13 +354,17 @@ private fun ContentFolder(install: ShelfScreen.Install, onOpen: () -> Unit, onIn
     }
 }
 
-/** The shelf's row of the ways to the books: the book library ([onLibrary]). */
+/** The shelf's row of the ways to more books and to reading them: the Store ([onStore]) and the book library ([onLibrary]). */
 @Composable
-private fun BooksRow(onLibrary: () -> Unit) {
+private fun BooksRow(onStore: (() -> Unit)?, onLibrary: (() -> Unit)?) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-        BookButton(BOOK_LIBRARY, onLibrary, glyph = Glyph.Story, description = "$BOOK_LIBRARY: read the rules and your books")
+        onStore?.let { BookButton(STORE, it, description = "$STORE: add books and adventures from a GitHub repository") }
+        onLibrary?.let { BookButton(BOOK_LIBRARY, it, description = "$BOOK_LIBRARY: read the rules and your books") }
     }
 }
+
+/** What the Store's button on the shelf says. */
+internal const val STORE = "Store"
 
 /** What the book library's button on the shelf says. */
 internal const val BOOK_LIBRARY = "Book library"

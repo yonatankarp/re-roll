@@ -15,9 +15,11 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
+import com.yonatankarp.reroll.dnd.system.FightReads
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.view.board.Fights
 import com.yonatankarp.reroll.dnd.view.card.Cards
+import com.yonatankarp.reroll.dnd.view.card.Moments
 import com.yonatankarp.reroll.dnd.view.choice.Choices
 import com.yonatankarp.reroll.dnd.view.creation.Creations
 import com.yonatankarp.reroll.dnd.view.cue.Cues
@@ -40,7 +42,7 @@ import com.yonatankarp.reroll.run.turn.Pending
 /**
  * What a D&D run shows the player, worked out from its [rulebook] and named in the [words] of its content: a line for
  * each thing that happens, with its picture and the fight's round, each decision's options in the words of what they do, the party's sheets, and whether the
- * hero died; the rests at the camp in full; treasure found as a card, a merchant's stall, the fight on its board and what it plays of each moment, each roll of the dice for the journal, the hero's own thrown, a clue found as it
+ * hero died; the rests at the camp in full; treasure found, a rest taken and a level gained as a card, a merchant's stall, the fight on its board and what it plays of each moment, each roll of the dice for the journal, the hero's own thrown, a clue found as it
  * reads, and what the ending counts.
  */
 class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, DndFrame, DndResume, DndEvent> {
@@ -49,11 +51,12 @@ class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, Dn
     private val choices = Choices(rulebook, names, words)
     private val sheets = Sheets(rulebook, names, words)
     private val cards = Cards(names)
+    private val moments = Moments(rulebook, names)
     private val stalls = Stalls(rulebook, names)
     private val rolls = Rolls(names)
     private val restPlans = RestPlans(rulebook, names)
     private val creations = Creations(rulebook, names, words)
-    private val fights = Fights(rulebook, names, sheets, words, choices)
+    private val fights = Fights(rulebook, names, sheets, words, choices, FightReads.of(rulebook))
     private val cues = Cues(rulebook, names, lines, ::roll)
 
     override fun line(occurrence: Occurrence<DndEvent>, before: DndState): String? = lines.of(occurrence, before)
@@ -70,6 +73,11 @@ class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, Dn
     override fun playerDied(state: DndState): Boolean = state.actors[ActorId.PLAYER]?.isDead == true
 
     override fun card(pending: Pending<DndFrame, DndResume>, state: DndState): Card? = cards.of(pending, state)
+
+    override fun moment(said: List<Telling.Said<DndState, DndEvent>>, state: DndState): Card? = moments.of(said)
+
+    override fun moment(said: List<Telling.Said<DndState, DndEvent>>, pending: Pending<DndFrame, DndResume>, state: DndState): Card? =
+        moments.of(said, pending, state)
 
     override fun rest(option: Option.Id, state: DndState): Rest? = restPlans.of(option, state)
 

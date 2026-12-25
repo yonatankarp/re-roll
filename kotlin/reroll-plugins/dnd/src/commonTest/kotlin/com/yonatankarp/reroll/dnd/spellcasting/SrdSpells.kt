@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -19,7 +20,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
 // Cure Wounds and Healing Word, Sleep, Hideous Laughter, Command, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
 // of Faith, which a cleric may learn; the ranger's Hunter's Mark, the warlock's Hex and the paladin's Divine Favor; and
-// Thunderwave and Chromatic Orb, which a wizard may learn; the bard's Dissonant Whispers and the cleric's Inflict Wounds.
+// Thunderwave and Chromatic Orb, which a wizard may learn; the bard's Dissonant Whispers and the cleric's Inflict Wounds;
+// and Light and Darkness, as the rules play them.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
@@ -38,7 +40,8 @@ fun spellAttack(
     upcast: DiceExpression? = null,
     onHit: Spell.Resolution.Attack.OnHit? = null,
     halvesOnAMiss: Boolean = false,
-) = Spell(id, level, range, Spell.Resolution.Attack(dice, type, upgrade, upcast, onHit, halvesOnAMiss))
+    takesAHand: Boolean = false,
+) = Spell(id, level, range, Spell.Resolution.Attack(dice, type, upgrade, upcast, onHit, halvesOnAMiss), takesAHand = takesAHand)
 
 /** The spell attack [this] spell makes. */
 val Spell.attack: Spell.Resolution.Attack
@@ -52,7 +55,8 @@ val Spell.failedSaveDamage: Spell.Resolution.Save.OnFail.Damages
     get() = when (val resolves = resolves) {
         is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Damages -> failed
-            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> error("$id deals no damage")
+            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies,
+            -> error("$id deals no damage")
         }
         is Spell.Resolution.Attack, is Automatic -> error("$id is saved against by no one")
     }
@@ -67,7 +71,7 @@ fun aMadeUpCantrip(name: String, dice: String, upgrade: String) = spellAttack(
 
 val FIRE_BOLT = spellAttack(
     spellId("fire-bolt"), Spell.Level.of(0), DiceExpression.of("1d10"), DamageType.Fire, DiceExpression.of("1d10"),
-    range = 120,
+    range = 120, takesAHand = true,
 )
 val RAY_OF_FROST = spellAttack(
     spellId("ray-of-frost"), Spell.Level.of(0), DiceExpression.of("1d8"), DamageType.Cold, DiceExpression.of("1d8"),
@@ -208,6 +212,27 @@ val BLESS = Spell(
 )
 
 /**
+ * Level 1, 30 feet: up to three foes the caster sees make a Charisma save, and each that fails takes 1d4 off its attack
+ * rolls and saves while the caster concentrates, a minute at most; one more for each higher slot.
+ */
+val BANE = Spell(
+    spellId("bane"), Spell.Level.of(1), 30,
+    Spell.Resolution.Save(
+        Ability.Charisma,
+        Spell.Resolution.Save.OnFail.Modifies(
+            listOf(
+                RollBonus(RollBonus.Roll.AttackRolls, DiceExpression.of("1d4"), subtracts = true),
+                RollBonus(RollBonus.Roll.SavingThrows, DiceExpression.of("1d4"), subtracts = true),
+            ),
+        ),
+        moreTargets = 1,
+        targets = 3,
+    ),
+    concentration = 1,
+    seen = true,
+)
+
+/**
  * Level 1, from the caster: every creature in a cube of 15 feet beside it makes a Constitution save, taking 2d8 Thunder
  * and pushed 10 feet away on a failure, half on a success; 1d8 more for each level of a higher slot.
  */
@@ -339,14 +364,29 @@ val SHIELD = Spell(
         Automatic.Ward.RaisedArmorClass(5),
     ),
     Spell.CastingTime.Reaction,
+    takesAHand = true,
 )
 
-/** Level 1, a touch: one of the caster's side wearing no armour has a base Armor Class of 13 plus its Dexterity modifier. */
+/**
+ * Level 1, 60 feet, cast with the Reaction on taking damage from a creature the caster can see: that creature makes a
+ * Dexterity save, taking 2d10 Fire (1d10 more for each higher slot level) on a failure, half on a success.
+ */
+val HELLISH_REBUKE = Spell(
+    spellId("hellish-rebuke"), Spell.Level.of(1), 60,
+    Spell.Resolution.Save(
+        Ability.Dexterity,
+        Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("2d10"), DamageType.Fire, null, upcast = DiceExpression.of("1d10"), halved = true),
+    ),
+    Spell.CastingTime.Reaction,
+    trigger = Spell.Trigger(Spell.Trigger.On.Damaged, seen = true),
+)
+
+/** Level 1, a touch: one of the caster's side wearing no armour has a base Armor Class of 13 plus its Dexterity modifier for 8 hours. */
 val MAGE_ARMOR = Spell(
     spellId("mage-armor"), Spell.Level.of(1), 5,
     Automatic.Gives(
         Spell.Side.Allies, Spell.Targets.Creatures(1),
-        Automatic.Ward.BaseArmorClass(13),
+        Automatic.Ward.BaseArmorClass(13, minutes = 480),
     ),
 )
 
@@ -435,4 +475,17 @@ val CHROMATIC_ORB = Spell(
         leap = Spell.Resolution.Attack.Leap(30),
     ),
     material = Spell.Material(Coins.of(5_000)),
+)
+
+/** A cantrip, its caster's own: Bright Light 20 feet round its caster and Dim Light 20 feet past that, going where it goes, until the fight ends. */
+val LIGHT = Spell(
+    spellId("light"), Spell.Level.of(0), 5,
+    Automatic.Gives(Spell.Side.Itself, Spell.Targets.Creatures(1), Automatic.Glows(Glow.Shining(20, 20), follows = true, lingers = false)),
+)
+
+/** Level 2: magical Darkness 15 feet round its caster's square while it keeps Concentration, 10 minutes at most. */
+val DARKNESS = Spell(
+    spellId("darkness"), Spell.Level.of(2), 60,
+    Automatic.Gives(Spell.Side.Itself, Spell.Targets.Creatures(1), Automatic.Glows(Glow.Darkness(15), follows = false, lingers = true)),
+    concentration = 10,
 )

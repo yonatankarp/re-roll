@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.FightPlan
+import com.yonatankarp.reroll.dnd.state.Retreat
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -124,6 +125,14 @@ fun conditioned(condition: Condition) =
     )
 
 val A_FIGHT = Encounter.Id("test")
+
+/** The party running from [A_FIGHT], leaving [goblin] untouched on its 10 Hit Points and none still to arrive. */
+fun leavingUntouched(goblin: ActorId): Occurrence<DndEvent> = Occurrence.Own(
+    DndEvent.Retreated(
+        A_FIGHT,
+        Retreat(mapOf(goblin to Retreat.Foe(10, 0, Actor.Spent.Nothing, emptyList(), Actor.Exhaustion.of(0))), emptySet()),
+    ),
+)
 
 /**
  * A fight between [actors] already going on: their turns in the order listed, [index]'s turn of [round], [calmRounds]

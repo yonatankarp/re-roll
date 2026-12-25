@@ -17,8 +17,8 @@ import kotlin.test.assertEquals
 
 private val PLAYER = ActorId.PLAYER
 
-private fun aDyingPlayer(successes: Int = 0, failures: Int = 0, exhaustion: Int = 0) = aFight(
-    fighter(PLAYER, hp = 0, successes = successes, failures = failures, exhaustion = exhaustion),
+private fun aDyingPlayer(successes: Int = 0, failures: Int = 0, exhaustion: Int = 0, ordeal: Int = 0) = aFight(
+    fighter(PLAYER, hp = 0, successes = successes, failures = failures, exhaustion = exhaustion).copy(ordeal = ordeal),
     fighter(ALLY),
     goblin(),
 )
@@ -126,6 +126,18 @@ class DeathSavingTest {
 
         // When
         val actual = savingOn(aDyingPlayer(exhaustion = 2), 12)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ordeal of 4 takes 4 off a death saving throw too`() {
+        // Given
+        val expected = listOf(rolled(12, total = 8)) to THEN_THE_TURN_ENDS
+
+        // When
+        val actual = savingOn(aDyingPlayer(ordeal = 4), 12)
 
         // Then
         assertEquals(expected, actual)

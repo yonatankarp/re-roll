@@ -25,10 +25,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.ui.look.BookButton
@@ -40,11 +42,13 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * A row of a list, on a hairline: its label, its value in small print under it, and the button of its answer, given by [onAnswer] while the decision offers it
  * and otherwise drawn not pressable, with its hint under it saying when it will be. A row with more to it is pressed to
  * unfold that below it and pressed again to fold it, read out as shown or hidden; whether it is unfolded is the row's
- * own, like a scroll, and the game does not wait on it.
+ * own, like a scroll, and the game does not wait on it. A row barred for now is greyed, with why under its value.
  */
 @Composable
 internal fun ListedRow(row: Sheet.Row, onAnswer: (Sheet.Answer) -> Unit) {
     var unfolded by rememberSaveable(row) { mutableStateOf(false) }
+    // A row that cannot be used now is greyed, its hint saying why.
+    val ink = if (row.barred != null) Palette.muted else Color.Unspecified
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = Sizes.choice)
@@ -52,13 +56,15 @@ internal fun ListedRow(row: Sheet.Row, onAnswer: (Sheet.Answer) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(Sizes.near),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            row.icon?.let { Icon(it.glyph.vector, null, Modifier.size(Sizes.icon).testTag(ROW_ICON), tint = Palette.accent) }
+            row.icon?.let { Icon(it.glyph.vector, null, Modifier.size(Sizes.icon).testTag(ROW_ICON), tint = Palette.ink) }
             Column(Modifier.weight(1f)) {
                 Text(
                     if (row.detail == null) row.label else "${if (unfolded) UNFOLDED else FOLDED} ${row.label}",
+                    color = ink,
                     style = MaterialTheme.typography.bodyLarge,
                 )
-                if (row.value.isNotEmpty()) Text(row.value, style = MaterialTheme.typography.bodyMedium)
+                if (row.value.isNotEmpty()) Text(row.value, color = ink, style = MaterialTheme.typography.bodyMedium)
+                row.barred?.let { Text(it, color = ink, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.bodyMedium) }
             }
             row.answer?.let { answer ->
                 BookButton(
@@ -90,7 +96,7 @@ private fun folding(unfolded: Boolean, onFold: () -> Unit): Modifier {
     return Modifier
         .heightIn(min = Sizes.fingertip)
         .then(if (pressed) Modifier.background(Palette.band, shape) else Modifier)
-        .then(if (focused) Modifier.border(BorderStroke(Sizes.ring, ButtonLook.Plain.ring(Palette)), shape) else Modifier)
+        .then(if (focused) Modifier.border(BorderStroke(Sizes.ring, ButtonLook.Quiet.ring(Palette)), shape) else Modifier)
         .clickable(presses, indication = null, role = Role.Button, onClick = onFold)
         .semantics { stateDescription = if (unfolded) SHOWN else HIDDEN }
 }

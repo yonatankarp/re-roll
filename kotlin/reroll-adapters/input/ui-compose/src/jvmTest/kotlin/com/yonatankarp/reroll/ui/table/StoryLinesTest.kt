@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.ui.table
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -189,12 +190,18 @@ class StoryLinesTest {
         }
     }
 
-    /** One scene alone at the top of a page [PAGE_WIDTH] wide, or a phone's whole width, its text at [textSize]. */
+    /**
+     * One scene alone at the top of a page [PAGE_WIDTH] wide, or a phone's whole width, its text at [textSize]; the drop
+     * cap drawn in [CAP_MARK], so its ink is told from the lines' ink, the same on the page.
+     */
     @Composable
     private fun oneScene(text: String, phone: Boolean = false, textSize: TextSize = TextSize.Regular) = BookTheme {
         val density = LocalDensity.current
-        CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * textSize.percent / PERCENT)) {
-            Column(if (phone) Modifier.fillMaxWidth() else Modifier.width(PAGE_WIDTH)) { StoryLines(listOf(Line(Line.Kind.Scene, text)), phone) }
+        val type = MaterialTheme.typography
+        MaterialTheme(typography = type.copy(displaySmall = type.displaySmall.copy(color = CAP_MARK))) {
+            CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * textSize.percent / PERCENT)) {
+                Column(if (phone) Modifier.fillMaxWidth() else Modifier.width(PAGE_WIDTH)) { StoryLines(listOf(Line(Line.Kind.Scene, text)), phone) }
+            }
         }
     }
 
@@ -223,7 +230,7 @@ class StoryLinesTest {
     /** The last column of a drop cap's ink and the first of the lines' beside it, in pixels from the page's edge. */
     private data class Opening(val capEnds: Int, val linesStart: Int)
 
-    /** Drawn in the drop cap's deep red, redder than green as the text's near black is not. */
+    /** Drawn in the drop cap's [CAP_MARK], redder than green as the text's near black is not. */
     private fun Color.isCapInk(): Boolean = alpha > HALF && red - green > REDDER
 
     /** Drawn in the text's dark ink. */
@@ -255,6 +262,9 @@ class StoryLinesTest {
         /** A scene whose first letter comes after an opening quote, and the same scene without the quotes. */
         const val A_QUOTED_SCENE = "“Halt!” cries a goblin from the rocks."
         const val AN_UNQUOTED_SCENE = "Halt! cries a goblin from the rocks."
+
+        /** The drop cap's colour in these tests alone: a deep red, as dark as the ink. */
+        val CAP_MARK = Color(0xFF8E2A19)
 
         /** How much redder than green a drawn pixel is in the drop cap's deep red, and not in the text's near black. */
         const val REDDER = 0.15f

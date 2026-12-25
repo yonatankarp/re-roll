@@ -8,30 +8,40 @@ import com.yonatankarp.reroll.dnd.character.ELF
 import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
+import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.HELLISH_REBUKE
+import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
+import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.DndFrame
+import com.yonatankarp.reroll.dnd.system.Luck
 import com.yonatankarp.reroll.dnd.system.MakeHero
-import com.yonatankarp.reroll.dnd.system.SheetChange
+import com.yonatankarp.reroll.dnd.system.Reaction
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
+import com.yonatankarp.reroll.dnd.system.SheetChange
 import com.yonatankarp.reroll.dnd.system.THE_RULES_WITH_EVERY_SPECIES
+import com.yonatankarp.reroll.dnd.system.Trigger
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.system.noDice
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Next
-import com.yonatankarp.reroll.dnd.damage.DamageType
 
 // One of every step the D&D rules run themselves: it says nothing a run could play, only what a save can hold.
 
@@ -90,7 +100,7 @@ val EVERY_FRAME_AS_FIRST_SAVED: List<DndFrame> = listOf(
     DndFrame.ApplyHit(PLAYER, A_DAGGER, THE_GOBLIN, false, Edge.Disadvantage, withoutModifier = true, slot = FIRST_LEVEL),
     DndFrame.ThrowWeapon(THE_ROGUE, srdItem("javelin"), THE_GOBLIN),
     DndFrame.Reroll(PLAYER, KnownAction.Id.Thrown(srdItem("dagger")), THE_GOBLIN, withoutModifier = true, slot = FIRST_LEVEL),
-    DndFrame.KeepTheMiss(PLAYER, THE_GOBLIN),
+    DndFrame.KeepTheMiss(PLAYER, A_DAGGER, THE_GOBLIN),
     DndFrame.ApplyMiss(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, FIRST_LEVEL),
     DndFrame.MasteryMiss(PLAYER, A_DAGGER, THE_GOBLIN),
     DndFrame.MasteryHit(PLAYER, A_DAGGER, THE_GOBLIN, 4),
@@ -159,9 +169,72 @@ private val OPPORTUNITY_ATTACKS: List<DndFrame> = listOf(
     DndFrame.Reroll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6)),
 )
 
+/** A goblin's hit on the player, as the player is offered Shield against it, since D31a. */
+internal val A_HIT_OFFERED: Trigger =
+    Trigger.Hit(DndFrame.ApplyHit(THE_GOBLIN, KnownAction.Id.Printed(0), PLAYER, false, Edge.Disadvantage), 14, 12)
+
+/** Shield cast with a level 2 slot, as offered and taken since D31a. */
+internal val SHIELD_CAST: Reaction = Reaction.Cast(SHIELD.id, Spell.Level.of(2))
+
+/** The player's Reaction to that hit taken, and a hit let pass by another, since D31a. */
+private val REACTING: List<DndFrame> = listOf(DndFrame.React(PLAYER, SHIELD_CAST, A_HIT_OFFERED), DndFrame.LetPass(THE_ROGUE, A_HIT_OFFERED))
+
+/** A goblin's 7 damage to the player, as the player is offered a strike back at it, since D31c1. */
+internal val A_DAMAGE_OFFERED: Trigger.Damaged = Trigger.Damaged(PLAYER, THE_GOBLIN, 7)
+
+/** Hellish Rebuke cast with a level 1 slot, as offered and taken since D31c1. */
+internal val REBUKE_CAST: Reaction = Reaction.Cast(HELLISH_REBUKE.id, Spell.Level.of(1))
+
+/** The offer of a strike back, the player's taken, and another's let pass, since D31c1. */
+private val STRIKING_BACK: List<DndFrame> = listOf(
+    DndFrame.OfferReaction(A_DAMAGE_OFFERED), DndFrame.React(PLAYER, REBUKE_CAST, A_DAMAGE_OFFERED),
+    DndFrame.LetPass(THE_ROGUE, Trigger.Damaged(THE_ROGUE, PLAYER, 3)),
+)
+
+/** The saves left after a target struck back, holding two damage types and a step released before them, since D31c2. */
+private val SAVES_LEFT: DndFrame = DndFrame.SavesAgainst(
+    PLAYER, MAGIC_MISSILE.id, mapOf(DamageType.Fire to 7, DamageType.Thunder to 2), listOf(THE_GOBLIN, THE_ROGUE),
+    listOf(DndFrame.FleeFrom(THE_GOBLIN, PLAYER), DndFrame.CheckCombatEnd),
+)
+
+/** The three steps a Luck Point is asked before, each as asked and with what was chosen, since L2. */
+internal val ESCAPING_LUCKY = DndFrame.TakeAction(
+    PLAYER, TurnChoice.Escape(THE_GOBLIN, ActiveEffect.Source.of("grapple"), Dc.of(11), present = true),
+)
+internal val CONCENTRATING_LUCKY = DndFrame.ConcentrationSave(PLAYER, Dc.of(12))
+internal val SAVING_LUCKY = DndFrame.SavesAgainst(PLAYER, MAGIC_MISSILE.id, mapOf(DamageType.Fire to 7), listOf(THE_GOBLIN), emptyList())
+
+internal val ATTACKING_LUCKY = DndFrame.AttackRoll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN)
+internal val ATTACKED_LUCKY = DndFrame.AttackRoll(THE_GOBLIN, KnownAction.Id.Printed(0), PLAYER, opportunity = true)
+
+private val LUCKED: List<DndFrame> = listOf(
+    ESCAPING_LUCKY.lucked(Luck.Spent), CONCENTRATING_LUCKY.lucked(Luck.Declined), SAVING_LUCKY.lucked(Luck.Spent),
+)
+
+/** An attack roll a Luck Point was spent on, by its attacker or against it by its target, or declined, since L1. */
+private val LUCKY_ATTACKS: List<DndFrame> = listOf(
+    ATTACKING_LUCKY.lucked(Luck.Spent), ATTACKED_LUCKY.lucked(Luck.Imposed), ATTACKING_LUCKY.lucked(Luck.Declined),
+    DndFrame.Reroll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, kept = D20Face.of(12), luck = Luck.Spent),
+)
+
+/** The reroll of an Opportunity Attack, marked as one so it spends no second Reaction, since #392. */
+private val MARKED_REROLLS: List<DndFrame> = listOf(
+    DndFrame.AttackRoll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6), again = true),
+)
+/** The moment Legendary Actions are taken in after the goblin's turn, and the turn passing after it, since #362 S2. */
+private val LEGENDARY_MOMENTS: List<DndFrame> = listOf(DndFrame.LegendaryMoment(THE_GOBLIN), DndFrame.PassTurn)
+
+/** A feature that makes a foe roll again, as offered and taken since D31a2. */
+internal val ROLLING_AGAIN: Reaction = Reaction.Feature(Feature.Id(requireNotNull(ContentId.parse("test:feature/second-chance"))))
+
+/** A reroll keeping the higher of its two d20s and what its effects' dice added, since #359. */
+private val REROLLS_KEEPING: List<DndFrame> = listOf(
+    DndFrame.Reroll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, kept = D20Face.of(14), added = 3),
+)
+
 /**
- * Every step the rules run, then those added since, and every alternative one holds, every edge among them, and every
- * kind of origin pick.
+ * Every step the rules run, then those added since, and every alternative one holds, every edge among them, every
+ * kind of origin pick, and preparing spells for each reason, as one more and in place of another.
  */
 val EVERY_FRAME: List<DndFrame> =
     EVERY_FRAME_AS_FIRST_SAVED + listOf(
@@ -173,6 +246,14 @@ val EVERY_FRAME: List<DndFrame> =
         Spell.Resolution.Save.OnFail.Commanded.Command.entries.map { DndFrame.GiveCommand(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, it) } +
         DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
-        DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS
+        DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS +
+        REROLLS_KEEPING + REACTING + STRIKING_BACK + SAVES_LEFT + DndFrame.React(PLAYER, ROLLING_AGAIN, A_HIT_OFFERED) + LUCKED + LUCKY_ATTACKS +
+        DndFrame.PrepareStep.Reason.entries.map { DndFrame.PrepareStep(PLAYER, it) } +
+        DndFrame.PreparePick(PLAYER, DndFrame.PrepareStep.Reason.Levelled, MAGIC_MISSILE.id, null) +
+        DndFrame.PreparePick(PLAYER, DndFrame.PrepareStep.Reason.LongRest, MAGIC_MISSILE.id, GUIDING_BOLT.id) +
+        DndFrame.PrepareReplace(PLAYER, GUIDING_BOLT.id) +
+        MARKED_REROLLS +
+        DndFrame.CastBetween(PLAYER, CURE_WOUNDS.id, ritual = false, THE_ROGUE) + DndFrame.CastBetween(THE_ROGUE, MAGE_ARMOR.id, ritual = true, PLAYER) +
+        LEGENDARY_MOMENTS
 
 

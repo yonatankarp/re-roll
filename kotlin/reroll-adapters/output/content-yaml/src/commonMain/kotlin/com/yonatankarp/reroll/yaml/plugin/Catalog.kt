@@ -6,7 +6,7 @@ import com.yonatankarp.reroll.kernel.plugin.PluginManifest
 
 /**
  * The plugins found under the roots of a storage, and what was found wrong there, each in the order the scan met
- * it: root by root as given, in each root `rules/` before `adventures/`, in each of those by path.
+ * it: root by root as given, in each root `rules/`, then `adventures/`, then `worlds/`, in each of those by path.
  */
 class Catalog internal constructor(
     private val met: List<Plugin>,
@@ -27,12 +27,12 @@ class Catalog internal constructor(
 
     /** This catalog with only the files of each plugin that [kept] keeps, its findings the same. */
     internal fun keeping(kept: (Plugin, String) -> Boolean): Catalog =
-        Catalog(met.map { plugin -> Plugin(plugin.folder, plugin.root, plugin.manifest, plugin.files.filter { kept(plugin, it) }, plugin.precedence, plugin.attribution) }, findings)
+        Catalog(met.map { plugin -> Plugin(plugin.folder, plugin.root, plugin.manifest, plugin.files.filter { kept(plugin, it) }, plugin.precedence, plugin.attribution, plugin.licence) }, findings)
 
     /**
      * A plugin as the scan met it: in a [folder] of a root, at [root], with its [manifest] and every file it holds,
      * named from its own folder, in the order listed, its manifest's [precedence], as written, or null, and its
-     * manifest's [attribution], or null.
+     * manifest's [attribution], or null, and an adventure's [licence], an SPDX licence expression, or null.
      */
     internal class Plugin(
         val folder: KindFolder,
@@ -41,6 +41,7 @@ class Catalog internal constructor(
         val files: List<String>,
         val precedence: List<PluginId>?,
         val attribution: String?,
+        val licence: String? = null,
     )
 
     /** What is wrong with a [file] of a [plugin], named by its folder, which may be no valid id. */

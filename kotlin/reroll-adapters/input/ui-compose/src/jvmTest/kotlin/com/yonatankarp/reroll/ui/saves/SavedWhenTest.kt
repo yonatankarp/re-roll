@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.saves
 
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
@@ -58,7 +59,7 @@ class SavedWhenTest {
         val expected = dates.map { (_, date) -> date }
 
         // When
-        val actual = dates.map { (savedAt, _) -> dateOf(Instant.parse(savedAt), TimeZone.of("Asia/Tokyo")) }
+        val actual = dates.map { (savedAt, _) -> dateOf(Instant.parse(savedAt), TimeZoneContext.System.get("Asia/Tokyo")) }
 
         // Then
         assertEquals(expected, actual)

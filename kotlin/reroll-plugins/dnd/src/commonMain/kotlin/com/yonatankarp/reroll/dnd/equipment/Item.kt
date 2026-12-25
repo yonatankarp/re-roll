@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.equipment
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -15,7 +16,11 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * [weight] in pounds, who may attune to it ([attunementBy]), as its file writes it, and whether a tool is one of the
  * Artisan's Tools ([artisan]) are kept to be read, and play nothing yet; each null or false where none is written.
  * One that needs attunement [attunedBy] some creatures only gives its benefits to them; null when anyone may attune.
- * A tool's [toolAbility] is the ability a check made with it uses; null for anything else.
+ * A tool's [toolAbility] is the ability a check made with it uses; null for anything else. A light, as a torch or a
+ * lantern, [sheds] its Bright and Dim Light round its bearer while it burns in hand; null for anything else. One that
+ * burns a [fuel], as a lamp burns Oil, is lit only with a flask of it; one that burns itself, as a torch, burns for
+ * [burnsFor] hours and is used up; a light has one or the other, and anything else neither. One that [kindles], as a
+ * Tinderbox, lights a light.
  */
 class Item(
     val name: String,
@@ -31,11 +36,18 @@ class Item(
     val artisan: Boolean = false,
     val attunedBy: AttunedBy? = null,
     val toolAbility: Ability? = null,
+    val sheds: Glow.Shining? = null,
+    val fuel: Fuel? = null,
+    val kindles: Boolean = false,
+    val burnsFor: Int? = null,
 ) {
     val bonuses: List<Bonus> = bonuses.toList()
 
     init {
         require(name.isNotBlank()) { "An item has a name" }
+        require(sheds == null || (fuel == null) != (burnsFor == null)) { "A light burns either fuel or itself" }
+        require(sheds != null || (fuel == null && burnsFor == null)) { "Only a light burns" }
+        require(burnsFor == null || burnsFor >= 1) { "A light that burns itself burns an hour or more, not $burnsFor" }
     }
 
     /** What a merchant pays for it: half its cost, rounded down to the copper; null when that comes to nothing. */
@@ -43,10 +55,20 @@ class Item(
 
     /** This item holding [spell], which reading it casts. */
     fun holding(spell: Spell): Item =
-        Item(name, cost, healing, attunement, bonuses, category, rarity, spell, weight, attunementBy, artisan, attunedBy, toolAbility)
+        Item(name, cost, healing, attunement, bonuses, category, rarity, spell, weight, attunementBy, artisan, attunedBy, toolAbility, sheds, fuel, kindles, burnsFor)
 
     /** What it adds to [to], each of its bonuses to it together; 0 for none. */
     fun bonusTo(to: Bonus.To): Int = bonuses.filter { it.to == to }.sumOf { it.amount }
+
+    /** The hours of burning a light has when lit: a flask of its fuel's, or its own; null for anything else. */
+    val burnHours: Int? get() = fuel?.hours ?: burnsFor
+
+    /** The [item] a light burns, a flask of which lasts it [hours]. */
+    data class Fuel(val item: ContentId, val hours: Int) {
+        init {
+            require(hours >= 1) { "A flask of fuel burns an hour or more, not $hours" }
+        }
+    }
 
     /** An [amount] a magic item adds [to] one of its bearer's numbers. */
     data class Bonus(val to: To, val amount: Int) {

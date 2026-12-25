@@ -29,13 +29,15 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * The spells [this] creature can choose to cast on its turn: first those a feature lets it cast without a slot
  * ([freeCastChoices]), then each in the order known, a spell attack as offered among the [attacks] and its beams spread
  * as [spreadChoices] offers them, and a spell cast without an attack roll as [castChoices] offers it, then the moves of
- * its mark ([markMoves]). None is cast without its costly components ([hasMaterialFor]).
+ * its mark ([markMoves]). None is cast without its costly components ([hasMaterialFor]), nor with its hands too full
+ * ([handsTooFullFor]).
  */
 internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val known = spells(rulebook)
-    return known.filter { state.hasMaterialFor(this, it, rulebook) }.flatMap { freeCastChoices(it, state, rulebook) } + known.flatMap { spell ->
+    fun castable(spell: Spell) = state.hasMaterialFor(this, spell, rulebook) && !handsTooFullFor(spell, rulebook)
+    return known.filter(::castable).flatMap { freeCastChoices(it, state, rulebook) } + known.flatMap { spell ->
         when {
-            !state.hasMaterialFor(this, spell, rulebook) -> emptyList()
+            !castable(spell) -> emptyList()
             spell.resolves is Spell.Resolution.Attack -> attacks.filter { it.action == KnownAction.Id.Cast(spell.id) }.let { it + spreadChoices(spell.id, it) }
             spell.resolves is Spell.Resolution.Save && spell.resolves.area != null -> areaChoices(spell, state, rulebook)
             else -> castChoices(spell, state, rulebook)
@@ -131,9 +133,28 @@ internal fun Spell.targetsAbove(levelsAbove: Int): Spell.Targets = when (val res
  * creatures its caster can see, those it sees itself ([seesCreature]), whatever its allies see.
  */
 internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> =
-    inReach(caster, spell.range, side, rulebook)
+    (spell.revival?.let { revivable(caster, spell.range, it) } ?: inReach(caster, spell.range, side, rulebook))
         .filter { spell.creatureTypes.isEmpty() || it.creatureType(rulebook) in spell.creatureTypes }
         .filter(choosableBy(caster, spell, rulebook))
+
+/** What [this] spell gives those it strikes when it brings the dead back: null for any other spell. */
+internal val Spell.revival: Automatic.Revival?
+    get() = ((resolves as? Automatic.Gives)?.gift as? Automatic.Revival)
+
+/**
+ * The members of [caster]'s side that died in this fight fewer than [revival]'s rounds ago, within [feet] and not
+ * behind Total Cover, in the Initiative order; none that something keeps from regaining Hit Points.
+ */
+// shortcut: a death is kept only for the fight it happened in, so the minute ends with the fight; keep it beyond once
+// time between a fight's end and what comes next is counted (#312 B3).
+private fun DndState.revivable(caster: Actor, feet: Int, revival: Automatic.Revival): List<Actor> {
+    val fight = combat ?: return emptyList()
+    return fight.order.map(actors::getValue).filter { dead ->
+        val died = fight.died[dead.id]
+        died != null && dead.side == caster.side && fight.round - died < revival.withinRounds && !dead.cannotHeal &&
+            feetBetween(caster, dead) <= feet && coverAgainst(caster, dead) != Cover.Total
+    }
+}
 
 /** Whether [caster] may choose a creature for [spell]: any, or for a spell of creatures it must see, one it sees itself. */
 internal fun DndState.choosableBy(caster: Actor, spell: Spell, rulebook: Rulebook): (Actor) -> Boolean =
@@ -226,10 +247,11 @@ private fun spellCast(
 /**
  * [caster] casts its [spell], cast without an attack roll, with the [chosen] slot or else the lowest that will do,
  * where [aimed] puts as many darts or creatures as it then has. It spends the slot, or the use of the feature that
- * lets it be cast without one, and gives the caster's hiding away; the part of the turn is its choice's cost. Darts
+ * lets it be cast without one, or nothing for one cast as a [ritual], and gives the caster's hiding away; the part of the turn is its choice's cost. Darts
  * strike one at a time, after. A saving throw's damage is rolled once, first, then each target saves, one failing it left
  * the spell's rider after the damage; one whose failure
- * afflicts begins the caster's Concentration on it first, ending any it had, and each target saves as [afflicted] says. Creatures it strikes are healed, given its
+ * afflicts begins the caster's Concentration on it first, ending any it had, and each target saves as [afflicted] says;
+ * one whose failure modifies rolls does the same, each target saving as [modified] says. Creatures it strikes are healed, given its
  * ward, or given its bonuses or its mark once the caster has begun to concentrate on it, ending any Concentration it had.
  */
 internal fun DndState.cast(
@@ -239,11 +261,12 @@ internal fun DndState.cast(
     rulebook: Rulebook,
     dice: Dice,
     free: Boolean = false,
+    ritual: Boolean = false,
     aimed: (Int) -> List<DndFrame.Dart.Aimed>,
 ): SystemResult<DndEvent, DndFrame, DndResume> {
     val casting = actors.getValue(caster)
     val known = checkNotNull(casting.spellOf(KnownAction.Id.Cast(spell))) { "${caster.value} knows no spell $spell" }
-    val slot = if (free) null else casting.slotFor(KnownAction.Id.Cast(spell), chosen)
+    val slot = if (free || ritual) null else casting.slotFor(KnownAction.Id.Cast(spell), chosen)
     val levels = slot?.let(known::levelsAbove) ?: 0
     val aims = aimed(known.targetsAbove(levels).count)
     val paid = if (free) paidFreely(casting, known, rulebook) else paidFor(casting, slot, known, rulebook)
@@ -262,9 +285,9 @@ internal fun DndState.cast(
                 // One roll of the damage, at the caster's tier, for every creature it strikes, before any of them saves.
                 val damage = casting.saveDamageOf(failed, levels)
                 val rolled = mapOf(damage.type to damage.amount.roll(casting.numbers(rulebook), dice, times = 1))
-                val onSuccess = casting.savedDamageOf(known)
-                val struck = chosenTargets().map { savedAgainst(casting, resolves.ability, rolled, onSuccess, it, rulebook, dice, known.id, failed.rider) }
-                SystemResult(events = paid + struck.flatMap { it.events }, next = struck.flatMap { it.next })
+                // Each target saves in the state the one before it left.
+                val struck = savedInTurn(caster, known.id, rolled, chosenTargets(), rulebook, dice)
+                SystemResult(events = paid + struck.events, next = struck.next)
             }
             is Spell.Resolution.Save.OnFail.Afflicts -> {
                 val source = ActiveEffect.Source.ofSpell(spell)
@@ -277,13 +300,24 @@ internal fun DndState.cast(
                     },
                 )
             }
+            is Spell.Resolution.Save.OnFail.Modifies -> {
+                val source = ActiveEffect.Source.ofSpell(spell)
+                val dc = Dc.of(casting.spellSaveDc(spell, rulebook))
+                val runsOut = runsOutAfter(casting, known)
+                val begun = concentrationBegun(casting, source).map { Occurrence.Own(it) }
+                spellCast(
+                    paid + begun + chosenTargets().flatMap { target ->
+                        modified(casting, actors.getValue(target), source, resolves.ability, dc, failed, runsOut, rulebook, dice)
+                    },
+                )
+            }
             is Spell.Resolution.Save.OnFail.Commanded -> {
                 val dc = Dc.of(casting.spellSaveDc(spell, rulebook))
                 val thrown = chosenTargets().map { target ->
-                    target to actors.getValue(target).rollSave(resolves.ability, dc, this, rulebook, dice, coverAgainst(casting, actors.getValue(target)))
+                    target to actors.getValue(target).rollSave(resolves.ability, dc, this, rulebook, dice, coverAgainst(casting, actors.getValue(target)), againstSpell = true)
                 }
                 spellCast(
-                    paid + thrown.mapNotNull { (_, it) -> it.rolled }.map { Occurrence.Own(it) },
+                    paid + thrown.flatMap { (_, it) -> it.events }.map { Occurrence.Own(it) },
                     asked = thrown.filterNot { (_, it) -> it.saved }.map { (target, _) -> commandToChoose(casting.id, spell, target, failed) },
                 )
             }
@@ -294,10 +328,12 @@ internal fun DndState.cast(
                 is Automatic.Healing -> chosenTargets().flatMap { healedBy(casting, gift, levels, slot, it, rulebook, dice) }
                 is Automatic.Ward -> warded(casting, known, gift, chosenTargets())
                 is Automatic.Toughness -> chosenTargets().flatMap { toughened(casting, known, gift, slot, it, rulebook) }
-                is Automatic.Cure -> chosenTargets().mapNotNull { target -> curedOf(gift, target) }
+                is Automatic.Cure -> chosenTargets().flatMap { target -> curedOf(gift, target) }
                 is Automatic.Mark -> marked(casting, source, gift, known, chosenTargets())
                 is Automatic.Favor -> favored(casting, source, gift, chosenTargets())
                 is Automatic.Bonuses -> blessed(casting, known, gift, chosenTargets())
+                is Automatic.Revival -> chosenTargets().flatMap { revivedBy(gift, it) }
+                is Automatic.Glows -> glowed(casting, known, source, gift, slot ?: known.level)
             }
             val hindering = (resolves.gift as? Automatic.Mark)?.hinders.orEmpty()
             val asked = if (hindering.isEmpty()) emptyList() else chosenTargets().map { hindranceToChoose(caster, source, it, hindering) }
@@ -450,12 +486,36 @@ private fun DndState.warded(caster: Actor, spell: Spell, ward: Automatic.Ward, t
             targets.map { DndEvent.EffectAdded(it, wardOf(caster, spell, ward)) }
     }
 
-/** The worst of [cure]'s conditions [target] has, ended; nothing when it has none of them. */
-private fun DndState.curedOf(cure: Automatic.Cure, target: ActorId): DndEvent? =
-    cure.worstOf(actors.getValue(target)::has)?.let { DndEvent.ConditionRemoved(target, it) }
+/**
+ * [target] returns to life with [revival]'s Hit Points, its Death Saving Throws reset and its attunements ended, and
+ * with a level of Exhaustion fewer if it died with any.
+ */
+private fun DndState.revivedBy(revival: Automatic.Revival, target: ActorId): List<DndEvent> =
+    listOfNotNull(
+        DndEvent.Revived(target, revival.hp),
+        DndEvent.ExhaustionChanged(target, -1).takeIf { actors.getValue(target).exhaustion.levels > 0 },
+    )
+
+/**
+ * The worst of [cure]'s conditions [target] has, ended, one only; nothing when it has none of them. Where that one
+ * lasts only while the target has another the cure can end, it ends that other instead, so both go: a cure never frees
+ * a creature of what holds it while the condition it holds it with stays. Each effect that ends with the condition
+ * ended, from the same source and caster as one of it, ends too. shortcut: the caster does not choose which, the worst
+ * (or what it ends with) is ended for every caster; ask the player once a cure's choice frame exists.
+ */
+private fun DndState.curedOf(cure: Automatic.Cure, target: ActorId): List<DndEvent> {
+    val actor = actors.getValue(target)
+    val worst = cure.worstOf(actor::has) ?: return emptyList()
+    val ended = actor.effects.firstNotNullOfOrNull { effect ->
+        effect.endsWith?.takeIf { effect.what == ActiveEffect.What.Has(worst) && it in cure.conditions && actor.has(it) }
+    } ?: worst
+    val givers = actor.effects.filter { it.what == ActiveEffect.What.Has(ended) }.map { it.source to it.caster }.toSet()
+    val tied = actor.effects.filter { it.endsWith == ended && (it.source to it.caster) in givers }.distinct()
+    return listOf(DndEvent.ConditionRemoved(target, ended)) + tied.map { DndEvent.EffectRanOut(target, it) }
+}
 
 /** [caster] begins to concentrate on the spell that is [source], ending any Concentration it had. */
-private fun concentrationBegun(caster: Actor, source: ActiveEffect.Source): List<DndEvent> =
+internal fun concentrationBegun(caster: Actor, source: ActiveEffect.Source): List<DndEvent> =
     listOfNotNull(caster.concentratingOn?.let { DndEvent.ConcentrationEnded(caster.id) }) +
         DndEvent.ConcentrationStarted(caster.id, source)
 
@@ -549,15 +609,12 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
         is Spell.Resolution.Save.OnFail.Damages -> {
             val damage = caster.saveDamageOf(failed, slot?.let(area.spell::levelsAbove) ?: 0)
             val rolled = mapOf(damage.type to damage.amount.roll(caster.numbers(rulebook), dice, times = 1))
-            val onSuccess = caster.savedDamageOf(area.spell)
-            var now = this
-            val struck = caught.map { creature ->
-                now.savedAgainst(caster, area.ability, rolled, onSuccess, creature.id, rulebook, dice, frame.spell, failed.rider)
-                    .also { now = now.afterOwn(it.events) }
-            }
-            SystemResult(events = paid + struck.flatMap { it.events }, next = struck.flatMap { it.next })
+            // Each creature caught saves in the state the one before it left.
+            val struck = savedInTurn(caster.id, frame.spell, rolled, caught.map { it.id }, rulebook, dice)
+            SystemResult(events = paid + struck.events, next = struck.next)
         }
         is Spell.Resolution.Save.OnFail.Commanded -> error("${frame.spell} commands one foe")
+        is Spell.Resolution.Save.OnFail.Modifies -> error("${frame.spell} modifies the rolls of foes chosen")
     }
 }
 
@@ -587,7 +644,7 @@ private fun roughGround(
  * the affliction spares it ([sparedBy]): a failure leaves each of the conditions it
  * [afflicts] with that the target is given ([givenOf]), in the order the spell gives them, while the caster keeps Concentration, at most until it [runsOut],
  * each saved against again at the end of the target's turns, or, where the target breaks free of them, escaped with
- * its check against the same DC.
+ * its check against the same DC. One that ends with another of them is given with its tie.
  */
 private fun DndState.afflicted(
     caster: Actor,
@@ -601,8 +658,9 @@ private fun DndState.afflicted(
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
     if (target.sparedBy(afflicts, rulebook)) return emptyList()
-    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target))
-    val saved = listOfNotNull(thrown.rolled).map { Occurrence.Own(it) }
+    val stakes = if (target.givenOf(afflicts, rulebook).isEmpty()) Stakes.Harmless else Stakes.Lasting
+    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target), stakes = stakes, againstSpell = true)
+    val saved = thrown.events.map { Occurrence.Own(it) }
     if (thrown.saved) return saved
     val escape = afflicts.breaksFree?.let { ActiveEffect.Escape(it, dc) }
     val repeated = ActiveEffect.RepeatedSave(ability, dc, afflicts.worse).takeIf { escape == null }
@@ -610,8 +668,33 @@ private fun DndState.afflicted(
         val effect = ActiveEffect(
             source, caster.id, ActiveEffect.What.Has(condition), ActiveEffect.Lasts.WhileConcentrating, runsOut,
             endsOnDamage = afflicts.endsOnDamage, shaken = afflicts.shaken, repeats = repeated,
-            savesOnDamage = afflicts.savesOnDamage, escape = escape,
+            savesOnDamage = afflicts.savesOnDamage, escape = escape, endsWith = afflicts.endsWith[condition],
         )
+        Occurrence.Own(DndEvent.EffectAdded(target.id, effect))
+    }
+}
+
+/**
+ * [target]'s save of [ability] against [caster]'s spell, [source], at [dc]: a failure leaves each of the bonuses it
+ * [modifies] rolls with on the target, in the order the spell gives them, while the caster keeps Concentration, at most
+ * until it [runsOut]; a success leaves nothing.
+ */
+private fun DndState.modified(
+    caster: Actor,
+    target: Actor,
+    source: ActiveEffect.Source,
+    ability: Ability,
+    dc: Dc,
+    modifies: Spell.Resolution.Save.OnFail.Modifies,
+    runsOut: ActiveEffect.RunsOut?,
+    rulebook: Rulebook,
+    dice: Dice,
+): List<Occurrence<DndEvent>> {
+    val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target))
+    val saved = thrown.events.map { Occurrence.Own(it) }
+    if (thrown.saved) return saved
+    return saved + modifies.bonuses.map { bonus ->
+        val effect = ActiveEffect(source, caster.id, ActiveEffect.What.Changes(Modifier.Adds(bonus)), ActiveEffect.Lasts.WhileConcentrating, runsOut)
         Occurrence.Own(DndEvent.EffectAdded(target.id, effect))
     }
 }

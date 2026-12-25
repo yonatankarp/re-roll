@@ -1,20 +1,25 @@
 package com.yonatankarp.reroll.dnd.view.board
 
+import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.PrepareChoice
+import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.TurnChoice
@@ -56,39 +61,46 @@ internal object Aims {
                     AimArea.Aimed.Back -> asked to it.option.id
                 }
             }
-            is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap,
+            is ChooseRetarget -> resume.offered.map { it.what to it.option.id }
+            is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap,
             is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice, is ShortRestChoice,
+            is PrepareChoice,
             -> decision.options.map { asked to it.id }
         }
         return aimed.groupBy({ it.first }, { it.second })
     }
 
-    /** Whom the turn [decision] asks could strike at or study, any of the creatures it names; none for any other decision. */
+    /**
+     * Whom the turn [decision] asks could strike at or study, any of the creatures it names, or whom a lost attack it
+     * asks about may go to; none for any other decision.
+     */
     fun targets(decision: Decision<DndFrame, DndResume>): Set<ActorId> = when (val resume = decision.resume) {
         is TurnOf -> resume.choices.mapNotNull { targetOf(it, resume.actor) }.toSet()
-        is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
+        is ChooseRetarget -> resume.candidates.toSet()
+        is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance,
         is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
-        is ShortRestChoice,
+        is ShortRestChoice, is PrepareChoice,
         -> emptySet()
     }
 
     /** The option that ends the turn [decision] asks, none for any other decision. */
     fun endTurn(decision: Decision<DndFrame, DndResume>): Option.Id? = when (val resume = decision.resume) {
         is TurnOf -> resume.choices.firstOrNull { it is TurnChoice.Pass }?.option?.id
-        is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is MissedAttack, is ChooseCommand, is ChooseHindrance,
-        is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
-        is ShortRestChoice,
+        is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseHindrance,
+        is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
+        is ShortRestChoice, is PrepareChoice,
         -> null
     }
 
     /**
      * The fighter [choice], taken by [actor], is aimed at: the creature it names, or the one taking it when it names
-     * none or many chosen later; none for walking, whose squares answer on the board.
+     * none or many chosen later; none for walking, whose squares answer on the board, nor for an attack on an object,
+     * which no creature answers (the option list offers it until the board shows objects, #356 S3e).
      */
     private fun targetOf(choice: TurnChoice, actor: ActorId): ActorId? = when (choice) {
-        is TurnChoice.Move -> null
-        TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.StandUp, is TurnChoice.Dash,
-        is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, is TurnChoice.Flee, is TurnChoice.PickUp,
+        is TurnChoice.Move, is TurnChoice.Smash -> null
+        TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse, is TurnChoice.StandUp,
+        is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, is TurnChoice.Flee, is TurnChoice.PickUp,
         -> actor
         is TurnChoice.Study -> choice.foe
         is TurnChoice.HelpAttack -> choice.foe

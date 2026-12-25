@@ -84,6 +84,7 @@ classDiagram
         +attribution: String?
         +files: List#lt;String#gt;
         +folder: KindFolder
+        +licence: String?
         +manifest: PluginManifest
         +precedence: List#lt;PluginId#gt;?
         +root: String
@@ -136,6 +137,7 @@ classDiagram
         <<enum>>
         Rules
         Adventures
+        Worlds
         +kind: Kind
         +word: String
     }
@@ -146,13 +148,10 @@ classDiagram
     class `ManifestRead.Refused` {
         +flaws: List#lt;Flaw#gt;
     }
-    class `ManifestRead.World` {
-        +distribution: Distribution
-        +id: PluginId
-    }
     class `ManifestRead.Written` {
         +attribution: String?
         +kind: Kind
+        +licence: String?
         +manifest: PluginManifest
         +precedence: List#lt;PluginId#gt;?
     }
@@ -226,6 +225,16 @@ classDiagram
         +message: String
         +stops: Boolean
     }
+    class `Problem.NotABookPicture` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
+    class `Problem.NotADie` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
     class `Problem.NotCaretRange` {
         <<data object>>
         +message: String
@@ -273,6 +282,11 @@ classDiagram
         +message: String
         +stops: Boolean
     }
+    class `Problem.NotSpdxExpression` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
     class `Problem.NotSystemRequirement` {
         <<data object>>
         +message: String
@@ -291,6 +305,12 @@ classDiagram
     class `Problem.OutsideAssets` {
         <<data object>>
         +message: String
+        +stops: Boolean
+    }
+    class `Problem.RowMisfit` {
+        <<data>>
+        +message: String
+        +row: Int
         +stops: Boolean
     }
     class `Problem.TooBig` {
@@ -404,7 +424,6 @@ classDiagram
     `FileText` <|.. `FileText.Missing`
     `FileText` <|.. `FileText.Read`
     `ManifestRead` <|.. `ManifestRead.Refused`
-    `ManifestRead` <|.. `ManifestRead.World`
     `ManifestRead` <|.. `ManifestRead.Written`
     `Problem` <|.. `Problem.AboveWhole`
     `Problem` <|.. `Problem.BelowWhole`
@@ -417,6 +436,8 @@ classDiagram
     `Problem` <|.. `Problem.Missing`
     `Problem` <|.. `Problem.NeedsBound`
     `Problem` <|.. `Problem.NoSuchKind`
+    `Problem` <|.. `Problem.NotABookPicture`
+    `Problem` <|.. `Problem.NotADie`
     `Problem` <|.. `Problem.NotCaretRange`
     `Problem` <|.. `Problem.NotContentId`
     `Problem` <|.. `Problem.NotOneOf`
@@ -426,10 +447,12 @@ classDiagram
     `Problem` <|.. `Problem.NotRecord`
     `Problem` <|.. `Problem.NotSectionRange`
     `Problem` <|.. `Problem.NotSlug`
+    `Problem` <|.. `Problem.NotSpdxExpression`
     `Problem` <|.. `Problem.NotSystemRequirement`
     `Problem` <|.. `Problem.NotVersion`
     `Problem` <|.. `Problem.NotWhole`
     `Problem` <|.. `Problem.OutsideAssets`
+    `Problem` <|.. `Problem.RowMisfit`
     `Problem` <|.. `Problem.TooBig`
     `Problem` <|.. `Problem.TooFew`
     `Problem` <|.. `Problem.TooShort`

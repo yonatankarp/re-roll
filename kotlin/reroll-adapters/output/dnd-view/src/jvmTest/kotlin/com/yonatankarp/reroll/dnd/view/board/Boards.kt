@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.dnd.system.fighter
 import com.yonatankarp.reroll.dnd.system.placed
 import com.yonatankarp.reroll.dnd.system.player
 import com.yonatankarp.reroll.application.port.input.shown.Combat as Shown
+import com.yonatankarp.reroll.dnd.view.DndView
 import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
 import com.yonatankarp.reroll.dnd.view.choice.TheRoadsChoice
@@ -62,7 +63,7 @@ val THE_ROOM_CROPPED = Picture.of("test.webp", Picture.Crop(200, 100, 1200, 700)
 /** The ground [rows] draw: # walls, ~ difficult terrain, h half cover, t three-quarters cover, d Dim Light, x Darkness. */
 fun groundOf(rows: List<String>): Terrain = Terrain(
     GridSize(rows.first().length, rows.size), Walls(drawn(rows, '#'), emptySet()), drawn(rows, '~'), drawn(rows, 'h'),
-    drawn(rows, 't'), dim = drawn(rows, 'd'), dark = drawn(rows, 'x'),
+    drawn(rows, 't'), dim = drawn(rows, 'd'), dark = drawn(rows, 'x'), shallow = drawn(rows, 'w'), deep = drawn(rows, 'W'),
 )
 
 /** The squares of [rows] drawn as [code], o for a cell of a picture seen. */
@@ -89,8 +90,11 @@ fun aFightOn(
     return DndState(standing.map { it.first }, combat = combat, revealed = elsewhere + picture?.let { mapOf(it.id to revealed) }.orEmpty())
 }
 
-/** The fight at [state] as the board shows it while the story asks its own choice, so nothing of the fight is asked. */
-fun theFightAt(state: DndState): Shown? = THE_VIEW.combat(Pending.OfStory(THE_ROADS_CHOICE), state)
+/**
+ * The fight at [state] as the board of [view] shows it while the story asks its own choice, so nothing of the fight is
+ * asked.
+ */
+fun theFightAt(state: DndState, view: DndView = THE_VIEW): Shown? = view.combat(Pending.OfStory(THE_ROADS_CHOICE), state)
 
 private val THE_ROADS_CHOICE = Decision<StoryFrame.ResolveChoice, Resume<StoryFrame.ResolveChoice>>(
     "scene:road", ActorId.PLAYER, "The road", listOf(Option(Option.Id("0"), "Take the road")), TheRoadsChoice,

@@ -121,7 +121,7 @@ class AttackRollHitTest {
     @Test
     fun `the rogue's shortsword hits with its dexterity`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, SHORTSWORD, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
+        val expected = Attacked(listOf(lightAttack(PLAYER, SHORTSWORD), reported(PLAYER, SHORTSWORD, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
 
         // When
         val actual = attacked(beside(SRD_ROGUE), PLAYER, SHORTSWORD, GOBLIN, 10)
@@ -157,7 +157,7 @@ class AttackRollHitTest {
     @Test
     fun `the wizard's dagger adds 4 and hits on an 11`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, DAGGER, 11, 15, GOBLIN, 15, A_HIT)), listOf(11))
+        val expected = Attacked(listOf(lightAttack(PLAYER, DAGGER), reported(PLAYER, DAGGER, 11, 15, GOBLIN, 15, A_HIT)), listOf(11))
 
         // When
         val actual = attacked(beside(SRD_WIZARD), PLAYER, DAGGER, GOBLIN, 11)
@@ -183,7 +183,7 @@ class AttackRollHitTest {
     fun `the wizard's dagger thrown from 20 feet misses on a 10`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 8), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, THROWN_DAGGER, 10, 14, GOBLIN, 15, A_MISS)), listOf(10))
+        val expected = Attacked(listOf(lightAttack(PLAYER, THROWN_DAGGER), reported(PLAYER, THROWN_DAGGER, 10, 14, GOBLIN, 15, A_MISS)), listOf(10))
 
         // When
         val actual = attacked(fight, PLAYER, THROWN_DAGGER, GOBLIN, 10)
@@ -250,7 +250,7 @@ class AttackRollHitTest {
         val fight = anArena(
             theAvatar() to Square(5, 4), thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Paralyzed, by = GOBLIN))) to Square(5, 5),
         )
-        val expected = Attacked(listOf(reported(AVATAR, REAPING_SCYTHE, 2, 32, PLAYER, 19, A_HIT)), listOf(2, 2))
+        val expected = Attacked(listOf(reported(AVATAR, REAPING_SCYTHE, 2, 32, PLAYER, 19, A_HIT, setAside = 2)), listOf(2, 2))
 
         // When
         val actual = attacked(fight, AVATAR, REAPING_SCYTHE, PLAYER, 2, 2)

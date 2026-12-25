@@ -20,7 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Corin Vale at the roadside, asked where to walk, where to aim Sleep, and where Magic Missile's darts go: the squares
-// that answer on the board (none for an area, aimed from the list), the picking bar, and how often each goblin is chosen.
+// that answer on the board, the squares an area lands on, the picking bar, and how often each goblin is chosen.
 
 private const val MOVE = "move"
 private const val SLEEP = "spell:srd52:spell/sleep|aim"
@@ -75,12 +75,37 @@ class SpotsTest {
     }
 
     @Test
-    fun `aiming sleep, no square answers it on the board until the board can show where it lands`() {
+    fun `aiming sleep, each square listed answers it on the board, said as listed`() {
         // Given
-        val expected = emptyList<Combat.Board.Spot>()
+        val (board, listed) = theBoardAfter(SLEEP)
+        val expected = listed.filterNot { it.first == BACK }
 
         // When
-        val actual = theBoardAfter(SLEEP).first?.board?.spots
+        val actual = board?.board?.spots.orEmpty().map { it.answers.single().value to it.said }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `aiming sleep at a square in the open, it lands on that square and the eight round it, costing nothing`() {
+        // Given
+        val expected = (5..7).flatMap { y -> (5..7).map { x -> Combat.Square(x, y) } }.toSet() to null
+
+        // When
+        val actual = theBoardAfter(SLEEP).first?.board?.spots.orEmpty().first { it.square == Combat.Square(6, 6) }.let { it.area to it.cost }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `aiming sleep at the map's corner, it lands only on the squares of the board`() {
+        // Given
+        val expected = setOf(Combat.Square(0, 0), Combat.Square(1, 0), Combat.Square(0, 1), Combat.Square(1, 1))
+
+        // When
+        val actual = theBoardAfter(SLEEP).first?.board?.spots.orEmpty().first { it.square == Combat.Square(0, 0) }.area
 
         // Then
         assertEquals(expected, actual)
@@ -161,12 +186,15 @@ class SpotsTest {
     }
 
     @Test
-    fun `on the turn itself no square answers yet and nothing is picked`() {
+    fun `on the turn itself each square listed once move is taken answers move and then that square, and nothing is picked`() {
         // Given
-        val expected = Triple(emptyList<Combat.Board.Spot>(), null, 0)
+        val walks = theBoardAfter(MOVE).second.map { it.first }.filterNot { it == STAY }.map { listOf(MOVE, it) }.toSet()
+        val expected = Triple(walks, null, 0)
 
         // When
-        val actual = theBoardAfter().first.let { Triple(it?.board?.spots, it?.picking, it.of(ROADSIDE_GOBLIN_1).chosen) }
+        val actual = theBoardAfter().first.let { board ->
+            Triple(board?.board?.spots.orEmpty().map { spot -> spot.answers.map { it.value } }.toSet(), board?.picking, board.of(ROADSIDE_GOBLIN_1).chosen)
+        }
 
         // Then
         assertEquals(expected, actual)

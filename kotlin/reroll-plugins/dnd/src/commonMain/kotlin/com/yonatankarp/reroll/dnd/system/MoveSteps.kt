@@ -53,17 +53,17 @@ internal fun moveStarted(frame: DndFrame.Move, state: DndState, rulebook: Rulebo
  */
 internal fun DndState.walked(mover: Actor, walk: Walk, feet: Int, rulebook: Rulebook): Stepped {
     val attacks = provokedByWalking(mover, walk, rulebook)
+    val path = combat?.placement?.positions?.get(mover.id)?.let { walk.pathFrom(it) }.orEmpty()
     return SystemResult(
-        events = attacks.map { reactionSpent(it) },
         next = attacks.map { Next.Run(rollOf(it, mover.id)) } +
-            Next.Run(DndFrame.FinishMove(mover.id, walk.reach.square, feet, walk.dragged)) +
+            Next.Run(DndFrame.FinishMove(mover.id, walk.reach.square, feet, walk.dragged, path)) +
             Next.Run(DndFrame.CheckCombatEnd),
     )
 }
 
 /**
- * [frame]'s walk ends on its square, with whoever it drags along, unless the fight ended, the walker went down or
- * died, or it has no movement left for a walk that costs some.
+ * [frame]'s walk ends on its square along its path, with whoever it drags along, unless the fight ended, the walker
+ * went down or died, or it has no movement left for a walk that costs some.
  */
 internal fun moveFinished(frame: DndFrame.FinishMove, state: DndState, rulebook: Rulebook): Stepped {
     val walker = state.actors[frame.actor]
@@ -72,7 +72,7 @@ internal fun moveFinished(frame: DndFrame.FinishMove, state: DndState, rulebook:
     return if (stopped) {
         SystemResult()
     } else {
-        val moves = listOf(DndEvent.Moved(frame.actor, frame.to, frame.feet)) + state.draggedAlong(frame.dragged, frame.actor)
+        val moves = listOf(DndEvent.Moved(frame.actor, frame.to, frame.feet, frame.path)) + state.draggedAlong(frame.dragged, frame.actor)
         SystemResult(events = moves.map { Occurrence.Own(it) })
     }
 }

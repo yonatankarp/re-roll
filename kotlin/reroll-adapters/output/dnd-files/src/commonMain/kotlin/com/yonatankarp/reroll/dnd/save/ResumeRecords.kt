@@ -2,23 +2,30 @@ package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.system.AimArea
+import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
-import com.yonatankarp.reroll.dnd.system.LevelChoice
-import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
+import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.LuckOffer
+import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.PrepareChoice
+import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.Picking
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.ShopChoice
@@ -67,6 +74,7 @@ internal class ResumeRecords(
             "picks" to objects(resume.picks, builds::write),
             "nth" to resume.nth.stored,
         )
+        is PrepareChoice -> kinded("prepareChoice", "actor" to resume.actor.stored, *prepareMode(resume.mode))
         is AimArea -> kinded(
             "aimArea",
             "actor" to resume.actor.stored,
@@ -137,6 +145,9 @@ internal class ResumeRecords(
             "type" to resume.type?.name?.stored,
             "opportunity" to resume.opportunity.takeIf { it }?.stored,
             "provokedFrom" to resume.provokedFrom?.stored,
+            "kept" to resume.kept?.value?.stored,
+            "added" to resume.added.takeIf { it != 0 }?.stored,
+            "luck" to resume.luck?.name?.stored,
         )
         is ChooseOrbType -> kinded(
             "chooseOrbType",
@@ -155,10 +166,39 @@ internal class ResumeRecords(
             "type" to resume.type?.name?.stored,
             "candidates" to texts(resume.candidates.map(ActorId::value)),
         )
+        is LuckOffer -> kinded(
+            "luckOffer",
+            "bearer" to resume.bearer.stored,
+            "test" to resume.test.name.stored,
+            "roll" to frames.lucked(resume.roll),
+            "left" to resume.left.stored,
+        )
+        is ReactionOffer -> kinded(
+            "reactionOffer",
+            "reactor" to resume.reactor.stored,
+            "trigger" to frames.trigger(resume.trigger),
+            "reactions" to objects(resume.reactions, frames::reaction),
+        )
+        is ChooseRetarget -> kinded(
+            "chooseRetarget",
+            "attacker" to resume.attacker.stored,
+            "action" to resume.action.stored,
+            "slot" to resume.slot?.stored,
+            "type" to resume.type?.name?.stored,
+            "withoutModifier" to resume.withoutModifier.stored,
+            "candidates" to texts(resume.candidates.map(ActorId::value)),
+        )
         is InitiativeSwap -> kinded(
             "initiativeSwap",
             "actor" to resume.actor.stored,
             "allies" to texts(resume.allies.map { it.value }),
+        )
+        is CastOn -> kinded(
+            "castOn",
+            "caster" to resume.caster.stored,
+            "spell" to resume.spell.content.toString().stored,
+            "ritual" to resume.ritual.stored,
+            "targets" to texts(resume.targets.map { it.value }),
         )
     }
 
@@ -189,6 +229,10 @@ internal class ResumeRecords(
                 fields.list("picks", Item.record(builds::pick)),
                 fields.whole("nth"),
             )
+        },
+        "prepareChoice" to { fields ->
+            val replacing = fields.valueOrNull("replacing", ::spellId)
+            PrepareChoice(fields.actor("actor"), fields.value("mode") { prepareMode(it, replacing) })
         },
         "chooseCommand" to { fields ->
             ChooseCommand(
@@ -253,6 +297,9 @@ internal class ResumeRecords(
                 fields.damageType(),
                 fields.truthOrNull("opportunity") ?: false,
                 fields.recordOrNull("provokedFrom") { it.square() },
+                fields.wholeOrNull("kept")?.let(D20Face::of),
+                fields.wholeOrNull("added") ?: 0,
+                fields.luck(),
             )
         },
         "chooseOrbType" to { fields ->
@@ -274,7 +321,37 @@ internal class ResumeRecords(
                 fields.list("candidates", Item.value(::storedActorId)),
             )
         },
+        "reactionOffer" to { fields ->
+            with(frames) {
+                ReactionOffer(
+                    fields.actor("reactor"),
+                    fields.record("trigger") { it.trigger() },
+                    fields.list("reactions", Item.record { it.reaction() }),
+                )
+            }
+        },
+        "luckOffer" to { fields ->
+            with(frames) {
+                LuckOffer(
+                    fields.actor("bearer"), fields.value("test") { named(Passive.Lucky.Test.entries, it) },
+                    fields.record("roll") { it.lucked() }, fields.whole("left"),
+                )
+            }
+        },
+        "chooseRetarget" to { fields ->
+            ChooseRetarget(
+                fields.actor("attacker"),
+                fields.record("action") { it.knownAction() },
+                fields.slot(),
+                fields.damageType(),
+                fields.truth("withoutModifier"),
+                fields.list("candidates", Item.value(::storedActorId)),
+            )
+        },
         "initiativeSwap" to { fields -> InitiativeSwap(fields.actor("actor"), fields.list("allies", Item.value(::storedActorId))) },
+        "castOn" to { fields ->
+            CastOn(fields.actor("caster"), fields.value("spell", ::spellId), fields.truth("ritual"), fields.list("targets", Item.value(::storedActorId)))
+        },
     )
 
     private fun write(choice: CharacterClass.Choice): Stored.Record = when (choice) {
@@ -380,3 +457,18 @@ private fun pickings(item: (String) -> ContentId?): Map<String, (Fields) -> Pick
 /** A square to aim an area at, and whom it catches there; a save from before they were kept names none. */
 private fun Fields.aim(): AimArea.Aim =
     AimArea.Aim(record("square") { it.square() }, listOrNull("caught", Item.value(::storedActorId)).orEmpty())
+
+/** What a choice of prepared spells asks, as its mode and, when replacing one, the spell it replaces. */
+private fun prepareMode(mode: PrepareChoice.Mode): Array<Pair<String, Stored?>> = when (mode) {
+    PrepareChoice.Mode.Fill -> arrayOf("mode" to "fill".stored)
+    PrepareChoice.Mode.Change -> arrayOf("mode" to "change".stored)
+    is PrepareChoice.Mode.Replace -> arrayOf("mode" to "replace".stored, "replacing" to mode.replacing.toString().stored)
+}
+
+/** The mode [text] names, which names the spell [replacing] only when it replaces one: null for any other. */
+private fun prepareMode(text: String, replacing: Spell.Id?): PrepareChoice.Mode? = when (text) {
+    "fill" -> PrepareChoice.Mode.Fill.takeIf { replacing == null }
+    "change" -> PrepareChoice.Mode.Change.takeIf { replacing == null }
+    "replace" -> replacing?.let(PrepareChoice.Mode::Replace)
+    else -> null
+}

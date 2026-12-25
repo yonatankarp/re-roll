@@ -179,10 +179,10 @@ val ARENA_RULEBOOK: Rulebook =
         val result = Rulebook.of(
             listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
             SRD_MONSTERS + (Monster.Id(IRONCLAD_ID) to IRONCLAD) +
-                (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS + CONDITION_IMMUNE_GOBLINS + LIMITED_USE_GOBLINS + SWARMS + CROCODILES +
+                (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS + CONDITION_IMMUNE_GOBLINS + LIMITED_USE_GOBLINS + SWARMS + CROCODILES + SAVERS +
                 (Monster.Id(XORN) to SrdMonsters.xorn) + (Monster.Id(GUARD_CAPTAIN) to SrdMonsters.guardCaptain) +
                 (Monster.Id(APPARATUS) to SrdMonsters.apparatusOfTheCrab) + (Monster.Id(GIANT_FLY) to SrdMonsters.giantFly) + SIZED_MONSTERS +
-                SPELL_ATTACKERS + RAY_CASTERS,
+                (Monster.Id(SRD_ROC) to SrdMonsters.roc) + SPELL_ATTACKERS + RAY_CASTERS + LEGENDARY_GOBLINS + MAGIC_RESISTANT_GOBLINS,
             items = emptyMap(),
         )
     ) {
@@ -307,7 +307,7 @@ fun attacked(state: DndState, attacker: ActorId, action: KnownAction.Id, target:
 
 /**
  * [attacker]'s attack roll with [action] at [target] as the log keeps it: the d20, the total, the Armor Class, and what
- * came of it.
+ * came of it, and the d20 [setAside] beside the one that counted where two were rolled.
  */
 fun reported(
     attacker: ActorId,
@@ -317,11 +317,17 @@ fun reported(
     target: ActorId,
     armorClass: Int,
     outcome: AttackOutcome,
+    setAside: Int? = null,
 ): Occurrence<DndEvent> = Occurrence.Own(
     DndEvent.RollReported(
         attacker, face(natural), total, DndEvent.RollReported.Against.Attack(target, armorClass, outcome, action),
+        setAside?.let(::face),
     ),
 )
+
+/** The mark [attacker]'s attack with the Light weapon of [action] leaves on its turn as the roll is made. */
+fun lightAttack(attacker: ActorId, action: KnownAction.Id): Occurrence<DndEvent> =
+    Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, Actor.TurnMark.LightAttack(action)))
 
 val A_HIT = AttackOutcome.Hit(critical = false)
 val A_CRITICAL_HIT = AttackOutcome.Hit(critical = true)

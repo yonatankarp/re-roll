@@ -1,30 +1,41 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
+import com.yonatankarp.reroll.dnd.character.Pick
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.Direction
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
+import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.Offering
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.PrepareChoice
+import com.yonatankarp.reroll.dnd.system.Reaction
+import com.yonatankarp.reroll.dnd.system.ReactionOffer
 import com.yonatankarp.reroll.dnd.system.Picking
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
+import com.yonatankarp.reroll.dnd.system.Trigger
 import com.yonatankarp.reroll.dnd.system.Walk
+import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.system.name
 import com.yonatankarp.reroll.dnd.system.spells
 import com.yonatankarp.reroll.dnd.view.words.Names
@@ -72,6 +83,10 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
         }
     }
 
+    /** Each member a spell cast between fights would help, by name, then never mind. */
+    fun of(resume: CastOn): Map<Option.Id, String> =
+        resume.targets.associate { Option.Id(it.value) to names.of(it, state) } + (CastOn.NEVER_MIND.id to "Never mind")
+
     fun of(resume: MoveTo): Map<Option.Id, String> = worded(resume.offered) { step ->
         when (step) {
             is MoveTo.Step.Walking -> walk(step.walk)
@@ -99,6 +114,22 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
                     if (resume.darts) "Take one back from $name" else "Remove $name"
                 }
                 PickTargets.Offered.Back -> SOMETHING_ELSE
+            }
+        }
+    }
+
+    /**
+     * Each spell of the book to prepare as a level's spell is worded; keeping the prepared spells, or replacing each by
+     * its name: "Replace Shield".
+     */
+    fun of(resume: PrepareChoice, options: List<Option>): Map<Option.Id, String> {
+        val learned = state.actors[resume.actor]?.build?.learnedSpells.orEmpty().associateBy { it.id.toString() }
+        return options.associate { option ->
+            option.id to when (resume.mode) {
+                PrepareChoice.Mode.Change ->
+                    PrepareChoice.replaced(option.id)?.let { "Replace ${names.nameOf(it.content)}" } ?: PrepareChoice.KEEP.label
+                PrepareChoice.Mode.Fill, is PrepareChoice.Mode.Replace ->
+                    learned[option.id.value]?.let { build.of(Pick.LearnedSpell(it)) } ?: option.label
             }
         }
     }
@@ -136,6 +167,58 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
     /** Each creature an orb may leap to, named, with its Hit Points: "Leap to Goblin Warrior 2 (7 HP)". */
     fun of(resume: ChooseLeap): Map<Option.Id, String> = worded(resume.offered) { id ->
         "Leap to ${names.of(id, state)} (${state.actors[id]?.hp ?: 0} HP)"
+    }
+
+    /**
+     * A Luck Point's two answers as the rules word them, spending one first: one spent on a foe's attack roll names the
+     * foe that rolls with Disadvantage.
+     */
+    fun of(resume: LuckOffer): Map<Option.Id, String> {
+        val attacker = (resume.roll as? DndFrame.AttackRoll)?.attacker?.takeIf { resume.test == Passive.Lucky.Test.Attacked }
+        val spend = resume.options.first()
+        return resume.options.associate { option ->
+            val spent = attacker?.takeIf { option == spend }?.let { "Spend a Luck Point: ${names.of(it, state)} rolls with Disadvantage" }
+            option.id to (spent ?: option.label)
+        }
+    }
+
+    /**
+     * Each Reaction by what it does, a spell named with its slot ("Cast Shield (level 1 slot)") and, striking back, the
+     * creature it strikes ("Cast Hellish Rebuke at Goblin (level 1 slot)"), then letting it pass.
+     */
+    fun of(resume: ReactionOffer): Map<Option.Id, String> = worded(resume.offered) { answer ->
+        when (answer) {
+            is ReactionOffer.Answer.Take -> when (val reaction = answer.reaction) {
+                is Reaction.Cast -> {
+                    val at = when (val trigger = resume.trigger) {
+                        is Trigger.Hit -> ""
+                        is Trigger.Damaged -> " at ${names.of(trigger.source, state)}"
+                    }
+                    "Cast ${names.nameOf(reaction.spell.content)}$at (level ${reaction.slot.value} slot)"
+                }
+                is Reaction.Feature -> {
+                    val feature = names.nameOf(reaction.feature.content)
+                    when (val trigger = resume.trigger) {
+                        is Trigger.Hit -> "Use $feature: ${names.of(trigger.source, state)} rolls again"
+                        is Trigger.Damaged -> "Use $feature on ${names.of(trigger.source, state)}"
+                    }
+                }
+            }
+            ReactionOffer.Answer.Decline -> when (resume.trigger) {
+                is Trigger.Hit -> "Take the hit"
+                is Trigger.Damaged -> "Let it pass"
+            }
+        }
+    }
+
+    /**
+     * Each creature an attack whose target is gone may go to, as the attack is offered on a turn: "Scorching Ray: Goblin
+     * Warrior 2 (wounded)", a party member by its Hit Points.
+     */
+    fun of(resume: ChooseRetarget): Map<Option.Id, String> = worded(resume.offered) { id ->
+        val actor = state.actors.getValue(id)
+        val looks = if (actor.side == Actor.Side.Party) "${actor.hp} HP" else Wounds.of(actor.hp, actor.maxHp(rulebook)).name.lowercase()
+        "${names.actionOf(resume.attacker, resume.action, state)}: ${names.of(id, state)} ($looks)"
     }
 
     /**
