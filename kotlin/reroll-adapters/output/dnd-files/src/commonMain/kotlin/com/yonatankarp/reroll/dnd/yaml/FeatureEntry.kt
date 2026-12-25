@@ -13,7 +13,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * always gives from each level, by id, whether it [follows] another feature's pick, so asks for none of its own, its
  * rules [text], how much of it the rules play ([automation]), what a character needs to take it as a class's option,
  * what taking it [asks] besides, what picking each variant asks, by the variant's id, and the pool whose uses cast its
- * spells without a slot ([freeCasts]), as Favored Enemy's Hunter's Mark, if any.
+ * spells without a slot ([freeCasts]), as Favored Enemy's Hunter's Mark, if any, and the character level it [starts] at.
  */
 class FeatureEntry(
     override val id: ContentId,
@@ -31,6 +31,7 @@ class FeatureEntry(
     asks: List<SpellChoice>,
     variantAsks: Map<String, List<VariantChoice>>,
     val freeCasts: Pool? = null,
+    val starts: Level = Level.of(1),
 ) : DndEntry {
     val asks: List<SpellChoice> = asks.toList()
 

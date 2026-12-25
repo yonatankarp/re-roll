@@ -242,7 +242,8 @@ class CharacterBuild private constructor(
     /**
      * Every feature the character has, each once however often it is granted, in the order first granted: the
      * species' traits, the background's feat's, then level by level what the class grants at it, then the feats
-     * answered there, the subclass's features up to its class's level and the lineage picked.
+     * answered there, the subclass's features up to its class's level and the lineage picked; of those, only the ones
+     * that start at its character level or before ([Feature.starts]).
      */
     val features: List<Feature>
 
@@ -447,7 +448,7 @@ class CharacterBuild private constructor(
                     summary.subclass?.featuresTo(reached.getValue(characterClass.id)).orEmpty() +
                     listOfNotNull(summary.lineage, summary.invocation?.feature)
             }
-        }).distinctBy { it.id }
+        }).distinctBy { it.id }.filter { it.starts.value <= level.value }
         passives = features.flatMap { it.passivesWith(pickedVariants) }
     }
 
