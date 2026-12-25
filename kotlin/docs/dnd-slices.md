@@ -15176,6 +15176,59 @@ its uses at the start of its own turn.
   SDK, CI compiles it) on the merge with main 5444e4fa: exit 0, 13788 tests, 0 failed, 7 skipped; `verifyTestCounts` passes on the raised floors. Check-pack over the books and `npm run test:books` were not run
   here: this cloud machine has no `books/`.
 
+## #279 Defences only against nonmagical attacks
+
+- **Rule** (SRD 5.2.1 `08-rules-glossary.txt`, Resistance, Immunity and Magical Effect; `10-magic-items.txt`, magic
+  weapons). A stat block's Resistance or Immunity printed only "from nonmagical attacks" holds against damage from an
+  attack that is not magical, and not against anything else (owner decisions Q1 to Q3 on #279, 2026-12-22).
+- **Built.** `DamageResponse` carries `nonmagicalResistances` and `nonmagicalImmunities`; `taken`, `takenOnAverage` and
+  `mostTakenOf` take `nonmagicalAttack` (false unless the caller knows the damage is a nonmagical attack's, the weaker
+  side), and `resisting` keeps both sets, so Rage and Petrified don't drop them. Two of a type count once.
+  `Weapon.magical` marks a magic weapon. `isNonmagicalAttack` (system) says a wielded or thrown weapon's attack is
+  nonmagical unless the weapon is magical, an Unarmed Strike's and a stat block's own attack's are, and a spell's is
+  not. `dealt` passes it on: a hit's own damage (with Sneak Attack, a stat block's Advantage dice and damage bonuses
+  folded into it) and Graze; a miss's half damage is only ever a spell's. A favor's or a mark's dice come from a spell, so they are dealt as
+  magical. Every other damage (saves, darts, turn-end, scene, objects, laughter) is not an attack and stays as it was.
+  The bot's likely damage and a stat block's `types` pick read the same flag.
+- **Reader.** `MonsterPassiveFile` reads `nonmagical` on a `resistance` or `immunity` modifier into
+  `MonsterTrait.Resists`/`ImmuneTo(nonmagicalOnly)`, no longer told; `Defences` collects the two sets. A passive gated
+  by `while`, `bloodied` and the rest is still told and left out whole. `EquipmentFile` reads a weapon written with
+  `baseWeapon` (a magic weapon made from a plain one, as `DerivedItem` writes every one) or with `bonuses` as magical;
+  `baseWeapon` is no longer told, `bonuses` still is (a +1 is not added yet, weaker than printed).
+- **Shortcuts.** A silvered or adamantine exception is not written in the data, so such a weapon's nonmagical attack is
+  resisted like any; no weapon can be silvered or adamantine yet (`MonsterPassiveFile`). A stat block's own attack is
+  never magical: none the rules play prints itself so (its spell attacks are left out); Magic Weapon's bonuses are told
+  whole (`NonmagicalAttack.kt`).
+- **Attacks made magical** (coordinator decision on #279, 2026-12-25). A passive modifier
+  `{ kind: magicalAttacks, with: <scope> }` reads as `Passive.MagicalAttacks`; `Actor.attacksNonmagically` makes the
+  bearer's attacks of that scope magical: `weapons` (any weapon attack), `unarmedStrike`, `naturalWeapons` (its stat
+  block's own attacks), `ammunition` (a weapon with the Ammunition property) and `bowArrows`. Every other scope
+  (`kenseiWeapons`, `formOfTheBeast`, anything else) is told and those attacks stay nonmagical, weaker for the hero:
+  no data names a subclass's chosen weapons, and a form's natural weapons do not play. `magicalAttacks` is a known
+  modifier kind, so on an item's passives or an activation's effect, which do not play it, it is told, not refused.
+  **Shortcut:** a bow is any Two-Handed weapon with Ammunition, as no weapon names its ammunition and Loading is not
+  read, so a two-handed crossbow's bolts count too (the defence plays less, weaker).
+- **Common practice** (EN World threads on spell damage and nonmagical resistance; a Stack Exchange answer on silvered
+  weapons): spells and magic weapons get past the defence, a silvered weapon doesn't unless the stat block names it,
+  and a monster's magic weapon counts as magical. That matches the build.
+- **2024 data.** srd52 has no `nonmagical` defence (`MonstersTest` pins none); the users are 2014 book stat blocks with
+  no 2024 version. **Deliberate difference:** the old engine held a `nonmagical` defence against every attack; here
+  it holds only against nonmagical attacks.
+- **Tests.** `NonmagicalDefenceTest` (8: halved, whole otherwise, immunity, another type, counted once, kept through
+  `resisting`, `mostTakenOf`, averages); `NonmagicalAttackTest` (6: which attacks are nonmagical; a plain longsword
+  halved, a magic one whole, a favor's dice whole, Graze halved, the likely damage halved); `MonsterPassivesTest` (3
+  replace the told one); `MonstersTest` (the three physical types against nonmagical attacks, and no srd52 stat block
+  has such a defence); `NonmagicalAttackTest` also pins each `magicalAttacks` scope's attacks, a hero with none, and a
+  hit made magical or not; `FeaturePassivesTest` (each played scope, the told ones); `EquipmentReadTest` (plain,
+  `baseWeapon` and `bonuses` weapons); `DerivedItemsTest` no longer
+  tells `baseWeapon`; `MonsterPickedTypeTest` (a stat block's `types` pick counts a nonmagical-only resistance).
+- **Mutation pass:** 26 mutants and a control over the slice's test classes; the control passed and all 26 were
+  killed (each defence check with and without the flag, `resisting` dropping either set, the pick and the averages
+  ignoring it, which attacks are nonmagical, favors dealt as nonmagical, the hit, `dealt`, Graze, the bot's estimate
+  and the `types` pick dropping the flag, the reader's two keys, `Defences` merging the sets, and the weapon reader).
+- **Counts.** checkPack over the books: 0 issues; pieces not played 18789 to 18553 (234 `nonmagical`, 2 `baseWeapon`).
+  Shipped content has neither key, so no shipped pin moves.
+
 ## #362 S3: Legendary Actions that cast a spell
 
 The design is the #362 comment's S3 section, narrowed by the coordinator (2026-12-25) to the options that cast a
@@ -15242,3 +15295,132 @@ spell, with #362's checklist line on marking them (comment 8018242666). Rules te
     and so each package's size and SHA-256, differ: `java.util.zip`'s deflater and headers are not fflate's, entries are
     sorted across a package's parts rather than part by part, and the Store checks a zip against its own `store.json` only,
     so the same content installs the same (agreed with the coordinator, 2026-12-24).
+
+## #277 S2: the conditions a stat block's failed save gives, at one foe
+
+The second slice of #277's design (issue comment of 2026-12-23), built on S1: a stat block's save action at one foe now
+plays the conditions its failure gives, with or without damage. Rules text, `sources/srd52/text/`: Saving Throw Effect
+Notation (`11-monsters-and-animals.txt` 534-544) and each stat block's line, e.g. the mummy lord’s Dreadful Glare (8048-8052)
+or the guardian naga’s Poisonous Spittle (6070-6073). Plugin `monster/Monster.kt` (`Save.afflicts`, `Afflict`, `Lasting`),
+`system/MonsterSaves.kt` (the conditions given, the offer at a creature immune to all of them), `system/SpellSave.kt`
+(`savedAgainst` takes `onAFailure`, defaulting to none, so its callers are unchanged), `state/ActiveEffect.kt`
+(`Source.ofPrinted(place)`, `printed@<place>`, approved for S2 in the 2026-12-23 design); dnd-files
+`MonsterSaveActionFile.kt` (`AFFLICTIONS`, `AFFLICTED`). No engine, kernel, content-yaml, view, save-record, importer,
+data or TypeScript change: the effects reuse stored `ActiveEffect` fields (`source` is a free string).
+- **Read.** A save's `onFail` is read effect by effect. An `applyCondition` plays with a condition the content names (but
+  Grappled, told whole as `grappled`: a grapple a save gives needs its escape DC and #305's hold), a `duration` of
+  `until: yourNextTurnStart`, `yourNextTurnEnd` or `itsNextTurnEnd`, or whole `minutes`, with `concentration: true` or
+  without, and `repeatSave` and `endsOnDamage` as written. Any other time (`itsNextTurnStart`, `turnEnd`, `instantaneous`,
+  part minutes, none) is told `duration`; every other key beside it (`secondFailure`, `shake`, `saveOnDamage`, `escape`,
+  `escapeDc`, `endsWith`, `immuneWith`, `maxSize`, `casterIncapacitated`, `flee`, `option` and the rest the content
+  writes) is told by its key; the same condition twice is told `onFail`; any other effect is told by its kind as before.
+  A save that deals no damage plays when it gives a condition. Told pieces leave the action out, as in S1.
+- **Played.** A failure gives each condition, after the damage, to a target not immune to it (`immuneTo`), as an effect of
+  `printed@<place>` by the monster: `yourNextTurnStart` until the monster's next turn starts (`UntilCastersNextTurn`),
+  `yourNextTurnEnd` until it ends (`UntilCastersNextTurnEnds`), `itsNextTurnEnd` until the target's own next turn ends,
+  and minutes for ten rounds each (`RunsOut`), held with the monster's Concentration where written (it begins
+  concentrating as it takes the action, ending any Concentration it had, as a spell does). `repeatSave` gives the target
+  the save again at the end of each of its turns (`RepeatedSave`, as spells' afflictions), `endsOnDamage` ends it on any
+  damage. A success gives nothing. A save that deals no damage is not offered at a creature immune to every condition it
+  gives. The effect names no content (`Origin.Unnamed`), so the view shows the condition with no source name, as before.
+- **Weaker than printed, never stronger:**
+  - `shortcut: an hour's condition counts whole hours past the fight, rounded down, and one under an hour ends with the
+    fight (weaker), upgrade when time between fights counts minutes`: minutes of an hour or more, not held with
+    Concentration, linger past the fight for their whole hours (`Lingers.Hours`, as a foe's curse lingers), e.g. the
+    pseudodragon's Poisoned for 1 hour.
+  - `shortcut: a second failure's worse condition, a shake, a save again on damage, an escape and the rest are told, as no
+    stat block's one-target save needs them, upgrade with #277 S3, whose areas do` (`MonsterSaveActionFile.kt`).
+  - S1's `Infernal Tail` shortcut now points at the data (its wound is not written as a condition or a mark).
+  - A Multiattack that replaces an attack with a save (the lion's Roar, the pirate's Enthralling Panache, the naga's
+    Spittle, the mummy lord's Glare) still makes its attacks alone, as S1's policy ranks a save as one attack: weaker,
+    left to the Multiattack routine lane (#337).
+- **srd52.** 8 more save actions play (the design's S2 list): guardian-naga#1, mummy-lord#2, pirate#2, pseudodragon#1,
+  quasit#2, adult-silver-dragon#3, ancient-silver-dragon#3, lion#1; 17 in all, 191 of 208 told. The mummy's Dreadful
+  Glare waits on its immunity (S5). `MonstersTest` all/some 174/158 to 177/155, and its census of each played save with
+  its conditions.
+- **Tests.** `MonsterSaveConditionTest` (11: each time a condition lasts, Concentration begun and held, the save again,
+  ended on damage, a condition the target is immune to not given, an immune ally not offered), the glarer fixture in
+  `SaverFixture`; dnd-files `MonsterSaveConditionReadTest` (4), the read and told rows updated in `MonsterActionsTest`,
+  `MonsterGrappleReadTest`, `MonsterSaveActionReadTest`, `MonsterImmuneAfterSaveTest` and `MonstersTest`.
+- **Mutation, Parity, Checks:** with S5's, below.
+
+## #277 S5 (with #315's lines): the immunity a successful save leaves
+
+The fifth slice of #277's design, with the lines #315 folded into it: a creature that succeeds on a stat block's save
+can be spared that action for a while, checked before the save is forced again. Rules text, `sources/srd52/text/`: each
+stat block's "Success: The target is immune to this <monster>'s <action> for 24 hours", e.g. the mummy's Dreadful Glare
+(`11-monsters-and-animals.txt` 7987-7991); Imprisonment's immunity to the spell, whoever casts it (`07-spells.txt`
+4819-4833). Plugin `state/Modifier.kt` (`ImmuneAfterSave` and its `Of`: `Giver`, `Kin`, `Spell`), `monster/Monster.kt`
+(`Save.immunity`, `Immunity`), `system/MonsterSaves.kt` (`sparedFrom`, `immunityOf`, the offer's check), `system/SpellSave.kt`
+(`savedAgainst` takes `onASuccess`, defaulting to none); dnd-files `MonsterSaveActionFile.kt` (`IMMUNITIES`, `IMMUNITY`,
+`playedOrTold`), `save/ActiveEffectRecords.kt` (the mark's record); dnd-view `words/Marks.kt` (the new modifier among those
+with no mark of their own, one line, for the `when` to be whole). No engine, kernel, content-yaml, importer, data or
+TypeScript change.
+- **Census, srd52 (every entry whose text grants immunity after a successful save).** Keyed per giver ("this
+  <monster>'s"), 15 entries of 14 stat blocks: chain-devil Unnerving Gaze (a reaction), cloaker Moan (bonus action),
+  ghast Stench (a passive aura), ghost Horrific Visage and Possession, harpy Luring Song (left out of the data), mummy
+  Dreadful Glare, nalfeshnee Horror Nimbus, pit-fiend Fear Aura (passive), sea-hag Vile Appearance (passive), and the
+  five lycanthropes' curse (a bite or gore's rider). Keyed per spell, whoever casts it: Imprisonment. Per effect, 1
+  minute: Antipathy/Sympathy (plays nothing). Per item: Figurine of Wondrous Power's goat of terror and Pipes of
+  Haunting (srd52 text, no srd52 item data). No srd52 text keys a monster's immunity on its whole stat block; `kin`
+  is books data only (the TypeScript's "all"/"any" reading). Common practice reads "this <monster>'s X" as that
+  individual's, and the text where it says "any" or "all" (no Sage Advice ruling found; see the SHAPE notes on #277).
+- **Read.** A save action's `onSuccess` `modifier: { kind: areaImmunity }` with `duration: { minutes: N }` (whole) plays,
+  with `kin: true` read; any other time is told `duration`, two of them `onSuccess`, any other success effect by its
+  kind as before. An `areaImmunity` on a failure (the ghost's Possession) is still told.
+- **Played.** A success leaves the target an effect of `printed@<place>` by the giver, changing it with
+  `ImmuneAfterSave(Giver(place))`, or with `kin` `ImmuneAfterSave(Kin(stat block, place))`: for N minutes of an hour or
+  more, lasting its whole hours, rounded down (coordinator, 2026-12-25), through every fight and counted down by the time
+  that passes (`Lingers.Lasting`, as Mage Armor's); under an hour, ten rounds a minute (`RunsOut`). Before a save
+  action is offered at a creature, `sparedFrom` checks it: a `Giver` mark spares it from that giver's action at that
+  place (actors are named per encounter, so another encounter's mummy is another creature, as printed), a `Kin` mark
+  from that place's action of every creature of the stat block. A failure leaves no mark.
+- **srd52.** The mummy's Dreadful Glare (mummy#1) now plays: Frightened until the end of its next turn on a failure,
+  immune for 24 hours on a success; 18 save actions in all. Its Multiattack still makes its two Rotting Fists alone (S1's
+  policy, as S2's). `MonstersTest` all/some 177/155 to 178/154, the census with each immunity.
+- **Spell key, built, not yet played.** `Of.Spell(id)` is in the model and the record, as approved, but no spell writes
+  it: srd52 Imprisonment is cut whole (casting outside fights between scene creatures, its 1-minute casting time and
+  its restraint are missing; #312 D43a owed), so nothing yet checks it before a spell's save. The slice that plays
+  Imprisonment checks it there.
+- **Save shape (approved by the coordinator, 2026-12-25, on #277).** The modifier `{"is":"immuneAfterSave","of":{...}}`,
+  `of` one of `{"is":"giver","place":N}`, `{"is":"kin","monster":"<stat block id>","place":N}` and
+  `{"is":"spell","spell":"<spell id>"}`. A kind not known, a place below 0 or missing, and a monster or spell that is no
+  content id are refused, Malformed where they stand (`ImmuneAfterSaveSavedTest`). `every-dnd-kind.json` gains the
+  three, on the cleric (+64 lines, no line changed); the first golden is byte-identical.
+- **Weaker than printed, never stronger:** `shortcut: an immunity under an hour ends with its fight, upgrade when time
+  between fights counts minutes` (`MonsterSaves.kt` `immunityOf`; srd52 writes 1440 minutes on every host it plays).
+  The passive and reaction hosts stay told with their auras, zones and costs (#238 D32), the lycanthropes' with their
+  curse (S6).
+- **View.** The mark has no words of its own, so the log line for it is the one any effect from no named content has
+  ("<creature> is affected by an effect"); no new wording. The approved optional source name
+  (`Origin.Printed(place)`, naming the action) is not built. No shipped adventure fields a mummy, so the moment cannot
+  be reached with shipped content.
+- **Tests.** `MonsterSaveImmunityTest` (9: the mark a success leaves, none on a failure, the kin mark, spared from the
+  same action of the same giver but not its other action, another giver of the stat block still offering it, every
+  giver of the stat block sparing it with kin but one of another stat block not, a minute's immunity running out after
+  ten rounds, 24 hours outlasting the fight and ending once they pass), the two gazers in `SaverFixture`; dnd-files
+  `MonsterImmuneAfterSaveTest` (4, rewritten: it now plays), `ImmuneAfterSaveSavedTest` (the five refusals), the three
+  marks in `EveryState` and `every-dnd-kind.json`.
+- **Mutation pass (S2 and S5, `<scratchpad>/mut/`):** 20 planted defects and a control (a reworded comment, which
+  survived); all 20 killed. S2: each time mapped to another, the target's turn's start for its end, minutes as rounds,
+  no repeat, the offer at an immune target, a failure giving nothing, Concentration and Grappled read wrong. S5: a
+  success giving the failure's, no spare check, a giver mark sparing from any caster or any place, a kin mark from any
+  stat block, kin ignored, hours rounded up, a minute as a round, the reader's kin, two immunities and any time, and the
+  record's place off by one.
+- **Parity.** No shipped adventure fields a monster whose save action now plays (no seed moves); the bot was not run.
+- **Checks.** Full `check --rerun-tasks --continue`: 14,345 fresh tests, 2 failed, both architecture (a cast in
+  `MonsterSaves.kt` and the generated class docs), fixed in the follow-up commit and rerun (`:reroll-tools:architecture:test`
+  140, 0 failed; the plugin's `*MonsterSave*` 49, 0 failed). `checkPack` on a `cp -c -R` books copy: 0 issues.
+  `:reroll-tools:architecture:generate` run, `dnd.monster.md` and `dnd.state.md` updated.
+- **Validation and integration (validator, 2026-12-25).** The 9 actions checked against `11-monsters-and-animals.txt`
+  (conditions, times, repeat saves, ends on damage, Concentration, one target each): none plays longer or at more
+  targets than printed. Weaker, and left so: the pseudodragon's Sting plays its Poisoned for 1 hour without the
+  Unconscious a failure by 5 or more adds (the data writes no key for it), and the lion's Roar and the quasit's Scare
+  only at a creature the monster sees. Merged with #362 S3: `foesSaving` takes the action's place and checks the
+  conditions' immunities and `sparedFrom`, so a Legendary Action that makes a save action (the mummy lord's Glare, now
+  played: `MonsterLegendaryReadTest` counts it) spares what the turn's action spares, and `savedFrom` gives the
+  conditions and the immunity. Fixed: an `areaImmunity` written as its own kind, with no modifier, was dropped silently
+  and the save played without it; it is now told `areaImmunity`. Added tests for three surviving mutants: a condition
+  held with Concentration lingers past no fight and 90 minutes lingers 1 hour (`MonsterSaveConditionTest`, the lingerer
+  in `SaverFixture`), and a Legendary jolt spares a fighter its needle's immunity covers (`LegendarySpellsTest`). The
+  three lane commits were squashed into one so each landed commit passes `:reroll-tools:architecture:test`.

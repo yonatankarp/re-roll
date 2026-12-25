@@ -132,7 +132,9 @@ val A_DISEASE = Disease(
  * player's hit left on the cleric, until the end of the player's next turn, then a venom's Paralyzed on the cleric,
  * lasting while it is Poisoned by the venom, then the breath the cleric holds underwater, running out in round 31, a
  * level of Exhaustion it gained suffocating, the Light spell's light and a Darkness, the light the player holds in
- * hand, Mage Armor's eight hours, and the lamp an ally holds burning with six hours of Oil left.
+ * hand, Mage Armor's eight hours, and the lamp an ally holds burning with six hours of Oil left, then the immunity
+ * the cleric's saves left it for 24 hours: against a goblin's own action, against its stat block's, and against
+ * Imprisonment.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -204,7 +206,16 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.of("light"), THE_ROGUE,
     ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(15, 30), null, null, fuelLeft = 6)), ActiveEffect.Lasts.UntilEnded,
-)
+) + listOf(
+    Modifier.ImmuneAfterSave.Of.Giver(0),
+    Modifier.ImmuneAfterSave.Of.Kin(Monster.Id(requireNotNull(ContentId.parse("srd52:monster/mummy"))), 0),
+    Modifier.ImmuneAfterSave.Of.Spell(requireNotNull(ContentId.parse("srd52:spell/imprisonment")).let(Spell::Id)),
+).map { of ->
+    ActiveEffect(
+        if (of is Modifier.ImmuneAfterSave.Of.Spell) ActiveEffect.Source.ofSpell(of.spell) else ActiveEffect.Source.ofPrinted(0), THE_GOBLIN,
+        ActiveEffect.What.Changes(Modifier.ImmuneAfterSave(of)), ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.Lasting(24),
+    )
+}
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */
 val EXTREME_COLD = requireNotNull(ContentId.parse("test:environmental-effect/extreme-cold"))

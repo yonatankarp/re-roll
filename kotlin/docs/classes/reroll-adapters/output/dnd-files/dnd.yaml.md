@@ -439,6 +439,7 @@ classDiagram
     }
     class `MonsterTrait.ImmuneTo` {
         <<data>>
+        +nonmagicalOnly: Boolean
         +type: DamageType
     }
     class `MonsterTrait.ImmuneToCondition` {
@@ -457,6 +458,7 @@ classDiagram
     }
     class `MonsterTrait.Resists` {
         <<data>>
+        +nonmagicalOnly: Boolean
         +type: DamageType
     }
     class `MonsterTrait.VulnerableTo` {

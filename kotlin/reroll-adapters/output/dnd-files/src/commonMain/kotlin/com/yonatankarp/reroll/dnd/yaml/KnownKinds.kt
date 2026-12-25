@@ -63,7 +63,7 @@ internal object KnownKinds {
         "controlled", "pacified", "comprehension", "compelled", "anchored", "freeSpells", "voiceElsewhere",
         "thrownWeapon", "setScore", "mark", "commanded", "noExhaustion", "discerned", "disguise", "aspect",
         "spellTurning", "halfCover", "evasion", "keepMaxHp", "deathSaveAdvantage", "inspired", "healedMax",
-        "turnTempHp", "blink", "bonded", "bane", "wardDice", "exhausted",
+        "turnTempHp", "blink", "bonded", "bane", "wardDice", "exhausted", "magicalAttacks",
     )
 
     /** Every kind of effect an activation's resolution may have. */

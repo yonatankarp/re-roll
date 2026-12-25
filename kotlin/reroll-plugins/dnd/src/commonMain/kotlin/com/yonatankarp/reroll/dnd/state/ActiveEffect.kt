@@ -135,7 +135,7 @@ data class ActiveEffect(
         /** Whether casting a spell left it, with a slot or without one. */
         val ofASpell: Boolean get() = name.startsWith(SPELL)
 
-        /** The place of the stat block action whose hit left it, for a grapple a printed action made; null otherwise. */
+        /** The place of the stat block action that left it, a grapple its hit made or a save it forced; null otherwise. */
         val printedPlace: Int? get() = name.substringAfter(PLACE, "").toIntOrNull()
 
         /** What its name holds after [kind], when it starts with it and holds more. */
@@ -173,6 +173,9 @@ data class ActiveEffect(
             /** What a hit of the stat block action printed at [place] leaves when it grapples, read as the Grapple tactic. */
             fun ofPrintedGrapple(place: Int): Source = of("${TACTIC}grapple$PLACE$place")
 
+            /** What the stat block action printed at [place] leaves when it forces a save: it names no content. */
+            fun ofPrinted(place: Int): Source = of("$PRINTED$PLACE$place")
+
             /** What the symptoms of [disease] leave. */
             fun ofDisease(disease: ContentId): Source = of("$DISEASE$disease")
 
@@ -189,6 +192,7 @@ data class ActiveEffect(
             private const val FREE = ":free"
             private const val TACTIC = "tactic:"
             private const val MASTERY = "mastery:"
+            private const val PRINTED = "printed"
             private const val PLACE = "@"
             private val KIND = Regex("^($SPELL|$FEATURE|$DISEASE|$STORY)")
             private val USE = Regex("(?::\\d+|$FREE)+$")

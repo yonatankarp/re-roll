@@ -21,6 +21,11 @@ class FeaturePassivesTest {
             "a climb speed plays as one" to ("{ kind: modifier, modifier: { kind: movementMode, mode: climb } }" to listOf<Passive>(Passive.ClimbSpeed)),
             "a swim speed plays as one" to ("{ kind: modifier, modifier: { kind: movementMode, mode: swim } }" to listOf<Passive>(Passive.SwimSpeed)),
             "breathing underwater plays as it" to ("{ kind: modifier, modifier: { kind: waterBreathing } }" to listOf<Passive>(Passive.WaterBreathing)),
+            "attacks made magical with weapons play as that scope" to ("{ kind: modifier, modifier: { kind: magicalAttacks, with: weapons } }" to listOf<Passive>(Passive.MagicalAttacks(Passive.MagicalAttacks.Scope.Weapons))),
+            "attacks made magical with unarmedStrike play as that scope" to ("{ kind: modifier, modifier: { kind: magicalAttacks, with: unarmedStrike } }" to listOf<Passive>(Passive.MagicalAttacks(Passive.MagicalAttacks.Scope.UnarmedStrike))),
+            "attacks made magical with naturalWeapons play as that scope" to ("{ kind: modifier, modifier: { kind: magicalAttacks, with: naturalWeapons } }" to listOf<Passive>(Passive.MagicalAttacks(Passive.MagicalAttacks.Scope.NaturalWeapons))),
+            "attacks made magical with ammunition play as that scope" to ("{ kind: modifier, modifier: { kind: magicalAttacks, with: ammunition } }" to listOf<Passive>(Passive.MagicalAttacks(Passive.MagicalAttacks.Scope.Ammunition))),
+            "attacks made magical with bowArrows play as that scope" to ("{ kind: modifier, modifier: { kind: magicalAttacks, with: bowArrows } }" to listOf<Passive>(Passive.MagicalAttacks(Passive.MagicalAttacks.Scope.BowArrows))),
             "inspiration after each rest written plays once for each" to ("{ kind: restInspiration, rests: [short, long], allies: false }" to listOf<Passive>(Passive.InspirationAfterRest(Rest.Short), Passive.InspirationAfterRest(Rest.Long))),
         )
         val expected = rows.mapValues { (_, row) -> row.second }
@@ -30,6 +35,22 @@ class FeaturePassivesTest {
 
         // Then
         assertRows(expected, actual)
+    }
+
+    @Test
+    fun `attacks made magical with a scope the rules do not know are told by their scope and left out`() {
+        // Given
+        val scopes = listOf("kenseiWeapons", "formOfTheBeast", "anythingElse")
+        val expected = scopes.associateWith { emptyList<Passive>() to listOf(NotPlayedYet("passives.0.modifier.with", it)) }
+
+        // When
+        val actual = scopes.associateWith { scope ->
+            val read = aFeatureWithPassives("{ kind: modifier, modifier: { kind: magicalAttacks, with: $scope } }")
+            read.passives to read.notPlayed
+        }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
