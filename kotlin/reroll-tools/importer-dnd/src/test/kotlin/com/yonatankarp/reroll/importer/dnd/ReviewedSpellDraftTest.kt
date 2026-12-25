@@ -91,12 +91,12 @@ class ReviewedSpellDraftTest {
 
     private class Drafted(val code: Int, val out: String, val drafts: Map<String, Value.Mapping>)
 
-    private fun draft(book: String = this.book, reviewed: String = this.reviewed): Drafted {
+    private fun draft(book: String = this.book, reviewed: String = this.reviewed, hand: String = handWritten): Drafted {
         val root = createTempDirectory("reviewed").toFile()
         fixtures.resolve("plugins").copyRecursively(root.resolve("plugins"))
         root.resolve("plugins/rules/fixture/spells/reviewed.yaml").writeText(reviewed + "\n")
         val input = root.resolve("book.txt").apply { writeText(book + "\n") }
-        val encodings = root.resolve("encodings.json").apply { writeText(handWritten) }
+        val encodings = root.resolve("encodings.json").apply { writeText(hand) }
         val books = root.resolve("books").apply { mkdirs() }
         val out = StringBuilder()
         val code = ImportCommandLine(out, StringBuilder()).run(
@@ -264,6 +264,23 @@ class ReviewedSpellDraftTest {
         val actual = listOf("quiet-latch", "hazy-outline", "lantern-ring").map { slug ->
             val file = drafted.drafts.getValue(slug)
             listOf(file["status"], file.entry()["automation"], (file["notes"] as Value.Sequence).items.single()).map { (it as Value.Text).text }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Mechanics written by hand for the made-up Copper Spark: one set for outside a fight alone, and one with its activation.
+    private val handOutsideAFight = """{"copper-spark": {"mechanics": {"automation": "partial", "outOfCombat": "utility"}}}"""
+
+    @Test
+    fun `mechanics written by hand for outside a fight alone draft text only, ones with an activation are encoded`() {
+        // Given
+        val expected = listOf("textOnly", "encoded")
+
+        // When
+        val actual = listOf(handOutsideAFight, handWritten).map { hand ->
+            (draft(hand = hand).drafts.getValue("copper-spark")["status"] as Value.Text).text
         }
 
         // Then

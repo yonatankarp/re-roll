@@ -493,6 +493,32 @@ class RulesSpellsTest {
         assertEquals(expected, actual)
     }
 
+    // A list with one effect of a kind the schema has no option for and one it reads: only the first is kept as written, and the
+    // other still has its defaults filled (the bonus's terms to add).
+    @Test
+    fun `a list item the schema refuses is kept as written while the items beside it are read with their defaults`() {
+        // Given
+        val newer = readYamlValue("{ kind: whirl, duration: { minutes: 1 } }")
+        val activation = Value.Mapping(
+            listOf(
+                "cost" to readYamlValue("[action, slot]"),
+                "targeting" to readYamlValue("{ creatures: 1, range: 60, side: enemy }"),
+                "resolution" to readYamlValue(
+                    "{ kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: " +
+                        "[{ kind: modifier, modifier: { kind: bonus, to: ac, amount: { bonus: { base: -2 } } }, duration: { minutes: 1 } }, PLACE] }",
+                ).let { resolution -> Value.Mapping((resolution as Value.Mapping).entries.map { (key, value) -> key to if (key == "onFail") Value.Sequence(listOf((value as Value.Sequence).items[0], newer)) else value }) },
+            ),
+        )
+        val printing = printingWith("a-book:spell/ash-lance", "activation" to activation)
+        val expected = jsonText(Value.Sequence(listOf(Value.Sequence(emptyList()), newer)))
+
+        // When
+        val actual = readAt(printing, "activation.resolution.onFail.0.modifier.amount.bonus.add", "activation.resolution.onFail.1")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // An encoding in the model's format is shaped by the strict read, which still refuses what a printing's read keeps.
     @Test
     fun `the strict read refuses a printing the printing's read takes with its refused part as written`() {
