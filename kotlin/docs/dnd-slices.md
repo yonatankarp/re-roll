@@ -15208,6 +15208,33 @@ which "doesn't need to be consecutive"), Torch.
   its oil (stronger by about a minute a fight; the shortcut now says so, filed on #396). The sheet's douse row in a
   fight lived as a mutant; `LightRowTest` now pins it. 14 mutants and a control: 14 of 14 killed.
 
+## #396 A lamp put out after a fight keeps an hour less (lane96)
+
+The validator's finding on #396 and the coordinator's decision there (2026-12-25): a lamp lit only for fights and put
+out after each kept the whole hours it was lit with, as a fight's minutes spend none, so it never ran down (stronger
+than printed). Rules text: SRD 5.2.1 equipment, Oil (six hours in a Lamp or Lantern, not needing to be consecutive).
+
+- **Play.** A light burning fuel that burned in a fight since the last scene gone on to keeps one hour less as it is
+  put out (the Utilize action in a fight, between a scene's choices after one, or quenched as a fight underwater starts
+  after another), and none at all once that is none: its last hour so put out keeps nothing (no `FuelKept`), so the
+  next lighting takes a flask. Put out with no fight since the last scene gone on to, it keeps every hour it had left,
+  as before. A torch or a candle is unchanged (used up).
+- **How it is known.** `DndState.foughtSinceSceneStep`: set as a fight ends (`CombatEnded`, which every end, flight
+  included, logs), cleared as a scene's hour passes (`TimePassed`); while a fight goes on, `combat` says it. It is the
+  fold's own and never written: a save is its log played again, so a run saved after a fight and loaded knows it as the
+  run never saved does, and a state saved mid-fight reads back equal. A light is lit only in a fight, so one burning
+  now with a fight since the last scene gone on to burned through it (`lightsBurnedInAFight`).
+- **Shortcut** (CarriedLight.kt, weaker): up to about an hour of Oil lost per lamp put out after a fight, as a fight is
+  ten rounds or so; upgrade when burn time is kept in minutes.
+- **Save.** No change: no field, no event. `every-dnd-kind.json` and `every-dnd-kind-as-first-saved.json` unchanged.
+- **Tests.** `LampFuelKeptTest` (+6, one changed: put out in a fight keeps an hour less): a fight-only lamp over seven
+  fights keeps 5, 4, 3, 2, 1, then nothing, and is not lit again; the control (a scene gone on to after the fight keeps
+  every hour left); the last hour after a fight keeps nothing, with no fight it keeps it; a torch is used up either
+  way; an underwater fight after another keeps an hour less; the flag's set and clear. `LampFoughtSavedTest` (new, 2):
+  a run saved after a fight and loaded puts its lamp out an hour less, as unsaved; the state writes nothing of it.
+- **Mutation pass:** MUTANTS_HERE
+- **Checks.** CHECKS_HERE
+
 ## #362 S2: Legendary Actions that make a printed attack
 
 The design is the #362 comment's S2 section with sections 6 to 8, the review of 2026-12-23 and the owner's decision

@@ -13,7 +13,8 @@ import kotlin.test.assertEquals
 
 // Oil burns in a Lamp or Lantern for six hours that need not be consecutive (SRD 5.2.1, Oil): put out, a lamp keeps
 // the oil it had left, and lit again it burns that first, pouring no flask. A torch or candle put out is still used up.
-// Outside a fight the player puts out its light from its sheet, between a scene's choices.
+// Outside a fight the player puts out its light from its sheet, between a scene's choices. A fight's minutes are kept
+// in no hour, so a lamp put out after it burned in a fight since the last scene gone on to keeps an hour less (weaker).
 
 private val PLAYER = ActorId.PLAYER
 
@@ -25,15 +26,26 @@ private fun List<Occurrence<DndEvent>>.own(): List<DndEvent> = mapNotNull { (it 
 /** The rogue carrying [carried], the lamp keeping [kept] hours of oil apart. */
 private fun aRogueKeeping(kept: Int, vararg carried: ContentId) = theRogueCarrying(*carried).copy(fuelKept = mapOf(LAMP to kept))
 
+/** [run] as a fight in the dark starts, its lights lit. */
+private fun begunIn(run: DndState): DndState =
+    TORCH_RULES.startEncounter(aPassage('x'), NO_WAY_OUT, run, seeded("passage")).events.own().fold(run, DndState::apply)
+
+/** [run] after a fight in the dark that starts and ends, its lights lit as it starts. */
+private fun foughtThrough(run: DndState): DndState = begunIn(run).apply(DndEvent.CombatEnded)
+
+/** [run] with the player's light put out between a scene's choices. */
+private fun dousedIn(run: DndState): DndState =
+    TORCH_RULES.applyEffect(DndEffect.Douse(PLAYER), run, noDice()).events.own().fold(run, DndState::apply)
+
 /** The player's scene actions in [run]: each answer's id and label, and its effect. */
 private fun sceneActionsOf(run: DndState) = TORCH_RULES.sceneActions(run).map { Triple(it.option.id.value, it.option.label, it.effect) }
 
 class LampFuelKeptTest {
     @Test
-    fun `putting out a lamp in a fight keeps the oil it had left`() {
+    fun `putting out a lamp in a fight keeps the oil it had left, an hour less for the fight`() {
         // Given
         val fight = theDarkWith(theRogueCarrying(LAMP, effects = listOf(aLampBurning(4))))
-        val expected = Pair(mapOf(LAMP to 4), emptyList<Any>())
+        val expected = Pair(mapOf(LAMP to 3), emptyList<Any>())
 
         // When
         val after = fight.played(DndFrame.TakeAction(PLAYER, TurnChoice.Douse), rules = TORCH_RULES).events.own().fold(fight, DndState::apply)
@@ -123,6 +135,97 @@ class LampFuelKeptTest {
         val after = TORCH_RULES.applyEffect(DndEffect.Douse(PLAYER), run, noDice()).events.own().fold(run, DndState::apply)
         val player = after.actors.getValue(PLAYER)
         val actual = Triple(player.fuelKept, player.effects, TORCH_RULES.sceneEntered(after))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lamp lit only for fights and put out after each keeps an hour less each time, and runs out`() {
+        // Given: one flask of oil, six hours, and a fight after each time it is put out
+        var run = DndState(listOf(theRogueCarrying(LAMP, OIL)))
+        val expected = listOf(mapOf(LAMP to 5), mapOf(LAMP to 4), mapOf(LAMP to 3), mapOf(LAMP to 2), mapOf(LAMP to 1), emptyMap(), emptyMap())
+
+        // When
+        val actual = List(7) {
+            run = dousedIn(foughtThrough(run))
+            run.actors.getValue(PLAYER).fuelKept
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lamp put out after a fight once a scene was gone on to keeps all the hours it had left`() {
+        // Given
+        val fought = foughtThrough(DndState(listOf(theRogueCarrying(LAMP, OIL))))
+        val expected = mapOf(LAMP to OIL_HOURS - 1)
+
+        // When
+        val onward = TORCH_RULES.sceneEntered(fought).fold(fought, DndState::apply)
+        val actual = dousedIn(onward).actors.getValue(PLAYER).fuelKept
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lamp on its last hour put out after a fight keeps nothing, where with no fight it keeps the hour`() {
+        // Given
+        val rows = listOf(true, false).map { fought ->
+            DndState(listOf(theRogueCarrying(LAMP, effects = listOf(aLampBurning(1)))), foughtSinceSceneStep = fought)
+        }
+        val expected = listOf(
+            listOf<DndEvent>(DndEvent.EffectEnded(PLAYER, aLampBurning().source, PLAYER)),
+            listOf(DndEvent.EffectEnded(PLAYER, aLampBurning().source, PLAYER), DndEvent.FuelKept(PLAYER, LAMP, 1)),
+        )
+
+        // When
+        val actual = rows.map { TORCH_RULES.applyEffect(DndEffect.Douse(PLAYER), it, noDice()).events.own() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a torch put out after a fight is used up, as with no fight`() {
+        // Given
+        val rows = listOf(true, false).map { fought ->
+            DndState(listOf(theRogueCarrying(TORCH, effects = listOf(burning()))), foughtSinceSceneStep = fought)
+        }
+        val expected = List(2) { listOf(DndEvent.EffectEnded(PLAYER, burning().source, PLAYER), DndEvent.ItemUsed(PLAYER, TORCH)) }
+
+        // When
+        val actual = rows.map { TORCH_RULES.applyEffect(DndEffect.Douse(PLAYER), it, noDice()).events.own() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight underwater after another since the last scene puts the lamp out an hour less`() {
+        // Given
+        val run = DndState(listOf(theRogueCarrying(LAMP, effects = listOf(aLampBurning(3)))), foughtSinceSceneStep = true)
+        val expected = listOf(DndEvent.EffectEnded(PLAYER, aLampBurning().source, PLAYER), DndEvent.FuelKept(PLAYER, LAMP, 2))
+
+        // When
+        val actual = TORCH_RULES.startEncounter(aPassage('x', underwater = true), NO_WAY_OUT, run, seeded("passage")).events.own()
+            .filter { it is DndEvent.FuelKept || (it as? DndEvent.EffectEnded)?.source == aLampBurning().source }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight ended marks the run fought until the next scene's hour passes, where one going on does not`() {
+        // Given
+        val fought = foughtThrough(DndState(listOf(theRogueCarrying(LAMP, OIL))))
+        val expected = listOf(false, false, true, false)
+
+        // When
+        val actual = listOf(DndState(listOf(theRogueCarrying(LAMP, OIL))), begunIn(DndState(listOf(theRogueCarrying(LAMP, OIL)))), fought, fought.apply(DndEvent.TimePassed(1)))
+            .map { it.foughtSinceSceneStep }
 
         // Then
         assertEquals(expected, actual)
