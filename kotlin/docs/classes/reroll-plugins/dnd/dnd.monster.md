@@ -16,7 +16,7 @@ classDiagram
         value Id(id: ContentId)
         +action(place: Int) Monster.Action?
         +actions: List#lt;Monster.Action#gt;
-        +actionsAt(current: Int) List#lt;KnownAction#gt;
+        +actionsAt(current: Int, maximum: Int) List#lt;KnownAction#gt;
         +advantageDamage: DiceExpression?
         +bonusTactics: Set#lt;Tactic#gt;
         +breathesWater: Boolean
@@ -48,6 +48,7 @@ classDiagram
     }
     class `Monster.Action` {
         +attack: Attack
+        +burst: Monster.Action.Burst?
         +grapple: Monster.Action.Grapple?
         +name: String
         +occasional: Monster.Action.Occasional?
@@ -57,6 +58,12 @@ classDiagram
         +stabilizes: Boolean
         +unbloodiedDamage: List#lt;Damage#gt;?
         +uses: Monster.Action.Uses?
+    }
+    class `Monster.Action.Burst` {
+        +ability: Ability
+        +damage: List#lt;Damage#gt;
+        +dc: Dc
+        +radius: Int
     }
     class `Monster.Action.Grapple` {
         <<data>>
@@ -192,6 +199,7 @@ classDiagram
     `Monster.Printed` <|.. `Monster.SaveAction`
     `Monster.Printed` <|.. `Monster.Told`
     `Monster.Action.Occasional` *-- `Monster.Action.Occasional.On` : on
+    `Monster.Action` *-- `Monster.Action.Burst` : burst
     `Monster.Action` *-- `Monster.Action.Grapple` : grapple
     `Monster.Action` *-- `Monster.Action.Occasional` : occasional
     `Monster.Action` *-- `Monster.Action.Uses` : uses

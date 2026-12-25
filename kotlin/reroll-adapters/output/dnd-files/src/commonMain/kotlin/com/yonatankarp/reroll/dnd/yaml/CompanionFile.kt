@@ -13,7 +13,7 @@ import com.yonatankarp.reroll.yaml.system.Values
  * summons it would play it (`play`), checked, kept by its id and told whole as not played yet.
  */
 internal fun readCompanion(item: Yaml): Decoded<UnplayedEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val read = listOf(
         required("name", Values.words),
         required("ac", Values.words),
@@ -26,7 +26,7 @@ internal fun readCompanion(item: Yaml): Decoded<UnplayedEntry> = Keys.entry(item
     optional("play", PLAY)
     id?.takeIf { read.all { it != null } }?.let {
         tellWhole(it.kind)
-        UnplayedEntry(it, replaces)
+        UnplayedEntry(it, replaces, library)
     }
 }
 

@@ -22,8 +22,8 @@ internal fun Keys.glossary(): Boolean {
  * what it lists under each of [lists], as a monster family's `members`: checked, and kept by its id.
  */
 internal fun readGlossaryEntry(item: Yaml, vararg lists: String): Decoded<UnplayedEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val written = glossary()
     lists.forEach { optional(it, Values.list(Values.contentId)) }
-    if (id != null && written) UnplayedEntry(id, replaces) else null
+    if (id != null && written) UnplayedEntry(id, replaces, library) else null
 }

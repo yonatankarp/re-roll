@@ -36,6 +36,7 @@
         - bonusAction
         - resource: lay-on-hands
           count: 5
+      label: Poisoned
       targeting:
         creatures: 1
         range: touch

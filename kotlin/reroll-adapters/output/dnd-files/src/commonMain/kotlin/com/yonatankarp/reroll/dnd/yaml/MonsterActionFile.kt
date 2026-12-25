@@ -84,7 +84,7 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
     name?.let {
         PrintedRead(
-            plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled, it.grapple, it.spell, it.projectiles, it.occasional) } ?: Monster.Told(name, withTheAction),
+            plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled, it.grapple, it.spell, it.projectiles, it.burst, it.occasional) } ?: Monster.Told(name, withTheAction),
             rampage = null,
         )
     }
@@ -112,7 +112,8 @@ internal class PrintedRead(val printed: Monster.Printed, val rampage: ReadRampag
 // An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, the
 // damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, whether
 // it spares a creature its monster grapples, the grapple its hit leaves, if it grapples, whether it casts a spell, how
-// many projectiles it throws, and the damage it deals in place of its own against a Bloodied target or with Advantage.
+// many projectiles it throws, the burst its spell goes off in, if it prints one that plays, and the damage it deals in
+// place of its own against a Bloodied target or with Advantage.
 private class ReadAttack(
     val attack: Attack,
     val ridersLeftOff: Int,
@@ -123,6 +124,7 @@ private class ReadAttack(
     val grapple: Monster.Action.Grapple?,
     val spell: Boolean,
     val projectiles: Int,
+    val burst: Monster.Action.Burst?,
     val occasional: Monster.Action.Occasional?,
 )
 
@@ -169,7 +171,7 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
         ReadAttack(
             attack.at(Attack.Range(feet, normal)), ridersLeftOff + if (ridersLeftOff > 0) oneTarget else 0, pools.singleOrNull(),
             attack.unbloodied, attack.stabilizes, targeting?.sparesItsGrappled == true,
-            attack.grapple, attack.spell, projectiles ?: 1, attack.occasional,
+            attack.grapple, attack.spell, projectiles ?: 1, attack.burst, attack.occasional,
         )
     } else {
         null
@@ -178,8 +180,9 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
 
 // An attack roll as a stat block prints it, waiting for how far it reaches, with how many riders it plays without, the
 // damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, whether it
-// can land a Critical Hit, the escape DC of the grapple its hit leaves, if it grapples, whether it casts a spell, and
-// the damage it deals in place of its own against a Bloodied target or with Advantage, where it prints more then.
+// can land a Critical Hit, the escape DC of the grapple its hit leaves, if it grapples, whether it casts a spell, the
+// burst its spell goes off in, if it prints one that plays, and the damage it deals in place of its own against a
+// Bloodied target or with Advantage, where it prints more then.
 private class UnrangedAttack(
     private val bonus: Int,
     private val damage: List<Damage>,
@@ -190,6 +193,7 @@ private class UnrangedAttack(
     private val canCrit: Boolean,
     val grapple: Monster.Action.Grapple?,
     val spell: Boolean,
+    val burst: Monster.Action.Burst?,
     val occasional: Monster.Action.Occasional?,
 ) {
     fun at(range: Attack.Range): Attack = Attack(bonus, damage, range, canCrit)
@@ -229,7 +233,11 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
                     optional("onHit", Values.list(HELD))?.let(::grappleOf)
                 else -> null.also { notPlayed("onHit") }
             }
-            notPlayed(*RIDERS)
+            // A spell attack's burst plays where every piece of it does; any other attack's is a rider, as is a burst
+            // with a piece the rules do not play, told and left off.
+            val bursting = roll?.spell == true
+            val burst = if (bursting) optional("burst", BURST) else null
+            notPlayed(*if (bursting) RIDERS.without("burst") else RIDERS)
             val ridersLeftOff = told - toldBefore
             softening(onHit, "onHit", stabilizing = true)
             listOf("onMiss", "onHitOncePerTurn").forEach { softening(leaves(written(it)), it, stabilizing = false) }
@@ -245,11 +253,40 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
             // A hit written with no damage plays only for the grapple it leaves; with none that plays, the hit is told.
             val idle = leaves(written("damage")).isEmpty() && grapple == null
             if (idle && onHit.all(::stabilizes)) tellAt("onHit", "onHit")
-            if (plays && !idle) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes), roll.canCrit, grapple, roll.spell, occasional) else null
+            if (plays && !idle) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes), roll.canCrit, grapple, roll.spell, burst, occasional) else null
         },
     ),
     KnownKinds.resolutions,
 )
+
+/**
+ * A spell attack's burst as a stat block prints it, as Ice Knife's: the `radius` in feet round its target, the `ability`
+ * saved with, against the printed `dc` (`dc.base`, with nothing added), and the `damage` a failure takes, a success
+ * taking none. A success that takes half (`half: true`), a burst that spares or names other creatures (`others`,
+ * `everyone`, `dropped`), a `dc.add` and a damage piece the rules do not play are each told, and the burst is left off.
+ */
+private val BURST: Reads<Monster.Action.Burst> = Keys.map {
+    val radius = required("radius", Values.whole(least = 1))
+    val ability = required("ability", Values.oneOf(Words.abilities))
+    val dc = required("dc", BURST_DC)
+    val damage = required("damage", Values.list(DEALT, atLeastOne = true))
+    notPlayedWhenTrue("half")
+    notPlayed("others", "everyone", "dropped")
+    if (radius != null && ability != null && dc != null && damage != null && allPlayed) Monster.Action.Burst(radius, ability, dc, damage) else null
+}
+
+// A burst's DC as a stat block prints it: a whole number, at least 1. One with anything added to it is told, whatever its
+// base, as a spell's DC worked out from its caster is written with a base of 0.
+private val BURST_DC: Reads<Dc> = Keys.map {
+    val base = optional("base", Values.whole())
+    notPlayed("add", "min")
+    when {
+        base == null -> tellWhole("dc")
+        !allPlayed -> null
+        base < 1 -> refuse("base", Problem.TooSmall(1))
+        else -> Dc.of(base)
+    }
+}
 
 // A hit's effect that leaves a creature it drops to 0 Hit Points Stable, written as its kind alone.
 private val STABILIZE: Reads<Unit> = Keys.map { required("kind", Values.oneOf(mapOf("stabilize" to Unit))) }

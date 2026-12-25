@@ -7,8 +7,9 @@ import kotlin.test.assertEquals
 // The moments of the recorded goblin ambush the Kotlin game cannot reach as recorded yet, each with what it waits on.
 // Each is compared as the reachable moments are, so it runs as soon as what it waits on lands.
 class RecordedMomentsAwaitedTest {
-    @Ignore // Waits on what the fight's sheets show that is not played here: Alert's swap and Lay On Hands as actions,
-    // Giant Ancestry, Hunter's Mark, Powerful Build, reading a scroll, and the spells the rules here learn for the story.
+    @Ignore // Waits on what the fight's sheets show that is not played here: Alert's swap as an action, Giant Ancestry,
+    // Hunter's Mark, Powerful Build, reading a scroll, and the spells the rules here learn for the story. Lay On Hands's
+    // second row is named for Poisoned, and Bram draws Sacred Flame for Light, by choice (#308 R7a, R10a).
     @Test
     fun `the party's sheets on the hero's first turn of the fight are shown as recorded in every row`() {
         // Given

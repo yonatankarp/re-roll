@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
@@ -35,11 +36,14 @@ internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnCh
             .flatMap { (index, activation) ->
                 val name = activation.label?.let { "${feature.name} ($it)" } ?: feature.name
                 val reached = when (val reaches = activation.reaches) {
-                    Feature.Activation.Reach.Itself -> return@flatMap listOf(TurnChoice.UseFeature(id, feature.id, index, name))
+                    Feature.Activation.Reach.Itself ->
+                        return@flatMap listOf(TurnChoice.UseFeature(id, feature.id, index, name)).filter { activation.effect.worksOn(this) }
                     is Feature.Activation.Reach.Ally ->
                         state.alliesReached(this, reaches.feet, reaches.notSelf).filter(state.seenBy(this, reaches.seen, rulebook))
+                            .filter { activation.effect.worksOn(it) }
                     is Feature.Activation.Reach.Foe ->
                         state.inReach(this, reaches.feet, Spell.Side.Foes, rulebook).filter(state.seenBy(this, reaches.seen, rulebook))
+                            .filter { activation.effect.worksOn(it) }
                     is Feature.Activation.Reach.BloodiedAllies -> {
                         val bloodied = state.bloodiedReached(this, reaches, rulebook)
                         val choose = TurnChoice.UseFeature(id, feature.id, index, name, TurnChoice.UseFeature.Aim.Choose(reaches.count))
@@ -93,6 +97,13 @@ internal fun featureUsed(
             // concentrating target keeps it, weaker than printed; upgrade when a feature's use returns what runs next.
             state.savedAgainst(user, effect.ability, rolled, SavedDamage.Half, target.id, rulebook, dice).events
         }
+        is Feature.Activation.Effect.PoolHeal -> user.poolHealed(target, effect.pool, rulebook)
+        is Feature.Activation.Effect.EndConditions ->
+            effect.conditions.filter(target::has).map { Occurrence.Own(DndEvent.ConditionRemoved(target.id, it)) }
+        is Feature.Activation.Effect.Tactics ->
+            Tactic.entries.filter { it in effect.tactics }.flatMap { took(user.id, it, TurnChoice.Spending.BonusAction) }
+        is Feature.Activation.Effect.Regain ->
+            listOf(Occurrence.Own(DndEvent.ResourceRestored(user.id, effect.regained.resource, DndEvent.ResourceRestored.Restoring.Uses(1))))
         is Feature.Activation.Effect.SharedHeal -> error("${use.feature} is shared among creatures chosen one by one")
         Feature.Activation.Effect.ExtraAction ->
             listOf(DndEvent.ActionRegained(user.id), DndEvent.OncePerTurnUsed(user.id, SURGED)).map { Occurrence.Own(it) }
@@ -172,8 +183,44 @@ internal fun featureSource(feature: Feature.Id, activation: Int): ActiveEffect.S
  * is its choice's cost ([Feature.Activation.Cost.turnCost]): a use, and its hiding.
  */
 private fun Actor.paidFor(activation: Feature.Activation): List<Occurrence<DndEvent>> {
-    val spent = listOfNotNull(activation.spends?.let { DndEvent.ResourceSpent(id, Actor.Resource.of(it.name), 1) })
+    val spent = activation.spends.map { DndEvent.ResourceSpent(id, Actor.Resource.of(it.pool.name), it.count) }
     return (spent + givenAway()).map { Occurrence.Own(it) }
+}
+
+/**
+ * What [this] creature's healing from its [pool] gives [target]: as many Hit Points as the target has room for (a dying
+ * one's from 0), up to what the pool has left, each spent from it. Nothing is spent on a creature that can't regain Hit
+ * Points or has no room.
+ */
+private fun Actor.poolHealed(target: Actor, pool: Pool, rulebook: Rulebook): List<Occurrence<DndEvent>> {
+    val room = maxOf(0, target.maxHp(rulebook) - maxOf(target.hp, 0))
+    val healed = minOf(usesLeft(pool, rulebook), room)
+    if (target.cannotHeal || healed <= 0) return emptyList()
+    return listOf(DndEvent.ResourceSpent(id, Actor.Resource.of(pool.name), healed), DndEvent.Healed(target.id, healed))
+        .map { Occurrence.Own(it) }
+}
+
+/** What a [Feature.Activation.Effect.Regain] gives back: the spell slot of its level, or a use of its pool. */
+internal val Feature.Activation.Effect.Regain.Regained.resource: Actor.Resource
+    get() = when (this) {
+        is Feature.Activation.Effect.Regain.Regained.Slot -> Actor.Resource.SpellSlot(level)
+        is Feature.Activation.Effect.Regain.Regained.Use -> Actor.Resource.of(pool.name)
+    }
+
+/**
+ * Whether this effect does anything to [target] now: an end of conditions only on one with one of them; tactics only
+ * while one is left to take this turn (a Dash always adds movement); getting back a slot or a use only once one of it
+ * is spent. shortcut: a slot comes back only when one of its level is spent; upgrade when a lower slot can be bought
+ * back with a higher one's effect. Any other works on anyone it reaches.
+ */
+private fun Feature.Activation.Effect.worksOn(target: Actor): Boolean = when (this) {
+    is Feature.Activation.Effect.EndConditions -> conditions.any(target::has)
+    is Feature.Activation.Effect.Tactics -> tactics.any { it == Tactic.Dash || target.took(it) == 0 }
+    is Feature.Activation.Effect.Regain -> target.spent[regained.resource] > 0
+    is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, is Feature.Activation.Effect.PoolHeal,
+    is Feature.Activation.Effect.SaveDamage, Feature.Activation.Effect.UnarmedStrike, Feature.Activation.Effect.ExtraAction,
+    Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
+    -> true
 }
 
 /**
@@ -196,6 +243,8 @@ internal fun featureUsedOn(
         is Feature.Activation.Effect.SharedHeal -> effect
         is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage, Feature.Activation.Effect.ExtraAction,
         Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting, Feature.Activation.Effect.UnarmedStrike,
+        is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics,
+        is Feature.Activation.Effect.Regain,
         -> error("${frame.feature} works on one creature")
     }
     val paid = user.paidFor(activation)
@@ -254,15 +303,17 @@ internal fun Actor.usesLeft(pool: Pool, rulebook: Rulebook): Int {
 }
 
 private fun Actor.canUse(activation: Feature.Activation, state: DndState, rulebook: Rulebook): Boolean {
-    val pool = activation.spends
-    if (pool != null && !hasUseLeft(pool, rulebook)) return false
+    if (activation.spends.any { usesLeft(it.pool, rulebook) < it.count }) return false
     val turnAllows = when (activation.cost) {
         Feature.Activation.Cost.Action -> budget.action && !(activation.magic && onSurgedAction)
         Feature.Activation.Cost.BonusAction -> budget.bonusAction
         Feature.Activation.Cost.Free -> true
     }
     val effectAllows = when (activation.effect) {
-        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage, is Feature.Activation.Effect.SharedHeal -> true
+        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage, is Feature.Activation.Effect.SharedHeal,
+        is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics, is Feature.Activation.Effect.Regain,
+        -> true
+        is Feature.Activation.Effect.PoolHeal -> hasUseLeft(activation.effect.pool, rulebook)
         is Feature.Activation.Effect.Lasting -> !activation.effect.extended || !wearsHeavyArmour(rulebook)
         Feature.Activation.Effect.ExtraAction -> !budget.action && SURGED !in usedThisTurn
         Feature.Activation.Effect.SteadyAim -> state.combat?.moved(id) == 0

@@ -149,6 +149,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.OfferReaction -> reactionOffered(frame, state, rulebook)
         is DndFrame.SavesAgainst ->
             state.savedInTurn(frame.caster, frame.spell, frame.rolled, frame.targets, rulebook, dice, released = frame.released, luck = frame.luck)
+        is DndFrame.Burst -> state.burstGoesOff(frame, rulebook, dice)
         is DndFrame.MasteryHit -> masteryHitPlayed(frame, state, rulebook, dice)
         is DndFrame.ApplyMiss -> missApplied(frame, state, rulebook, dice)
         is DndFrame.MasteryMiss -> masteryMissPlayed(frame, state, rulebook, dice)
@@ -207,6 +208,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndEffect.Contagion -> SystemResult(events = state.exposedTo(effect, rulebook, dice))
         is DndEffect.StoryCondition -> SystemResult(events = state.leftWith(effect, rulebook, dice))
         is DndEffect.ChangeGear -> changedGear(effect.change, state, rulebook)
+        is DndEffect.Douse -> SystemResult(events = state.dousedBetween(effect, rulebook))
         is DndEffect.CastBetween -> state.castBetween(effect, rulebook, dice)
         DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep(state.restStart()))))
         DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long, state.restStart()))))
@@ -227,11 +229,11 @@ class DndSystem(private val rulebook: Rulebook) :
         }
 
     /**
-     * What the player can do from its sheet between a scene's choices: change its gear, drink a potion, and have the
-     * party cast what helps it between fights.
+     * What the player can do from its sheet between a scene's choices: change its gear, drink a potion, put out the
+     * light it holds, and have the party cast what helps it between fights.
      */
     override fun sceneActions(state: DndState): List<SceneAction<DndEffect>> =
-        sceneGearActions(state, rulebook) + state.sceneCastActions(rulebook)
+        sceneGearActions(state, rulebook) + sceneDouseActions(state, rulebook) + state.sceneCastActions(rulebook)
 
     private fun nameOf(item: ContentId): String = rulebook.itemNamed(item).name
 
