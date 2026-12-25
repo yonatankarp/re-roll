@@ -493,6 +493,29 @@ class RulesSpellsTest {
         assertEquals(expected, actual)
     }
 
+    // A targeting no option of the schema reads, its range a word none takes: no option is guessed and read with that word
+    // kept, so the targeting is kept whole as written, in its own order.
+    @Test
+    fun `a part no option of a choice reads is kept as written, not read as the first option that would keep it`() {
+        // Given
+        val targeting = readYamlValue("{ range: sight, creatures: 2, side: enemy }")
+        val activation = Value.Mapping(
+            listOf(
+                "cost" to readYamlValue("[action, slot]"),
+                "targeting" to targeting,
+                "resolution" to readYamlValue("{ kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: incapacitated }] }"),
+            ),
+        )
+        val printing = printingWith("a-book:spell/ash-lance", "activation" to activation)
+        val expected = jsonText(Value.Sequence(listOf(targeting)))
+
+        // When
+        val actual = readAt(printing, "activation.targeting")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // A list with one effect of a kind the schema has no option for and one it reads: only the first is kept as written, and the
     // other still has its defaults filled (the bonus's terms to add).
     @Test

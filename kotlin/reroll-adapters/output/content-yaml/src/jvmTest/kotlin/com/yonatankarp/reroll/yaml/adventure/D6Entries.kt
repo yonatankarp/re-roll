@@ -23,12 +23,14 @@ internal class D6Entry(
  * read. It reads, as far as these tests need it, a map with a content `id`, a `replaces`
  * that may be left out, and, for a foe, a `trick` that may be left out, which is what it names. A `menace`, which d6
  * reads and does not play, is told as not played yet. The rest of what a foe or a trick holds is d6's own to check.
- * Each plugin ranks as [ranks] says, by id, and any other as d6 ranks every plugin.
+ * Each plugin ranks as [ranks] says, by id, and any other as d6 ranks every plugin. A rules plugin's folders of
+ * [leftUnread] are left out of a run.
  */
-internal class D6Entries(private val ranks: Map<String, Int> = emptyMap()) : SystemFiles<D6Entry> {
+internal class D6Entries(
+    private val ranks: Map<String, Int> = emptyMap(),
+    override val leftUnread: Set<String> = setOf("rulings"),
+) : SystemFiles<D6Entry> {
     override fun rank(plugin: PluginId): Int = ranks[plugin.value] ?: super.rank(plugin)
-
-    override val leftUnread: Set<String> = setOf("rulings")
 
     override fun entry(folder: String, item: Yaml): Decoded<D6Entry> {
         val map = when (item) {
