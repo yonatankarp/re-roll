@@ -15589,3 +15589,24 @@ is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52
   11 own mutants and a control: 5 killed at once; 6 more (an extra effect played as damage alone, `damaged: false`
   played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
   back's pool unspent) after added tests.
+
+## #416 no-slop slice 5: a Hit Die spent on a Short Rest is reported as a die roll (lane90)
+
+- **Rule.** SRD 5.2 rules glossary, Short Rest, Spend Hit Point Dice: roll the die and add the Constitution modifier;
+  regain that total, at least 1 Hit Point. The roll and the healing are unchanged; the die, its face, the bonus and the
+  total, lost until now, are kept as an event the view can throw.
+- **Event** (save shape approved by the coordinator on #416): `DndEvent.DieRolled(actor, what, sides, face, bonus,
+  total)`, `what` a typed `DieRolled.What` (`HitDie`), `total = face + bonus` before the 1-HP floor, a disease's
+  halving and the cap at maximum HP. It changes nothing in the state. Each Hit Die spent on a Short Rest, by the player
+  or a companion, comes as `ResourceSpent(HitDice, 1)`, `DieRolled`, `Healed(amount)`. A level-up Hit Point roll
+  (lane91) can reuse `HitDie`.
+- **Save.** `{"kind":"dnd5.5e:dieRolled","actor":…,"what":"hitDie","sides":…,"face":…,"bonus":…,"total":…}`. Refused
+  as Malformed: an unknown `what`, a missing field, `sides` under 2, a face outside 1 to `sides`, and a total other
+  than face plus bonus. `every-dnd-kind.json`: one record added; `every-dnd-kind-as-first-saved.json` unchanged.
+- **View.** dnd-view maps the new kind to nothing (no roll, cue or line yet; the `Healed` line still tells the HP).
+  Showing the thrown die is the UI track's work, on top of this branch.
+- **Outcomes.** One die is still rolled per Hit Die, in the same order, so no seed moves; the replay log leaves the
+  event out.
+- **Tests.** `HitDieTest`, `CompanionsSpendTest` and `HalvedHitDiceTest` pin the die, face, bonus and total beside
+  the healing (a frail fighter's total of -2 still heals 1). `DieRolledSavedTest` (dnd-files): read back, written
+  form, each refusal at its field.

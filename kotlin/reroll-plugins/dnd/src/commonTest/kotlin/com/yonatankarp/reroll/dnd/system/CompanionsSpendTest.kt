@@ -11,12 +11,20 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private fun healed(id: String, vararg amounts: Int) = amounts.flatMap {
+/** [id]'s Hit Dice spent, each a die of so many sides showing a face (Constitution +2) and what it healed, in order. */
+private fun healed(id: String, vararg dice: Triple<Int, Int, Int>) = dice.flatMap { (sides, face, amount) ->
     listOf(
         Occurrence.Own(DndEvent.ResourceSpent(ActorId(id), Actor.Resource.HitDice, 1)),
-        Occurrence.Own(DndEvent.Healed(ActorId(id), it)),
+        Occurrence.Own(DndEvent.DieRolled(ActorId(id), DndEvent.DieRolled.What.HitDie, sides, face, 2, face + 2)),
+        Occurrence.Own(DndEvent.Healed(ActorId(id), amount)),
     )
 }
+
+/** A d10 showing [face] that healed [amount]. */
+private fun d10(face: Int, amount: Int) = Triple(10, face, amount)
+
+/** A d8 showing [face] that healed [amount]. */
+private fun d8(face: Int, amount: Int) = Triple(8, face, amount)
 
 /** The hurt fighter's Short Rest with [companions], the others spending on dice showing [faces]. */
 private fun spentBy(vararg companions: Actor, faces: List<Int>): List<Occurrence<DndEvent>> {
@@ -28,7 +36,7 @@ class CompanionsSpendTest {
     @Test
     fun `a companion spends its hit dice until healed, the player spending none`() {
         // Given
-        val expected = healed("ally", 4, 5, 11)
+        val expected = healed("ally", d10(2, 4), d10(3, 5), d10(9, 11))
 
         // When
         val actual = spentBy(aCompanion("ally", A_LEVEL_THREE_FIGHTER, hp = 4), faces = listOf(2, 3, 9))
@@ -40,7 +48,7 @@ class CompanionsSpendTest {
     @Test
     fun `a companion stops spending once healed`() {
         // Given
-        val expected = healed("ally", 3)
+        val expected = healed("ally", d10(9, 3))
 
         // When
         val actual = spentBy(aCompanion("ally", A_LEVEL_THREE_FIGHTER, hp = 25), faces = listOf(9))
@@ -52,7 +60,7 @@ class CompanionsSpendTest {
     @Test
     fun `a companion spends only the hit dice it has left, from its next`() {
         // Given
-        val expected = healed("ally", 10, 10)
+        val expected = healed("ally", d8(8, 10), d8(8, 10))
 
         // When
         val actual = spentBy(aCompanion("ally", A_FIGHTER_TURNED_ROGUE, 4, hitDiceSpent(1)), faces = listOf(8, 8))
@@ -99,7 +107,7 @@ class CompanionsSpendTest {
     @Test
     fun `companions spend one after another, in the party's order`() {
         // Given
-        val expected = healed("a1", 7, 8, 9) + healed("a2", 10, 3, 4)
+        val expected = healed("a1", d10(5, 7), d10(6, 8), d10(7, 9)) + healed("a2", d10(8, 10), d8(1, 3), d8(2, 4))
 
         // When
         val actual = spentBy(

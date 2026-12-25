@@ -373,6 +373,19 @@ classDiagram
         +setAside: D20Face?
         +total: Int
     }
+    class `DndEvent.DieRolled` {
+        <<data>>
+        +actor: ActorId
+        +bonus: Int
+        +face: Int
+        +sides: Int
+        +total: Int
+        +what: DndEvent.DieRolled.What
+    }
+    class `DndEvent.DieRolled.What` {
+        <<enum>>
+        HitDie
+    }
     class `DndEvent.DiseaseCaught` {
         <<data>>
         +actor: ActorId
@@ -1008,6 +1021,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.CombatStarted`
     `DndEvent` <|.. `DndEvent.ConcentrationEnded`
     `DndEvent` <|.. `DndEvent.DamageShareLowered`
+    `DndEvent` <|.. `DndEvent.DieRolled`
     `DndEvent` <|.. `DndEvent.EnvironmentEntered`
     `DndEvent` <|.. `DndEvent.GoldSpent`
     `DndEvent` <|.. `DndEvent.InitiativeSwapped`
@@ -1090,6 +1104,7 @@ classDiagram
     `DndEvent.ConcentrationStarted` ..> `ActiveEffect` : source
     `DndEvent.ConditionPending` --> `PendingCondition` : pending
     `DndEvent.Damaged` --> `Actor.DeathSaves` : deathSaves
+    `DndEvent.DieRolled` *-- `DndEvent.DieRolled.What` : what
     `DndEvent.DiseaseCaught` --> `Actor.Infection` : infection
     `DndEvent.DiseaseChanged` --> `Actor.Infection` : infection
     `DndEvent.EffectAdded` --> `ActiveEffect` : effect
