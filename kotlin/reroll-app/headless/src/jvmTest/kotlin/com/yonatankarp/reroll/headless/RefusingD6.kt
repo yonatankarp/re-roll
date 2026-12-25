@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.yaml.content.Content
+import com.yonatankarp.reroll.yaml.library.BookSections
 
 /** d6 read as the harness reads it, but finding every run's content unplayable, for each of [issues]. */
 class RefusingD6(private val issues: List<Issue>) :
@@ -23,5 +24,6 @@ class RefusingD6(private val issues: List<Issue>) :
         id: PluginId,
         adventure: Adventure<GainLuck, HasLuck, D6Check, D6Encounter>,
         content: Content.Read<D6Entry, GainLuck, HasLuck, D6Check, D6Encounter>,
+        sections: BookSections,
     ): Bound<D6State, D6Check, D6Encounter, D6Frame, GainLuck, HasLuck, LuckChanged, ChooseCost> = Bound.Refused(issues)
 }

@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 class EnvironmentalEffectEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
+    override val library: List<String>,
     val environment: Environment,
 ) : DndEntry {
     override val references: List<ContentId> get() = emptyList()

@@ -21,10 +21,11 @@ import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.SystemFiles
+import com.yonatankarp.reroll.yaml.library.BookSections
 
 /**
  * D&D as the game is installed with it: read from its own files, each run played by the rulebook its content puts
- * together, saved through that rulebook's records and shown in its content's words; or refused for what keeps the
+ * together, saved through that rulebook's records and shown in its content's words, the books' sections among them; or refused for what keeps the
  * content from playing.
  */
 object InstalledDnd : InstalledSystem<DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume, DndEntry> {
@@ -36,9 +37,10 @@ object InstalledDnd : InstalledSystem<DndState, DndCheck, DndEncounter, DndFrame
         id: PluginId,
         adventure: Adventure<DndEffect, DndPredicate, DndCheck, DndEncounter>,
         content: Content.Read<DndEntry, DndEffect, DndPredicate, DndCheck, DndEncounter>,
+        sections: BookSections,
     ): Bound<DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume> =
         when (val assembled = assembled(content.entries, adventure, content.derived)) {
-            is Assembled.Built -> assembled.rulebook.let { Bound.Ready(DndSystem(it), DndRecords(it), DndView(it, LibraryWords(content.library, content.tokens, content.roots.getValue(id)))) }
+            is Assembled.Built -> assembled.rulebook.let { Bound.Ready(DndSystem(it), DndRecords(it), DndView(it, LibraryWords(content.library, content.tokens, content.roots.getValue(id), sections))) }
             is Assembled.Refused -> Bound.Refused(assembled.issues(id))
         }
 }

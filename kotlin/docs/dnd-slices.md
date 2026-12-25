@@ -14272,9 +14272,8 @@ save's damage (Shield and Counterspell answer attacks and casting). Lucky is boo
   with Advantage where it is marked, and after the damage offers the foe a strike-back at the monster
   (`strikeBackOffer`, the same `OfferReaction`/`ReactionOffer` as after a save spell), before Concentration and what
   follows the action. Companions spend inline as on a save spell; a monster has none.
-- **Legendary Actions.** A Legendary Action's save strikes back the same way. `shortcut:` its save is never asked
-  about a Luck Point (weaker): its step, `LegendaryMoment`, saves no choice of one. That needs a save shape (a `luck` on
-  `legendaryMoment`), sent to the coordinator.
+- **Legendary Actions.** A Legendary Action's save strikes back the same way. Its save asked no Luck Point here; it
+  does since lane84 (below).
 - **Saves.** None changed: `luckOffer`'s `roll` may already be a `takeAction` with its `luck`, and `offerReaction` is
   saved already.
 - **Out of scope.** Feature and gift activations with a `damaged` trigger (#310's own line) stay told: nothing here
@@ -14572,6 +14571,42 @@ Ritual tag that it has prepared (a wizard's whole spellbook is owed with Ritual 
 - **Bands** (`dndBot --args="200 --check"`, shipped plugins only, untuned), on the merge with main 7074f03a: goblin-ambush
   story 0.0% (0-10%), normal 1.0% (0-15%), hard 4.5% (0-25%); haunted-house 0.0% at story, normal and hard (0-5%). All
   ok. Hard was 5.0% before that merge; the bots take no scene action, so the change is main's.
+
+## #312 D43a-2: spells cast only between fights (`outOfCombat` activations)
+
+The first part of the line D43a left owed: a spell whose activation is kept for outside a fight (`outOfCombat: true`)
+or whose casting takes longer than a fight leaves (the spell's `outOfCombat: castingTime`). It needs no new saved
+kind, frame, field or wording: it is cast between fights through D43a's `castBetween`, offered and worded as any
+other cast there. Scene aids and scene spells, higher slots and Light wait on the coordinator's answer on #312.
+
+- **Before.** Both marks were told, so no such spell played anywhere.
+- **Data.** `Spell.onlyBetweenFights`, read where the activation says `outOfCombat: true` (`CastFile`) or the spell says
+  `outOfCombat: castingTime` (`SpellFile`). An activation kept for a scene's checks (`outOfCombat: scene`) and a spell
+  of use only outside a fight (`outOfCombat: utility`) are still told. A spell cast only between fights that does
+  nothing then (`castsBetweenFights` false: an attack, a save, anything but a heal or a ward of an hour or more) is
+  told at its mark (`outOfCombat`) and plays no spell. No YAML changed.
+- **Rule as built.** In a fight it is not among the caster's spells (`spellsInAFight`): not offered on a turn
+  (`spellChoices`), and not the heal a healer keeps its last slot for (`PartyPolicy`). A creature's threat needs no
+  change, since only a heal or a ward is ever cast only between fights, and neither adds to it. Between fights it is offered as D43a offers any cast (`castsBetweenFights`), as a scene action that
+  `needsRest`, as a ritual is.
+- **Shipped content.** No srd52 spell plays yet, each for its own reason, all weaker than printed: Prayer of Healing's
+  Short Rest (`shortRest`, with the hit dice lane) and its once a Long Rest for each creature (no key says so, so it
+  must not play until one does); Regenerate's `full` heal; the raising spells' dead targets (D43c); the rest do nothing
+  the rules play between fights. So no seed, band or recording moves.
+- **Deviations.** `shortcut:` a spell cast only between fights is offered only where the scene leaves time to rest,
+  whatever its casting time (weaker; the clock counts whole hours).
+- **Owed.** Prayer of Healing: a key for "not again on this creature until it finishes a Long Rest", and the state to
+  hold it, before its Short Rest or its heal plays; Regenerate's full heal.
+- **Tests.** `BetweenFightsSpellReadTest` (5, dnd-files): both marks read and not told, a heal with neither cast in a
+  fight too, an attack under either mark told at it with no spell, `outOfCombat: scene` told. `CastOnlyBetweenFightsTest`
+  (3, plugin): a hurt cleric knowing an invented long prayer is offered it between fights where the scene leaves time
+  to rest, never on its turn in a fight, and cast between fights it heals. `PartyHealTest` (1 more): a cleric whose
+  only heal is the long prayer spends its last slot on Guiding Bolt. `SpellsNotPlayedTest` moves: Resurrection is no
+  longer told for its casting time, and still plays no spell, told for its ordeal.
+- **Mutation** (9 mutants, each run alone after a control that passed, against the slice's tests): the fight's
+  spells left unfiltered, at `spellsInAFight` and at `spellChoices`; the last slot kept for a heal cast only between
+  fights; either mark never read; every spell read as cast only between fights; a spell that does nothing then made
+  anyway; the cast needing no rest; the activation's mark still told. 9 of 9 killed.
 
 ## #312 D43 W1: the Wizard's spellbook, and the prepared spells it casts
 
@@ -15127,6 +15162,52 @@ hour (SRD 5.2.1 equipment: Torch, Candle) like the lamp burns Oil, and is used u
   shipped adventure gives a hero a torch or candle with a Tinderbox in the dark, so no shipped moment reaches these
   words; they are pinned by `TacticSmallPrintTest`.
 
+## #396 A doused lamp keeps its oil, and a light put out between a scene's choices
+
+The checklist lines on #396 (coordinator, 2026-12-25: shapes A and B of lane82's SHAPE.md approved, with the owner's
+wording; the hooded lantern's hood is parked). Rules text: SRD 5.2.1 equipment, Oil (six hours in a Lamp or Lantern,
+which "doesn't need to be consecutive"), Torch.
+
+- **Found.** Before this slice a light was put out only in a fight, by the player's hero, with the Utilize action
+  (`tactic:douse`); between a scene's choices nothing put one out, so a lamp lit in a fight burnt on through rests.
+- **Play.** A light that burns fuel, put out (the Utilize action, or quenched as a fight underwater starts) keeps the
+  hours it had left in its item (`DndEvent.FuelKept`, `Actor.fuelKept`). Lit again, it burns those first and pours no
+  flask (`FuelKept` with no hours takes them back), so a lamp with oil kept in it lights with no flask carried. Selling
+  or using up the last of the item drops what it kept. Between a scene's choices, outside a fight, the player holding a
+  light may put it out from its sheet (`DndEffect.Douse`, `sceneDouseActions`); once out it spends no hours as scenes
+  pass. A torch or a candle put out is still used up.
+- **Shortcuts.** A torch or candle keeps no burn time once out (the Torch prints no relighting; weaker); fuel is kept
+  by the item's id, so of two lamps alike only one keeps its oil; only the player, not a companion, puts out a light
+  between choices (weaker: more burnt). The hooded lantern's hood is still told (parked), and the bullseye lantern's
+  cone stays told, as no creature keeps a facing; lighting outside a fight is not offered, as light matters only in one.
+- **Save** (approved). The actor's `fuelKept: {"<item>": hours}`, written only when it keeps some; refused as
+  malformed at 0 hours, past a flask of the item's fuel, for an item that burns no fuel, or one not carried. The event
+  `fuelKept` (`actor`, `item`, `hours` only when kept) and the effect `douse` (`bearer`). `every-dnd-kind.json`, additions
+  only: the dying cleric's lamp keeps four hours, both `fuelKept` events, a `douse` effect.
+  `every-dnd-kind-as-first-saved.json` is unchanged.
+- **View** (owner's wording). The sheet's row of the light held burning, outside a fight: "Put out your <item>" (the
+  scene action's label too). Lighting a lamp that kept oil: "It burns in your hand, shedding its light round you, for
+  <hours> or until you put it out." in place of the flask sentence. No shipped adventure, pregen or shop has a lamp,
+  lantern, torch or Tinderbox, so no shipped moment reaches these words and there are no pictures; they are pinned by
+  `LightRowTest` and `TacticSmallPrintTest`.
+- **Tests.** `LampFuelKeptTest` (9), `LightFuelTest` (one changed: underwater keeps the oil), `DamagedLightSaveTest`
+  (+1, six rows; its content gains a hooded lantern no one carries), `TacticSmallPrintTest` (+1), `LightRowTest`
+  (new), and the saved samples of `EveryState`, `EveryEvent` and `EveryResume`.
+- **Mutation pass:** 15 planted defects and a control (a reworded comment, which survived), over `CarriedLight`'s
+  lighting, going out and scene action, `DndState`'s fuel kept, sold and used up, the load's refusals, the save's write,
+  the small print and the sheet's row. 14 killed at once. One lived, the load keeping oil for a lantern not carried,
+  since the save tests' content held no other item that burns oil; with a hooded lantern added to it and to the test,
+  it is killed. 15 of 15 killed.
+- **Checks.** Full check (`check --rerun-tasks --continue`): 14567 tests, 0 failed, 5 skipped. checkPack on the books:
+  0 issues. No shipped adventure carries a light, so no bot seed moves.
+- **Validation.** Probed: a lamp at six with a flask carried, put out and lit again, keeps six and pours nothing; one
+  at its last hour put out spends nothing over five scenes, and left burning it burns out on the next; a torch put out
+  between choices is used up; a companion holding a light is offered no douse; two lamps of one glow keep only what
+  was poured. A save holding the `fuelKept` events replays to the actor the stored key gives, and lit again to the
+  actor before. Found: a lamp lit only for fights and put out between them never has those fights' minutes taken off
+  its oil (stronger by about a minute a fight; the shortcut now says so, filed on #396). The sheet's douse row in a
+  fight lived as a mutant; `LightRowTest` now pins it. 14 mutants and a control: 14 of 14 killed.
+
 ## #362 S2: Legendary Actions that make a printed attack
 
 The design is the #362 comment's S2 section with sections 6 to 8, the review of 2026-12-23 and the owner's decision
@@ -15589,6 +15670,88 @@ is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52
   11 own mutants and a control: 5 killed at once; 6 more (an extra effect played as damage alone, `damaged: false`
   played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
   back's pool unspent) after added tests.
+
+## #276 R1: entries keep their library headings
+
+The game can now find where an entry is printed in its book. A later screen (U-c, "Read in the book") can then open the
+rules for a monster, a feature, a condition or a spell. This slice builds no screen.
+
+- **Content model.** `Keys.base()` (dnd-files `Base.kt`) returns a `Base`: the id, what the entry replaces, and its
+  `library:` headings, each `<book>/<section id>` in the order the file writes them. Before, the headings were checked
+  and dropped. `DndEntry.library` holds them on every entry kind, played or kept only by its id (`UnplayedEntry`).
+  `playsAs` and `reprint` are still checked and not kept. What a plugin may write is unchanged.
+- **Lookup.** `BookSections` (content-yaml `yaml.library`) resolves a heading through its book's `ids.json`
+  (`SectionIds`, aliases and file aliases included), the first time one is asked for. A heading whose book has no
+  record, or whose record leads nowhere, resolves to null. A record that can't be read (damaged, or an I/O error) means
+  no record for that book. It is never thrown, and the other books still resolve. Coverage now reads its records
+  through the same `sectionRecords` and resolves through `BookSections`. Its findings are unchanged: a damaged record is
+  told as before, and an I/O error on a record is now told the same way instead of being thrown.
+- **Port.** `ContentWords.sections(entry)` returns the entry's headings where they are now. It leaves out a heading no
+  book of the run resolves, and returns empty for an entry the run lacks. `LibraryWords` implements it, and
+  `InstalledSystem.bound` takes the `BookSections` that `installed(...)` and `dndCheck` build over their roots. No
+  application port or kernel type changed, and no screen reads `sections` yet.
+- **Saves.** None. Entries are content, not save records.
+- **Counts** (books 691e0a44b, cross-checked by a scratch Ruby oracle that re-implements `SectionIds.resolve`):
+  - Played folders: 328 of 6,230 entries name library headings, 338 headings in all. All 328 entries resolve, and 0
+    name a heading that doesn't. None of the 338 needs an alias today.
+  - Kinds the rules don't read yet: 2,217 of 3,385 entries, 2,299 headings, all resolving.
+  - Coverage links most headings through `coverage/<book>.yaml`, not through an entry's `library:`, which explains the
+    low share among played entries.
+- **Tests.**
+  - `EntryLibraryTest` (dnd-files, 3): a spell keeps its headings in order, a spell without any keeps none, and a
+    condition kept by its id keeps its heading.
+  - `BookSectionsTest` (content-yaml, 5): a heading resolves to itself, to its alias, and through its file's alias with
+    its anchor; unknown, gone and bookless ids resolve to nothing; a damaged record leaves only its own book unresolved;
+    a book with no record resolves nothing; records are read from every root.
+  - `LibraryWordsSectionsTest` (installed, 2): a condition's moved heading opens where it is now, its gone heading is
+    left out, and an entry the run lacks has no section.
+  - Validation added 3: `installed(...)` hands each run the sections of the books under every root (through a system
+    that tells what it was handed); `sections` keeps the order the entry names its headings; a record the storage will
+    not let be read leaves only its own book unresolved, never thrown.
+  - Not pinned yet: `InstalledDnd.bound` handing its `sections` to the view, and `dndCheck`'s `BookSections` (checkPack
+    resolves none), since nothing reads them before U-c; and the readers of the 14 entry kinds other than spells and
+    conditions keeping `library`.
+
+## #310 follow-up: Luck before a Legendary Action's save
+
+From lane81's stop point: a hero saving against the save a monster's Legendary Action forces was never asked about a
+Luck Point (`shortcut:` in `savedFrom`, now gone). The shape (lane81's SHAPE.md) was approved by the coordinator.
+
+- **Rule as built.** `legendaryActionOf` picks its option and foe as before, then, where the option makes a save
+  action, asks the foe's Luck Point (`luckBeforeSaving`, the same check and `dnd5.5e:luck:player:save` offer as on a
+  monster's turn) before any Legendary use is spent; the offer's `roll` is the `LegendaryMoment` itself, rerun with the
+  mark. The pick is made from state alone (a save option never walks, no dice before the save), so the rerun picks
+  the same option and foe, and the uses are spent once, on the rerun. `savedFrom` spends the point only on `Spent`.
+  The `LegendaryMoment` the action queues next carries no luck. Companions spend inline; a monster has none.
+- **Saves.** `DndFrame.LegendaryMoment(after, luck = null)` is `Lucked`; its record gains `luck`, left out when null,
+  so every-dnd-kind-as-first-saved.json is byte-identical. `LUCKED` gains `legendaryMoment`, so a `luckOffer` may nest
+  one. A `luck` other than `Spent`, `Declined` or `Imposed` is Malformed. every-dnd-kind.json only gains lines: a
+  `legendaryMoment` with `"luck": "Spent"` and a `luckOffer` nesting a `legendaryMoment` (appended last, so no
+  `asked-N` id moves).
+- **Screen.** No new words: the same `LuckOffer`.
+- **Tests.** `MonsterSaveReactionsTest` (+8): asked before the jolt with the moment as its roll and nothing spent or
+  rolled; spending plays the ask and rerun through, the point spent once, the jolt's uses once, two d20s keeping the
+  17 and half damage; declining spends no point, the uses once, one d20; the rerun jolts the same foe it asked (the
+  lower-HP wizard, not the companion beside it); the next moment carries no luck; a lucky companion spends unasked;
+  a Rend asks nothing; not asked with Advantage on Wisdom saves already. `LegendaryLuckSavedTest` (dnd-files, 4): the offer and a marked moment read back; `Lucky`
+  refused as Malformed at `luck`; `Spent` read.
+- **Mutation** (lane84): 11 mutants and a control, each alone, `--rerun --no-watch-fs`: 10 killed at once (no ask,
+  the luck not passed to `savedFrom`, a use spent before the ask, the next moment carrying the luck, the rerun from the
+  wrong `after`, the monster asked instead of its foe, `lucked` turning a yes into a no, the record writing no luck,
+  the reader dropping it, `LUCKED` without `legendaryMoment`); 1 (the ask checking the wrong ability's Advantage)
+  killed after the added Advantage test. The control passed.
+- **Validation** (val84): scratch probes, not committed: two jolting drakes each ask once, spend their uses once and
+  two points; a drake with two save options picks the same one on the rerun (its Dexterity Shock with the Jolt spent,
+  `legendary:1` once, Advantage); no points left asks nothing; a `luckOffer` nesting the moment, saved and reloaded,
+  writes back byte-identical and answers to the marked moment. Nothing runs between the ask and the answer (the ask is
+  the step's only `next`, before any event), so a foe's HP or place cannot change in between; were the state changed
+  by hand, the rerun's other foe would spend its own point, which only a Lucky companion has, and it spends unasked
+  anyway. Validator mutants 9 and a control, `--rerun --no-watch-fs`, each compile task seen: 6 killed at once (the
+  Advantage check dropped, a use spent twice on the rerun, the writer always writing a luck, the writer lowercasing it,
+  no Advantage on a spent point, the point never spent); 3 survived, all weaker than printed, and are killed by tests
+  added to `MonsterSaveReactionsTest` (+3): no ask taken as a yes (a point spent with Advantage already), the luck kept
+  only for the player (a companion's point never spent), the ask checking Wisdom whatever the save (a Dexterity
+  Legendary save, the shocking drake).
 
 ## Lane 93: a creature's attunement counts in its sameness
 

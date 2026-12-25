@@ -19,14 +19,14 @@ private const val MOST_INCREASE = 2
  * picks are read as [ANSWER] reads them.
  */
 internal fun readPregen(item: Yaml): Decoded<PregenEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val hero = optional("hero", Values.words)
     val build = required("build", BUILD)
     val equipment = required("equipment", Values.list(Values.contentId))
     if (id != null && name != null && build != null && equipment != null) {
         PregenEntry(
-            id, replaces, name, hero, build.base, build.species, build.background, build.increase, build.levels, equipment,
+            id, replaces, library, name, hero, build.base, build.species, build.background, build.increase, build.levels, equipment,
         )
     } else {
         null
