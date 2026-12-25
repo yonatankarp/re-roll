@@ -29,12 +29,15 @@ internal fun Actor.saveActions(state: DndState, rulebook: Rulebook): List<TurnCh
     return statBlock(rulebook).saveActions.flatMap { (place, action) ->
         val id = KnownAction.Id.Printed(place)
         if (!hasUseOf(id, rulebook) || barredFrom(id, rulebook)) return@flatMap emptyList()
-        state.foesOf(this, rulebook)
-            .filter { state.feetBetween(this, it) <= action.feet && state.coverAgainst(this, it) != Cover.Total }
-            .filter { state.seesCreature(this, it, rulebook) }
-            .map { TurnChoice.Use(id, it.id, it.looks(rulebook)) }
+        foesSaving(action, state, rulebook).map { TurnChoice.Use(id, it.id, it.looks(rulebook)) }
     }
 }
+
+/** The foes [this] monster's [action] can force its save on, as [saveActions] says, in the Initiative order. */
+internal fun Actor.foesSaving(action: Monster.SaveAction, state: DndState, rulebook: Rulebook): List<Actor> =
+    state.foesOf(this, rulebook)
+        .filter { state.feetBetween(this, it) <= action.feet && state.coverAgainst(this, it) != Cover.Total }
+        .filter { state.seesCreature(this, it, rulebook) }
 
 /** [this] creature's save action that [action] names, where it is one; null for any other action. */
 internal fun Actor.saveActionOf(action: KnownAction.Id, rulebook: Rulebook): Monster.SaveAction? = when (action) {
@@ -47,10 +50,17 @@ internal fun Actor.saveActionOf(action: KnownAction.Id, rulebook: Rulebook): Mon
  * once, part by part in the order printed, then the foe's save against the printed DC ([savedAgainst]): a failure takes
  * all of it, a success half of it, rounded down, or none; then what follows its action. Null where [choice] is no save action.
  */
-internal fun DndState.forcedSave(actor: ActorId, choice: TurnChoice.Use, rulebook: Rulebook, dice: Dice): Stepped? {
+internal fun DndState.forcedSave(actor: ActorId, choice: TurnChoice.Use, rulebook: Rulebook, dice: Dice): Stepped? =
+    savedFrom(actor, choice.action, choice.target, rulebook, dice)?.thenDoneActing(actor)
+
+/**
+ * [actor]'s save action [action] forced on [target], as [forcedSave] says, with nothing after it; null where [action]
+ * is no save action. A Legendary Action that makes one forces it so, off its turn.
+ */
+internal fun DndState.savedFrom(actor: ActorId, action: KnownAction.Id, target: ActorId, rulebook: Rulebook, dice: Dice): Stepped? {
     val monster = actors.getValue(actor)
-    val save = monster.saveActionOf(choice.action, rulebook)?.save ?: return null
-    val paid = monster.useSpentOn(choice.action, rulebook).map { Occurrence.Own(it) }
+    val save = monster.saveActionOf(action, rulebook)?.save ?: return null
+    val paid = monster.useSpentOn(action, rulebook).map { Occurrence.Own(it) }
     val numbers = monster.numbers(rulebook)
     val rolled = save.damage.groupBy { it.type }.mapValues { (_, parts) -> parts.sumOf { it.amount.roll(numbers, dice, times = 1) } }
     val onSuccess = if (save.halved) SavedDamage.Half else SavedDamage.None
@@ -62,6 +72,6 @@ internal fun DndState.forcedSave(actor: ActorId, choice: TurnChoice.Use, ruleboo
     // shortcut: Mind Spike and Finger of Death played as plain saves, not as spells (no Concentration, no undead
     // rising; barred from spells all the same), upgrade when a stat block's spells play as spells.
     // shortcut: the log names the save, not the action, upgrade with #277 S2's view source name.
-    val struck = savedAgainst(monster, save.ability, rolled, onSuccess, choice.target, rulebook, dice, dc = save.dc)
-    return SystemResult(events = paid + struck.events, next = struck.next + doneActing(actor))
+    val struck = savedAgainst(monster, save.ability, rolled, onSuccess, target, rulebook, dice, dc = save.dc)
+    return SystemResult(events = paid + struck.events, next = struck.next)
 }

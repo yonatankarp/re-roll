@@ -15118,6 +15118,53 @@ its uses at the start of its own turn.
   SDK, CI compiles it) on the merge with main 5444e4fa: exit 0, 13788 tests, 0 failed, 7 skipped; `verifyTestCounts` passes on the raised floors. Check-pack over the books and `npm run test:books` were not run
   here: this cloud machine has no `books/`.
 
+## #362 S3: Legendary Actions that cast a spell
+
+The design is the #362 comment's S3 section, narrowed by the coordinator (2026-12-25) to the options that cast a
+spell, with #362's checklist line on marking them (comment 8018242666). Rules text:
+`sources/srd52/text/11-monsters-and-animals.txt`, each legendary option printed as "uses Spellcasting to cast X" or
+"casts X".
+
+- **Marked (data).** Every srd52 legendary option printed as casting a spell writes `spell: true`: 27, not the 7 S2's
+  entry named. Frightful Presence (4 dragons, Fear), Cloaked Flight (2, Invisibility), Sonic Boom (2, Shatter), Blazing
+  Light (2) and Fiery Rays (2, Scorching Ray), Guiding Light (4, Guiding Bolt), Mind Jolt (2) and Mind Invasion (2, Mind
+  Spike), Commanding Presence (2, Command), Chill (2, Hold Monster), and the lich's Frightening Gaze (Fear), the mummy
+  lord's Dread Command and the vampire's Beguile (Command). `MonsterLegendarySpellsMarkedTest` holds the marks to the
+  stat blocks' printed text.
+- **Played.** The 12 whose spell the stat block's Spellcasting prints as an action that plays now `makes` it, in place
+  of an inline copy of the same activation (identical but for its cost): Guiding Light makes the Guiding Bolt (a spell
+  attack, its rider left off as on the dragon's turn), Blazing Light and Fiery Rays the Scorching Ray, Mind Jolt and
+  Mind Invasion the Mind Spike (a save action, #277 S1). The other 15 stay inline and told, as their spell plays
+  nowhere yet (Fear, Command, Hold Monster, Invisibility, Shatter) or the stat block prints none to make (the white
+  dragons, the lich, the mummy lord, the vampire).
+- **Read** (`MonsterLegendaryFile.kt`). `makes` may name a save action as well as an attack, of no limited use; an
+  attack may throw several projectiles. `spell`, where written, must match the made action's. So the kraken's Storm
+  Bolt, which makes its Lightning Strike, plays too.
+- **The moment** (`LegendaryMoment.kt`). An option making a save forces it (`savedFrom`, the save of `forcedSave`
+  without the turn's after-action) on one foe it could force it on on its turn (`foesSaving`: within the action's feet,
+  not behind Total Cover, seen), ranked as an attack is, then checks the fight's end; a spell attack throws each of its
+  projectiles at the one foe, as on the monster's turn. Barred from spells, it takes neither.
+- **Left out** (`Monster.leavingOut`). A legendary option making a save action the assembly leaves out is told with it,
+  and Legendary Actions with no option left are none.
+- **Shortcuts** (weaker than printed). An option making a save never walks first, and a party-side stat block takes
+  none, as it forces no printed save on its turn; none in srd52 moves. All the rays go at one foe, as on the turn.
+- **Not changed.** No kernel, engine, save or view change: the frames, ids, pools and cues are S2's.
+- **Owed.** S4 (the lair's counts) needs a save shape (`Combat.lair`), sent for approval; Lair Actions on Initiative
+  count 20 have nothing to play (SRD 5.2.1 prints none, srd52 writes none, the books' are 2014-only text).
+- **Tests.** `LegendarySpellsTest` (8: the jolt's save failed and saved, once a round, barred from spells, an unseen
+  foe, one past its feet, a party-side jolter, the three rays). `MonsterLegendaryReadTest` (22: a spell's save, a
+  mismatched `spell` on one, a save of limited use, a spell attack of three rays; the srd52 census gains Guiding Light 4,
+  Blazing Light 2, Fiery Rays 2, Mind Jolt 2, Mind Invasion 2 and Storm Bolt 1). `MonsterLeavingOutTest` (4: an option
+  making the left-out save told, the only one leaving none). `MonsterLegendarySpellsMarkedTest` (1).
+- **Seeds.** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged: the shipped adventures field no
+  legendary stat block.
+- **Mutation pass** (`<scratchpad>/lane76/mut/`): 19 mutants and a control, counted by `*Legendary*`,
+  `MonsterLeavingOutTest` and `MonsterSaveActionTest` in the rules and `MonsterLegendary*` in the reader. The control
+  passed and all 19 were killed: one ray thrown, the save's fight-end check dropped, the spell bar off, a party-side
+  save, `oncePerRound` ignored, unseen and out-of-range foes, halves dropped, the save forced on the wrong creature,
+  the reader taking a limited save, no save, an unchecked `spell` and a limited attack, `leavingOut` keeping, never
+  dropping, never emptying or telling every option, and the data's Beguile unmarked and Mind Jolt naming no action.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
