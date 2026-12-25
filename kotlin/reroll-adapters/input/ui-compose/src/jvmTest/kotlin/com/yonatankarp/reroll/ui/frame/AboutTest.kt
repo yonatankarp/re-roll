@@ -140,7 +140,7 @@ class AboutTest {
             "The game's copies of Bookinsanity, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps set one OS/2 " +
                 "flag, USE_TYPO_METRICS (modified 2026-12-11), so Windows sets their lines as other systems do. Mr Eaves " +
                 "Small Caps is unchanged.",
-            "Portions of this software are copyright © 1996-2026 The FreeType Project (https://freetype.org). All " +
+            "Portions of this software are copyright © 1996-2026 The FreeType Project (freetype.org). All " +
                 "rights reserved.",
             "This software is based in part on the work of the Independent JPEG Group.",
             "This product includes DNG technology under license by Adobe Systems Incorporated.",
