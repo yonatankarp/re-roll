@@ -246,6 +246,24 @@ class SrdTablesTest {
     }
 
     @Test
+    fun `a name of two or three words is still a name of a two-label table`() {
+        // Given
+        val names = listOf("Iron Wall", "Falling Leaf Step", "Quiet Moon", "Red Kite Turn")
+        val sentences = listOf("Plant your feet and let the blows land on your shield.", "Drop low and slip past the one in front of you.",
+            "Stand so still that a watcher looks past you.", "Wheel about and face whoever came up behind you.")
+        val rows = names.zip(sentences).flatMap { (name, sentence) -> listOf("", name, "", sentence) }
+        val lines = listOf("Stances", "Stance", "", "Effect") + rows.take(8) + listOf("", "Stance", "", "Effect") + rows.drop(8) +
+            listOf("", "Some prose follows here, a sentence long and done.")
+        val expected = "#### Stances\n\n| Stance | Effect |\n|---|---|\n" + names.zip(sentences).joinToString("\n") { (name, sentence) -> "| $name | $sentence |" }
+
+        // When
+        val actual = readTables(lines)
+
+        // Then
+        assertEquals(listOf(expected), actual.map { it.joinToString("\n\n") })
+    }
+
+    @Test
     fun `a spell's row over more than sixteen lines ends its spell list`() {
         // Given
         val lines = listOf("Level 1 Wizard Spells", "", "Alarm", "", "Abjuration", "", "R", "", "Shield") + List(16) { "" } +

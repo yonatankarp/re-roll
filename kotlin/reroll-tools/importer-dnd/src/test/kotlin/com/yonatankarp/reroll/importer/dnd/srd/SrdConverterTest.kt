@@ -167,6 +167,22 @@ class SrdConverterTest {
     }
 
     @Test
+    fun `a trap's name over its kind line heads its own section of the toolbox`() {
+        // Given
+        val prose = "is said over three lines of the page, as a paragraph of prose is set out in the book's text.\n" +
+            "Its lines are long, and none of them is a cell of a table that the text has set apart.\n" +
+            "So it is read as a paragraph."
+        val text = "Snares\nThis $prose\n\nSunken Snare\nNuisance Trap (Levels 1–4)\nThis $prose\n"
+        val expected = listOf("Snares", "Sunken Snare")
+
+        // When
+        val actual = srdLibrary { if (it == SrdChapter.GameplayToolbox.file) text else "" }.entries.map { it.path.last() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a table of rolls printed in halves is read by its ranges each beside its result`() {
         // Given
         val cells = listOf("1d100", "Plane", "1d100", "Plane", "01–40 Abyss", "71–00 Limbo", "41–55", "Arborea", "56–70 Hades")
