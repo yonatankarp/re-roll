@@ -14324,6 +14324,38 @@ spells, Advantage on the attack rolls of Sorcerer spells you cast). The D&D plug
   filter; prepared only; the old reader at the use site; the first or the last prepared spell dropped).
 - **Books.** The phb copy can be restored after merge.
 
+## #354 part 2: Sorcery Incarnate's Innate Sorcery for 2 Sorcery Points
+
+From #354 (2026-12-25). SRD 5.2.1 (Sorcery Incarnate: "If you have no uses of Innate Sorcery left, you can use it if
+you spend 2 Sorcery Points when you take the Bonus Action to activate it"). The D&D plugin's `Feature.kt`,
+`FeatureUse.kt` and `Threat.kt`, dnd-files' `ActivationFile.kt` and `KnownKeys.kt`, and srd52's
+`features/sorcerer.yaml`. No kernel, content-yaml, view or save change: what it leaves are the effects Innate Sorcery
+already leaves, under the source it already has.
+
+- **Before.** The paid activation spent `count: 2`, which no cost read, so the activation was told and never played;
+  it was written as a `mark` with two `shortcut:` lines (no +1 DC, no Advantage), weaker than printed.
+- **Rule as built.** An activation used on a turn reads a pool's `count`, the uses it spends at once, as #308 R10f's
+  `Feature.Activation.Spend(pool, count)` reads it (one key, at least 1; `ResourceSpent` already carries an amount;
+  the integration of this part onto R10f dropped a second `count` of its own). An activation's `insteadOf`
+  names another feature's pool (`Feature.Activation.insteadOf`): it is offered only while that pool's feature is the
+  creature's and none of its uses are left, and what it leaves is that feature's own, as if its way of spending the
+  pool were used. That covers the source, which `spellSaveDc` counts once, and the class granting it, whose spells
+  the changes are for. So Sorcery Incarnate's Innate Sorcery is offered only with both uses spent and 2 Sorcery Points
+  left, spends the Bonus Action and 2 points, and gives Advantage on Sorcerer spells' attack rolls and +1 to their DC
+  for a minute. Taken while a free use is still on, the DC still rises by 1 alone. The tactics' threat reads the same
+  `canPayFor`. An activation of the other shapes (at Initiative, an Unarmed Strike) tells `insteadOf`; the monsters'
+  and Lucky's cost readers still tell `count`.
+- **Deviations.** None new. Double Metamagic and Arcane Apotheosis's free Metamagic stay told, as before (Metamagic
+  isn't played), so Sorcery Incarnate stays `automation: partial` for its passive alone.
+- **Tests.** `SorceryIncarnateTest` (5: not offered with a use of Innate Sorcery left; offered with none; not offered
+  with one Sorcery Point; its events, the Bonus Action, 2 points and Innate Sorcery's own two changes; the DC at 12, not
+  13, when taken while Innate Sorcery is on), `SorceryIncarnateReadTest` (4: the shipped feature read with only its
+  Double Metamagic told; no `count` spends one and stands in for nothing; `count: 0` refused; an Unarmed Strike's
+  `insteadOf` told). Fixtures: `FONT_OF_MAGIC`, `SORCERY_INCARNATE`, the test `SORCERER` granting them at levels 2 and
+  7, `incarnateSorcerer()`, `SRD_SORCERER_INCARNATE`.
+- **Books.** The phb copy (`rules/phb/features/sorcerer-sorcery-incarnate.yaml`) can take the same `insteadOf` and
+  both changes after merge.
+
 ## #392 A reloaded Opportunity Attack keeps its Reaction
 
 Found while integrating #357 slice B: a saved `attackRoll` step of an Opportunity Attack rolled even when its attacker
@@ -15215,3 +15247,37 @@ out on purpose. Every other field the constructor takes was already in all three
   a ring reads back as it was, and it does not read back as the same run with the hero attuned to nothing. That last
   test and 3 of the sameness tests failed before the fix.
 - **Saves and screen.** Unchanged: `ActorRecords` already wrote and read `attuned`, and goldens are untouched.
+
+## #307: a condition picked from a spell the caster doesn't know is refused, never thrown
+
+From the #307 body line: `GiveCondition` and the policy's `conditionPolicy` found their spell with `pickedSpell` among
+the spells the caster knows only, with `checkNotNull` and `error`, so a cast from anywhere else would crash. No save
+shape, kernel, engine, content-yaml, dnd-files or dnd-view change; srd52 data unchanged.
+
+- Routes checked (shipped srd52 and a `cp -c -R` books copy, read only): every route into `ChooseCondition` is `cast`,
+  which needs the caster to know the spell (class, species, feat and feature spells are all known spells). A Spell
+  Scroll reads darts only (`scrollsToRead`); a magic item's `casts` are not played yet (EquipmentFile `CHARGED`), and
+  no book item casts Blindness/Deafness (a staff in the books casts Command, an artifact Eyebite, still told); monster
+  Spellcasting, its `makes` and legendary options are the stat block's own actions, never a `Spell`, and no srd52 stat
+  block casts Blindness/Deafness. So today only a damaged save reaches it: a waiting `chooseCondition` or a stacked
+  `giveCondition` naming a spell its caster doesn't cast.
+- Fix: `Actor.castingSpell(id, rulebook)` finds the spell as the cast's own sources hold it, known or else held by an
+  item (the dart's lookup, now shared with `dartStruck`). `pickedSpell(id, rulebook)` refuses (`Refusal`) a spell the
+  caster casts from neither, one saved against by no one, and one whose failure gives no condition picked;
+  `conditionGiven` refuses a condition the spell doesn't give. As `castBetween` does for a spell no longer offered.
+  `shortcut: a spell an item holds saves at its caster's DC, not the item's; upgrade once an item casts a save spell`.
+- Command checked: `commanded` reads only the frame (its command and spell id) and never looks the spell up, so it has
+  no such crash; `ChooseCommand`'s policy takes the first command offered.
+- Tests: `PickedConditionTest` +7: the condition given and the policy's pick from an item holding the spell, by a wizard
+  who doesn't know it; refused for a spell neither known nor held (frame and policy), a condition the spell doesn't
+  give, a spell saved against by no one, and a spell of that id whose failure gives no condition picked. Before the fix these threw
+  `IllegalStateException` instead (the six run before the fix).
+- Goldens: `every-dnd-kind.json` and `every-dnd-kind-as-first-saved.json` unchanged.
+- Validation (val89): `castingSpell`'s item is any of the content's (`Rulebook.scrollSpell`), not one the caster holds, as
+  `dartStruck` needs once a read scroll is used up; marked `shortcut:`, and the tests renamed to say so. A damaged save
+  still faults end to end: load folds a waiting `chooseCondition` without asking the rules (the run returns a waiting
+  decision on top as it is), so the save is taken up as playing, and answering it throws the `Refusal` out of
+  `Session.answer`, since `Stepping` turns a refusal into `Unplayable` only while the answer is handled, not while the
+  frames it stacks settle (Desktop's `told` shows it as a failure). The remainder needs a run change (#307 line).
+  12 mutants and a control, each confirmed compiled by its class hash: 11 killed at once; one (the policy picking the
+  first option for a caster not knowing the spell) after the item policy test was changed to a goblin immune to Blinded.

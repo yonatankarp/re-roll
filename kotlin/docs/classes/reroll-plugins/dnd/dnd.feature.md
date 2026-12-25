@@ -22,12 +22,14 @@ classDiagram
         +name: String
         +passives: List#lt;Passive#gt;
         +passivesWith(picked: Collection#lt;Feature.Variant#gt;) List#lt;Passive#gt;
+        +starts: Level
         +uses: Feature.Uses?
         +variants: List#lt;Feature.Variant#gt;
     }
     class `Feature.Activation` {
         +cost: Feature.Activation.Cost
         +effect: Feature.Activation.Effect
+        +insteadOf: Pool?
         +label: String?
         +magic: Boolean
         +reaches: Feature.Activation.Reach
@@ -515,6 +517,7 @@ classDiagram
     `Feature.Activation` *-- `Feature.Activation.Effect` : effect
     `Feature.Activation` *-- `Feature.Activation.Reach` : reaches
     `Feature.Activation` *-- `Feature.Activation.Spend` : spends
+    `Feature.Activation` --> `Pool` : insteadOf
     `Feature.Uses` *-- `Feature.Uses.Recharge` : recharges
     `Feature.Uses` --> `Pool` : pool
     `Feature.Variant` --> `Passive` : passives
