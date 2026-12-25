@@ -76,7 +76,9 @@ class Feature(
      * (Second Wind's one of its own; Wild Resurgence's one of Wild Shape's and one of its own; a Lay On Hands cure's
      * five of its pool), what it does, the [label] it is known by among the feature's ways of being used, if any
      * (Channel Divinity's Divine Spark), whom it [reaches], and whether its action is the Magic action ([magic]), as
-     * Divine Spark's, which the action Action Surge gives can't be.
+     * Divine Spark's, which the action Action Surge gives can't be. One used
+     * [insteadOf] another feature's pool, as Sorcery Incarnate's paid Innate Sorcery, is offered only once every use of
+     * that pool is spent, and what it leaves is that feature's own, so the two never stack.
      */
     class Activation(
         val cost: Cost,
@@ -85,6 +87,7 @@ class Feature(
         val label: String?,
         val reaches: Reach,
         val magic: Boolean = false,
+        val insteadOf: Pool? = null,
     ) {
         val spends: List<Spend> = spends.toList()
 

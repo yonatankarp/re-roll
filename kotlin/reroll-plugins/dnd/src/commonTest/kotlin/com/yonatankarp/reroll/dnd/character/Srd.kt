@@ -41,7 +41,9 @@ import com.yonatankarp.reroll.dnd.feature.CHANNEL_DIVINITY
 import com.yonatankarp.reroll.dnd.feature.CUNNING_ACTION
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.FAVORED_ENEMY
+import com.yonatankarp.reroll.dnd.feature.FONT_OF_MAGIC
 import com.yonatankarp.reroll.dnd.feature.INNATE_SORCERY
+import com.yonatankarp.reroll.dnd.feature.SORCERY_INCARNATE
 import com.yonatankarp.reroll.dnd.feature.RAGE
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -320,7 +322,9 @@ val FAVORED_ENEMY_RANGER = characterClass(
 )
 val SORCERER = characterClass(
     "srd52:class/sorcerer", D6, setOf(Constitution, Charisma), byLevel(FULL_CASTER), spellcasting = Charisma,
-    grants = mapOf(Level.of(1) to listOf(INNATE_SORCERY)),
+    grants = mapOf(
+        Level.of(1) to listOf(INNATE_SORCERY), Level.of(2) to listOf(FONT_OF_MAGIC), Level.of(7) to listOf(SORCERY_INCARNATE),
+    ),
 )
 val WARLOCK = characterClass(
     "srd52:class/warlock", D8, setOf(Wisdom, Charisma), byLevel(PACT_MAGIC), pactMagic = true,
