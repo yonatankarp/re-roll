@@ -146,6 +146,7 @@ fun Shelf(
                     left = {
                         Choosing(phone = false)
                         listed?.let { Finding(it, onFilter) } ?: Waiting(ONE_MOMENT)
+                        listed?.shown?.firstOrNull()?.let { Frontispiece(it, listed.covers[it.id], Modifier.weight(1f).padding(top = Sizes.margin)) }
                         folder(Modifier.weight(1f).fillMaxWidth().wrapContentHeight(Alignment.Bottom))
                     },
                     right = {
@@ -245,6 +246,27 @@ private fun ColumnScope.Kept(screen: ShelfScreen.Listed, onContinue: (ListedSave
         BookButton("Load a game (${screen.saves.size})", onSaves)
     }
 }
+
+/**
+ * The left page's frontispiece while no save is kept: the first [adventure] on the shelf, its [cover] large in its
+ * plate, its title, levels and blurb under it. Its card on the right page is the one read out and pressed, so this is
+ * not read out again.
+ */
+@Composable
+private fun Frontispiece(adventure: AdventureCard, cover: ImageBitmap?, modifier: Modifier) {
+    Column(modifier.fillMaxWidth().testTag(FRONTISPIECE).clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+        // Drawn apart from the card's cover, so the card's alone is the one tagged as read.
+        Plate(Modifier.weight(1f).fillMaxWidth()) {
+            cover?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) } ?: Cover(adventure.title, null)
+        }
+        Heading(adventure.title, Modifier.padding(top = Sizes.near))
+        adventure.levels?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        adventure.blurb?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+    }
+}
+
+/** The tag of the left page's frontispiece, for the tests that look for it. */
+internal const val FRONTISPIECE = "frontispiece"
 
 /** What Continue takes up: the save's adventure, who it shows and where its story stands, and how long ago it was kept. */
 @Composable

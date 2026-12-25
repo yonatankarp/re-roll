@@ -21,13 +21,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.yonatankarp.reroll.ui.audio.SoundSettings
+import com.yonatankarp.reroll.ui.look.LocalKeyNames
 import com.yonatankarp.reroll.ui.look.paper
 
 /**
  * The frame every screen is shown in: the leather bar, then the screen the navigation library has on top, starting at
  * [start], from the screens [screens] declares, each by its [Route], and during a [game] on a phone the bar at its
  * foot. The platform's back (a gesture, the Back button, Esc on desktop) goes back a screen. The frame reads the
- * window's [WidthClass] once and hands it to the screens ([LocalWidthClass]), and scales all text by the player's
+ * window's [WidthClass] once and hands it to the screens ([LocalWidthClass]), naming no key on a phone's
+ * ([LocalKeyNames]), and scales all text by the player's
  * [textSize]. The bar's Menu opens the game's other things: during a run, taking back the last choice, starting again
  * and leaving, and the saved games; then the text size a step down and up, what the player hears, [sound], and about the game. During a run
  * what is open over the page is the game screen's, so its drawers and the Menu are never open together; elsewhere the
@@ -52,7 +54,9 @@ fun Frame(
     val scaled = Density(density.density, density.fontScale * textSize.percent / 100f)
     val showing by navigation.currentBackStackEntryAsState()
     var menuOpen by rememberSaveable(showing?.id) { mutableStateOf(false) }
-    CompositionLocalProvider(LocalWidthClass provides width, LocalDensity provides scaled) {
+    // A phone names no key: its keyboard is on screen, if anywhere, and a window that narrow is laid out as a phone.
+    val keys = LocalKeyNames.current.takeUnless { width == WidthClass.Phone }
+    CompositionLocalProvider(LocalWidthClass provides width, LocalDensity provides scaled, LocalKeyNames provides keys) {
         Bars(
             // The frame holds the keyboard whenever a screen comes and takes it for none of its own, so the keys work
             // on a screen just opened, before anything in it was clicked.

@@ -9,7 +9,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
  * bar has only Back, the [steps] of the making, each going to it by [onStep], and Menu, Back going first back to every
  * way in where the player looks past them ([lookBack]); whether a page is [shown], without which nothing but Menu is pressed; whether the party
  * has sheets to open ([party]), the scene offers a rest ([rests]), the last choice can be taken back ([undoable]) and
- * the story goes on, to be saved or started again ([underWay]); what of the bar is [open] over the page; where its
+ * the story goes on, to be saved or started again ([underWay]), or ended in the hero's death ([fallen]); what of the bar is [open] over the page; where its
  * presses go ([intents]), the way to the saved games, from which Back returns to the run ([onSaves]), and the way to
  * leave for the menu ([onLeave]), asking first where the run would be lost; and, while a fight goes on, whether its
  * board is shown alone ([map]), none outside a fight; and the credit the run's content asks to be given ([credits]), shown in
@@ -23,6 +23,7 @@ data class GameBar(
     val rests: Boolean,
     val undoable: Boolean,
     val underWay: Boolean,
+    val fallen: Boolean = false,
     val open: Opened?,
     val intents: BarIntents,
     val onSaves: () -> Unit,

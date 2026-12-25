@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -37,6 +38,7 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -83,6 +85,7 @@ import com.yonatankarp.reroll.ui.look.Medallion
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Pinned
 import com.yonatankarp.reroll.ui.look.Sizes
+import com.yonatankarp.reroll.ui.look.fadedWhereMore
 import com.yonatankarp.reroll.ui.moment.LevelUp
 import com.yonatankarp.reroll.ui.moment.MomentCard
 import com.yonatankarp.reroll.ui.moment.PickDetails
@@ -242,9 +245,18 @@ fun Play(
             // A run that could not be begun or taken up keeps Try again pinned at the page's foot, in reach of a thumb.
             WidthClass.Tablet, WidthClass.Phone -> Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
-                    // A hero being made heads its one page with the hero, as a desktop's left page does, under no painting.
-                    OnePage(
-                        if (screen.page?.making != null) 0.dp else width.banner,
+                    // A tablet's width holds the painting beside the page, with the party under it, as a desktop's spread
+                    // does, so the page is not left empty under its choices; a hero being made keeps its one page.
+                    if (width == WidthClass.Tablet && screen.page?.making == null) {
+                        Row(Modifier.fillMaxSize().padding(Sizes.margin), horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
+                            Column(Modifier.weight(1f).fillMaxHeight()) {
+                                LeftPage(screen, Modifier.weight(1f).fillMaxWidth())
+                                page?.party?.takeIf { it.isNotEmpty() }?.let { PartyRow(it, Modifier.padding(top = Sizes.margin)) }
+                            }
+                            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent)
+                        }
+                    } else OnePage(
+                        if (screen.page?.making != null) 0.dp else Sizes.banner,
                         painting = { Painting(screen, Modifier.padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin).fillMaxWidth()) },
                         page = { Column(Modifier.fillMaxWidth().padding(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent) },
                     )
@@ -467,7 +479,10 @@ private fun ColumnScope.Leaf(
                 StoryAndChoices(
                     Modifier.weight(1f).fillMaxWidth().then(turning),
                     (if (phone) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge).lineHeight * LEAST_LINES,
-                    story = { StoryLines(page.lines, phone, Modifier.verticalScroll(rememberScrollState())) },
+                    story = {
+                        val scroll = rememberScrollState()
+                        StoryLines(page.lines, phone, Modifier.testTag(STORY).fadedWhereMore(scroll).verticalScroll(scroll))
+                    },
                     refusal = refusal,
                     choices = { listing(false) },
                 )
@@ -526,7 +541,7 @@ private fun StoryAndChoices(
 }
 
 /**
- * One page, as a phone or a tablet shows the game: the scene's [painting] across its top, [banner] high, and the [page]
+ * One page, as a phone shows the game, and a tablet while a hero is made: the scene's [painting] across its top, [banner] high, and the [page]
  * under it. The painting gives up only what makes the page show its heading, a few lines and every choice whole,
  * measured as the system's fonts draw them, and is left out when too little of it is left to show. Where even the whole
  * window would not show every choice, as a long stall or a hero's making, the choices scroll anyway and the painting
@@ -622,13 +637,6 @@ private val PlayScreen.Open?.drawsADrawer: Boolean
         null, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.Details, is PlayScreen.Open.EndingEarly -> false
     }
 
-/** How tall the painting across the top of one page is at this width. */
-private val WidthClass.banner: Dp
-    get() = when (this) {
-        WidthClass.Phone, WidthClass.Desktop -> Sizes.banner
-        WidthClass.Tablet -> Sizes.tabletBanner
-    }
-
 /** The parts of [OnePage], each composed on its own. */
 private enum class OnePart { Page, Painting }
 
@@ -671,3 +679,6 @@ private fun SaveNote(said: String) {
 
 /** How many of the lines told stay in view on a fight's sheet above actions that need the rest of it. */
 private const val FIGHT_LINES = 2
+
+/** The test tag of the scene's lines on the page. */
+internal const val STORY = "story"
