@@ -1734,8 +1734,8 @@ dnd.view.sheet -> application.port.input.shown, dnd.ability, dnd.action, dnd.cha
 dnd.view.shop -> application.port.input.shown, dnd.formula, dnd.state, dnd.system, dnd.view.words, kernel.actor,
                  kernel.content, kernel.decision, run.turn
 dnd.view.words -> application.port.input.picture, dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.damage,
-                  dnd.equipment, dnd.fog, dnd.formula, dnd.grid.battlemap, dnd.state, dnd.system, dnd.treasure,
-                  kernel.actor, kernel.content
+                  dnd.equipment, dnd.feature, dnd.fog, dnd.formula, dnd.grid.battlemap, dnd.state, dnd.system,
+                  dnd.treasure, kernel.actor, kernel.content
 dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature.size, dnd.creature.type,
             dnd.damage, dnd.dice, dnd.disease, dnd.encounter, dnd.environment, dnd.equipment, dnd.feature, dnd.formula,
             dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.monster, dnd.progression, dnd.rest, dnd.shop,

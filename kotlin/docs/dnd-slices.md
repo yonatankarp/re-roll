@@ -15247,3 +15247,19 @@ out on purpose. Every other field the constructor takes was already in all three
   a ring reads back as it was, and it does not read back as the same run with the hero attuned to nothing. That last
   test and 3 of the sameness tests failed before the fix.
 - **Saves and screen.** Unchanged: `ActorRecords` already wrote and read `attuned`, and goldens are untouched.
+
+## Lane 99 (#287): a trait not usable yet is marked on the sheet
+
+Since `fromLevel` (PR #433), a feature that starts at a later character level is had only from that level, but the
+sheet still lists it, as a level 1 goliath's Large Form and a level 1 dragonborn's Draconic Flight. The owner's
+wording (2026-12-25): until then its name is followed by "(from level N)", "Large Form (from level 5)".
+
+- **Built** (dnd-view only). `Feature.nameOn(build)` (`view/words/FeatureNames.kt`) compares the feature's `starts`
+  with the character level, never its class level. The sheet's Features rows and its Attacks and actions rows (a use's
+  labelled name included, "Name (label) (from level N)") and the level-up card's list of what a level gave use it.
+  The row is kept, and an actions row answers nothing, as before. No rule, save or port changed.
+- **Shipped content.** Only Large Form and Draconic Flight start later, at 5. Neither has a use the rules read, so on
+  the shipped heroes only the Features row changes; the actions rows change only for a later feature with a use.
+- **Tests.** `LaterFeatureRowsTest` (8) and `LaterFeatureCardTest` (2) in dnd-view; `LaterTraitsOnTheDesktopTest`
+  (4) plays the goblin ambush's ready goliath barbarian and dragonborn monk through the desktop's real wiring and
+  opens the party's drawer, at 1280 by 800 and 400 by 860, keeping pictures with `-Preroll.shots=<folder>`.
