@@ -181,7 +181,8 @@ library, all from the oracle, under `kotlin/testing/importer/library/`. The cove
 file's first heading, else `…#<anchor>` (`headingsOf`), so a save that puts a section in front renumbers every file
 after it. `writeLibrary` therefore also writes `ids.json`, the record of section ids: `ids`, every heading's id in
 reading order without the book, and `aliases`, each id an earlier save had that no heading has now, to the heading it
-became (`sectionIds` in `importer.library`). It reads the old files and the old record before it replaces the folder,
+became (`sectionIds` in `importer.library`). It reads the old files and the old record before it replaces the section files and `index.json` (the world step's
+`kinds.json`, `links.json` and `rulings.json` beside them are kept, #276),
 and matches old headings to new ones by the longest run kept in order with the same name, anchor and text, then by
 name and anchor (the same text, then the nearest number), by text, and by the words of the name. A heading matched to
 none gets no alias, so a link to it is refused, and the save names it on stderr; so it does an old id that a heading
