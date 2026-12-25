@@ -15164,6 +15164,9 @@ spell, with #362's checklist line on marking them (comment 8018242666). Rules te
   save, `oncePerRound` ignored, unseen and out-of-range foes, halves dropped, the save forced on the wrong creature,
   the reader taking a limited save, no save, an unchecked `spell` and a limited attack, `leavingOut` keeping, never
   dropping, never emptying or telling every option, and the data's Beguile unmarked and Mind Jolt naming no action.
+- **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1969 files) on the merge with
+  main 6ae94998: exit 0, 14347 tests, 0 failed, 5 skipped. `checkPack` over the books (a `cp -c -R` copy at books
+  1e3a0f23): 48 plugins, 0 issues.
 
 ## Tools
 
