@@ -5599,8 +5599,6 @@
   initiative: 0
   multiattack: 3
   actions:
-    # shortcut: Bite's higher damage (4d6 + 4) with Advantage left out; an extraDamage passive would reach Claw and Ram
-    # too (weaker)
     - name: Bite
       activation:
         cost:
@@ -5621,6 +5619,15 @@
                   base: 4
                   add: []
               type: piercing
+          altDamage:
+            when: advantage
+            damage:
+              - amount:
+                  dice: 4d6
+                  bonus:
+                    base: 4
+                    add: []
+                type: piercing
           onHit: []
           onMiss: []
     - name: Claw
@@ -31993,7 +32000,6 @@
   initiative: 2
   multiattack: 1
   actions:
-    # shortcut: the 1d8 in place of 1d4 against a Bloodied target is left out (weaker).
     - name: Beak
       activation:
         cost:
@@ -32014,6 +32020,15 @@
                   base: 2
                   add: []
               type: piercing
+          altDamage:
+            when: targetBloodied
+            damage:
+              - amount:
+                  dice: 1d8
+                  bonus:
+                    base: 2
+                    add: []
+                type: piercing
           onHit: []
           onMiss: []
   text: |-

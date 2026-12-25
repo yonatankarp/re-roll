@@ -23,7 +23,6 @@ The old Tauri app shipped every desktop installer, including a Windows NSIS `.ex
 - R9. On macOS the unpacked app is signed and notarized to the same level as today's DMG, so the change adds no new Gatekeeper warning. If today's DMG is unsigned, the archive may be unsigned too.
 - R10. The decision is recorded in GitHub issue #294: NSIS and AppImage are dropped, and all desktop installers are replaced by per-OS archives with a bundled Java runtime. The issue is then closed, which closes parity row H1. Audit notes go in GitHub issues, not in Markdown files in `books/`.
 - R11. The U10b leftovers named in #294 (adventure manifests have no licence field, and the bundled narration clips are missing from the notices) move to their own GitHub issue, or to an existing open issue that owns them. #294 links to that issue.
-- R12. The old TypeScript/Tauri release (`release.yml`) is not changed.
 
 ## Acceptance criteria
 - AC1. Given a Kotlin release run, when it finishes, then its assets include exactly one archive per OS and architecture the release supported before (R2), and no `.dmg`, `.msi`, `.deb`, `.rpm`, NSIS `.exe` or `.AppImage`.
@@ -34,7 +33,6 @@ The old Tauri app shipped every desktop installer, including a Windows NSIS `.ex
 - AC6. Given a release run where one OS's archive fails its start-up smoke test, then the run fails and publishes nothing.
 - AC7. Given any archive, when unpacked, then it contains the licence notices and the same bundled content and narration clips as the previous installer for that OS.
 - AC8. Issue #294 holds a comment recording the decision (R10) and a link to the issue that tracks the licence-field and narration-notice items, and #294 is closed.
-- AC9. `release.yml` and all other TypeScript and Tauri files are unchanged.
 
 ## Non-goals
 - No GraalVM or other native-image (AOT) build. The app stays on the JVM.
@@ -42,7 +40,6 @@ The old Tauri app shipped every desktop installer, including a Windows NSIS `.ex
 - No auto-update.
 - No mobile packaging.
 - The licence field in adventure manifests and the narration entries in the notices are tracked in their own issue, not built here.
-- No changes to the old Tauri app or its release.
 
 ## Open questions
 None
