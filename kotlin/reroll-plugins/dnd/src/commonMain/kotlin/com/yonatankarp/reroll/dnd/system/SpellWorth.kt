@@ -132,7 +132,7 @@ private fun Judge.saveWorthOn(actor: Actor, target: Actor, spell: Spell, resolve
 internal fun DndState.conditionPolicy(choice: ChooseCondition, rulebook: Rulebook): Option.Id {
     val caster = actors.getValue(choice.caster)
     val target = actors.getValue(choice.target)
-    val known = caster.pickedSpell(choice.spell)
+    val known = caster.pickedSpell(choice.spell, rulebook)
     val judge = Judge(this, caster, rulebook)
     val saved = target.saveChance(known.ability, caster.spellSaveDc(choice.spell, rulebook), rulebook)
     val best = choice.conditions.maxBy { condition -> known.picked.of(condition)?.let { judge.afflictedWorth(target, it, saved) } ?: 0.0 }
