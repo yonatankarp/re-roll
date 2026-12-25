@@ -167,13 +167,13 @@ class SrdConverterTest {
     }
 
     @Test
-    fun `a trap's name over its kind line heads its own section of the toolbox`() {
+    fun `a trap's name too long for a heading elsewhere heads its own section of the toolbox over its kind line`() {
         // Given
         val prose = "is said over three lines of the page, as a paragraph of prose is set out in the book's text.\n" +
             "Its lines are long, and none of them is a cell of a table that the text has set apart.\n" +
             "So it is read as a paragraph."
-        val text = "Snares\nThis $prose\n\nSunken Snare\nNuisance Trap (Levels 1–4)\nThis $prose\n"
-        val expected = listOf("Snares", "Sunken Snare")
+        val text = "Snares\nThis $prose\n\nCollapsing Ceiling of the Forgotten Vault\nNuisance Trap (Levels 1–4)\nThis $prose\n"
+        val expected = listOf("Snares", "Collapsing Ceiling of the Forgotten Vault")
 
         // When
         val actual = srdLibrary { if (it == SrdChapter.GameplayToolbox.file) text else "" }.entries.map { it.path.last() }
