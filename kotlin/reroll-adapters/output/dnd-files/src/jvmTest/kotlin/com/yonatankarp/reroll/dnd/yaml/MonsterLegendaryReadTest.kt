@@ -19,7 +19,7 @@ private fun aLegendaryClawer(vararg options: String, actions: String = "$A_CLAW,
 // The legendary actions read: their uses a round and their options, or null where none are.
 private fun MonsterEntry.legendary(): Pair<Int, List<Monster.Legendary.Option>>? = monster.legendary?.let { it.uses to it.options }
 
-private val SWIPE_WITH_THE_CLAW = Monster.Legendary.Option.Attack("Tail Swipe", makes = 0, oncePerRound = false, moves = false)
+private val SWIPE_WITH_THE_CLAW = Monster.Legendary.Option.Makes("Tail Swipe", makes = 0, oncePerRound = false, moves = false)
 
 class MonsterLegendaryReadTest {
     @Test
@@ -37,7 +37,7 @@ class MonsterLegendaryReadTest {
     @Test
     fun `an option taken once a round that moves first is read so, making the attack at its place`() {
         // Given
-        val expected = 3 to listOf<Monster.Legendary.Option>(Monster.Legendary.Option.Attack("Pounce", makes = 1, oncePerRound = true, moves = true))
+        val expected = 3 to listOf<Monster.Legendary.Option>(Monster.Legendary.Option.Makes("Pounce", makes = 1, oncePerRound = true, moves = true))
 
         // When
         val actual = aLegendaryClawer("{ name: Pounce, cost: 1, oncePerRound: true, moves: true, makes: [Bite] }").legendary()
@@ -204,10 +204,62 @@ class MonsterLegendaryReadTest {
     @Test
     fun `an option said to cast a spell that makes a spell attack plays`() {
         // Given
-        val expected = 3 to listOf<Monster.Legendary.Option>(Monster.Legendary.Option.Attack("Tail Swipe", makes = 1, oncePerRound = false, moves = false))
+        val expected = 3 to listOf<Monster.Legendary.Option>(Monster.Legendary.Option.Makes("Tail Swipe", makes = 1, oncePerRound = false, moves = false))
 
         // When
         val actual = aLegendaryClawer(aTailSwipe("makes: [Ice Knife], spell: true"), actions = "$A_CLAW, $AN_ICE_KNIFE").legendary()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an option said to cast a spell that makes a spell's save plays`() {
+        // Given
+        val expected = (3 to listOf<Monster.Legendary.Option>(Monster.Legendary.Option.Makes("Jolt", makes = 1, oncePerRound = true, moves = false))) to
+            emptyList<NotPlayedYet>()
+
+        // When
+        val read = aLegendaryClawer("{ name: Jolt, cost: 1, oncePerRound: true, spell: true, makes: [Mind Needle] }", actions = "$A_CLAW, ${aMindNeedle()}")
+        val actual = read.legendary() to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an option said not to cast a spell that makes a spell's save is told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("legendary.actions.1.spell", "spell"))
+
+        // When
+        val actual = aLegendaryClawer(aTailSwipe(), aTailSwipe("makes: [Mind Needle], spell: false"), actions = "$A_CLAW, ${aMindNeedle()}").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an option making a save of limited use is told`() {
+        // Given
+        val expected = listOf(NotPlayedYet("legendary.actions.1.makes", "makes"))
+
+        // When
+        val actual = aLegendaryClawer(aTailSwipe(), aTailSwipe("makes: [Mind Needle]"), actions = "$A_CLAW, ${aMindNeedle(keys = "recharge: 5, ", cost = "[action, { resource: needle }]")}").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an option making a spell attack of three rays plays`() {
+        // Given
+        val expected = (3 to listOf<Monster.Legendary.Option>(Monster.Legendary.Option.Makes("Rays", makes = 1, oncePerRound = false, moves = false))) to
+            emptyList<NotPlayedYet>()
+
+        // When
+        val read = aLegendaryClawer("{ name: Rays, cost: 1, oncePerRound: false, spell: true, makes: [Fire Rays] }", actions = "$A_CLAW, $FIRE_RAYS")
+        val actual = read.legendary() to read.notPlayed
 
         // Then
         assertEquals(expected, actual)
@@ -239,17 +291,21 @@ class MonsterLegendaryReadTest {
     }
 
     @Test
-    fun `the srd's legendary stat blocks play the options that make an attack the stat block plays`() {
-        // Given: of the 30 srd52 stat blocks that print Legendary Actions, 27 play one option each: the aboleth's Lash,
-        // the blue dragons' Tail Swipe, every other adult and ancient dragon's Pounce, the mummy lord's Necrotic Strike,
-        // the sphinxes' Arcane Prowl, the tarrasque's Onslaught, the unicorn's Charging Horn and the vampire's Deathless
-        // Strike; the kraken's Storm Bolt makes a save action, and the lich's and the solar's options are all inline
+    fun `the srd's legendary stat blocks play the options that make an action the stat block plays`() {
+        // Given: of the 30 srd52 stat blocks that print Legendary Actions, 27 play an option that makes an attack: the
+        // aboleth's Lash, the blue dragons' Tail Swipe, every other adult and ancient dragon's Pounce, the mummy lord's
+        // Necrotic Strike, the sphinxes' Arcane Prowl, the tarrasque's Onslaught, the unicorn's Charging Horn and the
+        // vampire's Deathless Strike. Twelve dragons also cast a spell their Spellcasting prints: the bronze and gold
+        // dragons' Guiding Light its Guiding Bolt, the brass dragons' Blazing Light and the red dragons' Fiery Rays its
+        // Scorching Ray, the copper dragons' Mind Jolt and the green dragons' Mind Invasion its Mind Spike. The kraken's
+        // Storm Bolt makes its Lightning Strike, a save action; the lich's and the solar's options are all inline
         val expected = mapOf("Lash" to 1, "Tail Swipe" to 2, "Pounce" to 18, "Necrotic Strike" to 1, "Arcane Prowl" to 2,
-            "Onslaught" to 1, "Charging Horn" to 1, "Deathless Strike" to 1)
+            "Onslaught" to 1, "Charging Horn" to 1, "Deathless Strike" to 1, "Guiding Light" to 4, "Blazing Light" to 2,
+            "Fiery Rays" to 2, "Mind Jolt" to 2, "Mind Invasion" to 2, "Storm Bolt" to 1)
 
         // When
         val actual = shippedIds("monsters").mapNotNull { shipped<MonsterEntry>(it.toString()).monster.legendary }
-            .flatMap { legendary -> legendary.attacks.map { (_, option) -> option.name } }
+            .flatMap { legendary -> legendary.played.map { (_, option) -> option.name } }
             .groupingBy { it }.eachCount()
 
         // Then
@@ -264,13 +320,23 @@ class MonsterLegendaryReadTest {
 
         // When
         val actual = sphinxes.map { shipped<MonsterEntry>(it) }.map { sphinx ->
-            sphinx.notPlayed.filter { it.at.endsWith(".teleport") } to sphinx.monster.legendary?.attacks?.single()?.second?.name
+            sphinx.notPlayed.filter { it.at.endsWith(".teleport") } to sphinx.monster.legendary?.played?.single()?.second?.name
         }
 
         // Then
         assertEquals(expected, actual)
     }
 }
+
+/** A Mind Needle spell that costs the action and [cost], written with [keys] first: Wisdom DC 13 within 120 feet, 2d6 Psychic damage, half on a success. */
+private fun aMindNeedle(keys: String = "", cost: String = "[action]") =
+    "{ name: Mind Needle, ${keys}spell: true, activation: { cost: $cost, targeting: { creatures: 1, range: 120, side: enemy }, resolution: " +
+        "{ kind: save, ability: wis, dc: { base: 13, add: [] }, damage: [{ amount: { dice: 2d6 }, type: psychic }], onSuccessDamage: half, " +
+        "onFail: [], onSuccess: [] } } }"
+
+/** Fire Rays, a spell attack that costs the action and throws three rays, +8 to hit within 120 feet for 2d6 Fire damage each. */
+private const val FIRE_RAYS = "{ name: Fire Rays, activation: { cost: [action], projectiles: 3, targeting: { creatures: 1, range: 120, side: enemy }, " +
+    "resolution: { kind: attack, attack: { type: spell, flatBonus: 8 }, damage: [{ amount: { dice: 2d6 }, type: fire }] } } }"
 
 /** An Ice Knife spell attack that costs the action, +11 to hit within 60 feet for 1d10 Piercing damage. */
 private const val AN_ICE_KNIFE = "{ name: Ice Knife, activation: { cost: [action], targeting: { creatures: 1, range: 60, side: enemy }, " +
