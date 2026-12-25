@@ -6544,6 +6544,9 @@
       damage: []
       effects:
         - kind: stabilize
+  cantrip:
+    perTier:
+      doubleRange: true
 - id: srd52:spell/spike-growth
   name: Spike Growth
   level: 2

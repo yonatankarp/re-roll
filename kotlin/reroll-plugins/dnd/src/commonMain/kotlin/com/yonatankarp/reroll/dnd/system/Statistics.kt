@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.formula.Numbers
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
+import com.yonatankarp.reroll.dnd.health.bloodiedAt
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -72,7 +73,10 @@ internal fun Actor.statBlock(rulebook: Rulebook): Monster {
 
 /** The actions it knows: its character's with its gear at hand, or its stat block's at its Hit Points now. */
 fun Actor.knownActions(rulebook: Rulebook): List<KnownAction> =
-    character(rulebook)?.actions ?: statBlock(rulebook).actionsAt(hp)
+    character(rulebook)?.actions ?: statBlock(rulebook).actionsAt(hp, maxHp(rulebook))
+
+/** Whether it is Bloodied: at half its Hit Point maximum or fewer. */
+internal fun Actor.isBloodied(rulebook: Rulebook): Boolean = bloodiedAt(hp, maxHp(rulebook))
 
 /**
  * Its Armor Class: its character's in its gear at hand, or its stat block's; for a character wearing no armour, the
@@ -198,3 +202,6 @@ private fun Actor.projectilesOf(action: KnownAction.Id, rulebook: Rulebook): Int
 
 /** The spells it can cast, in the order its character knows them: none for a stat block. */
 fun Actor.spells(rulebook: Rulebook): List<Spell> = character(rulebook)?.spells.orEmpty()
+
+/** The spells it can cast in a fight, as [spells] lists them: all but those cast only between fights. */
+internal fun Actor.spellsInAFight(rulebook: Rulebook): List<Spell> = spells(rulebook).filterNot { it.onlyBetweenFights }

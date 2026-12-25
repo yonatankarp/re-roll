@@ -10,11 +10,11 @@ import com.yonatankarp.reroll.yaml.system.Values
  * text prints and its text, checked, and kept by its id.
  */
 internal fun readPoison(item: Yaml): Decoded<UnplayedEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val cost = required("costGp", Values.whole(least = 0))
     val delivery = required("delivery", Values.oneOf(listOf("contact", "ingested", "inhaled", "injury").associateWith { }))
     optional("dc", Values.whole())
     val text = required("text", Values.words)
-    if (id != null && name != null && cost != null && delivery != null && text != null) UnplayedEntry(id, replaces) else null
+    if (id != null && name != null && cost != null && delivery != null && text != null) UnplayedEntry(id, replaces, library) else null
 }

@@ -5,6 +5,8 @@ import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.plugin.YamlDocument
+import com.yonatankarp.reroll.yaml.plugin.documentAt
 import com.yonatankarp.reroll.yaml.plugin.mapping
 import com.yonatankarp.reroll.yaml.plugin.sequence
 import com.yonatankarp.reroll.yaml.plugin.text
@@ -52,8 +54,11 @@ class CoverageReport(books: List<Book>, entities: List<Entity>, issues: List<Iss
         val members: List<Pair<String, List<String>>> = members.toList()
     }
 
+    /** How many things fail the check: each issue, and each heading missing its entity. */
+    val failures: Int get() = issues.size + books.sumOf { book -> book.verdicts.count { it is Verdict.Missing } }
+
     /** Whether the check fails: an issue, or a heading missing its entity. */
-    val fails: Boolean get() = issues.isNotEmpty() || books.any { book -> book.verdicts.any { it is Verdict.Missing } }
+    val fails: Boolean get() = failures > 0
 
     /** One line for all the books, one per book, then the missing headings by the kind of entity each should have. */
     fun lines(): List<String> {
@@ -119,31 +124,33 @@ fun checkCoverage(storage: Folders, roots: List<String>, system: CoverageSystem)
     }
     val index = EntityIndex(entities)
     // Each book's record of its section ids, through whose aliases an id an earlier save had still leads to its heading.
-    val records = mutableMapOf<String, SectionIds>()
-    for (root in roots) for ((book, _) in libraryOf(storage, root)) {
-        val path = "$root/library/$book/${SectionIds.FILE}"
-        if (!storage.locate(path).file.isRegularFile()) continue
-        val record = SectionIds.of(textAt(storage, path))
-        if (record == null) issues += Issue(book, path, "${SectionIds.FILE} is no record of section ids") else records[book] = record
-    }
-    fun resolved(id: String): String {
-        val book = id.substringBefore('/')
-        return records[book]?.resolve(id.substringAfter('/'))?.let { "$book/$it" } ?: id
-    }
+    val records = sectionRecords(storage, roots) { book, path -> issues += Issue(book, path, "${SectionIds.FILE} is no record of section ids") }
+    val sections = BookSections { records }
+    fun resolved(id: String): String = sections.resolve(id) ?: id
     val linkedBy = mutableMapOf<String, String>()
     for (entity in entities) for (id in entity.library) linkedBy[resolved(id)] = entity.id
 
     val books = mutableListOf<CoverageReport.Book>()
     val known = mutableSetOf<String>()
     for (root in roots) {
-        for ((book, names) in libraryOf(storage, root)) {
+        val library = libraryOf(storage, root)
+        // A coverage file with no library to read it against is told, never skipped as a book with nothing to check (#276).
+        val shelved = library.map { it.first }.toSet()
+        for (book in coveredIn(storage, root).filter { it !in shelved }) {
+            issues += Issue(book, "$root/coverage/$book.yaml", "no library: $root/library/$book holds no Markdown file")
+        }
+        for ((book, names) in library) {
             val path = "$root/coverage/$book.yaml"
-            val coverage = when (val read = coverageFileAt(storage, path)) {
+            // A file that is no YAML document is told, never read as one with no rules (#276).
+            val coverage = when (val document = coverageFileAt(storage, path)) {
                 null -> null
-                is Decoded.Read -> read.value.let { file ->
-                    CoverageFile(file.edition, file.adventure, file.rules, file.links.map { (heading, ids) -> resolved(heading) to ids }, file.members, file.manifest)
+                is YamlDocument.Unreadable -> null.also { issues += Issue(book, path, "cannot read: ${document.reason}") }
+                is YamlDocument.Read -> when (val read = CoverageFile.of(document.yaml)) {
+                    is Decoded.Read -> read.value.let { file ->
+                        CoverageFile(file.edition, file.adventure, file.rules, file.links.map { (heading, ids) -> resolved(heading) to ids }, file.members, file.manifest)
+                    }
+                    is Decoded.Refused -> null.also { issues += read.flaws.map { Issue(book, path, it.message) } }
                 }
-                is Decoded.Refused -> null.also { issues += read.flaws.map { Issue(book, path, it.message) } }
             }
             val headings = names.flatMap { name -> headingsOf(book, name, textAt(storage, "$root/library/$book/$name")) }
             known += headings.map { it.id }
@@ -226,7 +233,7 @@ private fun entitiesOf(storage: Folders, plugin: ShelvedPlugin, book: String?, e
 }
 
 // Each book's library under the [root], by name, with the names of its Markdown files, each in code-point order.
-private fun libraryOf(storage: Folders, root: String): List<Pair<String, List<String>>> {
+internal fun libraryOf(storage: Folders, root: String): List<Pair<String, List<String>>> {
     val (folder, inside) = storage.locate("$root/library")
     if (!folder.isDirectory() || !folder.toRealPath().startsWith(inside.toRealPath())) return emptyList()
     return folder.listDirectoryEntries().filter { it.isDirectory() }.map { book ->
@@ -234,11 +241,15 @@ private fun libraryOf(storage: Folders, root: String): List<Pair<String, List<St
     }.filter { it.second.isNotEmpty() }.sortedBy { it.first }
 }
 
-// The coverage file at [path] read, or null when there is none.
-private fun coverageFileAt(storage: Folders, path: String): Decoded<CoverageFile>? {
-    val (file, _) = storage.locate(path)
-    if (!file.isRegularFile()) return null
-    return CoverageFile.of(yamlAt(storage, path))
+// The books with a coverage file in the [root]'s coverage folder, a manifest not one of them.
+private fun coveredIn(storage: Folders, root: String): List<String> {
+    val (folder, inside) = storage.locate("$root/coverage")
+    if (!folder.isDirectory() || !folder.toRealPath().startsWith(inside.toRealPath())) return emptyList()
+    return folder.listDirectoryEntries("*.yaml").filter { it.isRegularFile() && !it.name.endsWith(".manifest.yaml") }.map { it.name.removeSuffix(".yaml") }.sorted()
 }
 
-private fun textAt(storage: Folders, path: String): String = storage.locate(path).file.readText()
+// The coverage file at [path] as written, or null when there is none.
+private fun coverageFileAt(storage: Folders, path: String): YamlDocument? =
+    if (storage.locate(path).file.isRegularFile()) documentAt(storage, path) else null
+
+internal fun textAt(storage: Folders, path: String): String = storage.locate(path).file.readText()

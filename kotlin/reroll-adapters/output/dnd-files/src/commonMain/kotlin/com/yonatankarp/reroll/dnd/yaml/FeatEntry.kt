@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 class FeatEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
+    override val library: List<String>,
     val name: String,
     val category: Category?,
     grants: List<ContentId>,

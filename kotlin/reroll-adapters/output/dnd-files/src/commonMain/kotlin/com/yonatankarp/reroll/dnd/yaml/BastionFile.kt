@@ -11,12 +11,12 @@ import com.yonatankarp.reroll.yaml.system.Values
  * id.
  */
 internal fun readBastion(item: Yaml): Decoded<UnplayedEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val type = required("type", Values.oneOf(listOf("facility", "event").associateWith { }))
     optional("level", Values.whole(least = 1))
     optional("prerequisite", Values.text)
     optional("order", Values.text)
     val text = required("text", Values.words)
-    if (id != null && name != null && type != null && text != null) UnplayedEntry(id, replaces) else null
+    if (id != null && name != null && type != null && text != null) UnplayedEntry(id, replaces, library) else null
 }

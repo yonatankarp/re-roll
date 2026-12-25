@@ -36,7 +36,7 @@ class FeatureActivationsTest {
     @Test
     fun `a use of a pool with no part of the turn costs nothing else`() {
         // Given
-        val expected = listOf(Feature.Activation.Cost.Free to Pool.of("surge"))
+        val expected = listOf(Feature.Activation.Cost.Free to listOf(Feature.Activation.Spend(Pool.of("surge"), 1)))
 
         // When
         val actual = activations("cost: [{ resource: surge }], $healSelf").activations.map { it.cost to it.spends }
@@ -46,14 +46,14 @@ class FeatureActivationsTest {
     }
 
     @Test
-    fun `a cost of two parts of the turn or of two pools is told`() {
+    fun `a cost of two parts of the turn or of one pool twice is told`() {
         // Given
         val expected = listOf(NotPlayedYet("activations.0.cost", "cost"), NotPlayedYet("activations.1.cost", "cost"))
 
         // When
         val actual = activations(
             "cost: [action, bonusAction], $healSelf",
-            "cost: [{ resource: a }, { resource: b }], $healSelf",
+            "cost: [{ resource: a }, { resource: a }], $healSelf",
         ).notPlayed
 
         // Then
@@ -106,7 +106,7 @@ class FeatureActivationsTest {
     }
 
     @Test
-    fun `two foes an area or a touch are told by how they are reached`() {
+    fun `two foes an area or a range in other words are told by how they are reached`() {
         // Given
         val expected = listOf(
             NotPlayedYet("activations.0.targeting", "creatures"),
@@ -118,7 +118,7 @@ class FeatureActivationsTest {
         val actual = activations(
             "cost: [action], targeting: { creatures: 2, range: 30, side: enemy }, $healing",
             "cost: [action], targeting: { area: { shape: cone, radius: 15 }, range: self, side: enemy }, $healing",
-            "cost: [action], targeting: { creatures: 1, range: touch, side: ally }, $healing",
+            "cost: [action], targeting: { creatures: 1, range: sight, side: ally }, $healing",
         ).notPlayed
 
         // Then
@@ -413,12 +413,12 @@ class FeatureActivationsTest {
     @Test
     fun `an attack and an effect of a kind not played are told by their kinds`() {
         // Given
-        val expected = listOf(NotPlayedYet("activations.0.resolution", "attack"), NotPlayedYet("activations.1.resolution.effects.0", "dash"))
+        val expected = listOf(NotPlayedYet("activations.0.resolution", "attack"), NotPlayedYet("activations.1.resolution.effects.0", "hide"))
 
         // When
         val actual = activations(
             "cost: [action], targeting: { self: true }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d4 }, type: fire }] }",
-            "cost: [action], targeting: { self: true }, resolution: { kind: automatic, effects: [{ kind: dash }] }",
+            "cost: [action], targeting: { self: true }, resolution: { kind: automatic, effects: [{ kind: hide }] }",
         ).notPlayed
 
         // Then
