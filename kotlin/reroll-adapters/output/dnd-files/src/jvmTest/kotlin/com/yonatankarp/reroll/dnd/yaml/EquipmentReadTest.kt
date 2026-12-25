@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.system.SrdItems
 import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -157,6 +158,27 @@ class EquipmentReadTest {
 
         // When
         val actual = shipped<EquipmentEntry>("srd52:item/thieves-tools").gear
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a weapon made from a plain one or giving bonuses is a magic weapon, its plain one untold, and a plain weapon is not`() {
+        // Given
+        val longsword = "type: weapon, category: martial, mastery: sap, damage: { dice: 1d8, type: slashing }"
+        val rows = mapOf(
+            "a plain weapon" to ("" to Pair(false, emptyList<NotPlayedYet>())),
+            "one made from a plain one" to (", baseWeapon: 'a:item/longsword'" to Pair(true, emptyList())),
+            "one giving bonuses" to (", bonuses: [{ to: attack, amount: 1 }]" to Pair(true, listOf(NotPlayedYet("bonuses", "bonuses")))),
+        )
+        val expected = rows.mapValues { (_, row) -> row.second }
+
+        // When
+        val actual = rows.mapValues { (_, row) ->
+            val read = readOf<EquipmentEntry>("equipment/e.yaml", "a:item/x", "{ id: 'a:item/x', name: X, $longsword${row.first} }")
+            Pair(read.gear.wielded()?.magical, read.notPlayed)
+        }
 
         // Then
         assertEquals(expected, actual)

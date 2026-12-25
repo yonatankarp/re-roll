@@ -13,12 +13,12 @@ classDiagram
     }
     class `DamageResponse` {
         +None: DamageResponse$
-        +mostTakenOf(types: List#lt;DamageType#gt;) DamageType?
+        +mostTakenOf(types: List#lt;DamageType#gt;, nonmagicalAttack: Boolean) DamageType?
         +resisting(types: Set#lt;DamageType#gt;) DamageResponse
         +resistingAll() DamageResponse
         +resistsOrIsImmuneTo(type: DamageType) Boolean
-        +taken(amount: Int, type: DamageType) DamageTaken
-        ~takenOnAverage(amount: Double, type: DamageType) Double
+        +taken(amount: Int, type: DamageType, nonmagicalAttack: Boolean) DamageTaken
+        ~takenOnAverage(amount: Double, type: DamageType, nonmagicalAttack: Boolean) Double
     }
     class `DamageTaken` {
         <<sealed interface>>
@@ -49,6 +49,6 @@ classDiagram
     }
     `DamageTaken` <|.. `DamageTaken.Healed`
     `DamageTaken` <|.. `DamageTaken.Hurt`
-    `DamageResponse` --> `DamageType` : absorbs, immunities, resistances, vulnerabilities
+    `DamageResponse` --> `DamageType` : absorbs, immunities, nonmagicalImmunities, nonmagicalResistances, resistances, vulnerabilities
     `Damage` --> `DamageType` : type, types
 ```

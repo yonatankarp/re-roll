@@ -19,7 +19,7 @@ internal fun Actor.spellAttackOf(action: KnownAction.Id): Spell.Resolution.Attac
 /**
  * [damages] as [this] creature's [action] deals them to [target]: the first part, where the spell attack lets its
  * caster pick its type, of the type [picked] as it was cast; with none picked, and each part a stat block prints with
- * `types`, of the type the target takes the most from (`mostTakenOf`: vulnerable, then undefended, then resisted, then
+ * `types`, of the type the target takes the most from as that attack (`mostTakenOf`: vulnerable, then undefended, then resisted, then
  * immune or absorbed, the first written of equals); the others as they are. Picking draws no dice.
  */
 internal fun Actor.typedAgainst(
@@ -33,7 +33,7 @@ internal fun Actor.typedAgainst(
     if (spellTypes.isEmpty() && damages.all { it.types.isEmpty() }) return damages
     val response = target.damageResponse(rulebook)
     return damages.mapIndexed { index, damage ->
-        val type = if (index == 0 && spellTypes.isNotEmpty()) picked ?: response.mostTakenOf(spellTypes) else response.mostTakenOf(damage.types)
+        val type = if (index == 0 && spellTypes.isNotEmpty()) picked ?: response.mostTakenOf(spellTypes) else response.mostTakenOf(damage.types, attacksNonmagically(action, rulebook))
         if (type == null) damage else Damage(damage.amount, type)
     }
 }
