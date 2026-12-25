@@ -95,13 +95,16 @@ internal fun DndState.savedFrom(actor: ActorId, action: KnownAction.Id, target: 
     val source = ActiveEffect.Source.ofPrinted(place)
     val begun = if (save.afflicts.map { it.lasts }.filterIsInstance<Monster.Lasting.Minutes>().any { it.concentration }) concentrationBegun(monster, source) else emptyList()
     val saving = actors.getValue(target)
-    val given = save.afflicts.filterNot { saving.immuneTo(it.condition, rulebook) }.map { DndEvent.EffectAdded(target, afflictionOf(monster, source, save, it, target)) }
+    // A condition tied to another is not given to a creature immune to that other, which it would end with at once.
+    val given = save.afflicts.filterNot { saving.immuneTo(it.condition, rulebook) || it.endsWith?.let { root -> saving.immuneTo(root, rulebook) } == true }
+        .groupBy({ it.failedBy }, { DndEvent.EffectAdded(target, afflictionOf(monster, source, save, it, target)) })
     val lucked = saving.luckSpent(luck, Passive.Lucky.Test.Save, rulebook)
     val struck = afterOwn(begun.map { Occurrence.Own(it) } + lucked)
         .savedAgainst(
             monster, save.ability, rolled, onSuccess, target, rulebook, dice, dc = save.dc,
-            advantage = saving.spendsLuck(luck, Passive.Lucky.Test.Save, rulebook), onAFailure = given,
+            advantage = saving.spendsLuck(luck, Passive.Lucky.Test.Save, rulebook), onAFailure = given[null].orEmpty(),
             onASuccess = listOfNotNull(save.immunity?.let { DndEvent.EffectAdded(target, immunityOf(monster, place, it)) }),
+            onAFailureBy = given.mapNotNull { (by, events) -> by?.let { it to events } }.toMap(),
         )
     // Striking back at the monster comes right after the damage, before Concentration, as after a save spell's.
     val struckBack = strikeBackOffer(target, actor, struck.events.damageTo(target), rulebook)
@@ -143,8 +146,8 @@ private fun DndState.immunityOf(giver: Actor, place: Int, immunity: Monster.Immu
  * The effect [giver]'s [save], [source], leaves on [target] that failed it, giving [afflict]'s condition: until the
  * start or the end of the giver's next turn, until the end of the target's next turn, or for its minutes (ten rounds
  * each, held with the giver's Concentration where it is), lingering past the fight for each whole hour of them it
- * holds, rounded down; saved against again at the end of each of the target's turns where it repeats, and ended by
- * damage where it says so.
+ * holds, rounded down, but one another creature can shake off; saved against again at the end of each of the target's
+ * turns where it repeats, ended by damage or a shake where it says so, and with the condition it is tied to.
  */
 private fun DndState.afflictionOf(giver: Actor, source: ActiveEffect.Source, save: Monster.Save, afflict: Monster.Afflict, target: ActorId): ActiveEffect {
     val round = checkNotNull(combat) { "A stat block forces a save in a fight" }.round
@@ -158,12 +161,16 @@ private fun DndState.afflictionOf(giver: Actor, source: ActiveEffect.Source, sav
             ActiveEffect.RunsOut(giver.id, round + ROUNDS_A_MINUTE * lasting.minutes),
             // shortcut: an hour's condition counts whole hours past the fight, rounded down, and one under an hour ends with
             // the fight (weaker), upgrade when time between fights counts minutes.
-            (lasting.minutes / MINUTES_AN_HOUR).takeIf { it >= 1 && !lasting.concentration }?.let(ActiveEffect.Lingers::Hours),
+            // shortcut: a condition another creature can shake off ends with the fight (weaker), upgrade when the time
+            // between fights offers the shake.
+            (lasting.minutes / MINUTES_AN_HOUR).takeIf { it >= 1 && !lasting.concentration && !afflict.shaken }?.let(ActiveEffect.Lingers::Hours),
         )
     }
     return ActiveEffect(
         source, giver.id, ActiveEffect.What.Has(afflict.condition), lasts, runsOut,
         endsOnDamage = afflict.endsOnDamage,
+        shaken = afflict.shaken,
+        endsWith = afflict.endsWith,
         repeats = ActiveEffect.RepeatedSave(save.ability, save.dc).takeIf { afflict.repeats },
         lingers = lingers,
     )

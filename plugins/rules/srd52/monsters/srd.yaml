@@ -21555,8 +21555,8 @@
               type: piercing
           onHit: []
           onMiss: []
-    # shortcut: fail-by-margin: Sting's Unconscious while Poisoned (endsWith: poisoned) is left out (weaker): the SRD
-    # gives it only on a failure by 5 or more, and no field reads the margin, so it would land on every failure.
+    # shortcut: a shake ends Sting's Poisoned with its Unconscious, and the Unconscious ends with the fight (weaker),
+    # upgrade when a shake ends only what it may and the time between fights offers one.
     - name: Sting
       activation:
         cost:
@@ -21583,6 +21583,14 @@
                 minutes: 60
               repeatSave: false
               endsOnDamage: false
+            - kind: applyCondition
+              condition: unconscious
+              duration:
+                minutes: 60
+              failBy: 5
+              endsWith: poisoned
+              endsOnDamage: true
+              shake: true
           onSuccess: []
   text: |-
     Tiny Dragon, Neutral Good

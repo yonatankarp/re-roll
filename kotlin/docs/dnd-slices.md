@@ -15523,6 +15523,59 @@ TypeScript change.
   in `SaverFixture`), and a Legendary jolt spares a fighter its needle's immunity covers (`LegendarySpellsTest`). The
   three lane commits were squashed into one so each landed commit passes `:reroll-tools:architecture:test`.
 
+## #277: a stat block's save that gives more on a failure by 5 or more (the pseudodragon's Sting)
+
+From #277's finding line (lane77's validation): the srd52 pseudodragon's Sting played its Poisoned for 1 hour alone.
+Rules text, `sources/srd52/text/11-monsters-and-animals.txt` 8962-8968 (Sting: Poisoned for 1 hour on a failure; on a
+failure by 5 or more, Unconscious while so Poisoned, ended early by damage or by a creature within 5 feet taking an
+action to wake it). Plugin `monster/Monster.kt` (`Afflict.shaken`, `endsWith`, `failedBy`; `Save`'s tie invariant),
+`system/MonsterSaves.kt` (the conditions grouped by margin, the tie's immunity, no lingering for a shake),
+`system/SpellSave.kt` (`savedAgainst` takes `onAFailureBy`, defaulting to none, so its callers are unchanged); dnd-files
+`MonsterSaveActionFile.kt` (`AFFLICTED` reads `shake`, `endsWith` and the new `failBy`; `tiedWithin`); srd52
+`monsters/srd.yaml` (the pseudodragon's second `applyCondition`). No engine, kernel, content-yaml, view, save-record,
+importer, books or TypeScript change: the effect's `shaken` and `endsWith` are stored fields already (#361 slice 3).
+- **Key.** No spell reader has a fail-by margin (`secondFailure` is a second failed save, another rule), so a new key on
+  the condition: `failBy: N`, a whole number of at least 1 (0 or less refused, `must be at least 1`). A condition
+  with it is given only where the rolled total is N or more under the DC.
+- **Read.** A save action's `applyCondition` now also reads `shake: true` (another creature's action ends it, as Sleep's)
+  and `endsWith: <condition>` (it lasts only while the target has that condition from the same save). A tie to a
+  condition the save doesn't give, to itself, or to one given only on a wider margin than the tied one is told
+  `onFail`. No other srd52 save action starts to play: the chuul's, the green dragons' and the incubus's ties wait on
+  other told pieces, as before.
+- **Played.** A failure gives the conditions with no margin; a rolled failure by N or more gives those of N besides,
+  after them. A creature immune to the root condition gets neither. The tied effect carries `endsWith`, so a cure of
+  the Poisoned ends the Unconscious too (#361 slice 3); damage ends the Unconscious alone (`EffectRanOut`); an ally
+  within 5 feet can shake the target awake with its action (`TurnChoice.Shake`, as for Sleep).
+- **Weaker than printed, never stronger:**
+  - `shortcut: a failure with no roll fails by no margin` (`SpellSave.kt`): no ruling found either way on whether an
+    automatic failure counts as "by 5 or more" (general practice reads the margin as the total at least 5 under the DC;
+    https://www.rollfortwo.com/articles/poisoned-condition-5e/, https://rpgbot.net/dnd5/characters/status-conditions/),
+    and the Sting is a Constitution save, which no condition fails automatically anyway.
+  - `shortcut: a condition another creature can shake off ends with the fight`, upgrade when the time between fights
+    offers the shake (`MonsterSaves.kt`): the Unconscious does not linger, the Poisoned does, for its hour.
+  - `shortcut:` (in the data) a shake ends the Sting's Poisoned with its Unconscious, as a shake ends every effect of
+    its source; and only the target's own side is offered the shake.
+- **Census, srd52 (every "Failure by 5 or More").** Two stat blocks: the pseudodragon's Sting (a save action, now
+  played) and the homunculus's Bite (`onHitSave`, a hit's rider, not a save action: there the margin replaces the
+  Poisoned's time, 1 minute in place of the end of its next turn, with the Unconscious beside it; stays told by its
+  existing `shortcut:`, a new finding on #277). The gameplay toolbox's poisons (`09-gameplay-toolbox.txt` 823) are not
+  imported. `MonstersTest`'s census now shows each condition's shake, tie and margin.
+- **Tests.** `MonsterSaveMarginTest` (6: a failure by exactly 5 gives both, the Unconscious shaken, tied and not
+  lingering; by 4 the Poisoned alone; a success nothing; the order after the damage; damage wakes and the poison stays;
+  immune to Poisoned, neither), the stinger in `SaverFixture`; dnd-files `MonsterSaveConditionReadTest` (+2: the tie
+  on a margin read as written; `failBy: 0` refused; +3 told rows: a tie to a condition not given, to itself, to one on
+  a wider margin; the `shake` told row now `endsInLight`), `MonstersTest`'s census.
+- **Mutation** (`<scratchpad>/lane88/mut/mutants.py`, `mutants.log`; failing classes read from fresh result files):
+  13 planted, 13 killed, the control (a comment changed) passing; each run with `--no-watch-fs` and `--rerun`, each
+  mutant confirmed compiled (class files newer than the mutation). Killing classes: `MonsterSaveMarginTest` (the margin
+  `>` for `>=`, ignored, dropped or its sign flipped; the tie's immunity ignored; `shaken` or `endsWith` not set; a
+  shaken condition lingering), `MonsterSaveConditionReadTest` and `MonstersTest` (`failBy` dropped, the tie check
+  off, the margin order unchecked, `failBy: 0` accepted, a tie to itself).
+- **Parity and checks.** No shipped adventure fields a pseudodragon (no seed moves; `SmartPlayParityTest` and
+  `DndBlackBoxPartsTest` pass). Full `check --rerun-tasks --continue`: 1993 fresh result files, 14563 tests, 0 failed,
+  5 skipped. `checkPack` on a `cp -c -R` books copy at 691e0a44b: exit 0, 0 issues. `:reroll-tools:architecture:generate`
+  run, `dnd.monster.md` updated.
+
 ## #310: feature activations triggered by damage strike back
 
 From #310's `damaged` line. A feature activation whose trigger is taking damage (`damaged: true`, with an optional
