@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.importer.dnd
 
 import com.yonatankarp.reroll.importer.json.jsonText
 import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.importer.value.numberText
 import com.yonatankarp.reroll.importer.yaml.readYamlValue
 import com.yonatankarp.reroll.kernel.content.ContentId
 import java.io.File
@@ -96,13 +97,26 @@ class RulesSpellsTest {
         assertEquals(expected, actual)
     }
 
+    // The value at [path] in [value], dot-separated, a list's items by their place; null where there is none.
+    private fun at(value: Value?, path: String): Value = path.split('.').fold(value) { held, step ->
+        when (held) {
+            is Value.Mapping -> held[step]
+            is Value.Sequence -> step.toIntOrNull()?.let(held.items::getOrNull)
+            else -> null
+        }
+    } ?: Value.Null
+
+    // What [printing] reads as at each of [paths], as the lookup over it alone gives it.
+    private fun readAt(printing: Value.Mapping, vararg paths: String): String =
+        jsonText(Value.Sequence(paths.map { at(lookupOf(printing).spell((printing["name"] as Value.Text).text), it) }))
+
     @Test
-    fun `a printing the schema refuses is the spell as its file writes it`() {
+    fun `a printing the schema refuses keeps the part it refuses as written and the rest read with its defaults`() {
         // Given
-        val expected = written("a-book:spell/ember-squall")
+        val expected = jsonText(Value.Sequence(listOf(Value.Number(10.0), Value.Flag(false))))
 
         // When
-        val actual = jsonText(printings.spell("Ember Squall") ?: Value.Null)
+        val actual = jsonText(Value.Sequence(listOf("level", "ritual").map { at(printings.spell("Ember Squall"), it) }))
 
         // Then
         assertEquals(expected, actual)
@@ -138,38 +152,39 @@ class RulesSpellsTest {
     }
 
     @Test
-    fun `a printing the schema refuses for any one flaw is the spell as its file writes it`() {
+    fun `a printing the schema refuses for any one flaw keeps that flaw as written and fills the defaults elsewhere`() {
         // Given
         val refused = listOf(
-            "Odd Cost" to "a-book:spell/odd-cost", // one item of a list no option takes
-            "Endless Hum" to "a-book:spell/endless-hum", // a word no literal is
-            "Long Wait" to "a-book:spell/long-wait", // a number past any count
-            "Half Step" to "a-book:spell/half-step", // a level between two
-            "Bad Class" to "a-book:spell/bad-class", // a class named by no id
-            "Numbered Name" to "a-book:spell/numbered-name", // a name that is a number
-            "Shy Rite" to "a-book:spell/shy-rite", // a flag written as a word
+            Triple("Odd Cost", "a-book:spell/odd-cost", "activation.cost.1"), // one item of a list no option takes
+            Triple("Endless Hum", "a-book:spell/endless-hum", "duration"), // a word no literal is
+            Triple("Long Wait", "a-book:spell/long-wait", "duration"), // a number past any count
+            Triple("Half Step", "a-book:spell/half-step", "level"), // a level between two
+            Triple("Bad Class", "a-book:spell/bad-class", "classes"), // a class named by no id
+            Triple("Numbered Name", "a-book:spell/numbered-name", "name"), // a name that is a number
+            Triple("Shy Rite", "a-book:spell/shy-rite", "ritual"), // a flag written as a word
         )
-        val expected = refused.map { (_, id) -> written(id) }
+        val writtenOf = { id: String -> content.first { it["id"] == Value.Text(id) } }
+        // The flaw as written, and the Ritual tag: its default where the printing leaves it out.
+        val expected = refused.map { (_, id, path) -> jsonText(Value.Sequence(listOf(at(writtenOf(id), path), at(writtenOf(id), "ritual").takeIf { it != Value.Null } ?: Value.Flag(false)))) }
 
         // When
-        val actual = refused.map { (name) -> jsonText(printings.spell(name) ?: Value.Null) }
+        val actual = refused.map { (name, _, path) -> jsonText(Value.Sequence(listOf(path, "ritual").map { at(printings.spell(name), it) })) }
 
         // Then
         assertEquals(expected, actual)
     }
 
     // The schema's patterns end at the end of the text, as the schema library reads them: an id with a line break after
-    // it is no id, so the printing is refused and kept as its file writes it.
+    // it is no id, so the class list is refused and kept as its file writes it.
     @Test
-    fun `a class id with a line break after it is refused as the schema's pattern refuses it`() {
+    fun `a class id with a line break after it is refused as the schema's pattern refuses it and kept as written`() {
         // Given
         val printing = content.first { it["id"] == Value.Text("b-book:spell/ash-lance") }
         val broken = Value.Mapping(printing.entries.map { (key, value) -> key to if (key == "classes") Value.Sequence(listOf(Value.Text("a-book:class/ember-adept\n"))) else value })
-        val lookup = RulesSpells(listOf(checkNotNull(ContentId.parse("b-book:spell/ash-lance")))) { yamlOf(broken) }
-        val expected = jsonText(broken)
+        val expected = jsonText(Value.Sequence(listOf(broken["classes"] ?: Value.Null, Value.Flag(false))))
 
         // When
-        val actual = jsonText(lookup.spell("Ash Lance") ?: Value.Null)
+        val actual = readAt(broken, "classes", "ritual")
 
         // Then
         assertEquals(expected, actual)
@@ -202,26 +217,27 @@ class RulesSpellsTest {
 
     // An optional key the schema reads is left out when missing, never when written as null, which it refuses.
     @Test
-    fun `a printing that writes an optional key as null is refused and kept as its file writes it`() {
+    fun `a printing that writes an optional key as null keeps it as written`() {
         // Given
         val printing = printingWith("b-book:spell/ash-lance", "reprint" to Value.Null)
-        val expected = jsonText(printing)
+        val expected = jsonText(Value.Sequence(listOf(Value.Null, Value.Flag(false))))
 
         // When
-        val actual = jsonText(lookupOf(printing).spell("Ash Lance") ?: Value.Null)
+        val read = lookupOf(printing).spell("Ash Lance")
+        val actual = jsonText(Value.Sequence(listOf(if (read?.entries?.any { it.first == "reprint" } == true) at(read, "reprint") else Value.Text("left out"), at(read, "ritual"))))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a printing that writes a list as one word is refused and kept as its file writes it`() {
+    fun `a printing that writes a list as one word keeps it as written`() {
         // Given
         val printing = printingWith("b-book:spell/ash-lance", "classes" to Value.Text("a-book:class/ember-adept"))
-        val expected = jsonText(printing)
+        val expected = jsonText(Value.Sequence(listOf(Value.Text("a-book:class/ember-adept"), Value.Flag(false))))
 
         // When
-        val actual = jsonText(lookupOf(printing).spell("Ash Lance") ?: Value.Null)
+        val actual = readAt(printing, "classes", "ritual")
 
         // Then
         assertEquals(expected, actual)
@@ -444,4 +460,80 @@ class RulesSpellsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // Six creatures chosen in a cube, a targeting written since the schema was and no option of it takes, and a condition
+    // its list has no room for: each part kept as written, the rest of the printing read with its defaults.
+    @Test
+    fun `a printing refused for parts written since the schema keeps those parts as written and the rest read`() {
+        // Given
+        val targeting = readYamlValue("{ area: { shape: cube, radius: 40 }, range: 120, side: enemy, choice: true, creatures: 6 }")
+        val edges = readYamlValue("[{ immuneTo: exhaustion }]")
+        val activation = Value.Mapping(
+            listOf(
+                "cost" to readYamlValue("[action, slot]"),
+                "targeting" to targeting,
+                "resolution" to Value.Mapping(
+                    listOf(
+                        "kind" to Value.Text("save"), "ability" to Value.Text("wis"), "dc" to readYamlValue("{ add: [{ kind: spellSaveDc }] }"),
+                        "onFail" to readYamlValue("[{ kind: applyCondition, condition: incapacitated }]"), "edges" to edges,
+                    ),
+                ),
+            ),
+        )
+        val printing = printingWith("a-book:spell/ash-lance", "activation" to activation)
+        val expected = jsonText(Value.Sequence(listOf(Value.Flag(false), targeting, edges, Value.Sequence(emptyList()))))
+
+        // When
+        val read = lookupOf(printing).spell("Ash Lance")
+        val cast = read?.get("activation") as? Value.Mapping
+        val resolution = cast?.get("resolution") as? Value.Mapping
+        val actual = jsonText(Value.Sequence(listOf(read?.get("ritual"), cast?.get("targeting"), resolution?.get("edges"), resolution?.get("onSuccess")).map { it ?: Value.Null }))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A list with one effect of a kind the schema has no option for and one it reads: only the first is kept as written, and the
+    // other still has its defaults filled (the bonus's terms to add).
+    @Test
+    fun `a list item the schema refuses is kept as written while the items beside it are read with their defaults`() {
+        // Given
+        val newer = readYamlValue("{ kind: whirl, duration: { minutes: 1 } }")
+        val activation = Value.Mapping(
+            listOf(
+                "cost" to readYamlValue("[action, slot]"),
+                "targeting" to readYamlValue("{ creatures: 1, range: 60, side: enemy }"),
+                "resolution" to readYamlValue(
+                    "{ kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: " +
+                        "[{ kind: modifier, modifier: { kind: bonus, to: ac, amount: { bonus: { base: -2 } } }, duration: { minutes: 1 } }, PLACE] }",
+                ).let { resolution -> Value.Mapping((resolution as Value.Mapping).entries.map { (key, value) -> key to if (key == "onFail") Value.Sequence(listOf((value as Value.Sequence).items[0], newer)) else value }) },
+            ),
+        )
+        val printing = printingWith("a-book:spell/ash-lance", "activation" to activation)
+        val expected = jsonText(Value.Sequence(listOf(Value.Sequence(emptyList()), newer)))
+
+        // When
+        val actual = readAt(printing, "activation.resolution.onFail.0.modifier.amount.bonus.add", "activation.resolution.onFail.1")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // An encoding in the model's format is shaped by the strict read, which still refuses what a printing's read keeps.
+    @Test
+    fun `the strict read refuses a printing the printing's read takes with its refused part as written`() {
+        // Given
+        val printing = printingWith("a-book:spell/half-step")
+        val expected = listOf("refused", "2.5")
+
+        // When
+        val actual = listOf(
+            OldSpellSchema.read(yamlOf(printing))?.let { "read" } ?: "refused",
+            OldSpellSchema.readPrinting(yamlOf(printing))?.get("level")?.let { numberText((it as Value.Number).number) } ?: "refused",
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
+

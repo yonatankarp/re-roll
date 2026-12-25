@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.importer.dnd
 
 import com.yonatankarp.reroll.importer.draft.Built
 import com.yonatankarp.reroll.importer.draft.Checked
+import com.yonatankarp.reroll.importer.draft.DraftStatus
 import com.yonatankarp.reroll.importer.draft.ImportKind
 import com.yonatankarp.reroll.importer.page.JsRegex
 import com.yonatankarp.reroll.importer.value.Value
@@ -45,14 +46,14 @@ object SpellImportKind : ImportKind<SpellSource> {
         val hand = (draft as? Value.Mapping)?.mapAt("mechanics")
         if (hand != null) {
             notes += "mechanics written by hand"
-            return Built(Value.Mapping(head + hand.entries), notes)
+            return Built(Value.Mapping(head + hand.entries), notes, status = toldOnly(hand.entries))
         }
 
         // A reviewed spell with the same text is the record: all its mechanics are copied, whatever an encoding says.
         val copied = MECHANICS.mapNotNull { name -> reviewed?.get(name)?.takeIf(::truthy)?.let { name to it } }
         if (copied.isNotEmpty()) {
             notes += "mechanics reused from ${reviewed?.textAt("id")}"
-            return Built(Value.Mapping(head + copied), notes, reused = true)
+            return Built(Value.Mapping(head + copied), notes, reused = true, status = toldOnly(copied))
         }
 
         val encoded = (draft as? Value.Mapping)?.mapAt("encoding")
@@ -92,6 +93,13 @@ object SpellImportKind : ImportKind<SpellSource> {
         return Built(Value.Mapping(entry), notes)
     }
 }
+
+// Mechanics that say only how far the spell is automated, that it is for outside a fight, or what its components cost
+// play nothing, so a draft of those alone only tells its rules; any other is as its automation says.
+private fun toldOnly(mechanics: List<Pair<String, Value>>): DraftStatus? =
+    DraftStatus.TextOnly.takeIf { mechanics.all { (name) -> name in TELLING } }
+
+private val TELLING = setOf("automation", "outOfCombat", "material")
 
 /** The entry's part the book's text gives: its id under [plugin], its facts, and the [classes] by id. */
 internal fun factsEntry(slug: String, facts: SpellFacts, plugin: String, classes: List<String>): List<Pair<String, Value>> = listOf(

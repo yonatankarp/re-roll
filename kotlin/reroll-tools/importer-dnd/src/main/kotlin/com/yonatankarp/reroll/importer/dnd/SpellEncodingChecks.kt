@@ -54,6 +54,8 @@ internal fun sourceProblems(encoded: Value.Mapping, description: String, range: 
         problems += "The $ability saving throw doesn't appear in the spell's text."
     }
     if (kind == "attack" && "attack" !in text) problems += "The spell's text doesn't mention an attack."
+    // A spell whose attack is made with a weapon rolls the weapon's attack and damage, which the format's spell attack can't.
+    if (kind == "attack" && weaponAttack.containsMatchIn(text)) problems += "The spell's attack is made with a weapon, not as a spell attack."
     return problems
 }
 
@@ -84,6 +86,9 @@ private fun effectsOf(resolution: Value.Mapping?): List<Value.Mapping> = when (r
     "attack" -> resolution.itemsAt("onHit") + resolution.itemsAt("onMiss")
     else -> resolution?.itemsAt("onFail").orEmpty() + resolution?.itemsAt("onSuccess").orEmpty()
 }.filterIsInstance<Value.Mapping>()
+
+// "make a melee attack with it", "one attack with the weapon": an attack made with a weapon, not a spell attack.
+private val weaponAttack = Regex("""(?<!spell )\battacks? with (?:it|(?:the|a|that|your) (?:melee )?weapon)\b""")
 
 private val PLAIN_EFFECTS = setOf("heal", "tempHp", "applyCondition", "removeCondition")
 

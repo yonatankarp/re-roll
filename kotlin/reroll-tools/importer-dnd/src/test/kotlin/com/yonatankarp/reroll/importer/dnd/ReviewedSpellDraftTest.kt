@@ -91,12 +91,12 @@ class ReviewedSpellDraftTest {
 
     private class Drafted(val code: Int, val out: String, val drafts: Map<String, Value.Mapping>)
 
-    private fun draft(): Drafted {
+    private fun draft(book: String = this.book, reviewed: String = this.reviewed, hand: String = handWritten): Drafted {
         val root = createTempDirectory("reviewed").toFile()
         fixtures.resolve("plugins").copyRecursively(root.resolve("plugins"))
         root.resolve("plugins/rules/fixture/spells/reviewed.yaml").writeText(reviewed + "\n")
         val input = root.resolve("book.txt").apply { writeText(book + "\n") }
-        val encodings = root.resolve("encodings.json").apply { writeText(handWritten) }
+        val encodings = root.resolve("encodings.json").apply { writeText(hand) }
         val books = root.resolve("books").apply { mkdirs() }
         val out = StringBuilder()
         val code = ImportCommandLine(out, StringBuilder()).run(
@@ -191,6 +191,96 @@ class ReviewedSpellDraftTest {
             val file = drafted.drafts.getValue(slug)
             val mechanics = file.entry().keys().dropWhile { it != "automation" }
             listOf((file["status"] as Value.Text).text, (file["notes"] as Value.Sequence).items.joinToString { (it as Value.Text).text }, mechanics.joinToString())
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Made-up spells whose reviewed printings play nothing: one for outside a fight with a costly component, one left
+    // out with only its automation, and one held for a scene.
+    private val toldBook = """
+        Quiet Latch
+        Level 2 Abjuration (Wizard)
+        Casting Time: Action
+        Range: Touch
+        Components: V, S, M (silver dust worth 25+ GP, which the spell consumes)
+        Duration: Until dispelled
+        A closed door you touch stays shut against anyone but you.
+        Hazy Outline
+        Level 2 Illusion (Wizard)
+        Casting Time: Action
+        Range: Self
+        Components: V
+        Duration: Concentration, up to 1 minute
+        Your outline wavers, and attackers find you hard to pin down.
+        Lantern Ring
+        Level 3 Evocation (Wizard)
+        Casting Time: 10 minutes
+        Range: Self
+        Components: V
+        Duration: 8 hours
+        A ring of lanterns lights the ground around you until your next fight.
+    """.trimIndent()
+
+    private val toldReviewed = """
+        - id: fixture:spell/quiet-latch
+          name: Quiet Latch
+          level: 2
+          school: abjuration
+          classes: [fixture:class/wizard]
+          castingTime: Action
+          range: Touch
+          components: V, S, M (silver dust worth 25+ GP, which the spell consumes)
+          material: { costGp: 25, consumedGp: 25 }
+          duration: { text: Until dispelled }
+          text: A closed door you touch stays shut against anyone but you.
+          outOfCombat: utility
+          automation: full
+        - id: fixture:spell/hazy-outline
+          name: Hazy Outline
+          level: 2
+          school: illusion
+          classes: [fixture:class/wizard]
+          castingTime: Action
+          range: Self
+          components: V
+          duration: { concentration: true, minutes: 1 }
+          text: Your outline wavers, and attackers find you hard to pin down.
+          automation: partial
+    """.trimIndent() + "\n" + reviewed.lines().dropWhile { !it.endsWith("spell/lantern-ring") }.takeWhile { !it.endsWith("spell/copper-spark") }.joinToString("\n")
+
+    @Test
+    fun `a reviewed spell lending only its automation, its use outside a fight or its components' cost drafts text only, one with a scene does not`() {
+        // Given
+        val expected = listOf(
+            listOf("textOnly", "full", "mechanics reused from fixture:spell/quiet-latch"),
+            listOf("textOnly", "partial", "mechanics reused from fixture:spell/hazy-outline"),
+            listOf("encoded", "partial", "mechanics reused from fixture:spell/lantern-ring"),
+        )
+
+        // When
+        val drafted = draft(toldBook, toldReviewed)
+        val actual = listOf("quiet-latch", "hazy-outline", "lantern-ring").map { slug ->
+            val file = drafted.drafts.getValue(slug)
+            listOf(file["status"], file.entry()["automation"], (file["notes"] as Value.Sequence).items.single()).map { (it as Value.Text).text }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Mechanics written by hand for the made-up Copper Spark: one set for outside a fight alone, and one with its activation.
+    private val handOutsideAFight = """{"copper-spark": {"mechanics": {"automation": "partial", "outOfCombat": "utility"}}}"""
+
+    @Test
+    fun `mechanics written by hand for outside a fight alone draft text only, ones with an activation are encoded`() {
+        // Given
+        val expected = listOf("textOnly", "encoded")
+
+        // When
+        val actual = listOf(handOutsideAFight, handWritten).map { hand ->
+            (draft(hand = hand).drafts.getValue("copper-spark")["status"] as Value.Text).text
         }
 
         // Then
