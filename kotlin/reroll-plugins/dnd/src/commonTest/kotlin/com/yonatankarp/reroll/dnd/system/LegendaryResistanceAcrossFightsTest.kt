@@ -63,7 +63,7 @@ class LegendaryResistanceAcrossFightsTest {
         val expected = 2 to 2
 
         // When
-        val actual = once.theGoblin.legendaryResistanceLeft(ARENA_RULEBOOK) to once.metAgain().theGoblin.legendaryResistanceLeft(ARENA_RULEBOOK)
+        val actual = once.theGoblin.legendaryResistanceLeft(ARENA_RULEBOOK, null) to once.metAgain().theGoblin.legendaryResistanceLeft(ARENA_RULEBOOK, null)
 
         // Then
         assertEquals(expected, actual)
@@ -75,7 +75,7 @@ class LegendaryResistanceAcrossFightsTest {
         val expected = 3
 
         // When
-        val actual = theLairOnceResisted().metAgain(DndEvent.RestFinished(Rest.Long, 8)).theGoblin.legendaryResistanceLeft(ARENA_RULEBOOK)
+        val actual = theLairOnceResisted().metAgain(DndEvent.RestFinished(Rest.Long, 8)).theGoblin.legendaryResistanceLeft(ARENA_RULEBOOK, null)
 
         // Then
         assertEquals(expected, actual)

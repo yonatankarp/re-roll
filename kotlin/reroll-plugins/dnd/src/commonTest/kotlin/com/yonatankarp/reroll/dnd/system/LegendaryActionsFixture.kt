@@ -47,6 +47,9 @@ val JOLTING_DRAKE: ContentId = drakeId("jolting")
 /** The drake whose Rays cast its Fire Rays, a spell attack of three rays. */
 val RAYING_DRAKE: ContentId = drakeId("raying")
 
+/** The drake whose one option is its tail swipe, with three Legendary Actions, and four in its lair. */
+val LAIR_DRAKE: ContentId = drakeId("lair")
+
 /** The drake whose Striding Jolt is written to move first, then cast its Mind Needle. */
 val STRIDING_JOLTING_DRAKE: ContentId = drakeId("striding-jolting")
 
@@ -59,7 +62,7 @@ const val TAIL_SWIPE = 1
 // A made-up stat block's id, `test:monster/<name>-drake`.
 private fun drakeId(name: String): ContentId = requireNotNull(ContentId.parse("test:monster/$name-drake"))
 
-private fun aDrakeWith(vararg options: Monster.Legendary.Option, also: List<Monster.Printed> = emptyList()) = Monster(
+private fun aDrakeWith(vararg options: Monster.Legendary.Option, also: List<Monster.Printed> = emptyList(), usesInLair: Int? = null) = Monster(
     15, 30, abilityScores(16, 12, 14, 6, 10, 8), 2, 1,
     listOf(action("Rend", 6, 5, printed("1d8", 3, DamageType.Slashing))) + also,
     null,
@@ -69,7 +72,7 @@ private fun aDrakeWith(vararg options: Monster.Legendary.Option, also: List<Mons
     advantageDamage = null,
     bonusTactics = emptySet(),
     creatureType = CreatureType.Dragon,
-    legendary = Monster.Legendary(3, options.toList()),
+    legendary = Monster.Legendary(3, options.toList(), usesInLair),
 )
 
 private fun swipe() = Monster.Legendary.Option.Makes("Tail Swipe", makes = 0, oncePerRound = false, moves = false)
@@ -92,6 +95,7 @@ private fun pounce() = Monster.Legendary.Option.Makes("Pounce", makes = 0, onceP
 val LEGENDARY_DRAKES: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(SWIPING_DRAKE) to aDrakeWith(Monster.Legendary.Option.Told, swipe()),
     Monster.Id(POUNCING_DRAKE) to aDrakeWith(pounce()),
+    Monster.Id(LAIR_DRAKE) to aDrakeWith(swipe(), usesInLair = 4),
     Monster.Id(RAKING_DRAKE) to aDrakeWith(Monster.Legendary.Option.Makes("Rake", makes = 0, oncePerRound = true, moves = false)),
     Monster.Id(SWIPING_AND_POUNCING_DRAKE) to aDrakeWith(swipe(), pounce()),
     Monster.Id(BOLTING_DRAKE) to aDrakeWith(

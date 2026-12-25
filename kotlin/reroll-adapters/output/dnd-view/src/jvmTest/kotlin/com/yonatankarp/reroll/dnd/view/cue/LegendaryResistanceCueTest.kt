@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.system.SRD_SHIELDS
 import com.yonatankarp.reroll.dnd.system.SRD_WEAPONS
 import com.yonatankarp.reroll.dnd.system.SrdItems
 import com.yonatankarp.reroll.dnd.system.GOBLIN
+import com.yonatankarp.reroll.dnd.system.LAIR_LEGENDARY_GOBLIN
 import com.yonatankarp.reroll.dnd.system.TWICE_LEGENDARY_GOBLIN
 import com.yonatankarp.reroll.dnd.system.aLegendaryGoblin
 import com.yonatankarp.reroll.dnd.system.openGround
@@ -36,9 +37,9 @@ private val THE_ARENA_VIEW = when (
     is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
 }
 
-/** Hollis on 5,5 facing a legendary goblin on 5,4, made up with it as [goblin] says. */
-private fun hollisFacing(goblin: Actor = aLegendaryGoblin()): DndState =
-    aFightOn(openGround(10, 10), HOLLIS to Square(5, 5), goblin to Square(5, 4))
+/** Hollis on 5,5 facing a legendary goblin on 5,4, made up with it as [goblin] says, in its lair where [inItsLair]. */
+private fun hollisFacing(goblin: Actor = aLegendaryGoblin(), inItsLair: Boolean = false): DndState =
+    aFightOn(openGround(10, 10), HOLLIS to Square(5, 5), goblin to Square(5, 4), lair = goblin.id.takeIf { inItsLair })
 
 // The made-up stat block prints no name, so the line names the goblin by its id.
 private const val SAID = "goblin uses legendary resistance."
@@ -63,6 +64,21 @@ class LegendaryResistanceCueTest {
 
         // When
         val actual = THE_ARENA_VIEW.cue(Occurrence.Own(aResistanceSpent()), hollisFacing(aLegendaryGoblin(statBlock = TWICE_LEGENDARY_GOBLIN)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a use of legendary resistance in its lair plays with the one left of its higher count there`() {
+        // Given: once a day, twice in its lair
+        val expected = Cue.LegendaryResistance(GOBLIN, 1, SAID)
+
+        // When
+        val actual = THE_ARENA_VIEW.cue(
+            Occurrence.Own(aResistanceSpent()),
+            hollisFacing(aLegendaryGoblin(statBlock = LAIR_LEGENDARY_GOBLIN), inItsLair = true),
+        )
 
         // Then
         assertEquals(expected, actual)

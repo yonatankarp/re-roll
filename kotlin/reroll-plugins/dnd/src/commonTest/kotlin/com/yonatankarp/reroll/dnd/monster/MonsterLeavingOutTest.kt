@@ -111,4 +111,16 @@ class MonsterLeavingOutTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `legendary actions with an option left out keep their higher count in the lair`() {
+        // Given: three uses, four in its lair, the Frost Jolt making the Frost Breath left out
+        val legendary = Monster.Legendary(3, LEGENDARY_ACTIONS.options + FROST_JOLT, usesInLair = 4)
+
+        // When
+        val actual = legendary.leavingOut(setOf(1))?.usesInLair
+
+        // Then
+        assertEquals(4, actual)
+    }
 }
