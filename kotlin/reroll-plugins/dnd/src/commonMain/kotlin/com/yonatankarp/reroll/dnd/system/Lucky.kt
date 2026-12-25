@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -75,16 +76,28 @@ private val LuckOffer.prompt: String get() = when (test) {
 
 /**
  * What comes before [frame]'s choice is taken, where it rolls a D20 Test a Luck Point may go on: a Death Saving Throw,
- * which a dying creature makes though it is Incapacitated, and the check to escape a grapple or break free of what
- * holds it, where it has no Advantage already. Nothing is paid until it is answered.
+ * which a dying creature makes though it is Incapacitated, the check to escape a grapple or break free of what
+ * holds it, where it has no Advantage already, and the save a stat block's save action forces on its one foe, the
+ * foe's point ([luckBeforeSaving]). Nothing is paid until it is answered.
  */
 internal fun DndState.luckBefore(frame: DndFrame.TakeAction, rulebook: Rulebook): Next<DndFrame, DndResume>? {
     val actor = actors.getValue(frame.actor)
     val choice = frame.choice
     if (choice == TurnChoice.DeathSave) return actor.beforeTheRoll(frame, Passive.Lucky.Test.Save, matters = true, rulebook)
+    if (choice is TurnChoice.Use) return actor.saveActionOf(choice.action, rulebook)?.let { luckBeforeSaving(frame, it.save.ability, choice.target, rulebook) }
     val breakingFree = choice as? TurnChoice.BreakFree
     val skill = breakingFree?.skill ?: if (choice is TurnChoice.Escape) actor.escapeSkill(rulebook) else return null
     return actor.beforeTheRoll(frame, Passive.Lucky.Test.Check, !actor.checksWithAdvantage(skill.ability, skill), rulebook)
+}
+
+/**
+ * What comes before [target]'s saving throw of [ability] that [roll] forces: its Luck Point asked about ([beforeTheRoll])
+ * where a point would change the roll: it isn't Incapacitated, doesn't fail it unrolled, and has no Advantage on it already.
+ */
+internal fun DndState.luckBeforeSaving(roll: DndFrame.Lucked, ability: Ability, target: ActorId, rulebook: Rulebook): Next<DndFrame, DndResume>? {
+    val saving = actors[target] ?: return null
+    val matters = !saving.isIncapacitated && !saving.failsUnrolled(ability) && !saving.savesWithAdvantage(ability, rulebook)
+    return saving.beforeTheRoll(roll, Passive.Lucky.Test.Save, matters, rulebook)
 }
 
 /**

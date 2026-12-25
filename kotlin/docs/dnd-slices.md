@@ -14256,6 +14256,38 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   Luck Point, so it is told and not played. With no `seen`, a point may be imposed on an attacker the bearer cannot
   see.
 
+## #310 follow-up: Luck and strike-back on a stat block's save actions
+
+From #310's follow-up line (found integrating #375): a hero saving against a stat block's save action (#277 S1) got
+neither the Luck Point offer nor the strike-back a save spell gives. SRD 5.2.1's Hellish Rebuke fires "in response to
+taking damage from a creature that you can see within 60 feet", which a breath or gaze is; common practice agrees a
+breath weapon sets it off ([dumbestdnd.com](https://dumbestdnd.com/p/hellish-rebuke-5e-getting-hurt-is-the-casting-cost/),
+[Black Citadel](https://blackcitadelrpg.com/spells/hellish-rebuke-5e/)). No other SRD Reaction spell triggers on a
+save's damage (Shield and Counterspell answer attacks and casting). Lucky is books-only, as in L2.
+
+- **Rule as built.** `luckBefore(TakeAction)` asks, before a monster's save action is paid for or rolled, its one
+  foe's Luck Point (`luckBeforeSaving`, the same check the save spells now share: not Incapacitated, not failing
+  unrolled, no Advantage already), the same `dnd5.5e:luck:player:save` offer and words as L2; the offer's `roll` is
+  the monster's own `TakeAction`, rerun with the mark, so nothing is paid twice. `savedFrom` spends the point and rolls
+  with Advantage where it is marked, and after the damage offers the foe a strike-back at the monster
+  (`strikeBackOffer`, the same `OfferReaction`/`ReactionOffer` as after a save spell), before Concentration and what
+  follows the action. Companions spend inline as on a save spell; a monster has none.
+- **Legendary Actions.** A Legendary Action's save strikes back the same way. `shortcut:` its save is never asked
+  about a Luck Point (weaker): its step, `LegendaryMoment`, saves no choice of one. That needs a save shape (a `luck` on
+  `legendaryMoment`), sent to the coordinator.
+- **Saves.** None changed: `luckOffer`'s `roll` may already be a `takeAction` with its `luck`, and `offerReaction` is
+  saved already.
+- **Out of scope.** Feature and gift activations with a `damaged` trigger (#310's own line) stay told: nothing here
+  reads them.
+- **Tests.** `MonsterSaveReactionsTest` (10): asked before the save with nothing paid, spending rolls two d20s and keeps
+  the higher, declining rolls one, not asked while Incapacitated or with Advantage already, a companion spends
+  unasked, Hellish Rebuke offered at the monster after the damage and asked of the player, none for no damage or for
+  a hero knowing no rebuke.
+- **Mutation** (lane81): 10 mutants and a control, run non-incrementally, each alone: all 10 killed (no ask on a save
+  action, no Advantage, no point spent, no offer, the offer's source the target, Incapacitated still asked, the turn
+  step dropping the mark, asked as a check, the offer's damage zero, Advantage already not checked).
+- **Parity.** See the merge commit.
+
 ## #307 Q1: Bane's minus die (subtracts)
 
 From #307 (queue #238), the first of R3b's two approved follow-ups (owner approval relayed 2026-12-22 on the issue). Rules
