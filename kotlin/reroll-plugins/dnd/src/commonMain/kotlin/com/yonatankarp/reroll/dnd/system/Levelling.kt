@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.progression.LevelUpHp
@@ -134,13 +135,18 @@ private fun Actor.advanced(
         HitPointsPick.Average -> null
         HitPointsPick.Roll -> dice.roll(build.lastClass.hitDie.die.sides)
     }
-    // TODO(lane90): report the roll as DndEvent.DieRolled(id, What.HitDie, sides, face, Con bonus, total) once lane90's event is merged.
     val entry = CharacterBuild.LevelEntry(build.lastClass, answered, face)
     val after = when (val result = build.then(entry)) {
         is CharacterBuild.Result.Built -> result.build
         is CharacterBuild.Result.Refused -> error("${id.value} can't take $entry: ${result.findings}")
     }
-    return listOf(
+    // A rolled level's die goes first, as a rest's does, its bonus the Constitution modifier the level ends with.
+    val rolled = face?.let {
+        val bonus = after.abilities[Ability.Constitution].modifier
+        Occurrence.Own(DndEvent.DieRolled(id, DndEvent.DieRolled.What.HitDie, build.lastClass.hitDie.die.sides, it, bonus, it + bonus))
+    }
+    return listOfNotNull(
+        rolled,
         Occurrence.Own(DndEvent.CharacterAdvanced(id, entry, hp + after.maxHp - build.maxHp)),
         Occurrence.Told(NarrativeEvent.LevelGained(id)),
     )

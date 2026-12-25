@@ -15643,6 +15643,9 @@ the fixed value: before this slice, a Constitution of 3 or less on a d6 class co
   "Roll the Hit Die". The answer comes back as `BuildStep(..., hitPoints = Average | Roll)`. Companions, and the
   policy (and so the bot), take the average.
 - **Average.** It draws no dice, so seeded runs and parity seeds stay as they were.
+- **The die.** A rolled level reports `DieRolled(actor, HitDie, sides, face, bonus, total)` before its
+  `CharacterAdvanced`, in the order a rest uses (lane90's event). The bonus is the Constitution modifier the level ends
+  with. Average throws no die.
 
 **Saves.** The coordinator approved these shapes on #416.
 - The state's `levelUpHp` is saved by enum name (`Roll`, `Ask`), and only when it isn't Average. A missing key reads as
@@ -15660,8 +15663,6 @@ the fixed value: before this slice, a Constitution of 3 or less on a d6 class co
   `hitDie`, a `buildStep` frame with `hitPoints`, and a `hitPointsChoice` decision.
 
 **Owed.**
-- `shortcut:` the roll isn't reported as a die-roll event yet: there's a TODO in `Levelling.kt` to emit lane90's
-  `DieRolled(what = HitDie)` once that lands. Upgrade then, so the UI can throw the die.
 - The bot command line has no flag for the setting, so bot runs play Average.
 - Pictures (the setting row, the Ask choice, a thrown Hit Die) are taken jointly with the UI track.
 
