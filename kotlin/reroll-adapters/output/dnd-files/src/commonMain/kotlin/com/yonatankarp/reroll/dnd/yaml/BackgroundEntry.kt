@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 class BackgroundEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
+    override val library: List<String>,
     val name: String,
     abilities: List<Ability>,
     skills: List<Skill>,

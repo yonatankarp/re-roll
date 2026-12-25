@@ -1759,7 +1759,7 @@ github.store -> application.port.input.store, application.port.output, kernel.pl
 headless -> application.port.input.play, application.port.output, application.usecase, blackbox, bot, fixtures.d6,
             fixtures.d6.save, fixtures.d6.view, fixtures.d6.yaml, headless.replay, installed, json.store,
             kernel.decision, kernel.plugin, run.start, story.adventure, yaml.adventure, yaml.check, yaml.content,
-            yaml.plugin
+            yaml.library, yaml.plugin
 headless.replay -> application.port.input.play, application.port.input.save, run.turn
 importer.approve -> importer.draft, importer.page, importer.value, importer.yaml
 importer.dnd -> dnd.ability, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml, importer.approve, importer.draft,
@@ -1769,7 +1769,7 @@ importer.dnd -> dnd.ability, dnd.progression, dnd.spellcasting, dnd.system, dnd.
 importer.draft -> importer.json, importer.model, importer.page, importer.value, importer.yaml, kernel.dice
 importer.glossary -> importer.json, importer.page, importer.value, importer.yaml
 importer.json -> importer.page, importer.value
-importer.library -> importer.json, importer.page, importer.value
+importer.library -> importer.json, importer.page, importer.value, yaml.library
 importer.model -> importer.json, importer.value
 importer.picture -> importer.page, importer.value, importer.yaml
 importer.rulings -> application.port.input.library, importer.json, importer.page, importer.value, yaml.library

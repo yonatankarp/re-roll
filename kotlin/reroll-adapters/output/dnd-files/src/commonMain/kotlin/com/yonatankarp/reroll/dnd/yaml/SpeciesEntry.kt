@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 class SpeciesEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
+    override val library: List<String>,
     val name: String,
     val speed: Int,
     val creatureType: CreatureType,

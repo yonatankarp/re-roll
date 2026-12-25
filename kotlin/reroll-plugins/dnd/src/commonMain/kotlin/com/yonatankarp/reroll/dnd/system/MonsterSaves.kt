@@ -71,8 +71,6 @@ internal fun DndState.forcedSave(actor: ActorId, choice: TurnChoice.Use, ruleboo
  * its [luck] says, then striking back at [actor] right after its damage where it may ([strikeBackOffer]), with nothing
  * else after it; null where [action] is no save action. A Legendary Action that makes one forces it so, off its turn.
  */
-// shortcut: a Legendary Action's save is never asked about a Luck Point (weaker; its step saves no choice of one),
-// upgrade when DndFrame.LegendaryMoment carries the luck chosen.
 internal fun DndState.savedFrom(actor: ActorId, action: KnownAction.Id, target: ActorId, rulebook: Rulebook, dice: Dice, luck: Luck? = null): Stepped? {
     val monster = actors.getValue(actor)
     val save = monster.saveActionOf(action, rulebook)?.save ?: return null
