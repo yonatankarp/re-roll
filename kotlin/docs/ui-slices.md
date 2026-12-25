@@ -4725,7 +4725,7 @@ placed beside it. Glossary links in story text (U11c), the Store (#365) and prin
   parts under `####` with its abilities one table from Str to Cha, a table's runs of cells set as a Markdown table
   (a table of rolls by its ranges, else its rows cut where its first column counts up, or where its cells' kinds line
   up; a header the text set at a paragraph's end taken in, and one said again over a page left out), and a paragraph a heading or a
-  box cut in two made whole. 1,778 sections. The text is the SRD's, nothing added; a cell the extract clipped stays
+  box cut in two made whole. 1,785 sections. The text is the SRD's, nothing added; a cell the extract clipped stays
   clipped, since the PDF's layout is not read. A check fails on each shape badly read text takes (`LibraryShape`:
   a table as runs of words, a paragraph cut off, a run-in left unmarked, a monster's abilities read across its
   columns, a path two sections share) and on any difference between the shipped library and what the command makes
@@ -4740,9 +4740,15 @@ placed beside it. Glossary links in story text (U11c), the Store (#365) and prin
   Tables: a count that stands after a name (the giant strength belts and potions, the fear table) keeps each row's
   name in it, and a class's starting equipment is the last cell of its core traits, not a paragraph after them (8
   classes), and a heading with the sentence under it, run on after a table, starts its own section again (Equipment
-  Proficiencies, Gaining a Level, Weapons, which no longer sits under Vex, Armor and Combat Encounters). Tables whose
-  last row is left short fall from 55 to 44, and rows holding a heading and its paragraph from 9 to 5; the rest are
-  clipped or scrambled by the extract. The page
+  Proficiencies, Gaining a Level, Weapons, which no longer sits under Vex, Armor and Combat Encounters). Tables are
+  also read line by line where a cell runs over lines and pages (`LineTables`): a table of rolls, its die alone on a
+  line and its ranges counting up to the die's last face (Bag of Beans, Wand of Wonder, Potion Miscibility), and a
+  class's core traits, a row for each label the SRD prints. Column labels run into one cell are split (the Standard
+  Array), a header said again over a page is left out and one a cell short split (Spell Scroll), and a class's columns
+  by level printed apart from its table are rows under their header, their spell slot levels taken from either side
+  of the numbers (Bard, Cleric, Druid, Wizard, Barbarian, Fighter, Monk, Warlock); a class's feature heading run on from a table's last cell starts its own section again. `ScrambledTable` counts the tables
+  still left short or with labels run together: 45 before, 30 after, each listed in `ShippedSrdLibraryTest` as past
+  what the text can rebuild. The page
   sets a table as the handbook does (`PageTable`): its header bold over a rule, every other row on the band, its
   columns sharing the room down to their longest word and scrolling sideways past that. Its credit
   is in About (a Book library heading) and `THIRD_PARTY_NOTICES.md`. A rules plugin's `library` folder is not read for
@@ -4765,7 +4771,7 @@ placed beside it. Glossary links in story text (U11c), the Store (#365) and prin
   text, read when first opened. Back sits at the right page's foot with its Esc keycap, named only through
   `LocalKeyNames`. On a tablet or a phone two steps: the books and headings, then the section, Headings and the
   platform's back going back to them, Back pinned at the foot leaving the library. Esc in the search puts it down
-  first. The first 300 headings are listed, with how to find the rest, so the SRD's 1,778 do not all compose at once.
+  first. The first 300 headings are listed, with how to find the rest, so the SRD's 1,785 do not all compose at once.
 - **Differences from the old game, recorded.** The shipped books come before the player's (the old listed by title
   alone), as the mock draws. The way out reads Back, not Back to the game, since only the shelf opens the library
   until U11c's term marks do. The search is of headings, as the mock counts them.

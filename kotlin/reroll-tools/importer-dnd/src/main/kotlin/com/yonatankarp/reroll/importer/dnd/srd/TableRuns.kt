@@ -5,6 +5,13 @@ package com.yonatankarp.reroll.importer.dnd.srd
  * the chapter's [entry] names, with prose at either edge left out, and not headings each followed by a paragraph.
  */
 internal fun tableRunsIn(lines: List<String>, entry: Regex?): List<IntRange> {
+    val byLines = lineTablesIn(lines)
+    return (byLines + cellTablesIn(lines, entry).filter { cells -> byLines.none { it.first <= cells.last && cells.first <= it.last } })
+        .sortedBy { it.first }
+}
+
+// The tables of [lines] read cell by cell, as [tableRunsIn] says.
+private fun cellTablesIn(lines: List<String>, entry: Regex?): List<IntRange> {
     val runs = runsOf(lines)
     val found = mutableListOf<IntRange>()
     var at = 0
@@ -18,8 +25,15 @@ internal fun tableRunsIn(lines: List<String>, entry: Regex?): List<IntRange> {
         ) {
             first++
         }
-        while (last - first >= MIN_CELLS && !lines[runs[last - 1].first].startsWith(CHOICE) &&
-            ((wordCount(lines, runs[last - 1]) >= LONG && proseAtTheEnd(lines, runs[last - 1])) || headedParagraph(lines.slice(runs[last - 1])))
+        while (last - first >= MIN_CELLS && !CHOICE.containsMatchIn(lines[runs[last - 1].first]) &&
+            ((wordCount(lines, runs[last - 1]) >= LONG && proseAtTheEnd(lines, runs[last - 1])) || headedParagraph(lines.slice(runs[last - 1])) ||
+                FEATURE_HEADING.matches(lines[runs[last - 1].first]))
+        ) {
+            last--
+        }
+        // A heading after a table, on a line of its own over the paragraph it heads.
+        if (last - first > MIN_CELLS && headingOver(lines, runs[last - 1], runs.getOrNull(last)) &&
+            fullLastRow(lines, runs.subList(first, last - 1)) && !fullLastRow(lines, runs.subList(first, last))
         ) {
             last--
         }
@@ -38,12 +52,12 @@ internal fun tableRunsIn(lines: List<String>, entry: Regex?): List<IntRange> {
 private fun headerLineBefore(lines: List<String>, before: IntRange?, start: Int): Int {
     if (before == null || before.count() < 2) return start
     val line = lines[before.last]
-    val cell = wordsOf(line).size <= 3 && titleCase(line) && !ended(line) && ended(lines[before.last - 1])
+    val cell = (wordsOf(line).size <= 3 && titleCase(line) && !ended(line) && ended(lines[before.last - 1])) || SLOT_LEVELS.matches(line)
     return if (cell) before.last else start
 }
 
 // What a class's starting equipment, the last cell of its core traits, starts with: long, but a cell.
-private const val CHOICE = "Choose A or B:"
+private val CHOICE = Regex("""^Choose A(?:, B,)? or [BC]:""")
 
 // The fewest runs a table has.
 private const val MIN_CELLS = 4
@@ -78,6 +92,18 @@ private fun proseAtTheEnd(lines: List<String>, run: IntRange): Boolean =
 // over "The following features can make…".
 private fun headedParagraph(text: List<String>): Boolean =
     text.size >= 2 && titleCase(text[0]) && !ended(text[0]) && upperStart(text[1]) && wordsOf(text.drop(1).joinToString(" ")).size >= SENTENCE
+
+// Whether [run] is a heading alone over the paragraph [next].
+private fun headingOver(lines: List<String>, run: IntRange, next: IntRange?): Boolean =
+    next != null && run.count() == 1 && titleCase(lines[run.first]) && !NUMERIC.matches(lines[run.first]) && !ended(lines[run.first]) &&
+        upperStart(lines[next.first]) && wordCount(lines, next) >= LONG && !RUN_IN_START.containsMatchIn(lines[next.first])
+
+// Whether the table of [runs] ends in a whole row, no cell of its last left empty.
+private fun fullLastRow(lines: List<String>, runs: List<IntRange>): Boolean =
+    rowsOfCells(runs.map { lines.slice(it).joinToString(" ") }).last().none { it.isEmpty() }
+
+// A paragraph that starts with a run-in heading, "Hit Points. An object…", as a section's paragraph goes on after a table.
+private val RUN_IN_START = Regex("""^[A-Z][\w’'-]*(?: [\w’'-]+){0,4}\. [A-Z]""")
 
 // The fewest words of the sentence under such a heading.
 private const val SENTENCE = 8

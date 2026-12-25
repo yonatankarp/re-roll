@@ -20,6 +20,11 @@ internal fun shapesOf(text: String, kind: LibraryKind): Set<LibraryShape> {
     if (paragraphs.any { !it.startsWith("*") && ITEM_KIND.containsMatchIn(it) }) found += LibraryShape.SwallowedEntry
     if (cutSpellLine(paragraphs)) found += LibraryShape.CutSpellLine
     if (EMPTY_ITEM.containsMatchIn(text)) found += LibraryShape.EmptyListItem
+    val tables = paragraphs.filter { it.startsWith("|") }.map(::rowsOf)
+    if (paragraphs.any { plain(it) && ROLL_ROW.containsMatchIn(it) } || tables.any { it.first().size == 1 && ROLL.matches(it.first()[0]) }) {
+        found += LibraryShape.RollAsProse
+    }
+    if (tables.any(::scrambled)) found += LibraryShape.ScrambledTable
     return found
 }
 
@@ -39,6 +44,20 @@ private val ITEM_KIND = Regex(
 private val SPELL_LINE = Regex("""^\*\*(Casting Time|Range|Components?|Duration):\*\*""")
 private val BARE_SPELL_LINE = Regex("""^(Casting Time|Range|Components?|Duration): """)
 private val EMPTY_ITEM = Regex("""(?m)^- *$""")
+
+// The rows of a Markdown table, each its cells, the rule under the header left out.
+private fun rowsOf(table: String): List<List<String>> =
+    table.trim().lines().filter { !it.startsWith("|---") }.map { row -> row.trim().removeSurrounding("|").split(" | ").map(String::trim) }
+
+// A table whose last row is short where every other is whole, or a header cell of several column labels cut short.
+private fun scrambled(rows: List<List<String>>): Boolean {
+    val short = rows.size >= 3 && rows.last().last().isEmpty() && rows.dropLast(1).all { it.last().isNotEmpty() }
+    return short || rows.first().any { ABBREVIATIONS_RUN.matches(it) }
+}
+
+private val ROLL = Regex("""\d{2}(?:–\d{2})?""")
+private val ROLL_ROW = Regex("""^\d{2}(?:–\d{2})? [A-Z]""")
+private val ABBREVIATIONS_RUN = Regex("""[A-Z][a-z]{1,3}\.(?: [A-Z][a-z]{1,3}\.)+""")
 
 /** The paths of [entries] that more than one entry has. */
 internal fun repeatedPaths(entries: List<LibraryEntry>): List<List<String>> =

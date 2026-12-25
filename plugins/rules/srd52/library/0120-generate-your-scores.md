@@ -10,13 +10,9 @@ Determine your ability scores by using one of the following three methods. Your 
 
 #### Ability Score Point Costs
 
-| Score | Cost |
-|---|---|
-| 8 | 0 |
-| 9 | 1 |
-| 10 | 2 |
-| 11 | 3 |
-| 12 | 4 |
-| 13 | 5 |
-| 14 | 7 |
-| 15 | 9 |
+| Score | Cost | Score | Cost |
+|---|---|---|---|
+| 8 | 0 | 12 | 4 |
+| 9 | 1 | 13 | 5 |
+| 10 | 2 | 14 | 7 |
+| 11 | 3 | 15 | 9 |

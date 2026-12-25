@@ -34,4 +34,13 @@ internal enum class LibraryShape {
 
     /** A list's item with no words, its bullet set apart from them. */
     EmptyListItem,
+
+    /** A table of rolls with a row set as a paragraph ("21–30 An animate statue…") or a table of one column. */
+    RollAsProse,
+
+    /**
+     * A table the text scrambled: its last row left short where every other is whole, or column labels run into one
+     * cell ("Dex. Con. Int.").
+     */
+    ScrambledTable,
 }

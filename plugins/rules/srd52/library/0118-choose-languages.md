@@ -6,8 +6,9 @@ The Standard Languages table lists languages that are widespread in the setting.
 
 #### Standard Languages
 
-| 1d12 | Language — Common |
+| 1d12 | Language |
 |---|---|
+| — | Common |
 | 1 | Common Sign Language |
 | 2 | Draconic |
 | 3–4 | Dwarvish |
@@ -15,7 +16,8 @@ The Standard Languages table lists languages that are widespread in the setting.
 | 7 | Giant |
 | 8 | Gnomish |
 | 9 | Goblin |
-| 10–11 Halfling 12 | Orc |
+| 10–11 | Halfling |
+| 12 | Orc |
 
 The Rare Languages table lists languages that are either secret or derived from other planes of existence and thus less widespread in the worlds of the Material Plane. Some features let a character learn a rare language.
 

@@ -185,4 +185,56 @@ class LibraryShapesTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a row of rolls set as a paragraph is found`() {
+        // Given
+        val text = "### Bag of Beans\n\n| 1d100 | Effect |\n|---|---|\n| 01 | Toadstools sprout. |\n\n02–10 A geyser erupts.\n"
+        val expected = setOf(LibraryShape.RollAsProse)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a table of rolls of one column is found`() {
+        // Given
+        val text = "### Bag of Beans\n\n| 61–70 |\n|---|\n| A hungry Bulette burrows up and attacks. |\n| 71–80 |\n"
+        val expected = setOf(LibraryShape.RollAsProse)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a table whose last row is left short is found`() {
+        // Given
+        val text = "### Choose Languages\n\n| 1d12 | Language |\n|---|---|\n| 1 | Common Sign Language |\n| 2 | Draconic |\n| 10–11 Halfling 12 |  |\n"
+        val expected = setOf(LibraryShape.ScrambledTable)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `column labels run into one cell are found`() {
+        // Given
+        val text = "### Assign Ability Scores\n\n| Class | Str. | Dex. Con. Int. |\n|---|---|---|\n| Barbarian | 15 | 13 |\n"
+        val expected = setOf(LibraryShape.ScrambledTable)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

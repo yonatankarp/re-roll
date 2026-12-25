@@ -9,11 +9,28 @@ internal val NUMERIC = Regex("""(?U)^([+−-]?[\d,./–]+\b.*|—|\d+d\d+.*|[\d,
  * as many columns as best fit the kinds of their cells, numbers under numbers and words under words. A header said
  * again over a page is left out.
  */
-internal fun rowsOfCells(cells: List<String>): List<List<String>> {
+internal fun rowsOfCells(read: List<String>): List<List<String>> {
+    val cells = withoutHeaderAgain(read.flatMap { if (ABBREVIATIONS.matches(it)) it.split(" ") else listOf(it) })
     val rows = rolledEntries(cells) ?: sideBySide(cells) ?: byCounts(cells) ?: cells.chunked(columnsOf(cells))
     val width = rows.first().size
     // A header the table says again, where it goes on over a page, is said once.
     return rows.filterIndexed { at, row -> at == 0 || row != rows.first() }.map { it + List(width - it.size) { "" } }
+}
+
+// Column labels the text ran into one cell, each a word cut short: "Dex. Con. Int.".
+private val ABBREVIATIONS = Regex("""(?U)\p{Lu}\p{Ll}{1,3}\.(?: \p{Lu}\p{Ll}{1,3}\.)+""")
+
+// The cells with a header of words said again further down, where the table goes on over a page, left out. A header
+// said again straight after itself is a table set in halves side by side, and stays.
+private fun withoutHeaderAgain(cells: List<String>): List<String> {
+    for (width in 4 downTo 2) {
+        val header = cells.take(width)
+        if (cells.size < 3 * width || header.any { NUMERIC.matches(it) } || cells.subList(width, 2 * width) == header) continue
+        val again = (2 * width..cells.size - width).filter { cells.subList(it, it + width) == header }
+        if (again.isEmpty()) continue
+        return cells.filterIndexed { at, _ -> again.none { at in it until it + width } }
+    }
+    return cells
 }
 
 // A table set in two halves side by side, its header said twice: the left half's rows, then the right's.
@@ -51,6 +68,18 @@ private fun byCounts(cells: List<String>): List<List<String>>? {
     val shift = counts.from - width
     if (shift in 1 until width && counts.shifted == 0 && (cells.size - width) % width == 0 && cells.take(width).none { NUMERIC.matches(it) }) {
         return cells.chunked(width)
+    }
+    // A header a cell short over rows of [width], the first row's count a word: the header's two last words run together.
+    if (shift == width - 1 && (cells.size - shift) % width == 0 && cells.take(shift).none { NUMERIC.matches(it) }) {
+        val split = cells.take(shift).indexOfFirst { wordsOf(it).size >= 2 }
+        if (split >= 0) {
+            val words = wordsOf(cells[split])
+            val header = cells.take(shift).toMutableList().apply {
+                set(split, words.dropLast(1).joinToString(" "))
+                add(split + 1, words.last())
+            }
+            return listOf(header) + cells.drop(shift).chunked(width)
+        }
     }
     val header = cells.take(counts.from).toMutableList()
     val first = cells.subList(counts.from, counts.at[1]).toMutableList()

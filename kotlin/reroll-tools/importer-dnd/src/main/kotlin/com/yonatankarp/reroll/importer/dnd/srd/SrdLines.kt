@@ -20,6 +20,8 @@ internal fun linesOf(text: String): List<String> {
             s == FOOTER || s == page || s == COLUMN_LABELS -> Unit
             CLIPPED.matches(s) && s !in WORDS_ALONE -> Unit
             ABILITIES_ON_ONE_LINE.matches(s) -> out += ONE_ABILITY.findAll(s).map { it.value }
+            // A class's feature heading the text ran on from a table's last cell, with no blank line between.
+            FEATURE_HEADING.matches(s) && out.lastOrNull()?.let { NUMERIC.matches(it) } == true -> out += listOf("", s)
             else -> out += s
         }
     }
@@ -67,6 +69,9 @@ internal fun runsOf(lines: List<String>): List<IntRange> {
     }
     return found
 }
+
+/** A class's feature heading, "Level 1: Unarmored Defense". */
+internal val FEATURE_HEADING = Regex("""Level \d+: \p{Lu}.*""")
 
 private const val FOOTER = "System Reference Document 5.2.1"
 

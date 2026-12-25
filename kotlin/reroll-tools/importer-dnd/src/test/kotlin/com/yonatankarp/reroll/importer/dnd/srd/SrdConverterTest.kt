@@ -322,4 +322,218 @@ class SrdConverterTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `column labels the text ran into one cell are a column each`() {
+        // Given
+        val rows = listOf(
+            listOf("Barbarian", "15", "13", "14", "10", "12", "8"),
+            listOf("Bard", "8", "14", "12", "13", "10", "15"),
+            listOf("Cleric", "14", "8", "13", "10", "15", "12"),
+            listOf("Druid", "8", "12", "14", "13", "15", "10"),
+            listOf("Fighter", "15", "14", "13", "8", "10", "12"),
+            listOf("Monk", "12", "15", "13", "10", "14", "8"),
+            listOf("Paladin", "15", "10", "13", "8", "12", "14"),
+            listOf("Ranger", "12", "15", "13", "8", "14", "10"),
+            listOf("Rogue", "12", "15", "13", "14", "10", "8"),
+            listOf("Sorcerer", "10", "13", "14", "8", "12", "15"),
+            listOf("Warlock", "8", "14", "13", "12", "10", "15"),
+            listOf("Wizard", "8", "12", "13", "15", "14", "10"),
+        )
+        val cells = listOf("Class", "Str.", "Dex. Con. Int.", "Wis.", "Cha.") + rows.flatten()
+        val expected = listOf(listOf("Class", "Str.", "Dex.", "Con.", "Int.", "Wis.", "Cha.")) + rows
+
+        // When
+        val actual = rowsOfCells(cells)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a header a cell short and said again over a page reads as rows of its full width`() {
+        // Given
+        val header = listOf("Spell Level Rarity", "Save DC", "Attack Bonus")
+        val cells = header + listOf("Cantrip", "Common", "13", "+5", "1", "Common", "13", "+5", "2", "Uncommon", "13", "+5") +
+            header + listOf("3", "Uncommon", "15", "+7", "4", "Rare", "15", "+7")
+        val expected = listOf(
+            listOf("Spell Level", "Rarity", "Save DC", "Attack Bonus"),
+            listOf("Cantrip", "Common", "13", "+5"),
+            listOf("1", "Common", "13", "+5"),
+            listOf("2", "Uncommon", "13", "+5"),
+            listOf("3", "Uncommon", "15", "+7"),
+            listOf("4", "Rare", "15", "+7"),
+        )
+
+        // When
+        val actual = rowsOfCells(cells)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a table of rolls whose results run over lines and pages is read row by row to the die's last face`() {
+        // Given
+        val lines = listOf(
+            "Some prose comes first.", "", "Potion Miscibility", "1d4", "", "1", "", "Result", "", "Both potions lose their effects, and the",
+            "mixture explodes.", "", "2 Both potions lose their effects.", "", "1d4", "", "Result", "", "3–4", "",
+            "Both potions work normally.", "", "Rings",
+        )
+        val expected = listOf(
+            "#### Potion Miscibility",
+            "| 1d4 | Result |\n|---|---|\n| 1 | Both potions lose their effects, and the mixture explodes. |\n" +
+                "| 2 | Both potions lose their effects. |\n| 3–4 | Both potions work normally. |",
+        )
+
+        // When
+        val actual = tableRunsIn(lines, null).map { tableBlocks(lines.slice(it)) }
+
+        // Then
+        assertEquals(listOf(expected), actual)
+    }
+
+    @Test
+    fun `a table of rolls set in halves side by side is not read line by line`() {
+        // Given
+        val lines = "1d4\n\nType\n\n1d4\n\nType\n\n1\n\nAcid\n\n3\n\nFire\n\n2\n\nCold\n\n4\n\nForce".split("\n")
+
+        // When
+        val actual = lineTablesIn(lines)
+
+        // Then
+        assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `a class's core traits are a row for each label the SRD prints, its starting equipment whole`() {
+        // Given
+        val lines = listOf(
+            "Core Fighter Traits", "Primary Ability", "", "Strength or Dexterity", "", "Saving Throw", "Proficiencies", "",
+            "Strength and Constitution", "", "Weapon Proficiencies Simple and Martial weapons", "Armor Training", "",
+            "Light armor", "", "Starting Equipment", "", "Choose A, B, or C: (A) Chain", "Mail; (B) Scimitar;", "or (C) 155 GP", "",
+            "Fighter Features",
+        )
+        val expected = listOf(
+            "#### Core Fighter Traits",
+            "| Primary Ability | Strength or Dexterity |\n|---|---|\n| Saving Throw Proficiencies | Strength and Constitution |\n" +
+                "| Weapon Proficiencies | Simple and Martial weapons |\n| Armor Training | Light armor |\n" +
+                "| Starting Equipment | Choose A, B, or C: (A) Chain Mail; (B) Scimitar; or (C) 155 GP |",
+        )
+
+        // When
+        val actual = tableRunsIn(lines, null).map { tableBlocks(lines.slice(it)) }
+
+        // Then
+        assertEquals(listOf(expected), actual)
+    }
+
+    @Test
+    fun `a class's columns printed apart are a row a level under their header, cut words before it a paragraph`() {
+        // Given
+        val numbers = (1..20).flatMap { listOf("${1 + it / 10}", "${2 + it / 7}") }
+        val lines = (listOf("l Mind", "", "Second", "Wind", "", "Weapon", "Mastery") + numbers.flatMap { listOf("", it) })
+        val expected = listOf("l Mind") +
+            ("| Second Wind | Weapon Mastery |\n|---|---|\n" + numbers.chunked(2).joinToString("\n") { "| ${it[0]} | ${it[1]} |" })
+
+        // When
+        val actual = tableBlocks(lines)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a heading over a paragraph after a table is left out of it where its rows are whole without it`() {
+        // Given
+        val lines = ("Class\n\nStr.\n\nBarbarian\n\n15\n\nBard\n\n8\n\nAdjust Ability Scores\n\n" +
+            "After assigning your ability scores, adjust them according to your background. Your background lists\n" +
+            "three abilities; increase one of those scores by 2 and").split("\n")
+        val expected = listOf(0..10)
+
+        // When
+        val actual = tableRunsIn(lines, null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a last cell over a paragraph stays in its table where its row needs it`() {
+        // Given
+        val lines = ("Ability\n\nBackground\n\nStrength\n\nSoldier\n\nWisdom\n\nAcolyte\n\nCharisma\n\nAcolyte\n\n" +
+            "The background you choose shapes your character's story and the things they learned before they took\n" +
+            "up the life of an adventurer, as the backgrounds below").split("\n")
+        val expected = listOf(0..14)
+
+        // When
+        val actual = tableRunsIn(lines, null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a class's spell slot columns take their levels from either side of the numbers`() {
+        // Given
+        val rows = (1..20).map { level ->
+            listOf("${2 + level / 10}", "${level + 1}", "2", if (level > 2) "2" else "—", if (level > 4) "1" else "—")
+        }
+        val cells = listOf("——Spell Slots per Spell Level——", "Cantrips", "Prepared", "Spells", "1", "2") + rows.flatten() + "3"
+        val lines = cells.flatMap { if (it == "Prepared") listOf("", it) else if (it == "Spells") listOf(it) else listOf("", it) }.drop(1)
+        val expected = listOf(
+            "#### Spell Slots per Spell Level",
+            "| Cantrips | Prepared Spells | 1 | 2 | 3 |\n|---|---|---|---|---|\n" + rows.joinToString("\n") { "| " + it.joinToString(" | ") + " |" },
+        )
+
+        // When
+        val actual = tableBlocks(lines)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a table of rolls may have a row for none of its faces before them`() {
+        // Given
+        val lines = "Standard Languages\n1d4\n\nLanguage\n\n—\n\nCommon\n\n1\n\nDraconic\n\n2–3 Elvish\n4\n\nOrc\n\nMore prose follows here.".split("\n")
+        val expected = listOf(
+            "#### Standard Languages",
+            "| 1d4 | Language |\n|---|---|\n| — | Common |\n| 1 | Draconic |\n| 2–3 | Elvish |\n| 4 | Orc |",
+        )
+
+        // When
+        val actual = tableRunsIn(lines, null).map { tableBlocks(lines.slice(it)) }
+
+        // Then
+        assertEquals(listOf(expected), actual)
+    }
+
+    @Test
+    fun `a class's feature heading run on from a table's last cell starts after a blank line`() {
+        // Given
+        val text = "1d10\nLevel 1: Unarmored Defense\nWhile you aren't wearing armor"
+        val expected = listOf("1d10", "", "Level 1: Unarmored Defense", "While you aren't wearing armor")
+
+        // When
+        val actual = linesOf(text)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a class's feature headings after a table are left out of it`() {
+        // Given
+        val lines = ("Martial Arts\n\nFocus Points\n\n1d6\n\n—\n\n1d8\n\n2\n\nLevel 1: Unarmored Defense\n" +
+            "While you aren't wearing armor or wielding a\nShield, your base Armor Class equals 10\n\nLevel 2: Monk's Focus\n\n" +
+            "Your focus and martial training allow you to harness a well\nof extraordinary energy within yourself. This energy is").split("\n")
+        val expected = listOf(0..10)
+
+        // When
+        val actual = tableRunsIn(lines, null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
