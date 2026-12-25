@@ -128,6 +128,7 @@ classDiagram
         +baseDamage: Weapon.BaseDamage
         +category: Weapon.Category
         +isMonkWeapon: Boolean
+        +magical: Boolean
         +mastery: Weapon.Mastery?
         +properties: Set#lt;Weapon.Property#gt;
         +thrown(abilities: AbilityScores, proficient: Boolean, martialArts: Die?) Weapon.Attack?

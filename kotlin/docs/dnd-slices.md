@@ -15152,7 +15152,13 @@ its uses at the start of its own turn.
   halved, a magic one whole, a favor's dice whole, Graze halved, the likely damage halved); `MonsterPassivesTest` (3
   replace the told one); `MonstersTest` (the three physical types against nonmagical attacks, and no srd52 stat block
   has such a defence); `EquipmentReadTest` (plain, `baseWeapon` and `bonuses` weapons); `DerivedItemsTest` no longer
-  tells `baseWeapon`.
+  tells `baseWeapon`; `MonsterPickedTypeTest` (a stat block's `types` pick counts a nonmagical-only resistance).
+- **Mutation pass:** 26 mutants and a control over the slice's test classes; the control passed and all 26 were
+  killed (each defence check with and without the flag, `resisting` dropping either set, the pick and the averages
+  ignoring it, which attacks are nonmagical, favors dealt as nonmagical, the hit, `dealt`, Graze, the bot's estimate
+  and the `types` pick dropping the flag, the reader's two keys, `Defences` merging the sets, and the weapon reader).
+- **Counts.** checkPack over the books: 0 issues; pieces not played 18789 to 18553 (234 `nonmagical`, 2 `baseWeapon`).
+  Shipped content has neither key, so no shipped pin moves.
 
 ## Tools
 
