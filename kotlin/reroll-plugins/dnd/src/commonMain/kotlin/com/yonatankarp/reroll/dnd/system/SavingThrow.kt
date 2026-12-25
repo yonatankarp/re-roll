@@ -49,7 +49,7 @@ internal fun Actor.rollSave(
     stakes: Stakes = Stakes.Lasting,
     againstSpell: Boolean = false,
 ): SavingThrow {
-    if (failsUnrolled(ability)) return failed(rolled = null, stakes, rulebook)
+    if (failsUnrolled(ability)) return failed(rolled = null, stakes, rulebook, state)
     val dexterity = ability == Ability.Dexterity
     val disadvantage = dexterity && has(Condition.Restrained) || state.hamperedByLight(this, LightSensitivity.Roll.Saves, rulebook)
     val resisted = againstSpell && resistsMagic(rulebook)
@@ -57,12 +57,12 @@ internal fun Actor.rollSave(
     val covered = if (dexterity) cover.acBonus else 0
     val made = rollD20Test(edge, saveBonus(ability, rulebook) + covered + state.auraBonus(this, rulebook), RollBonus.Roll.SavingThrows, dice)
     val rolled = DndEvent.RollReported(id, made.natural, made.total, DndEvent.RollReported.Against.Save(ability, dc), made.setAside)
-    return if (rolled.success) SavingThrow(saved = true, rolled) else failed(rolled, stakes, rulebook)
+    return if (rolled.success) SavingThrow(saved = true, rolled) else failed(rolled, stakes, rulebook, state)
 }
 
 // A failed save of [this] creature, [rolled] or not: a success instead where it spends a use of Legendary Resistance.
-private fun Actor.failed(rolled: DndEvent.RollReported?, stakes: Stakes, rulebook: Rulebook): SavingThrow {
-    val spent = resisting(stakes, rulebook)
+private fun Actor.failed(rolled: DndEvent.RollReported?, stakes: Stakes, rulebook: Rulebook, state: DndState): SavingThrow {
+    val spent = resisting(stakes, rulebook, state.combat)
     return SavingThrow(saved = spent != null, rolled, spent)
 }
 

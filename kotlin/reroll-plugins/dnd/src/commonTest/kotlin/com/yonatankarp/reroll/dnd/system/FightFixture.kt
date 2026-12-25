@@ -44,8 +44,9 @@ fun encounterOf(
     battlemap: Battlemap?,
     vararg fielded: DndEncounter.Fielded,
     loot: DndEncounter.Loot? = null,
+    lair: DndEncounter.Lair? = null,
 ): DndEncounter =
-    when (val result = DndEncounter.of(Encounter.Id(id), fielded.toList(), battlemap, loot)) {
+    when (val result = DndEncounter.of(Encounter.Id(id), fielded.toList(), battlemap, loot, lair = lair)) {
         is DndEncounter.Result.Built -> result.encounter
         is DndEncounter.Result.Refused -> error("Refused: ${result.findings}")
     }

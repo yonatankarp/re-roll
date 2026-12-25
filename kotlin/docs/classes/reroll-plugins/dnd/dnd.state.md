@@ -242,6 +242,7 @@ classDiagram
         ~hurt() Combat
         +index: Int
         ~joinedBy(arriving: List#lt;ActorId#gt;, at: Map#lt;ActorId, Square#gt;, aheadOf: ActorId?) Combat
+        +lair: ActorId?
         ~landed(item: ContentId, at: Square, by: ActorId) Combat
         +loot: DndEncounter.Loot?
         +moved(actor: ActorId) Int
@@ -320,6 +321,7 @@ classDiagram
     }
     class `DndEvent.CombatStarted` {
         +encounter: Encounter.Id
+        +lair: ActorId?
         +loot: DndEncounter.Loot?
         +monsters: List#lt;Actor#gt;
         +objects: List#lt;MapObject#gt;

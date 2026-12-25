@@ -106,12 +106,12 @@ private val SHAPE: Reads<Unit> = Keys.map {
     leaveTheRest()
 }
 
-// Legendary Resistance's uses a day, and its higher count in the monster's lair, no fewer, which plays where the lair
-// does: an encounter's lair is told, so it plays nowhere yet.
+// Legendary Resistance's uses a day, and its higher count in the monster's lair, no fewer, which plays in a fight its
+// encounter says is fought in that lair.
 private val LEGENDARY_RESISTANCE: Reads<Monster.LegendaryResistance> = Keys.map {
     val perDay = required("perDay", Values.whole(least = 1))
-    optional("inLair", Values.whole(least = perDay ?: 1))
-    perDay?.let { Monster.LegendaryResistance(it) }
+    val inLair = optional("inLair", Values.whole(least = perDay ?: 1))
+    perDay?.let { Monster.LegendaryResistance(it, inLair) }
 }
 
 // What a stat block breathes, air, water or both, written as a list: each breath read as whether it is water's.

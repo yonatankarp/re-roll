@@ -29,7 +29,8 @@ internal fun DndState.holdsALegendaryBesidesTheCurrent(combat: Combat, rulebook:
  * the one foe, after which the moment goes on from it, so each monster chooses once the one before has played out.
  * With none left that can, the moment is over.
  *
- * A monster takes one while it is up, not Incapacitated or halted, with a use left and an option it can take: one
+ * A monster takes one while it is up, not Incapacitated or halted, with a use left (of its in-lair count where the
+ * fight is fought in its lair) and an option it can take: one
  * taken only once between its own turns and taken already is not, nor one whose action is a spell while it is barred
  * from spells ([barredFrom]). A save reaches the foes its save action would on its turn ([foesSaving]). After an
  * ally's turn it takes one only where no foe of its has a turn before its own.
@@ -63,7 +64,7 @@ private fun Actor.legendary(rulebook: Rulebook): Monster.Legendary? =
 private fun DndState.legendaryActionOf(monster: Actor, combat: Combat, rulebook: Rulebook, dice: Dice): Stepped? {
     val legendary = monster.legendary(rulebook) ?: return null
     val able = !monster.isUnconscious && !monster.isDead && !monster.isIncapacitated && !monster.isHalted
-    if (!able || monster.spent[LEGENDARY] >= legendary.uses || !monster.mayActAfter(combat, this)) return null
+    if (!able || monster.spent[LEGENDARY] >= legendary.most(combat.inLairOf(monster.id)) || !monster.mayActAfter(combat, this)) return null
     val half = if (monster.isHeldInPlace) Stride(0, null) else monster.fullStride(rulebook).half()
     val walks = listOf<Walk?>(null) + monster.squaresToMove(this, rulebook, left = half)
     val known = monster.knownActions(rulebook)
