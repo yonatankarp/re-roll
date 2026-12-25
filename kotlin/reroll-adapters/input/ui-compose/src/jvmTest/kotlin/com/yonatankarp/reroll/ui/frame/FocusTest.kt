@@ -281,7 +281,7 @@ class FocusTest {
 
     private companion object {
         /** Ash's vitals on the bar as read out: her name, then each figure her sheet keeps in view by its label. */
-        const val ASHS_VITALS = "Ash, Hit points 9 of 12, Armour class 16"
+        const val ASHS_VITALS = "Ash, HP 9/12, AC 16"
 
         /** The steps from nothing focused to the shelf's first card: the bar's Menu, then the card. */
         const val STEPS_TO_THE_FIRST_CARD = 2

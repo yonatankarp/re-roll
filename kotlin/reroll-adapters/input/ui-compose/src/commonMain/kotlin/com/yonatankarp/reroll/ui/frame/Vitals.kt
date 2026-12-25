@@ -35,7 +35,7 @@ import com.yonatankarp.reroll.ui.look.focusRing
 /**
  * The hero's vitals, a pill sunk into the leather: the [player]'s medallion, name and the figures their sheet keeps in
  * view, such as hit points, read out together, each figure by its label. The figures take only the room the name
- * leaves: each by its label where that fits, its value alone where only that does, and left out whole where even that
+ * leaves: each by its label where that fits, its value alone where only that does (labels still read out), and left out whole where even that
  * would be cut short, so no figure is half read. Once the hero has died ([GameBar.fallen]) it says so in their place. Pressed, it opens the
  * party's sheets as Party does, where the [game] has any.
  */
@@ -57,7 +57,7 @@ internal fun Vitals(player: Sheet, game: GameBar) {
                 Medallion(player.title, Sizes.smallMedallion)
                 Text(player.title, color = scheme.leatherInk, style = MaterialTheme.typography.titleSmall, maxLines = 1)
                 Text(figures.joinToString(" · ") { it.first }, color = scheme.leatherInk, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-                Text(figures.joinToString("  ") { it.second }, color = scheme.leatherInk, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                Text(figures.joinToString(" · ") { it.second }, color = scheme.leatherInk, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
             },
             modifier = Modifier.focusRing(focused, CircleShape, scheme.focusDark)
                 .heightIn(min = Sizes.fingertip)

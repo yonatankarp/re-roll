@@ -34,7 +34,7 @@ import kotlin.test.assertEquals
 // Ash, the hero, has 9 hit points of 12 and an armour class of 16.
 @OptIn(ExperimentalTestApi::class)
 class PlayerFiguresTest {
-    private val ashsFigures = "Ash, Hit points 9 of 12, Armour class 16"
+    private val ashsFigures = "Ash, HP 9/12, AC 16"
 
     @Test
     fun `on a desktop the bar shows the hero's name and each figure their sheet keeps in view by its label`() = inADesktopWindow {
@@ -80,21 +80,21 @@ class PlayerFiguresTest {
     }
 
     @Test
-    fun `on a phone the bar shows each figure's value without its label where there is room`() = onAPhone {
+    fun `on a phone at the book's own text size the bar shows each figure by its label`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = 1
 
         // When
         ontoTheRoad()
-        val actual = onAllNodesWithText(ASHS_VALUES, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
+        val actual = onAllNodesWithText(ASHS_FIGURES, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `on a phone at the largest text the figures still stand whole beside the name, the bar holding only the menu besides`() = onAPhone {
+    fun `on a phone at the largest text the figures still stand whole by their labels beside the name, the bar holding only the menu besides`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         ontoTheRoad()
@@ -103,7 +103,7 @@ class PlayerFiguresTest {
         // When
         largerBy(TextSize.Largest.ordinal)
         settled()
-        val actual = onAllNodesWithText(ASHS_VALUES, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
+        val actual = onAllNodesWithText(ASHS_FIGURES, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
 
         // Then
         assertEquals(expected, actual)
@@ -206,10 +206,7 @@ class PlayerFiguresTest {
 
     private companion object {
         /** Ash's figures as the bar shows them where there is room, each by its label. */
-        const val ASHS_FIGURES = "Hit points 9 of 12 · Armour class 16"
-
-        /** The values of Ash's figures as the bar shows them where only they fit, side by side. */
-        const val ASHS_VALUES = "9 of 12  16"
+        const val ASHS_FIGURES = "HP 9/12 · AC 16"
 
         /** The steps up from the book's own text size to the largest. */
         const val LARGEST_STEP = 4
