@@ -122,8 +122,8 @@ class MonsterSaveActionReadTest {
             listOf(NotPlayedYet(at("resolution.dc.add"), "add")),
             listOf(NotPlayedYet(at("resolution.edges"), "edges")),
             listOf(NotPlayedYet(at("resolution.advantage"), "advantage")),
-            listOf(NotPlayedYet(at("resolution.onFail.0"), "applyCondition")),
-            listOf(NotPlayedYet(at("resolution.onSuccess.0"), "areaImmunity")),
+            listOf(NotPlayedYet(at("resolution.onFail.0.duration"), "duration")),
+            listOf(NotPlayedYet(at("resolution.onSuccess.0"), "applyCondition")),
             listOf(NotPlayedYet(at("resolution.damage"), "types")),
             listOf(NotPlayedYet(at("cost"), "cost")),
             listOf(NotPlayedYet(at("targeting"), "area")),
@@ -135,14 +135,14 @@ class MonsterSaveActionReadTest {
 
         // When
         val condition = "{ kind: applyCondition, condition: prone }"
-        val immunity = "{ kind: modifier, modifier: { kind: areaImmunity }, duration: { minutes: 60 } }"
+        val onASuccess = "{ kind: applyCondition, condition: prone }"
         val actual = listOf(
             aLash(onSuccess = "full"),
             aLash(dc = "{ base: 13, add: [{ kind: proficiency }] }"),
             aLash(resolution = ", edges: [{ creatureType: undead, edge: immune }]"),
             aLash(resolution = ", advantage: true"),
             aLash().replace("onFail: []", "onFail: [$condition]"),
-            aLash().replace("onSuccess: []", "onSuccess: [$immunity]"),
+            aLash().replace("onSuccess: []", "onSuccess: [$onASuccess]"),
             aLash(damage = "[{ amount: { dice: 2d6 }, type: fire, types: [fire, cold] }]"),
             aLash(cost = "[bonusAction]"),
             aLash(targeting = "{ area: { shape: sphere, radius: 10 }, range: 60, side: any }"),

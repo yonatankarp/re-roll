@@ -286,13 +286,60 @@ class Monster(
 
     /**
      * A saving throw a stat block forces: of [ability] against its printed [dc], the [damage] a failure takes, rolled
-     * once, and on a success half of it, rounded down, where [halved], or else none.
+     * once, and on a success half of it, rounded down, where [halved], or else none; the conditions a failure gives
+     * besides ([afflicts]), each once; and the [immunity] a success leaves, if any.
      */
-    class Save(val ability: Ability, val dc: Dc, damage: List<Damage>, val halved: Boolean) {
+    class Save(
+        val ability: Ability,
+        val dc: Dc,
+        damage: List<Damage>,
+        val halved: Boolean,
+        afflicts: List<Afflict> = emptyList(),
+        val immunity: Immunity? = null,
+    ) {
         val damage: List<Damage> = damage.toList()
 
+        val afflicts: List<Afflict> = afflicts.toList()
+
         init {
-            require(this.damage.isNotEmpty()) { "A save action deals at least one kind of damage" }
+            require(this.damage.isNotEmpty() || this.afflicts.isNotEmpty()) { "A save action deals damage or gives a condition" }
+            require(this.afflicts.map { it.condition }.distinct().size == this.afflicts.size) { "A failed save gives each condition once" }
+        }
+    }
+
+    /**
+     * What a successful save leaves: the target is immune to the same action for [minutes], from the creature that
+     * forced it, or from every creature of its stat block where it is [kin].
+     */
+    data class Immunity(val minutes: Int, val kin: Boolean = false) {
+        init {
+            require(minutes >= 1) { "An immunity lasts a minute or more, not $minutes" }
+        }
+    }
+
+    /**
+     * A condition a failed save gives: [condition], for as long as it [lasts], saved against again at the end of each of
+     * the target's turns where it [repeats], a success ending it, and ended by any damage the target takes where it
+     * [endsOnDamage].
+     */
+    data class Afflict(val condition: Condition, val lasts: Lasting, val repeats: Boolean = false, val endsOnDamage: Boolean = false)
+
+    /** How long a condition a stat block's failed save gives lasts. */
+    sealed interface Lasting {
+        /** Until the start of the giver's next turn. */
+        data object UntilItsNextTurnStarts : Lasting
+
+        /** Until the end of the giver's next turn. */
+        data object UntilItsNextTurnEnds : Lasting
+
+        /** Until the end of the target's own next turn. */
+        data object UntilTheTargetsNextTurnEnds : Lasting
+
+        /** For [minutes], while the giver keeps Concentration on it where it is [concentration]. */
+        data class Minutes(val minutes: Int, val concentration: Boolean = false) : Lasting {
+            init {
+                require(minutes >= 1) { "A condition lasts a minute or more, not $minutes" }
+            }
         }
     }
 

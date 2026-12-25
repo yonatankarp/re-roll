@@ -8,9 +8,9 @@ const val A_CLAW = "{ name: Claw, activation: { cost: [action], targeting: { cre
 const val A_BITE = "{ name: Bite, activation: { cost: [action], targeting: { creatures: 1, range: 5, side: enemy }, " +
     "resolution: { kind: attack, attack: { type: weapon, flatBonus: 5 }, damage: [{ amount: { dice: 2d4 }, type: piercing }] } } }"
 
-/** A roar that costs the action and frightens each foe within 30 feet that fails a Wisdom save. */
+/** A roar that costs the action and pushes a foe within 30 feet that fails a Wisdom save, which no save action plays. */
 const val A_ROAR = "{ name: Roar, activation: { cost: [action], targeting: { creatures: 1, range: 30, side: enemy }, " +
-    "resolution: { kind: save, ability: wis, dc: { base: 12 }, onFail: [{ kind: applyCondition, condition: frightened, duration: { minutes: 1 } }] } } }"
+    "resolution: { kind: save, ability: wis, dc: { base: 12 }, onFail: [{ kind: forcedMove, feet: 10, direction: away }] } } }"
 
 /** An attack named [name], written with [activation] in place of a plain claw's. */
 fun anAttack(name: String = "Claw", activation: String) = "{ name: $name, activation: $activation }"
