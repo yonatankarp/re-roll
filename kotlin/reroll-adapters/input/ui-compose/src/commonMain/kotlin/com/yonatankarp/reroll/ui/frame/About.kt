@@ -163,13 +163,13 @@ private val CODE_CREDITS = listOf(
 /** A line for each work under a licence that asks to be credited, then one for each pack given away freely. */
 private val SOUND_CREDITS = listOf(
     "Audio: “Suonatore di Liuto” by Kevin MacLeod (https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400023), under " +
-        "the Creative Commons Attribution 4.0 licence (https://creativecommons.org/licenses/by/4.0/); the first 100 " +
+        "the Creative Commons Attribution 4.0 licence; the first 100 " +
         "seconds, loudness-normalised and faded in and out, re-encoded to Opus.",
     "Audio: “Gathering Darkness” by Kevin MacLeod (https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100849), under " +
-        "the Creative Commons Attribution 4.0 licence (https://creativecommons.org/licenses/by/4.0/); the first 100 " +
+        "the Creative Commons Attribution 4.0 licence; the first 100 " +
         "seconds, loudness-normalised and faded in and out, re-encoded to Opus.",
     "Audio: “Five Armies” by Kevin MacLeod (https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100875), under " +
-        "the Creative Commons Attribution 4.0 licence (https://creativecommons.org/licenses/by/4.0/); the first 100 " +
+        "the Creative Commons Attribution 4.0 licence; the first 100 " +
         "seconds, loudness-normalised and faded in and out, re-encoded to Opus.",
     "Sounds from Kenney's Music Jingles (https://kenney.nl/assets/music-jingles), under CC0 1.0 (public domain).",
     "Sounds from Kenney's RPG Audio (https://kenney.nl/assets/rpg-audio), under CC0 1.0 (public domain).",

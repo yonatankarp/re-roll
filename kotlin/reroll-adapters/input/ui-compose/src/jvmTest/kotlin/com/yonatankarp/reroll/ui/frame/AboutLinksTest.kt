@@ -109,6 +109,31 @@ class AboutLinksTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `incompetech's name in Suonatore di Liuto's credit opens that track's own page`() = inADesktopWindow {
+        assertEquals(track("USUAN1400023"), incompetechLink("Suonatore di Liuto"))
+    }
+
+    @Test
+    fun `incompetech's name in Gathering Darkness's credit opens that track's own page`() = inADesktopWindow {
+        assertEquals(track("USUAN1100849"), incompetechLink("Gathering Darkness"))
+    }
+
+    @Test
+    fun `incompetech's name in Five Armies's credit opens that track's own page`() = inADesktopWindow {
+        assertEquals(track("USUAN1100875"), incompetechLink("Five Armies"))
+    }
+
+    /** The address the words "incompetech.com" link to in the credit of Kevin MacLeod's track [title]. */
+    private fun ComposeUiTest.incompetechLink(title: String): String {
+        aboutOpening(OpenedAddresses())
+        val text = onNodeWithText("“$title”", substring = true).fetchSemanticsNode().config[SemanticsProperties.Text].single()
+        val at = text.text.indexOf(INCOMPETECH)
+        return text.getLinkAnnotations(at, at + INCOMPETECH.length)
+            .single { it.start == at && it.end == at + INCOMPETECH.length }
+            .let { (it.item as LinkAnnotation.Url).url }
+    }
+
     /** About over the old road's credits, its links opened through [addresses]. */
     private fun ComposeUiTest.aboutOpening(addresses: OpenedAddresses) {
         setContent { BookTheme { CompositionLocalProvider(LocalUriHandler provides addresses) { About(THE_OLD_ROADS_CREDITS) } } }
@@ -123,22 +148,22 @@ class AboutLinksTest {
 
     private companion object {
         const val CC_BY_4 = "https://creativecommons.org/licenses/by/4.0/legalcode"
-        const val CC_BY_4_PAGE = "https://creativecommons.org/licenses/by/4.0/"
         const val CC0 = "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+        const val INCOMPETECH = "incompetech.com"
 
         /** Kevin MacLeod's track at incompetech by its recording code. */
         fun track(isrc: String) = "https://incompetech.com/music/royalty-free/index.html?isrc=$isrc"
 
         /** The words of a track's credit as drawn. */
         fun macLeod(title: String) = "Audio: “$title” by Kevin MacLeod (incompetech.com), under the Creative Commons " +
-            "Attribution 4.0 licence (creativecommons.org); the first 100 seconds, loudness-normalised and faded in and out, " +
+            "Attribution 4.0 licence; the first 100 seconds, loudness-normalised and faded in and out, " +
             "re-encoded to Opus."
 
         /** Each of the game's own sound and code credits as drawn, with the address of each of its links in order. */
         val GAMES_OWN_CREDITS = listOf(
-            macLeod("Suonatore di Liuto") to listOf(track("USUAN1400023"), CC_BY_4, CC_BY_4_PAGE),
-            macLeod("Gathering Darkness") to listOf(track("USUAN1100849"), CC_BY_4, CC_BY_4_PAGE),
-            macLeod("Five Armies") to listOf(track("USUAN1100875"), CC_BY_4, CC_BY_4_PAGE),
+            macLeod("Suonatore di Liuto") to listOf(track("USUAN1400023"), CC_BY_4),
+            macLeod("Gathering Darkness") to listOf(track("USUAN1100849"), CC_BY_4),
+            macLeod("Five Armies") to listOf(track("USUAN1100875"), CC_BY_4),
             "Sounds from Kenney's Music Jingles (kenney.nl), under CC0 1.0 (public domain)." to
                 listOf("https://kenney.nl/assets/music-jingles", CC0),
             "Sounds from Kenney's RPG Audio (kenney.nl), under CC0 1.0 (public domain)." to
