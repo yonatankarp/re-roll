@@ -423,20 +423,22 @@ class Actor(
         other.exhaustion == exhaustion && other.budget == budget && other.usedThisTurn == usedThisTurn &&
         other.spent == spent && other.inventory == inventory && other.build == build &&
         other.heroicInspiration == heroicInspiration && other.monster == monster &&
-        other.concentratingOn == concentratingOn && other.pregen == pregen && other.name == name && other.granted == granted &&
+        other.concentratingOn == concentratingOn && other.pregen == pregen && other.attuned == attuned && other.name == name &&
+        other.granted == granted &&
         other.diseases == diseases && other.ordeal == ordeal && other.prepared == prepared &&
         other.fuelKept == fuelKept
 
     override fun hashCode(): Int = listOf(
         id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
-        heroicInspiration, monster, concentratingOn, pregen, name, granted, diseases, ordeal, prepared, fuelKept,
+        heroicInspiration, monster, concentratingOn, pregen, attuned, name, granted, diseases, ordeal, prepared, fuelKept,
     ).hashCode()
 
     override fun toString(): String =
         "Actor(id=$id, side=$side, hp=$hp, tempHp=$tempHp, deathSaves=$deathSaves, effects=$effects, " +
             "exhaustion=${exhaustion.levels}, budget=$budget, usedThisTurn=$usedThisTurn, spent=$spent, " +
             "inventory=$inventory, build=$build, heroicInspiration=$heroicInspiration, monster=$monster, " +
-            "concentratingOn=$concentratingOn, pregen=$pregen, name=$name, granted=$granted, diseases=$diseases, " +
+            "concentratingOn=$concentratingOn, pregen=$pregen, attuned=$attuned, name=$name, granted=$granted, " +
+            "diseases=$diseases, " +
             "ordeal=$ordeal, prepared=$prepared, fuelKept=$fuelKept)"
 
     /** A dying party member with three successes and fewer than three failures: no more Death Saving Throws. */

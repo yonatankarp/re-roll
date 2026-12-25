@@ -39,6 +39,7 @@ classDiagram
         +books: List#lt;CoverageReport.Book#gt;
         +entities: List#lt;Entity#gt;
         +fails: Boolean
+        +failures: Int
         +issues: List#lt;Issue#gt;
         +lines() List#lt;String#gt;
     }
@@ -133,6 +134,7 @@ classDiagram
     class `ManifestReport` {
         +books: List#lt;Pair#lt;String, List#lt;ItemVerdict#gt;#gt;#gt;
         +fails: Boolean
+        +failures: Int
         +issues: List#lt;Issue#gt;
         +lines() List#lt;String#gt;
     }
