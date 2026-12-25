@@ -368,7 +368,8 @@ class Monster(
      * and the [grapple] a hit of it leaves on its target, where it grapples (null for one that grapples nothing), and
      * whether it is a spell attack ([spell]), which casts a spell, as one its Spellcasting casts does, so nothing barred
      * from spells makes it, and how many [projectiles] its spell attack throws, each its own attack roll, as Scorching
-     * Ray's rays are (1 for one attack). An attack that grapples may deal no damage, its hit grappling in place of it.
+     * Ray's rays are (1 for one attack), and the [burst] a spell attack's shard goes off in, hit or miss, where it prints
+     * one (null for none). An attack that grapples may deal no damage, its hit grappling in place of it.
      */
     class Action(
         override val name: String,
@@ -380,6 +381,7 @@ class Monster(
         val grapple: Grapple? = null,
         val spell: Boolean = false,
         val projectiles: Int = 1,
+        val burst: Burst? = null,
     ) : Printed {
         val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
 
@@ -391,6 +393,21 @@ class Monster(
             }
             require(projectiles >= 1) { "An attack throws at least one projectile, not $projectiles" }
             require(spell || projectiles == 1) { "Only a spell attack throws several projectiles" }
+            require(spell || burst == null) { "Only a spell attack bursts" }
+        }
+
+        /**
+         * What a spell attack's shard does as it explodes, hit or miss, as Ice Knife's: the target and each other creature
+         * within [radius] feet of it save with [ability] against the printed [dc], a failure taking the [damage], rolled
+         * once, and a success none.
+         */
+        class Burst(val radius: Int, val ability: Ability, val dc: Dc, damage: List<Damage>) {
+            val damage: List<Damage> = damage.toList()
+
+            init {
+                require(radius >= 1) { "A burst reaches 1 foot or more, not $radius" }
+                require(this.damage.isNotEmpty()) { "A burst deals damage" }
+            }
         }
 
         /**

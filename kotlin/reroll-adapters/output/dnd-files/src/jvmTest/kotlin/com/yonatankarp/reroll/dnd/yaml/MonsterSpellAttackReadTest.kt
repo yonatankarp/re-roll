@@ -7,18 +7,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A stat block's spell attack (`type: spell`), as one its Spellcasting casts, plays as a weapon attack does: at its
-// printed bonus to hit, within its range, for its damage, known as a spell attack. Its burst, a save around the target,
-// is told and left off; one worked out from an ability stays told.
+// printed bonus to hit, within its range, for its damage, known as a spell attack; one worked out from an ability stays
+// told. Its burst, a save around the target, is read in `MonsterBurstReadTest`.
 
 /** An Ice Knife that costs the action, +11 to hit within 60 feet for 1d10 Piercing damage, with [more] on its resolution. */
-private fun anIceKnife(more: String = "") = anAttack(
+internal fun anIceKnife(more: String = "") = anAttack(
     "Ice Knife",
     "{ cost: [action], targeting: { creatures: 1, range: 60, side: enemy }, resolution: { kind: attack, " +
         "attack: { type: spell, flatBonus: 11 }, damage: [{ amount: { dice: 1d10 }, type: piercing }]$more } }",
 )
-
-// The burst of cold around Ice Knife's target, a Dexterity save against DC 19 for 2d6 Cold damage.
-private const val BURST = ", burst: { radius: 5, ability: dex, dc: 19, damage: [{ amount: { dice: 2d6 }, type: cold }] }"
 
 class MonsterSpellAttackReadTest {
     @Test
@@ -43,19 +40,6 @@ class MonsterSpellAttackReadTest {
 
         // When
         val actual = seen(aMonsterWith("actions: [$A_CLAW]").monster).actions.map { it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a spell attack's burst is told and the attack plays without it`() {
-        // Given
-        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.burst", "burst")) to listOf(KnownAction.Id.Printed(0))
-
-        // When
-        val read = aMonsterWith("actions: [${anIceKnife(BURST)}]")
-        val actual = read.notPlayed to read.monster.stats().actions.map { it.id }
 
         // Then
         assertEquals(expected, actual)
