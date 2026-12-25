@@ -254,6 +254,19 @@ classDiagram
         Attack
         Attacked
     }
+    class `Passive.MagicalAttacks` {
+        <<data>>
+        +summary: PassiveSummary
+        +with: Passive.MagicalAttacks.Scope
+    }
+    class `Passive.MagicalAttacks.Scope` {
+        <<enum>>
+        Weapons
+        UnarmedStrike
+        NaturalWeapons
+        Ammunition
+        BowArrows
+    }
     class `Passive.MartialArts` {
         <<data>>
         +die: ScalingKey
@@ -412,6 +425,7 @@ classDiagram
     `Passive` <|.. `Passive.JumpsByDexterity`
     `Passive` <|.. `Passive.LightSensitive`
     `Passive` <|.. `Passive.Lucky`
+    `Passive` <|.. `Passive.MagicalAttacks`
     `Passive` <|.. `Passive.MartialArts`
     `Passive` <|.. `Passive.MartialTraining`
     `Passive` <|.. `Passive.PotentCantrip`
@@ -469,6 +483,8 @@ classDiagram
     `Passive.Lucky` *-- `Passive.Lucky.Test` : tests
     `Passive.Lucky` --> `PassiveSummary` : summary
     `Passive.Lucky` --> `Pool` : spends
+    `Passive.MagicalAttacks` *-- `Passive.MagicalAttacks.Scope` : with
+    `Passive.MagicalAttacks` --> `PassiveSummary` : summary
     `Passive.MartialArts` --> `PassiveSummary` : summary
     `Passive.MartialTraining` --> `PassiveSummary` : summary
     `Passive.PotentCantrip` --> `PassiveSummary` : summary
