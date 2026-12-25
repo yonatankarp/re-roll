@@ -35,7 +35,10 @@ private fun aGoblinWarriorImmuneTo(condition: Condition) = Monster(
     conditionImmunities = setOf(condition),
 )
 
-/** The goblins made up immune to Poisoned, Prone, Grappled, Incapacitated, Unconscious and Restrained, each to that one alone. */
+/** The goblins made up immune to Poisoned, Prone, Grappled, Incapacitated, Unconscious, Restrained and Blinded, each to that one alone. */
 val CONDITION_IMMUNE_GOBLINS: Map<Monster.Id, Monster> =
-    listOf(Condition.Poisoned, Condition.Prone, Condition.Grappled, Condition.Incapacitated, Condition.Unconscious, Condition.Restrained)
+    listOf(
+        Condition.Poisoned, Condition.Prone, Condition.Grappled, Condition.Incapacitated, Condition.Unconscious, Condition.Restrained,
+        Condition.Blinded,
+    )
         .associate { Monster.Id(immuneTo(it)) to aGoblinWarriorImmuneTo(it) }

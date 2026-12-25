@@ -4212,6 +4212,16 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:giveCondition",
+                        "caster": "player",
+                        "spell": "srd52:spell/magic-missile",
+                        "target": "rearguard:goblin-warrior-1",
+                        "condition": "Deafened"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -8164,6 +8174,33 @@
                                 "ritual": true,
                                 "targets": [
                                     "player"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-66",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:chooseCondition",
+                                "caster": "player",
+                                "spell": "srd52:spell/magic-missile",
+                                "target": "rearguard:goblin-warrior-1",
+                                "conditions": [
+                                    "Blinded",
+                                    "Deafened"
                                 ]
                             }
                         }
