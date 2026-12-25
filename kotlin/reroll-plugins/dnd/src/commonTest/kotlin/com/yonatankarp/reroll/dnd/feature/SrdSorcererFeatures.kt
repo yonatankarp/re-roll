@@ -35,6 +35,37 @@ val INNATE_SORCERY = Feature(
     ),
 )
 
+/** Font of Magic: as far as Sorcery Incarnate reads it, the seven Sorcery Points of a level 7 sorcerer, back on a Long Rest. */
+val FONT_OF_MAGIC = Feature(
+    featureId("font-of-magic"),
+    "Font of Magic",
+    emptyList(),
+    Feature.Uses(Pool.of("sorcery-points"), Formula(7, emptyList(), null), mapOf(Rest.Long to Feature.Uses.Recharge.All)),
+    emptyList(),
+)
+
+/**
+ * Sorcery Incarnate: with no use of Innate Sorcery left, Innate Sorcery for the Bonus Action and 2 Sorcery Points, with
+ * all its changes.
+ */
+val SORCERY_INCARNATE = Feature(
+    featureId("sorcery-incarnate"),
+    "Sorcery Incarnate",
+    emptyList(),
+    null,
+    listOf(
+        Feature.Activation(
+            Feature.Activation.Cost.BonusAction,
+            Pool.of("sorcery-points"),
+            INNATE_SORCERY.activations.single().effect,
+            null,
+            Feature.Activation.Reach.Itself,
+            count = 2,
+            insteadOf = Pool.of("innate-sorcery"),
+        ),
+    ),
+)
+
 /** Draconic Spells: of its level 3 spells, Chromatic Orb and Command, the ones the rules play, always prepared. */
 val DRACONIC_SPELLS = Feature(
     featureId("draconic-spells"),

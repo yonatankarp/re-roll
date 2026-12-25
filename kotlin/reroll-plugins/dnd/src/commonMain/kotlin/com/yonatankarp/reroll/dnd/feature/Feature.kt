@@ -70,10 +70,12 @@ class Feature(
     }
 
     /**
-     * Using a feature on a turn: the part of the turn it takes, the pool of uses it [spends] one of, if any (Second
-     * Wind's own), what it does, the [label] it is known by among the feature's ways of being used, if any (Channel
-     * Divinity's Divine Spark), whom it [reaches], and whether its action is the Magic action ([magic]), as Divine
-     * Spark's, which the action Action Surge gives can't be.
+     * Using a feature on a turn: the part of the turn it takes, the pool of uses it [spends] [count] of, if any (Second
+     * Wind's one of its own, Sorcery Incarnate's two Sorcery Points), what it does, the [label] it is known by among the
+     * feature's ways of being used, if any (Channel Divinity's Divine Spark), whom it [reaches], and whether its action
+     * is the Magic action ([magic]), as Divine Spark's, which the action Action Surge gives can't be. One used
+     * [insteadOf] another feature's pool, as Sorcery Incarnate's paid Innate Sorcery, is offered only once every use of
+     * that pool is spent, and what it leaves is that feature's own, so the two never stack.
      */
     class Activation(
         val cost: Cost,
@@ -82,7 +84,13 @@ class Feature(
         val label: String?,
         val reaches: Reach,
         val magic: Boolean = false,
+        val count: Int = 1,
+        val insteadOf: Pool? = null,
     ) {
+        init {
+            require(count >= 1) { "A feature spends at least one use, not $count" }
+        }
+
         /**
          * The part of the turn using it takes: the action, as Divine Spark's, the Bonus Action, as Second Wind's, or
          * none, as Action Surge's.

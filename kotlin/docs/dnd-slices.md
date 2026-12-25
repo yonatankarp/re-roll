@@ -14961,6 +14961,37 @@ spells, Advantage on the attack rolls of Sorcerer spells you cast). The D&D plug
   filter; prepared only; the old reader at the use site; the first or the last prepared spell dropped).
 - **Books.** The phb copy can be restored after merge.
 
+## #354 part 2: Sorcery Incarnate's Innate Sorcery for 2 Sorcery Points
+
+From #354 (2026-12-25). SRD 5.2.1 (Sorcery Incarnate: "If you have no uses of Innate Sorcery left, you can use it if
+you spend 2 Sorcery Points when you take the Bonus Action to activate it"). The D&D plugin's `Feature.kt`,
+`FeatureUse.kt` and `Threat.kt`, dnd-files' `ActivationFile.kt` and `KnownKeys.kt`, and srd52's
+`features/sorcerer.yaml`. No kernel, content-yaml, view or save change: what it leaves are the effects Innate Sorcery
+already leaves, under the source it already has.
+
+- **Before.** The paid activation spent `count: 2`, which no cost read, so the activation was told and never played;
+  it was written as a `mark` with two `shortcut:` lines (no +1 DC, no Advantage), weaker than printed.
+- **Rule as built.** An activation used on a turn reads a pool's `count`, the uses it spends at once
+  (`Feature.Activation.count`, at least 1; `ResourceSpent` already carries an amount). An activation's `insteadOf`
+  names another feature's pool (`Feature.Activation.insteadOf`): it is offered only while that pool's feature is the
+  creature's and none of its uses are left, and what it leaves is that feature's own, as if its way of spending the
+  pool were used. That covers the source, which `spellSaveDc` counts once, and the class granting it, whose spells
+  the changes are for. So Sorcery Incarnate's Innate Sorcery is offered only with both uses spent and 2 Sorcery Points
+  left, spends the Bonus Action and 2 points, and gives Advantage on Sorcerer spells' attack rolls and +1 to their DC
+  for a minute. Taken while a free use is still on, the DC still rises by 1 alone. The tactics' threat reads the same
+  `canPayFor`. An activation of the other shapes (at Initiative, an Unarmed Strike) tells `insteadOf`; the other cost
+  readers still tell `count`.
+- **Deviations.** None new. Double Metamagic and Arcane Apotheosis's free Metamagic stay told, as before (Metamagic
+  isn't played), so Sorcery Incarnate stays `automation: partial` for its passive alone.
+- **Tests.** `SorceryIncarnateTest` (5: not offered with a use of Innate Sorcery left; offered with none; not offered
+  with one Sorcery Point; its events, the Bonus Action, 2 points and Innate Sorcery's own two changes; the DC at 12, not
+  13, when taken while Innate Sorcery is on), `SorceryIncarnateReadTest` (4: the shipped feature read with only its
+  Double Metamagic told; no `count` spends one and stands in for nothing; `count: 0` refused; an Unarmed Strike's
+  `insteadOf` told). Fixtures: `FONT_OF_MAGIC`, `SORCERY_INCARNATE`, the test `SORCERER` granting them at levels 2 and
+  7, `incarnateSorcerer()`, `SRD_SORCERER_INCARNATE`.
+- **Books.** The phb copy (`rules/phb/features/sorcerer-sorcery-incarnate.yaml`) can take the same `insteadOf` and
+  both changes after merge.
+
 ## #392 A reloaded Opportunity Attack keeps its Reaction
 
 Found while integrating #357 slice B: a saved `attackRoll` step of an Opportunity Attack rolled even when its attacker
