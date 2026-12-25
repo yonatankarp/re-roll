@@ -212,7 +212,7 @@ private fun Unread(failed: ShelfScreen.Failed, width: WidthClass, onRetry: () ->
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Sizes.phoneMargin, vertical = Sizes.margin),
             ) { told(true) }
-            Pinned { BookButton(TRY_AGAIN, onRetry, Modifier.weight(1f), look = ButtonLook.Filled) }
+            Pinned { BookButton(TRY_AGAIN, onRetry, Modifier.weight(1f), look = ButtonLook.Primary) }
         }
     }
 }
@@ -241,7 +241,7 @@ private fun ColumnScope.Kept(screen: ShelfScreen.Listed, onContinue: (ListedSave
         Resume(latest, Modifier.padding(top = Sizes.wide))
     }
     Row(Modifier.padding(top = Sizes.wide), horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
-        latest?.let { BookButton(CONTINUE, { onContinue(it.save) }, look = ButtonLook.Filled) }
+        latest?.let { BookButton(CONTINUE, { onContinue(it.save) }, look = ButtonLook.Primary) }
         BookButton("Load a game (${screen.saves.size})", onSaves)
     }
 }
@@ -260,7 +260,7 @@ private fun Resume(latest: ShelfScreen.Continuing, modifier: Modifier = Modifier
 @Composable
 private fun PinnedButtons(screen: ShelfScreen.Listed, onContinue: (ListedSave.Kept) -> Unit, onSaves: () -> Unit) {
     Pinned {
-        screen.continuing?.let { BookButton(CONTINUE, { onContinue(it.save) }, Modifier.weight(1f), look = ButtonLook.Filled) }
+        screen.continuing?.let { BookButton(CONTINUE, { onContinue(it.save) }, Modifier.weight(1f), look = ButtonLook.Primary) }
         BookButton("Load a game (${screen.saves.size})", onSaves)
     }
 }

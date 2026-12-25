@@ -24,7 +24,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
 /**
  * What was told since the last answer, in order: each scene as it read, in the story's type, a size smaller on a
  * [phone], the first opened by a two-line drop cap in the title face, as a Player's Handbook opens a section; and the
- * rule system's words for what happened, in small capitals, under the scene they came with.
+ * rule system's words for what happened, in bold sans, under the scene they came with.
  */
 @Composable
 fun StoryLines(lines: List<Line>, phone: Boolean, modifier: Modifier = Modifier) {

@@ -69,7 +69,7 @@ internal fun StoreField(
         label = { Text(label, style = MaterialTheme.typography.labelMedium.copy(color = Color.Unspecified)) },
         placeholder = hint?.let { { Text(it, style = MaterialTheme.typography.bodyLarge) } },
         leadingIcon = if (secret) {
-            { Icon(Glyph.Lock.vector, null, Modifier.size(Sizes.icon), tint = Palette.label) }
+            { Icon(Glyph.Lock.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink) }
         } else {
             null
         },
@@ -91,16 +91,16 @@ internal fun StoreField(
             errorContainerColor = Palette.panel,
             focusedBorderColor = Palette.focus,
             unfocusedBorderColor = Palette.edge,
-            errorBorderColor = Palette.danger,
+            errorBorderColor = Palette.ink,
             cursorColor = Palette.ink,
-            focusedLabelColor = Palette.label,
-            unfocusedLabelColor = Palette.label,
-            errorLabelColor = Palette.danger,
+            focusedLabelColor = Palette.ink,
+            unfocusedLabelColor = Palette.ink,
+            errorLabelColor = Palette.ink,
             focusedPlaceholderColor = Palette.muted,
             unfocusedPlaceholderColor = Palette.muted,
             focusedSupportingTextColor = Palette.muted,
             unfocusedSupportingTextColor = Palette.muted,
-            errorSupportingTextColor = Palette.danger,
+            errorSupportingTextColor = Palette.ink,
         ),
     )
 }

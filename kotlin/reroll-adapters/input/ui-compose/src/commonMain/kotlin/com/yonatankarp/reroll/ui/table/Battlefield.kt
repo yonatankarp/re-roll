@@ -93,7 +93,7 @@ internal fun Battlefield(
                         content = actions,
                     )
                     when {
-                        tapped != null -> Pinned { BookButton("$CONFIRM: ${tapped.said}", { onConfirm(tapped) }, Modifier.weight(1f), look = ButtonLook.Filled) }
+                        tapped != null -> Pinned { BookButton("$CONFIRM: ${tapped.said}", { onConfirm(tapped) }, Modifier.weight(1f), look = ButtonLook.Primary) }
                         endTurn != null -> Pinned { Box(Modifier.weight(1f)) { endTurn() } }
                     }
                 }
@@ -123,7 +123,7 @@ private fun Handle(raised: Boolean, onRaise: (Boolean) -> Unit) {
             },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(Battle.handle).background(Palette.label, MaterialTheme.shapes.small))
+        Box(Modifier.size(Battle.handle).background(Palette.edge, MaterialTheme.shapes.small))
     }
 }
 

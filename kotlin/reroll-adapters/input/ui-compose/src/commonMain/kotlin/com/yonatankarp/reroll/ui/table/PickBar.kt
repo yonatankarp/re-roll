@@ -33,7 +33,7 @@ fun PickBar(picking: Combat.Picking, back: ChoiceGroup.Choice?, cast: ChoiceGrou
             color = Palette.ink,
             style = MaterialTheme.typography.titleSmall,
         )
-        cast?.let { BookButton(it.label, { onChoose(it) }, Modifier.fillMaxWidth(), look = ButtonLook.Filled) }
+        cast?.let { BookButton(it.label, { onChoose(it) }, Modifier.fillMaxWidth(), look = ButtonLook.Primary) }
     }
 }
 

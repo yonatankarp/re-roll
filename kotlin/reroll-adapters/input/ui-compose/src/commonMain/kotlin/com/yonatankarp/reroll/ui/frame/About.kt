@@ -71,7 +71,7 @@ private fun Licence(name: String, file: String) {
         name,
         { unfolded = !unfolded },
         Modifier.semantics { stateDescription = if (unfolded) SHOWN else HIDDEN },
-        look = ButtonLook.Text,
+        look = ButtonLook.Quiet,
     )
     if (unfolded) {
         val text by produceState("", file) { value = flowing(Res.readBytes("files/licences/$file.txt").decodeToString()) }

@@ -51,17 +51,16 @@ fun RollList(rolls: List<List<Roll>>) {
     }
 }
 
-/** The head of a fight's [round], in small capitals: "Round 3". */
+/** The head of a fight's [round], in bold sans: "Round 3". */
 @Composable
 internal fun RoundHead(round: Int, modifier: Modifier = Modifier) {
-    Text("Round $round", modifier.padding(top = Sizes.apart).semantics { heading() }, style = MaterialTheme.typography.labelLarge, color = Palette.label)
+    Text("Round $round", modifier.padding(top = Sizes.apart).semantics { heading() }, style = MaterialTheme.typography.titleSmall)
 }
 
 /**
- * One roll as a row: the die that counted leading it, its picture beside the face it shows, then who rolled in small
- * capitals in the accent and what was rolled, the arithmetic under them in small print, and how it came out, a word
- * and its mark: a success or a hit in the colour of success, or in the accent when a foe made it, and a failure or a
- * miss in the muted ink. Read out as one: "Who · what · the arithmetic", then the outcome's word.
+ * One roll as a row: the die that counted leading it, its picture beside the face it shows, then who rolled in bold
+ * sans and what was rolled, the arithmetic under them in small print, and how it came out, a word and its mark: a
+ * success or a hit in ink with a gold mark, in danger's red when a foe made it, and a failure or a miss muted. Read out as one: "Who · what · the arithmetic", then the outcome's word.
  */
 @Composable
 private fun RollRow(roll: Roll) {
@@ -76,7 +75,7 @@ private fun RollRow(roll: Roll) {
             Column(Modifier.weight(1f)) {
                 Text(
                     buildAnnotatedString {
-                        withStyle(MaterialTheme.typography.titleSmall.toSpanStyle().copy(color = Palette.accent)) { append(roll.actor) }
+                        withStyle(MaterialTheme.typography.titleSmall.toSpanStyle()) { append(roll.actor) }
                         append(" ${roll.label}")
                     },
                     style = MaterialTheme.typography.bodyLarge,
@@ -84,13 +83,14 @@ private fun RollRow(roll: Roll) {
                 Text(roll.math, style = MaterialTheme.typography.bodyMedium)
             }
             outcome?.let {
-                val colour = when {
-                    !it.good -> Palette.muted
-                    roll.foe -> Palette.accent
-                    else -> Palette.success
+                // A foe's success is harm to the party; the party's own is gained, its gold on the mark alone.
+                val (mark, word) = when {
+                    !it.good -> Palette.muted to Palette.muted
+                    roll.foe -> Palette.danger to Palette.danger
+                    else -> Palette.edge to Palette.ink
                 }
-                Icon(it.glyph.vector, null, Modifier.size(Sizes.icon), tint = colour)
-                Text(it.word, style = MaterialTheme.typography.labelLarge, color = colour)
+                Icon(it.glyph.vector, null, Modifier.size(Sizes.icon), tint = mark)
+                Text(it.word, style = MaterialTheme.typography.titleSmall, color = word)
             }
         }
         HorizontalDivider(thickness = Sizes.line, color = Palette.edge)
@@ -101,7 +101,7 @@ private fun RollRow(roll: Roll) {
 @Composable
 private fun Kept(kept: Roll.Kept) {
     Row(Modifier.widthIn(min = Sizes.number), horizontalArrangement = Arrangement.spacedBy(Sizes.near / 2), verticalAlignment = Alignment.CenterVertically) {
-        DICE[kept.sides]?.let { Icon(it.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent) }
+        DICE[kept.sides]?.let { Icon(it.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink) }
         Text("${kept.face}", style = MaterialTheme.typography.titleMedium, color = Palette.ink)
     }
 }

@@ -61,7 +61,7 @@ internal fun NameField(name: Creation.Name, typed: String, onType: (String) -> U
             focusedBorderColor = Palette.focus,
             unfocusedBorderColor = Palette.edge,
             cursorColor = Palette.ink,
-            focusedLabelColor = Palette.accent,
+            focusedLabelColor = Palette.ink,
             unfocusedLabelColor = Palette.muted,
         ),
     )

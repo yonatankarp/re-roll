@@ -18,7 +18,7 @@ import com.yonatankarp.reroll.ui.sheet.glyph
  * The ways in to making a character, as [making] says the player is looking at them, each tile with the seal of its
  * key as [keys] numbers it: every way in under the step's [heading], one under another, a door that answers at once
  * giving its answer ([onPick]) and any other opening ([onLook]); a door opened, its picks as tiles, or the question it
- * asks with its answers as tiles, the answer chosen struck in gold and the heroes it leads to under it, the one that
+ * asks with its answers as tiles, the answer chosen on a gold tint and edge and the heroes it leads to under it, the one that
  * suits it best starred. The bar's Back goes back to every way in. A pick gives its answer, and its details open by
  * [onDetails].
  */
@@ -62,7 +62,7 @@ internal fun WaysIn(
     }
 }
 
-/** The question asked behind [door], its prompt over its answers as tiles, the one [chosen] struck in gold. */
+/** The question asked behind [door], its prompt over its answers as tiles, the one [chosen] on a gold tint and edge. */
 @Composable
 private fun Question(
     door: Creation.Door,
@@ -82,11 +82,11 @@ private fun Question(
 /**
  * A way in, or an answer to a door's question, as a tile to press: its [picture] where it has one, then its [label]
  * over its [summary], with the seal of its [number] key where it has one; where it can be [chosen], read out as one
- * option among others and struck in gold once it is.
+ * option among others and on a gold tint and edge once it is, its words in ink.
  */
 @Composable
 private fun Way(label: String, summary: String, picture: Icon?, onClick: () -> Unit, modifier: Modifier, chosen: Boolean?, number: Int?) {
-    val struck = if (chosen == true) Palette.foil else Color.Unspecified
+    val struck = Color.Unspecified
     BookCard(onClick, modifier, chosen = chosen, number = number) {
         Pictured(picture?.glyph, chosen == true) {
             Text(label, style = MaterialTheme.typography.titleMedium, color = struck)

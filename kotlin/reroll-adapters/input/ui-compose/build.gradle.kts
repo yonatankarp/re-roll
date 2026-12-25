@@ -62,10 +62,11 @@ compose.resources {
 }
 
 // The shipped adventures' covers, and four of the old road's paintings, its battle map and its goblins' tokens, which the
-// tests draw as a picture source would read them, and the D&D views recorded.
+// tests draw as a picture source would read them, the D&D views recorded, and the UI's own code, which a test holds to
+// taking its look from the theme.
 val covers = listOf("goblin-ambush", "haunted-house").map { "plugins/adventures/$it/assets/cover.webp" } +
     listOf("road", "safe-road", "camp", "fight", "road-map", "goblin-warrior", "goblin-chief").map { "plugins/adventures/goblin-ambush/assets/$it.webp" }
-testsReadRepository(*covers.toTypedArray(), "kotlin/testing/dnd-views")
+testsReadRepository(*covers.toTypedArray(), "kotlin/testing/dnd-views", "kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin")
 
 tasks.withType<Test> {
     // The bar's keys are tested with the X key code a key event carries, which only the toolkit itself can set.

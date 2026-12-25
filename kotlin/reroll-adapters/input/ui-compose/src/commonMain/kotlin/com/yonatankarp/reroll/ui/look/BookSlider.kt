@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * A slider of the book under its [label], what it stands at printed beside the label ([printed]) and read out ([said]):
- * a flat track filled in the accent up to the thumb and in the track of what is off past it, the thumb ringed in the
+ * a flat track filled in the gold rule up to the thumb and in the track of what is off past it, the thumb ringed in the
  * panel's colour, and what stands at its [low] and [high] ends. It slides over [range] in [steps] marked steps between
  * its ends, or freely with none; the arrow keys move it [keyStep] at a time. Each move is sent up ([onChange]); where it
  * stands is [value], however that came to change. With the keyboard's focus the thumb wears the ring.
@@ -92,12 +92,12 @@ fun BookSlider(
                 thumb = { _: SliderState ->
                     Box(
                         Modifier.size(THUMB).focusRing(focused, CircleShape, scheme.focus)
-                            .background(scheme.accent, CircleShape).border(Sizes.rule, scheme.panel, CircleShape),
+                            .background(scheme.ink, CircleShape).border(Sizes.rule, scheme.panel, CircleShape),
                     )
                 },
                 track = { state: SliderState ->
                     val share = (state.value - range.start) / (range.endInclusive - range.start)
-                    val filled = scheme.accent
+                    val filled = scheme.edge
                     val empty = scheme.trackOff
                     Box(
                         Modifier.fillMaxWidth().height(TRACK).drawBehind {

@@ -37,12 +37,12 @@ fun PaperRow(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.apart), verticalArrangement = Arrangement.spacedBy(Sizes.apart)) {
             BookButton(
-                way.label, { onPrint(sheet) }, across, ButtonLook.Plain, enabled = !paper.working,
+                way.label, { onPrint(sheet) }, across, ButtonLook.Quiet, enabled = !paper.working,
                 description = way.description(sheet.title), glyph = Glyph.Print,
             )
             if (paper.official) {
                 BookButton(
-                    FILL_OFFICIAL, { onFill(sheet) }, across, ButtonLook.Plain, enabled = !paper.working,
+                    FILL_OFFICIAL, { onFill(sheet) }, across, ButtonLook.Quiet, enabled = !paper.working,
                     description = "Fill the official sheet with ${sheet.title}'s numbers", glyph = Glyph.Document,
                 )
             }

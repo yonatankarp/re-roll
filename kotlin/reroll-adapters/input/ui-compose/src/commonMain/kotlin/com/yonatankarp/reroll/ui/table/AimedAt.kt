@@ -40,7 +40,7 @@ fun AimedAt(
         Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
             Subheading("$AIMED_AT ${fighter.name}")
             fighter.armour?.let { Text(it, color = Palette.ink, style = MaterialTheme.typography.bodyMedium) }
-            if (aimed.isEmpty()) fighter.whyNot?.let { Text(it, color = Palette.accent, style = MaterialTheme.typography.titleSmall) }
+            if (aimed.isEmpty()) fighter.whyNot?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
         }
         ChoiceList(aimed, endsEarly, onChoose)
     }

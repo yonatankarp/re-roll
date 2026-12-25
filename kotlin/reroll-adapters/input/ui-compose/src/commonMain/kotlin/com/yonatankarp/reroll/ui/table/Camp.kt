@@ -64,19 +64,19 @@ internal fun Camp(rests: List<ChoiceGroup.Choice>, camp: Map<Option.Id, Rest>, f
 }
 
 /**
- * A rest as a card to press ([onClick]), with its key's [number]: its label in small capitals over its small print, or,
- * where it is shown in [full], its picture, its name in small capitals with how long it takes at the trailing side, its
+ * A rest as a card to press ([onClick]), with its key's [number]: its label in bold sans over its small print, or,
+ * where it is shown in [full], its picture, its name in bold sans with how long it takes at the trailing side, its
  * small print, and under a rule what it would come to for each of the party.
  */
 @Composable
 private fun RestCard(rest: ChoiceGroup.Choice, full: Rest?, number: Int, onClick: () -> Unit) {
     BookCard(onClick, Modifier.fillMaxWidth(), number = number) {
         Row(Modifier.padding(horizontal = Sizes.wide, vertical = Sizes.margin), horizontalArrangement = Arrangement.spacedBy(Sizes.apart)) {
-            full?.let { Icon(it.icon.glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent) }
+            full?.let { Icon(it.icon.glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink) }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
                 // The name keeps its line; a long wait wraps at the trailing side instead.
                 Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.Top) {
-                    Text(full?.name ?: rest.label, style = MaterialTheme.typography.titleSmall, color = Palette.accent)
+                    Text(full?.name ?: rest.label, style = MaterialTheme.typography.titleSmall)
                     full?.let { Text(it.hours, Modifier.weight(1f), textAlign = TextAlign.End, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
                 }
                 rest.detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
