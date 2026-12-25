@@ -147,7 +147,7 @@ internal class FrameRecords(
         is DndFrame.TurnEndDamage ->
             kinded("turnEndDamage", "actor" to frame.actor.stored, "source" to frame.source.toString().stored)
         DndFrame.FinishTurn -> kinded("finishTurn")
-        is DndFrame.LegendaryMoment -> kinded("legendaryMoment", "after" to frame.after.stored)
+        is DndFrame.LegendaryMoment -> kinded("legendaryMoment", "after" to frame.after.stored, "luck" to frame.luck?.name?.stored)
         DndFrame.PassTurn -> kinded("passTurn")
         DndFrame.CheckCombatEnd -> kinded("checkCombatEnd")
         is DndFrame.GearStep -> kinded("gearStep", *gearStepFields(frame))
@@ -299,7 +299,7 @@ internal class FrameRecords(
             DndFrame.TurnEndDamage(fields.actor("actor"), fields.value("source", ::storedSource))
         },
         "finishTurn" to { _ -> DndFrame.FinishTurn },
-        "legendaryMoment" to { fields -> DndFrame.LegendaryMoment(fields.actor("after")) },
+        "legendaryMoment" to { fields -> DndFrame.LegendaryMoment(fields.actor("after"), fields.luck()) },
         "passTurn" to { _ -> DndFrame.PassTurn },
         "checkCombatEnd" to { _ -> DndFrame.CheckCombatEnd },
         "gearStep" to { fields -> fields.gearStep() },
@@ -403,6 +403,7 @@ internal class FrameRecords(
         "concentrationSave" to { fields -> DndFrame.ConcentrationSave(fields.actor("actor"), fields.dc("dc"), fields.luck()) },
         "savesAgainst" to { fields -> fields.savesAgainst() },
         "attackRoll" to { fields -> fields.attackRoll() },
+        "legendaryMoment" to { fields -> DndFrame.LegendaryMoment(fields.actor("after"), fields.luck()) },
     )
 
     private val DAMAGED: Map<String, (Fields) -> Trigger.Damaged> = mapOf(

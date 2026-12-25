@@ -14272,9 +14272,8 @@ save's damage (Shield and Counterspell answer attacks and casting). Lucky is boo
   with Advantage where it is marked, and after the damage offers the foe a strike-back at the monster
   (`strikeBackOffer`, the same `OfferReaction`/`ReactionOffer` as after a save spell), before Concentration and what
   follows the action. Companions spend inline as on a save spell; a monster has none.
-- **Legendary Actions.** A Legendary Action's save strikes back the same way. `shortcut:` its save is never asked
-  about a Luck Point (weaker): its step, `LegendaryMoment`, saves no choice of one. That needs a save shape (a `luck` on
-  `legendaryMoment`), sent to the coordinator.
+- **Legendary Actions.** A Legendary Action's save strikes back the same way. Its save asked no Luck Point here; it
+  does since lane84 (below).
 - **Saves.** None changed: `luckOffer`'s `roll` may already be a `takeAction` with its `luck`, and `offerReaction` is
   saved already.
 - **Out of scope.** Feature and gift activations with a `damaged` trigger (#310's own line) stay told: nothing here
@@ -15690,6 +15689,47 @@ slot and use a rest brings back, which moves recorded logs beyond this slice.
   ally, doing nothing, its range never doubled by the rules or the reader, and the cast left out of the turn's
   finish). The survivor, the cast sorted before Help, was a tie-break that never decides: a turn offers its casts
   before Help, so it was taken out.
+
+## #310 follow-up: Luck before a Legendary Action's save
+
+From lane81's stop point: a hero saving against the save a monster's Legendary Action forces was never asked about a
+Luck Point (`shortcut:` in `savedFrom`, now gone). The shape (lane81's SHAPE.md) was approved by the coordinator.
+
+- **Rule as built.** `legendaryActionOf` picks its option and foe as before, then, where the option makes a save
+  action, asks the foe's Luck Point (`luckBeforeSaving`, the same check and `dnd5.5e:luck:player:save` offer as on a
+  monster's turn) before any Legendary use is spent; the offer's `roll` is the `LegendaryMoment` itself, rerun with the
+  mark. The pick is made from state alone (a save option never walks, no dice before the save), so the rerun picks
+  the same option and foe, and the uses are spent once, on the rerun. `savedFrom` spends the point only on `Spent`.
+  The `LegendaryMoment` the action queues next carries no luck. Companions spend inline; a monster has none.
+- **Saves.** `DndFrame.LegendaryMoment(after, luck = null)` is `Lucked`; its record gains `luck`, left out when null,
+  so every-dnd-kind-as-first-saved.json is byte-identical. `LUCKED` gains `legendaryMoment`, so a `luckOffer` may nest
+  one. A `luck` other than `Spent`, `Declined` or `Imposed` is Malformed. every-dnd-kind.json only gains lines: a
+  `legendaryMoment` with `"luck": "Spent"` and a `luckOffer` nesting a `legendaryMoment` (appended last, so no
+  `asked-N` id moves).
+- **Screen.** No new words: the same `LuckOffer`.
+- **Tests.** `MonsterSaveReactionsTest` (+8): asked before the jolt with the moment as its roll and nothing spent or
+  rolled; spending plays the ask and rerun through, the point spent once, the jolt's uses once, two d20s keeping the
+  17 and half damage; declining spends no point, the uses once, one d20; the rerun jolts the same foe it asked (the
+  lower-HP wizard, not the companion beside it); the next moment carries no luck; a lucky companion spends unasked;
+  a Rend asks nothing; not asked with Advantage on Wisdom saves already. `LegendaryLuckSavedTest` (dnd-files, 4): the offer and a marked moment read back; `Lucky`
+  refused as Malformed at `luck`; `Spent` read.
+- **Mutation** (lane84): 11 mutants and a control, each alone, `--rerun --no-watch-fs`: 10 killed at once (no ask,
+  the luck not passed to `savedFrom`, a use spent before the ask, the next moment carrying the luck, the rerun from the
+  wrong `after`, the monster asked instead of its foe, `lucked` turning a yes into a no, the record writing no luck,
+  the reader dropping it, `LUCKED` without `legendaryMoment`); 1 (the ask checking the wrong ability's Advantage)
+  killed after the added Advantage test. The control passed.
+- **Validation** (val84): scratch probes, not committed: two jolting drakes each ask once, spend their uses once and
+  two points; a drake with two save options picks the same one on the rerun (its Dexterity Shock with the Jolt spent,
+  `legendary:1` once, Advantage); no points left asks nothing; a `luckOffer` nesting the moment, saved and reloaded,
+  writes back byte-identical and answers to the marked moment. Nothing runs between the ask and the answer (the ask is
+  the step's only `next`, before any event), so a foe's HP or place cannot change in between; were the state changed
+  by hand, the rerun's other foe would spend its own point, which only a Lucky companion has, and it spends unasked
+  anyway. Validator mutants 9 and a control, `--rerun --no-watch-fs`, each compile task seen: 6 killed at once (the
+  Advantage check dropped, a use spent twice on the rerun, the writer always writing a luck, the writer lowercasing it,
+  no Advantage on a spent point, the point never spent); 3 survived, all weaker than printed, and are killed by tests
+  added to `MonsterSaveReactionsTest` (+3): no ask taken as a yes (a point spent with Advantage already), the luck kept
+  only for the player (a companion's point never spent), the ask checking Wisdom whatever the save (a Dexterity
+  Legendary save, the shocking drake).
 
 ## Lane 93: a creature's attunement counts in its sameness
 
