@@ -15671,6 +15671,47 @@ is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52
   played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
   back's pool unspent) after added tests.
 
+## #276 R1: entries keep their library headings
+
+The game can now find where an entry is printed in its book. A later screen (U-c, "Read in the book") can then open the
+rules for a monster, a feature, a condition or a spell. This slice builds no screen.
+
+- **Content model.** `Keys.base()` (dnd-files `Base.kt`) returns a `Base`: the id, what the entry replaces, and its
+  `library:` headings, each `<book>/<section id>` in the order the file writes them. Before, the headings were checked
+  and dropped. `DndEntry.library` holds them on every entry kind, played or kept only by its id (`UnplayedEntry`).
+  `playsAs` and `reprint` are still checked and not kept. What a plugin may write is unchanged.
+- **Lookup.** `BookSections` (content-yaml `yaml.library`) resolves a heading through its book's `ids.json`
+  (`SectionIds`, aliases and file aliases included), the first time one is asked for. A heading whose book has no
+  record, or whose record leads nowhere, resolves to null. A record that can't be read (damaged, or an I/O error) means
+  no record for that book. It is never thrown, and the other books still resolve. Coverage now reads its records
+  through the same `sectionRecords` and resolves through `BookSections`. Its findings are unchanged: a damaged record is
+  told as before, and an I/O error on a record is now told the same way instead of being thrown.
+- **Port.** `ContentWords.sections(entry)` returns the entry's headings where they are now. It leaves out a heading no
+  book of the run resolves, and returns empty for an entry the run lacks. `LibraryWords` implements it, and
+  `InstalledSystem.bound` takes the `BookSections` that `installed(...)` and `dndCheck` build over their roots. No
+  application port or kernel type changed, and no screen reads `sections` yet.
+- **Saves.** None. Entries are content, not save records.
+- **Counts** (books 691e0a44b, cross-checked by a scratch Ruby oracle that re-implements `SectionIds.resolve`):
+  - Played folders: 328 of 6,230 entries name library headings, 338 headings in all. All 328 entries resolve, and 0
+    name a heading that doesn't. None of the 338 needs an alias today.
+  - Kinds the rules don't read yet: 2,217 of 3,385 entries, 2,299 headings, all resolving.
+  - Coverage links most headings through `coverage/<book>.yaml`, not through an entry's `library:`, which explains the
+    low share among played entries.
+- **Tests.**
+  - `EntryLibraryTest` (dnd-files, 3): a spell keeps its headings in order, a spell without any keeps none, and a
+    condition kept by its id keeps its heading.
+  - `BookSectionsTest` (content-yaml, 5): a heading resolves to itself, to its alias, and through its file's alias with
+    its anchor; unknown, gone and bookless ids resolve to nothing; a damaged record leaves only its own book unresolved;
+    a book with no record resolves nothing; records are read from every root.
+  - `LibraryWordsSectionsTest` (installed, 2): a condition's moved heading opens where it is now, its gone heading is
+    left out, and an entry the run lacks has no section.
+  - Validation added 3: `installed(...)` hands each run the sections of the books under every root (through a system
+    that tells what it was handed); `sections` keeps the order the entry names its headings; a record the storage will
+    not let be read leaves only its own book unresolved, never thrown.
+  - Not pinned yet: `InstalledDnd.bound` handing its `sections` to the view, and `dndCheck`'s `BookSections` (checkPack
+    resolves none), since nothing reads them before U-c; and the readers of the 14 entry kinds other than spells and
+    conditions keeping `library`.
+
 ## #310 follow-up: Luck before a Legendary Action's save
 
 From lane81's stop point: a hero saving against the save a monster's Legendary Action forces was never asked about a
