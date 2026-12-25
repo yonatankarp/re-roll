@@ -84,4 +84,16 @@ class BetweenFightsSpellReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a spell kept for use outside a fight only is told and plays no spell`() {
+        // Given
+        val expected = true to null
+
+        // When
+        val actual = aPrayerWith(spellKeys = "outOfCombat: utility, ").let { it.notPlayed.contains(NotPlayedYet("outOfCombat", "utility")) to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
