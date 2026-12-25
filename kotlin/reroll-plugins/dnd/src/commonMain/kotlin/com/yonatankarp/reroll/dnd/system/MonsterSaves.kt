@@ -6,21 +6,26 @@ import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.sight.seesCreature
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // A stat block's actions that force a saving throw on one foe, as SRD 5.2.1 prints them: "Dexterity Saving Throw: DC N,
-// one creature the monster can see within N feet. Failure: ... Success: Half damage."
+// one creature the monster can see within N feet. Failure: ... Success: Half damage." A failure may give conditions
+// besides, as "Failure: The target has the Frightened condition until the end of the mummy's next turn."
 
 /**
  * The saving throws [this] monster can force on its turn: each of its stat block's save actions it can afford with the
  * action it still has (and of one of limited use, a use left; of a spell, while nothing bars it from spells), at each foe in the Initiative order it may harm
- * ([foesOf]), within the action's feet, not behind Total Cover, and one it sees; action by action in the order printed,
- * foe by foe.
+ * ([foesOf]), within the action's feet, not behind Total Cover, and one it sees, and of a save that deals no damage,
+ * one not immune to every condition it gives, and not one a save it succeeded on spares from it ([sparedFrom]); action by
+ * action in the order printed, foe by foe.
  */
 internal fun Actor.saveActions(state: DndState, rulebook: Rulebook): List<TurnChoice.Use> {
     // shortcut: only a monster of the enemies forces a printed save, a party-side stat block plays its attacks alone,
@@ -32,6 +37,8 @@ internal fun Actor.saveActions(state: DndState, rulebook: Rulebook): List<TurnCh
         state.foesOf(this, rulebook)
             .filter { state.feetBetween(this, it) <= action.feet && state.coverAgainst(this, it) != Cover.Total }
             .filter { state.seesCreature(this, it, rulebook) }
+            .filter { action.save.damage.isNotEmpty() || action.save.afflicts.any { given -> !it.immuneTo(given.condition, rulebook) } }
+            .filterNot { it.sparedFrom(this, place) }
             .map { TurnChoice.Use(id, it.id, it.looks(rulebook)) }
     }
 }
@@ -57,11 +64,84 @@ internal fun DndState.forcedSave(actor: ActorId, choice: TurnChoice.Use, ruleboo
     // A save action plays the damage its data writes and nothing else:
     // shortcut: Slaying Bow without its kill at 100 HP or fewer (srd52 writes its damage alone), upgrade when the data
     // writes the kill and #277 S4 plays it.
-    // shortcut: Infernal Tail without its wound (srd52 writes `onFail: []`), upgrade when the data writes the wound and
-    // #277 S2 plays it.
+    // shortcut: Infernal Tail without its wound (srd52 writes `onFail: []`), upgrade when the data writes the wound as
+    // a condition or a mark the save plays.
     // shortcut: Mind Spike and Finger of Death played as plain saves, not as spells (no Concentration, no undead
     // rising; barred from spells all the same), upgrade when a stat block's spells play as spells.
     // shortcut: the log names the save, not the action, upgrade with #277 S2's view source name.
-    val struck = savedAgainst(monster, save.ability, rolled, onSuccess, choice.target, rulebook, dice, dc = save.dc)
-    return SystemResult(events = paid + struck.events, next = struck.next + doneActing(actor))
+    val place = when (val action = choice.action) {
+        is KnownAction.Id.Printed -> action.index
+        is KnownAction.Id.Wielded, is KnownAction.Id.Thrown, KnownAction.Id.UnarmedStrike, is KnownAction.Id.Cast -> return null
+    }
+    val source = ActiveEffect.Source.ofPrinted(place)
+    val begun = if (save.afflicts.map { it.lasts }.filterIsInstance<Monster.Lasting.Minutes>().any { it.concentration }) concentrationBegun(monster, source) else emptyList()
+    val target = actors.getValue(choice.target)
+    val given = save.afflicts.filterNot { target.immuneTo(it.condition, rulebook) }.map { DndEvent.EffectAdded(choice.target, afflictionOf(monster, source, save, it, choice.target)) }
+    val struck = afterOwn(begun.map { Occurrence.Own(it) })
+        .savedAgainst(
+            monster, save.ability, rolled, onSuccess, choice.target, rulebook, dice, dc = save.dc, onAFailure = given,
+            onASuccess = listOfNotNull(save.immunity?.let { DndEvent.EffectAdded(choice.target, immunityOf(monster, place, it)) }),
+        )
+    return SystemResult(events = paid + begun.map { Occurrence.Own(it) } + struck.events, next = struck.next + doneActing(actor))
+}
+
+/**
+ * Whether [this] creature is spared [giver]'s action printed at [place] by a save it succeeded on: an immunity left by
+ * that giver's action at that place, or by the action at that place of any creature of the giver's stat block where the
+ * immunity is its kin's.
+ */
+internal fun Actor.sparedFrom(giver: Actor, place: Int): Boolean = effects.any { effect ->
+    listOfNotNull(effect.modifier).filterIsInstance<Modifier.ImmuneAfterSave>().any {
+        when (val of = it.of) {
+            is Modifier.ImmuneAfterSave.Of.Giver -> effect.caster == giver.id && of.place == place
+            is Modifier.ImmuneAfterSave.Of.Kin -> giver.monster == of.monster && of.place == place
+            is Modifier.ImmuneAfterSave.Of.Spell -> false
+        }
+    }
+}
+
+/**
+ * The immunity [giver]'s action printed at [place] leaves on a creature that succeeds on its save, for [immunity]'s
+ * minutes: lasting past the fight for each whole hour of them, rounded down, through every fight; one under an hour
+ * runs out after its ten rounds a minute.
+ */
+private fun DndState.immunityOf(giver: Actor, place: Int, immunity: Monster.Immunity): ActiveEffect {
+    val of = if (immunity.kin) Modifier.ImmuneAfterSave.Of.Kin(checkNotNull(giver.monster) { "Only a stat block forces a printed save" }, place) else Modifier.ImmuneAfterSave.Of.Giver(place)
+    val hours = immunity.minutes / MINUTES_AN_HOUR
+    // shortcut: an immunity under an hour ends with its fight, upgrade when time between fights counts minutes.
+    val runsOut = if (hours >= 1) null else ActiveEffect.RunsOut(giver.id, checkNotNull(combat) { "A stat block forces a save in a fight" }.round + ROUNDS_A_MINUTE * immunity.minutes)
+    return ActiveEffect(
+        ActiveEffect.Source.ofPrinted(place), giver.id, ActiveEffect.What.Changes(Modifier.ImmuneAfterSave(of)),
+        ActiveEffect.Lasts.UntilEnded, runsOut, lingers = if (hours >= 1) ActiveEffect.Lingers.Lasting(hours) else null,
+    )
+}
+
+/**
+ * The effect [giver]'s [save], [source], leaves on [target] that failed it, giving [afflict]'s condition: until the
+ * start or the end of the giver's next turn, until the end of the target's next turn, or for its minutes (ten rounds
+ * each, held with the giver's Concentration where it is), lingering past the fight for each whole hour of them it
+ * holds, rounded down; saved against again at the end of each of the target's turns where it repeats, and ended by
+ * damage where it says so.
+ */
+private fun DndState.afflictionOf(giver: Actor, source: ActiveEffect.Source, save: Monster.Save, afflict: Monster.Afflict, target: ActorId): ActiveEffect {
+    val round = checkNotNull(combat) { "A stat block forces a save in a fight" }.round
+    val (lasts, runsOut, lingers) = when (val lasting = afflict.lasts) {
+        Monster.Lasting.UntilItsNextTurnStarts -> Triple(ActiveEffect.Lasts.UntilCastersNextTurn, null, null)
+        Monster.Lasting.UntilItsNextTurnEnds -> Triple(ActiveEffect.Lasts.UntilCastersNextTurnEnds, null, null)
+        Monster.Lasting.UntilTheTargetsNextTurnEnds ->
+            Triple(ActiveEffect.Lasts.UntilEnded, nextTurnOf(target)?.copy(atItsTurnEnd = true), null)
+        is Monster.Lasting.Minutes -> Triple(
+            if (lasting.concentration) ActiveEffect.Lasts.WhileConcentrating else ActiveEffect.Lasts.UntilEnded,
+            ActiveEffect.RunsOut(giver.id, round + ROUNDS_A_MINUTE * lasting.minutes),
+            // shortcut: an hour's condition counts whole hours past the fight, rounded down, and one under an hour ends with
+            // the fight (weaker), upgrade when time between fights counts minutes.
+            (lasting.minutes / MINUTES_AN_HOUR).takeIf { it >= 1 && !lasting.concentration }?.let(ActiveEffect.Lingers::Hours),
+        )
+    }
+    return ActiveEffect(
+        source, giver.id, ActiveEffect.What.Has(afflict.condition), lasts, runsOut,
+        endsOnDamage = afflict.endsOnDamage,
+        repeats = ActiveEffect.RepeatedSave(save.ability, save.dc).takeIf { afflict.repeats },
+        lingers = lingers,
+    )
 }

@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -28,6 +29,15 @@ val A_SPELL_SAVER: ContentId = requireNotNull(ContentId.parse("test:monster/spel
 /** The id of the saver with Legendary Resistance (3/Day). */
 val A_LEGENDARY_SAVER: ContentId = requireNotNull(ContentId.parse("test:monster/legendary-saver"))
 
+/** The id of the stat block made up to give conditions with its saves. */
+val A_GLARER: ContentId = requireNotNull(ContentId.parse("test:monster/glarer"))
+
+/** The id of the stat block made up to leave an immunity on a success, from itself alone. */
+val A_GAZER: ContentId = requireNotNull(ContentId.parse("test:monster/gazer"))
+
+/** The id of the stat block made up to leave an immunity on a success, from every creature of its stat block. */
+val A_KIN_GAZER: ContentId = requireNotNull(ContentId.parse("test:monster/kin-gazer"))
+
 /** The pool the Spark's use is counted in. */
 val THE_SPARKS_USE: Pool = Pool.of("recharge:spark")
 
@@ -36,7 +46,81 @@ val SAVERS: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(A_SAVER) to aSaver(lashIsASpell = false),
     Monster.Id(A_SPELL_SAVER) to aSaver(lashIsASpell = true),
     Monster.Id(A_LEGENDARY_SAVER) to aSaver(lashIsASpell = false, legendaryResistance = Monster.LegendaryResistance(3)),
+    Monster.Id(A_GLARER) to aGlarer(),
+    Monster.Id(A_GAZER) to aGazer(kin = false),
+    Monster.Id(A_KIN_GAZER) to aGazer(kin = true),
 )
+
+// A gazer: Armor Class 12, 30 Hit Points, a Gaze at monster:0 (Wisdom DC 13, one creature it sees within 60 feet,
+// Frightened until the end of its next turn; a success immune to it for 24 hours, from this gazer, or with [kin] from
+// every gazer of the stat block) and a Stare at monster:1 (Wisdom DC 13, 60 feet, Frightened until the start of its
+// next turn; a success immune to it for 1 minute, from this gazer).
+private fun aGazer(kin: Boolean) = Monster(
+    12, 30, abilityScores(10, 12, 12, 10, 12, 10), 2, 1,
+    listOf(
+        Monster.SaveAction(
+            "Gaze", 60,
+            Monster.Save(
+                Ability.Wisdom, Dc.of(13), emptyList(), halved = false,
+                listOf(Monster.Afflict(Condition.Frightened, Monster.Lasting.UntilItsNextTurnEnds)), Monster.Immunity(1440, kin),
+            ),
+        ),
+        Monster.SaveAction(
+            "Stare", 60,
+            Monster.Save(
+                Ability.Wisdom, Dc.of(13), emptyList(), halved = false,
+                listOf(Monster.Afflict(Condition.Frightened, Monster.Lasting.UntilItsNextTurnStarts)), Monster.Immunity(1),
+            ),
+        ),
+    ),
+    null,
+    initiative = 1,
+    speed = 30,
+    damageResponse = DamageResponse.None,
+    advantageDamage = null,
+    bonusTactics = emptySet(),
+    creatureType = CreatureType.Undead,
+)
+
+// The glarer: Armor Class 12, 30 Hit Points, and five saves that give conditions, each at one creature it sees:
+// a Glare at monster:0 (Wisdom DC 13, 60 feet, Frightened until the end of its next turn), a Hold at monster:1 (Wisdom
+// DC 15, 90 feet, Paralyzed while it keeps Concentration, for 1 minute, saved against again at the end of each turn), a
+// Sting at monster:2 (Constitution DC 12, 5 feet, 1d4 Poison, none on a success, Poisoned for 1 hour), a Spit at
+// monster:3 (Constitution DC 14, 60 feet, Blinded until the end of the target's next turn or until it takes damage),
+// and a Reek at monster:4 (Constitution DC 12, 30 feet, Poisoned until the start of its next turn).
+private fun aGlarer() = Monster(
+    12, 30, abilityScores(10, 12, 12, 10, 12, 10), 2, 1,
+    listOf(
+        aGiver("Glare", 60, Ability.Wisdom, 13, Monster.Afflict(Condition.Frightened, Monster.Lasting.UntilItsNextTurnEnds)),
+        aGiver(
+            "Hold", 90, Ability.Wisdom, 15,
+            Monster.Afflict(Condition.Paralyzed, Monster.Lasting.Minutes(1, concentration = true), repeats = true),
+        ),
+        Monster.SaveAction(
+            "Sting", 5,
+            Monster.Save(
+                Ability.Constitution, Dc.of(12), listOf(printed("1d4", null, DamageType.Poison)), halved = false,
+                listOf(Monster.Afflict(Condition.Poisoned, Monster.Lasting.Minutes(60))),
+            ),
+        ),
+        aGiver(
+            "Spit", 60, Ability.Constitution, 14,
+            Monster.Afflict(Condition.Blinded, Monster.Lasting.UntilTheTargetsNextTurnEnds, endsOnDamage = true),
+        ),
+        aGiver("Reek", 30, Ability.Constitution, 12, Monster.Afflict(Condition.Poisoned, Monster.Lasting.UntilItsNextTurnStarts)),
+    ),
+    null,
+    initiative = 1,
+    speed = 30,
+    damageResponse = DamageResponse.None,
+    advantageDamage = null,
+    bonusTactics = emptySet(),
+    creatureType = CreatureType.Aberration,
+)
+
+// A save action called [name] that deals no damage and gives [afflict] on a failed save of [ability] against [dc].
+private fun aGiver(name: String, feet: Int, ability: Ability, dc: Int, afflict: Monster.Afflict) =
+    Monster.SaveAction(name, feet, Monster.Save(ability, Dc.of(dc), emptyList(), halved = false, listOf(afflict)))
 
 private fun aSaver(lashIsASpell: Boolean, legendaryResistance: Monster.LegendaryResistance? = null) = Monster(
     13, 30, abilityScores(10, 12, 12, 10, 12, 10), 2, 2,
