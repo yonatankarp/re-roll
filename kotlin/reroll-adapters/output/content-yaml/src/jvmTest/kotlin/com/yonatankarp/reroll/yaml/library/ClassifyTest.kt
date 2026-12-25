@@ -208,6 +208,35 @@ class ClassifyTest {
     }
 
     @Test
+    fun `a roll table's die is its whole first heading cell, in either case`() {
+        // Given
+        val headings = listOf(
+            aHeading("0001-a.md", 3, "Upper Die", body = "| D8 | Omen |\n|---|---|\n| 1-8 | Rain |"),
+            aHeading("0001-a.md", 3, "Damage Dice", body = "| 2d6 Damage | Level |\n|---|---|\n| 7 | 1 |"),
+        )
+        val expected = listOf("Upper Die: missing table", "Damage Dice: structural structural")
+
+        // When
+        val actual = classified(headings, "rules:\n  - { is: structural }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a heading a rule says names an entity stays missing that entity, whatever table it prints`() {
+        // Given
+        val headings = listOf(aHeading("0001-a.md", 3, "Ward of Dusk", body = "| d4 | Omen |\n|---|---|\n| 1-4 | Rain |"))
+        val expected = listOf("Ward of Dusk: missing deity")
+
+        // When
+        val actual = classified(headings, "rules:\n  - { heading: \"^Ward\", is: deity }\n  - { is: structural }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a heading's emphasis is not part of its words`() {
         // Given
         val expected = listOf("Bold x c")
