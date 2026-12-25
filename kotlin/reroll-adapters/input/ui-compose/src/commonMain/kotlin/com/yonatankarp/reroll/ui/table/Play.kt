@@ -250,7 +250,7 @@ fun Play(
                     )
                 }
                 val run = screen.run
-                if (run is PlayScreen.Run.Refused && run.retries) Pinned { BookButton(TRY_AGAIN, intents::playAgain, Modifier.weight(1f), look = ButtonLook.Filled) }
+                if (run is PlayScreen.Run.Refused && run.retries) Pinned { BookButton(TRY_AGAIN, intents::playAgain, Modifier.weight(1f), look = ButtonLook.Primary) }
             }
         }
         // Out of a fight the dice are thrown in the middle of the page; in one, on the board.
@@ -387,14 +387,14 @@ private fun ColumnScope.Leaf(
             // A hero being made: the step alone, its picks scrolling, the scene's words left to the story it begins.
             Column(Modifier.weight(1f).fillMaxWidth().then(turning).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
                 screen.refusal?.let {
-                    Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.titleSmall)
+                    Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleSmall)
                 }
                 CreationStep(making, screen.making, width, page.undoable, screen.typed, onPick, onName, intents::type, intents::lookAt, intents::showDetails, intents::undo)
             }
         } else if (page != null) {
             val refusal: @Composable () -> Unit = {
                 screen.refusal?.let {
-                    Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.titleSmall)
+                    Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleSmall)
                 }
             }
             // The pick bar heads the actions, so Back is in view on a phone's lowered sheet; then whose turn it is, as the
@@ -566,15 +566,15 @@ private fun Ending(closing: Closing, onPlayAgain: () -> Unit, onMenu: () -> Unit
         closing.tally?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
     }
     Row(Modifier.padding(top = Sizes.near), horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
-        BookButton("Play again", onPlayAgain, look = ButtonLook.Filled)
+        BookButton("Play again", onPlayAgain, look = ButtonLook.Primary)
         BookButton("Back to the menu", onMenu)
     }
 }
 
-/** The adventure's title at the head of the page, in small capitals, as a book's running head. */
+/** The adventure's title at the head of the page, in bold sans, as a book's running head. */
 @Composable
 private fun RunningHead(title: String, modifier: Modifier = Modifier) {
-    Text(title, modifier, style = MaterialTheme.typography.titleSmall, color = Palette.label)
+    Text(title, modifier, style = MaterialTheme.typography.titleSmall)
 }
 
 /**
@@ -664,7 +664,7 @@ private fun SaveNote(said: String) {
         horizontalArrangement = Arrangement.spacedBy(Sizes.near),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Glyph.Check.vector, null, Modifier.size(Sizes.icon), tint = Palette.success)
+        Icon(Glyph.Check.vector, null, Modifier.size(Sizes.icon), tint = Palette.edge)
         Text(said, style = MaterialTheme.typography.titleSmall)
     }
 }

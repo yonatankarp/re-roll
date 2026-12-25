@@ -92,7 +92,7 @@ fun MomentCard(card: Card, modifier: Modifier = Modifier) {
         shadowElevation = Sizes.cardLift,
     ) {
         Column {
-            HorizontalDivider(thickness = if (card.fanfare) Sizes.fanfareRule else Sizes.ring, color = Palette.accent)
+            HorizontalDivider(thickness = if (card.fanfare) Sizes.fanfareRule else Sizes.ring, color = Palette.edge)
             Column(Modifier.padding(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
                 Row(
                     Modifier.fillMaxWidth(),
@@ -102,8 +102,8 @@ fun MomentCard(card: Card, modifier: Modifier = Modifier) {
                     card.icon?.let { icon ->
                         when (icon) {
                             Card.Icon.Coin -> Coin()
-                            Card.Icon.ShortRest -> Icon(Glyph.ShortRest.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent)
-                            Card.Icon.LongRest -> Icon(Glyph.LongRest.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent)
+                            Card.Icon.ShortRest -> Icon(Glyph.ShortRest.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink)
+                            Card.Icon.LongRest -> Icon(Glyph.LongRest.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink)
                         }
                     }
                     Text(
@@ -139,9 +139,9 @@ fun MomentCard(card: Card, modifier: Modifier = Modifier) {
 
 /**
  * One of the party as a card tells of them: their medallion, their heading with their figure beside it and its gain
- * in the colour of success after it (under it on a phone, so nothing collides), the note under them, and their mark
- * at the end; read out as one. In a moment still under way, one done has a check in the colour of success in place of
- * their mark, and the one choosing stands on a band, their note in the accent, with a quill before their mark; each
+ * in ink after it (under it on a phone, so nothing collides), the note under them, and their mark
+ * at the end; read out as one. In a moment still under way, one done has a gold check in place of
+ * their mark, and the one choosing stands on a band, their note in ink, with a gold quill before their mark; each
  * mark is read out by its word, so neither rests on colour.
  */
 @Composable
@@ -167,7 +167,7 @@ private fun MemberRow(member: Card.Member, modifier: Modifier) {
                 member.figure?.let {
                     Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near)) {
                         Text(it, style = MaterialTheme.typography.bodyMedium)
-                        gain?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.success) }
+                        gain?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.ink) }
                     }
                 }
             }
@@ -180,15 +180,15 @@ private fun MemberRow(member: Card.Member, modifier: Modifier) {
                     figure()
                 }
             }
-            member.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (choosing) Palette.accent else Palette.muted) }
+            member.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (choosing) Palette.ink else Palette.muted) }
         }
         when (member.step) {
-            Card.Member.Step.Done -> Icon(Glyph.Check.vector, step, Modifier.size(Sizes.icon), tint = Palette.success)
+            Card.Member.Step.Done -> Icon(Glyph.Check.vector, step, Modifier.size(Sizes.icon), tint = Palette.edge)
             Card.Member.Step.Choosing -> {
-                Icon(Glyph.Quill.vector, step, Modifier.size(Sizes.icon), tint = Palette.accent)
-                member.mark?.let { Icon(it.glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent) }
+                Icon(Glyph.Quill.vector, step, Modifier.size(Sizes.icon), tint = Palette.edge)
+                member.mark?.let { Icon(it.glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink) }
             }
-            null -> member.mark?.let { Icon(it.glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent) }
+            null -> member.mark?.let { Icon(it.glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink) }
         }
     }
 }

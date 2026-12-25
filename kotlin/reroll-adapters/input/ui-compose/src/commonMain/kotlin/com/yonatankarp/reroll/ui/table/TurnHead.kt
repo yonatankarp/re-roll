@@ -60,8 +60,8 @@ private fun Mark(mark: Combat.Turn.Mark) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val dot = Modifier.size(Battle.turnMark)
-        Box(if (mark.spent) dot.border(Battle.markLine, Palette.label, CircleShape) else dot.background(Palette.ink, CircleShape))
-        Text(mark.said, style = MaterialTheme.typography.bodyMedium, color = if (mark.spent) Palette.label else Palette.ink)
+        Box(if (mark.spent) dot.border(Battle.markLine, Palette.muted, CircleShape) else dot.background(Palette.edge, CircleShape))
+        Text(mark.said, style = MaterialTheme.typography.bodyMedium, color = if (mark.spent) Palette.muted else Palette.ink)
     }
 }
 
@@ -75,7 +75,9 @@ private fun Movement(movement: Combat.Turn.Movement, spending: Float?) {
     ) {
         Box(Modifier.weight(1f).height(Battle.movementBar).background(Palette.movementTrack, CircleShape)) {
             val kept = (movement.share - (spending ?: 0f)).coerceAtLeast(0f)
-            Box(Modifier.fillMaxWidth(kept).fillMaxHeight().background(Battle.ally, CircleShape))
+            // The movement is the player's own to spend: gold leaf.
+            val edge = Palette.edge
+            Box(Modifier.fillMaxWidth(kept).fillMaxHeight().background(edge, CircleShape))
             if (spending != null) {
                 Canvas(Modifier.matchParentSize().testTag(SPENDING)) {
                     val gap = Battle.movementHatch.toPx()
@@ -83,7 +85,7 @@ private fun Movement(movement: Combat.Turn.Movement, spending: Float?) {
                     clipRect(size.width * kept, 0f, size.width * movement.share, size.height) {
                         var along = 0f
                         while (along < size.width + size.height) {
-                            drawLine(Battle.ally, Offset(along, 0f), Offset(along - size.height, size.height), line)
+                            drawLine(edge, Offset(along, 0f), Offset(along - size.height, size.height), line)
                             along += gap
                         }
                     }

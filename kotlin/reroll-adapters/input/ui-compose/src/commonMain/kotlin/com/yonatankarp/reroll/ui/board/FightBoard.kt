@@ -315,7 +315,7 @@ fun FightBoard(
         }
         // The slip over the square pointed at, or under it where over it would be cut off or cover a fighter.
         val measurer = rememberTextMeasurer()
-        val slipStyle = MaterialTheme.typography.labelLarge
+        val slipStyle = MaterialTheme.typography.titleSmall
         val slip = spotAt(pointed)?.let { spot ->
             val words = measurer.measure(spot.cost ?: spot.said, slipStyle).size
             val size = with(density) { Size(words.width + (Sizes.near * 2).toPx(), words.height + (Sizes.near / 2).toPx()) }
@@ -372,7 +372,7 @@ private fun Cost(spot: Combat.Board.Spot, view: Framing.View, below: Boolean) {
                 contentDescription = spot.said
                 liveRegion = LiveRegionMode.Polite
             },
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.titleSmall,
         color = Palette.parchment,
     )
 }

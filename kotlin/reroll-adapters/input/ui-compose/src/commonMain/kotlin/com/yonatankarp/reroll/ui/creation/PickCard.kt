@@ -27,10 +27,10 @@ import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.sheet.glyph
 
 /**
- * A pick drawn as a tile: the wax seal of its [number] key on its corner where it has one, its label, with a star when
+ * A pick drawn as a tile: the seal of its [number] key on its corner where it has one, its label, with a star when
  * it is the one suggested and not yet chosen, and the line under it, on one line, unless it is [bare]. A pick the
- * character can have or not ([toggles]) is read out as checked while the character has it, and struck in gold foil on
- * deep oxblood leather; any other, such as a ready hero, is a tile to press. A pick with more to it has a Details
+ * character can have or not ([toggles]) is read out as checked while the character has it, and washed and edged in
+ * gold; any other, such as a ready hero, is a tile to press. A pick with more to it has a Details
  * button under it where [onDetails] is given, drawn with [details]; pressing the tile calls [onPick].
  */
 @Composable
@@ -56,12 +56,12 @@ internal fun PickCard(
 }
 
 /**
- * What a pick's tile says: its picture where it has one, its label and star, and the line under it unless [bare], in
- * gold foil once [chosen].
+ * What a pick's tile says: its picture where it has one, its label and star, and the line under it unless [bare], all in
+ * ink, the picture gilt once [chosen].
  */
 @Composable
 private fun Face(choice: Creation.Choice, chosen: Boolean, bare: Boolean) {
-    val struck = if (chosen) Palette.foil else Color.Unspecified
+    val struck = Color.Unspecified
     Pictured(choice.icon?.glyph, chosen) {
         Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
             Text(choice.label, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium, color = struck)
@@ -75,8 +75,8 @@ private fun Face(choice: Creation.Choice, chosen: Boolean, bare: Boolean) {
 }
 
 /**
- * A tile's words ([content]) in its margins, after the small [picture] where it has one, in gold foil once [chosen]
- * and in the accent's ink otherwise. The picture is read out as nothing, since the words beside it are. A pictured
+ * A tile's words ([content]) in its margins, after the small [picture] where it has one, in ink, its picture in gold
+ * once [chosen] and in ink otherwise. The picture is read out as nothing, since the words beside it are. A pictured
  * tile's margins are a little narrower, the start's since the drawing has its own air and the end's to just clear the
  * foil check, so a long name in the title face keeps a narrow tile's line whole.
  */
@@ -88,7 +88,7 @@ internal fun Pictured(picture: Glyph?, chosen: Boolean, content: @Composable () 
         PaddingValues(start = Sizes.apart, top = Sizes.apart, end = Sizes.wide + Sizes.near, bottom = Sizes.apart)
     }
     Row(Modifier.padding(margins), horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
-        picture?.let { Icon(it.vector, null, Modifier.size(Sizes.tilePicture).testTag(TILE_PICTURE), tint = if (chosen) Palette.foil else Palette.accent) }
+        picture?.let { Icon(it.vector, null, Modifier.size(Sizes.tilePicture).testTag(TILE_PICTURE), tint = if (chosen) Palette.edge else Palette.ink) }
         Column(verticalArrangement = Arrangement.spacedBy(Sizes.capGap)) { content() }
     }
 }

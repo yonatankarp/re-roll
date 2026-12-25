@@ -218,7 +218,7 @@ private fun Caption(words: String, at: Alignment) {
         Text(
             words,
             Modifier.background(Palette.slip, CircleShape).padding(horizontal = Sizes.margin, vertical = Sizes.near / 2),
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.bodyLarge,
             color = Palette.parchment,
             textAlign = TextAlign.Center,
             maxLines = Battle.CAPTION_LINES,
@@ -255,7 +255,7 @@ private fun Missile(flight: CuesPlaying.Flight) {
                 val shine = { alpha: Float -> Battle.boltGlow.copy(alpha = alpha) }
                 drawCircle(Brush.radialGradient(*GLOW.map { (at, alpha) -> at to shine(alpha) }.toTypedArray(), center = flight.at, radius = glow), glow, flight.at)
                 drawCircle(
-                    Brush.radialGradient(0f to Color.White, BOLT_HEART to Color.White, BOLT_RIM to Battle.boltRim, 1f to Battle.boltFade, center = flight.at, radius = radius),
+                    Brush.radialGradient(0f to Battle.boltHeart, BOLT_HEART to Battle.boltHeart, BOLT_RIM to Battle.boltRim, 1f to Battle.boltFade, center = flight.at, radius = radius),
                     radius, flight.at,
                 )
             }
@@ -289,7 +289,7 @@ private fun Read(said: String) {
 
 /** [text] in [colour] on a dark slip whose middle stands at [at]. */
 @Composable
-private fun Slip(text: String, at: Offset, colour: Color, style: TextStyle = MaterialTheme.typography.labelLarge) {
+private fun Slip(text: String, at: Offset, colour: Color, style: TextStyle = MaterialTheme.typography.titleSmall) {
     Text(
         text,
         Modifier.placedAt(at).background(Palette.slip, MaterialTheme.shapes.small).padding(horizontal = Sizes.near, vertical = Sizes.near / 4),

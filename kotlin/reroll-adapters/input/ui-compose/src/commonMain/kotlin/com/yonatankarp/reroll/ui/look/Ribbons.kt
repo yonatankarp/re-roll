@@ -39,12 +39,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
  * A folio's ribbon tabs, hanging from its top edge, one for each of [tabs] with its [label], read out as a tab by its
- * [description] and whether it is the one [open]: that one in the accent with its words in the cream, the others on the
- * band in the accent. A press opens a tab ([onOpen]); the left and right arrows, and Ctrl with Tab (and Shift, back),
+ * [description] and whether it is the one [open]: that one in ink with its words in the page's colour, the others on the
+ * band in ink. A press opens a tab ([onOpen]); the left and right arrows, and Ctrl with Tab (and Shift, back),
  * open the one beside it, round from the last to the first, and take the keyboard's focus to it. [opened] is laid on
  * the open tab, so a folio can hand it the keyboard as it opens. A tab [marked] wears a small dot after its words, such as a
  * member with something waiting for them; its [description] should say why.
@@ -108,16 +107,16 @@ private fun Ribbon(label: String, description: String, open: Boolean, marked: Bo
             .focusRing(focused, Swallowtail, scheme.focus)
             .heightIn(min = Sizes.fingertip + TAIL)
             .widthIn(min = Sizes.fingertip)
-            .background(if (open) scheme.fill else scheme.band, Swallowtail)
+            .background(if (open) scheme.ink else scheme.band, Swallowtail)
             .selectable(open, presses, null, role = Role.Tab, onClick = onClick)
             .semantics { contentDescription = description }
             .padding(start = if (small) Sizes.near else Sizes.margin, end = if (small) Sizes.near else Sizes.margin, bottom = TAIL),
         contentAlignment = Alignment.Center,
     ) {
         val type = MaterialTheme.typography.titleMedium
-        val ink = if (open) scheme.accentInk else scheme.accent
+        val ink = if (open) scheme.parchment else scheme.ink
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MARK / 2)) {
-            Text(label, maxLines = 1, softWrap = false, style = if (small) type.copy(fontSize = SMALL_TYPE) else type, color = ink)
+            Text(label, maxLines = 1, softWrap = false, style = if (small) type.copy(fontSize = TypeScale.LABEL) else type, color = ink)
             if (marked) Box(Modifier.size(MARK).background(ink, CircleShape).testTag(RIBBON_MARK))
         }
     }
@@ -145,8 +144,6 @@ private val MARK = 6.dp
 /** The test tag of a marked ribbon's dot. */
 const val RIBBON_MARK = "ribbon-mark"
 
-/** A small ribbon's type. */
-private val SMALL_TYPE = 17.sp
 
 /** How far a ribbon's swallowtail hangs below its words. */
 private val TAIL = 10.dp

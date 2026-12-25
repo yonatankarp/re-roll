@@ -41,7 +41,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.focusRing
 
 /**
- * A group of picks on one page: its title in small capitals and the word under it, then its picks: as tiles bearing
+ * A group of picks on one page: its title in bold sans and the word under it, then its picks: as tiles bearing
  * only their names, the one the character has opened under its row ([DetailsInsert]) with the step's way on ([next]);
  * as chips, each with its line, with a Details button under one with more to it; or as one control of a few segments.
  * A tile's seal is its key's, as [keys] numbers it. A folded group shows only a button with its title, which unfolds it
@@ -87,21 +87,21 @@ internal fun PickGroup(
     }
 }
 
-/** A group's head, in small capitals in the headings' red. */
+/** A group's head, in bold sans. */
 @Composable
 internal fun GroupHead(title: String) {
-    Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.labelMedium, color = Palette.accent)
+    Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.labelMedium)
 }
 
 /**
- * A few ways of doing the step as one control, a pill of segments, the one the character has filled in oxblood; each
+ * A few ways of doing the step as one control, a pill of segments, the one the character has filled in ink; each
  * is read out as a radio button and gives its answer pressed ([onPick]), the one chosen giving nothing.
  */
 @Composable
 private fun Segments(group: Creation.Group, onPick: (Option.Id) -> Unit) {
     val pill = CircleShape
     Row(
-        Modifier.fillMaxWidth().clip(pill).border(Sizes.control, Palette.label, pill).selectableGroup()
+        Modifier.fillMaxWidth().clip(pill).border(Sizes.control, Palette.edge, pill).selectableGroup()
             .semantics { contentDescription = group.title }.movedByArrows(),
     ) {
         group.choices.forEach { choice ->
@@ -109,12 +109,12 @@ private fun Segments(group: Creation.Group, onPick: (Option.Id) -> Unit) {
             val focused by presses.collectIsFocusedAsState()
             Box(
                 Modifier.weight(1f).heightIn(min = Sizes.fingertip).focusRing(focused, pill, Palette.focus)
-                    .background(if (choice.selected) Palette.fill else Color.Transparent, pill)
+                    .background(if (choice.selected) Palette.ink else Color.Transparent, pill)
                     .selectable(choice.selected, presses, null, role = Role.RadioButton) { if (!choice.selected) onPick(choice.option) }
                     .padding(horizontal = Sizes.margin),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(choice.label, style = MaterialTheme.typography.labelLarge, color = if (choice.selected) Palette.accentInk else Palette.accent)
+                Text(choice.label, style = MaterialTheme.typography.labelLarge, color = if (choice.selected) Palette.parchment else Palette.ink)
             }
         }
     }

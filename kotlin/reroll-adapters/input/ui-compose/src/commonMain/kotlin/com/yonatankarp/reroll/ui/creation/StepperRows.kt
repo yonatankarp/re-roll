@@ -101,7 +101,7 @@ private fun Sign(glyph: Glyph, description: String, answer: Option.Id?, onPick: 
     val presses = remember { MutableInteractionSource() }
     val pressed by presses.collectIsPressedAsState()
     val focused by presses.collectIsFocusedAsState()
-    val ring = Palette.label
+    val ring = Palette.edge
     val enabled = answer != null
     val press = { answer?.let(onPick); Unit }
     Box(
@@ -127,7 +127,7 @@ private fun Sign(glyph: Glyph, description: String, answer: Option.Id?, onPick: 
             },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(glyph.vector, null, Modifier.size(Sizes.icon), tint = if (enabled) Palette.accent else Palette.muted)
+        Icon(glyph.vector, null, Modifier.size(Sizes.icon), tint = if (enabled) Palette.ink else Palette.muted)
     }
 }
 

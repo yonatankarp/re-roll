@@ -52,7 +52,7 @@ internal fun ColumnScope.OpenedStore(
     Heading(store.repo.value)
     tokenWords(store.token, device)?.let { words ->
         Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Glyph.Lock.vector, null, Modifier.size(Sizes.icon), tint = Palette.label)
+            Icon(Glyph.Lock.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink)
             Text(words, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
         }
     }
@@ -75,17 +75,17 @@ internal fun ColumnScope.OpenedStore(
                 if (!phone) Spacer(Modifier.weight(1f))
                 BookButton(
                     USE_TOKEN, { intents.useToken(store.repo) }, if (phone) Modifier.weight(1f) else Modifier,
-                    look = ButtonLook.Filled, enabled = !screen.busy && screen.token.isNotBlank(),
+                    look = ButtonLook.Primary, enabled = !screen.busy && screen.token.isNotBlank(),
                 )
             }
         }
     }
 }
 
-/** Why a store couldn't be read, on a band's tint behind a danger-red edge, an info glyph in red before it. */
+/** Why a store couldn't be read, on a band's tint behind an ink edge, an info glyph in ink before it: a refusal, not danger. */
 @Composable
 private fun Unread(notice: Notice) {
-    val edge = Palette.danger
+    val edge = Palette.ink
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(Sizes.near / 2)).background(Palette.band)
             .drawBehind { drawRect(edge, size = Size(Sizes.near.toPx() / 2, size.height)) }
@@ -140,10 +140,10 @@ private fun PackageButton(offered: OfferedPackage, installing: Boolean, busy: Bo
     when {
         installing -> BookButton(INSTALLING, {}, modifier, enabled = false, description = "Installing ${offered.title}")
         else -> when (offered.status) {
-            PackageStatus.Install -> BookButton(INSTALL, install, modifier, look = ButtonLook.Filled, enabled = !busy, description = "Install ${offered.title}")
-            PackageStatus.Update -> BookButton(UPDATE, install, modifier, look = ButtonLook.Filled, enabled = !busy, description = "Update ${offered.title}")
+            PackageStatus.Install -> BookButton(INSTALL, install, modifier, look = ButtonLook.Primary, enabled = !busy, description = "Install ${offered.title}")
+            PackageStatus.Update -> BookButton(UPDATE, install, modifier, look = ButtonLook.Primary, enabled = !busy, description = "Update ${offered.title}")
             PackageStatus.Installed -> Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Glyph.Check.vector, null, Modifier.size(Sizes.icon), tint = Palette.label)
+                Icon(Glyph.Check.vector, null, Modifier.size(Sizes.icon), tint = Palette.edge)
                 Text(INSTALLED, style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
             }
         }
@@ -158,13 +158,13 @@ private fun PackageButton(offered: OfferedPackage, installing: Boolean, busy: Bo
 internal fun StoreFoot(store: ListedStore, busy: Boolean, intents: StoreIntents, modifier: Modifier = Modifier, phone: Boolean = false) {
     val forget = @Composable {
         if (store.token != TokenKept.None) {
-            BookButton(FORGET_TOKEN, { intents.forgetToken(store.repo) }, look = ButtonLook.Text, enabled = !busy, description = "Forget the token of ${store.repo}")
+            BookButton(FORGET_TOKEN, { intents.forgetToken(store.repo) }, look = ButtonLook.Quiet, enabled = !busy, description = "Forget the token of ${store.repo}")
         }
     }
     val remove = @Composable {
         BookButton(
             REMOVE_STORE, { intents.askToRemove(store.repo) },
-            look = ButtonLook.Destructive, enabled = !busy, glyph = Glyph.Trash, description = "Remove ${store.repo}",
+            look = ButtonLook.Quiet, enabled = !busy, glyph = Glyph.Trash, description = "Remove ${store.repo}", destructive = true,
         )
     }
     if (phone) {

@@ -52,24 +52,20 @@ fun aTypeSheet() {
                 Face("Bookinsanity bold", TextStyle(fontFamily = faces.body, fontWeight = FontWeight.Bold))
                 Face("Bookinsanity italic", TextStyle(fontFamily = faces.body, fontStyle = FontStyle.Italic))
                 Face("Bookinsanity bold italic", TextStyle(fontFamily = faces.body, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic))
-                Face("Mr Eaves Small Caps, for headings", TextStyle(fontFamily = faces.heading))
-                Face("Nodesto Caps Condensed, for the game's name", TextStyle(fontFamily = faces.title))
-                Face("Scaly Sans, for buttons and labels", TextStyle(fontFamily = faces.face))
-                Face("Scaly Sans bold", TextStyle(fontFamily = faces.face, fontWeight = FontWeight.Bold))
-                Face("Scaly Sans Caps, for small labels", TextStyle(fontFamily = faces.caps))
-                Face("Scaly Sans Caps bold", TextStyle(fontFamily = faces.caps, fontWeight = FontWeight.Bold))
+                Face("Nodesto Caps Condensed, for titles", TextStyle(fontFamily = faces.title))
+                Face("Scaly Sans, for small print", TextStyle(fontFamily = faces.face))
+                Face("Scaly Sans bold, for labels", TextStyle(fontFamily = faces.face, fontWeight = FontWeight.Bold))
                 Subheading("Styles")
                 Box(Modifier.background(Palette.leather).padding(8.dp)) { Text("The game's name, on the bar", style = MaterialTheme.typography.titleLarge) }
                 Heading("A page's heading")
                 Subheading("A section's heading, over a gold rule")
                 Text("What is read: Two dead horses block the trail, and the crows have been at them.", style = MaterialTheme.typography.bodyLarge)
                 Text("A hint or a credit, quieter.", style = MaterialTheme.typography.bodyMedium)
-                Text("A small label in capitals", style = MaterialTheme.typography.labelMedium)
+                Text("A label", style = MaterialTheme.typography.labelMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BookButton(PREFERRED, {}, look = ButtonLook.Filled)
+                    BookButton(PREFERRED, {}, look = ButtonLook.Primary)
                     BookButton("Any other button", {})
                     BookButton("Not now", {}, enabled = false)
-                    Box(Modifier.background(Palette.leather).padding(8.dp)) { BookButton("On the bar", {}, look = ButtonLook.Leather) }
                 }
             }
         }
@@ -83,7 +79,7 @@ const val PREFERRED = "The button to prefer"
 private fun Swatch(name: String, colour: Color) {
     Column(Modifier.width(140.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Box(Modifier.fillMaxWidth().size(width = 140.dp, height = 48.dp).background(colour).border(BorderStroke(1.dp, Palette.edge)))
-        Text(name, style = MaterialTheme.typography.labelLarge)
+        Text(name, style = MaterialTheme.typography.labelMedium)
     }
 }
 
@@ -102,14 +98,11 @@ private fun coloursOf(scheme: Scheme) = listOf(
     "band" to scheme.band,
     "ink" to scheme.ink,
     "muted" to scheme.muted,
-    "label" to scheme.label,
-    "accent" to scheme.accent,
-    "fill" to scheme.fill,
-    "fill pressed" to scheme.fillPressed,
-    "fill edge" to scheme.fillEdge,
-    "accent ink" to scheme.accentInk,
+    "ink pressed" to scheme.inkPressed,
     "wash" to scheme.wash,
-    "success" to scheme.success,
+    "danger" to scheme.danger,
+    "danger wash" to scheme.dangerWash,
+    "foil" to scheme.foil,
     "edge" to scheme.edge,
     "card edge" to scheme.cardEdge,
     "focus" to scheme.focus,
@@ -121,9 +114,6 @@ private fun coloursOf(scheme: Scheme) = listOf(
     "gilt light" to scheme.giltLight,
     "gilt" to scheme.gilt,
     "gilt deep" to scheme.giltDeep,
-    "wax light" to scheme.waxLight,
-    "wax" to scheme.wax,
-    "wax deep" to scheme.waxDeep,
     "leather" to scheme.leather,
     "leather deep" to scheme.leatherDeep,
     "leather raised" to scheme.leatherRaised,
