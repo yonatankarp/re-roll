@@ -119,7 +119,7 @@ internal fun luckPolicy(offer: LuckOffer, state: DndState, rulebook: Rulebook) =
  * fewer, or the attacker has Advantage on it.
  */
 internal fun DndState.worthImposing(aimed: AttackAimed, rulebook: Rulebook): Boolean =
-    aimed.target.hp * 2 <= aimed.target.maxHp(rulebook) || EdgeRule.favoured(aimed.roll)
+    aimed.target.isBloodied(rulebook) || EdgeRule.favoured(aimed.roll)
 
 /**
  * What comes before [frame]'s attack roll, made as [aimed]: the attacker's Luck Point for Advantage where nothing gives

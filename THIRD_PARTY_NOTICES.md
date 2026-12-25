@@ -61,7 +61,7 @@ Each file's credit, from the `credits.json` beside it (`plugins/adventures/gobli
 
 ## Recorded narration
 
-Each clip the shipped adventures carry in their `narration` folders, read aloud from the adventure's own scene text by the Kokoro-82M voice model in the voice named, as the ONNX build onnx-community/Kokoro-82M-v1.0-ONNX. The model and its voices are licensed Apache-2.0, at https://www.apache.org/licenses/LICENSE-2.0.
+Each clip the shipped adventures carry in their `narration` folders, read aloud from the adventure's own scene text by the voice model its narration index records, in the voice named. Kokoro-82M was run as the ONNX build onnx-community/Kokoro-82M-v1.0-ONNX; the model and its voices are licensed Apache-2.0, at https://www.apache.org/licenses/LICENSE-2.0.
 
 | File | Voice | Read by | Licence | Source |
 | --- | --- | --- | --- | --- |

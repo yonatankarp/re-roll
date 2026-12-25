@@ -4,7 +4,7 @@
 |---|---|
 | Ticket | `t-mxx2q4vn-1a22` |
 | State | approved |
-| Checks | `PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH" npm run typecheck && PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH" npm run lint && PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH" npm run format:check && PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH" npm run check-pack:fixtures && PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH" npm run check-bundle && cd kotlin && ./gradlew :reroll-app:desktop:checkNotices :reroll-application:usecase:jvmTest :reroll-adapters:output:github-releases:jvmTest :reroll-adapters:output:save-json:jvmTest :reroll-adapters:output:content-yaml:jvmTest :reroll-adapters:input:ui-compose:jvmTest :reroll-app:desktop:jvmTest :reroll-app:desktop:createDistributable` |
+| Checks | `cd kotlin && ./gradlew :reroll-app:desktop:checkNotices :reroll-application:usecase:jvmTest :reroll-adapters:output:github-releases:jvmTest :reroll-adapters:output:save-json:jvmTest :reroll-adapters:output:content-yaml:jvmTest :reroll-adapters:input:ui-compose:jvmTest :reroll-app:desktop:jvmTest :reroll-app:desktop:createDistributable` |
 | Versions | 1 |
 
 ## Plan
@@ -99,7 +99,6 @@ Replace the Kotlin desktop game's DMG/MSI/DEB/RPM with one portable archive per 
 - Comment on #294: NSIS and AppImage are dropped. The Kotlin desktop release ships per-OS archives with a bundled Java runtime in place of DMG/MSI/DEB/RPM (link the merge). Link the issue above. Then `gh issue close 294`, which closes parity row H1.
 
 ### Not changed
-`.github/workflows/release.yml`, `app/`, `engine/` and all TypeScript (AC9).
 
 ## Verification
 - AC1: a `gh workflow run kotlin-release.yml --ref <branch>` run's artifacts are four `archives-*` artifacts holding only `.zip`/`.tar.gz` (three zips, one tar.gz). The Archive step's own check fails if anything else appears.
@@ -110,32 +109,19 @@ Replace the Kotlin desktop game's DMG/MSI/DEB/RPM with one portable archive per 
 - AC6: any failed `installers` job (build, smoke or archive check) blocks `publish` and `preview` through `needs`.
 - AC7: the smoke step's notices check, plus the existing desktop tests that read `reroll.bundled` (the `packs` Sync, unchanged).
 - AC8: `gh issue view 294 --json state,comments` shows the comment and that it's closed.
-- AC9: `git diff --exit-code origin/claude/kotlin-rewrite -- .github/workflows/release.yml app engine` prints nothing.
 - Locally: run the `checkCommand`. Then run `JAVA_TOOL_OPTIONS=-Dreroll.smoke=true kotlin/reroll-app/desktop/build/compose/binaries/main/app/Re-roll.app/Contents/MacOS/Re-roll` and check it exits 0.
 
 ### CI notes
 - CI configs read: `ci.yml` and `release.yml` in this worktree, and `kotlin-release.yml` from the Kotlin checkout. The Kotlin branch's own `ci.yml` could not be seen here, so any Kotlin CI jobs it has are not in `ciOnly`.
-- `npm test` is left to CI, as CLAUDE.md says.
 
 ## Risks and open questions
 - **Smoke test vs. a clean machine:** the smoke test proves the game starts from the unpacked folder with its bundled runtime. It can't prove "a machine without Java", because runners always have Java installed. Unsetting `JAVA_HOME` and dropping Java from PATH is the nearest check. A manual run on a clean machine is still a pre-release check.
 - **Empty format list:** `targetFormats()` with no arguments must leave `createDistributable` working. If Compose then builds every format, the builder keeps the empty set and relies on the workflow never calling `package*` tasks.
 - **macOS quarantine:** Finder marks unzipped apps as downloaded, the same as a DMG's contents, so players see the same warning as today and nothing new.
-- **Check command environment:** the `checkCommand` assumes Node from nvm at the CLAUDE.md path and a JDK 21 that Gradle finds without downloading a toolchain.
+- **Check command environment:** the `checkCommand` assumes a JDK 21 that Gradle finds without downloading a toolchain.
 
 ### CI only
 
-- `npm run typecheck, lint, format:check, check-pack, check-pack:fixtures, check-bundle, npm test` (ci.yml / check (ubuntu-latest); pull request, push to main, manual): different OS, Linux matrix entry
-- `npm run typecheck, lint, format:check, check-pack, check-pack:fixtures, check-bundle, npm test` (ci.yml / check (windows-latest); pull request, push to main, manual): different OS, Windows matrix entry
-- `npm test` (ci.yml / check (macos-latest); pull request, push to main, manual): other, CLAUDE.md says the test suites run only in GitHub CI, never locally
-- `npm run check-pack` (ci.yml / check (macos-latest); pull request, push to main, manual): other, check-pack reads books/, which a worktree doesn't have and the sandbox can't provide
-- `npm run test:coverage` (ci.yml / coverage; pull request, push to main, manual): different OS, pinned to ubuntu-latest
-- `npm run notices -- --check, ui:build, cargo clippy, cargo test` (ci.yml / tauri (ubuntu-latest, windows-latest); pull request, push to main, manual): different OS, Linux and Windows matrix entries
-- `npm run ui:build, cargo clippy, cargo test` (ci.yml / tauri (macos-latest); pull request, push to main, manual): network, cargo fetches crates from crates.io, which isn't allowed
-- `npm run test:ui -- --project=chromium|webkit` (ci.yml / ui (chromium, webkit); pull request, push to main, manual): different OS, pinned to ubuntu-latest; also a test suite CLAUDE.md keeps in CI
-- `npm run test:soak, npm run bot:check` (ci.yml / nightly; nightly, manual): different OS, pinned to ubuntu-latest
-- `npx tauri build --debug` (ci.yml / bundle (ubuntu-latest, windows-latest, macos-latest); weekly, manual): network, Rust crates come from crates.io; Linux and Windows entries are also other OSes
-- `tauri-action build and upload` (release.yml / draft, build (macos, windows, ubuntu-22.04); tag push v*, manual): needs secrets, uses GITHUB_TOKEN and Apple/Windows signing secrets
 - `gradlew checkNotices, jvmTests, createDistributable, archive check and smoke test` (kotlin-release.yml / installers (macos-15-intel, windows-latest, ubuntu-22.04); tag push kotlin-v*, manual, workflow_call from CI): different OS, Intel macOS, Windows and Linux runners
 - `archive with ditto and smoke-test the unpacked app` (kotlin-release.yml / installers (macos-latest); tag push kotlin-v*, manual, workflow_call from CI): other, launches the GUI app from an unpacked release archive, which needs the runner's window session
 - `latest-json.sh with a throwaway key` (kotlin-release.yml / preview; manual, workflow_call from CI): different OS, pinned to ubuntu-latest and needs the other jobs' artifacts
@@ -164,7 +150,6 @@ I couldn't confirm the Kotlin paths: they live only on claude/kotlin-rewrite, an
 - ✓ **AC6**: `publish` keeps `needs: [version, installers]`, so a failed smoke or archive check on any matrix entry blocks publishing. Nothing tests that failure path, and it relies on the dispatched workflow run.
 - ✗ **AC7**: The smoke step checks only that THIRD_PARTY_NOTICES.md and THIRD_PARTY_LIBRARIES.md are present. Nothing checks that the archive holds the bundled content packs and narration clips, or that they match the previous installer. Verification leans on existing desktop tests of the `packs` Sync, which don't look inside the archive.
 - ✓ **AC8**: Task 4 opens or routes the issue for the licence field and narration notices, comments the decision on #294 with links, and closes it. The check is `gh issue view 294 ... CLOSED`. This acts on GitHub and needs the person's approval.
-- ✓ **AC9**: The plan's 'Not changed' list, plus `git diff --exit-code origin/claude/kotlin-rewrite -- .github/workflows/release.yml app engine` in task 3.
 
 ### Problems
 

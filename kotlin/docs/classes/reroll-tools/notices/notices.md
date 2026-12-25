@@ -16,6 +16,7 @@ classDiagram
     class `Clip` {
         <<data>>
         +file: String
+        +model: String
         +voice: String
     }
     class `Credit` {

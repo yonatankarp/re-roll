@@ -86,6 +86,8 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.DiseaseChanged,
         // An ordeal is kept off the lines and the sheet; the rolls it lowers show it.
         is DndEvent.OrdealChanged,
+        // The fuel a light keeps while it is out is told by the light's going out.
+        is DndEvent.FuelKept,
         -> null
     }
 

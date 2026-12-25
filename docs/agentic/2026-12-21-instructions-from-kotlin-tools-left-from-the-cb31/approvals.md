@@ -1,4 +1,4 @@
-# Approvals: Instructions from: Kotlin tools left from the TypeScript CLI: bot --avoid-ending
+# Approvals: Instructions from: Kotlin tools: bot --avoid-ending
 
 What the agent asked to do that needed a human, and the answer.
 

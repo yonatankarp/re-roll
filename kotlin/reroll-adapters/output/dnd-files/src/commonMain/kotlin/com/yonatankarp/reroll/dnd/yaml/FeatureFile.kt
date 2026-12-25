@@ -22,9 +22,9 @@ private val AUTOMATION =
  * A feature read from its file: its name, its rules text, whether its content only tells what it does, its passives, the
  * uses its one resource counts, its activations, the variants printed in it by their ids and what each asks once picked,
  * whether it follows another feature's pick, the spells it always gives by level, what a character needs to take it
- * as a class's option, the spells taking it asks for, and the pool whose uses cast its spells without a slot. Several
- * resources and every other thing a feature may do (its spells cast without a slot any other way, its table, its
- * familiar, and more) are not played yet.
+ * as a class's option, the spells taking it asks for, the pool whose uses cast its spells without a slot, and the
+ * character level it starts at. Several resources and every other thing a feature may do (its spells cast without a
+ * slot any other way, its table, its familiar, and more) are not played yet.
  */
 internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val (id, replaces, library) = base()
@@ -56,15 +56,18 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val follows = optional("follows", Values.contentId) != null
     val freeCasts = freeCastsWith(uses)
     notPlayed(
-        "table", "fromLevel", "perTier", "classTiers", "items", "whileActive", "spellAbility", "widens", "freeCastsFrom",
+        "table", "perTier", "classTiers", "items", "whileActive", "spellAbility", "widens", "freeCastsFrom",
         "spellsBySlot", "preparedWith", "retype", "redice", "addsTo", "castsOnly", "swapCantrip", "hitType",
         "upcast", "overrides", "variantPicks", "variantSwap", "familiar", "companion",
     )
+    // The character level it starts at, as a goliath's Large Form at 5; anything but a level 1 to 20 is refused, so the
+    // feature never plays earlier than written.
+    val starts = optional("fromLevel", Values.whole(least = 1, most = 20))?.let(Level::of) ?: Level.of(1)
     if (id != null && name != null && text != null && automation != null) {
         val variantAsks = variants.associate { (variantId, read) -> variantId to read.asks }
         FeatureEntry(
             id, replaces, library, name, passives, uses, activations, variants.associate { (variantId, read) -> variantId to read.variant },
-            spells, follows, text, automation, prerequisite, asks, variantAsks, freeCasts,
+            spells, follows, text, automation, prerequisite, asks, variantAsks, freeCasts, starts,
         )
     } else {
         null

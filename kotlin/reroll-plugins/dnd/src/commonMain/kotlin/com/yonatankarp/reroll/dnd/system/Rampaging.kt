@@ -38,7 +38,7 @@ internal fun DndState.rampaged(
     val resource = Actor.Resource.of(rampage.uses.pool.name)
     val ready = combat?.current == attacker && rampaging.budget.bonusAction && !rampaging.isHalted &&
         rampaging.spent[resource] < rampage.uses.most && !rampaging.barredFrom(KnownAction.Id.Printed(rampage.attack), rulebook)
-    val alreadyBloodied = struck.hp * 2 <= struck.maxHp(rulebook)
+    val alreadyBloodied = struck.isBloodied(rulebook)
     if (!ready || !alreadyBloodied || dealt.damageTo(target) <= 0) return SystemResult()
     val after = afterOwn(dealt)
     val mover = after.actors.getValue(attacker)
