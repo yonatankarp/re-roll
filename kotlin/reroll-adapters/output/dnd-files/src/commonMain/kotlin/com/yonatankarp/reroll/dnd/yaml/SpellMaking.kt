@@ -57,7 +57,7 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
  * no spell is made. A step nothing takes is left for its reader to tell. A mark [moved] with the Bonus Action, at no
  * slot, to whom the spell reaches, leaving the same mark, moves; any other move is told, and the spell plays without it.
  * Creatures it aims at are ones its caster must see where its targeting says so (`seen`). Its costly [material]
- * components go with it.
+ * components go with it, and whether it is cast [onlyBetweenFights].
  */
 internal fun Keys.spellOf(
     id: Spell.Id,
@@ -69,6 +69,7 @@ internal fun Keys.spellOf(
     material: Spell.Material? = null,
     takesAHand: Boolean = false,
     ritual: Boolean = false,
+    onlyBetweenFights: Boolean = false,
 ): Spell? {
     val slotted = cast.slot != level.isCantrip
     if (!slotted) tellAt("activation.cost", "slot")
@@ -100,7 +101,11 @@ internal fun Keys.spellOf(
     }
     // shortcut: a spell attack that consumes its components is told, as an attack spends no gold; upgrade when one plays.
     if (resolves is Spell.Resolution.Attack && material != null && material.consumes > Coins.None) return tellAt("material.consumedGp", "consumedGp")
-    return if (resolves != null && fits && slotted && typed) Spell(id, level, feet, resolves, cast.time, held, types, seen, material, cast.trigger, takesAHand, ritual) else null
+    return if (resolves != null && fits && slotted && typed) {
+        Spell(id, level, feet, resolves, cast.time, held, types, seen, material, cast.trigger, takesAHand, ritual, onlyBetweenFights)
+    } else {
+        null
+    }
 }
 
 private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spell.Resolution? {

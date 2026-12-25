@@ -384,9 +384,12 @@ sealed interface DndFrame : SystemFrame {
     /**
      * The moment right after the turn of whoever's turn it is ended, when the monsters after [after] in the Initiative
      * order, round to that one, may each take a Legendary Action: [after] is the one whose turn ended as the moment
-     * opens, and then the last that took one.
+     * opens, and then the last that took one. [luck] is what the foe of the save the next one forces chose of a Luck
+     * Point; the moment is rerun with it, and picks the same option and foe, as nothing has changed since it was asked.
      */
-    data class LegendaryMoment(val after: ActorId) : DndFrame
+    data class LegendaryMoment(val after: ActorId, override val luck: Luck? = null) : Lucked {
+        override fun lucked(luck: Luck): LegendaryMoment = copy(luck = luck)
+    }
 
     /** The turn of whoever's turn it is, ended, passes to the next one's. */
     data object PassTurn : DndFrame

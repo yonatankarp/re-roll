@@ -16,7 +16,7 @@ private const val HIGHEST_LEVEL = 20
  * level asks, its slots and its scaling numbers are not played yet.
  */
 internal fun readSubclass(item: Yaml): Decoded<SubclassEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val characterClass = required("class", Values.contentId)
     val edition2014 = optional("edition", Values.oneOf(mapOf("2014" to true))) ?: false
@@ -24,7 +24,7 @@ internal fun readSubclass(item: Yaml): Decoded<SubclassEntry> = Keys.entry(item)
     val levels = required("levels", Values.list(SUBCLASS_LEVEL, atLeastOne = true))
     if (id != null && name != null && characterClass != null && levels != null) {
         val grants = levels.groupBy({ it.first }, { it.second }).mapValues { (_, granted) -> granted.flatten() }
-        SubclassEntry(id, replaces, name, characterClass, grants, edition2014)
+        SubclassEntry(id, replaces, library, name, characterClass, grants, edition2014)
     } else {
         null
     }

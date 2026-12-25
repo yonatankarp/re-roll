@@ -28,12 +28,13 @@ class SpellsNotPlayedTest {
     }
 
     @Test
-    fun `a spell that takes longer than a turn to cast is told why`() {
+    fun `a spell that takes longer than a turn to cast is not told for it, and plays no spell while its ordeal is told`() {
         // Given
-        val expected = NotPlayedYet("outOfCombat", "castingTime") to null
+        val expected = listOf(NotPlayedYet("activation.resolution.effects.1", "ordeal")) to null
 
         // When
-        val actual = shipped<SpellEntry>("srd52:spell/resurrection").let { it.notPlayed.last() to it.spell }
+        val actual = shipped<SpellEntry>("srd52:spell/resurrection")
+            .let { entry -> entry.notPlayed.filter { it.at == "outOfCombat" || it.piece == "ordeal" } to entry.spell }
 
         // Then
         assertEquals(expected, actual)

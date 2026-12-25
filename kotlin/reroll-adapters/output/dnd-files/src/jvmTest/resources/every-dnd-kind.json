@@ -4232,6 +4232,14 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:legendaryMoment",
+                        "after": "rearguard:goblin-warrior-1",
+                        "luck": "Spent"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "dnd5.5e:passTurn"
                     }
                 },
@@ -8238,6 +8246,33 @@
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-67",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:luckOffer",
+                                "bearer": "player",
+                                "test": "Save",
+                                "roll": {
+                                    "is": "legendaryMoment",
+                                    "after": "rearguard:goblin-warrior-1"
+                                },
+                                "left": 3
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-68",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
