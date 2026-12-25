@@ -14286,7 +14286,7 @@ save's damage (Shield and Counterspell answer attacks and casting). Lucky is boo
 - **Mutation** (lane81): 10 mutants and a control, run non-incrementally, each alone: all 10 killed (no ask on a save
   action, no Advantage, no point spent, no offer, the offer's source the target, Incapacitated still asked, the turn
   step dropping the mark, asked as a check, the offer's damage zero, Advantage already not checked).
-- **Parity.** See the merge commit.
+- **Parity.** No seed moved: SmartPlayParity and DndBlackBoxParts pass unchanged (no shipped hero both meets a save action and knows Hellish Rebuke or has Lucky in a pinned seed).
 
 ## #307 Q1: Bane's minus die (subtracts)
 
