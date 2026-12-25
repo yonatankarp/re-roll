@@ -35,9 +35,9 @@ class ScrollImportTest {
         "gust" to Value.Mapping(listOf("power" to Value.Text("high"))),
     )
 
-    private fun draftTheBook(books: File) = importSource(
+    private fun draftTheBook(books: File, text: String = book) = importSource(
         SourceRequest(
-            books, ScrollSystem(), "tome", "scrolls", book, listOf("shelf:scroll/fire-ward", "shelf:scroll/ember", "older:scroll/fire-ward"),
+            books, ScrollSystem(), "tome", "scrolls", text, listOf("shelf:scroll/fire-ward", "shelf:scroll/ember", "older:scroll/fire-ward"),
             reviewed::get, encodings, AnsweringModel(emptyList()), { _, _ -> },
         ),
     )
@@ -74,5 +74,54 @@ class ScrollImportTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    // Run again over drafts made from the same text, the step changes no file, its report the run's that made them.
+    @Test
+    fun `run again over its own drafts every file is left byte for byte`() {
+        // Given
+        val books = createTempDirectory("books").toFile()
+        draftTheBook(books)
+        val drafts = books.resolve("import/tome/scrolls")
+        val expected = filesIn(drafts)
+
+        // When
+        draftTheBook(books)
+        val actual = filesIn(drafts)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The book saved again with Windows line ends is the same text: its drafts are already done.
+    @Test
+    fun `the book saved with other line ends finds its drafts already done`() {
+        // Given
+        val books = createTempDirectory("books").toFile()
+        draftTheBook(books)
+        val drafts = books.resolve("import/tome/scrolls")
+        val expected = filesIn(drafts)
+
+        // When
+        draftTheBook(books, book.replace("\n", "\r\n"))
+        val actual = filesIn(drafts)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A report gone is written again though every draft is already done.
+    @Test
+    fun `a report gone is written again though every draft is already done`() {
+        // Given
+        val books = createTempDirectory("books").toFile()
+        draftTheBook(books)
+        val report = books.resolve("import/tome/scrolls/report.md").apply { delete() }
+
+        // When
+        draftTheBook(books)
+
+        // Then
+        assertEquals(true, report.isFile)
     }
 }
