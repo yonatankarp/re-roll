@@ -86,7 +86,7 @@ class ManifestShapeTest {
     fun `an adventure's licence that is no SPDX expression is told so`() {
         // Given
         val flaw = listOf("licence: must be an SPDX licence expression such as GPL-3.0-or-later")
-        val expected = listOf("", "   ", "GPL 3", "the GPL", "MIT OR", "AND MIT", "MIT and Apache-2.0", "(MIT", "MIT)", "()", "MIT ()", "GPL-3.0+-x", "-MIT")
+        val expected = listOf("", "   ", "GPL 3", "the GPL", "MIT OR", "AND MIT", "MIT and Apache-2.0", "(MIT", "MIT)", "()", "MIT ()", "GPL-3.0+-x", "-MIT", "MIT) OR (Apache-2.0")
             .associate { TALE + "licence: \"$it\"\n" to flaw }
 
         // When

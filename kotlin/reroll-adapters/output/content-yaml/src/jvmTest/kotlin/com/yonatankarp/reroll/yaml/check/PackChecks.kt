@@ -44,15 +44,15 @@ internal val D6_COVERAGE = CoverageSystem("d6", { it.orEmpty() }, emptySet(), em
 /** The issues of what checking this storage found, in the order found. */
 internal fun Storage.issues(): List<Issue> = checked().findings.map { it.issue }
 
-/** The tale, shipped or [private], with its one foe, `tale:foe/x`. */
-internal fun Storage.tale(private: Boolean = false, scenes: String = "- { id: start, text: S }\n") {
+/** The tale, shipped or [private], with its one foe, `tale:foe/x`; shipped, it names the [licence] given. */
+internal fun Storage.tale(private: Boolean = false, scenes: String = "- { id: start, text: S }\n", licence: String? = "GPL-3.0-or-later") {
     if (private) {
         file(
             "$TALE/plugin.yaml",
             "id: tale\nkind: adventure\nversion: 1.0.0\nsdk: ^1\nsystem: d6@^1\ndistribution: private\n",
         )
     } else {
-        manifest(TALE)
+        manifest(TALE, licence = licence)
     }
     story(TALE)
     file("$TALE/scenes.yaml", scenes)

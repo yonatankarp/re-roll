@@ -5953,13 +5953,14 @@ From #321 and the owner's ruling of 2026-12-25 (a real `licence` field, an SPDX 
 - **About** (content-yaml `CreditLines.kt`). An adventure's credits are its attribution, then "This adventure is licensed
   under <licence>. Its art and sounds keep their own licences.", then its pictures and sounds. goblin-ambush and
   haunted-house name `GPL-3.0-or-later` and no attribution.
-- **Owed.** checkPack telling an adventure with no `licence`: the twelve book adventures name none yet, so it waits on
-  the books session.
+- **checkPack** (content-yaml `CheckPack.kt`, `PackFinding.NoLicence`, owner's ruling of 2026-12-25). A shipped
+  adventure that names no `licence` is an issue; a `distribution: private` adventure is exempt, and its About shows no
+  licence line while it names none. Done: the book adventures are private, so checkPack over the books stays at 0.
 - **Notices** (`reroll-tools/notices`, `Narration.kt`). `THIRD_PARTY_NOTICES.md` lists every narration clip the shipped
   adventures carry, with its voice, Kokoro-82M, Apache-2.0 and its source; `checkNotices` keeps it current and the
   desktop's `BundledNoticesTest` holds it to the clips the installers carry.
 - Tests: `ManifestKeptTest` (2), `ManifestShapeTest` (2 more, and 2 shapes), `ShippedPluginsTest`, `PluginCreditsTest`
-  (1), `ShippedCreditsTest`, the notices tests and `BundledNoticesTest`.
+  (1), `LicenceCheckTest` (2), `ShippedCreditsTest`, the notices tests and `BundledNoticesTest`.
 
 ## 7. Ownership and parallel work
 

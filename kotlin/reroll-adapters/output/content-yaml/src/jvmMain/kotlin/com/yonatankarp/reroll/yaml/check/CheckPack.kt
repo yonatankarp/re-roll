@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.content.ContentEntry
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.plugin.Distribution
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.kernel.system.SystemDefinition
@@ -40,6 +41,7 @@ private const val WORLD_KIND = "world"
  * Checks every plugin under the [roots] of [storage] for a rule [system] whose content is read through [files] and
  * whose parts of an adventure through [story]: what the scan finds, then each plugin but a world plugin, by id, read
  * with everything it requires, world plugins among them, as a run of it would be, an adventure also handed to [bound] for what the system refuses in its content.
+ * A shipped adventure that names no licence is told.
  * The files in a content folder of a kind the system knows of and does not read yet, one of [unread] or of a world
  * plugin's kinds, are left out of every run and told as not played yet; each of their entries, world plugins' among
  * them, is held to its kind's shape, and the places, pantheons and factions a world plugin's entries name to the entries
@@ -74,6 +76,9 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         found.putIfAbsent(finding.issue, finding)
     }
     catalog.findings.forEach { tell(PackFinding.Scanned(it)) }
+    // A shipped adventure is passed on, so it names its licence; a private one is the owner's own and need not (#321).
+    catalog.plugins.filter { it.folder == KindFolder.Adventures && it.manifest.distribution == Distribution.Shipped && it.licence == null }
+        .forEach { tell(PackFinding.NoLicence(it.manifest.id, "${it.root}/plugin.yaml")) }
     // A world plugin is no run of its own, as it names no rule system: it is read with each plugin that requires it.
     val checked = catalog.plugins.filter { it.folder != KindFolder.Worlds }.sortedBy { it.manifest.id.value }
     for (plugin in met.plugins) {

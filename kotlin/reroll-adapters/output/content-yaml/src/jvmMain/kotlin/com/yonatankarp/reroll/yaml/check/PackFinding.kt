@@ -78,6 +78,11 @@ sealed interface PackFinding {
         override val issue: Issue get() = Issue(plugin.value, file, "shipped with no entry in $CREDITS")
     }
 
+    /** A shipped adventure, [plugin], whose manifest at [file] names no `licence`. */
+    data class NoLicence(val plugin: PluginId, val file: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "a shipped adventure must name its licence, an SPDX expression such as GPL-3.0-or-later")
+    }
+
     /** The credits at [file] name a [credited] file the plugin does not hold. */
     data class CreditedNotThere(val plugin: PluginId, val file: String, val credited: String) : Broken {
         override val issue: Issue get() = Issue(plugin.value, file, "credits $credited, which isn't there")
