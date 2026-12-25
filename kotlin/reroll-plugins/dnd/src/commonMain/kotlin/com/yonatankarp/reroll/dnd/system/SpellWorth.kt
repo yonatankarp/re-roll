@@ -11,6 +11,8 @@ import com.yonatankarp.reroll.dnd.system.Judge.Companion.HALF
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.HARDER_HITTING
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.MOST_ROUNDS
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.QUARTER
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.math.ceil
 
 // What a spell is worth to the party as [Judge] weighs it: a spell attack's rider, a save's damage and what a failure
@@ -119,7 +121,22 @@ private fun Judge.saveWorthOn(actor: Actor, target: Actor, spell: Spell, resolve
         is Spell.Resolution.Save.OnFail.Afflicts -> if (target.sparedBy(failed, rulebook)) 0.0 else (1 - saved) * afflictedWorth(target, failed, saved)
         is Spell.Resolution.Save.OnFail.Commanded -> (1 - saved) * commandWorth(actor, target, spell.id, failed.commands.first())
         is Spell.Resolution.Save.OnFail.Modifies -> (1 - saved) * modifiedWorth(target, spell.id, failed)
+        is Spell.Resolution.Save.OnFail.Picked -> (1 - saved) * failed.options.maxOf { afflictedWorth(target, it, saved) }
     }
+}
+
+/**
+ * The condition the policy has [choice]'s caster give its target: the one whose affliction takes the most from it
+ * ([afflictedWorth]), as Blinded over Deafened, the first offered of equals.
+ */
+internal fun DndState.conditionPolicy(choice: ChooseCondition, rulebook: Rulebook): Option.Id {
+    val caster = actors.getValue(choice.caster)
+    val target = actors.getValue(choice.target)
+    val known = caster.pickedSpell(choice.spell)
+    val judge = Judge(this, caster, rulebook)
+    val saved = target.saveChance(known.ability, caster.spellSaveDc(choice.spell, rulebook), rulebook)
+    val best = choice.conditions.maxBy { condition -> known.picked.of(condition)?.let { judge.afflictedWorth(target, it, saved) } ?: 0.0 }
+    return Option.Id(best.name)
 }
 
 /**
@@ -207,6 +224,7 @@ private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Do
             }
             is Spell.Resolution.Save.OnFail.Commanded -> error("$spell commands one foe")
             is Spell.Resolution.Save.OnFail.Modifies -> error("$spell modifies the rolls of foes chosen")
+            is Spell.Resolution.Save.OnFail.Picked -> error("$spell gives a condition picked to foes chosen")
         }
     }
 }

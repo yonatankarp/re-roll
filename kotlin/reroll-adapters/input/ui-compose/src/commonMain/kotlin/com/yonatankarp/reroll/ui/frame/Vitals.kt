@@ -35,7 +35,8 @@ import com.yonatankarp.reroll.ui.look.focusRing
 /**
  * The hero's vitals, a pill sunk into the leather: the [player]'s medallion, name and the figures their sheet keeps in
  * view, such as hit points, read out together, each figure by its label. The figures take only the room the name
- * leaves and are left out whole where they would be cut short, so no figure is half read. Pressed, it opens the
+ * leaves: each by its label where that fits, its value alone where only that does (labels still read out), and left out whole where even that
+ * would be cut short, so no figure is half read. Once the hero has died ([GameBar.fallen]) it says so in their place. Pressed, it opens the
  * party's sheets as Party does, where the [game] has any.
  */
 @Composable
@@ -43,7 +44,9 @@ internal fun Vitals(player: Sheet, game: GameBar) {
     val presses = remember { MutableInteractionSource() }
     val focused by presses.collectIsFocusedAsState()
     val scheme = Palette
-    val read = (listOf(player.title) + player.summary.map { "${it.label} ${it.value}" }).joinToString(", ")
+    // A hero who has died shows that, not the last figures the sheet kept.
+    val figures = if (game.fallen) listOf(FALLEN to FALLEN) else player.summary.map { "${it.label} ${it.value}" to it.value }
+    val read = (listOf(player.title) + figures.map { it.first }).joinToString(", ")
     val key = LocalKeyNames.current?.takeIf { game.party }?.command(FrameShortcut.Party.letter)
     val hovered by presses.collectIsHoveredAsState()
     val open = { if (game.party) game.intents.toggleParty() }
@@ -53,7 +56,8 @@ internal fun Vitals(player: Sheet, game: GameBar) {
             content = {
                 Medallion(player.title, Sizes.smallMedallion)
                 Text(player.title, color = scheme.leatherInk, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-                Text(player.summary.joinToString("  ") { it.value }, color = scheme.leatherInk, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                Text(figures.joinToString(" · ") { it.first }, color = scheme.leatherInk, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                Text(figures.joinToString(" · ") { it.second }, color = scheme.leatherInk, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
             },
             modifier = Modifier.focusRing(focused, CircleShape, scheme.focusDark)
                 .heightIn(min = Sizes.fingertip)
@@ -73,7 +77,7 @@ internal fun Vitals(player: Sheet, game: GameBar) {
             val medallion = measurables[0].measure(loose)
             val name = measurables[1].measure(loose.copy(maxWidth = (constraints.maxWidth - medallion.width - gap).coerceAtLeast(0)))
             val room = constraints.maxWidth - medallion.width - name.width - gap * 2
-            val figures = measurables[2].takeIf { player.summary.isNotEmpty() && it.maxIntrinsicWidth(constraints.maxHeight) <= room }?.measure(loose)
+            val figures = measurables.drop(2).firstOrNull { figures.isNotEmpty() && it.maxIntrinsicWidth(constraints.maxHeight) <= room }?.measure(loose)
             val height = maxOf(medallion.height, name.height, figures?.height ?: 0, constraints.minHeight)
             val width = medallion.width + gap + name.width + (figures?.let { it.width + gap } ?: 0)
             layout(width, height) {
@@ -84,3 +88,6 @@ internal fun Vitals(player: Sheet, game: GameBar) {
         }
     }
 }
+
+/** What the vitals say in place of the figures once the hero has died. */
+internal const val FALLEN = "Fallen"

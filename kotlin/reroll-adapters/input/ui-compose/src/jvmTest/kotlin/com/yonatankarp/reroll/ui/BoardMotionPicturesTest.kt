@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
@@ -35,7 +35,7 @@ class BoardMotionPicturesTest {
     private val theDagger = RecordedView.of("combat-struck").cues.filterIsInstance<Cue.Rolled>().single()
     private val tobinsWalk = RecordedView.of("combat-first-round").cues.filterIsInstance<Cue.Moved>().single()
 
-    private fun DesktopComposeUiTest.played(expected: String, fight: String, cue: Cue?, after: Long, width: WidthClass, still: Boolean = false) {
+    private fun ComposeUiTest.played(expected: String, fight: String, cue: Cue?, after: Long, width: WidthClass, still: Boolean = false) {
         // Given
         mainClock.autoAdvance = false
         setContent {

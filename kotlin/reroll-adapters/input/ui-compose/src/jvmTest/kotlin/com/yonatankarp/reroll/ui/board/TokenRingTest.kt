@@ -35,6 +35,7 @@ class TokenRingTest {
     private val theChiefWounded = theFight.fighters.single { it.name == CHIEF }
     private val theWarriorAsleep = theFight.fighters.single { it.name == WARRIOR }
     private val theChiefUnhurt = theChiefWounded.copyAtFullHealth()
+    private val bram = theFight.fighters.single { it.name == BRAM }
 
     private fun Combat.Fighter.copyAtFullHealth(): Combat.Fighter = Combat.Fighter(
         id, name, side, acting, details, square, picture, aimedAt, reach, cover, whyNot, chosen, health = 1f, conditions, kind,
@@ -45,12 +46,11 @@ class TokenRingTest {
     }
 
     /** Whether the ring shows health at [turns] of a turn clockwise from the top, looked for along the token's outer band. */
-    private fun PixelMap.healthAt(turns: Double): Boolean {
+    private fun PixelMap.healthAt(turns: Double, colour: Color = Battle.health): Boolean {
         val middle = width / 2.0
         return (0 until BAND).any { inward ->
             val radius = middle - 1 - inward
-            val colour = this[(middle + radius * sin(2 * PI * turns)).toInt(), (middle - radius * cos(2 * PI * turns)).toInt()]
-            colour.near(Battle.health)
+            this[(middle + radius * sin(2 * PI * turns)).toInt(), (middle - radius * cos(2 * PI * turns)).toInt()].near(colour)
         }
     }
 
@@ -68,6 +68,20 @@ class TokenRingTest {
         // When
         val drawn = ringDrawn()
         val actual = listOf(drawn.healthAt(QUARTER), drawn.healthAt(HALF), drawn.healthAt(THREE_QUARTERS))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a friend's ring shows what they have left in gold and nowhere in the foes' red`() = inADesktopWindow {
+        // Given
+        ringOf { bram }
+        val expected = true to false
+
+        // When
+        val drawn = ringDrawn()
+        val actual = drawn.healthAt(QUARTER, Scheme.Light.gold) to listOf(QUARTER, HALF, THREE_QUARTERS).any { drawn.healthAt(it) }
 
         // Then
         assertEquals(expected, actual)
@@ -143,6 +157,7 @@ class TokenRingTest {
     private companion object {
         const val CHIEF = "Goblin Chief"
         const val WARRIOR = "Goblin Warrior"
+        const val BRAM = "Bram"
         const val TAG = "token"
         val TOKEN = 96.dp
 
