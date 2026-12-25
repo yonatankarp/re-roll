@@ -75,7 +75,8 @@ fun dependsOnCaster(lines: List<String>): Boolean {
 private val table = JsRegex("""<table\b[\s\S]*?<\/table>""", "g")
 private val caption = JsRegex("""<caption\b[^>]*>([\s\S]*?)<\/caption>""")
 private val row = JsRegex("""<tr\b[^>]*>([\s\S]*?)<\/tr>""", "g")
-private val cell = JsRegex("""<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>""", "g")
+private val cell = JsRegex("""<t[dh]\b([^>]*)>([\s\S]*?)<\/t[dh]>""", "g")
+private val colspan = JsRegex("""\bcolspan="(\d+)"""")
 private val figure = JsRegex("""<figure\b[\s\S]*?<\/figure>""", "g")
 private val textBlock = JsRegex("""<(h[1-6]|p|li|tr)\b[^>]*>([\s\S]*?)<\/\1>""", "g")
 
@@ -87,7 +88,19 @@ fun captionOf(table: String): String = plainText(caption.find(table)?.groupValue
 
 /** Each row of [table] as the HTML of its cells, header and data cells alike, as some books mix them in a column. */
 fun rowsOf(table: String): List<List<String>> =
-    row.findAll(table).map { tr -> cell.findAll(tr.groupValues[1]).map { it.groupValues[1] }.toList() }.toList()
+    row.findAll(table).map { tr -> cell.findAll(tr.groupValues[1]).map { it.groupValues[2] }.toList() }.toList()
+
+/**
+ * Each row of [table] as the HTML of its cells, as [rowsOf] gives it, but a cell spanning columns followed by an empty
+ * cell for each further column it spans, as a book's library writes it, so a label over several columns leaves the
+ * row as wide as the rows under it.
+ */
+internal fun spannedRowsOf(table: String): List<List<String>> = row.findAll(table).map { tr ->
+    cell.findAll(tr.groupValues[1]).flatMap { match ->
+        val span = colspan.find(match.groupValues[1])?.groupValues?.get(1)?.toInt() ?: 1
+        listOf(match.groupValues[2]) + List(maxOf(0, span - 1)) { "" }
+    }.toList()
+}.toList()
 
 /** The printed text of part of a page, one line a block (a row's cells joined by `|`), art and its credits left out. */
 fun blockText(html: String): String = textBlock.findAll(figure.replace(html, "")).map { block ->

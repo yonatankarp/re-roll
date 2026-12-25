@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.importer.page.JsRegex
 private val ENTITIES = mapOf("amp" to "&", "apos" to "'", "gt" to ">", "lt" to "<", "nbsp" to " ", "quot" to "\"")
 
 private val tag = JsRegex("<[^>]*>", "g")
+private val lineBreak = JsRegex("""<br\b[^>]*>""", "gi")
 private val decimalEntity = JsRegex("""&#(\d+);""", "g")
 private val namedEntity = JsRegex("&([a-z]+);", "g")
 private val spaces = JsRegex("""\s+""", "g")
@@ -37,9 +38,9 @@ private val spellBlock = JsRegex(
     "g",
 )
 
-/** The text of a piece of a page: its tags taken out, its entities read, its spaces run together and trimmed. */
+/** The text of a piece of a page: a line break a space, its other tags taken out, its entities read, its spaces run together and trimmed. */
 fun plainText(html: String): String {
-    val decoded = namedEntity.replace(decimalEntity.replace(tag.replace(html, "")) { String(Character.toChars(it.groupValues[1].toInt())) }) {
+    val decoded = namedEntity.replace(decimalEntity.replace(tag.replace(lineBreak.replace(html, " "), "")) { String(Character.toChars(it.groupValues[1].toInt())) }) {
         ENTITIES[it.groupValues[1]] ?: it.value
     }
     return outerSpaces.replace(spaces.replace(decoded, " "), "")

@@ -53,7 +53,7 @@ fun parseLookupsFromHtml(html: String, pluginId: String): List<ParsedEntry> {
             // A roll with a modifier or an open end, as "2 or lower", which no die alone picks from.
             (dieFirst.test(keyedBy) && !isRollTable(match.value))
         if (!keyed || columns.isEmpty()) return@mapNotNull null
-        val body = rows.filter { it.size == keyRow.size && it.firstOrNull().orEmpty().isNotEmpty() }
+        val body = withoutFootnotes(rows, keyRow.size).filter { it.size == keyRow.size && it.firstOrNull().orEmpty().isNotEmpty() }
         if (body.isEmpty()) return@mapNotNull null
         val before = headingBefore(headings, match.range.first)
         val name = captionOf(match.value).ifEmpty { before?.title ?: "Table" }

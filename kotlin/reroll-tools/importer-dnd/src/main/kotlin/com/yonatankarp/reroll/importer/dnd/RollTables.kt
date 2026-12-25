@@ -23,17 +23,12 @@ internal sealed interface TableParse {
 
 private val dieHeading = JsRegex("""^(\d*)d(\d+|%)$""", "i")
 private val rollRange = JsRegex("""^(\d+)(?:-(\d+))?$""")
-private val startsWithDigit = JsRegex("""^\d""")
 
 /** [table] as a table rolled on, its first column a die roll with every result covered once; null where it is none. */
 internal fun parseRollTable(table: String): TableParse? {
     val rows = cellsOf(table)
     val header = rows.firstOrNull().orEmpty()
-    // Footnotes under the table are short rows with no roll.
-    val body = rows.drop(1).toMutableList()
-    while (body.isNotEmpty() && body.last().size < header.size && !startsWithDigit.test(body.last().firstOrNull().orEmpty())) {
-        body.removeAt(body.lastIndex)
-    }
+    val body = withoutFootnotes(rows.drop(1), header.size)
     val die = dieHeading.find(space.replace(header.firstOrNull().orEmpty(), "")) ?: return null
     val count = jsNumber(die.groupValues[1]).takeIf { it != 0.0 && !it.isNaN() } ?: 1.0
     val sides = if (die.groupValues[2] == "%") 100.0 else jsNumber(die.groupValues[2])
