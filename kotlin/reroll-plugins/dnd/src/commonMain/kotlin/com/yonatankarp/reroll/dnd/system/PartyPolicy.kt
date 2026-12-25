@@ -149,7 +149,7 @@ private val Spell.heals: Boolean
             is Spell.Resolution.Automatic.Healing, is Spell.Resolution.Automatic.Toughness -> true
             is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward, is Spell.Resolution.Automatic.Cure,
             is Spell.Resolution.Automatic.Mark, is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival,
-            is Spell.Resolution.Automatic.Glows,
+            is Spell.Resolution.Automatic.Glows, Spell.Resolution.Automatic.Stabilize,
             -> false
         }
         is Spell.Resolution.Attack, is Spell.Resolution.Save, is Spell.Resolution.Automatic.Darts -> false

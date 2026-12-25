@@ -48,6 +48,31 @@ internal fun withoutTheSpellbook(recorded: Any?, shown: Any?): Any? {
 
 private const val SPELLBOOK = "Spellbook"
 
+/**
+ * The [shown] sheets with each row of [sheet]'s [section] labelled [label] labelled [recordedAs] instead, once the
+ * [recorded] sheets are checked to show no row so labelled, so a row the old game named otherwise is compared whole.
+ */
+internal fun namedAsRecorded(recorded: Any?, shown: Any?, sheet: String, section: String, label: String, recordedAs: String): Any? {
+    check(rowsOf(recorded).none { (title, heading, row) -> title == sheet && heading == section && row == label }) {
+        "The recorded sheets show $sheet's $label"
+    }
+    return shown.items().map { shownSheet ->
+        if (shownSheet.at("title").text() != sheet) {
+            shownSheet
+        } else {
+            replaced(shownSheet, "sections") { sections ->
+                sections.items().map { shownSection ->
+                    if (shownSection.at("title").text() != section) {
+                        shownSection
+                    } else {
+                        relabelled(shownSection, "rows") { row -> if (row.at("label").text() == label) replaced(row, "label", recordedAs) else row }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** Whether this entry names the row or tag [label] of the section [heading], a tag when null, on the sheet [title]. */
 private fun Unplayed.names(title: String, heading: String?, label: String): Boolean =
     (sheet == null || sheet == title) && section == heading && this.label == label

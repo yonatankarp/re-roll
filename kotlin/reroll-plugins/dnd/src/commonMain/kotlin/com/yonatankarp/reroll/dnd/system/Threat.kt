@@ -42,7 +42,7 @@ internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckon
     val readable = if (barred) emptyList() else actor.scrollsToRead(rulebook)
     val bestRead = readable.fold(bestCast) { most, (_, spell) -> maxOf(most, castDamage(actor, spell, foes, rulebook, reckoning)) }
     val bestUse = actor.build?.features.orEmpty().flatMap { it.activations }
-        .filter { activation -> reckoning.counts(activation) && activation.spends?.let { actor.hasUseLeft(it, rulebook) } ?: true }
+        .filter { activation -> reckoning.counts(activation) && activation.spends.all { actor.usesLeft(it.pool, rulebook) >= it.count } }
         .fold(bestRead) { most, activation -> maxOf(most, featureDamage(actor, activation, foes, rulebook, reckoning)) }
     return if (actor.side == Actor.Side.Party) bestUse else bestUse * (combat.partyShare ?: difficulty.share).fraction
 }
@@ -62,6 +62,8 @@ private fun featureDamage(
         foes.sumOf { likelySaveDamage(user, it, effect.ability, effect.damage, SavedDamage.Half, rulebook, reckoning) } / foes.size
     is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, Feature.Activation.Effect.ExtraAction,
     Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting, Feature.Activation.Effect.UnarmedStrike,
+    is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics,
+    is Feature.Activation.Effect.Regain,
     -> 0.0
 }
 
@@ -145,7 +147,7 @@ internal enum class Reckoning {
     /** Whether a way of using a feature counts toward the threat reckoned this way: not one spending a use when free. */
     fun counts(activation: Feature.Activation): Boolean = when (this) {
         Likely, Sure -> true
-        Free -> activation.spends == null
+        Free -> activation.spends.isEmpty()
     }
 
     /** Whether [spell], which strikes without a roll, counts toward the threat reckoned this way: not with a slot when free. */

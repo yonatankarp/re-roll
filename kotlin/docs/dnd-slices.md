@@ -15671,6 +15671,71 @@ is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52
   played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
   back's pool unspent) after added tests.
 
+## #308 R10 and R7a: small leaf effects and the companion's Lay On Hands
+
+The owner's design on #308 (2026-12-22): R10b, R10c, R10f, R7a and R10a, with A2 (the small print "No roll needed."
+and the sheet rows "Lay On Hands (Poisoned)", "Monk's Focus (Patient Defense)", "Monk's Focus (Step of the Wind)"),
+D7 (Lay On Hands heals all the room up to the pool, `label: Poisoned`) and D15 (Spare the Dying's `doubleRange`).
+No saved event, frame or field is new: they reuse `ResourceSpent`, `Healed`, `ConditionRemoved`, `ResourceRestored`,
+`Stabilized` and the tactics' `EffectAdded`. A12, the lines for `ResourceRestored`, is left out: it would word every
+slot and use a rest brings back, which moves recorded logs beyond this slice.
+
+- **R10b, `removeCondition`.** A feature's `removeCondition` leaf reads its `condition`; one or more of them is
+  `Effect.EndConditions`, which logs a `ConditionRemoved` for each condition the target holds and is offered only at
+  a target holding one. `option` is told. Its worth is the worst held condition's `hampering` (pulled out of
+  `SpellWorth`) times the target's threat, an average foe's half at least.
+- **R10c, Dash, Disengage and Dodge.** `dash`, `disengage` and `dodge` leaves are `Effect.Tactics`, which logs
+  `took(...)` for each on the Bonus Action, and is offered while any is Dash or not taken yet this turn. Only a Bonus
+  Action on the user itself plays; any other cost or reach, `half` and `safe` (true), and a tactic beside another
+  effect are told. `shortcut: companions never spend a use on tactics a feature gives; upgrade when the judge prices
+  escapes` (worth 0). Plays: srd52 Monk's Focus, Patient Defense and Step of the Wind.
+- **R10f, `regain`, and a cost of two pools.** `Activation.spends` is a list of `Spend(pool, count)`, a pool's
+  `count` read for features (the monsters' and Lucky's readers still tell it); the same pool twice is told.
+  **A cost's `count`, exactly:** on a `{ resource: <pool> }` part of a feature activation's `cost`, it is how many uses
+  of that pool one use of the activation spends at once (Lay On Hands' cure 5, Nature Magician's Wild Shape 2 to 4,
+  Dragon Wings' Sorcery Points 3). A whole number, at least 1, no upper bound; absent is 1 (`ActivationFile.kt`
+  `FEATURE_COST_PART`, `Values.whole(least = 1)`). A count below 1, not a whole number or not a number is refused as
+  a flaw (an issue in checkPack), not told; the same pool written twice in one cost is told. The activation is offered only while the pool has at least `count` uses left, and
+  using it logs one `ResourceSpent(pool, count)` (`Feature.Activation.Spend`, which refuses a count below 1). Outside
+  feature activations (`COST_PART`: monster actions, Lucky) `count` stays told. A `regain` effect's own `count` is a
+  different key: only 1 (or absent) plays, any other value (`all` among them) is told. `regain`
+  reads `resource`: `slot:N` (1 to 9) is `Regained.Slot`, a pool's name `Regained.Use`; `slots`, a `count` other
+  than 1, `maxLevel` and `perSlot` are told. It logs `ResourceRestored(Uses(1))`, offered while one is spent.
+  `shortcut: a slot comes back only when one of its level is spent; upgrade when a lower slot can be bought back`;
+  `shortcut: companions never buy back a slot or a use in a fight` (worth 0). Plays: Wild Resurgence, Archdruid's
+  Nature Magician (1) to (4), Dragon Wings' "a use back". Magical Cunning stays told (`slots`, half, out of combat).
+- **R7a, Lay On Hands.** `range: touch` is 5 feet for a feature's creatures. `heal: { pool }` is `Effect.PoolHeal`:
+  it heals n = the least of the pool left and the target's room, logging `ResourceSpent(n)` then `Healed(n)`, nothing
+  on one that cannot heal; offered with one use left. A shared-out heal or a `divided` amount beside the pool is
+  told, and so is a pool of dice (an `amount` with `dice`, as Healing Light's and Balm of the Summer Court's) and a
+  pool's `most` or `temp` (validator, 2026-12-25: the book copies of those two were refused as unknown keys and their
+  subclasses with them). `shortcut: the user can't pick fewer than that` (D7). The Poisoned way spends 5 and ends Poisoned
+  (`EndConditions`). srd52's second activation gains `label: Poisoned`, so the sheet reads "Lay On Hands (Poisoned)".
+- **R10a, Spare the Dying.** A spell's `stabilize` effect is `Automatic.Stabilize` to its caster's side, a foe's
+  side told. A cantrip's `perTier: { doubleRange: true }` is `Spell.doublesRange`, and `rangeAt(tier)` doubles the
+  range at each tier; read only for a gift aimed at creatures, told otherwise (and `false`, `every` and the like
+  told, the range then as written). Its targets are the dying party members neither dead nor Stable within the
+  range at the caster's tier, and the cast logs `Stabilized`. The turn's finish (`finishedTurn`) takes the cast over
+  Help for the same dying friend. `shortcut: making the dying Stable is worth nothing to the tactics, as Help's is`.
+  srd52 Spare the Dying gains `cantrip: { perTier: { doubleRange: true } }` (D15).
+- **Moves.** Companions draw their cantrips among those that act, and Spare the Dying now acts, so seeded picks move:
+  `ShippedFollowUpPicksTest`'s four lists, and Bram in the goblin ambush draws Sacred Flame where the old game drew
+  Light (`RecordedMomentsTest` sets it aside, `Unplayed`). The old sheet named Lay On Hands's two rows alike; the
+  comparison names the shown "(Poisoned)" row as recorded (`namedAsRecorded`). This game's own recordings were
+  recorded again by a one-off recorder test (not kept), their party sheets alone: `kotlin-after-359`'s camp, gear and
+  camp after the rest, and the glade's `combat-legendary.json` (Tobin's two Lay On Hands rows; Bram's and the
+  warlock's cantrips). No roll, line or cue moved. `SpellCensusTest`: 41 spells play whole, 283 do not.
+- **Tests.** dnd: `LayOnHandsTest` (11), `MonksFocusTest` (7), `RegainTest` (5), `SpareTheDyingTest` (5).
+  dnd-files: `FeatureLeavesReadTest` (13), `SpellStabilizeReadTest` (4), and `FeatureActivationsTest`,
+  `SpellGiftReadTest` and `SpellsNotPlayedTest` updated.
+- **Mutation** (`<scratchpad>/mut/`): 17 mutants and a control, each alone, against the slices' test classes: 16
+  killed (the pool ignored, a creature that cannot heal healed, conditions ended at anyone, a count of uses not
+  needed, only the first tactic taken, tactics offered once taken, a regain offered with nothing spent, the wrong
+  slot regained, a touch of 10 feet, tactics on the action played, Spare the Dying at anyone in reach or at a Stable
+  ally, doing nothing, its range never doubled by the rules or the reader, and the cast left out of the turn's
+  finish). The survivor, the cast sorted before Help, was a tie-break that never decides: a turn offers its casts
+  before Help, so it was taken out.
+
 ## #276 R1: entries keep their library headings
 
 The game can now find where an entry is printed in its book. A later screen (U-c, "Read in the book") can then open the
