@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.ui.look.Battle.coverEdge
 import com.yonatankarp.reroll.ui.look.Battle.difficult
 import com.yonatankarp.reroll.ui.look.Battle.grid
 import com.yonatankarp.reroll.ui.look.Battle.risky
+import com.yonatankarp.reroll.ui.look.Battle.safe
 import com.yonatankarp.reroll.ui.look.Battle.wall
 import com.yonatankarp.reroll.ui.look.Scheme
 import kotlin.math.roundToInt
@@ -23,7 +24,8 @@ import kotlin.math.roundToInt
  * [board] as [view] places it, in [scheme]'s colours: its battle [map], cropped to the board, or bare parchment with
  * its walls filled in where it has none or its picture is not read yet; then its ground and the grid; over them its
  * [fog], where it has one, as [fogPicture] draws it; and over that the squares that give a foe an Opportunity Attack
- * hatched, unless the party has never seen them.
+ * hatched, unless the party has never seen them, or, where those are most of the squares in reach, the [safeSquares]
+ * dotted instead.
  */
 internal fun DrawScope.drawBoard(board: Combat.Board, map: Pair<Combat.Board.BattleMap, ImageBitmap?>?, view: Framing.View, scheme: Scheme, fog: ImageBitmap? = null) {
     val whole = Size(view.side * board.columns, view.side * board.rows)
@@ -65,8 +67,23 @@ internal fun DrawScope.drawBoard(board: Combat.Board, map: Pair<Combat.Board.Bat
         drawLine(colour, Offset(view.offset.x, y), Offset(view.offset.x + whole.width, y), line)
     }
     fog?.let { drawFog(it, view) }
-    board.risky.filter(board::everSeen).forEach { hatch(view.corner(it), view.side, scheme.risky) }
+    when (val safe = board.safeSquares) {
+        null -> board.risky.filter(board::everSeen).forEach { hatch(view.corner(it), view.side, scheme.risky) }
+        else -> safe.forEach { dot(view.corner(it), view.side, scheme.safe) }
+    }
 }
+
+/**
+ * The squares in reach that give no foe an Opportunity Attack, where most of those in reach would: a hero standing in
+ * a foe's reach provokes it on nearly every step away, and a board hatched almost whole warns of nothing, so then the
+ * few safe squares are marked instead. None where the risky ones are the few, or no square in reach is safe.
+ */
+internal val Combat.Board.safeSquares: List<Combat.Square>?
+    get() {
+        val walks = spots.filter { it.cost != null }.map { it.square }
+        val safe = walks.filterNot { it in risky }
+        return safe.takeIf { it.isNotEmpty() && (walks.size - it.size) * 2 > walks.size }
+    }
 
 /** Where [square]'s top left corner is drawn. */
 internal fun Framing.View.corner(square: Combat.Square) = Offset(offset.x + square.x * side, offset.y + square.y * side)
@@ -85,6 +102,11 @@ private fun DrawScope.hatch(corner: Offset, side: Float, colour: Color) {
             along += gap
         }
     }
+}
+
+/** A dot in the middle of the square from [corner], [side] across, in [colour]. */
+internal fun DrawScope.dot(corner: Offset, side: Float, colour: Color) {
+    drawCircle(colour, Battle.safeDot.toPx() / 2, corner + Offset(side / 2, side / 2))
 }
 
 /** A square from [corner], [side] across, edged inside in [colour], [width] thick. */

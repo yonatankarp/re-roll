@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -27,7 +27,7 @@ import kotlin.test.Test
  */
 @OptIn(ExperimentalTestApi::class)
 class BoardMomentsPicturesTest {
-    private fun DesktopComposeUiTest.played(expected: String, cue: Cue, after: Long, width: WidthClass) {
+    private fun ComposeUiTest.played(expected: String, cue: Cue, after: Long, width: WidthClass) {
         // Given
         mainClock.autoAdvance = false
         setContent { Box(Modifier.fillMaxSize().paper()) { aPlay(theOldRoadOn(Page.of(aWalkInTheFight("combat-round-two"))).copy(cues = listOf(cue)), width = width) } }

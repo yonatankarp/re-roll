@@ -77,6 +77,12 @@ object Battle {
     /** The hatching of a square that gives a foe an Opportunity Attack. */
     val Scheme.risky: Color get() = danger.copy(alpha = 0.6f)
 
+    /** The dot on a square in reach that gives no foe an Opportunity Attack, where most in reach would. */
+    val Scheme.safe: Color get() = ink.copy(alpha = 0.6f)
+
+    /** How wide that dot is. */
+    val safeDot = 8.dp
+
     /** The hatching of difficult ground. */
     val Scheme.difficult: Color get() = brassDeep.copy(alpha = 0.55f)
 
@@ -167,8 +173,11 @@ object Battle {
     /** The ring outside a token telling how much of its hit points it has left, drained clockwise from the top. */
     val healthRing = 3.dp
 
-    /** What a token has left of its hit points, on the ring round it. */
+    /** What a foe's token has left of its hit points, on the ring round it. */
     val health: Color = Color(0xFFD9533A)
+
+    /** What a friend's token has left of its hit points: the gold of the player's own side, so red stays the foes'. */
+    val Scheme.friendHealth: Color get() = gold
 
     /** The track a token's health drains along, dark under the map's light. */
     val healthTrack: Color = Color(0xFF1A110B)
