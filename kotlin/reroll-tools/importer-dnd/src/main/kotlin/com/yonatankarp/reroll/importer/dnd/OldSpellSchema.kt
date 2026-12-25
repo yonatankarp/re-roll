@@ -13,6 +13,8 @@ import kotlin.math.floor
  * the file leaves it out, each map's keys in the schema's order, or null where the schema refuses it. Every map is
  * strict but for a key no map of the schema names, one written since the schema was (`seen`, `endsWith`, `material`):
  * that is kept as written, after the keys the map reads, so the rest of the spell is still read and its defaults filled.
+ * A printing it refuses for a shape written since (targets chosen in an area, kept within some feet of each other, a
+ * value or a count it has no room for) is read by [readPrinting] with each part it refuses kept as written.
  * A refinement written in code is not in the data and is not checked.
  */
 internal object OldSpellSchema {
@@ -22,23 +24,36 @@ internal object OldSpellSchema {
     }
 
     /** The spell [written], as the schema reads it, or null where it refuses it. */
-    fun read(written: Yaml): Value.Mapping? = try {
-        read(0, written) as? Value.Mapping
+    fun read(written: Yaml): Value.Mapping? = attempt { read(0, written, lenient = false) }
+
+    /**
+     * A rules file's printing [written], as [read] reads it, or where the schema refuses it, read again with each part it
+     * refuses kept as written, so a part written since the schema was doesn't leave the rest of the printing unfilled;
+     * null only where the schema refuses its whole.
+     */
+    fun readPrinting(written: Yaml): Value.Mapping? = read(written) ?: attempt { read(0, written, lenient = true) }
+
+    private fun attempt(reading: () -> Value?): Value.Mapping? = try {
+        reading() as? Value.Mapping
     } catch (_: Refused) {
         null
     }
 
-    // What the node [at] makes of [input], null for nothing (a key left out stays out).
-    private fun read(at: Int, input: Yaml?): Value? {
+    // What the node [at] makes of [input], null for nothing (a key left out stays out). [lenient], a value or an item
+    // of an object or a list that the schema refuses is kept as written; a union's options are always read strictly, as
+    // the one that reads is the one meant.
+    private fun read(at: Int, input: Yaml?, lenient: Boolean): Value? {
         val node = nodes[at]
         val made: Value? = when (node.textAt("t")) {
-            "optional" -> return input?.let { read(node.place("of"), it) }
+            "optional" -> return input?.let { read(node.place("of"), it, lenient) }
             // Each default filled is a value of its own, so two never print as one placed twice.
-            "default" -> return if (input == null) node["value"]?.let(::copied) else read(node.place("of"), input)
+            "default" -> return if (input == null) node["value"]?.let(::copied) else read(node.place("of"), input, lenient)
             "unknown" -> return input?.let(::valueOf)
-            "object" -> objectOf(node, input as? Yaml.Mapping ?: throw Refused)
-            "array" -> Value.Sequence((input as? Yaml.Sequence ?: throw Refused).items.map { read(node.place("of"), it) ?: throw Refused })
-            "union" -> unionOf(node, input ?: throw Refused)
+            "object" -> objectOf(node, input as? Yaml.Mapping ?: throw Refused, lenient)
+            "array" -> Value.Sequence(
+                (input as? Yaml.Sequence ?: throw Refused).items.map { item -> keptOr(lenient, item) { read(node.place("of"), item, lenient) } ?: throw Refused },
+            )
+            "union" -> unionOf(node, input ?: throw Refused, lenient)
             "literal", "enum" -> valueOf(input ?: throw Refused).takeIf { it in node.itemsAt("values") }
             "string" -> (input as? Yaml.Text)?.let(::valueOf)
             "number" -> (input as? Yaml.Number)?.takeIf { it.value.isFinite() }?.let(::valueOf)
@@ -56,11 +71,21 @@ internal object OldSpellSchema {
     }
 
     // No key the object does not name that another map does; each it names read in its order, then each no map names.
-    private fun objectOf(node: Value.Mapping, input: Yaml.Mapping): Value.Mapping {
+    private fun objectOf(node: Value.Mapping, input: Yaml.Mapping, lenient: Boolean): Value.Mapping {
         val shape = node.itemsAt("shape").map { pair -> pair.items() }.associate { (key, place) -> key.text() to place.place() }
         val newer = input.entries.filter { (key) -> key !in shape }
         if (newer.any { (key) -> key in named }) throw Refused
-        return Value.Mapping(shape.mapNotNull { (key, place) -> read(place, input[key])?.let { key to it } } + newer.map { (key, value) -> key to valueOf(value) })
+        return Value.Mapping(
+            shape.mapNotNull { (key, place) -> keptOr(lenient, input[key]) { read(place, input[key], lenient) }?.let { key to it } } +
+                newer.map { (key, value) -> key to valueOf(value) },
+        )
+    }
+
+    // What [reading] makes of [input], or, [lenient], [input] as written where the schema refuses it.
+    private fun keptOr(lenient: Boolean, input: Yaml?, reading: () -> Value?): Value? = try {
+        reading()
+    } catch (refused: Refused) {
+        if (lenient && input != null) valueOf(input) else throw refused
     }
 
     // Every key a map of the schema names: one in a map that does not name it belongs to another map, a misplaced key.
@@ -69,18 +94,19 @@ internal object OldSpellSchema {
     }
 
     // A union with a discriminating key reads the option its value names, alone; any other, the first option that reads.
-    private fun unionOf(node: Value.Mapping, input: Yaml): Value? {
+    // The option a discriminating key names is the one meant, so it is read as leniently as the union.
+    private fun unionOf(node: Value.Mapping, input: Yaml, lenient: Boolean): Value? {
         val options = node.itemsAt("of").map { it.place() }
         val key = node.textAt("disc") ?: return options.firstNotNullOfOrNull { option ->
             try {
-                read(option, input)
+                read(option, input, lenient = false)
             } catch (_: Refused) {
                 null
             }
         }
         val value = (input as? Yaml.Mapping)?.get(key)?.let(::valueOf) ?: throw Refused
         val option = node.itemsAt("by").map { it.items() }.firstOrNull { it.firstOrNull() == value }?.getOrNull(1) ?: throw Refused
-        return read(options[option.place()], input)
+        return read(options[option.place()], input, lenient)
     }
 
     private fun passes(check: Value.Mapping, input: Yaml?): Boolean {

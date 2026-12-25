@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.importer.draft
 import com.yonatankarp.reroll.importer.model.ModelClient
 import com.yonatankarp.reroll.importer.value.Value
 import com.yonatankarp.reroll.importer.yaml.readYamlValue
-import com.yonatankarp.reroll.kernel.dice.hashText
 import java.io.File
 
 /**
@@ -86,7 +85,7 @@ private fun <S : ImportSource> importWith(request: SourceRequest, kind: ImportKi
             return@forEachIndexed
         }
         val file = root.resolve("${source.slug}.yaml")
-        val sourceHash = hashText(source.text)
+        val sourceHash = sourceHashOf(source.text)
         if (file.exists() && hashOfDraft(file.readText()) == sourceHash) {
             skipped += 1
             return@forEachIndexed
@@ -103,7 +102,7 @@ private fun <S : ImportSource> importWith(request: SourceRequest, kind: ImportKi
             reportLines += "- **${source.name}:** invalid draft: ${refusals.joinToString("; ")}"
             return@forEachIndexed
         }
-        val status = statusOf(built.entry)
+        val status = built.status ?: statusOf(built.entry)
         val failed = (asked as? JobResult.Failed)?.let { "mechanics rejected after $MAX_ATTEMPTS attempts: ${it.problems.joinToString(" ")}" }
         val rejected = (check as? Checked.Rejected)?.let { "mechanics rejected: ${it.problems.joinToString(" ") { problem -> problem.message }}" }
         val notes = built.notes + listOfNotNull(failed, rejected)
@@ -120,7 +119,11 @@ private fun <S : ImportSource> importWith(request: SourceRequest, kind: ImportKi
     val summary = SourceSummary(
         selected.size, written, encoded, reused, textOnly, skipped, unparsed, invalid, split.duplicates,
     )
-    writeWhole(root.resolve("report.md"), reportOf(plugin, folder, summary, reportLines))
+    // A run that writes no draft keeps the report of the run that made them, so over unchanged text it changes no file.
+    // shortcut: a source newly unparsed or invalid while every other is already done is told only in the summary;
+    // compare the report's lines when that matters.
+    val report = root.resolve("report.md")
+    if (written > 0 || !report.isFile) writeWhole(report, reportOf(plugin, folder, summary, reportLines))
     return summary
 }
 
