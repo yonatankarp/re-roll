@@ -30,7 +30,7 @@ fun UpdateOffer(screen: UpdateScreen, onInstall: () -> Unit, onLater: () -> Unit
             body = { Text(PAGE_OPENED, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyLarge) },
         ) { first ->
             Spacer(Modifier.weight(1f))
-            BookButton(OK, onLater, first, look = ButtonLook.Filled)
+            BookButton(OK, onLater, first, look = ButtonLook.Primary)
         }
         is UpdateScreen.Offered -> Letter(
             "Re-roll ${screen.update.version} is ready",
@@ -41,7 +41,7 @@ fun UpdateOffer(screen: UpdateScreen, onInstall: () -> Unit, onLater: () -> Unit
             },
         ) { first ->
             BookButton(NOT_NOW, onLater, keycap = ESC)
-            BookButton(DOWNLOAD, onInstall, first, look = ButtonLook.Filled)
+            BookButton(DOWNLOAD, onInstall, first, look = ButtonLook.Primary)
         }
         is UpdateScreen.Installing -> Letter(
             "Opening the download page",
@@ -57,7 +57,7 @@ fun UpdateOffer(screen: UpdateScreen, onInstall: () -> Unit, onLater: () -> Unit
         ) { first -> BookButton(CANCEL, onCancel, first, keycap = ESC) }
         is UpdateScreen.Refused -> Letter("Not updated", onLater, body = { NoticeLine(screen.notice) }) { first ->
             Spacer(Modifier.weight(1f))
-            BookButton(OK, onLater, first, look = ButtonLook.Filled)
+            BookButton(OK, onLater, first, look = ButtonLook.Primary)
         }
     }
 }

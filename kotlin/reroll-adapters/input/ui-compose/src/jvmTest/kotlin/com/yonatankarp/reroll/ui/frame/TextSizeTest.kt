@@ -5,14 +5,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.height
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.SMALLER
@@ -172,8 +172,12 @@ class TextSizeTest {
     /** [height] as a share of [regular], in percent to the nearest five, as text laid out on whole pixels allows. */
     private fun percentOf(height: Float, regular: Float): Int = (height / regular * 20).roundToInt() * 5
 
-    /** How tall the shelf's heading stands, in dp, which grows with its text. */
-    private fun ComposeUiTest.headingHeight(): Float = onNodeWithText(CHOOSE_AN_ADVENTURE).getUnclippedBoundsInRoot().height.value
+    /** How tall the shelf's heading's first line stands, which grows with its text, however many lines it wraps to. */
+    private fun ComposeUiTest.headingHeight(): Float {
+        val layouts = mutableListOf<TextLayoutResult>()
+        val _ = onNodeWithText(CHOOSE_AN_ADVENTURE).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        return layouts.single().let { it.getLineBottom(0) - it.getLineTop(0) }
+    }
 
     private companion object {
         /** The steps up from the book's own text size to the largest. */

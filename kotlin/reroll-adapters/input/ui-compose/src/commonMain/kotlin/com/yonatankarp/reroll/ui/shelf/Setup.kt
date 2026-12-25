@@ -50,8 +50,8 @@ import com.yonatankarp.reroll.ui.look.paper
 
 /**
  * The setup of a new run: the adventure's cover in its plate, its title, levels and blurb, then each of its rule
- * system's settings, headed by its name, as tiles to choose one of ([onChoose]), the one chosen deep oxblood with a
- * check, each tile numbered across the settings with the wax seal of the key that chooses it; then Begin, which sends
+ * system's settings, headed by its name, as tiles to choose one of ([onChoose]), the one chosen washed in gold with a
+ * check, each tile numbered across the settings with the seal of the key that chooses it; then Begin, which sends
  * up the options chosen ([onBegin]), and Back to the shelf ([onBack]). With no settings it shows the adventure, Begin
  * and Back; while the adventure opens, it says so, and where opening it fails, why, with Try again ([onRetry]). The
  * arrows move between the tiles and Return chooses the one with the focus. On a desktop it is the open
@@ -89,12 +89,12 @@ fun Setup(
                     Offered(offer, width, onChoose, onRetry)
                 }
                 Row(Modifier.padding(top = Sizes.margin), verticalAlignment = Alignment.CenterVertically) {
-                    BookButton(BACK, onBack, look = ButtonLook.Text, description = BACK_SAID, glyph = Glyph.Back)
+                    BookButton(BACK, onBack, look = ButtonLook.Quiet, description = BACK_SAID, glyph = Glyph.Back)
                     Spacer(Modifier.weight(1f))
                     if (tiles.isNotEmpty()) {
                         KeyHint(listOf(Glyph.ArrowLeft, Glyph.ArrowRight), "choose", TILES_SAID, Modifier.padding(end = Sizes.wide))
                     }
-                    begin?.let { BookButton(BEGIN, it, look = ButtonLook.Filled) }
+                    begin?.let { BookButton(BEGIN, it, look = ButtonLook.Primary) }
                 }
             },
             modifier = keys,
@@ -104,12 +104,12 @@ fun Setup(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Sizes.phoneMargin, vertical = Sizes.margin),
                 verticalArrangement = Arrangement.spacedBy(Sizes.margin),
             ) {
-                BookButton(BACK, onBack, look = ButtonLook.Text, description = BACK_SAID, glyph = Glyph.Back)
+                BookButton(BACK, onBack, look = ButtonLook.Quiet, description = BACK_SAID, glyph = Glyph.Back)
                 Adventure(screen, phone = true)
                 Offered(offer, width, onChoose, onRetry = null)
             }
-            begin?.let { Pinned { BookButton(BEGIN, it, Modifier.weight(1f), look = ButtonLook.Filled) } }
-            if (offer is SetupScreen.Offer.Failed) Pinned { BookButton(TRY_AGAIN, onRetry, Modifier.weight(1f), look = ButtonLook.Filled) }
+            begin?.let { Pinned { BookButton(BEGIN, it, Modifier.weight(1f), look = ButtonLook.Primary) } }
+            if (offer is SetupScreen.Offer.Failed) Pinned { BookButton(TRY_AGAIN, onRetry, Modifier.weight(1f), look = ButtonLook.Primary) }
         }
     }
 }
@@ -147,7 +147,7 @@ private fun Offered(offer: SetupScreen.Offer, width: WidthClass, onChoose: (Syst
 }
 
 /**
- * A setting under its name, its options as tiles, the one [chosen] deep oxblood, each with the seal of its number,
+ * A setting under its name, its options as tiles, the one [chosen] washed in gold, each with the seal of its number,
  * counting on from the [before] tiles of the settings above it.
  */
 @Composable
@@ -160,7 +160,7 @@ private fun Setting(setting: SystemSetting, chosen: Option.Id?, before: Int, wid
         val isChosen = option.id == chosen
         BookCard({ onChoose(setting.id, option.id) }, modifier, chosen = isChosen, number = before + place + 1) {
             Box(Modifier.heightIn(min = Sizes.tile).padding(start = Sizes.margin, end = Sizes.wide + Sizes.apart), contentAlignment = Alignment.CenterStart) {
-                Text(option.label, style = MaterialTheme.typography.titleMedium, color = if (isChosen) Palette.foil else Color.Unspecified)
+                Text(option.label, style = MaterialTheme.typography.titleMedium)
             }
         }
     }

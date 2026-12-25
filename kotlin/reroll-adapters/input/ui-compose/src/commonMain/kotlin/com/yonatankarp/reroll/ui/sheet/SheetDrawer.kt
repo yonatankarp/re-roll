@@ -90,7 +90,7 @@ private fun NextFightChip(mark: String) {
     Text(
         "$mark · $NEXT_FIGHT",
         Modifier.border(Sizes.line, scheme.muted, CircleShape).padding(horizontal = Sizes.near, vertical = Sizes.near / 4),
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.titleSmall,
         color = scheme.muted,
     )
 }

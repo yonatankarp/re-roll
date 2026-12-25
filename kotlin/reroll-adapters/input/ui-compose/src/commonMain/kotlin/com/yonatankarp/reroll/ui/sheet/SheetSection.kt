@@ -60,7 +60,6 @@ private fun Marked(row: Sheet.Row, mark: String?) {
         Text(
             if (row.marked) MARKED else UNMARKED,
             Modifier.clearAndSetSemantics { if (row.marked && mark != null) contentDescription = mark },
-            color = Palette.accent,
             style = MaterialTheme.typography.bodyLarge,
         )
         Text(row.value, Modifier.widthIn(min = Sizes.number), style = MaterialTheme.typography.bodyLarge)
