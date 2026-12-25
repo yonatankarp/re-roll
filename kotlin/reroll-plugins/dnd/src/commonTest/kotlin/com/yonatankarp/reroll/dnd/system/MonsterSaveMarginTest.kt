@@ -116,6 +116,20 @@ class MonsterSaveMarginTest {
     }
 
     @Test
+    fun `a paralyzed fighter that fails a Dexterity sting with no roll is poisoned alone, failing by no margin`() {
+        // Given
+        val expected = listOf(POISONED)
+        val paralyzed = thePlayer(SRD_FIGHTER).copy(effects = listOf(given(Condition.Paralyzed, PLAYER)))
+
+        // When
+        val fight = anArena(fighter(STINGER, Actor.Side.Enemy, hp = 30, statBlock = A_DEX_STINGER) to Square(5, 1), paralyzed to Square(5, 2))
+        val actual = given(fight.stung(STING, 3))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a creature immune to Poisoned is knocked out by no failure, however far it fails`() {
         // Given
         val expected = emptyList<ActiveEffect>()

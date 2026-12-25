@@ -44,6 +44,9 @@ val A_LINGERER: ContentId = requireNotNull(ContentId.parse("test:monster/lingere
 /** The id of the stat block made up to give a worse condition on a failure by 5 or more, as the pseudodragon's Sting. */
 val A_STINGER: ContentId = requireNotNull(ContentId.parse("test:monster/stinger"))
 
+/** The stinger with a Dexterity save in place of its Constitution one, which a helpless creature fails with no roll. */
+val A_DEX_STINGER: ContentId = requireNotNull(ContentId.parse("test:monster/dex-stinger"))
+
 /** The pool the Spark's use is counted in. */
 val THE_SPARKS_USE: Pool = Pool.of("recharge:spark")
 
@@ -57,18 +60,19 @@ val SAVERS: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(A_KIN_GAZER) to aGazer(kin = true),
     Monster.Id(A_LINGERER) to aLingerer(),
     Monster.Id(A_STINGER) to aStinger(),
+    Monster.Id(A_DEX_STINGER) to aStinger(Ability.Dexterity),
 )
 
 // The stinger: Armor Class 12, 30 Hit Points, and a Sting at monster:0 (Constitution DC 12, 5 feet, 1d4 Poison, none on
 // a success, Poisoned for 1 hour; on a failure by 5 or more, Unconscious while so Poisoned besides, ended by damage or
 // a shake), as the SRD pseudodragon's.
-private fun aStinger() = Monster(
+private fun aStinger(ability: Ability = Ability.Constitution) = Monster(
     12, 30, abilityScores(10, 12, 12, 10, 12, 10), 2, 1,
     listOf(
         Monster.SaveAction(
             "Sting", 5,
             Monster.Save(
-                Ability.Constitution, Dc.of(12), listOf(printed("1d4", null, DamageType.Poison)), halved = false,
+                ability, Dc.of(12), listOf(printed("1d4", null, DamageType.Poison)), halved = false,
                 listOf(
                     Monster.Afflict(Condition.Poisoned, Monster.Lasting.Minutes(60)),
                     Monster.Afflict(
