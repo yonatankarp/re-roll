@@ -15458,3 +15458,58 @@ TypeScript change.
   held with Concentration lingers past no fight and 90 minutes lingers 1 hour (`MonsterSaveConditionTest`, the lingerer
   in `SaverFixture`), and a Legendary jolt spares a fighter its needle's immunity covers (`LegendarySpellsTest`). The
   three lane commits were squashed into one so each landed commit passes `:reroll-tools:architecture:test`.
+
+## #310: feature activations triggered by damage strike back
+
+From #310's `damaged` line. A feature activation whose trigger is taking damage (`damaged: true`, with an optional
+`within`) now plays as a Reaction through the same `Damaged` offer as Hellish Rebuke (`strikeBackOffer`,
+`OfferReaction`, `ReactionOffer`), after an attack's damage and after a save action's or save spell's damage. The target
+is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52/text`).
+
+- **Census (srd52 features with a `damaged` trigger).** Plays: `srd52:feature/goliath-storm-giant-ancestry` (Storm's
+  Thunder: Reaction and a `giant-ancestry` use, 1d8 Thunder to the source within 60 feet) and `srd52:feature/retaliation`
+  (Reaction, one melee attack at the source within 5 feet). Told (`before: true`, damage about to land):
+  `srd52:feature/goliath-stone-giant-ancestry` (Stone's Endurance), `srd52:feature/superior-hunter-s-defense`, and Cutting Words' damage
+  use (`srd52:feature/cutting-words`, whose bearer is an ally besides). Monster Reactions on damage (`black-pudding` and
+  `ochre-jelly` Split, `stone-giant`) are stat-block actions, read by `MonsterActionFile` and untouched here. Hunter's
+  Defense options in srd52: only Superior Hunter's Defense, told as above.
+- **Reader.** `ActivationFile` reads such an activation as `UsedFeature.StrikesBack`, kept as `Passive.StrikeBack(spends,
+  feet, seen, does)`: cost the Reaction and at most one pool; targeting one foe (`seen` read from it); resolution either
+  dice alone of one type with no effect (`Does.Damage`) or exactly `effects: [{kind: strike}]` (`Does.Attack`). The reach
+  is the nearer of `within` and the range. Any other cost, reach or resolution is told.
+- **Rules.** `strikeBacksFor` offers a spell first, then each feature that strikes back: not while the bearer is down,
+  Incapacitated or without its Reaction; only at a foe, both on squares, within the feature's feet, seen where asked,
+  with a use left; for an attack, only while one of the bearer's Opportunity Attack actions reaches the source.
+  `featureStruckBack` spends the pool's use, then for damage the Reaction, deals the dice with `dealt`, and lets the
+  source strike back in turn and keep Concentration; for an attack it runs `AttackRoll(opportunity = true)`, which
+  spends the Reaction as an Opportunity Attack does. The player is asked; anyone else takes the first at once.
+- **Before damage lands: told.** `shortcut:` a `before: true` trigger is told, so Stone's Endurance, Superior Hunter's
+  Defense and Cutting Words against damage don't play. Upgrade with D31d's cut of the hit into damage rolled and
+  `DealDamage`. The offer comes only after `dealt`, and putting Hit Points back afterwards would play stronger than
+  printed: by then the damage has already ended effects that any damage ends (a foe's charm among them), given saves
+  again on damage, and set the Concentration DC. Printed wording reduces the damage itself. No ruling found makes it
+  apply after Hit Points fall, and tables apply it before ([CritHit Ceramics](https://crithitceramics.com/best-house-rules-goliath-paladin/),
+  [Ceramic Dice](https://ceramicdice.com/goliath-wizard/)).
+- **Retaliation as a Reaction attack.** It is the same reaction-made melee attack the guides describe
+  ([RollCamp](https://rollcamp.com/compendium/features/retaliation), [Dungeon Mister](https://dungeonmister.com/guides/classes-in-dungeons-dragons/path-of-the-berserker-dnd-2024-guide/)).
+  `shortcut:` the weapon is the first Opportunity Attack action that reaches, not one the player picks, and a bare
+  Unarmed Strike is passed over while the bearer keeps its Reaction for Shield (weaker). Upgrade with a pick when a
+  Retaliation hero is played.
+- **Gifts.** `SupernaturalGiftFile` still tells a gift's activations whole. A gift with a `damaged` trigger would stay
+  told until a gift's workings play.
+- **Saves.** None changed: `react`'s `feature` reaction and `offerReaction`'s `damaged` trigger are saved already.
+- **Screen.** No new words: `AskedWords` already words a feature on a `Damaged` trigger as "Use <feature> on
+  <source>", with "Let it pass". No shipped pregen or companion is a goliath or a Berserker (the srd52 pregens are
+  human), so no shipped moment reaches the offer without a hero built for it.
+- **Tests.** `FeatureStrikeBackTest` (dnd-files, 9): Storm's Thunder and Retaliation read; `seen` kept; `before`, no
+  Reaction, two pools, an ally target, a damage bonus and an extra effect are told. `FeatureStrikeBackTest` (dnd, 13):
+  the offer after a hit, the question, the thunder's pool, Reaction and damage, out of range at 65 feet and in at 60,
+  no use left, Incapacitated, an ally's damage, a companion striking at once, no Reaction left lets it pass,
+  Retaliation's attack, no melee strike back when no melee attack reaches, and no Retaliation at 10 feet.
+  `StrikingBackToldTest` now pins the shipped Storm's Thunder and Retaliation as played and Stone's Endurance as told.
+  `SrdSpecies`' Storm's Thunder trait carries its strike back.
+- **Mutation** (lane83): 17 mutants and a control, each alone, run with `--rerun --no-watch-fs` (a watched file system
+  ran the first pass on stale sources): all 17 killed (no offer for a feature, no distance check, no pool check, an
+  ally's damage struck back, no pool spent, no Reaction spent, the dice plus one, the wrong type, not a Reaction attack,
+  `within` ignored, two pools played, no Reaction needed, a React not checked again, Incapacitated striking, the melee
+  reach unchecked, a companion asked, `seen` dropped by the reader).

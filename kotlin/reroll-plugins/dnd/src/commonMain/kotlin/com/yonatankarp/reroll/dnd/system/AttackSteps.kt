@@ -169,7 +169,8 @@ private fun missFollowUps(attacker: Actor, hit: DndFrame.ApplyHit, rulebook: Rul
 /**
  * [frame]'s Reaction taken: a ward cast at a hit turns it into a miss, which still sets off what a miss does; a
  * feature used at a hit makes the attacker roll again ([rolledAgain]); a spell cast at the creature that dealt the
- * damage strikes back at it ([struckBack]). The Reaction is spent only now. Taken only while it is still one the rules
+ * damage strikes back at it ([struckBack]), as a feature that strikes back does ([featureStruckBack]). The Reaction is
+ * spent only now. Taken only while it is still one the rules
  * would offer at that trigger, by the creature hit or the one that took the damage, and for damage that was dealt;
  * otherwise the trigger is let pass, and nothing happens when a hit's attacker or target is gone.
  * shortcut: a damaged save's impossible reaction offer plays as let pass rather than refused as damaged, upgrade if the
@@ -194,11 +195,11 @@ internal fun reacted(frame: DndFrame.React, state: DndState, rulebook: Rulebook,
     }
     is Trigger.Damaged -> {
         val reactor = state.actors[frame.reactor]?.takeIf { it.id == trigger.bearer && trigger.amount > 0 }
-        val strike = reactor?.let { state.strikeBackFor(it, trigger.source, rulebook) }
+        val strikes = reactor?.let { state.strikeBacksFor(it, trigger.source, rulebook) }.orEmpty()
         when (val reaction = frame.reaction) {
-            is Reaction.Cast ->
-                if (strike == reaction) state.struckBack(frame.reactor, reaction, trigger.source, rulebook, dice) else letPass(DndFrame.LetPass(frame.reactor, trigger))
-            is Reaction.Feature -> letPass(DndFrame.LetPass(frame.reactor, trigger))
+            !in strikes -> letPass(DndFrame.LetPass(frame.reactor, trigger))
+            is Reaction.Cast -> state.struckBack(frame.reactor, reaction, trigger.source, rulebook, dice)
+            is Reaction.Feature -> state.featureStruckBack(checkNotNull(reactor), reaction, trigger.source, rulebook, dice)
         }
     }
 }
