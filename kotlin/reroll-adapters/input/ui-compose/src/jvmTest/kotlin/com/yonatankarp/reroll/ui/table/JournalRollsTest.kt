@@ -184,6 +184,19 @@ class JournalRollsTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a roll's outcome sits on the line of who rolled and what`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theRolls(listOf(listOf(ASH_STRIKES.copy(round = null))))) }
+        val expected = baselineOf("Ash Scimitar")
+
+        // When
+        val actual = baselineOf("Hit")
+
+        // Then
+        assertEquals(expected, actual, absoluteTolerance = 1f)
+    }
+
     /** The first baseline of the words [words] begin, in the window. */
     private fun ComposeUiTest.baselineOf(words: String): Float {
         val node = onNodeWithText(words, substring = true, useUnmergedTree = true).fetchSemanticsNode()

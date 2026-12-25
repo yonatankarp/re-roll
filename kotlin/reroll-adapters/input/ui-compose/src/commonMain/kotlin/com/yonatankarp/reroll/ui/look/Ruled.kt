@@ -54,8 +54,8 @@ fun Modifier.ruled(): Modifier {
 }
 
 /**
- * Lays what it is on with its first baseline on its line's rule, below where it would start, and takes whole lines,
- * so what comes under it starts on a line too.
+ * Lays what it is on with its first baseline on the nearest rule, moved at most half a line up or down, and takes
+ * whole lines, so what comes under it starts on a line too.
  */
 @Composable
 fun Modifier.onRule(): Modifier {
@@ -63,7 +63,9 @@ fun Modifier.onRule(): Modifier {
     return layout { measurable, constraints ->
         val placed = measurable.measure(constraints)
         val baseline = placed[FirstBaseline].takeIf { it != AlignmentLine.Unspecified }
-        val down = baseline?.let { ((Ruled.ruleIn(0, spacing) - it) % spacing + spacing) % spacing } ?: 0
+        val below = baseline?.let { ((Ruled.ruleIn(0, spacing) - it) % spacing + spacing) % spacing } ?: 0
+        // A baseline a little under its rule goes up to it, not down a whole line.
+        val down = if (below > spacing / 2) below - spacing else below
         val lines = maxOf(1, ceil((down + placed.height) / spacing.toFloat()).toInt())
         layout(placed.width, lines * spacing) { placed.place(0, down) }
     }
