@@ -21,7 +21,12 @@ class FolderRulingsSource(private val books: () -> Map<String, Path>) : RulingsS
         } catch (_: InvalidPathException) {
             return null
         }
-        return if (path.startsWith(folder)) read(path) else null
+        if (!path.startsWith(folder)) return null
+        if (path.exists()) return read(path)
+        // A file an earlier save had: read where the book's record of its section ids says it is now.
+        val record = folder.resolve(SectionIds.FILE).takeIf { it.exists() }?.let(::read)?.let(SectionIds::of) ?: return null
+        val moved = record.resolve(file.removeSuffix(".md"))?.substringBefore('#') ?: return null
+        return folder.resolve("$moved.md").normalize().takeIf { it.startsWith(folder) }?.let(::read)
     }
 
     // A damaged rulings file is no rulings for its book, never a refusal of the others.

@@ -22,6 +22,20 @@ class FolderRulingsSourceTest {
         assertNull(source.section("errata", "a.md"))
         assertEquals(listOf(emptyMap()), source.rulingMaps())
     }
+
+    @Test
+    fun `a file an earlier save had is read where the book's record of section ids leads`() = now {
+        val folder = Files.createTempDirectory("book").resolve("sage").also { Files.createDirectory(it) }
+        folder.resolve("0002-moss.md").writeText("# Moss")
+        folder.resolve(SectionIds.FILE).writeText(
+            """{"ids": ["0002-moss"], "aliases": {"0001-moss": "0002-moss", "0001-out": "../outside"}}""",
+        )
+        folder.resolveSibling("outside.md").writeText("# Outside")
+        val source = FolderRulingsSource { mapOf("sage" to folder) }
+        assertEquals("# Moss", source.section("sage", "0001-moss.md"))
+        assertNull(source.section("sage", "0001-out.md"))
+        assertNull(source.section("sage", "0009-gone.md"))
+    }
 }
 
 // Runs a block that never waits to its end.

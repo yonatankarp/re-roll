@@ -27,6 +27,7 @@ import com.yonatankarp.reroll.importer.picture.CwebpCodec
 import com.yonatankarp.reroll.importer.picture.PictureCodec
 import com.yonatankarp.reroll.importer.picture.convertBooks
 import com.yonatankarp.reroll.importer.picture.gigabytes
+import com.yonatankarp.reroll.importer.library.recordLibrary
 import com.yonatankarp.reroll.importer.library.writeLibrary
 import com.yonatankarp.reroll.importer.model.LlamaClient
 import com.yonatankarp.reroll.importer.model.ModelClient
@@ -143,10 +144,18 @@ class ImportCommandLine(
     private fun library(invocation: Invocation): Int {
         val id = invocation.options["plugin"]
         val input = invocation.options["input"]
-        if (id == null || input == null || !PLUGIN_ID.matches(id)) return usage()
+        val older = invocation.options["from"]
+        if (id == null || (input == null) == (older == null) || !PLUGIN_ID.matches(id)) return usage()
+        val folder = invocation.books.resolve("library").resolve(id)
+        if (older != null) {
+            val record = recordLibrary(folder, id, File(older))
+            out.appendLine("$id: ${record.ids.size} section ids, ${record.aliases.size} aliases")
+            return 0
+        }
+        input ?: return usage()
         val systemKind = if (invocation.options["system"] == DND) ::libraryKindOf else { _: String -> null }
         val library = buildLibrary(File(input).readText(), systemKind)
-        writeLibrary(invocation.books.resolve("library").resolve(id), id, library)
+        writeLibrary(folder, id, library)
         val kinds = library.entries.groupingBy { it.kind.word }.eachCount()
         val words = library.entries.sumOf { it.words }
         val counted = kinds.entries.joinToString(",", "{", "}") { (kind, count) -> "\"$kind\":$count" }
@@ -486,7 +495,7 @@ private val PLUGIN_ID = Regex("[a-z0-9][a-z0-9-]*")
 // The options each command may take, and the defaults of those that have one.
 private val OPTIONS = setOf(
     "books", "plugin", "kind", "input", "library", "system", "requires", "slugs", "server", "encodings", "output", "base",
-    "sample",
+    "sample", "from",
 )
 private val FLAGS = setOf("all", "allow-remote", "dry-run", "check", "show", "no-own-reuse")
 private val OPTION_DEFAULTS = mapOf("system" to DND, "requires" to "srd52", "server" to "http://127.0.0.1:8181")
