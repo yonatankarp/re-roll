@@ -32,6 +32,7 @@ classDiagram
     }
     class `NarrationClip` {
         <<data>>
+        +model: String
         +scene: String
         +seconds: Double
         +voice: String

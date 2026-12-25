@@ -4868,7 +4868,7 @@ on U10's live data), 11 owed, 2 missing (U11a brought the content folder to pari
 package `tools.narration`) replaces `npm run narrate` (decision 11, #240). It reads each text a scene can show, its own
 and each variant's, once, and writes it as Ogg Opus to `narration/<voice>/<hash of the text>.ogg` in the adventure's
 folder, the name the game looks a reading up by (`yaml.adventure`'s `presentationOf`), listing it in
-`narration/index.yaml` with its scene, voice and length. A text met again is skipped, a changed one read again and its
+`narration/index.yaml` with its scene, voice, length and the model that read it (#321). A text met again is skipped, a changed one read again and its
 old clip removed, other voices' clips and the `.mp3`s `npm run narrate` keeps writing until #240 left alone. It finds
 the adventure under `plugins/adventures` or `books/adventures`, so a book's run from the main checkout.
 
@@ -6020,10 +6020,20 @@ From #321 and the owner's ruling of 2026-12-25 (a real `licence` field, an SPDX 
   adventure that names no `licence` is an issue; a `distribution: private` adventure is exempt, and its About shows no
   licence line while it names none. Done: the book adventures are private, so checkPack over the books stays at 0.
 - **Notices** (`reroll-tools/notices`, `Narration.kt`). `THIRD_PARTY_NOTICES.md` lists every narration clip the shipped
-  adventures carry, with its voice, Kokoro-82M, Apache-2.0 and its source; `checkNotices` keeps it current and the
+  adventures carry, with its voice, its model (Kokoro-82M), the model's licence (Apache-2.0) and source; `checkNotices` keeps it current and the
   desktop's `BundledNoticesTest` holds it to the clips the installers carry.
 - Tests: `ManifestKeptTest` (2), `ManifestShapeTest` (2 more, and 2 shapes), `ShippedPluginsTest`, `PluginCreditsTest`
   (1), `LicenceCheckTest` (2), `ShippedCreditsTest`, the notices tests and `BundledNoticesTest`.
+- **Edge cases** (the five lines left on #321). A blank `attribution` (`""`, `"   "`) is a flaw ("must not be blank")
+  for every kind of plugin, so About never shows an empty credit. A `licence` is kept trimmed. `Spdx.kt` takes `WITH`
+  only after a licence's id, never after a closing parenthesis, and then exactly one exception id (no parenthesis, no
+  second `WITH`, no `+`); and it accepts `DocumentRef-<id>:LicenseRef-<id>`, a licence another SPDX document defines,
+  while a `DocumentRef-` naming anything but a `LicenseRef-` is a flaw. Each clip's entry in `narration/index.yaml`
+  records its `model`, which the narration tool writes for each clip it reads (`NARRATION_MODEL`) and an Ogg clip
+  listed beside an mp3 takes from it; the notices credit each clip to its own model, by the licence and source they
+  hold for that model, and refuse a clip its index does not list with a model, or one read by a model they do not
+  credit. The shipped indexes record Kokoro-82M for every clip. Tests: `ManifestCreditTest` (6), `NarrationNoticesTest`
+  (3), `NarrationTest` (2 more), `NarrationFilesTest` (1 more).
 
 ## 7. Ownership and parallel work
 
