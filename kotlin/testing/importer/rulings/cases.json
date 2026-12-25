@@ -184,6 +184,34 @@
       "id": "hb:variant-rule/dimming",
       "name": "Dimming",
       "lore": true
+    },
+    {
+      "id": "hb:class/keeper",
+      "name": "Keeper"
+    },
+    {
+      "id": "hb:feature/warden-vigil",
+      "name": "Vigil"
+    },
+    {
+      "id": "hb:feature/keeper-vigil",
+      "name": "Vigil"
+    },
+    {
+      "id": "hb:subclass/keeper-lamp-oath",
+      "name": "Lamp Oath"
+    },
+    {
+      "id": "hb:feature/warden-lore-chant",
+      "name": "Chant"
+    },
+    {
+      "id": "hb:feature/lore-chant",
+      "name": "Chant"
+    },
+    {
+      "id": "hb:feature/keeper-chant",
+      "name": "Chant"
     }
   ],
   "mentions": [
@@ -793,6 +821,97 @@
         "Can a Warden hush twice?",
         "missing",
         "ruling"
+      ],
+      [
+        1,
+        "Compendium",
+        "structural",
+        "structural"
+      ],
+      [
+        2,
+        "Combat",
+        "structural",
+        "structural"
+      ],
+      [
+        3,
+        "Does Vigil end at dusk?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Can a Keeper keep Vigil?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Can a keeper end Vigil?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Is a Lantern of Stillness bright?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Is a Hush loud?",
+        "missing",
+        "ruling"
+      ],
+      [
+        2,
+        "Warden",
+        "linked",
+        "class",
+        "hb:class/warden"
+      ],
+      [
+        3,
+        "Does Vigil end early?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Does the Lamp Oath feature end when a Warden leaves the Lamp Oath?",
+        "missing",
+        "ruling"
+      ],
+      [
+        3,
+        "Can a keeper of the Lamp Oath ward?",
+        "missing",
+        "ruling"
+      ],
+      [
+        2,
+        "Keeper",
+        "structural",
+        "structural"
+      ],
+      [
+        3,
+        "Does the keeper’s Bright Vigil wane?",
+        "missing",
+        "ruling"
+      ],
+      [
+        2,
+        "Songs",
+        "structural",
+        "structural"
+      ],
+      [
+        3,
+        "Can a warden Chant twice?",
+        "missing",
+        "ruling"
       ]
     ],
     "cases": [
@@ -923,6 +1042,46 @@
       {
         "name": "a question in a class's section naming the class",
         "at": 29
+      },
+      {
+        "name": "about: a feature several owners share, none named",
+        "at": 32
+      },
+      {
+        "name": "about: a named owner picks its feature",
+        "at": 33
+      },
+      {
+        "name": "about: an owner in lower case picks its feature",
+        "at": 34
+      },
+      {
+        "name": "about: a name ending a longer name",
+        "at": 35
+      },
+      {
+        "name": "about: a name of two kinds",
+        "at": 36
+      },
+      {
+        "name": "about: a section's owner picks its feature",
+        "at": 38
+      },
+      {
+        "name": "about: a subclass the question calls a feature",
+        "at": 39
+      },
+      {
+        "name": "about: another owner's subclass the question names",
+        "at": 40
+      },
+      {
+        "name": "about: a section's own feature at the end of a longer name",
+        "at": 42
+      },
+      {
+        "name": "about: a copy that leaves out its owner's class",
+        "at": 44
       }
     ]
   },

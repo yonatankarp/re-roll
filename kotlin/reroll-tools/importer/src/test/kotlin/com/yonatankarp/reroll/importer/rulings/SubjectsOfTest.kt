@@ -8,11 +8,12 @@ class SubjectsOfTest {
     private fun ruledOn(case: String): List<String> =
         RulingCases.place(case).let { subjectsOf(RulingCases.verdicts, it.at, "new", RulingCases.index, RulingCases::bookOf, it.glossary) }
 
+    // The old importer also took both things named Hush, a spell and an item, which the question leaves open.
     @Test
     fun `a question rules on the names it prints, not on a feature its section shares a name with`() {
         // Given
         val cases = listOf("a question's section and its names", "a question beside a question")
-        val expected = cases.map(RulingCases::ruledOn)
+        val expected = listOf(listOf("hb:class/warden"), RulingCases.ruledOn("a question beside a question"))
 
         // When
         val actual = cases.map(::ruledOn)
@@ -21,11 +22,12 @@ class SubjectsOfTest {
         assertEquals(expected, actual)
     }
 
+    // The old importer also took Hush, printed only as the end of the longer name "Scroll of Hush".
     @Test
     fun `a question rules on its class's section, once where it names the class too`() {
         // Given
         val cases = listOf("a question in a class's section", "a question in a class's section naming the class")
-        val expected = cases.map(RulingCases::ruledOn)
+        val expected = listOf(listOf("hb:class/warden", "hb:item/scroll"), RulingCases.ruledOn("a question in a class's section naming the class"))
 
         // When
         val actual = cases.map(::ruledOn)
@@ -133,6 +135,33 @@ class SubjectsOfTest {
 
         // When
         val actual = cases.map(::ruledOn)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A ruling's about links, by the entries' ids and not their names alone: of features several owners share, the one
+    // of the owner the question or its section names; nothing a name leaves open between kinds, nothing the question
+    // calls another kind, and nothing it prints only as the end of a longer name.
+    @Test
+    fun `a question rules on the entries its ids pin down, and on nothing a name leaves open`() {
+        // Given
+        val cases = mapOf(
+            "a feature several owners share, none named" to listOf("hb:feature/warden-vigil", "hb:feature/keeper-vigil"),
+            "a named owner picks its feature" to listOf("hb:class/keeper", "hb:feature/keeper-vigil"),
+            "an owner in lower case picks its feature" to listOf("hb:feature/keeper-vigil"),
+            "a section's owner picks its feature" to listOf("hb:class/warden", "hb:feature/warden-vigil"),
+            "a subclass the question calls a feature" to listOf("hb:class/warden"),
+            "another owner's subclass the question names" to listOf("hb:class/warden", "hb:subclass/keeper-lamp-oath"),
+            "a name of two kinds" to emptyList(),
+            "a name ending a longer name" to listOf("hb:item/lantern-of-dusk"),
+            "a section's own feature at the end of a longer name" to listOf("hb:feature/keeper-vigil"),
+            "a copy that leaves out its owner's class" to listOf("hb:feature/warden-lore-chant", "hb:feature/lore-chant"),
+        )
+        val expected = cases.values.toList()
+
+        // When
+        val actual = cases.keys.map { ruledOn("about: $it") }
 
         // Then
         assertEquals(expected, actual)
