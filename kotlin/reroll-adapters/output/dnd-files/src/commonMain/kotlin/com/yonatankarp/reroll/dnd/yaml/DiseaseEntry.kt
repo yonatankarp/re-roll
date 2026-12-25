@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 class DiseaseEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
+    override val library: List<String>,
     val name: String,
     val disease: Disease,
 ) : DndEntry {

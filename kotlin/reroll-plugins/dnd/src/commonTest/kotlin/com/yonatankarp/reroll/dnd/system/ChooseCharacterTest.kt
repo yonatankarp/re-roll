@@ -88,7 +88,7 @@ class ChooseCharacterTest {
             is DndFrame.CharacterChosen -> frame.pregen
             is DndFrame.TakeAction, is DndFrame.Move, is DndFrame.Stay, is DndFrame.AttackRoll, is DndFrame.ApplyHit, is DndFrame.Leap,
             is DndFrame.Reroll,
-            is DndFrame.KeepTheMiss, is DndFrame.SwapInitiative, DndFrame.KeepPlace, is DndFrame.React, is DndFrame.LetPass, is DndFrame.OfferReaction, is DndFrame.SavesAgainst, is DndFrame.AfterAction, is DndFrame.FinishMove, is DndFrame.Escape,
+            is DndFrame.KeepTheMiss, is DndFrame.SwapInitiative, DndFrame.KeepPlace, is DndFrame.React, is DndFrame.LetPass, is DndFrame.OfferReaction, is DndFrame.SavesAgainst, is DndFrame.Burst, is DndFrame.AfterAction, is DndFrame.FinishMove, is DndFrame.Escape,
             is DndFrame.ThrowWeapon, is DndFrame.MasteryHit, is DndFrame.MasteryMiss, is DndFrame.ApplyMiss,
             DndFrame.EndTurn, is DndFrame.TurnEndDamage, DndFrame.FinishTurn, is DndFrame.LegendaryMoment, DndFrame.PassTurn,
             DndFrame.CheckCombatEnd, is DndFrame.GearStep, is DndFrame.Equip, DndFrame.CarryOn, is DndFrame.ShopStep,
@@ -98,7 +98,7 @@ class ChooseCharacterTest {
             is DndFrame.FinishRest, is DndFrame.PrepareStep, is DndFrame.PreparePick, is DndFrame.PrepareReplace,
             is DndFrame.ChooseTargets, is DndFrame.CastAt, is DndFrame.Dart,
             is DndFrame.ChooseFeatureTargets, is DndFrame.UseFeatureOn, is DndFrame.ChooseReadTargets, is DndFrame.ReadAt, is DndFrame.UsedUp,
-            is DndFrame.AimingArea, is DndFrame.CastInArea, is DndFrame.GiveCommand, is DndFrame.Hinder, is DndFrame.FleeFrom,
+            is DndFrame.AimingArea, is DndFrame.CastInArea, is DndFrame.GiveCommand, is DndFrame.GiveCondition, is DndFrame.Hinder, is DndFrame.FleeFrom,
             is DndFrame.ConcentrationSave,
             DndFrame.ChooseSomethingElse, DndFrame.AdvanceParty, is DndFrame.BuildStep, is DndFrame.StartSheet,
             is DndFrame.ChangeSheet,

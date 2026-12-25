@@ -16,7 +16,7 @@ import com.yonatankarp.reroll.yaml.system.Values
  * party are told: the rules do not play them yet.
  */
 internal fun readEnvironmentalEffect(item: Yaml): Decoded<EnvironmentalEffectEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val source = required("source", Values.words)
     optional("page", Values.whole(least = 1))
@@ -26,7 +26,7 @@ internal fun readEnvironmentalEffect(item: Yaml): Decoded<EnvironmentalEffectEnt
     val wellWritten = exposure != null || !has("exposure")
     notPlayed("check", "weather", "passives", "except", "fight", "rest", "breaks", "tables")
     if (id != null && name != null && source != null && text != null && wellWritten) {
-        EnvironmentalEffectEntry(id, replaces, Environment(exposure))
+        EnvironmentalEffectEntry(id, replaces, library, Environment(exposure))
     } else {
         null
     }

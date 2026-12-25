@@ -23,7 +23,9 @@ import kotlin.jvm.JvmInline
  * can see ([seen]), as one aimed at "a creature you can see" does, the costly [material] components its caster
  * must have, if any, for one cast with the Reaction what it answers ([trigger]), an attack roll hitting its caster
  * unless written otherwise, whether casting it [takesAHand], with a Somatic or a Material component, and whether it has
- * the Ritual tag ([ritual]), so it may be cast between fights without a slot.
+ * the Ritual tag ([ritual]), so it may be cast between fights without a slot, whether it is cast [onlyBetweenFights],
+ * as one that takes longer to cast than a fight leaves, or that its activation keeps for outside a fight, and for a
+ * cantrip whose range doubles each time it grows, that it does ([doublesRange]).
  */
 class Spell(
     override val id: Id,
@@ -38,6 +40,8 @@ class Spell(
     val trigger: Trigger? = if (castingTime == CastingTime.Reaction) Trigger.HIT else null,
     val takesAHand: Boolean = false,
     val ritual: Boolean = false,
+    val onlyBetweenFights: Boolean = false,
+    val doublesRange: Boolean = false,
 ) : ListedSpell {
     val creatureTypes: Set<CreatureType> = creatureTypes.toSet()
 
@@ -48,11 +52,13 @@ class Spell(
             is Resolution.Attack -> resolves.upgrade != null || resolves.moreBeams > 0
             is Resolution.Save -> when (val failed = resolves.onFail) {
                 is Resolution.Save.OnFail.Damages -> failed.upgrade != null
-                is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Commanded, is Resolution.Save.OnFail.Modifies -> false
+                is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Commanded, is Resolution.Save.OnFail.Modifies,
+                is Resolution.Save.OnFail.Picked,
+                -> false
             }
             is Resolution.Automatic -> false
         }
-        require(!grows || level.isCantrip) { "Only a cantrip grows with its caster's level" }
+        require(!(grows || doublesRange) || level.isCantrip) { "Only a cantrip grows with its caster's level" }
         require(!upcasts || !level.isCantrip) { "A cantrip is cast without a slot, so no higher slot adds to it" }
         require((resolves as? Resolution.Attack)?.leap == null || !level.isCantrip) {
             "Only a levelled spell's attack leaps, as often as the level of its slot"
@@ -70,8 +76,10 @@ class Spell(
     private val lingers: Boolean
         get() = when (resolves) {
             is Resolution.Attack -> false
-            is Resolution.Save -> when (resolves.onFail) {
-                is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Modifies -> true
+            is Resolution.Save -> when (val failed = resolves.onFail) {
+                is Resolution.Save.OnFail.Afflicts -> failed.minutes == null
+                is Resolution.Save.OnFail.Picked -> failed.options.first().minutes == null
+                is Resolution.Save.OnFail.Modifies -> true
                 is Resolution.Save.OnFail.Damages, is Resolution.Save.OnFail.Commanded -> false
             }
             is Resolution.Automatic -> resolves.lingers
@@ -79,6 +87,9 @@ class Spell(
 
     /** A spell the rules cast always does something. */
     override val acts: Boolean get() = true
+
+    /** How far it reaches at [tier]: its [range], doubled each time it grows where it [doublesRange]. */
+    fun rangeAt(tier: CantripTier): Int = if (doublesRange) range shl tier.upgrades else range
 
     /** A cantrip, cast without a spell slot. */
     val isCantrip: Boolean get() = level.isCantrip
@@ -92,7 +103,8 @@ class Spell(
                 is Resolution.Automatic.Healing -> true
                 is Resolution.Automatic.Toughness -> gift.upcast > 0
                 is Resolution.Automatic.Bonuses, is Resolution.Automatic.Ward, is Resolution.Automatic.Cure, is Resolution.Automatic.Mark,
-                is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, is Resolution.Automatic.Glows, null,
+                is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, is Resolution.Automatic.Glows,
+                Resolution.Automatic.Stabilize, null,
                 -> false
             }
         }
@@ -373,7 +385,8 @@ class Spell(
                  * other from the same save: a cure that ends the other ends it too, and a creature immune to the other
                  * is not given it. A creature of one of the [sparedTypes], or a character of one of the [sparedPeoples]
                  * (its species, by the name of its id), succeeds on the save without a roll, as does a creature
-                 * immune to Exhaustion where the affliction [sparesExhaustionImmune].
+                 * immune to Exhaustion where the affliction [sparesExhaustionImmune]. With [minutes], they are not held
+                 * with Concentration but last that many minutes, whatever the caster does.
                  */
                 class Afflicts(
                     conditions: List<Condition>,
@@ -387,6 +400,7 @@ class Spell(
                     sparedPeoples: Set<String> = emptySet(),
                     val sparesExhaustionImmune: Boolean = false,
                     endsWith: Map<Condition, Condition> = emptyMap(),
+                    val minutes: Int? = null,
                 ) : OnFail {
                     val conditions: List<Condition> = conditions.toList()
 
@@ -408,16 +422,46 @@ class Spell(
                         require(this.endsWith.all { (tied, root) -> tied in this.conditions && root in this.conditions && tied != root }) {
                             "A condition the save gives ends only with another it gives"
                         }
+                        require(minutes == null || minutes >= 1) { "A condition held without Concentration lasts a minute or more, not $minutes" }
                     }
 
                     override fun equals(other: Any?): Boolean = other is Afflicts && other.conditions == conditions &&
                         other.worse == worse && other.endsOnDamage == endsOnDamage && other.shaken == shaken &&
                         other.savesOnDamage == savesOnDamage && other.breaksFree == breaksFree && other.immuneWith == immuneWith &&
                         other.sparedTypes == sparedTypes && other.sparedPeoples == sparedPeoples &&
-                        other.sparesExhaustionImmune == sparesExhaustionImmune && other.endsWith == endsWith
+                        other.sparesExhaustionImmune == sparesExhaustionImmune && other.endsWith == endsWith && other.minutes == minutes
 
                     override fun hashCode(): Int =
-                        listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith, sparedTypes, sparedPeoples, sparesExhaustionImmune, endsWith).hashCode()
+                        listOf(
+                            conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree, immuneWith, sparedTypes, sparedPeoples,
+                            sparesExhaustionImmune, endsWith, minutes,
+                        ).hashCode()
+                }
+
+                /**
+                 * The creature is afflicted with one of the [options], whichever condition its caster picks once it
+                 * fails, as Blindness/Deafness leaves it Blinded or Deafened: each gives one condition of its own, and
+                 * all are held and spare creatures alike.
+                 */
+                class Picked(options: List<Afflicts>) : OnFail {
+                    val options: List<Afflicts> = options.toList()
+
+                    init {
+                        require(this.options.isNotEmpty()) { "A condition is picked from at least one" }
+                        require(this.options.all { it.conditions.size == 1 }) { "Each condition picked is given alone" }
+                        require(this.options.map { it.conditions.single() }.distinct().size == this.options.size) { "Each condition is offered once" }
+                        require(this.options.all { it.minutes == this.options.first().minutes }) { "The conditions picked from last alike" }
+                        require(this.options.all { it.sparedTypes.isEmpty() && it.sparedPeoples.isEmpty() && !it.sparesExhaustionImmune }) {
+                            "A condition picked once the save fails spares no one its save"
+                        }
+                    }
+
+                    /** The option that gives [condition]. */
+                    fun of(condition: Condition): Afflicts? = options.find { it.conditions.single() == condition }
+
+                    override fun equals(other: Any?): Boolean = other is Picked && other.options == options
+
+                    override fun hashCode(): Int = options.hashCode()
                 }
 
                 /**
@@ -543,7 +587,7 @@ class Spell(
 
             /**
              * What a spell landing without a roll gives each creature it strikes: [Bonuses], [Healing], a [Ward],
-             * [Toughness], a [Cure], a [Mark], a [Favor], a [Revival] or [Glows].
+             * [Toughness], a [Cure], a [Mark], a [Favor], a [Revival], [Glows] or [Stabilize].
              */
             sealed interface Gift {
                 /** Whether it lasts while its caster keeps Concentration. */
@@ -643,6 +687,11 @@ class Spell(
                     require(minutes >= 1) { "A favor lasts a minute or more, not $minutes" }
                 }
 
+                override val lingers: Boolean get() = false
+            }
+
+            /** A dying creature not yet Stable becomes Stable, with no check, as Spare the Dying makes it. */
+            data object Stabilize : Gift {
                 override val lingers: Boolean get() = false
             }
 

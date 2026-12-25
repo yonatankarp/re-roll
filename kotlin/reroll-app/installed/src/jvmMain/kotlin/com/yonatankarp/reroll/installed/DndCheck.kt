@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.yaml.lintEntry
 import com.yonatankarp.reroll.yaml.check.PackReport
 import com.yonatankarp.reroll.yaml.check.UnreadReference
 import com.yonatankarp.reroll.yaml.check.checkPack
+import com.yonatankarp.reroll.yaml.library.BookSections
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import java.nio.file.Path
 
@@ -26,11 +27,13 @@ private val DND_UNREAD_REFERENCES = listOf(
  * to the entities as D&D reads them. Each save action an adventure's run leaves out at assembly, unmarked and named as
  * a spell, goes into [leftOut] as its stat block's id and place.
  */
-fun dndCheck(storage: Path, roots: List<String>, leftOut: MutableSet<String> = mutableSetOf()): PackReport =
-    checkPack(Folders(storage), roots, InstalledDnd.definition, InstalledDnd.files, InstalledDnd.story, { id, adventure, content ->
+fun dndCheck(storage: Path, roots: List<String>, leftOut: MutableSet<String> = mutableSetOf()): PackReport {
+    val sections = BookSections.under(Folders(storage), roots)
+    return checkPack(Folders(storage), roots, InstalledDnd.definition, InstalledDnd.files, InstalledDnd.story, { id, adventure, content ->
         leftOutAtAssembly(content.entries + content.derived).forEach { (monster, places) -> places.forEach { leftOut += "$monster#$it" } }
-        when (val bound = InstalledDnd.bound(id, adventure, content)) {
+        when (val bound = InstalledDnd.bound(id, adventure, content, sections)) {
             is Bound.Ready -> emptyList()
             is Bound.Refused -> bound.issues
         }
     }, UNREAD_KINDS, DND_UNREAD_REFERENCES, ::lintEntry, dndCoverage)
+}

@@ -31,12 +31,15 @@ classDiagram
         +castingTime: Spell.CastingTime
         +concentration: Int?
         +creatureTypes: Set#lt;CreatureType#gt;
+        +doublesRange: Boolean
         +id: Spell.Id
         +isCantrip: Boolean
         +level: Spell.Level
         +levelsAbove(slot: Spell.Level) Int
         +material: Spell.Material?
+        +onlyBetweenFights: Boolean
         +range: Int
+        +rangeAt(tier: CantripTier) Int
         +resolves: Spell.Resolution
         +ritual: Boolean
         +seen: Boolean
@@ -169,6 +172,10 @@ classDiagram
         +lingers: Boolean
         +withinRounds: Int
     }
+    class `Spell.Resolution.Automatic.Stabilize` {
+        <<data object>>
+        +lingers: Boolean
+    }
     class `Spell.Resolution.Automatic.Toughness` {
         <<data>>
         +lingers: Boolean
@@ -218,6 +225,7 @@ classDiagram
         +endsOnDamage: Boolean
         +endsWith: Map#lt;Condition, Condition#gt;
         +immuneWith: Map#lt;Condition, Condition#gt;
+        +minutes: Int?
         +savesOnDamage: Boolean
         +shaken: Boolean
         +sparedPeoples: Set#lt;String#gt;
@@ -259,6 +267,10 @@ classDiagram
     }
     class `Spell.Resolution.Save.OnFail.Modifies` {
         +bonuses: List#lt;RollBonus#gt;
+    }
+    class `Spell.Resolution.Save.OnFail.Picked` {
+        +of(condition: Condition) Spell.Resolution.Save.OnFail.Afflicts?
+        +options: List#lt;Spell.Resolution.Save.OnFail.Afflicts#gt;
     }
     class `Spell.Resolution.Save.Sphere` {
         <<data>>
@@ -344,6 +356,7 @@ classDiagram
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Healing`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Mark`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Revival`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Stabilize`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Toughness`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Ward`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.BaseArmorClass`
@@ -359,6 +372,7 @@ classDiagram
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Modifies`
+    `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Picked`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.InACube`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.NearTheFirst`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.WithinEachOther`
@@ -379,6 +393,7 @@ classDiagram
     `Spell.Resolution.Automatic` --> `Spell.Targets` : targets
     `Spell.Resolution.Save.OnFail.Commanded` *-- `Spell.Resolution.Save.OnFail.Commanded.Command` : commands
     `Spell.Resolution.Save.OnFail.Damages` *-- `Spell.Resolution.Save.OnFail.Damages.Rider` : rider
+    `Spell.Resolution.Save.OnFail.Picked` --> `Spell.Resolution.Save.OnFail.Afflicts` : options
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.Area` : area
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.OnFail` : onFail
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.Together` : together

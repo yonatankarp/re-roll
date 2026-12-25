@@ -47,7 +47,9 @@ private fun resolves(spell: Spell): List<Any?> = when (val resolves = spell.reso
         resolves.ability,
         resolves.area,
         when (val failed = resolves.onFail) {
-            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies -> failed
+            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies,
+            is Spell.Resolution.Save.OnFail.Picked,
+            -> failed
             is Spell.Resolution.Save.OnFail.Damages -> listOf(
                 CantripTier.entries.map { seen(failed.damageAt(it)) },
                 slots(spell).map { seen(failed.damageWith(spell.levelsAbove(it))) },
@@ -78,6 +80,7 @@ private fun seen(gift: Spell.Resolution.Automatic.Gift): Any = when (gift) {
     is Spell.Resolution.Automatic.Cure -> gift.conditions
     is Spell.Resolution.Automatic.Ward, is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Mark,
     is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival, is Spell.Resolution.Automatic.Glows,
+    Spell.Resolution.Automatic.Stabilize,
     -> gift
 }
 
