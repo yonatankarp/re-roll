@@ -454,7 +454,8 @@ Deliberate differences:
   is kept as written. A reviewed spell is read the same way. Mechanics written by hand are kept as written, as before.
   A key no map of that schema names, one written since (`seen`, `endsWith`, `material`), is no refusal: it is kept as
   written after the keys its map reads, and the rest is read with its defaults, so a cast spell whose rules gained
-  `seen` still gets a shape-change's Temporary Hit Points (#384). A key another map names, misplaced, still refuses.
+  `seen` still gets a shape-change's Temporary Hit Points (#384). A key another map names, misplaced, still refuses. A reviewed
+  printing it refuses is read by `readPrinting` with each refused part kept as written (see "Spell drafting" below).
   `OldSpellSchema` now fills each default as a value of its own: two empty lists filled in one resolution printed as
   an anchor and an alias (`&a1 []`, `*a1`).
 - **An invalid draft is told in the reader's words**, its flaws joined by `; `.
@@ -1836,6 +1837,24 @@ Tests: `SpellPageShapesTest` (one invented page per gap: `tallow-almanac.html`, 
 `ember-litany.html`; and every fixture page from before, read as it was, `spells/page-texts.json`), `SplitSpellsTest`
 (a single round to the next turn's end only where the description keeps it open so, in capitals too, not before it, and
 not for a longer duration; a Duration line naming the next turn's start or end), `SpellDurationTest` unchanged.
+
+## Spell drafting: told-only status, weapon attacks, printings written since the schema (#384)
+
+- **A draft whose mechanics tell only is `textOnly`.** A reviewed spell (or mechanics written by hand) lending nothing
+  but `automation`, `outOfCombat` or `material` plays nothing, so its draft is `textOnly`; the entry still copies those
+  keys, equal to its rules file. A `scene`, `companion` or any activation keeps it `encoded`. `Built.status` carries
+  the kind's word, else the entry's automation decides as before.
+- **An attack made with a weapon is no spell attack.** An encoding in the model's format whose attack the text makes
+  with a weapon ("a melee attack with it", "one attack with the weapon") is rejected, so the spell stays text only, as
+  the reviewed Booming Blade and Green-Flame Blade play nothing (their `weaponAttack` effect is told).
+- **A printing written since the old spell schema still gets its defaults.** `OldSpellSchema.readPrinting` reads a
+  rules printing the schema refuses again with each refused value, list item or field kept as written; an
+  undiscriminated union's options stay strict, as the one that reads is the one meant. Chain Lightning's targets kept
+  within some feet, Slow's and Mass Cure Wounds' creatures chosen in an area, Sleep's exhaustion edge and Ceremony's one
+  shape no longer leave the rest unfilled. Encodings in the model's format still use `read`, kept as written.
+
+Tests: `ReviewedSpellDraftTest`, `ProvidedSpellTest`, `RulesSpellsTest` (the refused printings now keep only the flaw
+as written).
 
 ## Next
 

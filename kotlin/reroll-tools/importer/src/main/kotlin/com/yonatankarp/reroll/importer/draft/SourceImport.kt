@@ -103,7 +103,7 @@ private fun <S : ImportSource> importWith(request: SourceRequest, kind: ImportKi
             reportLines += "- **${source.name}:** invalid draft: ${refusals.joinToString("; ")}"
             return@forEachIndexed
         }
-        val status = statusOf(built.entry)
+        val status = built.status ?: statusOf(built.entry)
         val failed = (asked as? JobResult.Failed)?.let { "mechanics rejected after $MAX_ATTEMPTS attempts: ${it.problems.joinToString(" ")}" }
         val rejected = (check as? Checked.Rejected)?.let { "mechanics rejected: ${it.problems.joinToString(" ") { problem -> problem.message }}" }
         val notes = built.notes + listOfNotNull(failed, rejected)
