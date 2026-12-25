@@ -15617,3 +15617,15 @@ Luck Point (`shortcut:` in `savedFrom`, now gone). The shape (lane81's SHAPE.md)
   wrong `after`, the monster asked instead of its foe, `lucked` turning a yes into a no, the record writing no luck,
   the reader dropping it, `LUCKED` without `legendaryMoment`); 1 (the ask checking the wrong ability's Advantage)
   killed after the added Advantage test. The control passed.
+- **Validation** (val84): scratch probes, not committed: two jolting drakes each ask once, spend their uses once and
+  two points; a drake with two save options picks the same one on the rerun (its Dexterity Shock with the Jolt spent,
+  `legendary:1` once, Advantage); no points left asks nothing; a `luckOffer` nesting the moment, saved and reloaded,
+  writes back byte-identical and answers to the marked moment. Nothing runs between the ask and the answer (the ask is
+  the step's only `next`, before any event), so a foe's HP or place cannot change in between; were the state changed
+  by hand, the rerun's other foe would spend its own point, which only a Lucky companion has, and it spends unasked
+  anyway. Validator mutants 9 and a control, `--rerun --no-watch-fs`, each compile task seen: 6 killed at once (the
+  Advantage check dropped, a use spent twice on the rerun, the writer always writing a luck, the writer lowercasing it,
+  no Advantage on a spent point, the point never spent); 3 survived, all weaker than printed, and are killed by tests
+  added to `MonsterSaveReactionsTest` (+3): no ask taken as a yes (a point spent with Advantage already), the luck kept
+  only for the player (a companion's point never spent), the ask checking Wisdom whatever the save (a Dexterity
+  Legendary save, the shocking drake).

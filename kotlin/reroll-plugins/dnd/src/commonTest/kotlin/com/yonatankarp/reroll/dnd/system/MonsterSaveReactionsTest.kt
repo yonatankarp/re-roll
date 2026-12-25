@@ -1,6 +1,14 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
+import com.yonatankarp.reroll.dnd.damage.DamageResponse
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.monster.action
+import com.yonatankarp.reroll.dnd.monster.printed
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.HELLISH_REBUKE
@@ -330,6 +338,46 @@ class MonsterSaveReactionsTest {
     }
 
     @Test
+    fun `the moment rerun with a lucky companion's point spends it once and rolls its save with advantage`() {
+        // Given
+        val fight = anArena(aLuckyCompanion() to Square(5, 5), aDrake(statBlock = JOLTING_DRAKE) to Square(5, 4))
+        val expected = listOf(luckSpentBy(ALLY)) to listOf(17)
+
+        // When
+        val events = WIZARD_AND_DRAKES.runFrame(DndFrame.LegendaryMoment(ALLY, Luck.Spent), fight, scripted(3, 4, 2, 17)).events
+        val actual = events.filter { it == luckSpentBy(ALLY) } to naturalsOf(events)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lucky wizard with advantage on the jolt's save already spends no point on it`() {
+        // Given
+        val fight = theJoltingDrakeFacing(aLuckyWizard().copy(effects = listOf(steadyOn(Ability.Wisdom))))
+
+        // When
+        val actual = fight.played(DndFrame.LegendaryMoment(PLAYER), 3, 4, 2, 17, rules = WIZARD_AND_DRAKES).events.filter { it == luckSpentBy(PLAYER) }
+
+        // Then
+        assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `a lucky wizard with advantage on wisdom saves is still asked before the shock's dexterity save`() {
+        // Given
+        val fight = anArena(aLuckyWizard().copy(effects = listOf(steadyOn(Ability.Wisdom))) to Square(5, 5), aDrake(statBlock = SHOCKING_DRAKE) to Square(5, 4))
+        val expected = LuckOffer(PLAYER, Passive.Lucky.Test.Save, DndFrame.LegendaryMoment(PLAYER), 3)
+
+        // When
+        val actual = WIZARD_AND_DRAKES.runFrame(DndFrame.LegendaryMoment(PLAYER), fight, noDice()).next
+            .filterIsInstance<Next.Ask<DndFrame, DndResume>>().singleOrNull()?.decision?.resume
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the drake's rend asks no luck point, as it forces no save`() {
         // Given
         val fight = anArena(aLuckyWizard() to Square(5, 5), aDrake() to Square(5, 4))
@@ -358,9 +406,28 @@ private fun damagesTo(actor: ActorId, events: List<Occurrence<DndEvent>>): List<
 
 private fun scripted(vararg faces: Int) = ScriptedDice(faces.toList())
 
-/** The rules of a run with the SRD's fighter and wizard, its gear and monsters, and the legendary drakes. */
+// Advantage on [ability]'s saves for the player, from a made-up source.
+private fun steadyOn(ability: Ability) = ActiveEffect(
+    ActiveEffect.Source.of("test:steady"), PLAYER, ActiveEffect.What.Changes(Modifier.AdvantageOnSavesWith(ability)), ActiveEffect.Lasts.UntilEnded,
+)
+
+/** A drake made up whose one Legendary Action, Shock, forces a Dexterity save (DC 13, 2d6 Lightning, half on a success). */
+private val SHOCKING_DRAKE: ContentId = requireNotNull(ContentId.parse("test:monster/shocking-drake"))
+
+private val SHOCKING: Monster = Monster(
+    15, 30, abilityScores(16, 12, 14, 6, 10, 8), 2, 1,
+    listOf(
+        action("Rend", 6, 5, printed("1d8", 3, DamageType.Slashing)),
+        Monster.SaveAction("Shock", 120, Monster.Save(Ability.Dexterity, Dc.of(13), listOf(printed("2d6", null, DamageType.Lightning)), halved = true)),
+    ),
+    null, initiative = 1, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet(),
+    creatureType = CreatureType.Dragon,
+    legendary = Monster.Legendary(3, listOf(Monster.Legendary.Option.Makes("Shock", makes = 1, oncePerRound = false, moves = false)), null),
+)
+
+/** The rules of a run with the SRD's fighter and wizard, its gear and monsters, the legendary drakes and the shocking drake. */
 private val WIZARD_AND_DRAKES: DndSystem = DndSystem(
-    when (val result = Rulebook.of(listOf(SRD_FIGHTER, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS + LEGENDARY_DRAKES, items = emptyMap())) {
+    when (val result = Rulebook.of(listOf(SRD_FIGHTER, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS + LEGENDARY_DRAKES + (Monster.Id(SHOCKING_DRAKE) to SHOCKING), items = emptyMap())) {
         is Rulebook.Result.Built -> result.rulebook
         is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
     },
