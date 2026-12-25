@@ -50,6 +50,7 @@ classDiagram
         +attack: Attack
         +grapple: Monster.Action.Grapple?
         +name: String
+        +occasional: Monster.Action.Occasional?
         +projectiles: Int
         +sparesItsGrappled: Boolean
         +spell: Boolean
@@ -62,6 +63,15 @@ classDiagram
         +escape: Dc
         +largest: Size?
         +whileHeld: Set#lt;Condition#gt;
+    }
+    class `Monster.Action.Occasional` {
+        +damage: List#lt;Damage#gt;
+        +on: Monster.Action.Occasional.On
+    }
+    class `Monster.Action.Occasional.On` {
+        <<enum>>
+        BloodiedTarget
+        Advantage
     }
     class `Monster.Action.Uses` {
         <<sealed interface>>
@@ -181,7 +191,9 @@ classDiagram
     `Monster.Printed` <|.. `Monster.Action`
     `Monster.Printed` <|.. `Monster.SaveAction`
     `Monster.Printed` <|.. `Monster.Told`
+    `Monster.Action.Occasional` *-- `Monster.Action.Occasional.On` : on
     `Monster.Action` *-- `Monster.Action.Grapple` : grapple
+    `Monster.Action` *-- `Monster.Action.Occasional` : occasional
     `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster.Afflict` --> `Monster.Lasting` : lasts
     `Monster.Legendary` *-- `Monster.Legendary.Option.Makes` : played
