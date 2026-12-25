@@ -1838,6 +1838,30 @@ Tests: `SpellPageShapesTest` (one invented page per gap: `tallow-almanac.html`, 
 (a single round to the next turn's end only where the description keeps it open so, in capitals too, not before it, and
 not for a longer duration; a Duration line naming the next turn's start or end), `SpellDurationTest` unchanged.
 
+## A re-import changes no file it need not (#384)
+
+Two deliberate differences from `ts-final`, each found re-importing every book over a copy of the committed books.
+
+- **One `world` run leaves what two would.** The entries a run writes are coverage the next run reads: a heading that
+  was another book's entity is now this book's own, so the next run drops it from the ruling books' `rulings.json` and
+  writes links it could not before. The old step left those for the next run, so every run after one that wrote
+  anything rewrote other books' indexes. Where a pass writes entries, `writeWorld` now passes again, writing the
+  indexes from them, and tells the second pass's warnings (what a later run would tell) and the first pass's summary.
+  A second pass that still writes entries is told as a warning. Over the test shelf one run now leaves dusk's
+  `links.json`, which the old command wrote only on its second run, so the tests read `world/command/second`.
+- **A `draft` run that writes nothing keeps its `report.md`.** A run over drafts all made from the same text wrote the
+  report again as `Written this run: 0`, its lines gone. A run that writes no draft now leaves the report of the run
+  that made them, so over unchanged text it changes no file; a report that is gone is written. A source newly
+  unparsed or invalid while every other is already done is told only in the summary (a `shortcut:`).
+
+What a re-import still changes, and why it should: `parse` hashes the whole page it reads, so a draft's `sourceHash`
+moves whenever the page does, a library's page made again by `libraryHtml` among them (the captions of cb68c15b);
+`parse` leaves the drafts of entries it no longer finds, so a re-import clears each `import/<plugin>/<folder>` first;
+and a draft whose rules or `--requires` changed is drafted from them.
+
+Tests: `WorldCommandTest`'s one run against two, the shelf copied in reverse order; `ScrollImportTest`'s run again
+over its own drafts, every file byte for byte, and a report gone written again.
+
 ## Spell drafting: told-only status, weapon attacks, printings written since the schema (#384)
 
 - **A draft whose mechanics tell only is `textOnly`.** A reviewed spell (or mechanics written by hand) lending nothing
