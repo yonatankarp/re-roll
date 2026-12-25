@@ -206,10 +206,11 @@ The table indicates whether a Holy Symbol needs to be held, worn, or borne on fa
 
 #### Holy Symbols
 
-| Symbol | Amulet (worn or held) Emblem (borne on fabric or a Shield) Reliquary (held) | Weight | Cost |
-|---|---|---|---|
-| 1 lb. | 5 GP | — | 5 GP |
-| 2 lb. | 5 GP |  |  |
+| Symbol | Weight | Cost |
+|---|---|---|
+| Amulet (worn or held) | 1 lb. | 5 GP |
+| Emblem (borne on fabric or a Shield) | — | 5 GP |
+| Reliquary (held) | 2 lb. | 5 GP |
 
 Holy Water (25 GP)
 

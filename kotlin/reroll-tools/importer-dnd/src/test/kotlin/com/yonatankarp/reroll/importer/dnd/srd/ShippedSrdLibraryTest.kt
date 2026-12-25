@@ -49,6 +49,22 @@ class ShippedSrdLibraryTest {
     }
 
     @Test
+    fun `each example trap is a section of its own, headed by its name over its kind`() {
+        // Given
+        val traps = listOf("Collapsing Roof", "Falling Net", "Fire-Casting Statue", "Hidden Pit", "Poisoned Needle", "Rolling Stone")
+        val expected = traps.map { true }
+
+        // When
+        val actual = traps.map { trap ->
+            library.entries.singleOrNull { it.path == listOf("Gameplay Toolbox", trap) }
+                ?.let { TRAP_SECTION.containsMatchIn(library.files.getValue(it.file)) && library.files.getValue(it.file).startsWith("### $trap\n") } == true
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `no two sections of the shipped library have one path`() {
         // Given
         val expected = emptyList<List<String>>()
@@ -61,6 +77,9 @@ class ShippedSrdLibraryTest {
     }
 }
 
+// A trap's kind line in italics under its heading.
+private val TRAP_SECTION = Regex("""^### [^\n]+\n\n\*(?:Deadly|Nuisance) Trap \(Levels""")
+
 // The sections whose tables pdftotext scrambled past what the converter can read back without the PDF's layout: cells
 // cut off at a column's edge, or two tables' cells set in turn.
 private val SCRAMBLED_PAST_READING = listOf(
@@ -70,19 +89,12 @@ private val SCRAMBLED_PAST_READING = listOf(
     "Character Origins › Wood Elf",
     // The weapons table's Mastery and Properties cells cut off and set among the next rows.
     "Equipment › Vex",
-    // The gear table's rows set in turn with the Holy Symbol and the Ammunition tables'.
+    // The gear table's cells around Ammunition, which has no weight or cost of its own, set out of order down the page.
     "Equipment › Adventuring Gear",
     // The airborne and waterborne vehicles' table set in turn with the lifestyle table, its header cut.
     "Equipment › Lifestyle Expenses",
-    // The abbreviations' two columns set in turn, a pair to a line where they fit.
-    "Rules Glossary › Glossary Conventions",
     // The travel terrain and encounter distance tables set in turn, "Encounter Distan" cut.
     "Gameplay Toolbox › Special Movement",
-    // The traps' Levels 1–4 rows set in their stat lines, out of the tables.
-    "Gameplay Toolbox › Parts of a Trap",
-    "Gameplay Toolbox › Fire-Casting Statue",
     // The levers' Down column cut off, its first cells at the column's edge ("sw", "atta").
     "Magic Items › Apparatus of the Crab",
-    // The two decks' rolls and the card names set in turn.
-    "Magic Items › Mysterious Deck",
 )

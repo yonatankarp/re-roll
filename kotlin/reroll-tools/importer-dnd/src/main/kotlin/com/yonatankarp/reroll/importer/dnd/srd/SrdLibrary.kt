@@ -41,7 +41,9 @@ private class Section(val path: List<String>, val title: String, val kind: Libra
 private fun sectionsOf(chapter: SrdChapter, text: String, before: MutableList<Section>): List<Section> {
     val read = linesOf(text).dropWhile { it.isEmpty() || it == chapter.title || it in chapter.title.split(" ") }
     val lines = if (chapter == SrdChapter.Classes) subclassLines(read) else read
-    val tables = tableRunsIn(lines, chapter.entry)
+    // A trap's kind line marks its name as an entry's does, though traps are no run of entries the chapter ends with.
+    val entry = chapter.entry ?: TRAP.takeIf { chapter == SrdChapter.GameplayToolbox }
+    val tables = tableRunsIn(lines, entry)
     val inTable = BooleanArray(lines.size).also { marks -> tables.forEach { range -> range.forEach { marks[it] = true } } }
     val heads = headsOf(chapter, lines, inTable)
     val bounds = listOf(null to 0) + heads.map { lines[it] to it }
@@ -61,7 +63,7 @@ private fun sectionsOf(chapter: SrdChapter, text: String, before: MutableList<Se
             subclass = sub.groupValues[2]
         }
         val statBlock = heading != null && chapter.kind == LibraryKind.Monster
-        val blocks = sectionBlocks(lines, start until end, tables, chapter.entry, statBlock).filter { it.isNotEmpty() }.toMutableList()
+        val blocks = sectionBlocks(lines, start until end, tables, entry, statBlock).filter { it.isNotEmpty() }.toMutableList()
         mendCuts(blocks, (before + found).takeLast(2).map { it.blocks })
         if (blocks.isEmpty()) continue
         val title = if (sub != null) sub.groupValues[2] else heading ?: chapter.title
@@ -94,6 +96,7 @@ private fun headsOf(chapter: SrdChapter, lines: List<String>, inTable: BooleanAr
                 true
             }
             chapter == SrdChapter.Feats && s.endsWith(" Feats") && titleCase(s) -> true
+            chapter == SrdChapter.GameplayToolbox && s.isNotEmpty() && s.length < 50 && TRAP.containsMatchIn(next) && !TRAP.containsMatchIn(s) -> true
             !seenEntry -> isHeading(lines, at, afterEnded, inTable[at])
             else -> false
         }
@@ -111,3 +114,6 @@ private fun headsOf(chapter: SrdChapter, lines: List<String>, inTable: BooleanAr
     }
     return heads
 }
+
+// A trap's kind line, under its name: "Deadly Trap (Levels 1–4)", "Nuisance Trap (Levels 1–4)".
+private val TRAP = Regex("""^(?:Deadly|Nuisance) Trap \(Levels""")

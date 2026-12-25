@@ -1,6 +1,6 @@
 ### Spiked Pit
 
-Deadly Trap (Levels 1–4)
+*Deadly Trap (Levels 1–4)*
 
 Trigger: A creature moves onto the pit’s lid
 

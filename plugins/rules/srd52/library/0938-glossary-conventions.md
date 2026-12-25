@@ -12,35 +12,35 @@ The glossary uses the following conventions:
 
 | AC | Armor Class |
 |---|---|
-| M | Material component |
 | C | Concentration |
 | CE | Chaotic Evil |
-| N | Neutral |
 | CG | Chaotic Good |
-| NE | Neutral Evil |
-| Cha. Charisma | NG |
-| Neutral Good | CN |
-| NPC Nonplayer character | Chaotic Neutral |
-| Con. Constitution CP | Copper Piece(s) |
+| Cha. | Charisma |
+| CN | Chaotic Neutral |
+| Con. | Constitution |
+| CP | Copper Piece(s) |
 | CR | Challenge Rating |
 | DC | Difficulty Class |
-| Dex. Dexterity | EP |
-| Electrum Piece(s) | GM |
-| Game Master | GP |
-| Gold Piece(s) | HP |
-| Hit Point(s) | Int. |
-| Intelligence | LE |
-| Lawful Evil | LG |
-| Lawful Good | LN |
-| Lawful Neutral | PB |
-| Proficiency Bonus | PP |
-| Platinum Piece(s) | R |
-| Ritual | S |
-| Somatic component | SP |
-| Silver Piece(s) | Str. |
-| Strength | V |
-| Verbal component | Wis. Wisdom XP |
-| Experience Point(s) | Rules Definitions Here are definitions of various rules. |
-| Ability Check |  |
-
-An ability check is a D20 Test that represents using one of the six abilities—or a specific skill associated with an ability—to overcome a challenge. See also “Playing the Game” (“D20 Tests” and “Proficiency”).
+| Dex. | Dexterity |
+| EP | Electrum Piece(s) |
+| GM | Game Master |
+| GP | Gold Piece(s) |
+| HP | Hit Point(s) |
+| Int. | Intelligence |
+| LE | Lawful Evil |
+| LG | Lawful Good |
+| LN | Lawful Neutral |
+| M | Material component |
+| N | Neutral |
+| NE | Neutral Evil |
+| NG | Neutral Good |
+| NPC | Nonplayer character |
+| PB | Proficiency Bonus |
+| PP | Platinum Piece(s) |
+| R | Ritual |
+| S | Somatic component |
+| SP | Silver Piece(s) |
+| Str. | Strength |
+| V | Verbal component |
+| Wis. | Wisdom |
+| XP | Experience Point(s) |

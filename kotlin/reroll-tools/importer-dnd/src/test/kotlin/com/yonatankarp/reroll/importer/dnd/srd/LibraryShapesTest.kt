@@ -267,7 +267,7 @@ class LibraryShapesTest {
     @Test
     fun `column labels run together are found`() {
         // Given
-        val text = "### Sorcerer\n\n| Proficiency Level Bonus Class Features | Points |\n|---|---|\n| 1 +2 Spellcasting | — |\n"
+        val text = "### Sorcerer\n\n| Proficiency Level Bonus | Features | Points |\n|---|---|---|\n| 1 +2 | Spellcasting | — |\n"
         val expected = setOf(LibraryShape.ScrambledTable)
 
         // When
@@ -319,7 +319,7 @@ class LibraryShapesTest {
     @Test
     fun `a header said again in a row is found`() {
         // Given
-        val text = "### Experience Points\n\n| CR | XP | Kind |\n|---|---|---|\n| 0 | 10 | Beast |\n| CR | XP | Kind |\n| 1 | 200 | Beast |\n"
+        val text = "### Experience Points\n\n| CR | XP | Kind |\n|---|---|---|\n| 0 | 10 | Beast |\n| CR | XP | 1 |\n| 1 | 200 | Beast |\n"
         val expected = setOf(LibraryShape.ScrambledTable)
 
         // When
@@ -360,6 +360,19 @@ class LibraryShapesTest {
         // Given
         val text = "### Saddles\n\n| Item | Weight | Cost |\n|---|---|---|\n| Cart | 200 lb. | 15 GP |\n| Saddle |  |  |\n| Exotic | 40 lb. | 60 GP |\n| 1d4 | 2 lb. | 1 GP |\n"
         val expected = emptySet<LibraryShape>()
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a header cell a label ran on into is found`() {
+        // Given
+        val text = "### Barbarian\n\n| Level | Rages Class Features |\n|---|---|\n| 1 | 2 |\n| 2 | 2 |\n"
+        val expected = setOf(LibraryShape.ScrambledTable)
 
         // When
         val actual = shapesOf(text, LibraryKind.Rules)

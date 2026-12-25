@@ -40,12 +40,16 @@ private fun cellTablesIn(lines: List<String>, entry: Regex?): List<IntRange> {
         var headed = false
         fun sentence(at: Int) = at > first && wordCount(lines, runs[at]) >= LONG && wordsOf(lines[runs[at].first]).size > SHORT_CELL &&
             ended(lines[runs[at].last]) && shortCells(lines, runs.subList(first, at))
+        // A heading run on into the sentence that opens what follows the table: "Rules Definitions" over "Here are…".
+        fun introduced(at: Int) = at > first && runs[at].count() >= 2 && titleCase(lines[runs[at].first]) && !ended(lines[runs[at].first]) &&
+            ended(lines[runs[at].last]) && upperStart(lines[runs[at].first + 1]) &&
+            wordsOf(lines.slice(runs[at]).drop(1).joinToString(" ")).size > SHORT_CELL
         while (last - first >= MIN_CELLS) {
             val run = runs[last - 1]
             val prose = (!headed && wordCount(lines, run) >= LONG && proseAtTheEnd(lines, run)) || headedParagraph(lines.slice(run)) ||
-                FEATURE_HEADING.matches(lines[run.first]) || sentence(last - 1)
+                FEATURE_HEADING.matches(lines[run.first]) || sentence(last - 1) || (headed && introduced(last - 1))
             val heading = last - first > MIN_CELLS && headingOver(lines, run, runs.getOrNull(last)) &&
-                (last < end || sentence(last - 2) || (fullLastRow(lines, runs.subList(first, last - 1)) && !fullLastRow(lines, runs.subList(first, last))))
+                (last < end || sentence(last - 2) || introduced(last - 2) || (fullLastRow(lines, runs.subList(first, last - 1)) && !fullLastRow(lines, runs.subList(first, last))))
             if (!prose && !heading) break
             headed = headed || heading
             last--

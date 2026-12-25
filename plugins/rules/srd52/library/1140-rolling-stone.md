@@ -1,6 +1,6 @@
 ### Rolling Stone
 
-Deadly Trap (Levels 11–16) or Nuisance Trap (Levels 17–20)
+*Deadly Trap (Levels 11–16) or Nuisance Trap (Levels 17–20)*
 
 Trigger: A creature moves onto a pressure plate
 

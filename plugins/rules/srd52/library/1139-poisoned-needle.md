@@ -1,6 +1,6 @@
 ### Poisoned Needle
 
-Nuisance Trap (Levels 1–4)
+*Nuisance Trap (Levels 1–4)*
 
 Trigger: A creature opens the trap’s lock improperly or fails to disarm the trap
 

@@ -57,7 +57,7 @@ private fun scrambled(rows: List<List<String>>): Boolean {
     val short = rows.size >= 3 && rows.last().last().isEmpty() && rows.dropLast(1).all { it.last().isNotEmpty() }
     val badHeader = header.any { cell ->
         cell.isEmpty() || cell.first().isLowerCase() || ABBREVIATIONS_RUN.matches(cell) || RUN_ON_LABEL.matches(cell) ||
-            wordsOf(cell).let { words -> words.size >= PROSE_HEADER_WORDS || (words.size >= 3 && words.any { VALUE.matches(it) }) }
+            wordsOf(cell).let { words -> words.size >= PROSE_HEADER_WORDS || (words.size >= 3 && words.any { VALUE.matches(it) && !DIE.matches(it) }) }
     }
     val saidAgain = body.any { row -> row.count { it.isNotEmpty() && it in header && !VALUE.matches(it) } >= 2 }
     val runOnRow = body.any { row -> row.any(RUN_ON_LABEL::matches) }
@@ -67,6 +67,9 @@ private fun scrambled(rows: List<List<String>>): Boolean {
 
 // A label the text ran on into another: "Proficiency Level Bonus Class Features", "… Improvement Class Features".
 private val RUN_ON_LABEL = Regex("""(?:.*Proficiency Level Bonus.*|.+ Class Features)""")
+
+// A die a header names: "1d100 (13-Card Deck)".
+private val DIE = Regex("""\d*d\d+""")
 
 // A value: a number, a range, a die or a dash.
 private val VALUE = Regex("""[+−-]?\d[\d,./–×d ]*\S*|—""")

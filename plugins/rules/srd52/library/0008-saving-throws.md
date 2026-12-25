@@ -14,6 +14,7 @@ Ability Modifier Saving throws are named for the ability modifiers they use: a C
 | Intelligence | Recognize an illusion as fake |
 | Wisdom | Resist a mental assault |
 | Charisma | Assert your identity |
-| Proficiency Bonus You add your Proficiency Bonus to your saving throw if you have proficiency in that kind of save. See “Proficiency” later in “Playing the Game.” | Difficulty Class |
 
-The Difficulty Class for a saving throw is determined by the effect that causes it or by the GM. For example, if a spell forces you to make a save, the DC is determined by the caster’s spellcasting ability and Proficiency Bonus. Monster abilities that call for saves specify the DC.
+Proficiency Bonus You add your Proficiency Bonus to your saving throw if you have proficiency in that kind of save. See “Proficiency” later in “Playing the Game.”
+
+Difficulty Class The Difficulty Class for a saving throw is determined by the effect that causes it or by the GM. For example, if a spell forces you to make a save, the DC is determined by the caster’s spellcasting ability and Proficiency Bonus. Monster abilities that call for saves specify the DC.

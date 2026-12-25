@@ -229,6 +229,36 @@ class SrdTablesTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a line of more than three words is no name of a two-label table`() {
+        // Given
+        val names = listOf("Attack With A Weapon", "Dash", "Disengage", "Dodge")
+        val sentences = listOf("Attack with a weapon or an Unarmed Strike.", "For the rest of the turn, give yourself extra movement.",
+            "Your movement doesn’t provoke Opportunity Attacks.", "Until the start of your next turn, attack rolls against you have Disadvantage.")
+        val rows = names.zip(sentences).flatMap { (name, sentence) -> listOf("", name, "", sentence) }
+        val lines = listOf("Actions", "Action", "", "Summary") + rows + listOf("", "Action", "", "Summary", "", "Some prose follows here, a sentence long and done.")
+
+        // When
+        val actual = lineTablesIn(lines)
+
+        // Then
+        assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `a spell's row over more than sixteen lines ends its spell list`() {
+        // Given
+        val lines = listOf("Level 1 Wizard Spells", "", "Alarm", "", "Abjuration", "", "R", "", "Shield") + List(16) { "" } +
+            listOf("Abjuration", "", "—", "", "Some prose follows here, a sentence long and done.")
+        val expected = listOf(0..6)
+
+        // When
+        val actual = lineTablesIn(lines)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The tables of [lines], each its Markdown blocks.
     private fun readTables(lines: List<String>): List<List<String>> = tableRunsIn(lines, null).map { tableBlocks(lines.slice(it)) }
 
