@@ -270,6 +270,11 @@ classDiagram
         +tags: TextStyle
         +text: TextStyle
     }
+    class `Ruled` {
+        <<object>>
+        ~ruleIn(top: Int, spacing: Int) Int
+        +rulePx() Int
+    }
     class `Scheme` {
         +Dark: Scheme$
         +Light: Scheme$

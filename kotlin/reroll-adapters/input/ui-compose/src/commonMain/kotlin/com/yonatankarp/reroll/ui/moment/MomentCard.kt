@@ -89,7 +89,6 @@ fun MomentCard(card: Card, modifier: Modifier = Modifier) {
         shape = shape,
         color = Palette.panel,
         border = BorderStroke(Sizes.line, Palette.edge),
-        shadowElevation = Sizes.cardLift,
     ) {
         Column {
             HorizontalDivider(thickness = if (card.fanfare) Sizes.fanfareRule else Sizes.ring, color = Palette.edge)
