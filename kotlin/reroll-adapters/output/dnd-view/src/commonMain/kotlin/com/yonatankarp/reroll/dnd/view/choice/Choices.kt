@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.HitPointsChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.LuckOffer
@@ -87,6 +88,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is ReactionOffer -> reaction(resume, options, state)
             is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is CastOn, is MoveTo, is PickTargets,
             is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseCondition, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is LuckOffer, is PrepareChoice,
+            is HitPointsChoice,
             -> plain(options)
         }
     }
@@ -131,6 +133,8 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is ChooseOrbType -> asked.of(resume)
             is ChooseLeap -> asked.of(resume)
             is PrepareChoice -> asked.of(resume, options)
+            // The system words both ways itself, the fixed value counted in.
+            is HitPointsChoice -> options.associate { it.id to it.label }
             is ReactionOffer -> asked.of(resume)
             is LuckOffer -> asked.of(resume)
             is ChooseRetarget -> asked.of(resume)

@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
+import com.yonatankarp.reroll.dnd.system.HitPointsChoice
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MakeHero
@@ -64,7 +65,7 @@ internal object Aims {
             }
             is ChooseRetarget -> resume.offered.map { it.what to it.option.id }
             is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseCondition, is ChooseHindrance, is ChooseOrbType, is ChooseLeap,
-            is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice, is ShortRestChoice,
+            is ChooseCharacter, is GearChoice, is LevelChoice, is HitPointsChoice, is MakeHero, is ShopChoice, is ShortRestChoice,
             is PrepareChoice,
             -> decision.options.map { asked to it.id }
         }
@@ -79,7 +80,7 @@ internal object Aims {
         is TurnOf -> resume.choices.mapNotNull { targetOf(it, resume.actor) }.toSet()
         is ChooseRetarget -> resume.candidates.toSet()
         is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseCondition, is ChooseHindrance,
-        is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
+        is ChooseOrbType, is ChooseLeap, is ChooseCharacter, is GearChoice, is LevelChoice, is HitPointsChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice, is PrepareChoice,
         -> emptySet()
     }
@@ -88,7 +89,7 @@ internal object Aims {
     fun endTurn(decision: Decision<DndFrame, DndResume>): Option.Id? = when (val resume = decision.resume) {
         is TurnOf -> resume.choices.firstOrNull { it is TurnChoice.Pass }?.option?.id
         is MoveTo, is PickTargets, is AimArea, is InitiativeSwap, is CastOn, is MissedAttack, is ReactionOffer, is LuckOffer, is ChooseCommand, is ChooseCondition, is ChooseHindrance,
-        is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is MakeHero, is ShopChoice,
+        is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ChooseCharacter, is GearChoice, is LevelChoice, is HitPointsChoice, is MakeHero, is ShopChoice,
         is ShortRestChoice, is PrepareChoice,
         -> null
     }

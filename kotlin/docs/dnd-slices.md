@@ -15589,3 +15589,42 @@ is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52
   11 own mutants and a control: 5 killed at once; 6 more (an extra effect played as damage alone, `damaged: false`
   played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
   back's pool unspent) after added tests.
+
+## #416 Hit Points at level up: a new-game setting
+Lane91 built this.
+
+**The setting.** It sits beside Difficulty and is titled "Hit Points at level up". Its options are "Average"
+(the default), "Roll" and "Ask each time". The run keeps the choice as `DndState.levelUpHp` (`LevelUpHp`).
+
+**The rule (SRD 5.2.1, Gaining a Level, step 2).** Each level after the first adds the Hit Die face rolled, or the
+class's fixed value, plus the Constitution modifier. A level adds at least 1. By the owner's ruling the floor also covers
+the fixed value: before this slice, a Constitution of 3 or less on a d6 class could add less than 1 HP per level.
+- **Faces, not totals.** The build keeps each rolled level's face as `LevelEntry.hitDie`. A later Constitution change
+  still moves every level, rolled or fixed.
+- **Roll.** The player and companions roll the class Hit Die at each level.
+- **Ask each time.** Once the level's picks are answered, the player gets `HitPointsChoice`, with the prompt "Hit Points
+  at level up.". Its options are "Take the average (N)", where N is the level's fixed value with Constitution, and
+  "Roll the Hit Die". The answer comes back as `BuildStep(..., hitPoints = Average | Roll)`. Companions, and the
+  policy (and so the bot), take the average.
+- **Average.** It draws no dice, so seeded runs and parity seeds stay as they were.
+
+**Saves.** The coordinator approved these shapes on #416.
+- The state's `levelUpHp` is saved by enum name (`Roll`, `Ask`), and only when it isn't Average. A missing key reads as
+  Average.
+- A level entry's `hitDie` is written only on a rolled level.
+- `buildStep` gains `hitPoints`, written only when set.
+- There is a new resume, `hitPointsChoice {actor, answered}`.
+- **Refused.** An unknown way or pick is Malformed. So is a face on a first level, or one outside 1 to the die's sides
+  (`Finding.HitDieFace`).
+- **Refused as Damaged (Refusal).** A `hitPoints` pick run in a run that doesn't ask. Also a rolled level applied in a
+  run that takes the fixed value.
+- **Why Damaged and not Malformed.** Frame records are read without the run's state, and in the log a pushed frame is
+  only history.
+- **Goldens.** every-dnd-kind-as-first-saved.json is byte-identical. every-dnd-kind.json gains a `levelUpHp`, a
+  `hitDie`, a `buildStep` frame with `hitPoints`, and a `hitPointsChoice` decision.
+
+**Owed.**
+- `shortcut:` the roll isn't reported as a die-roll event yet: there's a TODO in `Levelling.kt` to emit lane90's
+  `DieRolled(what = HitDie)` once that lands. Upgrade then, so the UI can throw the die.
+- The bot command line has no flag for the setting, so bot runs play Average.
+- Pictures (the setting row, the Ask choice, a thrown Hit Die) are taken jointly with the UI track.

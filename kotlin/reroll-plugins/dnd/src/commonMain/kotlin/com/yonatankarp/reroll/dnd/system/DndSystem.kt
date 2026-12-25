@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.progression.LevelUpHp
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -42,7 +43,7 @@ private typealias Result = SystemResult<DndEvent, DndFrame, DndResume>
 class DndSystem(private val rulebook: Rulebook) :
     GameSystem<DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume>(DEFINITION) {
     /**
-     * The party as it sets out, at the difficulty chosen, each under the name the party gave it: the player with no
+     * The party as it sets out, at the difficulty chosen and going up in Hit Points as chosen, each under the name the party gave it: the player with no
      * character yet, at 1 Hit Point, and each companion made in the party's order, each with a class no companion
      * before it took while one is left.
      */
@@ -57,7 +58,8 @@ class DndSystem(private val rulebook: Rulebook) :
                     .also { taken += checkNotNull(it.build).classes.first().id }
             }
         }
-        return DndState(party, difficulty = difficulty)
+        val levelUpHp = LevelUpHp.entries.first { LEVEL_UP_HP_OPTIONS.getValue(it).id == LEVEL_UP_HP.resolve(setup.settings[LEVEL_UP_HP.id]) }
+        return DndState(party, difficulty = difficulty, levelUpHp = levelUpHp)
     }
 
     /**
@@ -185,7 +187,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.PrepareReplace -> state.prepareReplaced(frame)
         is DndFrame.PreparePick -> state.preparePicked(frame)
         DndFrame.AdvanceParty -> state.partyAdvanced(rulebook, dice)
-        is DndFrame.BuildStep -> state.buildStepped(frame, rulebook)
+        is DndFrame.BuildStep -> state.buildStepped(frame, rulebook, dice)
         is DndFrame.StartSheet -> rulebook.startedSheet(frame.ready)
         is DndFrame.ChangeSheet -> rulebook.sheetChanged(frame.sheet, frame.change)
     }
@@ -253,7 +255,7 @@ class DndSystem(private val rulebook: Rulebook) :
      * ([orbTypePolicy]) and leaps to the first creature offered, the nearest, then the fewest Hit Points. An attack whose
      * target is gone goes to the first foe offered, in the Initiative order. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
-     * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it, and prepares the first spell of its spellbook offered;
+     * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it, takes the fixed Hit Points when asked, and prepares the first spell of its spellbook offered;
      * after a Long Rest it keeps the spells it has prepared.
      * The policy draws no dice in a fight.
      * Choosing a spell's targets, it picks them one at a time as [pickPolicy] does, and aims an area as [aimPolicy] does.
@@ -282,6 +284,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is ShopChoice -> ShopChoice.LEAVE.id
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
             is LevelChoice -> state.levelPolicy(asked, rulebook, dice)
+            is HitPointsChoice -> HitPointsChoice.AVERAGE
             is PrepareChoice -> preparePolicy(asked, decision.options)
         }
     }
@@ -302,7 +305,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is ChooseCharacter, is ShopChoice, is ChooseHindrance -> false
         is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is CastOn, is PickTargets, is AimArea, is ChooseCommand, is ChooseCondition,
         is GearChoice,
-        is ShortRestChoice, is LevelChoice, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer, is PrepareChoice,
+        is ShortRestChoice, is LevelChoice, is HitPointsChoice, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer, is PrepareChoice,
         -> true
     }
 
@@ -357,6 +360,19 @@ class DndSystem(private val rulebook: Rulebook) :
             forgiving = setOf(DIFFICULTY_OPTIONS.getValue(Difficulty.Story).id),
         )
 
+        private val LEVEL_UP_HP_OPTIONS = mapOf(
+            LevelUpHp.Average to Option(Option.Id("average"), "Average"),
+            LevelUpHp.Roll to Option(Option.Id("roll"), "Roll"),
+            LevelUpHp.Ask to Option(Option.Id("ask"), "Ask each time"),
+        )
+
+        private val LEVEL_UP_HP = SystemSetting(
+            SystemSetting.Id("levelUpHp"),
+            "Hit Points at level up",
+            LevelUpHp.entries.map { LEVEL_UP_HP_OPTIONS.getValue(it) },
+            LEVEL_UP_HP_OPTIONS.getValue(LevelUpHp.Average).id,
+        )
+
         /** What D&D is: its id and version, the SDK it plays, its outcomes, the kinds of content it reads and its settings. */
         val DEFINITION = SystemDefinition(
             id = PluginId.of("dnd5.5e"),
@@ -364,7 +380,7 @@ class DndSystem(private val rulebook: Rulebook) :
             sdk = CaretRange.of("^1"),
             outcomes = Outcomes(listOf(SUCCESS, FAILURE)),
             contentKinds = CONTENT_KINDS,
-            settings = listOf(DIFFICULTY),
+            settings = listOf(DIFFICULTY, LEVEL_UP_HP),
         )
 
         private const val CHOOSE_CHARACTER = "dnd5.5e:chooseCharacter"

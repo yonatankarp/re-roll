@@ -52,6 +52,7 @@ import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
+import com.yonatankarp.reroll.dnd.system.HitPointsChoice
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.Luck
 import com.yonatankarp.reroll.dnd.system.LuckOffer
@@ -279,7 +280,8 @@ val EVERY_RESUME: List<DndResume> =
         MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN, kept = D20Face.of(9), luck = Luck.Spent) +
         listOf(PrepareChoice.Mode.Fill, PrepareChoice.Mode.Change, PrepareChoice.Mode.Replace(GUIDING_BOLT.id)).map { PrepareChoice(PLAYER, it) } +
         CastOn(PLAYER, CURE_WOUNDS.id, ritual = false, listOf(PLAYER, THE_ROGUE)) + CastOn(THE_ROGUE, MAGE_ARMOR.id, ritual = true, listOf(PLAYER)) +
-        ChooseCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, listOf(Condition.Blinded, Condition.Deafened))
+        ChooseCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, listOf(Condition.Blinded, Condition.Deafened)) +
+        HitPointsChoice(PLAYER, listOf(skills(Skill.Insight)))
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

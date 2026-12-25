@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.health.DeathSave
+import com.yonatankarp.reroll.dnd.progression.LevelUpHp
 import com.yonatankarp.reroll.dnd.progression.Xp
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
@@ -39,6 +40,8 @@ class DndState(
     ambient: List<ContentId> = emptyList(),
     pending: List<PendingCondition> = emptyList(),
     retreats: Map<Encounter.Id, Retreat> = emptyMap(),
+    /** How the party's Hit Points go up at each level after the first, as the player chose for the run. */
+    val levelUpHp: LevelUpHp = LevelUpHp.Average,
 ) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
 
@@ -262,6 +265,7 @@ class DndState(
         ambient = ambient,
         retreats = retreats,
         pending = pending,
+        levelUpHp = levelUpHp,
     )
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
@@ -454,6 +458,9 @@ class DndState(
             }
             is DndEvent.CharacterAdvanced -> {
                 val build = actor.build ?: throw Refusal("${actor.id.value} has no character to advance")
+                if (event.entry.hitDie != null && levelUpHp == LevelUpHp.Average) {
+                    throw Refusal("${actor.id.value} rolled its Hit Points in a run that takes the fixed value")
+                }
                 when (val advanced = build.then(event.entry)) {
                     is CharacterBuild.Result.Built -> actor.copy(build = advanced.build, hp = event.hp)
                     is CharacterBuild.Result.Refused ->
@@ -482,15 +489,16 @@ class DndState(
     override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold &&
         other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
         other.sinceLongRest == sinceLongRest && other.surprise == surprise && other.revealed == revealed &&
-        other.xp == xp && other.ambient == ambient && other.retreats == retreats && other.pending == pending
+        other.xp == xp && other.ambient == ambient && other.retreats == retreats && other.pending == pending &&
+        other.levelUpHp == levelUpHp
 
     override fun hashCode(): Int =
-        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending).hashCode()
+        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending, levelUpHp).hashCode()
 
     override fun toString(): String =
         "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
             "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed, xp=$xp, ambient=$ambient, retreats=$retreats, " +
-            "pending=$pending)"
+            "pending=$pending, levelUpHp=$levelUpHp)"
 }
 
 // Each effect that lingers for hours has [hours] fewer, and each light burning fuel burns [hours] of it, each ending

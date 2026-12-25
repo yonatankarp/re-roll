@@ -46,6 +46,7 @@ import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.progression.LevelUpHp
 import com.yonatankarp.reroll.dnd.progression.Xp
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
@@ -271,10 +272,18 @@ fun theWizard(prepared: List<Spell.Id>, build: CharacterBuild? = SRD_WIZARD.buil
 /** The wizard, having chosen to prepare two spells of the four its book holds, the second before the first. */
 val THE_WIZARD = theWizard(listOf(SHIELD.id, MAGIC_MISSILE.id))
 
+/** The wood elf thief, its third level's Hit Points rolled: a 5 on its Hit Die. */
+val A_ROLLED_WOOD_ELF_THIEF: CharacterBuild = buildOf(
+    species = ELF,
+    levels = A_WOOD_ELF_THIEF.levels.mapIndexed { index, entry ->
+        if (index == 2) CharacterBuild.LevelEntry(entry.characterClass, entry.answers, hitDie = 5) else entry
+    },
+).built()
+
 /** A member of the party that died in the fight's first round, out of the Initiative order. */
 val THE_FALLEN = Actor(
     ActorId("fallen"), Actor.Side.Party, 0, 0, Actor.DeathSaves(0, 3), emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
-    emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), A_WOOD_ELF_THIEF, false, null,
+    emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), A_ROLLED_WOOD_ELF_THIEF, false, null,
 )
 
 /** The wood elf thief beside the cleric. */
@@ -394,6 +403,7 @@ private fun aStateOfEveryKind(
     ambient: List<ContentId> = emptyList(),
     fight: Combat = THE_FIGHT,
     pending: List<PendingCondition> = emptyList(),
+    levelUpHp: LevelUpHp = LevelUpHp.Average,
 ) = DndState(
     actors,
     Coins.of(12345),
@@ -406,6 +416,7 @@ private fun aStateOfEveryKind(
     xp = Xp.of(450),
     ambient = ambient,
     pending = pending,
+    levelUpHp = levelUpHp,
 )
 
 /** A state holding something of every kind it keeps. */
@@ -413,6 +424,7 @@ val EVERY_STATE = aStateOfEveryKind(
     listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_HOLDING_SPELLS_LIGHT, THE_FALLEN, THE_WIZARD), listOf(EXTREME_COLD),
     theFight(THE_PLAN, THE_FIGHT_AMONG_OBJECTS.objects, died = mapOf(THE_FALLEN.id to 1, THE_WIZARD.id to 1), lair = THE_GOBLIN),
     listOf(PendingCondition(THE_ROGUE, Condition.Poisoned)),
+    LevelUpHp.Roll,
 )
 
 /** The goblin warriors' stat block, which a fear the story leaves may be of. */

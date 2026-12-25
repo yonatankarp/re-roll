@@ -495,14 +495,22 @@ sealed interface DndFrame : SystemFrame {
      * The player's character goes up a level, having [answered] the level's choices so far, in the order asked: the next
      * is asked, or the level is taken once nothing is left to ask.
      */
-    class BuildStep(val actor: ActorId, answered: List<CharacterBuild.Answer>) : DndFrame {
+    class BuildStep(
+        val actor: ActorId,
+        answered: List<CharacterBuild.Answer>,
+        /** How the player picked to take the level's Hit Points when the run asks each time: null until asked. */
+        val hitPoints: HitPointsPick? = null,
+    ) : DndFrame {
         val answered: List<CharacterBuild.Answer> = answered.toList()
 
         override fun equals(other: Any?): Boolean =
-            other is BuildStep && other.actor == actor && other.answered == answered
+            other is BuildStep && other.actor == actor && other.answered == answered && other.hitPoints == hitPoints
 
-        override fun hashCode(): Int = listOf(actor, answered).hashCode()
+        override fun hashCode(): Int = listOf(actor, answered, hitPoints).hashCode()
 
-        override fun toString(): String = "BuildStep(actor=$actor, answered=$answered)"
+        override fun toString(): String = "BuildStep(actor=$actor, answered=$answered, hitPoints=$hitPoints)"
+
+        /** The fixed value or a roll of the Hit Die. */
+        enum class HitPointsPick { Average, Roll }
     }
 }

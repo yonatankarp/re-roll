@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.HitPointsChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.LuckOffer
@@ -75,6 +76,7 @@ internal class ResumeRecords(
             "picks" to objects(resume.picks, builds::write),
             "nth" to resume.nth.stored,
         )
+        is HitPointsChoice -> kinded("hitPointsChoice", "actor" to resume.actor.stored, "answered" to objects(resume.answered, builds::write))
         is PrepareChoice -> kinded("prepareChoice", "actor" to resume.actor.stored, *prepareMode(resume.mode))
         is AimArea -> kinded(
             "aimArea",
@@ -238,6 +240,7 @@ internal class ResumeRecords(
                 fields.whole("nth"),
             )
         },
+        "hitPointsChoice" to { fields -> HitPointsChoice(fields.actor("actor"), fields.list("answered", Item.record(builds::answer))) },
         "prepareChoice" to { fields ->
             val replacing = fields.valueOrNull("replacing", ::spellId)
             PrepareChoice(fields.actor("actor"), fields.value("mode") { prepareMode(it, replacing) })

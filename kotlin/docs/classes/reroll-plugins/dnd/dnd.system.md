@@ -401,6 +401,12 @@ classDiagram
     class `DndFrame.BuildStep` {
         +actor: ActorId
         +answered: List#lt;CharacterBuild.Answer#gt;
+        +hitPoints: DndFrame.BuildStep.HitPointsPick?
+    }
+    class `DndFrame.BuildStep.HitPointsPick` {
+        <<enum>>
+        Average
+        Roll
     }
     class `DndFrame.Buy` {
         <<data>>
@@ -956,6 +962,14 @@ classDiagram
         +name: String
         +option: Option
         +takesARest: Boolean
+    }
+    class `HitPointsChoice` {
+        +AVERAGE: Option.Id$
+        +ROLL: Option$
+        +actor: ActorId
+        +answered(answer: Option.Id) DndFrame
+        +answered: List#lt;CharacterBuild.Answer#gt;
+        +options(average: Int)$ List#lt;Option#gt;
     }
     class `InitiativeSwap` {
         +KEEP: Option$
@@ -1986,6 +2000,7 @@ classDiagram
     `DndResume` <|.. `ChooseOrbType`
     `DndResume` <|.. `ChooseRetarget`
     `DndResume` <|.. `GearChoice`
+    `DndResume` <|.. `HitPointsChoice`
     `DndResume` <|.. `InitiativeSwap`
     `DndResume` <|.. `LevelChoice`
     `DndResume` <|.. `LuckOffer`
@@ -2146,6 +2161,7 @@ classDiagram
     `DndEffect.StoryCondition` --> `DndEffect.Contagion.Who` : who
     `DndFrame.AttackRoll` --> `Luck` : luck
     `DndFrame.Attune` --> `DndFrame.ChoosingGear` : step
+    `DndFrame.BuildStep` *-- `DndFrame.BuildStep.HitPointsPick` : hitPoints
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
     `DndFrame.ChangeSheet` --> `SheetChange` : change
     `DndFrame.ChangeSheet` --> `Sheet` : sheet

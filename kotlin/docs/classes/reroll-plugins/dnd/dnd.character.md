@@ -75,6 +75,7 @@ classDiagram
         ~feats: List#lt;Feat#gt;
         +features: List#lt;Feature#gt;
         +hitDice: List#lt;CharacterClass.HitDie#gt;
+        ~hitPointsAt(index: Int) Int
         +initiative: Int
         ~lastClass: CharacterClass
         +learnedSpells: List#lt;ListedSpell#gt;
@@ -169,6 +170,11 @@ classDiagram
     class `CharacterBuild.Finding` {
         <<sealed interface>>
     }
+    class `CharacterBuild.Finding.HitDieFace` {
+        <<data>>
+        +face: Int
+        +index: Int
+    }
     class `CharacterBuild.Finding.IncreaseOutOfRange` {
         <<data>>
         +ability: Ability
@@ -193,6 +199,7 @@ classDiagram
     class `CharacterBuild.LevelEntry` {
         +answers: List#lt;CharacterBuild.Answer#gt;
         +characterClass: CharacterClass
+        +hitDie: Int?
     }
     class `CharacterBuild.Result` {
         <<sealed interface>>
@@ -421,6 +428,7 @@ classDiagram
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Subclass`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Variant`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.WeaponMastery`
+    `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.HitDieFace`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutOfRange`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.IncreaseOutsideBackground`
     `CharacterBuild.Finding` <|.. `CharacterBuild.Finding.NoLevelData`

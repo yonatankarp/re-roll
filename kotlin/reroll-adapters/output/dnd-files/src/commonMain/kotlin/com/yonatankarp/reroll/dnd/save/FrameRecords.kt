@@ -174,8 +174,12 @@ internal class FrameRecords(
         is DndFrame.PrepareReplace ->
             kinded("prepareReplace", "actor" to frame.actor.stored, "replacing" to frame.replacing.toString().stored)
         DndFrame.AdvanceParty -> kinded("advanceParty")
-        is DndFrame.BuildStep ->
-            kinded("buildStep", "actor" to frame.actor.stored, "answered" to objects(frame.answered, builds::write))
+        is DndFrame.BuildStep -> kinded(
+            "buildStep",
+            "actor" to frame.actor.stored,
+            "answered" to objects(frame.answered, builds::write),
+            "hitPoints" to frame.hitPoints?.name?.stored,
+        )
     }
 
     fun read(name: String, fields: Fields): DndFrame? = readers[name]?.invoke(fields)
@@ -326,7 +330,13 @@ internal class FrameRecords(
         },
         "prepareReplace" to { fields -> DndFrame.PrepareReplace(fields.actor("actor"), fields.value("replacing", ::spellId)) },
         "advanceParty" to { _ -> DndFrame.AdvanceParty },
-        "buildStep" to { fields -> DndFrame.BuildStep(fields.actor("actor"), fields.list("answered", Item.record(builds::answer))) },
+        "buildStep" to { fields ->
+            DndFrame.BuildStep(
+                fields.actor("actor"),
+                fields.list("answered", Item.record(builds::answer)),
+                fields.valueOrNull("hitPoints") { named(DndFrame.BuildStep.HitPointsPick.entries, it) },
+            )
+        },
     )
 
     /** A step the gear is chosen at, as a frame of its own or as the step a change to the gear returns to. */
