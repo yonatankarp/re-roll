@@ -17,7 +17,7 @@ class CharacterBuildStartsTest {
     private val goliath = Species(srdSpecies("goliath"), 35, listOf(largeForm))
 
     // A goliath with Strength 15 and Dexterity 13, enough to take levels in both classes, of [levels].
-    private fun aGoliathOf(levels: List<LevelEntry>): CharacterBuild =
+    private fun aGoliathOf(levels: List<CharacterBuild.LevelEntry>): CharacterBuild =
         buildOf(abilityScores(15, 13, 14, 8, 12, 10), levels = levels, species = goliath).built()
 
     private fun CharacterBuild.largeForms(): List<Feature.Id> = features.map { it.id }.filter { it == largeForm.id }
