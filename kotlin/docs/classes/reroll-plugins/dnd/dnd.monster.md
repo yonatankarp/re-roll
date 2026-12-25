@@ -172,11 +172,42 @@ classDiagram
         +immunity: Monster.Immunity?
     }
     class `Monster.SaveAction` {
+        +area: Monster.SaveAction.Area?
         +feet: Int
         +name: String
         +save: Monster.Save
         +spell: Boolean
         +uses: Monster.Action.Uses?
+    }
+    class `Monster.SaveAction.Area` {
+        <<sealed interface>>
+        +fromItself: Boolean
+        +shape: Area.Shape
+    }
+    class `Monster.SaveAction.Area.Cone` {
+        <<data>>
+        +fromItself: Boolean
+        +length: Int
+        +shape: Area.Shape.Cone
+    }
+    class `Monster.SaveAction.Area.Cube` {
+        <<data>>
+        +fromItself: Boolean
+        +shape: Area.Shape.Cube
+        +side: Int
+    }
+    class `Monster.SaveAction.Area.Line` {
+        <<data>>
+        +fromItself: Boolean
+        +length: Int
+        +shape: Area.Shape.Line
+        +width: Int
+    }
+    class `Monster.SaveAction.Area.Sphere` {
+        <<data>>
+        +fromItself: Boolean
+        +radius: Int
+        +shape: Area.Shape.Sphere
     }
     class `Monster.Told` {
         +attackWithTheAction: Boolean
@@ -198,6 +229,10 @@ classDiagram
     `Monster.Printed` <|.. `Monster.Action`
     `Monster.Printed` <|.. `Monster.SaveAction`
     `Monster.Printed` <|.. `Monster.Told`
+    `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Cone`
+    `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Cube`
+    `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Line`
+    `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Sphere`
     `Monster.Action.Occasional` *-- `Monster.Action.Occasional.On` : on
     `Monster.Action` *-- `Monster.Action.Burst` : burst
     `Monster.Action` *-- `Monster.Action.Grapple` : grapple
@@ -206,6 +241,7 @@ classDiagram
     `Monster.Afflict` --> `Monster.Lasting` : lasts
     `Monster.Legendary` *-- `Monster.Legendary.Option.Makes` : played
     `Monster.Legendary` *-- `Monster.Legendary.Option` : options
+    `Monster.SaveAction` *-- `Monster.SaveAction.Area` : area
     `Monster.SaveAction` --> `Monster.Action.Uses` : uses
     `Monster.SaveAction` --> `Monster.Save` : save
     `Monster.Save` --> `Monster.Afflict` : afflicts
