@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.ui.library
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -160,7 +159,7 @@ class LibraryPicturesTest {
     }
 
     // The library showing [screen] at [width], as a desktop names its keys.
-    private fun DesktopComposeUiTest.theLibraryShowing(screen: LibraryScreen, width: WidthClass) = setContent {
+    private fun ComposeUiTest.theLibraryShowing(screen: LibraryScreen, width: WidthClass) = setContent {
         CompositionLocalProvider(LocalKeyNames provides KeyNames(mac = false).takeIf { width == WidthClass.Desktop }) {
             BookTheme { Library(screen, width, {}, {}, {}, {}, { RulingText.Unreadable }, {}) }
         }
