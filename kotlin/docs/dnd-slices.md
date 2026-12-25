@@ -15589,3 +15589,46 @@ is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52
   11 own mutants and a control: 5 killed at once; 6 more (an extra effect played as damage alone, `damaged: false`
   played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
   back's pool unspent) after added tests.
+
+## #278 S2: a stat block's spell attack bursts
+
+The design is S2 of the #278 design comment, and its frame's shape was approved on #278 (shape A, 2026-12-25), with
+`target` added beside it (asked on the issue). Rules text: Ice Knife (`07-spells.txt`): hit or miss, the shard explodes,
+and the target and each creature within 5 feet of it make a Dexterity save or take the Cold damage. The adult and
+ancient silver dragons cast it as their Spellcasting's attack.
+
+- **Read** (`MonsterActionFile.BURST`). A spell attack's `burst` (`radius`, at least 1; `ability`; `dc`, a printed
+  `base`; `damage`, at least one part) is read into `Monster.Action.burst`. `Monster.Action` requires a burst only on a
+  spell attack. What the burst prints and the game doesn't play is told and counted as a rider left off, and the attack
+  plays without its burst: `half: true`, `others`, `everyone`, `dropped`, and a `dc` that adds (`add`, `min`). Any other
+  attack printing `burst` tells it, as before.
+- **Frame (approved).** `DndFrame.Burst(attacker, action, target, rolled, caught, released, luck)`, kind `burst`, among
+  the lucked frames. It is queued once per attack roll, after the hit or the miss is final: after the hit's damage, its
+  strike-back and Concentration, before mastery and the leap; after a miss's follow-ups, a Shield-warded hit included.
+  The damage is rolled once, per type. `caught` is set at that moment, in Initiative order: the target and every living
+  creature within the radius of its square, the caster and its allies too, with no one behind Total Cover from that
+  square. Each caught creature in turn gets its Luck offer, its save (cover measured from the target's square, Magic
+  Resistance as against a spell, the printed DC), all the damage or none, then its strike-back at the caster (none for
+  the caster itself). The dead make no save. A Luck offer or a strike-back pauses the frame, and it resumes from the
+  next creature. Malformed: an empty `caught`, an unknown action, or a negative `rolled`. No new event. The golden save
+  gets additions only.
+- **Shortcuts** (`shortcut:` on `burstGoesOff`): the Concentration saves the burst's damage calls for come once every
+  creature has saved, not each right after its own damage (order only), and the burst's damage sets off no Rampage
+  (weaker).
+- **Stays told.** A hero's Ice Knife burst (the spells' reader is another slice's), and a burst's pieces listed under
+  Read.
+- **Unlocked, srd52:** adult and ancient silver dragon `Ice Knife` (radius 5, Dex, DC 19 with 2d6 cold, and DC 23 with
+  3d6). Books: left to the books check.
+- **Tests.** `MonsterBurstReadTest` (8: the burst read with its radius, save, DC and damage; none printed; `half: true`
+  told and `half: false` played; `others` and a `dc` that adds told; a weapon attack's burst told as a rider; the srd52
+  silver dragons' Ice Knife), `SpellBurstTest` (16: a miss bursts; a hit deals its piercing, then bursts; a success takes
+  none; who is caught within 5 feet, the caster's ally too; the caster beside its target; none behind Total Cover from
+  the target's square; the damage rolled once; no burst; cover from the target's square; Magic Resistance; a lucky
+  player asked first; the dead make no save and take nothing; the pause for a strike-back; a hit's strike-back before
+  the burst; a hit's next; a Shield-warded hit bursts), `DamagedBurstSaveTest` (5: the frame read; empty `caught`, a
+  negative `rolled` and an unknown action refused; `rolled` 0 read), the every-kind golden (additions only).
+- **Mutation.** 11 mutants on the changed lines: the radius's `<=`, Total Cover let in, Magic Resistance dropped, cover
+  measured from the caster, the dead saving, no Luck offer, an empty `caught` allowed, no burst on a miss, none on a
+  warded hit, the burst before a hit's strike-back, and the caster striking back at itself. 10 killed, 3 of them after
+  a test was added for each (Total Cover, the dead taking nothing, the strike-back before the burst). The 11th is
+  equivalent: a stat block has nothing to strike back with, and only a stat block bursts, so its guard was removed.

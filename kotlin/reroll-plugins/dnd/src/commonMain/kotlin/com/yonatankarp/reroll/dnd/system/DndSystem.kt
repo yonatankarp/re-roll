@@ -149,6 +149,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.OfferReaction -> reactionOffered(frame, state, rulebook)
         is DndFrame.SavesAgainst ->
             state.savedInTurn(frame.caster, frame.spell, frame.rolled, frame.targets, rulebook, dice, released = frame.released, luck = frame.luck)
+        is DndFrame.Burst -> state.burstGoesOff(frame, rulebook, dice)
         is DndFrame.MasteryHit -> masteryHitPlayed(frame, state, rulebook, dice)
         is DndFrame.ApplyMiss -> missApplied(frame, state, rulebook, dice)
         is DndFrame.MasteryMiss -> masteryMissPlayed(frame, state, rulebook, dice)
