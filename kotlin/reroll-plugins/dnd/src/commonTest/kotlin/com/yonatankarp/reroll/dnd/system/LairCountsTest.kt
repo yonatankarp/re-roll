@@ -178,6 +178,19 @@ class LairCountsTest {
     }
 
     @Test
+    fun `a fight in the goblin's lair is still in it once the turn passes and the goblin moves`() {
+        // Given
+        val expected = GOBLIN
+
+        // When
+        val fight = anArena(anAlly() to Square(5, 5), aLegendaryGoblin(statBlock = LAIR_LEGENDARY_GOBLIN) to Square(5, 4), lair = GOBLIN)
+        val actual = fight.apply(DndEvent.TurnAdvanced).apply(DndEvent.Moved(GOBLIN, Square(6, 4), 5)).combat?.lair
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a fight whose lair's monster flees is fought in no one's lair after`() {
         // Given
         val expected: ActorId? = null

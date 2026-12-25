@@ -15168,6 +15168,51 @@ spell, with #362's checklist line on marking them (comment 8018242666). Rules te
   main 6ae94998: exit 0, 14347 tests, 0 failed, 5 skipped. `checkPack` over the books (a `cp -c -R` copy at books
   1e3a0f23): 48 plugins, 0 issues.
 
+## #362 S4: a lair's counts
+
+The design is the #362 comment's S4 section with the owner's Q21 answer, and the save shape the coordinator approved
+on #362 (comment 8052316669). Rules text: `sources/srd52/text/11-monsters-and-animals.txt`, each legendary stat block's
+"(N/Day, or M/Day in Lair)" and "Legendary Action Uses: N (M in Lair)".
+
+- **Read.** A stat block's `legendaryResistance.inLair` and `legendary.usesInLair` are kept (`Monster.LegendaryResistance.inLair`,
+  `Monster.Legendary.usesInLair`), no fewer than the base counts. An encounter's `lair` (`EncounterFile.kt`) is `true`,
+  the lair of the one legendary creature it fields, or a monster's id, the lair of the first creature of it; `false`
+  is no one's. An id the encounter does not field is refused (`DndEncounter.Finding.LairUnfielded`), as is anything else.
+  It is no longer told.
+- **Fight start** (`FightStart.kt`). The lair resolves to the creature's `ActorId` and goes on `CombatStarted.lair`, then
+  `Combat.lair`; one fielded later (`arrives`) counts. A lair whose creature is gone since a retreat is no one's.
+- **Played.** In its lair a monster resists `inLair` times (`legendaryResistanceLeft`, `resisting`) and takes
+  `usesInLair` Legendary Actions (`LegendaryMoment`); outside it, or in another's, the base counts. Uses spent count
+  against the higher count. The lair is no one's once its creature leaves the fight (`Combat.without`).
+- **Save** (approved shape). `"lair": "<actor id>"` on the fight (`StateRecords.kt`) and on `combatStarted`
+  (`EventRecords.kt`), written only when set. A lair naming no monster of the fight is refused as Malformed at the
+  state (`plansOnlyItsMonsters`), and one that is no text at its key. `every-dnd-kind.json` gains the key on its fight
+  and on its planned `combatStarted` (additions only); `every-dnd-kind-as-first-saved.json` is unchanged.
+- **Lair Actions on count 20: closed, nothing to play.** SRD 5.2.1 prints no Lair Actions and no Initiative count 20
+  (`grep -rni "lair action\|initiative count 20" sources/srd52/text` finds nothing), srd52 writes no `lairActions`, the
+  shipped adventures field no legendary stat block, and the books' Lair Actions are 2014 text whose monsters have 2024
+  versions, so they stay reference text (CLAUDE.md). `Cue.Lair` stays unreachable; its `shortcut:` in dnd-view's
+  `cue/Cues.kt` now says why.
+- **Shortcut** (weaker than printed). `lair: true` with more than one legendary creature plays outside the lair untold,
+  as the reader sees no stat blocks to tell it by (`FightStart.kt`); a `- [ ]` line on #362.
+- **Not changed.** No kernel, engine or application-port change, and no screen: the shipped adventures write no lair.
+- **Tests.** `LairCountsTest` (14: a fourth Legendary Action in the lair, none with four spent, none outside it or in
+  another drake's; a second Legendary Resistance in the lair, none with both spent, none outside it, the count left in
+  and out; the lair of a monster fielded twice, of the one legendary creature, of two legendary ones; the lair kept
+  through a turn and a move, no one's once its creature flees; a party member's lair refused). `EncounterLairReadTest` (5). `LairSavedTest` (6: the fight
+  and its start read back, no key out of a lair, a party member's, an unknown and a numeric lair refused).
+  `MonsterLegendaryReadTest` and `MonsterLegendaryResistanceReadTest` read the lair counts; `StoryPartsNotPlayedTest`
+  tells nothing of a lair now.
+- **Seeds.** The shipped adventures write no lair, so no seed moves.
+- **Mutation pass** (`<scratchpad>/lane79/mut/`): 24 mutants and a control, counted by `*Lair*`, `*Legendary*` and
+  `FightPlannedTest` in the rules and `*Lair*`, `MonsterLegendary*`, `DndSavedAsJsonTest` and `EncountersTest` in the
+  reader. The control passed and all 24 were killed: the base counts in the lair (moment, resistance, no fight passed
+  to the save, both `most`), any lair counting as one's own, the reader dropping either lair count, the start passing
+  no lair, the last copy, any legendary creature or the first creature of all, the fold dropping or not checking the
+  lair, `without` keeping it, `copy` losing it (killed once the kept-through-a-turn test was added), the state's and
+  the event's lair not written or not read, an unfielded lair allowed, `true` as no one's, `false` as the legend's, and
+  the read lair not kept.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
