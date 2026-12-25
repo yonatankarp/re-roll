@@ -82,7 +82,7 @@ classDiagram
         +litBy(sources: List#lt;LightSource#gt;, dimOnly: Boolean) Terrain
         +opening(party: List#lt;Square#gt;, foes: List#lt;Square#gt;) Terrain
         +pushed(from: Square, start: Square, feet: Int, blocked: Set#lt;Square#gt;) List#lt;Square#gt;?
-        +reachable(start: Square, feet: Int, blocked: Set#lt;Square#gt;, occupied: Set#lt;Square#gt;, squeeze: Boolean, jump: LongJump?, swim: Int?) List#lt;Terrain.Reach#gt;
+        +reachable(start: Square, feet: Int, blocked: Set#lt;Square#gt;, occupied: Set#lt;Square#gt;, squeeze: Boolean, jump: LongJump?, swim: Int?, toll: Function2#lt;Square, Square, Int#gt;) List#lt;Terrain.Reach#gt;
         +shallow: Set#lt;Square#gt;
         +sunlit: Boolean
         +threeQuarters: Set#lt;Square#gt;
