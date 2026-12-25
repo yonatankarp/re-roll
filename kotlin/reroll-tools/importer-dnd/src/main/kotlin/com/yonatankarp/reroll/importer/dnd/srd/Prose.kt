@@ -18,6 +18,13 @@ internal fun paragraphsOf(lines: List<String>, statBlock: Boolean, entry: Regex?
             }
             continue
         }
+        // A part's heading on a line of its own that the text also uses as a table's label, which no section starts at.
+        if ((open == null || ended(open)) && line in PART_HEADINGS && lines.drop(at + 1).firstOrNull { it.isNotEmpty() }?.let(::upperStart) == true) {
+            open?.let { paragraphs += it }
+            paragraphs += "#### $line"
+            current = null
+            continue
+        }
         if (open != null && beginsOwn(line) && (ended(open) || RUN_IN.find(line) == null || line.startsWith("•") || statBlock)) {
             paragraphs += open
             current = null
@@ -30,7 +37,7 @@ internal fun paragraphsOf(lines: List<String>, statBlock: Boolean, entry: Regex?
             entry != null && entry.containsMatchIn(line) && joined == line && !line.endsWith(",") &&
                 line.count { it == '(' } == line.count { it == ')' } -> true
             // A spell's labelled line wraps onto the next unless that begins its own line or a blank follows.
-            SPELL_LABELS.any { joined.startsWith(it) } && !goesOn && (lines.getOrNull(at + 1).isNullOrEmpty() || beginsOwn(next)) -> true
+            LINE_LABELS.any { joined.startsWith(it) } && !goesOn && (lines.getOrNull(at + 1).isNullOrEmpty() || beginsOwn(next)) -> true
             line.length < SHORT && ended(line) && !goesOn -> true
             else -> false
         }
@@ -65,5 +72,9 @@ private const val SHORT = 42
 
 // Whether [line] begins a paragraph of its own.
 private fun beginsOwn(line: String): Boolean =
-    runIn(line) != null || SPELL_LABELS.any { line.startsWith(it) } || line.startsWith("•") ||
+    runIn(line) != null || LINE_LABELS.any { line.startsWith(it) } || line.startsWith("•") ||
         STAT_LABELS.any { line.startsWith("$it ") } || ABILITY_ROW.matches(line) || line in STAT_PARTS
+
+// The headings of a rule's parts ("Ability Modifier", "Proficiency Bonus", "Difficulty Class" in a D20 Test's steps)
+// that are also table labels, so they head no section of their own.
+internal val PART_HEADINGS = setOf("Ability Scores", "Ability Modifier", "Proficiency Bonus", "Difficulty Class")

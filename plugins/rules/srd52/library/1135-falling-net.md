@@ -2,7 +2,7 @@
 
 *Nuisance Trap (Levels 1–4)*
 
-Trigger: A creature crosses a trip wire
+**Trigger:** A creature crosses a trip wire
 
 **Duration:** Instantaneous
 

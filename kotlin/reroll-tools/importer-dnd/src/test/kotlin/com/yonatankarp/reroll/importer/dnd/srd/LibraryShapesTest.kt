@@ -380,4 +380,17 @@ class LibraryShapesTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a trap's trigger left plain is found`() {
+        // Given
+        val text = "### Spiked Pit\n\n*Deadly Trap (Levels 1–4)*\n\nTrigger: A creature moves onto the pit’s lid\n\n**Duration:** Instantaneous\n"
+        val expected = setOf(LibraryShape.CutSpellLine)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

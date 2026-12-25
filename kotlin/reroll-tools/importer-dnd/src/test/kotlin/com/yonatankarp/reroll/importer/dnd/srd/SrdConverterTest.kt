@@ -537,4 +537,34 @@ class SrdConverterTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a trap's trigger is labelled in bold as its duration is`() {
+        // Given
+        val paragraphs = listOf("Trigger: A creature moves onto the pit’s lid", "Duration: Instantaneous")
+        val expected = listOf("**Trigger:** A creature moves onto the pit’s lid", "**Duration:** Instantaneous")
+
+        // When
+        val actual = paragraphs.map { styled(it, statBlock = false, entry = null) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a part's heading the text also uses as a table's label heads its paragraph`() {
+        // Given
+        val lines = listOf("Each ability has its saves.", "", "Proficiency Bonus", "You add your Proficiency Bonus to your saving",
+            "throw if you have proficiency in that kind of save.", "", "Difficulty Class", "",
+            "The Difficulty Class for a saving throw is determined by the effect that causes it.")
+        val expected = listOf("Each ability has its saves.", "#### Proficiency Bonus",
+            "You add your Proficiency Bonus to your saving throw if you have proficiency in that kind of save.", "#### Difficulty Class",
+            "The Difficulty Class for a saving throw is determined by the effect that causes it.")
+
+        // When
+        val actual = paragraphsOf(lines, statBlock = false, entry = null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

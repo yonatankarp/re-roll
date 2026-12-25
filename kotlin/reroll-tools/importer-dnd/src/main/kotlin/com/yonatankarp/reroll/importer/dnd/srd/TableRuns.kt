@@ -49,10 +49,16 @@ private fun cellTablesIn(lines: List<String>, entry: Regex?): List<IntRange> {
             val prose = (!headed && wordCount(lines, run) >= LONG && proseAtTheEnd(lines, run)) || headedParagraph(lines.slice(run)) ||
                 FEATURE_HEADING.matches(lines[run.first]) || sentence(last - 1) || (headed && introduced(last - 1))
             val heading = last - first > MIN_CELLS && headingOver(lines, run, runs.getOrNull(last)) &&
-                (last < end || sentence(last - 2) || introduced(last - 2) || (fullLastRow(lines, runs.subList(first, last - 1)) && !fullLastRow(lines, runs.subList(first, last))))
+                (last < end || sentence(last - 2) || introduced(last - 2) || lines[run.first] in PART_HEADINGS || (fullLastRow(lines, runs.subList(first, last - 1)) && !fullLastRow(lines, runs.subList(first, last))))
             if (!prose && !heading) break
             headed = headed || heading
             last--
+            // A part's heading takes the paragraph set wide before it off the table too.
+            if (heading && lines[run.first] in PART_HEADINGS && last - first > MIN_CELLS &&
+                wordCount(lines, runs[last - 1]) >= LONG && wide(lines.slice(runs[last - 1]))
+            ) {
+                last--
+            }
         }
         if (last - first >= MIN_CELLS && !prosePairs(lines, runs.subList(first, last))) {
             found += headerLineBefore(lines, runs.getOrNull(first - 1), runs[first].first)..runs[last - 1].last

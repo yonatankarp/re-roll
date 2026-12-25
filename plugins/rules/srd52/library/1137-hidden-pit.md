@@ -2,7 +2,7 @@
 
 *Nuisance Trap (Levels 1–4)*
 
-Trigger: A creature moves onto the pit’s lid
+**Trigger:** A creature moves onto the pit’s lid
 
 **Duration:** Instantaneous
 

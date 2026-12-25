@@ -13,7 +13,9 @@ All creatures—characters and monsters—have six abilities that measure physic
 | Wisdom | Perceptiveness and mental fortitude |
 | Charisma | Confidence, poise, and charm |
 
-Ability Scores Each ability has a score from 1 to 20, although some monsters have a score as high as 30. The score represents the magnitude of an ability. The Ability Scores table summarizes what the scores mean.
+#### Ability Scores
+
+Each ability has a score from 1 to 20, although some monsters have a score as high as 30. The score represents the magnitude of an ability. The Ability Scores table summarizes what the scores mean.
 
 #### Ability Scores
 

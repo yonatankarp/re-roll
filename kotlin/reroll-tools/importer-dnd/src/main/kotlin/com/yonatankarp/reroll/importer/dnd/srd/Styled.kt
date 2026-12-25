@@ -17,7 +17,7 @@ internal fun styled(paragraph: String, statBlock: Boolean, entry: Regex?): Strin
         if (p in STAT_PARTS) return "#### $p"
     }
     if (p.startsWith("•")) return "- " + p.drop(1).trim()
-    SPELL_LABELS.firstOrNull { p.startsWith("$it ") }?.let { return "**$it** ${p.drop(it.length + 1)}" }
+    LINE_LABELS.firstOrNull { p.startsWith("$it ") }?.let { return "**$it** ${p.drop(it.length + 1)}" }
     if (statBlock) STAT_LABELS.firstOrNull { p.startsWith("$it ") }?.let { return "**$it** ${p.drop(it.length + 1)}" }
     val heading = runIn(p) ?: return p
     return "***$heading.*** ${p.drop(heading.length + 2)}"

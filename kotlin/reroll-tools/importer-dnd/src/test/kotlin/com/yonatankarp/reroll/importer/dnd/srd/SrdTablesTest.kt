@@ -259,6 +259,24 @@ class SrdTablesTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a part's heading after a table takes the paragraph set wide before it off the table`() {
+        // Given
+        val lines = listOf("Ability", "", "Attack Type", "", "Strength", "", "Melee attack with a weapon", "", "Dexterity", "",
+            "Ranged attack with a weapon", "", "Varies", "", "Spell attack", "",
+            "Some features let you use different ability modifiers", "from those listed. For example, the Finesse property",
+            "(see “Equipment”) lets you use Strength or Dexterity with a weapon that has that property.", "", "Proficiency Bonus", "",
+            "You add your Proficiency Bonus to your attack roll", "when you attack using a weapon you have proficiency with, as well as when you attack with a spell.",
+            "See “Proficiency” later in “Playing the Game” for", "more information about weapon proficiencies.")
+        val expected = listOf(0..14)
+
+        // When
+        val actual = tableRunsIn(lines, null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The tables of [lines], each its Markdown blocks.
     private fun readTables(lines: List<String>): List<List<String>> = tableRunsIn(lines, null).map { tableBlocks(lines.slice(it)) }
 

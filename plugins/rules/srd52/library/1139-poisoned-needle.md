@@ -2,7 +2,7 @@
 
 *Nuisance Trap (Levels 1–4)*
 
-Trigger: A creature opens the trap’s lock improperly or fails to disarm the trap
+**Trigger:** A creature opens the trap’s lock improperly or fails to disarm the trap
 
 **Duration:** Instantaneous
 

@@ -43,7 +43,9 @@ Unless a rule says otherwise, a monster summoned by a spell or another magical a
 | 29 | 135,000 |
 | 30 | 155,000 |
 
-Proficiency Bonus A monster’s Proficiency Bonus (PB) is determined by its CR, as shown in the Proficiency Bonus by Challenge Rating table, and is reflected in saving throws, skills, and other statistics where the monster’s exceptional aptitude is a factor.
+#### Proficiency Bonus
+
+A monster’s Proficiency Bonus (PB) is determined by its CR, as shown in the Proficiency Bonus by Challenge Rating table, and is reflected in saving throws, skills, and other statistics where the monster’s exceptional aptitude is a factor.
 
 #### Proficiency Bonus by Challenge Rating
 

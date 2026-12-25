@@ -2,7 +2,7 @@
 
 *Deadly Trap (Levels 1–4)*
 
-Trigger: A creature moves onto a pressure plate
+**Trigger:** A creature moves onto a pressure plate
 
 **Duration:** Instantaneous, and the trap resets at the start of the next turn if it has activated fewer than three times
 

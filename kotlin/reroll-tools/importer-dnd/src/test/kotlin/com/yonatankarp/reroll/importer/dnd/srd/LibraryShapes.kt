@@ -41,8 +41,8 @@ private val ITEM_KIND = Regex(
     """(?:^|\| |\. |[a-z] )[A-Z][\w’', +-]{2,40}? (?:Armor|Weapon|Wondrous Item|Potion|Ring|Rod|Scroll|Staff|Wand)(?: \([^)]*\))?, """ +
         "(?:Common|Uncommon|Rare|Very Rare|Legendary|Artifact|Rarity Varies)\\b",
 )
-private val SPELL_LINE = Regex("""^\*\*(Casting Time|Range|Components?|Duration):\*\*""")
-private val BARE_SPELL_LINE = Regex("""^(Casting Time|Range|Components?|Duration): """)
+private val SPELL_LINE = Regex("""^\*\*(Casting Time|Range|Components?|Duration|Trigger):\*\*""")
+private val BARE_SPELL_LINE = Regex("""^(Casting Time|Range|Components?|Duration|Trigger): """)
 private val EMPTY_ITEM = Regex("""(?m)^- *$""")
 
 // The rows of a Markdown table, each its cells, the rule under the header left out.
