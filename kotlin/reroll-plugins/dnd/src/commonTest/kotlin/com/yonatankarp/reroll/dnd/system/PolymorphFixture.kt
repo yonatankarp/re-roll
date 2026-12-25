@@ -138,7 +138,7 @@ fun aPolymorphingWizard(concentrating: ActiveEffect.Source? = null): Actor =
     thePlayer(SRD_WIZARD).copy(build = polymorphingBuild, concentratingOn = concentrating)
 
 /** The wizard on 5,5 facing [goblin] on 5,1, on the wizard's turn. */
-fun theWizardFacing(goblin: Actor = aRatedGoblin(), wizard: Actor = aPolymorphingWizard()): DndState =
+fun theWizardFacingTheRatedGoblin(goblin: Actor = aRatedGoblin(), wizard: Actor = aPolymorphingWizard()): DndState =
     anArena(wizard to Square(5, 5), goblin to Square(5, 1))
 
 /** The player casting Polymorph at the goblin. */
@@ -161,7 +161,7 @@ fun polymorphedInto(form: Monster.Id, runsOut: ActiveEffect.RunsOut? = ActiveEff
 )
 
 /** The goblin as a frog, with the frog's 1 Hit Point as Temporary Hit Points and [hp] of its own, the wizard concentrating on it. */
-fun theFrogFight(hp: Int = 10, goblinConcentrating: ActiveEffect.Source? = null): DndState = theWizardFacing(
+fun theFrogFight(hp: Int = 10, goblinConcentrating: ActiveEffect.Source? = null): DndState = theWizardFacingTheRatedGoblin(
     aRatedGoblin(hp, tempHp = 1, effects = listOf(polymorphedInto(FROG)), concentrating = goblinConcentrating),
     aPolymorphingWizard(POLYMORPHING),
 )

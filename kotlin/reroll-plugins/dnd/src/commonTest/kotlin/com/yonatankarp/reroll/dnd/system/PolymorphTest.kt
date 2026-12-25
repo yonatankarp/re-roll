@@ -28,7 +28,7 @@ class PolymorphTest {
     @Test
     fun `a goblin failing its save leaves the wizard to pick its form from the beasts of its challenge rating or lower`() {
         // Given
-        val fight = theWizardFacing()
+        val fight = theWizardFacingTheRatedGoblin()
         val expected = CHOOSING_THE_GOBLINS_FORM
 
         // When
@@ -41,7 +41,7 @@ class PolymorphTest {
     @Test
     fun `the wizard concentrates on polymorph and the goblin one short of the dc fails`() {
         // Given
-        val fight = theWizardFacing()
+        val fight = theWizardFacingTheRatedGoblin()
         val expected = listOf(
             Occurrence.Own(DndEvent.BudgetSpent(ActorId.PLAYER, Actor.Budget.Part.Action)), slotSpent(4),
             THE_TURNS_SLOT, Occurrence.Own(DndEvent.ConcentrationStarted(ActorId.PLAYER, POLYMORPHING)),
@@ -58,7 +58,7 @@ class PolymorphTest {
     @Test
     fun `a goblin reaching the dc keeps its own shape`() {
         // Given
-        val fight = theWizardFacing()
+        val fight = theWizardFacingTheRatedGoblin()
         val expected = null
 
         // When
@@ -71,7 +71,7 @@ class PolymorphTest {
     @Test
     fun `the wizard is asked which form before the fight is looked at`() {
         // Given
-        val fight = theWizardFacing()
+        val fight = theWizardFacingTheRatedGoblin()
         val expected = listOf(
             Next.Ask(Decision<DndFrame, DndResume>("dnd5.5e:form:goblin", ActorId.PLAYER, "Which form?", CHOOSING_THE_GOBLINS_FORM.options, CHOOSING_THE_GOBLINS_FORM)),
             Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.AfterAction(ActorId.PLAYER)),
@@ -99,7 +99,7 @@ class PolymorphTest {
     @Test
     fun `the form picked becomes the goblin's while the wizard concentrates, with its hit points as temporary ones`() {
         // Given
-        val fight = theWizardFacing(wizard = aPolymorphingWizard(POLYMORPHING))
+        val fight = theWizardFacingTheRatedGoblin(wizard = aPolymorphingWizard(POLYMORPHING))
         val expected = listOf(
             Occurrence.Own(DndEvent.TempHpGained(GOBLIN, 11)), Occurrence.Own(DndEvent.EffectAdded(GOBLIN, polymorphedInto(WOLF))),
         )
@@ -114,7 +114,7 @@ class PolymorphTest {
     @Test
     fun `a form the content holds no stat block for is refused`() {
         // Given
-        val fight = theWizardFacing(wizard = aPolymorphingWizard(POLYMORPHING))
+        val fight = theWizardFacingTheRatedGoblin(wizard = aPolymorphingWizard(POLYMORPHING))
         val expected = "No stat block for the form test:monster/newt"
 
         // When
@@ -129,7 +129,7 @@ class PolymorphTest {
     @Test
     fun `the bot gives the beast of the lowest challenge rating, then the fewest hit points`() {
         // Given
-        val fight = theWizardFacing()
+        val fight = theWizardFacingTheRatedGoblin()
         val asked = Decision<DndFrame, DndResume>("dnd5.5e:form:goblin", ActorId.PLAYER, "Which form?", CHOOSING_THE_GOBLINS_FORM.options, CHOOSING_THE_GOBLINS_FORM)
         val expected = Option.Id(FROG.toString())
 
@@ -213,7 +213,7 @@ class PolymorphTest {
         val lasting = ActiveEffect(
             POLYMORPHING, ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.Form(FROG, setOf(Kept.Type))), ActiveEffect.Lasts.WhileConcentrating,
         )
-        val fight = theWizardFacing(aRatedGoblin(hp = 1, effects = listOf(lasting)), aPolymorphingWizard(POLYMORPHING))
+        val fight = theWizardFacingTheRatedGoblin(aRatedGoblin(hp = 1, effects = listOf(lasting)), aPolymorphingWizard(POLYMORPHING))
         val expected = emptyList<ActiveEffect>()
 
         // When
@@ -241,7 +241,7 @@ class PolymorphTest {
     fun `a goblin taking a form keeps its own concentration`() {
         // Given
         val held = ActiveEffect.Source.of("spell:srd52:spell/bless")
-        val fight = theWizardFacing(aRatedGoblin(concentrating = held), aPolymorphingWizard(POLYMORPHING))
+        val fight = theWizardFacingTheRatedGoblin(aRatedGoblin(concentrating = held), aPolymorphingWizard(POLYMORPHING))
         val expected = held
 
         // When
@@ -254,7 +254,7 @@ class PolymorphTest {
     @Test
     fun `a goblin whose stat block prints no challenge rating is no target`() {
         // Given
-        val fight = theWizardFacing(aGoblin())
+        val fight = theWizardFacingTheRatedGoblin(aGoblin())
 
         // When
         val actual = fight.polymorphOffered()
@@ -266,7 +266,7 @@ class PolymorphTest {
     @Test
     fun `a goblin already holding temporary hit points is no target`() {
         // Given
-        val fight = theWizardFacing(aRatedGoblin(tempHp = 3))
+        val fight = theWizardFacingTheRatedGoblin(aRatedGoblin(tempHp = 3))
 
         // When
         val actual = fight.polymorphOffered()
@@ -278,7 +278,7 @@ class PolymorphTest {
     @Test
     fun `a goblin of a challenge rating with no temporary hit points is a target`() {
         // Given
-        val fight = theWizardFacing()
+        val fight = theWizardFacingTheRatedGoblin()
         val expected = 1
 
         // When
@@ -291,7 +291,7 @@ class PolymorphTest {
     @Test
     fun `a goblin already in a form is no target`() {
         // Given
-        val fight = theWizardFacing(aRatedGoblin(effects = listOf(polymorphedInto(FROG))))
+        val fight = theWizardFacingTheRatedGoblin(aRatedGoblin(effects = listOf(polymorphedInto(FROG))))
 
         // When
         val actual = fight.polymorphOffered()

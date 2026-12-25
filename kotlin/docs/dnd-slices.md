@@ -14982,6 +14982,7 @@ owner approved the question's words: "Which form?", each option a stat block.
 - **Real view.** Unreachable: the pregens start at level 1, goblin-ambush's one level-up reaches level 2 and
   haunted-house has none, while Polymorph needs a 4th-level slot; no companion knows it, and the one srd52 stat block
   that changes a shape (the Deva's Shapechange) stays told.
+- **Census (`SpellCensusTest`).** 40/15/284 to 41/15/283 beside #307 Q2's Blindness/Deafness (Polymorph whole).
 - **Tests.** `PolymorphTest` (20), `FormSavedTest` (6), `PolymorphReadTest` (4), `ShippedSpellsTest` +2, and the
   golden samples. Expected values are worked from the rule text.
 - **Mutants.** Each run used `--rerun`, and its class files were checked rebuilt after the change. Two controls pass
