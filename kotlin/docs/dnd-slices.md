@@ -15156,9 +15156,15 @@ which "doesn't need to be consecutive"), Torch.
   lantern, torch or Tinderbox, so no shipped moment reaches these words and there are no pictures; they are pinned by
   `LightRowTest` and `TacticSmallPrintTest`.
 - **Tests.** `LampFuelKeptTest` (9), `LightFuelTest` (one changed: underwater keeps the oil), `DamagedLightSaveTest`
-  (+1, six rows), `TacticSmallPrintTest` (+1), `LightRowTest` (new), and the saved samples of `EveryState`,
+  (+1, six rows; its content gains a hooded lantern no one carries), `TacticSmallPrintTest` (+1), `LightRowTest` (new), and the saved samples of `EveryState`,
   `EveryEvent` and `EveryResume`.
-MUTATION_LINE
+- **Mutation pass:** 15 planted defects and a control (a reworded comment, which survived), over `CarriedLight`'s
+  lighting, going out and scene action, `DndState`'s fuel kept, sold and used up, the load's refusals, the save's write,
+  the small print and the sheet's row. 14 killed at once. One lived, the load keeping oil for a lantern not carried,
+  since the save tests' content held no other item that burns oil; with a hooded lantern added to it and to the test,
+  it is killed. 15 of 15 killed.
+- **Checks.** Full check (`check --rerun-tasks --continue`): 14567 tests, 0 failed, 5 skipped. checkPack on the books:
+  0 issues. No shipped adventure carries a light, so no bot seed moves.
 
 ## #362 S2: Legendary Actions that make a printed attack
 
