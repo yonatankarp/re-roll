@@ -9,7 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A feature that starts at a character level, as a goliath's Large Form at 5, is had only from that level on, however
-// the levels are shared between classes; what it does all the time counts only then.
+// the levels are shared between classes; what it does all the time counts only then. It is granted from the start, as
+// its sheet lists it.
 class CharacterBuildStartsTest {
     private val largeForm =
         Feature(featureId("goliath-large-form"), "Large Form", listOf(Passive.SpeedBonus(10)), null, emptyList(), starts = Level.of(5))
@@ -65,6 +66,18 @@ class CharacterBuildStartsTest {
 
         // When
         val actual = listOf(4, 5).map { level -> aGoliathOf(levels(FIGHTER, level)).speedIn(emptyList()) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goliath of level 4 is granted large form, which starts later`() {
+        // Given
+        val expected = listOf(largeForm.id)
+
+        // When
+        val actual = aGoliathOf(levels(FIGHTER, 4)).granted.map { it.id }.filter { it == largeForm.id }
 
         // Then
         assertEquals(expected, actual)

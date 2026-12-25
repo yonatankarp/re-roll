@@ -240,11 +240,14 @@ class CharacterBuild private constructor(
     val classLevels: Map<CharacterClass.Id, Level>
 
     /**
-     * Every feature the character has, each once however often it is granted, in the order first granted: the
+     * Every feature the character is granted, each once however often it is granted, in the order first granted: the
      * species' traits, the background's feat's, then level by level what the class grants at it, then the feats
-     * answered there, the subclass's features up to its class's level and the lineage picked; of those, only the ones
-     * that start at its character level or before ([Feature.starts]).
+     * answered there, the subclass's features up to its class's level and the lineage picked. Its sheet lists them all,
+     * those that start at a later character level too.
      */
+    val granted: List<Feature>
+
+    /** The features [granted] that it has at its character level: those that start at it or before ([Feature.starts]). */
     val features: List<Feature>
 
     /** What the features do all the time, feature by feature. */
@@ -438,7 +441,7 @@ class CharacterBuild private constructor(
         scaling = numbers.toMap()
         spellSlots = SpellSlots.multiclass(casters.values.toList()) ?: last
         val taken = mutableMapOf<CharacterClass.Id, Int>()
-        features = (species.traits + listOfNotNull(background.feat?.grant) + levels.flatMap { entry ->
+        granted = (species.traits + listOfNotNull(background.feat?.grant) + levels.flatMap { entry ->
             val characterClass = entry.characterClass
             val level = Level.of((taken[characterClass.id] ?: 0) + 1)
             taken[characterClass.id] = level.value
@@ -448,7 +451,8 @@ class CharacterBuild private constructor(
                     summary.subclass?.featuresTo(reached.getValue(characterClass.id)).orEmpty() +
                     listOfNotNull(summary.lineage, summary.invocation?.feature)
             }
-        }).distinctBy { it.id }.filter { it.starts.value <= level.value }
+        }).distinctBy { it.id }
+        features = granted.filter { it.starts.value <= level.value }
         passives = features.flatMap { it.passivesWith(pickedVariants) }
     }
 
