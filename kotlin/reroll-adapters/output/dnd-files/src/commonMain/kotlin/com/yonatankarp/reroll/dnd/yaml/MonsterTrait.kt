@@ -8,14 +8,14 @@ import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 
 /** What a stat block's passive gives the monster, as far as the rules play it. */
 internal sealed interface MonsterTrait {
-    /** Resistance to one type of damage. */
-    data class Resists(val type: DamageType) : MonsterTrait
+    /** Resistance to one type of damage, or to it only from nonmagical attacks ([nonmagicalOnly]). */
+    data class Resists(val type: DamageType, val nonmagicalOnly: Boolean) : MonsterTrait
 
     /** Vulnerability to one type of damage. */
     data class VulnerableTo(val type: DamageType) : MonsterTrait
 
-    /** Immunity to one type of damage. */
-    data class ImmuneTo(val type: DamageType) : MonsterTrait
+    /** Immunity to one type of damage, or to it only from nonmagical attacks ([nonmagicalOnly]). */
+    data class ImmuneTo(val type: DamageType, val nonmagicalOnly: Boolean) : MonsterTrait
 
     /** Damage of these types heals it rather than hurts it. */
     data class Absorbs(val types: Set<DamageType>) : MonsterTrait

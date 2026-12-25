@@ -184,6 +184,7 @@ classDiagram
     class `OldSpellSchema` {
         <<object>>
         +read(written: Yaml) Value.Mapping?
+        +readPrinting(written: Yaml) Value.Mapping?
     }
     class `OneOff` {
         +actions: List#lt;Value#gt;

@@ -51,22 +51,44 @@ class MonsterPassivesTest {
     }
 
     @Test
-    fun `a resistance or immunity only against nonmagical attacks is told and the monster plays taking full damage`() {
+    fun `a resistance and an immunity only against nonmagical attacks play against a nonmagical attack untold`() {
         // Given
         val expected = Pair(
-            listOf(
-                NotPlayedYet("passives.0.modifier.nonmagical", "nonmagical"),
-                NotPlayedYet("passives.1.modifier.nonmagical", "nonmagical"),
-            ),
-            mapOf(DamageType.Slashing to DamageTaken.Hurt(10), DamageType.Piercing to DamageTaken.Hurt(10)),
+            emptyList<NotPlayedYet>(),
+            mapOf(DamageType.Slashing to DamageTaken.Hurt(5), DamageType.Piercing to DamageTaken.Hurt(0)),
         )
 
         // When
-        val read = aMonsterWith(
-            "passives: [{ kind: modifier, modifier: { kind: resistance, damage: slashing, nonmagical: true } }, " +
-                "{ kind: modifier, modifier: { kind: immunity, damage: piercing, nonmagical: true } }]",
+        val read = aMonsterWith(NONMAGICAL_DEFENCES)
+        val actual = Pair(
+            read.notPlayed,
+            listOf(DamageType.Slashing, DamageType.Piercing).associateWith { read.monster.damageResponse.taken(10, it, nonmagicalAttack = true) },
         )
-        val actual = Pair(read.notPlayed, read.tenOf(DamageType.Slashing, DamageType.Piercing))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a resistance and an immunity only against nonmagical attacks leave damage from anything else whole`() {
+        // Given
+        val expected = mapOf(DamageType.Slashing to DamageTaken.Hurt(10), DamageType.Piercing to DamageTaken.Hurt(10))
+
+        // When
+        val actual = aMonsterWith(NONMAGICAL_DEFENCES).tenOf(DamageType.Slashing, DamageType.Piercing)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a resistance written as not only against nonmagical attacks resists every attack`() {
+        // Given
+        val expected = mapOf(DamageType.Slashing to DamageTaken.Hurt(5))
+
+        // When
+        val actual = aMonsterWith("passives: [{ kind: modifier, modifier: { kind: resistance, damage: slashing, nonmagical: false } }]")
+            .tenOf(DamageType.Slashing)
 
         // Then
         assertEquals(expected, actual)
@@ -156,3 +178,6 @@ class MonsterPassivesTest {
         assertEquals(expected, actual)
     }
 }
+
+private const val NONMAGICAL_DEFENCES = "passives: [{ kind: modifier, modifier: { kind: resistance, damage: slashing, nonmagical: true } }, " +
+    "{ kind: modifier, modifier: { kind: immunity, damage: piercing, nonmagical: true } }]"

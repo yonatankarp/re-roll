@@ -288,7 +288,7 @@ class ImportCommandLine(
         val request = SourceRequest(
             invocation.books, DndImportSystem(emptyList(), null), plugin, folder, text, ids.map(ContentId::toString),
             // A reviewed spell as the schema the first drafts were written against reads it, defaults filled.
-            contentOf = { id -> ContentId.parse(id)?.takeIf { it.plugin != own }?.let(rules::written)?.let { OldSpellSchema.read(it) ?: valueOf(it) } },
+            contentOf = { id -> ContentId.parse(id)?.takeIf { it.plugin != own }?.let(rules::written)?.let { OldSpellSchema.readPrinting(it) ?: valueOf(it) } },
             encodings = encodings?.entries?.toMap(),
             client = client,
             onProgress = { done, total -> out.append("\rEntry $done of $total") },
@@ -336,7 +336,7 @@ class ImportCommandLine(
         val handEncoded = HAND_ENCODED.map { slug ->
             val id = ContentId.parse("$requires:spell/$slug")
             val spell = id?.let(rules::written) ?: return refused(listOf(Issue(requires.value, null, "no spell $requires:spell/$slug to compare with")))
-            slug to (OldSpellSchema.read(spell) ?: valueOf(spell))
+            slug to (OldSpellSchema.readPrinting(spell) ?: valueOf(spell))
         }
         val client = try {
             model(checkNotNull(options["server"]), "allow-remote" in invocation.flags)

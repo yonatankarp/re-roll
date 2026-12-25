@@ -13,13 +13,13 @@ private val NOT_SUBJECTS = WORLD_KINDS.values.toSet() + setOf("table", "lookup",
 /** Whether a ruling may be about [entity]. */
 internal fun isSubject(entity: Entity): Boolean = entity.kind !in NOT_SUBJECTS
 
-private val PARENTHESES = JsRegex("""\([^)]*\)""", "g")
+internal val PARENTHESES = JsRegex("""\([^)]*\)""", "g")
 
 /** An entity's name as a key, without what it puts in parentheses. */
 internal fun bare(entity: Entity): String = slug(PARENTHESES.replace(entity.name, ""))
 
 // The word after a name that says what kind it is: "the Hush spell", "a Hush item".
-private val HINTS = mapOf(
+internal val HINTS = mapOf(
     "spell" to listOf("spell"), "cantrip" to listOf("spell"), "ritual" to listOf("spell"), "feat" to listOf("feat"),
     "feature" to listOf("feature"), "trait" to listOf("feature", "species"), "class" to listOf("class"),
     "subclass" to listOf("subclass"), "weapon" to listOf("item"), "armor" to listOf("item"),
