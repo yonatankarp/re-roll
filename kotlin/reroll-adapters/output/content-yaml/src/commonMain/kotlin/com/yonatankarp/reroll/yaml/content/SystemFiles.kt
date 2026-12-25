@@ -20,8 +20,9 @@ interface SystemFiles<out T : ContentEntry> {
 
     /**
      * The folders of a rules plugin that hold no kind the system reads, which a run leaves unread instead of refusing
-     * them. Only a rules plugin's are: the same folder in an adventure is no content folder of the system's. None
-     * unless the system says.
+     * them. Only a rules plugin's are: the same folder in an adventure is no content folder of the system's, so it
+     * still refuses the adventure's run, deliberately, as an adventure's own content is what it plays. None unless the
+     * system says.
      */
     val leftUnread: Set<String> get() = emptySet()
 

@@ -20,7 +20,8 @@ private fun refusalsWith(file: String): List<String> = when (val read = withSrdF
 }
 
 // A rules plugin's folder of a kind no rule reads yet, a glossary's among them, is left out of a run, as checkPack
-// tells it not played yet, so the book still opens; a folder of no kind D&D knows still refuses it.
+// tells it not played yet, so the book still opens; a folder of no kind D&D knows still refuses it, and so does an
+// adventure's own folder of a kind not played yet, deliberately, as an adventure plays its own content.
 class UnplayedFolderRunTest {
     @Test
     fun `a glossary folder of a book that is no glossary book leaves the run reading`() {
@@ -53,6 +54,21 @@ class UnplayedFolderRunTest {
 
         // When
         val actual = refusalsWith("made-up-things/made-up.yaml")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adventure's own folder of a kind not played yet still refuses its run`() {
+        // Given
+        val expected = listOf("unknown content folder \"tables\" for system dnd5.5e")
+
+        // When
+        val actual = when (val read = aShelf(mapOf("tables/made-up.yaml" to "- { id: 'a:table/made-up', name: Made Up, text: T }\n")).content()) {
+            is Content.Read -> emptyList()
+            is Content.Refused -> read.issues.map { it.message }
+        }
 
         // Then
         assertEquals(expected, actual)
