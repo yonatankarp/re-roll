@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.importer.dnd
 
+import com.yonatankarp.reroll.importer.value.Value
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -155,6 +156,77 @@ class LookupsTest {
 
         // When
         val actual = TablesPage.slugs("ember-tables", "lookups")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each line break in a key's heading reads as a space`() {
+        // Given
+        val html = "<html><body><h4>Ember Moods</h4><table><tr><th>3d6 +<br>Wis<br/>mod</th><th>Mood</th></tr>" +
+            "<tr><td>3 or lower</td><td>Cinders</td></tr><tr><td>4 or higher</td><td>Sparks</td></tr></table></body></html>"
+        val expected = "3d6 + Wis mod"
+
+        // When
+        val actual = (parseLookupsFromHtml(html, "ember").single().entry as Value.Mapping)["keyedBy"]
+
+        // Then
+        assertEquals(expected, (actual as Value.Text).text)
+    }
+
+    @Test
+    fun `a spanning label over several columns keeps the rows under it, its key spanning both heading rows`() {
+        // Given
+        val html = "<html><body><h4>Ember Wardens</h4><table><thead><tr><th rowspan=\"2\">Character Level</th>" +
+            "<th colspan=\"3\">— Wardens —</th></tr><tr><th>One</th><th>Two</th><th>Three</th></tr></thead>" +
+            "<tbody><tr><td>1st</td><td>4</td><td>3</td><td>2</td></tr><tr><td>2nd</td><td>5</td><td>4</td><td>3</td></tr></tbody></table></body></html>"
+        val expected = listOf("Character Level", "One|Two|Three", "1st:4|3|2", "2nd:5|4|3")
+
+        // When
+        val entry = parseLookupsFromHtml(html, "ember").single().entry as Value.Mapping
+        fun texts(value: Value?) = (value as Value.Sequence).items.joinToString("|") { (it as Value.Text).text }
+        val rows = (entry["rows"] as Value.Sequence).items.map { row ->
+            row as Value.Mapping
+            "${(row["key"] as Value.Text).text}:${texts(row["cells"])}"
+        }
+        val actual = listOf((entry["keyedBy"] as Value.Text).text, texts(entry["columns"])) + rows
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a footnote row under a lookup, one cell spanning the row or nothing past its first, is no row`() {
+        // Given
+        fun page(footnote: String) = "<html><body><h4>Ember Hues</h4><table><thead><tr><th>Color</th><th>Mood</th><th>Heat</th></tr></thead>" +
+            "<tbody><tr><td>Red</td><td>Calm*</td><td>Low</td></tr><tr><td>Blue</td><td>Wary</td><td>High</td></tr></tbody><tfoot>$footnote</tfoot></table></body></html>"
+        val footnotes = listOf("<tr><td colspan=\"3\">*Made-up note.</td></tr>", "<tr><td>*Made-up note.</td><td></td><td></td></tr>")
+        val expected = listOf(listOf("Red", "Blue"), listOf("Red", "Blue"))
+
+        // When
+        val actual = footnotes.map { footnote ->
+            ((parseLookupsFromHtml(page(footnote), "ember").single().entry as Value.Mapping)["rows"] as Value.Sequence).items.map { row ->
+                ((row as Value.Mapping)["key"] as Value.Text).text
+            }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a row with nothing past its key stays a row above the table's end, and at its end when its key is a number`() {
+        // Given
+        val html = "<html><body><h4>Ember Hues</h4><table><tr><th>Color</th><th>Mood</th><th>Heat</th></tr>" +
+            "<tr><td>Red</td><td>Calm</td><td>Low</td></tr><tr><td>Grey</td><td></td><td></td></tr>" +
+            "<tr><td>Blue</td><td>Wary</td><td>High</td></tr><tr><td>12</td><td></td><td></td></tr></table></body></html>"
+        val expected = listOf("Red", "Grey", "Blue", "12")
+
+        // When
+        val actual = ((parseLookupsFromHtml(html, "ember").single().entry as Value.Mapping)["rows"] as Value.Sequence).items.map { row ->
+            ((row as Value.Mapping)["key"] as Value.Text).text
+        }
 
         // Then
         assertEquals(expected, actual)

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.importer.dnd
 
+import com.yonatankarp.reroll.importer.value.Value
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -116,6 +117,23 @@ class RollTablesTest {
 
         // When
         val actual = TablesPage.slugs("ember-tables", "tables")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a footnote row with a cell spanning the row, or with nothing past its first cell, is left out`() {
+        // Given
+        fun page(footnote: String) = "<html><body><h4>Ember Omens</h4><table><thead><tr><th>1d2</th><th>Omen</th></tr></thead>" +
+            "<tbody><tr><td>1</td><td>Smoke*</td></tr><tr><td>2</td><td>Ash</td></tr></tbody><tfoot>$footnote</tfoot></table></body></html>"
+        val footnotes = listOf("<tr><td colspan=\"2\">*Made-up note.</td></tr>", "<tr><td>*Made-up note.</td><td></td></tr>")
+        val expected = listOf(2, 2)
+
+        // When
+        val actual = footnotes.map { footnote ->
+            ((parseTablesFromHtml(page(footnote), "ember").single().entry as Value.Mapping)["rows"] as Value.Sequence).items.size
+        }
 
         // Then
         assertEquals(expected, actual)
