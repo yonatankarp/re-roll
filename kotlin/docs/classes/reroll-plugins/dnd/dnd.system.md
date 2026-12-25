@@ -242,6 +242,11 @@ classDiagram
         Party
         +reaches(id: ActorId) Boolean
     }
+    class `DndEffect.Douse` {
+        <<data>>
+        +bearer: ActorId
+        +references: List#lt;ContentId#gt;
+    }
     class `DndEffect.Drink` {
         <<data>>
         +potion: ContentId
@@ -1892,6 +1897,7 @@ classDiagram
     `DndEffect` <|.. `DndEffect.CastBetween`
     `DndEffect` <|.. `DndEffect.ChangeGear`
     `DndEffect` <|.. `DndEffect.Contagion`
+    `DndEffect` <|.. `DndEffect.Douse`
     `DndEffect` <|.. `DndEffect.Drink`
     `DndEffect` <|.. `DndEffect.Environment`
     `DndEffect` <|.. `DndEffect.GrantInspiration`

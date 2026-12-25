@@ -15162,6 +15162,52 @@ hour (SRD 5.2.1 equipment: Torch, Candle) like the lamp burns Oil, and is used u
   shipped adventure gives a hero a torch or candle with a Tinderbox in the dark, so no shipped moment reaches these
   words; they are pinned by `TacticSmallPrintTest`.
 
+## #396 A doused lamp keeps its oil, and a light put out between a scene's choices
+
+The checklist lines on #396 (coordinator, 2026-12-25: shapes A and B of lane82's SHAPE.md approved, with the owner's
+wording; the hooded lantern's hood is parked). Rules text: SRD 5.2.1 equipment, Oil (six hours in a Lamp or Lantern,
+which "doesn't need to be consecutive"), Torch.
+
+- **Found.** Before this slice a light was put out only in a fight, by the player's hero, with the Utilize action
+  (`tactic:douse`); between a scene's choices nothing put one out, so a lamp lit in a fight burnt on through rests.
+- **Play.** A light that burns fuel, put out (the Utilize action, or quenched as a fight underwater starts) keeps the
+  hours it had left in its item (`DndEvent.FuelKept`, `Actor.fuelKept`). Lit again, it burns those first and pours no
+  flask (`FuelKept` with no hours takes them back), so a lamp with oil kept in it lights with no flask carried. Selling
+  or using up the last of the item drops what it kept. Between a scene's choices, outside a fight, the player holding a
+  light may put it out from its sheet (`DndEffect.Douse`, `sceneDouseActions`); once out it spends no hours as scenes
+  pass. A torch or a candle put out is still used up.
+- **Shortcuts.** A torch or candle keeps no burn time once out (the Torch prints no relighting; weaker); fuel is kept
+  by the item's id, so of two lamps alike only one keeps its oil; only the player, not a companion, puts out a light
+  between choices (weaker: more burnt). The hooded lantern's hood is still told (parked), and the bullseye lantern's
+  cone stays told, as no creature keeps a facing; lighting outside a fight is not offered, as light matters only in one.
+- **Save** (approved). The actor's `fuelKept: {"<item>": hours}`, written only when it keeps some; refused as
+  malformed at 0 hours, past a flask of the item's fuel, for an item that burns no fuel, or one not carried. The event
+  `fuelKept` (`actor`, `item`, `hours` only when kept) and the effect `douse` (`bearer`). `every-dnd-kind.json`, additions
+  only: the dying cleric's lamp keeps four hours, both `fuelKept` events, a `douse` effect.
+  `every-dnd-kind-as-first-saved.json` is unchanged.
+- **View** (owner's wording). The sheet's row of the light held burning, outside a fight: "Put out your <item>" (the
+  scene action's label too). Lighting a lamp that kept oil: "It burns in your hand, shedding its light round you, for
+  <hours> or until you put it out." in place of the flask sentence. No shipped adventure, pregen or shop has a lamp,
+  lantern, torch or Tinderbox, so no shipped moment reaches these words and there are no pictures; they are pinned by
+  `LightRowTest` and `TacticSmallPrintTest`.
+- **Tests.** `LampFuelKeptTest` (9), `LightFuelTest` (one changed: underwater keeps the oil), `DamagedLightSaveTest`
+  (+1, six rows; its content gains a hooded lantern no one carries), `TacticSmallPrintTest` (+1), `LightRowTest`
+  (new), and the saved samples of `EveryState`, `EveryEvent` and `EveryResume`.
+- **Mutation pass:** 15 planted defects and a control (a reworded comment, which survived), over `CarriedLight`'s
+  lighting, going out and scene action, `DndState`'s fuel kept, sold and used up, the load's refusals, the save's write,
+  the small print and the sheet's row. 14 killed at once. One lived, the load keeping oil for a lantern not carried,
+  since the save tests' content held no other item that burns oil; with a hooded lantern added to it and to the test,
+  it is killed. 15 of 15 killed.
+- **Checks.** Full check (`check --rerun-tasks --continue`): 14567 tests, 0 failed, 5 skipped. checkPack on the books:
+  0 issues. No shipped adventure carries a light, so no bot seed moves.
+- **Validation.** Probed: a lamp at six with a flask carried, put out and lit again, keeps six and pours nothing; one
+  at its last hour put out spends nothing over five scenes, and left burning it burns out on the next; a torch put out
+  between choices is used up; a companion holding a light is offered no douse; two lamps of one glow keep only what
+  was poured. A save holding the `fuelKept` events replays to the actor the stored key gives, and lit again to the
+  actor before. Found: a lamp lit only for fights and put out between them never has those fights' minutes taken off
+  its oil (stronger by about a minute a fight; the shortcut now says so, filed on #396). The sheet's douse row in a
+  fight lived as a mutant; `LightRowTest` now pins it. 14 mutants and a control: 14 of 14 killed.
+
 ## #362 S2: Legendary Actions that make a printed attack
 
 The design is the #362 comment's S2 section with sections 6 to 8, the review of 2026-12-23 and the owner's decision
