@@ -86,7 +86,7 @@ it.
   in Compose Multiplatform 1.8.0 (May 2025). Costs: today's CSS is redrawn by hand; the desktop app ships its own
   Java runtime (about 80 to 120 MB). Phones need no Java runtime from us.
 - **B. Keep a web page in a window** (today's HTML and CSS in an embedded browser). Reuses today's look, but keeps
-  two languages (Kotlin for the game, TypeScript or Kotlin compiled to JavaScript for the page) and a bridge between
+  two languages (Kotlin for the game, JavaScript or Kotlin compiled to it for the page) and a bridge between
   them, plus a browser engine bundled or one per OS. If the game itself were later run inside the page, its file
   reads would have to become asynchronous, a large change to the core. On phones the page would sit in each phone's
   web view, as Tauri 2 does it, and the bridge would have to be built and kept on every platform.
@@ -109,7 +109,7 @@ The owner wants to see screens, not read code. Something must check each slice b
   fake game and check what happens; screenshot tests render each screen and compare it with a committed picture, so
   a change to a screen shows up as a picture diff. Each screen is rendered at a desktop size and at a phone size, on
   the desktop, with no phone or emulator needed. Baselines are made on Linux in CI only (fonts render differently per
-  OS), as today's `visual.e2e.ts` does. A validator agent judges a slice from these, and the owner gets the pictures.
+  OS). A validator agent judges a slice from these, and the owner gets the pictures.
   Costs: twice the pictures to look at and keep.
 - **B. Behaviour tests only.** Cheaper, but a broken layout passes, and a phone layout nobody looks at breaks first.
 - **C. By hand.** The owner becomes the test suite.
@@ -516,9 +516,7 @@ converted to M4A or decoded by our own code. That is to be checked when the port
 - **D. No sound at first**, added later.
 
 **Recommended: A.** Every shipped scene already has a recorded clip, and a book adventure gets its clips once, ahead
-of time, from the narration tool. That tool was TypeScript then (`npm run narrate`), to go
-with the old app (#240; Kotlin's `narrate` replaced it), so with A a Kotlin narration tool is owed before then (the plan's section 4.3), or no new clips are made
-after it.
+of time, from Kotlin's narration tool, `narrate` (#240; the plan's section 4.3).
 
 **Mobile:** changed the recommendation. It was "Java's own audio", which works on desktop only. It is now our own
 sound port, with Java's audio behind it on desktop and each phone's own player added at the port. Option B is new;
@@ -533,7 +531,7 @@ The sheet, the board, the shop, the treasure card and character creation are D&D
 (already decided), so D&D describes them in generic terms and the UI draws them.
 
 - **A. Generic views any system fills.** Sheets as sections of rows and tiles, the board as a grid of squares with
-  tokens, walls and highlighted squares, creation as steps of cards: the same idea as today's TypeScript. The UI
+  tokens, walls and highlighted squares, creation as steps of cards. The UI
   module never names D&D.
 - **B. Generic views, but the board drawn by a D&D UI module.** The same as A, except that a separate D&D module draws
   the board, so it can show D&D-only things (cover, areas of spells) in its own way. One more module.

@@ -1,16 +1,16 @@
-# Plan: Kotlin tools left from the TypeScript CLI: bot --avoid-endings, the narration tool, store packing
+# Plan: Kotlin tools left from the old CLI: bot --avoid-endings, the narration tool, store packing
 
 | | |
 |---|---|
 | Ticket | `t-mxx2q9rx-7629` |
 | State | approved |
-| Checks | `npm run typecheck && npm run lint && npm run format:check && npm run check-pack && npm run check-pack:fixtures && npm run check-bundle && npm test && npm run ui:build && ./kotlin/gradlew -p kotlin check` |
+| Checks | `./kotlin/gradlew -p kotlin check` |
 | Versions | 1 |
 
 ## Plan
 
 ## Goal
-Add Kotlin versions of three TypeScript CLI tools, each run as a Gradle task with tests that need no books, network, model, ffmpeg or gh: the bot's `--avoid-endings` flag (G1), the narration tool (G6), and store packing and publishing (G9). Then tick the three rows of issue #293.
+Add Kotlin versions of three CLI tools, each run as a Gradle task with tests that need no books, network, model, ffmpeg or gh: the bot's `--avoid-endings` flag (G1), the narration tool (G6), and store packing and publishing (G9). Then tick the three rows of issue #293.
 
 **Base branch.** The owner chose `claude/kotlin-rewrite`. This worktree (main) has no `kotlin/` folder, so I couldn't read the Kotlin sources. The module, package and class names below follow the repo's conventions:
 - packages under `com.yonatankarp.reroll`;
@@ -36,17 +36,17 @@ Put every new tool class in `<botModule>`, the module that already holds the bot
   - It never touches the real state, log, inputs or dice.
   - If the dice have no fork or copy yet, add `fun fork(): Dice` to the dice port. The fork returns a dice at the same position and leaves the original's position alone. Implement it in the seeded-RNG adapter by copying the RNG state.
   - Add `Session.tryChoice(optionId)` as a thin member that delegates to `TryChoice`. This is the "session member" the issue asks for, and actions still go only through use cases.
-- **Bot player (the class that plays one run in `<botModule>`; TS equivalent `playRun`):**
+- **Bot player (the class that plays one run in `<botModule>`):**
   - Add `avoidEndings: Boolean = false` to its options data class.
   - Add `const val MAX_SCENE_VISITS = 20`.
-  - Keep a `sceneVisits: MutableMap<String, Int>` for each run, incremented every time a decision is pending (as in TS).
+  - Keep a `sceneVisits: MutableMap<String, Int>` for each run, incremented every time a decision is pending.
   - When `avoidEndings` is on, the pending decision id starts with the story-scene prefix, and visits ≤ 20, set `candidates = choices.filter { session.tryChoice(it.id) !is TrialOutcome.Ends }`. If that list is empty, keep the original `choices`.
   - `Rejected` counts as not ending (R10).
   - The bot's own dice pick from `candidates` exactly as before. The smart/tactical policy path and the rest path are unchanged (R8).
   - With the flag off, the code path is byte-for-byte the current one (R11).
 - **Bot CLI argument parser:**
   - Remove the refusal of `--avoid-endings`.
-  - Parse it to `avoidEndings = true` and pass it through the test-adventure loop (the TS `testAdventure` equivalent) to each run.
+  - Parse it to `avoidEndings = true` and pass it through the test-adventure loop to each run.
   - Keep the usage line: `[runs] [adventure] [--smart] [--rests] [--avoid-endings] [--difficulty=story|normal|hard] [--seed-prefix=bot] [--check]`.
 - **Test fixtures (new), in `<botModule>/src/test/resources/adventures/`:**
   - `avoid-endings-fork`: scene `start` has choices `end` (to ending scene `fell`) and `go` (to scene `road`, whose single choice ends at `home`).
@@ -72,18 +72,18 @@ New package `com.yonatankarp.reroll.tools.narration`:
     - it doesn't parse;
     - the version isn't 1;
     - any key fails `CLIP_KEY = Regex("^[a-z]{2}_[a-z]+/[0-9a-f]+\\.(ogg|mp3)$")`.
-  - `fun writeNarrationIndex(index): String` writes the same YAML shape as TS: `version: 1` and `clips:` keyed by file.
+  - `fun writeNarrationIndex(index): String` writes this YAML shape: `version: 1` and `clips:` keyed by file.
   - Use the YAML library the Kotlin project already depends on. Don't add a new one.
 - **`NarrationPlan.kt`:**
   - `val NARRATOR_VOICES = listOf("af_heart","bm_george","bf_emma")`, `DEFAULT_VOICE = "af_heart"`, `NARRATION_FOLDER = "narration"`, `NARRATION_INDEX = "narration/index.yaml"`, `KOKORO_MODEL = "onnx-community/Kokoro-82M-v1.0-ONNX"`.
-  - `fun textHash(text: String): String` is ported exactly from `engine/story/narration.ts` (read its `textHash`).
+  - `fun textHash(text: String): String`.
   - `fun clipFile(voice, text) = "$voice/${textHash(text)}.ogg"`.
   - `fun narratedTexts(adventure): List<NarratedText>`: each scene's text, then each of its text variants.
-  - `fun planNarration(index, texts, voice, exists: (String) -> Boolean): NarrationPlan(make, keep, stale)` works exactly as the TS one:
+  - `fun planNarration(index, texts, voice, exists: (String) -> Boolean): NarrationPlan(make, keep, stale)` works like this:
     - repeated texts are made only once per file;
     - `stale` is every index key whose clip voice is `voice` and which isn't wanted, so this voice's `.mp3` keys are stale.
 - **`ModelFiles.kt`** (R15):
-  - Port `KOKORO_FILES` (file → sha256) and the pinned commit from `engine/shell/kokoro-files.ts` as constants.
+  - Keep `KOKORO_FILES` (file → sha256) and the pinned commit as constants.
   - `interface ModelFetcher { fun fetch(file: String): ByteArray }`.
   - `class ModelFiles(cacheDir: Path, fetcher: ModelFetcher)` with `fun ensure(): Path`. For each file:
     - if the cached copy exists and its sha256 differs, print `Dropping <path>, which doesn't match its pinned hash`, delete it, and fetch it again;
@@ -111,7 +111,7 @@ New package `com.yonatankarp.reroll.tools.narration`:
   - `interface ClipEncoder { fun encode(samples: FloatArray, sampleRate: Int, out: Path) }`.
 - **`KokoroSynthesizer.kt`**, using ONNX Runtime Java (`com.microsoft.onnxruntime:onnxruntime`, added to the version catalog). It loads `onnx/model_quantized.onnx` and `voices/<voice>.bin` from `ModelFiles.ensure()`.
   - **Phonemes:** pipe the text to `espeak-ng -q --ipa=3 -v en-us` for `a*` voices and `-v en-gb` for `b*` voices.
-  - Port kokoro-js's phoneme post-processing from `node_modules/kokoro-js` (its `phonemize` normalisation) and the token vocabulary from the model's `tokenizer.json`.
+  - Port kokoro-js's phoneme post-processing (its `phonemize` normalisation) and the token vocabulary from the model's `tokenizer.json`.
   - **Splitting:** split into sentences as `readAloud` and `TextSplitterStream` do, with at most 510 tokens per chunk.
   - **Synthesis:** for each chunk, the style is row `tokens.size` of the voice tensor `[510][256]`, speed 1.0. Concatenate the outputs.
   - If `espeak-ng` is missing, throw `ToolError("espeak-ng is needed to read text aloud")`.
@@ -155,12 +155,12 @@ New package `com.yonatankarp.reroll.tools.narration`:
 
 ### 4. Store packing (R23–R30)
 New package `com.yonatankarp.reroll.tools.store`:
-- **`StorePacker.kt`:** port `engine/tools/store-pack.ts` as `class StorePacker(installCheck: (ByteArray) -> Unit)` with `fun pack(root: Path): PackedStore(index: StoreIndex, zips: Map<String, ByteArray>, unpacked: List<String>, untagged: List<String>)`.
-  - **Constants**, copied from TS:
+- **`StorePacker.kt`:** `class StorePacker(installCheck: (ByteArray) -> Unit)` with `fun pack(root: Path): PackedStore(index: StoreIndex, zips: Map<String, ByteArray>, unpacked: List<String>, untagged: List<String>)`.
+  - **Constants**:
     - `STORED = (png|jpe?g|webp|gif|mp3|ogg)`, case-insensitive;
     - `PICTURE`;
     - `TAGS = monster, subjects, cover, chapter, items, treasure`;
-    - `PART_FOLDERS` and `SHARED_FILES` from the Kotlin install code if they exist there, otherwise from `engine/platform/tauri/install.ts`.
+    - `PART_FOLDERS` and `SHARED_FILES` from the Kotlin install code.
   - **Manifest checks** run before anything is read or written:
     - `Two packages are called <id>.`;
     - `<part> is in both <a> and <b>.`;
@@ -197,7 +197,7 @@ New package `com.yonatankarp.reroll.tools.store`:
   - `fun createRelease(repo, tag)` (title `Store`, notes `Content packages for the Re-roll Store, made by the storePack task.`);
   - `fun assetDigests(repo, tag): Map<String, String>` (uploaded assets only, `name -> "sha256:<hex>"`);
   - `fun upload(repo, tag, file: Path)`.
-- **`GhCli`** implements `GitHub` with `ProcessBuilder("gh", …)`, using the same `gh` arguments as `app/cli/store-pack.ts`.
+- **`GhCli`** implements `GitHub` with `ProcessBuilder("gh", …)`.
   - A missing `gh` throws `ToolError("gh is needed to publish: <message>")`.
   - A non-zero exit throws `ToolError("gh <args> failed: <stderr first line>")`.
 - **`StorePublisher.kt`:** `fun publish(index, outDir, repo, gh, out)`, in this order:
@@ -236,28 +236,17 @@ New package `com.yonatankarp.reroll.tools.store`:
   | AC24 | the issue edit |
 
 - **Manual check, local only:** `./kotlin/gradlew -p kotlin :<module>:narrate --args="<shipped adventure>"` with ffmpeg and espeak-ng installed. Listen to one clip.
-- **TS side:** this change doesn't touch TS. The `npm` checks in `checkCommand` show it still passes (R4).
 
 ## Risks and open questions
 - **No Kotlin sources here.** This worktree has none. Module and class names that already exist (bot, Session, dice, Store client, install check) must be confirmed on `claude/kotlin-rewrite` in Step 0, and the builder adapts the names, not the design.
 - **Kokoro on the JVM needs `espeak-ng`.** kokoro-js uses espeak-ng compiled to WASM, and there's no JVM equivalent. The narration tool therefore requires `espeak-ng` on PATH, alongside `ffmpeg`, which it already needs. Both exist for macOS, Windows and Linux.
   - The reviewer may instead prefer sherpa-onnx's Kotlin bindings, which bundle espeak data. That would break R15's "same pinned model files", because sherpa uses its own Kokoro export.
   - Matching kokoro-js's phoneme post-processing exactly is the riskiest port. Listening to a clip is the only real check.
-- **Opus bitrate.** It's 32 kbps (speech). The TS tool's MP3s were 48 kbps.
+- **Opus bitrate.** It's 32 kbps (speech).
 - **The Kotlin game must play `.ogg` clips from the index (R17).** If its player can't yet play them, that's a follow-up for the app, outside this ticket.
 - **Platform-dependent ZIP timestamps.** Zip determinism uses `setTimeLocal` so timestamps don't depend on the machine's time zone. The byte-equality test runs on all three OSes in CI.
 
 ### CI only
-
-- `npm run typecheck, lint, format:check, check-pack, check-pack:fixtures, check-bundle, npm test` (ci.yml / check (ubuntu-latest); push to main, pull request, manual): different OS, Linux matrix entry; checks run on macOS
-- `npm run typecheck, lint, format:check, check-pack, check-pack:fixtures, check-bundle, npm test` (ci.yml / check (windows-latest); push to main, pull request, manual): different OS, Windows matrix entry
-- `npm run test:coverage` (ci.yml / coverage; push to main, pull request, manual): different OS, pinned to ubuntu-latest
-- `cargo clippy --locked --all-targets -- -D warnings && cargo test --locked` (ci.yml / tauri (macos-latest); push to main, pull request, manual): network, fetches crates from crates.io / static.crates.io, not reachable
-- `npm run notices -- --check, npm run ui:build, cargo clippy, cargo test` (ci.yml / tauri (ubuntu-latest, windows-latest); push to main, pull request, manual): different OS, Linux and Windows matrix entries
-- `npm run test:ui -- --project=chromium|webkit` (ci.yml / ui (chromium, webkit); push to main, pull request, manual): different OS, pinned to ubuntu-latest; Playwright browsers download from hosts not allowed
-- `npm run test:soak && npm run bot:check` (ci.yml / nightly; nightly schedule, manual (nightly input)): different OS, pinned to ubuntu-latest, scheduled
-- `npx tauri build --debug` (ci.yml / bundle (ubuntu-latest, windows-latest, macos-latest); weekly schedule, manual (bundle input)): network, needs crates.io; Linux/Windows entries are also other OSes
-- `signed Tauri release build and upload` (release.yml / all jobs; push of v* tag): needs secrets, uses Apple and Windows signing secrets
 
 ## Visual check
 
@@ -270,7 +259,7 @@ Skipped: The ticket adds developer CLI tools run from Gradle (bot flag, narratio
 3. **Narrator, Kokoro, ffmpeg Opus and narrate task**: Changes §3: SpeechSynthesizer/ClipEncoder ports, KokoroSynthesizer (ONNX Runtime + espeak-ng), FfmpegOpusEncoder, Narrator, NarrateMain/runNarrate, Gradle `narrate` JavaExec; NarratorTest, NarrateMainTest, FfmpegOpusEncoderTest. (AC7, AC8, AC11, AC13, AC14) Check: `./kotlin/gradlew -p kotlin check`
 4. **Store packing and storePack task**: Changes §4: StorePacker (manifest checks, hidden/untagged filtering, deterministic zips, plugins, install check, StoreIndex), StorePackMain/runStorePack, Gradle `storePack` JavaExec; StorePackerTest. (AC15, AC16, AC17, AC18, AC19) Check: `./kotlin/gradlew -p kotlin check`
 5. **Store publishing through gh**: Changes §5: GitHub port, GhCli, StorePublisher (repo check, private guard, release create, digest skip, 3 retries, index last), --publish wiring; StorePublisherTest. (AC20, AC21, AC22) Check: `./kotlin/gradlew -p kotlin check`
-6. **Docs, full check, CI and issue rows**: Changes §6: tools doc section; run the full check; dispatch CI on the branch until green on all OSes; tick the three rows of #293 naming the Gradle tasks. (AC23, AC24) Check: `npm run typecheck && npm run lint && npm run format:check && npm run check-pack && npm run check-pack:fixtures && npm run check-bundle && npm test && npm run ui:build && ./kotlin/gradlew -p kotlin check`
+6. **Docs, full check, CI and issue rows**: Changes §6: tools doc section; run the full check; dispatch CI on the branch until green on all OSes; tick the three rows of #293 naming the Gradle tasks. (AC23, AC24) Check: `./kotlin/gradlew -p kotlin check`
 
 ## Plan check: handed to you
 
@@ -308,8 +297,5 @@ Not as written. The design covers most of the spec, but four things need fixing 
 - AC14 (Task 3): only a fake encoder that throws is tested. No test runs the real FfmpegOpusEncoder with ffmpeg missing, for example with an injectable binary name that doesn't exist, to prove the 'ffmpeg is needed to compress clips' message.
 - AC9 / AC10 (Tasks 2–3): the file-level outcomes are only checked through the planner. No NarratorTest checks that A's old .ogg file is deleted from disk, that the `af_heart` .mp3 files are deleted and replaced by .ogg files, or that the `bm_george` files and index entries are untouched on disk.
 - Task 6 acts outside the worktree twice: it dispatches CI with `gh workflow run ci.yml --ref claude/kotlin-cli-tools-293`, which also needs the branch pushed, and it edits issue #293 with `gh issue edit 293`. The person has to approve these now or the plan drops them.
-- 'CI only' entry `npm run test:coverage` (ci.yml / coverage): 'different OS, pinned to ubuntu-latest' doesn't hold. It is a plain vitest run that can run on macOS, so it belongs in the check command.
-- 'CI only' entry for the tauri job (ubuntu-latest, windows-latest): `npm run notices -- --check` is listed as 'different OS', but the workflow notes it reads no OS. It can run here and isn't in the check command.
-- 'CI only' entry for the nightly job (`npm run test:soak && npm run bot:check`): 'different OS, pinned to ubuntu-latest' doesn't hold. Both are Node commands that can run on macOS, so they aren't covered.
 - Task 6's check command, and every task's check (`./kotlin/gradlew -p kotlin check`), only works after Step 0 switches this worktree to `claude/kotlin-rewrite`. This worktree has no `kotlin/` folder. If Step 0 is skipped or the branch is missing, every task check fails. None of the Kotlin names the plan relies on could be confirmed: Session, the dice port, the bot module, the U11 StoreIndex and install check, the plugin catalog, `kotlin/docs/dnd-slices.md`, and the Kotlin CI job on three OSes.
 - `FfmpegOpusEncoderTest` runs whenever ffmpeg is on PATH, and GitHub-hosted runners may have ffmpeg installed. If a runner's ffmpeg has no libopus, the test fails in CI. That conflicts with AC23's 'no ffmpeg' intent unless the test also checks that the libopus encoder is available.

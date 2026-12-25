@@ -1,4 +1,4 @@
-# Intent: Instructions from: Kotlin tools left from the TypeScript CLI: bot --avoid-ending
+# Intent: Instructions from: Kotlin tools left from the old CLI: bot --avoid-ending
 
 | | |
 |---|---|
@@ -24,4 +24,4 @@ Evidence:
 
 - follow-up: The new check fails in StorePackTest: the test plugin.yaml has no sdk or system, so the install check refuses it. Fix the fixtures, then let the checks run again.
 
-From ticket `t-mxx2q9rx-7629`: Kotlin tools left from the TypeScript CLI: bot --avoid-endings, the narration tool, store packing
+From ticket `t-mxx2q9rx-7629`: Kotlin tools left from the old CLI: bot --avoid-endings, the narration tool, store packing

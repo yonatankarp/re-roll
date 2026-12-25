@@ -105,7 +105,7 @@ it.
   in Compose Multiplatform 1.8.0 (May 2025). Costs: today's CSS is redrawn by hand; the desktop app ships its own
   Java runtime (about 80 to 120 MB). Phones need no Java runtime from us.
 - **B. Keep a web page in a window** (today's HTML and CSS in an embedded browser). Reuses today's look, but keeps
-  two languages (Kotlin for the game, TypeScript or Kotlin compiled to JavaScript for the page) and a bridge between
+  two languages (Kotlin for the game, JavaScript or Kotlin compiled to it for the page) and a bridge between
   them, plus a browser engine bundled or one per OS. If the game itself were later run inside the page, its file
   reads would have to become asynchronous, a large change to the core. On phones the page would sit in each phone's
   web view, as Tauri 2 does it, and the bridge would have to be built and kept on every platform.
@@ -128,7 +128,7 @@ The owner wants to see screens, not read code. Something must check each slice b
   fake game and check what happens; screenshot tests render each screen and compare it with a committed picture, so
   a change to a screen shows up as a picture diff. Each screen is rendered at a desktop size and at a phone size, on
   the desktop, with no phone or emulator needed. Baselines are made on Linux in CI only (fonts render differently per
-  OS), as today's `visual.e2e.ts` does. A validator agent judges a slice from these, and the owner gets the pictures.
+  OS). A validator agent judges a slice from these, and the owner gets the pictures.
   Costs: twice the pictures to look at and keep.
 - **B. Behaviour tests only.** Cheaper, but a broken layout passes, and a phone layout nobody looks at breaks first.
 - **C. By hand.** The owner becomes the test suite.
@@ -452,9 +452,7 @@ converted to M4A or decoded by our own code. That is to be checked when the port
 - **D. No sound at first**, added later.
 
 **Recommended: A.** Every shipped scene already has a recorded clip, and a book adventure gets its clips once, ahead
-of time, from the narration tool. That tool is TypeScript today (`npm run narrate`) and goes with the old app
-(#240), so with A a Kotlin narration tool is owed before then (the plan's section 4.3), or no new clips are made
-after it.
+of time, from Kotlin's narration tool, `narrate` (#240; the plan's section 4.3).
 
 **Mobile:** changed the recommendation. It was "Java's own audio", which works on desktop only. It is now our own
 sound port, with Java's audio behind it on desktop and each phone's own player added at the port. Option B is new;
@@ -469,7 +467,7 @@ The sheet, the board, the shop, the treasure card and character creation are D&D
 (already decided), so D&D describes them in generic terms and the UI draws them.
 
 - **A. Generic views any system fills.** Sheets as sections of rows and tiles, the board as a grid of squares with
-  tokens, walls and highlighted squares, creation as steps of cards: the same idea as today's TypeScript. The UI
+  tokens, walls and highlighted squares, creation as steps of cards. The UI
   module never names D&D.
 - **B. Generic views, but the board drawn by a D&D UI module.** The same as A, except that a separate D&D module draws
   the board, so it can show D&D-only things (cover, areas of spells) in its own way. One more module.
@@ -594,7 +592,7 @@ becomes the mobile port's first step.
 
 | Rule (`kotlin/CLAUDE.md`) | In the UI |
 |---|---|
-| 1 Hexagonal | `adapters/input/ui-compose` depends on `application/port` only, and calls use cases. Its code names only its own packages, the driving ports (`application.port.input`) and the packages those ports name: of `domain/run`, the start, turn and log packages whose types the ports carry (`Seed`, `Input`, `Step`, `Resumption`), never a run's state; of `domain/story` and the kernel, likewise only what the ports carry; never a rule system or another adapter. The build cannot stop more, since `application/port` hands `domain/run` on as an `api`; `tools/architecture` refuses any other package (U0's fix round). The module names kotlinx-serialization only for the navigation library's typed routes (decision 4), as the adapter's own choice, and `tools/architecture` allows it only in `ui.frame`, where the routes are declared. `app/desktop` is the only module that sees everything, and only wires; the phone apps of the port will be roots beside it. |
+| 1 Hexagonal | `adapters/input/ui-compose` depends on `application/port` only, and calls use cases. Its code names only its own packages, the driving ports (`application.port.input`) and the packages those ports name: of `domain/run`, the start, turn and log packages whose types the ports carry (`Seed`, `Input`, `Step`, `Resumption`), never a run's state; of `domain/story` and the kernel, likewise only what the ports carry; never a rule system or another adapter. The build cannot stop more, since `application/port` hands `domain/run` on as an `api`; `tools/architecture` refuses any other package (U0's fix round). The module names kotlinx-serialization only for the navigation library's typed routes (decision 4), as the adapter's own choice, and `tools/architecture` allows it only in `ui.frame`, where the routes are declared. `reroll-app/desktop` is the only module that sees everything, and only wires; the phone apps of the port will be roots beside it. |
 | 2 DDD | The UI holds no game state. Its screen states are plain immutable data classes built from a `Session`; a new session gives a new state. What the player has chosen goes through `AnswerDecision`, never into a field of the UI. |
 | 3 Plugin pattern | The UI never names D&D or d6, in code or in tests. It draws the generic views of section 4.1; a D&D-only word appears only as text a rule system supplied. |
 | 4 SRP | One screen, one state holder, one file each; a reusable piece (the top bar, a choice list, a card) is its own file. |
@@ -696,7 +694,7 @@ Glossary terms (`SystemUi.terms`) are Later, with the library (U11).
 | `ListAdventures` gives cards | each adventure's id, title, blurb, levels and cover, sorted by title | use case change | U1 | built (U1, engine-slices 43) |
 | `SettingsFor(adventure)` | the run's settings with their words: the system's difficulty, variant rules | use case, new | U1 | built (U1): the system's settings; their words wait for a `detail` (D&D's, U10) |
 | `ReadPicture(path)` over `PictureSource` | the bytes of a content picture: covers, scene art, portraits, tokens | use case and driven port, new; `adapters/output/content-yaml` implements the port | U1 | built (U1): covers; scene art and portraits read through it later |
-| `RandomSeeds : SeedSource` | a fresh seed for each run a player starts | driven adapter, new, in `app/desktop` | U2 | Later list |
+| `RandomSeeds : SeedSource` | a fresh seed for each run a player starts | driven adapter, new, in `reroll-app/desktop` | U2 | Later list |
 | `ListSaves`, `DeleteSave` | the save cards of every adventure, newest first; delete one | use cases, new; `SaveStore` gains `list` and `delete` | U3 | built (U3, engine-slices 46) |
 | `Autosave` | keep the run under its adventure's autosave after each answer | use case, new | U3 | built (U3) |
 | `RestartRun` | the same adventure and settings, a new seed | use case, new | U3 | built (U3) |
@@ -726,7 +724,7 @@ Jetpack DataStore; neither checked yet). They never enter a save.
 - **A rest on offer at full health** (`15`): today D&D offers one in the first scene; whether it should is the D&D
   track's call, as a recorded deliberate difference if it changes.
 - ~~**A Kotlin narration tool**, since narration stays clip-only (decision 11)~~: built, `./gradlew :reroll-tools:cli:narrate` (`reroll-tools/cli`,
-  `tools.narration`), writing Ogg Opus and reading as `npm run narrate` reads ("The narration tool in detail").
+  `tools.narration`), writing Ogg Opus ("The narration tool in detail").
 
 - **The D&D track owes three things the UI needs and no plan names yet**: `DndRecords`, the D&D `SystemRecords` (without it
   a D&D adventure cannot be saved); `adapters/output/dnd-view`, the D&D `SystemView`; and the D&D composition root's
@@ -747,7 +745,7 @@ Recorded so the port is not a surprise; none of it is done before the desktop re
   hexagon makes them swappable; the core does not change. The parsers are multiplatform already:
   `kotlinx-serialization` supports iOS, and `snakeyaml-engine-kmp` lists Kotlin/Native among its targets (which iOS
   targets exactly, not checked).
-- **`app/desktop` holds `RandomSeeds` and the file save store's wiring.** Each phone app needs its own composition
+- **`reroll-app/desktop` holds `RandomSeeds` and the file save store's wiring.** Each phone app needs its own composition
   root beside it (`app/android`, `app/ios`), and `RandomSeeds` moves to shared code or gets a phone twin.
 - **Sound** plays on Android and iOS through our own sound port (decision 11): each phone's `opusDecoder` and
   `openSpeaker` (Android's `MediaCodec` and `AudioTrack`, iOS's `AudioConverter`), the rest shared ("U5 in detail",
@@ -765,7 +763,7 @@ Recorded so the port is not a surprise; none of it is done before the desktop re
 | Module | Kind | Depends on | Holds |
 |---|---|---|---|
 | `adapters/input/ui-compose` | driving adapter | `application` | the theme, the screens, their state holders, the board renderer; Compose Multiplatform, all of it in `commonMain`; the desktop (JVM) target, and an Android target compiled as a check (decision 15) |
-| `app/desktop` | composition root and app | everything it wires | `main`: the window, the content roots, the systems' lines, `RandomSeeds`, the file save store; packaging. The only desktop-only UI module |
+| `reroll-app/desktop` | composition root and app | everything it wires | `main`: the window, the content roots, the systems' lines, `RandomSeeds`, the file save store; packaging. The only desktop-only UI module |
 | `adapters/output/dnd-view` | driven adapter | `plugins/dnd`, `application` | `DndView : SystemView` (D&D track) |
 | `fixtures/system-d6-files` | test rule system's adapters | as planned | `D6View : SystemView` beside `D6Files` and `D6Records` |
 
@@ -784,11 +782,11 @@ desktop's `actual` written now, the phones' at the port; preferences are text th
 
 ### 5.3 The look
 
-`app/desktop/style.css` is ported into one theme, not copied rule by rule:
+The old app's stylesheet is ported into one theme, not copied rule by rule:
 
-- **Colours**: `style.css`'s custom properties (`--bg`, `--panel`, `--ink`, `--muted`, `--line`, `--edge`, `--accent`,
+- **Colours**: its custom properties (`--bg`, `--panel`, `--ink`, `--muted`, `--line`, `--edge`, `--accent`,
   `--leather` and the rest) as named theme colours; each text and background pair checked for AA contrast.
-- **Fonts**: the Solbera fonts in `app/desktop/fonts/` (Bookinsanity for text, Mr Eaves Small Caps for headings,
+- **Fonts**: the Solbera fonts (Bookinsanity for text, Mr Eaves Small Caps for headings,
   Nodesto Caps Condensed for titles, Scaly Sans and Scaly Sans Caps for the interface), moved under the new module's resources with their CC BY-SA licence and
   credited in the app's About panel, as today.
 - **The leather top bar**, the parchment gradient, the gold rules under headings, the drop cap.
@@ -804,7 +802,7 @@ desktop's `actual` written now, the phones' at the port; preferences are text th
   at a desktop and at a phone width, and a test checks that every control can be reached without a key or a hover.
 - **Screenshot tests**: Roborazzi on desktop renders each screen in its states at 1280 by 800 and at a phone's 400 by
   860 (and at a tablet width where a screen differs there), and compares with a committed image. Baselines are made
-  by CI on Linux only, as `visual.e2e.ts` does today; a slice that changes a screen on purpose commits the new images
+  by CI on Linux only; a slice that changes a screen on purpose commits the new images
   from the failed job's artifact after looking at each.
 - **Parity data**: the view data of D&D's screens is checked against today's app by the black-box `shown` goldens
   (`kotlin/testing/blackbox/cases/dnd`) and, for what `blackbox/1` does not hold (sheets in full, creation, shop,
@@ -850,7 +848,7 @@ rendered by the screenshot tests.
 |---|---|---|---|---|---|
 | U0 | The look and the frame | nothing new | **now** | this | screenshots |
 | U1 | Menu and setup | 26, 27; `ListAdventures` cards, `SettingsFor`, `ReadPicture` | after 27 | this | screenshots |
-| U2 | The game screen: a d6 adventure in a window | U1, 28, 29; `endsEarly`, `ending`, `picture`; `RandomSeeds`; `app/desktop` | after U1 and 29 | this | **a build to play** |
+| U2 | The game screen: a d6 adventure in a window | U1, 28, 29; `endsEarly`, `ending`, `picture`; `RandomSeeds`; `reroll-app/desktop` | after U1 and 29 | this | **a build to play** |
 | U3 | Saves | U2; `ListSaves`, `DeleteSave`, `Autosave`, `RestartRun`, save cards | after U2 | this | a build |
 | U4 | The journal, notices and errors | U2; `story`, `leads` | after U2 | this | screenshots |
 | U5 | Sound and preferences | U2; `ReadSound`, the narration index; the audio spike is done (decision 11 re-decided) | after U2 | this | a build |
@@ -876,7 +874,7 @@ rendered by the screenshot tests.
   Android compile check runs on CI from U0 (decision 15); the iOS check waits for the port. The frame reads the width
   class (decision 6) and the shelf has its phone layout; the theme carries the 48dp touch area and the pressed look;
   the screenshot pipeline renders the desktop and the phone sizes from the start.
-- **Not**: `app/desktop` (nothing to wire before 26 to 29: content, and a save format to build a table with; no
+- **Not**: `reroll-app/desktop` (nothing to wire before 26 to 29: content, and a save format to build a table with; no
   throwaway root).
 - **Owner gets**: the menu and the frame rendered at desktop and phone sizes, beside `01-menu`; the colour and type
   sheet (one picture of every colour, font and heading style).
@@ -921,7 +919,7 @@ reading column's and the drawer's widths, the cards' heights, the lines and ring
 own. `Faces`: the Solbera fonts, copied (renamed with underscores, which Compose resources need; all but Mr Eaves Small
 Caps with USE_TYPO_METRICS set, so Windows sets their lines and baselines as other systems do) into
 `composeResources/font/`, with their CC BY-SA 4.0 licence and an attribution in `composeResources/files/fonts/`, and
-credited in About; `app/desktop/fonts/` keeps its copies, which the Tauri app still loads. `bookType`: the book's type
+credited in About. `bookType`: the book's type
 in Material's slots (the game's name, a page's heading, a section's heading, what is read, a hint, a button, a small
 label in capitals). `BookTheme`: Material 3 with our colour scheme, type and shapes (small for a button, medium for a
 card, large for the drawer beside the page, rounded at its lower left alone), Material's ripple off. `BookButton` with
@@ -963,7 +961,7 @@ with the adventures, possibly none), `ShelfHolder` asks `ListAdventures` once, o
 publishes the state as a `StateFlow`, and `Shelf` draws it. Each adventure is a card with its id until U1 gives cards
 titles and covers: on a phone a column of rows, two to a row on a tablet, three on a desktop, in a 760dp reading
 column. The shelf has no event yet: picking an adventure comes with U1's setup screen. `ReRoll` (package `ui`) is the
-screens in the frame in the book's look, the entry `app/desktop` will call.
+screens in the frame in the book's look, the entry `reroll-app/desktop` will call.
 
 **Visible differences from today's menu** (`01-menu`):
 
@@ -996,7 +994,7 @@ real `ListAdventuresService`, `WatchedListing`, a `ListAdventures` that notes th
 - `FrameNavigationTest` (3), with a second screen of the tests' own: the frame opens on its start; going to another
   screen; the platform's back, sent through the navigation-event dispatcher as Android, a phone's gesture and a
   desktop window's Esc send it, goes back. Esc's own translation is Compose Desktop's window's, which a test scene
-  does not have; it is seen in `app/desktop` (U2).
+  does not have; it is seen in `reroll-app/desktop` (U2).
 - `FrameWidthTest` (2): the frame reads a phone's window and a desktop's and lays the shelf out for each.
 - `WidthClassTest` (1): the width class at 360, 599, 600, 839, 840 and 1280dp.
 - `TextSizeTest` (8): the steps up give today's sizes, 100, 115, 130, 150 and 175 percent, read off the page's
@@ -1149,7 +1147,7 @@ retakes them):
 
 - **Needs 29**: the composition root's d6 line builds each table with `JsonSaveFormat(D6Records)`; no stand-in format
   is made for the window.
-- **Scope**: `app/desktop` with `main`, a window (decision 6) and the composition root for d6 (the d6 fixture packs
+- **Scope**: `reroll-app/desktop` with `main`, a window (decision 6) and the composition root for d6 (the d6 fixture packs
   as content until the packs' home is settled, 14.7 question 4); the game screen in the chosen layout (decision 7),
   at desktop and phone widths: the scene's painting, its text, what was told, the choices by click, tap and number
   key, a refused answer said in plain words; the early-ending confirmation; the ending screen with Play again. After
@@ -1157,7 +1155,7 @@ retakes them):
   lines and the grouped choices from `Session.lines` and `Session.choices`, and the sheet drawer hidden for d6 (U7). Today's keys (decision 8),
   the text size's among them (Ctrl or ⌘ with `=`, `-` and `0`). Esc in the window goes back, through Compose
   Desktop's window, which turns it into the platform's back (U0's tests send that back straight to the dispatcher,
-  having no window); a test in `app/desktop` sees the window do it. The drop cap on a scene's first letter (5.3),
+  having no window); a test in `reroll-app/desktop` sees the window do it. The drop cap on a scene's first letter (5.3),
   which needs a scene's text.
 - **The die**: not drawn here. It is our own Compose die (decision 9, decided after the die trial), and U9 builds it.
 - **Before**: `09`, `17`, `33`, `48`.
@@ -1167,7 +1165,7 @@ retakes them):
 ### U2 in detail
 
 Built on `claude/kotlin-rewrite` as U2a: the engine side (`f16fd15`, `engine-slices.md` section 44), the game screen
-and `app/desktop` (`e2fa428`), the mutation round (`4021875`) and CI's pictures (`12172d3`). U2b, the polish, is
+and `reroll-app/desktop` (`e2fa428`), the mutation round (`4021875`) and CI's pictures (`12172d3`). U2b, the polish, is
 built after it (below, "U2b"). The owner plays it from this folder with `./gradlew :reroll-app:desktop:run`.
 
 **The engine side** (section 44). `Session.endsEarly` (the choices that surely end the adventure while another
@@ -1228,7 +1226,7 @@ scroll in the rest. On a tablet or a phone it is one page with the painting acro
   every screen once something in the window has the keyboard's focus.
 - **An adventure that cannot be played** says so in plain words, with Back to the menu.
 
-**`app/desktop`**. `main` opens a 1280 by 800 window titled Re-roll holding `Desktop`, which wires the UI's use cases
+**`reroll-app/desktop`**. `main` opens a 1280 by 800 window titled Re-roll holding `Desktop`, which wires the UI's use cases
 over the d6 packs in `kotlin/testing/d6` (through `app/headless`'s `d6Adventures`, a recorded shortcut until D&D plays),
 `FilePictureSource` over the same folder, and `RandomSeeds` (the first eight characters of a random UUID, a seed a
 player can read out). Its test plays both d6 adventures from the shelf to their end through that wiring, each answer
@@ -1242,9 +1240,9 @@ decision 7). The owner may still choose the other.
 
 **Differences from the plan, and why**:
 
-- `RandomSeeds` is in `app/desktop`, not the application: a seed source is an adapter, and only the window needs a
+- `RandomSeeds` is in `reroll-app/desktop`, not the application: a seed source is an adapter, and only the window needs a
   random one.
-- The d6 wiring comes from `app/headless` rather than a line of `app/desktop`'s own, until a shipped rule system is
+- The d6 wiring comes from `app/headless` rather than a line of `reroll-app/desktop`'s own, until a shipped rule system is
   wired there.
 - The game screen's state names where the run stands (`Opening`, `Refused`, `Playing` with its page) rather than
   holding the session: a session is the holder's, the screen draws plain data.
@@ -1552,7 +1550,7 @@ does not ask, as the old game's load never did. Asking there too is a one-line c
 
 **Shortcuts on keyboards whose letters are not Latin** (gap C10). The old game read a shortcut's letter from the
 character the layout typed when it was a Latin letter, and otherwise from the key's place (`event.code`, `KeyS`), so
-Ctrl+S saved on a Hebrew, Cyrillic or Greek keyboard (`letterOf` in `engine/shell/keys.ts`); the number keys took the
+Ctrl+S saved on a Hebrew, Cyrillic or Greek keyboard; the number keys took the
 digit typed, else the number row's place (`DigitN`), and the text size's keys went by place alone. Compose's `Key` on
 the desktop is AWT's key code, so what happens there is the JDK's (jdk21u's own sources read): a Mac names a Latin
 letter by its character and any other by the key's place (`NsCharToJavaVirtualKeyCode` in `AWTEvent.m`), the old rule
@@ -1821,7 +1819,7 @@ Deliberate differences, with their reasons:
   below). With Sound a fourth button, A−, A+, Sound and About filled a 400dp bar at the largest text size, and the
   game's name was cut to nothing. On a phone the bar now has one Settings button. It opens a single drawer with the
   Sound panel at its top and About below it. Desktop and tablet keep Sound and About.
-- **The soundscape has no oracle run.** The old one ran only in a browser's Web Audio, which Node 26 lacks. The Kotlin
+- **The soundscape has no oracle run.** The old one ran only in a browser's Web Audio. The Kotlin
   keeps its recipes' numbers; the filters, ramps and echo are tested against their published definitions (the
   cookbook biquad's level at and away from its frequency, an exponential ramp's ends, the delay's time); and its
   moments are random by nature, so the tests check properties (every place heard, both ears alike, never ending).
@@ -2058,7 +2056,7 @@ published. None is signed, and the release notes say how to open each.
 
 - **Owner decision taken by U6, marked:** the Kotlin game's version starts at **1.0.0**, kept in
   `kotlin/gradle.properties` (`reroll.version`): macOS refuses an app whose version starts with 0 (tried: jpackage
-  fails on 0.1.0), and the Kotlin app has versions of its own, apart from the old app's `package.json`. Change it there.
+  fails on 0.1.0), and the Kotlin app has versions of its own, apart from the old app's. Change it there.
 - **Owner decision taken by U6, marked:** a release of the Kotlin game is tagged **`kotlin-v<version>`**, since the old
   app's `release.yml` already fires on `v*`; once the old app is deleted (#240), the Kotlin release can take `v*`.
 
@@ -2231,7 +2229,7 @@ app had no updates.
   numbered across groups in the order drawn); the sheet drawer for a d6 run, whose `party` is empty, is hidden; and
   the screenshots of both from a fake `Session`. U7 is ticked when they land. **Landed with U2** ("U2 in detail"):
   the pictures `play-fight-desktop` and `play-fight-phone` show the log lines and the grouped choices, and the d6
-  runs in `app/desktop` show no Party button.
+  runs in `reroll-app/desktop` show no Party button.
 
 ### U8. D&D's screens against recorded data
 
@@ -2280,8 +2278,8 @@ reader (`12169f4`), U5's loose ends (`51cf7ef`), and the mutation round's test (
 - **Each row's answer is worked out by the session**: offered only where the decision waited on is the sheet's actor's
   and accepts the option; otherwise kept, not pressable, if it has a hint, and dropped if not. A stow or equip is then an
   answer through `AnswerDecision` like any choice, and the screen reckons nothing.
-- **Where the fixtures came from**: the old game, played headless (Node 26, `engine/tools/headless.ts`'s driver over
-  `createGame` with the D&D UI, `plugins` as the only root) over the shipped `goblin-ambush` at the default
+- **Where the fixtures came from**: the old game, played headless (with the D&D UI, `plugins` as the
+  only root) over the shipped `goblin-ambush` at the default
   difficulty (normal), the view it gave after each input mapped into `kotlin/testing/dnd-views/goblin-ambush`, 20 JSON
   files. Recording twice gave the same bytes. Enough to record them again, or to bring a Kotlin run to the same
   moments (U10):
@@ -2799,7 +2797,7 @@ Built on `claude/kotlin-board`.
 - **The recorded fight**: the old game played headless, as U8a's recordings were. Recording twice gave the same
   bytes.
   - **How it was played**:
-    - Node 26, `app/cli/headless-game.ts`'s `openHeadless`, with `plugins` as the only root.
+    - `plugins` as the only root.
     - The shipped `goblin-ambush` from seed `u8a` at normal difficulty.
     - Inputs: `srd52:pregen/wizard`, `0`, `done`, `0`.
     - Then the fight, answered as U8a's was: the first choice in the `Attacks` group, else `pass`, else the first that
@@ -3516,7 +3514,7 @@ Built on `claude/kotlin-board-cues-2`: the rest of U9d's first list but what is 
   Impact Sounds; `down.ogg` (dropLeather), `step.ogg` (footstep00), `fight-start.ogg` (drawKnife1) from RPG Audio;
   `turn.ogg` (tick_002), `status.ogg` (glass_002) from Interface Sounds; `fight-won.ogg` (jingles_PIZZI10) from Music
   Jingles. Credited in the UI's `credits.json`, in About (Impact Sounds and Interface Sounds added) and in
-  `THIRD_PARTY_NOTICES.md` (written by `npm run notices`).
+  `THIRD_PARTY_NOTICES.md` (written by `./gradlew :reroll-tools:notices:notices`).
 - **The seam** (`Cue`), every new field optional or defaulted:
   - `Hurt.critical` and `Hurt.health`, the share of its hit points the blow left, none where the system shows none.
   - New cues: `Healed` (how much, the line, the health left), `Down` (the line), `Began` (who is `Surprised`, the
@@ -3711,7 +3709,7 @@ Built on `claude/kotlin-board-fog`, from main at 4149c7c. The first item of U9d-
   drawn over the fog as it falls, as the old board drew both. The legend is as before: the old one listed the ground
   however much of it lay in the fog. Tokens are not hidden by the board: the view leaves out a foe the party does not
   see (the old view's `unseenFoe`), so every fighter given stands where the party can see it.
-- **Recordings** (a new recorder, `record.ts` in the slice's scratchpad, plugins root, goblin ambush, normal): every fight
+- **Recordings** (a new recorder in the slice's scratchpad, plugins root, goblin ambush, normal): every fight
   state is played to again from the old game, seed **u8a** (the opening, then each state's own inputs, or U8a's answers
   until the state's decision, its options and every fighter's square and details match), **u8d** for `combat-gained`
   and **bot-6** for `combat-dying`, and gains a `fog` as the board's first key, the old view's `board.fog`, its squares
@@ -3885,7 +3883,7 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   `PackageGraphEdgesTest`), and `ShipsNoTestsTest` refuses d6's system or the harness on the desktop's classpath, which
   a line in its build file alone would bring in (the validator planted that line and nothing failed before).
 - **Bundling.** The installers bundle `plugins/adventures` and `plugins/rules/srd52`, each under its own path, and
-  `THIRD_PARTY_NOTICES.md`; no d6 pack and never `plugins/systems` (the old game's code). `BundledContentTest` checks
+  `THIRD_PARTY_NOTICES.md`; no d6 pack. `BundledContentTest` checks
   the bundle holds exactly those, its manifests are the two adventures and the rules, and every file is byte-identical
   to the repository's. Checked once in a real build (then a DMG, now `createDistributable` makes the same `.app`): the app holds 119 files
   (4.5 MB) under `Contents/app/resources`, identical to the repository's, no `systems`, no d6.
@@ -3903,8 +3901,7 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   `dnd-view`), moved there by U10a from `CompletedDndView` in `reroll-app/installed`, which wrapped `DndView` while
   `dnd-view` was U10a's; the wrapper is gone. The goblin ambushes the smart bot plays from `bot-0` at story and hard end with "4
   foes defeated", "1 level gained", as the recorded game counted them: the expected values in `DndTallyTest` come from
-  the old game's ending tally run over the recorded cases (the oracle, `u10b/oracle-tally.ts` in the session's
-  scratch folder), which gave the same for smart-normal-bot-0's ending and "3 foes defeated", "1 level gained" for
+  the old game's ending tally run over the recorded cases, which gave the same for smart-normal-bot-0's ending and "3 foes defeated", "1 level gained" for
   random-normal-bot-2's, none for random-normal-bot-21's defeat. D&D tells the party by its side, where the old game
   counted by the party's ids: they agree while the party's side holds the hero and the companions alone and no
   creature changes sides, and a comment in `Tally` says when they would stop agreeing. **Drawing it** was owed to the restyle of
@@ -4452,9 +4449,6 @@ had, and what it owed:
   passing (1), a missing root told (1), the roots written ignored (1). `CommandLineReportTest`'s refusal case now
   expects each issue after the adventure's id, one issue of another plugin among them. `BooksOnTheShelfTest` (`reroll-app/desktop`, 1): `shippedAdventures` lists a made-up adventure under
   `books` after one under `plugins`; planted, the desktop's roots back to `plugins` alone, it fails.
-- **Oracle**: `<scratchpad>/oracle/roots.ts` (`roots.out`), the old `scanPlugins` over `createNodeStorage` of the same
-  four temp layouts with the old command line's roots (`RE_ROLL_ROOTS?.split(",") ?? ["plugins","books"]`), the
-  adventures in scan order: `ContentRootsTest`'s four expected lists, each the same.
 - **Measured** (a local run against a clone of the owner's books, counts only): `dndBot` 1 run lists 14 adventures,
   the 2 shipped ones each played with no failure, the other 12 refused as they open, all 12 for the one kind of
   finding, a required plugin missing (39 findings in all: rules books each requiring a world plugin); exit 1.
@@ -4549,7 +4543,7 @@ the Store and printing are U11's remainder.
   - Listing again when the window regains focus is new: the old page had no shelf that stayed open over a change.
 - **Tests.** `PlanInstallTest` (content-yaml, 9: the 22 refusals, a plugin at the top and in its folder, a book and its
   glossary, a wrapped book, backslashes, replacing in place, a world, a manifest's flaws), every expected value from the
-  old planner (`<scratchpad>/oracle/zips.ts`, `zips.out`). `ZipInstallerTest` (13: installed and told, found by the next
+  old planner. `ZipInstallerTest` (13: installed and told, found by the next
   scan, a replaced file gone, a book's adventure told alone, pictures and text alone told by their parts, the glossary
   as one file, no zip, a shipped plugin, `c:evil.yaml` refused as written with nothing placed, a file under the glossary's name refused, a climbing or hidden path refused by the unpacking itself, a staging folder left by a crash never put in place, past the size limit).
   `FoldersTest` (4: a placed root listed, read, a path climbing out of it refused, not told as a link).
@@ -4622,8 +4616,7 @@ old game.
   packages; a store that couldn't be read says why in a tinted panel with a red edge; on a phone Forget its token and
   Remove store stand one over the other and Use this token runs across the page. The built screens are in
   `ui-mocks/screens/built/` beside a note.
-- **A store's list, read strictly.** `store.json` is read as the old game's `StoreIndexSchema` (tag `ts-final`) has
-  it: each package's id, title, zip, size, SHA-256, parts and plugins (with their kind, version, distribution and
+- **A store's list, read strictly.** In `store.json`, each package's id, title, zip, size, SHA-256, parts and plugins (with their kind, version, distribution and
   requires) are all required, each part is a content folder and one plain name in it (so never `adventures/../x`),
   and anything else is a list the game can't read.
 - **Installing (built; the design is [store-install-design.md](store-install-design.md), from PR #367).** Each
@@ -4718,7 +4711,7 @@ official form-fillable sheet where the player keeps it. Built on `claude/cloud-u
 
 ### U12a: the parity table
 
-Every screen and state of the old game (the pictures in `ui-reference/`, the states only its code or `tests/ui` show,
+Every screen and state of the old game (the pictures in `ui-reference/`, the states only its code or its UI tests show,
 and what the old game's code does that no picture holds) beside the Kotlin screen that takes its place, from main at
 b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` ending, under
 `reroll-adapters/input/ui-compose/src/jvmTest/screenshots/`. A status is one of:
@@ -4742,7 +4735,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | `03-setup`, `52-setup-haunted-house` | `SetupScreen`, `Setup`, `SetupHolder` | U1, R2 | `setup`, `setup-tablet`, `setup-plain`, `setup-dark`, `setup-failed` | at parity, but an option shows its label only (next row) |
 | `04-setup-variant-rules`, and each option's words | `Setup` | none yet | none | owed: the variant rules (basic-rules-2014:variant-rule/encumbrance, basic-rules-2014:variant-rule/skills-with-different-abilities) are D45's on the D&D track, and an option's words wait for 4.2's `detail` on `SettingsFor`; `DndSystem` offers Difficulty alone |
 | Text size, A− and A+ | `TextSize`, the Menu's slider | U0, R4 | `type-sheet`, `sound` | at parity; kept across launches (U5) |
-| The dark scheme (`a11y.e2e.ts`) | `Scheme` | U5, R1 | `shelf-dark`, `setup-dark`, `play-road-dark`, `saves-dark` | at parity |
+| The dark scheme | `Scheme` | U5, R1 | `shelf-dark`, `setup-dark`, `play-road-dark`, `saves-dark` | at parity |
 | The busy overlay, "One moment…" (code only) | `Waiting` | R3a, R3b | `play-busy` | at parity |
 
 **Making a hero** (live since U10a: `RecordedHeroBuiltTest` compares the seven u8b steps)
@@ -4776,8 +4769,8 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | The treasure and spoils cards (code only) | `MomentCard` | U8d | `moment-treasure`, `moment-spoils` | at parity (live) |
 | `42-loaded-save-warning` | the changed save told once on the page | O17 (`engine-slices.md`, "Plugins a save was played with (O17)") | `play-plugin-changed`, `play-plugin-missing` | at parity |
 | An adventure or save that cannot be opened, a save or autosave that failed | `NoticeLine` | U4, R3a, R3b | `play-refused`, `play-refused-details`, `play-failed`, `play-autosave-failed`, `play-unloaded` | at parity; the notice is the screen's own, not dismissed by a click (U4) |
-| Number keys and shortcuts, non-Latin layouts, Ctrl off a Mac (`a11y.e2e.ts`) | `NumberKeys`, `barKeys`, `Shortcuts` | U2, R2, R3a | none (key tests) | at parity |
-| A shortcut named beside its control, as Ctrl off a Mac and ⌘ on one: the Journal button's "Journal (Ctrl+J)", ⌘S beside Save game (`a11y.e2e.ts`) | `KeyNames`, `BookButton`, `KeyTip` | #292 | none (`ShortcutLabelsTest`) | at parity on desktop; none on Android |
+| Number keys and shortcuts, non-Latin layouts, Ctrl off a Mac | `NumberKeys`, `barKeys`, `Shortcuts` | U2, R2, R3a | none (key tests) | at parity |
+| A shortcut named beside its control, as Ctrl off a Mac and ⌘ on one: the Journal button's "Journal (Ctrl+J)", ⌘S beside Save game | `KeyNames`, `BookButton`, `KeyTip` | #292 | none (`ShortcutLabelsTest`) | at parity on desktop; none on Android |
 
 **Drawers and panels**
 
@@ -4820,7 +4813,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | Old screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
 | `28-load-screen`, the damaged save, the Current mark | `SavesScreen`, `Saves`, `SavesHolder` | U3, R2, R3b | `saves`, `saves-delete`, `saves-empty`, `saves-current`, `saves-earlier-autosave`, `saves-failed`, `saves-dark` | at parity |
-| `39-load-screen-golden`, a TypeScript save | none | none | none | at parity: dropped by decision (saves are a clean break) |
+| `39-load-screen-golden`, an old game's save | none | none | none | at parity: dropped by decision (saves are a clean break) |
 | `33-ending` and its tally | `Closing`, the tally | U2, R1, U10b | `play-ending`, `ending-tally` | at parity |
 | A defeat (not captured) | `Closing` | U2 | `play-death` | at parity |
 | A dead end (not captured) | `Closing` | U2 | none | at parity; no shipped scene dead-ends |
@@ -4830,16 +4823,16 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 
 | Old screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
-| The book library, a book's search and its sections (`library.e2e.ts`) | none | U11 | none | owed: U11 |
-| The rulings beside a section (`library.e2e.ts`) | `Rulings`, `RulingsDrawer`, `FolderRulingsSource` (built, not placed or wired) | U11 | none | drawer built; placed by U11 |
-| A term explained in the text and in a fight, opening its section (`glossary.e2e.ts`) | none | U11 | none | owed: U11 |
-| The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | `Store` (U11 Store) | U11 | `store-*` | built; installing a package owed ("U11 Store in detail") |
+| The book library, a book's search and its sections | none | U11 | none | owed: U11 |
+| The rulings beside a section | `Rulings`, `RulingsDrawer`, `FolderRulingsSource` (built, not placed or wired) | U11 | none | drawer built; placed by U11 |
+| A term explained in the text and in a fight, opening its section | none | U11 | none | owed: U11 |
+| The Store: stores added, listed, removed, a token kept | `Store` (U11 Store) | U11 | `store-*` | built; installing a package owed ("U11 Store in detail") |
 | Open content folder, Install from a zip | none | U11a | `shelf-folder`, `shelf-folder-empty`, `shelf-folder-installed`, `shelf-folder-refused`, `shelf-folder-saves` | at parity, differences recorded in "U11a in detail" |
 | A book adventure played | listed and refused as it opens | Content roots | `shelf-books-linked` | owed: the `worlds` kind and the D&D effects behind it (the D&D track, "U10. D&D in the window") |
 
-Not screens, and not ported: the app's CSP (`csp.e2e.ts`) and its load budget (`budget.e2e.ts`) are the web page's;
-moving old saves out of localStorage (`saves.e2e.ts`) has nothing to move. The old page's choices matching headless play
-(`agree.e2e.ts`) is the black-box gate's `shown` comparison, U12's other half. New in Kotlin, with no old screen: the
+Not screens, and not ported: the app's CSP and its load budget are the web page's;
+moving old saves out of localStorage has nothing to move. The old page's choices matching headless play
+is the black-box gate's `shown` comparison, U12's other half. New in Kotlin, with no old screen: the
 update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-books-linked`).
 
 **Counts.** 71 rows: 58 at parity (7 of them with something dropped by decision; #284 S7 flipped the 12 that waited
@@ -4860,16 +4853,16 @@ on U10's live data), 11 owed, 2 missing (U11a brought the content folder to pari
 - The D&D track: `DndView` passing on each `Rested`, so the camp tells what a rest brought back; and "Level up!" set
   apart, with who reached which level and its sound (R5's ledger).
 - A chapter's title page and a shortcut named beside its control are built.
-- ~~A Kotlin narration tool writing Ogg Opus (decision 11), since `npm run narrate` goes with the old app~~: built (below).
+- ~~A Kotlin narration tool writing Ogg Opus (decision 11)~~: built (below).
 
 ### The narration tool in detail
 
 `./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=af_heart|bm_george|bf_emma] [--root=<folder>] [--out=<folder>]"` (`reroll-tools/cli`,
-package `tools.narration`) replaces `npm run narrate` (decision 11, #240). It reads each text a scene can show, its own
+package `tools.narration`; decision 11, #240). It reads each text a scene can show, its own
 and each variant's, once, and writes it as Ogg Opus to `narration/<voice>/<hash of the text>.ogg` in the adventure's
 folder, the name the game looks a reading up by (`yaml.adventure`'s `presentationOf`), listing it in
 `narration/index.yaml` with its scene, voice and length. A text met again is skipped, a changed one read again and its
-old clip removed, other voices' clips and the `.mp3`s `npm run narrate` keeps writing until #240 left alone. It finds
+old clip removed, other voices' clips and the shipped `.mp3`s left alone. It finds
 the adventure under `plugins/adventures` or `books/adventures`, so a book's run from the main checkout.
 
 - **Where it reads and writes** (#393): Gradle runs the tool in the repository root, so by default it reads that
@@ -4880,11 +4873,11 @@ the adventure under `plugins/adventures` or `books/adventures`, so a book's run 
   texts and index as a run in place, with every file outside the out folder unchanged.
 
 - **The voice port** (`SpeechSynthesizer`): one piece of text in one voice, as mono samples at 24,000 a second.
-  `KokoroSynthesizer` is Kokoro-82M's ONNX build on the CPU through ONNX Runtime, from the same pinned revision and
-  hashes as `engine/shell/kokoro-files.ts`, downloaded once into `~/.cache/re-roll/kokoro` and checked against its
+  `KokoroSynthesizer` is Kokoro-82M's ONNX build on the CPU through ONNX Runtime, from a pinned revision and
+  hashes, downloaded once into `~/.cache/re-roll/kokoro` and checked against its
   hash before each use; espeak-ng turns the words into phonemes; ffmpeg's libopus encodes. All three run on macOS,
   Windows and Linux; no system voice is used.
-- **Read as the TypeScript narrator read** (`engine/shell/read-aloud.ts`, ported in `ReadAloud.kt`): game shorthand
+- **How it reads** (`ReadAloud.kt`): game shorthand
   said as words ("2d6", "DC", "30 ft."), a paragraph at a time, short sentences read together, the first piece kept
   under 100 characters, each piece trimmed of the voice's own silence and faded at the cuts, then paused 0.35 s
   after a sentence and 0.7 s after a paragraph. kokoro-js's own sentence splitter and its text normalisation
@@ -4895,49 +4888,13 @@ the adventure under `plugins/adventures` or `books/adventures`, so a book's run 
   listed with no `.ogg` beside it is read like any new text, and once a text changes, the unlisted `.ogg` made of
   its old words is removed with the other stale clips while the `.mp3` stays (`NarrationTest`).
 
-Checked against the TypeScript tool (2026-12-23, kokoro-js 1.2.1 run beside it): every text of the two shipped
-adventures, in `af_heart` and `bf_emma`, is cut into the same 17 pieces and handed the model the same phonemes and the
-same token ids (espeak-ng 1.51 against kokoro-js's own WebAssembly build). That check found espeak-ng dropping the last
-letter of what it reads from stdin with no line end ("roses" read as "rose"), which the tool's first version did;
-`espeak` now ends its input with one. A real reading of a short trial text came out 16.07 s long against kokoro-js's
-16.14 s, each piece's length within a few milliseconds. The samples themselves differ because the ONNX Runtime does:
-the same model and inputs give different audio under 1.21.0, kokoro-js's, and 1.32.0, ours, while ours matches 1.32.0
-run from Python to the Opus round trip's own 0.985.
+espeak-ng drops the last letter of what it reads from stdin with no line end ("roses" read as "rose"), so `espeak`
+ends its input with one.
 
-The clip lengths, measured (#393, 2026-12-24). The shipped goblin ambush in `af_heart`, its six clips made by the
-TypeScript tool's current code (its `.mp3`s, recorded after `read-aloud.ts` last changed, and U5's `.ogg`s of them),
-against the Kotlin tool's run with `--out` into a scratch folder, each decoded by ffmpeg to 24,000 samples a second:
-
-| Clip | TypeScript samples | Kotlin samples | Kotlin minus TypeScript |
-|---|---|---|---|
-| `bbabfafd9dc0d` | 84,486 | 84,418 | −68 (−0.003 s) |
-| `1b43481aedafb7` | 82,991 | 82,383 | −608 (−0.025 s) |
-| `e7d1206a96ff4` | 134,979 | 136,180 | +1,201 (+0.050 s) |
-| `1d1166ccf3d52f` | 75,587 | 75,061 | −526 (−0.022 s) |
-| `c412f108e893e` | 148,299 | 149,529 | +1,230 (+0.051 s) |
-| `1e616eb988b700` | 40,133 | 41,278 | +1,145 (+0.048 s) |
-
-- **Not the codecs.** Each `.mp3` and its `.ogg` decode to the same sample count: ffmpeg drops the MP3's encoder delay
-  (0.046 s, from its LAME header) and padding, and the Opus pre-skip and end trim, so neither container adds length.
-- **Not the pauses or the pieces.** Both cut each clip into the same number of pieces (1 to 3), the quiet between
-  them is the same to a few milliseconds, the leading silence is under 4 ms in both, and the trailing silence is the
-  0.06 s tail (1,440 samples, ±0.008 s) in both.
-- **The synthesis.** What differs is how long the model reads each piece, by whole steps of 600 samples (25 ms, one
-  unit of Kokoro's predicted durations), longer on some pieces and shorter on others. The same model file, voice and
-  token ids, run once under ONNX Runtime 1.21.0 (kokoro-js's, from `node_modules`) and once under 1.32.0 (ours),
-  give seven pieces of 101,400, 99,600, 148,800, 90,600, 103,200, 69,000 and 54,600 samples against 102,000, 99,000,
-  150,000, 91,200, 102,600, 68,400 and 55,200: each a step or two apart, either way. So the gap is the runtime's
-  version, the difference already named below. A clip of more pieces gathers more steps, which is how a book's
-  clips came out up to 0.19 s apart; and the index rounds each length to 0.1 s, which can add 0.1 s to a gap of a
-  few milliseconds (3.43 s and 3.46 s are listed as 3.4 and 3.5).
-- A fresh TypeScript run wasn't made: kokoro-js would fetch `config.json` and `tokenizer_config.json`, which neither
-  model cache holds. The shipped `.mp3`s stand in, made by the same code.
-
-Deliberate differences: a piece longer than Kokoro's 510 tokens is read in parts where kokoro-js cut it off; espeak-ng
-is the system's program where kokoro-js ran its own WebAssembly build, so a word can differ where their versions do;
-and a clip made again sounds like, but is not sample for sample, the one `npm run narrate` made, nor quite as long:
-each piece's length differs by whole 25 ms steps, up to about 0.2 s a clip, because the ONNX Runtime's version does
-(1.21.0 against 1.32.0, measured above).
+Deliberate differences: a piece longer than Kokoro's 510 tokens is read in parts; espeak-ng is the system's program,
+so a word can differ where its versions do; and a clip made again sounds like, but is not sample for sample, the
+shipped one, nor quite as long: each piece's length differs by whole 25 ms steps, up to about 0.2 s a clip, because
+the ONNX Runtime's version does.
 
 Owed: nothing for #240. espeak-ng and ffmpeg are programs the person installs (`brew`, `apt`, `winget`); bundling
 them, or phonemes and Opus in Kotlin, would spare that.
@@ -5050,7 +5007,7 @@ Built on `claude/kotlin-moment-sounds`: the moments' sounds U5 left owed, and a 
   (jingles_PIZZI13 from Music Jingles), `shop.ogg` (handleCoins2) and `coins.ogg` (handleCoins) from RPG Audio, all
   Kenney's, CC0 1.0; `music-combat.ogg`, "Five Armies" by Kevin MacLeod (incompetech.com), CC BY 4.0, the first 100
   seconds, loudness-normalised and faded in and out. Credited in the UI's `credits.json`, in About (a line for "Five
-  Armies"; Music Jingles and RPG Audio were credited already) and in `THIRD_PARTY_NOTICES.md` (`npm run notices`).
+  Armies"; Music Jingles and RPG Audio were credited already) and in `THIRD_PARTY_NOTICES.md`.
 - **Differences from the old game, on purpose**:
   - **A rest sounds as it is taken**, not once its own questions (a short rest's Hit Dice) are answered: the old camp
     waited behind a "Resting" letter for those, and the Kotlin camp closes as the rest is taken, the rest's questions
@@ -6055,7 +6012,7 @@ proposal as it was:
 > - Colours, fonts, sizes and shapes come from the theme in `look`, never as literals in a screen.
 > - Every screen has a phone layout as well as a desktop one, chosen by the width class.
 > - The UI's code is shared (`commonMain`): no desktop window, AWT, Java sound, `java.io.File` or `java.util.prefs`
->   in it. Sound, files and preferences go through ports or `expect`/`actual`; only `app/desktop` holds desktop code.
+>   in it. Sound, files and preferences go through ports or `expect`/`actual`; only `reroll-app/desktop` holds desktop code.
 > - kotlinx-serialization appears in `adapters/input/ui-compose` only if the navigation library's typed routes need
 >   it, as the adapter's own choice; the architecture check allows it there and nowhere else in the UI.
 > - Every control is reachable by touch (a target of at least 48dp, nothing only on hover or right-click) and by

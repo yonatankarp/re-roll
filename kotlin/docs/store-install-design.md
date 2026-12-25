@@ -3,7 +3,7 @@
 A design, not yet built, for the part of the U11 Store that #365 left out: each package on a store's page offers
 **Install**, **Update** or says **Installed**, as the `u-store` mocks show, and installing one installs first the
 packages that give it the plugins it needs. It builds on #365 (the Store's ports, use cases, `github-store` adapter and
-`ui.store`), and follows the old game's rules (`engine/shell/store.ts` at the tag `ts-final`) except where noted.
+`ui.store`), and follows the old game's rules except where noted.
 
 The one engine-port change is a new member of `ContentSource`, below. Nothing changes in `Session`, `SystemView`, a
 save or a view.

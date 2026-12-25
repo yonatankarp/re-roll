@@ -1,4 +1,4 @@
-# Review: Instructions from: Kotlin tools left from the TypeScript CLI: bot --avoid-ending
+# Review: Instructions from: Kotlin tools left from the old CLI: bot --avoid-ending
 
 | | |
 |---|---|

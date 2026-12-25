@@ -1,8 +1,7 @@
 # Today's app: reference screens
 
-Screens of the TypeScript app (`npm run ui`, Chromium, a 1280 by 800 window), taken in December 2026 from `main` at
-`5765cab` with the shipped adventures only (`plugins/adventures`, and the golden saves in `tests/fixtures/saves`).
-No `books/` was present.
+Screens of the old app (Chromium, a 1280 by 800 window), taken in December 2026 from `main` at `5765cab` with the
+shipped adventures only (`plugins/adventures`). No `books/` was present.
 
 They are the starting point for the Kotlin UI, not the visual target. Each one lists what the player can do there,
 which the Kotlin screen must keep (behaviour and content parity), and a short critique: what works and what looks or

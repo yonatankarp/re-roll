@@ -1,15 +1,14 @@
 # The importer in Kotlin (#282)
 
 The importer turns a book the owner bought into rules files: its saved page into a library of sections, the sections
-into drafts, the drafts into approved rules. The TypeScript importer (`npm run import`, `import:world`, `import:eval`,
-`app/cli/webp.ts`) is the oracle and is frozen. The port plan, with the inventory, the slices, the parity method and the
+into drafts, the drafts into approved rules. The old importer, now deleted, was the oracle.
+The port plan, with the inventory, the slices, the parity method and the
 risks, was `audit/importer-port-plan.md` in the books repository (in its history before cc217d6f); what is still open of it
 is on #282 (https://github.com/yonatankarp/re-roll/issues/282#issuecomment-7906550096). This page records what
 each slice built and every deliberate difference, so no Kotlin source has to.
 
-Expected values in tests come from the TypeScript at the tag `ts-final` (cc1526809), which keeps it after the
-TypeScript is deleted, from `yaml` 2.9.1's `stringify` and from
-JavaScript's own `RegExp`, `JSON.stringify` and `Number` run in Node 26 over invented inputs. Tests never read `books/`.
+Expected values in tests were recorded once from the oracle, from `yaml` 2.9.1's `stringify` and from
+JavaScript's own `RegExp`, `JSON.stringify` and `Number` over invented inputs. Tests never read `books/`.
 
 ## Modules
 
@@ -27,7 +26,7 @@ JVM module's `src/main`, which it skipped before, so the importer is held to eve
 
 - **The command line.** `ImportCommandLine` takes `<command>` and `--books <folder>` (or `--books=<folder>`, default
   `books` under the folder it runs from). No command, an unknown one, or `--books` with no folder print the usage and
-  exit 2, as before. A command not ported yet is refused with exit 2. `--books` is new: the TypeScript hard-codes
+  exit 2, as before. A command not ported yet is refused with exit 2. `--books` is new: the old command line hard-coded
   `books/import`, `books/library` and `books/rules`, and the parity run needs other roots. The commands keep their
   names; `import:world` becomes `world`, `import:eval` becomes `eval`, and `webp` joins them.
 - **`hashText`** is public in the kernel (`kernel.dice`): cyrb128 of the text's UTF-16 units as four words of eight
@@ -71,7 +70,7 @@ JVM module's `src/main`, which it skipped before, so the importer is held to eve
     halves of a pair, where JavaScript's cannot (the validator's review of slices 0 and 1, books
     `audit/importer-review-0-1.md`, in its history before cc217d6f). Book pages carry few characters outside the BMP, and the parity run will show
     any that matter.
-  - Every one of the 723 distinct patterns in the TypeScript importer, D&D's import code and `yaml`'s stringify was
+  - Every one of the 723 distinct patterns in the old importer, D&D's import code and `yaml`'s stringify was
     compiled through it once: all but the five with `u` compile.
 - **`Value`** is what the writers print: text, a number (a `Double`), a flag, null, a sequence or a mapping. A mapping
   lists names that are array indexes (`0`, or digits without a leading zero, below 2^32 − 1) first in number order,
@@ -373,12 +372,11 @@ only when it could read it.
 header, footer and name-line rules in `Classes.kt` is removed.
 
 Tests: `SplitSpellsTest` and `SpellDurationTest` read invented spell texts and Duration lines
-(`testing/importer/spells/entries.json`, `durations.json`) against the oracle's reads beside them (`*.read.json`, by
-`oracle/split.ts`). The entries cover the branches the mutation pass and a later review found, not every branch: a
+(`testing/importer/spells/entries.json`, `durations.json`) against the oracle's reads beside them (`*.read.json`). The entries cover the branches the mutation pass and a later review found, not every branch: a
 review added a capitalised `(See Below)`, a note in brackets after the classes, a no-break space or a tab after a
 field's label, no-break spaces around a name and a line separator inside a header. `FixtureCoverageTest` counts them
 and checks each is named by a test; `cinder-grimoire.spells.txt` split as the oracle splits it
-(`pages/cinder-grimoire.split.json`, by `oracle/split-page.ts`); `SplitCommandTest` the command's counts, its duplicates (one of them a spell that could not
+(`pages/cinder-grimoire.split.json`); `SplitCommandTest` the command's counts, its duplicates (one of them a spell that could not
 be read, whose slug was met before, so it counts as a duplicate and not as unreadable) and its refusals, against the old
 command's output over the same text.
 
@@ -427,7 +425,7 @@ cantrip upgrade); and `refusalsOf`, D&D's reader's flaws in an entry.
 **The command.** `draft --plugin <id> --kind spells --input <file> --encodings <file> [--requires <id>]` reads the
 `--requires` rules (their ids, and each reviewed spell as its file writes it, `RulesRead.Read.written`), drafts the text and
 prints the oracle's progress (`\rEntry n of m`) and summary, the report's path under the books folder given.
-`--check` replaces the books skill's `validate-encodings.ts`: one book a run, named by `--plugin`, its encodings
+`--check` replaces the books skill's old encodings check: one book a run, named by `--plugin`, its encodings
 checked as drafting reads them and nothing written (`checkEncodings`): `EXTRA KEY`, `REJECTED`, `INVALID`, `DIFFERS`
 (against `<books>/rules/<plugin>/spells/<slug>.yaml`), `DROPPED`, the counts and `ok: …` or `n problems`, exit 1 on a
 problem. It reads every spell of the text, a repeated slug among them, as the script did, and no rules.
@@ -473,14 +471,14 @@ Deliberate differences:
   classes) and has no `SHOW=1`: the encoding in plain English is the verifier's, which comes with the model.
 
 Tests, on the invented spell book `kotlin/testing/importer/encodings/` (38 spells, 32 encodings, the rules plugin
-`fixture` with two classes, four reviewed spells and two feats whose ids end as a spell's and hold a class's name), every expected file from the oracle (`oracle/encodings.sh`, with
-`oracle/encodings-check.ts` and the books skill's `validate-encodings.ts`): `DraftCommandTest` (each draft and the
+`fixture` with two classes, four reviewed spells and two feats whose ids end as a spell's and hold a class's name), every expected file from the oracle and the books
+skill's old encodings check: `DraftCommandTest` (each draft and the
 report and summary, a second run with one draft's status broken and another's hash changed, a run with nothing to
 look at, an invalid spell told in the reader's words, the refusals), `EncodingsCheckTest` (every kind of line, and a
 book with none), `ProvidedSpellTest` (the deliberate differences), `SourceImportTest` (the refusals), and
 `FixtureCoverageTest`'s counts of the book, and `ScrollImportTest`, `importSource` in the importer module through a
 made-up scroll kind (`ScrollSystem`; its expected drafts, summaries and report from the oracle's `importSource` over the
-same kind, `oracle/scrolls.ts`, in `testing/importer/scrolls`): a reviewed scroll lent by the first id that names it
+same kind, in `testing/importer/scrolls`): a reviewed scroll lent by the first id that names it
 though rules after it name one too, an encoding taken and one rejected, an unreadable scroll, a duplicate, a scroll the
 reader refuses twice, its flaws joined by `; `, and a second run that makes again a draft with no notes and one whose
 notes are not all text. The book's spells cover each branch of the check, the build and the run:
@@ -505,7 +503,7 @@ name not winning, and the file's path left out of a parse error), 12 planted, 12
 
 **Checked over the books.** The four books with spell encodings and a spell text (Heroes of Faerûn, the Player's
 Handbook, Tasha's, World of Warcraft), each drafted by the oracle and the port into a shelf of its own over
-`ts-final`'s `plugins/rules` and a copy of the books: all 500 drafts (19, 391, 21, 69; 280 of the Handbook's reused
+the oracle's `plugins/rules` and a copy of the books: all 500 drafts (19, 391, 21, 69; 280 of the Handbook's reused
 from srd52) and the 4 reports identical, and every summary line. `--check` against the script over the same four:
 identical output, World of Warcraft's one `DIFFERS` (serpent-sting, its rules file not what its encoding builds) in
 both. `conditions.json` and `new-spells.json` in `books/encodings` have no spell text and were not run.
@@ -550,7 +548,7 @@ problem}]}`, three at most, else unreadable). The two schemas are the oracle's, 
 the draft's, `spell-draft-schema.json.gz` (`JSON.stringify` of the oracle's model schema, 7.6 MB, its subschemas inlined
 as the oracle sent it, so gzipped: 221 KB; SHA-256 of the JSON `dff04123…c057`), and the verdict's,
 `spell-verdict-schema.json`. `SpellJobTest` pins both by the SHA-256 of their JSON (`dff04123…c057` and
-`45d9c131…cae0`), and the oracle's `model-schemas.ts` prints them again, byte for byte through `gzip -9 -n`.
+`45d9c131…cae0`), recorded byte for byte through `gzip -9 -n`.
 
 `draft --check --show` is the books skill's `SHOW=1`: each spell that passed told as its encoding plays (`<slug>
 [<automation>] <plain English>`, with ` upcast <json>` and ` cantrip <json>` where set, or `mechanics written by
@@ -598,11 +596,11 @@ Deliberate differences:
 Tests: `ModelImportTest` (the made-up scroll kind drafted by a fake model through `importSource`: every branch of the
 run, an answer whose review is not JSON then one passed, one cut off, one not JSON and one rejected, one passed for a
 scroll the reader refuses, a review with a problem, one cut off and an answer not reviewed; the drafts, summary and
-every request sent compared with the oracle's `scrolls-model.ts` over the same answers; and a model that cannot be
+every request sent compared with the oracle's over the same answers; and a model that cannot be
 asked stopping the run), `LlamaClientTest` (the oracle's own table of addresses, the request's body as the oracle
 sends it, through a llama-server faked on this machine, the replies read and refused, a timeout rounded to seconds,
 a server gone), `JsonValueTest`, `ModelDraftCommandTest` (the invented spell book drafted by the command with a fake
-model giving the answers the oracle's `model-draft.ts` gave its own command through a fake llama-server: every draft,
+model giving the answers the oracle gave its own command through a fake llama-server: every draft,
 the output and every request, 90, the prompts with the encodings in plain English among them; the server and
 `--allow-remote` handed to the client; a server off this machine and a model that cannot be asked, exit 1),
 `EncodingWordsTest` (eight invented encodings, every branch of the plain English, from the oracle's
@@ -626,7 +624,7 @@ case needed, and are gone, so a die given twice is told twice, as the oracle tol
 **Checked over the books** (replay): no recorded model answers exist in the books (`books/import`, `books/audit` and
 the save-book skill hold none), so the four books with spell encodings and a spell text (Heroes of Faerûn, the
 Player's Handbook, Tasha's, World of Warcraft) were drafted with no encodings by the oracle and by the port, each into
-a shelf of its own over `ts-final`'s plugins, against one fake llama-server on this machine (Node) that answers each
+a shelf of its own over the oracle's plugins, against one fake llama-server on this machine that answers each
 spell with its encoding from the book's encodings file (`{encoding: null}` for one written by hand or none) and passes
 every review, both through their real llama clients: all 500 drafts (19, 391, 21, 69) and the 4 reports identical, the
 command's output identical, and every request's body (249 over the four books, 220 asking for an encoding and 29 reviews)
@@ -637,22 +635,21 @@ identical byte for byte by SHA-256, the 7.6 MB schema among them.
 A book's import runs on this importer: `./gradlew -q :reroll-tools:importer-dnd:import --args="<command> …"` from
 `kotlin/`, paths read from the repository's folder (the task's working folder) and `--books <folder>` naming another
 books folder. The design doc's section 11 (`docs/technical-design.md`), the README and both `CLAUDE.md` files name it.
-No code changed, and no TypeScript: the TypeScript importer stays as it is until stage 8 of #240 deletes it.
+No code changed.
 
-What still runs in the TypeScript, until its slice: `parse` of tables, lookups, bastions, traps, hazards, poisons and
-budgets (slice 20; the port's `parse` refuses those folders, exit 2) and `import:world` (slice 11), which the port
-refuses, exit 2. `glossary` (slice 7) and `import:eval` (slice 13) are ported since.
+`parse` of tables, lookups, bastions, traps, hazards, poisons and budgets (slice 20) and `world` (slice 11) were
+ported after it, as were `glossary` (slice 7) and `eval` (slice 13).
 
 The books skill (`books/.claude/skills/save-book`) is switched, in the books repository at 78c63783: its `SKILL.md`
 runs this importer, `fidelity-tools/validate-encodings.sh` (`draft --encodings <file> --check`, `SHOW=1` as `--show`)
-replaces `validate-encodings.ts`, and the two `monster-merge` scripts call the Gradle command.
+replaces the old encodings check, and the two `monster-merge` scripts call the Gradle command.
 
 **Checked over two books** (World of Warcraft and Heroes of Faerûn), the skill's import flow run on two copies of a
-shelf (`ts-final`'s `plugins`, the two books' saved pages, encodings and spell texts, and their rules with the Player's
+shelf (the oracle's `plugins`, the two books' saved pages, encodings and spell texts, and their rules with the Player's
 Handbook's and the world plugins they require), the oracle on one and the port's Gradle command on the other, 74 steps
 a side: `library`; `parse` of the nine folders the port reads, and of feats from the library (`--library`), each with
 `--requires srd52`, since the oracle cannot read today's Player's Handbook; `extract`; `split`; `draft --encodings`;
-`draft --encodings --check` and `--check --show` against the books skill's `validate-encodings.ts` and its `SHOW=1`;
+`draft --encodings --check` and `--check --show` against the books skill's old encodings check and its `SHOW=1`;
 `draft` with no encodings against one fake llama-server on this machine (slice 24's); and `approve --all`, dry and not,
 for each folder. 71 of the 74 outputs are identical, once the port's absolute paths are read as the oracle's relative
 ones and the closing check-pack line is left out; the books trees (4,395 files after the port's run) differ in 17
@@ -664,11 +661,11 @@ spells left out ((b): 27 "no combat use", 2 "not automated"), 2 spells written a
 ((d)), and so 162 abilities not automated where the oracle counted 133, and 2 monsters whose draft is now the rules
 file's entry, approved where the oracle kept them for want of a base. Every `approve` exits 0 where the oracle exits 1:
 its check of the plugins is the installed game's, which reads today's Player's Handbook with no issue (`check-pack: 0
-issues`), where the oracle's check refuses 18 keys written since `ts-final`.
+issues`), where the oracle's check refuses 18 keys written since it was frozen.
 
 ## Slice 13: eval
 
-`eval` measures how well the model drafts a spell text, as `npm run import:eval` did: the eight spells the rules
+`eval` measures how well the model drafts a spell text: the eight spells the rules
 encode by hand (`HAND_ENCODED`: Bless, Cure Wounds, Fire Bolt, Fireball, Healing Word, Magic Missile, Sacred Flame and
 Shield) and a sample of the others, drawn one at a time from those left by the kernel's seeded dice from the seed
 `import-eval` (`sampleOf`), are drafted by the model at `--server` through `importSource`, with no reviewed spell lent
@@ -719,7 +716,7 @@ Deliberate differences:
 
 Tests: `EvalCommandTest`, on the invented shelf `kotlin/testing/importer/eval/` (a rules plugin `srd52` with two
 classes and the eight spells encoded by hand, written for the test, and a spell text of twelve spells, a duplicate and
-one unreadable), every expected report, output, answer and request from the oracle's own eval (`oracle/eval.ts`)
+one unreadable), every expected report, output, answer and request from the oracle's own eval
 against a llama-server faked on this machine with its clock stubbed: two spells sampled, the default sample (more than
 the spells not encoded by hand), and `--all` over the second run's drafts, none asked again, one edited by hand (its
 cost and what a success saves left out, its text on two lines, `edited-fireball.yaml`); the spells encoded by hand
@@ -740,7 +737,7 @@ sections, the sample's draw, the selection, no reviewed spell lent, the seed, th
 the three survivors (a field left out printed as null, the seconds per entry over at least two drafts, the text's line
 breaks kept) are killed now by the edited draft and a run timed at 1.5 seconds.
 
-**Checked over the books.** The eval run by the oracle and by the port, each on a shelf of its own over `ts-final`'s
+**Checked over the books.** The eval run by the oracle and by the port, each on a shelf of its own over the oracle's
 `plugins`, against one fake llama-server on this machine (slice 24's, answering each spell with its encoding from the
 Player's Handbook's encodings file and passing every review), with two texts as the spell text: the SRD 5.2.1's
 spells chapter (`sources/srd52/text/07-spells.txt`, 339 spells) and the Player's Handbook's (391), each with the default
@@ -788,9 +785,9 @@ Fixture: `kotlin/testing/importer/pages/hollow-menagerie.html`, with every funct
 
 ## Slices 14 to 16: the monster parser (all but its spells' data)
 
-`monsters.ts` imports the shapes, reactions, spellcasting and one-off readers directly, so a monster draft only reaches
+The old monster parser imported the shapes, reactions, spellcasting and one-off readers directly, so a monster draft only reaches
 parity once all five are ported (about 6,750 lines); each is ported and tested against the oracle on its own first.
-Spellcasting (`monster-spells.ts`) reads each spell through the run's content with its defaults (R2) and the rules'
+Spellcasting reads each spell through the run's content with its defaults (R2) and the rules'
 own `doesSomething` and `scaleActivation`, so it waits on R2.
 
 - `Shapes.kt`: a shapechanger's shapes (`shapesIn`), the forms a label is printed for (`formsOnly`) and one
@@ -798,7 +795,7 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
   (Speeds by form, a Multiattack gated to some forms, inline Speeds, a true form's size, a Speed only the true form
   has) and two that name no shapes, against the oracle (`kotlin/testing/importer/shapes.json`).
 - `Reactions.kt`: a Reactions entry read into its trigger, targeting and resolution (`reactionOf`), with what it
-  leaves out. Its saving throws are read through an `ActionReader`, the seam `monsters.ts` fills with its own save reader
+  leaves out. Its saving throws are read through an `ActionReader`, the seam the old monster parser filled with its own save reader
   (passed in as the oracle passes it, so the piece is tested and measured before that reader is ported); its result
   is a `ParsedAction`. `EntryValues.kt` holds the small builders and readers of an entry's values the parsers share.
   Two parameters the oracle passes and never reads (whether the reaction lands before the hit, and the save reader
@@ -809,7 +806,7 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
   lead first) is equivalent, since an empty lead reads nothing.
 
 - One-offs, first part: the riders a failed save or a hit brings (`riderEffects`, `eitherEffects`), the traits
-  (`oneOffTrait`, with `NO_COMBAT_ONE_OFF` and `VARIANT`, which `monsters.ts` reads) and the reactions
+  (`oneOffTrait`, with `NO_COMBAT_ONE_OFF` and `VARIANT`, which the monster parser reads) and the reactions
   (`oneOffReaction`) only one creature or a few have, with the words they share (`OneOffWords.kt`: a damage type, a
   condition, a count, an amount, a turn's edge, a mark). A value the oracle builds once and places in several spots
   (the bearer as its own target, one duration shared by two effects) is built once here too, so a draft refers back
@@ -820,9 +817,9 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
 - One-offs, second part: the actions and Bonus Actions (`oneOffAction`: moves, a known attack after a Bloodied
   hit, Temporary Hit Points (`boonOf`), going unseen (`invisibleOf`), killing saves (`slayingSave`), the particular
   wordings (`particularAction`), uses taken in order, a roll for one of several effects (`rolledOptions`) and a
-  failure of the monster's choice (`chosenOptions`, with `optionsOf`, which `monsters.ts` reads)) and the legendary
+  failure of the monster's choice (`chosenOptions`, with `optionsOf`, which the monster parser reads)) and the legendary
   actions (`oneOffLegendary`) only a few creatures have. They read saves and attacks through `Readers`, the general
-  save and attack readers `monsters.ts` hands them, and `ParsedAction` now keeps
+  save and attack readers the monster parser hands them, and `ParsedAction` now keeps
   all a reader gives (`fields`), since a legendary action's activation carries a reader's thrown ranges and dice with
   Advantage along with its targeting and resolution, and a wound's ranged copy reads the thrown range. One parameter
   the oracle passes and never reads (the label, to the roll for one of several effects) is left out. Tested on
@@ -838,7 +835,7 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
   readers they share: damage and its limits (`DamageReading.kt`: `damageIn`, `limitOn`, `noteLaterDamage`,
   `largestIn`, `withoutSizeLimits`, `sentencesOf`) and the effects a failure or a hit leaves
   (`EffectReading.kt`: `conditionsIn`, `ongoingDamage`, `modifiersIn`, `actionLimitIn`, `nextAttackIn`). They are
-  what `monsters.ts` hands the reactions and one-off readers as `Readers`. A condition that lasts as long as another
+  what the monster parser hands the reactions and one-off readers as `Readers`. A condition that lasts as long as another
   takes that one's duration as the very same value, so a draft refers back to it as the oracle's does. Tested on
   invented saves and attacks (`kotlin/testing/importer/readers/`) against the oracle's reads (a scratch copy of the
   oracle exporting its attack reader, which it keeps private). Mutation pass: all 42 planted defects killed.
@@ -867,7 +864,7 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
     (`JsRegexDivergenceTest`). The 848 patterns scanned again: no real one newly refused, only slice 0's own edge cases.
     The per-piece and stat block parity runs are unchanged.
 
-- The stat block itself, `monsters.ts` but its spells' data: `parseMonstersFromHtml(html, plugin, spells)` and the
+- The stat block itself, the monster parser but its spells' data: `parseMonstersFromHtml(html, plugin, spells)` and the
   block's reader (`MonsterBlocks.kt`: the numbers, abilities and saves, the entries by section, the actions an entry's
   options make with their shared recharge, a swallow, a thrown attack's ranged copy, the shapes a label limits actions
   to, the second pass for a block whose first found no action), with the parts it reads by (`StatBlockParts.kt`:
@@ -899,13 +896,13 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
   with nothing to cast, heads counted from a trait, a familiar worded after its caster, a numbered line folded into its
   entry, among others).
 
-**Per-piece parity.** A recorder (a scratch copy of the oracle, never committed) wraps each call `monsters.ts` makes
-into a piece over the 32 saved pages, with every call the piece makes back into `monsters.ts`' readers and what each
+**Per-piece parity.** A recorder (a scratch copy of the oracle, never committed) wraps each call the oracle's monster parser makes
+into a piece over the 32 saved pages, with every call the piece makes back into that parser's readers and what each
 gave. Kotlin reads the same inputs with a fake that answers those calls as recorded, and the outputs are compared as
 JSON, keys in order. `reactionOf`: 177 calls, 94 of them read, all 177 identical. `riderEffects` 2,990,
 `eitherEffects` 948, `oneOffTrait` 1,833 (119 read) and `oneOffReaction` 73 (3 read): all identical.
 `oneOffAction` 3,406 (118 read) and `oneOffLegendary` 60 (15 read), each with its recorded calls into the save and
-attack readers: all identical. `parseSave` 1,772 calls (785 read) and `parseAttack` 3,644 (2,053 read), recorded where `monsters.ts`
+attack readers: all identical. `parseSave` 1,772 calls (785 read) and `parseAttack` 3,644 (2,053 read), recorded where the monster parser
 calls them: all identical once the save's area was written for the empty check (one save differed before). Every stat block of the 32 pages (1,613 block reads, 1,515 monsters), with
 each call the oracle made into its spells' data recorded and answered at `SpellBook` (3,148 calls, every one used in
 order, each handed the same spell, use (cost, uses per day, resource, recharge) and caster's numbers (DC, attack
@@ -936,9 +933,8 @@ Books `audit/importer-review-14-16.md`, in its history before cc217d6f. Beside t
 - The test floors count test methods, and most of the parser's tests read many fixture entries in one: a guard
   (`FixtureCoverageTest`) pins each fixture's count, checks each entry has the oracle's read, and checks each is named
   by a test that reads it.
-- The instrumented oracle behind the fixtures is committed (`kotlin/testing/importer/oracle/`), so they stay
-  regenerable once the TypeScript is gone; a fresh worktree at `ts-final` with its patch applied regenerates every one
-  of them byte for byte.
+- The fixtures are committed data (`kotlin/testing/importer/oracle/README.md` says what each holds) and are not
+  regenerated.
 
 ## Slice 18: species, backgrounds and feats
 
@@ -957,12 +953,12 @@ it as the oracle's does. A species printing no number for its Speed has NaN, as 
 
 Wired to `parse` since (see the parse command below), a background's known feats among the `--requires` plugin's ids. Tested on an invented page (`pages/ember-origins.html`, with invented
 known ids in `origins/known-ids.json`) against the oracle's reads and each entry's YAML (`origins/*.json`,
-`origins/*.yaml`, made by `oracle/origins.ts`), the fixture guard counting them too. The first mutation pass counted
+`origins/*.yaml`), the fixture guard counting them too. The first mutation pass counted
 all 24 planted defects killed, four of them once the page reached a branch it missed (a traits heading that only leads
 into another species', an option with no aside, a book's own feat that is also a known one, a chapter of feats that
 carry their line); the review's own left two more alive, killed since (see the review of slices 17 and 18).
 
-**Checked over the books.** `oracle/record-origins-books.ts` read the 32 saved pages, with srd52's content ids as
+**Checked over the books.** The oracle read the 32 saved pages, with srd52's content ids as
 `parse` loads them by default, and the Kotlin parsers read the same: species 77, their traits 299, backgrounds 79, feats
 259 and the features they grant 259, all 973 identical as values and as the YAML their drafts print.
 
@@ -1012,10 +1008,10 @@ a chapter of its own, subclasses printed apart; `ember-handbook.html`, the 2014 
 an older book's subclasses and optional features with a species and a feat; `ember-guards.html`, a page with a whole
 class that holds the older shapes, which it must not read), each read with invented known ids
 (`classes/known-ids.json`) and with none, against the oracle's reads and each entry's YAML (`classes/*.json`,
-`classes/*.yaml`, made by `oracle/classes.ts`), the fixture guard counting them too. The first mutation pass counted
+`classes/*.yaml`), the fixture guard counting them too. The first mutation pass counted
 86 of 87 planted defects killed, but the review's own 19 left 6 alive (below), so that count overstated the tests.
 
-**Checked over the books.** `oracle/record-classes-books.ts` read the 32 saved pages with srd52's content ids as
+**Checked over the books.** The oracle read the 32 saved pages with srd52's content ids as
 `parse` loads them by default, and the Kotlin parsers read the same: classes 25, subclasses 153 and features 1,899,
 all 2,077 identical as values and as the YAML their drafts print.
 
@@ -1105,10 +1101,10 @@ Lanterns and Torch (`sheds`) and Tinderbox (`kindles`) (`EquipmentLightsTest` on
 beside `ember-lights.rules.yaml`, `ParseCommandTest`). Tested on three invented pages (`pages/ember-armoury.html`, a 2024 book's equipment chapter with a decoy
 weapons and armour table, tools, gear, treasure and one magic item; `ember-workshop.html`, an older book's tool
 descriptions and gear tables with no weight or description; `ember-hoard.html`, magic items), against the oracle's
-reads and each entry's YAML (`equipment/*.json`, `equipment/*.yaml`, made by `oracle/equipment.ts`), the fixture
+reads and each entry's YAML (`equipment/*.json`, `equipment/*.yaml`), the fixture
 guard counting them too (30, 7 and 22 entries).
 
-**Checked over the books.** `oracle/record-equipment-books.ts` read the 32 saved pages, and the Kotlin parsers read the
+**Checked over the books.** The oracle read the 32 saved pages, and the Kotlin parsers read the
 same: equipment 1,406 entries over 19 pages (551 weapons, armour, tools, gear and treasure, and the 855 magic items it
 reads with them) and magic items 855 over 18 pages, all 2,261 identical as values and as the YAML their drafts print (before the review's fixes, which change only the 12 reads the differences above name).
 
@@ -1165,8 +1161,7 @@ Wired to `parse`. Tested on one invented page (`pages/ember-kennel.html`: a 2024
 attack alone is its caster's, one with printed numbers, one with no hit points, one with no name and one with an empty
 heading over a title paragraph, a label run into its number, a type line with no size first, rows a companion's table
 must pass over, older background and plain frames with score divs and a table, a sidebar and the example block, and the cases the review below added), against
-the oracle's reads and each entry's YAML (`companions/ember-kennel.companions.json` and `.yaml`, made by
-`oracle/companions.ts`), the fixture guard counting its 14 companions (`CompanionsTest`, `FixtureCoverageTest`,
+the oracle's reads and each entry's YAML (`companions/ember-kennel.companions.json` and `.yaml`), the fixture guard counting its 14 companions (`CompanionsTest`, `FixtureCoverageTest`,
 `ParseCommandTest`).
 
 No deliberate difference. **Checked over the books.** `parse --kind companions` over the 32 saved pages, the oracle's
@@ -1187,8 +1182,7 @@ and parse tests.
 
 The review on #282 found the port correct and the tests weak: 12 of its 18 mutants lived, none changing a book draft
 but two that would have (every saved page's paragraphs carry attributes; "summoner" alone names two books'
-avatar-of-death). No code changed. `ember-kennel.html` now holds, recorded from the oracle (`oracle/companions.ts`
-from `ts-final`) and each named by a `CompanionsTest`: a companion whose paragraphs carry a `data-content-chunk-id` and a
+avatar-of-death). No code changed. `ember-kennel.html` now holds, recorded from the oracle and each named by a `CompanionsTest`: a companion whose paragraphs carry a `data-content-chunk-id` and a
 class (`chunk-lantern`), hit points worded after the summoner alone (`summoner-s-shade`), caster words in capitals and a
 speed label in lower case, which is not read (`shouting-spirit`), a second heading and an ability cell holding markup
 (`gutter-hound`), a size word starting a later line only (`lantern-swarm`), an older block with two title paragraphs
@@ -1265,10 +1259,10 @@ the `--requires` rules.
   asked (`slugOf`), in that order; each printing as its file writes it, read through the spell schema (below); of
   those, the first with an `activation` as the oracle's truthiness reads it (an `activation: null` written is none),
   else the first; none, null. An entry of another kind by the name is no spell.
-- **The defaults** (`OldSpellSchema`): the oracle read each printing through `SpellSchema.safeParse`, so a spell's
+- **The defaults** (`OldSpellSchema`): the oracle read each printing through its spell schema, so a spell's
   activation came to the monster with every default its file leaves out (`onHit: []`, `damage: []`, a DC's `base: 0`,
-  `repeatSave: false`, …) and each map's keys in the schema's order. `kotlin/testing/importer/oracle/spell-schema.ts`
-  writes that schema at `ts-final` as data (`importer-dnd`'s resource `spell-schema.json`, 2,052 nodes: strict
+  `repeatSave: false`, …) and each map's keys in the schema's order. That schema is kept
+  as data (`importer-dnd`'s resource `spell-schema.json`, 2,052 nodes: strict
   objects, arrays, unions, with a discriminating key or tried in order, optional, default, literal, enum, string,
   number, boolean, unknown, and the checks min and max length, greater and less than, inclusive or not, a safe integer
   and a pattern); `OldSpellSchema` reads a printing through it as the schema library does: a default filled where the
@@ -1293,7 +1287,7 @@ Deliberate difference:
 
 - **A printing the old schema refuses is kept as its file writes it.** The oracle dropped it (the lookup then found a
   later printing, or none); the content it read had passed that schema when it loaded, so it never met one. The port
-  reads today's content, which D&D's reader takes and the schema frozen at `ts-final` may not (a key or a value added
+  reads today's content, which D&D's reader takes and the frozen schema may not (a key or a value added
   since): dropping it would lose a spell the game plays. Its own defaults then come from D&D's
   reader when the draft is read. No srd52 spell is refused by the old schema today.
 
@@ -1341,7 +1335,7 @@ dice, beside (b)'s notes: `strahd-von-zarovich`'s Ray of Frost 2d8 at 9th level,
 2d10 at 7th, and `baba-lysaga`'s Acid Splash 3d6 and Fire Bolt 3d10 and `madam-eva`'s Sacred Flame 3d8 at 16th. Every
 other summary line is identical on every page.
 
-- **(d) A spell the rules mark for outside a fight is an action marked for one.** The oracle (`monster-spells.ts`)
+- **(d) A spell the rules mark for outside a fight is an action marked for one.** The oracle
   made an action of any listed spell whose resolution does something, and read `outOfCombat` only to word an entry
   that casts nothing. The rules mark a spell for outside a fight on the spell (`outOfCombat: castingTime` or
   `utility`) or on its activation (`activation.outOfCombat: scene` or `true`). Such a spell is now still the monster's
@@ -1379,7 +1373,7 @@ now "no combat use: X" (Animate Dead, Create Undead, Awaken and one Spellcasting
 doing nothing in a fight). Against the first (d), 280 drafts regain its 612 actions and its notes.
 
 Tests: `RulesSpellsTest` (12) over invented printings (`monsters/printings.content.json`, beside the oracle's lookups
-in `printings.json`, made by `oracle/printings.ts`): the printing with an activation read with its defaults in the
+in `printings.json`): the printing with an activation read with its defaults in the
 schema's order, a name finding its spell by slug, the first of two with an activation, the first of two with none, a
 name no spell has, a feat by the name, a level past the ninth kept as written, the schema's edges taken (a cost of the list, the ninth level), and refused for
 one flaw each (an item no option takes, a word no literal is, a number past any count, a level between two, a class by
@@ -1397,7 +1391,7 @@ tried in order (no value in this schema reads under two options with different r
 library over every union), and the entries read for every folder, not only monsters (slower only).
 
 **Checked over the books.** `parse --kind monsters` over the 32 saved pages, `--requires srd52`, the oracle's command
-at `ts-final` and the port's each into a shelf of its own, both over `ts-final`'s `plugins/rules` (today's srd52 is
+and the port's each into a shelf of its own, both over the oracle's `plugins/rules` (today's srd52 is
 refused by the oracle's loader):
 
 | Page | Oracle's drafts | Port's drafts | Identical | Differences |
@@ -1438,20 +1432,20 @@ refused by the oracle's loader):
 
 Every summary line (`Written`, `Invalid: none`, `Duplicates`, `Abilities not automated`) identical on every page.
 
-Over today's srd52 (the port alone, against the same oracle drafts): 1,479 of the 1,514 drafts identical; the 35 others (on 11 pages) differ only in the actions of five srd52 spells edited since `ts-final` (Dominate Person 12 drafts, Dominate Monster 9, Hypnotic Pattern 10, Chain Lightning 5, Dominate Beast 2; a draft
+Over today's srd52 (the port alone, against the same oracle drafts): 1,479 of the 1,514 drafts identical; the 35 others (on 11 pages) differ only in the actions of five srd52 spells edited since the oracle was frozen (Dominate Person 12 drafts, Dominate Monster 9, Hypnotic Pattern 10, Chain Lightning 5, Dominate Beast 2; a draft
 may cast more than one of them), each draft the spell's new encoding; no srd52 spell is refused by the old schema, so no draft differs by the deliberate difference. Every summary line identical.
 
 ## Slice 7: the glossary
 
 `importer.glossary` in `reroll-tools/importer` builds the glossary index, which book's entity explains each of a rule
-system's terms and the library section it describes, as `engine/tools/glossary.ts` and the old command's scan of the
+system's terms and the library section it describes, as the old command's scan of the
 books did. It names no rule system: the system's id, its terms, its books (best first) and its glossary folders are
 arguments.
 
 - `glossaryEntities(rules, books, folders)` reads each book's rules plugin under `rules`, each folder named, each
   `.yaml` file in it (an entry or a list of them): an entry whose `id` is text, its file as `<folder>/<name>`, its
   library headings the texts its `library` lists (anything else there left out, a `library` that is no list read as
-  none). Files are read by `readYamlValue`, the TypeScript's `parse` (slice 6).
+  none). Files are read by `readYamlValue` (slice 6).
 - `buildGlossary(system, terms, books, entities)` takes each term from the first of its own books, or else of the
   books given, whose `<book>:<entity>` has a library heading; that heading's section (`<book>/<section>#…`) is the
   term's file, `<section>.md`, and a first heading that names none leaves the term missing, the later books not tried.
@@ -1477,21 +1471,20 @@ covering each branch: a term's own books, an empty, unlisted or mixed library, a
 slash, a section in a subfolder, a heading with no anchor, two entities with one id, a folder and a book left out,
 `.yml` and `.md` files and empty or comment-only files skipped, a null and a text item in a list, an id that is no text,
 an index-like term id, a term id given twice), with the file and the summary line the oracle's scan wrote
-(`oracle/glossary.ts`, the old command's scan with the fixture's books, folders and terms). The command's fixture,
+(the old command's scan with the fixture's books, folders and terms). The command's fixture,
 `command/before/rules`, is a made-up shelf under D&D's book ids: a term from each of the four books, a condition two of
 them explain, a creature type from the book its term names, a skill whose first book's entity lists no heading taken
 from a later book, a heading with no section, a spell's folder and a book the terms do not name left out; its
-`glossary.json` and `summary.txt` are what the old command itself wrote over it (`app/cli/import.ts glossary` at
-`ts-final`, `oracle/README.md`).
+`glossary.json` and `summary.txt` are what the old command itself wrote over it.
 
 **Checked over the books.** On copies of the shelf: the old `glossary` command, D&D's 115 terms, against `writeGlossary`
-with those terms dumped from the TypeScript, wrote the same file byte for byte (115 terms, none missing) and the same
+with those terms dumped from the oracle, wrote the same file byte for byte (115 terms, none missing) and the same
 summary. A wider run read the glossary folders of every book that has any (7 books, 473 files) with D&D's 115 terms, a
 term for each of the 220 entity ids found there and one with its own books, the shelf reversed: the same file byte for
 byte (336 terms, none missing) and the same summary. With the command wired, the old `glossary` command and the Kotlin
 one, each over its own copy of the shelf, wrote the same `glossary.json` byte for byte (115 terms from `phb` and
 `monster-manual`, none missing, the same as the shelf's own) and the same summary line, both exit 0, and left the two
-copies otherwise identical. IR4's 115 terms equal the TypeScript's `GLOSSARY_TERMS` (id, entity and own books, in
+copies otherwise identical. IR4's 115 terms equal the oracle's (id, entity and own books, in
 order), its books and folders theirs too.
 
 Mutation pass: all 22 planted defects killed (the library check, a term's own books, which of two ids is kept, the
@@ -1505,12 +1498,11 @@ still refused); the books reversed survived until the fixture gained the conditi
 
 ## Book wording out of the parsers' patterns
 
-A deliberate difference from `ts-final`, with no change to what any book reads as. Some of the monster parsers'
+A deliberate difference from the oracle, with no change to what any book reads as. Some of the monster parsers'
 patterns (one-off traits and actions, reactions, legendary actions, riders, defences, area traits, boons, slaying
 saves, the older classes' title) and a few of their comments spelled out a book's sentence word for word. Each is cut
 down to the game terms, numbers and structure it keys on, with the wording between them a free span (`[^.]*?`, `[^.]+`)
-under the same captures and anchors; the comments tell the shape in made-up words. The TypeScript importer keeps its
-patterns until its stage 8 removes it.
+under the same captures and anchors; the comments tell the shape in made-up words.
 
 Checked over every book in `books` with a saved page or library (32 pages, 33 libraries): `library`, `extract`, `parse`
 of all nine kinds from each page and from each library, and `split` of each of the 10 spell texts, 659 steps a side on a copy of the
@@ -1520,13 +1512,10 @@ The fixtures that had to repeat those sentences (`oneoffs/`, `reactions/entries.
 `readers/attacks.json`, `pages/ember-bestiary.html`, `shapes.json`'s inputs) are rewritten in made-up words that still
 read the same, and a few book names in them (a feat, two spells, three monster traits) are made-up ones. Every Kotlin
 read is unchanged but the renamed names and the rewritten text echoed in `monsters/ember-bestiary.*` and `shapes.json`.
-Where an expected read came from the oracle, the frozen TypeScript, still keyed on the book's words, may read the new
-wording otherwise; the expected value stays the Kotlin read. The oracle scripts under `oracle/` (written for the
-port, not the frozen TypeScript) name the same made-up inputs: `printings.ts` the made-up spell, and `shapes.ts` the
-fixture's form labels, the ashwolf's rewritten sentence and an attack bonus that no book prints with that label. Run
-again, both print the committed reads byte for byte (`shapes.json`, `monsters/printings.json`). An 8-word shingle scan
-of the 27 scripts' strings and comments against the books' `sources/` and `library/` (the SRD left out, the PDFs and
-pictures not read) finds only `shapes.ts`'s shapechanger lines, each of whose shingles the SRD 5.2.1 also prints.
+Where an expected read came from the oracle, still keyed on the book's words, it may read the new wording
+otherwise; the expected value stays the Kotlin read. `shapes.json` and `monsters/printings.json` hold the same
+made-up inputs (the made-up spell, the fixture's form labels, the ashwolf's rewritten sentence and an attack bonus
+that no book prints with that label).
 
 ## Several rules plugins required (#387)
 
@@ -1607,7 +1596,7 @@ D&D's reader reads all seven folders as kinds the rules do not play (`readUnplay
 
 Wired to `parse`. Tested on two invented pages (`pages/ember-tables.html`: tables rolled on, looked up and budgets;
 `pages/ember-dangers.html`: Bastions, traps, hazards and poisons; `pages/ember-untitled.html`, a page with no title), every parser over each, against the oracle's reads
-(`testing/importer/tables/`, `oracle/tables.ts`): `RollTablesTest`, `LookupsTest`, `BastionsTest`, `DangersTest`,
+(`testing/importer/tables/`): `RollTablesTest`, `LookupsTest`, `BastionsTest`, `DangersTest`,
 `PoisonsTest`, `BudgetsTest`, and each folder through the command in `ParseCommandTest`. No deliberate difference.
 
 The validator's review (side by side, 28 planted defects, 209 fuzzed pages, all seven parsers) found no difference
@@ -1624,7 +1613,7 @@ the family links' and the SRD originals' reader in main code, is the world step'
 ## Slice 8: the rulings index
 
 `importer.rulings` in `reroll-tools/importer` finds what each Sage Advice answer or erratum rules on and builds the
-reader's index of rulings beside each section they rule on, as `engine/tools/rulings.ts` did. It names no rule system:
+reader's index of rulings beside each section they rule on. It names no rule system:
 D&D's rules terms, glossary kinds, lower-case kinds and words come from the caller as `RulesTerms`. It reads library
 coverage through `content-yaml`'s `Entity`, `EntityIndex` (its `match`), `Verdict`, `Heading`, `slug` and `singular`,
 now a dependency of the importer (`api`). Its caller is the world step (slice 11), still to port; until then its
@@ -1665,7 +1654,7 @@ Made public in `content-yaml` for it: `EntityIndex.bySlug` (the entities each ke
 
 Tests: `MentionsTest` (21), `SubjectsOfTest` (10), `RulingIndexTest` (4) over invented entities, questions and headings
 (`testing/importer/rulings/cases.json`: the old tests' cases and more for each branch), expected values the oracle's
-(`recorded.json`, `oracle/rulings.ts`), the index compared as the files written, byte for byte.
+(`recorded.json`), the index compared as the files written, byte for byte.
 
 **Checked over the books.** The old `subjectsOf` and `rulingIndex`, called as `import-world` calls them over the old
 coverage of `plugins` and `books`, against the port over the Kotlin coverage (`dndCoverage`), with the old run's rules
@@ -1693,8 +1682,8 @@ that claimed more than their cases now have the cases or say less.
 
 ## Slice 11: the world step
 
-The old `import:world`, ported as `import world [--books <folder>]`, the last of #282's importer to leave the
-TypeScript. It reads the plugins and libraries of `plugins` and the books folder, as the glossary command reads its
+The old `import:world`, ported as `import world [--books <folder>]`, the last of #282's importer to be
+ported. It reads the plugins and libraries of `plugins` and the books folder, as the glossary command reads its
 roots: the books folder named and `plugins` beside it.
 
 - `importer.world` in `reroll-tools/importer`, naming no rule system: `draftWorld(book, source, verdicts, taken, more,
@@ -1774,11 +1763,10 @@ kinds; nothing else written (a heading linked to the 2014 edition's place skippe
 unknown key and one with no `distribution`, both no plugin; a title that is a number, and one that is null, read
 as the book's id); the warnings and summary; and
 a second run over what the first left, `Wrote nothing`, both sides also writing dusk's `links.json`, which the first
-run did not. The tree and lines are what the old command wrote over the same shelf, run twice
-(`oracle/world.ts`). `WorldManifestTest` (13): each manifest layout above, the old step's output where it is the
+run did not. The tree and lines are what the old command wrote over the same shelf, run twice. `WorldManifestTest` (13): each manifest layout above, the old step's output where it is the
 same (taken from its runs over the shelf with that manifest), the port's own where a difference is recorded.
 
-**Checked over the books.** The old command (from `ts-final`) and the port, each over its own fresh copy of the main
+**Checked over the books.** The old command and the port, each over its own fresh copy of the main
 checkout's `plugins` and `books`, run twice: the first run wrote 3 entries (`Wrote rule-terms 2,
 environmental-effects 1`), the second rewrote 35 indexes (13 `links.json`, 20 `kinds.json`, 2 `rulings.json`,
 sage-advice-errata's among them, identically) and said `Wrote nothing`; no warnings, exit 0 each time, the same files
@@ -1809,7 +1797,7 @@ manifest edit's flow list, block list's last item and indentation.
 
 ## Spell text: table cells, a chapter's end, a last sentence, the next turn's end (#384)
 
-Four deliberate differences from `ts-final` in `spellTextFromHtml` (`SpellText.kt`, `PageParts.kt`) and `parseDuration`
+Four deliberate differences from the oracle in `spellTextFromHtml` (`SpellText.kt`, `PageParts.kt`) and `parseDuration`
 (`SpellDuration.kt`), each a parse gap the books replay with `draft --no-own-reuse` found (#384). Fixtures and expected
 text are invented; the expected reads are written by hand from print and from srd52's rules, since the oracle has the gaps.
 
@@ -1840,7 +1828,7 @@ not for a longer duration; a Duration line naming the next turn's start or end),
 
 ## A re-import changes no file it need not (#384)
 
-Two deliberate differences from `ts-final`, each found re-importing every book over a copy of the committed books.
+Two deliberate differences from the oracle, each found re-importing every book over a copy of the committed books.
 
 - **One `world` run leaves what two would.** The entries a run writes are coverage the next run reads: a heading that
   was another book's entity is now this book's own, so the next run drops it from the ruling books' `rulings.json` and
@@ -1882,5 +1870,5 @@ as written).
 
 ## Next
 
-- Nothing of #282's importer is left in the TypeScript: every step runs in Kotlin.
+- Every step of #282's importer runs in Kotlin.
 - The parse command's parity run over the 32 saved pages, folder by folder through the command (local, not committed).
