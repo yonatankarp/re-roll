@@ -15643,3 +15643,39 @@ walked, so a square that every way within the movement reaches by leaving a reac
   ways never share a toll, one would beat the other) and tolling the step into a reach instead of out (along any way
   from one square to another the entries and leavings of a reach differ by a number fixed by its two ends, so the
   order of ways is the same).
+
+## #416 (b): the player may take the shorter way that provokes
+
+The owner's decision on #416 (option b, 2026-12-25): the safest way stays the default for the player and the only way
+for every creature the rules move, and the player may also walk the shorter way that gives more Opportunity Attacks,
+shown on the board as a second, marked route with its cost. Shape, wording and save approved by the coordinator and the
+owner on #416. Rules as lane85's entry above (`sources/srd52/text/01-playing-the-game.txt`, Opportunity Attacks): the
+mover picks its own path, so either way is a legal walk, and the attacks are counted on the way walked.
+
+- **Rule as built.** `Terrain.reachable` already keeps, for each square, every way no other beats on both toll and feet;
+  its cheapest in feet (then least toll) is now kept as `Reach.shorter` where it costs fewer feet than the least-tolled
+  way. `squaresToMove` carries it as `Walk.shorter` (walked and climbed ways merged by feet, then toll; a dragging walk's
+  shorter way drags as its own does). `MoveTo` offers it as a second answer right after the square's own, id
+  `"x,y,shorter"`, answered as `DndFrame.Move(actor, to, shorter = true)`; `moveStarted` walks that way, so
+  `provokedByWalking`, `FinishMove.path` and `Moved.path` are the way walked. The creatures the rules move answer with
+  `toward`, the safe id, so they never take it.
+- **Hidden foes (approved).** The toll counts only the foes the mover's side knows of (`knownFoeOf`, as `foeOf`), so
+  neither way gives away a foe the party can't see in fog; the attacks made still count every foe. Weaker or equal,
+  never stronger than printed.
+- **Revealing.** A walk reveals what was seen from each square of its `Moved.path` (the way walked), falling back to
+  the rules' way only for a move with no path.
+- **Save (approved).** The `move` frame has `"shorter": true`, written only when true; `false` or anything else is
+  Malformed. `every-dnd-kind.json` gains one `move` frame with it (additions only); `every-dnd-kind-as-first-saved.json`
+  byte-identical. No event changes.
+- **Port.** `Combat.Board.Spot.shorter: Way?` with `Way(answers, said, cost, route, spends, provokes)`, built like `Spot`
+  (private constructor, lists copied); `Way` requires answers, a route, `provokes >= 1`, `spends` in 0..1, and the spot
+  requires the way's answers to differ from its own and its route to end on its square. The board's off-board check
+  covers `shorter.route`. `Board.risky` still means the default way provokes.
+- **Words (approved).** Only squares with two ways change. List: "K10 (30 ft, the safer way)" (", gives an Opportunity
+  Attack" or ", gives 2 Opportunity Attacks" when it also provokes a foe the party sees) and "K10 (25 ft, the shorter
+  way, gives an Opportunity Attack)". Board: "30 ft, the safer way" and "25 ft, the shorter way, gives an Opportunity
+  Attack". A shorter way that gives no seen foe an attack has no `Way` on the board (the list still offers it).
+- **Recordings.** `kotlin-after-359/goblin-ambush/combat-struck.json` (this game's own): K10's spot is said "30 ft, the
+  safer way" and gains its shorter way. `RecordedFight`'s board record writes `shorter` only where there is one.
+  `RecordedFightTest`: K10 is said "30 ft, the safer way", its shorter way is 25 ft giving the chief one attack, and the
+  squares' answers include the shorter way's. Old-game recordings (`testing/dnd-views`, `testing/blackbox`): unchanged.

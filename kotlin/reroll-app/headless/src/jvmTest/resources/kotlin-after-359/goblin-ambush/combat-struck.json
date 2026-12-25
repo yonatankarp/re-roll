@@ -4690,7 +4690,7 @@
                         "move",
                         "10,9"
                     ],
-                    "said": "30 ft",
+                    "said": "30 ft, the safer way",
                     "cost": "30 ft",
                     "spends": 1.0,
                     "route": [
@@ -4719,7 +4719,39 @@
                             "y": 9
                         }
                     ],
-                    "area": []
+                    "area": [],
+                    "shorter": {
+                        "answers": [
+                            "move",
+                            "10,9,shorter"
+                        ],
+                        "said": "25 ft, the shorter way, gives an Opportunity Attack",
+                        "cost": "25 ft",
+                        "spends": 0.8333,
+                        "route": [
+                            {
+                                "x": 6,
+                                "y": 5
+                            },
+                            {
+                                "x": 7,
+                                "y": 6
+                            },
+                            {
+                                "x": 8,
+                                "y": 7
+                            },
+                            {
+                                "x": 9,
+                                "y": 8
+                            },
+                            {
+                                "x": 10,
+                                "y": 9
+                            }
+                        ],
+                        "provokes": 1
+                    }
                 },
                 {
                     "square": {

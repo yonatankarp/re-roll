@@ -49,8 +49,11 @@ sealed interface DndFrame : SystemFrame {
         override fun lucked(luck: Luck): TakeAction = copy(luck = luck)
     }
 
-    /** [actor] moves to [to], along the cheapest way there. */
-    data class Move(val actor: ActorId, val to: Square) : DndFrame
+    /**
+     * [actor] moves to [to], by the way there that gives the fewest Opportunity Attacks, or by the [shorter] way that
+     * gives more, where the player chose it.
+     */
+    data class Move(val actor: ActorId, val to: Square, val shorter: Boolean = false) : DndFrame
 
     /**
      * [actor] ends its walk on [to], having spent [feet] of its movement, once any Opportunity Attacks it provoked are

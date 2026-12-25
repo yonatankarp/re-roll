@@ -96,10 +96,12 @@ private fun DndState.threats(mover: Actor, rulebook: Rulebook): List<Pair<Actor,
 // way, a search over the foes left, if a seed or a picture shows it.
 /**
  * How many foes a step of [mover]'s from one square to the next provokes an Opportunity Attack from, by leaving the
- * reach of an action it would make one with, as [provokedByWalking] finds them; not those it drags along ([spared]).
+ * reach of an action it would make one with, as [provokedByWalking] finds them; not those it drags along ([spared]), nor
+ * those its side doesn't know of, so the way it picks gives away no foe hidden from it.
  */
 internal fun DndState.provocations(mover: Actor, rulebook: Rulebook, spared: Set<ActorId> = emptySet()): (Square, Square) -> Int {
-    val reaches = threats(mover, rulebook).filter { (foe, _) -> foe.id !in spared }
+    val known = knownFoeOf(mover.side, rulebook)
+    val reaches = threats(mover, rulebook).filter { (foe, _) -> foe.id !in spared && known(foe) }
         .map { (foe, at) -> at to foe.opportunityActions(rulebook).map { it.attack.range.feet } }
     return { from, to -> reaches.count { (at, feet) -> feet.any { from.feetTo(at) <= it && to.feetTo(at) > it } } }
 }

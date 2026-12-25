@@ -79,7 +79,9 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stri
         val climbed = climbing?.reachable(from, feet, blocked, occupied, squeeze = false, jump = jump, swim = swim, toll = toll)
             .orEmpty()
         val tolls = { reach: Terrain.Reach -> (listOf(from) + reach.path).zipWithNext().sumOf { (a, b) -> toll(a, b) } }
-        return cheaper(walked, climbed, tolls).map { if (cost == 1) it else Terrain.Reach(it.square, it.feet * cost, it.path) }
+        fun costing(reach: Terrain.Reach): Terrain.Reach =
+            if (cost == 1) reach else Terrain.Reach(reach.square, reach.feet * cost, reach.path, reach.shorter?.let(::costing))
+        return cheaper(walked, climbed, tolls).map(::costing)
     }
     val plain = search(1 + crawl, state.provocations(this, rulebook))
     val dragged = if (held.isEmpty()) {
@@ -91,20 +93,27 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stri
         .map { walk ->
             val near = held.all { walk.square.feetTo(checkNotNull(combat.placement.positions[it.id])) <= BESIDE }
             val drag = dragged[walk.square]
-            (if (near || drag == null) null else state.dragging(drag, from, held)) ?: Walk(walk, emptyList())
+            val dragging = if (near || drag == null) null else state.dragging(drag, from, held)
+            dragging?.let { Walk(it.reach, it.dragged, drag?.shorter?.let { way -> state.dragging(way, from, held) }) }
+                ?: Walk(walk, emptyList(), walk.shorter?.let { Walk(it, emptyList()) })
         }
         .filter { walk -> fears.none { walk.reach.square.feetTo(it) < from.feetTo(it) } }
 }
 
 /**
  * Each square of [walked] and [climbed] the way that pays fewer [tolls], then the cheaper, in the order walked, then the
- * squares only climbed to.
+ * squares only climbed to; with the shortest way of either there, then the one paying fewer tolls, as its shorter way
+ * where it costs fewer feet.
  */
 private fun cheaper(walked: List<Terrain.Reach>, climbed: List<Terrain.Reach>, tolls: (Terrain.Reach) -> Int): List<Terrain.Reach> {
     val best = walked.associateByTo(linkedMapOf()) { it.square }
+    val ways = (walked + climbed).groupBy { it.square }.mapValues { (_, reaches) -> reaches.flatMap { listOfNotNull(it, it.shorter) } }
     val better = compareBy<Terrain.Reach>(tolls, { it.feet })
     climbed.forEach { reach -> if (best[reach.square].let { it == null || better.compare(reach, it) < 0 }) best[reach.square] = reach }
-    return best.values.toList()
+    return best.values.map { reach ->
+        val shortest = ways.getValue(reach.square).minWith(compareBy<Terrain.Reach>({ it.feet }, tolls))
+        Terrain.Reach(reach.square, reach.feet, reach.path, shortest.takeIf { it.feet < reach.feet }?.let { Terrain.Reach(it.square, it.feet, it.path) })
+    }
 }
 
 /**

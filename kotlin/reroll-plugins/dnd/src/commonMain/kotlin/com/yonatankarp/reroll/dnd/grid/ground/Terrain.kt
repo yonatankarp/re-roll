@@ -122,16 +122,25 @@ class Terrain(
         deep = (0 until grid.width).flatMap { x -> (0 until grid.height).map { y -> Square(x, y) } }.toSet(),
     )
 
-    /** A square a creature can end its move on: what getting there costs, and the squares walked through to it. */
-    class Reach internal constructor(val square: Square, val feet: Int, path: List<Square>) {
+    /**
+     * A square a creature can end its move on: what getting there costs, and the squares walked through to it; and a
+     * [shorter] way there, for fewer feet but more toll, where the search found one.
+     */
+    class Reach internal constructor(val square: Square, val feet: Int, path: List<Square>, val shorter: Reach? = null) {
         val path: List<Square> = path.toList()
 
+        init {
+            require(shorter == null || (shorter.square == square && shorter.feet < feet && shorter.shorter == null)) {
+                "A shorter way to $square costs fewer than $feet feet and has none shorter: $shorter"
+            }
+        }
+
         override fun equals(other: Any?): Boolean =
-            other is Reach && other.square == square && other.feet == feet && other.path == path
+            other is Reach && other.square == square && other.feet == feet && other.path == path && other.shorter == shorter
 
-        override fun hashCode(): Int = listOf(square, feet, path).hashCode()
+        override fun hashCode(): Int = listOf(square, feet, path, shorter).hashCode()
 
-        override fun toString(): String = "Reach(square=$square, feet=$feet, path=$path)"
+        override fun toString(): String = "Reach(square=$square, feet=$feet, path=$path, shorter=$shorter)"
 
         companion object {
             /** [square], reached for [feet] along [path], or none for a cost below no feet. */
@@ -188,7 +197,8 @@ class Terrain(
      * without one ([swim] null) every foot costs 1 extra, 2 extra in all where the square is also difficult. Each step
      * counts against the speed it is taken with, so what it has spent already is taken from the other when it
      * goes into or out of the water. A step's [toll] (a leap's from where it sets off to where it lands) adds up along
-     * the way, as the Opportunity Attacks leaving a reach provokes.
+     * the way, as the Opportunity Attacks leaving a reach provokes. Where a way of fewer feet pays more toll, each square
+     * keeps it as its [Reach.shorter], the shortest, then the least toll of those.
      */
     fun reachable(
         start: Square,
@@ -255,8 +265,10 @@ class Terrain(
         return ways.entries
             .filter { (square, known) -> square != start && square !in occupied && known.isNotEmpty() }
             .map { (square, known) ->
+                fun Way.walked() = generateSequence(this) { it.from }.map { it.square }.toList().asReversed().drop(1)
                 val best = known.minWith(compareBy({ it.tolls }, { it.feet }))
-                Reach(square, best.feet, generateSequence(best) { it.from }.map { it.square }.toList().asReversed().drop(1))
+                val shortest = known.minWith(compareBy({ it.feet }, { it.tolls })).takeIf { it.feet < best.feet }
+                Reach(square, best.feet, best.walked(), shortest?.let { Reach(square, it.feet, it.walked()) })
             }
     }
 

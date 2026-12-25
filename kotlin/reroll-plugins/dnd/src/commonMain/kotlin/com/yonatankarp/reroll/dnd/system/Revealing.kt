@@ -30,7 +30,7 @@ internal fun DndState.revealing(result: Stepped, rulebook: Rulebook): Stepped {
         val walker = actors[moved.actor] ?: continue
         val walked = after.actors[moved.actor] ?: continue
         if (walker.side != Actor.Side.Party || moved.feet <= 0) continue
-        val path = walker.squaresToMove(this, rulebook).find { it.reach.square == moved.to }?.reach?.path.orEmpty()
+        val path = moved.path.drop(1).ifEmpty { walker.squaresToMove(this, rulebook).find { it.reach.square == moved.to }?.reach?.path.orEmpty() }
         path.forEach { seen += after.seenFrom(walked, it, rulebook) }
     }
     val known = after.revealed[picture.id].orEmpty()

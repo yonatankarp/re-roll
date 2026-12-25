@@ -152,13 +152,14 @@ class RecordedFightTest {
     }
 
     @Test
-    fun `on the hero's first turn each square to walk to answers move and then a square the rules then offer to walk to`() {
+    fun `on the hero's first turn each square to walk to, by either way, answers move and then a square the rules then offer to walk to`() {
         // Given
         val moving = firstTurn.given(MOVE).pending?.options.orEmpty().map { it.id.value }.filterNot { it == STAY }.toSet()
         val expected = moving.map { listOf(MOVE, it) }.toSet()
 
         // When
-        val actual = firstTurn.combat?.board?.spots.orEmpty().map { spot -> spot.answers.map { it.value } }.toSet()
+        val actual = firstTurn.combat?.board?.spots.orEmpty()
+            .flatMap { spot -> listOfNotNull(spot.answers, spot.shorter?.answers) }.map { answers -> answers.map { it.value } }.toSet()
 
         // Then
         assertEquals(expected, actual)
@@ -181,11 +182,24 @@ class RecordedFightTest {
     @Test
     fun `on the hero's first turn K10 is walked round the goblin chief's reach for all 30 feet, giving no opportunity attack`() {
         // Given: the old game walked the cheapest way, 25 feet on the diagonal from 6,5, giving the chief one
-        val expected = Triple("30 ft", "30 ft", listOf(5 to 5, 6 to 6, 7 to 7, 8 to 8, 9 to 9, 10 to 9))
+        val expected = Triple("30 ft, the safer way", "30 ft", listOf(5 to 5, 6 to 6, 7 to 7, 8 to 8, 9 to 9, 10 to 9))
 
         // When
         val spot = firstTurn.combat?.board?.spots.orEmpty().single { it.square == Combat.Square(10, 9) }
         val actual = Triple(spot.said, spot.cost, spot.route.map { it.x to it.y })
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the hero's first turn K10's shorter way is the old game's, 25 feet past the goblin chief, giving him an opportunity attack`() {
+        // Given
+        val expected = Triple("25 ft, the shorter way, gives an Opportunity Attack", "25 ft", 1)
+
+        // When
+        val shorter = checkNotNull(firstTurn.combat?.board?.spots.orEmpty().single { it.square == Combat.Square(10, 9) }.shorter)
+        val actual = Triple(shorter.said, shorter.cost, shorter.provokes)
 
         // Then
         assertEquals(expected, actual)
