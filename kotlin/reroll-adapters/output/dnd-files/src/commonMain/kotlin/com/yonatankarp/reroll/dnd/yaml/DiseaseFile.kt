@@ -17,14 +17,14 @@ import com.yonatankarp.reroll.yaml.system.Values
  */
 internal fun readDisease(item: Yaml): Decoded<DndEntry> = Keys.entry(item) {
     if (has("reprint")) {
-        val (id, replaces) = base()
+        val (id, replaces, library) = base()
         leaveTheRest()
         return@entry id?.let {
             tellWhole("reprint")
-            UnplayedEntry(it, replaces)
+            UnplayedEntry(it, replaces, library)
         }
     }
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val source = required("source", Values.words)
     optional("page", Values.whole(least = 1))
@@ -43,7 +43,7 @@ internal fun readDisease(item: Yaml): Decoded<DndEntry> = Keys.entry(item) {
     if (id != null && name != null && source != null && text != null && immune != null && onset != null &&
         symptoms != null && wellWritten
     ) {
-        DiseaseEntry(id, replaces, name, Disease(id, catchers?.toSet(), immune.toSet(), caught, onset, symptoms, fight, onsetDice))
+        DiseaseEntry(id, replaces, library, name, Disease(id, catchers?.toSet(), immune.toSet(), caught, onset, symptoms, fight, onsetDice))
     } else {
         null
     }

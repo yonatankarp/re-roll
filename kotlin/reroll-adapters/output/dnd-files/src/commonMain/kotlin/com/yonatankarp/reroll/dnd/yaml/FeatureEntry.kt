@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 class FeatureEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
+    override val library: List<String>,
     val name: String,
     passives: List<Passive>,
     val uses: Feature.Uses?,

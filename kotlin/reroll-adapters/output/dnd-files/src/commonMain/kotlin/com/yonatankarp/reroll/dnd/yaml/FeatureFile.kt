@@ -27,7 +27,7 @@ private val AUTOMATION =
  * slot any other way, its table, its familiar, and more) are not played yet.
  */
 internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val text = required("text", Values.words)
     val automation = required("automation", Values.oneOf(AUTOMATION))
@@ -66,7 +66,7 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     if (id != null && name != null && text != null && automation != null) {
         val variantAsks = variants.associate { (variantId, read) -> variantId to read.asks }
         FeatureEntry(
-            id, replaces, name, passives, uses, activations, variants.associate { (variantId, read) -> variantId to read.variant },
+            id, replaces, library, name, passives, uses, activations, variants.associate { (variantId, read) -> variantId to read.variant },
             spells, follows, text, automation, prerequisite, asks, variantAsks, freeCasts, starts,
         )
     } else {

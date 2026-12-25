@@ -19,7 +19,7 @@ private val CATEGORIES = mapOf(
  * the rest of its prerequisites are not played yet.
  */
 internal fun readFeat(item: Yaml): Decoded<FeatEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val category = required("category", Values.oneOf(CATEGORIES, setOf("darkGift", "dragonmark", "racial")))
     val text = required("text", Values.words)
@@ -33,7 +33,7 @@ internal fun readFeat(item: Yaml): Decoded<FeatEntry> = Keys.entry(item) {
     notPlayed("prerequisite", "spellAbility")
     if (id != null && name != null && text != null) {
         FeatEntry(
-            id, replaces, name, category, grants, questions, teachesSpells, text, ownRules,
+            id, replaces, library, name, category, grants, questions, teachesSpells, text, ownRules,
             abilityIncrease.toSet(), requires,
         )
     } else {
