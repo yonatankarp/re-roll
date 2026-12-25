@@ -76,9 +76,9 @@ class PlayedKindsTest {
     }
 
     @Test
-    fun `the rules play 14 of the 103 kinds of modifier`() {
+    fun `the rules play 15 of the 104 kinds of modifier`() {
         // Given
-        val expected = 14 to 103
+        val expected = 15 to 104
 
         // When
         val modifiers = KnownKinds.modifiers
