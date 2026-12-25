@@ -1,4 +1,6 @@
 plugins {
+    // The root's own check, which ktlintCheck is part of.
+    base
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
@@ -45,6 +47,8 @@ tasks.register<JavaExec>("ktlintFormat") {
     workingDir = layout.projectDirectory.asFile
     args(ktlintPatterns + listOf("--relative", "--format"))
 }
+
+tasks.named("check") { dependsOn(ktlintCheck) }
 
 class CountRow(val path: String, val ran: Int?, val floor: Int?, val status: String, val message: String?)
 
