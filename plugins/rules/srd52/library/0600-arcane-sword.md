@@ -6,9 +6,7 @@
 
 **Range:** 90 feet
 
-**Components:** V, S, M (a miniature sword worth
-
-250+ GP)
+**Components:** V, S, M (a miniature sword worth 250+ GP)
 
 **Duration:** Concentration, up to 1 minute
 

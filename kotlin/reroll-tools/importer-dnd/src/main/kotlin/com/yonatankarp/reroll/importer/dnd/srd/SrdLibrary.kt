@@ -85,8 +85,11 @@ private fun headsOf(chapter: SrdChapter, lines: List<String>, inTable: BooleanAr
     val entry = chapter.entry
     for ((at, s) in lines.withIndex()) {
         val next = lines.drop(at + 1).firstOrNull { it.isNotEmpty() }.orEmpty()
+        // An entry's kind line may wrap, as a magic item's list of weapons does, the line left open at a comma or a bracket.
+        val wraps = next.endsWith(",") || next.count { it == '(' } > next.count { it == ')' }
+        val kind = if (wraps) lines.asSequence().drop(at + 1).filter { it.isNotEmpty() }.take(2).joinToString(" ") else next
         var heading = when {
-            entry != null && s.isNotEmpty() && s.length < 50 && entry.containsMatchIn(next) && !entry.containsMatchIn(s) -> {
+            entry != null && s.isNotEmpty() && s.length < 50 && entry.containsMatchIn(kind) && !entry.containsMatchIn(s) -> {
                 seenEntry = true
                 true
             }

@@ -6,9 +6,7 @@
 
 **Range:** 10 feet
 
-**Components:** V, S, M (salt and powdered silver worth
-
-100+ GP, which the spell consumes)
+**Components:** V, S, M (salt and powdered silver worth 100+ GP, which the spell consumes)
 
 **Duration:** 1 hour
 

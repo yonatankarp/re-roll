@@ -6,9 +6,7 @@
 
 **Range:** Self
 
-**Components:** V, S, M (incense worth 250+ GP, which the spell consumes, and four ivory strips worth 50+
-
-GP each)
+**Components:** V, S, M (incense worth 250+ GP, which the spell consumes, and four ivory strips worth 50+ GP each)
 
 **Duration:** Instantaneous
 

@@ -16,7 +16,7 @@ internal val STAT_LABELS = listOf(
 )
 
 /** The labels a spell's lines start with, each set in bold. */
-internal val SPELL_LABELS = listOf("Casting Time:", "Range:", "Components:", "Duration:")
+internal val SPELL_LABELS = listOf("Casting Time:", "Range:", "Components:", "Component:", "Duration:")
 
 /** The header of a stat block's table of abilities. */
 internal const val ABILITY_HEADER = "| Ability | Score | Modifier | Save |"

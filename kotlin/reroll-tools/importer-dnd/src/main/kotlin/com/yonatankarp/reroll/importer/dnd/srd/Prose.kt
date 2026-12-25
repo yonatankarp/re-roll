@@ -29,7 +29,8 @@ internal fun paragraphsOf(lines: List<String>, statBlock: Boolean, entry: Regex?
             statBlock && (line in STAT_PARTS || ABILITY_ROW.matches(line)) -> true
             entry != null && entry.containsMatchIn(line) && joined == line && !line.endsWith(",") &&
                 line.count { it == '(' } == line.count { it == ')' } -> true
-            SPELL_LABELS.any { joined.startsWith(it) } && !goesOn -> true
+            // A spell's labelled line wraps onto the next unless that begins its own line or a blank follows.
+            SPELL_LABELS.any { joined.startsWith(it) } && !goesOn && (lines.getOrNull(at + 1).isNullOrEmpty() || beginsOwn(next)) -> true
             line.length < SHORT && ended(line) && !goesOn -> true
             else -> false
         }
@@ -47,10 +48,13 @@ internal fun paragraphsOf(lines: List<String>, statBlock: Boolean, entry: Regex?
 /** The run-in heading [text] starts with, its words before the full stop, or null where it starts with none. */
 internal fun runIn(text: String): String? = RUN_IN.find(text)?.groupValues?.get(1)?.takeIf { it !in NOT_RUN_IN }
 
-/** A run-in heading: up to eight capitalized words, numbers or short words, a full stop, and a sentence after it. */
+/**
+ * A run-in heading: up to eight capitalized words, numbers or short words, a full stop, and a sentence after it; a
+ * use in brackets may close it, such as "(Recharge 5–6)", "(Cost: 1d6)" or "(3/Day, or 4/Day in Lair)".
+ */
 internal val RUN_IN: Regex = run {
     val word = """(?:[A-Z(“][\w’'/()”+–-]*|\d[\w/+–-]*)"""
-    Regex("""(?U)^($word(?: (?:$word|of|the|and|a|an|to|in|or|with|for|on|by|at|from|vs\.|per)){0,7})\. (?=[A-Z“"(0-9•])""")
+    Regex("""(?U)^($word(?: (?:$word|of|the|and|a|an|to|in|or|with|for|on|by|at|from|vs\.|per)){0,7}(?: \([^()]{1,40}\))?)\. (?=[A-Z“"(0-9•])""")
 }
 
 // Abbreviations a full stop follows that head nothing.

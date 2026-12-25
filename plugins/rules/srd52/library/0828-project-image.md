@@ -6,9 +6,7 @@
 
 **Range:** 500 miles
 
-**Components:** V, S, M (a statuette of yourself worth
-
-5+ GP)
+**Components:** V, S, M (a statuette of yourself worth 5+ GP)
 
 **Duration:** Concentration, up to 1 day
 

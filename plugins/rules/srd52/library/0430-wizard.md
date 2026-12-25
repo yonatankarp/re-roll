@@ -8,9 +8,9 @@
 | Saving Throw Proficiencies | Intelligence and Wisdom |
 | Skill Proficiencies | Choose 2: Arcana, History, Insight, Investigation, Medicine, Nature, or Religion |
 | Weapon Proficiencies Simple weapons Armor Training | None |
-| Starting Equipment |  |
+| Starting Equipment | Choose A or B: (A) 2 Daggers, Arcane Focus (Quarterstaff), Robe, Spellbook, Scholar’s Pack, and 5 GP; or (B) 55 GP |
 
-Choose A or B: (A) 2 Daggers, Arcane Focus (Quarterstaff), Robe, Spellbook, Scholar’s Pack, and 5 GP; or (B) 55 GP Becoming a Wizard … As a Level 1 Character
+Becoming a Wizard … As a Level 1 Character
 
 - Gain all the traits in the Core Wizard Traits table.
 

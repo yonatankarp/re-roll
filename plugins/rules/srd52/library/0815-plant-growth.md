@@ -2,9 +2,7 @@
 
 *Level 3 Transmutation (Bard, Druid, Ranger)*
 
-**Casting Time:** Action (Overgrowth) or
-
-8 hours (Enrichment)
+**Casting Time:** Action (Overgrowth) or 8 hours (Enrichment)
 
 **Range:** 150 feet
 

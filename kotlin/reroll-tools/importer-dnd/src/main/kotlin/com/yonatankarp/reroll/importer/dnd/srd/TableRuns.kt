@@ -18,7 +18,11 @@ internal fun tableRunsIn(lines: List<String>, entry: Regex?): List<IntRange> {
         ) {
             first++
         }
-        while (last - first >= MIN_CELLS && wordCount(lines, runs[last - 1]) >= LONG && proseAtTheEnd(lines, runs[last - 1])) last--
+        while (last - first >= MIN_CELLS && wordCount(lines, runs[last - 1]) >= LONG && proseAtTheEnd(lines, runs[last - 1]) &&
+            !lines[runs[last - 1].first].startsWith(CHOICE)
+        ) {
+            last--
+        }
         if (last - first >= MIN_CELLS && !prosePairs(lines, runs.subList(first, last))) {
             found += headerLineBefore(lines, runs.getOrNull(first - 1), runs[first].first)..runs[last - 1].last
             at = end
@@ -37,6 +41,9 @@ private fun headerLineBefore(lines: List<String>, before: IntRange?, start: Int)
     val cell = wordsOf(line).size <= 3 && titleCase(line) && !ended(line) && ended(lines[before.last - 1])
     return if (cell) before.last else start
 }
+
+// What a class's starting equipment, the last cell of its core traits, starts with: long, but a cell.
+private const val CHOICE = "Choose A or B:"
 
 // The fewest runs a table has.
 private const val MIN_CELLS = 4

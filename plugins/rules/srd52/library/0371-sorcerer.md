@@ -8,9 +8,9 @@
 | Saving Throw Proficiencies | Constitution and Charisma |
 | Skill Proficiencies | Choose 2: Arcana, Deception, Insight, Intimidation, Persuasion, or Religion |
 | Weapon Proficiencies Simple weapons Armor Training | None |
-| Starting Equipment |  |
+| Starting Equipment | Choose A or B: (A) Spear, 2 Daggers, Arcane Focus (crystal), Dungeoneer’s Pack, and 28 GP; or (B) 50 GP |
 
-Choose A or B: (A) Spear, 2 Daggers, Arcane Focus (crystal), Dungeoneer’s Pack, and 28 GP; or (B) 50 GP Becoming a Sorcerer … As a Level 1 Character
+Becoming a Sorcerer … As a Level 1 Character
 
 - Gain all the traits in the Core Sorcerer Traits table.
 

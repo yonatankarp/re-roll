@@ -6,7 +6,7 @@
 
 **Range:** 30 feet
 
-Component: V, S
+**Component:** V, S
 
 **Duration:** Instantaneous
 
@@ -53,8 +53,8 @@ You summon an otherworldly being that appears as a loyal steed in an unoccupied 
 
 #### Bonus Actions
 
-Fell Glare (Fiend Only; Recharges after a Long Rest). Wisdom Saving Throw: DC equals your spell save DC, one creature within 60 feet the steed can see. Failure: The target has the Frightened condition until the end of your next turn.
+***Fell Glare (Fiend Only; Recharges after a Long Rest).*** Wisdom Saving Throw: DC equals your spell save DC, one creature within 60 feet the steed can see. Failure: The target has the Frightened condition until the end of your next turn.
 
-Fey Step (Fey Only; Recharges after a Long Rest). The steed teleports, along with its rider, to an unoccupied space of your choice up to 60 feet away from itself. Healing Touch (Celestial Only; Recharges after a Long
+***Fey Step (Fey Only; Recharges after a Long Rest).*** The steed teleports, along with its rider, to an unoccupied space of your choice up to 60 feet away from itself. Healing Touch (Celestial Only; Recharges after a Long
 
 ***Rest).*** One creature within 5 feet of the steed regains a number of Hit Points equal to 2d8 plus the spell’s level.

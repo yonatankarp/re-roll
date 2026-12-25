@@ -6,12 +6,8 @@ Many who swear this oath are devoted to gods of law and good and use their godsâ
 
 These paladins share the following tenets:
 
-- 
-
-- 
-
 - Let your word be your promise.
 
-Protect the weak and never fear to act.
+- Protect the weak and never fear to act.
 
-Let your honorable deeds be an example.
+- Let your honorable deeds be an example.

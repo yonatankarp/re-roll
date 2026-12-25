@@ -2,9 +2,7 @@
 
 *Level 3 Abjuration (Sorcerer, Warlock, Wizard)*
 
-**Casting Time:** Reaction, which you take when you see a creature within 60 feet of yourself casting a spell with
-
-Verbal, Somatic, or Material components
+**Casting Time:** Reaction, which you take when you see a creature within 60 feet of yourself casting a spell with Verbal, Somatic, or Material components
 
 **Range:** 60 feet
 

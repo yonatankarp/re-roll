@@ -209,4 +209,103 @@ class SrdConverterTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an action whose name ends in its use starts its own paragraph after the damage line before it`() {
+        // Given
+        val lines = listOf("Bite. Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage.",
+            "Acid Spray (Recharge 5–6). Dexterity Saving Throw: DC 12, each creature in a Line.")
+        val expected = listOf("***Bite.*** Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage.",
+            "***Acid Spray (Recharge 5–6).*** Dexterity Saving Throw: DC 12, each creature in a Line.")
+
+        // When
+        val actual = paragraphsOf(lines, statBlock = true, entry = null).map { styled(it, statBlock = true, entry = null) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a damage type a page set apart goes back after its roll`() {
+        // Given
+        val blocks = mutableListOf("***Thunderclap.*** Failure: 10 (3d6)", "Thunder damage, and the target has the Deafened condition.")
+        val expected = listOf("***Thunderclap.*** Failure: 10 (3d6) Thunder damage, and the target has the Deafened condition.")
+
+        // When
+        mendCuts(blocks, emptyList())
+
+        // Then
+        assertEquals(expected, blocks.toList())
+    }
+
+    @Test
+    fun `a magic item whose kind line wraps at its list of weapons heads a section of its own`() {
+        // Given
+        val prose = "You gain a bonus to attack rolls and damage rolls made with this magic weapon, which hums."
+        val text = "Dagger of Venom\n\nWeapon (Dagger), Rare\n$prose\n\nDancing Sword\n\nWeapon (Greatsword, Longsword, Rapier, Scimitar, or\n" +
+            "Shortsword), Very Rare (Requires Attunement)\n$prose\n"
+        val expected = listOf(listOf("Magic Items", "Dagger of Venom"), listOf("Magic Items", "Dancing Sword"))
+
+        // When
+        val actual = srdLibrary { if (it == SrdChapter.MagicItems.file) text else "" }.entries.map { it.path }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `bullets the text set on lines of their own go before the items they mark`() {
+        // Given
+        val text = "The following interruptions:\n•\n•\n\nRolling Initiative\nTaking any damage"
+        val expected = listOf("The following interruptions:", "", "", "", "• Rolling Initiative", "• Taking any damage")
+
+        // When
+        val actual = linesOf(text)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell's labelled line the page wrapped is one paragraph`() {
+        // Given
+        val lines = listOf("Casting Time: Reaction, which you take when you see a", "creature casting a spell with",
+            "Verbal, Somatic, or Material components", "Range: 60 feet", "Component: S", "Duration: Instantaneous", "",
+            "You attempt to interrupt a creature.")
+        val expected = listOf("**Casting Time:** Reaction, which you take when you see a creature casting a spell with Verbal, Somatic, or Material components",
+            "**Range:** 60 feet", "**Component:** S", "**Duration:** Instantaneous", "You attempt to interrupt a creature.")
+
+        // When
+        val actual = paragraphsOf(lines, statBlock = false, entry = null).map { styled(it, statBlock = false, entry = null) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a table whose count stands after a name keeps each row's name in it`() {
+        // Given
+        val lines = "Belt\n\nStr.\n\nRarity\n\nHill Belt\n\n21\n\nRare\n\nFrost Belt\n\n23\n\nVery Rare\n\nStorm Belt\n\n29\n\nLegendary".split("\n")
+        val expected = listOf("| Belt | Str. | Rarity |\n|---|---|---|\n| Hill Belt | 21 | Rare |\n| Frost Belt | 23 | Very Rare |\n| Storm Belt | 29 | Legendary |")
+
+        // When
+        val actual = tableBlocks(lines)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a class's starting equipment is the last cell of its core traits`() {
+        // Given
+        val lines = ("Primary Ability\n\nStrength\n\nHit Point Die\n\nD12 per level\n\nStarting Equipment\n\n" +
+            "Choose A or B: (A) Greataxe,\n4 Handaxes, Explorer’s Pack,\nand 15 GP; or (B) 75 GP").split("\n")
+        val expected = listOf(lines.indices)
+
+        // When
+        val actual = tableRunsIn(lines, null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -6,9 +6,7 @@
 
 **Range:** Touch
 
-**Components:** V, S, M (a forked, metal rod worth 250+
-
-GP and attuned to a plane of existence)
+**Components:** V, S, M (a forked, metal rod worth 250+ GP and attuned to a plane of existence)
 
 **Duration:** Instantaneous
 

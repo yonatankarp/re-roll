@@ -6,9 +6,7 @@
 
 **Range:** Self
 
-**Components:** V, S, M (a gem, crystal, or reliquary worth
-
-500+ GP)
+**Components:** V, S, M (a gem, crystal, or reliquary worth 500+ GP)
 
 **Duration:** Until dispelled
 

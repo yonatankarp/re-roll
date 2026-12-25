@@ -22,7 +22,7 @@ enum class SrdChapter(val file: String, val title: String, val kind: LibraryKind
         "Magic Items",
         LibraryKind.Item,
         Regex(
-            """(?U)^(Armor|Weapon|Wondrous Item|Potion|Ring|Rod|Scroll|Staff|Wand)\b[^,]*, """ +
+            """(?U)^(Armor|Weapon|Wondrous Item|Potion|Ring|Rod|Scroll|Staff|Wand)\b[^,(]*(?:\([^)]*\))?, """ +
                 "(Common|Uncommon|Rare|Very Rare|Legendary|Artifact|Rarity Varies|Rarity varies|rarity varies)",
         ),
     ),

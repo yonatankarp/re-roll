@@ -19,4 +19,19 @@ internal enum class LibraryShape {
 
     /** A section whose path another section has too. */
     RepeatedPath,
+
+    /** An action or trait run on into the damage line before it, its name and use ("(Recharge 5–6)") left unmarked. */
+    GluedAction,
+
+    /** A damage roll cut from its damage type, the type starting the next paragraph. */
+    SplitDamage,
+
+    /** A magic item's name and kind line run into another section, the item lost from the index. */
+    SwallowedEntry,
+
+    /** A spell's labelled line cut in two, its end a paragraph of its own, or a label left unmarked. */
+    CutSpellLine,
+
+    /** A list's item with no words, its bullet set apart from them. */
+    EmptyListItem,
 }

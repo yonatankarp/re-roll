@@ -10517,17 +10517,7 @@
       ],
       "anchor": "",
       "file": "1016-long-rest.md",
-      "words": 190,
-      "kind": "rules"
-    },
-    {
-      "path": [
-        "Rules Glossary",
-        "Rolling Initiative"
-      ],
-      "anchor": "",
-      "file": "1017-rolling-initiative.md",
-      "words": 66,
+      "words": 256,
       "kind": "rules"
     },
     {
@@ -10536,7 +10526,7 @@
         "Magic [Action]"
       ],
       "anchor": "",
-      "file": "1018-magic-action.md",
+      "file": "1017-magic-action.md",
       "words": 89,
       "kind": "rules"
     },
@@ -10546,7 +10536,7 @@
         "Magical Effect"
       ],
       "anchor": "",
-      "file": "1019-magical-effect.md",
+      "file": "1018-magical-effect.md",
       "words": 25,
       "kind": "rules"
     },
@@ -10556,7 +10546,7 @@
         "Malnutrition [Hazard]"
       ],
       "anchor": "",
-      "file": "1020-malnutrition-hazard.md",
+      "file": "1019-malnutrition-hazard.md",
       "words": 294,
       "kind": "rules"
     },
@@ -10566,7 +10556,7 @@
         "Paralyzed [Condition]"
       ],
       "anchor": "",
-      "file": "1021-paralyzed-condition.md",
+      "file": "1020-paralyzed-condition.md",
       "words": 68,
       "kind": "rules"
     },
@@ -10576,7 +10566,7 @@
         "Passive Perception"
       ],
       "anchor": "",
-      "file": "1022-passive-perception.md",
+      "file": "1021-passive-perception.md",
       "words": 110,
       "kind": "rules"
     },
@@ -10586,7 +10576,7 @@
         "Per Day"
       ],
       "anchor": "",
-      "file": "1023-per-day.md",
+      "file": "1022-per-day.md",
       "words": 35,
       "kind": "rules"
     },
@@ -10596,7 +10586,7 @@
         "Petrified [Condition]"
       ],
       "anchor": "",
-      "file": "1024-petrified-condition.md",
+      "file": "1023-petrified-condition.md",
       "words": 100,
       "kind": "rules"
     },
@@ -10606,7 +10596,7 @@
         "Player Character"
       ],
       "anchor": "",
-      "file": "1025-player-character.md",
+      "file": "1024-player-character.md",
       "words": 16,
       "kind": "rules"
     },
@@ -10616,7 +10606,7 @@
         "Poisoned [Condition]"
       ],
       "anchor": "",
-      "file": "1026-poisoned-condition.md",
+      "file": "1025-poisoned-condition.md",
       "words": 27,
       "kind": "rules"
     },
@@ -10626,7 +10616,7 @@
         "Possession"
       ],
       "anchor": "",
-      "file": "1027-possession.md",
+      "file": "1026-possession.md",
       "words": 43,
       "kind": "rules"
     },
@@ -10636,7 +10626,7 @@
         "Proficiency"
       ],
       "anchor": "",
-      "file": "1028-proficiency.md",
+      "file": "1027-proficiency.md",
       "words": 45,
       "kind": "rules"
     },
@@ -10646,7 +10636,7 @@
         "Prone [Condition]"
       ],
       "anchor": "",
-      "file": "1029-prone-condition.md",
+      "file": "1028-prone-condition.md",
       "words": 83,
       "kind": "rules"
     },
@@ -10656,7 +10646,7 @@
         "Reach"
       ],
       "anchor": "",
-      "file": "1030-reach.md",
+      "file": "1029-reach.md",
       "words": 14,
       "kind": "rules"
     },
@@ -10666,7 +10656,7 @@
         "Reaction"
       ],
       "anchor": "",
-      "file": "1031-reaction.md",
+      "file": "1030-reaction.md",
       "words": 87,
       "kind": "rules"
     },
@@ -10676,7 +10666,7 @@
         "Ready [Action]"
       ],
       "anchor": "",
-      "file": "1032-ready-action.md",
+      "file": "1031-ready-action.md",
       "words": 199,
       "kind": "rules"
     },
@@ -10686,7 +10676,7 @@
         "Resistance"
       ],
       "anchor": "",
-      "file": "1033-resistance.md",
+      "file": "1032-resistance.md",
       "words": 37,
       "kind": "rules"
     },
@@ -10696,7 +10686,7 @@
         "Restrained [Condition]"
       ],
       "anchor": "",
-      "file": "1034-restrained-condition.md",
+      "file": "1033-restrained-condition.md",
       "words": 46,
       "kind": "rules"
     },
@@ -10706,7 +10696,7 @@
         "Ritual"
       ],
       "anchor": "",
-      "file": "1035-ritual.md",
+      "file": "1034-ritual.md",
       "words": 59,
       "kind": "rules"
     },
@@ -10716,7 +10706,7 @@
         "Round Down"
       ],
       "anchor": "",
-      "file": "1036-round-down.md",
+      "file": "1035-round-down.md",
       "words": 40,
       "kind": "rules"
     },
@@ -10726,7 +10716,7 @@
         "Save"
       ],
       "anchor": "",
-      "file": "1037-save.md",
+      "file": "1036-save.md",
       "words": 13,
       "kind": "rules"
     },
@@ -10736,7 +10726,7 @@
         "Saving Throw"
       ],
       "anchor": "",
-      "file": "1038-saving-throw.md",
+      "file": "1037-saving-throw.md",
       "words": 84,
       "kind": "rules"
     },
@@ -10746,7 +10736,7 @@
         "Search [Action]"
       ],
       "anchor": "",
-      "file": "1039-search-action.md",
+      "file": "1038-search-action.md",
       "words": 120,
       "kind": "rules"
     },
@@ -10756,7 +10746,7 @@
         "Short Rest"
       ],
       "anchor": "",
-      "file": "1040-short-rest.md",
+      "file": "1039-short-rest.md",
       "words": 174,
       "kind": "rules"
     },
@@ -10766,7 +10756,7 @@
         "Simultaneous Effects"
       ],
       "anchor": "",
-      "file": "1041-simultaneous-effects.md",
+      "file": "1040-simultaneous-effects.md",
       "words": 59,
       "kind": "rules"
     },
@@ -10776,7 +10766,7 @@
         "Size"
       ],
       "anchor": "",
-      "file": "1042-size.md",
+      "file": "1041-size.md",
       "words": 46,
       "kind": "rules"
     },
@@ -10786,7 +10776,7 @@
         "Skill"
       ],
       "anchor": "",
-      "file": "1043-skill.md",
+      "file": "1042-skill.md",
       "words": 42,
       "kind": "rules"
     },
@@ -10796,7 +10786,7 @@
         "Speed"
       ],
       "anchor": "",
-      "file": "1044-speed.md",
+      "file": "1043-speed.md",
       "words": 228,
       "kind": "rules"
     },
@@ -10806,7 +10796,7 @@
         "Spell"
       ],
       "anchor": "",
-      "file": "1045-spell.md",
+      "file": "1044-spell.md",
       "words": 14,
       "kind": "rules"
     },
@@ -10816,7 +10806,7 @@
         "Spell Attack"
       ],
       "anchor": "",
-      "file": "1046-spell-attack.md",
+      "file": "1045-spell-attack.md",
       "words": 24,
       "kind": "rules"
     },
@@ -10826,7 +10816,7 @@
         "Spellcasting Focus"
       ],
       "anchor": "",
-      "file": "1047-spellcasting-focus.md",
+      "file": "1046-spellcasting-focus.md",
       "words": 51,
       "kind": "rules"
     },
@@ -10836,7 +10826,7 @@
         "Sphere [Area of Effect]"
       ],
       "anchor": "",
-      "file": "1048-sphere-area-of-effect.md",
+      "file": "1047-sphere-area-of-effect.md",
       "words": 55,
       "kind": "rules"
     },
@@ -10846,7 +10836,7 @@
         "Stable"
       ],
       "anchor": "",
-      "file": "1049-stable.md",
+      "file": "1048-stable.md",
       "words": 27,
       "kind": "rules"
     },
@@ -10856,7 +10846,7 @@
         "Stat Block"
       ],
       "anchor": "",
-      "file": "1050-stat-block.md",
+      "file": "1049-stat-block.md",
       "words": 551,
       "kind": "rules"
     },
@@ -10866,7 +10856,7 @@
         "Study [Action]"
       ],
       "anchor": "",
-      "file": "1051-study-action.md",
+      "file": "1050-study-action.md",
       "words": 57,
       "kind": "rules"
     },
@@ -10876,7 +10866,7 @@
         "Arcana"
       ],
       "anchor": "",
-      "file": "1052-arcana.md",
+      "file": "1051-arcana.md",
       "words": 20,
       "kind": "rules"
     },
@@ -10886,7 +10876,7 @@
         "History"
       ],
       "anchor": "",
-      "file": "1053-history.md",
+      "file": "1052-history.md",
       "words": 14,
       "kind": "rules"
     },
@@ -10896,7 +10886,7 @@
         "Investigation"
       ],
       "anchor": "",
-      "file": "1054-investigation.md",
+      "file": "1053-investigation.md",
       "words": 6,
       "kind": "rules"
     },
@@ -10906,7 +10896,7 @@
         "Nature"
       ],
       "anchor": "",
-      "file": "1055-nature.md",
+      "file": "1054-nature.md",
       "words": 12,
       "kind": "rules"
     },
@@ -10916,7 +10906,7 @@
         "Religion"
       ],
       "anchor": "",
-      "file": "1056-religion.md",
+      "file": "1055-religion.md",
       "words": 16,
       "kind": "rules"
     },
@@ -10926,7 +10916,7 @@
         "Stunned [Condition]"
       ],
       "anchor": "",
-      "file": "1057-stunned-condition.md",
+      "file": "1056-stunned-condition.md",
       "words": 38,
       "kind": "rules"
     },
@@ -10936,7 +10926,7 @@
         "Suffocation [Hazard]"
       ],
       "anchor": "",
-      "file": "1058-suffocation-hazard.md",
+      "file": "1057-suffocation-hazard.md",
       "words": 66,
       "kind": "rules"
     },
@@ -10946,7 +10936,7 @@
         "Surprise"
       ],
       "anchor": "",
-      "file": "1059-surprise.md",
+      "file": "1058-surprise.md",
       "words": 32,
       "kind": "rules"
     },
@@ -10956,7 +10946,7 @@
         "Swimming"
       ],
       "anchor": "",
-      "file": "1060-swimming.md",
+      "file": "1059-swimming.md",
       "words": 53,
       "kind": "rules"
     },
@@ -10966,7 +10956,7 @@
         "Swim Speed"
       ],
       "anchor": "",
-      "file": "1061-swim-speed.md",
+      "file": "1060-swim-speed.md",
       "words": 24,
       "kind": "rules"
     },
@@ -10976,7 +10966,7 @@
         "Target"
       ],
       "anchor": "",
-      "file": "1062-target.md",
+      "file": "1061-target.md",
       "words": 34,
       "kind": "rules"
     },
@@ -10986,7 +10976,7 @@
         "Telepathy"
       ],
       "anchor": "",
-      "file": "1063-telepathy.md",
+      "file": "1062-telepathy.md",
       "words": 164,
       "kind": "rules"
     },
@@ -10996,7 +10986,7 @@
         "Teleportation"
       ],
       "anchor": "",
-      "file": "1064-teleportation.md",
+      "file": "1063-teleportation.md",
       "words": 118,
       "kind": "rules"
     },
@@ -11006,7 +10996,7 @@
         "Temporary Hit Points"
       ],
       "anchor": "",
-      "file": "1065-temporary-hit-points.md",
+      "file": "1064-temporary-hit-points.md",
       "words": 29,
       "kind": "rules"
     },
@@ -11016,7 +11006,7 @@
         "Tremorsense"
       ],
       "anchor": "",
-      "file": "1066-tremorsense.md",
+      "file": "1065-tremorsense.md",
       "words": 68,
       "kind": "rules"
     },
@@ -11026,7 +11016,7 @@
         "Truesight"
       ],
       "anchor": "",
-      "file": "1067-truesight.md",
+      "file": "1066-truesight.md",
       "words": 86,
       "kind": "rules"
     },
@@ -11036,7 +11026,7 @@
         "Unarmed Strike"
       ],
       "anchor": "",
-      "file": "1068-unarmed-strike.md",
+      "file": "1067-unarmed-strike.md",
       "words": 237,
       "kind": "rules"
     },
@@ -11046,7 +11036,7 @@
         "Unconscious [Condition]"
       ],
       "anchor": "",
-      "file": "1069-unconscious-condition.md",
+      "file": "1068-unconscious-condition.md",
       "words": 89,
       "kind": "rules"
     },
@@ -11056,7 +11046,7 @@
         "Unoccupied Space"
       ],
       "anchor": "",
-      "file": "1070-unoccupied-space.md",
+      "file": "1069-unoccupied-space.md",
       "words": 19,
       "kind": "rules"
     },
@@ -11066,7 +11056,7 @@
         "Utilize [Action]"
       ],
       "anchor": "",
-      "file": "1071-utilize-action.md",
+      "file": "1070-utilize-action.md",
       "words": 39,
       "kind": "rules"
     },
@@ -11076,7 +11066,7 @@
         "Vulnerability"
       ],
       "anchor": "",
-      "file": "1072-vulnerability.md",
+      "file": "1071-vulnerability.md",
       "words": 35,
       "kind": "rules"
     },
@@ -11086,7 +11076,7 @@
         "Weapon"
       ],
       "anchor": "",
-      "file": "1073-weapon.md",
+      "file": "1072-weapon.md",
       "words": 19,
       "kind": "rules"
     },
@@ -11096,7 +11086,7 @@
         "Weapon Attack"
       ],
       "anchor": "",
-      "file": "1074-weapon-attack.md",
+      "file": "1073-weapon-attack.md",
       "words": 16,
       "kind": "rules"
     },
@@ -11106,7 +11096,7 @@
         "Travel Pace"
       ],
       "anchor": "",
-      "file": "1075-travel-pace.md",
+      "file": "1074-travel-pace.md",
       "words": 55,
       "kind": "rules"
     },
@@ -11116,7 +11106,7 @@
         "Good Roads"
       ],
       "anchor": "",
-      "file": "1076-good-roads.md",
+      "file": "1075-good-roads.md",
       "words": 25,
       "kind": "rules"
     },
@@ -11126,7 +11116,7 @@
         "Slower Travelers"
       ],
       "anchor": "",
-      "file": "1077-slower-travelers.md",
+      "file": "1076-slower-travelers.md",
       "words": 23,
       "kind": "rules"
     },
@@ -11136,7 +11126,7 @@
         "Extended Travel"
       ],
       "anchor": "",
-      "file": "1078-extended-travel.md",
+      "file": "1077-extended-travel.md",
       "words": 58,
       "kind": "rules"
     },
@@ -11146,7 +11136,7 @@
         "Special Movement"
       ],
       "anchor": "",
-      "file": "1079-special-movement.md",
+      "file": "1078-special-movement.md",
       "words": 191,
       "kind": "rules"
     },
@@ -11156,7 +11146,7 @@
         "Vehicles"
       ],
       "anchor": "",
-      "file": "1080-vehicles.md",
+      "file": "1079-vehicles.md",
       "words": 31,
       "kind": "rules"
     },
@@ -11166,7 +11156,7 @@
         "Creating a Background"
       ],
       "anchor": "",
-      "file": "1081-creating-a-background.md",
+      "file": "1080-creating-a-background.md",
       "words": 344,
       "kind": "rules"
     },
@@ -11176,7 +11166,7 @@
         "Curses"
       ],
       "anchor": "",
-      "file": "1082-curses.md",
+      "file": "1081-curses.md",
       "words": 11,
       "kind": "rules"
     },
@@ -11186,7 +11176,7 @@
         "Bestow Curse"
       ],
       "anchor": "",
-      "file": "1083-bestow-curse.md",
+      "file": "1082-bestow-curse.md",
       "words": 65,
       "kind": "rules"
     },
@@ -11196,7 +11186,7 @@
         "Cursed Creatures"
       ],
       "anchor": "",
-      "file": "1084-cursed-creatures.md",
+      "file": "1083-cursed-creatures.md",
       "words": 68,
       "kind": "rules"
     },
@@ -11206,7 +11196,7 @@
         "Cursed Magic Items"
       ],
       "anchor": "",
-      "file": "1085-cursed-magic-items.md",
+      "file": "1084-cursed-magic-items.md",
       "words": 24,
       "kind": "rules"
     },
@@ -11216,7 +11206,7 @@
         "Narrative Curses"
       ],
       "anchor": "",
-      "file": "1086-narrative-curses.md",
+      "file": "1085-narrative-curses.md",
       "words": 134,
       "kind": "rules"
     },
@@ -11226,7 +11216,7 @@
         "Environmental Curses"
       ],
       "anchor": "",
-      "file": "1087-environmental-curses.md",
+      "file": "1086-environmental-curses.md",
       "words": 184,
       "kind": "rules"
     },
@@ -11236,7 +11226,7 @@
         "Magical Contagions"
       ],
       "anchor": "",
-      "file": "1088-magical-contagions.md",
+      "file": "1087-magical-contagions.md",
       "words": 44,
       "kind": "rules"
     },
@@ -11246,7 +11236,7 @@
         "Rest and Recuperation"
       ],
       "anchor": "",
-      "file": "1089-rest-and-recuperation.md",
+      "file": "1088-rest-and-recuperation.md",
       "words": 63,
       "kind": "rules"
     },
@@ -11256,7 +11246,7 @@
         "Example Contagions"
       ],
       "anchor": "",
-      "file": "1090-example-contagions.md",
+      "file": "1089-example-contagions.md",
       "words": 680,
       "kind": "rules"
     },
@@ -11266,7 +11256,7 @@
         "Extreme Cold"
       ],
       "anchor": "",
-      "file": "1091-extreme-cold.md",
+      "file": "1090-extreme-cold.md",
       "words": 52,
       "kind": "rules"
     },
@@ -11276,7 +11266,7 @@
         "Extreme Heat"
       ],
       "anchor": "",
-      "file": "1092-extreme-heat.md",
+      "file": "1091-extreme-heat.md",
       "words": 83,
       "kind": "rules"
     },
@@ -11286,7 +11276,7 @@
         "Frigid Water"
       ],
       "anchor": "",
-      "file": "1093-frigid-water.md",
+      "file": "1092-frigid-water.md",
       "words": 74,
       "kind": "rules"
     },
@@ -11296,7 +11286,7 @@
         "Heavy Precipitation"
       ],
       "anchor": "",
-      "file": "1094-heavy-precipitation.md",
+      "file": "1093-heavy-precipitation.md",
       "words": 33,
       "kind": "rules"
     },
@@ -11306,7 +11296,7 @@
         "High Altitude"
       ],
       "anchor": "",
-      "file": "1095-high-altitude.md",
+      "file": "1094-high-altitude.md",
       "words": 91,
       "kind": "rules"
     },
@@ -11316,7 +11306,7 @@
         "Slippery Ice"
       ],
       "anchor": "",
-      "file": "1096-slippery-ice.md",
+      "file": "1095-slippery-ice.md",
       "words": 40,
       "kind": "rules"
     },
@@ -11326,7 +11316,7 @@
         "Strong Wind"
       ],
       "anchor": "",
-      "file": "1097-strong-wind.md",
+      "file": "1096-strong-wind.md",
       "words": 54,
       "kind": "rules"
     },
@@ -11336,7 +11326,7 @@
         "Thin Ice"
       ],
       "anchor": "",
-      "file": "1098-thin-ice.md",
+      "file": "1097-thin-ice.md",
       "words": 51,
       "kind": "rules"
     },
@@ -11346,7 +11336,7 @@
         "Fear and Mental Stress"
       ],
       "anchor": "",
-      "file": "1099-fear-and-mental-stress.md",
+      "file": "1098-fear-and-mental-stress.md",
       "words": 83,
       "kind": "rules"
     },
@@ -11356,7 +11346,7 @@
         "Fear Effects"
       ],
       "anchor": "",
-      "file": "1100-fear-effects.md",
+      "file": "1099-fear-effects.md",
       "words": 207,
       "kind": "rules"
     },
@@ -11366,7 +11356,7 @@
         "Mental Stress Effects"
       ],
       "anchor": "",
-      "file": "1101-mental-stress-effects.md",
+      "file": "1100-mental-stress-effects.md",
       "words": 148,
       "kind": "rules"
     },
@@ -11376,7 +11366,7 @@
         "Prolonged Effects"
       ],
       "anchor": "",
-      "file": "1102-prolonged-effects.md",
+      "file": "1101-prolonged-effects.md",
       "words": 155,
       "kind": "rules"
     },
@@ -11386,7 +11376,7 @@
         "Poison"
       ],
       "anchor": "",
-      "file": "1103-poison.md",
+      "file": "1102-poison.md",
       "words": 214,
       "kind": "rules"
     },
@@ -11396,7 +11386,7 @@
         "Purchasing Poison"
       ],
       "anchor": "",
-      "file": "1104-purchasing-poison.md",
+      "file": "1103-purchasing-poison.md",
       "words": 54,
       "kind": "rules"
     },
@@ -11406,7 +11396,7 @@
         "Harvesting Poison"
       ],
       "anchor": "",
-      "file": "1105-harvesting-poison.md",
+      "file": "1104-harvesting-poison.md",
       "words": 94,
       "kind": "rules"
     },
@@ -11416,7 +11406,7 @@
         "Sample Poisons"
       ],
       "anchor": "",
-      "file": "1106-sample-poisons.md",
+      "file": "1105-sample-poisons.md",
       "words": 772,
       "kind": "rules"
     },
@@ -11426,7 +11416,7 @@
         "Traps"
       ],
       "anchor": "",
-      "file": "1107-traps.md",
+      "file": "1106-traps.md",
       "words": 75,
       "kind": "rules"
     },
@@ -11436,7 +11426,7 @@
         "Parts of a Trap"
       ],
       "anchor": "",
-      "file": "1108-parts-of-a-trap.md",
+      "file": "1107-parts-of-a-trap.md",
       "words": 709,
       "kind": "rules"
     },
@@ -11446,7 +11436,7 @@
         "Fire-Casting Statue"
       ],
       "anchor": "",
-      "file": "1109-fire-casting-statue.md",
+      "file": "1108-fire-casting-statue.md",
       "words": 790,
       "kind": "rules"
     },
@@ -11456,7 +11446,7 @@
         "Poisoned Needle"
       ],
       "anchor": "",
-      "file": "1110-poisoned-needle.md",
+      "file": "1109-poisoned-needle.md",
       "words": 547,
       "kind": "rules"
     },
@@ -11466,7 +11456,7 @@
         "Spiked Pit"
       ],
       "anchor": "",
-      "file": "1111-spiked-pit.md",
+      "file": "1110-spiked-pit.md",
       "words": 408,
       "kind": "rules"
     },
@@ -11476,7 +11466,7 @@
         "Combat Encounter Difficulty"
       ],
       "anchor": "",
-      "file": "1112-combat-encounter-difficulty.md",
+      "file": "1111-combat-encounter-difficulty.md",
       "words": 18,
       "kind": "rules"
     },
@@ -11486,7 +11476,7 @@
         "Step 1: Choose a Difficulty"
       ],
       "anchor": "",
-      "file": "1113-step-1-choose-a-difficulty.md",
+      "file": "1112-step-1-choose-a-difficulty.md",
       "words": 147,
       "kind": "rules"
     },
@@ -11496,7 +11486,7 @@
         "Step 2: Determine Your XP Budget"
       ],
       "anchor": "",
-      "file": "1114-step-2-determine-your-xp-budget.md",
+      "file": "1113-step-2-determine-your-xp-budget.md",
       "words": 179,
       "kind": "rules"
     },
@@ -11506,7 +11496,7 @@
         "Step 3: Spend Your Budget"
       ],
       "anchor": "",
-      "file": "1115-step-3-spend-your-budget.md",
+      "file": "1114-step-3-spend-your-budget.md",
       "words": 249,
       "kind": "rules"
     },
@@ -11516,7 +11506,7 @@
         "Troubleshooting"
       ],
       "anchor": "",
-      "file": "1116-troubleshooting.md",
+      "file": "1115-troubleshooting.md",
       "words": 12,
       "kind": "rules"
     },
@@ -11526,7 +11516,7 @@
         "Many Creatures"
       ],
       "anchor": "",
-      "file": "1117-many-creatures.md",
+      "file": "1116-many-creatures.md",
       "words": 59,
       "kind": "rules"
     },
@@ -11536,7 +11526,7 @@
         "Adjustments"
       ],
       "anchor": "",
-      "file": "1118-adjustments.md",
+      "file": "1117-adjustments.md",
       "words": 60,
       "kind": "rules"
     },
@@ -11546,7 +11536,7 @@
         "CR 0 Creatures"
       ],
       "anchor": "",
-      "file": "1119-cr-0-creatures.md",
+      "file": "1118-cr-0-creatures.md",
       "words": 36,
       "kind": "rules"
     },
@@ -11556,7 +11546,7 @@
         "Number of Stat Blocks"
       ],
       "anchor": "",
-      "file": "1120-number-of-stat-blocks.md",
+      "file": "1119-number-of-stat-blocks.md",
       "words": 59,
       "kind": "rules"
     },
@@ -11566,7 +11556,7 @@
         "Powerful Creatures"
       ],
       "anchor": "",
-      "file": "1121-powerful-creatures.md",
+      "file": "1120-powerful-creatures.md",
       "words": 54,
       "kind": "rules"
     },
@@ -11576,7 +11566,7 @@
         "Unusual Features"
       ],
       "anchor": "",
-      "file": "1122-unusual-features.md",
+      "file": "1121-unusual-features.md",
       "words": 33,
       "kind": "rules"
     },
@@ -11585,7 +11575,7 @@
         "Magic Items"
       ],
       "anchor": "",
-      "file": "1123-magic-items.md",
+      "file": "1122-magic-items.md",
       "words": 36,
       "kind": "rules"
     },
@@ -11595,7 +11585,7 @@
         "Magic Item Categories"
       ],
       "anchor": "",
-      "file": "1124-magic-item-categories.md",
+      "file": "1123-magic-item-categories.md",
       "words": 76,
       "kind": "item"
     },
@@ -11605,7 +11595,7 @@
         "Armor"
       ],
       "anchor": "",
-      "file": "1125-armor.md",
+      "file": "1124-armor.md",
       "words": 63,
       "kind": "item"
     },
@@ -11615,7 +11605,7 @@
         "Potions"
       ],
       "anchor": "",
-      "file": "1126-potions.md",
+      "file": "1125-potions.md",
       "words": 164,
       "kind": "item"
     },
@@ -11625,7 +11615,7 @@
         "Result"
       ],
       "anchor": "",
-      "file": "1127-result.md",
+      "file": "1126-result.md",
       "words": 197,
       "kind": "item"
     },
@@ -11635,7 +11625,7 @@
         "Rings"
       ],
       "anchor": "",
-      "file": "1128-rings.md",
+      "file": "1127-rings.md",
       "words": 27,
       "kind": "item"
     },
@@ -11645,7 +11635,7 @@
         "Rods"
       ],
       "anchor": "",
-      "file": "1129-rods.md",
+      "file": "1128-rods.md",
       "words": 39,
       "kind": "item"
     },
@@ -11655,7 +11645,7 @@
         "Scrolls"
       ],
       "anchor": "",
-      "file": "1130-scrolls.md",
+      "file": "1129-scrolls.md",
       "words": 109,
       "kind": "item"
     },
@@ -11665,7 +11655,7 @@
         "Staffs"
       ],
       "anchor": "",
-      "file": "1131-staffs.md",
+      "file": "1130-staffs.md",
       "words": 73,
       "kind": "item"
     },
@@ -11675,7 +11665,7 @@
         "Wands"
       ],
       "anchor": "",
-      "file": "1132-wands.md",
+      "file": "1131-wands.md",
       "words": 46,
       "kind": "item"
     },
@@ -11685,7 +11675,7 @@
         "Weapons"
       ],
       "anchor": "",
-      "file": "1133-weapons.md",
+      "file": "1132-weapons.md",
       "words": 79,
       "kind": "item"
     },
@@ -11695,7 +11685,7 @@
         "Wondrous Items"
       ],
       "anchor": "",
-      "file": "1134-wondrous-items.md",
+      "file": "1133-wondrous-items.md",
       "words": 29,
       "kind": "item"
     },
@@ -11705,7 +11695,7 @@
         "Magic Item Rules"
       ],
       "anchor": "",
-      "file": "1135-magic-item-rules.md",
+      "file": "1134-magic-item-rules.md",
       "words": 223,
       "kind": "item"
     },
@@ -11715,7 +11705,7 @@
         "Magic Item Rarity"
       ],
       "anchor": "",
-      "file": "1136-magic-item-rarity.md",
+      "file": "1135-magic-item-rarity.md",
       "words": 61,
       "kind": "item"
     },
@@ -11725,7 +11715,7 @@
         "Magic Item Values by Rarity"
       ],
       "anchor": "",
-      "file": "1137-magic-item-values-by-rarity.md",
+      "file": "1136-magic-item-values-by-rarity.md",
       "words": 230,
       "kind": "item"
     },
@@ -11735,7 +11725,7 @@
         "Activating a Magic Item"
       ],
       "anchor": "",
-      "file": "1138-activating-a-magic-item.md",
+      "file": "1137-activating-a-magic-item.md",
       "words": 49,
       "kind": "item"
     },
@@ -11745,7 +11735,7 @@
         "Command Word"
       ],
       "anchor": "",
-      "file": "1139-command-word.md",
+      "file": "1138-command-word.md",
       "words": 47,
       "kind": "item"
     },
@@ -11755,7 +11745,7 @@
         "Consumable Items"
       ],
       "anchor": "",
-      "file": "1140-consumable-items.md",
+      "file": "1139-consumable-items.md",
       "words": 43,
       "kind": "item"
     },
@@ -11765,7 +11755,7 @@
         "Spells Cast from Items"
       ],
       "anchor": "",
-      "file": "1141-spells-cast-from-items.md",
+      "file": "1140-spells-cast-from-items.md",
       "words": 170,
       "kind": "item"
     },
@@ -11775,7 +11765,7 @@
         "Charges"
       ],
       "anchor": "",
-      "file": "1142-charges.md",
+      "file": "1141-charges.md",
       "words": 96,
       "kind": "item"
     },
@@ -11785,7 +11775,7 @@
         "Cursed Items"
       ],
       "anchor": "",
-      "file": "1143-cursed-items.md",
+      "file": "1142-cursed-items.md",
       "words": 49,
       "kind": "item"
     },
@@ -11795,7 +11785,7 @@
         "Magic Item Resilience"
       ],
       "anchor": "",
-      "file": "1144-magic-item-resilience.md",
+      "file": "1143-magic-item-resilience.md",
       "words": 62,
       "kind": "item"
     },
@@ -11805,7 +11795,7 @@
         "Crafting Magic Items"
       ],
       "anchor": "",
-      "file": "1145-crafting-magic-items.md",
+      "file": "1144-crafting-magic-items.md",
       "words": 35,
       "kind": "item"
     },
@@ -11815,7 +11805,7 @@
         "Arcana Proficiency"
       ],
       "anchor": "",
-      "file": "1146-arcana-proficiency.md",
+      "file": "1145-arcana-proficiency.md",
       "words": 18,
       "kind": "item"
     },
@@ -11825,7 +11815,7 @@
         "Tools"
       ],
       "anchor": "",
-      "file": "1147-tools.md",
+      "file": "1146-tools.md",
       "words": 454,
       "kind": "item"
     },
@@ -11835,7 +11825,7 @@
         "Sentient Magic Items"
       ],
       "anchor": "",
-      "file": "1148-sentient-magic-items.md",
+      "file": "1147-sentient-magic-items.md",
       "words": 111,
       "kind": "item"
     },
@@ -11845,7 +11835,7 @@
         "Sentient Magic Item Traits"
       ],
       "anchor": "",
-      "file": "1149-sentient-magic-item-traits.md",
+      "file": "1148-sentient-magic-item-traits.md",
       "words": 26,
       "kind": "item"
     },
@@ -11855,7 +11845,7 @@
         "Abilities"
       ],
       "anchor": "",
-      "file": "1150-abilities.md",
+      "file": "1149-abilities.md",
       "words": 34,
       "kind": "item"
     },
@@ -11865,7 +11855,7 @@
         "Alignment"
       ],
       "anchor": "",
-      "file": "1151-alignment.md",
+      "file": "1150-alignment.md",
       "words": 28,
       "kind": "item"
     },
@@ -11875,7 +11865,7 @@
         "Communication"
       ],
       "anchor": "",
-      "file": "1152-communication.md",
+      "file": "1151-communication.md",
       "words": 30,
       "kind": "item"
     },
@@ -11885,7 +11875,7 @@
         "Senses"
       ],
       "anchor": "",
-      "file": "1153-senses.md",
+      "file": "1152-senses.md",
       "words": 26,
       "kind": "item"
     },
@@ -11895,7 +11885,7 @@
         "Special Purpose"
       ],
       "anchor": "",
-      "file": "1154-special-purpose.md",
+      "file": "1153-special-purpose.md",
       "words": 394,
       "kind": "item"
     },
@@ -11905,7 +11895,7 @@
         "Conflict"
       ],
       "anchor": "",
-      "file": "1155-conflict.md",
+      "file": "1154-conflict.md",
       "words": 242,
       "kind": "item"
     },
@@ -11915,7 +11905,7 @@
         "Magic Items A–Z"
       ],
       "anchor": "",
-      "file": "1156-magic-items-a-z.md",
+      "file": "1155-magic-items-a-z.md",
       "words": 60,
       "kind": "item"
     },
@@ -11925,7 +11915,7 @@
         "Adamantine Armor"
       ],
       "anchor": "",
-      "file": "1157-adamantine-armor.md",
+      "file": "1156-adamantine-armor.md",
       "words": 39,
       "kind": "item"
     },
@@ -11935,7 +11925,7 @@
         "Ammunition, +1, +2, or +3"
       ],
       "anchor": "",
-      "file": "1158-ammunition-1-2-or-3.md",
+      "file": "1157-ammunition-1-2-or-3.md",
       "words": 84,
       "kind": "item"
     },
@@ -11945,7 +11935,7 @@
         "Ammunition of Slaying"
       ],
       "anchor": "",
-      "file": "1159-ammunition-of-slaying.md",
+      "file": "1158-ammunition-of-slaying.md",
       "words": 130,
       "kind": "item"
     },
@@ -11955,7 +11945,7 @@
         "Amulet of Health"
       ],
       "anchor": "",
-      "file": "1160-amulet-of-health.md",
+      "file": "1159-amulet-of-health.md",
       "words": 37,
       "kind": "item"
     },
@@ -11965,7 +11955,7 @@
         "and Location"
       ],
       "anchor": "",
-      "file": "1161-and-location.md",
+      "file": "1160-and-location.md",
       "words": 28,
       "kind": "item"
     },
@@ -11975,7 +11965,7 @@
         "Amulet of the Planes"
       ],
       "anchor": "",
-      "file": "1162-amulet-of-the-planes.md",
+      "file": "1161-amulet-of-the-planes.md",
       "words": 241,
       "kind": "item"
     },
@@ -11985,7 +11975,7 @@
         "Animated Shield"
       ],
       "anchor": "",
-      "file": "1163-animated-shield.md",
+      "file": "1162-animated-shield.md",
       "words": 91,
       "kind": "item"
     },
@@ -11995,8 +11985,18 @@
         "Apparatus of the Crab"
       ],
       "anchor": "",
-      "file": "1164-apparatus-of-the-crab.md",
-      "words": 412,
+      "file": "1163-apparatus-of-the-crab.md",
+      "words": 375,
+      "kind": "item"
+    },
+    {
+      "path": [
+        "Magic Items",
+        "Armor, +1, +2, or +3"
+      ],
+      "anchor": "",
+      "file": "1164-armor-1-2-or-3.md",
+      "words": 37,
       "kind": "item"
     },
     {
@@ -12006,7 +12006,27 @@
       ],
       "anchor": "",
       "file": "1165-armor-of-invulnerability.md",
-      "words": 351,
+      "words": 67,
+      "kind": "item"
+    },
+    {
+      "path": [
+        "Magic Items",
+        "Armor of Resistance"
+      ],
+      "anchor": "",
+      "file": "1166-armor-of-resistance.md",
+      "words": 170,
+      "kind": "item"
+    },
+    {
+      "path": [
+        "Magic Items",
+        "Armor of Vulnerability"
+      ],
+      "anchor": "",
+      "file": "1167-armor-of-vulnerability.md",
+      "words": 114,
       "kind": "item"
     },
     {
@@ -12015,7 +12035,7 @@
         "Arrow-Catching Shield"
       ],
       "anchor": "",
-      "file": "1166-arrow-catching-shield.md",
+      "file": "1168-arrow-catching-shield.md",
       "words": 65,
       "kind": "item"
     },
@@ -12025,7 +12045,7 @@
         "Bag of Beans"
       ],
       "anchor": "",
-      "file": "1167-bag-of-beans.md",
+      "file": "1169-bag-of-beans.md",
       "words": 577,
       "kind": "item"
     },
@@ -12035,7 +12055,7 @@
         "Bag of Devouring"
       ],
       "anchor": "",
-      "file": "1168-bag-of-devouring.md",
+      "file": "1170-bag-of-devouring.md",
       "words": 234,
       "kind": "item"
     },
@@ -12045,7 +12065,7 @@
         "Bag of Holding"
       ],
       "anchor": "",
-      "file": "1169-bag-of-holding.md",
+      "file": "1171-bag-of-holding.md",
       "words": 204,
       "kind": "item"
     },
@@ -12055,7 +12075,7 @@
         "Bag of Tricks"
       ],
       "anchor": "",
-      "file": "1170-bag-of-tricks.md",
+      "file": "1172-bag-of-tricks.md",
       "words": 253,
       "kind": "item"
     },
@@ -12065,7 +12085,7 @@
         "Bead of Force"
       ],
       "anchor": "",
-      "file": "1171-bead-of-force.md",
+      "file": "1173-bead-of-force.md",
       "words": 196,
       "kind": "item"
     },
@@ -12075,7 +12095,7 @@
         "Bead of Nourishment"
       ],
       "anchor": "",
-      "file": "1172-bead-of-nourishment.md",
+      "file": "1174-bead-of-nourishment.md",
       "words": 24,
       "kind": "item"
     },
@@ -12085,7 +12105,7 @@
         "Belt of Dwarvenkind"
       ],
       "anchor": "",
-      "file": "1173-belt-of-dwarvenkind.md",
+      "file": "1175-belt-of-dwarvenkind.md",
       "words": 134,
       "kind": "item"
     },
@@ -12095,8 +12115,18 @@
         "Belt of Giant Strength"
       ],
       "anchor": "",
-      "file": "1174-belt-of-giant-strength.md",
-      "words": 352,
+      "file": "1176-belt-of-giant-strength.md",
+      "words": 99,
+      "kind": "item"
+    },
+    {
+      "path": [
+        "Magic Items",
+        "Berserker Axe"
+      ],
+      "anchor": "",
+      "file": "1177-berserker-axe.md",
+      "words": 253,
       "kind": "item"
     },
     {
@@ -12105,7 +12135,7 @@
         "Boots of Elvenkind"
       ],
       "anchor": "",
-      "file": "1175-boots-of-elvenkind.md",
+      "file": "1178-boots-of-elvenkind.md",
       "words": 32,
       "kind": "item"
     },
@@ -12115,7 +12145,7 @@
         "Boots of Levitation"
       ],
       "anchor": "",
-      "file": "1176-boots-of-levitation.md",
+      "file": "1179-boots-of-levitation.md",
       "words": 19,
       "kind": "item"
     },
@@ -12125,7 +12155,7 @@
         "Boots of Speed"
       ],
       "anchor": "",
-      "file": "1177-boots-of-speed.md",
+      "file": "1180-boots-of-speed.md",
       "words": 85,
       "kind": "item"
     },
@@ -12135,7 +12165,7 @@
         "Boots of Striding and Springing"
       ],
       "anchor": "",
-      "file": "1178-boots-of-striding-and-springing.md",
+      "file": "1181-boots-of-striding-and-springing.md",
       "words": 64,
       "kind": "item"
     },
@@ -12145,7 +12175,7 @@
         "Boots of the Winterlands"
       ],
       "anchor": "",
-      "file": "1179-boots-of-the-winterlands.md",
+      "file": "1182-boots-of-the-winterlands.md",
       "words": 58,
       "kind": "item"
     },
@@ -12155,7 +12185,7 @@
         "Bowl of Commanding Water Elementals"
       ],
       "anchor": "",
-      "file": "1180-bowl-of-commanding-water-elementals.md",
+      "file": "1183-bowl-of-commanding-water-elementals.md",
       "words": 112,
       "kind": "item"
     },
@@ -12165,7 +12195,7 @@
         "Bracers of Archery"
       ],
       "anchor": "",
-      "file": "1181-bracers-of-archery.md",
+      "file": "1184-bracers-of-archery.md",
       "words": 33,
       "kind": "item"
     },
@@ -12175,7 +12205,7 @@
         "Bracers of Defense"
       ],
       "anchor": "",
-      "file": "1182-bracers-of-defense.md",
+      "file": "1185-bracers-of-defense.md",
       "words": 30,
       "kind": "item"
     },
@@ -12185,7 +12215,7 @@
         "Brazier of Commanding Fire Elementals"
       ],
       "anchor": "",
-      "file": "1183-brazier-of-commanding-fire-elementals.md",
+      "file": "1186-brazier-of-commanding-fire-elementals.md",
       "words": 89,
       "kind": "item"
     },
@@ -12195,7 +12225,7 @@
         "Brooch of Shielding"
       ],
       "anchor": "",
-      "file": "1184-brooch-of-shielding.md",
+      "file": "1187-brooch-of-shielding.md",
       "words": 29,
       "kind": "item"
     },
@@ -12205,7 +12235,7 @@
         "Broom of Flying"
       ],
       "anchor": "",
-      "file": "1185-broom-of-flying.md",
+      "file": "1188-broom-of-flying.md",
       "words": 140,
       "kind": "item"
     },
@@ -12215,7 +12245,7 @@
         "Candle of Invocation"
       ],
       "anchor": "",
-      "file": "1186-candle-of-invocation.md",
+      "file": "1189-candle-of-invocation.md",
       "words": 202,
       "kind": "item"
     },
@@ -12225,7 +12255,7 @@
         "Cape of the Mountebank"
       ],
       "anchor": "",
-      "file": "1187-cape-of-the-mountebank.md",
+      "file": "1190-cape-of-the-mountebank.md",
       "words": 68,
       "kind": "item"
     },
@@ -12235,7 +12265,7 @@
         "Carpet of Flying"
       ],
       "anchor": "",
-      "file": "1188-carpet-of-flying.md",
+      "file": "1191-carpet-of-flying.md",
       "words": 138,
       "kind": "item"
     },
@@ -12245,7 +12275,7 @@
         "Censer of Controlling Air Elementals"
       ],
       "anchor": "",
-      "file": "1189-censer-of-controlling-air-elementals.md",
+      "file": "1192-censer-of-controlling-air-elementals.md",
       "words": 85,
       "kind": "item"
     },
@@ -12255,7 +12285,7 @@
         "Chime of Opening"
       ],
       "anchor": "",
-      "file": "1190-chime-of-opening.md",
+      "file": "1193-chime-of-opening.md",
       "words": 69,
       "kind": "item"
     },
@@ -12265,7 +12295,7 @@
         "Circlet of Blasting"
       ],
       "anchor": "",
-      "file": "1191-circlet-of-blasting.md",
+      "file": "1194-circlet-of-blasting.md",
       "words": 31,
       "kind": "item"
     },
@@ -12275,7 +12305,7 @@
         "Cloak of Arachnida"
       ],
       "anchor": "",
-      "file": "1192-cloak-of-arachnida.md",
+      "file": "1195-cloak-of-arachnida.md",
       "words": 119,
       "kind": "item"
     },
@@ -12285,7 +12315,7 @@
         "Cloak of Displacement"
       ],
       "anchor": "",
-      "file": "1193-cloak-of-displacement.md",
+      "file": "1196-cloak-of-displacement.md",
       "words": 68,
       "kind": "item"
     },
@@ -12295,7 +12325,7 @@
         "Cloak of Elvenkind"
       ],
       "anchor": "",
-      "file": "1194-cloak-of-elvenkind.md",
+      "file": "1197-cloak-of-elvenkind.md",
       "words": 30,
       "kind": "item"
     },
@@ -12305,7 +12335,7 @@
         "Cloak of Invisibility"
       ],
       "anchor": "",
-      "file": "1195-cloak-of-invisibility.md",
+      "file": "1198-cloak-of-invisibility.md",
       "words": 69,
       "kind": "item"
     },
@@ -12315,7 +12345,7 @@
         "Cloak of Protection"
       ],
       "anchor": "",
-      "file": "1196-cloak-of-protection.md",
+      "file": "1199-cloak-of-protection.md",
       "words": 24,
       "kind": "item"
     },
@@ -12325,7 +12355,7 @@
         "Cloak of the Bat"
       ],
       "anchor": "",
-      "file": "1197-cloak-of-the-bat.md",
+      "file": "1200-cloak-of-the-bat.md",
       "words": 123,
       "kind": "item"
     },
@@ -12335,7 +12365,7 @@
         "Cloak of the Manta Ray"
       ],
       "anchor": "",
-      "file": "1198-cloak-of-the-manta-ray.md",
+      "file": "1201-cloak-of-the-manta-ray.md",
       "words": 27,
       "kind": "item"
     },
@@ -12345,7 +12375,7 @@
         "Crystal Ball"
       ],
       "anchor": "",
-      "file": "1199-crystal-ball.md",
+      "file": "1202-crystal-ball.md",
       "words": 22,
       "kind": "item"
     },
@@ -12355,7 +12385,7 @@
         "Crystal Ball of Mind Reading"
       ],
       "anchor": "",
-      "file": "1200-crystal-ball-of-mind-reading.md",
+      "file": "1203-crystal-ball-of-mind-reading.md",
       "words": 70,
       "kind": "item"
     },
@@ -12365,7 +12395,7 @@
         "Crystal Ball of Telepathy"
       ],
       "anchor": "",
-      "file": "1201-crystal-ball-of-telepathy.md",
+      "file": "1204-crystal-ball-of-telepathy.md",
       "words": 89,
       "kind": "item"
     },
@@ -12375,7 +12405,7 @@
         "Crystal Ball of True Seeing"
       ],
       "anchor": "",
-      "file": "1202-crystal-ball-of-true-seeing.md",
+      "file": "1205-crystal-ball-of-true-seeing.md",
       "words": 40,
       "kind": "item"
     },
@@ -12385,7 +12415,7 @@
         "Cube of Force"
       ],
       "anchor": "",
-      "file": "1203-cube-of-force.md",
+      "file": "1206-cube-of-force.md",
       "words": 98,
       "kind": "item"
     },
@@ -12395,7 +12425,7 @@
         "Cubic Gate"
       ],
       "anchor": "",
-      "file": "1204-cubic-gate.md",
+      "file": "1207-cubic-gate.md",
       "words": 131,
       "kind": "item"
     },
@@ -12405,8 +12435,18 @@
         "Dagger of Venom"
       ],
       "anchor": "",
-      "file": "1205-dagger-of-venom.md",
-      "words": 281,
+      "file": "1208-dagger-of-venom.md",
+      "words": 87,
+      "kind": "item"
+    },
+    {
+      "path": [
+        "Magic Items",
+        "Dancing Sword"
+      ],
+      "anchor": "",
+      "file": "1209-dancing-sword.md",
+      "words": 194,
       "kind": "item"
     },
     {
@@ -12415,7 +12455,7 @@
         "Decanter of Endless Water"
       ],
       "anchor": "",
-      "file": "1206-decanter-of-endless-water.md",
+      "file": "1210-decanter-of-endless-water.md",
       "words": 188,
       "kind": "item"
     },
@@ -12425,7 +12465,7 @@
         "Deck of Illusions"
       ],
       "anchor": "",
-      "file": "1207-deck-of-illusions.md",
+      "file": "1211-deck-of-illusions.md",
       "words": 378,
       "kind": "item"
     },
@@ -12435,8 +12475,18 @@
         "Defender"
       ],
       "anchor": "",
-      "file": "1208-defender.md",
-      "words": 212,
+      "file": "1212-defender.md",
+      "words": 102,
+      "kind": "item"
+    },
+    {
+      "path": [
+        "Magic Items",
+        "Demon Armor"
+      ],
+      "anchor": "",
+      "file": "1213-demon-armor.md",
+      "words": 110,
       "kind": "item"
     },
     {
@@ -12445,7 +12495,7 @@
         "Dimensional Shackles"
       ],
       "anchor": "",
-      "file": "1209-dimensional-shackles.md",
+      "file": "1214-dimensional-shackles.md",
       "words": 117,
       "kind": "item"
     },
@@ -12455,7 +12505,7 @@
         "Dragon Orb"
       ],
       "anchor": "",
-      "file": "1210-dragon-orb.md",
+      "file": "1215-dragon-orb.md",
       "words": 364,
       "kind": "item"
     },
@@ -12465,7 +12515,7 @@
         "Dragon Scale Mail"
       ],
       "anchor": "",
-      "file": "1211-dragon-scale-mail.md",
+      "file": "1216-dragon-scale-mail.md",
       "words": 164,
       "kind": "item"
     },
@@ -12475,7 +12525,7 @@
         "Dragon Slayer"
       ],
       "anchor": "",
-      "file": "1212-dragon-slayer.md",
+      "file": "1217-dragon-slayer.md",
       "words": 41,
       "kind": "item"
     },
@@ -12485,7 +12535,7 @@
         "Dust of Disappearance"
       ],
       "anchor": "",
-      "file": "1213-dust-of-disappearance.md",
+      "file": "1218-dust-of-disappearance.md",
       "words": 92,
       "kind": "item"
     },
@@ -12495,7 +12545,7 @@
         "Dust of Dryness"
       ],
       "anchor": "",
-      "file": "1214-dust-of-dryness.md",
+      "file": "1219-dust-of-dryness.md",
       "words": 157,
       "kind": "item"
     },
@@ -12505,7 +12555,7 @@
         "Dust of Sneezing and Choking"
       ],
       "anchor": "",
-      "file": "1215-dust-of-sneezing-and-choking.md",
+      "file": "1220-dust-of-sneezing-and-choking.md",
       "words": 128,
       "kind": "item"
     },
@@ -12515,7 +12565,7 @@
         "Dwarven Plate"
       ],
       "anchor": "",
-      "file": "1216-dwarven-plate.md",
+      "file": "1221-dwarven-plate.md",
       "words": 53,
       "kind": "item"
     },
@@ -12525,7 +12575,7 @@
         "Dwarven Thrower"
       ],
       "anchor": "",
-      "file": "1217-dwarven-thrower.md",
+      "file": "1222-dwarven-thrower.md",
       "words": 96,
       "kind": "item"
     },
@@ -12535,7 +12585,7 @@
         "Efficient Quiver"
       ],
       "anchor": "",
-      "file": "1218-efficient-quiver.md",
+      "file": "1223-efficient-quiver.md",
       "words": 88,
       "kind": "item"
     },
@@ -12545,7 +12595,7 @@
         "Efreeti Bottle"
       ],
       "anchor": "",
-      "file": "1219-efreeti-bottle.md",
+      "file": "1224-efreeti-bottle.md",
       "words": 193,
       "kind": "item"
     },
@@ -12555,7 +12605,7 @@
         "Elemental Gem"
       ],
       "anchor": "",
-      "file": "1220-elemental-gem.md",
+      "file": "1225-elemental-gem.md",
       "words": 121,
       "kind": "item"
     },
@@ -12565,7 +12615,7 @@
         "Elixir of Health"
       ],
       "anchor": "",
-      "file": "1221-elixir-of-health.md",
+      "file": "1226-elixir-of-health.md",
       "words": 41,
       "kind": "item"
     },
@@ -12575,7 +12625,7 @@
         "Elven Chain"
       ],
       "anchor": "",
-      "file": "1222-elven-chain.md",
+      "file": "1227-elven-chain.md",
       "words": 39,
       "kind": "item"
     },
@@ -12585,7 +12635,7 @@
         "Energy Bow"
       ],
       "anchor": "",
-      "file": "1223-energy-bow.md",
+      "file": "1228-energy-bow.md",
       "words": 325,
       "kind": "item"
     },
@@ -12595,7 +12645,7 @@
         "Eversmoking Bottle"
       ],
       "anchor": "",
-      "file": "1224-eversmoking-bottle.md",
+      "file": "1229-eversmoking-bottle.md",
       "words": 105,
       "kind": "item"
     },
@@ -12605,7 +12655,7 @@
         "Eyes of Charming"
       ],
       "anchor": "",
-      "file": "1225-eyes-of-charming.md",
+      "file": "1230-eyes-of-charming.md",
       "words": 70,
       "kind": "item"
     },
@@ -12615,7 +12665,7 @@
         "Eyes of Minute Seeing"
       ],
       "anchor": "",
-      "file": "1226-eyes-of-minute-seeing.md",
+      "file": "1231-eyes-of-minute-seeing.md",
       "words": 47,
       "kind": "item"
     },
@@ -12625,7 +12675,7 @@
         "Eyes of the Eagle"
       ],
       "anchor": "",
-      "file": "1227-eyes-of-the-eagle.md",
+      "file": "1232-eyes-of-the-eagle.md",
       "words": 51,
       "kind": "item"
     },
@@ -12635,7 +12685,7 @@
         "Feather Token"
       ],
       "anchor": "",
-      "file": "1228-feather-token.md",
+      "file": "1233-feather-token.md",
       "words": 595,
       "kind": "item"
     },
@@ -12645,7 +12695,7 @@
         "Figurine of Wondrous Power"
       ],
       "anchor": "",
-      "file": "1229-figurine-of-wondrous-power.md",
+      "file": "1234-figurine-of-wondrous-power.md",
       "words": 1007,
       "kind": "item"
     },
@@ -12655,7 +12705,7 @@
         "Flame Tongue"
       ],
       "anchor": "",
-      "file": "1230-flame-tongue.md",
+      "file": "1235-flame-tongue.md",
       "words": 91,
       "kind": "item"
     },
@@ -12665,8 +12715,18 @@
         "Folding Boat"
       ],
       "anchor": "",
-      "file": "1231-folding-boat.md",
-      "words": 261,
+      "file": "1236-folding-boat.md",
+      "words": 168,
+      "kind": "item"
+    },
+    {
+      "path": [
+        "Magic Items",
+        "Frost Brand"
+      ],
+      "anchor": "",
+      "file": "1237-frost-brand.md",
+      "words": 93,
       "kind": "item"
     },
     {
@@ -12675,7 +12735,7 @@
         "Gauntlets of Ogre Power"
       ],
       "anchor": "",
-      "file": "1232-gauntlets-of-ogre-power.md",
+      "file": "1238-gauntlets-of-ogre-power.md",
       "words": 33,
       "kind": "item"
     },
@@ -12685,7 +12745,7 @@
         "Gem of Brightness"
       ],
       "anchor": "",
-      "file": "1233-gem-of-brightness.md",
+      "file": "1239-gem-of-brightness.md",
       "words": 211,
       "kind": "item"
     },
@@ -12695,7 +12755,7 @@
         "Gem of Seeing"
       ],
       "anchor": "",
-      "file": "1234-gem-of-seeing.md",
+      "file": "1240-gem-of-seeing.md",
       "words": 47,
       "kind": "item"
     },
@@ -12705,7 +12765,7 @@
         "Giant Slayer"
       ],
       "anchor": "",
-      "file": "1235-giant-slayer.md",
+      "file": "1241-giant-slayer.md",
       "words": 58,
       "kind": "item"
     },
@@ -12715,7 +12775,7 @@
         "Glamoured Studded Leather"
       ],
       "anchor": "",
-      "file": "1236-glamoured-studded-leather.md",
+      "file": "1242-glamoured-studded-leather.md",
       "words": 81,
       "kind": "item"
     },
@@ -12725,7 +12785,7 @@
         "Gloves of Missile Snaring"
       ],
       "anchor": "",
-      "file": "1237-gloves-of-missile-snaring.md",
+      "file": "1243-gloves-of-missile-snaring.md",
       "words": 74,
       "kind": "item"
     },
@@ -12735,7 +12795,7 @@
         "Gloves of Swimming and Climbing"
       ],
       "anchor": "",
-      "file": "1238-gloves-of-swimming-and-climbing.md",
+      "file": "1244-gloves-of-swimming-and-climbing.md",
       "words": 42,
       "kind": "item"
     },
@@ -12745,7 +12805,7 @@
         "Gloves of Thievery"
       ],
       "anchor": "",
-      "file": "1239-gloves-of-thievery.md",
+      "file": "1245-gloves-of-thievery.md",
       "words": 26,
       "kind": "item"
     },
@@ -12755,7 +12815,7 @@
         "Goggles of Night"
       ],
       "anchor": "",
-      "file": "1240-goggles-of-night.md",
+      "file": "1246-goggles-of-night.md",
       "words": 32,
       "kind": "item"
     },
@@ -12765,7 +12825,7 @@
         "Hammer of Thunderbolts"
       ],
       "anchor": "",
-      "file": "1241-hammer-of-thunderbolts.md",
+      "file": "1247-hammer-of-thunderbolts.md",
       "words": 230,
       "kind": "item"
     },
@@ -12775,7 +12835,7 @@
         "Handy Haversack"
       ],
       "anchor": "",
-      "file": "1242-handy-haversack.md",
+      "file": "1248-handy-haversack.md",
       "words": 265,
       "kind": "item"
     },
@@ -12785,7 +12845,7 @@
         "Hat of Disguise"
       ],
       "anchor": "",
-      "file": "1243-hat-of-disguise.md",
+      "file": "1249-hat-of-disguise.md",
       "words": 27,
       "kind": "item"
     },
@@ -12795,7 +12855,7 @@
         "Hat of Many Spells"
       ],
       "anchor": "",
-      "file": "1244-hat-of-many-spells.md",
+      "file": "1250-hat-of-many-spells.md",
       "words": 622,
       "kind": "item"
     },
@@ -12805,7 +12865,7 @@
         "Headband of Intellect"
       ],
       "anchor": "",
-      "file": "1245-headband-of-intellect.md",
+      "file": "1251-headband-of-intellect.md",
       "words": 32,
       "kind": "item"
     },
@@ -12815,7 +12875,7 @@
         "Helm of Brilliance"
       ],
       "anchor": "",
-      "file": "1246-helm-of-brilliance.md",
+      "file": "1252-helm-of-brilliance.md",
       "words": 346,
       "kind": "item"
     },
@@ -12825,7 +12885,7 @@
         "Helm of Comprehending Languages"
       ],
       "anchor": "",
-      "file": "1247-helm-of-comprehending-languages.md",
+      "file": "1253-helm-of-comprehending-languages.md",
       "words": 18,
       "kind": "item"
     },
@@ -12835,7 +12895,7 @@
         "Helm of Telepathy"
       ],
       "anchor": "",
-      "file": "1248-helm-of-telepathy.md",
+      "file": "1254-helm-of-telepathy.md",
       "words": 55,
       "kind": "item"
     },
@@ -12845,7 +12905,7 @@
         "Helm of Teleportation"
       ],
       "anchor": "",
-      "file": "1249-helm-of-teleportation.md",
+      "file": "1255-helm-of-teleportation.md",
       "words": 35,
       "kind": "item"
     },
@@ -12855,7 +12915,7 @@
         "Holy Avenger"
       ],
       "anchor": "",
-      "file": "1250-holy-avenger.md",
+      "file": "1256-holy-avenger.md",
       "words": 102,
       "kind": "item"
     },
@@ -12865,7 +12925,7 @@
         "Horn of Blasting"
       ],
       "anchor": "",
-      "file": "1251-horn-of-blasting.md",
+      "file": "1257-horn-of-blasting.md",
       "words": 121,
       "kind": "item"
     },
@@ -12875,7 +12935,7 @@
         "Horn of Valhalla"
       ],
       "anchor": "",
-      "file": "1252-horn-of-valhalla.md",
+      "file": "1258-horn-of-valhalla.md",
       "words": 214,
       "kind": "item"
     },
@@ -12885,7 +12945,7 @@
         "Horseshoes of a Zephyr"
       ],
       "anchor": "",
-      "file": "1253-horseshoes-of-a-zephyr.md",
+      "file": "1259-horseshoes-of-a-zephyr.md",
       "words": 129,
       "kind": "item"
     },
@@ -12895,7 +12955,7 @@
         "Horseshoes of Speed"
       ],
       "anchor": "",
-      "file": "1254-horseshoes-of-speed.md",
+      "file": "1260-horseshoes-of-speed.md",
       "words": 67,
       "kind": "item"
     },
@@ -12905,7 +12965,7 @@
         "Immovable Rod"
       ],
       "anchor": "",
-      "file": "1255-immovable-rod.md",
+      "file": "1261-immovable-rod.md",
       "words": 103,
       "kind": "item"
     },
@@ -12915,7 +12975,7 @@
         "Instant Fortress"
       ],
       "anchor": "",
-      "file": "1256-instant-fortress.md",
+      "file": "1262-instant-fortress.md",
       "words": 280,
       "kind": "item"
     },
@@ -12925,7 +12985,7 @@
         "Ioun Stone"
       ],
       "anchor": "",
-      "file": "1257-ioun-stone.md",
+      "file": "1263-ioun-stone.md",
       "words": 703,
       "kind": "item"
     },
@@ -12935,7 +12995,7 @@
         "Iron Bands"
       ],
       "anchor": "",
-      "file": "1258-iron-bands.md",
+      "file": "1264-iron-bands.md",
       "words": 189,
       "kind": "item"
     },
@@ -12945,7 +13005,7 @@
         "Iron Flask"
       ],
       "anchor": "",
-      "file": "1259-iron-flask.md",
+      "file": "1265-iron-flask.md",
       "words": 248,
       "kind": "item"
     },
@@ -12955,7 +13015,7 @@
         "Javelin of Lightning"
       ],
       "anchor": "",
-      "file": "1260-javelin-of-lightning.md",
+      "file": "1266-javelin-of-lightning.md",
       "words": 132,
       "kind": "item"
     },
@@ -12965,8 +13025,18 @@
         "Lantern of Revealing"
       ],
       "anchor": "",
-      "file": "1261-lantern-of-revealing.md",
-      "words": 207,
+      "file": "1267-lantern-of-revealing.md",
+      "words": 72,
+      "kind": "item"
+    },
+    {
+      "path": [
+        "Magic Items",
+        "Luck Blade"
+      ],
+      "anchor": "",
+      "file": "1268-luck-blade.md",
+      "words": 135,
       "kind": "item"
     },
     {
@@ -12975,7 +13045,7 @@
         "Mace of Disruption"
       ],
       "anchor": "",
-      "file": "1262-mace-of-disruption.md",
+      "file": "1269-mace-of-disruption.md",
       "words": 93,
       "kind": "item"
     },
@@ -12985,7 +13055,7 @@
         "Mace of Smiting"
       ],
       "anchor": "",
-      "file": "1263-mace-of-smiting.md",
+      "file": "1270-mace-of-smiting.md",
       "words": 81,
       "kind": "item"
     },
@@ -12995,7 +13065,7 @@
         "Mace of Terror"
       ],
       "anchor": "",
-      "file": "1264-mace-of-terror.md",
+      "file": "1271-mace-of-terror.md",
       "words": 156,
       "kind": "item"
     },
@@ -13005,7 +13075,7 @@
         "Mantle of Spell Resistance"
       ],
       "anchor": "",
-      "file": "1265-mantle-of-spell-resistance.md",
+      "file": "1272-mantle-of-spell-resistance.md",
       "words": 22,
       "kind": "item"
     },
@@ -13015,7 +13085,7 @@
         "Manual of Bodily Health"
       ],
       "anchor": "",
-      "file": "1266-manual-of-bodily-health.md",
+      "file": "1273-manual-of-bodily-health.md",
       "words": 65,
       "kind": "item"
     },
@@ -13025,7 +13095,7 @@
         "Manual of Gainful Exercise"
       ],
       "anchor": "",
-      "file": "1267-manual-of-gainful-exercise.md",
+      "file": "1274-manual-of-gainful-exercise.md",
       "words": 63,
       "kind": "item"
     },
@@ -13035,7 +13105,7 @@
         "Manual of Golems"
       ],
       "anchor": "",
-      "file": "1268-manual-of-golems.md",
+      "file": "1275-manual-of-golems.md",
       "words": 199,
       "kind": "item"
     },
@@ -13045,7 +13115,7 @@
         "Manual of Quickness of Action"
       ],
       "anchor": "",
-      "file": "1269-manual-of-quickness-of-action.md",
+      "file": "1276-manual-of-quickness-of-action.md",
       "words": 66,
       "kind": "item"
     },
@@ -13055,7 +13125,7 @@
         "Marvelous Pigments"
       ],
       "anchor": "",
-      "file": "1270-marvelous-pigments.md",
+      "file": "1277-marvelous-pigments.md",
       "words": 255,
       "kind": "item"
     },
@@ -13065,7 +13135,7 @@
         "Medallion of Thoughts"
       ],
       "anchor": "",
-      "file": "1271-medallion-of-thoughts.md",
+      "file": "1278-medallion-of-thoughts.md",
       "words": 39,
       "kind": "item"
     },
@@ -13075,8 +13145,18 @@
         "Mirror of Life Trapping"
       ],
       "anchor": "",
-      "file": "1272-mirror-of-life-trapping.md",
-      "words": 520,
+      "file": "1279-mirror-of-life-trapping.md",
+      "words": 470,
+      "kind": "item"
+    },
+    {
+      "path": [
+        "Magic Items",
+        "Mithral Armor"
+      ],
+      "anchor": "",
+      "file": "1280-mithral-armor.md",
+      "words": 50,
       "kind": "item"
     },
     {
@@ -13085,7 +13165,7 @@
         "Mysterious Deck"
       ],
       "anchor": "",
-      "file": "1273-mysterious-deck.md",
+      "file": "1281-mysterious-deck.md",
       "words": 1407,
       "kind": "item"
     },
@@ -13095,7 +13175,7 @@
         "Necklace of Adaptation"
       ],
       "anchor": "",
-      "file": "1274-necklace-of-adaptation.md",
+      "file": "1282-necklace-of-adaptation.md",
       "words": 34,
       "kind": "item"
     },
@@ -13105,7 +13185,7 @@
         "Necklace of Fireballs"
       ],
       "anchor": "",
-      "file": "1275-necklace-of-fireballs.md",
+      "file": "1283-necklace-of-fireballs.md",
       "words": 85,
       "kind": "item"
     },
@@ -13115,7 +13195,7 @@
         "Necklace of Prayer Beads"
       ],
       "anchor": "",
-      "file": "1276-necklace-of-prayer-beads.md",
+      "file": "1284-necklace-of-prayer-beads.md",
       "words": 199,
       "kind": "item"
     },
@@ -13125,7 +13205,7 @@
         "Nine Lives Stealer"
       ],
       "anchor": "",
-      "file": "1277-nine-lives-stealer.md",
+      "file": "1285-nine-lives-stealer.md",
       "words": 116,
       "kind": "item"
     },
@@ -13135,7 +13215,7 @@
         "Oathbow"
       ],
       "anchor": "",
-      "file": "1278-oathbow.md",
+      "file": "1286-oathbow.md",
       "words": 167,
       "kind": "item"
     },
@@ -13145,7 +13225,7 @@
         "Oil of Etherealness"
       ],
       "anchor": "",
-      "file": "1279-oil-of-etherealness.md",
+      "file": "1287-oil-of-etherealness.md",
       "words": 72,
       "kind": "item"
     },
@@ -13155,7 +13235,7 @@
         "Oil of Sharpness"
       ],
       "anchor": "",
-      "file": "1280-oil-of-sharpness.md",
+      "file": "1288-oil-of-sharpness.md",
       "words": 79,
       "kind": "item"
     },
@@ -13165,7 +13245,7 @@
         "Oil of Slipperiness"
       ],
       "anchor": "",
-      "file": "1281-oil-of-slipperiness.md",
+      "file": "1289-oil-of-slipperiness.md",
       "words": 104,
       "kind": "item"
     },
@@ -13175,7 +13255,7 @@
         "Pearl of Power"
       ],
       "anchor": "",
-      "file": "1282-pearl-of-power.md",
+      "file": "1290-pearl-of-power.md",
       "words": 49,
       "kind": "item"
     },
@@ -13185,7 +13265,7 @@
         "Periapt of Health"
       ],
       "anchor": "",
-      "file": "1283-periapt-of-health.md",
+      "file": "1291-periapt-of-health.md",
       "words": 56,
       "kind": "item"
     },
@@ -13195,7 +13275,7 @@
         "Periapt of Proof against Poison"
       ],
       "anchor": "",
-      "file": "1284-periapt-of-proof-against-poison.md",
+      "file": "1292-periapt-of-proof-against-poison.md",
       "words": 34,
       "kind": "item"
     },
@@ -13205,7 +13285,7 @@
         "Periapt of Wound Closure"
       ],
       "anchor": "",
-      "file": "1285-periapt-of-wound-closure.md",
+      "file": "1293-periapt-of-wound-closure.md",
       "words": 69,
       "kind": "item"
     },
@@ -13215,7 +13295,7 @@
         "Philter of Love"
       ],
       "anchor": "",
-      "file": "1286-philter-of-love.md",
+      "file": "1294-philter-of-love.md",
       "words": 44,
       "kind": "item"
     },
@@ -13225,7 +13305,7 @@
         "Pipes of Haunting"
       ],
       "anchor": "",
-      "file": "1287-pipes-of-haunting.md",
+      "file": "1295-pipes-of-haunting.md",
       "words": 107,
       "kind": "item"
     },
@@ -13235,7 +13315,7 @@
         "Pipes of the Sewers"
       ],
       "anchor": "",
-      "file": "1288-pipes-of-the-sewers.md",
+      "file": "1296-pipes-of-the-sewers.md",
       "words": 286,
       "kind": "item"
     },
@@ -13245,7 +13325,7 @@
         "Plate Armor of Etherealness"
       ],
       "anchor": "",
-      "file": "1289-plate-armor-of-etherealness.md",
+      "file": "1297-plate-armor-of-etherealness.md",
       "words": 70,
       "kind": "item"
     },
@@ -13255,7 +13335,7 @@
         "Portable Hole"
       ],
       "anchor": "",
-      "file": "1290-portable-hole.md",
+      "file": "1298-portable-hole.md",
       "words": 299,
       "kind": "item"
     },
@@ -13265,7 +13345,7 @@
         "Potion of Animal Friendship"
       ],
       "anchor": "",
-      "file": "1291-potion-of-animal-friendship.md",
+      "file": "1299-potion-of-animal-friendship.md",
       "words": 49,
       "kind": "item"
     },
@@ -13275,7 +13355,7 @@
         "Potion of Clairvoyance"
       ],
       "anchor": "",
-      "file": "1292-potion-of-clairvoyance.md",
+      "file": "1300-potion-of-clairvoyance.md",
       "words": 36,
       "kind": "item"
     },
@@ -13285,7 +13365,7 @@
         "Potion of Climbing"
       ],
       "anchor": "",
-      "file": "1293-potion-of-climbing.md",
+      "file": "1301-potion-of-climbing.md",
       "words": 56,
       "kind": "item"
     },
@@ -13295,7 +13375,7 @@
         "Potion of Diminution"
       ],
       "anchor": "",
-      "file": "1294-potion-of-diminution.md",
+      "file": "1302-potion-of-diminution.md",
       "words": 56,
       "kind": "item"
     },
@@ -13305,7 +13385,7 @@
         "Potion of Flying"
       ],
       "anchor": "",
-      "file": "1295-potion-of-flying.md",
+      "file": "1303-potion-of-flying.md",
       "words": 66,
       "kind": "item"
     },
@@ -13315,7 +13395,7 @@
         "Potion of Gaseous Form"
       ],
       "anchor": "",
-      "file": "1296-potion-of-gaseous-form.md",
+      "file": "1304-potion-of-gaseous-form.md",
       "words": 49,
       "kind": "item"
     },
@@ -13325,7 +13405,7 @@
         "Potion of Giant Strength"
       ],
       "anchor": "",
-      "file": "1297-potion-of-giant-strength.md",
+      "file": "1305-potion-of-giant-strength.md",
       "words": 105,
       "kind": "item"
     },
@@ -13335,7 +13415,7 @@
         "Potion of Growth"
       ],
       "anchor": "",
-      "file": "1298-potion-of-growth.md",
+      "file": "1306-potion-of-growth.md",
       "words": 56,
       "kind": "item"
     },
@@ -13345,7 +13425,7 @@
         "Potions of Healing"
       ],
       "anchor": "",
-      "file": "1299-potions-of-healing.md",
+      "file": "1307-potions-of-healing.md",
       "words": 73,
       "kind": "item"
     },
@@ -13355,7 +13435,7 @@
         "Potion of Heroism"
       ],
       "anchor": "",
-      "file": "1300-potion-of-heroism.md",
+      "file": "1308-potion-of-heroism.md",
       "words": 47,
       "kind": "item"
     },
@@ -13365,7 +13445,7 @@
         "Potion of Invisibility"
       ],
       "anchor": "",
-      "file": "1301-potion-of-invisibility.md",
+      "file": "1309-potion-of-invisibility.md",
       "words": 46,
       "kind": "item"
     },
@@ -13375,7 +13455,7 @@
         "Potion of Invulnerability"
       ],
       "anchor": "",
-      "file": "1302-potion-of-invulnerability.md",
+      "file": "1310-potion-of-invulnerability.md",
       "words": 26,
       "kind": "item"
     },
@@ -13385,7 +13465,7 @@
         "Potion of Longevity"
       ],
       "anchor": "",
-      "file": "1303-potion-of-longevity.md",
+      "file": "1311-potion-of-longevity.md",
       "words": 73,
       "kind": "item"
     },
@@ -13395,7 +13475,7 @@
         "Potion of Mind Reading"
       ],
       "anchor": "",
-      "file": "1304-potion-of-mind-reading.md",
+      "file": "1312-potion-of-mind-reading.md",
       "words": 43,
       "kind": "item"
     },
@@ -13405,7 +13485,7 @@
         "Potion of Poison"
       ],
       "anchor": "",
-      "file": "1305-potion-of-poison.md",
+      "file": "1313-potion-of-poison.md",
       "words": 62,
       "kind": "item"
     },
@@ -13415,7 +13495,7 @@
         "Potion of Resistance"
       ],
       "anchor": "",
-      "file": "1306-potion-of-resistance.md",
+      "file": "1314-potion-of-resistance.md",
       "words": 59,
       "kind": "item"
     },
@@ -13425,7 +13505,7 @@
         "Potion of Speed"
       ],
       "anchor": "",
-      "file": "1307-potion-of-speed.md",
+      "file": "1315-potion-of-speed.md",
       "words": 51,
       "kind": "item"
     },
@@ -13435,7 +13515,7 @@
         "Potion of Vitality"
       ],
       "anchor": "",
-      "file": "1308-potion-of-vitality.md",
+      "file": "1316-potion-of-vitality.md",
       "words": 59,
       "kind": "item"
     },
@@ -13445,7 +13525,7 @@
         "Potion of Water Breathing"
       ],
       "anchor": "",
-      "file": "1309-potion-of-water-breathing.md",
+      "file": "1317-potion-of-water-breathing.md",
       "words": 34,
       "kind": "item"
     },
@@ -13455,7 +13535,7 @@
         "Quarterstaff of the Acrobat"
       ],
       "anchor": "",
-      "file": "1310-quarterstaff-of-the-acrobat.md",
+      "file": "1318-quarterstaff-of-the-acrobat.md",
       "words": 238,
       "kind": "item"
     },
@@ -13465,7 +13545,7 @@
         "Ring of Animal Influence"
       ],
       "anchor": "",
-      "file": "1311-ring-of-animal-influence.md",
+      "file": "1319-ring-of-animal-influence.md",
       "words": 50,
       "kind": "item"
     },
@@ -13475,7 +13555,7 @@
         "Ring of Djinni Summoning"
       ],
       "anchor": "",
-      "file": "1312-ring-of-djinni-summoning.md",
+      "file": "1320-ring-of-djinni-summoning.md",
       "words": 143,
       "kind": "item"
     },
@@ -13485,7 +13565,7 @@
         "Ring of Elemental Command"
       ],
       "anchor": "",
-      "file": "1313-ring-of-elemental-command.md",
+      "file": "1321-ring-of-elemental-command.md",
       "words": 431,
       "kind": "item"
     },
@@ -13495,7 +13575,7 @@
         "Ring of Evasion"
       ],
       "anchor": "",
-      "file": "1314-ring-of-evasion.md",
+      "file": "1322-ring-of-evasion.md",
       "words": 47,
       "kind": "item"
     },
@@ -13505,7 +13585,7 @@
         "Ring of Feather Falling"
       ],
       "anchor": "",
-      "file": "1315-ring-of-feather-falling.md",
+      "file": "1323-ring-of-feather-falling.md",
       "words": 27,
       "kind": "item"
     },
@@ -13515,7 +13595,7 @@
         "Ring of Free Action"
       ],
       "anchor": "",
-      "file": "1316-ring-of-free-action.md",
+      "file": "1324-ring-of-free-action.md",
       "words": 40,
       "kind": "item"
     },
@@ -13525,7 +13605,7 @@
         "Ring of Invisibility"
       ],
       "anchor": "",
-      "file": "1317-ring-of-invisibility.md",
+      "file": "1325-ring-of-invisibility.md",
       "words": 42,
       "kind": "item"
     },
@@ -13535,7 +13615,7 @@
         "Ring of Jumping"
       ],
       "anchor": "",
-      "file": "1318-ring-of-jumping.md",
+      "file": "1326-ring-of-jumping.md",
       "words": 26,
       "kind": "item"
     },
@@ -13545,7 +13625,7 @@
         "Ring of Mind Shielding"
       ],
       "anchor": "",
-      "file": "1319-ring-of-mind-shielding.md",
+      "file": "1327-ring-of-mind-shielding.md",
       "words": 134,
       "kind": "item"
     },
@@ -13555,7 +13635,7 @@
         "Ring of Protection"
       ],
       "anchor": "",
-      "file": "1320-ring-of-protection.md",
+      "file": "1328-ring-of-protection.md",
       "words": 22,
       "kind": "item"
     },
@@ -13565,7 +13645,7 @@
         "Ring of Regeneration"
       ],
       "anchor": "",
-      "file": "1321-ring-of-regeneration.md",
+      "file": "1329-ring-of-regeneration.md",
       "words": 62,
       "kind": "item"
     },
@@ -13575,7 +13655,7 @@
         "Ring of Resistance"
       ],
       "anchor": "",
-      "file": "1322-ring-of-resistance.md",
+      "file": "1330-ring-of-resistance.md",
       "words": 71,
       "kind": "item"
     },
@@ -13585,7 +13665,7 @@
         "Ring of Shooting Stars"
       ],
       "anchor": "",
-      "file": "1323-ring-of-shooting-stars.md",
+      "file": "1331-ring-of-shooting-stars.md",
       "words": 303,
       "kind": "item"
     },
@@ -13595,7 +13675,7 @@
         "Ring of Spell Storing"
       ],
       "anchor": "",
-      "file": "1324-ring-of-spell-storing.md",
+      "file": "1332-ring-of-spell-storing.md",
       "words": 172,
       "kind": "item"
     },
@@ -13605,7 +13685,7 @@
         "Ring of Spell Turning"
       ],
       "anchor": "",
-      "file": "1325-ring-of-spell-turning.md",
+      "file": "1333-ring-of-spell-turning.md",
       "words": 84,
       "kind": "item"
     },
@@ -13615,7 +13695,7 @@
         "Ring of Swimming"
       ],
       "anchor": "",
-      "file": "1326-ring-of-swimming.md",
+      "file": "1334-ring-of-swimming.md",
       "words": 16,
       "kind": "item"
     },
@@ -13625,7 +13705,7 @@
         "Ring of Telekinesis"
       ],
       "anchor": "",
-      "file": "1327-ring-of-telekinesis.md",
+      "file": "1335-ring-of-telekinesis.md",
       "words": 18,
       "kind": "item"
     },
@@ -13635,7 +13715,7 @@
         "Ring of the Ram"
       ],
       "anchor": "",
-      "file": "1328-ring-of-the-ram.md",
+      "file": "1336-ring-of-the-ram.md",
       "words": 143,
       "kind": "item"
     },
@@ -13645,7 +13725,7 @@
         "Ring of Three Wishes"
       ],
       "anchor": "",
-      "file": "1329-ring-of-three-wishes.md",
+      "file": "1337-ring-of-three-wishes.md",
       "words": 33,
       "kind": "item"
     },
@@ -13655,7 +13735,7 @@
         "Ring of Warmth"
       ],
       "anchor": "",
-      "file": "1330-ring-of-warmth.md",
+      "file": "1338-ring-of-warmth.md",
       "words": 48,
       "kind": "item"
     },
@@ -13665,7 +13745,7 @@
         "Ring of Water Walking"
       ],
       "anchor": "",
-      "file": "1331-ring-of-water-walking.md",
+      "file": "1339-ring-of-water-walking.md",
       "words": 19,
       "kind": "item"
     },
@@ -13675,7 +13755,7 @@
         "Ring of X-ray Vision"
       ],
       "anchor": "",
-      "file": "1332-ring-of-x-ray-vision.md",
+      "file": "1340-ring-of-x-ray-vision.md",
       "words": 107,
       "kind": "item"
     },
@@ -13685,7 +13765,7 @@
         "Robe of Eyes"
       ],
       "anchor": "",
-      "file": "1333-robe-of-eyes.md",
+      "file": "1341-robe-of-eyes.md",
       "words": 112,
       "kind": "item"
     },
@@ -13695,7 +13775,7 @@
         "Robe of Scintillating Colors"
       ],
       "anchor": "",
-      "file": "1334-robe-of-scintillating-colors.md",
+      "file": "1342-robe-of-scintillating-colors.md",
       "words": 124,
       "kind": "item"
     },
@@ -13705,7 +13785,7 @@
         "Robe of Stars"
       ],
       "anchor": "",
-      "file": "1335-robe-of-stars.md",
+      "file": "1343-robe-of-stars.md",
       "words": 142,
       "kind": "item"
     },
@@ -13715,7 +13795,7 @@
         "Robe of the Archmagi"
       ],
       "anchor": "",
-      "file": "1336-robe-of-the-archmagi.md",
+      "file": "1344-robe-of-the-archmagi.md",
       "words": 79,
       "kind": "item"
     },
@@ -13725,7 +13805,7 @@
         "Robe of Useful Items"
       ],
       "anchor": "",
-      "file": "1337-robe-of-useful-items.md",
+      "file": "1345-robe-of-useful-items.md",
       "words": 267,
       "kind": "item"
     },
@@ -13735,7 +13815,7 @@
         "Rod of Absorption"
       ],
       "anchor": "",
-      "file": "1338-rod-of-absorption.md",
+      "file": "1346-rod-of-absorption.md",
       "words": 281,
       "kind": "item"
     },
@@ -13745,7 +13825,7 @@
         "Rod of Alertness"
       ],
       "anchor": "",
-      "file": "1339-rod-of-alertness.md",
+      "file": "1347-rod-of-alertness.md",
       "words": 165,
       "kind": "item"
     },
@@ -13755,7 +13835,7 @@
         "Rod of Lordly Might"
       ],
       "anchor": "",
-      "file": "1340-rod-of-lordly-might.md",
+      "file": "1348-rod-of-lordly-might.md",
       "words": 618,
       "kind": "item"
     },
@@ -13765,7 +13845,7 @@
         "Rod of Resurrection"
       ],
       "anchor": "",
-      "file": "1341-rod-of-resurrection.md",
+      "file": "1349-rod-of-resurrection.md",
       "words": 64,
       "kind": "item"
     },
@@ -13775,7 +13855,7 @@
         "Rod of Rulership"
       ],
       "anchor": "",
-      "file": "1342-rod-of-rulership.md",
+      "file": "1350-rod-of-rulership.md",
       "words": 104,
       "kind": "item"
     },
@@ -13785,7 +13865,7 @@
         "Rod of Security"
       ],
       "anchor": "",
-      "file": "1343-rod-of-security.md",
+      "file": "1351-rod-of-security.md",
       "words": 218,
       "kind": "item"
     },
@@ -13795,7 +13875,7 @@
         "Rope of Climbing"
       ],
       "anchor": "",
-      "file": "1344-rope-of-climbing.md",
+      "file": "1352-rope-of-climbing.md",
       "words": 200,
       "kind": "item"
     },
@@ -13805,7 +13885,7 @@
         "Rope of Entanglement"
       ],
       "anchor": "",
-      "file": "1345-rope-of-entanglement.md",
+      "file": "1353-rope-of-entanglement.md",
       "words": 221,
       "kind": "item"
     },
@@ -13815,7 +13895,7 @@
         "Scarab of Protection"
       ],
       "anchor": "",
-      "file": "1346-scarab-of-protection.md",
+      "file": "1354-scarab-of-protection.md",
       "words": 95,
       "kind": "item"
     },
@@ -13825,7 +13905,7 @@
         "Scimitar of Speed"
       ],
       "anchor": "",
-      "file": "1347-scimitar-of-speed.md",
+      "file": "1355-scimitar-of-speed.md",
       "words": 43,
       "kind": "item"
     },
@@ -13835,7 +13915,7 @@
         "Sending Stones"
       ],
       "anchor": "",
-      "file": "1348-sending-stones.md",
+      "file": "1356-sending-stones.md",
       "words": 100,
       "kind": "item"
     },
@@ -13845,7 +13925,7 @@
         "Sentinel Shield"
       ],
       "anchor": "",
-      "file": "1349-sentinel-shield.md",
+      "file": "1357-sentinel-shield.md",
       "words": 29,
       "kind": "item"
     },
@@ -13855,7 +13935,7 @@
         "Shield, +1, +2, or +3"
       ],
       "anchor": "",
-      "file": "1350-shield-1-2-or-3.md",
+      "file": "1358-shield-1-2-or-3.md",
       "words": 40,
       "kind": "item"
     },
@@ -13865,7 +13945,7 @@
         "Shield of Missile Attraction"
       ],
       "anchor": "",
-      "file": "1351-shield-of-missile-attraction.md",
+      "file": "1359-shield-of-missile-attraction.md",
       "words": 80,
       "kind": "item"
     },
@@ -13875,7 +13955,7 @@
         "Shield of the Cavalier"
       ],
       "anchor": "",
-      "file": "1352-shield-of-the-cavalier.md",
+      "file": "1360-shield-of-the-cavalier.md",
       "words": 295,
       "kind": "item"
     },
@@ -13885,7 +13965,7 @@
         "Slippers of Spider Climbing"
       ],
       "anchor": "",
-      "file": "1353-slippers-of-spider-climbing.md",
+      "file": "1361-slippers-of-spider-climbing.md",
       "words": 63,
       "kind": "item"
     },
@@ -13895,7 +13975,7 @@
         "Sovereign Glue"
       ],
       "anchor": "",
-      "file": "1354-sovereign-glue.md",
+      "file": "1362-sovereign-glue.md",
       "words": 103,
       "kind": "item"
     },
@@ -13905,7 +13985,7 @@
         "Spellguard Shield"
       ],
       "anchor": "",
-      "file": "1355-spellguard-shield.md",
+      "file": "1363-spellguard-shield.md",
       "words": 32,
       "kind": "item"
     },
@@ -13915,7 +13995,7 @@
         "Spell Scroll"
       ],
       "anchor": "",
-      "file": "1356-spell-scroll.md",
+      "file": "1364-spell-scroll.md",
       "words": 284,
       "kind": "item"
     },
@@ -13925,7 +14005,7 @@
         "Sphere of Annihilation"
       ],
       "anchor": "",
-      "file": "1357-sphere-of-annihilation.md",
+      "file": "1365-sphere-of-annihilation.md",
       "words": 337,
       "kind": "item"
     },
@@ -13935,7 +14015,7 @@
         "Staff of Charming"
       ],
       "anchor": "",
-      "file": "1358-staff-of-charming.md",
+      "file": "1366-staff-of-charming.md",
       "words": 171,
       "kind": "item"
     },
@@ -13945,7 +14025,7 @@
         "Staff of Fire"
       ],
       "anchor": "",
-      "file": "1359-staff-of-fire.md",
+      "file": "1367-staff-of-fire.md",
       "words": 113,
       "kind": "item"
     },
@@ -13955,7 +14035,7 @@
         "Staff of Frost"
       ],
       "anchor": "",
-      "file": "1360-staff-of-frost.md",
+      "file": "1368-staff-of-frost.md",
       "words": 115,
       "kind": "item"
     },
@@ -13965,7 +14045,7 @@
         "Staff of Healing"
       ],
       "anchor": "",
-      "file": "1361-staff-of-healing.md",
+      "file": "1369-staff-of-healing.md",
       "words": 110,
       "kind": "item"
     },
@@ -13975,7 +14055,7 @@
         "Staff of Power"
       ],
       "anchor": "",
-      "file": "1362-staff-of-power.md",
+      "file": "1370-staff-of-power.md",
       "words": 304,
       "kind": "item"
     },
@@ -13985,7 +14065,7 @@
         "Staff of Striking"
       ],
       "anchor": "",
-      "file": "1363-staff-of-striking.md",
+      "file": "1371-staff-of-striking.md",
       "words": 94,
       "kind": "item"
     },
@@ -13995,7 +14075,7 @@
         "Staff of Swarming Insects"
       ],
       "anchor": "",
-      "file": "1364-staff-of-swarming-insects.md",
+      "file": "1372-staff-of-swarming-insects.md",
       "words": 170,
       "kind": "item"
     },
@@ -14005,7 +14085,7 @@
         "Staff of the Magi"
       ],
       "anchor": "",
-      "file": "1365-staff-of-the-magi.md",
+      "file": "1373-staff-of-the-magi.md",
       "words": 387,
       "kind": "item"
     },
@@ -14015,7 +14095,7 @@
         "Staff of the Python"
       ],
       "anchor": "",
-      "file": "1366-staff-of-the-python.md",
+      "file": "1374-staff-of-the-python.md",
       "words": 197,
       "kind": "item"
     },
@@ -14025,7 +14105,7 @@
         "Staff of the Woodlands"
       ],
       "anchor": "",
-      "file": "1367-staff-of-the-woodlands.md",
+      "file": "1375-staff-of-the-woodlands.md",
       "words": 256,
       "kind": "item"
     },
@@ -14035,7 +14115,7 @@
         "Staff of Thunder and Lightning"
       ],
       "anchor": "",
-      "file": "1368-staff-of-thunder-and-lightning.md",
+      "file": "1376-staff-of-thunder-and-lightning.md",
       "words": 313,
       "kind": "item"
     },
@@ -14045,7 +14125,7 @@
         "Staff of Withering"
       ],
       "anchor": "",
-      "file": "1369-staff-of-withering.md",
+      "file": "1377-staff-of-withering.md",
       "words": 89,
       "kind": "item"
     },
@@ -14055,7 +14135,7 @@
         "Stone of Controlling Earth Elementals"
       ],
       "anchor": "",
-      "file": "1370-stone-of-controlling-earth-elementals.md",
+      "file": "1378-stone-of-controlling-earth-elementals.md",
       "words": 85,
       "kind": "item"
     },
@@ -14065,7 +14145,7 @@
         "Stone of Good Luck (Luckstone)"
       ],
       "anchor": "",
-      "file": "1371-stone-of-good-luck-luckstone.md",
+      "file": "1379-stone-of-good-luck-luckstone.md",
       "words": 29,
       "kind": "item"
     },
@@ -14075,8 +14155,38 @@
         "Sun Blade"
       ],
       "anchor": "",
-      "file": "1372-sun-blade.md",
-      "words": 380,
+      "file": "1380-sun-blade.md",
+      "words": 176,
+      "kind": "item"
+    },
+    {
+      "path": [
+        "Magic Items",
+        "Sword of Life Stealing"
+      ],
+      "anchor": "",
+      "file": "1381-sword-of-life-stealing.md",
+      "words": 65,
+      "kind": "item"
+    },
+    {
+      "path": [
+        "Magic Items",
+        "Sword of Sharpness"
+      ],
+      "anchor": "",
+      "file": "1382-sword-of-sharpness.md",
+      "words": 64,
+      "kind": "item"
+    },
+    {
+      "path": [
+        "Magic Items",
+        "Sword of Wounding"
+      ],
+      "anchor": "",
+      "file": "1383-sword-of-wounding.md",
+      "words": 75,
       "kind": "item"
     },
     {
@@ -14085,7 +14195,7 @@
         "Talisman of Pure Good"
       ],
       "anchor": "",
-      "file": "1373-talisman-of-pure-good.md",
+      "file": "1384-talisman-of-pure-good.md",
       "words": 212,
       "kind": "item"
     },
@@ -14095,7 +14205,7 @@
         "Talisman of the Sphere"
       ],
       "anchor": "",
-      "file": "1374-talisman-of-the-sphere.md",
+      "file": "1385-talisman-of-the-sphere.md",
       "words": 79,
       "kind": "item"
     },
@@ -14105,7 +14215,7 @@
         "Talisman of Ultimate Evil"
       ],
       "anchor": "",
-      "file": "1375-talisman-of-ultimate-evil.md",
+      "file": "1386-talisman-of-ultimate-evil.md",
       "words": 203,
       "kind": "item"
     },
@@ -14115,7 +14225,7 @@
         "Thunderous Greatclub"
       ],
       "anchor": "",
-      "file": "1376-thunderous-greatclub.md",
+      "file": "1387-thunderous-greatclub.md",
       "words": 306,
       "kind": "item"
     },
@@ -14125,7 +14235,7 @@
         "Tome of Clear Thought"
       ],
       "anchor": "",
-      "file": "1377-tome-of-clear-thought.md",
+      "file": "1388-tome-of-clear-thought.md",
       "words": 65,
       "kind": "item"
     },
@@ -14135,7 +14245,7 @@
         "Tome of Leadership and Influence"
       ],
       "anchor": "",
-      "file": "1378-tome-of-leadership-and-influence.md",
+      "file": "1389-tome-of-leadership-and-influence.md",
       "words": 68,
       "kind": "item"
     },
@@ -14145,7 +14255,7 @@
         "Tome of Understanding"
       ],
       "anchor": "",
-      "file": "1379-tome-of-understanding.md",
+      "file": "1390-tome-of-understanding.md",
       "words": 64,
       "kind": "item"
     },
@@ -14155,7 +14265,7 @@
         "Trident of Fish Command"
       ],
       "anchor": "",
-      "file": "1380-trident-of-fish-command.md",
+      "file": "1391-trident-of-fish-command.md",
       "words": 50,
       "kind": "item"
     },
@@ -14165,7 +14275,7 @@
         "Universal Solvent"
       ],
       "anchor": "",
-      "file": "1381-universal-solvent.md",
+      "file": "1392-universal-solvent.md",
       "words": 61,
       "kind": "item"
     },
@@ -14175,8 +14285,18 @@
         "Vicious Weapon"
       ],
       "anchor": "",
-      "file": "1382-vicious-weapon.md",
-      "words": 196,
+      "file": "1393-vicious-weapon.md",
+      "words": 34,
+      "kind": "item"
+    },
+    {
+      "path": [
+        "Magic Items",
+        "Vorpal Sword"
+      ],
+      "anchor": "",
+      "file": "1394-vorpal-sword.md",
+      "words": 162,
       "kind": "item"
     },
     {
@@ -14185,7 +14305,7 @@
         "Wand of Binding"
       ],
       "anchor": "",
-      "file": "1383-wand-of-binding.md",
+      "file": "1395-wand-of-binding.md",
       "words": 87,
       "kind": "item"
     },
@@ -14195,7 +14315,7 @@
         "Wand of Enemy Detection"
       ],
       "anchor": "",
-      "file": "1384-wand-of-enemy-detection.md",
+      "file": "1396-wand-of-enemy-detection.md",
       "words": 113,
       "kind": "item"
     },
@@ -14205,7 +14325,7 @@
         "Wand of Fear"
       ],
       "anchor": "",
-      "file": "1385-wand-of-fear.md",
+      "file": "1397-wand-of-fear.md",
       "words": 91,
       "kind": "item"
     },
@@ -14215,7 +14335,7 @@
         "Wand of Fireballs"
       ],
       "anchor": "",
-      "file": "1386-wand-of-fireballs.md",
+      "file": "1398-wand-of-fireballs.md",
       "words": 92,
       "kind": "item"
     },
@@ -14225,7 +14345,7 @@
         "Wand of Lightning Bolts"
       ],
       "anchor": "",
-      "file": "1387-wand-of-lightning-bolts.md",
+      "file": "1399-wand-of-lightning-bolts.md",
       "words": 94,
       "kind": "item"
     },
@@ -14235,7 +14355,7 @@
         "Wand of Magic Detection"
       ],
       "anchor": "",
-      "file": "1388-wand-of-magic-detection.md",
+      "file": "1400-wand-of-magic-detection.md",
       "words": 34,
       "kind": "item"
     },
@@ -14245,7 +14365,7 @@
         "Wand of Magic Missiles"
       ],
       "anchor": "",
-      "file": "1389-wand-of-magic-missiles.md",
+      "file": "1401-wand-of-magic-missiles.md",
       "words": 86,
       "kind": "item"
     },
@@ -14255,7 +14375,7 @@
         "Wand of Paralysis"
       ],
       "anchor": "",
-      "file": "1390-wand-of-paralysis.md",
+      "file": "1402-wand-of-paralysis.md",
       "words": 122,
       "kind": "item"
     },
@@ -14265,7 +14385,7 @@
         "Wand of Polymorph"
       ],
       "anchor": "",
-      "file": "1391-wand-of-polymorph.md",
+      "file": "1403-wand-of-polymorph.md",
       "words": 64,
       "kind": "item"
     },
@@ -14275,7 +14395,7 @@
         "Wand of Secrets"
       ],
       "anchor": "",
-      "file": "1392-wand-of-secrets.md",
+      "file": "1404-wand-of-secrets.md",
       "words": 55,
       "kind": "item"
     },
@@ -14285,7 +14405,7 @@
         "Wand of the War Mage, +1, +2, or +3"
       ],
       "anchor": "",
-      "file": "1393-wand-of-the-war-mage-1-2-or-3.md",
+      "file": "1405-wand-of-the-war-mage-1-2-or-3.md",
       "words": 52,
       "kind": "item"
     },
@@ -14295,7 +14415,7 @@
         "Wand of Web"
       ],
       "anchor": "",
-      "file": "1394-wand-of-web.md",
+      "file": "1406-wand-of-web.md",
       "words": 63,
       "kind": "item"
     },
@@ -14305,7 +14425,7 @@
         "Wand of Wonder"
       ],
       "anchor": "",
-      "file": "1395-wand-of-wonder.md",
+      "file": "1407-wand-of-wonder.md",
       "words": 892,
       "kind": "item"
     },
@@ -14315,7 +14435,7 @@
         "Weapon, +1, +2, or +3"
       ],
       "anchor": "",
-      "file": "1396-weapon-1-2-or-3.md",
+      "file": "1408-weapon-1-2-or-3.md",
       "words": 41,
       "kind": "item"
     },
@@ -14325,7 +14445,7 @@
         "Weapon of Warning"
       ],
       "anchor": "",
-      "file": "1397-weapon-of-warning.md",
+      "file": "1409-weapon-of-warning.md",
       "words": 72,
       "kind": "item"
     },
@@ -14335,7 +14455,7 @@
         "Well of Many Worlds"
       ],
       "anchor": "",
-      "file": "1398-well-of-many-worlds.md",
+      "file": "1410-well-of-many-worlds.md",
       "words": 131,
       "kind": "item"
     },
@@ -14345,7 +14465,7 @@
         "Wind Fan"
       ],
       "anchor": "",
-      "file": "1399-wind-fan.md",
+      "file": "1411-wind-fan.md",
       "words": 53,
       "kind": "item"
     },
@@ -14355,7 +14475,7 @@
         "Winged Boots"
       ],
       "anchor": "",
-      "file": "1400-winged-boots.md",
+      "file": "1412-winged-boots.md",
       "words": 65,
       "kind": "item"
     },
@@ -14365,7 +14485,7 @@
         "Wings of Flying"
       ],
       "anchor": "",
-      "file": "1401-wings-of-flying.md",
+      "file": "1413-wings-of-flying.md",
       "words": 79,
       "kind": "item"
     },
@@ -14375,7 +14495,7 @@
         "Stat Block Overview"
       ],
       "anchor": "",
-      "file": "1402-stat-block-overview.md",
+      "file": "1414-stat-block-overview.md",
       "words": 168,
       "kind": "monster"
     },
@@ -14385,7 +14505,7 @@
         "Parts of a Stat Block"
       ],
       "anchor": "",
-      "file": "1403-parts-of-a-stat-block.md",
+      "file": "1415-parts-of-a-stat-block.md",
       "words": 20,
       "kind": "monster"
     },
@@ -14395,7 +14515,7 @@
         "Size"
       ],
       "anchor": "",
-      "file": "1404-size.md",
+      "file": "1416-size.md",
       "words": 32,
       "kind": "monster"
     },
@@ -14405,7 +14525,7 @@
         "Creature Type"
       ],
       "anchor": "",
-      "file": "1405-creature-type.md",
+      "file": "1417-creature-type.md",
       "words": 240,
       "kind": "monster"
     },
@@ -14415,7 +14535,7 @@
         "Descriptive Tags"
       ],
       "anchor": "",
-      "file": "1406-descriptive-tags.md",
+      "file": "1418-descriptive-tags.md",
       "words": 35,
       "kind": "monster"
     },
@@ -14425,7 +14545,7 @@
         "Alignment"
       ],
       "anchor": "",
-      "file": "1407-alignment.md",
+      "file": "1419-alignment.md",
       "words": 71,
       "kind": "monster"
     },
@@ -14435,7 +14555,7 @@
         "Armor Class"
       ],
       "anchor": "",
-      "file": "1408-armor-class.md",
+      "file": "1420-armor-class.md",
       "words": 25,
       "kind": "monster"
     },
@@ -14445,7 +14565,7 @@
         "Initiative"
       ],
       "anchor": "",
-      "file": "1409-initiative.md",
+      "file": "1421-initiative.md",
       "words": 80,
       "kind": "monster"
     },
@@ -14455,7 +14575,7 @@
         "Hit Points"
       ],
       "anchor": "",
-      "file": "1410-hit-points.md",
+      "file": "1422-hit-points.md",
       "words": 163,
       "kind": "monster"
     },
@@ -14465,7 +14585,7 @@
         "Speed"
       ],
       "anchor": "",
-      "file": "1411-speed.md",
+      "file": "1423-speed.md",
       "words": 64,
       "kind": "monster"
     },
@@ -14475,7 +14595,7 @@
         "Skills"
       ],
       "anchor": "",
-      "file": "1412-skills.md",
+      "file": "1424-skills.md",
       "words": 51,
       "kind": "monster"
     },
@@ -14485,7 +14605,7 @@
         "Resistances and Vulnerabilities"
       ],
       "anchor": "",
-      "file": "1413-resistances-and-vulnerabilities.md",
+      "file": "1425-resistances-and-vulnerabilities.md",
       "words": 20,
       "kind": "monster"
     },
@@ -14495,7 +14615,7 @@
         "Running a Monster"
       ],
       "anchor": "",
-      "file": "1414-running-a-monster.md",
+      "file": "1426-running-a-monster.md",
       "words": 125,
       "kind": "monster"
     },
@@ -14505,7 +14625,7 @@
         "Immunities"
       ],
       "anchor": "",
-      "file": "1415-immunities.md",
+      "file": "1427-immunities.md",
       "words": 31,
       "kind": "monster"
     },
@@ -14515,7 +14635,7 @@
         "Gear"
       ],
       "anchor": "",
-      "file": "1416-gear.md",
+      "file": "1428-gear.md",
       "words": 130,
       "kind": "monster"
     },
@@ -14525,7 +14645,7 @@
         "Ammunition and Ranged Attacks"
       ],
       "anchor": "",
-      "file": "1417-ammunition-and-ranged-attacks.md",
+      "file": "1429-ammunition-and-ranged-attacks.md",
       "words": 17,
       "kind": "monster"
     },
@@ -14535,7 +14655,7 @@
         "Equipping a Monster with Other Items"
       ],
       "anchor": "",
-      "file": "1418-equipping-a-monster-with-other-items.md",
+      "file": "1430-equipping-a-monster-with-other-items.md",
       "words": 104,
       "kind": "monster"
     },
@@ -14545,7 +14665,7 @@
         "Senses"
       ],
       "anchor": "",
-      "file": "1419-senses.md",
+      "file": "1431-senses.md",
       "words": 29,
       "kind": "monster"
     },
@@ -14555,7 +14675,7 @@
         "Languages"
       ],
       "anchor": "",
-      "file": "1420-languages.md",
+      "file": "1432-languages.md",
       "words": 39,
       "kind": "monster"
     },
@@ -14565,7 +14685,7 @@
         "Telepathy"
       ],
       "anchor": "",
-      "file": "1421-telepathy.md",
+      "file": "1433-telepathy.md",
       "words": 26,
       "kind": "monster"
     },
@@ -14575,7 +14695,7 @@
         "Challenge Rating"
       ],
       "anchor": "",
-      "file": "1422-challenge-rating.md",
+      "file": "1434-challenge-rating.md",
       "words": 23,
       "kind": "monster"
     },
@@ -14585,7 +14705,7 @@
         "Experience Points"
       ],
       "anchor": "",
-      "file": "1423-experience-points.md",
+      "file": "1435-experience-points.md",
       "words": 422,
       "kind": "monster"
     },
@@ -14595,7 +14715,7 @@
         "Saving Throw Effect Notation"
       ],
       "anchor": "",
-      "file": "1424-saving-throw-effect-notation.md",
+      "file": "1436-saving-throw-effect-notation.md",
       "words": 77,
       "kind": "monster"
     },
@@ -14605,7 +14725,7 @@
         "Damage Notation"
       ],
       "anchor": "",
-      "file": "1425-damage-notation.md",
+      "file": "1437-damage-notation.md",
       "words": 48,
       "kind": "monster"
     },
@@ -14615,7 +14735,7 @@
         "Multiattack"
       ],
       "anchor": "",
-      "file": "1426-multiattack.md",
+      "file": "1438-multiattack.md",
       "words": 53,
       "kind": "monster"
     },
@@ -14625,7 +14745,7 @@
         "Spellcasting"
       ],
       "anchor": "",
-      "file": "1427-spellcasting.md",
+      "file": "1439-spellcasting.md",
       "words": 217,
       "kind": "monster"
     },
@@ -14635,7 +14755,7 @@
         "Bonus Action"
       ],
       "anchor": "",
-      "file": "1428-bonus-action.md",
+      "file": "1440-bonus-action.md",
       "words": 24,
       "kind": "monster"
     },
@@ -14645,7 +14765,7 @@
         "Reactions"
       ],
       "anchor": "",
-      "file": "1429-reactions.md",
+      "file": "1441-reactions.md",
       "words": 25,
       "kind": "monster"
     },
@@ -14655,7 +14775,7 @@
         "Legendary Actions"
       ],
       "anchor": "",
-      "file": "1430-legendary-actions.md",
+      "file": "1442-legendary-actions.md",
       "words": 113,
       "kind": "monster"
     },
@@ -14665,7 +14785,7 @@
         "Limited Usage"
       ],
       "anchor": "",
-      "file": "1431-limited-usage.md",
+      "file": "1443-limited-usage.md",
       "words": 230,
       "kind": "monster"
     },
@@ -14675,7 +14795,7 @@
         "Aboleth"
       ],
       "anchor": "",
-      "file": "1432-aboleth.md",
+      "file": "1444-aboleth.md",
       "words": 551,
       "kind": "monster"
     },
@@ -14685,7 +14805,7 @@
         "Air Elemental"
       ],
       "anchor": "",
-      "file": "1433-air-elemental.md",
+      "file": "1445-air-elemental.md",
       "words": 186,
       "kind": "monster"
     },
@@ -14695,7 +14815,7 @@
         "Animated Armor"
       ],
       "anchor": "",
-      "file": "1434-animated-armor.md",
+      "file": "1446-animated-armor.md",
       "words": 92,
       "kind": "monster"
     },
@@ -14705,7 +14825,7 @@
         "Animated Flying Sword"
       ],
       "anchor": "",
-      "file": "1435-animated-flying-sword.md",
+      "file": "1447-animated-flying-sword.md",
       "words": 90,
       "kind": "monster"
     },
@@ -14715,7 +14835,7 @@
         "Animated Rug of Smothering"
       ],
       "anchor": "",
-      "file": "1436-animated-rug-of-smothering.md",
+      "file": "1448-animated-rug-of-smothering.md",
       "words": 178,
       "kind": "monster"
     },
@@ -14725,7 +14845,7 @@
         "Ankheg"
       ],
       "anchor": "",
-      "file": "1437-ankheg.md",
+      "file": "1449-ankheg.md",
       "words": 159,
       "kind": "monster"
     },
@@ -14735,7 +14855,7 @@
         "Assassin"
       ],
       "anchor": "",
-      "file": "1438-assassin.md",
+      "file": "1450-assassin.md",
       "words": 216,
       "kind": "monster"
     },
@@ -14745,7 +14865,7 @@
         "Awakened Shrub"
       ],
       "anchor": "",
-      "file": "1439-awakened-shrub.md",
+      "file": "1451-awakened-shrub.md",
       "words": 77,
       "kind": "monster"
     },
@@ -14755,7 +14875,7 @@
         "Awakened Tree"
       ],
       "anchor": "",
-      "file": "1440-awakened-tree.md",
+      "file": "1452-awakened-tree.md",
       "words": 83,
       "kind": "monster"
     },
@@ -14765,7 +14885,7 @@
         "Axe Beak"
       ],
       "anchor": "",
-      "file": "1441-axe-beak.md",
+      "file": "1453-axe-beak.md",
       "words": 74,
       "kind": "monster"
     },
@@ -14775,7 +14895,7 @@
         "Azer Sentinel"
       ],
       "anchor": "",
-      "file": "1442-azer-sentinel.md",
+      "file": "1454-azer-sentinel.md",
       "words": 141,
       "kind": "monster"
     },
@@ -14785,7 +14905,7 @@
         "Balor"
       ],
       "anchor": "",
-      "file": "1443-balor.md",
+      "file": "1455-balor.md",
       "words": 326,
       "kind": "monster"
     },
@@ -14795,7 +14915,7 @@
         "Bandit"
       ],
       "anchor": "",
-      "file": "1444-bandit.md",
+      "file": "1456-bandit.md",
       "words": 98,
       "kind": "monster"
     },
@@ -14805,7 +14925,7 @@
         "Bandit Captain"
       ],
       "anchor": "",
-      "file": "1445-bandit-captain.md",
+      "file": "1457-bandit-captain.md",
       "words": 149,
       "kind": "monster"
     },
@@ -14815,7 +14935,7 @@
         "Barbed Devil"
       ],
       "anchor": "",
-      "file": "1446-barbed-devil.md",
+      "file": "1458-barbed-devil.md",
       "words": 262,
       "kind": "monster"
     },
@@ -14825,7 +14945,7 @@
         "Basilisk"
       ],
       "anchor": "",
-      "file": "1447-basilisk.md",
+      "file": "1459-basilisk.md",
       "words": 159,
       "kind": "monster"
     },
@@ -14835,7 +14955,7 @@
         "Bearded Devil"
       ],
       "anchor": "",
-      "file": "1448-bearded-devil.md",
+      "file": "1460-bearded-devil.md",
       "words": 254,
       "kind": "monster"
     },
@@ -14845,7 +14965,7 @@
         "Behir"
       ],
       "anchor": "",
-      "file": "1449-behir.md",
+      "file": "1461-behir.md",
       "words": 323,
       "kind": "monster"
     },
@@ -14855,7 +14975,7 @@
         "Berserker"
       ],
       "anchor": "",
-      "file": "1450-berserker.md",
+      "file": "1462-berserker.md",
       "words": 94,
       "kind": "monster"
     },
@@ -14865,7 +14985,7 @@
         "Black Dragon Wyrmling"
       ],
       "anchor": "",
-      "file": "1451-black-dragon-wyrmling.md",
+      "file": "1463-black-dragon-wyrmling.md",
       "words": 140,
       "kind": "monster"
     },
@@ -14875,7 +14995,7 @@
         "Young Black Dragon"
       ],
       "anchor": "",
-      "file": "1452-young-black-dragon.md",
+      "file": "1464-young-black-dragon.md",
       "words": 142,
       "kind": "monster"
     },
@@ -14885,7 +15005,7 @@
         "Adult Black Dragon"
       ],
       "anchor": "",
-      "file": "1453-adult-black-dragon.md",
+      "file": "1465-adult-black-dragon.md",
       "words": 370,
       "kind": "monster"
     },
@@ -14895,7 +15015,7 @@
         "Ancient Black Dragon"
       ],
       "anchor": "",
-      "file": "1454-ancient-black-dragon.md",
+      "file": "1466-ancient-black-dragon.md",
       "words": 377,
       "kind": "monster"
     },
@@ -14905,7 +15025,7 @@
         "Black Pudding"
       ],
       "anchor": "",
-      "file": "1455-black-pudding.md",
+      "file": "1467-black-pudding.md",
       "words": 330,
       "kind": "monster"
     },
@@ -14915,7 +15035,7 @@
         "Blink Dog"
       ],
       "anchor": "",
-      "file": "1456-blink-dog.md",
+      "file": "1468-blink-dog.md",
       "words": 113,
       "kind": "monster"
     },
@@ -14925,7 +15045,7 @@
         "Blue Dragon Wyrmling"
       ],
       "anchor": "",
-      "file": "1457-blue-dragon-wyrmling.md",
+      "file": "1469-blue-dragon-wyrmling.md",
       "words": 131,
       "kind": "monster"
     },
@@ -14935,7 +15055,7 @@
         "Young Blue Dragon"
       ],
       "anchor": "",
-      "file": "1458-young-blue-dragon.md",
+      "file": "1470-young-blue-dragon.md",
       "words": 133,
       "kind": "monster"
     },
@@ -14945,7 +15065,7 @@
         "Adult Blue Dragon"
       ],
       "anchor": "",
-      "file": "1459-adult-blue-dragon.md",
+      "file": "1471-adult-blue-dragon.md",
       "words": 318,
       "kind": "monster"
     },
@@ -14955,7 +15075,7 @@
         "Ancient Blue Dragon"
       ],
       "anchor": "",
-      "file": "1460-ancient-blue-dragon.md",
+      "file": "1472-ancient-blue-dragon.md",
       "words": 329,
       "kind": "monster"
     },
@@ -14965,7 +15085,7 @@
         "Bone Devil"
       ],
       "anchor": "",
-      "file": "1461-bone-devil.md",
+      "file": "1473-bone-devil.md",
       "words": 206,
       "kind": "monster"
     },
@@ -14975,7 +15095,7 @@
         "Brass Dragon Wyrmling"
       ],
       "anchor": "",
-      "file": "1462-brass-dragon-wyrmling.md",
+      "file": "1474-brass-dragon-wyrmling.md",
       "words": 188,
       "kind": "monster"
     },
@@ -14985,7 +15105,7 @@
         "Young Brass Dragon"
       ],
       "anchor": "",
-      "file": "1463-young-brass-dragon.md",
+      "file": "1475-young-brass-dragon.md",
       "words": 210,
       "kind": "monster"
     },
@@ -14995,7 +15115,7 @@
         "Adult Brass Dragon"
       ],
       "anchor": "",
-      "file": "1464-adult-brass-dragon.md",
+      "file": "1476-adult-brass-dragon.md",
       "words": 438,
       "kind": "monster"
     },
@@ -15005,7 +15125,7 @@
         "Ancient Brass Dragon"
       ],
       "anchor": "",
-      "file": "1465-ancient-brass-dragon.md",
+      "file": "1477-ancient-brass-dragon.md",
       "words": 449,
       "kind": "monster"
     },
@@ -15015,7 +15135,7 @@
         "Bronze Dragon Wyrmling"
       ],
       "anchor": "",
-      "file": "1466-bronze-dragon-wyrmling.md",
+      "file": "1478-bronze-dragon-wyrmling.md",
       "words": 167,
       "kind": "monster"
     },
@@ -15025,7 +15145,7 @@
         "Young Bronze Dragon"
       ],
       "anchor": "",
-      "file": "1467-young-bronze-dragon.md",
+      "file": "1479-young-bronze-dragon.md",
       "words": 182,
       "kind": "monster"
     },
@@ -15035,7 +15155,7 @@
         "Adult Bronze Dragon"
       ],
       "anchor": "",
-      "file": "1468-adult-bronze-dragon.md",
+      "file": "1480-adult-bronze-dragon.md",
       "words": 412,
       "kind": "monster"
     },
@@ -15045,7 +15165,7 @@
         "Ancient Bronze Dragon"
       ],
       "anchor": "",
-      "file": "1469-ancient-bronze-dragon.md",
+      "file": "1481-ancient-bronze-dragon.md",
       "words": 416,
       "kind": "monster"
     },
@@ -15055,7 +15175,7 @@
         "Bugbear Stalker"
       ],
       "anchor": "",
-      "file": "1470-bugbear-stalker.md",
+      "file": "1482-bugbear-stalker.md",
       "words": 175,
       "kind": "monster"
     },
@@ -15065,7 +15185,7 @@
         "Bugbear Warrior"
       ],
       "anchor": "",
-      "file": "1471-bugbear-warrior.md",
+      "file": "1483-bugbear-warrior.md",
       "words": 154,
       "kind": "monster"
     },
@@ -15075,7 +15195,7 @@
         "Bulette"
       ],
       "anchor": "",
-      "file": "1472-bulette.md",
+      "file": "1484-bulette.md",
       "words": 173,
       "kind": "monster"
     },
@@ -15085,7 +15205,7 @@
         "Centaur Trooper"
       ],
       "anchor": "",
-      "file": "1473-centaur-trooper.md",
+      "file": "1485-centaur-trooper.md",
       "words": 174,
       "kind": "monster"
     },
@@ -15095,7 +15215,7 @@
         "Chain Devil"
       ],
       "anchor": "",
-      "file": "1474-chain-devil.md",
+      "file": "1486-chain-devil.md",
       "words": 325,
       "kind": "monster"
     },
@@ -15105,7 +15225,7 @@
         "Chimera"
       ],
       "anchor": "",
-      "file": "1475-chimera.md",
+      "file": "1487-chimera.md",
       "words": 196,
       "kind": "monster"
     },
@@ -15115,7 +15235,7 @@
         "Chuul"
       ],
       "anchor": "",
-      "file": "1476-chuul.md",
+      "file": "1488-chuul.md",
       "words": 212,
       "kind": "monster"
     },
@@ -15125,7 +15245,7 @@
         "Clay Golem"
       ],
       "anchor": "",
-      "file": "1477-clay-golem.md",
+      "file": "1489-clay-golem.md",
       "words": 268,
       "kind": "monster"
     },
@@ -15135,7 +15255,7 @@
         "Cloaker"
       ],
       "anchor": "",
-      "file": "1478-cloaker.md",
+      "file": "1490-cloaker.md",
       "words": 312,
       "kind": "monster"
     },
@@ -15145,7 +15265,7 @@
         "Cloud Giant"
       ],
       "anchor": "",
-      "file": "1479-cloud-giant.md",
+      "file": "1491-cloud-giant.md",
       "words": 203,
       "kind": "monster"
     },
@@ -15155,7 +15275,7 @@
         "Cockatrice"
       ],
       "anchor": "",
-      "file": "1480-cockatrice.md",
+      "file": "1492-cockatrice.md",
       "words": 149,
       "kind": "monster"
     },
@@ -15165,7 +15285,7 @@
         "Commoner"
       ],
       "anchor": "",
-      "file": "1481-commoner.md",
+      "file": "1493-commoner.md",
       "words": 100,
       "kind": "monster"
     },
@@ -15175,7 +15295,7 @@
         "Copper Dragon Wyrmling"
       ],
       "anchor": "",
-      "file": "1482-copper-dragon-wyrmling.md",
+      "file": "1494-copper-dragon-wyrmling.md",
       "words": 168,
       "kind": "monster"
     },
@@ -15185,7 +15305,7 @@
         "Young Copper Dragon"
       ],
       "anchor": "",
-      "file": "1483-young-copper-dragon.md",
+      "file": "1495-young-copper-dragon.md",
       "words": 190,
       "kind": "monster"
     },
@@ -15195,7 +15315,7 @@
         "Adult Copper Dragon"
       ],
       "anchor": "",
-      "file": "1484-adult-copper-dragon.md",
+      "file": "1496-adult-copper-dragon.md",
       "words": 452,
       "kind": "monster"
     },
@@ -15205,7 +15325,7 @@
         "Ancient Copper Dragon"
       ],
       "anchor": "",
-      "file": "1485-ancient-copper-dragon.md",
+      "file": "1497-ancient-copper-dragon.md",
       "words": 455,
       "kind": "monster"
     },
@@ -15215,7 +15335,7 @@
         "Couatl"
       ],
       "anchor": "",
-      "file": "1486-couatl.md",
+      "file": "1498-couatl.md",
       "words": 272,
       "kind": "monster"
     },
@@ -15225,7 +15345,7 @@
         "Swarm of Crawling Claws"
       ],
       "anchor": "",
-      "file": "1487-swarm-of-crawling-claws.md",
+      "file": "1499-swarm-of-crawling-claws.md",
       "words": 171,
       "kind": "monster"
     },
@@ -15235,7 +15355,7 @@
         "Cultist"
       ],
       "anchor": "",
-      "file": "1488-cultist.md",
+      "file": "1500-cultist.md",
       "words": 87,
       "kind": "monster"
     },
@@ -15245,7 +15365,7 @@
         "Cultist Fanatic"
       ],
       "anchor": "",
-      "file": "1489-cultist-fanatic.md",
+      "file": "1501-cultist-fanatic.md",
       "words": 149,
       "kind": "monster"
     },
@@ -15255,7 +15375,7 @@
         "Darkmantle"
       ],
       "anchor": "",
-      "file": "1490-darkmantle.md",
+      "file": "1502-darkmantle.md",
       "words": 243,
       "kind": "monster"
     },
@@ -15265,7 +15385,7 @@
         "Death Dog"
       ],
       "anchor": "",
-      "file": "1491-death-dog.md",
+      "file": "1503-death-dog.md",
       "words": 169,
       "kind": "monster"
     },
@@ -15275,7 +15395,7 @@
         "Deva"
       ],
       "anchor": "",
-      "file": "1492-deva.md",
+      "file": "1504-deva.md",
       "words": 240,
       "kind": "monster"
     },
@@ -15285,7 +15405,7 @@
         "Djinni"
       ],
       "anchor": "",
-      "file": "1493-djinni.md",
+      "file": "1505-djinni.md",
       "words": 470,
       "kind": "monster"
     },
@@ -15295,7 +15415,7 @@
         "Doppelganger"
       ],
       "anchor": "",
-      "file": "1494-doppelganger.md",
+      "file": "1506-doppelganger.md",
       "words": 229,
       "kind": "monster"
     },
@@ -15305,7 +15425,7 @@
         "Dragon Turtle"
       ],
       "anchor": "",
-      "file": "1495-dragon-turtle.md",
+      "file": "1507-dragon-turtle.md",
       "words": 187,
       "kind": "monster"
     },
@@ -15315,7 +15435,7 @@
         "Dretch"
       ],
       "anchor": "",
-      "file": "1496-dretch.md",
+      "file": "1508-dretch.md",
       "words": 151,
       "kind": "monster"
     },
@@ -15325,7 +15445,7 @@
         "Drider"
       ],
       "anchor": "",
-      "file": "1497-drider.md",
+      "file": "1509-drider.md",
       "words": 208,
       "kind": "monster"
     },
@@ -15335,7 +15455,7 @@
         "Druid"
       ],
       "anchor": "",
-      "file": "1498-druid.md",
+      "file": "1510-druid.md",
       "words": 160,
       "kind": "monster"
     },
@@ -15345,7 +15465,7 @@
         "Dryad"
       ],
       "anchor": "",
-      "file": "1499-dryad.md",
+      "file": "1511-dryad.md",
       "words": 242,
       "kind": "monster"
     },
@@ -15355,7 +15475,7 @@
         "Earth Elemental"
       ],
       "anchor": "",
-      "file": "1500-earth-elemental.md",
+      "file": "1512-earth-elemental.md",
       "words": 172,
       "kind": "monster"
     },
@@ -15365,7 +15485,7 @@
         "Efreeti"
       ],
       "anchor": "",
-      "file": "1501-efreeti.md",
+      "file": "1513-efreeti.md",
       "words": 294,
       "kind": "monster"
     },
@@ -15375,7 +15495,7 @@
         "Erinyes"
       ],
       "anchor": "",
-      "file": "1502-erinyes.md",
+      "file": "1514-erinyes.md",
       "words": 332,
       "kind": "monster"
     },
@@ -15385,7 +15505,7 @@
         "Ettercap"
       ],
       "anchor": "",
-      "file": "1503-ettercap.md",
+      "file": "1515-ettercap.md",
       "words": 252,
       "kind": "monster"
     },
@@ -15395,7 +15515,7 @@
         "Ettin"
       ],
       "anchor": "",
-      "file": "1504-ettin.md",
+      "file": "1516-ettin.md",
       "words": 149,
       "kind": "monster"
     },
@@ -15405,7 +15525,7 @@
         "Fire Elemental"
       ],
       "anchor": "",
-      "file": "1505-fire-elemental.md",
+      "file": "1517-fire-elemental.md",
       "words": 244,
       "kind": "monster"
     },
@@ -15415,7 +15535,7 @@
         "Fire Giant"
       ],
       "anchor": "",
-      "file": "1506-fire-giant.md",
+      "file": "1518-fire-giant.md",
       "words": 156,
       "kind": "monster"
     },
@@ -15425,7 +15545,7 @@
         "Flesh Golem"
       ],
       "anchor": "",
-      "file": "1507-flesh-golem.md",
+      "file": "1519-flesh-golem.md",
       "words": 313,
       "kind": "monster"
     },
@@ -15435,7 +15555,7 @@
         "Frost Giant"
       ],
       "anchor": "",
-      "file": "1508-frost-giant.md",
+      "file": "1520-frost-giant.md",
       "words": 181,
       "kind": "monster"
     },
@@ -15445,7 +15565,7 @@
         "Shrieker Fungus"
       ],
       "anchor": "",
-      "file": "1509-shrieker-fungus.md",
+      "file": "1521-shrieker-fungus.md",
       "words": 102,
       "kind": "monster"
     },
@@ -15455,7 +15575,7 @@
         "Violet Fungus"
       ],
       "anchor": "",
-      "file": "1510-violet-fungus.md",
+      "file": "1522-violet-fungus.md",
       "words": 89,
       "kind": "monster"
     },
@@ -15465,7 +15585,7 @@
         "Gargoyle"
       ],
       "anchor": "",
-      "file": "1511-gargoyle.md",
+      "file": "1523-gargoyle.md",
       "words": 113,
       "kind": "monster"
     },
@@ -15475,7 +15595,7 @@
         "Gelatinous Cube"
       ],
       "anchor": "",
-      "file": "1512-gelatinous-cube.md",
+      "file": "1524-gelatinous-cube.md",
       "words": 392,
       "kind": "monster"
     },
@@ -15485,7 +15605,7 @@
         "Ghast"
       ],
       "anchor": "",
-      "file": "1513-ghast.md",
+      "file": "1525-ghast.md",
       "words": 181,
       "kind": "monster"
     },
@@ -15495,7 +15615,7 @@
         "Ghost"
       ],
       "anchor": "",
-      "file": "1514-ghost.md",
+      "file": "1526-ghost.md",
       "words": 421,
       "kind": "monster"
     },
@@ -15505,7 +15625,7 @@
         "Ghoul"
       ],
       "anchor": "",
-      "file": "1515-ghoul.md",
+      "file": "1527-ghoul.md",
       "words": 145,
       "kind": "monster"
     },
@@ -15515,7 +15635,7 @@
         "Gibbering Mouther"
       ],
       "anchor": "",
-      "file": "1516-gibbering-mouther.md",
+      "file": "1528-gibbering-mouther.md",
       "words": 280,
       "kind": "monster"
     },
@@ -15525,7 +15645,7 @@
         "Glabrezu"
       ],
       "anchor": "",
-      "file": "1517-glabrezu.md",
+      "file": "1529-glabrezu.md",
       "words": 234,
       "kind": "monster"
     },
@@ -15535,7 +15655,7 @@
         "Gladiator"
       ],
       "anchor": "",
-      "file": "1518-gladiator.md",
+      "file": "1530-gladiator.md",
       "words": 181,
       "kind": "monster"
     },
@@ -15545,7 +15665,7 @@
         "Gnoll Warrior"
       ],
       "anchor": "",
-      "file": "1519-gnoll-warrior.md",
+      "file": "1531-gnoll-warrior.md",
       "words": 123,
       "kind": "monster"
     },
@@ -15555,7 +15675,7 @@
         "Goblin Minion"
       ],
       "anchor": "",
-      "file": "1520-goblin-minion.md",
+      "file": "1532-goblin-minion.md",
       "words": 103,
       "kind": "monster"
     },
@@ -15565,7 +15685,7 @@
         "Goblin Warrior"
       ],
       "anchor": "",
-      "file": "1521-goblin-warrior.md",
+      "file": "1533-goblin-warrior.md",
       "words": 136,
       "kind": "monster"
     },
@@ -15575,7 +15695,7 @@
         "Goblin Boss"
       ],
       "anchor": "",
-      "file": "1522-goblin-boss.md",
+      "file": "1534-goblin-boss.md",
       "words": 197,
       "kind": "monster"
     },
@@ -15585,7 +15705,7 @@
         "Gold Dragon Wyrmling"
       ],
       "anchor": "",
-      "file": "1523-gold-dragon-wyrmling.md",
+      "file": "1535-gold-dragon-wyrmling.md",
       "words": 197,
       "kind": "monster"
     },
@@ -15595,7 +15715,7 @@
         "Young Gold Dragon"
       ],
       "anchor": "",
-      "file": "1524-young-gold-dragon.md",
+      "file": "1536-young-gold-dragon.md",
       "words": 214,
       "kind": "monster"
     },
@@ -15605,7 +15725,7 @@
         "Adult Gold Dragon"
       ],
       "anchor": "",
-      "file": "1525-adult-gold-dragon.md",
+      "file": "1537-adult-gold-dragon.md",
       "words": 478,
       "kind": "monster"
     },
@@ -15615,7 +15735,7 @@
         "Ancient Gold Dragon"
       ],
       "anchor": "",
-      "file": "1526-ancient-gold-dragon.md",
+      "file": "1538-ancient-gold-dragon.md",
       "words": 486,
       "kind": "monster"
     },
@@ -15625,7 +15745,7 @@
         "Gorgon"
       ],
       "anchor": "",
-      "file": "1527-gorgon.md",
+      "file": "1539-gorgon.md",
       "words": 199,
       "kind": "monster"
     },
@@ -15635,7 +15755,7 @@
         "Gray Ooze"
       ],
       "anchor": "",
-      "file": "1528-gray-ooze.md",
+      "file": "1540-gray-ooze.md",
       "words": 232,
       "kind": "monster"
     },
@@ -15645,7 +15765,7 @@
         "Green Dragon Wyrmling"
       ],
       "anchor": "",
-      "file": "1529-green-dragon-wyrmling.md",
+      "file": "1541-green-dragon-wyrmling.md",
       "words": 140,
       "kind": "monster"
     },
@@ -15655,7 +15775,7 @@
         "Young Green Dragon"
       ],
       "anchor": "",
-      "file": "1530-young-green-dragon.md",
+      "file": "1542-young-green-dragon.md",
       "words": 144,
       "kind": "monster"
     },
@@ -15665,7 +15785,7 @@
         "Adult Green Dragon"
       ],
       "anchor": "",
-      "file": "1531-adult-green-dragon.md",
+      "file": "1543-adult-green-dragon.md",
       "words": 357,
       "kind": "monster"
     },
@@ -15675,7 +15795,7 @@
         "Ancient Green Dragon"
       ],
       "anchor": "",
-      "file": "1532-ancient-green-dragon.md",
+      "file": "1544-ancient-green-dragon.md",
       "words": 362,
       "kind": "monster"
     },
@@ -15685,7 +15805,7 @@
         "Green Hag"
       ],
       "anchor": "",
-      "file": "1533-green-hag.md",
+      "file": "1545-green-hag.md",
       "words": 267,
       "kind": "monster"
     },
@@ -15695,7 +15815,7 @@
         "Grick"
       ],
       "anchor": "",
-      "file": "1534-grick.md",
+      "file": "1546-grick.md",
       "words": 126,
       "kind": "monster"
     },
@@ -15705,7 +15825,7 @@
         "Griffon"
       ],
       "anchor": "",
-      "file": "1535-griffon.md",
+      "file": "1547-griffon.md",
       "words": 112,
       "kind": "monster"
     },
@@ -15715,7 +15835,7 @@
         "Grimlock"
       ],
       "anchor": "",
-      "file": "1536-grimlock.md",
+      "file": "1548-grimlock.md",
       "words": 94,
       "kind": "monster"
     },
@@ -15725,7 +15845,7 @@
         "Guardian Naga"
       ],
       "anchor": "",
-      "file": "1537-guardian-naga.md",
+      "file": "1549-guardian-naga.md",
       "words": 237,
       "kind": "monster"
     },
@@ -15735,7 +15855,7 @@
         "Guard"
       ],
       "anchor": "",
-      "file": "1538-guard.md",
+      "file": "1550-guard.md",
       "words": 89,
       "kind": "monster"
     },
@@ -15745,7 +15865,7 @@
         "Guard Captain"
       ],
       "anchor": "",
-      "file": "1539-guard-captain.md",
+      "file": "1551-guard-captain.md",
       "words": 121,
       "kind": "monster"
     },
@@ -15755,7 +15875,7 @@
         "Half-Dragon"
       ],
       "anchor": "",
-      "file": "1540-half-dragon.md",
+      "file": "1552-half-dragon.md",
       "words": 202,
       "kind": "monster"
     },
@@ -15765,7 +15885,7 @@
         "Harpy"
       ],
       "anchor": "",
-      "file": "1541-harpy.md",
+      "file": "1553-harpy.md",
       "words": 235,
       "kind": "monster"
     },
@@ -15775,7 +15895,7 @@
         "Hell Hound"
       ],
       "anchor": "",
-      "file": "1542-hell-hound.md",
+      "file": "1554-hell-hound.md",
       "words": 159,
       "kind": "monster"
     },
@@ -15785,7 +15905,7 @@
         "Hezrou"
       ],
       "anchor": "",
-      "file": "1543-hezrou.md",
+      "file": "1555-hezrou.md",
       "words": 198,
       "kind": "monster"
     },
@@ -15795,7 +15915,7 @@
         "Hill Giant"
       ],
       "anchor": "",
-      "file": "1544-hill-giant.md",
+      "file": "1556-hill-giant.md",
       "words": 138,
       "kind": "monster"
     },
@@ -15805,7 +15925,7 @@
         "Hippogriff"
       ],
       "anchor": "",
-      "file": "1545-hippogriff.md",
+      "file": "1557-hippogriff.md",
       "words": 102,
       "kind": "monster"
     },
@@ -15815,7 +15935,7 @@
         "Hobgoblin Warrior"
       ],
       "anchor": "",
-      "file": "1546-hobgoblin-warrior.md",
+      "file": "1558-hobgoblin-warrior.md",
       "words": 143,
       "kind": "monster"
     },
@@ -15825,7 +15945,7 @@
         "Hobgoblin Captain"
       ],
       "anchor": "",
-      "file": "1547-hobgoblin-captain.md",
+      "file": "1559-hobgoblin-captain.md",
       "words": 157,
       "kind": "monster"
     },
@@ -15835,7 +15955,7 @@
         "Homunculus"
       ],
       "anchor": "",
-      "file": "1548-homunculus.md",
+      "file": "1560-homunculus.md",
       "words": 175,
       "kind": "monster"
     },
@@ -15845,7 +15965,7 @@
         "Horned Devil"
       ],
       "anchor": "",
-      "file": "1549-horned-devil.md",
+      "file": "1561-horned-devil.md",
       "words": 304,
       "kind": "monster"
     },
@@ -15855,7 +15975,7 @@
         "Hydra"
       ],
       "anchor": "",
-      "file": "1550-hydra.md",
+      "file": "1562-hydra.md",
       "words": 223,
       "kind": "monster"
     },
@@ -15865,7 +15985,7 @@
         "Ice Devil"
       ],
       "anchor": "",
-      "file": "1551-ice-devil.md",
+      "file": "1563-ice-devil.md",
       "words": 272,
       "kind": "monster"
     },
@@ -15875,7 +15995,7 @@
         "Imp"
       ],
       "anchor": "",
-      "file": "1552-imp.md",
+      "file": "1564-imp.md",
       "words": 192,
       "kind": "monster"
     },
@@ -15885,7 +16005,7 @@
         "Incubus"
       ],
       "anchor": "",
-      "file": "1553-incubus.md",
+      "file": "1565-incubus.md",
       "words": 269,
       "kind": "monster"
     },
@@ -15895,7 +16015,7 @@
         "Invisible Stalker"
       ],
       "anchor": "",
-      "file": "1554-invisible-stalker.md",
+      "file": "1566-invisible-stalker.md",
       "words": 219,
       "kind": "monster"
     },
@@ -15905,7 +16025,7 @@
         "Iron Golem"
       ],
       "anchor": "",
-      "file": "1555-iron-golem.md",
+      "file": "1567-iron-golem.md",
       "words": 198,
       "kind": "monster"
     },
@@ -15915,7 +16035,7 @@
         "Knight"
       ],
       "anchor": "",
-      "file": "1556-knight.md",
+      "file": "1568-knight.md",
       "words": 157,
       "kind": "monster"
     },
@@ -15925,7 +16045,7 @@
         "Kobold Warrior"
       ],
       "anchor": "",
-      "file": "1557-kobold-warrior.md",
+      "file": "1569-kobold-warrior.md",
       "words": 140,
       "kind": "monster"
     },
@@ -15935,7 +16055,7 @@
         "Kraken"
       ],
       "anchor": "",
-      "file": "1558-kraken.md",
+      "file": "1570-kraken.md",
       "words": 540,
       "kind": "monster"
     },
@@ -15945,7 +16065,7 @@
         "Lamia"
       ],
       "anchor": "",
-      "file": "1559-lamia.md",
+      "file": "1571-lamia.md",
       "words": 210,
       "kind": "monster"
     },
@@ -15955,7 +16075,7 @@
         "Lemure"
       ],
       "anchor": "",
-      "file": "1560-lemure.md",
+      "file": "1572-lemure.md",
       "words": 135,
       "kind": "monster"
     },
@@ -15965,7 +16085,7 @@
         "Lich"
       ],
       "anchor": "",
-      "file": "1561-lich.md",
+      "file": "1573-lich.md",
       "words": 444,
       "kind": "monster"
     },
@@ -15975,7 +16095,7 @@
         "Mage"
       ],
       "anchor": "",
-      "file": "1562-mage.md",
+      "file": "1574-mage.md",
       "words": 191,
       "kind": "monster"
     },
@@ -15985,7 +16105,7 @@
         "Archmage"
       ],
       "anchor": "",
-      "file": "1563-archmage.md",
+      "file": "1575-archmage.md",
       "words": 230,
       "kind": "monster"
     },
@@ -15995,7 +16115,7 @@
         "Magmin"
       ],
       "anchor": "",
-      "file": "1564-magmin.md",
+      "file": "1576-magmin.md",
       "words": 163,
       "kind": "monster"
     },
@@ -16005,7 +16125,7 @@
         "Manticore"
       ],
       "anchor": "",
-      "file": "1565-manticore.md",
+      "file": "1577-manticore.md",
       "words": 109,
       "kind": "monster"
     },
@@ -16015,7 +16135,7 @@
         "Marilith"
       ],
       "anchor": "",
-      "file": "1566-marilith.md",
+      "file": "1578-marilith.md",
       "words": 265,
       "kind": "monster"
     },
@@ -16025,7 +16145,7 @@
         "Medusa"
       ],
       "anchor": "",
-      "file": "1567-medusa.md",
+      "file": "1579-medusa.md",
       "words": 220,
       "kind": "monster"
     },
@@ -16035,7 +16155,7 @@
         "Dust Mephit"
       ],
       "anchor": "",
-      "file": "1568-dust-mephit.md",
+      "file": "1580-dust-mephit.md",
       "words": 178,
       "kind": "monster"
     },
@@ -16045,7 +16165,7 @@
         "Ice Mephit"
       ],
       "anchor": "",
-      "file": "1569-ice-mephit.md",
+      "file": "1581-ice-mephit.md",
       "words": 173,
       "kind": "monster"
     },
@@ -16055,7 +16175,7 @@
         "Magma Mephit"
       ],
       "anchor": "",
-      "file": "1570-magma-mephit.md",
+      "file": "1582-magma-mephit.md",
       "words": 152,
       "kind": "monster"
     },
@@ -16065,7 +16185,7 @@
         "Steam Mephit"
       ],
       "anchor": "",
-      "file": "1571-steam-mephit.md",
+      "file": "1583-steam-mephit.md",
       "words": 196,
       "kind": "monster"
     },
@@ -16075,7 +16195,7 @@
         "Merfolk Skirmisher"
       ],
       "anchor": "",
-      "file": "1572-merfolk-skirmisher.md",
+      "file": "1584-merfolk-skirmisher.md",
       "words": 135,
       "kind": "monster"
     },
@@ -16085,7 +16205,7 @@
         "Merrow"
       ],
       "anchor": "",
-      "file": "1573-merrow.md",
+      "file": "1585-merrow.md",
       "words": 175,
       "kind": "monster"
     },
@@ -16095,7 +16215,7 @@
         "Mimic"
       ],
       "anchor": "",
-      "file": "1574-mimic.md",
+      "file": "1586-mimic.md",
       "words": 230,
       "kind": "monster"
     },
@@ -16105,7 +16225,7 @@
         "Minotaur of Baphomet"
       ],
       "anchor": "",
-      "file": "1575-minotaur-of-baphomet.md",
+      "file": "1587-minotaur-of-baphomet.md",
       "words": 142,
       "kind": "monster"
     },
@@ -16115,7 +16235,7 @@
         "Mummy"
       ],
       "anchor": "",
-      "file": "1576-mummy.md",
+      "file": "1588-mummy.md",
       "words": 213,
       "kind": "monster"
     },
@@ -16125,7 +16245,7 @@
         "Mummy Lord"
       ],
       "anchor": "",
-      "file": "1577-mummy-lord.md",
+      "file": "1589-mummy-lord.md",
       "words": 555,
       "kind": "monster"
     },
@@ -16135,7 +16255,7 @@
         "Nalfeshnee"
       ],
       "anchor": "",
-      "file": "1578-nalfeshnee.md",
+      "file": "1590-nalfeshnee.md",
       "words": 271,
       "kind": "monster"
     },
@@ -16145,7 +16265,7 @@
         "Night Hag"
       ],
       "anchor": "",
-      "file": "1579-night-hag.md",
+      "file": "1591-night-hag.md",
       "words": 463,
       "kind": "monster"
     },
@@ -16155,7 +16275,7 @@
         "Nightmare"
       ],
       "anchor": "",
-      "file": "1580-nightmare.md",
+      "file": "1592-nightmare.md",
       "words": 157,
       "kind": "monster"
     },
@@ -16165,7 +16285,7 @@
         "Noble"
       ],
       "anchor": "",
-      "file": "1581-noble.md",
+      "file": "1593-noble.md",
       "words": 121,
       "kind": "monster"
     },
@@ -16175,7 +16295,7 @@
         "Ochre Jelly"
       ],
       "anchor": "",
-      "file": "1582-ochre-jelly.md",
+      "file": "1594-ochre-jelly.md",
       "words": 195,
       "kind": "monster"
     },
@@ -16185,7 +16305,7 @@
         "Ogre"
       ],
       "anchor": "",
-      "file": "1583-ogre.md",
+      "file": "1595-ogre.md",
       "words": 102,
       "kind": "monster"
     },
@@ -16195,7 +16315,7 @@
         "Oni"
       ],
       "anchor": "",
-      "file": "1584-oni.md",
+      "file": "1596-oni.md",
       "words": 270,
       "kind": "monster"
     },
@@ -16205,7 +16325,7 @@
         "Otyugh"
       ],
       "anchor": "",
-      "file": "1585-otyugh.md",
+      "file": "1597-otyugh.md",
       "words": 227,
       "kind": "monster"
     },
@@ -16215,7 +16335,7 @@
         "Owlbear"
       ],
       "anchor": "",
-      "file": "1586-owlbear.md",
+      "file": "1598-owlbear.md",
       "words": 88,
       "kind": "monster"
     },
@@ -16225,7 +16345,7 @@
         "Pegasus"
       ],
       "anchor": "",
-      "file": "1587-pegasus.md",
+      "file": "1599-pegasus.md",
       "words": 93,
       "kind": "monster"
     },
@@ -16235,7 +16355,7 @@
         "Phase Spider"
       ],
       "anchor": "",
-      "file": "1588-phase-spider.md",
+      "file": "1600-phase-spider.md",
       "words": 209,
       "kind": "monster"
     },
@@ -16245,7 +16365,7 @@
         "Pirate"
       ],
       "anchor": "",
-      "file": "1589-pirate.md",
+      "file": "1601-pirate.md",
       "words": 138,
       "kind": "monster"
     },
@@ -16255,7 +16375,7 @@
         "Pirate Captain"
       ],
       "anchor": "",
-      "file": "1590-pirate-captain.md",
+      "file": "1602-pirate-captain.md",
       "words": 216,
       "kind": "monster"
     },
@@ -16265,7 +16385,7 @@
         "Pit Fiend"
       ],
       "anchor": "",
-      "file": "1591-pit-fiend.md",
+      "file": "1603-pit-fiend.md",
       "words": 396,
       "kind": "monster"
     },
@@ -16275,7 +16395,7 @@
         "Planetar"
       ],
       "anchor": "",
-      "file": "1592-planetar.md",
+      "file": "1604-planetar.md",
       "words": 265,
       "kind": "monster"
     },
@@ -16285,7 +16405,7 @@
         "Priest Acolyte"
       ],
       "anchor": "",
-      "file": "1593-priest-acolyte.md",
+      "file": "1605-priest-acolyte.md",
       "words": 146,
       "kind": "monster"
     },
@@ -16295,7 +16415,7 @@
         "Priest"
       ],
       "anchor": "",
-      "file": "1594-priest.md",
+      "file": "1606-priest.md",
       "words": 176,
       "kind": "monster"
     },
@@ -16305,7 +16425,7 @@
         "Pseudodragon"
       ],
       "anchor": "",
-      "file": "1595-pseudodragon.md",
+      "file": "1607-pseudodragon.md",
       "words": 184,
       "kind": "monster"
     },
@@ -16315,7 +16435,7 @@
         "Purple Worm"
       ],
       "anchor": "",
-      "file": "1596-purple-worm.md",
+      "file": "1608-purple-worm.md",
       "words": 323,
       "kind": "monster"
     },
@@ -16325,7 +16445,7 @@
         "Quasit"
       ],
       "anchor": "",
-      "file": "1597-quasit.md",
+      "file": "1609-quasit.md",
       "words": 241,
       "kind": "monster"
     },
@@ -16335,7 +16455,7 @@
         "Rakshasa"
       ],
       "anchor": "",
-      "file": "1598-rakshasa.md",
+      "file": "1610-rakshasa.md",
       "words": 306,
       "kind": "monster"
     },
@@ -16345,7 +16465,7 @@
         "Red Dragon Wyrmling"
       ],
       "anchor": "",
-      "file": "1599-red-dragon-wyrmling.md",
+      "file": "1611-red-dragon-wyrmling.md",
       "words": 131,
       "kind": "monster"
     },
@@ -16355,7 +16475,7 @@
         "Young Red Dragon"
       ],
       "anchor": "",
-      "file": "1600-young-red-dragon.md",
+      "file": "1612-young-red-dragon.md",
       "words": 132,
       "kind": "monster"
     },
@@ -16365,7 +16485,7 @@
         "Adult Red Dragon"
       ],
       "anchor": "",
-      "file": "1601-adult-red-dragon.md",
+      "file": "1613-adult-red-dragon.md",
       "words": 323,
       "kind": "monster"
     },
@@ -16375,7 +16495,7 @@
         "Ancient Red Dragon"
       ],
       "anchor": "",
-      "file": "1602-ancient-red-dragon.md",
+      "file": "1614-ancient-red-dragon.md",
       "words": 338,
       "kind": "monster"
     },
@@ -16385,7 +16505,7 @@
         "Remorhaz"
       ],
       "anchor": "",
-      "file": "1603-remorhaz.md",
+      "file": "1615-remorhaz.md",
       "words": 311,
       "kind": "monster"
     },
@@ -16395,7 +16515,7 @@
         "Roc"
       ],
       "anchor": "",
-      "file": "1604-roc.md",
+      "file": "1616-roc.md",
       "words": 169,
       "kind": "monster"
     },
@@ -16405,7 +16525,7 @@
         "Roper"
       ],
       "anchor": "",
-      "file": "1605-roper.md",
+      "file": "1617-roper.md",
       "words": 214,
       "kind": "monster"
     },
@@ -16415,7 +16535,7 @@
         "Rust Monster"
       ],
       "anchor": "",
-      "file": "1606-rust-monster.md",
+      "file": "1618-rust-monster.md",
       "words": 243,
       "kind": "monster"
     },
@@ -16425,7 +16545,7 @@
         "Sahuagin Warrior"
       ],
       "anchor": "",
-      "file": "1607-sahuagin-warrior.md",
+      "file": "1619-sahuagin-warrior.md",
       "words": 175,
       "kind": "monster"
     },
@@ -16435,7 +16555,7 @@
         "Salamander"
       ],
       "anchor": "",
-      "file": "1608-salamander.md",
+      "file": "1620-salamander.md",
       "words": 211,
       "kind": "monster"
     },
@@ -16445,7 +16565,7 @@
         "Satyr"
       ],
       "anchor": "",
-      "file": "1609-satyr.md",
+      "file": "1621-satyr.md",
       "words": 141,
       "kind": "monster"
     },
@@ -16455,7 +16575,7 @@
         "Scout"
       ],
       "anchor": "",
-      "file": "1610-scout.md",
+      "file": "1622-scout.md",
       "words": 122,
       "kind": "monster"
     },
@@ -16465,7 +16585,7 @@
         "Sea Hag"
       ],
       "anchor": "",
-      "file": "1611-sea-hag.md",
+      "file": "1623-sea-hag.md",
       "words": 282,
       "kind": "monster"
     },
@@ -16475,7 +16595,7 @@
         "Shadow"
       ],
       "anchor": "",
-      "file": "1612-shadow.md",
+      "file": "1624-shadow.md",
       "words": 186,
       "kind": "monster"
     },
@@ -16485,7 +16605,7 @@
         "Shambling Mound"
       ],
       "anchor": "",
-      "file": "1613-shambling-mound.md",
+      "file": "1625-shambling-mound.md",
       "words": 251,
       "kind": "monster"
     },
@@ -16495,7 +16615,7 @@
         "Shield Guardian"
       ],
       "anchor": "",
-      "file": "1614-shield-guardian.md",
+      "file": "1626-shield-guardian.md",
       "words": 348,
       "kind": "monster"
     },
@@ -16505,7 +16625,7 @@
         "Silver Dragon Wyrmling"
       ],
       "anchor": "",
-      "file": "1615-silver-dragon-wyrmling.md",
+      "file": "1627-silver-dragon-wyrmling.md",
       "words": 190,
       "kind": "monster"
     },
@@ -16515,7 +16635,7 @@
         "Young Silver Dragon"
       ],
       "anchor": "",
-      "file": "1616-young-silver-dragon.md",
+      "file": "1628-young-silver-dragon.md",
       "words": 205,
       "kind": "monster"
     },
@@ -16525,7 +16645,7 @@
         "Adult Silver Dragon"
       ],
       "anchor": "",
-      "file": "1617-adult-silver-dragon.md",
+      "file": "1629-adult-silver-dragon.md",
       "words": 454,
       "kind": "monster"
     },
@@ -16535,7 +16655,7 @@
         "Ancient Silver Dragon"
       ],
       "anchor": "",
-      "file": "1618-ancient-silver-dragon.md",
+      "file": "1630-ancient-silver-dragon.md",
       "words": 464,
       "kind": "monster"
     },
@@ -16545,7 +16665,7 @@
         "Skeleton"
       ],
       "anchor": "",
-      "file": "1619-skeleton.md",
+      "file": "1631-skeleton.md",
       "words": 108,
       "kind": "monster"
     },
@@ -16555,7 +16675,7 @@
         "Warhorse Skeleton"
       ],
       "anchor": "",
-      "file": "1620-warhorse-skeleton.md",
+      "file": "1632-warhorse-skeleton.md",
       "words": 111,
       "kind": "monster"
     },
@@ -16565,7 +16685,7 @@
         "Minotaur Skeleton"
       ],
       "anchor": "",
-      "file": "1621-minotaur-skeleton.md",
+      "file": "1633-minotaur-skeleton.md",
       "words": 137,
       "kind": "monster"
     },
@@ -16575,7 +16695,7 @@
         "Solar"
       ],
       "anchor": "",
-      "file": "1622-solar.md",
+      "file": "1634-solar.md",
       "words": 454,
       "kind": "monster"
     },
@@ -16585,7 +16705,7 @@
         "Specter"
       ],
       "anchor": "",
-      "file": "1623-specter.md",
+      "file": "1635-specter.md",
       "words": 174,
       "kind": "monster"
     },
@@ -16595,7 +16715,7 @@
         "Sphinx of Wonder"
       ],
       "anchor": "",
-      "file": "1624-sphinx-of-wonder.md",
+      "file": "1636-sphinx-of-wonder.md",
       "words": 144,
       "kind": "monster"
     },
@@ -16605,7 +16725,7 @@
         "Sphinx of Lore"
       ],
       "anchor": "",
-      "file": "1625-sphinx-of-lore.md",
+      "file": "1637-sphinx-of-lore.md",
       "words": 367,
       "kind": "monster"
     },
@@ -16615,7 +16735,7 @@
         "Sphinx of Valor"
       ],
       "anchor": "",
-      "file": "1626-sphinx-of-valor.md",
+      "file": "1638-sphinx-of-valor.md",
       "words": 468,
       "kind": "monster"
     },
@@ -16625,7 +16745,7 @@
         "Spirit Naga"
       ],
       "anchor": "",
-      "file": "1627-spirit-naga.md",
+      "file": "1639-spirit-naga.md",
       "words": 199,
       "kind": "monster"
     },
@@ -16635,7 +16755,7 @@
         "Sprite"
       ],
       "anchor": "",
-      "file": "1628-sprite.md",
+      "file": "1640-sprite.md",
       "words": 164,
       "kind": "monster"
     },
@@ -16645,7 +16765,7 @@
         "Spy"
       ],
       "anchor": "",
-      "file": "1629-spy.md",
+      "file": "1641-spy.md",
       "words": 140,
       "kind": "monster"
     },
@@ -16655,7 +16775,7 @@
         "Stirge"
       ],
       "anchor": "",
-      "file": "1630-stirge.md",
+      "file": "1642-stirge.md",
       "words": 140,
       "kind": "monster"
     },
@@ -16665,7 +16785,7 @@
         "Stone Giant"
       ],
       "anchor": "",
-      "file": "1631-stone-giant.md",
+      "file": "1643-stone-giant.md",
       "words": 206,
       "kind": "monster"
     },
@@ -16675,7 +16795,7 @@
         "Stone Golem"
       ],
       "anchor": "",
-      "file": "1632-stone-golem.md",
+      "file": "1644-stone-golem.md",
       "words": 177,
       "kind": "monster"
     },
@@ -16685,7 +16805,7 @@
         "Storm Giant"
       ],
       "anchor": "",
-      "file": "1633-storm-giant.md",
+      "file": "1645-storm-giant.md",
       "words": 232,
       "kind": "monster"
     },
@@ -16695,7 +16815,7 @@
         "Succubus"
       ],
       "anchor": "",
-      "file": "1634-succubus.md",
+      "file": "1646-succubus.md",
       "words": 253,
       "kind": "monster"
     },
@@ -16705,7 +16825,7 @@
         "Tarrasque"
       ],
       "anchor": "",
-      "file": "1635-tarrasque.md",
+      "file": "1647-tarrasque.md",
       "words": 597,
       "kind": "monster"
     },
@@ -16715,7 +16835,7 @@
         "Tough"
       ],
       "anchor": "",
-      "file": "1636-tough.md",
+      "file": "1648-tough.md",
       "words": 133,
       "kind": "monster"
     },
@@ -16725,7 +16845,7 @@
         "Tough Boss"
       ],
       "anchor": "",
-      "file": "1637-tough-boss.md",
+      "file": "1649-tough-boss.md",
       "words": 175,
       "kind": "monster"
     },
@@ -16735,7 +16855,7 @@
         "Treant"
       ],
       "anchor": "",
-      "file": "1638-treant.md",
+      "file": "1650-treant.md",
       "words": 211,
       "kind": "monster"
     },
@@ -16745,7 +16865,7 @@
         "Troll"
       ],
       "anchor": "",
-      "file": "1639-troll.md",
+      "file": "1651-troll.md",
       "words": 219,
       "kind": "monster"
     },
@@ -16755,7 +16875,7 @@
         "Troll Limb"
       ],
       "anchor": "",
-      "file": "1640-troll-limb.md",
+      "file": "1652-troll-limb.md",
       "words": 163,
       "kind": "monster"
     },
@@ -16765,7 +16885,7 @@
         "Unicorn"
       ],
       "anchor": "",
-      "file": "1641-unicorn.md",
+      "file": "1653-unicorn.md",
       "words": 337,
       "kind": "monster"
     },
@@ -16775,7 +16895,7 @@
         "Vampire Familiar"
       ],
       "anchor": "",
-      "file": "1642-vampire-familiar.md",
+      "file": "1654-vampire-familiar.md",
       "words": 207,
       "kind": "monster"
     },
@@ -16785,7 +16905,7 @@
         "Vampire Spawn"
       ],
       "anchor": "",
-      "file": "1643-vampire-spawn.md",
+      "file": "1655-vampire-spawn.md",
       "words": 302,
       "kind": "monster"
     },
@@ -16795,7 +16915,7 @@
         "Vampire"
       ],
       "anchor": "",
-      "file": "1644-vampire.md",
+      "file": "1656-vampire.md",
       "words": 752,
       "kind": "monster"
     },
@@ -16805,7 +16925,7 @@
         "Vrock"
       ],
       "anchor": "",
-      "file": "1645-vrock.md",
+      "file": "1657-vrock.md",
       "words": 267,
       "kind": "monster"
     },
@@ -16815,7 +16935,7 @@
         "Warrior Infantry"
       ],
       "anchor": "",
-      "file": "1646-warrior-infantry.md",
+      "file": "1658-warrior-infantry.md",
       "words": 122,
       "kind": "monster"
     },
@@ -16825,7 +16945,7 @@
         "Warrior Veteran"
       ],
       "anchor": "",
-      "file": "1647-warrior-veteran.md",
+      "file": "1659-warrior-veteran.md",
       "words": 149,
       "kind": "monster"
     },
@@ -16835,7 +16955,7 @@
         "Water Elemental"
       ],
       "anchor": "",
-      "file": "1648-water-elemental.md",
+      "file": "1660-water-elemental.md",
       "words": 287,
       "kind": "monster"
     },
@@ -16845,7 +16965,7 @@
         "Werebear"
       ],
       "anchor": "",
-      "file": "1649-werebear.md",
+      "file": "1661-werebear.md",
       "words": 278,
       "kind": "monster"
     },
@@ -16855,7 +16975,7 @@
         "Wereboar"
       ],
       "anchor": "",
-      "file": "1650-wereboar.md",
+      "file": "1662-wereboar.md",
       "words": 304,
       "kind": "monster"
     },
@@ -16865,7 +16985,7 @@
         "Wererat"
       ],
       "anchor": "",
-      "file": "1651-wererat.md",
+      "file": "1663-wererat.md",
       "words": 261,
       "kind": "monster"
     },
@@ -16875,7 +16995,7 @@
         "Weretiger"
       ],
       "anchor": "",
-      "file": "1652-weretiger.md",
+      "file": "1664-weretiger.md",
       "words": 290,
       "kind": "monster"
     },
@@ -16885,7 +17005,7 @@
         "Werewolf"
       ],
       "anchor": "",
-      "file": "1653-werewolf.md",
+      "file": "1665-werewolf.md",
       "words": 298,
       "kind": "monster"
     },
@@ -16895,7 +17015,7 @@
         "White Dragon Wyrmling"
       ],
       "anchor": "",
-      "file": "1654-white-dragon-wyrmling.md",
+      "file": "1666-white-dragon-wyrmling.md",
       "words": 165,
       "kind": "monster"
     },
@@ -16905,7 +17025,7 @@
         "Young White Dragon"
       ],
       "anchor": "",
-      "file": "1655-young-white-dragon.md",
+      "file": "1667-young-white-dragon.md",
       "words": 167,
       "kind": "monster"
     },
@@ -16915,7 +17035,7 @@
         "Adult White Dragon"
       ],
       "anchor": "",
-      "file": "1656-adult-white-dragon.md",
+      "file": "1668-adult-white-dragon.md",
       "words": 345,
       "kind": "monster"
     },
@@ -16925,7 +17045,7 @@
         "Ancient White Dragon"
       ],
       "anchor": "",
-      "file": "1657-ancient-white-dragon.md",
+      "file": "1669-ancient-white-dragon.md",
       "words": 346,
       "kind": "monster"
     },
@@ -16935,7 +17055,7 @@
         "Wight"
       ],
       "anchor": "",
-      "file": "1658-wight.md",
+      "file": "1670-wight.md",
       "words": 241,
       "kind": "monster"
     },
@@ -16945,7 +17065,7 @@
         "Will-o’-Wisp"
       ],
       "anchor": "",
-      "file": "1659-will-o-wisp.md",
+      "file": "1671-will-o-wisp.md",
       "words": 230,
       "kind": "monster"
     },
@@ -16955,7 +17075,7 @@
         "Winter Wolf"
       ],
       "anchor": "",
-      "file": "1660-winter-wolf.md",
+      "file": "1672-winter-wolf.md",
       "words": 157,
       "kind": "monster"
     },
@@ -16965,7 +17085,7 @@
         "Worg"
       ],
       "anchor": "",
-      "file": "1661-worg.md",
+      "file": "1673-worg.md",
       "words": 100,
       "kind": "monster"
     },
@@ -16975,7 +17095,7 @@
         "Wraith"
       ],
       "anchor": "",
-      "file": "1662-wraith.md",
+      "file": "1674-wraith.md",
       "words": 237,
       "kind": "monster"
     },
@@ -16985,7 +17105,7 @@
         "Wyvern"
       ],
       "anchor": "",
-      "file": "1663-wyvern.md",
+      "file": "1675-wyvern.md",
       "words": 127,
       "kind": "monster"
     },
@@ -16995,7 +17115,7 @@
         "Xorn"
       ],
       "anchor": "",
-      "file": "1664-xorn.md",
+      "file": "1676-xorn.md",
       "words": 181,
       "kind": "monster"
     },
@@ -17005,7 +17125,7 @@
         "Zombie"
       ],
       "anchor": "",
-      "file": "1665-zombie.md",
+      "file": "1677-zombie.md",
       "words": 134,
       "kind": "monster"
     },
@@ -17015,7 +17135,7 @@
         "Ogre Zombie"
       ],
       "anchor": "",
-      "file": "1666-ogre-zombie.md",
+      "file": "1678-ogre-zombie.md",
       "words": 133,
       "kind": "monster"
     },
@@ -17025,7 +17145,7 @@
         "Allosaurus"
       ],
       "anchor": "",
-      "file": "1667-allosaurus.md",
+      "file": "1679-allosaurus.md",
       "words": 127,
       "kind": "monster"
     },
@@ -17035,7 +17155,7 @@
         "Ankylosaurus"
       ],
       "anchor": "",
-      "file": "1668-ankylosaurus.md",
+      "file": "1680-ankylosaurus.md",
       "words": 93,
       "kind": "monster"
     },
@@ -17045,7 +17165,7 @@
         "Ape"
       ],
       "anchor": "",
-      "file": "1669-ape.md",
+      "file": "1681-ape.md",
       "words": 104,
       "kind": "monster"
     },
@@ -17055,7 +17175,7 @@
         "Archelon"
       ],
       "anchor": "",
-      "file": "1670-archelon.md",
+      "file": "1682-archelon.md",
       "words": 95,
       "kind": "monster"
     },
@@ -17065,7 +17185,7 @@
         "Baboon"
       ],
       "anchor": "",
-      "file": "1671-baboon.md",
+      "file": "1683-baboon.md",
       "words": 110,
       "kind": "monster"
     },
@@ -17075,7 +17195,7 @@
         "Badger"
       ],
       "anchor": "",
-      "file": "1672-badger.md",
+      "file": "1684-badger.md",
       "words": 80,
       "kind": "monster"
     },
@@ -17085,7 +17205,7 @@
         "Bat"
       ],
       "anchor": "",
-      "file": "1673-bat.md",
+      "file": "1685-bat.md",
       "words": 75,
       "kind": "monster"
     },
@@ -17095,7 +17215,7 @@
         "Black Bear"
       ],
       "anchor": "",
-      "file": "1674-black-bear.md",
+      "file": "1686-black-bear.md",
       "words": 92,
       "kind": "monster"
     },
@@ -17105,7 +17225,7 @@
         "Blood Hawk"
       ],
       "anchor": "",
-      "file": "1675-blood-hawk.md",
+      "file": "1687-blood-hawk.md",
       "words": 126,
       "kind": "monster"
     },
@@ -17115,7 +17235,7 @@
         "Boar"
       ],
       "anchor": "",
-      "file": "1676-boar.md",
+      "file": "1688-boar.md",
       "words": 120,
       "kind": "monster"
     },
@@ -17125,7 +17245,7 @@
         "Brown Bear"
       ],
       "anchor": "",
-      "file": "1677-brown-bear.md",
+      "file": "1689-brown-bear.md",
       "words": 120,
       "kind": "monster"
     },
@@ -17135,7 +17255,7 @@
         "Camel"
       ],
       "anchor": "",
-      "file": "1678-camel.md",
+      "file": "1690-camel.md",
       "words": 75,
       "kind": "monster"
     },
@@ -17145,7 +17265,7 @@
         "Cat"
       ],
       "anchor": "",
-      "file": "1679-cat.md",
+      "file": "1691-cat.md",
       "words": 94,
       "kind": "monster"
     },
@@ -17155,7 +17275,7 @@
         "Constrictor Snake"
       ],
       "anchor": "",
-      "file": "1680-constrictor-snake.md",
+      "file": "1692-constrictor-snake.md",
       "words": 117,
       "kind": "monster"
     },
@@ -17165,7 +17285,7 @@
         "Crab"
       ],
       "anchor": "",
-      "file": "1681-crab.md",
+      "file": "1693-crab.md",
       "words": 87,
       "kind": "monster"
     },
@@ -17175,7 +17295,7 @@
         "Crocodile"
       ],
       "anchor": "",
-      "file": "1682-crocodile.md",
+      "file": "1694-crocodile.md",
       "words": 115,
       "kind": "monster"
     },
@@ -17185,7 +17305,7 @@
         "Deer"
       ],
       "anchor": "",
-      "file": "1683-deer.md",
+      "file": "1695-deer.md",
       "words": 92,
       "kind": "monster"
     },
@@ -17195,7 +17315,7 @@
         "Dire Wolf"
       ],
       "anchor": "",
-      "file": "1684-dire-wolf.md",
+      "file": "1696-dire-wolf.md",
       "words": 131,
       "kind": "monster"
     },
@@ -17205,7 +17325,7 @@
         "Draft Horse"
       ],
       "anchor": "",
-      "file": "1685-draft-horse.md",
+      "file": "1697-draft-horse.md",
       "words": 73,
       "kind": "monster"
     },
@@ -17215,7 +17335,7 @@
         "Eagle"
       ],
       "anchor": "",
-      "file": "1686-eagle.md",
+      "file": "1698-eagle.md",
       "words": 77,
       "kind": "monster"
     },
@@ -17225,7 +17345,7 @@
         "Elephant"
       ],
       "anchor": "",
-      "file": "1687-elephant.md",
+      "file": "1699-elephant.md",
       "words": 134,
       "kind": "monster"
     },
@@ -17235,7 +17355,7 @@
         "Elk"
       ],
       "anchor": "",
-      "file": "1688-elk.md",
+      "file": "1700-elk.md",
       "words": 113,
       "kind": "monster"
     },
@@ -17245,7 +17365,7 @@
         "Flying Snake"
       ],
       "anchor": "",
-      "file": "1689-flying-snake.md",
+      "file": "1701-flying-snake.md",
       "words": 101,
       "kind": "monster"
     },
@@ -17255,7 +17375,7 @@
         "Frog"
       ],
       "anchor": "",
-      "file": "1690-frog.md",
+      "file": "1702-frog.md",
       "words": 115,
       "kind": "monster"
     },
@@ -17265,7 +17385,7 @@
         "Giant Ape"
       ],
       "anchor": "",
-      "file": "1691-giant-ape.md",
+      "file": "1703-giant-ape.md",
       "words": 162,
       "kind": "monster"
     },
@@ -17275,7 +17395,7 @@
         "Giant Badger"
       ],
       "anchor": "",
-      "file": "1692-giant-badger.md",
+      "file": "1704-giant-badger.md",
       "words": 84,
       "kind": "monster"
     },
@@ -17285,7 +17405,7 @@
         "Giant Bat"
       ],
       "anchor": "",
-      "file": "1693-giant-bat.md",
+      "file": "1705-giant-bat.md",
       "words": 78,
       "kind": "monster"
     },
@@ -17295,7 +17415,7 @@
         "Giant Boar"
       ],
       "anchor": "",
-      "file": "1694-giant-boar.md",
+      "file": "1706-giant-boar.md",
       "words": 123,
       "kind": "monster"
     },
@@ -17305,7 +17425,7 @@
         "Giant Centipede"
       ],
       "anchor": "",
-      "file": "1695-giant-centipede.md",
+      "file": "1707-giant-centipede.md",
       "words": 94,
       "kind": "monster"
     },
@@ -17315,7 +17435,7 @@
         "Giant Constrictor Snake"
       ],
       "anchor": "",
-      "file": "1696-giant-constrictor-snake.md",
+      "file": "1708-giant-constrictor-snake.md",
       "words": 126,
       "kind": "monster"
     },
@@ -17325,7 +17445,7 @@
         "Giant Crab"
       ],
       "anchor": "",
-      "file": "1697-giant-crab.md",
+      "file": "1709-giant-crab.md",
       "words": 112,
       "kind": "monster"
     },
@@ -17335,7 +17455,7 @@
         "Giant Crocodile"
       ],
       "anchor": "",
-      "file": "1698-giant-crocodile.md",
+      "file": "1710-giant-crocodile.md",
       "words": 163,
       "kind": "monster"
     },
@@ -17345,7 +17465,7 @@
         "Giant Eagle"
       ],
       "anchor": "",
-      "file": "1699-giant-eagle.md",
+      "file": "1711-giant-eagle.md",
       "words": 103,
       "kind": "monster"
     },
@@ -17355,7 +17475,7 @@
         "Giant Elk"
       ],
       "anchor": "",
-      "file": "1700-giant-elk.md",
+      "file": "1712-giant-elk.md",
       "words": 132,
       "kind": "monster"
     },
@@ -17365,7 +17485,7 @@
         "Giant Fire Beetle"
       ],
       "anchor": "",
-      "file": "1701-giant-fire-beetle.md",
+      "file": "1713-giant-fire-beetle.md",
       "words": 98,
       "kind": "monster"
     },
@@ -17375,7 +17495,7 @@
         "Giant Frog"
       ],
       "anchor": "",
-      "file": "1702-giant-frog.md",
+      "file": "1714-giant-frog.md",
       "words": 241,
       "kind": "monster"
     },
@@ -17385,7 +17505,7 @@
         "Giant Goat"
       ],
       "anchor": "",
-      "file": "1703-giant-goat.md",
+      "file": "1715-giant-goat.md",
       "words": 118,
       "kind": "monster"
     },
@@ -17395,7 +17515,7 @@
         "Giant Hyena"
       ],
       "anchor": "",
-      "file": "1704-giant-hyena.md",
+      "file": "1716-giant-hyena.md",
       "words": 109,
       "kind": "monster"
     },
@@ -17405,7 +17525,7 @@
         "Giant Lizard"
       ],
       "anchor": "",
-      "file": "1705-giant-lizard.md",
+      "file": "1717-giant-lizard.md",
       "words": 98,
       "kind": "monster"
     },
@@ -17415,7 +17535,7 @@
         "Giant Octopus"
       ],
       "anchor": "",
-      "file": "1706-giant-octopus.md",
+      "file": "1718-giant-octopus.md",
       "words": 184,
       "kind": "monster"
     },
@@ -17425,7 +17545,7 @@
         "Giant Owl"
       ],
       "anchor": "",
-      "file": "1707-giant-owl.md",
+      "file": "1719-giant-owl.md",
       "words": 144,
       "kind": "monster"
     },
@@ -17435,7 +17555,7 @@
         "Giant Rat"
       ],
       "anchor": "",
-      "file": "1708-giant-rat.md",
+      "file": "1720-giant-rat.md",
       "words": 118,
       "kind": "monster"
     },
@@ -17445,7 +17565,7 @@
         "Giant Scorpion"
       ],
       "anchor": "",
-      "file": "1709-giant-scorpion.md",
+      "file": "1721-giant-scorpion.md",
       "words": 127,
       "kind": "monster"
     },
@@ -17455,7 +17575,7 @@
         "Giant Seahorse"
       ],
       "anchor": "",
-      "file": "1710-giant-seahorse.md",
+      "file": "1722-giant-seahorse.md",
       "words": 123,
       "kind": "monster"
     },
@@ -17465,7 +17585,7 @@
         "Giant Shark"
       ],
       "anchor": "",
-      "file": "1711-giant-shark.md",
+      "file": "1723-giant-shark.md",
       "words": 109,
       "kind": "monster"
     },
@@ -17475,7 +17595,7 @@
         "Giant Spider"
       ],
       "anchor": "",
-      "file": "1712-giant-spider.md",
+      "file": "1724-giant-spider.md",
       "words": 176,
       "kind": "monster"
     },
@@ -17485,7 +17605,7 @@
         "Giant Toad"
       ],
       "anchor": "",
-      "file": "1713-giant-toad.md",
+      "file": "1725-giant-toad.md",
       "words": 240,
       "kind": "monster"
     },
@@ -17495,7 +17615,7 @@
         "Giant Venomous Snake"
       ],
       "anchor": "",
-      "file": "1714-giant-venomous-snake.md",
+      "file": "1726-giant-venomous-snake.md",
       "words": 88,
       "kind": "monster"
     },
@@ -17505,7 +17625,7 @@
         "Giant Vulture"
       ],
       "anchor": "",
-      "file": "1715-giant-vulture.md",
+      "file": "1727-giant-vulture.md",
       "words": 139,
       "kind": "monster"
     },
@@ -17515,7 +17635,7 @@
         "Giant Wasp"
       ],
       "anchor": "",
-      "file": "1716-giant-wasp.md",
+      "file": "1728-giant-wasp.md",
       "words": 97,
       "kind": "monster"
     },
@@ -17525,7 +17645,7 @@
         "Giant Weasel"
       ],
       "anchor": "",
-      "file": "1717-giant-weasel.md",
+      "file": "1729-giant-weasel.md",
       "words": 85,
       "kind": "monster"
     },
@@ -17535,7 +17655,7 @@
         "Giant Wolf Spider"
       ],
       "anchor": "",
-      "file": "1718-giant-wolf-spider.md",
+      "file": "1730-giant-wolf-spider.md",
       "words": 112,
       "kind": "monster"
     },
@@ -17545,7 +17665,7 @@
         "Goat"
       ],
       "anchor": "",
-      "file": "1719-goat.md",
+      "file": "1731-goat.md",
       "words": 96,
       "kind": "monster"
     },
@@ -17555,7 +17675,7 @@
         "Hawk"
       ],
       "anchor": "",
-      "file": "1720-hawk.md",
+      "file": "1732-hawk.md",
       "words": 75,
       "kind": "monster"
     },
@@ -17565,7 +17685,7 @@
         "Hippopotamus"
       ],
       "anchor": "",
-      "file": "1721-hippopotamus.md",
+      "file": "1733-hippopotamus.md",
       "words": 97,
       "kind": "monster"
     },
@@ -17575,7 +17695,7 @@
         "Hunter Shark"
       ],
       "anchor": "",
-      "file": "1722-hunter-shark.md",
+      "file": "1734-hunter-shark.md",
       "words": 101,
       "kind": "monster"
     },
@@ -17585,7 +17705,7 @@
         "Hyena"
       ],
       "anchor": "",
-      "file": "1723-hyena.md",
+      "file": "1735-hyena.md",
       "words": 113,
       "kind": "monster"
     },
@@ -17595,7 +17715,7 @@
         "Jackal"
       ],
       "anchor": "",
-      "file": "1724-jackal.md",
+      "file": "1736-jackal.md",
       "words": 78,
       "kind": "monster"
     },
@@ -17605,7 +17725,7 @@
         "Killer Whale"
       ],
       "anchor": "",
-      "file": "1725-killer-whale.md",
+      "file": "1737-killer-whale.md",
       "words": 95,
       "kind": "monster"
     },
@@ -17615,7 +17735,7 @@
         "Lion"
       ],
       "anchor": "",
-      "file": "1726-lion.md",
+      "file": "1738-lion.md",
       "words": 174,
       "kind": "monster"
     },
@@ -17625,7 +17745,7 @@
         "Lizard"
       ],
       "anchor": "",
-      "file": "1727-lizard.md",
+      "file": "1739-lizard.md",
       "words": 93,
       "kind": "monster"
     },
@@ -17635,7 +17755,7 @@
         "Mammoth"
       ],
       "anchor": "",
-      "file": "1728-mammoth.md",
+      "file": "1740-mammoth.md",
       "words": 134,
       "kind": "monster"
     },
@@ -17645,7 +17765,7 @@
         "Mastiff"
       ],
       "anchor": "",
-      "file": "1729-mastiff.md",
+      "file": "1741-mastiff.md",
       "words": 92,
       "kind": "monster"
     },
@@ -17655,7 +17775,7 @@
         "Mule"
       ],
       "anchor": "",
-      "file": "1730-mule.md",
+      "file": "1742-mule.md",
       "words": 91,
       "kind": "monster"
     },
@@ -17665,7 +17785,7 @@
         "Octopus"
       ],
       "anchor": "",
-      "file": "1731-octopus.md",
+      "file": "1743-octopus.md",
       "words": 168,
       "kind": "monster"
     },
@@ -17675,7 +17795,7 @@
         "Owl"
       ],
       "anchor": "",
-      "file": "1732-owl.md",
+      "file": "1744-owl.md",
       "words": 97,
       "kind": "monster"
     },
@@ -17685,7 +17805,7 @@
         "Panther"
       ],
       "anchor": "",
-      "file": "1733-panther.md",
+      "file": "1745-panther.md",
       "words": 94,
       "kind": "monster"
     },
@@ -17695,7 +17815,7 @@
         "Piranha"
       ],
       "anchor": "",
-      "file": "1734-piranha.md",
+      "file": "1746-piranha.md",
       "words": 95,
       "kind": "monster"
     },
@@ -17705,7 +17825,7 @@
         "Plesiosaurus"
       ],
       "anchor": "",
-      "file": "1735-plesiosaurus.md",
+      "file": "1747-plesiosaurus.md",
       "words": 92,
       "kind": "monster"
     },
@@ -17715,7 +17835,7 @@
         "Polar Bear"
       ],
       "anchor": "",
-      "file": "1736-polar-bear.md",
+      "file": "1748-polar-bear.md",
       "words": 92,
       "kind": "monster"
     },
@@ -17725,7 +17845,7 @@
         "Pony"
       ],
       "anchor": "",
-      "file": "1737-pony.md",
+      "file": "1749-pony.md",
       "words": 72,
       "kind": "monster"
     },
@@ -17735,7 +17855,7 @@
         "Pteranodon"
       ],
       "anchor": "",
-      "file": "1738-pteranodon.md",
+      "file": "1750-pteranodon.md",
       "words": 95,
       "kind": "monster"
     },
@@ -17745,7 +17865,7 @@
         "Rat"
       ],
       "anchor": "",
-      "file": "1739-rat.md",
+      "file": "1751-rat.md",
       "words": 95,
       "kind": "monster"
     },
@@ -17755,7 +17875,7 @@
         "Raven"
       ],
       "anchor": "",
-      "file": "1740-raven.md",
+      "file": "1752-raven.md",
       "words": 107,
       "kind": "monster"
     },
@@ -17765,7 +17885,7 @@
         "Reef Shark"
       ],
       "anchor": "",
-      "file": "1741-reef-shark.md",
+      "file": "1753-reef-shark.md",
       "words": 127,
       "kind": "monster"
     },
@@ -17775,7 +17895,7 @@
         "Rhinoceros"
       ],
       "anchor": "",
-      "file": "1742-rhinoceros.md",
+      "file": "1754-rhinoceros.md",
       "words": 106,
       "kind": "monster"
     },
@@ -17785,7 +17905,7 @@
         "Riding Horse"
       ],
       "anchor": "",
-      "file": "1743-riding-horse.md",
+      "file": "1755-riding-horse.md",
       "words": 73,
       "kind": "monster"
     },
@@ -17795,7 +17915,7 @@
         "Saber-Toothed Tiger"
       ],
       "anchor": "",
-      "file": "1744-saber-toothed-tiger.md",
+      "file": "1756-saber-toothed-tiger.md",
       "words": 116,
       "kind": "monster"
     },
@@ -17805,7 +17925,7 @@
         "Scorpion"
       ],
       "anchor": "",
-      "file": "1745-scorpion.md",
+      "file": "1757-scorpion.md",
       "words": 77,
       "kind": "monster"
     },
@@ -17815,7 +17935,7 @@
         "Seahorse"
       ],
       "anchor": "",
-      "file": "1746-seahorse.md",
+      "file": "1758-seahorse.md",
       "words": 90,
       "kind": "monster"
     },
@@ -17825,7 +17945,7 @@
         "Spider"
       ],
       "anchor": "",
-      "file": "1747-spider.md",
+      "file": "1759-spider.md",
       "words": 128,
       "kind": "monster"
     },
@@ -17835,7 +17955,7 @@
         "Swarm of Bats"
       ],
       "anchor": "",
-      "file": "1748-swarm-of-bats.md",
+      "file": "1760-swarm-of-bats.md",
       "words": 141,
       "kind": "monster"
     },
@@ -17845,7 +17965,7 @@
         "Swarm of Insects"
       ],
       "anchor": "",
-      "file": "1749-swarm-of-insects.md",
+      "file": "1761-swarm-of-insects.md",
       "words": 173,
       "kind": "monster"
     },
@@ -17855,7 +17975,7 @@
         "Swarm of Piranhas"
       ],
       "anchor": "",
-      "file": "1750-swarm-of-piranhas.md",
+      "file": "1762-swarm-of-piranhas.md",
       "words": 162,
       "kind": "monster"
     },
@@ -17865,7 +17985,7 @@
         "Swarm of Rats"
       ],
       "anchor": "",
-      "file": "1751-swarm-of-rats.md",
+      "file": "1763-swarm-of-rats.md",
       "words": 142,
       "kind": "monster"
     },
@@ -17875,7 +17995,7 @@
         "Swarm of Ravens"
       ],
       "anchor": "",
-      "file": "1752-swarm-of-ravens.md",
+      "file": "1764-swarm-of-ravens.md",
       "words": 185,
       "kind": "monster"
     },
@@ -17885,7 +18005,7 @@
         "Swarm of Venomous Snakes"
       ],
       "anchor": "",
-      "file": "1753-swarm-of-venomous-snakes.md",
+      "file": "1765-swarm-of-venomous-snakes.md",
       "words": 148,
       "kind": "monster"
     },
@@ -17895,7 +18015,7 @@
         "Tiger"
       ],
       "anchor": "",
-      "file": "1754-tiger.md",
+      "file": "1766-tiger.md",
       "words": 105,
       "kind": "monster"
     },
@@ -17905,7 +18025,7 @@
         "Triceratops"
       ],
       "anchor": "",
-      "file": "1755-triceratops.md",
+      "file": "1767-triceratops.md",
       "words": 114,
       "kind": "monster"
     },
@@ -17915,7 +18035,7 @@
         "Tyrannosaurus Rex"
       ],
       "anchor": "",
-      "file": "1756-tyrannosaurus-rex.md",
+      "file": "1768-tyrannosaurus-rex.md",
       "words": 149,
       "kind": "monster"
     },
@@ -17925,7 +18045,7 @@
         "Venomous Snake"
       ],
       "anchor": "",
-      "file": "1757-venomous-snake.md",
+      "file": "1769-venomous-snake.md",
       "words": 83,
       "kind": "monster"
     },
@@ -17935,7 +18055,7 @@
         "Vulture"
       ],
       "anchor": "",
-      "file": "1758-vulture.md",
+      "file": "1770-vulture.md",
       "words": 113,
       "kind": "monster"
     },
@@ -17945,7 +18065,7 @@
         "Warhorse"
       ],
       "anchor": "",
-      "file": "1759-warhorse.md",
+      "file": "1771-warhorse.md",
       "words": 108,
       "kind": "monster"
     },
@@ -17955,7 +18075,7 @@
         "Weasel"
       ],
       "anchor": "",
-      "file": "1760-weasel.md",
+      "file": "1772-weasel.md",
       "words": 82,
       "kind": "monster"
     },
@@ -17965,7 +18085,7 @@
         "Wolf"
       ],
       "anchor": "",
-      "file": "1761-wolf.md",
+      "file": "1773-wolf.md",
       "words": 130,
       "kind": "monster"
     }

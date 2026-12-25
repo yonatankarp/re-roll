@@ -6,9 +6,7 @@
 
 **Range:** Touch
 
-**Components:** V, S, M (mushroom powder worth 25+
-
-GP, which the spell consumes)
+**Components:** V, S, M (mushroom powder worth 25+ GP, which the spell consumes)
 
 **Duration:** 1 hour
 

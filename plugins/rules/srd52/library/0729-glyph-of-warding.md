@@ -6,9 +6,7 @@
 
 **Range:** Touch
 
-**Components:** V, S, M (powdered diamond worth 200+
-
-GP, which the spell consumes)
+**Components:** V, S, M (powdered diamond worth 200+ GP, which the spell consumes)
 
 **Duration:** Until dispelled or triggered
 

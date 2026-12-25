@@ -6,7 +6,7 @@
 
 **Range:** Touch
 
-Component: V, S
+**Component:** V, S
 
 **Duration:** 7 days
 

@@ -8,9 +8,9 @@
 | Saving Throw Proficiencies | Wisdom and Charisma |
 | Skill Proficiencies | Choose 2: Athletics, Insight, Intimidation, Medicine, Persuasion, or Religion |
 | Weapon Proficiencies Simple and Martial weapons Armor Training | Light, Medium, and Heavy armor and Shields |
-| Starting Equipment |  |
+| Starting Equipment | Choose A or B: (A) Chain Mail, Shield, Longsword, 6 Javelins, Holy Symbol, Priest’s Pack, and 9 GP; or (B) 150 GP |
 
-Choose A or B: (A) Chain Mail, Shield, Longsword, 6 Javelins, Holy Symbol, Priest’s Pack, and 9 GP; or (B) 150 GP Becoming a Paladin … As a Level 1 Character
+Becoming a Paladin … As a Level 1 Character
 
 - Gain all the traits in the Core Paladin Traits table.
 

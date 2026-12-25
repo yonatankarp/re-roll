@@ -47,6 +47,11 @@ private class Counts(val from: Int, val width: Int, val firstWidth: Int, val at:
 private fun byCounts(cells: List<String>): List<List<String>>? {
     val counts = countsAmong(cells) ?: return null
     val width = counts.width
+    // A header of words over rows whose count stands after a name, as a belt's strength does: rows of [width] cells.
+    val shift = counts.from - width
+    if (shift in 1 until width && counts.shifted == 0 && (cells.size - width) % width == 0 && cells.take(width).none { NUMERIC.matches(it) }) {
+        return cells.chunked(width)
+    }
     val header = cells.take(counts.from).toMutableList()
     val first = cells.subList(counts.from, counts.at[1]).toMutableList()
     // A heading set among the first row's cells goes back to the header, where its column is.

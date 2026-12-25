@@ -6,9 +6,7 @@
 
 **Range:** 30 feet
 
-**Components:** V, S, M (a statuette of the target worth
-
-5,000+ GP)
+**Components:** V, S, M (a statuette of the target worth 5,000+ GP)
 
 **Duration:** Until dispelled
 

@@ -6,7 +6,7 @@
 
 **Range:** 120 feet
 
-Component: V, S
+**Component:** V, S
 
 **Duration:** Instantaneous
 

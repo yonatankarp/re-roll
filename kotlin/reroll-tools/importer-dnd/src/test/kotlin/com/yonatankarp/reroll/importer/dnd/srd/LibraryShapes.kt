@@ -15,8 +15,30 @@ internal fun shapesOf(text: String, kind: LibraryKind): Set<LibraryShape> {
     if (paragraphs.any(::lowerStart)) found += LibraryShape.CutParagraph
     if (paragraphs.any { plain(it) && runIn(it) != null }) found += LibraryShape.UnmarkedRunIn
     if (kind == LibraryKind.Monster && abilitiesInterleaved(text)) found += LibraryShape.AbilitiesInterleaved
+    if (paragraphs.any { !it.startsWith("#") && !it.startsWith("|") && GLUED_ACTION.containsMatchIn(it) }) found += LibraryShape.GluedAction
+    if (paragraphs.zipWithNext().any { (a, b) -> ROLL_AT_END.containsMatchIn(a) && TYPE_AT_START.containsMatchIn(b) }) found += LibraryShape.SplitDamage
+    if (paragraphs.any { !it.startsWith("*") && ITEM_KIND.containsMatchIn(it) }) found += LibraryShape.SwallowedEntry
+    if (cutSpellLine(paragraphs)) found += LibraryShape.CutSpellLine
+    if (EMPTY_ITEM.containsMatchIn(text)) found += LibraryShape.EmptyListItem
     return found
 }
+
+// Whether a plain paragraph stands between two of a spell's labelled lines, or a label starts a paragraph unmarked.
+private fun cutSpellLine(paragraphs: List<String>): Boolean =
+    paragraphs.windowed(3).any { (a, b, c) -> SPELL_LINE.containsMatchIn(a) && plain(b) && SPELL_LINE.containsMatchIn(c) } ||
+        paragraphs.any { BARE_SPELL_LINE.containsMatchIn(it) }
+
+private const val DAMAGE_TYPES = "Acid|Bludgeoning|Cold|Fire|Force|Lightning|Necrotic|Piercing|Poison|Psychic|Radiant|Slashing|Thunder"
+private val GLUED_ACTION = Regex("""[.)] [A-Z][\w’'-]*(?: [A-Z][\w’'-]*){0,4} \((?:Recharge [^)]*|\d+/Day[^)]*|Cost: [^)]*)\)\. """)
+private val ROLL_AT_END = Regex("""(\d+ \(\d+d\d+(?: [+−-] \d+)?\)|\d+d\d+(?: [+−-] \d+)?| plus)$""")
+private val TYPE_AT_START = Regex("""^($DAMAGE_TYPES) damage\b""")
+private val ITEM_KIND = Regex(
+    """(?:^|\| |\. |[a-z] )[A-Z][\w’', +-]{2,40}? (?:Armor|Weapon|Wondrous Item|Potion|Ring|Rod|Scroll|Staff|Wand)(?: \([^)]*\))?, """ +
+        "(?:Common|Uncommon|Rare|Very Rare|Legendary|Artifact|Rarity Varies)\\b",
+)
+private val SPELL_LINE = Regex("""^\*\*(Casting Time|Range|Components?|Duration):\*\*""")
+private val BARE_SPELL_LINE = Regex("""^(Casting Time|Range|Components?|Duration): """)
+private val EMPTY_ITEM = Regex("""(?m)^- *$""")
 
 /** The paths of [entries] that more than one entry has. */
 internal fun repeatedPaths(entries: List<LibraryEntry>): List<List<String>> =

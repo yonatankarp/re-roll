@@ -3,7 +3,8 @@ package com.yonatankarp.reroll.importer.dnd.srd
 /**
  * A chapter's [text] as its lines, trimmed: each page's marker a blank line, and its number, its footer, the letters
  * a table's cut heading leaves and a stat block's column labels left out; ability rows the text set on one line split,
- * and an ability's numbers the text set a few lines on put back beside it.
+ * an ability's numbers the text set a few lines on put back beside it, and bullets set on lines of their own put
+ * before their items.
  */
 internal fun linesOf(text: String): List<String> {
     val out = mutableListOf<String>()
@@ -31,8 +32,25 @@ internal fun linesOf(text: String): List<String> {
         out[numbers[0]] = ""
         out[numbers[1]] = ""
     }
+    bulletItems(out)
     return out
 }
+
+// Bullets the text set on lines of their own, a run of them before the items they mark, each put before its item.
+private fun bulletItems(lines: MutableList<String>) {
+    var at = 0
+    while (at < lines.size) {
+        val run = (at until lines.size).takeWhile { lines[it] == BULLET }.size
+        val items = (at + run until lines.size).filter { lines[it].isNotEmpty() }.take(run)
+        if (run >= 2 && items.size == run && items.none { lines[it].startsWith(BULLET) }) {
+            items.forEach { lines[it] = "$BULLET ${lines[it]}" }
+            repeat(run) { lines[at + it] = "" }
+        }
+        at += maxOf(run, 1)
+    }
+}
+
+private const val BULLET = "•"
 
 /** The runs of [lines] between blank lines, each as the range of its lines. */
 internal fun runsOf(lines: List<String>): List<IntRange> {

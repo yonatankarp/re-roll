@@ -8,9 +8,9 @@
 | Saving Throw Proficiencies | Strength and Constitution |
 | Skill Proficiencies | Choose 2: Animal Handling, Athletics, Intimidation, Nature, Perception, or Survival |
 | Weapon Proficiencies Simple and Martial weapons Armor Training | Light and Medium armor and Shields |
-| Starting Equipment |  |
+| Starting Equipment | Choose A or B: (A) Greataxe, 4 Handaxes, Explorer’s Pack, and 15 GP; or (B) 75 GP |
 
-Choose A or B: (A) Greataxe, 4 Handaxes, Explorer’s Pack, and 15 GP; or (B) 75 GP Becoming a Barbarian … As a Level 1 Character
+Becoming a Barbarian … As a Level 1 Character
 
 - Gain all the traits in the Core Barbarian Traits table.
 

@@ -6,9 +6,7 @@
 
 **Range:** 10 feet
 
-**Components:** V, S, M (for each of the spell’s targets, one jacinth worth 1,000+ GP and one silver bar worth
-
-100+ GP, all of which the spell consumes)
+**Components:** V, S, M (for each of the spell’s targets, one jacinth worth 1,000+ GP and one silver bar worth 100+ GP, all of which the spell consumes)
 
 **Duration:** Until dispelled
 

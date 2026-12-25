@@ -6,7 +6,7 @@
 
 **Range:** Self
 
-Component: V
+**Component:** V
 
 **Duration:** Concentration, up to 1 minute
 

@@ -6,9 +6,7 @@
 
 **Range:** Self
 
-**Components:** V, S, M (a gem-encrusted bowl worth
-
-1,000+ GP, which the spell consumes)
+**Components:** V, S, M (a gem-encrusted bowl worth 1,000+ GP, which the spell consumes)
 
 **Duration:** Instantaneous
 

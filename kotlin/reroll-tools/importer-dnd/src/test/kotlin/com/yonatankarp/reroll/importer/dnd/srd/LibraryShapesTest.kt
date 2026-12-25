@@ -95,11 +95,92 @@ class LibraryShapesTest {
         // Given
         val rows = ABILITIES.joinToString("\n") { "| $it | 10 | +0 | +0 |" }
         val text = "### Wolf\n\n*Medium Beast, Unaligned*\n\n***Pack Tactics.*** The wolf has Advantage.\n\n" +
+            "***Bite.*** Hit: 7 (2d4 + 2) Piercing damage plus 3 (1d6) Cold damage.\n\n***Cold Breath (Recharge 5–6).*** Failure: 10 (3d6)" +
+            " Cold damage.\n\n- A pack's howl\n\n" +
             "| Coin | Value |\n|---|---|\n| Copper | 1 CP |\n\n$ABILITY_HEADER\n|---|---|---|---|\n$rows\n"
         val expected = emptySet<LibraryShape>()
 
         // When
         val actual = shapesOf(text, LibraryKind.Monster)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an action run on into the damage line before it is found`() {
+        // Given
+        val text = "### Ankheg\n\n***Bite.*** Hit: 10 (2d6 + 3) Slashing damage. Acid Spray (Recharge 6). Dexterity Saving Throw: DC 12.\n"
+        val expected = setOf(LibraryShape.GluedAction)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Monster)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a damage roll cut from its damage type is found`() {
+        // Given
+        val text = "### Dragon\n\n***Thunderclap.*** Failure: 10 (3d6)\n\nThunder damage, and the target is Deafened.\n"
+        val expected = setOf(LibraryShape.SplitDamage)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Monster)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a magic item run into another section is found`() {
+        // Given
+        val text = "### Dagger of Venom\n\nIt hums. Dancing Sword Weapon (Greatsword or Longsword), Very Rare (Requires Attunement) You toss it.\n"
+        val expected = setOf(LibraryShape.SwallowedEntry)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Item)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell's labelled line cut in two is found`() {
+        // Given
+        val text = "### Counterspell\n\n**Casting Time:** Reaction, which you take when you see a spell with\n\n" +
+            "Verbal, Somatic, or Material components\n\n**Range:** 60 feet\n"
+        val expected = setOf(LibraryShape.CutSpellLine)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Spell)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell's label left unmarked is found`() {
+        // Given
+        val text = "### Barkskin\n\n**Range:** Touch\n\nComponent: V, S, M (a handful of bark)\n\nYou touch a willing creature.\n"
+        val expected = setOf(LibraryShape.CutSpellLine)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Spell)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a list's item with no words is found`() {
+        // Given
+        val text = "### Long Rest\n\nIt is stopped by these:\n\n- \n\n- Taking any damage\n"
+        val expected = setOf(LibraryShape.EmptyListItem)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
 
         // Then
         assertEquals(expected, actual)
