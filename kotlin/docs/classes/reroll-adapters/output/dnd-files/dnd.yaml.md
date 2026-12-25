@@ -67,14 +67,22 @@ classDiagram
         +abilities: List#lt;Ability#gt;
         +feat: ContentId?
         +id: ContentId
+        +library: List#lt;String#gt;
         +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +skills: List#lt;Skill#gt;
         +tool: ContentId?
     }
+    class `Base` {
+        <<data>>
+        +id: ContentId?
+        +library: List#lt;String#gt;
+        +replaces: ContentId?
+    }
     class `Cast` {
         +aim: Aim
+        +betweenFights: Boolean
         +darts: Int?
         +resolved: SpellResolved
         +roughGround: Boolean
@@ -87,6 +95,7 @@ classDiagram
         +hitDie: CharacterClass.HitDie
         +id: ContentId
         +levels: List#lt;ClassEntry.AtLevel#gt;
+        +library: List#lt;String#gt;
         +name: String
         +pactMagic: Boolean
         +primaryAbilities: List#lt;Ability#gt;
@@ -119,12 +128,14 @@ classDiagram
     class `DiseaseEntry` {
         +disease: Disease
         +id: ContentId
+        +library: List#lt;String#gt;
         +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
     class `DndEntry` {
         <<sealed interface>>
+        +library: List#lt;String#gt;
     }
     class `DndFiles` {
         <<object>>
@@ -150,12 +161,14 @@ classDiagram
     class `DungeonFeatureEntry` {
         +check: FeatureCheck?
         +id: ContentId
+        +library: List#lt;String#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
     class `EnvironmentalEffectEntry` {
         +environment: Environment
         +id: ContentId
+        +library: List#lt;String#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
@@ -163,6 +176,7 @@ classDiagram
         +gear: EquipmentEntry.Gear?
         +id: ContentId
         +item: Item
+        +library: List#lt;String#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +spell: ContentId?
@@ -190,6 +204,7 @@ classDiagram
         +category: FeatEntry.Category?
         +grants: List#lt;ContentId#gt;
         +id: ContentId
+        +library: List#lt;String#gt;
         +name: String
         +ownRules: Boolean
         +questions: List#lt;OriginQuestion#gt;
@@ -213,6 +228,7 @@ classDiagram
         +follows: Boolean
         +freeCasts: Pool?
         +id: ContentId
+        +library: List#lt;String#gt;
         +name: String
         +passives: List#lt;Passive#gt;
         +prerequisite: Invocation.Prerequisite
@@ -257,6 +273,9 @@ classDiagram
     }
     class `Gift.Revives` {
         +hp: Int
+    }
+    class `Gift.Stabilizes` {
+        <<data object>>
     }
     class `Gift.Toughens` {
         +toughness: Spell.Resolution.Automatic.Toughness
@@ -359,6 +378,10 @@ classDiagram
     class `Leaf.EndConcentration` {
         <<data object>>
     }
+    class `Leaf.EndCondition` {
+        <<data>>
+        +condition: Condition
+    }
     class `Leaf.ExtraAction` {
         <<data object>>
     }
@@ -376,11 +399,19 @@ classDiagram
     class `Leaf.NoMoving` {
         <<data object>>
     }
+    class `Leaf.Regain` {
+        <<data>>
+        +regained: Feature.Activation.Effect.Regain.Regained
+    }
     class `Leaf.Reroll` {
         <<data object>>
     }
     class `Leaf.SwapInitiative` {
         <<data object>>
+    }
+    class `Leaf.Takes` {
+        <<data>>
+        +tactic: Tactic
     }
     class `Line.Fielded` {
         +at: String
@@ -417,6 +448,7 @@ classDiagram
     }
     class `MonsterEntry` {
         +id: ContentId
+        +library: List#lt;String#gt;
         +monster: Monster
         +name: String
         +references: List#lt;ContentId#gt;
@@ -503,6 +535,9 @@ classDiagram
         +modifier: Given
         +option: String?
     }
+    class `Part.Stabilize` {
+        <<data object>>
+    }
     class `PregenEntry` {
         +background: ContentId
         +backgroundIncrease: Map#lt;Ability, Int#gt;
@@ -511,6 +546,7 @@ classDiagram
         +hero: String?
         +id: ContentId
         +levels: List#lt;PregenEntry.Level#gt;
+        +library: List#lt;String#gt;
         +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
@@ -621,6 +657,7 @@ classDiagram
     class `SpeciesEntry` {
         +creatureType: CreatureType
         +id: ContentId
+        +library: List#lt;String#gt;
         +name: String
         +questions: List#lt;OriginQuestion#gt;
         +references: List#lt;ContentId#gt;
@@ -650,6 +687,7 @@ classDiagram
         +components: String
         +id: ContentId
         +level: Spell.Level
+        +library: List#lt;String#gt;
         +name: String
         +range: String
         +references: List#lt;ContentId#gt;
@@ -710,8 +748,13 @@ classDiagram
         +count: Int
         +word: String
     }
+    class `Step.DoubleRange` {
+        <<data object>>
+        +word: String
+    }
     class `Steps` {
         +cantripDice(level: Spell.Level) DiceExpression?
+        +cantripDoublesRange(level: Spell.Level) Boolean
         +cantripTargets(level: Spell.Level) Int
         +tellUntaken(keys: Keys) Unit
         +upcastBonus(level: Spell.Level) Int
@@ -723,17 +766,20 @@ classDiagram
         +edition2014: Boolean
         +grants: Map#lt;Level, List#lt;ContentId#gt;#gt;
         +id: ContentId
+        +library: List#lt;String#gt;
         +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
     class `SupernaturalGiftEntry` {
         +id: ContentId
+        +library: List#lt;String#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
     class `UnplayedEntry` {
         +id: ContentId
+        +library: List#lt;String#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
@@ -824,6 +870,7 @@ classDiagram
     `Gift` <|.. `Gift.Heals`
     `Gift` <|.. `Gift.Marks`
     `Gift` <|.. `Gift.Revives`
+    `Gift` <|.. `Gift.Stabilizes`
     `Gift` <|.. `Gift.Toughens`
     `Gift` <|.. `Gift.Wards`
     `Given` <|.. `Given.ArmorBonus`
@@ -839,13 +886,16 @@ classDiagram
     `Lasts` <|.. `Lasts.Minutes`
     `Lasts` <|.. `Lasts.Until`
     `Leaf` <|.. `Leaf.EndConcentration`
+    `Leaf` <|.. `Leaf.EndCondition`
     `Leaf` <|.. `Leaf.ExtraAction`
     `Leaf` <|.. `Leaf.Heal`
     `Leaf` <|.. `Leaf.Lasting`
     `Leaf` <|.. `Leaf.NextAttackAdvantage`
     `Leaf` <|.. `Leaf.NoMoving`
+    `Leaf` <|.. `Leaf.Regain`
     `Leaf` <|.. `Leaf.Reroll`
     `Leaf` <|.. `Leaf.SwapInitiative`
+    `Leaf` <|.. `Leaf.Takes`
     `Line` <|.. `Line.Fielded`
     `Line` <|.. `Line.LeftOut`
     `MapRows.Finding` <|.. `MapRows.Finding.UnknownCode`
@@ -869,6 +919,7 @@ classDiagram
     `Part` <|.. `Part.Glows`
     `Part` <|.. `Part.Heal`
     `Part` <|.. `Part.Lasting`
+    `Part` <|.. `Part.Stabilize`
     `PregenEntry.Answer` <|.. `PregenEntry.Answer.Expertise`
     `PregenEntry.Answer` <|.. `PregenEntry.Answer.Feats`
     `PregenEntry.Answer` <|.. `PregenEntry.Answer.Skills`
@@ -893,6 +944,7 @@ classDiagram
     `Step` <|.. `Step.AddBonus`
     `Step` <|.. `Step.AddDice`
     `Step` <|.. `Step.AddTargets`
+    `Step` <|.. `Step.DoubleRange`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
     `UsedFeature` <|.. `UsedFeature.ActionStrike`

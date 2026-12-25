@@ -738,6 +738,7 @@ flowchart BT
             package_dnd_equipment --> package_dnd_treasure
             package_dnd_feature --> package_dnd_ability
             package_dnd_feature --> package_dnd_action
+            package_dnd_feature --> package_dnd_condition
             package_dnd_feature --> package_dnd_damage
             package_dnd_feature --> package_dnd_dice
             package_dnd_feature --> package_dnd_equipment
@@ -1673,8 +1674,8 @@ dnd.encounter -> dnd.grid.battlemap, dnd.treasure, kernel.content, kernel.encoun
 dnd.environment -> dnd.ability, dnd.check, dnd.damage
 dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula, dnd.grid.ground, dnd.spellcasting, dnd.treasure,
                  kernel.content
-dnd.feature -> dnd.ability, dnd.action, dnd.damage, dnd.dice, dnd.equipment, dnd.formula, dnd.grid.ground, dnd.rest,
-               dnd.spellcasting, kernel.content
+dnd.feature -> dnd.ability, dnd.action, dnd.condition, dnd.damage, dnd.dice, dnd.equipment, dnd.formula, dnd.grid.ground,
+               dnd.rest, dnd.spellcasting, kernel.content
 dnd.fog -> dnd.grid, dnd.grid.ground, dnd.sight, dnd.state, kernel.actor
 dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
 dnd.grid.area -> dnd.grid
@@ -1759,7 +1760,7 @@ github.store -> application.port.input.store, application.port.output, kernel.pl
 headless -> application.port.input.play, application.port.output, application.usecase, blackbox, bot, fixtures.d6,
             fixtures.d6.save, fixtures.d6.view, fixtures.d6.yaml, headless.replay, installed, json.store,
             kernel.decision, kernel.plugin, run.start, story.adventure, yaml.adventure, yaml.check, yaml.content,
-            yaml.plugin
+            yaml.library, yaml.plugin
 headless.replay -> application.port.input.play, application.port.input.save, run.turn
 importer.approve -> importer.draft, importer.page, importer.value, importer.yaml
 importer.dnd -> dnd.ability, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml, importer.approve, importer.draft,

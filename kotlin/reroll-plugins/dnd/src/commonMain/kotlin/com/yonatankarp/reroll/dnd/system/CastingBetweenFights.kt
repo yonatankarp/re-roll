@@ -73,9 +73,14 @@ fun DndState.castsBetweenFights(rulebook: Rulebook): List<CastBetweenFights> {
     }
 }
 
-/** What the party can cast between a scene's choices, as the answers to take from a sheet: a ritual only where the scene leaves time to rest. */
+// shortcut: a spell cast only between fights is offered only where the scene leaves time to rest, whatever its casting
+// time, as a ritual is; offer one of a shorter casting time wherever the party is out of a fight once the clock counts minutes.
+/**
+ * What the party can cast between a scene's choices, as the answers to take from a sheet: a ritual, or a spell cast only
+ * between fights, only where the scene leaves time to rest.
+ */
 internal fun DndState.sceneCastActions(rulebook: Rulebook): List<SceneAction<DndEffect>> =
-    castsBetweenFights(rulebook).map { SceneAction(it.option, it.effect, needsRest = it.ritual) }
+    castsBetweenFights(rulebook).map { SceneAction(it.option, it.effect, needsRest = it.ritual || it.spell.onlyBetweenFights) }
 
 /** The party's members with a character who are alive, who are cast on between fights. */
 private fun DndState.partyMembers(): List<Actor> = actors.values.filter { it.side == Actor.Side.Party && it.build != null && !it.isDead }
@@ -126,7 +131,7 @@ val Spell.castsBetweenFights: Boolean
             is Automatic.Healing -> true
             is Automatic.Ward.BaseArmorClass -> gift.minutes >= MINUTES_AN_HOUR
             is Automatic.Ward.RaisedArmorClass, is Automatic.Ward.HeldArmorClass, is Automatic.Bonuses, is Automatic.Toughness,
-            is Automatic.Cure, is Automatic.Mark, is Automatic.Favor, is Automatic.Revival, is Automatic.Glows,
+            is Automatic.Cure, is Automatic.Mark, is Automatic.Favor, is Automatic.Revival, is Automatic.Glows, Automatic.Stabilize,
             -> false
         }
     }
@@ -140,7 +145,7 @@ private fun helps(target: Actor, spell: Spell, gift: Automatic.Gift, rulebook: R
     is Automatic.Ward.BaseArmorClass -> target.armourWorn(rulebook).isEmpty() &&
         target.effects.none { it.source == ActiveEffect.Source.ofSpell(spell.id) }
     is Automatic.Ward.RaisedArmorClass, is Automatic.Ward.HeldArmorClass, is Automatic.Bonuses, is Automatic.Toughness,
-    is Automatic.Cure, is Automatic.Mark, is Automatic.Favor, is Automatic.Revival, is Automatic.Glows,
+    is Automatic.Cure, is Automatic.Mark, is Automatic.Favor, is Automatic.Revival, is Automatic.Glows, Automatic.Stabilize,
     -> false
 }
 

@@ -19,7 +19,7 @@ private const val MOST_SKILLS = 2
  * shortcut: a background's tool written as a kind (Gaming Set) gives none; upgrade when the player can choose the kind.
  */
 internal fun readBackground(item: Yaml): Decoded<BackgroundEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val abilities = required("abilities", Values.list(Values.oneOf(Words.abilities)))?.let { abilities ->
         when (abilities.size) {
@@ -34,7 +34,7 @@ internal fun readBackground(item: Yaml): Decoded<BackgroundEntry> = Keys.entry(i
     val tool = optional("tool", Values.words)?.let { ContentId.parse(it) ?: tellAt("tool", "tool") }
     notPlayed("choices", "featOr")
     if (id != null && name != null && abilities != null && skills != null) {
-        BackgroundEntry(id, replaces, name, abilities, skills, feat, tool)
+        BackgroundEntry(id, replaces, library, name, abilities, skills, feat, tool)
     } else {
         null
     }

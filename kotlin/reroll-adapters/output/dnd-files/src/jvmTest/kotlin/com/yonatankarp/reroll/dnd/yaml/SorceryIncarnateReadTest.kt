@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
@@ -18,12 +19,12 @@ class SorceryIncarnateReadTest {
     @Test
     fun `the shipped sorcery incarnate spends two sorcery points instead of innate sorcery, told only its double metamagic`() {
         // Given
-        val expected = listOf(Triple(Pool.of("sorcery-points"), 2, Pool.of("innate-sorcery"))) to
+        val expected = listOf(listOf(Feature.Activation.Spend(Pool.of("sorcery-points"), 2)) to Pool.of("innate-sorcery")) to
             listOf(NotPlayedYet("passives.0", "doubleMetamagic"))
 
         // When
         val read = shipped<FeatureEntry>("srd52:feature/sorcery-incarnate")
-        val actual = read.activations.map { Triple(it.spends, it.count, it.insteadOf) } to read.notPlayed
+        val actual = read.activations.map { it.spends to it.insteadOf } to read.notPlayed
 
         // Then
         assertEquals(expected, actual)
@@ -32,11 +33,11 @@ class SorceryIncarnateReadTest {
     @Test
     fun `a pool written with no count spends one use and stands in for no other`() {
         // Given
-        val expected = listOf(Triple(Pool.of("points"), 1, null))
+        val expected = listOf(listOf(Feature.Activation.Spend(Pool.of("points"), 1)) to null)
 
         // When
         val read = aFeatureWith("activations: [{ cost: [bonusAction, { resource: points }], $LEAVES_A_MINUTE }]")
-        val actual = read.activations.map { Triple(it.spends, it.count, it.insteadOf) }
+        val actual = read.activations.map { it.spends to it.insteadOf }
 
         // Then
         assertEquals(expected, actual)

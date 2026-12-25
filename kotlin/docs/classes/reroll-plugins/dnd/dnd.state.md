@@ -121,6 +121,7 @@ classDiagram
         +diseases: List#lt;Actor.Infection#gt;
         +effects: List#lt;ActiveEffect#gt;
         +exhaustion: Actor.Exhaustion
+        +fuelKept: Map#lt;ContentId, Int#gt;
         +granted: List#lt;ContentId#gt;
         +has(condition: Condition) Boolean
         +heroicInspiration: Boolean
@@ -425,6 +426,12 @@ classDiagram
         <<data>>
         +actor: ActorId
         +levels: Int
+    }
+    class `DndEvent.FuelKept` {
+        <<data>>
+        +actor: ActorId
+        +hours: Int?
+        +item: ContentId
     }
     class `DndEvent.GearChanged` {
         +actor: ActorId
@@ -982,6 +989,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.EffectRanOut`
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustedToDeath`
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustionChanged`
+    `DndEvent.ToActor` <|.. `DndEvent.FuelKept`
     `DndEvent.ToActor` <|.. `DndEvent.GearChanged`
     `DndEvent.ToActor` <|.. `DndEvent.HaltEnded`
     `DndEvent.ToActor` <|.. `DndEvent.Healed`

@@ -62,6 +62,8 @@ private fun featureDamage(
         foes.sumOf { likelySaveDamage(user, it, effect.ability, effect.damage, SavedDamage.Half, rulebook, reckoning) } / foes.size
     is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, Feature.Activation.Effect.ExtraAction,
     Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting, Feature.Activation.Effect.UnarmedStrike,
+    is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics,
+    is Feature.Activation.Effect.Regain,
     -> 0.0
 }
 
@@ -145,7 +147,7 @@ internal enum class Reckoning {
     /** Whether a way of using a feature counts toward the threat reckoned this way: not one spending a use when free. */
     fun counts(activation: Feature.Activation): Boolean = when (this) {
         Likely, Sure -> true
-        Free -> activation.spends == null
+        Free -> activation.spends.isEmpty()
     }
 
     /** Whether [spell], which strikes without a roll, counts toward the threat reckoned this way: not with a slot when free. */

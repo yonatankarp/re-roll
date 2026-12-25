@@ -56,11 +56,10 @@ val SORCERY_INCARNATE = Feature(
     listOf(
         Feature.Activation(
             Feature.Activation.Cost.BonusAction,
-            Pool.of("sorcery-points"),
+            listOf(Feature.Activation.Spend(Pool.of("sorcery-points"), 2)),
             INNATE_SORCERY.activations.single().effect,
             null,
             Feature.Activation.Reach.Itself,
-            count = 2,
             insteadOf = Pool.of("innate-sorcery"),
         ),
     ),
