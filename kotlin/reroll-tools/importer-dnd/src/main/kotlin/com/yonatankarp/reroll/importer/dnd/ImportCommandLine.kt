@@ -27,6 +27,7 @@ import com.yonatankarp.reroll.importer.picture.CwebpCodec
 import com.yonatankarp.reroll.importer.picture.PictureCodec
 import com.yonatankarp.reroll.importer.picture.convertBooks
 import com.yonatankarp.reroll.importer.picture.gigabytes
+import com.yonatankarp.reroll.importer.library.SectionRecord
 import com.yonatankarp.reroll.importer.library.recordLibrary
 import com.yonatankarp.reroll.importer.library.writeLibrary
 import com.yonatankarp.reroll.importer.model.LlamaClient
@@ -149,18 +150,26 @@ class ImportCommandLine(
         val folder = invocation.books.resolve("library").resolve(id)
         if (older != null) {
             val record = recordLibrary(folder, id, File(older))
-            out.appendLine("$id: ${record.ids.size} section ids, ${record.aliases.size} aliases")
+            out.appendLine("$id: ${record.ids.ids.size} section ids, ${record.ids.aliases.size} aliases")
+            tellUnaliased(id, record)
             return 0
         }
         input ?: return usage()
         val systemKind = if (invocation.options["system"] == DND) ::libraryKindOf else { _: String -> null }
         val library = buildLibrary(File(input).readText(), systemKind)
-        writeLibrary(folder, id, library)
+        tellUnaliased(id, writeLibrary(folder, id, library))
         val kinds = library.entries.groupingBy { it.kind.word }.eachCount()
         val words = library.entries.sumOf { it.words }
         val counted = kinds.entries.joinToString(",", "{", "}") { (kind, count) -> "\"$kind\":$count" }
         out.appendLine("$id: ${library.entries.size} sections, $words words $counted")
         return 0
+    }
+
+    // An old section the save matched to no heading gets no alias, so a link to it is refused; one whose id another
+    // heading now has reads that heading. Each is named for a hand check.
+    private fun tellUnaliased(id: String, record: SectionRecord) {
+        record.unmatched.forEach { err.appendLine("$id: section $id/$it matched no heading, given no alias") }
+        record.reused.forEach { err.appendLine("$id: section $id/$it moved, but its id now names another heading") }
     }
 
     // Drafts never load in the game: approving copies them where the rules are read, merging with any hand edits.

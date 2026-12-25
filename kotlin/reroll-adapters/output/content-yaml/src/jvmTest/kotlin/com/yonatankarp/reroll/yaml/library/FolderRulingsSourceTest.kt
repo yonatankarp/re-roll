@@ -28,12 +28,13 @@ class FolderRulingsSourceTest {
         val folder = Files.createTempDirectory("book").resolve("sage").also { Files.createDirectory(it) }
         folder.resolve("0002-moss.md").writeText("# Moss")
         folder.resolve(SectionIds.FILE).writeText(
-            """{"ids": ["0002-moss"], "aliases": {"0001-moss": "0002-moss", "0001-out": "../outside"}}""",
+            """{"ids": ["0002-moss"], "aliases": {"0001-moss": "0002-moss", "0001-out": "../outside", "0001-bad": "bad\u0000name"}}""",
         )
         folder.resolveSibling("outside.md").writeText("# Outside")
         val source = FolderRulingsSource { mapOf("sage" to folder) }
         assertEquals("# Moss", source.section("sage", "0001-moss.md"))
         assertNull(source.section("sage", "0001-out.md"))
+        assertNull(source.section("sage", "0001-bad.md"))
         assertNull(source.section("sage", "0009-gone.md"))
     }
 }

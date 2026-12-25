@@ -183,8 +183,9 @@ after it. `writeLibrary` therefore also writes `ids.json`, the record of section
 reading order without the book, and `aliases`, each id an earlier save had that no heading has now, to the heading it
 became (`sectionIds` in `importer.library`). It reads the old files and the old record before it replaces the folder,
 and matches old headings to new ones by the longest run kept in order with the same name, anchor and text, then by
-name and anchor (nearest number), by text, and by the words of the name. A heading gone from the book is aliased to
-the heading before it (a `shortcut:`). An anchor whose file's alias already leads to it by the same anchor gets no
+name and anchor (the same text, then the nearest number), by text, and by the words of the name. A heading matched to
+none gets no alias, so a link to it is refused, and the save names it on stderr; so it does an old id that a heading
+still has though its own heading moved on (the id itself is read first). An anchor whose file's alias already leads to it by the same anchor gets no
 alias of its own, and the earlier aliases are led on to the new headings, so a chain of saves stays one step. The
 same page saved again writes the same record, byte for byte. `library --plugin <id> --from <older library folder>`
 writes only the record of a library against an older copy of it, for a library saved before the record existed.

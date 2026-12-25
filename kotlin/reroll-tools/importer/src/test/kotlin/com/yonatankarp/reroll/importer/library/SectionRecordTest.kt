@@ -18,7 +18,7 @@ class SectionRecordTest {
             listOf("0002-moss", "0002-moss#cellar", "0003-gate", "0003-gate#arch")
 
         // When
-        val record = sectionIds(before, null, after)
+        val record = sectionIds(before, null, after).ids
         val actual = record.aliases to listOf("0001-moss", "0001-moss#cellar", "0002-gate", "0002-gate#arch").map(record::resolve)
 
         // Then
@@ -37,7 +37,7 @@ class SectionRecordTest {
         val expected = mapOf("0001-wolf" to "0004-wolf", "0002-actions" to "0005-actions", "0003-bear" to "0002-bear", "0004-actions" to "0003-actions")
 
         // When
-        val actual = sectionIds(before, null, after).aliases
+        val actual = sectionIds(before, null, after).ids.aliases
 
         // Then
         assertEquals(expected, actual)
@@ -52,21 +52,88 @@ class SectionRecordTest {
         val expected = mapOf("0001-actions" to "0003-actions")
 
         // When
-        val actual = sectionIds(before, null, after).aliases
+        val actual = sectionIds(before, null, after).ids.aliases
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The heading before it would be a guess: a link to a gone heading is refused, never sent to a neighbour.
+    // The id itself comes first when read, so the save can only tell it.
+    @Test
+    fun `an id a moved heading leaves to another of its name is told as reused`() {
+        // Given
+        val before = headings("0001-wolf" to "## Wolf\ngrey\n", "0002-wolf" to "## Wolf\nwhite\n")
+        val after = headings("0001-tome" to "# Tome\n", "0002-wolf" to "## Wolf\ngrey\n", "0003-wolf" to "## Wolf\nwhite\n")
+        val expected = mapOf("0001-wolf" to "0002-wolf") to listOf("0002-wolf")
+
+        // When
+        val record = sectionIds(before, null, after)
+        val actual = record.ids.aliases to record.reused
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // By number alone the second copy would go to the nearer Aftermath, whose text is another.
+    @Test
+    fun `a second copy a save dropped goes to the copy kept with its text, not the nearest of its name`() {
+        // Given
+        val before = headings(
+            "0001-aftermath" to "## Aftermath\nash\n", "0002-inn" to "## Inn\n", "0003-aftermath" to "## Aftermath\nsoot\n",
+            "0004-gap" to "## Gap\n", "0005-aftermath" to "## Aftermath\nash\n", "0006-inn" to "## Inn\n", "0007-aftermath" to "## Aftermath\nsoot\n",
+        )
+        val after = headings("0001-aftermath" to "## Aftermath\nash\n", "0002-inn" to "## Inn\n", "0003-aftermath" to "## Aftermath\nsoot\n", "0004-gap" to "## Gap\n")
+        val expected = mapOf("0005-aftermath" to "0001-aftermath", "0006-inn" to "0002-inn", "0007-aftermath" to "0003-aftermath")
+
+        // When
+        val actual = sectionIds(before, null, after).ids.aliases
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // By number alone it ties with the Wolf the grey one kept.
+    @Test
+    fun `a heading of a name whose text changed goes to the one of its name no other heading kept`() {
+        // Given
+        val before = headings("0001-wolf" to "## Wolf\ngrey\n", "0002-gap" to "## Gap\n", "0003-wolf" to "## Wolf\nwhite\n")
+        val after = headings("0001-tome" to "# Tome\n", "0002-wolf" to "## Wolf\ngrey\n", "0003-gap" to "## Gap\n", "0004-wolf" to "## Wolf\npale\n")
+        val expected = mapOf("0001-wolf" to "0002-wolf", "0002-gap" to "0003-gap", "0003-wolf" to "0004-wolf")
+
+        // When
+        val actual = sectionIds(before, null, after).ids.aliases
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a renamed heading goes to the one sharing most words with it, and one gone to the heading before it`() {
+    fun `a renamed heading goes to the one sharing most words with it, and one gone is told and gets no alias`() {
         // Given
         val before = headings("0001-moss" to "## Moss\n", "0002-old-moss-cellar" to "## Old Moss Cellar\ndamp\n", "0003-lost" to "## Lost\nnone\n")
         val after = headings("0001-moss" to "## Moss\n", "0002-gate" to "## Gate\n", "0003-moss-cellar" to "## Moss Cellar\nwet\n")
-        val expected = mapOf("0002-old-moss-cellar" to "0003-moss-cellar", "0003-lost" to "0003-moss-cellar")
+        val expected = Triple(mapOf("0002-old-moss-cellar" to "0003-moss-cellar"), listOf("0003-lost"), null)
 
         // When
-        val actual = sectionIds(before, null, after).aliases
+        val record = sectionIds(before, null, after)
+        val actual = Triple(record.ids.aliases, record.unmatched, record.ids.resolve("0003-lost"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an id an earlier save moved to a heading now gone is told with it, and neither gets an alias`() {
+        // Given
+        val first = headings("0001-lost" to "## Lost\nnone\n", "0002-moss" to "## Moss\n")
+        val second = headings("0001-tome" to "# Tome\n", "0002-lost" to "## Lost\nnone\n", "0003-moss" to "## Moss\n")
+        val third = headings("0001-tome" to "# Tome\n", "0002-moss" to "## Moss\n")
+        val expected = Triple(mapOf("0003-moss" to "0002-moss"), listOf("0001-lost", "0002-lost"), null)
+
+        // When
+        val record = sectionIds(second, sectionIds(first, null, second).ids, third)
+        val actual = Triple(record.ids.aliases, record.unmatched, record.ids.resolve("0001-lost"))
 
         // Then
         assertEquals(expected, actual)
@@ -84,8 +151,8 @@ class SectionRecordTest {
         val expected = listOf("0003-moss", "0004-cellars#cellar", "0003-moss#well", "0003-moss", "0004-cellars#cellar", "0003-moss#well")
 
         // When
-        val earlier = sectionIds(first, null, second)
-        val record = sectionIds(second, earlier, third)
+        val earlier = sectionIds(first, null, second).ids
+        val record = sectionIds(second, earlier, third).ids
         val actual = listOf("0001-moss", "0001-moss#cellar", "0001-moss#well", "0002-moss", "0002-moss#cellar", "0002-moss#well").map(record::resolve)
 
         // Then

@@ -5,39 +5,41 @@ import com.yonatankarp.reroll.yaml.library.SectionIds
 import kotlin.math.abs
 
 /**
+ * The record of section ids a save writes ([ids]); the old ids it matched to no heading ([unmatched]), which get no
+ * alias; and the old ids a heading still has though their own heading moved on ([reused]), which now read another.
+ */
+class SectionRecord(val ids: SectionIds, val unmatched: List<String>, val reused: List<String>)
+
+/**
  * The record of a library's section ids after a save: the ids of its [after] headings, and an alias for every id of
  * its [before] headings, or that its [earlier] record's aliases led from, that no heading has now, to the heading it
- * became. An alias a file's alias already gives, by the same anchor, is left out.
+ * became. An alias a file's alias already gives, by the same anchor, is left out. An old heading matched to none is
+ * told in [SectionRecord.unmatched] and gets no alias, so a link to it is refused rather than sent to a guess.
  */
-fun sectionIds(before: List<Heading>, earlier: SectionIds?, after: List<Heading>): SectionIds {
+fun sectionIds(before: List<Heading>, earlier: SectionIds?, after: List<Heading>): SectionRecord {
     val old = before.map { it.id.substringAfter('/') }
     val now = after.map { it.id.substringAfter('/') }
     val present = now.toSet()
     val match = matchOf(before, after)
-    // Each old id's heading now: itself while a heading has it, else its match. One matched nowhere takes the place of
-    // the one before it, the text nearest where it was.
-    // shortcut: a heading gone from the book is aliased to the heading before it, not told; tell it once one is cited.
+    // Each old id's heading now: itself while a heading has it, else its match, else none.
     val place = mutableMapOf<String, String>()
-    var last = now.firstOrNull()
-    old.forEachIndexed { at, id ->
-        val found = if (id in present) id else match[at]?.let(now::get)
-        if (found != null) last = found
-        (found ?: last)?.let { place[id] = it }
-    }
+    old.forEachIndexed { at, id -> (if (id in present) id else match[at]?.let(now::get))?.let { place[id] = it } }
     val moved = sortedMapOf<String, String>()
-    old.filter { it !in present }.forEach { id -> place[id]?.let { moved[id] = it } }
+    val lost = sortedSetOf<String>()
+    old.filter { it !in present }.forEach { id -> place[id]?.let { moved[id] = it } ?: lost.add(id) }
     // The earlier aliases, those a file's alias gave by its anchor written out, each led on to where its heading is now.
     earlier?.aliases?.forEach { (from, to) ->
         val implied = if ('#' in from) emptyList() else old.filter { it.startsWith("$to#") }.map { "$from#${it.substringAfter('#')}" }
         (listOf(from) + implied).filter { it !in present && it !in moved }.forEach { id ->
-            earlier.resolve(id)?.let(place::get)?.let { moved[id] = it }
+            earlier.resolve(id)?.let(place::get)?.let { moved[id] = it } ?: lost.add(id)
         }
     }
     val aliases = moved.filter { (from, to) ->
         val file = moved[from.substringBefore('#')]
         '#' !in from || file == null || "$file#${from.substringAfter('#')}" != to
     }
-    return SectionIds(now, aliases)
+    val reused = old.filterIndexed { at, id -> id in present && match[at]?.let(now::get).let { it != null && it != id } }
+    return SectionRecord(SectionIds(now, aliases), lost.toList(), reused)
 }
 
 // For each [before] heading, the [after] heading it became, or null: the longest run of headings kept in order with the
@@ -58,7 +60,8 @@ private fun matchOf(before: List<Heading>, after: List<Heading>): List<Int?> {
     for (x in before.indices) {
         if (match[x] != null) continue
         val named = after.indices.filter { newKeys[it] == oldKeys[x] }
-        val found = nearest(x, named.filter { it !in used }.ifEmpty { named })
+        // Of one name, the same text first: a second copy a save dropped goes to the copy kept, however far it moved.
+        val found = nearest(x, named.filter { after[it].body == before[x].body }.ifEmpty { named.filter { it !in used } }.ifEmpty { named })
             ?: nearest(x, after.indices.filter { before[x].body.isNotEmpty() && after[it].body == before[x].body })
             ?: alike(x, oldKeys, newKeys, used, ::nearest)
         if (found != null) used += found

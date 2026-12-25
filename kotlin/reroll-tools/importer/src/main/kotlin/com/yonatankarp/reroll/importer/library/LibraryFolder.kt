@@ -10,9 +10,9 @@ import java.io.File
 /**
  * Writes [library] as plugin [plugin]'s library in [folder], replacing what the folder held: each section's file,
  * `index.json` with the plugin, the title and every entry, and the record of its section ids, each id the folder held
- * that no heading has now aliased to the heading it became.
+ * that no heading has now aliased to the heading it became. Gives that record with what it could not alias.
  */
-fun writeLibrary(folder: File, plugin: String, library: Library) {
+fun writeLibrary(folder: File, plugin: String, library: Library): SectionRecord {
     val before = headingsIn(folder, plugin)
     val earlier = recordIn(folder)
     folder.deleteRecursively()
@@ -31,15 +31,15 @@ fun writeLibrary(folder: File, plugin: String, library: Library) {
     }
     val index = Value.Mapping(listOf("plugin" to Value.Text(plugin), "title" to Value.Text(library.title), "entries" to Value.Sequence(entries)))
     folder.resolve("index.json").writeText(jsonText(index) + "\n")
-    writeRecord(folder, sectionIds(before, earlier, headingsIn(folder, plugin)))
+    return sectionIds(before, earlier, headingsIn(folder, plugin)).also { writeRecord(folder, it.ids) }
 }
 
 /**
  * Writes the record of section ids of plugin [plugin]'s library in [folder] against an older copy of it in [older]: each
  * id the older copy held, or its record led from, that no heading has now aliased to the heading it became.
  */
-fun recordLibrary(folder: File, plugin: String, older: File): SectionIds =
-    sectionIds(headingsIn(older, plugin), recordIn(older), headingsIn(folder, plugin)).also { writeRecord(folder, it) }
+fun recordLibrary(folder: File, plugin: String, older: File): SectionRecord =
+    sectionIds(headingsIn(older, plugin), recordIn(older), headingsIn(folder, plugin)).also { writeRecord(folder, it.ids) }
 
 private fun writeRecord(folder: File, record: SectionIds) {
     val aliases = Value.Mapping(record.aliases.map { (from, to) -> from to Value.Text(to) })
