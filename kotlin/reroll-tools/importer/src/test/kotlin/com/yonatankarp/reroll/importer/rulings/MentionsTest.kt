@@ -284,4 +284,25 @@ class MentionsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // A weapon property's name is the property and its own book's rules term, not another book's term of that name; a
+    // capitalized name before lower-case words is that name alone, though a clause's first word and a name's inner
+    // lower-case words are no such thing.
+    @Test
+    fun `a name's own words and its book pin down what it names`() {
+        // Given
+        val cases = mapOf(
+            "Can a Sharp weapon cut twice, as the Sharp property says?" to listOf("hb:weapon-property/sharp", "hb:rule-term/sharp"),
+            "Can Spellwork options be mixed?" to listOf("hb:feature/warden-spellwork"),
+            "Does One with Dusk end?" to listOf("hb:feature/warden-one-with-dusk"),
+            "Is it loud? Ring of quiet too?" to listOf("hb:item/ring-of-quiet"),
+        )
+        val expected = cases.values.toList()
+
+        // When
+        val actual = cases.keys.map { mentions(RulingCases.index, it, "new") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

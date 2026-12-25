@@ -96,8 +96,8 @@ class Monster(
         require(rampage == null || action(rampage.attack)?.uses == null && action(rampage.attack) != null) {
             "A Rampage makes an attack the stat block plays every turn"
         }
-        require(legendary == null || legendary.attacks.all { (_, it) -> action(it.makes)?.uses == null && action(it.makes) != null }) {
-            "A legendary action makes an attack the stat block plays every turn"
+        require(legendary == null || legendary.played.all { (_, it) -> (action(it.makes) ?: saveAction(it.makes)) != null && usesAt(it.makes) == null }) {
+            "A legendary action makes an attack or a save the stat block plays every turn"
         }
     }
 
@@ -138,14 +138,20 @@ class Monster(
         )
     }
 
-    /** This stat block with its save actions at [places] left out, each told by its name; itself where none is. */
+    /**
+     * This stat block with its save actions at [places] left out, each told by its name, and each legendary option
+     * making one of them told with it; itself where none is.
+     */
     fun leavingOut(places: Set<Int>): Monster = if (places.none { it in saveActions }) this else Monster(
         armorClass, hp, abilities, proficiency, multiattack,
         printed.mapIndexed { place, it -> if (it is SaveAction && place in places) Told(it.name, attackWithTheAction = false) else it },
         text, initiative, speed, damageResponse, advantageDamage, bonusTactics, creatureType, saves, conditionImmunities,
         lightSensitivity, rampage, immuneToExhaustion, speeds, size, breathesWater, holdBreath, waterSusceptible,
-        legendaryResistance, legendary, magicResistance = magicResistance, challenge = challenge,
+        legendaryResistance, legendary?.leavingOut(places), magicResistance = magicResistance, challenge = challenge,
     )
+
+    /** Whether it is legendary: it prints Legendary Resistance or Legendary Actions. */
+    val isLegendary: Boolean get() = legendaryResistance != null || legendary != null
 
     /** Its action printed at [place], the first being 0; null where none is printed there or it is left out. */
     fun action(place: Int): Action? = printed.getOrNull(place) as? Action
@@ -187,29 +193,51 @@ class Monster(
         override fun toString(): String = id.toString()
     }
 
-    /** Legendary Resistance: [perDay] times, when it fails a saving throw, it can choose to succeed instead. */
-    data class LegendaryResistance(val perDay: Int) {
+    /**
+     * Legendary Resistance: [perDay] times, or [inLair] times in its lair where it prints a higher count there, when it
+     * fails a saving throw, it can choose to succeed instead.
+     */
+    data class LegendaryResistance(val perDay: Int, val inLair: Int? = null) {
         init {
             require(perDay >= 1) { "Legendary Resistance is used at least once a day, not $perDay" }
+            require(inLair == null || inLair >= perDay) { "Legendary Resistance is used no fewer times in its lair, not $inLair" }
         }
+
+        /** How many times a day it is used, in its lair or not. */
+        fun most(inItsLair: Boolean): Int = if (inItsLair) inLair ?: perDay else perDay
     }
 
     /**
-     * Legendary Actions: [uses] of them between two of its own turns, each taken right after another creature's turn,
+     * Legendary Actions: [uses] of them between two of its own turns, or [usesInLair] in its lair where it prints a
+     * higher count there, each taken right after another creature's turn,
      * one at a time, and all back as its own turn starts. Its [options], each at its printed place, are played
-     * ([Option.Attack]) or told ([Option.Told]), so each is known by its place whatever is told before it; one of them
+     * ([Option.Makes]) or told ([Option.Told]), so each is known by its place whatever is told before it; one of them
      * at least plays.
      */
-    class Legendary(val uses: Int, options: List<Option>) {
+    class Legendary(val uses: Int, options: List<Option>, val usesInLair: Int? = null) {
         val options: List<Option> = options.toList()
 
         /** The options that play, by their printed places, in the order printed. */
-        val attacks: List<Pair<Int, Option.Attack>> =
-            this.options.withIndex().mapNotNull { (place, it) -> (it as? Option.Attack)?.let { place to it } }
+        val played: List<Pair<Int, Option.Makes>> =
+            this.options.withIndex().mapNotNull { (place, it) -> (it as? Option.Makes)?.let { place to it } }
 
         init {
             require(uses >= 1) { "Legendary Actions are used at least once a round, not $uses" }
-            require(attacks.isNotEmpty()) { "Legendary Actions have an option that plays" }
+            require(usesInLair == null || usesInLair >= uses) { "Legendary Actions are used no fewer times in its lair, not $usesInLair" }
+            require(played.isNotEmpty()) { "Legendary Actions have an option that plays" }
+        }
+
+        /** How many it takes between two of its own turns, in its lair or not. */
+        fun most(inItsLair: Boolean): Int = if (inItsLair) usesInLair ?: uses else uses
+
+        /**
+         * These Legendary Actions with each option making a printed action at [places] told; itself where none does,
+         * and null where no option is left that plays.
+         */
+        fun leavingOut(places: Set<Int>): Legendary? = when {
+            played.none { (_, it) -> it.makes in places } -> this
+            played.all { (_, it) -> it.makes in places } -> null
+            else -> Legendary(uses, options.map { if (it is Option.Makes && it.makes in places) Option.Told else it }, usesInLair)
         }
 
         /** One of its legendary options, which keeps its place whether it plays or is told. */
@@ -218,11 +246,11 @@ class Monster(
             data object Told : Option
 
             /**
-             * An option that makes one attack with the stat block's action printed at [makes] (the first being 0), at no
-             * further cost: first moving up to half its Speed where it [moves], and taken only once between two of its
-             * own turns where it is [oncePerRound]; [name] is what it is called.
+             * An option that makes the stat block's action printed at [makes] (the first being 0), an attack or a save it
+             * forces, at no further cost: first moving up to half its Speed where it [moves], and taken only once
+             * between two of its own turns where it is [oncePerRound]; [name] is what it is called.
              */
-            data class Attack(val name: String, val makes: Int, val oncePerRound: Boolean, val moves: Boolean) : Option {
+            data class Makes(val name: String, val makes: Int, val oncePerRound: Boolean, val moves: Boolean) : Option {
                 init {
                     require(name.isNotEmpty()) { "A legendary action has a name" }
                     require(makes >= 0) { "A legendary action's attack is printed at a place of 0 or more, not $makes" }
@@ -273,13 +301,60 @@ class Monster(
 
     /**
      * A saving throw a stat block forces: of [ability] against its printed [dc], the [damage] a failure takes, rolled
-     * once, and on a success half of it, rounded down, where [halved], or else none.
+     * once, and on a success half of it, rounded down, where [halved], or else none; the conditions a failure gives
+     * besides ([afflicts]), each once; and the [immunity] a success leaves, if any.
      */
-    class Save(val ability: Ability, val dc: Dc, damage: List<Damage>, val halved: Boolean) {
+    class Save(
+        val ability: Ability,
+        val dc: Dc,
+        damage: List<Damage>,
+        val halved: Boolean,
+        afflicts: List<Afflict> = emptyList(),
+        val immunity: Immunity? = null,
+    ) {
         val damage: List<Damage> = damage.toList()
 
+        val afflicts: List<Afflict> = afflicts.toList()
+
         init {
-            require(this.damage.isNotEmpty()) { "A save action deals at least one kind of damage" }
+            require(this.damage.isNotEmpty() || this.afflicts.isNotEmpty()) { "A save action deals damage or gives a condition" }
+            require(this.afflicts.map { it.condition }.distinct().size == this.afflicts.size) { "A failed save gives each condition once" }
+        }
+    }
+
+    /**
+     * What a successful save leaves: the target is immune to the same action for [minutes], from the creature that
+     * forced it, or from every creature of its stat block where it is [kin].
+     */
+    data class Immunity(val minutes: Int, val kin: Boolean = false) {
+        init {
+            require(minutes >= 1) { "An immunity lasts a minute or more, not $minutes" }
+        }
+    }
+
+    /**
+     * A condition a failed save gives: [condition], for as long as it [lasts], saved against again at the end of each of
+     * the target's turns where it [repeats], a success ending it, and ended by any damage the target takes where it
+     * [endsOnDamage].
+     */
+    data class Afflict(val condition: Condition, val lasts: Lasting, val repeats: Boolean = false, val endsOnDamage: Boolean = false)
+
+    /** How long a condition a stat block's failed save gives lasts. */
+    sealed interface Lasting {
+        /** Until the start of the giver's next turn. */
+        data object UntilItsNextTurnStarts : Lasting
+
+        /** Until the end of the giver's next turn. */
+        data object UntilItsNextTurnEnds : Lasting
+
+        /** Until the end of the target's own next turn. */
+        data object UntilTheTargetsNextTurnEnds : Lasting
+
+        /** For [minutes], while the giver keeps Concentration on it where it is [concentration]. */
+        data class Minutes(val minutes: Int, val concentration: Boolean = false) : Lasting {
+            init {
+                require(minutes >= 1) { "A condition lasts a minute or more, not $minutes" }
+            }
         }
     }
 

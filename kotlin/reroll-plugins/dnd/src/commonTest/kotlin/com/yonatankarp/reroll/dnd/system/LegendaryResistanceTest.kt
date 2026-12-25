@@ -218,7 +218,7 @@ class LegendaryResistanceTest {
         val expected = 0
 
         // When
-        val actual = aLegendaryGoblin(spent = 1).legendaryResistanceLeft(ARENA_RULEBOOK)
+        val actual = aLegendaryGoblin(spent = 1).legendaryResistanceLeft(ARENA_RULEBOOK, null)
 
         // Then
         assertEquals(expected, actual)
@@ -230,7 +230,7 @@ class LegendaryResistanceTest {
         val expected: Int? = null
 
         // When
-        val actual = aGoblin().legendaryResistanceLeft(ARENA_RULEBOOK)
+        val actual = aGoblin().legendaryResistanceLeft(ARENA_RULEBOOK, null)
 
         // Then
         assertEquals(expected, actual)

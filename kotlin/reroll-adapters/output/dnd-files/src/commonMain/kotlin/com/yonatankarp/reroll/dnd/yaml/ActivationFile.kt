@@ -21,6 +21,9 @@ import com.yonatankarp.reroll.yaml.system.Values
  */
 internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     if (written("trigger").isAFoesHit()) return@map rollingAgain()
+    // shortcut: a trigger of damage about to land (`before`), as Stone's Endurance's, is told: a Reaction is offered only
+    // once damage has landed. Upgrade when the hit is cut into damage rolled and damage dealt (#310 D31d).
+    if (written("trigger").isDamaged()) return@map strikingBack()
     written("trigger").ownRollsBefore()?.let { rolls -> return@map lucky(rolls) }
     if (written("trigger").isAttacked() && written("cost").isOnePool()) return@map lucky(setOf(ATTACKED))
     val atInitiative = written("trigger").isAtInitiative()
@@ -64,6 +67,9 @@ internal sealed interface UsedFeature {
     data object SwapsInitiative : UsedFeature
 
     data class RollsAgain(val spends: Pool, val seen: Boolean) : UsedFeature
+
+    /** Striking back at the creature whose damage it just took, as [strikes] says. */
+    data class StrikesBack(val strikes: Passive.StrikeBack) : UsedFeature
 
     /** The Unarmed Strike any creature makes with its action, as Martial Arts' first strike, which it improves. */
     data object ActionStrike : UsedFeature
@@ -170,6 +176,68 @@ private val REACTION_COST: Reads<ReactionCost> = { value, at, found ->
         null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing ->
             Values.oneOf(mapOf("reaction" to ReactionCost(null)), setOf("action", "bonusAction", "magic", "slot"))(value, at, found)
     }
+}
+
+// When the one using it takes damage from a foe, within the trigger's `within` and the targeting's range: with its
+// Reaction and a use of one pool or none, at that foe alone (one seen where the targeting asks), dice of one damage type
+// dealt to it, or one melee attack made at it (`strike`). Any other cost, reach or resolution is told.
+private fun Keys.strikingBack(): UsedFeature? {
+    val within = required("trigger", DAMAGED)
+    val cost = required("cost", Values.list(REACTION_COST))
+    val reaches = required("targeting", REACH)
+    val resolution = written("resolution")
+    val does = when {
+        resolution.strikes() -> Passive.StrikeBack.Does.Attack.also { required("resolution", ANYTHING) }
+        resolution.dealsDiceAlone() -> required("resolution", DEALS)
+        else -> {
+            required("resolution", RESOLUTION)
+            tellAt("resolution", "resolution")
+        }
+    }
+    notPlayed(*KnownKeys.activation.without("trigger"), "unmoved", "label")
+    val pools = cost?.mapNotNull { it.pool }.orEmpty()
+    if (cost != null && (cost.count { it.pool == null } != 1 || pools.size > 1)) notPlayed("cost")
+    val foe = reaches as? Feature.Activation.Reach.Foe
+    if (reaches != null && foe == null) notPlayed("targeting")
+    val feet = foe?.let { minOf(it.feet, within?.feet ?: it.feet) }
+    val strikes = if (feet != null && does != null) Passive.StrikeBack(pools.singleOrNull(), feet, foe.seen, does) else null
+    return strikes?.takeIf { cost != null && allPlayed }?.let(UsedFeature::StrikesBack)
+}
+
+// Whether a trigger is taking damage, and nothing else but how near its dealer must be.
+private fun Yaml?.isDamaged(): Boolean {
+    val trigger = this as? Yaml.Mapping ?: return false
+    return trigger.entries.all { (key, _) -> key == "damaged" || key == "within" } && trigger["damaged"] == Yaml.TrueOrFalse(true)
+}
+
+// How near the creature dealing the damage must be, if the trigger says.
+private class Within(val feet: Int?)
+
+private val DAMAGED: Reads<Within> = Keys.map {
+    required("damaged", ANYTHING)
+    Within(optional("within", Values.whole(least = 1)))
+}
+
+// Whether a resolution makes one melee attack and does nothing else, as Retaliation's.
+private fun Yaml?.strikes(): Boolean {
+    val resolution = this as? Yaml.Mapping ?: return false
+    val effect = ((resolution["effects"] as? Yaml.Sequence)?.items?.singleOrNull() as? Yaml.Mapping)?.entries
+    return resolution.entries.map { it.first } == listOf("kind", "effects") && resolution["kind"] == Yaml.Text("automatic") &&
+        effect == listOf("kind" to Yaml.Text("strike"))
+}
+
+// Whether a resolution deals one damage and does nothing else, as Storm's Thunder's.
+private fun Yaml?.dealsDiceAlone(): Boolean {
+    val resolution = this as? Yaml.Mapping ?: return false
+    val effects = resolution["effects"]
+    return resolution.entries.all { (key, _) -> key in setOf("kind", "damage", "effects") } && resolution["kind"] == Yaml.Text("automatic") &&
+        (resolution["damage"] as? Yaml.Sequence)?.items?.size == 1 && (effects == null || (effects as? Yaml.Sequence)?.items?.isEmpty() == true)
+}
+
+private val DEALS: Reads<Passive.StrikeBack.Does> = Keys.map {
+    required("kind", ANYTHING)
+    optional("effects", ANYTHING)
+    required("damage", Values.list(DICE_DAMAGE))?.singleOrNull()?.let { Passive.StrikeBack.Does.Damage(it.dice, it.type) }
 }
 
 // An Unarmed Strike with Dexterity, played only with the gate Martial Arts prints, no armour or Shield and only Monk

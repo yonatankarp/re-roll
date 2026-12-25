@@ -5,6 +5,8 @@ import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Senses
 import com.yonatankarp.reroll.dnd.creature.size.Size
+import com.yonatankarp.reroll.dnd.damage.DamageTaken
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.SrdMonsters
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
@@ -51,7 +53,7 @@ class MonstersTest {
         // riders on a hit or a miss; a spell attack plays, its burst left off, so each stat block with one gains it; the
         // damage-only save actions at one foe play, so the satyr and the horned devil play all their actions; a
         // shape-changer plays the actions of the shape it starts in
-        val expected = mapOf("all" to 174, "some" to 158)
+        val expected = mapOf("all" to 178, "some" to 154)
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
@@ -65,6 +67,44 @@ class MonstersTest {
                 }
             }
             .eachCount()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block resisting bludgeoning piercing and slashing from nonmagical attacks halves only a nonmagical attack of each`() {
+        // Given
+        val physical = listOf(DamageType.Bludgeoning, DamageType.Piercing, DamageType.Slashing)
+        val expected = Triple(emptyList<NotPlayedYet>(), physical.map { DamageTaken.Hurt(5) }, physical.map { DamageTaken.Hurt(10) })
+
+        // When
+        val read = aMonsterWith(
+            "passives: [" + physical.joinToString { "{ kind: modifier, modifier: { kind: resistance, damage: ${it.name.lowercase()}, nonmagical: true } }" } + "]",
+        )
+        val response = read.monster.damageResponse
+        val actual = Triple(
+            read.notPlayed,
+            physical.map { response.taken(10, it, nonmagicalAttack = true) },
+            physical.map { response.taken(10, it, nonmagicalAttack = false) },
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no stat block the srd ships has a defence only against nonmagical attacks`() {
+        // Given: the 2024 stat blocks print none, so each type is taken alike from a nonmagical attack and from any other
+        val expected = emptyList<String>()
+
+        // When
+        val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
+            .filter { entry ->
+                val response = entry.monster.damageResponse
+                DamageType.entries.any { response.taken(10, it, nonmagicalAttack = true) != response.taken(10, it) }
+            }
+            .map { it.id.toString() }
 
         // Then
         assertEquals(expected, actual)
@@ -144,14 +184,23 @@ class MonstersTest {
     }
 
     @Test
-    fun `each save action the srd ships that deals damage alone at one foe plays at its printed DC, reach and success`() {
+    fun `each save action the srd ships at one foe plays at its printed DC, reach, success, conditions and immunity`() {
         // Given
         val expected = mapOf(
             "adult-copper-dragon#2" to "Wisdom DC 17, 120 feet, half", "adult-green-dragon#2" to "Wisdom DC 17, 120 feet, half",
+            "adult-silver-dragon#3" to "Wisdom DC 19, 90 feet, none, Paralyzed Minutes(minutes=1, concentration=true) repeats",
             "ancient-copper-dragon#2" to "Wisdom DC 21, 120 feet, half", "ancient-green-dragon#2" to "Wisdom DC 21, 120 feet, half",
+            "ancient-silver-dragon#3" to "Wisdom DC 23, 90 feet, none, Paralyzed Minutes(minutes=1, concentration=true) repeats",
+            "guardian-naga#1" to "Constitution DC 16, 60 feet, half, Blinded UntilItsNextTurnStarts",
             "horned-devil#2" to "Dexterity DC 17, 10 feet, none", "kraken#2" to "Dexterity DC 23, 120 feet, half",
-            "lich#8" to "Constitution DC 20, 60 feet, half, 1 a day", "satyr#1" to "Wisdom DC 12, 90 feet, none",
-            "solar#2" to "Dexterity DC 21, 600 feet, none",
+            "lich#8" to "Constitution DC 20, 60 feet, half, 1 a day",
+            "lion#1" to "Wisdom DC 11, 15 feet, none, Frightened UntilItsNextTurnStarts",
+            "mummy#1" to "Wisdom DC 11, 60 feet, none, Frightened UntilItsNextTurnEnds, immune 1440 minutes",
+            "mummy-lord#2" to "Wisdom DC 17, 60 feet, none, Paralyzed UntilItsNextTurnEnds",
+            "pirate#2" to "Wisdom DC 12, 30 feet, none, Charmed UntilItsNextTurnStarts",
+            "pseudodragon#1" to "Constitution DC 12, 5 feet, none, Poisoned Minutes(minutes=60, concentration=false)",
+            "quasit#2" to "Wisdom DC 10, 20 feet, none, 1 a day, Frightened Minutes(minutes=1, concentration=false) repeats",
+            "satyr#1" to "Wisdom DC 12, 90 feet, none", "solar#2" to "Dexterity DC 21, 600 feet, none",
         )
 
         // When
@@ -160,8 +209,12 @@ class MonstersTest {
                 entry.monster.saveActions.map { (place, action) ->
                     val save = action.save
                     val uses = (action.uses as? Monster.Action.Uses.PerDay)?.let { ", ${it.most} a day" }.orEmpty()
+                    val afflicts = save.afflicts.joinToString("") {
+                        ", ${it.condition} ${it.lasts}${if (it.repeats) " repeats" else ""}${if (it.endsOnDamage) " ends on damage" else ""}"
+                    }
+                    val immunity = save.immunity?.let { ", immune ${it.minutes} minutes${if (it.kin) " of its kin" else ""}" }.orEmpty()
                     "${entry.id.toString().substringAfter("/")}#$place" to
-                        "${save.ability} ${save.dc}, ${action.feet} feet, ${if (save.halved) "half" else "none"}$uses"
+                        "${save.ability} ${save.dc}, ${action.feet} feet, ${if (save.halved) "half" else "none"}$uses$afflicts$immunity"
                 }
             }
             .sortedBy { it.first }

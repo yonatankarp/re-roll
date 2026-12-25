@@ -132,6 +132,7 @@ val MADE_UP_GOBLINS = mapOf(
         ),
     ),
     "slash-resistant" to aGoblinWarriorWith(damageResponse(resistances = SLASHING)),
+    "slash-resistant-to-nonmagical" to aGoblinWarriorWith(damageResponse(nonmagicalResistances = SLASHING)),
     "slash-vulnerable" to aGoblinWarriorWith(damageResponse(vulnerabilities = SLASHING)),
     "slash-immune" to aGoblinWarriorWith(damageResponse(immunities = SLASHING)),
     "resist-and-vulnerable" to aGoblinWarriorWith(damageResponse(resistances = SLASHING, vulnerabilities = SLASHING)),
@@ -169,6 +170,8 @@ val MADE_UP_GOBLINS = mapOf(
         ),
     ),
     "radiant-and-slash-resistant" to aGoblinWarriorWith(damageResponse(resistances = SLASHING + DamageType.Radiant)),
+    "radiant-resistant-nonmagical-slash-resistant" to
+        aGoblinWarriorWith(damageResponse(resistances = setOf(DamageType.Radiant), nonmagicalResistances = SLASHING)),
     "dexterity-saving" to aGoblinWarriorWith(saves = setOf(Ability.Dexterity)),
     "stabilizing" to aGoblinWarriorWith(stabilizes = true),
 ).mapKeys { (name, _) -> Monster.Id(testMonster(name)) }
@@ -245,12 +248,13 @@ fun anArena(
     options: Encounter.Options = NO_WAY_OUT,
     index: Int = 0,
     plan: FightPlan = FightPlan.NONE,
+    lair: ActorId? = null,
 ): DndState {
     val combat = Combat(
         A_FIGHT, standing.map { it.first.id }, index, 1,
         placed(terrain.grid.width, terrain.grid.height, *standing.map { (it, at) -> it.id to at }.toTypedArray()),
         terrain, options, null, 0, emptyMap(), null,
-        emptyList(), plan = plan,
+        emptyList(), plan = plan, lair = lair,
     )
     return DndState(standing.map { it.first }, ARENA_PURSE, combat = combat)
 }

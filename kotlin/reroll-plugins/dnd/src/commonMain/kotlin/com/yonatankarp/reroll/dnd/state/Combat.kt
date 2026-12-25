@@ -41,6 +41,8 @@ class Combat(
     objects: List<Thing> = emptyList(),
     died: Map<ActorId, Int> = emptyMap(),
     val underwater: Boolean = false,
+    /** The monster whose lair the fight is fought in, which plays its in-lair counts there; null outside any lair. */
+    val lair: ActorId? = null,
 ) {
     /** The round each member of the party who died in this fight, and is dead still, died in. */
     val died: Map<ActorId, Int> = died.toMap()
@@ -134,7 +136,8 @@ class Combat(
     }
 
     /**
-     * The same fight with [actor] gone from it: out of the order and off the map, giving up no more. The turn stays with
+     * The same fight with [actor] gone from it: out of the order and off the map, giving up no more, and its lair, if
+     * the fight is fought in it, no longer anyone's. The turn stays with
      * whoever has it; when it was [actor]'s, which happens only as the fight is won, it is the next one's, or the first's.
      */
     internal fun without(actor: ActorId): Combat {
@@ -151,6 +154,7 @@ class Combat(
             placement = Placement(placement.grid, placement.positions - actor),
             moved = moved - actor,
             plan = FightPlan(plan.arrivals, plan.breaks - actor, plan.endings),
+            lair = lair.takeUnless { it == actor },
         )
     }
 
@@ -195,6 +199,7 @@ class Combat(
         died: Map<ActorId, Int> = this.died,
         objects: List<Thing> = this.objects,
         terrain: Terrain = this.terrain,
+        lair: ActorId? = this.lair,
     ) = Combat(
         encounter = encounter,
         order = order,
@@ -213,6 +218,7 @@ class Combat(
         objects = objects,
         died = died,
         underwater = underwater,
+        lair = lair,
     )
 
     override fun equals(other: Any?): Boolean = other is Combat && other.encounter == encounter &&
@@ -221,16 +227,16 @@ class Combat(
         other.terrain == terrain && other.options == options && other.loot == loot &&
         other.calmRounds == calmRounds && other.moved == moved && other.partyShare == partyShare &&
         other.dropped == dropped && other.picture == picture && other.plan == plan && other.objects == objects &&
-        other.died == died && other.underwater == underwater
+        other.died == died && other.underwater == underwater && other.lair == lair
 
     override fun hashCode(): Int = listOf(
         encounter, order, index, round, placement.grid, placement.positions, terrain, options, loot, calmRounds, moved,
-        partyShare, dropped, picture, plan, objects, died, underwater,
+        partyShare, dropped, picture, plan, objects, died, underwater, lair,
     ).hashCode()
 
     override fun toString(): String =
         "Combat(encounter=$encounter, order=$order, index=$index, round=$round, grid=${placement.grid}, " +
             "positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
             "calmRounds=$calmRounds, moved=$moved, partyShare=$partyShare, dropped=$dropped, picture=$picture, plan=$plan, " +
-            "objects=$objects, died=$died, underwater=$underwater)"
+            "objects=$objects, died=$died, underwater=$underwater, lair=$lair)"
 }

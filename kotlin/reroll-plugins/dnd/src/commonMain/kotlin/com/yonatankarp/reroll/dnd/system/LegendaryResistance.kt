@@ -3,20 +3,26 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.damage.DamageTaken
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /** The pool a monster counts its uses of Legendary Resistance in. */
 val LEGENDARY_RESISTANCE: Actor.Resource = Actor.Resource.of("legendary-resistance")
 
 /**
- * How many uses of Legendary Resistance [this] creature has left: of those its stat block prints, the ones it has not
- * spent; null for a character, or a monster whose stat block prints none.
+ * How many uses of Legendary Resistance [this] creature has left in [combat]: of those its stat block prints, in its
+ * lair where [combat] is fought there, the ones it has not spent; null for a character, or a monster
+ * whose stat block prints none. Uses spent outside the lair count against the higher count in it.
  */
-fun Actor.legendaryResistanceLeft(rulebook: Rulebook): Int? {
+fun Actor.legendaryResistanceLeft(rulebook: Rulebook, combat: Combat?): Int? {
     if (build != null) return null
     val resistance = statBlock(rulebook).legendaryResistance ?: return null
-    return (resistance.perDay - spent[LEGENDARY_RESISTANCE]).coerceAtLeast(0)
+    return (resistance.most(combat.inLairOf(id)) - spent[LEGENDARY_RESISTANCE]).coerceAtLeast(0)
 }
+
+/** Whether [this] fight is fought in the lair of [actor]; false out of a fight. */
+fun Combat?.inLairOf(actor: ActorId): Boolean = this?.lair == actor
 
 /**
  * The use of Legendary Resistance [this] creature spends to succeed on a save it failed: one, where it has a use left
@@ -26,12 +32,9 @@ fun Actor.legendaryResistanceLeft(rulebook: Rulebook): Int? {
  *
  * The uses spent stay spent as the encounter keeps its monsters (#385): through a retreat and the fight met again,
  * until a Long Rest fields the survivors fresh, as an X/Day use comes back.
- *
- * shortcut: a lair's higher count is not played, so a monster in its lair resists `perDay` times, fewer than printed,
- * upgrade with #362 S4.
  */
-internal fun Actor.resisting(stakes: Stakes, rulebook: Rulebook): DndEvent.ResourceSpent? {
-    val left = legendaryResistanceLeft(rulebook) ?: return null
+internal fun Actor.resisting(stakes: Stakes, rulebook: Rulebook, combat: Combat?): DndEvent.ResourceSpent? {
+    val left = legendaryResistanceLeft(rulebook, combat) ?: return null
     val worth = when (stakes) {
         Stakes.Lasting -> true
         Stakes.Harmless -> false

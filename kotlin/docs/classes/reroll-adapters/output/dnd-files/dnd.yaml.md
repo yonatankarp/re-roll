@@ -438,6 +438,7 @@ classDiagram
     }
     class `MonsterTrait.ImmuneTo` {
         <<data>>
+        +nonmagicalOnly: Boolean
         +type: DamageType
     }
     class `MonsterTrait.ImmuneToCondition` {
@@ -456,6 +457,7 @@ classDiagram
     }
     class `MonsterTrait.Resists` {
         <<data>>
+        +nonmagicalOnly: Boolean
         +type: DamageType
     }
     class `MonsterTrait.VulnerableTo` {
@@ -748,6 +750,10 @@ classDiagram
         +seen: Boolean
         +spends: Pool
     }
+    class `UsedFeature.StrikesBack` {
+        <<data>>
+        +strikes: Passive.StrikeBack
+    }
     class `UsedFeature.SwapsInitiative` {
         <<data object>>
     }
@@ -886,6 +892,7 @@ classDiagram
     `UsedFeature` <|.. `UsedFeature.Lucky`
     `UsedFeature` <|.. `UsedFeature.OnTurn`
     `UsedFeature` <|.. `UsedFeature.RollsAgain`
+    `UsedFeature` <|.. `UsedFeature.StrikesBack`
     `UsedFeature` <|.. `UsedFeature.SwapsInitiative`
     `VariantChoice` <|.. `SpellChoice`
     `VariantChoice` <|.. `VariantChoice.FightingStyle`

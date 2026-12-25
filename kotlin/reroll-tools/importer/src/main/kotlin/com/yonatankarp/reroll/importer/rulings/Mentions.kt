@@ -13,21 +13,23 @@ private val NOT_SUBJECTS = WORLD_KINDS.values.toSet() + setOf("table", "lookup",
 /** Whether a ruling may be about [entity]. */
 internal fun isSubject(entity: Entity): Boolean = entity.kind !in NOT_SUBJECTS
 
-private val PARENTHESES = JsRegex("""\([^)]*\)""", "g")
+internal val PARENTHESES = JsRegex("""\([^)]*\)""", "g")
 
 /** An entity's name as a key, without what it puts in parentheses. */
 internal fun bare(entity: Entity): String = slug(PARENTHESES.replace(entity.name, ""))
 
 // The word after a name that says what kind it is: "the Hush spell", "a Hush item".
-private val HINTS = mapOf(
+internal val HINTS = mapOf(
     "spell" to listOf("spell"), "cantrip" to listOf("spell"), "ritual" to listOf("spell"), "feat" to listOf("feat"),
     "feature" to listOf("feature"), "trait" to listOf("feature", "species"), "class" to listOf("class"),
     "subclass" to listOf("subclass"), "weapon" to listOf("item"), "armor" to listOf("item"),
     "background" to listOf("background"), "species" to listOf("species"), "race" to listOf("species"),
+    "property" to listOf("weapon-property"),
 )
 
 // The rules terms a word after a name allows where nothing of the kind it names has that name: "a Reaction spell" is
-// the term, "a Finesse weapon" the property, but "Heavy armor" isn't the weapon property.
+// the term, "a Finesse weapon" the property, but "Heavy armor" isn't the weapon property. Beside a weapon property, a
+// rules term only of a book that prints the property too: "a Light weapon" is no other book's term for light.
 private val TERM_HINTS = mapOf(
     "spell" to listOf("rule-term", "action"),
     "weapon" to listOf("weapon-property", "weapon-mastery", "rule-term"),
@@ -77,8 +79,10 @@ fun mentions(index: EntityIndex, text: String, edition: String, glossary: RulesT
                     words.getOrNull(at - 1).orEmpty().lowercase() in SPELL_CUES
                 val kinds = hinted ?: if (cue) listOf("spell") else null
                 val spell = kinds?.contains("spell") == true
-                // Lower-case words name an entity only when they are its whole name, as the 2014 books print them.
-                val plain = !named && !spell && size > 1 && run.first() !in JOINERS && run.last() !in JOINERS
+                // Lower-case words name an entity only when they are its whole name, as the 2014 books print them; a
+                // capitalized name before them is that name alone ("Metamagic options"), unlike a clause's first word.
+                val plain = !named && !spell && size > 1 && run.first() !in JOINERS && run.last() !in JOINERS &&
+                    (capital(run.last()) || run.drop(if (at == 0) 1 else 0).none(::capital))
                 val word = !named && kinds == null && size == 1 && glossary.lower != null && SMALL.test(run.first())
                 if (!named && !plain && !word && !spell) continue
                 val key = slug(run.joinToString(" "))
@@ -95,7 +99,13 @@ fun mentions(index: EntityIndex, text: String, edition: String, glossary: RulesT
                 val typed = find(kinds)
                 // A rules term before a word naming no such thing is the term: "a Reaction spell", "a Finesse weapon".
                 val allowed = TERM_HINTS[after.lowercase()]
-                val hits = if (typed.isNotEmpty() || hinted == null || allowed == null) typed else find(allowed).filter(glossary::isTerm)
+                val hits = if (typed.isNotEmpty() || hinted == null || allowed == null) {
+                    typed
+                } else {
+                    val terms = find(allowed).filter(glossary::isTerm)
+                    val properties = terms.filter { it.kind.startsWith("weapon-") }.mapTo(mutableSetOf()) { it.plugin }
+                    if (properties.isEmpty()) terms else terms.filter { it.kind.startsWith("weapon-") || it.plugin in properties }
+                }
                 // A rules term's name is the term's entity, not the spell that shares it, unless the next word says so. With no
                 // entity for the term in this edition, it names nothing.
                 val term = hinted == null && keys.any { it in glossary.terms || it in termNames }

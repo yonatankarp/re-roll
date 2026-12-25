@@ -36,7 +36,8 @@ internal class Cues(
     private val lines: Lines,
     private val roll: (DndEvent, DndState) -> Roll?,
 ) {
-    // shortcut: no Lair cue, as the rules model no lair actions, only a lair's counts (#362 S4).
+    // shortcut: no Lair cue, as no lair actions play: SRD 5.2.1 prints none and srd52 writes none, only a lair's
+    // counts; add one when a 2024 stat block's lair actions are data (#362).
     fun of(occurrence: Occurrence<DndEvent>, before: DndState): Cue? {
         val own = (occurrence as? Occurrence.Own)?.event
         if (before.combat == null && own !is DndEvent.CombatStarted) return null
@@ -82,7 +83,7 @@ internal class Cues(
             is DndEvent.ResourceSpent -> when {
                 event.resource is Actor.Resource.SpellSlot -> Cue.Cast(event.actor, said())
                 // A save failed with or without a roll and turned into a success: told by the use spent alone.
-                event.resource == LEGENDARY_RESISTANCE -> after.actors[event.actor]?.legendaryResistanceLeft(rulebook)?.let { left ->
+                event.resource == LEGENDARY_RESISTANCE -> after.actors[event.actor]?.legendaryResistanceLeft(rulebook, after.combat)?.let { left ->
                     said()?.let { Cue.LegendaryResistance(event.actor, left, it) }
                 }
                 // A Legendary Action plays as the option taken, told by the use of its own pool, spent right after the
