@@ -4179,6 +4179,52 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:burst",
+                        "attacker": "rearguard:goblin-warrior-1",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "player",
+                        "rolled": {
+                            "Cold": 7
+                        },
+                        "caught": [
+                            "player",
+                            "ally"
+                        ],
+                        "released": []
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:burst",
+                        "attacker": "rearguard:goblin-warrior-1",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "player",
+                        "rolled": {
+                            "Cold": 7
+                        },
+                        "caught": [
+                            "ally"
+                        ],
+                        "released": [
+                            {
+                                "is": "concentrationSave",
+                                "actor": "player",
+                                "dc": 10
+                            }
+                        ],
+                        "luck": "Spent"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "dnd5.5e:castBetween",
                         "caster": "player",
                         "spell": "srd52:spell/cure-wounds",
@@ -8237,6 +8283,46 @@
                                     "after": "rearguard:goblin-warrior-1"
                                 },
                                 "left": 3
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-68",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:luckOffer",
+                                "bearer": "player",
+                                "test": "Save",
+                                "roll": {
+                                    "is": "burst",
+                                    "attacker": "rearguard:goblin-warrior-1",
+                                    "action": {
+                                        "is": "printed",
+                                        "index": 0
+                                    },
+                                    "target": "player",
+                                    "rolled": {
+                                        "Cold": 7
+                                    },
+                                    "caught": [
+                                        "player",
+                                        "ally"
+                                    ],
+                                    "released": []
+                                },
+                                "left": 2
                             }
                         }
                     }
