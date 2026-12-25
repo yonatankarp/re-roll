@@ -24,7 +24,7 @@ import com.yonatankarp.reroll.ui.sheet.NO_ROLLS
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The journal's rolls over the old road, as the old game recorded them in the goblin ambush from its start to the
+// The journal's rolls over the old road, as recorded in the goblin ambush from its start to the
 // merchant: Corin Vale's Perception check at the third input, and the merchant's dagger bought at the last.
 @OptIn(ExperimentalTestApi::class)
 class JournalRollsTest {

@@ -29,7 +29,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The game screen's holder in the fight on the road as the old game recorded it: the fight it shows, and the battle
+// The game screen's holder in the fight on the road as recorded: the fight it shows, and the battle
 // map and tokens it reads for the board.
 class PlayFightHolderTest {
     private val table = TestScope()

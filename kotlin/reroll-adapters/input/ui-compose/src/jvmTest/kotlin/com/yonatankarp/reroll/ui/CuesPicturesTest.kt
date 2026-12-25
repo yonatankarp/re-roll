@@ -33,7 +33,7 @@ import com.yonatankarp.reroll.ui.fixtures.window
 import kotlin.test.Test
 
 /**
- * The fight on the road as the old game recorded it once the goblin warrior fell asleep, begun from the shelf so the
+ * The fight on the road as recorded once the goblin warrior fell asleep, begun from the shelf so the
  * game is drawn whole, as pictures at a desktop's 1280 by 800 and a phone's 400 by 860: each token's health ring and the
  * warrior's badges, prone and incapacitated; what the answer brought about played over the board, the goblin warrior's
  * die landing between it and the wizard with its miss over him, and the chief's wound rising from him; and the plate of

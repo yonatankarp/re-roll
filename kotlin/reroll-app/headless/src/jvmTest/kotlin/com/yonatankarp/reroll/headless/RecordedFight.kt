@@ -6,8 +6,8 @@ import com.yonatankarp.reroll.application.port.input.shown.Roll
 import kotlin.math.roundToLong
 
 // A fight as the recorded views lay it out: each field under its recorded name, a closed set by its name, an answer by
-// its option's id, a set of squares in reading order, a share of hit points or movement to four places, as the old game
-// kept more of a third than a Float does. So a recorded fight and a live session's compare field by field.
+// its option's id, a set of squares in reading order, a share of hit points or movement to four places, as the recording
+// keeps more of a third than a Float does. So a recorded fight and a live session's compare field by field.
 
 internal fun Combat?.recorded(): Any? = this?.let { combat ->
     mapOf(
@@ -57,7 +57,7 @@ private fun Set<Combat.Square>.recorded() = sortedWith(compareBy({ it.y }, { it.
 /** A share from 0 to 1 to four places. */
 private fun share(value: Float): Double = (value * PLACES).roundToLong() / PLACES
 
-/** [recorded], a fight as the old game kept it, with each share of hit points or movement to four places. */
+/** [recorded], a fight as recorded, with each share of hit points or movement to four places. */
 internal fun sharesRounded(recorded: Any?): Any? = when (recorded) {
     is Map<*, *> -> recorded.entries.associate { (key, value) ->
         key to if (key in SHARES && value is Number) (value.toDouble() * PLACES).roundToLong() / PLACES else sharesRounded(value)

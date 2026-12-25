@@ -88,7 +88,7 @@ fun planNarration(index: Map<String, NarrationClip>, texts: List<NarratedText>, 
         index[file.removeSuffix(".ogg") + ".mp3"]?.let { mp3 -> file to NarrationClip(text.scene, voice, mp3.seconds) }
     }.toMap()
     val (keep, make) = wanted.keys.partition { (it in index || it in listed) && exists(it) }
-    // The deleted TypeScript narrator wrote .mp3 clips (tag ts-last), so they and their entries stay.
+    // Clips recorded before Ogg Opus are .mp3, so they and their entries stay.
     val unwanted = index.filter { (file, clip) -> clip.voice == voice && file !in wanted }.keys
     // An Ogg clip made beside an mp3 is listed by the mp3 alone; once its text changes it is stale with it.
     val unlisted = unwanted.filter { it.endsWith(".mp3") }.map { it.removeSuffix(".mp3") + ".ogg" }

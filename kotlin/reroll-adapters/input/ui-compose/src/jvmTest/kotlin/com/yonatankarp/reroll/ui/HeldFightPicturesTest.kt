@@ -31,7 +31,7 @@ import com.yonatankarp.reroll.ui.fixtures.window
 import kotlin.test.Test
 
 /**
- * The fight on the road fought from u8a with the first attack each turn offers, as the old game recorded it, begun from the
+ * The fight on the road fought from u8a with the first attack each turn offers, as recorded, begun from the
  * shelf so the game is drawn whole, as pictures at a desktop's 1280 by 800 and a phone's 400 by 860: the second round
  * played over the board held as it stood before it, Tobin's battleaxe landing on the chief, whose ring drains from what
  * the wizard's dagger left him only now; and the wizard's shortbow felling the chief, the fight it ended held on the page

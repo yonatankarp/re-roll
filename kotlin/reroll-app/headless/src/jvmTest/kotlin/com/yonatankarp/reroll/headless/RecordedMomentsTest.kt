@@ -67,7 +67,7 @@ class RecordedMomentsTest {
     }
 
     @Test
-    fun `the spells set aside as learned for the story only are the five the old game showed otherwise, the companions' again at the camp`() {
+    fun `the spells set aside as learned for the story only are the five the recording shows otherwise, the companions' again at the camp`() {
         // Given
         val fight = recordedView("sheet-in-a-fight").at("party")
         val camp = recordedView("camp").at("party").items().take(1)
@@ -105,7 +105,7 @@ class RecordedMomentsTest {
 
     @Test
     fun `the spell the new level asks for is shown as recorded, its story only marks aside`() {
-        // Given: the rules here cast fewer spells than the old game, so more of them are marked story only
+        // Given: the rules here cast fewer spells than the recording, so more of them are marked story only
         val expected = unmarked(recordedView("level-up-spell").at("creation"))
 
         // When
@@ -116,7 +116,7 @@ class RecordedMomentsTest {
     }
 
     @Test
-    fun `every spell the old game offered for the story only is marked so at the new level`() {
+    fun `every spell recorded as offered for the story only is marked so at the new level`() {
         // Given
         val expected = labels(recordedView("level-up-spell").at("creation")).filter { it.endsWith(STORY_ONLY) }
 

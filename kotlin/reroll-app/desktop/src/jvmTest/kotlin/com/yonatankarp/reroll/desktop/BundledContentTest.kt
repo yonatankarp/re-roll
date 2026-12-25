@@ -16,7 +16,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // What the installers carry of the repository's content: the shipped D&D adventures and the SRD rules they play, as
-// they stand, and nothing else: no test packs, none of the old game's code under plugins/systems, nothing of the owner's
+// they stand, and nothing else: no test packs, nothing under plugins/systems, nothing of the owner's
 // books, no plugin its manifest keeps from shipping, and no link that copying them would follow out of their folders.
 class BundledContentTest {
     @Test

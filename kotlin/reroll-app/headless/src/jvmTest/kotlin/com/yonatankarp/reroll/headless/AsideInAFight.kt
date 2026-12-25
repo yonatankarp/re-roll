@@ -46,7 +46,7 @@ private fun withSpends(fight: Any?): Any? = when (fight) {
 }
 
 /**
- * [fight] with no reach for the hero, which differs from the old game's on purpose: the old game read a melee weapon
+ * [fight] with no reach for the hero, which differs from the recording's on purpose: the recording read a melee weapon
  * that can be thrown, as Corin Vale's dagger, by its range thrown, so it gave Corin no melee reach; the rules here reach
  * 5 feet with it, as the dagger strikes in melee.
  */
@@ -67,7 +67,7 @@ private fun offeredOnly(fight: Any?): Any? = relabelled(fight, "fighters") { fig
 }
 
 /**
- * The options the old game offered on the hero's first turn that the rules here do not offer yet: Help with an ally's
+ * The options recorded on the hero's first turn that the rules here do not offer yet: Help with an ally's
  * check, offered only once it names the skill helped with (#308 R9c).
  */
 private val UNOFFERED = setOf("tactic:help|companion-3")
