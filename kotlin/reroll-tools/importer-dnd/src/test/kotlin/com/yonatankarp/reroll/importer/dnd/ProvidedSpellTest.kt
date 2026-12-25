@@ -189,4 +189,35 @@ class ProvidedSpellTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // A made-up cantrip whose attack is made with the weapon used to cast it, and one that makes a spell attack with what
+    // it summons: only the first is refused as a spell attack.
+    private fun attackProblems(sentence: String): List<String> {
+        val cantrip = splitSpells(
+            "Brass Edge\nEvocation Cantrip (Wizard)\nCasting Time: Action\nRange: Touch\nComponents: S\nDuration: Instantaneous\n$sentence\n",
+        ).single()
+        val written = "encoding:\n  targeting: { creatures: 1, range: 5, side: enemy }\n" +
+            "  resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d8 }, type: thunder }] }\n"
+        return (SpellImportKind.validateProvided(encoding(written), cantrip) as? Checked.Rejected)?.problems.orEmpty().map { it.message }
+    }
+
+    @Test
+    fun `an attack made with a weapon is refused as a spell attack, a spell attack made with a summoned thing is not`() {
+        // Given
+        val expected = listOf(
+            listOf("The spell's attack is made with a weapon, not as a spell attack."),
+            listOf("The spell's attack is made with a weapon, not as a spell attack."),
+            emptyList(),
+        )
+
+        // When
+        val actual = listOf(
+            "You swing the weapon used in the casting and make a melee attack with it, dealing 1d8 Thunder damage on a hit.",
+            "You make one attack with the weapon used in the casting, dealing 1d8 Thunder damage on a hit.",
+            "A brass blade appears, and you make a melee spell attack with it, dealing 1d8 Thunder damage on a hit.",
+        ).map(::attackProblems)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

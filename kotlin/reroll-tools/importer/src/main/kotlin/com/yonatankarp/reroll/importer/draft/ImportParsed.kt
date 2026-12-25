@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.importer.draft
 
 import com.yonatankarp.reroll.importer.page.JsRegex
 import com.yonatankarp.reroll.importer.value.Value
-import com.yonatankarp.reroll.kernel.dice.hashText
 import java.io.File
 
 /** What parsing a page wrote: the drafts [written], the slugs [invalid] and [duplicates] left out, and the notes on what is not played. */
@@ -20,7 +19,7 @@ fun importParsed(books: File, system: ImportSystem, plugin: String, folder: Stri
     require(safeName.test(plugin)) { "Invalid plugin id: \"$plugin\"" }
     require(safeName.test(folder)) { "Invalid content folder: \"$folder\"" }
     val parser = requireNotNull(system.parsers[folder]) { "System ${system.id} can't parse \"$folder\" yet" }
-    val sourceHash = hashText(html)
+    val sourceHash = sourceHashOf(html)
     val seen = mutableSetOf<String>()
     val invalid = mutableListOf<String>()
     val duplicates = mutableListOf<String>()

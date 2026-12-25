@@ -10,6 +10,7 @@ classDiagram
         +entry: Value
         +notes: List#lt;String#gt;
         +reused: Boolean
+        +status: DraftStatus?
     }
     class `Checked` {
         <<sealed interface>>
@@ -152,6 +153,7 @@ classDiagram
     `Verdict` <|.. `Verdict.Passed`
     `Verdict` <|.. `Verdict.Problem`
     `Verdict` <|.. `Verdict.Unreadable`
+    `Built` --> `DraftStatus` : status
     `Checked.Rejected` --> `Checked.Problem` : problems
     `DraftFile` --> `DraftStatus` : status
     `ImportSystem` --> `HtmlParser` : parsers
