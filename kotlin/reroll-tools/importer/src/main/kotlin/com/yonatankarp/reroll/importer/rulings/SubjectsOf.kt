@@ -111,6 +111,9 @@ private fun unambiguous(named: List<String>, owner: Entity?, section: String?, t
         (1..minOf(MAX_OWNER_WORDS, words.size - at)).map { singular(words.subList(at, at + it).joinToString("-")) }
     }
     val all = named.mapNotNull(index.byId::get)
+    fun slugs(kind: String) = index.byId.values.filter { it.kind == kind }.mapTo(mutableSetOf()) { it.id.substringAfter('/') }
+    val holders = slugs("class") + slugs("subclass") + slugs("species")
+    val species = slugs("species")
     val owned = all.mapNotNull(::ownerOf)
     // A class whose feature or subclass the question names too ("a College of Lore Bard", "a Druid's Wild Shape").
     fun ownsNamed(entity: Entity) = entity.kind == "class" && entity.id.substringAfter('/').let { own -> owned.any { it == own || it.startsWith("$own-") } }
@@ -127,12 +130,25 @@ private fun unambiguous(named: List<String>, owner: Entity?, section: String?, t
             val items = same.filter { it.kind == "item" }.takeIf { it.isNotEmpty() && counted(same.first(), text) }.orEmpty()
             return@flatMap same.filter { it.kind in own }.ifEmpty { classes }.ifEmpty { items }
         }
-        val owners = same.mapNotNull(::ownerOf).distinct()
-        if (owners.all { whose -> owners.all { oneOwner(whose, it) } }) return@flatMap same
         val context = listOfNotNull(owner?.id?.substringAfter('/'), section) +
             groups.filterKeys { it != key }.values.flatten().map { ownerOf(it) ?: it.id.substringAfter('/') }
-        val meant = owners.filter { whose -> whose in runs || whose.substringBefore('-') in runs || context.any { related(whose, it) } }
-        if (meant.isEmpty()) same else same.filter { entity -> ownerOf(entity)?.let { whose -> meant.any { oneOwner(whose, it) } } ?: true }
+        fun named(whose: String) = whose in runs || context.any { related(whose, it) }
+        val every = same.mapNotNull(::ownerOf).distinct()
+        // A species's trait only where the question or its section names the species: a creature's "Magic Resistance"
+        // is no satyr's. A species named only as the end of another the question names is that one ("a half-orc").
+        val pinned = same.filter { entity ->
+            val whose = ownerOf(entity)?.takeIf { it in species } ?: return@filter true
+            named(whose) && every.none { it != whose && it.endsWith("-$whose") && named(it) }
+        }
+        val owners = pinned.mapNotNull(::ownerOf).distinct()
+        if (owners.all { whose -> owners.all { oneOwner(whose, it) } }) return@flatMap pinned
+        val meant = owners.filter { whose -> named(whose) || whose.substringBefore('-') in runs }
+        // Where it names no owner, the features of the classes, subclasses and species the books hold, not a sidekick's.
+        if (meant.isEmpty()) {
+            pinned.filter { entity -> ownerOf(entity)?.let { it in holders } ?: true }
+        } else {
+            pinned.filter { entity -> ownerOf(entity)?.let { whose -> meant.any { oneOwner(whose, it) } } ?: true }
+        }
     }
     return entities.filter { it in kept }.map { it.id }
 }

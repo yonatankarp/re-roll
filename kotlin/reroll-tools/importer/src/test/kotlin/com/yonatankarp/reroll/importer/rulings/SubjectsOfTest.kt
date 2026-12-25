@@ -188,4 +188,25 @@ class SubjectsOfTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // A species's trait and a sidekick's feature by their owners: "Magic Resistance" in a question about creatures is
+    // no one species's, "a half-orc" is no orc, and where no owner is named a feature whose owner the books hold no
+    // class, subclass or species for (a sidekick's) is passed over.
+    @Test
+    fun `a question rules on a species's trait only where it names the species`() {
+        // Given
+        val cases = mapOf(
+            "a species trait whose species goes unnamed" to emptyList(),
+            "a species trait of the species named" to listOf("hb:feature/mossling-bark-hide"),
+            "a species named as the end of a longer one" to listOf("hb:feature/half-thorn-stubborn"),
+            "a feature of an owner the books hold no entry for" to listOf("hb:feature/warden-watch", "hb:feature/keeper-watch"),
+        )
+        val expected = cases.values.toList()
+
+        // When
+        val actual = cases.keys.map { ruledOn("about: $it") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
