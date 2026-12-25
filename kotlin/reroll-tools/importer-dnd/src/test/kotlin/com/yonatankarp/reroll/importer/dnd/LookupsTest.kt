@@ -216,6 +216,23 @@ class LookupsTest {
     }
 
     @Test
+    fun `a row with nothing past its key stays a row above the table's end, and at its end when its key is a number`() {
+        // Given
+        val html = "<html><body><h4>Ember Hues</h4><table><tr><th>Color</th><th>Mood</th><th>Heat</th></tr>" +
+            "<tr><td>Red</td><td>Calm</td><td>Low</td></tr><tr><td>Grey</td><td></td><td></td></tr>" +
+            "<tr><td>Blue</td><td>Wary</td><td>High</td></tr><tr><td>12</td><td></td><td></td></tr></table></body></html>"
+        val expected = listOf("Red", "Grey", "Blue", "12")
+
+        // When
+        val actual = ((parseLookupsFromHtml(html, "ember").single().entry as Value.Mapping)["rows"] as Value.Sequence).items.map { row ->
+            ((row as Value.Mapping)["key"] as Value.Text).text
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `each lookups entry prints into its draft as recorded`() {
         // Given
         val expected = TablesPage.expectedYaml("ember-tables", "lookups")
