@@ -84,7 +84,7 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
     name?.let {
         PrintedRead(
-            plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled, it.grapple, it.spell, it.projectiles) } ?: Monster.Told(name, withTheAction),
+            plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled, it.grapple, it.spell, it.projectiles, it.occasional) } ?: Monster.Told(name, withTheAction),
             rampage = null,
         )
     }
@@ -111,8 +111,8 @@ internal class PrintedRead(val printed: Monster.Printed, val rampage: ReadRampag
 
 // An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, the
 // damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, whether
-// it spares a creature its monster grapples, the grapple its hit leaves, if it grapples, whether it casts a spell, and
-// how many projectiles it throws.
+// it spares a creature its monster grapples, the grapple its hit leaves, if it grapples, whether it casts a spell, how
+// many projectiles it throws, and the damage it deals in place of its own against a Bloodied target or with Advantage.
 private class ReadAttack(
     val attack: Attack,
     val ridersLeftOff: Int,
@@ -123,6 +123,7 @@ private class ReadAttack(
     val grapple: Monster.Action.Grapple?,
     val spell: Boolean,
     val projectiles: Int,
+    val occasional: Monster.Action.Occasional?,
 )
 
 // The name of a printed action or shape, which may be anything but empty.
@@ -168,7 +169,7 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
         ReadAttack(
             attack.at(Attack.Range(feet, normal)), ridersLeftOff + if (ridersLeftOff > 0) oneTarget else 0, pools.singleOrNull(),
             attack.unbloodied, attack.stabilizes, targeting?.sparesItsGrappled == true,
-            attack.grapple, attack.spell, projectiles ?: 1,
+            attack.grapple, attack.spell, projectiles ?: 1, attack.occasional,
         )
     } else {
         null
@@ -177,7 +178,8 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
 
 // An attack roll as a stat block prints it, waiting for how far it reaches, with how many riders it plays without, the
 // damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, whether it
-// can land a Critical Hit, the escape DC of the grapple its hit leaves, if it grapples, and whether it casts a spell.
+// can land a Critical Hit, the escape DC of the grapple its hit leaves, if it grapples, whether it casts a spell, and
+// the damage it deals in place of its own against a Bloodied target or with Advantage, where it prints more then.
 private class UnrangedAttack(
     private val bonus: Int,
     private val damage: List<Damage>,
@@ -188,6 +190,7 @@ private class UnrangedAttack(
     private val canCrit: Boolean,
     val grapple: Monster.Action.Grapple?,
     val spell: Boolean,
+    val occasional: Monster.Action.Occasional?,
 ) {
     fun at(range: Attack.Range): Attack = Attack(bonus, damage, range, canCrit)
 }
@@ -210,10 +213,13 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
             notPlayed("sworn")
             val plays = roll != null && damage != null && allPlayed
             val toldBefore = told
-            // More damage while the attacker is not Bloodied plays; on any other occasion it is a rider, told and left off.
-            val unbloodied = optional("altDamage", ALT_DAMAGE)?.let { more ->
-                damage?.let { printed -> printed.whileNotBloodied(more) ?: tellAt("altDamage.damage", "altDamage") }
+            // More damage while the attacker is not Bloodied, against a Bloodied target or with Advantage plays; after a
+            // charge it is a rider, told and left off.
+            val alt = optional("altDamage", ALT_DAMAGE)?.let { (occasion, more) ->
+                damage?.let { printed -> printed.withPartsOf(more)?.let { occasion to it } ?: tellAt("altDamage.damage", "altDamage") }
             }
+            val unbloodied = alt?.takeIf { (occasion, _) -> occasion == AltOccasion.NotBloodied }?.second
+            val occasional = alt?.let { (occasion, dealt) -> occasion.on?.let { Monster.Action.Occasional(it, dealt) } }
             val onHit = leaves(written("onHit"))
             // A hit that only stabilizes, or only grapples at the escape DC written beside it, with the conditions that
             // last while it holds, plays whole; one with any other effect is a rider, told, beside it.
@@ -239,7 +245,7 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
             // A hit written with no damage plays only for the grapple it leaves; with none that plays, the hit is told.
             val idle = leaves(written("damage")).isEmpty() && grapple == null
             if (idle && onHit.all(::stabilizes)) tellAt("onHit", "onHit")
-            if (plays && !idle) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes), roll.canCrit, grapple, roll.spell) else null
+            if (plays && !idle) UnrangedAttack(roll.bonus, damage, roll.normal, ridersLeftOff, unbloodied, onHit.any(::stabilizes), roll.canCrit, grapple, roll.spell, occasional) else null
         },
     ),
     KnownKinds.resolutions,
@@ -366,20 +372,39 @@ internal val PICKED_DEALT: Reads<Damage> = Keys.map {
     if (amount != null && type != null && allPlayed) Damage(amount, type, types) else null
 }
 
-// The damage an attack deals on an occasion its stat block prints (`altDamage`): while its monster is not Bloodied,
-// which plays; when the target is Bloodied, with Advantage or after a charge, each told and left off. A charge prints the
-// feet moved straight first (`feet`), which no other occasion may print; it is checked and not kept, as the charge is told.
-private val ALT_DAMAGE: Reads<List<Damage>> = Keys.map {
-    val occasion = required("when", Values.oneOf(mapOf("notBloodied" to Unit), setOf("targetBloodied", "advantage", "charge")))
+// The occasions an attack's stat block prints more damage for that play: while its monster is not Bloodied, against a
+// Bloodied target, and with Advantage, each but the first a moment of the hit ([on]).
+private enum class AltOccasion(val on: Monster.Action.Occasional.On?) {
+    NotBloodied(null),
+    TargetBloodied(Monster.Action.Occasional.On.BloodiedTarget),
+    Advantage(Monster.Action.Occasional.On.Advantage),
+}
+
+// The damage an attack deals on an occasion its stat block prints (`altDamage`), with the occasion: while its monster is
+// not Bloodied, when the target is Bloodied or with Advantage, which play; after a charge, told and left off. A charge
+// prints the feet moved straight first (`feet`), which no other occasion may print; it is checked and not kept, as the
+// charge is told.
+private val ALT_DAMAGE: Reads<Pair<AltOccasion, List<Damage>>> = Keys.map {
+    val occasion = required(
+        "when",
+        Values.oneOf(
+            mapOf(
+                "notBloodied" to AltOccasion.NotBloodied,
+                "targetBloodied" to AltOccasion.TargetBloodied,
+                "advantage" to AltOccasion.Advantage,
+            ),
+            setOf("charge"),
+        ),
+    )
     if (writtenText("when") == "charge") required("feet", Values.whole(least = 1))
     val damage = required("damage", Values.list(DEALT, atLeastOne = true))
-    damage?.takeIf { occasion != null && allPlayed }
+    if (occasion != null && damage != null && allPlayed) occasion to damage else null
 }
 
 // The printed damage with each part of [more] in place of the printed part of its type; null where [more] deals a type
 // the attack does not print, which has no part to take the place of, where either lists a type more than once, which
 // leaves no one part to take the place of another, or where a printed part's type is picked on each use.
-private fun List<Damage>.whileNotBloodied(more: List<Damage>): List<Damage>? = when {
+private fun List<Damage>.withPartsOf(more: List<Damage>): List<Damage>? = when {
     hasARepeatedType() || more.hasARepeatedType() || any { it.types.isNotEmpty() } -> null
     more.all { part -> any { it.type == part.type } } -> map { printed -> more.firstOrNull { it.type == printed.type } ?: printed }
     else -> null

@@ -16,7 +16,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
  * [attacker]'s hit with its [action] on [target], dealt: every damage die rolled twice over on a Critical Hit. A stat
- * block's dice for a roll with Advantage, or a rogue's Sneak Attack dice, are rolled first and added to the first
+ * block's attack that prints more damage against a Bloodied target or with Advantage deals it then ([occasionalDamage]).
+ * A stat block's dice for a roll with Advantage, or a rogue's Sneak Attack dice, are rolled first and added to the first
  * damage, and so is what the attacker's effects add to a weapon attack's ([damageBonus]), as Rage Damage, never doubled.
  * Once a turn, Savage Attacker rolls a weapon's first damage twice and keeps the higher. An attack
  * [withoutModifier] deals none of the weapon's ability modifier above 0 with its first damage. The damage of each type,
@@ -42,7 +43,9 @@ internal fun DndState.hit(
     dice: Dice,
 ): Struck {
     val hitting = actors.getValue(attacker)
-    val known = hitting.knownActions(rulebook).single { it.id == action }.attack.damage
+    // A stat block's attack that prints more damage for a Bloodied target, or with Advantage, deals it then.
+    val known = hitting.occasionalDamage(action, actors.getValue(target), edge, rulebook)
+        ?: hitting.knownActions(rulebook).single { it.id == action }.attack.damage
     // A levelled spell deals the damage of the slot it was cast with.
     val damages = hitting.typedAgainst(action, actors.getValue(target), slot?.let { listOf(hitting.spellAttackDamage(action, it)) } ?: known, rulebook, type)
     val leaping = hitting.spellAttackOf(action)?.leap != null
