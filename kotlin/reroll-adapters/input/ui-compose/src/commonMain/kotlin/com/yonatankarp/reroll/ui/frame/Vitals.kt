@@ -54,7 +54,7 @@ internal fun Vitals(player: Sheet, game: GameBar) {
         key?.let { KeyTip("Party ($it)", hovered || focused) }
         Layout(
             content = {
-                Medallion(player.title, Sizes.smallMedallion)
+                Medallion(player.title, Sizes.smallMedallion, picture = game.portrait)
                 Text(player.title, color = scheme.leatherInk, style = MaterialTheme.typography.titleSmall, maxLines = 1)
                 Text(figures.joinToString(" · ") { it.first }, color = scheme.leatherInk, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                 Text(figures.joinToString(" · ") { it.second }, color = scheme.leatherInk, style = MaterialTheme.typography.bodyMedium, maxLines = 1)

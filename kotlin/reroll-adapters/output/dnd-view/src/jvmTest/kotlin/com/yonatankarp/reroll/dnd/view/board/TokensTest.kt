@@ -11,9 +11,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 private const val WARRIOR = "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
+private const val PREGEN_PORTRAIT = "books/assets/a-book/hollis.webp"
 
 // A fighter's token on the board is its monster's picture, as the content draws it, and the kind of creature the
 // party first sees is that monster by its name and picture; a character has neither, nor has a monster drawn by none.
+// A hero played as a pregen is drawn by the pregen's portrait, where the content has one.
 class TokensTest {
     private val drawn = WordsOf(SHIPPED_NAMES, tokens = SHIPPED_TOKENS)
     private val undrawn = WordsOf(SHIPPED_NAMES)
@@ -68,6 +70,35 @@ class TokensTest {
 
         // When
         val actual = unnamed.tokenOf(goblin) to unnamed.kindOf(goblin)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hero played as a pregen is drawn by the pregen's portrait, and the goblins still by their tokens`() {
+        // Given
+        val hero = THE_ROADSIDE.actors.getValue(ActorId.PLAYER)
+        val pregen = requireNotNull(hero.pregen).content.toString()
+        val words = WordsOf(SHIPPED_NAMES, tokens = SHIPPED_TOKENS, portraits = mapOf(pregen to PREGEN_PORTRAIT))
+        val ids = actorsByName()
+        val expected = ids.associateWith { PicturePath.of(if (it == ActorId.PLAYER) PREGEN_PORTRAIT else WARRIOR) }
+
+        // When
+        val actual = ids.associateWith { words.tokenOf(THE_ROADSIDE.actors.getValue(it)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a portrait of someone else leaves the hero drawn by none`() {
+        // Given
+        val words = WordsOf(SHIPPED_NAMES, tokens = SHIPPED_TOKENS, portraits = mapOf("srd52:pregen/rogue" to PREGEN_PORTRAIT))
+        val expected = null
+
+        // When
+        val actual = words.tokenOf(THE_ROADSIDE.actors.getValue(ActorId.PLAYER))
 
         // Then
         assertEquals(expected, actual)

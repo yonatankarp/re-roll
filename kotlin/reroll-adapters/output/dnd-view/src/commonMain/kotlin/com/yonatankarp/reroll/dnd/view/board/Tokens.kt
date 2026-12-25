@@ -5,8 +5,12 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 
-/** The picture [actor]'s token is drawn with: its monster's, as the content draws it; none for a character. */
-internal fun ContentWords.tokenOf(actor: Actor): PicturePath? = actor.monster?.let { token(it.content) }
+/**
+ * The picture [actor]'s token is drawn with, as the content draws it: its pregen's portrait, else its monster's token;
+ * none for a hero built on the sheet.
+ */
+internal fun ContentWords.tokenOf(actor: Actor): PicturePath? =
+    actor.pregen?.let { portrait(it.content) } ?: actor.monster?.let { token(it.content) }
 
 /**
  * The kind of creature [actor] is as the party first sees it: its monster's name and token picture; none for a

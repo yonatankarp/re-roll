@@ -23,7 +23,7 @@ class LibraryWordsTokensTest {
             is Selection.Refused -> error("Refused: ${selection.findings}")
         }
         return when (content) {
-            is Content.Read -> LibraryWords(content.library, content.tokens, content.roots.getValue(PluginId.of("goblin-ambush")))
+            is Content.Read -> LibraryWords(content.library, content.tokens, content.portraits, content.roots.getValue(PluginId.of("goblin-ambush")))
             is Content.Refused -> error("Refused: ${content.issues}")
         }
     }

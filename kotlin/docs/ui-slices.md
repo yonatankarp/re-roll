@@ -6105,3 +6105,35 @@ page (parchment, the Solbera fonts, a leather top bar), improved where today's s
 goes through decisions and events, never hidden UI state. Each UI slice ships with screenshots of the screens it
 builds or changes, beside today's.
 ```
+
+### #416 Character art: the books' art indexes, people's portraits on medallions and tokens
+
+Owner decision 2026-12-25 (book adventures show the book's own character art, today's fallback kept); the port member
+`Sheet.picture` owner-approved 2026-12-25.
+
+- **The art index format.** An art index is a JSON (or YAML) list of entries, each a map of a `file`, a picture beside
+  the index, and, any of them or none: a `kind` (`portrait`, `scene`, `map`, …, read by no game code), a `monster` (one
+  content id: the monster's token), a `face` (`x`, `y`, `size`, numbers), and lists of names: `subjects`, `cover`
+  (plugin ids), `chapter` (`<adventure>:<scene>`), `items` (content ids), `treasure`, and `people`, the persons the
+  picture portrays, each `<adventure>:npc/<id>` or `<book>:pregen/<id>`. An entry that is a `portrait` may still name a
+  `monster`: tokens never read `kind`. One id belongs in one entry; one picture may carry several ids. An index damaged
+  in any entry gives nothing.
+- **Where indexes are read** (content-yaml `yaml.art`). A plugin's own `assets/index.json`, and now the books' own,
+  `<root>/assets/<book>/index.json` under every root that holds a plugin of the run (`bookIndexes`). Tokens and people
+  come from the run's plugins first, the last to load first, then the books' indexes in name order; the first to name an
+  id keeps it. Covers and chapter plates still come from plugin indexes alone.
+- **Portraits** (`Content.Read.portraits`). Each person's picture: their `people` picture; else, for an npc whose
+  `statsId` is a monster, that monster's token; else none. `ContentWords.portrait` hands it to dnd-view.
+- **What shows it.** dnd-view fills `Sheet.picture` with the portrait of the pregen a party member plays as, and draws a
+  pregen's token by its portrait before any monster token (`board/Tokens.kt`). The UI reads the party's pictures with
+  the page's pieces; the party row under the plate and the bar's medallion (`GameBar.portrait`) show the picture inside
+  the brass rim, clipped to the disc, and the initial, unchanged, where there is none or it cannot be read. No npc has a
+  medallion on any screen yet, so the npc steps of the order reach no screen.
+- **Left out.** The moment cards' members (`Card.Member`) and the hero being made (`Creation.Hero`) carry no picture,
+  so their medallions keep the initial; giving them one needs a port member of its own. Item pictures are read and
+  checked only.
+- **The check** (content-yaml `yaml.check`, `BookArtCheck`, and `ArtCheck` for plugin indexes). Each book's index is a
+  list of pictures (`BookIndexNotAList`), each a file beside it (`BookIndexPictureMissing`, `BookIndexNotAPicture`);
+  its monsters, items and pregens are content some run loads (`BookIndexNotLoaded`), its npcs some adventure's
+  (`NoSuchNpc`, read as ManifestCheck reads them); and no id is in two of its entries (`ShownTwice`). A plugin's own
+  index is held to the same people and two-entry rules.

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.frame
 
+import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -13,7 +14,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
  * presses go ([intents]), the way to the saved games, from which Back returns to the run ([onSaves]), and the way to
  * leave for the menu ([onLeave]), asking first where the run would be lost; and, while a fight goes on, whether its
  * board is shown alone ([map]), none outside a fight; and the credit the run's content asks to be given ([credits]), shown in
- * the Menu's About.
+ * the Menu's About; and the player's [portrait] in their medallion, read from their sheet's picture, none without one.
  */
 data class GameBar(
     val player: Sheet?,
@@ -34,6 +35,7 @@ data class GameBar(
     val map: Boolean? = null,
     val credits: List<String> = emptyList(),
     val undoForbidden: Boolean = false,
+    val portrait: ImageBitmap? = null,
 ) {
     /** What of the bar is open over the page: the camp, a drawer, the Menu or the phone's More. */
     enum class Opened { Camp, Party, Journal, Menu, More }

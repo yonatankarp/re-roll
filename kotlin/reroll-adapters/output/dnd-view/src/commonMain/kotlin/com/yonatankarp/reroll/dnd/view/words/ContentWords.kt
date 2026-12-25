@@ -26,6 +26,9 @@ interface ContentWords {
     /** The picture the content draws the monster [monster]'s token with; null when it draws none. */
     fun token(monster: ContentId): PicturePath?
 
+    /** The picture the content shows the person [person], a pregen or an adventure's npc, by; null when it has none. */
+    fun portrait(person: ContentId): PicturePath?
+
     /** The picture the adventure played names [image], as its battle maps name theirs; null when it has none there. */
     fun picture(image: String): PicturePath?
 

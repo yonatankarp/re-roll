@@ -145,7 +145,7 @@ fun checkManifests(storage: Folders, roots: List<String>, coverage: CoverageRepo
 
 // An adventure's people are story data, not content entries, so coverage never sees them; a book's manifest names them
 // all the same, as `<adventure>:npc/<id>`, reached by a rule's `from`, of the edition of the first book it plays from.
-private fun adventureNpcs(storage: Folders, roots: List<String>, editions: Map<String, String>): List<Entity> = roots.flatMap { root ->
+internal fun adventureNpcs(storage: Folders, roots: List<String>, editions: Map<String, String>): List<Entity> = roots.flatMap { root ->
     val (folder, inside) = storage.locate("$root/adventures")
     if (!folder.isDirectory() || !folder.toRealPath().startsWith(inside.toRealPath())) return@flatMap emptyList()
     folder.listDirectoryEntries().filter { it.resolve("npcs.yaml").isRegularFile() }.sortedBy { "${it.name}/" }.flatMap { adventure ->

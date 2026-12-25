@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.yaml.content
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.content.ContentEntry
@@ -19,6 +20,7 @@ import com.yonatankarp.reroll.yaml.adventure.StoryRead
 import com.yonatankarp.reroll.yaml.adventure.presentationOf
 import com.yonatankarp.reroll.yaml.adventure.readAdventure
 import com.yonatankarp.reroll.yaml.art.chapters
+import com.yonatankarp.reroll.yaml.art.people
 import com.yonatankarp.reroll.yaml.art.tokens
 import com.yonatankarp.reroll.yaml.library.WORLD_KINDS
 import com.yonatankarp.reroll.yaml.plugin.Catalog
@@ -67,6 +69,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     val presentations = linkedMapOf<PluginId, Presentation>()
     val notPlayed = mutableListOf<Content.NotPlayed>()
     val chapters = chapters(storage, catalog.plugins)
+    val stats = linkedMapOf<ContentId, ContentId>()
     for (manifest in selected.order) {
         val plugin = requireNotNull(catalog.plugin(manifest.id)) { "The plugin ${manifest.id} is not in the catalog" }
         val documents = linkedMapOf<StoryFile, Yaml?>()
@@ -75,6 +78,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         notPlayed += notPlayedOf(own)
         if (plugin.folder != KindFolder.Adventures) continue
         val read = readAdventure(documents, plugin.files.toSet(), selected.system, story)
+        stats += npcStats(manifest.id, documents[StoryFile.Npcs])
         named[manifest.id] = read.references
         when (read) {
             is StoryRead.Built -> {
@@ -101,13 +105,15 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         }
     }
     val declared = handed.groupBy({ it.plugin }, { it.entry })
+    val run = selected.order.mapNotNull { catalog.plugin(it.id) }
+    val tokens = tokens(storage, run)
     return when (val library = Library.of(selected, declared, named)) {
         is Library.Result.Built -> {
             val issues = precedence.issues + issuesOf(told, emptyList())
             if (issues.isNotEmpty()) Content.Refused(issues)
             else Content.Read(
                 library.library, adventures, presentations,
-                tokens(storage, selected.order.mapNotNull { catalog.plugin(it.id) }),
+                tokens, portraits(people(storage, run), stats, tokens),
                 selected.order.mapNotNull { catalog.plugin(it.id) }.associate { it.manifest.id to it.root },
                 entriesOf(library.library, handed.filterNot { it in derivedTold }, precedence),
                 entriesOf(library.library, handed.filter { it in derivedTold }, precedence), notPlayed,
@@ -117,6 +123,21 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         is Library.Result.Refused -> Content.Refused(precedence.issues + issuesOf(told, library.findings))
     }
 }
+
+// The id of the monster each npc of the adventure [plugin]'s [npcs] file plays as, by the npc's id, `<adventure>:npc/<id>`.
+private fun npcStats(plugin: PluginId, npcs: Yaml?): Map<ContentId, ContentId> =
+    npcs?.sequence().orEmpty().mapNotNull { it.mapping() }.mapNotNull { npc ->
+        val id = npc["id"]?.text()?.let { ContentId.parse("$plugin:npc/$it") }
+        val stats = npc["statsId"]?.text()?.let(ContentId::parse)
+        if (id == null || stats == null) null else id to stats
+    }.toMap()
+
+/**
+ * The picture each person shows: the one the art indexes give them in [people], else, for an npc whose [stats] are a
+ * monster's, that monster's token from [tokens]; none for anyone else.
+ */
+internal fun portraits(people: Map<ContentId, PicturePath>, stats: Map<ContentId, ContentId>, tokens: Map<ContentId, PicturePath>): Map<ContentId, PicturePath> =
+    stats.mapNotNull { (npc, monster) -> tokens[monster]?.let { npc to it } }.toMap() + people
 
 // Each piece not played yet of the entries [told] hands over, in their order, each in its own file.
 private fun notPlayedOf(told: List<Told<*>>): List<Content.NotPlayed> = told.flatMap { each ->

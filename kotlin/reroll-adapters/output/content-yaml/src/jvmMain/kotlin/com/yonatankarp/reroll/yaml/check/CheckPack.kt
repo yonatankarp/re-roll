@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.content.UnreadKind
 import com.yonatankarp.reroll.yaml.content.readContent
 import com.yonatankarp.reroll.yaml.library.CoverageSystem
+import com.yonatankarp.reroll.yaml.library.adventureNpcs
 import com.yonatankarp.reroll.yaml.library.checkCoverage
 import com.yonatankarp.reroll.yaml.library.checkManifests
 import com.yonatankarp.reroll.yaml.library.shelf
@@ -53,7 +54,8 @@ private const val WORLD_KIND = "world"
  * system finds would play wrong. What a plugin's run tells of the plugins it requires is told once, the first time.
  * The pieces of content not played yet are told as not played yet. Last, each
  * book's library is held to the entities of every plugin, world plugins' among them, as the system's [coverage] reads
- * them, and each book's manifest of items to its rules.
+ * them, and each book's manifest of items to its rules. Before those, the books' own art indexes are checked as a
+ * plugin's are, against what any run loads and every adventure's npcs.
  */
 fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> checkPack(
     storage: Folders,
@@ -96,6 +98,8 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     val unreadIds = unreadIdsOf(storage, unreadFiles, unreadKinds)
     worldLinksOf(storage, shelved).forEach(::tell)
     val ids = catalog.plugins.map { it.manifest.id.value }.toSet()
+    val npcs = adventureNpcs(storage, roots, emptyMap()).map { it.id }.toSet()
+    val bookArt = BookArtCheck(storage, roots)
     for (plugin in checked) {
         val id = plugin.manifest.id
         val selected = when (val selection = Selection.of(catalog.installed, id, listOf(system))) {
@@ -115,6 +119,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             is Content.Read -> content
         }
         content.notPlayed.forEach { tell(PackFinding.Piece(it)) }
+        bookArt.hold(content)
         if (scanned.isNotEmpty()) continue
         val adventure = content.adventures[id]
         if (plugin.folder == KindFolder.Adventures && adventure != null) {
@@ -122,12 +127,13 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             refused.forEach { tell(PackFinding.Refused(it)) }
             if (refused.isNotEmpty()) continue
         }
-        artOf(storage, plugin, content, ids).forEach(::tell)
+        artOf(storage, plugin, content, ids, npcs).forEach(::tell)
         val heldUnread = selected.order.flatMap { unreadIds[it.id].orEmpty() }.toSet()
         referencesOf(storage, met.plugin(id) ?: plugin, content, heldUnread, references).forEach(::tell)
         shippedReferencesOf(storage, plugin, content, system.contentKinds.keys).forEach(::tell)
         lintOf(storage, plugin, system, lint).forEach(::tell)
     }
+    bookArt.findings(npcs).forEach(::tell)
     val covered = checkCoverage(storage, roots, coverage)
     val manifests = if (covered.books.isEmpty()) null else checkManifests(storage, roots, covered)
     return PackReport(checked.map { it.manifest.id }, found.values.toList(), covered, manifests)

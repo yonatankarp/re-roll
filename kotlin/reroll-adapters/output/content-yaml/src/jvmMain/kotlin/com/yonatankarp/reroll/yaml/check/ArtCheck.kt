@@ -17,19 +17,26 @@ import com.yonatankarp.reroll.yaml.plugin.Folders
 
 private const val ART_INDEX = "assets/index.json"
 private const val ASSETS = "assets/"
-private val PICTURE = Regex("""\.(png|jpe?g|webp|gif)$""", RegexOption.IGNORE_CASE)
+internal val PICTURE = Regex("""\.(png|jpe?g|webp|gif)$""", RegexOption.IGNORE_CASE)
 
 /**
  * What is wrong with the pictures of a [plugin] that loaded, its run's [content] read: its art index names files it
- * holds, pictures, plugins among those [installed], scenes loaded and content loaded; each scene's art is a picture;
+ * holds, pictures, plugins among those [installed], scenes loaded, content loaded and people, each of the [npcs] or
+ * content loaded, as a pregen, and no id in two of its entries; each scene's art is a picture;
  * every picture an encounter names is there; and a shipped plugin credits each picture and sound it holds, and only
  * those, in its credits.
  */
-internal fun artOf(storage: Folders, plugin: Catalog.Plugin, content: Content.Read<*, *, *, *, *>, installed: Set<String>): List<PackFinding> {
+internal fun artOf(
+    storage: Folders,
+    plugin: Catalog.Plugin,
+    content: Content.Read<*, *, *, *, *>,
+    installed: Set<String>,
+    npcs: Set<String>,
+): List<PackFinding> {
     val id = plugin.manifest.id
     val files = plugin.files.toSet()
     val found = mutableListOf<PackFinding>()
-    if (ART_INDEX in files) found += indexed(storage, plugin, content, installed)
+    if (ART_INDEX in files) found += indexed(storage, plugin, content, installed, npcs)
     if (plugin.folder == KindFolder.Adventures) {
         for (scene in yamlAt(storage, "${plugin.root}/scenes.yaml")?.sequence().orEmpty().mapNotNull { it.mapping() }) {
             val art = scene["art"]?.text() ?: continue
@@ -46,11 +53,17 @@ internal fun artOf(storage: Folders, plugin: Catalog.Plugin, content: Content.Re
 }
 
 // What is wrong with the entries of the plugin's art index.
-private fun indexed(storage: Folders, plugin: Catalog.Plugin, content: Content.Read<*, *, *, *, *>, installed: Set<String>): List<PackFinding> {
+private fun indexed(
+    storage: Folders,
+    plugin: Catalog.Plugin,
+    content: Content.Read<*, *, *, *, *>,
+    installed: Set<String>,
+    npcs: Set<String>,
+): List<PackFinding> {
     val id = plugin.manifest.id
     val file = "${plugin.root}/$ART_INDEX"
     val entries = entriesOf(yamlAt(storage, file)) ?: return listOf(PackFinding.IndexNotAList(id, file))
-    return entries.flatMap { entry ->
+    return shownTwice(id.value, file, entries) + entries.flatMap { entry ->
         val picture = requireNotNull(entry["file"]?.text())
         val found = mutableListOf<PackFinding>()
         if ("$ASSETS$picture" !in plugin.files) found += PackFinding.NoSuchPicture(id, file, picture)
@@ -64,11 +77,43 @@ private fun indexed(storage: Folders, plugin: Catalog.Plugin, content: Content.R
         for (shown in listOfNotNull(entry["monster"]?.text()) + names(entry["items"])) {
             if (ContentId.parse(shown)?.let { content.library.entry(it) } == null) found += PackFinding.NotLoadedContent(id, file, picture, shown)
         }
+        found += people(id.value, file, picture, entry, npcs, { content.library.entry(it) != null }) { PackFinding.NotLoadedContent(id, file, picture, it) }
         found
     }
 }
 
-private fun names(list: Yaml?): List<String> = list?.sequence().orEmpty().mapNotNull { it.text() }
+internal fun names(list: Yaml?): List<String> = list?.sequence().orEmpty().mapNotNull { it.text() }
+
+// The ids an entry of an art index shows: its monster, its items and its people.
+internal fun shownBy(entry: Yaml.Mapping): List<String> = listOfNotNull(entry["monster"]?.text()) + names(entry["items"]) + names(entry["people"])
+
+// Each id more than one of the [entries] of the art index [file] of [owner] shows, with the pictures of those entries.
+internal fun shownTwice(owner: String, file: String, entries: List<Yaml.Mapping>): List<PackFinding> =
+    entries.flatMap { entry -> shownBy(entry).distinct().map { it to requireNotNull(entry["file"]?.text()) } }
+        .groupBy({ it.first }, { it.second }).filterValues { it.size > 1 }
+        .map { (shown, pictures) -> PackFinding.ShownTwice(owner, file, shown, pictures) }
+
+// What is wrong with the people the [entry] of the art index [file] of [owner] shows by its [picture]: an npc
+// (`<adventure>:npc/<id>`) none of the [npcs], or anyone else, as a pregen, no content [loaded] (told by [notLoaded]).
+internal fun people(
+    owner: String,
+    file: String,
+    picture: String,
+    entry: Yaml.Mapping,
+    npcs: Set<String>,
+    loaded: (ContentId) -> Boolean,
+    notLoaded: (String) -> PackFinding,
+): List<PackFinding> = names(entry["people"]).mapNotNull { person ->
+    val id = ContentId.parse(person)
+    when {
+        id?.kind == NPC -> if (person in npcs) null else PackFinding.NoSuchNpc(owner, file, picture, person)
+        id != null && loaded(id) -> null
+        else -> notLoaded(person)
+    }
+}
+
+// An adventure's people are story data, not content, so an npc is found among the adventures' npcs.
+private const val NPC = "npc"
 
 // Every text under [value] that names a file of the plugin's pictures, whatever the key it is written under.
 private fun collect(value: Yaml, into: MutableSet<String>) {

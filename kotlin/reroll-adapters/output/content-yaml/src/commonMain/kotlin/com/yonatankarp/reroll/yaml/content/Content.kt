@@ -27,7 +27,10 @@ sealed interface Content<
      * [adventures] holds the adventure of each adventure plugin of the run, by its id, in the order they load, and
      * [presentations] how each shows its scenes, by the same id. [tokens] holds the picture of each monster the art
      * indexes of the run's plugins draw, by the monster's id: the last plugin to load that names it gives it, so an
-     * adventure's own art, loaded after the rules it requires, draws a monster in place of the rules'. [roots] holds the
+     * adventure's own art, loaded after the rules it requires, draws a monster in place of the rules'; then the books'
+     * own art indexes, for a monster no plugin of the run draws. [portraits] holds the picture of each person, an
+     * adventure's npc (`<adventure>:npc/<id>`) or a pregen, by their id: the one an art index names them in (`people`),
+     * in the order [tokens] reads the indexes, else, for an npc, the token of the monster its stats are. [roots] holds the
      * folder of each plugin of the run in the content's storage, by its id, so what a plugin names of its own files is
      * found there.
      *
@@ -58,6 +61,7 @@ sealed interface Content<
         adventures: Map<PluginId, Adventure<E, P, C, N>>,
         presentations: Map<PluginId, Presentation>,
         tokens: Map<ContentId, PicturePath>,
+        portraits: Map<ContentId, PicturePath>,
         roots: Map<PluginId, String>,
         entries: List<T>,
         derived: List<T>,
@@ -70,6 +74,7 @@ sealed interface Content<
         val adventures: Map<PluginId, Adventure<E, P, C, N>> = adventures.toMap()
         val presentations: Map<PluginId, Presentation> = presentations.toMap()
         val tokens: Map<ContentId, PicturePath> = tokens.toMap()
+        val portraits: Map<ContentId, PicturePath> = portraits.toMap()
         val roots: Map<PluginId, String> = roots.toMap()
         val entries: List<T> = entries.toList()
         val derived: List<T> = derived.toList()

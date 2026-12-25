@@ -18,6 +18,7 @@ class WordsOf(
     private val castings: Map<String, ContentWords.Casting> = emptyMap(),
     private val weights: Map<String, Double> = emptyMap(),
     private val tokens: Map<String, String> = emptyMap(),
+    private val portraits: Map<String, String> = emptyMap(),
     private val root: String? = null,
 ) : ContentWords {
     override fun name(entry: ContentId): String? = names[entry.toString()]
@@ -33,6 +34,8 @@ class WordsOf(
     override fun casting(entry: ContentId): ContentWords.Casting? = castings[entry.toString()]
 
     override fun token(monster: ContentId): PicturePath? = tokens[monster.toString()]?.let(PicturePath::of)
+
+    override fun portrait(person: ContentId): PicturePath? = portraits[person.toString()]?.let(PicturePath::of)
 
     override fun picture(image: String): PicturePath? = root?.let { PicturePath.parse("$it/$image") }
 }

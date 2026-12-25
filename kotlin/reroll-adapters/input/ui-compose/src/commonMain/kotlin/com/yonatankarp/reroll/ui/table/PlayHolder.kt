@@ -444,8 +444,8 @@ class PlayHolder(
         // While the path stays, so does the picture: never faded in again, nor a missing one asked for again.
         val picture = if (path == painted) shown.value.picture else path?.let { withContext(worker) { pictures.bitmap(it) } }
         painted = path
-        // The fight held while its cues play keeps its pieces, though the answer ended it.
-        val pieces = (listOfNotNull(chapter?.picture) + listOfNotNull(next.combat, held).flatMap { fight -> listOfNotNull(fight.board?.map?.picture) + fight.fighters.flatMap { listOfNotNull(it.picture, it.kind?.picture) } })
+        // The fight held while its cues play keeps its pieces, though the answer ended it; the party's portraits are pieces too.
+        val pieces = (listOfNotNull(chapter?.picture) + page.party.mapNotNull { it.picture } + listOfNotNull(next.combat, held).flatMap { fight -> listOfNotNull(fight.board?.map?.picture) + fight.fighters.flatMap { listOfNotNull(it.picture, it.kind?.picture) } })
             .distinct().mapNotNull { piece -> withContext(worker) { pictures.bitmap(piece) }?.let { piece to it } }.toMap()
         accompanist?.follow(next, begun)
         // The run is taken up only once its page is ready, so a page that could not be read leaves the next press

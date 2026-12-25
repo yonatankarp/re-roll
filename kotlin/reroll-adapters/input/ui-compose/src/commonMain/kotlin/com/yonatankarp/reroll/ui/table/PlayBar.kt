@@ -11,7 +11,7 @@ import com.yonatankarp.reroll.ui.frame.GameBar
  * from past them; whether a page is shown, the party has sheets, the scene offers rests and the last choice can be taken
  * back; whether the story goes on, and whether it ended in the hero's death; which of the bar's drawers or letters is open; the way to the saved games
  * ([onSaves]); the way back to the menu, [onLeave]; while a fight goes on, whether its board is shown alone; and the
- * credit the run's content asks to be given.
+ * credit the run's content asks to be given; and the player's portrait, from the pictures read.
  */
 internal fun PlayScreen.bar(
     intents: BarIntents,
@@ -41,6 +41,7 @@ internal fun PlayScreen.bar(
         lookBack = toTheWaysIn.takeIf { making?.doors?.isNotEmpty() == true && this.making != Making.AllWaysIn },
         map = mapped.takeIf { page?.combat != null },
         credits = page?.credits.orEmpty(),
+        portrait = page?.party?.firstOrNull()?.picture?.let(pieces::get),
     )
 }
 
