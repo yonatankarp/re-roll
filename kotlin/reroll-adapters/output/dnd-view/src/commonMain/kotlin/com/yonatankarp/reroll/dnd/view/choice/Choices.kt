@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.system.CastBetweenFights
 import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseCondition
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
@@ -85,7 +86,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             )
             is ReactionOffer -> reaction(resume, options, state)
             is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is CastOn, is MoveTo, is PickTargets,
-            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is LuckOffer, is PrepareChoice,
+            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseCondition, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is LuckOffer, is PrepareChoice,
             -> plain(options)
         }
     }
@@ -125,6 +126,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is ShortRestChoice -> asked.of(resume)
             is AimArea -> asked.of(resume)
             is ChooseCommand -> asked.of(resume)
+            is ChooseCondition -> asked.of(resume)
             is ChooseHindrance -> asked.of(resume)
             is ChooseOrbType -> asked.of(resume)
             is ChooseLeap -> asked.of(resume)
