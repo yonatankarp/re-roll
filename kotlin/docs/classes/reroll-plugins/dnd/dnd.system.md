@@ -242,6 +242,11 @@ classDiagram
         Party
         +reaches(id: ActorId) Boolean
     }
+    class `DndEffect.Douse` {
+        <<data>>
+        +bearer: ActorId
+        +references: List#lt;ContentId#gt;
+    }
     class `DndEffect.Drink` {
         <<data>>
         +potion: ContentId
@@ -401,6 +406,16 @@ classDiagram
     class `DndFrame.BuildStep` {
         +actor: ActorId
         +answered: List#lt;CharacterBuild.Answer#gt;
+    }
+    class `DndFrame.Burst` {
+        +action: KnownAction.Id
+        +attacker: ActorId
+        +caught: List#lt;ActorId#gt;
+        +luck: Luck?
+        +lucked(luck: Luck) DndFrame.Burst
+        +released: List#lt;DndFrame#gt;
+        +rolled: Map#lt;DamageType, Int#gt;
+        +target: ActorId
     }
     class `DndFrame.Buy` {
         <<data>>
@@ -580,6 +595,8 @@ classDiagram
     class `DndFrame.LegendaryMoment` {
         <<data>>
         +after: ActorId
+        +luck: Luck?
+        +lucked(luck: Luck) DndFrame.LegendaryMoment
     }
     class `DndFrame.LetPass` {
         <<data>>
@@ -1890,6 +1907,7 @@ classDiagram
     `DndEffect` <|.. `DndEffect.CastBetween`
     `DndEffect` <|.. `DndEffect.ChangeGear`
     `DndEffect` <|.. `DndEffect.Contagion`
+    `DndEffect` <|.. `DndEffect.Douse`
     `DndEffect` <|.. `DndEffect.Drink`
     `DndEffect` <|.. `DndEffect.Environment`
     `DndEffect` <|.. `DndEffect.GrantInspiration`
@@ -1907,7 +1925,9 @@ classDiagram
     `DndFrame.ChoosingGear` <|.. `DndFrame.GearStep`
     `DndFrame.Dart.Aimed` <|.. `DndFrame.Dart.Aimed.At`
     `DndFrame.Lucked` <|.. `DndFrame.AttackRoll`
+    `DndFrame.Lucked` <|.. `DndFrame.Burst`
     `DndFrame.Lucked` <|.. `DndFrame.ConcentrationSave`
+    `DndFrame.Lucked` <|.. `DndFrame.LegendaryMoment`
     `DndFrame.Lucked` <|.. `DndFrame.SavesAgainst`
     `DndFrame.Lucked` <|.. `DndFrame.TakeAction`
     `DndFrame` <|.. `DndFrame.AdvanceParty`
@@ -1947,7 +1967,6 @@ classDiagram
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
     `DndFrame` <|.. `DndFrame.Leap`
     `DndFrame` <|.. `DndFrame.LeaveShop`
-    `DndFrame` <|.. `DndFrame.LegendaryMoment`
     `DndFrame` <|.. `DndFrame.LetPass`
     `DndFrame` <|.. `DndFrame.Lucked`
     `DndFrame` <|.. `DndFrame.MasteryHit`
@@ -2146,6 +2165,8 @@ classDiagram
     `DndEffect.StoryCondition` --> `DndEffect.Contagion.Who` : who
     `DndFrame.AttackRoll` --> `Luck` : luck
     `DndFrame.Attune` --> `DndFrame.ChoosingGear` : step
+    `DndFrame.Burst` --> `DndFrame` : released
+    `DndFrame.Burst` --> `Luck` : luck
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
     `DndFrame.ChangeSheet` --> `SheetChange` : change
     `DndFrame.ChangeSheet` --> `Sheet` : sheet
@@ -2153,6 +2174,7 @@ classDiagram
     `DndFrame.Dart` *-- `DndFrame.Dart.Aimed` : aimed
     `DndFrame.Equip` --> `DndFrame.ChoosingGear` : step
     `DndFrame.FinishMove` --> `Walk.Dragged` : dragged
+    `DndFrame.LegendaryMoment` --> `Luck` : luck
     `DndFrame.LetPass` --> `Trigger` : trigger
     `DndFrame.Lucked` --> `Luck` : luck
     `DndFrame.OfferReaction` --> `Trigger.Damaged` : trigger

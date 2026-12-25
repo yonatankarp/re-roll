@@ -85,13 +85,17 @@ val A_CANDLE = srdItem("candle")
 /** What [A_CANDLE] sheds while it burns. */
 val CANDLELIGHT = Glow.Shining(5, 5)
 
-/** A rope, a Cloak of Protection, a torch, a lamp and a candle, carried in a save of every kind beside the SRD's gear. */
+/**
+ * A rope, a Cloak of Protection, a torch, a lamp and a candle, carried in a save of every kind beside the SRD's gear, and
+ * a hooded lantern, which burns oil and which no one carries.
+ */
 private val A_ROPE_AND_A_CLOAK = mapOf(
     srdItem("rope") to Item("Rope", Coins.of(100), null),
     srdItem("cloak-of-protection") to Item("Cloak of Protection", null, null, attunement = true),
     A_TORCH to Item("Torch", Coins.of(1), null, sheds = TORCHLIGHT, burnsFor = 1),
     A_LAMP to Item("Lamp", Coins.of(50), null, sheds = LAMPLIGHT, fuel = Item.Fuel(srdItem("oil"), 6)),
     A_CANDLE to Item("Candle", Coins.of(1), null, sheds = CANDLELIGHT, burnsFor = 1),
+    srdItem("lantern-hooded") to Item("Lantern, Hooded", Coins.of(500), null, sheds = Glow.Shining(30, 30), fuel = Item.Fuel(srdItem("oil"), 6)),
 )
 
 /**

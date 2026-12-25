@@ -357,6 +357,9 @@ private fun Judge.worthOn(
             }
             // shortcut: a light or a darkness is worth nothing to the tactics, which never weigh sight; upgrade when they do.
             is Spell.Resolution.Automatic.Glows -> 0.0
+            // shortcut: making the dying Stable is worth nothing to the tactics, as Help's is; the turn's finish takes
+            // it for a dying ally before anything else (finishedTurn); upgrade when the tactics weigh a death save.
+            Spell.Resolution.Automatic.Stabilize -> 0.0
         }
     }
 }
@@ -368,7 +371,7 @@ private fun Judge.dartDamage(actor: Actor, target: Actor, darts: Spell.Resolutio
 }
 
 /** How much [condition] hampers a creature, as a share of its round. */
-private fun hampering(condition: Condition): Double = when (condition) {
+internal fun hampering(condition: Condition): Double = when (condition) {
     Condition.Paralyzed -> PARALYZED
     Condition.Petrified, Condition.Stunned, Condition.Unconscious -> 1.0
     Condition.Incapacitated -> INCAPACITATED

@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.sight.seesCreature
+import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -31,10 +32,10 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * ([freeCastChoices]), then each in the order known, a spell attack as offered among the [attacks] and its beams spread
  * as [spreadChoices] offers them, and a spell cast without an attack roll as [castChoices] offers it, then the moves of
  * its mark ([markMoves]). None is cast without its costly components ([hasMaterialFor]), nor with its hands too full
- * ([handsTooFullFor]).
+ * ([handsTooFullFor]), nor one cast only between fights ([spellsInAFight]).
  */
 internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, rulebook: Rulebook): List<TurnChoice> {
-    val known = spells(rulebook)
+    val known = spellsInAFight(rulebook)
     fun castable(spell: Spell) = state.hasMaterialFor(this, spell, rulebook) && !handsTooFullFor(spell, rulebook)
     return known.filter(::castable).flatMap { freeCastChoices(it, state, rulebook) } + known.flatMap { spell ->
         when {
@@ -129,14 +130,26 @@ internal fun Spell.targetsAbove(levelsAbove: Int): Spell.Targets = when (val res
 }
 
 /**
- * The creatures [caster]'s [spell] can strike on [side], within its range ([inReach]): of one of its creature types,
- * where it names any ([creatureType]; a stat block that prints none is of none), and for a spell that strikes only
- * creatures its caster can see, those it sees itself ([seesCreature]), whatever its allies see.
+ * The creatures [caster]'s [spell] can strike on [side], within its range at the caster's cantrip tier ([inReach]): of
+ * one of its creature types, where it names any ([creatureType]; a stat block that prints none is of none), for a spell
+ * that strikes only creatures its caster can see, those it sees itself ([seesCreature]), whatever its allies see, and
+ * for one that makes the dying Stable, only those dying and not Stable yet.
  */
-internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> =
-    (spell.revival?.let { revivable(caster, spell.range, it) } ?: inReach(caster, spell.range, side, rulebook))
+internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> {
+    val feet = spell.rangeAt(caster.build?.let { CantripTier.at(it.level) } ?: CantripTier.BelowFive)
+    return (spell.revival?.let { revivable(caster, feet, it) } ?: inReach(caster, feet, side, rulebook))
         .filter { spell.creatureTypes.isEmpty() || it.creatureType(rulebook) in spell.creatureTypes }
         .filter(choosableBy(caster, spell, rulebook))
+        .filter { !spell.stabilizes || it.canBeStabilized }
+}
+
+/** Whether [this] spell makes the dying Stable. */
+internal val Spell.stabilizes: Boolean
+    get() = (resolves as? Automatic.Gives)?.gift == Automatic.Stabilize
+
+/** Whether [this] creature is a dying party member, neither dead nor Stable yet. */
+internal val Actor.canBeStabilized: Boolean
+    get() = side == Actor.Side.Party && isDown && !isDead && !isStable
 
 /** What [this] spell gives those it strikes when it brings the dead back: null for any other spell. */
 internal val Spell.revival: Automatic.Revival?
@@ -349,6 +362,7 @@ internal fun DndState.cast(
                 is Automatic.Bonuses -> blessed(casting, known, gift, chosenTargets())
                 is Automatic.Revival -> chosenTargets().flatMap { revivedBy(gift, it) }
                 is Automatic.Glows -> glowed(casting, known, source, gift, slot ?: known.level)
+                Automatic.Stabilize -> chosenTargets().filter { actors.getValue(it).canBeStabilized }.map(DndEvent::Stabilized)
             }
             val hindering = (resolves.gift as? Automatic.Mark)?.hinders.orEmpty()
             val asked = if (hindering.isEmpty()) emptyList() else chosenTargets().map { hindranceToChoose(caster, source, it, hindering) }

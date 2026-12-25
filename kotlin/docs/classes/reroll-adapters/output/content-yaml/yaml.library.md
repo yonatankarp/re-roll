@@ -6,6 +6,10 @@ The classes of `com.yonatankarp.reroll.yaml.library`, in `reroll-adapters/output
 
 ```mermaid
 classDiagram
+    class `BookSections` {
+        +resolve(id: String) String?
+        +under(storage: Folders, roots: List#lt;String#gt;)$ BookSections
+    }
     class `CoverageFile` {
         +adventure: List#lt;String#gt;?
         +edition: String?
@@ -39,6 +43,7 @@ classDiagram
         +books: List#lt;CoverageReport.Book#gt;
         +entities: List#lt;Entity#gt;
         +fails: Boolean
+        +failures: Int
         +issues: List#lt;Issue#gt;
         +lines() List#lt;String#gt;
     }
@@ -133,6 +138,7 @@ classDiagram
     class `ManifestReport` {
         +books: List#lt;Pair#lt;String, List#lt;ItemVerdict#gt;#gt;#gt;
         +fails: Boolean
+        +failures: Int
         +issues: List#lt;Issue#gt;
         +lines() List#lt;String#gt;
     }
@@ -151,6 +157,13 @@ classDiagram
         +path: Regex?
         +table: Regex?
         +what: List#lt;What#gt;?
+    }
+    class `SectionIds` {
+        +FILE: String$
+        +aliases: Map#lt;String, String#gt;
+        +ids: List#lt;String#gt;
+        +of(text: String)$ SectionIds?
+        +resolve(id: String) String?
     }
     class `ShelvedPlugin` {
         +edition: String?
@@ -206,6 +219,7 @@ classDiagram
     `Verdict` <|.. `Verdict.Linked`
     `Verdict` <|.. `Verdict.Missing`
     `Verdict` <|.. `Verdict.Structural`
+    `BookSections` --> `SectionIds` : records
     `CoverageFile.Rule` --> `CoverageFile.Match` : match
     `CoverageFile` *-- `CoverageFile.Rule` : rules
     `CoverageReport.Book` --> `Verdict` : verdicts

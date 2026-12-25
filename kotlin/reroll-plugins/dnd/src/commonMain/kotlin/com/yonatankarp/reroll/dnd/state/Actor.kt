@@ -22,7 +22,8 @@ import kotlin.jvm.JvmInline
  * effects on it in the order they came, its levels of Exhaustion, what is left of its turn, what it has spent, what
  * it carries, the [build] of the character it plays or the stat block of the [monster] it is, whether it has
  * Heroic Inspiration, the spell it is concentrating on, the name it goes by, the diseases it has caught, the [ordeal]
- * of coming back from the dead, and the spells of its spellbook it has chosen to prepare.
+ * of coming back from the dead, the spells of its spellbook it has chosen to prepare, and the fuel kept in each lamp
+ * it carries that is out.
  */
 class Actor(
     val id: ActorId,
@@ -53,6 +54,7 @@ class Actor(
     /** What coming back from the dead takes off its D20 Tests, 1 less after each Long Rest it finishes: 0 for none. */
     val ordeal: Int = 0,
     prepared: List<Spell.Id>? = null,
+    fuelKept: Map<ContentId, Int> = emptyMap(),
 ) {
     val effects: List<ActiveEffect> = effects.toList()
 
@@ -74,11 +76,15 @@ class Actor(
     /** What it has done this turn that it may do only once a turn, in the order it did it, each time it did it. */
     val usedThisTurn: List<TurnMark> = usedThisTurn.toList()
 
+    /** The whole hours of fuel left in each light it carries that burns fuel, as a lamp burns Oil, while it is out. */
+    val fuelKept: Map<ContentId, Int> = fuelKept.toMap()
+
     init {
         require(hp >= 0) { "Hit Points can't be $hp" }
         require(tempHp >= 0) { "Temporary Hit Points can't be $tempHp" }
         require(ordeal >= 0) { "An ordeal's penalty can't be $ordeal" }
         require(build == null || monster == null) { "A creature is a character or a monster, not both" }
+        require(this.fuelKept.values.all { it >= 1 }) { "A light kept out keeps some fuel" }
     }
 
     internal fun copy(
@@ -101,6 +107,7 @@ class Actor(
         diseases: List<Infection> = this.diseases,
         prepared: List<Spell.Id>? = this.prepared,
         ordeal: Int = this.ordeal,
+        fuelKept: Map<ContentId, Int> = this.fuelKept,
     ) = Actor(
         id = id,
         side = side,
@@ -124,6 +131,7 @@ class Actor(
         diseases = diseases,
         prepared = prepared,
         ordeal = ordeal,
+        fuelKept = fuelKept,
     )
 
     enum class Side { Party, Enemy }
@@ -415,20 +423,23 @@ class Actor(
         other.exhaustion == exhaustion && other.budget == budget && other.usedThisTurn == usedThisTurn &&
         other.spent == spent && other.inventory == inventory && other.build == build &&
         other.heroicInspiration == heroicInspiration && other.monster == monster &&
-        other.concentratingOn == concentratingOn && other.pregen == pregen && other.name == name && other.granted == granted &&
-        other.diseases == diseases && other.ordeal == ordeal && other.prepared == prepared
+        other.concentratingOn == concentratingOn && other.pregen == pregen && other.attuned == attuned && other.name == name &&
+        other.granted == granted &&
+        other.diseases == diseases && other.ordeal == ordeal && other.prepared == prepared &&
+        other.fuelKept == fuelKept
 
     override fun hashCode(): Int = listOf(
         id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
-        heroicInspiration, monster, concentratingOn, pregen, name, granted, diseases, ordeal, prepared,
+        heroicInspiration, monster, concentratingOn, pregen, attuned, name, granted, diseases, ordeal, prepared, fuelKept,
     ).hashCode()
 
     override fun toString(): String =
         "Actor(id=$id, side=$side, hp=$hp, tempHp=$tempHp, deathSaves=$deathSaves, effects=$effects, " +
             "exhaustion=${exhaustion.levels}, budget=$budget, usedThisTurn=$usedThisTurn, spent=$spent, " +
             "inventory=$inventory, build=$build, heroicInspiration=$heroicInspiration, monster=$monster, " +
-            "concentratingOn=$concentratingOn, pregen=$pregen, name=$name, granted=$granted, diseases=$diseases, " +
-            "ordeal=$ordeal, prepared=$prepared)"
+            "concentratingOn=$concentratingOn, pregen=$pregen, attuned=$attuned, name=$name, granted=$granted, " +
+            "diseases=$diseases, " +
+            "ordeal=$ordeal, prepared=$prepared, fuelKept=$fuelKept)"
 
     /** A dying party member with three successes and fewer than three failures: no more Death Saving Throws. */
     val isStable: Boolean get() =

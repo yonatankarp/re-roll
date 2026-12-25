@@ -12,11 +12,11 @@ import com.yonatankarp.reroll.yaml.system.Values
  * columns (`values`), checked, and kept by its id.
  */
 internal fun readSidekickClass(item: Yaml): Decoded<UnplayedEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val text = required("text", Values.words)
     val levels = required("levels", Values.list(LEVEL, atLeastOne = true))
-    if (id != null && name != null && text != null && levels != null) UnplayedEntry(id, replaces) else null
+    if (id != null && name != null && text != null && levels != null) UnplayedEntry(id, replaces, library) else null
 }
 
 // A level of the class: its number, its Proficiency Bonus, its features and its other columns.

@@ -13,9 +13,10 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
  * What [actor] does with its turn, offered [choices], having [chosen] one of them:
- * - A dying friend within reach is made Stable rather than attacking, moving, ending the turn, or casting a spell or using
- *   a feature with the action on another: the player first, as its death ends the run, then the one with the most failed
- *   saves. A companion that has failed none waits until there is nothing better to do.
+ * - A dying friend within reach is made Stable, by a spell that needs no check where it has one, rather than
+ *   attacking, moving, ending the turn, or casting a spell or using a feature with the action on another: the player
+ *   first, as its death ends the run, then the one with the most failed saves. A companion that has failed none waits
+ *   until there is nothing better to do.
  * - Moving with its action left, it Dashes with its Bonus Action first when the step alone would leave every foe out of
  *   its reach.
  * - Then it does what it chose. With nothing chosen, it hides with its Bonus Action, makes its off-hand attack at the
@@ -50,18 +51,27 @@ internal fun DndState.finishedTurn(
     return TurnChoice.Pass
 }
 
-/** The dying friend [actor] makes Stable instead of [chosen], if any. */
-private fun DndState.stabilising(actor: Actor, choices: List<TurnChoice>, chosen: TurnChoice): TurnChoice.Stabilise? {
-    val dying = choices.mapNotNull { it.stabilising }
+/**
+ * The dying friend [actor] makes Stable instead of [chosen], if any: by a spell that does it with no check where one
+ * reaches the friend, else by Help, as a turn offers its casts before Help and the sort keeps their order.
+ */
+private fun DndState.stabilising(actor: Actor, choices: List<TurnChoice>, chosen: TurnChoice): TurnChoice? {
+    val dying = choices.mapNotNull { choice -> actor.stabilisedBy(choice)?.let { it to choice } }
         .sortedWith(
-            compareByDescending<TurnChoice.Stabilise> { it.ally == ActorId.PLAYER }
-                .thenByDescending { actors.getValue(it.ally).deathSaves.failures },
+            compareByDescending<Pair<ActorId, TurnChoice>> { (ally, _) -> ally == ActorId.PLAYER }
+                .thenByDescending { (ally, _) -> actors.getValue(ally).deathSaves.failures },
         )
         .firstOrNull() ?: return null
-    val failures = actors.getValue(dying.ally).deathSaves.failures
-    val urgent = dying.ally == ActorId.PLAYER || failures > 0 || chosen == TurnChoice.Pass
-    return dying.takeIf { actor.givesWayToStabilising(chosen, dying.ally) && urgent }
+    val (ally, choice) = dying
+    val failures = actors.getValue(ally).deathSaves.failures
+    val urgent = ally == ActorId.PLAYER || failures > 0 || chosen == TurnChoice.Pass
+    return choice.takeIf { actor.givesWayToStabilising(chosen, ally) && urgent }
 }
+
+/** The dying friend [choice] makes Stable: Help's, or a spell's that does it aimed at one; null for any other. */
+private fun Actor.stabilisedBy(choice: TurnChoice): ActorId? = choice.stabilising?.ally
+    ?: (choice as? TurnChoice.Cast)?.takeIf { spellOf(KnownAction.Id.Cast(it.spell))?.stabilizes == true }
+        ?.let { (it.aim as? TurnChoice.Cast.Aim.At)?.target }
 
 /**
  * Whether making the [dying] friend Stable comes before [choice]: ending the turn, moving, an attack, a scroll read, or
