@@ -149,6 +149,12 @@ object Battle {
     /** The ring round a fighter chosen as a target. */
     val chosenRing = 3.dp
 
+    /**
+     * The dark ring round each dot of a shorter way's route, so the dots stand out at 3:1 from a light map in either
+     * scheme, the dark one's danger being a pale red.
+     */
+    val routeHalo: Color = Color(0xFF1E1711).copy(alpha = 0.85f)
+
     /** The route's line. */
     val routeLine = 3.dp
 

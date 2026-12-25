@@ -105,10 +105,18 @@ internal fun DrawScope.drawRoute(points: List<Offset>, colour: Color, shorter: B
     }
     val width = Battle.routeLine.toPx()
     val dash = Battle.dash.toPx()
-    // A dot is a dash of no length, which the round cap draws as wide as the line.
-    val intervals = if (shorter) floatArrayOf(0f, width * 2.5f) else floatArrayOf(dash, dash)
+    // A dot is a dash of no length, which the round cap draws as wide as the line; each is ringed dark.
+    val gap = width * DOT_GAP
+    if (shorter) {
+        drawPath(line, Battle.routeHalo, style = Stroke(width * HALO, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0f, gap))))
+    }
+    val intervals = if (shorter) floatArrayOf(0f, gap) else floatArrayOf(dash, dash)
     drawPath(line, colour, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(intervals)))
 }
+
+/** How far apart a shorter way's dots stand, in lines' widths, and how wide the dark ring round each is. */
+private const val DOT_GAP = 3f
+private const val HALO = 2f
 
 /** Where [square]'s middle is drawn. */
 private fun Framing.View.middleOf(square: Combat.Square) = Offset(offset.x + (square.x + 0.5f) * side, offset.y + (square.y + 0.5f) * side)
