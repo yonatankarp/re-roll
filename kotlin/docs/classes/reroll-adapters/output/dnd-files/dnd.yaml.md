@@ -235,6 +235,7 @@ classDiagram
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +spells: Map#lt;Level, List#lt;ContentId#gt;#gt;
+        +starts: Level
         +tells: Boolean
         +text: String
         +uses: Feature.Uses?
