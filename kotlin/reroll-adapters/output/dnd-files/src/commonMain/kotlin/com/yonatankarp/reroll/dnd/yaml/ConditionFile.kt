@@ -10,11 +10,11 @@ import com.yonatankarp.reroll.yaml.system.Keys
  * themselves; any other is told whole as not played yet.
  */
 internal fun readCondition(item: Yaml): Decoded<UnplayedEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val written = glossary()
     id?.takeIf { written }?.let {
         if (it.name !in BUILT_IN) tellWhole(it.kind)
-        UnplayedEntry(it, replaces)
+        UnplayedEntry(it, replaces, library)
     }
 }
 
