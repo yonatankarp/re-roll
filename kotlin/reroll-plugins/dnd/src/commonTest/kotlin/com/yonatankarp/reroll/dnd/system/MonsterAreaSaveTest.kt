@@ -114,6 +114,21 @@ class MonsterAreaSaveTest {
     }
 
     @Test
+    fun `a creature caught in a cone saves with the cover it has from the breather, not from the foe aimed at`() {
+        // Given: aimed east at the fighter at the cone's end; a goblin beside the breather, a second goblin between it
+        // and the fighter; the 2d6 shows 3 and 4, the fighter's save 1, the second goblin's 1, the goblin's 9, +2 and no
+        // cover from the breather, short of DC 13
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(4, 3), aGoblin(GOBLIN_2) to Square(3, 4), aGoblin() to Square(2, 4))
+        val expected = listOf(fire(PLAYER, 7), fire(GOBLIN_2, 7), fire(GOBLIN, 7))
+
+        // When
+        val actual = fight.breathed(BREATH, PLAYER, 3, 4, 1, 1, 9).damaged()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a sphere spreads from the foe aimed at, so a wall between the breather and a creature beside that foe spares nothing`() {
         // Given: a wall along row 4 between the breather and a goblin 10 feet south of the fighter, with nothing
         // between the fighter and the goblin
