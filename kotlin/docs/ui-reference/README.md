@@ -1,6 +1,6 @@
-# Today's app: reference screens
+# Reference screens
 
-Screens of the old app (Chromium, a 1280 by 800 window), taken in December 2026 from `main` at `5765cab` with the
+Screens (Chromium, a 1280 by 800 window), taken in December 2026 from `main` at `5765cab` with the
 shipped adventures only (`plugins/adventures`). No `books/` was present.
 
 They are the starting point for the Kotlin UI, not the visual target. Each one lists what the player can do there,
@@ -12,7 +12,7 @@ Every Kotlin UI slice shows its screens beside the matching ones here, as "befor
 
 Notes on the set:
 
-- **d6 has no screens here.** The old app lists only `plugins/`, and d6 has no UI in it. The first Kotlin slices play
+- **d6 has no screens here.** These screens list only `plugins/`, and d6 has no UI in them. The first Kotlin slices play
   d6 adventures, so their "before" is the same shell screen as seen in the D&D adventure.
 - **Saves loaded from the golden files** (`40` to `48`) show a red warning in the top bar, because the fixture saves
   are older than the content. A player who loads an old save sees the same line.
@@ -21,7 +21,7 @@ Notes on the set:
   can dead-end); narration playing (it downloads a voice model).
 
 **Phones and tablets.** The Kotlin UI targets desktop first but must also work on phones and tablets by touch
-(`../ui-decisions.md`, "Already decided"). Today's app was made for a mouse in a wide window, and the critique below
+(`../ui-decisions.md`, "Already decided"). These screens were made for a mouse in a wide window, and the critique below
 also reads for touch. Where it touches phones:
 
 - **Small targets.** The text size buttons in the bar (`01`), "All the ways in" (`06`), "Not now" (`15`), the
@@ -34,7 +34,7 @@ also reads for touch. Where it touches phones:
   The scene picture that pushes the choices off the screen (`09`, `41`, `49`) is worse on a phone held upright.
 - **Full-height drawers** (`08`, `11`, `12`) become sheets from the bottom on a phone.
 
-Today's app has no separate settings screen: the run's settings are on the setup screen (`03`, `04`), and the
+These screens have no separate settings screen: the run's settings are on the setup screen (`03`, `04`), and the
 app's own are the Sound and Dice panels (`13`, `14`) and the text size buttons in the top bar.
 
 ## Every file

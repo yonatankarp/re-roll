@@ -3,7 +3,7 @@
 A design, not yet built, for the part of the U11 Store that #365 left out: each package on a store's page offers
 **Install**, **Update** or says **Installed**, as the `u-store` mocks show, and installing one installs first the
 packages that give it the plugins it needs. It builds on #365 (the Store's ports, use cases, `github-store` adapter and
-`ui.store`), and follows the old game's rules except where noted.
+`ui.store`).
 
 The one engine-port change is a new member of `ContentSource`, below. Nothing changes in `Session`, `SystemView`, a
 save or a view.
@@ -22,8 +22,8 @@ fun plugins(): Set<PluginId>
 
 - **No default.** `forget()` has one because a source that keeps nothing has nothing to let go of; every source has
   plugins, and a default of none would make every package read as not installed without a compile error to say so.
-- **Ids only, no versions.** Whether a package is current is told by the zip's SHA-256 the store lists (section 3), as
-  in the old game, so nothing reads a version yet (rule 5). Versions can be added with the first reader that needs one.
+- **Ids only, no versions.** Whether a package is current is told by the zip's SHA-256 the store lists (section 3), so
+  nothing reads a version yet (rule 5). Versions can be added with the first reader that needs one.
 - **Callers:** `ListStoresService` (each package's status) and `InstallPackageService` (what is missing, and so the
   order to install in). Nothing else calls it.
 - **Implementations:**
@@ -84,7 +84,7 @@ sealed interface Downloaded {
 
 ### What was installed from where: `StoreInstalls`
 
-This is a new output port. The old game kept the same record in its store state.
+This is a new output port.
 
 ```kotlin
 // port.output
@@ -106,7 +106,7 @@ class InstalledFrom(val repo: StoreRepo, val sha256: String)
 
 - `OfferedPackage` gains `id: PackageId` and `status: PackageStatus`.
 - `PackageStatus` is an enum: `Install`, `Update`, `Installed`.
-  - The old game also had `present` (all of its plugins are here from elsewhere). Here that is shown as `Installed`
+  - A package whose plugins are all here from elsewhere is shown as `Installed`
     with no Update, since the player installed it some other way (section 3).
   - If the UI must tell the two apart, it becomes a fourth value `Present` (drawn as Installed with "from elsewhere"
     under it).
@@ -138,12 +138,11 @@ each store that could be read:
    - the record's `sha256` equals the index's: **Installed**;
    - otherwise: **Update**. The store packed a new zip, so a new version.
 2. **No record from this store**, but the package holds plugins and every one is in `content.plugins()`:
-   **Installed**. It came from a zip, another store or the shipped plugins, so it offers no Update, as in the old
-   game.
+   **Installed**. It came from a zip, another store or the shipped plugins, so it offers no Update.
 3. **Anything else**: **Install**.
 
-There is one change from the old game, in rule 1. A record whose plugins are no longer here (the player deleted the
-folder) reads as **Install**, not Installed. The old game trusted the record alone. A package with no plugins can't be
+In rule 1, a record whose plugins are no longer here (the player deleted the
+folder) reads as **Install**, not Installed: the record alone is not trusted. A package with no plugins can't be
 checked this way, so its record decides.
 
 The SHA-256 is the version because `store.json` lists no package version. The packer's zips are built
@@ -155,7 +154,7 @@ deterministically from the same files, so the hash changes only when the content
 
 1. **Read and order.** Read the index of every store added (`shelves.index`, each with its token). Find `pkg` in
    `repo`'s index, refusing if it isn't there ("That package isn't in oldroad-press/tales any more.").
-2. **Find what it needs.** Work out the order as the old game's `installOrder` did, ported as is:
+2. **Find what it needs.** Work out the order:
    - A plugin the package `requires` that is neither in `content.plugins()` nor in the package itself comes from the
      first package that holds it, looking in `repo`'s own store first, then in the others in the order they were added.
    - Each package that supplies one is visited before the package that needs it, each once.
@@ -246,7 +245,7 @@ None change.
 
 - **Removing an installed package from the Store.** The mocks don't show it, and the content folder already lets
   the player delete a plugin's folder.
-- **Version ranges.** A package's `requires` is matched by id alone, as in the old game. A plugin present in a version
+- **Version ranges.** A package's `requires` is matched by id alone. A plugin present in a version
   its dependent's range refuses is left for the run to tell when it opens, through the plugin choice's own checks, not
   for the Store.
 - **Phones.** `download` and the installer are JVM code. A phone's store and installer come with the port (4.4),

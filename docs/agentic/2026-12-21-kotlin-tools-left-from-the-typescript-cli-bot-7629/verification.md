@@ -1,4 +1,4 @@
-# Verification: Kotlin tools left from the old CLI: bot --avoid-endings, the narration tool, store packing
+# Verification: Kotlin tools: bot --avoid-endings, the narration tool, store packing
 
 | # | Time | Check | Round | Result | Exit | Duration |
 |---|---|---|---|---|---|---|

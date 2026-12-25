@@ -1,4 +1,4 @@
-# Plan: Kotlin tools left from the old CLI: bot --avoid-endings, the narration tool, store packing
+# Plan: Kotlin tools: bot --avoid-endings, the narration tool, store packing
 
 | | |
 |---|---|

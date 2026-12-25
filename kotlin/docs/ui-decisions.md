@@ -16,7 +16,7 @@ Improvements that are plainly better and not a matter of taste need no answer: t
 Every decision was weighed again for phones and tablets (the "mobile compatible" rule below). Each one ends with a
 **Mobile** line that says what that changed, or that nothing did. Where a recommendation moved, the line says so.
 
-The screens of today's app, with a critique of each, are in [`ui-reference/`](ui-reference/README.md). Today's app is
+The reference screens, with a critique of each, are in [`ui-reference/`](ui-reference/README.md). They are
 the list of what each screen must let the player do, not a look to copy: where a screen can be better, the Kotlin
 one will be.
 
@@ -61,15 +61,15 @@ one will be.
 | 5 | Building the look | A Material underneath, parchment on top · B our own widgets from scratch | **Decided: A** (owner, 2026-12-07) | U0 |
 | 6 | Screen sizes | A one layout that scales · B a layout for each width: phone, tablet, desktop · C full screen first | **Decided: B** (owner, 2026-12-07) | U1 |
 | 7 | The game screen's layout | A a single column · B an open book, two pages (one on a phone) · C a stage with a dock below | **Decided: B** (owner, 2026-12-07) | U2 |
-| 8 | Playing by keyboard | A today's keys · B today's keys and the whole board by keyboard · C B and screen-reader parity | **Decided: B** (owner, 2026-12-07) | U2, U9 |
+| 8 | Playing by keyboard | A the reference keys · B the reference keys and the whole board by keyboard · C B and screen-reader parity | **Decided: B** (owner, 2026-12-07) | U2, U9 |
 | 9 | Motion and dice | A quiet transitions, a flat animated die · B rich, a 3D die · C no motion | **Decided: B**, the die our own Compose die after the trial (owner, 2026-12-07) | U2, U9 |
 | 10 | Where the journal and sheets live | A drawers (sheets from below on a phone), made better · B a side rail always there · C full pages of a book | **Decided: A** (owner, 2026-12-07) | U4, U8 |
 | 11 | Sound and narration | A our own sound port, clips only · B a multiplatform audio library, clips only · C A and narration made on the device · D no sound at first | **Re-decided: A**, Ogg Opus decoded by each platform (owner, 2026-12-07, after the audio trials; was B) | U5 |
 | 12 | How D&D's views reach the UI | A generic views any system fills · B generic views, the board drawn by a D&D UI module | **Decided: A** (owner, 2026-12-07) | U7 |
-| 13 | The board and the actions in a fight | A today's grouped buttons · B the full action list, numbered · C an action bar under the map | **Decided: B** (owner, 2026-12-07) | U9 |
+| 13 | The board and the actions in a fight | A grouped buttons · B the full action list, numbered · C an action bar under the map | **Decided: B** (owner, 2026-12-07) | U9 |
 | 14 | Packaging and signing | A the desktop installers, built on each OS · B a packaging service that cross-builds and updates | **Decided: A** (owner, 2026-12-07) | U6 |
 | 15 | Checking for desktop-only code | A an Android build from U0, compile only · B Android and iOS builds from U0 · C desktop only until the port | **Decided: A** (owner, 2026-12-07) | U0 |
-| 16 | The look | A the Player's Handbook look designed for Compose · B Material 3 with fantasy colours · C today's screens | **Decided: A**, rich as an app: leather, gilt, vellum and wax seals, the depth from material and light (owner, 2026-12-09). The standard is `ui-mocks/ART-DIRECTION.md` | U2 |
+| 16 | The look | A the Player's Handbook look designed for Compose · B Material 3 with fantasy colours · C the reference screens | **Decided: A**, rich as an app: leather, gilt, vellum and wax seals, the depth from material and light (owner, 2026-12-09). The standard is `ui-mocks/ART-DIRECTION.md` | U2 |
 | 17 | Fights | A the map on the book's left page (7B) · B a fold-out battle map across both pages | **Decided: B** on desktop, like a virtual tabletop with a turn tracker and the action list in a folio; the book folds it away when the fight ends (owner, 2026-12-09). Replaces 7B's map page for fights | U9 |
 | 18 | Number keys in grids of more than 9 | A arrows and Return only · B number keys only · C both | **Decided: C**: arrows and Return always work, and 1–9, 0, −, = are shortcuts shown on the seals (owner, 2026-12-09) | U2 |
 
@@ -83,9 +83,9 @@ it.
 - **A. Compose Multiplatform, desktop first.** Kotlin all the way down, the same language as the game, one build. A
   real desktop window on macOS, Windows and Linux. Everything is drawn by us, so the parchment look is fully ours.
   The same screens run on Android, where Compose is Google's own toolkit, and on iOS, which JetBrains declared stable
-  in Compose Multiplatform 1.8.0 (May 2025). Costs: today's CSS is redrawn by hand; the desktop app ships its own
+  in Compose Multiplatform 1.8.0 (May 2025). Costs: the look is drawn by hand; the desktop app ships its own
   Java runtime (about 80 to 120 MB). Phones need no Java runtime from us.
-- **B. Keep a web page in a window** (today's HTML and CSS in an embedded browser). Reuses today's look, but keeps
+- **B. Keep a web page in a window** (HTML and CSS in an embedded browser). Reuses a web look, but keeps
   two languages (Kotlin for the game, JavaScript or Kotlin compiled to it for the page) and a bridge between
   them, plus a browser engine bundled or one per OS. If the game itself were later run inside the page, its file
   reads would have to become asynchronous, a large change to the core. On phones the page would sit in each phone's
@@ -215,7 +215,7 @@ and a large tablet held sideways or a desktop window above 840dp.
   pages held sideways and one held upright. On a phone, one page, the choices at the bottom, and drawers that come up
   from below (decision 10). Turning a phone or tablet is just a change of width, so it needs no rule of its own. On
   desktop the window can be made as narrow as a phone, which is how the phone layout is checked before there is a
-  phone build. Text size can be raised and lowered, as today.
+  phone build. Text size can be raised and lowered.
 - **C. Full screen first**, like a console game, with a window as an option. On phones every app is full screen
   anyway, so this only answers the desktop question and still needs B's layouts for phones.
 
@@ -272,17 +272,17 @@ the numbers.
   (decision 10) and its sheets in the drawer, so a second view of them on the left page shows nothing the moment
   needs; and a d6 run, or any party of one, would leave it near empty. The scene's title is what the reference page
   (`09`) heads its picture with, names where the story stands, and is new on the page. It is the scene's own title, or
-  its name read as words when it writes none, as the old game named scenes (`Session.sceneTitle`, engine section 45);
+  its name read as words when it writes none (`Session.sceneTitle`, engine section 45);
   the same title names the window (`Adventure — Scene`).
 - **Only the left page.** A tablet's or a phone's painting across the top keeps its crop to the band: the band is
   already at the top, and showing it whole would only change its height. On a phone of three pixels to a dp the
   road's band is enlarged about twice; that is left as it is, and noted for the mobile port.
 
-The screen the player spends nearly all their time on. Today the picture pushes the choices below the window
-(`09`, `41`, `49`), and fights switch to a different layout (`21`).
+The screen the player spends nearly all their time on. In the reference screens the picture pushes the choices
+below the window (`09`, `41`, `49`), and fights switch to a different layout (`21`).
 
 - **A. A single column, tidied.** Picture, text, choices, top to bottom; in a fight, map on the left, choices on the
-  right. On a phone: the same column, but the picture must shrink to a band, or today's flaw (choices pushed off the
+  right. On a phone: the same column, but the picture must shrink to a band, or the reference screens' flaw (choices pushed off the
   screen) is worse on a small screen.
 
 ```
@@ -367,14 +367,14 @@ mobile rule; this makes it explicit for the board. Every board action done by ke
 on a square or a foe previews what would happen, and a second tap or Confirm does it; a drag on the hero's token
 moves it; two fingers pinch to zoom.
 
-Today: number keys pick a choice, Enter throws a waiting die, Esc closes, Ctrl+J opens the journal, Ctrl+S saves.
+The reference keys: number keys pick a choice, Enter throws a waiting die, Esc closes, Ctrl+J opens the journal, Ctrl+S saves.
 
 Whatever is chosen here, touch is the main way to play on phones and tablets: every action can be done by tap or
 drag. The keyboard is an addition for desktop players (and tablets with a keyboard), never the only way to do
 something.
 
-- **A. Today's keys.**
-- **B. Today's keys, and the whole board by keyboard.** Arrow keys move a cursor over the squares, Enter acts on the
+- **A. The reference keys.**
+- **B. The reference keys, and the whole board by keyboard.** Arrow keys move a cursor over the squares, Enter acts on the
   square under it, Tab steps through the tokens. A desktop player never needs the mouse.
 - **C. B, and the same for screen readers.** Every square and token announced. Compose's screen-reader support is good
   on macOS and Windows and limited on Linux, so this costs more and is uneven across systems. On phones it would use
@@ -407,12 +407,12 @@ followed from it (the spike below is done: it was the die trial):
 - The owner sees the spike's result before the die is built.
 - The setting to turn motion down stays, and so does following the system's own "reduce motion" setting.
 
-Today: pages fade, tokens walk, and a 3D d20 rolls on the map (`24`).
+In the reference screens pages fade, tokens walk, and a 3D d20 rolls on the map (`24`).
 
 - **A. Quiet transitions and a flat animated die.** Scenes fade or turn like a page (about a quarter of a second),
   tokens slide, the die is a drawn d20 that spins and lands on its number. Cheap, smooth on every computer and on
   modest phones.
-- **B. Rich: a 3D die and card flips.** Closest to today's die. Compose has no 3D, so the die is a pre-rendered
+- **B. Rich: a 3D die and card flips.** Closest to the reference die. Compose has no 3D, so the die is a pre-rendered
   animation or a separate 3D library: more weight and work, and on a phone more battery, heat and app size.
 - **C. No motion.** Fastest to build; feels flat, against the "UI direction".
 
@@ -426,9 +426,10 @@ Today: pages fade, tokens walk, and a 3D d20 rolls on the map (`24`).
 **Decided: A** (the owner, 2026-12-07). Drawers made better, sheets from below on a phone, the party's HP in the top
 bar.
 
-Today both are full-height drawers over the page (`11`, `12`) that dim the story and are mostly empty.
+In the reference screens both are full-height drawers over the page (`11`, `12`) that dim the story and are mostly
+empty.
 
-- **A. Drawers, as today, made better.** A narrower drawer that does not dim the story, sized to its content, with
+- **A. Drawers, made better.** A narrower drawer that does not dim the story, sized to its content, with
   tabs for Story, Rolls and Leads, and the party's sheets as tabs; Ctrl+J and a key for the sheet on desktop. On a
   phone the drawer becomes a sheet that comes up from the bottom (half or full height, swiped down to close), the
   usual place for one on phones.
@@ -438,7 +439,7 @@ Today both are full-height drawers over the page (`11`, `12`) that dim the story
 - **C. Full pages of the book.** The journal and the sheet are pages the player turns to, replacing the scene. Very
   bookish, and it works on a phone as full screens; the story is out of sight while reading them.
 
-**Recommended: A**, with the party's HP kept in the top bar as today.
+**Recommended: A**, with the party's HP kept in the top bar.
 
 **Mobile:** rules B out on phones and gives A its phone form, the sheet from below. Recommendation unchanged.
 
@@ -486,10 +487,9 @@ What was decided before the spike, kept as history:
   A candidate passes if it plays from bytes; plays OGG, or there is a plan for OGG; runs on desktop with no JavaFX;
   runs on Android and iOS; and is maintained.
 - If none passes, the owner decides again. A, our own sound port, is the fallback to put to them; it is not decided.
-- Narration is clip-only either way, so the Kotlin narration tool is still owed before the old app goes (#240). Built
-  since: `./gradlew :reroll-tools:cli:narrate`.
+- Narration is clip-only either way, made by the Kotlin narration tool (#240): `./gradlew :reroll-tools:cli:narrate`.
 
-Today: ambience, music and effects (OGG, M4A and MP3 files; the shipped adventures hold about as many OGG as M4A),
+The reference sound: ambience, music and effects (OGG, M4A and MP3 files; the shipped adventures hold about as many OGG as M4A),
 and narration that is either a recorded clip or made on the device by a downloaded voice model.
 
 Two facts shape this decision for phones. Java's own sound (the plan's old option A) exists only in desktop Java:
@@ -501,7 +501,7 @@ converted to M4A or decoded by our own code. That is to be checked when the port
   this sound"; each platform answers with its own player (Kotlin's `expect`/`actual`). Desktop now: Java's audio,
   with small decoders written in Java, no native parts, the same on every desktop system. Android and iOS: their own
   players, written when the port starts. Narration plays the clips an adventure ships (`narration/`). What the player
-  loses against today: a scene without a clip is not read aloud (today the app reads it with the voice model), and
+  loses: a scene without a clip is not read aloud, and
   the narrator picker offers only the voices clips were recorded in (the shipped clips are one voice, `af_heart`).
   Costs: one small player for each platform to keep, and the OGG question on iOS.
 - **B. A multiplatform audio library; narration from recorded clips only.** Less code of ours, if a good one exists.
@@ -509,7 +509,7 @@ converted to M4A or decoded by our own code. That is to be checked when the port
   on desktop (a large extra runtime that, as far as we know, does not play OGG either) and its examples play from an
   address, while our sounds arrive as bytes; Soundscape (0.4.0) lists Android, iOS and desktop, but is young (5 stars
   on GitHub, last active about six months ago). Neither is one we would rely on yet.
-- **C. A, and narration made on the device too.** The voice model runs inside the app, as today. On desktop, about
+- **C. A, and narration made on the device too.** The voice model runs inside the app. On desktop, about
   100 MB more (downloaded once), and one more native runtime to keep working on three systems. On a phone it is far
   harder: a model that size competes for the phone's memory and battery, and the runtime and the part that turns
   words into sounds must each be built for Android and for iOS.
@@ -547,15 +547,15 @@ different board.
 free-text input later, so this may be rethought then: decision 13 is to be looked at again when free-text input is
 planned.
 
-Today the turn's actions hide behind three buttons (Attacks, Actions, Other, in `21`), and the hero's token opens a
-menu on the map (`23`).
+In the reference screens the turn's actions hide behind three buttons (Attacks, Actions, Other, in `21`), and the
+hero's token opens a menu on the map (`23`).
 
 On touch, whichever option is chosen: fingers are fatter than a mouse pointer, and there is no hover. So a square
 on the map is at least 48dp once zoomed (two fingers pinch to zoom); a drag that starts on the hero's token moves
 it, and a drag anywhere else moves the map; a tap on a square or a foe shows what would happen (the path to a
-square, a foe's reach, a spell's area: today shown on hover), and a second tap or a Confirm button does it.
+square, a foe's reach, a spell's area: shown on hover in the reference screens), and a second tap or a Confirm button does it.
 
-- **A. Today's grouped buttons**, tidied. On a phone three buttons save room, but they still hide the actions.
+- **A. Grouped buttons**, tidied. On a phone three buttons save room, but they still hide the actions.
 - **B. The full action list, numbered,** on the right page under whose turn it is, grouped by headings (Attacks,
   Actions, Move), with the same number keys as story choices. Clicking or tapping the map still moves and attacks;
   the token's menu stays. On a phone the list is in the sheet pulled up below the map (decision 7); its rows are wide,
@@ -683,23 +683,21 @@ them; where the mocks or ART-DIRECTION left a choice, it took these.
 
 - **One Menu on every width.** A−, A+, Sound and About moved behind the bar's Menu, on the shelf as in a run, so the
   phone's Settings and the desktop's Sound and About buttons are gone. During a run the Menu also holds Undo last
-  choice, Restart and Back to the menu, as the old game's game menu held Undo, Restart and Main menu; gap C2 put Load
-  a game first among them, as the old game's Load game came before Undo. The drawer is
+  choice, Restart and Back to the menu; gap C2 put Load a game first among them, before Undo. The drawer is
   titled Menu; R4's `a-sound` folio with its tabs is still to come.
 - **The keyboard's order changed on purpose.** On the game screen the page holds the keyboard as each page comes, the
   first Tab reaches the first choice, and after the choices come the bar's vitals, Rest, Party, Journal, Save and Menu
   (`FocusTest`). On the shelf and the setup the bar's Menu is the first stop.
 - **Rest is faded, not unavailable, where the scene offers none,** and still pressed: it opens a letter that says why
   ("No rest now"). The brief said disabled with its reason; a disabled control cannot be pressed to hear the reason, and
-  tooltips are hover-only, so this follows the old game's campfire, which was dimmed and still told why. A screen
+  tooltips are hover-only, so it is dimmed and still tells why. A screen
   reader hears "Rest, none now" (`BarTest`). The reason is one sentence for every case ("The party can rest only where
   it's safe to stop, never in a fight, and once in a scene."), since the seam says no more than that there is no rest;
   a reason of its own for a fight is owed to the seam. **The owner kept this on 2026-12-11** after R3a's validation:
   Rest stays faded and pressable, opening "No rest now", as built. The phone's More draws its Rest the same way.
-- **Undo lives in the Menu,** with Ctrl+Z (⌘Z), not on the bar: no mock draws it on the game's bar and the old game kept
-  it in its menu. It is unavailable, never hidden, where the session says the last choice cannot be taken back, and
+- **Undo lives in the Menu,** with Ctrl+Z (⌘Z), not on the bar: no mock draws it on the game's bar. It is unavailable, never hidden, where the session says the last choice cannot be taken back, and
   Ctrl+Z there tells the session's reason. After an undo the run is autosaved and "Your last choice is undone." is
-  said politely, the old game's words. While a hero is made, the bar's Back takes back the last step where the session
+  said politely. While a hero is made, the bar's Back takes back the last step where the session
   allows, and otherwise leaves.
 - **The bar's drawers and the game's are one.** During a run what is open over the page, the bar's Menu and the phone's
   More among it, is the game screen's state, so opening one puts the other away (audit 08-F3). Off a run the Menu is the
@@ -720,8 +718,8 @@ them; where the mocks or ART-DIRECTION left a choice, it took these.
   party's sheets.
 - **The play page's failures.** A run that could not be begun or taken up shows the notice with Try again and Back to the
   menu, also when a use case throws past what it tells; an answer that throws says "That didn't work. Try again; Details
-  says what went wrong." (the old game's words) and leaves the page to be tried again. After 300ms of work the page
-  says "Opening the book…" or "One moment…", politely, as the old game's overlay did.
+  says what went wrong." and leaves the page to be tried again. After 300ms of work the page
+  says "Opening the book…" or "One moment…", politely.
 
 ## Calls made building R3b, waiting on the owner
 
@@ -733,16 +731,15 @@ labelled a run's earlier autosave. Where the brief left a choice, it took these:
   unfolded under that; one that cannot (an adventure refused for its files) is handed none. On a tablet's or a phone's
   one page, the failed shelf, setup and saved games hand `NoticeLine` no `onRetry` and pin Try again at the page's
   foot instead (`Pinned`), where Begin, Continue and Load this game stand on the same screens (ART-DIRECTION §5.19,
-  the checklist's item 14). The old game put Try again last, after Details; the step to take comes first here.
+  the checklist's item 14). The step to take comes first, before Details.
 - **A try that fails again is told again.** Each failed state counts the tries before it (`attempt`), and the screen
   draws its notice under that key, so a Try again that fails at once is a new failure, announced again, never the
   same state set twice.
 - **The shelf's failure stands on the right page** on a desktop, where the adventures it could not read would
   stand, as the setup's and the saved games' do.
-- **The old game's words, at once.** The shelf, the setup and the saved games say what the old game said when it
-  could not read the adventures or saves, open the book or do what was asked. The words a screen says while it reads
-  ("One moment…", "Opening the book…") show as soon as it starts, where the old game waited 300 ms before an overlay,
-  so a slow disk is never a blank page for a moment and a quick one shows the words for a frame.
+- **The words, at once.** The shelf, the setup and the saved games say so when they could not read the adventures or
+  saves, open the book or do what was asked. The words a screen says while it reads ("One moment…", "Opening the
+  book…") show as soon as it starts, with no 300 ms wait before an overlay, so a slow disk is never a blank page for a moment and a quick one shows the words for a frame.
 - **No guard on Begin and Load this game.** Pressed twice before a frame is drawn, each navigates twice, but the first
   play page is popped before it is ever drawn, so the run is begun or loaded once; after a frame the screen left is
   out of the tree and cannot be pressed. A guard taking the press only from the screen in front was written and

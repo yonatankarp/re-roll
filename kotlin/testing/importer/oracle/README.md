@@ -1,7 +1,7 @@
 # The parsers' fixtures
 
 The expected reads of the parsers' fixtures (`../shapes.json`, `../reactions/`, `../oneoffs/`, `../readers/`,
-`../monsters/`, `../origins/`, `../classes/`, `../equipment/`, `../companions/`, `../tables/`, `../spells/`, `../glossary/`, `../rulings/`, `../world/`) are committed data, recorded once from the old importer and not regenerated. The
+`../monsters/`, `../origins/`, `../classes/`, `../equipment/`, `../companions/`, `../tables/`, `../spells/`, `../glossary/`, `../rulings/`, `../world/`) are committed data, recorded once and not regenerated. The
 monster fixtures also hold each call the monster parser made into its pieces, the general readers and the spells'
 rules.
 
@@ -22,11 +22,11 @@ rules.
 - `model-draft/` is the invented spell book (`encodings/`) drafted with no encodings, against a model that answers
   each spell with its encoding from the book's encodings and passes each review, except in set cases (an answer cut
   off or not JSON, a review with a real or an invented quote, not JSON, cut off or not in the verdict's shape): the
-  answers in the order given (`answers.json`, which the port's fake model gives back), each request (`requests.json`,
+  answers in the order given (`answers.json`, which the Kotlin tests' fake model gives back), each request (`requests.json`,
   the schema named by its first property), the drafts and the command's output. `model-draft/described.json` holds
   invented encodings with what was said of each.
 - The model's schemas in `importer-dnd`'s resources (`spell-draft-schema.json.gz`, `spell-verdict-schema.json`) are
-  pinned by SHA-256 in `SpellJobTest`; `spell-schema.json` there is the spell schema as data, which the port's lookup
+  pinned by SHA-256 in `SpellJobTest`; `spell-schema.json` there is the spell schema as data, which the Kotlin lookup
   reads spells through.
 - `world/drafts/` holds each case of `world/drafts/cases.json` drafted (`recorded.json`); `world/command/` holds an
   `import-world` run from a scratch folder holding `world/command/before/content` as its `books` (and no `plugins`),

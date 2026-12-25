@@ -1,4 +1,4 @@
-# Approvals: Kotlin tools left from the old CLI: bot --avoid-endings, the narration tool, store packing
+# Approvals: Kotlin tools: bot --avoid-endings, the narration tool, store packing
 
 What the agent asked to do that needed a human, and the answer.
 

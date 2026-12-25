@@ -1,4 +1,4 @@
-# Spec: Kotlin tools left from the old CLI: bot --avoid-endings, the narration tool, store packing
+# Spec: Kotlin tools: bot --avoid-endings, the narration tool, store packing
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@
 ## Spec
 
 ## Problem
-The owner is moving Re-roll to Kotlin. Three developer tools from the old CLI have no Kotlin version yet (parity audit rows G1, G6 and G9). Without them the owner can't measure long adventures with the Kotlin bot, can't make scene narration clips for the Kotlin game, and can't build or publish Store packages for the Kotlin Store client (U11). Issue #293 asks that each tool run from Gradle with a test, or be recorded as dropped. The owner chose to port all three.
+The owner is moving Re-roll to Kotlin. Three developer tools have no Kotlin version yet (parity audit rows G1, G6 and G9). Without them the owner can't measure long adventures with the Kotlin bot, can't make scene narration clips for the Kotlin game, and can't build or publish Store packages for the Kotlin Store client (U11). Issue #293 asks that each tool run from Gradle with a test, or be recorded as dropped. The owner chose to port all three.
 
 ## Requirements
 

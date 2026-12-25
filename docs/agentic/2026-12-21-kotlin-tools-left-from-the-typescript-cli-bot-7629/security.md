@@ -1,4 +1,4 @@
-# Security review: Kotlin tools left from the old CLI: bot --avoid-endings, the narration tool, store packing
+# Security review: Kotlin tools: bot --avoid-endings, the narration tool, store packing
 
 | | |
 |---|---|

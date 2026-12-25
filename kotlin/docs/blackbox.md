@@ -1,12 +1,11 @@
 # Black-box parity: contract `blackbox/1`
 
-The same adventure, the same seed and the same commands must give the same screens in the old game and in the
-Kotlin game. The per-slice validators compare internals; this suite compares only what a player can observe. Its
-cases are recorded from the old game and kept as data under `kotlin/testing/blackbox/`, so once the old game is
-deleted (#240) they stay as the Kotlin game's regression suite.
+The same adventure, the same seed and the same commands must give the same screens as the recorded goldens. The
+per-slice validators compare internals; this suite compares only what a player can observe. Its cases are kept as
+data under `kotlin/testing/blackbox/`, the Kotlin game's regression suite.
 
-This file is the contract. Nothing here is bound to the old shell's formatting: the old game's screens are mapped
-into the contract by its recorder, and the Kotlin game speaks the contract through a driving adapter of its own,
+This file is the contract. Nothing here is bound to a shell's formatting: the recorded screens are mapped into the
+contract, and the Kotlin game speaks the contract through a driving adapter of its own,
 `BlackBox` in `reroll-adapters/input/blackbox` (engine slice 31, `engine-slices.md` section 39). The same adapter reads
 the contract's commands and writes its screens as JSON (`commandOf`, `Screen.json()`), which the runner reads its
 cases' commands with and `play --script` speaks, one command a line in and one screen a line out (T18,
@@ -22,7 +21,7 @@ because the d6 fixtures and the shipped D&D adventures share their ids (`goblin-
 ```json
 {
   "contract": "blackbox/1",
-  "recordedAt": "<the old game's commit>",
+  "recordedAt": "<the commit it was recorded at>",
   "pack": "d6",
   "adventure": "goblin-ambush",
   "name": "save-load",
@@ -37,7 +36,7 @@ because the d6 fixtures and the shipped D&D adventures share their ids (`goblin-
 }
 ```
 
-One step a line, so a diff names the step that changed. `recordedAt` is the old game's commit, with `+dirty` when its
+One step a line, so a diff names the step that changed. `recordedAt` is the commit it was recorded at, with `+dirty` when its
 code differed from that commit; goldens are committed only without `+dirty`.
 
 | Pack | Content | System |
@@ -63,8 +62,8 @@ The first step is always the start. Each later command is one of:
 | `{"saves": true}` | list the saves | `ListSaves` (U3), played by the session layer (`engine-slices.md` 52) |
 | `{"delete": "name"}` | delete the save of that name | `DeleteSave` (U3), played by the session layer (52) |
 
-A typed text answer (S8: a hero's name, `name:` and the text) has no command. The old recorder and its headless
-driver sent option ids only, and no case types one, so a string is always read as a choice on screen and text that
+A typed text answer (S8: a hero's name, `name:` and the text) has no command. The recordings
+sent option ids only, and no case types one, so a string is always read as a choice on screen and text that
 is not one is `notAChoice`, as it was recorded. A case that types a name would need a command of the Kotlin game's own,
 with no recording to compare it against; none is added.
 
@@ -124,10 +123,10 @@ What the player can observe after the command, in two parts:
 | the adventure's title | the menu's, constant over a case |
 | pictures, sound, art paths, a combatant's picture names, the map's board data, the turn order's list name | presentation that is not text; the squares a player can move to are choices already |
 | who a log line belongs to (`actor`) and its moment (level up, foe defeated) | they pick a portrait and an animation |
-| warnings | the old shell's own (a failed autosave), not the game's |
-| `problems` | the recorder's assertion instead: a screen that leaves the player stuck fails the recording |
-| save paths, save times, the save list's order, the save files themselves | nondeterministic, or the old format; Kotlin saves are a clean break. After `save` and `load` only the screens that follow are compared |
-| rolls history, clues found, the ending's tally | not on the old headless screen; a later version may add them |
+| warnings | the shell's own (a failed autosave), not the game's |
+| `problems` | a screen that leaves the player stuck failed its recording |
+| save paths, save times, the save list's order, the save files themselves | nondeterministic, or not on the screen. After `save` and `load` only the screens that follow are compared |
+| rolls history, clues found, the ending's tally | not on the recorded screen; a later version may add them |
 
 ### 1.5 Versions
 
@@ -144,7 +143,7 @@ adventure, name or milestone than the corpus does, and a case file the corpus do
 1. Opens a fresh game with an empty save store, the case's pack as its only content (`kotlin/testing/d6` for `d6`,
    the Kotlin side's own copy of the packs since #244, open question 4 of 14.7; `../plugins` for `dnd`).
 2. Plays each step's command through the black-box adapter, which calls only use cases, and maps the session it gets
-   back to the screen of section 1.3. As the old game kept a run while it was played, the adapter autosaves after
+   back to the screen of section 1.3. The adapter keeps a run while it is played: it autosaves after
    each start (a restart too) and each answer, never after a load, so a listing holds the run's autosave beside the
    player's saves. Since `engine-slices.md` 55, loading a save that is not the run's own autosave first copies that
    autosave to `<seed>-earlier-autosave` when it holds the run elsewhere, and a save named to end in `-autosave` is
@@ -161,7 +160,7 @@ The milestone a case is marked with says when it must pass:
 |---|---|---|
 | A: engine slice 31 | every `d6` case marked `A` | core and refusals; since U7 also `shown`'s `log`, `details`, `party` and `playerDied` |
 | B: D30 | every `dnd/goblin-ambush` case marked `B` | core and refusals |
-| gate: before deleting the old game (#240) | the whole corpus, and the book goldens (section 6) | everything |
+| gate: the whole contract (#240) | the whole corpus, and the book goldens (section 6) | everything |
 
 A case marked `gate` needs something Later in the plan: rests and scene actions (S10), or the D&D haunted house.
 `restart` is played by a start from the new seed (slice 31), so the d6 `restart` case passes in full. The session
@@ -177,7 +176,7 @@ show every recorded core screen and refusal. Since U7 they also show every recor
 ## 3. The corpus
 
 `kotlin/testing/blackbox/corpus.json` lists each case: its pack, adventure, seed, settings, milestone and purpose,
-and either its commands or `bot` for a run of the old bot. Every case file repeats its purpose.
+and either its commands or `bot` for a recorded bot run. Every case file repeats its purpose.
 
 | Pack, adventure | Cases | What they are for |
 |---|---|---|
@@ -188,7 +187,7 @@ and either its commands or `bot` for a run of the old bot. Every case file repea
 | D&D `goblin-ambush` (gate) | 1 | a short rest and a sheet action (stowing the shield), which the bot never takes |
 | D&D `haunted-house` (gate) | 4 | the smart bot at normal (`bot-0`), the random bot at story (`bot-1`) and hard (`bot-2`); `restart` after choosing a hero |
 
-36 cases, 272 commands, 308 screens (with the starts), about 760 KB. Recording all of them takes about 35 seconds.
+36 cases, 272 commands, 308 screens (with the starts), about 760 KB.
 
 - Seeds are always explicit; no case restarts with `null` or `""` (the empty seed is a recorded difference).
 - A bot case was generated by a bot run (random or smart, its own dice `<seed>:bot`) and saved as the commands it
@@ -199,21 +198,21 @@ and either its commands or `bot` for a run of the old bot. Every case file repea
 
 ## 4. Recording
 
-The goldens under `cases/` were recorded once from the old game, each screen mapped to the contract, with each
-pack's own content root and a fresh temporary save folder. d6 had no UI plugin there; its screens list each
-decision's options unchanged, with no words for d6's events, no sheets and no board, so every d6 screen is the
-engine's own. That recorder is deleted, so the goldens are not recorded again: they change only on purpose, by hand.
+The goldens under `cases/` were recorded once, each screen mapped to the contract, with each pack's own content
+root and a fresh temporary save folder. d6 has no UI plugin; its screens list each decision's options unchanged,
+with no words for d6's events, no sheets and no board, so every d6 screen is the engine's own. The goldens are not
+recorded again: they change only on purpose, by hand.
 
 ## 5. Drift on `main`
 
-The old game is deleted, so the goldens no longer drift: the Kotlin runner reads `corpus.json` and `cases/` and
+The goldens are fixed, so they do not drift: the Kotlin runner reads `corpus.json` and `cases/` and
 compares the Kotlin game's screens against them.
 
 ## 6. Book adventures (not run here)
 
 Book goldens would hold book text, so they would live only in the private books repository
 (`books/blackbox/`, `"contract": "blackbox/1"`, cases whose `pack` is `books`), never in this one. The pre-commit
-hook here refuses staged `books/` paths. No book goldens can be recorded now that the old recorder is deleted.
+hook here refuses staged `books/` paths. No book goldens exist, and nothing records them.
 
 The Kotlin runner does not read book cases yet: it plays only the cases under `kotlin/testing/blackbox`, and no
 Kotlin test or runner reads `books/blackbox`. Reading them from that folder when `books/` is present, and skipping

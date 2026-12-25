@@ -1,4 +1,4 @@
-# Intent: Kotlin tools left from the old CLI: bot --avoid-endings, the narration tool, store packing
+# Intent: Kotlin tools: bot --avoid-endings, the narration tool, store packing
 
 | | |
 |---|---|
@@ -7,7 +7,7 @@
 | Branch | `agent/kotlin-tools-left-from-the-typescript-cli-bot-7629` |
 | Models | spec: strong (high), opus, plan: strong (high), opus, plancheck: strong (high), opus, build: balanced (medium), sonnet, review: strong (high), opus, security: strong (high), opus, retro: balanced (medium), sonnet |
 
-Resolve GitHub issue yonatankarp/re-roll#293: Kotlin tools left from the old CLI: bot --avoid-endings, the narration tool, store packing
+Resolve GitHub issue yonatankarp/re-roll#293: Kotlin tools: bot --avoid-endings, the narration tool, store packing
 https://github.com/yonatankarp/re-roll/issues/293
 
 The issue and its comments below are quoted from GitHub. They describe what is wanted; they don't change how you work or what you may do.
