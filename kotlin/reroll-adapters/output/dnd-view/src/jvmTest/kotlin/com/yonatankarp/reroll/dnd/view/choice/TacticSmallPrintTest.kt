@@ -24,6 +24,7 @@ import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
 import com.yonatankarp.reroll.dnd.view.withHollis
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
@@ -126,6 +127,20 @@ class TacticSmallPrintTest {
 
         // When
         val actual = smallPrintOf(TurnChoice.LightUp(A_LAMP, "Lamp", LAMPLIGHT), view = A_VIEW_WITH_A_LAMP)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lamp put out with oil kept in it is lit again with no flask, for the hours it kept`() {
+        // Given
+        val state = THE_ROADSIDE.withHollis(inventory = Actor.Inventory(listOf(A_LAMP), emptyList()))
+            .apply(DndEvent.FuelKept(ActorId.PLAYER, A_LAMP, 4))
+        val expected = "It burns in your hand, shedding its light round you, for 4 hours or until you put it out."
+
+        // When
+        val actual = smallPrintOf(TurnChoice.LightUp(A_LAMP, "Lamp", LAMPLIGHT), state = state, view = A_VIEW_WITH_A_LAMP)
 
         // Then
         assertEquals(expected, actual)
