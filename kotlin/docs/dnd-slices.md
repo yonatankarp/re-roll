@@ -14993,6 +14993,131 @@ Tinderbox, Oil and the oil-burners by srd52 id.
   only). Tests: `LightFuelTest` (+1, sales), `DamagedLightSaveTest` (one widened, 6 and 7 hours). Validator mutation
   pass: 18 planted defects and a control (the control survived), 18 of 18 killed.
 
+## #396 L5 Torches and candles burn their hour, and are used up
+
+The owner's decision on #396 (coordinator, 2026-12-24; shape approved on #396): a torch or a candle burns its printed
+hour (SRD 5.2.1 equipment: Torch, Candle) like the lamp burns Oil, and is used up as it burns out.
+
+- **Reader.** `sheds.hours` is required on every light. With a `fuel` it is a flask's hours, as #419 has it; without
+  one it is the hours the light burns itself for (`Item.burnsFor`), and is no longer told. A light has a `fuel` or
+  burns itself, never both or neither (`Item`'s init). srd52's torch and candle already write `hours: 1`; no YAML
+  changes, and no book data writes `sheds`.
+- **Play.** Lighting a torch or candle pours no flask: its `Modifier.Lit.fuelLeft` is its own hours
+  (`Item.burnHours`). It then outlasts the fight and burns down by the hours that pass, as #419's lamp does. As the
+  hours that pass burn it out (a scene gone on to, `DndSystem.sceneEntered`; a rest, `restFinished`), the item it
+  burns is used up (`itemUsed`, from `burnedOut`) in the same step that its light ends, so #422's check never sees a
+  light with no item. Put out (the Utilize action) or quenched as a fight underwater starts, it is used up too.
+  Lighting another takes another torch; the Tinderbox, the Bonus Action and selling are #419's. #419's `shortcut:`
+  that a torch goes out with the fight and is lit again (stronger than printed) is gone.
+- **Shortcut.** A light keeps no burn time while it is out, so a torch or candle put out is used up whatever it had
+  left (weaker), as a lamp loses its oil; upgrade when burn time is kept in minutes.
+- **Save** (approved). No new key: `lit.fuelLeft` is also a torch's or a candle's hours left. The load refuses a held
+  light with no `fuelLeft`, or more than the carried item burns once lit (a flask's hours or its own), and `0` as
+  before. `every-dnd-kind.json`: the candle the player holds burning gains `"fuelLeft": 1` (additions only);
+  `every-dnd-kind-as-first-saved.json` is unchanged.
+- **View.** Lighting a torch or candle: "It burns in your hand, shedding its light round you, for 1 hour or until you
+  put it out, and then it's used up." in place of "…until you put it out or the fight ends."; putting one out adds
+  "Your <item> is used up." A burnt-out torch shows in the log as "<hero> uses Torch." (the `itemUsed` line). No
+  shipped adventure gives a hero a torch or candle with a Tinderbox in the dark, so no shipped moment reaches these
+  words; they are pinned by `TacticSmallPrintTest`.
+
+## #362 S2: Legendary Actions that make a printed attack
+
+The design is the #362 comment's S2 section with sections 6 to 8, the review of 2026-12-23 and the owner's decision
+D2. Rules text: `sources/srd52/text/11-monsters-and-animals.txt` (Legendary Actions, and the stat blocks that print
+them): a monster takes a Legendary Action right after another creature's turn, one at a time, a use each, and regains
+its uses at the start of its own turn.
+
+- **Read** (`MonsterLegendaryFile.kt`, `legendaryOf`). `legendary: {uses: N >= 1, usesInLair: M >= N, actions: [...]}`
+  is read into `Monster.legendary` (`Monster.Legendary(uses, options)`), no longer told. `usesInLair` is checked and not
+  modelled: an encounter's `lair` is still told (S4). An option plays (`Monster.Legendary.Option.Attack(name, makes,
+  oncePerRound, moves)`) where it costs one use (`cost: 1`), writes `oncePerRound`, may write `moves` (missing is
+  false), and makes one attack (`makes: [one name]`) the stat block prints under that name as an action with no limited
+  uses and one projectile. `spell: true|false`, where written, must match the attack it makes, so an option written as
+  casting a spell never plays as a plain attack and the other way round; a mismatch tells it. Every other option is
+  `Option.Told` and keeps its place: another cost or none, no `oncePerRound`, several attacks or none, a name that
+  prints no such action, and any `activation` (inline options, S3), whatever it casts. Legendary Actions none of whose
+  options play are told whole, and the stat block plays without them. `lairActions` stays told.
+- **Uses** (`LegendaryUses.kt`). Two free `Spent` pools: `legendary`, a use of the monster's Legendary Actions, and
+  `legendary:<n>`, the option at place `n`. Both are given back (`ResourceRestored`, `All`) at the start of the
+  monster's turn, after the recharges, each only where some is spent.
+- **Turn end split** (`TurnSteps.kt`). `finishTurn` now ends the turn (the save that ends at its end, and the effects
+  that last until their caster's turn ends) and, where the fight holds a monster printing Legendary Actions that play
+  other than the one whose turn it is, runs `DndFrame.LegendaryMoment(after = ending)` then `DndFrame.PassTurn`, which
+  passes the turn as before. A fight with no such monster passes the turn in the same step, with the very events it
+  had: `SmartPlayParityTest` and the black box pass unchanged. Ending the caster's-turn effects before the moment is
+  the review's item 4.
+- **The moment** (`LegendaryMoment.kt`). The creatures after `after` in the Initiative order, round to the one whose
+  turn ended, are asked in turn; the first that can take one spends `legendary` and its option's pool, walks first
+  where the option `moves`, makes the option's attack (`AttackRoll` with the printed action), then runs
+  `LegendaryMoment(after = itself)`, so each choice is made once the one before has played out. One each per moment;
+  never after its own turn. It takes one while not Unconscious, dead, Incapacitated or halted, with a use left, an
+  option open (`oncePerRound` and its pool unspent) whose attack it is not barred from, and a foe in reach. After an
+  ally's turn it takes one only where no standing foe of its has a turn before its own (D2); after a foe's, always.
+  The walk is up to half its Speed through `walked`, so it provokes Opportunity Attacks, and one may drop it before it
+  attacks; its uses stay spent.
+- **Policy** (D2's simple rules). An attack where it stands before one after a walk, a foe not behind three-quarters
+  cover before one that is, then the fewest Hit Points, then the shortest walk, then the option printed first, then
+  the foe first in the Initiative order.
+- **Save shape (coordinator approval).** Two frames, written by `FrameRecords`:
+  `{"kind": "dnd5.5e:legendaryMoment", "after": "<actor id>"}` and `{"kind": "dnd5.5e:passTurn"}`. Added at the end of
+  `EVERY_FRAME`, so `every-dnd-kind.json` holds them and `every-dnd-kind-as-first-saved.json` is unchanged.
+- **View (owner approval, additive).** `Cue.Legendary(fighter, option name, said)` is made from the option's own
+  `legendary:<n>` spend, which names the option; the `legendary` spend plays no cue. Lines: "<name> takes a Legendary
+  Action." for the `legendary` spend and "<name> uses <option>." for the option's.
+- **Deviations.**
+  - Every option spends its own pool, not only a `oncePerRound` one, so the log and the board can name the option
+    taken. The rules read the pool of an option taken only once a round alone.
+  - `Monster.leavingOut` now keeps `legendaryResistance` and `legendary`, and since the merge with main also
+    `breathesWater`, `holdBreath` and `waterSusceptible`; it dropped each of them before.
+  - `usesInLair` is validated, not kept, as S1's `inLair` (rule 5).
+- **Shortcuts** (each weaker than printed). Half Speed rounds down to the 5-foot square. Every walk provokes, though
+  the unicorn's Charging Horn moves without provoking (`srd.yaml`). The sphinxes' Arcane Prowl writes `teleport: 30`
+  (the owner, 2026-12-23): the reader reads the key and tells it, and the option plays as the Claw alone. Uses spent in a fight the
+  monster leaves stay spent into the next until its first turn there. The existing notes stand: Necrotic Strike plays
+  the Rotting Fist alone, Onslaught the Claw alone, and the lair's counts (S4).
+- **Unlocks.** Of the 30 srd52 stat blocks that print Legendary Actions, 27 now take one, one option each: the
+  aboleth's Lash, the blue dragons' Tail Swipe (2), every other adult and ancient dragon's Pounce (18), the mummy
+  lord's Necrotic Strike, the sphinxes' Arcane Prowl (2), the tarrasque's Onslaught, the unicorn's Charging Horn and the
+  vampire's Deathless Strike. The kraken, the lich and the solar take none yet: each of their options is told.
+- **Owed to S3.** The 7 srd52 options that cast a spell under another name (the lich's and the mummy lord's second,
+  the vampire's first, and Frightful Presence on 4 dragons) carry no `spell: true` yet. Each is told, as an inline
+  option, so none plays stronger; marking them is S3's (#362's checklist).
+- **Not changed.** No kernel, engine or story change.
+- **Tests.** `LegendaryMomentTest` (19: after a foe's turn; never after its own; two drakes, the other one only; two
+  drakes in Initiative order; uses back at its turn's start; none with every use spent; a once-a-round option not
+  again, and still with another use spent; Incapacitated; halted; D2 with a foe between and without; the most hurt
+  foe; standing before walking; the walk; an Opportunity Attack that drops it before its attack, and one that misses;
+  the caster's-turn effect ended before the moment; a fight with none). `MonsterLegendaryReadTest` (17, with the srd52
+  census above). `MonsterNotPlayedTest` (lair actions still told). `LegendaryActionCueTest` (3).
+  `DndSavedAsJsonTest` and the every-kind goldens (the two frames).
+- **Validation fixes** (#404's FIX). Tests for the validator's survivors, each now killed: a foe 25 feet off is past
+  the pounce's half Speed; a Grappled drake doesn't walk; another creature's turn start gives no use back; an option
+  that doesn't move never walks; the bolting drake's Bolt, a spell attack, is made, and not while barred from spells;
+  another caster's until-its-turn-ends effect stays as the turn ends; `leavingOut` keeps both legendary traits
+  (`MonsterLeavingOutTest`). The reader tells `teleport` while the option plays (`MonsterLegendaryReadTest`, 18).
+- **A real view** (`kotlin/testing/dnd-legendary`, `testing/dnd-views/unicorn-glade`). The unicorn's glade is a test
+  adventure in our own words, never shipped, whose fight fields the srd52 unicorn. The harness plays it from seed
+  `glade-1` with the fighter pregen to the first answer whose moment plays a Legendary Action, and holds its board,
+  cues and lines to the recorded `combat-legendary.json` (`RecordedLegendaryActionTest`): after a companion's turn the
+  unicorn takes a Legendary Action, Charging Horn, and the lines read "Unicorn takes a Legendary Action." and
+  "Unicorn uses Charging Horn." `LegendaryActionPicturesTest` draws that view, the cue's tag on a desktop and a phone
+  and the journal's story on a desktop, around the goblin ambush's scene, painting and party sheets; CI records the
+  pictures.
+- **Mutation pass** (`<scratchpad>/mut/`), after the validation fixes: 29 mutants and a control, run against the
+  slice's test classes (`*Legendary*` and `MonsterLeavingOutTest` in the rules, `MonsterLegendaryReadTest`). The
+  control passed, and all 29 were killed: the validator's seven (full Speed, a held monster walking, uses given back
+  at every turn's start, every option walking, the spell bar off, every caster's effects ended, `leavingOut` dropping
+  either trait), the teleport not told or telling the option whole, and the first pass's 19: a moment after
+  its own turn (two ways), the uses not given back, `oncePerRound` ignored, the walk made without provoking, D2 off,
+  Incapacitated and halted ignored, one use too many, the `legendary` use not spent, the moment not going on, the
+  policy's walk and Hit Points ranks dropped, the caster's-turn effects not ended before the moment, and the reader
+  taking any cost, a missing `oncePerRound` as false, several attacks, a mismatched `spell`, and a limited or
+  many-projectile action.
+- **Checks.** Full check (`check --continue`, the UI's Android compile left out: this cloud machine has no Android
+  SDK, CI compiles it) on the merge with main 5444e4fa: exit 0, 13788 tests, 0 failed, 7 skipped; `verifyTestCounts` passes on the raised floors. Check-pack over the books and `npm run test:books` were not run
+  here: this cloud machine has no `books/`.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

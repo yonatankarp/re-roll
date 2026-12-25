@@ -561,6 +561,10 @@ classDiagram
     class `DndFrame.LeaveShop` {
         <<data object>>
     }
+    class `DndFrame.LegendaryMoment` {
+        <<data>>
+        +after: ActorId
+    }
     class `DndFrame.LetPass` {
         <<data>>
         +reactor: ActorId
@@ -592,6 +596,9 @@ classDiagram
     class `DndFrame.OfferReaction` {
         <<data>>
         +trigger: Trigger.Damaged
+    }
+    class `DndFrame.PassTurn` {
+        <<data object>>
     }
     class `DndFrame.PreparePick` {
         <<data>>
@@ -1918,12 +1925,14 @@ classDiagram
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
     `DndFrame` <|.. `DndFrame.Leap`
     `DndFrame` <|.. `DndFrame.LeaveShop`
+    `DndFrame` <|.. `DndFrame.LegendaryMoment`
     `DndFrame` <|.. `DndFrame.LetPass`
     `DndFrame` <|.. `DndFrame.Lucked`
     `DndFrame` <|.. `DndFrame.MasteryHit`
     `DndFrame` <|.. `DndFrame.MasteryMiss`
     `DndFrame` <|.. `DndFrame.Move`
     `DndFrame` <|.. `DndFrame.OfferReaction`
+    `DndFrame` <|.. `DndFrame.PassTurn`
     `DndFrame` <|.. `DndFrame.PreparePick`
     `DndFrame` <|.. `DndFrame.PrepareReplace`
     `DndFrame` <|.. `DndFrame.PrepareStep`

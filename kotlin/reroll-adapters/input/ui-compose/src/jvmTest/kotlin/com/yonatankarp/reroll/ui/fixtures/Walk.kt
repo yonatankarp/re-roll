@@ -43,7 +43,7 @@ import com.yonatankarp.reroll.story.state.EndReason
  * and the stop's lines, and answering a choice walks on to where the stop's way leads, or is refused in the stop's
  * words. Its inputs are one for its start and one for each way taken, the last the answer named where a test names
  * one ([answered]), the others' kinds never read. The decision it waits on asks what its stop asks and offers its
- * choices, and the [credits] its content asks to be given are none unless said. What the screen never reads, such as
+ * choices, and the [credits] its content asks to be given are none unless said, nor is it [unforgiving] unless said. What the screen never reads, such as
  * the scenes visited, it holds nothing of.
  */
 data class Walk(
@@ -63,6 +63,7 @@ data class Walk(
     val before: Walk? = null,
     val answered: Option.Id? = null,
     override val credits: List<String> = emptyList(),
+    override val unforgiving: Boolean = false,
 ) : Session {
     private val stop: Stop get() = stops.getValue(at)
 

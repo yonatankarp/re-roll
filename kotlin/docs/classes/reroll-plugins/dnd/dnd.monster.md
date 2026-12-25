@@ -28,6 +28,7 @@ classDiagram
         +immuneToExhaustion: Boolean
         +initiative: Int
         +leavingOut(places: Set#lt;Int#gt;) Monster
+        +legendary: Monster.Legendary?
         +legendaryResistance: Monster.LegendaryResistance?
         +lightSensitivity: LightSensitivity?
         +magicResistance: Boolean
@@ -77,6 +78,24 @@ classDiagram
         +most: Int
         +pool: Pool
     }
+    class `Monster.Legendary` {
+        +attacks: List#lt;Pair#lt;Int, Monster.Legendary.Option.Attack#gt;#gt;
+        +options: List#lt;Monster.Legendary.Option#gt;
+        +uses: Int
+    }
+    class `Monster.Legendary.Option` {
+        <<sealed interface>>
+    }
+    class `Monster.Legendary.Option.Attack` {
+        <<data>>
+        +makes: Int
+        +moves: Boolean
+        +name: String
+        +oncePerRound: Boolean
+    }
+    class `Monster.Legendary.Option.Told` {
+        <<data object>>
+    }
     class `Monster.LegendaryResistance` {
         <<data>>
         +perDay: Int
@@ -116,16 +135,21 @@ classDiagram
     }
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.PerDay`
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.Recharge`
+    `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Attack`
+    `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Told`
     `Monster.Printed` <|.. `Monster.Action`
     `Monster.Printed` <|.. `Monster.SaveAction`
     `Monster.Printed` <|.. `Monster.Told`
     `Monster.Action` *-- `Monster.Action.Grapple` : grapple
     `Monster.Action` *-- `Monster.Action.Uses` : uses
+    `Monster.Legendary` *-- `Monster.Legendary.Option.Attack` : attacks
+    `Monster.Legendary` *-- `Monster.Legendary.Option` : options
     `Monster.SaveAction` --> `Monster.Action.Uses` : uses
     `Monster.SaveAction` --> `Monster.Save` : save
     `Monster` *-- `Monster.Action.Uses.Recharge` : recharges
     `Monster` *-- `Monster.Action` : actions
     `Monster` *-- `Monster.LegendaryResistance` : legendaryResistance
+    `Monster` *-- `Monster.Legendary` : legendary
     `Monster` *-- `Monster.Movement` : speeds
     `Monster` *-- `Monster.Printed` : printed
     `Monster` *-- `Monster.SaveAction` : saveActions

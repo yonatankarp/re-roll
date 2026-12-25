@@ -157,6 +157,8 @@ class DndSystem(private val rulebook: Rulebook) :
         DndFrame.EndTurn -> endTurn(state, rulebook, dice)
         is DndFrame.TurnEndDamage -> turnEndDamageDealt(frame, state, rulebook, dice)
         DndFrame.FinishTurn -> finishTurn(state, rulebook, dice)
+        is DndFrame.LegendaryMoment -> state.legendaryMoment(frame, rulebook)
+        DndFrame.PassTurn -> passTurn(state, rulebook, dice)
         DndFrame.CheckCombatEnd -> combatEndChecked(state, rulebook)
         is DndFrame.ChoosingGear -> SystemResult(next = listOf(Next.Ask(gearStep(frame, state, rulebook))))
         is DndFrame.Equip -> changedGear(GearChoice.Change.Equip(frame.item, nameOf(frame.item)), frame.step, state, rulebook)
@@ -214,10 +216,11 @@ class DndSystem(private val rulebook: Rulebook) :
 
     override fun rests(state: DndState): List<RestOption<DndEffect>> = state.restsBetweenChoices()
 
-    // Going on to another scene takes about an hour, which runs down what lingers for hours and the fuel lights burn.
+    // Going on to another scene takes about an hour, which runs down what lingers for hours and the lights burning, a
+    // torch that burns out used up as it does.
     override fun sceneEntered(state: DndState): List<DndEvent> =
         if (state.actors.values.any { actor -> actor.effects.any { it.runsDownByTheHour } }) {
-            listOf(DndEvent.TimePassed(1))
+            listOf(DndEvent.TimePassed(1)) + state.burnedOut(1, rulebook)
         } else {
             emptyList()
         }
