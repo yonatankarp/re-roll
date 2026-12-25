@@ -97,4 +97,17 @@ class SorceryIncarnateTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a sorcerer granted sorcery incarnate without innate sorcery is not offered it`() {
+        // Given
+        val fight = aGoblinOffFromTheSorcerer(aSorcerer(pregen = SRD_SORCERER_INCARNATE_ONLY))
+        val expected = false
+
+        // When
+        val actual = INCARNATE_OPTION in fight.offeredTurn()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
