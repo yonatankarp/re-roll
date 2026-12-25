@@ -402,6 +402,16 @@ classDiagram
         +actor: ActorId
         +answered: List#lt;CharacterBuild.Answer#gt;
     }
+    class `DndFrame.Burst` {
+        +action: KnownAction.Id
+        +attacker: ActorId
+        +caught: List#lt;ActorId#gt;
+        +luck: Luck?
+        +lucked(luck: Luck) DndFrame.Burst
+        +released: List#lt;DndFrame#gt;
+        +rolled: Map#lt;DamageType, Int#gt;
+        +target: ActorId
+    }
     class `DndFrame.Buy` {
         <<data>>
         +item: ContentId
@@ -1907,6 +1917,7 @@ classDiagram
     `DndFrame.ChoosingGear` <|.. `DndFrame.GearStep`
     `DndFrame.Dart.Aimed` <|.. `DndFrame.Dart.Aimed.At`
     `DndFrame.Lucked` <|.. `DndFrame.AttackRoll`
+    `DndFrame.Lucked` <|.. `DndFrame.Burst`
     `DndFrame.Lucked` <|.. `DndFrame.ConcentrationSave`
     `DndFrame.Lucked` <|.. `DndFrame.SavesAgainst`
     `DndFrame.Lucked` <|.. `DndFrame.TakeAction`
@@ -2146,6 +2157,8 @@ classDiagram
     `DndEffect.StoryCondition` --> `DndEffect.Contagion.Who` : who
     `DndFrame.AttackRoll` --> `Luck` : luck
     `DndFrame.Attune` --> `DndFrame.ChoosingGear` : step
+    `DndFrame.Burst` --> `DndFrame` : released
+    `DndFrame.Burst` --> `Luck` : luck
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
     `DndFrame.ChangeSheet` --> `SheetChange` : change
     `DndFrame.ChangeSheet` --> `Sheet` : sheet
