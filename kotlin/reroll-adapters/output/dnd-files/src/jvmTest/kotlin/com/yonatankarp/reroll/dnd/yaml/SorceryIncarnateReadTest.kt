@@ -85,4 +85,20 @@ class SorceryIncarnateReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a count of uses outside a way of using a feature on a turn is told, as on lucky's points`() {
+        // Given
+        val expected = Triple(0, 0, true)
+
+        // When
+        val read = aFeatureWith(
+            "activations: [{ cost: [{ resource: luck, count: 2 }], trigger: { rolled: { rolls: [attack], by: self }, before: true }, " +
+                "targeting: { self: true }, resolution: { kind: automatic, effects: [] } }]",
+        )
+        val actual = Triple(read.passives.size, read.activations.size, read.notPlayed.any { it.piece == "count" })
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
