@@ -12882,10 +12882,12 @@
     gear melds into the new form. The creature can’t use or otherwise benefit
     from any of that equipment.
   automation: full
+  # shortcut: polymorph-foes-only: it targets a foe, as only a monster with a Challenge Rating plays a form; a hero or
+  # ally polymorphed stays told until D38a2's character routing.
   activation:
     {
       "cost": ["action", "slot"],
-      "targeting": { "creatures": 1, "range": 60, "side": "any", "seen": true },
+      "targeting": { "creatures": 1, "range": 60, "side": "enemy", "seen": true },
       "resolution":
         {
           "kind": "save",
@@ -12899,6 +12901,9 @@
               {
                 "kind": "polymorph",
                 "duration": { "concentration": true, "minutes": 60 },
+                "forms": { "types": ["beast"], "maxCr": "target" },
+                "keep": ["type"],
+                "untilNoTempHp": true,
               },
             ],
           "onSuccess": [],

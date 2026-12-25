@@ -93,9 +93,12 @@ class DndSystem(private val rulebook: Rulebook) :
         return state.revealing(SystemResult(events = started, next = swap), rulebook)
     }
 
-    /** Each step ends by revealing what the party sees once its events land, so the fog lifts as it happens. */
+    /**
+     * Each step ends forms that must end as each of its events lands ([formsSettled]), then reveals what the party sees
+     * once its events land, so the fog lifts as it happens.
+     */
     override fun runFrame(frame: DndFrame, state: DndState, dice: Dice): Result =
-        state.revealing(ranFrame(frame, state, dice), rulebook)
+        state.revealing(state.formsSettled(ranFrame(frame, state, dice)), rulebook)
 
     private fun ranFrame(frame: DndFrame, state: DndState, dice: Dice): Result = when (frame) {
         is DndFrame.CharacterChosen -> characterChosen(frame)
@@ -127,6 +130,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.CastInArea -> state.actors.getValue(frame.actor).castingCost(frame.spell)
             .paidAround(frame.actor, state, state.castInArea(frame, rulebook, dice).thenDoneActing(frame.actor))
         is DndFrame.GiveCommand -> SystemResult(events = state.commanded(frame, rulebook))
+        is DndFrame.TakeForm -> SystemResult(events = state.formTaken(frame, rulebook))
         is DndFrame.Hinder -> SystemResult(events = state.hindered(frame))
         is DndFrame.FleeFrom -> state.fledFrom(frame, rulebook)
         DndFrame.ChooseSomethingElse -> SystemResult()
@@ -245,7 +249,8 @@ class DndSystem(private val rulebook: Rulebook) :
      * The choice of character is never the policy's: only the player makes it. On the hero's sheet it begins the
      * adventure as the sheet stands, a sound build as offered. A monster plays its turn and its moves
      * by the monsters' rules ([monsterTurn], [monsterMove]); a party member, the player too when a bot plays it, by the
-     * party's ([partyTurn], [partyMove]). A miss is rerolled, the first command offered given, the first ability offered
+     * party's ([partyTurn], [partyMove]). A miss is rerolled, the first command offered given, the first form offered
+     * given (the lowest challenge rating, then the fewest Hit Points, [formsFor]), the first ability offered
      * hindered, Initiative kept rather than swapped, the first Reaction offered taken, and a Luck Point spent on a save
      * and never on a check or its own attack roll, and on a foe's attack roll against it only once that is worth it
      * ([worthImposing]). An orb is cast of the type its target takes the most from
@@ -272,6 +277,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is PickTargets -> state.pickPolicy(asked, rulebook)
             is AimArea -> state.aimPolicy(asked, rulebook)
             is ChooseCommand -> asked.offered.first().option.id
+            is ChooseForm -> asked.offered.first().option.id
             is ChooseHindrance -> asked.offered.first().option.id
             is ChooseOrbType -> orbTypePolicy(asked, state, rulebook)
             is ChooseLeap -> asked.offered.first().option.id
@@ -287,7 +293,7 @@ class DndSystem(private val rulebook: Rulebook) :
     /**
      * The policy's answer to [decision] where it plays well enough to stand in for the player, as a bot that plays
      * sensibly asks it to: the turns and moves of a fight, where an attack goes, the command a spell gives (the first
-     * offered), an orb's type and where it leaps, a missed attack, swapping Initiative, a Reaction (the first offered), the hero's sheet,
+     * offered), the form it gives (the first offered), an orb's type and where it leaps, a missed attack, swapping Initiative, a Reaction (the first offered), the hero's sheet,
      * going up a level, the gear after a find and a Short Rest. None for the choice of character, which the policy
      * never makes, nor a shop, where it would only ever leave, nor the ability a mark hinders, which it would only ever
      * pick first: those stay the player's.
@@ -298,7 +304,7 @@ class DndSystem(private val rulebook: Rulebook) :
     /** Whether [decision] is one the policy answers when asked for its tactics. */
     internal fun isTactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
         is ChooseCharacter, is ShopChoice, is ChooseHindrance -> false
-        is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is CastOn, is PickTargets, is AimArea, is ChooseCommand, is GearChoice,
+        is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is CastOn, is PickTargets, is AimArea, is ChooseCommand, is ChooseForm, is GearChoice,
         is ShortRestChoice, is LevelChoice, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer, is PrepareChoice,
         -> true
     }

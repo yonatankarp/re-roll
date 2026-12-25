@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.dnd.character.TOME_CANTRIPS
 import com.yonatankarp.reroll.dnd.character.WOOD_ELF
 import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.character.srdMonster
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -42,6 +43,7 @@ import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseForm
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
@@ -254,7 +256,8 @@ private val WRITTEN_IDS = listOf(
 
 /**
  * Every question the rules ask, then those added since the first golden save, and every alternative one holds, every
- * hit die and every look of a hurt foe among them, an attack on an object, and each way of asking what to prepare.
+ * hit die and every look of a hurt foe among them, an attack on an object, each way of asking what to prepare, and the
+ * form a failed save leaves its caster to pick.
  */
 val EVERY_RESUME: List<DndResume> =
     RESUMES_FIRST_SAVED + InitiativeSwap(PLAYER, listOf(THE_ROGUE, THE_GOBLIN)) + RESUMES_ASKED_SINCE + EXTENDING + ATTUNING +
@@ -277,7 +280,9 @@ val EVERY_RESUME: List<DndResume> =
         LuckOffer(PLAYER, Passive.Lucky.Test.Attack, ATTACKING_LUCKY, 3) + LuckOffer(PLAYER, Passive.Lucky.Test.Attacked, ATTACKED_LUCKY, 1) +
         MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN, kept = D20Face.of(9), luck = Luck.Spent) +
         listOf(PrepareChoice.Mode.Fill, PrepareChoice.Mode.Change, PrepareChoice.Mode.Replace(GUIDING_BOLT.id)).map { PrepareChoice(PLAYER, it) } +
-        CastOn(PLAYER, CURE_WOUNDS.id, ritual = false, listOf(PLAYER, THE_ROGUE)) + CastOn(THE_ROGUE, MAGE_ARMOR.id, ritual = true, listOf(PLAYER))
+        CastOn(PLAYER, CURE_WOUNDS.id, ritual = false, listOf(PLAYER, THE_ROGUE)) + CastOn(THE_ROGUE, MAGE_ARMOR.id, ritual = true, listOf(PLAYER)) +
+        // Last, so no question before it is numbered anew.
+        ChooseForm(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/polymorph"), THE_GOBLIN, listOf("frog", "rat").map(::srdMonster))
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

@@ -76,7 +76,7 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.listOrNull("diseases", Item.record { it.infection(::disease) }).orEmpty(),
         fields.wholeOrNull("ordeal") ?: 0,
         fields.listOrNull("prepared", Item.value(::spellId)),
-    ).also(::preparedAsItMay).also(::carriesItsLight).also(::knowsItsSpellsLight)
+    ).also(::preparedAsItMay).also(::carriesItsLight).also(::knowsItsSpellsLight).also(::inOneForm)
 
     /**
      * Refuses [actor] as no run could have left it, preparing what its spellbooks do not hold or more than their
@@ -109,6 +109,11 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         val lights = actor.effects.filter { it.source.ofASpell && (it.what as? ActiveEffect.What.Changes)?.modifier is Modifier.Lit }
         val known = actor.spells(rulebook).flatMap { listOf(ActiveEffect.Source.ofSpell(it.id), ActiveEffect.Source.ofSpell(it.id, free = true)) }
         require(lights.all { it.caster == actor.id && it.source in known }) { "${actor.id.value} holds a spell's light it didn't cast" }
+    }
+
+    /** Refuses [actor] in two forms at once: a creature takes one form at a time, and a new one ends the last. */
+    private fun inOneForm(actor: Actor) {
+        require(actor.effects.count { (it.what as? ActiveEffect.What.Changes)?.modifier is Modifier.Form } <= 1) { "${actor.id.value} is in two forms" }
     }
 
     /** A name [text] gives, which is never blank. */

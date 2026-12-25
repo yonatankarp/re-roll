@@ -107,7 +107,8 @@ internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
  * What [target] failing or making its save against [actor]'s [spell], which [resolves] so, cast [levels] above its own
  * level, is worth: the damage it likely takes and what a failure leaves besides ([saveRiderWorth]), or the chance it
  * fails times what being afflicted takes from it (nothing where the affliction spares it, [sparedBy]), the command
- * it would follow first, or the dice taken off its rolls ([modifiedWorth]).
+ * it would follow first, the dice taken off its rolls ([modifiedWorth]), or the chance it fails times its threat for
+ * a form.
  */
 private fun Judge.saveWorthOn(actor: Actor, target: Actor, spell: Spell, resolves: Spell.Resolution.Save, levels: Int): Double {
     val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
@@ -119,6 +120,8 @@ private fun Judge.saveWorthOn(actor: Actor, target: Actor, spell: Spell, resolve
         is Spell.Resolution.Save.OnFail.Afflicts -> if (target.sparedBy(failed, rulebook)) 0.0 else (1 - saved) * afflictedWorth(target, failed, saved)
         is Spell.Resolution.Save.OnFail.Commanded -> (1 - saved) * commandWorth(actor, target, spell.id, failed.commands.first())
         is Spell.Resolution.Save.OnFail.Modifies -> (1 - saved) * modifiedWorth(target, spell.id, failed)
+        // A foe in a weaker form is as good as out of the fight.
+        is Spell.Resolution.Save.OnFail.Polymorphs -> (1 - saved) * threat(target)
     }
 }
 
@@ -207,6 +210,7 @@ private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Do
             }
             is Spell.Resolution.Save.OnFail.Commanded -> error("$spell commands one foe")
             is Spell.Resolution.Save.OnFail.Modifies -> error("$spell modifies the rolls of foes chosen")
+            is Spell.Resolution.Save.OnFail.Polymorphs -> error("$spell gives one foe a form")
         }
     }
 }

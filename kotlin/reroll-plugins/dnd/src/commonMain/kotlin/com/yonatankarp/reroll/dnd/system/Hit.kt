@@ -49,7 +49,7 @@ internal fun DndState.hit(
     val faces = mutableListOf<Int>()
     val numbers = hitting.numbers(rulebook)
     val times = if (critical) CRITICAL else 1
-    val advantageDamage = hitting.monster?.let { statBlock -> rulebook.monster(statBlock)?.advantageDamage }
+    val advantageDamage = hitting.statBlockId?.let { statBlock -> rulebook.monster(statBlock)?.advantageDamage }
     val sneak = sneakAttack(hitting, action, actors.getValue(target), edge, rulebook)
     val extra = (advantageDamage?.takeIf { edge == Edge.Advantage }?.roll(dice, times) ?: 0) +
         (sneak?.dice?.roll(numbers, dice, times) ?: 0)
@@ -102,7 +102,7 @@ private fun DndState.stabilized(
     dealt: List<Occurrence<DndEvent>>,
     rulebook: Rulebook,
 ): List<Occurrence<DndEvent>> {
-    val printed = (action as? KnownAction.Id.Printed)?.let { place -> hitting.monster?.let { rulebook.monster(it) }?.action(place.index) }
+    val printed = (action as? KnownAction.Id.Printed)?.let { place -> hitting.statBlockId?.let { rulebook.monster(it) }?.action(place.index) }
     val after = afterOwn(dealt).actors.getValue(target)
     val drops = actors.getValue(target).hp > 0 && after.isDown && !after.isDead
     return if (printed?.stabilizes == true && drops) listOf(Occurrence.Own(DndEvent.Stabilized(target))) else emptyList()

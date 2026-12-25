@@ -14867,6 +14867,67 @@ already read a stat block's `size` and `speeds`, so this slice adds the rating a
   stat block's `legendaryResistance`, so such a monster plays weaker. This slice leaves it alone (#362 S2 owns that
   field) and records it on #309.
 
+## #309 D38b1: Polymorph on a foe
+
+From #309's D38 design (`D38-shape.md` §2 to §5, approved: R1 A, R2, R3 A, R4, R5) and SRD 5.2.1's Polymorph. The
+owner approved the question's words: "Which form?", each option a stat block.
+
+- **Data.** srd52 Polymorph's `polymorph` gains `forms: {types: [beast], maxCr: target}`, `keep: [type]` and
+  `untilNoTempHp: true` (Kotlin-only keys, Q1), and its targeting is `side: enemy`, marked
+  `shortcut: polymorph-foes-only`. True Polymorph's `forms: {}` stays told: an empty or missing `forms` is never any form.
+- **Domain.** `Kept` (type, mind, features, proficiencies, spells; only `type` is ever made, the reader tells the rest),
+  `Spell.Resolution.Save.OnFail.Polymorphs(types, keeps)`, and `Modifier.Form(monster, keeps, untilIncapacitated,
+  untilNoTempHp, tempHpVanish)`.
+- **Play.**
+  - A monster in a form plays by the form's stat block (`statBlock`, and `statBlockId` where a stat block is looked up
+    by id: hits, grapples, sizes, threat, saves against a giver), but keeps its own maximum Hit Points (`maxHp` reads
+    `ownStatBlock`) and, with `keep: [type]`, its own creature type. It can't cast spells: `barredFromSpells` now also
+    holds in a form that does not keep `spells`, and every check that read `NoSpells` alone reads it. Its gear gives
+    nothing (R5): a monster's numbers are its stat block's already.
+  - On a failed save the caster is asked `chooseForm` ("Which form?") from the loaded stat blocks of the spell's types
+    rated at or under the target's own rating, lowest rating first, then fewest Hit Points, then id (R3 A: all of
+    them). The bot and every policy pick the first. A target that prints no rating, a character, one already in a form
+    or one holding Temporary Hit Points (`shortcut: polymorph-own-temp-hp`, R1 A) is no target.
+  - `takeForm` gains the form's Hit Points as Temporary Hit Points, then adds the form while the caster concentrates,
+    running out with the spell. A form the content holds no stat block for is a `Refusal` there.
+  - The settle pass for forms (the first of the three decided above): after each of the system's own events,
+    `formsSettled` ends a form on a dead creature, an `untilNoTempHp` form at 0 Temporary Hit Points, and an
+    `untilIncapacitated` form on an Incapacitated creature, with `EffectEnded`. Ending a `tempHpVanish` form (by
+    `EffectEnded`, `EffectRanOut` or `ConcentrationEnded`) sets its creature's Temporary Hit Points to 0, and a foe
+    fleeing in a form keeps none.
+  - The target keeps its own Concentration (R2).
+  - Worth: a foe in a form counts as its threat times the chance it fails.
+- **Saves.** The `form` modifier, `dnd5.5e:chooseForm` and `dnd5.5e:takeForm`, with §3's refusals: a non-id monster or
+  form, `keeps` not a list, unknown, repeated or empty, `untilNoTempHp` without `tempHpVanish`, a form lasting other
+  than `UntilEnded` or `WhileConcentrating`, a creature in two forms, a question with no forms, a form twice, or a
+  source that is no spell's or feature's.
+- **Golden.** `every-dnd-kind.json` gains 56 lines and loses none; the first golden is unchanged. Deviations from §4:
+  one form sample, the Polymorph one, since every effect sample sits on the dying cleric and a creature in two forms
+  is refused; `FormSavedTest` reads back a form keeping every word and ending on incapacitation instead. The
+  `chooseForm` question is the last resume, as the questions are numbered by place. `EveryNameSavedTest` gains
+  nothing: the `keeps` words are written lowercase, not by enum name.
+- **Kept told, each marked `shortcut:`.** Polymorph on a hero or ally (`polymorph-foes-only`), a target already holding
+  Temporary Hit Points (`polymorph-own-temp-hp`), a form's limited-use pools sharing its creature's spent counts by
+  name (`form-pool-names`), True Polymorph, Shapechange, Animal Shapes and Wild Shape.
+- **Census (R1).** Two srd52 monster actions give other creatures Temporary Hit Points: the Frost Giant's War Cry and
+  the Unicorn's Shimmering Shield, both to allies. Neither plays (nothing emits `TempHpGained` in play yet). When they
+  do, they stay told against a foe in a form.
+- **Census (pool names).** srd52's 90 Beasts carry five pools (`recharge:rock`, `recharge:boulder-toss`,
+  `day:rampage`, `recharge:web`, `recharge:cacophony`). One name clashes: `day:rampage`, the Giant Hyena's (CR 1) and
+  the Gnoll Warrior's (CR 1/2). A gnoll is never offered the hyena, whose rating is higher, so the clash is unreachable.
+- **Real view.** Unreachable: the pregens start at level 1, goblin-ambush's one level-up reaches level 2 and
+  haunted-house has none, while Polymorph needs a 4th-level slot; no companion knows it, and the one srd52 stat block
+  that changes a shape (the Deva's Shapechange) stays told.
+- **Tests.** `PolymorphTest` (20), `FormSavedTest` (6), `PolymorphReadTest` (4), `ShippedSpellsTest` +2, and the
+  golden samples. Expected values are worked from the rule text.
+- **Mutants.** Each run used `--rerun`, and its class files were checked rebuilt after the change. Two controls pass
+  (plugin 20 tests, files 18). Killed, 11 of 11: the cap below rather than at the rating, any creature type, no Hit
+  Points order, targets holding Temporary Hit Points, a form not ended at 0 Temporary Hit Points, Temporary Hit Points
+  kept as a form ends, a form kept on the dead, any challenge-rating cap in the reader, repeated `keeps`, any
+  duration for a form, and any source for a form question (the save mutants each fail one test).
+- **Gate.** `check --rerun-tasks --continue`: 1986 fresh result files, 14542 tests, 5 skipped, 0 failed. `checkPack`
+  on books 83a81d19: 48 plugins, 0 issues.
+
 ## #354 part 1: a Draconic Sorcerer's always-prepared spells are Sorcerer spells
 
 From #354 (2026-12-24). SRD 5.2.1 (Draconic Spells: "When you reach a Sorcerer level specified in the Draconic Spells

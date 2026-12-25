@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseForm
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
@@ -47,7 +48,7 @@ internal class Creations(rulebook: Rulebook, private val names: Names, words: Co
             is PrepareChoice -> preparing(resume, pending.decision.options, state)
             is ChooseCharacter -> waysIn.of(resume, state)
             is MakeHero -> heroSheets.of(resume, state)
-            is GearChoice, is ShopChoice, is TurnOf, is MissedAttack, is InitiativeSwap, is CastOn, is ChooseCommand, is ChooseHindrance, is MoveTo, is PickTargets,
+            is GearChoice, is ShopChoice, is TurnOf, is MissedAttack, is InitiativeSwap, is CastOn, is ChooseCommand, is ChooseForm, is ChooseHindrance, is MoveTo, is PickTargets,
             is ShortRestChoice, is AimArea, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer,
             -> null
         }

@@ -117,7 +117,7 @@ internal fun Actor.sparedFrom(giver: Actor, place: Int): Boolean = effects.any {
     listOfNotNull(effect.modifier).filterIsInstance<Modifier.ImmuneAfterSave>().any {
         when (val of = it.of) {
             is Modifier.ImmuneAfterSave.Of.Giver -> effect.caster == giver.id && of.place == place
-            is Modifier.ImmuneAfterSave.Of.Kin -> giver.monster == of.monster && of.place == place
+            is Modifier.ImmuneAfterSave.Of.Kin -> giver.statBlockId == of.monster && of.place == place
             is Modifier.ImmuneAfterSave.Of.Spell -> false
         }
     }
@@ -129,7 +129,7 @@ internal fun Actor.sparedFrom(giver: Actor, place: Int): Boolean = effects.any {
  * runs out after its ten rounds a minute.
  */
 private fun DndState.immunityOf(giver: Actor, place: Int, immunity: Monster.Immunity): ActiveEffect {
-    val of = if (immunity.kin) Modifier.ImmuneAfterSave.Of.Kin(checkNotNull(giver.monster) { "Only a stat block forces a printed save" }, place) else Modifier.ImmuneAfterSave.Of.Giver(place)
+    val of = if (immunity.kin) Modifier.ImmuneAfterSave.Of.Kin(checkNotNull(giver.statBlockId) { "Only a stat block forces a printed save" }, place) else Modifier.ImmuneAfterSave.Of.Giver(place)
     val hours = immunity.minutes / MINUTES_AN_HOUR
     // shortcut: an immunity under an hour ends with its fight, upgrade when time between fights counts minutes.
     val runsOut = if (hours >= 1) null else ActiveEffect.RunsOut(giver.id, checkNotNull(combat) { "A stat block forces a save in a fight" }.round + ROUNDS_A_MINUTE * immunity.minutes)

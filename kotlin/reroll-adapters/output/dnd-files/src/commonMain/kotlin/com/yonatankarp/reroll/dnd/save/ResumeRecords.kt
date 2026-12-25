@@ -5,12 +5,15 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseForm
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
@@ -24,9 +27,9 @@ import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.Picking
 import com.yonatankarp.reroll.dnd.system.PrepareChoice
 import com.yonatankarp.reroll.dnd.system.ReactionOffer
-import com.yonatankarp.reroll.dnd.system.Picking
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
@@ -90,6 +93,13 @@ internal class ResumeRecords(
             "spell" to resume.spell.toString().stored,
             "target" to resume.target.stored,
             "commands" to texts(resume.commands.map { it.name }),
+        )
+        is ChooseForm -> kinded(
+            "chooseForm",
+            "chooser" to resume.chooser.stored,
+            "source" to resume.source.toString().stored,
+            "target" to resume.target.stored,
+            "forms" to texts(resume.forms),
         )
         is ChooseHindrance -> kinded(
             "chooseHindrance",
@@ -240,6 +250,14 @@ internal class ResumeRecords(
                 fields.value("spell", ::spellId),
                 fields.actor("target"),
                 fields.list("commands", Item.value { named(Spell.Resolution.Save.OnFail.Commanded.Command.entries, it) }),
+            )
+        },
+        "chooseForm" to { fields ->
+            ChooseForm(
+                fields.actor("chooser"),
+                fields.value("source", ::formSource),
+                fields.actor("target"),
+                fields.list("forms", Item.value(::monsterId)),
             )
         },
         "chooseHindrance" to { fields ->
@@ -472,3 +490,8 @@ private fun prepareMode(text: String, replacing: Spell.Id?): PrepareChoice.Mode?
     "replace" -> replacing?.let(PrepareChoice.Mode::Replace)
     else -> null
 }
+
+// What gives a form: a spell, or a feature's activation.
+private fun formSource(text: String): ActiveEffect.Source? = storedSource(text)?.takeIf { it.ofASpell || text.startsWith("feature:") }
+
+private fun monsterId(text: String): Monster.Id? = ContentId.parse(text)?.let(Monster::Id)
