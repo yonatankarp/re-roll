@@ -1,0 +1,5122 @@
+{
+  "decision": {
+    "id": "dnd5.5e:turn:player:1:ab0",
+    "actor": "player",
+    "prompt": "Round 1: player's turn (1 HP).",
+    "options": [
+      "weapon:srd52:item/longsword|glade:unicorn-1",
+      "weapon:srd52:item/shortbow|glade:unicorn-1",
+      "feature:srd52:feature/second-wind:0|player",
+      "unarmed-strike|glade:unicorn-1",
+      "move",
+      "tactic:dash",
+      "tactic:dodge",
+      "tactic:disengage",
+      "tactic:study|glade:unicorn-1",
+      "tactic:help|glade:unicorn-1",
+      "tactic:grapple|glade:unicorn-1",
+      "tactic:shove|glade:unicorn-1|prone",
+      "flee",
+      "pass"
+    ],
+    "typedAnswers": false
+  },
+  "choices": [
+    {
+      "title": "Attacks",
+      "choices": [
+        {
+          "option": "weapon:srd52:item/longsword|glade:unicorn-1",
+          "label": "Longsword: Unicorn (unhurt)",
+          "detail": "+5 to hit, 1d8+3 slashing damage on a hit."
+        },
+        {
+          "option": "weapon:srd52:item/shortbow|glade:unicorn-1",
+          "label": "Shortbow: Unicorn (unhurt)",
+          "detail": "+3 to hit, 1d6+1 piercing damage on a hit."
+        },
+        {
+          "option": "unarmed-strike|glade:unicorn-1",
+          "label": "Unarmed Strike: Unicorn (unhurt)",
+          "detail": "+5 to hit, 4 bludgeoning damage on a hit."
+        }
+      ]
+    },
+    {
+      "title": "Actions",
+      "choices": [
+        {
+          "option": "tactic:dash",
+          "label": "Dash (30 ft more this turn)",
+          "detail": "Gain extra movement equal to your Speed for the rest of this turn."
+        },
+        {
+          "option": "tactic:dodge",
+          "label": "Dodge (attacks against you have Disadvantage)",
+          "detail": "Until your next turn, attacks against you have Disadvantage and you have Advantage on Dexterity saving throws."
+        },
+        {
+          "option": "tactic:disengage",
+          "label": "Disengage (no Opportunity Attacks this turn)",
+          "detail": "Your movement doesn't provoke Opportunity Attacks for the rest of this turn."
+        },
+        {
+          "option": "tactic:study|glade:unicorn-1",
+          "label": "Study Unicorn (Religion)",
+          "detail": "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
+        },
+        {
+          "option": "tactic:help|glade:unicorn-1",
+          "label": "Help an ally attack Unicorn",
+          "detail": "On a foe beside you, the next attack an ally makes against it before your next turn has Advantage."
+        },
+        {
+          "option": "tactic:grapple|glade:unicorn-1",
+          "label": "Grapple Unicorn (DC 13)",
+          "detail": "An Unarmed Strike. The target makes a Strength or Dexterity saving throw, and on a failure it's Grappled, with Speed 0, until it escapes."
+        },
+        {
+          "option": "tactic:shove|glade:unicorn-1|prone",
+          "label": "Shove Unicorn prone (DC 13)",
+          "detail": "An Unarmed Strike. The target makes a Strength or Dexterity saving throw, and on a failure it's pushed 5 feet away or knocked Prone."
+        }
+      ]
+    },
+    {
+      "title": "Other",
+      "choices": [
+        {
+          "option": "feature:srd52:feature/second-wind:0|player",
+          "label": "Second Wind",
+          "detail": "No roll needed.\n\nAs a Bonus Action, regain Hit Points equal to 1d10 plus your Fighter level. You regain one use on a Short Rest, and all on a Long Rest."
+        },
+        {
+          "option": "move",
+          "label": "Move (30 ft left)",
+          "detail": null
+        },
+        {
+          "option": "flee",
+          "label": "Flee the fight (1 opportunity attack)",
+          "detail": null
+        },
+        {
+          "option": "pass",
+          "label": "End your turn",
+          "detail": null
+        }
+      ]
+    }
+  ],
+  "combat": {
+    "title": "Initiative, round 1",
+    "picking": null,
+    "turn": {
+      "marks": [
+        {
+          "said": "Action",
+          "spent": false
+        },
+        {
+          "said": "Bonus action",
+          "spent": false
+        },
+        {
+          "said": "Reaction",
+          "spent": false
+        }
+      ],
+      "movement": {
+        "share": 1.0,
+        "said": "30 of 30 ft left"
+      }
+    },
+    "endTurn": "pass",
+    "fighters": [
+      {
+        "id": "glade:unicorn-1",
+        "name": "Unicorn",
+        "side": "Enemy",
+        "acting": false,
+        "details": [
+          "Unhurt"
+        ],
+        "square": {
+          "x": 0,
+          "y": 6
+        },
+        "picture": null,
+        "aimedAt": [
+          "weapon:srd52:item/longsword|glade:unicorn-1",
+          "weapon:srd52:item/shortbow|glade:unicorn-1",
+          "unarmed-strike|glade:unicorn-1",
+          "tactic:help|glade:unicorn-1",
+          "tactic:grapple|glade:unicorn-1",
+          "tactic:shove|glade:unicorn-1|prone"
+        ],
+        "reach": 1,
+        "whyNot": null,
+        "chosen": 0,
+        "health": 1.0,
+        "conditions": [],
+        "armour": "Armor Class 12",
+        "kind": null,
+        "cover": null,
+        "dying": false
+      },
+      {
+        "id": "companion-3",
+        "name": "Bram",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 11 of 11"
+        ],
+        "square": {
+          "x": 7,
+          "y": 7
+        },
+        "picture": null,
+        "aimedAt": [],
+        "reach": 1,
+        "whyNot": null,
+        "chosen": 0,
+        "health": 1.0,
+        "conditions": [],
+        "armour": null,
+        "kind": null,
+        "cover": {
+          "mark": "+2",
+          "said": "Half cover: +2 to AC and Dexterity saves"
+        },
+        "dying": false
+      },
+      {
+        "id": "player",
+        "name": "Hollis Brand",
+        "side": "Ally",
+        "acting": true,
+        "details": [
+          "HP 1 of 12"
+        ],
+        "square": {
+          "x": 1,
+          "y": 7
+        },
+        "picture": null,
+        "aimedAt": [
+          "feature:srd52:feature/second-wind:0|player",
+          "tactic:dash",
+          "tactic:dodge",
+          "tactic:disengage",
+          "flee",
+          "pass"
+        ],
+        "reach": 1,
+        "whyNot": null,
+        "chosen": 0,
+        "health": 0.0833,
+        "conditions": [],
+        "armour": null,
+        "kind": null,
+        "cover": null,
+        "dying": false
+      },
+      {
+        "id": "companion-1",
+        "name": "Tobin",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 12 of 12"
+        ],
+        "square": {
+          "x": 3,
+          "y": 7
+        },
+        "picture": null,
+        "aimedAt": [],
+        "reach": 1,
+        "whyNot": null,
+        "chosen": 0,
+        "health": 1.0,
+        "conditions": [],
+        "armour": null,
+        "kind": null,
+        "cover": null,
+        "dying": false
+      },
+      {
+        "id": "companion-2",
+        "name": "Ivy",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 11 of 11"
+        ],
+        "square": {
+          "x": 5,
+          "y": 7
+        },
+        "picture": null,
+        "aimedAt": [],
+        "reach": 1,
+        "whyNot": null,
+        "chosen": 0,
+        "health": 1.0,
+        "conditions": [],
+        "armour": null,
+        "kind": null,
+        "cover": {
+          "mark": "+2",
+          "said": "Half cover: +2 to AC and Dexterity saves"
+        },
+        "dying": false
+      }
+    ],
+    "board": {
+      "fog": null,
+      "columns": 10,
+      "rows": 9,
+      "map": null,
+      "walls": [],
+      "ground": [],
+      "risky": [
+        {
+          "x": 0,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 1
+        },
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 4,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 2
+        },
+        {
+          "x": 7,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 3
+        },
+        {
+          "x": 0,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 4
+        },
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 5
+        },
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 3,
+          "y": 6
+        },
+        {
+          "x": 4,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 6
+        },
+        {
+          "x": 6,
+          "y": 6
+        },
+        {
+          "x": 7,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 7
+        },
+        {
+          "x": 4,
+          "y": 7
+        },
+        {
+          "x": 6,
+          "y": 7
+        },
+        {
+          "x": 0,
+          "y": 8
+        },
+        {
+          "x": 1,
+          "y": 8
+        },
+        {
+          "x": 2,
+          "y": 8
+        },
+        {
+          "x": 3,
+          "y": 8
+        },
+        {
+          "x": 4,
+          "y": 8
+        },
+        {
+          "x": 5,
+          "y": 8
+        },
+        {
+          "x": 6,
+          "y": 8
+        },
+        {
+          "x": 7,
+          "y": 8
+        }
+      ],
+      "spots": [
+        {
+          "square": {
+            "x": 0,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "0,1"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "spends": 1.0,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 0,
+              "y": 3
+            },
+            {
+              "x": 0,
+              "y": 2
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "1,1"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "spends": 1.0,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 0,
+              "y": 3
+            },
+            {
+              "x": 0,
+              "y": 2
+            },
+            {
+              "x": 1,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "2,1"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "spends": 1.0,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 0,
+              "y": 3
+            },
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "3,1"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "spends": 1.0,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 1,
+              "y": 3
+            },
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "4,1"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "spends": 1.0,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 1,
+              "y": 4
+            },
+            {
+              "x": 2,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 4,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "5,1"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "spends": 1.0,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 1,
+              "y": 5
+            },
+            {
+              "x": 2,
+              "y": 4
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 4,
+              "y": 2
+            },
+            {
+              "x": 5,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "6,1"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "spends": 1.0,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 2,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 4
+            },
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 5,
+              "y": 2
+            },
+            {
+              "x": 6,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "7,1"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "spends": 1.0,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 3
+            },
+            {
+              "x": 6,
+              "y": 2
+            },
+            {
+              "x": 7,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "0,2"
+          ],
+          "said": "25 ft, gives an Opportunity Attack",
+          "cost": "25 ft",
+          "spends": 0.8333,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 0,
+              "y": 3
+            },
+            {
+              "x": 0,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "1,2"
+          ],
+          "said": "25 ft, gives an Opportunity Attack",
+          "cost": "25 ft",
+          "spends": 0.8333,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 0,
+              "y": 3
+            },
+            {
+              "x": 1,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "2,2"
+          ],
+          "said": "25 ft, gives an Opportunity Attack",
+          "cost": "25 ft",
+          "spends": 0.8333,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 1,
+              "y": 3
+            },
+            {
+              "x": 2,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "3,2"
+          ],
+          "said": "25 ft, gives an Opportunity Attack",
+          "cost": "25 ft",
+          "spends": 0.8333,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 1,
+              "y": 4
+            },
+            {
+              "x": 2,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "4,2"
+          ],
+          "said": "25 ft, gives an Opportunity Attack",
+          "cost": "25 ft",
+          "spends": 0.8333,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 1,
+              "y": 5
+            },
+            {
+              "x": 2,
+              "y": 4
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 4,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "5,2"
+          ],
+          "said": "25 ft, gives an Opportunity Attack",
+          "cost": "25 ft",
+          "spends": 0.8333,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 2,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 4
+            },
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 5,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "6,2"
+          ],
+          "said": "25 ft, gives an Opportunity Attack",
+          "cost": "25 ft",
+          "spends": 0.8333,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 3
+            },
+            {
+              "x": 6,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "7,2"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "spends": 1.0,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 3
+            },
+            {
+              "x": 6,
+              "y": 2
+            },
+            {
+              "x": 7,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "0,3"
+          ],
+          "said": "20 ft, gives an Opportunity Attack",
+          "cost": "20 ft",
+          "spends": 0.6667,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 0,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "1,3"
+          ],
+          "said": "20 ft, gives an Opportunity Attack",
+          "cost": "20 ft",
+          "spends": 0.6667,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 1,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "2,3"
+          ],
+          "said": "20 ft, gives an Opportunity Attack",
+          "cost": "20 ft",
+          "spends": 0.6667,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 1,
+              "y": 4
+            },
+            {
+              "x": 2,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "3,3"
+          ],
+          "said": "20 ft, gives an Opportunity Attack",
+          "cost": "20 ft",
+          "spends": 0.6667,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 1,
+              "y": 5
+            },
+            {
+              "x": 2,
+              "y": 4
+            },
+            {
+              "x": 3,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "4,3"
+          ],
+          "said": "20 ft, gives an Opportunity Attack",
+          "cost": "20 ft",
+          "spends": 0.6667,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 2,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 4
+            },
+            {
+              "x": 4,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "5,3"
+          ],
+          "said": "20 ft, gives an Opportunity Attack",
+          "cost": "20 ft",
+          "spends": 0.6667,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "6,3"
+          ],
+          "said": "25 ft, gives an Opportunity Attack",
+          "cost": "25 ft",
+          "spends": 0.8333,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 3
+            },
+            {
+              "x": 6,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "7,3"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "spends": 1.0,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 3
+            },
+            {
+              "x": 6,
+              "y": 2
+            },
+            {
+              "x": 7,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "0,4"
+          ],
+          "said": "15 ft, gives an Opportunity Attack",
+          "cost": "15 ft",
+          "spends": 0.5,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 0,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "1,4"
+          ],
+          "said": "15 ft, gives an Opportunity Attack",
+          "cost": "15 ft",
+          "spends": 0.5,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 1,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "2,4"
+          ],
+          "said": "15 ft, gives an Opportunity Attack",
+          "cost": "15 ft",
+          "spends": 0.5,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 1,
+              "y": 5
+            },
+            {
+              "x": 2,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "3,4"
+          ],
+          "said": "15 ft, gives an Opportunity Attack",
+          "cost": "15 ft",
+          "spends": 0.5,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 2,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "4,4"
+          ],
+          "said": "15 ft, gives an Opportunity Attack",
+          "cost": "15 ft",
+          "spends": 0.5,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "5,4"
+          ],
+          "said": "20 ft, gives an Opportunity Attack",
+          "cost": "20 ft",
+          "spends": 0.6667,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "6,4"
+          ],
+          "said": "25 ft, gives an Opportunity Attack",
+          "cost": "25 ft",
+          "spends": 0.8333,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 3
+            },
+            {
+              "x": 6,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "7,4"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "spends": 1.0,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 3
+            },
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "0,5"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "spends": 0.3333,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "1,5"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "spends": 0.3333,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 1,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "2,5"
+          ],
+          "said": "10 ft, gives an Opportunity Attack",
+          "cost": "10 ft",
+          "spends": 0.3333,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 2,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "3,5"
+          ],
+          "said": "10 ft, gives an Opportunity Attack",
+          "cost": "10 ft",
+          "spends": 0.3333,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "4,5"
+          ],
+          "said": "15 ft, gives an Opportunity Attack",
+          "cost": "15 ft",
+          "spends": 0.5,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "5,5"
+          ],
+          "said": "20 ft, gives an Opportunity Attack",
+          "cost": "20 ft",
+          "spends": 0.6667,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "6,5"
+          ],
+          "said": "25 ft, gives an Opportunity Attack",
+          "cost": "25 ft",
+          "spends": 0.8333,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 4
+            },
+            {
+              "x": 6,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "7,5"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "spends": 1.0,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 3
+            },
+            {
+              "x": 6,
+              "y": 4
+            },
+            {
+              "x": 7,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "1,6"
+          ],
+          "said": "5 ft",
+          "cost": "5 ft",
+          "spends": 0.1667,
+          "route": [
+            {
+              "x": 1,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "2,6"
+          ],
+          "said": "5 ft, gives an Opportunity Attack",
+          "cost": "5 ft",
+          "spends": 0.1667,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "3,6"
+          ],
+          "said": "10 ft, gives an Opportunity Attack",
+          "cost": "10 ft",
+          "spends": 0.3333,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "4,6"
+          ],
+          "said": "15 ft, gives an Opportunity Attack",
+          "cost": "15 ft",
+          "spends": 0.5,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "5,6"
+          ],
+          "said": "20 ft, gives an Opportunity Attack",
+          "cost": "20 ft",
+          "spends": 0.6667,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 5,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "6,6"
+          ],
+          "said": "25 ft, gives an Opportunity Attack",
+          "cost": "25 ft",
+          "spends": 0.8333,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 5
+            },
+            {
+              "x": 6,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "7,6"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "spends": 1.0,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 4
+            },
+            {
+              "x": 6,
+              "y": 5
+            },
+            {
+              "x": 7,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 7
+          },
+          "answers": [
+            "move",
+            "0,7"
+          ],
+          "said": "5 ft",
+          "cost": "5 ft",
+          "spends": 0.1667,
+          "route": [
+            {
+              "x": 0,
+              "y": 7
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 7
+          },
+          "answers": [
+            "move",
+            "2,7"
+          ],
+          "said": "5 ft, gives an Opportunity Attack",
+          "cost": "5 ft",
+          "spends": 0.1667,
+          "route": [
+            {
+              "x": 2,
+              "y": 7
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 7
+          },
+          "answers": [
+            "move",
+            "4,7"
+          ],
+          "said": "15 ft, gives an Opportunity Attack",
+          "cost": "15 ft",
+          "spends": 0.5,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 4,
+              "y": 7
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 7
+          },
+          "answers": [
+            "move",
+            "6,7"
+          ],
+          "said": "25 ft, gives an Opportunity Attack",
+          "cost": "25 ft",
+          "spends": 0.8333,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 5,
+              "y": 6
+            },
+            {
+              "x": 6,
+              "y": 7
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "0,8"
+          ],
+          "said": "5 ft, gives an Opportunity Attack",
+          "cost": "5 ft",
+          "spends": 0.1667,
+          "route": [
+            {
+              "x": 0,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "1,8"
+          ],
+          "said": "5 ft, gives an Opportunity Attack",
+          "cost": "5 ft",
+          "spends": 0.1667,
+          "route": [
+            {
+              "x": 1,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "2,8"
+          ],
+          "said": "5 ft, gives an Opportunity Attack",
+          "cost": "5 ft",
+          "spends": 0.1667,
+          "route": [
+            {
+              "x": 2,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "3,8"
+          ],
+          "said": "10 ft, gives an Opportunity Attack",
+          "cost": "10 ft",
+          "spends": 0.3333,
+          "route": [
+            {
+              "x": 2,
+              "y": 7
+            },
+            {
+              "x": 3,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "4,8"
+          ],
+          "said": "15 ft, gives an Opportunity Attack",
+          "cost": "15 ft",
+          "spends": 0.5,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 7
+            },
+            {
+              "x": 4,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "5,8"
+          ],
+          "said": "20 ft, gives an Opportunity Attack",
+          "cost": "20 ft",
+          "spends": 0.6667,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 4,
+              "y": 7
+            },
+            {
+              "x": 5,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "6,8"
+          ],
+          "said": "25 ft, gives an Opportunity Attack",
+          "cost": "25 ft",
+          "spends": 0.8333,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 6
+            },
+            {
+              "x": 5,
+              "y": 7
+            },
+            {
+              "x": 6,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "7,8"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "spends": 1.0,
+          "route": [
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 5,
+              "y": 6
+            },
+            {
+              "x": 6,
+              "y": 7
+            },
+            {
+              "x": 7,
+              "y": 8
+            }
+          ],
+          "area": []
+        }
+      ]
+    }
+  },
+  "cues": [
+    {
+      "kind": "Moved",
+      "fighter": "glade:unicorn-1",
+      "to": {
+        "x": 0,
+        "y": 6
+      },
+      "route": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 0,
+          "y": 5
+        },
+        {
+          "x": 0,
+          "y": 6
+        }
+      ]
+    },
+    {
+      "kind": "Rolled",
+      "by": "glade:unicorn-1",
+      "at": "player",
+      "attack": {
+        "with": "Hooves",
+        "style": "Melee"
+      },
+      "roll": {
+        "actor": "Unicorn",
+        "label": "Hooves → Hollis Brand",
+        "math": "8 + 7 = 15 vs AC 19",
+        "outcome": "Miss",
+        "kept": {
+          "sides": 20,
+          "face": 8
+        },
+        "foe": true,
+        "mine": false
+      }
+    },
+    {
+      "kind": "Rolled",
+      "by": "glade:unicorn-1",
+      "at": "player",
+      "attack": {
+        "with": "Radiant Horn",
+        "style": "Melee"
+      },
+      "roll": {
+        "actor": "Unicorn",
+        "label": "Radiant Horn → Hollis Brand",
+        "math": "1 + 7 = 8 vs AC 19, natural 1",
+        "outcome": "Miss",
+        "kept": {
+          "sides": 20,
+          "face": 1
+        },
+        "foe": true,
+        "mine": false
+      }
+    },
+    {
+      "kind": "Turned",
+      "fighter": "companion-3"
+    },
+    {
+      "kind": "Resisted",
+      "fighter": "glade:unicorn-1",
+      "what": "Wisdom save",
+      "said": "Unicorn succeeds on the Wisdom save."
+    },
+    {
+      "kind": "Legendary",
+      "fighter": "glade:unicorn-1",
+      "action": "Charging Horn",
+      "said": "Unicorn uses Charging Horn."
+    },
+    {
+      "kind": "Rolled",
+      "by": "glade:unicorn-1",
+      "at": "player",
+      "attack": {
+        "with": "Radiant Horn",
+        "style": "Melee"
+      },
+      "roll": {
+        "actor": "Unicorn",
+        "label": "Radiant Horn → Hollis Brand",
+        "math": "18 + 7 = 25 vs AC 19",
+        "outcome": "Hit",
+        "kept": {
+          "sides": 20,
+          "face": 18
+        },
+        "foe": true,
+        "mine": false
+      }
+    },
+    {
+      "kind": "Hurt",
+      "fighter": "player",
+      "amount": 11,
+      "said": "Hollis Brand takes 11 radiant damage.",
+      "dice": null,
+      "critical": false,
+      "health": 0.0833
+    },
+    {
+      "kind": "Turned",
+      "fighter": "player"
+    }
+  ],
+  "lines": [
+    {
+      "kind": "Event",
+      "text": "Unicorn uses Hooves on Hollis Brand: rolled 8, total 15 against AC 19, miss."
+    },
+    {
+      "kind": "Event",
+      "text": "Unicorn uses Radiant Horn on Hollis Brand: rolled 1, total 8 against AC 19, miss."
+    },
+    {
+      "kind": "Event",
+      "text": "Unicorn takes a Legendary Action."
+    },
+    {
+      "kind": "Event",
+      "text": "Unicorn uses Charging Horn."
+    },
+    {
+      "kind": "Event",
+      "text": "Unicorn uses Radiant Horn on Hollis Brand: rolled 18, total 25 against AC 19, hit."
+    },
+    {
+      "kind": "Event",
+      "text": "Hollis Brand takes 11 radiant damage."
+    }
+  ],
+  "adventure": {
+    "id": "unicorn-glade",
+    "title": "The Unicorn's Glade",
+    "blurb": "A test adventure, never shipped, whose one fight fields the srd52 unicorn, a monster that takes Legendary Actions.",
+    "levels": null,
+    "cover": null
+  },
+  "sceneTitle": "The Glade",
+  "scene": "A white horse with a silver horn lowers its head and paws the moss.",
+  "story": [
+    {
+      "kind": "Event",
+      "text": "You are playing Hollis Brand, a Human Fighter."
+    },
+    {
+      "kind": "Scene",
+      "text": "A white horse with a silver horn lowers its head and paws the moss."
+    },
+    {
+      "kind": "Event",
+      "text": "A fight breaks out!"
+    },
+    {
+      "kind": "Event",
+      "text": "Unicorn uses Hooves on Hollis Brand: rolled 8, total 15 against AC 19, miss."
+    },
+    {
+      "kind": "Event",
+      "text": "Unicorn uses Radiant Horn on Hollis Brand: rolled 1, total 8 against AC 19, miss."
+    },
+    {
+      "kind": "Event",
+      "text": "Unicorn takes a Legendary Action."
+    },
+    {
+      "kind": "Event",
+      "text": "Unicorn uses Charging Horn."
+    },
+    {
+      "kind": "Event",
+      "text": "Unicorn uses Radiant Horn on Hollis Brand: rolled 18, total 25 against AC 19, hit."
+    },
+    {
+      "kind": "Event",
+      "text": "Hollis Brand takes 11 radiant damage."
+    }
+  ],
+  "party": [
+    {
+      "actor": "player",
+      "title": "Hollis Brand",
+      "subtitle": "Human Fighter 1 · Soldier · Level 1, 0 XP",
+      "summary": [
+        {
+          "label": "HP",
+          "value": "1/12",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "AC",
+          "value": "19",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        }
+      ],
+      "tags": [],
+      "sections": [
+        {
+          "title": "Combat",
+          "layout": "Boxes",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Hit Points",
+              "value": "1",
+              "detail": null,
+              "note": "of 12",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Armor Class",
+              "value": "19",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Speed",
+              "value": "30",
+              "detail": null,
+              "note": "feet",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Initiative",
+              "value": "+3",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Proficiency",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Hit Dice",
+              "value": "1d10",
+              "detail": null,
+              "note": "of 1",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Abilities",
+          "layout": "Shields",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "+3",
+              "detail": null,
+              "note": "17",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+1",
+              "detail": null,
+              "note": "13",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+2",
+              "detail": null,
+              "note": "15",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+1",
+              "detail": null,
+              "note": "12",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Equipment",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Gold",
+              "value": "0 gp",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Carrying",
+              "value": "66 of 255 lb",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Longsword",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": {
+                "option": "stow:srd52:item/longsword",
+                "label": "Stow",
+                "hint": "Change gear between choices, outside a fight",
+                "offered": false
+              }
+            },
+            {
+              "label": "Shortbow",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": {
+                "option": "stow:srd52:item/shortbow",
+                "label": "Stow",
+                "hint": "Change gear between choices, outside a fight",
+                "offered": false
+              }
+            },
+            {
+              "label": "Chain Mail",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": {
+                "option": "stow:srd52:item/chain-mail",
+                "label": "Stow",
+                "hint": "Change gear between choices, outside a fight",
+                "offered": false
+              }
+            },
+            {
+              "label": "Shield",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": {
+                "option": "stow:srd52:item/shield",
+                "label": "Stow",
+                "hint": "Change gear between choices, outside a fight",
+                "offered": false
+              }
+            }
+          ]
+        },
+        {
+          "title": "Rituals",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Higher slots",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Companions' help",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Saving throws",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Strength",
+              "value": "+5",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Dexterity",
+              "value": "+1",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Constitution",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Intelligence",
+              "value": "-1",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Wisdom",
+              "value": "+1",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Charisma",
+              "value": "+0",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Skills",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Acrobatics",
+              "value": "+1",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Animal Handling",
+              "value": "+1",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Arcana",
+              "value": "-1",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Athletics",
+              "value": "+5",
+              "detail": null,
+              "note": "STR",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Deception",
+              "value": "+0",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "History",
+              "value": "-1",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Insight",
+              "value": "+3",
+              "detail": null,
+              "note": "WIS",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Intimidation",
+              "value": "+2",
+              "detail": null,
+              "note": "CHA",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Investigation",
+              "value": "-1",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Medicine",
+              "value": "+1",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Nature",
+              "value": "-1",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Perception",
+              "value": "+3",
+              "detail": null,
+              "note": "WIS",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Performance",
+              "value": "+0",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Persuasion",
+              "value": "+0",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Religion",
+              "value": "-1",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Sleight of Hand",
+              "value": "+1",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Stealth",
+              "value": "+1",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Survival",
+              "value": "+3",
+              "detail": null,
+              "note": "WIS",
+              "marked": true,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Senses",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Passive Perception",
+              "value": "13",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Attacks and actions",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Longsword",
+              "value": "+5, 1d8+3 slashing",
+              "detail": "+5 to hit, 1d8+3 slashing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Shortbow",
+              "value": "+3, 1d6+1 piercing",
+              "detail": "+3 to hit, 1d6+1 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Second Wind",
+              "value": "",
+              "detail": "No roll needed.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Unarmed Strike",
+              "value": "+5, 4 bludgeoning",
+              "detail": "+5 to hit, 4 bludgeoning damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Spellcasting",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Cantrips",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Spells",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Features",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Human Traits",
+              "value": "In play",
+              "detail": "Resourceful, Skillful and Versatile.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Savage Attacker",
+              "value": "In play",
+              "detail": "Once per turn, roll a weapon's damage dice twice and use either roll.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Fighting Style",
+              "value": "In play",
+              "detail": "You gain a Fighting Style feat of your choice.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Second Wind",
+              "value": "In play",
+              "detail": "As a Bonus Action, regain Hit Points equal to 1d10 plus your Fighter level. You regain one use on a Short Rest, and all on a Long Rest.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Weapon Mastery",
+              "value": "In play",
+              "detail": "You can use the mastery properties of chosen weapons.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Defense",
+              "value": "In play",
+              "detail": "While you're wearing Light, Medium, or Heavy armor, you gain a +1 bonus to Armor Class.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Alert",
+              "value": "In play",
+              "detail": "Add your Proficiency Bonus to Initiative, and you may swap Initiative with an ally.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Picks",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Granted",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "actor": "companion-1",
+      "title": "Tobin",
+      "subtitle": "Gnome Paladin 1 · Criminal · Level 1, 0 XP",
+      "summary": [
+        {
+          "label": "HP",
+          "value": "12/12",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "AC",
+          "value": "18",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        }
+      ],
+      "tags": [],
+      "sections": [
+        {
+          "title": "Combat",
+          "layout": "Boxes",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Hit Points",
+              "value": "12",
+              "detail": null,
+              "note": "of 12",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Armor Class",
+              "value": "18",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Speed",
+              "value": "30",
+              "detail": null,
+              "note": "feet",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Initiative",
+              "value": "+3",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Proficiency",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Hit Dice",
+              "value": "1d10",
+              "detail": null,
+              "note": "of 1",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Abilities",
+          "layout": "Shields",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "+2",
+              "detail": null,
+              "note": "15",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+1",
+              "detail": null,
+              "note": "13",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+2",
+              "detail": null,
+              "note": "15",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Equipment",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Carrying",
+              "value": "84 of 225 lb",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Battleaxe",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Heavy Crossbow",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Chain Mail",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Shield",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Thieves' Tools",
+              "value": "",
+              "detail": "Used to pick a lock or disarm a trap.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Rituals",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Higher slots",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Companions' help",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Saving throws",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Strength",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Dexterity",
+              "value": "+1",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Constitution",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Intelligence",
+              "value": "-1",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Wisdom",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Charisma",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Skills",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Acrobatics",
+              "value": "+1",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Animal Handling",
+              "value": "+0",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Arcana",
+              "value": "-1",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Athletics",
+              "value": "+2",
+              "detail": null,
+              "note": "STR",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Deception",
+              "value": "+2",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "History",
+              "value": "-1",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Insight",
+              "value": "+0",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Intimidation",
+              "value": "+2",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Investigation",
+              "value": "-1",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Medicine",
+              "value": "+0",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Nature",
+              "value": "-1",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Perception",
+              "value": "+0",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Performance",
+              "value": "+2",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Persuasion",
+              "value": "+4",
+              "detail": null,
+              "note": "CHA",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Religion",
+              "value": "+1",
+              "detail": null,
+              "note": "INT",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Sleight of Hand",
+              "value": "+3",
+              "detail": null,
+              "note": "DEX",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Stealth",
+              "value": "+3",
+              "detail": null,
+              "note": "DEX",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Survival",
+              "value": "+0",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Senses",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Passive Perception",
+              "value": "10",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Attacks and actions",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Battleaxe",
+              "value": "+4, 1d8+2 slashing",
+              "detail": "+4 to hit, 1d8+2 slashing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Heavy Crossbow",
+              "value": "+3, 1d10+1 piercing",
+              "detail": "+3 to hit, 1d10+1 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Unarmed Strike",
+              "value": "+4, 3 bludgeoning",
+              "detail": "+4 to hit, 3 bludgeoning damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Spellcasting",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Ability",
+              "value": "Charisma",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Save DC",
+              "value": "12",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Attack",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Level 1 slots",
+              "value": "●●",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Cantrips",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Spells",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Divine Favor (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nUntil the spell ends, your attacks with weapons deal an extra 1d4 Radiant damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Shield of Faith (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nA shimmering field surrounds a creature of your choice within range, granting it a +2 bonus to AC for the duration.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Features",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Darkvision",
+              "value": "In play",
+              "detail": "You have Darkvision with a range of 60 feet.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Gnomish Cunning",
+              "value": "In play",
+              "detail": "You have Advantage on Intelligence, Wisdom, and Charisma saving throws.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Gnomish Lineage",
+              "value": "In play",
+              "detail": "You are part of a lineage that grants you supernatural abilities. Choose one of the following options; whichever one you choose, Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage):",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Alert",
+              "value": "In play",
+              "detail": "Add your Proficiency Bonus to Initiative, and you may swap Initiative with an ally.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Lay On Hands",
+              "value": "In play",
+              "detail": "Your blessed touch can heal wounds. You have a pool of healing power that replenishes when you finish a Long Rest. With that pool, you can restore a total number of Hit Points equal to five times your Paladin level.\n\nAs a Bonus Action, you can touch a creature (which could be yourself) and draw power from the pool of healing to restore a number of Hit Points to that creature, up to the maximum amount remaining in the pool. You can also expend 5 Hit Points from the pool of healing power to remove the Poisoned condition from the creature; those points don’t also restore Hit Points to the creature.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Spellcasting",
+              "value": "In play",
+              "detail": "You can cast the spells you have prepared using your spell slots.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Weapon Mastery",
+              "value": "In play",
+              "detail": "You can use the mastery properties of chosen weapons.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Rock Gnome",
+              "value": "Partly in play",
+              "detail": "You know the Mending and Prestidigitation cantrips. In addition, you can spend 10 minutes casting Prestidigitation to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from Prestidigitation; the device produces that effect whenever you or another creature takes a Bonus Action to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it. For example, if you choose the spell’s ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn’t do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a Utilize action.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Picks",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Granted",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "actor": "companion-2",
+      "title": "Ivy",
+      "subtitle": "Orc Warlock 1 · Soldier · Level 1, 0 XP",
+      "summary": [
+        {
+          "label": "HP",
+          "value": "11/11",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "AC",
+          "value": "14",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        }
+      ],
+      "tags": [],
+      "sections": [
+        {
+          "title": "Combat",
+          "layout": "Boxes",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Hit Points",
+              "value": "11",
+              "detail": null,
+              "note": "of 11",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Armor Class",
+              "value": "14",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Speed",
+              "value": "30",
+              "detail": null,
+              "note": "feet",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Initiative",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Proficiency",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Hit Dice",
+              "value": "1d8",
+              "detail": null,
+              "note": "of 1",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Abilities",
+          "layout": "Shields",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+3",
+              "detail": null,
+              "note": "16",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+1",
+              "detail": null,
+              "note": "12",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+2",
+              "detail": null,
+              "note": "15",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Equipment",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Carrying",
+              "value": "19 of 120 lb",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Dagger",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Light Crossbow",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Studded Leather Armor",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Gaming Set",
+              "value": "",
+              "detail": "Ability: Wisdom Weight: — Utilize: Discern whether someone is cheating (DC 10), or win the game (DC 20) Variants: Dice (1 SP), dragonchess (1 GP), playing cards (5 SP), three-dragon ante (1 GP)",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Rituals",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Higher slots",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Companions' help",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Saving throws",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Strength",
+              "value": "-1",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Dexterity",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Constitution",
+              "value": "+3",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Intelligence",
+              "value": "+0",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Wisdom",
+              "value": "+3",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Charisma",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Skills",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Acrobatics",
+              "value": "+2",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Animal Handling",
+              "value": "+1",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Arcana",
+              "value": "+2",
+              "detail": null,
+              "note": "INT",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Athletics",
+              "value": "+1",
+              "detail": null,
+              "note": "STR",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Deception",
+              "value": "+2",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "History",
+              "value": "+2",
+              "detail": null,
+              "note": "INT",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Insight",
+              "value": "+1",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Intimidation",
+              "value": "+4",
+              "detail": null,
+              "note": "CHA",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Investigation",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Medicine",
+              "value": "+1",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Nature",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Perception",
+              "value": "+1",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Performance",
+              "value": "+2",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Persuasion",
+              "value": "+2",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Religion",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Sleight of Hand",
+              "value": "+2",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Stealth",
+              "value": "+2",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Survival",
+              "value": "+1",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Senses",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Passive Perception",
+              "value": "11",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Attacks and actions",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Dagger",
+              "value": "+4, 1d4+2 piercing",
+              "detail": "+4 to hit, 1d4+2 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Throw Dagger",
+              "value": "+4, 1d4+2 piercing",
+              "detail": "+4 to hit, 1d4+2 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Light Crossbow",
+              "value": "+4, 1d8+2 piercing",
+              "detail": "+4 to hit, 1d8+2 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Unarmed Strike",
+              "value": "+1, 0 bludgeoning",
+              "detail": "+1 to hit, 0 bludgeoning damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Spellcasting",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Ability",
+              "value": "Charisma",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Save DC",
+              "value": "12",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Attack",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Level 1 slots",
+              "value": "●",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Cantrips",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "True Strike",
+              "value": "",
+              "detail": "No roll needed.\n\nGuided by a flash of magical insight, you make one attack with the weapon used in the spell’s casting. The attack uses your spellcasting ability for the attack and damage rolls instead of using Strength or Dexterity. If the attack deals damage, it can be Radiant damage or the weapon’s normal damage type (your choice). Cantrip Upgrade. Whether you deal Radiant damage or the weapon’s normal damage type, the attack deals extra Radiant damage when you reach levels 5 (1d6), 11 (2d6), and 17 (3d6).",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Poison Spray",
+              "value": "+4, 1d12 poison",
+              "detail": "+4 to hit, 1d12 poison damage on a hit.\n\nYou spray toxic mist at a creature within range. Make a ranged spell attack against the target. On a hit, the target takes 1d12 Poison damage. Cantrip Upgrade. The damage increases by 1d12 when you reach levels 5 (2d12), 11 (3d12), and 17 (4d12).",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Fire Bolt",
+              "value": "+4, 1d10 fire",
+              "detail": "+4 to hit, 1d10 fire damage on a hit.\n\nYou hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn’t being worn or carried. Cantrip Upgrade. The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10).",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Sacred Flame",
+              "value": "DC 12 DEX",
+              "detail": "DC 12 DEX save, 1d8 radiant damage on a failure.\n\nFlame-like radiance descends on a creature that you can see within range. The target must succeed on a Dexterity saving throw or take 1d8 Radiant damage. The target gains no benefit from Half Cover or Three-Quarters Cover for this save. Cantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8).",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Light",
+              "value": "",
+              "detail": "No roll needed.\n\nYou touch one Large or smaller object that isn’t being worn or carried by someone else. Until the spell ends, the object sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. The light can be colored as you like. Covering the object with something opaque blocks the light. The spell ends if you cast it again.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Spells",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Hellish Rebuke (1)",
+              "value": "DC 12 DEX",
+              "detail": "DC 12 DEX save, 2d10 fire damage on a failure.\n\nThe creature that damaged you is momentarily surrounded by green flames. It makes a Dexterity saving throw, taking 2d10 Fire damage on a failed save or half as much damage on a successful one. Using a Higher-Level Spell Slot. The damage increases by 1d10 for each spell slot level above 1.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Bane (1)",
+              "value": "DC 12 CHA",
+              "detail": "DC 12 CHA save.\n\nEach slot level above 1 adds 1 target.\n\nUp to three creatures of your choice that you can see within range must each make a Charisma saving throw. Whenever a target that fails this save makes an attack roll or a saving throw before the spell ends, the target must subtract 1d4 from the attack roll or save. Using a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Detect Magic (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nFor the duration, you sense the presence of magical effects within 30 feet of yourself. If you sense such effects, you can take the Magic action to see a faint aura around any visible creature or object in the area that bears the magic, and if an effect was created by a spell, you learn the spell’s school of magic. The spell is blocked by 1 foot of stone, dirt, or wood; 1 inch of metal; or a thin sheet of lead.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Unseen Servant (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nThis spell creates an Invisible, mindless, shapeless, Medium force that performs simple tasks at your command until the spell ends. The servant springs into existence in an unoccupied space on the ground within range. It has AC 10, 1 Hit Point, and a Strength of 2, and it can’t attack. If it drops to 0 Hit Points, the spell ends. Once on each of your turns as a Bonus Action, you can mentally command the servant to move up to 15 feet and interact with an object. The servant can perform simple tasks that a human could do, such as fetching things, cleaning, mending, folding clothes, lighting fires, serving food, and pouring drinks. Once you give the command, the servant performs the task to the best of its ability until it completes the task, then waits for your next command. If you command the servant to perform a task that would move it more than 60 feet away from you, the spell ends.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Features",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Adrenaline Rush",
+              "value": "In play",
+              "detail": "You can take the Dash action as a Bonus Action. When you do so, you gain a number of Temporary Hit Points equal to your Proficiency Bonus. You can use this trait a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Short or Long Rest.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Darkvision",
+              "value": "In play",
+              "detail": "You have Darkvision with a range of 120 feet.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Relentless Endurance",
+              "value": "In play",
+              "detail": "When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once you use this trait, you can’t do so again until you finish a Long Rest.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Savage Attacker",
+              "value": "In play",
+              "detail": "Once per turn, roll a weapon's damage dice twice and use either roll.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Eldritch Invocations",
+              "value": "In play",
+              "detail": "You have unearthed Eldritch Invocations, pieces of forbidden knowledge that imbue you with an abiding magical ability or other lessons. You gain one invocation of your choice, such as Pact of the Tome. Invocations are described in the “Eldritch Invocation Options” section later in this class’s description. Prerequisites. If an invocation has a prerequisite, you must meet it to learn that invocation. For example, if an invocation requires you to be a level 5+ Warlock, you can select the invocation once you reach Warlock level 5. Replacing and Gaining Invocations. Whenever you gain a Warlock level, you can replace one of your invocations with another one for which you\n\nWarlock Features Proficiency Level Bonus Class Features\n\nEldritch Invocations, Pact Magic\n\nMystic Arcanum (level 6 spell)\n\nMystic Arcanum (level 7 spell)\n\nMystic Arcanum (level 8 spell)\n\nMystic Arcanum (level 9 spell)\n\nEldritch Master qualify. You can’t replace an invocation if it’s a prerequisite for another invocation that you have. When you gain certain Warlock levels, you gain more invocations of your choice, as shown in the Invocations column of the Warlock Features table. You can’t pick the same invocation more than once unless its description says otherwise.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Pact Magic",
+              "value": "In play",
+              "detail": "Through occult ceremony, you have formed a pact with a mysterious entity to gain magical powers. The entity is a voice in the shadows—its identity unclear—but its boon to you is concrete: the ability to cast spells. See “Spells” for the rules on spellcasting. The information below details how you use those rules with Warlock spells, which appear in the Warlock spell list later in the class’s description. Cantrips. You know two Warlock cantrips of your choice. Eldritch Blast and Prestidigitation are recommended. Whenever you gain a Warlock level, you can replace one of your cantrips from this feature with another Warlock cantrip of your choice. When you reach Warlock levels 4 and 10, you learn another Warlock cantrip of your choice, as shown in the Cantrips column of the Warlock Features table.\n\nSpell Slots. The Warlock Features table shows how many spell slots you have to cast your Warlock spells of levels 1–5. The table also shows the level of those slots, all of which are the same level. You regain all expended Pact Magic spell slots when you finish a Short or Long Rest. For example, when you’re a level 5 Warlock, you have two level 3 spell slots. To cast the level 1 spell Charm Person, you must spend one of those slots, and you cast it as a level 3 spell. Prepared Spells of Level 1+. You prepare the list of level 1+ spells that are available for you to cast with this feature. To start, choose two level 1 Warlock spells. Charm Person and Hex are recommended. The number of spells on your list increases as you gain Warlock levels, as shown in the Prepared Spells column of the Warlock Features table. Whenever that number increases, choose additional Warlock spells until the number of spells on your list matches the number in the table. The chosen spells must be of a level no higher than what’s shown in the table’s Slot Level column for your level. When you reach level 6, for example, you learn a new Warlock spell, which can be of levels 1–3. If another Warlock feature gives you spells that you always have prepared, those spells don’t count against the number of spells you can prepare with this feature, but those spells otherwise count as Warlock spells for you. Changing Your Prepared Spells. Whenever you gain a Warlock level, you can replace one spell on your list with another Warlock spell of an eligible level. Spellcasting Ability. Charisma is the spellcasting ability for your Warlock spells. Spellcasting Focus. You can use an Arcane Focus as a Spellcasting Focus for your Warlock spells.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Pact of the Tome",
+              "value": "In play",
+              "detail": "Stitching together strands of shadow, you conjure forth a book in your hand at the end of a Short or Long Rest. This Book of Shadows (you determine its appearance) contains eldritch magic that only you can access, granting you the benefits below. The book disappears if you conjure another book with this feature or if you die. Cantrips and Rituals. When the book appears, choose three cantrips, and choose two level 1 spells that have the Ritual tag. The spells can be from any class’s spell list, and they must be spells you don’t already have prepared. While the book is on your person, you have the chosen spells prepared, and they function as Warlock spells for you. Spellcasting Focus. You can use the book as a Spellcasting Focus.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Picks",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Granted",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "actor": "companion-3",
+      "title": "Bram",
+      "subtitle": "Orc Bard 1 · Criminal · Level 1, 0 XP",
+      "summary": [
+        {
+          "label": "HP",
+          "value": "11/11",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "AC",
+          "value": "14",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        }
+      ],
+      "tags": [],
+      "sections": [
+        {
+          "title": "Combat",
+          "layout": "Boxes",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Hit Points",
+              "value": "11",
+              "detail": null,
+              "note": "of 11",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Armor Class",
+              "value": "14",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Speed",
+              "value": "30",
+              "detail": null,
+              "note": "feet",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Initiative",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Proficiency",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Hit Dice",
+              "value": "1d8",
+              "detail": null,
+              "note": "of 1",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Abilities",
+          "layout": "Shields",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+3",
+              "detail": null,
+              "note": "16",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+1",
+              "detail": null,
+              "note": "12",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+2",
+              "detail": null,
+              "note": "15",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Equipment",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Carrying",
+              "value": "20 of 120 lb",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Dagger",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Light Crossbow",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Studded Leather Armor",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Thieves' Tools",
+              "value": "",
+              "detail": "Used to pick a lock or disarm a trap.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Rituals",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Higher slots",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Companions' help",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Saving throws",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Strength",
+              "value": "-1",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Dexterity",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Constitution",
+              "value": "+3",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Intelligence",
+              "value": "+0",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Wisdom",
+              "value": "+1",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Charisma",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Skills",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Acrobatics",
+              "value": "+2",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Animal Handling",
+              "value": "+1",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Arcana",
+              "value": "+2",
+              "detail": null,
+              "note": "INT",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Athletics",
+              "value": "-1",
+              "detail": null,
+              "note": "STR",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Deception",
+              "value": "+4",
+              "detail": null,
+              "note": "CHA",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "History",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Insight",
+              "value": "+1",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Intimidation",
+              "value": "+2",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Investigation",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Medicine",
+              "value": "+1",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Nature",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Perception",
+              "value": "+1",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Performance",
+              "value": "+2",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Persuasion",
+              "value": "+4",
+              "detail": null,
+              "note": "CHA",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Religion",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Sleight of Hand",
+              "value": "+4",
+              "detail": null,
+              "note": "DEX",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Stealth",
+              "value": "+4",
+              "detail": null,
+              "note": "DEX",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Survival",
+              "value": "+1",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Senses",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Passive Perception",
+              "value": "11",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Attacks and actions",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Dagger",
+              "value": "+4, 1d4+2 piercing",
+              "detail": "+4 to hit, 1d4+2 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Throw Dagger",
+              "value": "+4, 1d4+2 piercing",
+              "detail": "+4 to hit, 1d4+2 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Light Crossbow",
+              "value": "+4, 1d8+2 piercing",
+              "detail": "+4 to hit, 1d8+2 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Unarmed Strike",
+              "value": "+1, 0 bludgeoning",
+              "detail": "+1 to hit, 0 bludgeoning damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Spellcasting",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Ability",
+              "value": "Charisma",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Save DC",
+              "value": "12",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Attack",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Level 1 slots",
+              "value": "●●",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Cantrips",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Vicious Mockery",
+              "value": "DC 12 WIS",
+              "detail": "DC 12 WIS save, 1d6 psychic damage on a failure.\n\nYou unleash a string of insults laced with subtle enchantments at one creature you can see or hear within range. The target must succeed on a Wisdom saving throw or take 1d6 Psychic damage and have Disadvantage on the next attack roll it makes before the end of its next turn. Cantrip Upgrade. The damage increases by 1d6 when you reach levels 5 (2d6), 11 (3d6), and 17 (4d6).",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Minor Illusion",
+              "value": "",
+              "detail": "No roll needed.\n\nYou create a sound or an image of an object within range that lasts for the duration. See the descriptions below for the effects of each. The illusion ends if you cast this spell again. If a creature takes a Study action to examine the sound or image, the creature can determine that it is an illusion with a successful Intelligence (Investigation) check against your spell save DC. If a creature discerns the illusion for what it is, the illusion becomes faint to the creature. Sound. If you create a sound, its volume can range from a whisper to a scream. It can be your voice, someone else’s voice, a lion’s roar, a beating of drums, or any other sound you choose. The sound continues unabated throughout the duration, or you can make discrete sounds at different times before the spell ends. Image. If you create an image of an object—such as a chair, muddy footprints, or a small chest—it must be no larger than a 5-foot Cube. The image can’t create sound, light, smell, or any other sensory effect. Physical interaction with the image reveals it to be an illusion, since things can pass through it.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Spells",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Thunderwave (1)",
+              "value": "DC 12 CON",
+              "detail": "DC 12 CON save, 2d8 thunder damage on a failure.\n\nYou unleash a wave of thunderous energy. Each creature in a 15-foot Cube originating from you makes a Constitution saving throw. On a failed save, a creature takes 2d8 Thunder damage and is pushed 10 feet away from you. On a successful save, a creature takes half as much damage only. In addition, unsecured objects that are entirely within the Cube are pushed 10 feet away from you, and a thunderous boom is audible within 300 feet. Using a Higher-Level Spell Slot. The damage increases by 1d8 for each spell slot level above 1.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Bane (1)",
+              "value": "DC 12 CHA",
+              "detail": "DC 12 CHA save.\n\nEach slot level above 1 adds 1 target.\n\nUp to three creatures of your choice that you can see within range must each make a Charisma saving throw. Whenever a target that fails this save makes an attack roll or a saving throw before the spell ends, the target must subtract 1d4 from the attack roll or save. Using a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Unseen Servant (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nThis spell creates an Invisible, mindless, shapeless, Medium force that performs simple tasks at your command until the spell ends. The servant springs into existence in an unoccupied space on the ground within range. It has AC 10, 1 Hit Point, and a Strength of 2, and it can’t attack. If it drops to 0 Hit Points, the spell ends. Once on each of your turns as a Bonus Action, you can mentally command the servant to move up to 15 feet and interact with an object. The servant can perform simple tasks that a human could do, such as fetching things, cleaning, mending, folding clothes, lighting fires, serving food, and pouring drinks. Once you give the command, the servant performs the task to the best of its ability until it completes the task, then waits for your next command. If you command the servant to perform a task that would move it more than 60 feet away from you, the spell ends.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Disguise Self (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nYou make yourself—including your clothing, armor, weapons, and other belongings on your person— look different until the spell ends. You can seem 1 foot shorter or taller and can appear heavier or lighter. You must adopt a form that has the same basic arrangement of limbs as you have. Otherwise, the extent of the illusion is up to you. The changes wrought by this spell fail to hold up to physical inspection. For example, if you use this spell to add a hat to your outfit, objects pass through the hat, and anyone who touches it would feel nothing. To discern that you are disguised, a creature must take the Study action to inspect your appearance and succeed on an Intelligence (Investigation) check against your spell save DC.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Features",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Adrenaline Rush",
+              "value": "In play",
+              "detail": "You can take the Dash action as a Bonus Action. When you do so, you gain a number of Temporary Hit Points equal to your Proficiency Bonus. You can use this trait a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Short or Long Rest.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Darkvision",
+              "value": "In play",
+              "detail": "You have Darkvision with a range of 120 feet.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Relentless Endurance",
+              "value": "In play",
+              "detail": "When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once you use this trait, you can’t do so again until you finish a Long Rest.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Alert",
+              "value": "In play",
+              "detail": "Add your Proficiency Bonus to Initiative, and you may swap Initiative with an ally.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Bardic Inspiration",
+              "value": "In play",
+              "detail": "You can supernaturally inspire others through words, music, or dance. This inspiration is represented by your Bardic Inspiration die, which is a d6. Using Bardic Inspiration. As a Bonus Action, you can inspire another creature within 60 feet of yourself who can see or hear you. That creature gains one of your Bardic Inspiration dice. A creature can have only one Bardic Inspiration die at a time. Once within the next hour when the creature fails a D20 Test, the creature can roll the Bardic Inspiration die and add the number rolled to the d20, potentially turning the failure into a success. A Bardic Inspiration die is expended when it’s rolled. Number of Uses. You can confer a Bardic Inspiration die a number of times equal to your Charisma modifier (minimum of once), and you regain all expended uses when you finish a Long Rest. At Higher Levels. Your Bardic Inspiration die changes when you reach certain Bard levels, as shown in the Bardic Die column of the Bard Features table. The die becomes a d8 at level 5, a d10 at level 10, and a d12 at level 15.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Spellcasting",
+              "value": "In play",
+              "detail": "You can cast the spells you have prepared using your spell slots.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Picks",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Granted",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        }
+      ]
+    }
+  ],
+  "credits": [
+    "This work includes material from the System Reference Document 5.2 (\"SRD 5.2\") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
+  ],
+  "unforgiving": true,
+  "rolls": [
+    [],
+    [],
+    [],
+    [
+      {
+        "actor": "Unicorn",
+        "label": "Hooves → Hollis Brand",
+        "math": "8 + 7 = 15 vs AC 19",
+        "outcome": "Miss"
+      },
+      {
+        "actor": "Unicorn",
+        "label": "Radiant Horn → Hollis Brand",
+        "math": "1 + 7 = 8 vs AC 19, natural 1",
+        "outcome": "Miss"
+      },
+      {
+        "actor": "Unicorn",
+        "label": "Wisdom save",
+        "math": "16 + 3 = 19 vs DC 12",
+        "outcome": "Success"
+      },
+      {
+        "actor": "Unicorn",
+        "label": "Radiant Horn → Hollis Brand",
+        "math": "18 + 7 = 25 vs AC 19",
+        "outcome": "Hit"
+      },
+      {
+        "actor": "Hollis Brand",
+        "label": "Damage taken",
+        "math": "11 radiant",
+        "outcome": "None"
+      }
+    ]
+  ]
+}

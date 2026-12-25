@@ -4131,6 +4131,19 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:legendaryMoment",
+                        "after": "rearguard:goblin-warrior-1"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:passTurn"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",

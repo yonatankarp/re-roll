@@ -82,33 +82,54 @@ internal fun turnEndDamageDealt(frame: DndFrame.TurnEndDamage, state: DndState, 
 
 /**
  * The rest of a turn's end: the saves its creature makes again, the halts and the other effects that end with it, then
- * the turn passes on, what runs out as it passes ends ([runningOutAsTheTurnPasses]) and what ran out on a turn passed
- * over ends, and last, as the next creature's turn starts, the recharges of its actions ([recharged]); a fight with
- * nothing done for long enough, and no monster still to arrive, ends in a stand-off instead, which ends everything and
- * starts no turn.
+ * the turn passes on ([passing]). Where a monster besides that creature prints Legendary Actions that play, what lasts
+ * until the end of that creature's turn ends too, as the turn is over, and the turn passes only after the moment its
+ * Legendary Actions are taken in ([DndFrame.LegendaryMoment], then [DndFrame.PassTurn]); otherwise it passes at once.
  */
 internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val combat = state.combat ?: return SystemResult()
     val ending = state.actors.getValue(combat.current)
     val saved = (state.savedAgain(ending, rulebook, dice) + state.haltsEnding() + state.endingWithTheTurn())
         .map { Occurrence.Own(it) }
-    val passed = Occurrence.Own(DndEvent.TurnAdvanced)
     val before = saved.fold(state) { folded, it -> folded.apply(it.event) }
+    if (!state.holdsALegendaryBesidesTheCurrent(combat, rulebook)) return before.passing(saved, rulebook, dice)
+    val ended = before.endingAsItsCastersTurnEnds().map { Occurrence.Own(it) }
+    return SystemResult(
+        events = saved + ended,
+        next = listOf(Next.Run(DndFrame.LegendaryMoment(ending.id)), Next.Run(DndFrame.PassTurn)),
+    )
+}
+
+/** The turn of whoever's turn it is, ended, passes on ([passing]). */
+internal fun passTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped =
+    if (state.combat == null) SystemResult() else state.passing(emptyList(), rulebook, dice)
+
+/**
+ * The turn of whoever's turn it is passes on, after the [ended] events of its end: what runs out as it passes ends
+ * ([runningOutAsTheTurnPasses]) and what ran out on a turn passed over ends, and last, as the next creature's turn
+ * starts, the recharges of its actions ([recharged]) and its Legendary Actions given back ([legendaryRestored]); a fight
+ * with nothing done for long enough, and no monster still to arrive, ends in a stand-off instead, which ends everything
+ * and starts no turn.
+ */
+private fun DndState.passing(ended: List<Occurrence<DndEvent>>, rulebook: Rulebook, dice: Dice): Stepped {
+    val combat = checkNotNull(combat)
+    val passed = Occurrence.Own(DndEvent.TurnAdvanced)
     // Those kept for an Initiative count come in as the turn passes over it, so theirs is the turn it passes to.
-    val counted = before.arrivingAtTheCount(rulebook).map { Occurrence.Own(it) }
-    val early = counted.fold(before) { folded, it -> folded.apply(it.event) }
+    val counted = arrivingAtTheCount(rulebook).map { Occurrence.Own(it) }
+    val early = counted.fold(this) { folded, it -> folded.apply(it.event) }
     val turned = early.apply(passed.event)
     // A fight with monsters still to arrive in a round, those coming in as this turn passes among them, goes on
     // however calm.
     val calm = turned.combat?.let { it.calmRounds >= STAND_OFF_ROUNDS && !combat.plan.roundArrivals } ?: false
     if (calm) {
-        return SystemResult(saved + passed + standOff(turned, rulebook))
+        return SystemResult(ended + passed + standOff(turned, rulebook))
     }
     val arrived = turned.arrivingAsTheRoundBegins(combat.round, rulebook).map { Occurrence.Own(it) }
     val joined = arrived.fold(turned) { folded, it -> folded.apply(it.event) }
-    val ranOut = before.runningOutAsTheTurnPasses(checkNotNull(joined.combat)).map { Occurrence.Own(it) }
+    val ranOut = runningOutAsTheTurnPasses(checkNotNull(joined.combat)).map { Occurrence.Own(it) }
     val after = ranOut.fold(joined) { folded, it -> folded.apply(it.event) }
     val starting = after.actors.getValue(checkNotNull(after.combat).current)
-    val started = (after.passedOverRunOuts() + starting.recharged(rulebook, dice)).map { Occurrence.Own(it) }
-    return SystemResult(saved + counted + passed + arrived + ranOut + started)
+    val started = (after.passedOverRunOuts() + starting.recharged(rulebook, dice) + starting.legendaryRestored(rulebook))
+        .map { Occurrence.Own(it) }
+    return SystemResult(ended + counted + passed + arrived + ranOut + started)
 }

@@ -143,6 +143,8 @@ internal class FrameRecords(
         is DndFrame.TurnEndDamage ->
             kinded("turnEndDamage", "actor" to frame.actor.stored, "source" to frame.source.toString().stored)
         DndFrame.FinishTurn -> kinded("finishTurn")
+        is DndFrame.LegendaryMoment -> kinded("legendaryMoment", "after" to frame.after.stored)
+        DndFrame.PassTurn -> kinded("passTurn")
         DndFrame.CheckCombatEnd -> kinded("checkCombatEnd")
         is DndFrame.GearStep -> kinded("gearStep", *gearStepFields(frame))
         is DndFrame.GearAtRest -> kinded("gearAtRest", "step" to frame.step.stored)
@@ -290,6 +292,8 @@ internal class FrameRecords(
             DndFrame.TurnEndDamage(fields.actor("actor"), fields.value("source", ::storedSource))
         },
         "finishTurn" to { _ -> DndFrame.FinishTurn },
+        "legendaryMoment" to { fields -> DndFrame.LegendaryMoment(fields.actor("after")) },
+        "passTurn" to { _ -> DndFrame.PassTurn },
         "checkCombatEnd" to { _ -> DndFrame.CheckCombatEnd },
         "gearStep" to { fields -> fields.gearStep() },
         "gearAtRest" to { fields -> DndFrame.GearAtRest(fields.whole("step")) },

@@ -44,3 +44,16 @@ internal fun DndState.runningOutAsTheTurnPasses(turn: Combat): List<DndEvent> {
             kept.filter(narrows).distinct().map { DndEvent.EffectNarrowed(actor.id, it) }
     }
 }
+
+/**
+ * What lasts until the end of its caster's turn, where that caster is whoever's turn just ended in this state's fight,
+ * running out as that turn is over, before anything is taken between it and the next turn: each ends once on each
+ * bearer ([DndEvent.EffectRanOut]), bearer by bearer, as [runningOutAsTheTurnPasses] would end it as the turn passes.
+ */
+internal fun DndState.endingAsItsCastersTurnEnds(): List<DndEvent> {
+    val combat = combat ?: return emptyList()
+    return actors.values.flatMap { actor ->
+        actor.effects.filter { it.lasts == ActiveEffect.Lasts.UntilCastersTurnEnds && it.caster == combat.current }
+            .distinct().map { DndEvent.EffectRanOut(actor.id, it) }
+    }
+}

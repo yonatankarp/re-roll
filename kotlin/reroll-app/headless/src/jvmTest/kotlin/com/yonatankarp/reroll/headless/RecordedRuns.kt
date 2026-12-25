@@ -103,7 +103,7 @@ internal fun played(seed: String, inputs: List<String>): RecordedRun {
 private fun Session.inAFight(): Boolean =
     pending?.id.orEmpty().let { it.startsWith("dnd5.5e:") && !it.startsWith("dnd5.5e:found:") }
 
-private fun Session.fightAnswer(): String {
+internal fun Session.fightAnswer(): String {
     val attack = choices.firstOrNull { it.title == "Attacks" }?.choices?.firstOrNull()?.option?.value
     val offered = pending?.options.orEmpty().map { it.id.value }
     return attack ?: if ("pass" in offered) "pass" else offered.first { it != "move" && it != "flee" }
