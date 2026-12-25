@@ -15816,3 +15816,28 @@ mover picks its own path, so either way is a legal walk, and the attacks are cou
   safer way" and gains its shorter way. `RecordedFight`'s board record writes `shorter` only where there is one.
   `RecordedFightTest`: K10 is said "30 ft, the safer way", its shorter way is 25 ft giving the chief one attack, and the
   squares' answers include the shorter way's. Old-game recordings (`testing/dnd-views`, `testing/blackbox`): unchanged.
+- **Seeds.** None moved by this slice: the creatures the rules move answer with the safe id, so SmartPlayParityTest,
+  DndBlackBoxPartsTest and the blackbox cases are unchanged (lane85's bot-60 stays).
+- **Bands** (`dndBot --args="300 --check"`, shipped plugins, untuned): goblin-ambush 0.0% / 0.7% / 4.0%, haunted-house
+  0.0% / 0.0% / 0.0% (story / normal / hard), each within its band.
+- **From val85** (lane85's validation): `comparableFights` drops only K10's walk spot (one with a cost) and its risky
+  mark, so Sleep's aim at K10 on combat-aiming is still compared (cherry-picked d2780d48). `SafestRouteTest` gains the
+  tests for its three survivors: a step out of a glaive's 10 feet, and one out of a dagger's 5 feet still inside the
+  glaive's, are each tolled (V4 `any`→`all`, V5 only the first action's reach); a climber beside a goblin climbs the
+  brambles in its reach for the 15-foot way, not the 20-foot walk that leaves the reach at once (V7, the climb's toll
+  dropping the first step). `MASTERY_RULEBOOK` is now its own fixture value. The router may spend up to twice the feet
+  to dodge one Opportunity Attack; the words show both costs, so the player sees the price of the safer way.
+- **Tests.** `ShorterWayTest` (dnd, 9): the safe and shorter ways round the goblin's reach, offered in that order and
+  answered, the shorter way walked and its attack made, a dragging walk's shorter way, the AI's safe answer, a goblin
+  unseen in the dark bending no way, no shorter way where the safe one is the shortest. `RevealTest` (+1): a walk
+  reveals from the way it went. `ShorterMoveSavedTest` (dnd-files, 5). `CombatTest` (usecase, +8): the way's checks
+  and the off-board shorter route. `ShorterWaysTest` (dnd-view, 6): the board's two ways and their words, the list's
+  order and words. `SafestRouteTest` (+3, above). `RecordedFightTest` (headless, +1 and 2 changed).
+- **Mutation.** 12 mutants and a control (`mut.py`, each with `--rerun --no-watch-fs`, the mutated classes' hashes
+  checked to differ from the control's), 12 killed: the search keeping no shorter way, the merge dropping it, the move
+  ignoring the flag, the answer dropping it, the safe offering left out, the toll counting unseen foes, Revealing
+  ignoring the path, the save writing or reading `false`, the off-board check skipping the shorter route, a way
+  allowed to provoke none, the list's "the safer way" dropped. val85's V4, V5, V7 and V10 (and a control) are queued
+  through `coord/mutant.sh` (tag `mut2`); their rows land in that run's `mutants.tsv`, not yet run when this was written.
+- **Gate.** `check --rerun-tasks --continue` on e4ba8b4f (this entry's only change since): 14696 tests, 0 failed, 5 skipped (fresh result files only).
+  `checkPack` with books 8b880df5a: exit 0, 0 issues, 33 books, 19594 headings, 0 missing.
