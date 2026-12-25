@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.sight.squareOf
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
@@ -40,7 +41,8 @@ fun Actor.saveDamageOf(damages: Spell.Resolution.Save.OnFail.Damages, levelsAbov
  * concentrating. A Dexterity save of damage halved on a success takes what Evasion leaves ([evaded]). The save has
  * Advantage where [advantage] says, as a Luck Point spent on it gives. A failure also leaves [onAFailure], as the
  * conditions a stat block's save gives, and a success [onASuccess], as the immunity it leaves, after the damage. The
- * save forced on a foe extends what the caster keeps up turn by turn.
+ * save forced on a foe extends what the caster keeps up turn by turn. A save of an area centred elsewhere takes the
+ * [cover] it has from there in place of its cover from the caster, and Magic Resistance counts where it is [againstSpell].
  */
 internal fun DndState.savedAgainst(
     caster: Actor,
@@ -56,6 +58,8 @@ internal fun DndState.savedAgainst(
     advantage: Boolean = false,
     onAFailure: List<DndEvent> = emptyList(),
     onASuccess: List<DndEvent> = emptyList(),
+    cover: Cover? = null,
+    againstSpell: Boolean = spell != null,
 ): Stepped {
     val saving = actors.getValue(target)
     val halves = onSuccess == SavedDamage.Half
@@ -65,7 +69,7 @@ internal fun DndState.savedAgainst(
     }
     // A failure that leaves a rider puts something lasting at stake; one with none, the damage alone.
     val stakes = if (spell != null && rider != null || onAFailure.isNotEmpty()) Stakes.Lasting else Stakes.Damage(failure = takenOn(false), success = takenOn(true))
-    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, saving), advantage, stakes, againstSpell = spell != null)
+    val thrown = saving.rollSave(ability, dc, this, rulebook, dice, cover ?: coverAgainst(caster, saving), advantage, stakes, againstSpell)
     val reported = (thrown.events + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
     // The damage is dealt with the use spent, so a save it gives again counts it.
     val resisted = thrown.spent?.let { afterOwn(listOf(Occurrence.Own(it))) } ?: this

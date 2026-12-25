@@ -22,16 +22,18 @@ classDiagram
         +name: String
         +passives: List#lt;Passive#gt;
         +passivesWith(picked: Collection#lt;Feature.Variant#gt;) List#lt;Passive#gt;
+        +starts: Level
         +uses: Feature.Uses?
         +variants: List#lt;Feature.Variant#gt;
     }
     class `Feature.Activation` {
         +cost: Feature.Activation.Cost
         +effect: Feature.Activation.Effect
+        +insteadOf: Pool?
         +label: String?
         +magic: Boolean
         +reaches: Feature.Activation.Reach
-        +spends: Pool?
+        +spends: List#lt;Feature.Activation.Spend#gt;
     }
     class `Feature.Activation.Cost` {
         <<enum>>
@@ -41,6 +43,9 @@ classDiagram
     }
     class `Feature.Activation.Effect` {
         <<sealed interface>>
+    }
+    class `Feature.Activation.Effect.EndConditions` {
+        +conditions: Set#lt;Condition#gt;
     }
     class `Feature.Activation.Effect.ExtraAction` {
         <<data object>>
@@ -82,6 +87,25 @@ classDiagram
     class `Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus` {
         +bonus: Formula
     }
+    class `Feature.Activation.Effect.PoolHeal` {
+        <<data>>
+        +pool: Pool
+    }
+    class `Feature.Activation.Effect.Regain` {
+        <<data>>
+        +regained: Feature.Activation.Effect.Regain.Regained
+    }
+    class `Feature.Activation.Effect.Regain.Regained` {
+        <<sealed interface>>
+    }
+    class `Feature.Activation.Effect.Regain.Regained.Slot` {
+        <<data>>
+        +level: Int
+    }
+    class `Feature.Activation.Effect.Regain.Regained.Use` {
+        <<data>>
+        +pool: Pool
+    }
     class `Feature.Activation.Effect.SaveDamage` {
         +ability: Ability
         +damage: Damage
@@ -91,6 +115,9 @@ classDiagram
     }
     class `Feature.Activation.Effect.SteadyAim` {
         <<data object>>
+    }
+    class `Feature.Activation.Effect.Tactics` {
+        +tactics: Set#lt;Tactic#gt;
     }
     class `Feature.Activation.Effect.UnarmedStrike` {
         <<data object>>
@@ -118,6 +145,11 @@ classDiagram
     }
     class `Feature.Activation.Reach.Itself` {
         <<data object>>
+    }
+    class `Feature.Activation.Spend` {
+        <<data>>
+        +count: Int
+        +pool: Pool
     }
     class `Feature.Uses` {
         +most(numbers: Numbers) Int
@@ -411,12 +443,18 @@ classDiagram
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.NoSpells`
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.Resistance`
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus`
+    `Feature.Activation.Effect.Regain.Regained` <|.. `Feature.Activation.Effect.Regain.Regained.Slot`
+    `Feature.Activation.Effect.Regain.Regained` <|.. `Feature.Activation.Effect.Regain.Regained.Use`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.EndConditions`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.ExtraAction`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.Heal`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.Lasting`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.PoolHeal`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.Regain`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SaveDamage`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SharedHeal`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SteadyAim`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.Tactics`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.UnarmedStrike`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.Ally`
     `Feature.Activation.Reach` <|.. `Feature.Activation.Reach.BloodiedAllies`
@@ -471,10 +509,15 @@ classDiagram
     `Feat` --> `Feature` : grant
     `Feat` --> `OriginChoice` : choices
     `Feature.Activation.Effect.Lasting` *-- `Feature.Activation.Effect.Lasting.Change` : changes
+    `Feature.Activation.Effect.PoolHeal` --> `Pool` : pool
+    `Feature.Activation.Effect.Regain.Regained.Use` --> `Pool` : pool
+    `Feature.Activation.Effect.Regain` *-- `Feature.Activation.Effect.Regain.Regained` : regained
+    `Feature.Activation.Spend` --> `Pool` : pool
     `Feature.Activation` *-- `Feature.Activation.Cost` : cost
     `Feature.Activation` *-- `Feature.Activation.Effect` : effect
     `Feature.Activation` *-- `Feature.Activation.Reach` : reaches
-    `Feature.Activation` --> `Pool` : spends
+    `Feature.Activation` *-- `Feature.Activation.Spend` : spends
+    `Feature.Activation` --> `Pool` : insteadOf
     `Feature.Uses` *-- `Feature.Uses.Recharge` : recharges
     `Feature.Uses` --> `Pool` : pool
     `Feature.Variant` --> `Passive` : passives

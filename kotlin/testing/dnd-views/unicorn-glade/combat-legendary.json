@@ -3625,6 +3625,22 @@
               "answer": null
             },
             {
+              "label": "Lay On Hands",
+              "value": "",
+              "detail": "No roll needed.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Lay On Hands (Poisoned)",
+              "value": "",
+              "detail": "No roll needed.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
               "label": "Unarmed Strike",
               "value": "+4, 3 bludgeoning",
               "detail": "+4 to hit, 3 bludgeoning damage on a hit.",
@@ -4307,9 +4323,17 @@
               "answer": null
             },
             {
-              "label": "Fire Bolt",
-              "value": "+4, 1d10 fire",
-              "detail": "+4 to hit, 1d10 fire damage on a hit.\n\nYou hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn’t being worn or carried. Cantrip Upgrade. The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10).",
+              "label": "Eldritch Blast",
+              "value": "+4, 1d10 force",
+              "detail": "+4 to hit, 1d10 force damage on a hit.\n\nYou hurl a beam of crackling energy. Make a ranged spell attack against one creature or object in range. On a hit, the target takes 1d10 Force damage. Cantrip Upgrade. The spell creates two beams at level 5, three beams at level 11, and four beams at level 17. You can direct the beams at the same target or at different ones. Make a separate attack roll for each beam.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Dancing Lights",
+              "value": "",
+              "detail": "No roll needed.\n\nYou create up to four torch-size lights within range, making them appear as torches, lanterns, or glowing orbs that hover for the duration. Alternatively, you combine the four lights into one glowing Medium form that is vaguely humanlike. Whichever form you choose, each light sheds Dim Light in a 10foot radius. As a Bonus Action, you can move the lights up to 60 feet to a space within range. A light must be within 20 feet of another light created by this spell, and a light vanishes if it exceeds the spell’s range.",
               "note": null,
               "marked": false,
               "answer": null
@@ -4318,14 +4342,6 @@
               "label": "Sacred Flame",
               "value": "DC 12 DEX",
               "detail": "DC 12 DEX save, 1d8 radiant damage on a failure.\n\nFlame-like radiance descends on a creature that you can see within range. The target must succeed on a Dexterity saving throw or take 1d8 Radiant damage. The target gains no benefit from Half Cover or Three-Quarters Cover for this save. Cantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8).",
-              "note": null,
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "Light",
-              "value": "",
-              "detail": "No roll needed.\n\nYou touch one Large or smaller object that isn’t being worn or carried by someone else. Until the spell ends, the object sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. The light can be colored as you like. Covering the object with something opaque blocks the light. The spell ends if you cast it again.",
               "note": null,
               "marked": false,
               "answer": null

@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
+import com.yonatankarp.reroll.dnd.health.bloodiedAt
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 
@@ -171,10 +172,10 @@ class Monster(
     /**
      * Its actions as it knows them at [current] Hit Points: as [stats] gives them, each attack dealing the damage it
      * prints for while the monster is not Bloodied ([Action.unbloodiedDamage]) while it has more than half its Hit
-     * Points.
+     * Points: more than half its Hit Point [maximum], the printed one unless its effects raise it.
      */
-    fun actionsAt(current: Int): List<KnownAction> {
-        val bloodied = current * 2 <= hp
+    fun actionsAt(current: Int, maximum: Int = hp): List<KnownAction> {
+        val bloodied = bloodiedAt(current, maximum)
         return stats().actions.zip(actions) { known, played ->
             val unbloodied = played.unbloodiedDamage
             if (unbloodied == null || bloodied) known else KnownAction(known.id, known.attack.dealing(unbloodied), known.cost)
@@ -368,7 +369,9 @@ class Monster(
      * and the [grapple] a hit of it leaves on its target, where it grapples (null for one that grapples nothing), and
      * whether it is a spell attack ([spell]), which casts a spell, as one its Spellcasting casts does, so nothing barred
      * from spells makes it, and how many [projectiles] its spell attack throws, each its own attack roll, as Scorching
-     * Ray's rays are (1 for one attack). An attack that grapples may deal no damage, its hit grappling in place of it.
+     * Ray's rays are (1 for one attack), the [burst] a spell attack's shard goes off in, hit or miss, where it prints
+     * one (null for none), and the damage a hit deals in place of the attack's on an [occasional] moment its stat block
+     * prints (null for one that prints none). An attack that grapples may deal no damage, its hit grappling in place of it.
      */
     class Action(
         override val name: String,
@@ -380,6 +383,8 @@ class Monster(
         val grapple: Grapple? = null,
         val spell: Boolean = false,
         val projectiles: Int = 1,
+        val burst: Burst? = null,
+        val occasional: Occasional? = null,
     ) : Printed {
         val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
 
@@ -391,6 +396,36 @@ class Monster(
             }
             require(projectiles >= 1) { "An attack throws at least one projectile, not $projectiles" }
             require(spell || projectiles == 1) { "Only a spell attack throws several projectiles" }
+            require(spell || burst == null) { "Only a spell attack bursts" }
+        }
+
+        /**
+         * What a spell attack's shard does as it explodes, hit or miss, as Ice Knife's: the target and each other creature
+         * within [radius] feet of it save with [ability] against the printed [dc], a failure taking the [damage], rolled
+         * once, and a success none.
+         */
+        class Burst(val radius: Int, val ability: Ability, val dc: Dc, damage: List<Damage>) {
+            val damage: List<Damage> = damage.toList()
+
+            init {
+                require(radius >= 1) { "A burst reaches 1 foot or more, not $radius" }
+                require(this.damage.isNotEmpty()) { "A burst deals damage" }
+            }
+        }
+
+        /**
+         * The [damage] a hit deals in place of the attack's [on] a moment its stat block prints more for: against a
+         * target that is Bloodied, or when the attack roll had Advantage.
+         */
+        class Occasional(val on: On, damage: List<Damage>) {
+            val damage: List<Damage> = damage.toList()
+
+            init {
+                require(this.damage.isNotEmpty()) { "An attack deals at least one kind of damage on its occasion" }
+            }
+
+            /** When a hit deals the occasion's damage. */
+            enum class On { BloodiedTarget, Advantage }
         }
 
         /**
