@@ -150,6 +150,9 @@ class Monster(
         legendaryResistance, legendary?.leavingOut(places), magicResistance = magicResistance, challenge = challenge,
     )
 
+    /** Whether it is legendary: it prints Legendary Resistance or Legendary Actions. */
+    val isLegendary: Boolean get() = legendaryResistance != null || legendary != null
+
     /** Its action printed at [place], the first being 0; null where none is printed there or it is left out. */
     fun action(place: Int): Action? = printed.getOrNull(place) as? Action
 
@@ -190,20 +193,28 @@ class Monster(
         override fun toString(): String = id.toString()
     }
 
-    /** Legendary Resistance: [perDay] times, when it fails a saving throw, it can choose to succeed instead. */
-    data class LegendaryResistance(val perDay: Int) {
+    /**
+     * Legendary Resistance: [perDay] times, or [inLair] times in its lair where it prints a higher count there, when it
+     * fails a saving throw, it can choose to succeed instead.
+     */
+    data class LegendaryResistance(val perDay: Int, val inLair: Int? = null) {
         init {
             require(perDay >= 1) { "Legendary Resistance is used at least once a day, not $perDay" }
+            require(inLair == null || inLair >= perDay) { "Legendary Resistance is used no fewer times in its lair, not $inLair" }
         }
+
+        /** How many times a day it is used, in its lair or not. */
+        fun most(inItsLair: Boolean): Int = if (inItsLair) inLair ?: perDay else perDay
     }
 
     /**
-     * Legendary Actions: [uses] of them between two of its own turns, each taken right after another creature's turn,
+     * Legendary Actions: [uses] of them between two of its own turns, or [usesInLair] in its lair where it prints a
+     * higher count there, each taken right after another creature's turn,
      * one at a time, and all back as its own turn starts. Its [options], each at its printed place, are played
      * ([Option.Makes]) or told ([Option.Told]), so each is known by its place whatever is told before it; one of them
      * at least plays.
      */
-    class Legendary(val uses: Int, options: List<Option>) {
+    class Legendary(val uses: Int, options: List<Option>, val usesInLair: Int? = null) {
         val options: List<Option> = options.toList()
 
         /** The options that play, by their printed places, in the order printed. */
@@ -212,8 +223,12 @@ class Monster(
 
         init {
             require(uses >= 1) { "Legendary Actions are used at least once a round, not $uses" }
+            require(usesInLair == null || usesInLair >= uses) { "Legendary Actions are used no fewer times in its lair, not $usesInLair" }
             require(played.isNotEmpty()) { "Legendary Actions have an option that plays" }
         }
+
+        /** How many it takes between two of its own turns, in its lair or not. */
+        fun most(inItsLair: Boolean): Int = if (inItsLair) usesInLair ?: uses else uses
 
         /**
          * These Legendary Actions with each option making a printed action at [places] told; itself where none does,
@@ -222,7 +237,7 @@ class Monster(
         fun leavingOut(places: Set<Int>): Legendary? = when {
             played.none { (_, it) -> it.makes in places } -> this
             played.all { (_, it) -> it.makes in places } -> null
-            else -> Legendary(uses, options.map { if (it is Option.Makes && it.makes in places) Option.Told else it })
+            else -> Legendary(uses, options.map { if (it is Option.Makes && it.makes in places) Option.Told else it }, usesInLair)
         }
 
         /** One of its legendary options, which keeps its place whether it plays or is told. */

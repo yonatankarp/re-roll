@@ -73,7 +73,7 @@ fun drawn(rows: List<String>, code: Char): Set<Square> =
 /**
  * A fight on [terrain] between the creatures [standing], each on its square, the first one's turn, drawn on [picture]
  * (none: no fog of war), of which the party has seen the cells [revealed], and the cells it has seen of other
- * pictures ([elsewhere]).
+ * pictures ([elsewhere]), fought in the lair of [lair], if anyone's.
  */
 fun aFightOn(
     terrain: Terrain,
@@ -81,11 +81,12 @@ fun aFightOn(
     picture: Picture? = null,
     revealed: Set<Square> = emptySet(),
     elsewhere: Map<Picture.Id, Set<Square>> = emptyMap(),
+    lair: ActorId? = null,
 ): DndState {
     val combat = Combat(
         A_FIGHT, standing.map { it.first.id }, 0, 1,
         placed(terrain.grid.width, terrain.grid.height, *standing.map { (it, at) -> it.id to at }.toTypedArray()),
-        terrain, NO_WAY_OUT, null, 0, emptyMap(), null, emptyList(), picture,
+        terrain, NO_WAY_OUT, null, 0, emptyMap(), null, emptyList(), picture, lair = lair,
     )
     return DndState(standing.map { it.first }, combat = combat, revealed = elsewhere + picture?.let { mapOf(it.id to revealed) }.orEmpty())
 }

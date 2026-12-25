@@ -7,8 +7,8 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * A stat block's Legendary Actions, read beside its [printed] actions: how many it takes between two of its own turns
- * (`uses`), its higher count in its lair, no fewer, which plays where the lair does (an encounter's lair is told, so it
- * plays nowhere yet), and its options, each at its place. An option plays where it costs one use (`cost: 1`), says
+ * (`uses`), its higher count in its lair, no fewer, which plays in a fight its encounter says is fought in that lair,
+ * and its options, each at its place. An option plays where it costs one use (`cost: 1`), says
  * whether it is taken only once between two of its own turns (`oncePerRound`) and may say whether it moves first
  * (`moves`, up to half its Speed; not where it says nothing), and makes one action (`makes`, one name) the stat block
  * prints by that name, plays and can use every turn: an attack, each of its projectiles its own attack roll, or a save
@@ -24,10 +24,10 @@ import com.yonatankarp.reroll.yaml.system.Values
  */
 internal fun legendaryOf(printed: List<PrintedRead>): Reads<Monster.Legendary> = Keys.map {
     val uses = required("uses", Values.whole(least = 1))
-    optional("usesInLair", Values.whole(least = uses ?: 1))
+    val usesInLair = optional("usesInLair", Values.whole(least = uses ?: 1))
     val options = required("actions", Values.list(legendaryOption(printed), atLeastOne = true))
     if (options != null && options.none { it is Monster.Legendary.Option.Makes }) tellWhole("legendary")
-    uses?.let { options?.takeIf { it.any { option -> option is Monster.Legendary.Option.Makes } }?.let { Monster.Legendary(uses, it) } }
+    uses?.let { options?.takeIf { it.any { option -> option is Monster.Legendary.Option.Makes } }?.let { Monster.Legendary(uses, it, usesInLair) } }
 }
 
 // One legendary option, as [legendaryOf] says, against the stat block's [printed] actions.

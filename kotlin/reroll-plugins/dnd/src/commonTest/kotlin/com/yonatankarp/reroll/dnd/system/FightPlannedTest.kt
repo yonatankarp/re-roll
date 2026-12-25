@@ -184,7 +184,7 @@ class FightPlannedTest {
         // Given
         val plan = FightPlan(emptyList(), mapOf(PLAYER to FightPlan.Breaks(Break.Bloodied(), null)), emptyList())
         val started = startedUnder(plan)
-        val expected = "A fight's plan names someone not among its monsters"
+        val expected = "A fight's plan or lair names someone not among its monsters"
 
         // When
         val actual = assertFailsWith<Refusal> { aRunAs(SRD_FIGHTER).apply(started) }.message
@@ -200,7 +200,7 @@ class FightPlannedTest {
             listOf(FightPlan.Arrival(Arrives.Round(2), ROADSIDE_GOBLIN_1, Monster.Id(GOBLIN_WARRIOR), null)), emptyMap(), emptyList(),
         )
         val started = startedUnder(plan)
-        val expected = "A fight's plan names someone not among its monsters"
+        val expected = "A fight's plan or lair names someone not among its monsters"
 
         // When
         val actual = assertFailsWith<Refusal> { aRunAs(SRD_FIGHTER).apply(started) }.message

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.sight.coverAgainst
@@ -12,6 +13,7 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.system.SystemResult
@@ -57,17 +59,21 @@ internal fun Actor.saveActionOf(action: KnownAction.Id, rulebook: Rulebook): Mon
 
 /**
  * [actor]'s save action [choice] at its one foe: a use spent first where it is of limited use, then its damage rolled
- * once, part by part in the order printed, then the foe's save against the printed DC ([savedAgainst]): a failure takes
- * all of it, a success half of it, rounded down, or none; then what follows its action. Null where [choice] is no save action.
+ * once, part by part in the order printed, then the foe's save against the printed DC ([savedAgainst]), with the
+ * [luck] it chose of a Luck Point before it ([luckBefore]): a failure takes all of it, a success half of it, rounded
+ * down, or none; then what follows its action. Null where [choice] is no save action.
  */
-internal fun DndState.forcedSave(actor: ActorId, choice: TurnChoice.Use, rulebook: Rulebook, dice: Dice): Stepped? =
-    savedFrom(actor, choice.action, choice.target, rulebook, dice)?.thenDoneActing(actor)
+internal fun DndState.forcedSave(actor: ActorId, choice: TurnChoice.Use, rulebook: Rulebook, dice: Dice, luck: Luck? = null): Stepped? =
+    savedFrom(actor, choice.action, choice.target, rulebook, dice, luck)?.thenDoneActing(actor)
 
 /**
- * [actor]'s save action [action] forced on [target], as [forcedSave] says, with nothing after it; null where [action]
- * is no save action. A Legendary Action that makes one forces it so, off its turn.
+ * [actor]'s save action [action] forced on [target], as [forcedSave] says, the target spending a Luck Point on it where
+ * its [luck] says, then striking back at [actor] right after its damage where it may ([strikeBackOffer]), with nothing
+ * else after it; null where [action] is no save action. A Legendary Action that makes one forces it so, off its turn.
  */
-internal fun DndState.savedFrom(actor: ActorId, action: KnownAction.Id, target: ActorId, rulebook: Rulebook, dice: Dice): Stepped? {
+// shortcut: a Legendary Action's save is never asked about a Luck Point (weaker; its step saves no choice of one),
+// upgrade when DndFrame.LegendaryMoment carries the luck chosen.
+internal fun DndState.savedFrom(actor: ActorId, action: KnownAction.Id, target: ActorId, rulebook: Rulebook, dice: Dice, luck: Luck? = null): Stepped? {
     val monster = actors.getValue(actor)
     val save = monster.saveActionOf(action, rulebook)?.save ?: return null
     val paid = monster.useSpentOn(action, rulebook).map { Occurrence.Own(it) }
@@ -90,12 +96,16 @@ internal fun DndState.savedFrom(actor: ActorId, action: KnownAction.Id, target: 
     val begun = if (save.afflicts.map { it.lasts }.filterIsInstance<Monster.Lasting.Minutes>().any { it.concentration }) concentrationBegun(monster, source) else emptyList()
     val saving = actors.getValue(target)
     val given = save.afflicts.filterNot { saving.immuneTo(it.condition, rulebook) }.map { DndEvent.EffectAdded(target, afflictionOf(monster, source, save, it, target)) }
-    val struck = afterOwn(begun.map { Occurrence.Own(it) })
+    val lucked = saving.luckSpent(luck, Passive.Lucky.Test.Save, rulebook)
+    val struck = afterOwn(begun.map { Occurrence.Own(it) } + lucked)
         .savedAgainst(
-            monster, save.ability, rolled, onSuccess, target, rulebook, dice, dc = save.dc, onAFailure = given,
+            monster, save.ability, rolled, onSuccess, target, rulebook, dice, dc = save.dc,
+            advantage = saving.spendsLuck(luck, Passive.Lucky.Test.Save, rulebook), onAFailure = given,
             onASuccess = listOfNotNull(save.immunity?.let { DndEvent.EffectAdded(target, immunityOf(monster, place, it)) }),
         )
-    return SystemResult(events = paid + begun.map { Occurrence.Own(it) } + struck.events, next = struck.next)
+    // Striking back at the monster comes right after the damage, before Concentration, as after a save spell's.
+    val struckBack = strikeBackOffer(target, actor, struck.events.damageTo(target), rulebook)
+    return SystemResult(events = paid + begun.map { Occurrence.Own(it) } + lucked + struck.events, next = listOfNotNull(struckBack).map { Next.Run(it) } + struck.next)
 }
 
 /**

@@ -27,6 +27,7 @@ classDiagram
         +immuneTo(condition: Condition) Boolean
         +immuneToExhaustion: Boolean
         +initiative: Int
+        +isLegendary: Boolean
         +leavingOut(places: Set#lt;Int#gt;) Monster
         +legendary: Monster.Legendary?
         +legendaryResistance: Monster.LegendaryResistance?
@@ -109,9 +110,11 @@ classDiagram
     }
     class `Monster.Legendary` {
         +leavingOut(places: Set#lt;Int#gt;) Monster.Legendary?
+        +most(inItsLair: Boolean) Int
         +options: List#lt;Monster.Legendary.Option#gt;
         +played: List#lt;Pair#lt;Int, Monster.Legendary.Option.Makes#gt;#gt;
         +uses: Int
+        +usesInLair: Int?
     }
     class `Monster.Legendary.Option` {
         <<sealed interface>>
@@ -128,6 +131,8 @@ classDiagram
     }
     class `Monster.LegendaryResistance` {
         <<data>>
+        +inLair: Int?
+        +most(inItsLair: Boolean) Int
         +perDay: Int
     }
     class `Monster.Movement` {

@@ -16,9 +16,9 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
 // Goblin warriors made up with Legendary Resistance (1/Day), one each immune to Prone, Grappled, Incapacitated or Blinded, one
-// immune to Fire damage, and one with it twice and one three times a day. Their numbers are a goblin warrior's: 10 Hit Points, Strength -1,
-// Dexterity +2, Constitution +0, Wisdom -1. No value here is made from another fixture file's, so the rulebooks
-// that hold them may be built in any order, and the view's tests share it.
+// immune to Fire damage, one with it twice and one three times a day, and one with it twice in its lair. Their numbers
+// are a goblin warrior's: 10 Hit Points, Strength -1, Dexterity +2, Constitution +0, Wisdom -1. No value here is made
+// from another fixture file's, so the rulebooks that hold them may be built in any order, and the view's tests share it.
 
 /** The goblin warrior made up with Legendary Resistance once a day. */
 val LEGENDARY_GOBLIN: ContentId = legendaryId("legendary")
@@ -28,6 +28,9 @@ val TWICE_LEGENDARY_GOBLIN: ContentId = legendaryId("legendary-twice")
 
 /** The goblin warrior made up with Legendary Resistance three times a day. */
 val THRICE_LEGENDARY_GOBLIN: ContentId = legendaryId("legendary-thrice")
+
+/** The goblin warrior made up with Legendary Resistance once a day, and twice in its lair. */
+val LAIR_LEGENDARY_GOBLIN: ContentId = legendaryId("legendary-in-lair")
 
 /** The goblin warrior made up with Legendary Resistance once a day and immune to Fire damage. */
 val FIREPROOF_LEGENDARY_GOBLIN: ContentId = legendaryId("legendary-fireproof")
@@ -42,6 +45,7 @@ private fun aLegendaryGoblinWarrior(
     perDay: Int,
     immunities: Set<Condition> = emptySet(),
     damageResponse: DamageResponse = DamageResponse.None,
+    inLair: Int? = null,
 ) = Monster(
     15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
     listOf(
@@ -56,7 +60,7 @@ private fun aLegendaryGoblinWarrior(
     bonusTactics = emptySet(),
     creatureType = CreatureType.Fey,
     conditionImmunities = immunities,
-    legendaryResistance = Monster.LegendaryResistance(perDay),
+    legendaryResistance = Monster.LegendaryResistance(perDay, inLair),
 )
 
 /** The goblin warriors made up with Legendary Resistance, under their test ids. */
@@ -64,6 +68,7 @@ val LEGENDARY_GOBLINS: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(LEGENDARY_GOBLIN) to aLegendaryGoblinWarrior(1),
     Monster.Id(TWICE_LEGENDARY_GOBLIN) to aLegendaryGoblinWarrior(2),
     Monster.Id(THRICE_LEGENDARY_GOBLIN) to aLegendaryGoblinWarrior(3),
+    Monster.Id(LAIR_LEGENDARY_GOBLIN) to aLegendaryGoblinWarrior(1, inLair = 2),
     Monster.Id(legendaryImmuneTo(Condition.Prone)) to aLegendaryGoblinWarrior(1, setOf(Condition.Prone)),
     Monster.Id(legendaryImmuneTo(Condition.Grappled)) to aLegendaryGoblinWarrior(1, setOf(Condition.Grappled)),
     Monster.Id(legendaryImmuneTo(Condition.Incapacitated)) to aLegendaryGoblinWarrior(1, setOf(Condition.Incapacitated)),

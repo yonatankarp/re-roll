@@ -65,7 +65,7 @@ class MonsterSaveActionTest {
         // When
         val fight = theSaverFacing(statBlock = A_LEGENDARY_SAVER)
         val events = fight.answering(LASH, 3, 4, 2)
-        val actual = events to fight.after(events).actors.getValue(SAVER).legendaryResistanceLeft(ARENA_RULEBOOK)
+        val actual = events to fight.after(events).actors.getValue(SAVER).legendaryResistanceLeft(ARENA_RULEBOOK, null)
 
         // Then
         assertEquals(expected, actual)

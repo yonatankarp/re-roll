@@ -14256,6 +14256,48 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   Luck Point, so it is told and not played. With no `seen`, a point may be imposed on an attacker the bearer cannot
   see.
 
+## #310 follow-up: Luck and strike-back on a stat block's save actions
+
+From #310's follow-up line (found integrating #375): a hero saving against a stat block's save action (#277 S1) got
+neither the Luck Point offer nor the strike-back a save spell gives. SRD 5.2.1's Hellish Rebuke fires "in response to
+taking damage from a creature that you can see within 60 feet", which a breath or gaze is; common practice agrees a
+breath weapon sets it off ([dumbestdnd.com](https://dumbestdnd.com/p/hellish-rebuke-5e-getting-hurt-is-the-casting-cost/),
+[Black Citadel](https://blackcitadelrpg.com/spells/hellish-rebuke-5e/)). No other SRD Reaction spell triggers on a
+save's damage (Shield and Counterspell answer attacks and casting). Lucky is books-only, as in L2.
+
+- **Rule as built.** `luckBefore(TakeAction)` asks, before a monster's save action is paid for or rolled, its one
+  foe's Luck Point (`luckBeforeSaving`, the same check the save spells now share: not Incapacitated, not failing
+  unrolled, no Advantage already), the same `dnd5.5e:luck:player:save` offer and words as L2; the offer's `roll` is
+  the monster's own `TakeAction`, rerun with the mark, so nothing is paid twice. `savedFrom` spends the point and rolls
+  with Advantage where it is marked, and after the damage offers the foe a strike-back at the monster
+  (`strikeBackOffer`, the same `OfferReaction`/`ReactionOffer` as after a save spell), before Concentration and what
+  follows the action. Companions spend inline as on a save spell; a monster has none.
+- **Legendary Actions.** A Legendary Action's save strikes back the same way. `shortcut:` its save is never asked
+  about a Luck Point (weaker): its step, `LegendaryMoment`, saves no choice of one. That needs a save shape (a `luck` on
+  `legendaryMoment`), sent to the coordinator.
+- **Saves.** None changed: `luckOffer`'s `roll` may already be a `takeAction` with its `luck`, and `offerReaction` is
+  saved already.
+- **Out of scope.** Feature and gift activations with a `damaged` trigger (#310's own line) stay told: nothing here
+  reads them.
+- **Tests.** `MonsterSaveReactionsTest` (10, 13 after validation): asked before the save with nothing paid, spending rolls two d20s and keeps
+  the higher, declining rolls one, not asked while Incapacitated or with Advantage already, a companion spends
+  unasked, Hellish Rebuke offered at the monster after the damage and asked of the player, none for no damage or for
+  a hero knowing no rebuke.
+- **Mutation** (lane81): 10 mutants and a control, run non-incrementally, each alone: all 10 killed (no ask on a save
+  action, no Advantage, no point spent, no offer, the offer's source the target, Incapacitated still asked, the turn
+  step dropping the mark, asked as a check, the offer's damage zero, Advantage already not checked).
+- **Parity.** No seed moved: SmartPlayParity and DndBlackBoxParts pass unchanged.
+- **Validation.** Probed (not committed): the Spark's Recharge is paid once across the ask and the rerun, and the point
+  once; no ask with no point left; no rebuke asked with no Reaction left or while Blinded (the shared
+  `strikeBackFor`). Other SRD Reactions on taking damage (Superior Hunter's Defense, Stone's Endurance, Storm's
+  Thunder) are feature activations, told everywhere (#310's `damaged` line); Countercharm's reroll of a failed save
+  plays nowhere yet. `SaveActionLuckSavedTest` (dnd-files) round-trips a `luckOffer` whose `roll` is a monster's
+  `takeAction`, before and after the point is chosen. The validator's 13 mutants and a control (each alone, against
+  the dnd plugin's tests): 9 killed at once; 3 survived and are killed by three tests it added to
+  `MonsterSaveReactionsTest` (a Legendary Action's save offers the rebuke, the rebuke comes before the Concentration
+  save, the Advantage asked about is the save's own ability); 1 is equivalent (`failsUnrolled` dropped from the ask:
+  every condition that fails a save unrolled also Incapacitates).
+
 ## #307 Q1: Bane's minus die (subtracts)
 
 From #307 (queue #238), the first of R3b's two approved follow-ups (owner approval relayed 2026-12-22 on the issue). Rules
@@ -15290,6 +15332,56 @@ spell, with #362's checklist line on marking them (comment 8018242666). Rules te
   main 6ae94998: exit 0, 14347 tests, 0 failed, 5 skipped. `checkPack` over the books (a `cp -c -R` copy at books
   1e3a0f23): 48 plugins, 0 issues.
 
+## #362 S4: a lair's counts
+
+The design is the #362 comment's S4 section with the owner's Q21 answer, and the save shape the coordinator approved
+on #362 (comment 8052316669). Rules text: `sources/srd52/text/11-monsters-and-animals.txt`, each legendary stat block's
+"(N/Day, or M/Day in Lair)" and "Legendary Action Uses: N (M in Lair)".
+
+- **Read.** A stat block's `legendaryResistance.inLair` and `legendary.usesInLair` are kept (`Monster.LegendaryResistance.inLair`,
+  `Monster.Legendary.usesInLair`), no fewer than the base counts. An encounter's `lair` (`EncounterFile.kt`) is `true`,
+  the lair of the one legendary creature it fields, or a monster's id, the lair of the first creature of it; `false`
+  is no one's. An id the encounter does not field is refused (`DndEncounter.Finding.LairUnfielded`), as is anything else.
+  It is no longer told.
+- **Fight start** (`FightStart.kt`). The lair resolves to the creature's `ActorId` and goes on `CombatStarted.lair`, then
+  `Combat.lair`; one fielded later (`arrives`) counts. A lair whose creature is gone since a retreat is no one's.
+- **Played.** In its lair a monster resists `inLair` times (`legendaryResistanceLeft`, `resisting`) and takes
+  `usesInLair` Legendary Actions (`LegendaryMoment`); outside it, or in another's, the base counts. Uses spent count
+  against the higher count. The lair is no one's once its creature leaves the fight (`Combat.without`).
+- **Save** (approved shape). `"lair": "<actor id>"` on the fight (`StateRecords.kt`) and on `combatStarted`
+  (`EventRecords.kt`), written only when set. A lair naming no monster of the fight is refused as Malformed at the
+  state (`plansOnlyItsMonsters`), and one that is no text at its key. `every-dnd-kind.json` gains the key on its fight
+  and on its planned `combatStarted` (additions only); `every-dnd-kind-as-first-saved.json` is unchanged.
+- **Lair Actions on count 20: closed, nothing to play.** SRD 5.2.1 prints no Lair Actions and no Initiative count 20
+  (`grep -rni "lair action\|initiative count 20" sources/srd52/text` finds nothing), srd52 writes no `lairActions`, the
+  shipped adventures field no legendary stat block, and the books' Lair Actions are 2014 text whose monsters have 2024
+  versions, so they stay reference text (CLAUDE.md). `Cue.Lair` stays unreachable; its `shortcut:` in dnd-view's
+  `cue/Cues.kt` now says why.
+- **Shortcut** (weaker than printed). `lair: true` with more than one legendary creature plays outside the lair untold,
+  as the reader sees no stat blocks to tell it by (`FightStart.kt`); a `- [ ]` line on #362.
+- **Not changed.** No kernel, engine or application-port change, and no screen: the shipped adventures write no lair.
+- **Tests.** `LairCountsTest` (14: a fourth Legendary Action in the lair, none with four spent, none outside it or in
+  another drake's; a second Legendary Resistance in the lair, none with both spent, none outside it, the count left in
+  and out; the lair of a monster fielded twice, of the one legendary creature, of two legendary ones; the lair kept
+  through a turn and a move, no one's once its creature flees; a party member's lair refused). `EncounterLairReadTest` (5). `LairSavedTest` (6: the fight
+  and its start read back, no key out of a lair, a party member's, an unknown and a numeric lair refused).
+  `MonsterLegendaryReadTest` and `MonsterLegendaryResistanceReadTest` read the lair counts; `StoryPartsNotPlayedTest`
+  tells nothing of a lair now.
+- **Seeds.** The shipped adventures write no lair, so no seed moves.
+- **Mutation pass** (`<scratchpad>/lane79/mut/`): 24 mutants and a control, counted by `*Lair*`, `*Legendary*` and
+  `FightPlannedTest` in the rules and `*Lair*`, `MonsterLegendary*`, `DndSavedAsJsonTest` and `EncountersTest` in the
+  reader. The control passed and all 24 were killed: the base counts in the lair (moment, resistance, no fight passed
+  to the save, both `most`), any lair counting as one's own, the reader dropping either lair count, the start passing
+  no lair, the last copy, any legendary creature or the first creature of all, the fold dropping or not checking the
+  lair, `without` keeping it, `copy` losing it (killed once the kept-through-a-turn test was added), the state's and
+  the event's lair not written or not read, an unfielded lair allowed, `true` as no one's, `false` as the legend's, and
+  the read lair not kept.
+- **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1973 files) on the merge with
+  main 63104f93: 14385 tests, 1 failed, 5 skipped. The one failure, desktop's `DndPrintoutTest` (a wizard's sheet
+  listing "Companions' help"), passed on its own on the branch and on main and in a rerun of the whole desktop module
+  (`allTests --rerun-tasks`, exit 0), so it is flaky, not this slice's. `checkPack` over the books (a `cp -c -R` copy
+  at books a5ec7d1e): 48 plugins, 0 issues.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
@@ -15430,3 +15522,70 @@ TypeScript change.
   held with Concentration lingers past no fight and 90 minutes lingers 1 hour (`MonsterSaveConditionTest`, the lingerer
   in `SaverFixture`), and a Legendary jolt spares a fighter its needle's immunity covers (`LegendarySpellsTest`). The
   three lane commits were squashed into one so each landed commit passes `:reroll-tools:architecture:test`.
+
+## #310: feature activations triggered by damage strike back
+
+From #310's `damaged` line. A feature activation whose trigger is taking damage (`damaged: true`, with an optional
+`within`) now plays as a Reaction through the same `Damaged` offer as Hellish Rebuke (`strikeBackOffer`,
+`OfferReaction`, `ReactionOffer`), after an attack's damage and after a save action's or save spell's damage. The target
+is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52/text`).
+
+- **Census (srd52 features with a `damaged` trigger).** Plays: `srd52:feature/goliath-storm-giant-ancestry` (Storm's
+  Thunder: Reaction and a `giant-ancestry` use, 1d8 Thunder to the source within 60 feet) and `srd52:feature/retaliation`
+  (Reaction, one melee attack at the source within 5 feet). Told (`before: true`, damage about to land):
+  `srd52:feature/goliath-stone-giant-ancestry` (Stone's Endurance), `srd52:feature/superior-hunter-s-defense`, and Cutting Words' damage
+  use (`srd52:feature/cutting-words`, whose bearer is an ally besides). Monster Reactions on damage (`black-pudding` and
+  `ochre-jelly` Split, `stone-giant`) are stat-block actions, read by `MonsterActionFile` and untouched here. Hunter's
+  Defense options in srd52: only Superior Hunter's Defense, told as above.
+- **Reader.** `ActivationFile` reads such an activation as `UsedFeature.StrikesBack`, kept as `Passive.StrikeBack(spends,
+  feet, seen, does)`: cost the Reaction and at most one pool; targeting one foe (`seen` read from it); resolution either
+  dice alone of one type with no effect (`Does.Damage`) or exactly `effects: [{kind: strike}]` (`Does.Attack`). The reach
+  is the nearer of `within` and the range. Any other cost, reach or resolution is told.
+- **Rules.** `strikeBacksFor` offers a spell first, then each feature that strikes back: not while the bearer is down,
+  Incapacitated or without its Reaction; only at a foe, both on squares, within the feature's feet, seen where asked,
+  with a use left; for an attack, only while one of the bearer's Opportunity Attack actions reaches the source.
+  `featureStruckBack` spends the pool's use, then for damage the Reaction, deals the dice with `dealt`, and lets the
+  source strike back in turn and keep Concentration; for an attack it runs `AttackRoll(opportunity = true)`, which
+  spends the Reaction as an Opportunity Attack does. The player is asked; anyone else takes the first at once.
+- **Before damage lands: told.** `shortcut:` a `before: true` trigger is told, so Stone's Endurance, Superior Hunter's
+  Defense and Cutting Words against damage don't play. Upgrade with D31d's cut of the hit into damage rolled and
+  `DealDamage`. The offer comes only after `dealt`, and putting Hit Points back afterwards would play stronger than
+  printed: by then the damage has already ended effects that any damage ends (a foe's charm among them), given saves
+  again on damage, and set the Concentration DC. Printed wording reduces the damage itself. No ruling found makes it
+  apply after Hit Points fall, and tables apply it before ([CritHit Ceramics](https://crithitceramics.com/best-house-rules-goliath-paladin/),
+  [Ceramic Dice](https://ceramicdice.com/goliath-wizard/)).
+- **Retaliation as a Reaction attack.** It is the same reaction-made melee attack the guides describe
+  ([RollCamp](https://rollcamp.com/compendium/features/retaliation), [Dungeon Mister](https://dungeonmister.com/guides/classes-in-dungeons-dragons/path-of-the-berserker-dnd-2024-guide/)).
+  `shortcut:` the weapon is the first Opportunity Attack action that reaches, not one the player picks, and a bare
+  Unarmed Strike is passed over while the bearer keeps its Reaction for Shield (weaker). Upgrade with a pick when a
+  Retaliation hero is played.
+- **Gifts.** `SupernaturalGiftFile` still tells a gift's activations whole. A gift with a `damaged` trigger would stay
+  told until a gift's workings play.
+- **Saves.** None changed: `react`'s `feature` reaction and `offerReaction`'s `damaged` trigger are saved already.
+- **Screen.** No new words: `AskedWords` already words a feature on a `Damaged` trigger as "Use <feature> on
+  <source>", with "Let it pass". No shipped pregen or companion is a goliath or a Berserker (the srd52 pregens are
+  human), so no shipped moment reaches the offer without a hero built for it.
+- **Tests.** `FeatureStrikeBackTest` (dnd-files, 9): Storm's Thunder and Retaliation read; `seen` kept; `before`, no
+  Reaction, two pools, an ally target, a damage bonus and an extra effect are told. `FeatureStrikeBackTest` (dnd, 13):
+  the offer after a hit, the question, the thunder's pool, Reaction and damage, out of range at 65 feet and in at 60,
+  no use left, Incapacitated, an ally's damage, a companion striking at once, no Reaction left lets it pass,
+  Retaliation's attack, no melee strike back when no melee attack reaches, and no Retaliation at 10 feet.
+  `StrikingBackToldTest` now pins the shipped Storm's Thunder and Retaliation as played and Stone's Endurance as told.
+  `SrdSpecies`' Storm's Thunder trait carries its strike back.
+- **Mutation** (lane83): 17 mutants and a control, each alone, run with `--rerun --no-watch-fs` (a watched file system
+  ran the first pass on stale sources): all 17 killed (no offer for a feature, no distance check, no pool check, an
+  ally's damage struck back, no pool spent, no Reaction spent, the dice plus one, the wrong type, not a Reaction attack,
+  `within` ignored, two pools played, no Reaction needed, a React not checked again, Incapacitated striking, the melee
+  reach unchecked, a companion asked, `seen` dropped by the reader).
+- **Validation** (val83): the print checked against `sources/srd52/text`. Neither Storm's Thunder nor Retaliation says
+  "you can see", so both read `seen: false`; a strike back that asks for sight is refused against an invisible foe in
+  play, and one that asks none is offered (`FeatureStrikeBackTest`). Retaliation's `AttackRoll(opportunity = true)`
+  with no `provokedFrom`: the flag's readers are the Reaction gate and spend, the skipped reach check (the React checks
+  reach again), the Light mark (none off the Attack action) and Second Chance's shortcut; nothing plays
+  Opportunity-Attack-only rules (no Sentinel, Polearm Master, War Caster or Mobile plays), so it plays no stronger.
+  Books: 2 entries go from told to played, the book copies of Storm's Thunder and Retaliation, written as srd52's. With
+  Hellish Rebuke too, the player is offered the spell first, then the feature, as one Reaction; a companion takes the
+  spell at once, spending a slot where Storm's Thunder would spend a Giant Ancestry use (a known waste, not stronger).
+  11 own mutants and a control: 5 killed at once; 6 more (an extra effect played as damage alone, `damaged: false`
+  played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
+  back's pool unspent) after added tests.

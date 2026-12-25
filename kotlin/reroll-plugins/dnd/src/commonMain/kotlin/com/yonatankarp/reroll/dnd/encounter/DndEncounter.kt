@@ -9,8 +9,8 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 /**
  * A fight an adventure sets up: the monsters it fields, so many of each in the order listed, the [battlemap] it is
  * fought on, if it has one (without one the two sides face each other in rows), the [loot] the party finds if it
- * wins, whether it is fought under the sky in daylight ([sunlight]), and whether it is fought wholly [underwater]. Built
- * only by [DndEncounter.of].
+ * wins, whether it is fought under the sky in daylight ([sunlight]), whether it is fought wholly [underwater], and whose
+ * [lair] it is fought in, if anyone's. Built only by [DndEncounter.of].
  */
 class DndEncounter private constructor(
     override val id: Encounter.Id,
@@ -19,6 +19,7 @@ class DndEncounter private constructor(
     val loot: Loot?,
     val sunlight: Boolean,
     val underwater: Boolean,
+    val lair: Lair?,
 ) : Encounter {
     val fielded: List<Fielded> = fielded.toList()
 
@@ -55,6 +56,15 @@ class DndEncounter private constructor(
         }
     }
 
+    /** Whose lair a fight is fought in. */
+    sealed interface Lair {
+        /** The lair of the one creature it fields whose stat block is legendary, where it fields only one. */
+        data object OfItsLegend : Lair
+
+        /** The lair of the first creature it fields of [monster]. */
+        data class Of(val monster: ContentId) : Lair
+    }
+
     /** Something that keeps an encounter from being fought as written. */
     sealed interface Finding {
         /** It fields no monster. */
@@ -77,6 +87,9 @@ class DndEncounter private constructor(
 
         /** A monster breaks once the object [thing] is destroyed, which its map, or the lack of one, does not have. */
         data class DestroyedBeyondMap(val thing: MapObject.Id) : Finding
+
+        /** It is fought in the lair of [monster], which it does not field. */
+        data class LairUnfielded(val monster: ContentId) : Finding
     }
 
     sealed interface Result {
@@ -92,7 +105,8 @@ class DndEncounter private constructor(
          * the order first fielded, then a map with fewer monster starts than monsters, then each monster a break
          * waits on more of a monster falling than it fields, each monster once, in the order written, then each monster a
          * line arrives on the Bloodying of that no other line fields, each once, in the order written, then each object
-         * a break waits on the destruction of that is not on the map, each once, in the order written.
+         * a break waits on the destruction of that is not on the map, each once, in the order written, then a lair of a
+         * monster it does not field.
          */
         fun of(
             id: Encounter.Id,
@@ -101,6 +115,7 @@ class DndEncounter private constructor(
             loot: Loot?,
             sunlight: Boolean = false,
             underwater: Boolean = false,
+            lair: Lair? = null,
         ): Result {
             val count = fielded.sumOf { it.count.toLong() }
             val starts = battlemap?.monsterStarts?.size
@@ -119,9 +134,10 @@ class DndEncounter private constructor(
                 fielded.flatMap { listOfNotNull(it.flees, it.surrenders) }.filterIsInstance<Break.Destroyed>()
                     .flatMap { it.objects }.filter { it !in onMap }.distinct()
                     .forEach { add(Finding.DestroyedBeyondMap(it)) }
+                if (lair is Lair.Of && fielded.none { it.monster == lair.monster }) add(Finding.LairUnfielded(lair.monster))
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
-            return Result.Built(DndEncounter(id, fielded, battlemap, loot, sunlight, underwater))
+            return Result.Built(DndEncounter(id, fielded, battlemap, loot, sunlight, underwater, lair))
         }
     }
 }

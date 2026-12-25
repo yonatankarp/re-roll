@@ -6,9 +6,12 @@ import com.yonatankarp.reroll.dnd.ability.Ability.Wisdom
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.OriginChoice
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 
@@ -118,7 +121,10 @@ val GOLIATH = Species(
                 trait("goliath-frost-giant-ancestry", "Frost’s Chill"),
                 trait("goliath-hill-giant-ancestry", "Hill’s Tumble"),
                 trait("goliath-stone-giant-ancestry", "Stone’s Endurance"),
-                trait("goliath-storm-giant-ancestry", "Storm’s Thunder"),
+                trait(
+                    "goliath-storm-giant-ancestry", "Storm’s Thunder",
+                    Passive.StrikeBack(Pool.of("giant-ancestry"), 60, seen = false, Passive.StrikeBack.Does.Damage(DiceExpression(1, Die.D8), DamageType.Thunder)),
+                ),
             ),
         ),
     ),
