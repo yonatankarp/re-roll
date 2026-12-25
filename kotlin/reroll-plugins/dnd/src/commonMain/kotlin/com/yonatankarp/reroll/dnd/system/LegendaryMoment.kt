@@ -52,7 +52,7 @@ internal fun DndState.legendaryMoment(frame: DndFrame.LegendaryMoment, rulebook:
     val from = order.indexOf(frame.after)
     if (from < 0) return SystemResult()
     val asked = (1 until order.size).map { order[(from + it) % order.size] }.takeWhile { it != combat.current }
-    asked.firstNotNullOfOrNull { legendaryActionOf(actors.getValue(it), combat, rulebook, dice) }?.let { return it }
+    asked.firstNotNullOfOrNull { legendaryActionOf(actors.getValue(it), combat, frame, rulebook, dice) }?.let { return it }
     return SystemResult()
 }
 
@@ -60,8 +60,9 @@ internal fun DndState.legendaryMoment(frame: DndFrame.LegendaryMoment, rulebook:
 private fun Actor.legendary(rulebook: Rulebook): Monster.Legendary? =
     if (build == null) statBlock(rulebook).legendary else null
 
-// The Legendary Action [monster] takes now, as [legendaryMoment] says; null where it takes none.
-private fun DndState.legendaryActionOf(monster: Actor, combat: Combat, rulebook: Rulebook, dice: Dice): Stepped? {
+// The Legendary Action [monster] takes now, as [legendaryMoment] says; null where it takes none. Before a save it forces,
+// the foe's Luck Point is asked about ([luckBeforeSaving]) ahead of any use spent, and [moment] rerun with the answer.
+private fun DndState.legendaryActionOf(monster: Actor, combat: Combat, moment: DndFrame.LegendaryMoment, rulebook: Rulebook, dice: Dice): Stepped? {
     val legendary = monster.legendary(rulebook) ?: return null
     val able = !monster.isUnconscious && !monster.isDead && !monster.isIncapacitated && !monster.isHalted
     if (!able || monster.spent[LEGENDARY] >= legendary.most(combat.inLairOf(monster.id)) || !monster.mayActAfter(combat, this)) return null
@@ -85,9 +86,12 @@ private fun DndState.legendaryActionOf(monster: Actor, combat: Combat, rulebook:
     val taken = takes.minWithOrNull(
         compareBy<LegendaryChoice>({ it.walk != null }, { it.covered }, { it.hp }, { it.walk?.reach?.feet ?: 0 }, { it.place }, { order.indexOf(it.foe) }),
     ) ?: return null
+    monster.saveActionOf(taken.action, rulebook)?.let { saved ->
+        luckBeforeSaving(moment, saved.save.ability, taken.foe, rulebook)?.let { return SystemResult(next = listOf(it)) }
+    }
     val spent = listOf(DndEvent.ResourceSpent(monster.id, LEGENDARY, 1), DndEvent.ResourceSpent(monster.id, legendaryOption(taken.place), 1))
     val moved = taken.walk?.let { walked(monster, it, 0, rulebook) } ?: SystemResult()
-    val made = savedFrom(monster.id, taken.action, taken.foe, rulebook, dice)?.let { saved ->
+    val made = savedFrom(monster.id, taken.action, taken.foe, rulebook, dice, moment.luck)?.let { saved ->
         SystemResult(saved.events, saved.next + Next.Run(DndFrame.CheckCombatEnd))
     } ?: SystemResult(next = List(block.action(taken.action.index)?.projectiles ?: 1) { Next.Run(DndFrame.AttackRoll(monster.id, taken.action, taken.foe)) })
     return SystemResult(
