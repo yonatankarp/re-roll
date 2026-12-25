@@ -14377,6 +14377,13 @@ content-yaml or importer change; srd52 data unchanged.
   minutes beside a worse one, unchanged), `ConditionChoicesTest` (1), `SpellCensusTest`,
   `DndSavedAsJsonTest` (the golden's two entries); `CONDITION_IMMUNE_GOBLINS` gains one immune to Blinded.
 - `shortcut:` none added; Eyebite is told, not shortened.
+- Mutation (`<scratchpad>/lane80/mutate.py`, `mutants.out`): 16 mutants, each alone, and two controls (green); all 16
+  killed by the slice's classes (`PickedConditionTest`, `PickedConditionReadTest`, `SpellSaveReadTest`,
+  `DndSavedAsJsonTest`, `SpellCensusTest`). An option of two conditions read as its first first survived (the test's
+  two shared a condition with another option) and gained a test of two conditions of their own.
+- Gate, with `main` merged in (5edca5a6): `check --rerun-tasks --continue` 14396 tests, 0 failed, 5 skipped (fresh
+  result files only); `checkPack` with books (a2da7d2f): 48 plugins, 0 issues. SmartPlayParityTest and
+  DndBlackBoxPartsTest unchanged (no shipped caster knows Blindness/Deafness).
 
 ## #377 Arrivals at an Initiative count
 
