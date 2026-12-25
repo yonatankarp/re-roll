@@ -236,8 +236,12 @@ private val LUCKY_ATTACKS: List<DndFrame> = listOf(
 private val MARKED_REROLLS: List<DndFrame> = listOf(
     DndFrame.AttackRoll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6), again = true),
 )
-/** The moment Legendary Actions are taken in after the goblin's turn, and the turn passing after it, since #362 S2. */
-private val LEGENDARY_MOMENTS: List<DndFrame> = listOf(DndFrame.LegendaryMoment(THE_GOBLIN), DndFrame.PassTurn)
+/**
+ * The moment Legendary Actions are taken in after the goblin's turn, since #362 S2, and with the Luck Point its next
+ * save's foe chose, since #310, and the turn passing after it.
+ */
+internal val LEGENDARY_LUCKY = DndFrame.LegendaryMoment(THE_GOBLIN)
+private val LEGENDARY_MOMENTS: List<DndFrame> = listOf(LEGENDARY_LUCKY, LEGENDARY_LUCKY.lucked(Luck.Spent), DndFrame.PassTurn)
 
 /** A feature that makes a foe roll again, as offered and taken since D31a2. */
 internal val ROLLING_AGAIN: Reaction = Reaction.Feature(Feature.Id(requireNotNull(ContentId.parse("test:feature/second-chance"))))
