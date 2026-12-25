@@ -1,0 +1,13 @@
+# The invented rules ember-lights.html's gear is named after: what each sheds or kindles, the page bearing out some.
+- { id: ember-rules:item/glow-stick, name: Glow Stick, type: gear, category: adventuring, sheds: { bright: 10, dim: 10, hours: 2 } }
+- { id: ember-rules:item/ember-lamp, name: Ember Lamp, type: gear, category: adventuring, sheds: { bright: 25, dim: 25, hours: 4, fuel: ember-rules:item/lamp-grease } }
+- { id: ember-rules:item/lamp-grease, name: Lamp Grease, type: gear, category: adventuring }
+- { id: ember-rules:item/beam-lantern, name: Beam Lantern, type: gear, category: adventuring, sheds: { bright: 40, dim: 40, cone: true, hours: 4, fuel: ember-rules:item/lamp-grease } }
+# The page prints another burn time for the Short Taper, other feet for the Dim Lamp's bright light, a radius for the Wide Lantern's cone, and no fuel the Dry Lamp's rules name.
+- { id: ember-rules:item/short-taper, name: Short Taper, type: gear, category: adventuring, sheds: { bright: 5, dim: 5, hours: 3 } }
+- { id: ember-rules:item/dim-lamp, name: Dim Lamp, type: gear, category: adventuring, sheds: { bright: 10, dim: 25, hours: 4, fuel: ember-rules:item/lamp-grease } }
+- { id: ember-rules:item/wide-lantern, name: Wide Lantern, type: gear, category: adventuring, sheds: { bright: 40, dim: 40, cone: true, hours: 4, fuel: ember-rules:item/lamp-grease } }
+- { id: ember-rules:item/dry-lamp, name: Dry Lamp, type: gear, category: adventuring, sheds: { bright: 25, dim: 25, hours: 4, fuel: ember-rules:item/lamp-grease } }
+- { id: ember-rules:item/strike-box, name: Strike Box, type: gear, category: adventuring, kindles: true }
+# The page's Slow Box lights a fire in a minute, not as a Bonus Action.
+- { id: ember-rules:item/slow-box, name: Slow Box, type: gear, category: adventuring, kindles: true }

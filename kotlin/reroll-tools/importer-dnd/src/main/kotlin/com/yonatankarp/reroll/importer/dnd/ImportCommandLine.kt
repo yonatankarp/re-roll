@@ -71,7 +71,7 @@ class ImportCommandLine(
     }
 
     // Entries code reads whole from a book's page, written as drafts beside the ids of the rules the book requires, and
-    // a monster's spells read from those rules.
+    // a monster's spells and light gear's light read from those rules.
     private fun parse(invocation: Invocation): Int {
         val options = invocation.options
         val plugin = options["plugin"]
@@ -92,7 +92,7 @@ class ImportCommandLine(
             is Input.Refused -> return input.code
         }
         val spells = RulesSpells(ids, rules::written)
-        val system = DndImportSystem(ids.map(ContentId::toString), spells)
+        val system = DndImportSystem(ids.map(ContentId::toString), spells, RulesLights(ids, rules::written))
         val summary = importParsed(invocation.books, system, plugin, folder, html)
         spells.kept.forEach { err.appendLine("[$plugin] $it") }
         out.appendLine("Written: ${summary.written}")
