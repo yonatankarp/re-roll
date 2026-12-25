@@ -80,6 +80,35 @@ class AboutLinksTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a picture's source is announced as a link`() = inADesktopWindow {
+        // Given
+        aboutOpening(OpenedAddresses())
+        val expected = true
+
+        // When
+        val actual = SemanticsProperties.LinkTestMarker in roadAtDusk().link().fetchSemanticsNode().config
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the game's own sound and code credits are drawn with their sites' names linking each work's page and licence`() = inADesktopWindow {
+        // Given
+        aboutOpening(OpenedAddresses())
+        val expected = GAMES_OWN_CREDITS
+
+        // When
+        val actual = GAMES_OWN_CREDITS.map { (words, _) ->
+            val text = onNodeWithText(words).fetchSemanticsNode().config[SemanticsProperties.Text].single()
+            text.text to text.getLinkAnnotations(0, text.length).map { (it.item as LinkAnnotation.Url).url }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     /** About over the old road's credits, its links opened through [addresses]. */
     private fun ComposeUiTest.aboutOpening(addresses: OpenedAddresses) {
         setContent { BookTheme { CompositionLocalProvider(LocalUriHandler provides addresses) { About(THE_OLD_ROADS_CREDITS) } } }
@@ -91,4 +120,43 @@ class AboutLinksTest {
 
     /** The one link in a line of credit. */
     private fun SemanticsNodeInteraction.link(): SemanticsNodeInteraction = onChildren().filterToOne(hasClickAction())
+
+    private companion object {
+        const val CC_BY_4 = "https://creativecommons.org/licenses/by/4.0/legalcode"
+        const val CC_BY_4_PAGE = "https://creativecommons.org/licenses/by/4.0/"
+        const val CC0 = "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+
+        /** Kevin MacLeod's track at incompetech by its recording code. */
+        fun track(isrc: String) = "https://incompetech.com/music/royalty-free/index.html?isrc=$isrc"
+
+        /** The words of a track's credit as drawn. */
+        fun macLeod(title: String) = "Audio: “$title” by Kevin MacLeod (incompetech.com), under the Creative Commons " +
+            "Attribution 4.0 licence (creativecommons.org); the first 100 seconds, loudness-normalised and faded in and out, " +
+            "re-encoded to Opus."
+
+        /** Each of the game's own sound and code credits as drawn, with the address of each of its links in order. */
+        val GAMES_OWN_CREDITS = listOf(
+            macLeod("Suonatore di Liuto") to listOf(track("USUAN1400023"), CC_BY_4, CC_BY_4_PAGE),
+            macLeod("Gathering Darkness") to listOf(track("USUAN1100849"), CC_BY_4, CC_BY_4_PAGE),
+            macLeod("Five Armies") to listOf(track("USUAN1100875"), CC_BY_4, CC_BY_4_PAGE),
+            "Sounds from Kenney's Music Jingles (kenney.nl), under CC0 1.0 (public domain)." to
+                listOf("https://kenney.nl/assets/music-jingles", CC0),
+            "Sounds from Kenney's RPG Audio (kenney.nl), under CC0 1.0 (public domain)." to
+                listOf("https://kenney.nl/assets/rpg-audio", CC0),
+            "Sounds from Kenney's Casino Audio (kenney.nl), under CC0 1.0 (public domain)." to
+                listOf("https://kenney.nl/assets/casino-audio", CC0),
+            "Sounds from Kenney's Impact Sounds (kenney.nl), under CC0 1.0 (public domain)." to
+                listOf("https://kenney.nl/assets/impact-sounds", CC0),
+            "Sounds from Kenney's Interface Sounds (kenney.nl), under CC0 1.0 (public domain)." to
+                listOf("https://kenney.nl/assets/interface-sounds", CC0),
+            "Sound: “Just a random fanfare” by Spring Spring (opengameart.org), under CC0 1.0 (public domain)." to
+                listOf("https://opengameart.org/node/78965", CC0),
+            "Sound: “Triumphant” by Emma_MA (opengameart.org), under CC0 1.0 (public domain)." to
+                listOf("https://opengameart.org/node/69666", CC0),
+            "The game's sounds are decoded with Concentus (github.com), Logan Stromberg's Java port of the Opus reference " +
+                "library, under this licence:" to listOf("https://github.com/lostromb/concentus"),
+            "Portions of this software are copyright © 1996-2026 The FreeType Project (freetype.org). All rights reserved." to
+                listOf("https://freetype.org"),
+        )
+    }
 }
