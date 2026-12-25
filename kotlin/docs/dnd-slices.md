@@ -15590,6 +15590,26 @@ is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52
   played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
   back's pool unspent) after added tests.
 
+## Lane 93: a creature's attunement counts in its sameness
+
+`Actor` keeps hand-written `equals` and `hashCode` because its list fields (`effects`, `attuned`, `granted`,
+`diseases`, `prepared`, `usedThisTurn`) are constructor parameters copied with `toList()`, which a data class can't do.
+`attuned` came in with S10 (a3b4ed3a) and never joined either method or `toString`. No memo, cache or comment left it
+out on purpose. Every other field the constructor takes was already in all three.
+
+- **Fixed** (`Actor.kt`). `attuned` is in `equals`, `hashCode` and `toString`, in attunement order, as `granted` is.
+- **Who relied on it.** No main code compares whole creatures or states, puts them in a set or map key, or dedupes
+  them. The kernel's replay check compares event logs, and `GearChanged.equals` already holds `attuned`. Saves,
+  SmartPlayParity and the bot compare text. The fold has no no-op check, Cues compare ids and fields, and the Compose
+  `StateFlow`s hold screens, not D&D state. What it did hurt: every test that judges `DndState` equality, the save
+  round trips (`StateSavedTest`, `SaveFormat.Read.Saved`) above all, could not see an attunement a reader or writer
+  lost.
+- **Tests.** `ActorSamenessTest` (4 new): same attunements are equal with equal hashes, attuned and unattuned differ,
+  another order differs, and attuned and unattuned hash apart. `StateSavedTest` (2 new): a run with a hero attuned to
+  a ring reads back as it was, and it does not read back as the same run with the hero attuned to nothing. That last
+  test and 3 of the sameness tests failed before the fix.
+- **Saves and screen.** Unchanged: `ActorRecords` already wrote and read `attuned`, and goldens are untouched.
+
 ## #416 no-slop slice 5: a Hit Die spent on a Short Rest is reported as a die roll (lane90)
 
 - **Rule.** SRD 5.2 rules glossary, Short Rest, Spend Hit Point Dice: roll the die and add the Constitution modifier;

@@ -100,6 +100,9 @@ private val READ = DndSystem.DEFINITION.let { dnd ->
 
 // D&D's files, keeping each entry they read with the map it was read from; a twin's reaches them already filled.
 private class Writing : SystemFiles<DndEntry> by DndFiles {
+    // READ declares the folders of kinds not played, so they are read here by id, not left out as a run leaves them.
+    override val leftUnread: Set<String> = DndFiles.leftUnread - UNPLAYED_KINDS.keys
+
     // By identity: the library hands back the very entries read, and two may be equal.
     val writings = IdentityHashMap<DndEntry, Yaml.Mapping>()
 
