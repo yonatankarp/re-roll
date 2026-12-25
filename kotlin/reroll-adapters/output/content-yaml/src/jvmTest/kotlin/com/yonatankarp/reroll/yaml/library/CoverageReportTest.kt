@@ -185,6 +185,66 @@ class CoverageReportTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `an id an earlier save had links through the book's record of section ids`() {
+        // Given
+        val storage = aStorage { aBookSavedAgain(RECORD) }
+        val expected = emptyList<String>() to listOf("hb:spell/gloom", "hb:spell/bane")
+
+        // When
+        val covered = storage.covered()
+        val actual = covered.issues.map { it.message } to covered.books.single().verdicts.filterIsInstance<Verdict.Linked>().map { it.entity.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a heading the record lacks, an id moved with no alias and an alias to nothing are told`() {
+        // Given
+        val record = """{"ids": ["0002-gloom", "0002-gloom#night-words", "0002-gloom#murk"], "aliases": {"0001-gloom": "0002-gloom", "0001-gone": "0009-gone"}}"""
+        val storage = aStorage { aBookSavedAgain(record) }
+        val expected = listOf(
+            "heading hb/0003-dusk is not in the record of section ids",
+            "section hb/0002-gloom#murk moved with no alias",
+            "alias hb/0001-gone leads to hb/0009-gone, which no heading has",
+        )
+
+        // When
+        val actual = storage.covered().issues.map { it.message }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a record that cannot be read is told, and leads no id an earlier save had anywhere`() {
+        // Given
+        val storage = aStorage { aBookSavedAgain("{ not json") }
+        val expected = listOf(
+            "ids.json is no record of section ids",
+            "links hb/0001-gloom#night-words, which no heading has",
+            "hb:spell/gloom names library heading hb/0001-gloom, which no book has",
+        )
+
+        // When
+        val actual = storage.covered().issues.map { it.message }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A handbook whose Gloom section moved from file 0001 to 0002, its spell and coverage still naming the old ids, and
+    // the [record] of its section ids.
+    private fun Storage.aBookSavedAgain(record: String) {
+        file("books/rules/hb/plugin.yaml", HANDBOOK_MANIFEST)
+        file("books/rules/hb/spells/gloom.yaml", "- id: hb:spell/gloom\n  name: Gloom\n  library: [hb/0001-gloom]\n- id: hb:spell/bane\n  name: Bane\n")
+        file("books/library/hb/0002-gloom.md", "## Shadow Rites\n### Night Words\n")
+        file("books/library/hb/0003-dusk.md", "## Dusk\n")
+        file("books/library/hb/ids.json", record)
+        file("books/coverage/hb.yaml", "rules:\n  - { is: structural }\nlinks:\n  hb/0001-gloom#night-words: [hb:spell/bane]\n")
+    }
+
     // A handbook (hb) of the new edition with a spell, a ruling and a glossary condition, an older book (ob) reprinting
     // it, and an adventure whose own stat block names one of the handbook's headings.
     private fun Storage.twoBooks() {
@@ -218,6 +278,7 @@ class CoverageReportTest {
     private fun Storage.covered(): CoverageReport = checkCoverage(Folders(folder), listOf("books"), SYSTEM)
 
     private companion object {
+        const val RECORD = """{"ids": ["0002-gloom", "0002-gloom#night-words", "0003-dusk"], "aliases": {"0001-gloom": "0002-gloom"}}"""
         const val HANDBOOK_MANIFEST = "id: hb\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: sys@^1\ndistribution: private\n"
         val SYSTEM = CoverageSystem("sys", { it ?: NEW }, setOf("condition"), listOf("condition" to listOf("dizzy", "gone")))
     }

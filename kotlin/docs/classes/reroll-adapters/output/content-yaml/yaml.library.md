@@ -152,6 +152,13 @@ classDiagram
         +table: Regex?
         +what: List#lt;What#gt;?
     }
+    class `SectionIds` {
+        +FILE: String$
+        +aliases: Map#lt;String, String#gt;
+        +ids: List#lt;String#gt;
+        +of(text: String)$ SectionIds?
+        +resolve(id: String) String?
+    }
     class `ShelvedPlugin` {
         +edition: String?
         +files: List#lt;String#gt;

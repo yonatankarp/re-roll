@@ -15,13 +15,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.ButtonLook
+import com.yonatankarp.reroll.ui.look.Palette
+import com.yonatankarp.reroll.ui.look.link
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.resources.Res
 
 /**
  * What the game is made with, and the credit the [content] of the run being played asks to be given, its plugins'
  * attributions and the credits of their pictures and sounds, none off a run; then the credit the book's fonts, the game's own sounds, the code it decodes them with and
- * the native code it draws with ask for. Each licence text the native code asks to be carried is folded under its
+ * the native code it draws with ask for, each address and licence name in them a link ([linked]). Each licence text the native code asks to be carried is folded under its
  * name, so the list stays short on a phone.
  */
 @Composable
@@ -30,23 +32,22 @@ fun About(content: List<String>) {
         Text("A game of solo adventures, played one choice at a time.", style = MaterialTheme.typography.bodyLarge)
         if (content.isNotEmpty()) {
             Text(CONTENT, style = MaterialTheme.typography.labelMedium)
-            content.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            content.forEach { Credit(it) }
         }
         Text("Fonts", style = MaterialTheme.typography.labelMedium)
-        Text(
+        Credit(
             "Bookinsanity, Mr Eaves Small Caps, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps are Solbera's " +
                 "recreations of the fonts of the books the game is played from, with fixes by Ryrok, Ners and " +
                 "LUCASTUCIOUS, shared under the CC BY-SA 4.0 licence, which comes with the game. The game's copies of " +
                 "Bookinsanity, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps set one OS/2 flag, " +
                 "USE_TYPO_METRICS (modified 2026-12-11), so Windows sets their lines as other systems do. Mr Eaves Small " +
                 "Caps is unchanged.",
-            style = MaterialTheme.typography.bodyMedium,
         )
         Text("Sounds", style = MaterialTheme.typography.labelMedium)
-        SOUND_CREDITS.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        SOUND_CREDITS.forEach { Credit(it) }
         Text("Code", style = MaterialTheme.typography.labelMedium)
-        CODE_CREDITS.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
-        NATIVE_CREDITS.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        CODE_CREDITS.forEach { Credit(it) }
+        NATIVE_CREDITS.forEach { Credit(it) }
         NATIVE_LICENCES.forEach { (name, file) -> Licence(name, file) }
         Text(KEYCHAIN_CREDIT, style = MaterialTheme.typography.bodyMedium)
         KEYCHAIN_LICENCES.forEach { (name, file) -> Licence(name, file) }
@@ -57,6 +58,12 @@ fun About(content: List<String>) {
         )
         Licence(APACHE, APACHE_FILE)
     }
+}
+
+/** A line of credit, its addresses and the licences it names drawn as links ([linked]). */
+@Composable
+private fun Credit(text: String) {
+    Text(linked(text, Palette.link), style = MaterialTheme.typography.bodyMedium)
 }
 
 /**
@@ -155,30 +162,20 @@ private val CODE_CREDITS = listOf(
 
 /** A line for each work under a licence that asks to be credited, then one for each pack given away freely. */
 private val SOUND_CREDITS = listOf(
-    "Audio: “Suonatore di Liuto” by Kevin MacLeod (incompetech.com), from " +
-        "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400023, under the Creative Commons Attribution " +
-        "4.0 licence (https://creativecommons.org/licenses/by/4.0/); the first 100 seconds, loudness-normalised and faded " +
-        "in and out, re-encoded to Opus.",
-    "Audio: “Gathering Darkness” by Kevin MacLeod (incompetech.com), from " +
-        "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100849, under the Creative Commons Attribution " +
-        "4.0 licence (https://creativecommons.org/licenses/by/4.0/); the first 100 seconds, loudness-normalised and faded " +
-        "in and out, re-encoded to Opus.",
-    "Audio: “Five Armies” by Kevin MacLeod (incompetech.com), from " +
-        "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100875, under the Creative Commons Attribution " +
-        "4.0 licence (https://creativecommons.org/licenses/by/4.0/); the first 100 seconds, loudness-normalised and faded " +
-        "in and out, re-encoded to Opus.",
-    "Sounds from https://kenney.nl/assets/music-jingles by Kenney (kenney.nl), under CC0 1.0 (public domain, " +
-        "https://creativecommons.org/publicdomain/zero/1.0/).",
-    "Sounds from https://kenney.nl/assets/rpg-audio by Kenney (kenney.nl), under CC0 1.0 (public domain, " +
-        "https://creativecommons.org/publicdomain/zero/1.0/).",
-    "Sounds from https://kenney.nl/assets/casino-audio by Kenney (kenney.nl), under CC0 1.0 (public domain, " +
-        "https://creativecommons.org/publicdomain/zero/1.0/).",
-    "Sounds from https://kenney.nl/assets/impact-sounds by Kenney (kenney.nl), under CC0 1.0 (public domain, " +
-        "https://creativecommons.org/publicdomain/zero/1.0/).",
-    "Sounds from https://kenney.nl/assets/interface-sounds by Kenney (kenney.nl), under CC0 1.0 (public domain, " +
-        "https://creativecommons.org/publicdomain/zero/1.0/).",
-    "Sound from https://opengameart.org/node/78965 (Just a random fanfare) by Spring Spring, under CC0 1.0 (public " +
-        "domain, https://creativecommons.org/publicdomain/zero/1.0/).",
-    "Sound from https://opengameart.org/node/69666 (Triumphant) by Emma_MA, under CC0 1.0 (public domain, " +
-        "https://creativecommons.org/publicdomain/zero/1.0/).",
+    "Audio: “Suonatore di Liuto” by Kevin MacLeod (https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400023), under " +
+        "the Creative Commons Attribution 4.0 licence; the first 100 " +
+        "seconds, loudness-normalised and faded in and out, re-encoded to Opus.",
+    "Audio: “Gathering Darkness” by Kevin MacLeod (https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100849), under " +
+        "the Creative Commons Attribution 4.0 licence; the first 100 " +
+        "seconds, loudness-normalised and faded in and out, re-encoded to Opus.",
+    "Audio: “Five Armies” by Kevin MacLeod (https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100875), under " +
+        "the Creative Commons Attribution 4.0 licence; the first 100 " +
+        "seconds, loudness-normalised and faded in and out, re-encoded to Opus.",
+    "Sounds from Kenney's Music Jingles (https://kenney.nl/assets/music-jingles), under CC0 1.0 (public domain).",
+    "Sounds from Kenney's RPG Audio (https://kenney.nl/assets/rpg-audio), under CC0 1.0 (public domain).",
+    "Sounds from Kenney's Casino Audio (https://kenney.nl/assets/casino-audio), under CC0 1.0 (public domain).",
+    "Sounds from Kenney's Impact Sounds (https://kenney.nl/assets/impact-sounds), under CC0 1.0 (public domain).",
+    "Sounds from Kenney's Interface Sounds (https://kenney.nl/assets/interface-sounds), under CC0 1.0 (public domain).",
+    "Sound: “Just a random fanfare” by Spring Spring (https://opengameart.org/node/78965), under CC0 1.0 (public domain).",
+    "Sound: “Triumphant” by Emma_MA (https://opengameart.org/node/69666), under CC0 1.0 (public domain).",
 )
