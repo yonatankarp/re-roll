@@ -75,7 +75,7 @@ The game has no Store screen yet. `./gradlew :reroll-tools:cli:storePack --args=
 - **Narration:** the shipped adventures' recorded narration was read by [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), as the ONNX build [onnx-community/Kokoro-82M-v1.0-ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), through [kokoro-js](https://github.com/hexgrad/kokoro), all under the Apache 2.0 licence.
 - **Screenshots:** they show adventures loaded from the owner's own books. That art and text belong to their publisher, are not part of this program, and are not covered by its licence.
 
-The game shows every loaded plugin's attribution in About, in the Journal drawer.
+The game shows every loaded plugin's attribution in About, in the Journal drawer, and the licence an adventure names in its manifest's `licence`, an SPDX expression such as `GPL-3.0-or-later`.
 
 ## Licence
 

@@ -29,7 +29,7 @@ internal fun Storage.source(vararg roots: String, tables: (PluginId, D6Adventure
 
 /**
  * A manifest written with the [version], the [sdk], the rule [system], the ranges of what it [requires] and the
- * [attribution] it asks for, if any, as given.
+ * [attribution] it asks for and the [licence] it names, if any, as given.
  */
 internal fun Storage.manifest(
     at: String,
@@ -38,6 +38,7 @@ internal fun Storage.manifest(
     system: String = "d6@^1",
     requires: List<Pair<String, String>> = emptyList(),
     attribution: String? = null,
+    licence: String? = null,
 ) {
     val kind = if (at.contains("/adventures/")) "adventure" else "rules"
     val listed = requires.joinToString("") { (plugin, range) -> "  - { plugin: $plugin, version: $range }\n" }
@@ -45,7 +46,7 @@ internal fun Storage.manifest(
         "$at/plugin.yaml",
         "id: ${at.substringAfterLast('/')}\nkind: $kind\nversion: $version\nsdk: $sdk\nsystem: $system\n" +
             (if (listed.isEmpty()) "" else "requires:\n$listed") + "distribution: shipped\n" +
-            attribution?.let { "attribution: \"$it\"\n" }.orEmpty(),
+            attribution?.let { "attribution: \"$it\"\n" }.orEmpty() + licence?.let { "licence: \"$it\"\n" }.orEmpty(),
     )
 }
 

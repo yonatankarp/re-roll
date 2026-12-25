@@ -13,6 +13,11 @@ classDiagram
         +source: String
         +texts: List#lt;String#gt;
     }
+    class `Clip` {
+        <<data>>
+        +file: String
+        +voice: String
+    }
     class `Credit` {
         <<data>>
         +author: String

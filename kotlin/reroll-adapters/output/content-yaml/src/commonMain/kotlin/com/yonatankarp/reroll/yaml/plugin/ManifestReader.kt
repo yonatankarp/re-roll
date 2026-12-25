@@ -9,14 +9,17 @@ import com.yonatankarp.reroll.kernel.version.Version
 
 private val SHARED_KEYS = listOf("id", "version", "sdk", "requires", "distribution", "edition", "attribution", "kind")
 private val SYSTEM_KEYS = SHARED_KEYS + listOf("system", "precedence")
+private val ADVENTURE_KEYS = SYSTEM_KEYS + "licence"
 private val REQUIREMENT_KEYS = listOf("plugin", "version")
 private val DISTRIBUTIONS = Distribution.entries.map { it.word }
 
 /**
  * Reads one manifest, keeping every flaw. The kind is read first, since it says which keys a manifest may have;
  * then each key in a fixed order, then the keys no manifest has. `distribution` is kept. `edition` is checked and not
- * kept: nothing reads it yet. `attribution` is kept, for About, and null when it is not written. `precedence` is kept as
- * written, in order and with any plugin named twice, and null when it is not written.
+ * kept: nothing reads it yet. `attribution`, the credit a plugin asks for, is kept, for
+ * About, and null when it is not written. An adventure's `licence`, an SPDX licence expression, is kept, for About, and
+ * null when it is not written. `precedence` is kept as written, in order and with any plugin named twice, and null when
+ * it is not written.
  */
 internal class ManifestReader {
     private val flaws = mutableListOf<Flaw>()
@@ -45,12 +48,13 @@ internal class ManifestReader {
             Kind.Rules, Kind.Adventure -> {
                 val system = parsed("system", map["system"], SystemRequirement::parse, Problem.NotSystemRequirement)
                 val precedence = map["precedence"]?.let(::precedence)
-                unknownKeys("", map, SYSTEM_KEYS)
+                val licence = if (kind == Kind.Adventure) map["licence"]?.let { licence(it) } else null
+                unknownKeys("", map, if (kind == Kind.Adventure) ADVENTURE_KEYS else SYSTEM_KEYS)
                 if (id == null || version == null || sdk == null || system == null) refused()
                 else if (distribution == null || flaws.isNotEmpty()) refused()
                 else {
                     val manifest = PluginManifest(id, version, sdk, system, requires, distribution)
-                    ManifestRead.Written(kind, manifest, precedence, attribution)
+                    ManifestRead.Written(kind, manifest, precedence, attribution, licence)
                 }
             }
         }
@@ -61,6 +65,9 @@ internal class ManifestReader {
         list("precedence", value)?.mapIndexedNotNull { place, plugin ->
             parsed("precedence.$place", plugin, PluginId::parse, Problem.NotPluginId)
         }.orEmpty()
+
+    private fun licence(value: Yaml): String? =
+        parsed("licence", value, { it.takeIf(::isSpdxExpression) }, Problem.NotSpdxExpression)
 
     private fun refused() = ManifestRead.Refused(flaws.toList())
 

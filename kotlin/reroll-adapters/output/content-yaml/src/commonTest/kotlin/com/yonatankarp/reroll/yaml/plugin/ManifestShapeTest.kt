@@ -71,10 +71,39 @@ class ManifestShapeTest {
             TOME + "edition: 5\n" to "edition: expected text, found a number",
             TOME + "edition:\n" to "edition: expected text, found null",
             TOME + "attribution: [x]\n" to "attribution: expected text, found a list",
+            TALE + "licence: [GPL-3.0-or-later]\n" to "licence: expected text, found a list",
+            TALE + "licence:\n" to "licence: expected text, found null",
         ).mapValues { (_, flaw) -> listOf(flaw) }
 
         // When
         val actual = expected.keys.associateWith(::flawsOf)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adventure's licence that is no SPDX expression is told so`() {
+        // Given
+        val flaw = listOf("licence: must be an SPDX licence expression such as GPL-3.0-or-later")
+        val expected = listOf("", "   ", "GPL 3", "the GPL", "MIT OR", "AND MIT", "MIT and Apache-2.0", "(MIT", "MIT)", "()", "MIT ()", "GPL-3.0+-x", "-MIT", "MIT) OR (Apache-2.0")
+            .associate { TALE + "licence: \"$it\"\n" to flaw }
+
+        // When
+        val actual = expected.keys.associateWith(::flawsOf)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A rules plugin's licence is the SRD's or a book's, told in its attribution; only an adventure names one.
+    @Test
+    fun `a rules plugin names no licence`() {
+        // Given
+        val expected = listOf("unknown key \"licence\"")
+
+        // When
+        val actual = flawsOf(TOME + "licence: MIT\n")
 
         // Then
         assertEquals(expected, actual)

@@ -41,7 +41,7 @@ class PluginsCheckTest {
         val storage = aStorage {
             manifest("main/rules/keep")
             file("main/rules/keep/foes/a.yaml", "- 3\n")
-            manifest(TALE, requires = listOf("keep" to "^1"))
+            manifest(TALE, requires = listOf("keep" to "^1"), licence = "GPL-3.0-or-later")
             story(TALE)
             file("main/rules/stray.yaml")
         }
@@ -157,7 +157,7 @@ class PluginsCheckTest {
         val storage = aStorage {
             manifest("main/rules/keep")
             file("main/rules/keep/foes/a.yaml", "- { id: keep:foe/x, menace: 2 }\n")
-            manifest(TALE, requires = listOf("keep" to "^1"))
+            manifest(TALE, requires = listOf("keep" to "^1"), licence = "GPL-3.0-or-later")
             story(TALE)
         }
         val expected = listOf(PackFinding.Piece(Content.NotPlayed(keep, "main/rules/keep/foes/a.yaml", "0.menace", "menace")))
@@ -229,7 +229,7 @@ class PluginsCheckTest {
         val storage = aStorage {
             manifest("main/rules/keep")
             file("main/rules/keep/foes/a.yaml", "- { id: keep:foe/x }\n- { id: keep:foe/y }\n")
-            manifest(TALE, requires = listOf("keep" to "^1"))
+            manifest(TALE, requires = listOf("keep" to "^1"), licence = "GPL-3.0-or-later")
             story(TALE)
             file("$TALE/foes/a.yaml", "- { id: tale:foe/z }\n")
         }

@@ -74,6 +74,12 @@ classDiagram
         <<data>>
         +issue: Issue
     }
+    class `PackFinding.NoLicence` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +plugin: PluginId
+    }
     class `PackFinding.NoSuchPicture` {
         <<data>>
         +file: String
@@ -169,6 +175,7 @@ classDiagram
     `PackFinding.Broken` <|.. `PackFinding.IndexNotAList`
     `PackFinding.Broken` <|.. `PackFinding.Lint`
     `PackFinding.Broken` <|.. `PackFinding.Misshapen`
+    `PackFinding.Broken` <|.. `PackFinding.NoLicence`
     `PackFinding.Broken` <|.. `PackFinding.NoSuchPicture`
     `PackFinding.Broken` <|.. `PackFinding.NotAPicture`
     `PackFinding.Broken` <|.. `PackFinding.NotLoadedContent`

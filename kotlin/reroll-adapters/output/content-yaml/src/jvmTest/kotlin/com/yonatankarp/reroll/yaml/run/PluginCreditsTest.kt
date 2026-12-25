@@ -43,6 +43,28 @@ class PluginCreditsTest {
     }
 
     @Test
+    fun `an adventure's licence is told after its attribution and before its pictures`() {
+        // Given
+        val storage = aTale {
+            manifest("main/rules/zed", attribution = ZEDS_ATTRIBUTION)
+            manifest("main/adventures/tale", requires = listOf("zed" to "^1"), attribution = TALES_ATTRIBUTION, licence = "MIT OR Apache-2.0")
+            file("main/adventures/tale/assets/credits.json", creditsOf(aCredit("map.webp", "The Lantern Map", "Ada Quill", "PD")))
+        }
+        val expected = listOf(
+            ZEDS_ATTRIBUTION,
+            TALES_ATTRIBUTION,
+            "This adventure is licensed under MIT OR Apache-2.0. Its art and sounds keep their own licences.",
+            "“The Lantern Map” by Ada Quill (public domain), https://example.org/map.webp",
+        )
+
+        // When
+        val actual = storage.credits()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `each licence is told in words and what was changed follows the source`() {
         // Given
         val credited = listOf(
