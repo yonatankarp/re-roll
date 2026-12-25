@@ -16,6 +16,9 @@ import kotlin.math.roundToLong
 val NARRATOR_VOICES = listOf("af_heart", "bm_george", "bf_emma")
 const val SAMPLE_RATE = 24000
 
+/** The voice model the narrator reads with, recorded beside each clip it makes so the notices credit the clip's own. */
+const val NARRATION_MODEL = "Kokoro-82M"
+
 // Nothing a key holds can leave the narration folder.
 private val CLIP_KEY = Regex("[a-z]{2}_[a-z]+/[0-9a-f]+\\.(ogg|mp3)")
 
@@ -28,7 +31,8 @@ fun interface ClipEncoder {
     fun encode(samples: FloatArray, out: Path)
 }
 
-data class NarrationClip(val scene: String, val voice: String, val seconds: Double)
+/** A clip's entry in its index: the [scene] it reads, the [voice] and [model] it was read by, and its length. */
+data class NarrationClip(val scene: String, val voice: String, val seconds: Double, val model: String)
 
 data class NarratedText(val scene: String, val text: String)
 
@@ -54,7 +58,8 @@ fun readNarrationIndex(file: Path): Map<String, NarrationClip> {
         if (key !is String || !CLIP_KEY.matches(key) || value !is Map<*, *>) throw bad
         val scene = value["scene"] as? String ?: throw bad
         val voice = value["voice"] as? String ?: throw bad
-        key to NarrationClip(scene, voice, (value["seconds"] as? Number)?.toDouble() ?: throw bad)
+        val seconds = (value["seconds"] as? Number)?.toDouble() ?: throw bad
+        key to NarrationClip(scene, voice, seconds, value["model"] as? String ?: throw bad)
     }
 }
 
@@ -66,6 +71,7 @@ fun writtenIndex(clips: Map<String, NarrationClip>): String = buildString {
         appendLine("    scene: \"${clip.scene}\"")
         appendLine("    voice: ${clip.voice}")
         appendLine("    seconds: ${clip.seconds}")
+        appendLine("    model: \"${clip.model}\"")
     }
 }
 
@@ -85,7 +91,7 @@ fun planNarration(index: Map<String, NarrationClip>, texts: List<NarratedText>, 
     val wanted = linkedMapOf<String, NarratedText>()
     for (text in texts) wanted.putIfAbsent("$voice/${textHash(text.text)}.ogg", text)
     val listed = wanted.filterKeys { it !in index && exists(it) }.mapNotNull { (file, text) ->
-        index[file.removeSuffix(".ogg") + ".mp3"]?.let { mp3 -> file to NarrationClip(text.scene, voice, mp3.seconds) }
+        index[file.removeSuffix(".ogg") + ".mp3"]?.let { mp3 -> file to NarrationClip(text.scene, voice, mp3.seconds, mp3.model) }
     }.toMap()
     val (keep, make) = wanted.keys.partition { (it in index || it in listed) && exists(it) }
     // The deleted TypeScript narrator wrote .mp3 clips (tag ts-last), so they and their entries stay.
@@ -126,7 +132,7 @@ fun narrate(adventure: String, folder: Path, texts: List<NarratedText>, voice: S
             throw failed
         }
         val seconds = (samples.size * 10.0 / SAMPLE_RATE).roundToLong() / 10.0
-        index[file] = NarrationClip(narrated.scene, voice, seconds)
+        index[file] = NarrationClip(narrated.scene, voice, seconds, NARRATION_MODEL)
         save()
         val took = "%.1f".format(Locale.ROOT, (System.nanoTime() - started) / 1e9)
         out("${number + 1}/${plan.make.size} ${narrated.scene}: ${narrated.text.length} chars, ${seconds}s of audio in ${took}s")
