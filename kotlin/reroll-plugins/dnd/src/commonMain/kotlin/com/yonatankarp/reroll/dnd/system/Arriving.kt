@@ -44,7 +44,7 @@ internal fun DndState.arrivingAtTheCount(rulebook: Rulebook): List<DndEvent> {
  */
 internal fun DndState.arrivingOnceBloodied(rulebook: Rulebook): List<DndEvent> {
     val combat = combat ?: return emptyList()
-    val bloodied = actors.values.filter { it.hp * 2 <= it.maxHp(rulebook) }.mapNotNull { it.monster?.content }.toSet()
+    val bloodied = actors.values.filter { it.isBloodied(rulebook) }.mapNotNull { it.monster?.content }.toSet()
     return arriving(combat.plan.arrivals.filter { (it.arrives as? Arrives.Bloodied)?.monster in bloodied }, rulebook)
 }
 
