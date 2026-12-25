@@ -14988,7 +14988,9 @@ owner approved the question's words: "Which form?", each option a stat block.
     them). The bot and every policy pick the first. A target that prints no rating, a character, one already in a form
     or one holding Temporary Hit Points (`shortcut: polymorph-own-temp-hp`, R1 A) is no target.
   - `takeForm` gains the form's Hit Points as Temporary Hit Points, then adds the form while the caster concentrates,
-    running out with the spell. A form the content holds no stat block for is a `Refusal` there.
+    running out with the spell. A form the content holds no stat block for is a `Refusal` there, and so is a form the
+    spell does not offer its target (above its rating, or of another type), so a save never names a stronger one
+    (from the validation).
   - The settle pass for forms (the first of the three decided above): after each of the system's own events,
     `formsSettled` ends a form on a dead creature, an `untilNoTempHp` form at 0 Temporary Hit Points, and an
     `untilIncapacitated` form on an Incapacitated creature, with `EffectEnded`. Ending a `tempHpVanish` form (by
@@ -15018,7 +15020,7 @@ owner approved the question's words: "Which form?", each option a stat block.
   haunted-house has none, while Polymorph needs a 4th-level slot; no companion knows it, and the one srd52 stat block
   that changes a shape (the Deva's Shapechange) stays told.
 - **Census (`SpellCensusTest`).** 40/15/284 to 41/15/283 beside #307 Q2's Blindness/Deafness (Polymorph whole).
-- **Tests.** `PolymorphTest` (20), `FormSavedTest` (6), `PolymorphReadTest` (4), `ShippedSpellsTest` +2, and the
+- **Tests.** `PolymorphTest` (22, two from the validation), `FormSavedTest` (6), `PolymorphReadTest` (4), `ShippedSpellsTest` +2, and the
   golden samples. Expected values are worked from the rule text.
 - **Mutants.** Each run used `--rerun`, and its class files were checked rebuilt after the change. Two controls pass
   (plugin 20 tests, files 18). Killed, 11 of 11: the cap below rather than at the rating, any creature type, no Hit
