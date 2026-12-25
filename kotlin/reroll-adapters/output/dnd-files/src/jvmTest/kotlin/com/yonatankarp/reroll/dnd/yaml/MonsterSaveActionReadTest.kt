@@ -126,7 +126,7 @@ class MonsterSaveActionReadTest {
             listOf(NotPlayedYet(at("resolution.onSuccess.0"), "applyCondition")),
             listOf(NotPlayedYet(at("resolution.damage"), "types")),
             listOf(NotPlayedYet(at("cost"), "cost")),
-            listOf(NotPlayedYet(at("targeting"), "area")),
+            listOf(NotPlayedYet(at("targeting.side"), "any")),
             listOf(NotPlayedYet(at("targeting.creatureTypes"), "creatureTypes")),
             listOf(NotPlayedYet(at("targeting"), "targeting")),
             listOf(NotPlayedYet(at("oneTarget"), "oneTarget")),

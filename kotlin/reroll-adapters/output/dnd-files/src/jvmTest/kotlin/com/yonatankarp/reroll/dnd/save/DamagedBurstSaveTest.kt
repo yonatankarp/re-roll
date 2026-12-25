@@ -5,7 +5,7 @@ import com.yonatankarp.reroll.application.port.output.SaveFormat
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// D&D saves holding a spell attack's burst that no run could have written: a burst catches someone, its action is one
+// D&D saves holding a spell attack's burst, or a save action's area going off as one, that no run could have written: a burst catches someone, its action is one
 // the rules know, it names its target, and its damage rolled is never negative. Each is refused as malformed where it
 // stands.
 
@@ -14,13 +14,13 @@ private const val THE_FRAME = "save.log.0.events.1.frame"
 /** A goblin's burst of [action] with [rolled] Cold, [caught] still to save. */
 private fun bursting(
     action: String = """{"is":"printed","index":0}""",
-    rolled: Int = 7,
+    rolled: String = """{"Cold":7}""",
     caught: String = """["player"]""",
     target: String = """"target":"player",""",
 ) = aSaveTextWith(
     pushed(
         """{"kind":"dnd5.5e:burst","attacker":"rearguard:goblin-warrior-1","action":$action,$target""" +
-            """"rolled":{"Cold":$rolled},"caught":$caught,"released":[]}""",
+            """"rolled":$rolled,"caught":$caught,"released":[]}""",
     ),
 )
 
@@ -55,7 +55,19 @@ class DamagedBurstSaveTest {
         val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_FRAME))
 
         // When
-        val actual = dndJsonSaves.read(bursting(rolled = -1))
+        val actual = dndJsonSaves.read(bursting(rolled = """{"Cold":-1}"""))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the burst of an area that deals no damage, only conditions, is read`() {
+        // Given
+        val expected: SaveFlaw? = null
+
+        // When
+        val actual = (dndJsonSaves.read(bursting(rolled = "{}")) as? SaveFormat.Read.Unreadable)?.flaw
 
         // Then
         assertEquals(expected, actual)
@@ -67,7 +79,7 @@ class DamagedBurstSaveTest {
         val expected: SaveFlaw? = null
 
         // When
-        val actual = (dndJsonSaves.read(bursting(rolled = 0)) as? SaveFormat.Read.Unreadable)?.flaw
+        val actual = (dndJsonSaves.read(bursting(rolled = """{"Cold":0}""")) as? SaveFormat.Read.Unreadable)?.flaw
 
         // Then
         assertEquals(expected, actual)

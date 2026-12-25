@@ -220,7 +220,9 @@ sealed interface DndFrame : SystemFrame {
      * creatures still to save, one after another, in the Initiative order, against damage already [rolled], each with
      * the cover it has from [target]'s square, each keeping Concentration through its damage before the next saves,
      * then what an earlier step [released], once a creature before them was offered a Reaction, made its Concentration
-     * save or was asked about a Luck Point. Its [luck] is the first one's choice.
+     * save or was asked about a Luck Point. Its [luck] is the first one's choice. A stat block's save action that fills
+     * an area aimed at [target] goes off in one too, the target first, its cone or line with the cover had from the
+     * [attacker]'s square.
      */
     class Burst(
         val attacker: ActorId,

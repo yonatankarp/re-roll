@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -17,7 +19,7 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // What a stat block's spell attack goes off in as its shard explodes, hit or miss, as Ice Knife's: "Hit or miss, the
 // shard then explodes. The target and each creature within 5 feet of it must succeed on a Dexterity saving throw or
-// take Cold damage."
+// take Cold damage." A stat block's save action that fills an area, as a breath weapon, goes off the same way.
 
 /**
  * The burst [attacker]'s spell attack with its [action] at [target] goes off in, once its hit or miss is final: its
@@ -43,6 +45,35 @@ private fun Actor.burstOf(action: KnownAction.Id, rulebook: Rulebook): Monster.A
 }
 
 /**
+ * What the creatures a burst catches save against, of the ability [ability] at [dc], keeping what [onSuccess] leaves
+ * of the damage on a success, with Magic Resistance where it is [againstSpell]: a spell attack's shard, a spell, whose
+ * success leaves nothing of it, or a save action's area printed at [place], whose [save] leaves its conditions on a
+ * failure and its immunity on a success; the area spreads from the one making it where it is [fromItself].
+ */
+private class Blast(
+    val ability: Ability,
+    val dc: Dc,
+    val onSuccess: SavedDamage,
+    val againstSpell: Boolean,
+    val fromItself: Boolean,
+    val place: Int,
+    val save: Monster.Save?,
+)
+
+/** What [this] creature's burst or area of the stat block action [action] names is saved against; null for neither. */
+private fun Actor.blastOf(action: KnownAction.Id, rulebook: Rulebook): Blast? {
+    val place = when (action) {
+        is KnownAction.Id.Printed -> action.index
+        is KnownAction.Id.Wielded, is KnownAction.Id.Thrown, KnownAction.Id.UnarmedStrike, is KnownAction.Id.Cast -> return null
+    }
+    burstOf(action, rulebook)?.let { return Blast(it.ability, it.dc, SavedDamage.None, againstSpell = true, fromItself = false, place, save = null) }
+    val printed = saveActionOf(action, rulebook) ?: return null
+    val area = printed.area ?: return null
+    val onSuccess = if (printed.save.halved) SavedDamage.Half else SavedDamage.None
+    return Blast(printed.save.ability, printed.save.dc, onSuccess, printed.spell, area.fromItself, place, printed.save)
+}
+
+/**
  * Each living creature [burst] round [target] catches, in the Initiative order, with the cover it has against it: the
  * target, which has none, and each other creature within the burst's radius of the target's square, the attacker and
  * its allies as well as its foes, as printed, with the cover it has from that square; none behind Total Cover from it.
@@ -57,7 +88,8 @@ internal fun DndState.caughtRound(target: Actor, burst: Monster.Action.Burst): L
     }
 }
 
-// The cover [creature] has from [target]'s square, none for the target itself; null where either stands nowhere.
+// The cover [creature] has from [target]'s square, none for the target itself; null where either stands nowhere. An area
+// from the one making it passes the maker as [target], so it is the maker's square cover is had from.
 private fun DndState.coverFrom(target: Actor, creature: Actor): Cover? {
     val centre = squareOf(target) ?: return null
     val at = squareOf(creature) ?: return null
@@ -67,7 +99,10 @@ private fun DndState.coverFrom(target: Actor, creature: Actor): Cover? {
 /**
  * [frame]'s burst: each creature it caught saves in turn with the burst's ability against its printed DC, a Dexterity
  * save with the cover it has from the target's square, with Magic Resistance as against a spell; a failure takes all
- * the damage rolled and a success none, so Evasion leaves nothing more ([savedAgainst]). Each saves in the state those
+ * the damage rolled and a success none, so Evasion leaves nothing more ([savedAgainst]). A stat block's save action
+ * that fills an area goes off so too ([caughtAiming]), its save's own ability and DC, Magic Resistance only where it is
+ * a spell, the cover had from the attacker's square for a cone or a line, a success keeping half the damage where it
+ * says so, a failure leaving its conditions and a success its immunity ([leftBy]). Each saves in the state those
  * before it left; one dead by then makes none. One that may spend a Luck Point on its save is asked before it (the
  * first's [DndFrame.Burst.luck] already chosen); one that may strike back at the attacker is offered it right after
  * its own damage (a stat block strikes back with nothing, so the attacker caught never does), then makes its save to
@@ -80,22 +115,26 @@ private fun DndState.coverFrom(target: Actor, creature: Actor): Cover? {
 internal fun DndState.burstGoesOff(frame: DndFrame.Burst, rulebook: Rulebook, dice: Dice): Stepped {
     val letPass = SystemResult<DndEvent, DndFrame, DndResume>(next = frame.released.map { Next.Run(it) })
     val attacker = actors[frame.attacker] ?: return letPass
-    val burst = attacker.burstOf(frame.action, rulebook) ?: return letPass
+    val blast = attacker.blastOf(frame.action, rulebook) ?: return letPass
     val target = actors[frame.target] ?: return letPass
+    // A cone or a line spreads from the one making it, any other burst from the creature it is aimed at.
+    val from = if (blast.fromItself) attacker else target
     val events = mutableListOf<Occurrence<DndEvent>>()
     val left = frame.released
     var now = this
     frame.caught.forEachIndexed { index, caught ->
         val saving = now.actors[caught]?.takeIf { !it.isDead } ?: return@forEachIndexed
-        val cover = now.coverFrom(target, saving) ?: return@forEachIndexed
+        val cover = now.coverFrom(from, saving) ?: return@forEachIndexed
         val chosen = if (index == 0) frame.luck else null
         val lucked = DndFrame.Burst(frame.attacker, frame.action, frame.target, frame.rolled, frame.caught.drop(index), left, chosen)
-        now.luckBeforeSaving(lucked, burst.ability, caught, rulebook)?.let { return SystemResult(events = events, next = listOf(it)) }
+        now.luckBeforeSaving(lucked, blast.ability, caught, rulebook)?.let { return SystemResult(events = events, next = listOf(it)) }
         val spent = saving.luckSpent(chosen, Passive.Lucky.Test.Save, rulebook)
         events += spent
+        val (given, spared) = blast.save?.let { now.afterOwn(spent).leftBy(attacker, blast.place, it, caught, rulebook) } ?: (emptyList<DndEvent>() to emptyList())
         val struck = now.afterOwn(spent).savedAgainst(
-            attacker, burst.ability, frame.rolled, SavedDamage.None, caught, rulebook, dice, dc = burst.dc,
-            advantage = saving.spendsLuck(chosen, Passive.Lucky.Test.Save, rulebook), cover = cover, againstSpell = true,
+            attacker, blast.ability, frame.rolled, blast.onSuccess, caught, rulebook, dice, dc = blast.dc,
+            advantage = saving.spendsLuck(chosen, Passive.Lucky.Test.Save, rulebook), onAFailure = given, onASuccess = spared,
+            cover = cover, againstSpell = blast.againstSpell,
         )
         events += struck.events
         val kept = struck.next.map { next ->
