@@ -15215,3 +15215,22 @@ out on purpose. Every other field the constructor takes was already in all three
   a ring reads back as it was, and it does not read back as the same run with the hero attuned to nothing. That last
   test and 3 of the sameness tests failed before the fix.
 - **Saves and screen.** Unchanged: `ActorRecords` already wrote and read `attuned`, and goldens are untouched.
+
+## #310 follow-up (lane97): a save spell's targets keep Concentration in turn
+
+`savedInTurn` (`SavesInTurn.kt`) ran every Concentration save a save spell's damage called for once all its targets
+had saved (they went into `released`). So when the damage broke a Hold, a target later in the list was still
+Paralyzed when it saved and failed its Dexterity save without a roll: stronger than printed, whichever side held. The
+fix follows #278 S2's burst (`burstGoesOff`, ed26620e).
+
+- **Rule as built.** Each target in turn: its Luck offer, its save, its damage, its strike-back offer, then its own
+  Concentration save, before the next target saves. When a target's damage calls for a Concentration save, the step
+  stops there: next is the offer (if any), then the `ConcentrationSave`, then `SavesAgainst` with the targets left, so
+  they save in the state the Concentration save left. Flights a failure leaves (Dissonant Whispers) stay in `released`
+  and come after the last target, as before (the flight design: each creature flees once every one before it has).
+- **Saves.** Unchanged: `SavesAgainst` keeps its shape; its `released` now holds flights and what an earlier step
+  released, never a Concentration save. Goldens untouched. Nothing new on screen.
+- **Tests.** `SavesKeepConcentrationTest` (4): a foe's Hold on a hero broken by the hero's Fireball, the freed hero
+  later in the list rolling its save; a hero's Hold on a foe broken the same way, the freed foe rolling; a creature's
+  Concentration save right after its own damage and before the next creature's save; a concentrating target that may
+  strike back gets the offer, then its Concentration save, then the rest save.
