@@ -141,7 +141,13 @@ fun checkCoverage(storage: Folders, roots: List<String>, system: CoverageSystem)
     val books = mutableListOf<CoverageReport.Book>()
     val known = mutableSetOf<String>()
     for (root in roots) {
-        for ((book, names) in libraryOf(storage, root)) {
+        val library = libraryOf(storage, root)
+        // A coverage file with no library to read it against is told, never skipped as a book with nothing to check (#276).
+        val shelved = library.map { it.first }.toSet()
+        for (book in coveredIn(storage, root).filter { it !in shelved }) {
+            issues += Issue(book, "$root/coverage/$book.yaml", "no library: $root/library/$book holds no Markdown file")
+        }
+        for ((book, names) in library) {
             val path = "$root/coverage/$book.yaml"
             // A file that is no YAML document is told, never read as one with no rules (#276).
             val coverage = when (val document = coverageFileAt(storage, path)) {
@@ -241,6 +247,13 @@ private fun libraryOf(storage: Folders, root: String): List<Pair<String, List<St
     return folder.listDirectoryEntries().filter { it.isDirectory() }.map { book ->
         book.name to book.listDirectoryEntries("*.md").filter { it.isRegularFile() }.map { it.name }.sorted()
     }.filter { it.second.isNotEmpty() }.sortedBy { it.first }
+}
+
+// The books with a coverage file in the [root]'s coverage folder, a manifest not one of them.
+private fun coveredIn(storage: Folders, root: String): List<String> {
+    val (folder, inside) = storage.locate("$root/coverage")
+    if (!folder.isDirectory() || !folder.toRealPath().startsWith(inside.toRealPath())) return emptyList()
+    return folder.listDirectoryEntries("*.yaml").filter { it.isRegularFile() && !it.name.endsWith(".manifest.yaml") }.map { it.name.removeSuffix(".yaml") }.sorted()
 }
 
 // The coverage file at [path] as written, or null when there is none.

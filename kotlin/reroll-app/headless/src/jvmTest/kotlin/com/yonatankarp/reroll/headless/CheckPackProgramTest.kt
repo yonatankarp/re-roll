@@ -236,6 +236,20 @@ class CheckPackProgramTest {
     }
 
     @Test
+    fun `a book whose library is missing is told, counted, and does not pass`() {
+        // Given
+        val storage = aStorage().aBook(heading = "Chapter 1: Intro", rule = "is: structural")
+            .apply { resolve("$BOOKS/library/handbook").toFile().deleteRecursively() }
+
+        // When
+        val actual = storage.checkPack(written = null)
+
+        // Then
+        val missing = "[handbook] $COVERAGE: no library: $BOOKS/library/handbook holds no Markdown file"
+        assertEquals(Triple("1 issues", true, 1), Triple(actual.out[1], missing in actual.err, actual.code))
+    }
+
+    @Test
     fun `a manifest that is no YAML document is told, counted, and does not pass`() {
         // Given
         val storage = aStorage().aBook(heading = "Chapter 1: Intro", rule = "is: structural")
