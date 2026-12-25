@@ -186,11 +186,12 @@ internal fun fileText(storage: Folders, path: String): FileText = try {
     FileText.Failed(problem.message.orEmpty())
 }
 
-/** The YAML document a file of a storage holds, or null when there is none there or it cannot be read as one. */
-internal fun yamlAt(storage: Folders, path: String): Yaml? = when (val read = fileText(storage, path)) {
-    FileText.Missing, is FileText.Failed -> null
-    is FileText.Read -> when (val document = YamlDocument.of(read.text)) {
-        is YamlDocument.Read -> document.yaml
-        is YamlDocument.Unreadable -> null
-    }
+/** The YAML document a file of a storage holds, or why it cannot be read as one; null when there is no file there. */
+internal fun documentAt(storage: Folders, path: String): YamlDocument? = when (val read = fileText(storage, path)) {
+    FileText.Missing -> null
+    is FileText.Failed -> YamlDocument.Unreadable(read.reason)
+    is FileText.Read -> YamlDocument.of(read.text)
 }
+
+/** The YAML document a file of a storage holds, or null when there is none there or it cannot be read as one. */
+internal fun yamlAt(storage: Folders, path: String): Yaml? = (documentAt(storage, path) as? YamlDocument.Read)?.yaml
