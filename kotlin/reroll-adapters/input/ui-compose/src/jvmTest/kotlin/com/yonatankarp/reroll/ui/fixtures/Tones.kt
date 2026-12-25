@@ -150,7 +150,10 @@ fun withAnOversizedPacket(bytes: ByteArray): ByteArray {
 fun withFalsePages(count: Int): ByteArray {
     val tone = aShortTone()
     val heads = tone.copyOfRange(0, pageStarts(tone)[2])
-    val falseStart = tone.copyOfRange(0, 27).also { it[5] = 0; it[26] = 0xFF.toByte() } + ByteArray(255) { 0xFF.toByte() }
+    val falseStart = tone.copyOfRange(0, 27).also {
+        it[5] = 0
+        it[26] = 0xFF.toByte()
+    } + ByteArray(255) { 0xFF.toByte() }
     val pages = ByteArray(falseStart.size * count).also { for (index in 0 until count) falseStart.copyInto(it, index * falseStart.size) }
     return heads + pages + ByteArray(255 * 255)
 }

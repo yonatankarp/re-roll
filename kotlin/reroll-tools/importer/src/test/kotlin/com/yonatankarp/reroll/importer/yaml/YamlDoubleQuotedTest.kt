@@ -23,21 +23,21 @@ class YamlDoubleQuotedTest {
         )
         val expected =
             "bell: \"ring\\abell\"\n" +
-            "tab: a\u0009tab\n" +
-            "longControl: \"\\x01 The gloomwing moth circles its prey in widening spirals,\n" +
-            "  shedding a fine silver dust that dulls the senses of anything breathing it.\"\n" +
-            "breaks: \"short\\x01\\nline\"\n" +
-            "longBreaks: \"first line with a control \\x01 char in it\n" +
-            "\n" +
-            "  \\ second line follows here\n" +
-            "\n" +
-            "\n" +
-            "  \\ third\"\n" +
-            "space: \"x\\ \n" +
-            "\n" +
-            "  y\\x01 and more text to pass the forty limit\"\n" +
-            "lone: \"half \\ud800 pair\"\n" +
-            "del: \"del\u007F\"\n"
+                "tab: a\u0009tab\n" +
+                "longControl: \"\\x01 The gloomwing moth circles its prey in widening spirals,\n" +
+                "  shedding a fine silver dust that dulls the senses of anything breathing it.\"\n" +
+                "breaks: \"short\\x01\\nline\"\n" +
+                "longBreaks: \"first line with a control \\x01 char in it\n" +
+                "\n" +
+                "  \\ second line follows here\n" +
+                "\n" +
+                "\n" +
+                "  \\ third\"\n" +
+                "space: \"x\\ \n" +
+                "\n" +
+                "  y\\x01 and more text to pass the forty limit\"\n" +
+                "lone: \"half \\ud800 pair\"\n" +
+                "del: \"del\u007F\"\n"
 
         // When
         val actual = yamlText(texts)

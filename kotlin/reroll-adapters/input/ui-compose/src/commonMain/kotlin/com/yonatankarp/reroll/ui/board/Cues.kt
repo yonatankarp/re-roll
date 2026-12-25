@@ -2,16 +2,8 @@ package com.yonatankarp.reroll.ui.board
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import com.yonatankarp.reroll.ui.look.Battle.route
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.Path
 import androidx.compose.foundation.Canvas
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -29,15 +21,22 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -46,13 +45,14 @@ import com.yonatankarp.reroll.ui.dice.bodyOf
 import com.yonatankarp.reroll.ui.dice.mark
 import com.yonatankarp.reroll.ui.dice.said
 import com.yonatankarp.reroll.ui.look.Battle
+import com.yonatankarp.reroll.ui.look.Battle.route
 import com.yonatankarp.reroll.ui.look.Battle.slip
 import com.yonatankarp.reroll.ui.look.LocalStill
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
+import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 
 /**
  * The [cues] of the last answer played over the board one after another, [from] the one at that place, each over the [fighters] it names as [view]
@@ -281,10 +281,12 @@ private fun Missile(flight: CuesPlaying.Flight) {
 /** [said] read out by a screen reader as it changes, drawing nothing. */
 @Composable
 private fun Read(said: String) {
-    Box(Modifier.semantics {
-        contentDescription = said
-        liveRegion = LiveRegionMode.Polite
-    })
+    Box(
+        Modifier.semantics {
+            contentDescription = said
+            liveRegion = LiveRegionMode.Polite
+        },
+    )
 }
 
 /** [text] in [colour] on a dark slip whose middle stands at [at]. */

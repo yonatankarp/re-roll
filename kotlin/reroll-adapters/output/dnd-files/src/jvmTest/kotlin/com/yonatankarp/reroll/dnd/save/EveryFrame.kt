@@ -222,6 +222,7 @@ private val LUCKY_ATTACKS: List<DndFrame> = listOf(
 private val MARKED_REROLLS: List<DndFrame> = listOf(
     DndFrame.AttackRoll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6), again = true),
 )
+
 /** The moment Legendary Actions are taken in after the goblin's turn, and the turn passing after it, since #362 S2. */
 private val LEGENDARY_MOMENTS: List<DndFrame> = listOf(DndFrame.LegendaryMoment(THE_GOBLIN), DndFrame.PassTurn)
 
@@ -257,5 +258,3 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.CastBetween(PLAYER, CURE_WOUNDS.id, ritual = false, THE_ROGUE) + DndFrame.CastBetween(THE_ROGUE, MAGE_ARMOR.id, ritual = true, PLAYER) +
         LEGENDARY_MOMENTS +
         DndFrame.GiveCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Condition.Deafened)
-
-

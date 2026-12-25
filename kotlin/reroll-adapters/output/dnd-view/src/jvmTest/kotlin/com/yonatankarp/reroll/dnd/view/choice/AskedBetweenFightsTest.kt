@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
-import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.state.DndState

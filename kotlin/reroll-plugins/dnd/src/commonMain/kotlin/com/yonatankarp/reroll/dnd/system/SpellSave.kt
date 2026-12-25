@@ -59,6 +59,7 @@ internal fun DndState.savedAgainst(
 ): Stepped {
     val saving = actors.getValue(target)
     val halves = onSuccess == SavedDamage.Half
+
     // What each damage type deals on a success or a failure, with what Evasion leaves.
     fun takenOn(saved: Boolean) = rolled.mapValues { (_, amount) ->
         saving.evaded(ability, halves, saved, amount) ?: if (saved) onSuccess.kept(amount) else amount
@@ -94,12 +95,12 @@ private fun DndState.riderOnAFailure(
     Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack -> owned(
         listOf(
             DndEvent.EffectAdded(
-            target,
-            ActiveEffect(
-                ActiveEffect.Source.ofSpell(spell), caster.id, ActiveEffect.What.Changes(Modifier.DisadvantageOnItsNextAttack),
-                ActiveEffect.Lasts.UntilEnded, nextTurnOf(target)?.copy(atItsTurnEnd = true),
+                target,
+                ActiveEffect(
+                    ActiveEffect.Source.ofSpell(spell), caster.id, ActiveEffect.What.Changes(Modifier.DisadvantageOnItsNextAttack),
+                    ActiveEffect.Lasts.UntilEnded, nextTurnOf(target)?.copy(atItsTurnEnd = true),
+                ),
             ),
-        ),
         ),
     )
     is Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway -> {

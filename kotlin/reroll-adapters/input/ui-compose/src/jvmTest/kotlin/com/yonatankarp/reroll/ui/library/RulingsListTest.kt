@@ -16,10 +16,12 @@ class RulingsListTest {
     fun `one ruling is counted as one and two as two`() = inADesktopWindow {
         val one = RulingRef("sage", "a.md", "Is Hush loud?")
         setContent {
-            BookTheme { Column {
-                RulingsDrawer(listOf(one), { RulingText.Unreadable })
-                RulingsDrawer(listOf(one, one.copy(book = "errata")), { RulingText.Unreadable })
-            } }
+            BookTheme {
+                Column {
+                    RulingsDrawer(listOf(one), { RulingText.Unreadable })
+                    RulingsDrawer(listOf(one, one.copy(book = "errata")), { RulingText.Unreadable })
+                }
+            }
         }
         onNodeWithContentDescription("Rulings (1)").performClick()
         onNodeWithContentDescription(one.heading).assertExists()

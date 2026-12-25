@@ -7,8 +7,8 @@ import com.yonatankarp.reroll.dnd.ability.Ability.Intelligence
 import com.yonatankarp.reroll.dnd.ability.Ability.Wisdom
 import com.yonatankarp.reroll.dnd.ability.Skill.Acrobatics
 import com.yonatankarp.reroll.dnd.ability.Skill.AnimalHandling
-import com.yonatankarp.reroll.dnd.ability.Skill.Athletics
 import com.yonatankarp.reroll.dnd.ability.Skill.Arcana
+import com.yonatankarp.reroll.dnd.ability.Skill.Athletics
 import com.yonatankarp.reroll.dnd.ability.Skill.History
 import com.yonatankarp.reroll.dnd.ability.Skill.Insight
 import com.yonatankarp.reroll.dnd.ability.Skill.Intimidation

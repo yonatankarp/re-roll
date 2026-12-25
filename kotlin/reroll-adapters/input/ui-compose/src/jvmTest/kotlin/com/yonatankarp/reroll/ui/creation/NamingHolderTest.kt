@@ -14,11 +14,11 @@ import com.yonatankarp.reroll.ui.fixtures.theNameAsked
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import com.yonatankarp.reroll.ui.table.Opening
 import com.yonatankarp.reroll.ui.table.PlayScreen
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 // The hero's name given at the step that asks it, as the goblin ambush's elf wizard was named: typed text sent as the
 // decision takes it, and the way on after it.

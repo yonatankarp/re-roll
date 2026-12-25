@@ -204,8 +204,10 @@ class SharedKeysToldTest {
     fun `an amount that rolls no dice and adds no bonus is refused at its bonus by each reader of one`() {
         // Given
         val rows = mapOf(
-            "a passive bonus to checks" to ("passives: [{ kind: modifier, modifier: { kind: bonus, to: checks, skill: arcana, amount: { } } }]" to
-                "0.passives.0.modifier.amount.bonus: "),
+            "a passive bonus to checks" to (
+                "passives: [{ kind: modifier, modifier: { kind: bonus, to: checks, skill: arcana, amount: { } } }]" to
+                    "0.passives.0.modifier.amount.bonus: "
+                ),
             "a lasting bonus to the spell save dc" to (
                 "activations: [{ cost: [bonusAction], targeting: { self: true }, resolution: { kind: automatic, effects: [{ kind: modifier, " +
                     "modifier: { kind: bonus, to: spellDc, amount: { } }, duration: { minutes: 1 } }] } }]" to "0.$effect.modifier.amount.bonus: "

@@ -23,8 +23,8 @@ import com.yonatankarp.reroll.ui.creation.cardColumns
 import com.yonatankarp.reroll.ui.creation.keyed
 import com.yonatankarp.reroll.ui.creation.numberOf
 import com.yonatankarp.reroll.ui.frame.WidthClass
-import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.Heading
+import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
  * A level's choice, a step that makes no hero, drawn in place of the choices: its heading, the words under it, and its

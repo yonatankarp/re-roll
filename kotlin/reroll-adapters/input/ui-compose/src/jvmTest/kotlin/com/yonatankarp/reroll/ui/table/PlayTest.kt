@@ -233,7 +233,10 @@ class PlayTest {
         val chosen = mutableListOf<Option.Id>()
         var screen by mutableStateOf(theOldRoadAt("road"))
         setContent {
-            aPlay(screen, onChoose = { chosen += it.option; screen = theOldRoadAt("road", asking = it) }, onClose = { screen = theOldRoadAt("road") })
+            aPlay(screen, onChoose = {
+                chosen += it.option
+                screen = theOldRoadAt("road", asking = it)
+            }, onClose = { screen = theOldRoadAt("road") })
         }
         onAllNodes(isRoot()).onFirst().performKeyInput { keyDown(Key.Two) }
         waitForIdle()

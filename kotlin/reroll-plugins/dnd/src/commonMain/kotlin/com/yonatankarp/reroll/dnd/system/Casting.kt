@@ -605,6 +605,7 @@ internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice:
 }
 
 /** The spell [this] creature knows by [id], which strikes without a roll, and how. */
+
 /**
  * The spell [id] [this] creature knows whose targets it picks one by one: one cast without an attack roll, a saving
  * throw's at foes or one landing without a roll.

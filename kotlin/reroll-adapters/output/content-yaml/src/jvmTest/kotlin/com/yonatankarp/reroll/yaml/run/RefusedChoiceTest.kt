@@ -46,17 +46,17 @@ class RefusedChoiceTest {
         val storage = aTaleWithEverythingInTheWay()
         val expected = brokenIsTold + told("tale", "needs \"keep\" ^2, found 1.0.0") +
             told("tale", "missing plugin \"lost\"") + brokenIsTold + listOf(
-            Issue("keep", "main/rules/keep/run.sh", "file type is not allowed"),
-            Issue("zeta", "main/rules/zeta/x.exe", "file type is not allowed"),
-            Issue("able", "extra/rules/able/notes.exe", "file type is not allowed"),
-            Issue("keep", "extra/rules/keep/plugin.yaml", "duplicate plugin id, also at main/rules/keep"),
-            Issue(
-                "zeta",
-                "extra/rules/zeta/plugin.yaml",
-                "kind: must be one of \"rules\", \"adventure\", \"world\"",
-            ),
-            told("zeta", "needs SDK ^2, found 1.0.0"),
-        )
+                Issue("keep", "main/rules/keep/run.sh", "file type is not allowed"),
+                Issue("zeta", "main/rules/zeta/x.exe", "file type is not allowed"),
+                Issue("able", "extra/rules/able/notes.exe", "file type is not allowed"),
+                Issue("keep", "extra/rules/keep/plugin.yaml", "duplicate plugin id, also at main/rules/keep"),
+                Issue(
+                    "zeta",
+                    "extra/rules/zeta/plugin.yaml",
+                    "kind: must be one of \"rules\", \"adventure\", \"world\"",
+                ),
+                told("zeta", "needs SDK ^2, found 1.0.0"),
+            )
 
         // When
         val actual = storage.source("main", "extra").issuesOf("tale")

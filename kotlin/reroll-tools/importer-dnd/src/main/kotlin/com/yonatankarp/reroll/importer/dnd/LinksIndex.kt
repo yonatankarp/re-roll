@@ -19,6 +19,7 @@ fun linksIndex(headings: List<Placed>, links: Map<String, List<String>>, elsewhe
         val refs = index.getOrPut(file) { mutableListOf() }
         if (refs.none { it.book == ref.book && it.file == ref.file && it.rel == ref.rel }) refs += ref
     }
+
     // The first heading naming it after [from], as a book may name a stat block in an example before it.
     fun find(id: String, from: Int = 0): Int {
         val at = headings.indices.firstOrNull { it >= from && headings[it].entity == id }

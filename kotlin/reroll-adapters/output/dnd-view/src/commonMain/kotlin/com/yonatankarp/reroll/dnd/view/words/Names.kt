@@ -5,8 +5,8 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.fog.unseenFoe
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
-import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.kernel.actor.ActorId

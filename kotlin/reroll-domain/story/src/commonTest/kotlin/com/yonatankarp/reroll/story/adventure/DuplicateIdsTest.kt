@@ -83,10 +83,10 @@ class DuplicateIdsTest {
                     faction("sea", clock("tide")), faction("sea"), faction("moon", clock("tide"), clock("dusk")),
                 ),
                 secrets =
-                    listOf("letter", "well", "knock", "well", "well", "knock").map { secret(it, "hall", "attic") },
+                listOf("letter", "well", "knock", "well", "well", "knock").map { secret(it, "hall", "attic") },
                 encounters = listOf("rats", "mob", "ghost", "mob", "mob", "ghost").map { encounter(it) },
                 variants =
-                    listOf("omen", "weather", "mood", "weather", "weather", "mood").map { variant(it, *options) },
+                listOf("omen", "weather", "mood", "weather", "weather", "mood").map { variant(it, *options) },
                 beats = listOf("first", "third", "second", "third", "third", "second").map { beat(it, "attic") },
             ),
         )

@@ -37,4 +37,3 @@ internal fun classPicture(name: String): Icon? = CLASS_PICTURES[name]
 
 /** The picture of a species by its [name]; none for a species with none drawn. */
 internal fun speciesPicture(name: String): Icon? = SPECIES_PICTURES[name]
-

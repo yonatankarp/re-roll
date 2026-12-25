@@ -229,5 +229,4 @@ class CombatSamenessTest {
         // Then
         assertNotEquals(expected, actual)
     }
-
 }

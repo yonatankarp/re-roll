@@ -258,6 +258,7 @@ fun clericThenFighter() = buildOf(
 
 val wizardScores = abilityScores(8, 14, 13, 15, 12, 10)
 val wizardIncrease = mapOf(Intelligence to 2, Constitution to 1)
+
 /** The levelled spells the wizard pregen knows at level 1, in the order it answers them. */
 val WIZARD_LEVELLED = listOf(MAGIC_MISSILE, SHIELD, SLEEP, MAGE_ARMOR)
 

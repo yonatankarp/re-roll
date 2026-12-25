@@ -17,8 +17,8 @@ import com.yonatankarp.reroll.dnd.system.aRunAs
 import com.yonatankarp.reroll.dnd.system.fighting
 import com.yonatankarp.reroll.dnd.view.DndView
 import com.yonatankarp.reroll.dnd.view.SHIPPED_TEXTS
-import com.yonatankarp.reroll.dnd.view.THE_VIEW
 import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
+import com.yonatankarp.reroll.dnd.view.THE_VIEW
 import com.yonatankarp.reroll.dnd.view.withHollis
 
 // The small print under the options of a turn at the roadside: Hollis Brand's, Dara Wynn's and Corin Vale's, each

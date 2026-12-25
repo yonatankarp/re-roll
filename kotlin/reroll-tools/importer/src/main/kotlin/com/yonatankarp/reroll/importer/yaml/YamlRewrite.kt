@@ -55,7 +55,10 @@ private fun sharedNodes(root: Node): Set<Node> {
     fun walk(node: Node) {
         seen[node] = (seen[node] ?: 0) + 1
         if (seen.getValue(node) > 1) return
-        if (node is MappingNode) node.value.forEach { walk(it.keyNode); walk(it.valueNode) }
+        if (node is MappingNode) node.value.forEach {
+            walk(it.keyNode)
+            walk(it.valueNode)
+        }
         if (node is SequenceNode) node.value.forEach(::walk)
     }
     walk(root)

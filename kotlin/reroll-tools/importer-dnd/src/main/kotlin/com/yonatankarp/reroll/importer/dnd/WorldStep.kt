@@ -4,8 +4,8 @@ import com.yonatankarp.reroll.dnd.yaml.GLOSSARY_KINDS
 import com.yonatankarp.reroll.dnd.yaml.GLOSSARY_TERMS
 import com.yonatankarp.reroll.importer.draft.writeWhole
 import com.yonatankarp.reroll.importer.page.JsRegex
-import com.yonatankarp.reroll.importer.rulings.Ruling
 import com.yonatankarp.reroll.importer.rulings.RulesTerms
+import com.yonatankarp.reroll.importer.rulings.Ruling
 import com.yonatankarp.reroll.importer.rulings.TopHeading
 import com.yonatankarp.reroll.importer.rulings.rulingIndex
 import com.yonatankarp.reroll.importer.rulings.rulingsJson
@@ -24,10 +24,10 @@ import com.yonatankarp.reroll.yaml.library.ShelvedPlugin
 import com.yonatankarp.reroll.yaml.library.Verdict
 import com.yonatankarp.reroll.yaml.library.checkCoverage
 import com.yonatankarp.reroll.yaml.library.shelf
-import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import com.yonatankarp.reroll.yaml.library.singular
 import com.yonatankarp.reroll.yaml.library.slug
 import com.yonatankarp.reroll.yaml.plugin.Folders
+import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import java.io.File
 
 // An erratum's top heading names the book it corrects. These name a book the library holds by another title.

@@ -7,13 +7,13 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.CHIEF_TOKEN
 import com.yonatankarp.reroll.ui.fixtures.Gallery
 import com.yonatankarp.reroll.ui.fixtures.MOVE
-import com.yonatankarp.reroll.ui.fixtures.WHERE_TO_READS
-import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
 import com.yonatankarp.reroll.ui.fixtures.ROAD_MAP
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.StartsAt
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.WARRIOR_TOKEN
+import com.yonatankarp.reroll.ui.fixtures.WHERE_TO_READS
+import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
 import com.yonatankarp.reroll.ui.fixtures.aRetargetOnTheRoad
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCamp
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight

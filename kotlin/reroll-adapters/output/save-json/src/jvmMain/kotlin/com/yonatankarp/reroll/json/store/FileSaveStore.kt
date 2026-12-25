@@ -209,6 +209,7 @@ class FileSaveStore(private val root: Path) : SaveStore {
     private companion object {
         const val SAVE = ".json"
         const val CARD = ".card"
+
         /** The longest file name the common file systems hold, in bytes. */
         const val LONGEST = 255
 

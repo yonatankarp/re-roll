@@ -17,4 +17,3 @@ internal fun aRelease(version: String, vararg platforms: Platform = Platform.ent
 internal const val INSTALLER_SIZE = 100_000_000L
 
 /** The bytes of an installer that downloaded and matched what its release lists. */
-

@@ -243,6 +243,7 @@ internal fun rerolled(frame: DndFrame.Reroll, state: DndState, rulebook: Ruleboo
 // shortcut: a kept miss of a levelled spell deals its half as cast with its own level, of the type it deals the target
 // the most of (weaker than printed for a higher slot, as Acid Arrow's): the frame carries no slot or type. Upgrade with
 // both on DndFrame.KeepTheMiss (a save change).
+
 /**
  * Keeping the miss spends what the attack roll would have: the attacker's next-attack effects and the target's
  * openings, though not the attacker's hiding. Then the miss still sets off what a miss does, and a thrown weapon lands.

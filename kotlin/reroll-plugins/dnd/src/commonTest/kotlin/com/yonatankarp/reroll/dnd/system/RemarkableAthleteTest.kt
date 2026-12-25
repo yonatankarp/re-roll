@@ -172,4 +172,3 @@ class RemarkableAthleteTest {
         assertEquals(expected, actual)
     }
 }
-

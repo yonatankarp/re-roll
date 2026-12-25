@@ -429,7 +429,7 @@ sealed interface DndEvent : SystemEvent {
             other.placement.positions == placement.positions && other.terrain == terrain &&
             other.options == options && other.loot == loot && other.partyShare == partyShare &&
             other.picture == picture && other.plan == plan && other.objects == objects && other.underwater == underwater &&
-                other.lair == lair
+            other.lair == lair
 
         override fun hashCode(): Int = listOf(
             encounter, monsters, order, placement.grid, placement.positions, terrain, options, loot, partyShare, picture,

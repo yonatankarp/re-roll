@@ -40,7 +40,6 @@ object Sizes {
     /** Between a heading and a long thing under it, between groups of choices. */
     val wide = 24.dp
 
-
     /** A desktop page's margin inside the book, and the most of a shelf's spacing. */
     val pagePad = 40.dp
 
@@ -123,22 +122,17 @@ object Sizes {
     /** A picture on a tile, at its drawing's own grid so its lines fall crisp. */
     val tilePicture = 24.dp
 
-
     /** How far a slip of vellum, something the player can pick, lifts off the page. */
     val lift = 3.dp
 
     /** How far a folio or a letter floats over the book. */
     val float = 24.dp
 
-
     /** How wide a drawer is beside the page. */
     val drawer = 360.dp
 
-
-
     /** A cover's width on a phone, where a card is a row. */
     val thumbWidth = 96.dp
-
 
     /** The height of the cover across the top of the setup screen. */
     val banner = 180.dp
@@ -173,7 +167,6 @@ object Sizes {
 
     /** A stepper's value, between its signs. */
     val stepperNumber = 56.dp
-
 
     /** A coin beside money: a treasure card's title, a shop's purse. */
     val coin = 24.dp

@@ -2,8 +2,8 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.LIFE_DOMAIN
-import com.yonatankarp.reroll.dnd.character.Subclass
 import com.yonatankarp.reroll.dnd.character.SAGE
+import com.yonatankarp.reroll.dnd.character.Subclass
 import com.yonatankarp.reroll.dnd.character.buildOf
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.clericPregen
@@ -22,8 +22,8 @@ import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
 import com.yonatankarp.reroll.dnd.spellcasting.SACRED_FLAME
 import com.yonatankarp.reroll.dnd.spellcasting.SHOCKING_GRASP
-import com.yonatankarp.reroll.dnd.spellcasting.THUNDERWAVE
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.THUNDERWAVE
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState

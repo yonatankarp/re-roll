@@ -150,8 +150,11 @@ class SpellEntryTest {
 
         // When
         val actual = DndWords.spellSchools.map { school ->
-            readOf<SpellEntry>("spells/s.yaml", "a:spell/x", "{ id: 'a:spell/x', name: X, school: $school, classes: ['srd52:class/wizard'], castingTime: Action, " +
-                "range: 60 feet, components: V, text: T, automation: full, level: 1, duration: instantaneous }")
+            readOf<SpellEntry>(
+                "spells/s.yaml", "a:spell/x",
+                "{ id: 'a:spell/x', name: X, school: $school, classes: ['srd52:class/wizard'], castingTime: Action, " +
+                    "range: 60 feet, components: V, text: T, automation: full, level: 1, duration: instantaneous }",
+            )
                 .let { it.school to it.notPlayed.filter { told -> told.at == "school" } }
         }
 
@@ -165,8 +168,11 @@ class SpellEntryTest {
         val expected = "V, S, M (a made-up pebble)" to listOf(NotPlayedYet("components", "components"))
 
         // When
-        val actual = readOf<SpellEntry>("spells/s.yaml", "a:spell/x", "{ id: 'a:spell/x', name: X, school: evocation, classes: ['srd52:class/wizard'], castingTime: Action, " +
-            "range: 60 feet, components: 'V, S, M (a made-up pebble)', text: T, automation: full, level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } } }")
+        val actual = readOf<SpellEntry>(
+            "spells/s.yaml", "a:spell/x",
+            "{ id: 'a:spell/x', name: X, school: evocation, classes: ['srd52:class/wizard'], castingTime: Action, " +
+                "range: 60 feet, components: 'V, S, M (a made-up pebble)', text: T, automation: full, level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } } }",
+        )
             .let { it.components to it.notPlayed }
 
         // Then
@@ -179,8 +185,11 @@ class SpellEntryTest {
         val expected = listOf("0.components: missing, expected text")
 
         // When
-        val actual = toldOf("spells/s.yaml", "{ id: 'a:spell/x', name: X, school: evocation, classes: ['srd52:class/wizard'], castingTime: Action, " +
-            "range: 60 feet, text: T, automation: full, level: 1, duration: instantaneous }")
+        val actual = toldOf(
+            "spells/s.yaml",
+            "{ id: 'a:spell/x', name: X, school: evocation, classes: ['srd52:class/wizard'], castingTime: Action, " +
+                "range: 60 feet, text: T, automation: full, level: 1, duration: instantaneous }",
+        )
 
         // Then
         assertEquals(expected, actual)

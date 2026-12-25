@@ -13,8 +13,8 @@ import com.yonatankarp.reroll.dnd.system.ROADSIDE_FIGHT
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.system.SRD_FIGHTER
 import com.yonatankarp.reroll.dnd.system.SRD_RULEBOOK
-import com.yonatankarp.reroll.dnd.system.after
 import com.yonatankarp.reroll.dnd.system.THE_RULES
+import com.yonatankarp.reroll.dnd.system.after
 import com.yonatankarp.reroll.dnd.system.optionFor
 import com.yonatankarp.reroll.dnd.system.seeded
 import com.yonatankarp.reroll.dnd.system.setup

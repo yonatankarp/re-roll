@@ -4,25 +4,25 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
-import com.yonatankarp.reroll.dnd.character.buildOf
-import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.ELF
+import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.character.ROGUE
+import com.yonatankarp.reroll.dnd.character.SORCERER
+import com.yonatankarp.reroll.dnd.character.THIEF
+import com.yonatankarp.reroll.dnd.character.WOOD_ELF
+import com.yonatankarp.reroll.dnd.character.buildOf
+import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.expertise
 import com.yonatankarp.reroll.dnd.character.feats
 import com.yonatankarp.reroll.dnd.character.increase
 import com.yonatankarp.reroll.dnd.character.level
 import com.yonatankarp.reroll.dnd.character.lineage
-import com.yonatankarp.reroll.dnd.character.Pregen
-import com.yonatankarp.reroll.dnd.character.ROGUE
 import com.yonatankarp.reroll.dnd.character.skills
-import com.yonatankarp.reroll.dnd.character.SORCERER
 import com.yonatankarp.reroll.dnd.character.spellAbility
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.character.subclass
-import com.yonatankarp.reroll.dnd.character.THIEF
 import com.yonatankarp.reroll.dnd.character.weaponMastery
-import com.yonatankarp.reroll.dnd.character.WOOD_ELF
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
@@ -37,14 +37,14 @@ import com.yonatankarp.reroll.dnd.encounter.Arrives
 import com.yonatankarp.reroll.dnd.encounter.Break
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.grid.GridSize
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
-import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
-import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.progression.Xp
 import com.yonatankarp.reroll.dnd.shop.Merchant
@@ -57,6 +57,7 @@ import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.state.PendingCondition
 import com.yonatankarp.reroll.dnd.system.GOBLIN_CHIEF
 import com.yonatankarp.reroll.dnd.system.GOBLIN_WARRIOR
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
@@ -65,7 +66,6 @@ import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
-import com.yonatankarp.reroll.dnd.state.PendingCondition
 
 // A D&D state holding something of every kind the state keeps: it says nothing a run could play, only what a save
 // can hold.

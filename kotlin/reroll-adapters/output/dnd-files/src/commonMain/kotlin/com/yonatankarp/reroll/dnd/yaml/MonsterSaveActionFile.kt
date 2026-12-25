@@ -100,10 +100,13 @@ private val IMMUNITIES: Reads<List<Monster.Immunity>> = playedOrTold("areaImmuni
  */
 private val IMMUNITY: Reads<Monster.Immunity> = Keys.map {
     required("kind", Values.text)
-    val kin = optional("modifier", Keys.map {
-        required("kind", Values.text)
-        optional("kin", Values.trueOrFalse) == true
-    })
+    val kin = optional(
+        "modifier",
+        Keys.map {
+            required("kind", Values.text)
+            optional("kin", Values.trueOrFalse) == true
+        },
+    )
     // An immunity written as its own kind, with no modifier, is told, never dropped: the save would play without it.
     if (kin == null) tellAt("kind", "areaImmunity")
     val lasts = optional("duration", LASTS)

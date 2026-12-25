@@ -102,7 +102,10 @@ private fun RowScope.Tab(glyph: Glyph, label: String, selected: Boolean, enabled
                 role = Role.Tab
                 this.selected = selected
                 if (!enabled) disabled()
-                onClick { press(); true }
+                onClick {
+                    press()
+                    true
+                }
             },
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,

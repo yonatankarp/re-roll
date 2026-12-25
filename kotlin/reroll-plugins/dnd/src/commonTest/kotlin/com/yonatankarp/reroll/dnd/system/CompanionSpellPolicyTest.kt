@@ -8,9 +8,9 @@ import com.yonatankarp.reroll.dnd.character.buildOf
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.progression.Level
-import com.yonatankarp.reroll.dnd.spellcasting.THAUMATURGY
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_HAND
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
+import com.yonatankarp.reroll.dnd.spellcasting.THAUMATURGY
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

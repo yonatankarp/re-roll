@@ -63,6 +63,7 @@ class DndState(
 
     // Everyone rolls Initiative as a fight begins and no one joins later, so its order names each creature there once:
     // every monster and every member of the party, but one already dead when it began, who never rolled.
+
     /** Whether the fight's order names everyone in it once; true out of a fight. */
     val ordersEveryoneInItsFight: Boolean
         get() = combat?.order?.let { order ->
@@ -86,6 +87,7 @@ class DndState(
     // A creature's numbers come from its character or its stat block, and an enemy's from its stat block alone, so one
     // without them cannot take a turn, be targeted, look around or hold a grapple; the player chooses its character
     // before any fight. A member of the party dead before a fight began has no place in its order but is still there.
+
     /** Whether a fight keeps the round of death of dead members of the party only; true out of one. */
     val diedOnlyTheDead: Boolean
         get() = combat?.died?.keys?.all { actors[it]?.let { dead -> dead.side == Actor.Side.Party && dead.isDead } == true } ?: true

@@ -1,8 +1,8 @@
 package com.yonatankarp.reroll.kernel.check
 
+import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
-import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.system.Landed
 import com.yonatankarp.reroll.kernel.system.Spin
 import kotlin.test.Test

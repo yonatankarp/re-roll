@@ -174,6 +174,7 @@ class CastingBetweenFightsTest {
         // Then
         assertEquals(expected, actual)
     }
+
     @Test
     fun `in a fight a hurt cleric is offered nothing to cast between choices`() {
         // Given

@@ -148,7 +148,10 @@ fun Saves(
     }
     val delete = @Composable { save: SaveEntry, modifier: Modifier ->
         BookButton(
-            "Delete", { asked = save.name; onDelete(save) }, modifier,
+            "Delete", {
+                asked = save.name
+                onDelete(save)
+            }, modifier,
             look = ButtonLook.Quiet, enabled = !busy, description = "Delete ${save.label}", glyph = Glyph.Trash, destructive = true,
         )
     }
@@ -194,7 +197,10 @@ fun Saves(
         }
     }
     listed?.deleting?.let { deleting ->
-        val keep = { asked = null; onKeep() }
+        val keep = {
+            asked = null
+            onKeep()
+        }
         Letter(
             "Delete this save?",
             keep,

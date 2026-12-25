@@ -4,6 +4,8 @@ import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.GOBLIN
+import com.yonatankarp.reroll.dnd.system.LAIR_LEGENDARY_GOBLIN
 import com.yonatankarp.reroll.dnd.system.LEGENDARY_GOBLINS
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.SRD_ARMOUR
@@ -12,14 +14,12 @@ import com.yonatankarp.reroll.dnd.system.SRD_MONSTERS
 import com.yonatankarp.reroll.dnd.system.SRD_SHIELDS
 import com.yonatankarp.reroll.dnd.system.SRD_WEAPONS
 import com.yonatankarp.reroll.dnd.system.SrdItems
-import com.yonatankarp.reroll.dnd.system.GOBLIN
-import com.yonatankarp.reroll.dnd.system.LAIR_LEGENDARY_GOBLIN
 import com.yonatankarp.reroll.dnd.system.TWICE_LEGENDARY_GOBLIN
 import com.yonatankarp.reroll.dnd.system.aLegendaryGoblin
-import com.yonatankarp.reroll.dnd.system.openGround
 import com.yonatankarp.reroll.dnd.system.aResistanceSpent
-import com.yonatankarp.reroll.dnd.view.ShippedWords
+import com.yonatankarp.reroll.dnd.system.openGround
 import com.yonatankarp.reroll.dnd.view.DndView
+import com.yonatankarp.reroll.dnd.view.ShippedWords
 import com.yonatankarp.reroll.dnd.view.board.HOLLIS
 import com.yonatankarp.reroll.dnd.view.board.aFightOn
 import com.yonatankarp.reroll.kernel.event.Occurrence

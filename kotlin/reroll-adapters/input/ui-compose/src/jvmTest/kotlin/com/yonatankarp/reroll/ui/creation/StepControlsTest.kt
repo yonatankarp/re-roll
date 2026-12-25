@@ -152,7 +152,10 @@ class StepControlsTest {
         val expected = listOf("Bruni" to null)
 
         // When
-        onNode(hasSetText()).performScrollTo().apply { performTextClearance(); performTextInput("Bruni") }
+        onNode(hasSetText()).performScrollTo().apply {
+            performTextClearance()
+            performTextInput("Bruni")
+        }
             .performKeyInput { pressKey(Key.Enter) }
         val actual = named.toList()
 
@@ -168,7 +171,10 @@ class StepControlsTest {
         val expected = listOf("Bruni" to null)
 
         // When
-        onNode(hasImeAction(ImeAction.Done)).performScrollTo().apply { performTextClearance(); performTextInput("Bruni") }.performImeAction()
+        onNode(hasImeAction(ImeAction.Done)).performScrollTo().apply {
+            performTextClearance()
+            performTextInput("Bruni")
+        }.performImeAction()
         val actual = named.toList()
 
         // Then
@@ -184,7 +190,10 @@ class StepControlsTest {
         val expected = listOf("Bruni" to NEXT) to emptyList<Option.Id>()
 
         // When
-        onNode(hasSetText()).performScrollTo().apply { performTextClearance(); performTextInput("Bruni") }
+        onNode(hasSetText()).performScrollTo().apply {
+            performTextClearance()
+            performTextInput("Bruni")
+        }
         onNodeWithText(requireNotNull(theNameAsked().next).label).performScrollTo().performClick()
         val actual = named.toList() to given.toList()
 
@@ -202,7 +211,10 @@ class StepControlsTest {
         val expected = listOf(letters)
 
         // When
-        onNode(hasSetText()).performScrollTo().apply { performTextClearance(); performTextInput("$letters\uD83D\uDE00") }
+        onNode(hasSetText()).performScrollTo().apply {
+            performTextClearance()
+            performTextInput("$letters\uD83D\uDE00")
+        }
             .performKeyInput { pressKey(Key.Enter) }
         val actual = named.toList()
 
@@ -219,7 +231,10 @@ class StepControlsTest {
         val expected = listOf("B".repeat(requireNotNull(asked.name).text.maxLength))
 
         // When
-        onNode(hasSetText()).performScrollTo().apply { performTextClearance(); performTextInput("B".repeat(60)) }
+        onNode(hasSetText()).performScrollTo().apply {
+            performTextClearance()
+            performTextInput("B".repeat(60))
+        }
             .performKeyInput { pressKey(Key.Enter) }
         val actual = named.toList()
 

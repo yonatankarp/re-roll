@@ -176,8 +176,9 @@ internal class SmallPrint(
     /** What a feature's way of being used rolls: a save's DC and damage, an Unarmed Strike's attack, or nothing to roll. */
     fun numbers(effect: Feature.Activation.Effect): String {
         val numbers = when (effect) {
-            is Feature.Activation.Effect.SaveDamage -> "DC ${this.numbers.spellSaveDc} ${effect.ability.short} save, " +
-                "${damage(listOf(effect.damage))} damage on a failure, half on a success."
+            is Feature.Activation.Effect.SaveDamage ->
+                "DC ${this.numbers.spellSaveDc} ${effect.ability.short} save, " +
+                    "${damage(listOf(effect.damage))} damage on a failure, half on a success."
             Feature.Activation.Effect.UnarmedStrike -> action(KnownAction.Id.UnarmedStrike).orEmpty()
             is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
             Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,

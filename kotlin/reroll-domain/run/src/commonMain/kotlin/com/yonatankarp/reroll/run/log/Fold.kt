@@ -34,8 +34,7 @@ fun <
 }
 
 /** Where the run began, when this is its start. */
-internal fun <S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEffect> Happened<S, F, R, E, *>.started():
-    GameState<S, F, R, E>? = when (this) {
+internal fun <S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEffect> Happened<S, F, R, E, *>.started(): GameState<S, F, R, E>? = when (this) {
     is Happened.OfRun -> when (val event = event) {
         is RunEvent.RunStarted -> event.state
         is RunEvent.DiceRolled, is RunEvent.FramePushed, RunEvent.FramePopped -> null

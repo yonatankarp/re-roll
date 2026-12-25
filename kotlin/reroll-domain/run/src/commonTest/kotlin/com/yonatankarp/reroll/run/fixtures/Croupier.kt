@@ -132,8 +132,7 @@ internal class Croupier(
         return CheckResult(checksComeOut, onCheck.told, onCheck.next)
     }
 
-    override fun startEncounter(encounter: D6Encounter, options: Encounter.Options, state: Tally, dice: Dice):
-        SystemResult<Marked, CroupierFrame, Raise> {
+    override fun startEncounter(encounter: D6Encounter, options: Encounter.Options, state: Tally, dice: Dice): SystemResult<Marked, CroupierFrame, Raise> {
         startedBy += Started(encounter.id, options, state, dice.roll(6))
         return SystemResult(onStart.told, onStart.next)
     }

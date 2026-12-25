@@ -1,8 +1,8 @@
 package com.yonatankarp.reroll.ui.fixtures
 
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
-import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
@@ -181,13 +181,17 @@ private fun turn(json: JsonObject) = Combat.Turn(
 )
 
 private fun cue(json: JsonObject): Cue = when (val kind = json.string("kind")) {
-    "Rolled" -> Cue.Rolled(ActorId(json.string("by")), json.text("at")?.let(::ActorId), json.getValue("roll").jsonObject.let { roll ->
-        val kept = roll.getValue("kept").jsonObject
-        Roll(
-            roll.string("actor"), roll.string("label"), roll.string("math"), Roll.Outcome.valueOf(roll.string("outcome")),
-            Roll.Kept(kept.number("sides"), kept.number("face")), foe = roll.flag("foe"), mine = roll.flag("mine"),
-        )
-    }, attack = json["attack"]?.takeUnless { it is JsonNull }?.jsonObject?.let { Cue.Rolled.Attack(it.string("with"), Cue.Rolled.Attack.Style.valueOf(it.string("style"))) })
+    "Rolled" -> Cue.Rolled(
+        ActorId(json.string("by")), json.text("at")?.let(::ActorId),
+        json.getValue("roll").jsonObject.let { roll ->
+            val kept = roll.getValue("kept").jsonObject
+            Roll(
+                roll.string("actor"), roll.string("label"), roll.string("math"), Roll.Outcome.valueOf(roll.string("outcome")),
+                Roll.Kept(kept.number("sides"), kept.number("face")), foe = roll.flag("foe"), mine = roll.flag("mine"),
+            )
+        },
+        attack = json["attack"]?.takeUnless { it is JsonNull }?.jsonObject?.let { Cue.Rolled.Attack(it.string("with"), Cue.Rolled.Attack.Style.valueOf(it.string("style"))) },
+    )
     // A blow's critical and the health it leaves were recorded only from the cues that came after U9d.
     "Hurt" -> Cue.Hurt(
         ActorId(json.string("fighter")), json.number("amount"), json.string("said"),

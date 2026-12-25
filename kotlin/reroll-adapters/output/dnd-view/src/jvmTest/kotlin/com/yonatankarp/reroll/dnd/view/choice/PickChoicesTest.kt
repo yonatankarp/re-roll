@@ -139,4 +139,3 @@ class PickChoicesTest {
         assertEquals(expected, actual)
     }
 }
-

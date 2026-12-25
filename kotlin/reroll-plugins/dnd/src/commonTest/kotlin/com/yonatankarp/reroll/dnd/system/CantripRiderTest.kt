@@ -9,8 +9,8 @@ import com.yonatankarp.reroll.dnd.spellcasting.CHILL_TOUCH
 import com.yonatankarp.reroll.dnd.spellcasting.ELDRITCH_BLAST
 import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
 import com.yonatankarp.reroll.dnd.spellcasting.POISON_SPRAY
-import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test

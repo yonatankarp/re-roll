@@ -51,6 +51,7 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate, out C : Check, ou
     private val resources: Map<ResourceId, Int> = resources.toMap()
     private val scenes: List<Scene<E, P, C>> = scenes.toList()
     private val npcs: List<Npc> = npcs.toList()
+
     // All the adventure keeps of its factions: nothing reads a faction once its id and its clocks are taken.
     private val factionIds: List<Faction.Id> = factions.map { it.id }
     private val clocks: List<Clock<E>> = factions.flatMap { it.clocks }

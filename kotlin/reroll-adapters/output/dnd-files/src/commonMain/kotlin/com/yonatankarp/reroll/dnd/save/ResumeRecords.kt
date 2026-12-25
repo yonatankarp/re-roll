@@ -25,9 +25,9 @@ import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.Picking
 import com.yonatankarp.reroll.dnd.system.PrepareChoice
 import com.yonatankarp.reroll.dnd.system.ReactionOffer
-import com.yonatankarp.reroll.dnd.system.Picking
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
@@ -281,10 +281,13 @@ internal class ResumeRecords(
         "moveTo" to { fields ->
             MoveTo(
                 fields.actor("actor"),
-                fields.list("walks", Item.record { walk ->
-                    val reach = Terrain.Reach.parse(walk.record("square") { it.square() }, walk.whole("feet"), walk.squares("path"))
-                    Walk(requireNotNull(reach) { "A walk that costs less than nothing" }, walk.list("dragged", Item.record { it.dragged() }))
-                }),
+                fields.list(
+                    "walks",
+                    Item.record { walk ->
+                        val reach = Terrain.Reach.parse(walk.record("square") { it.square() }, walk.whole("feet"), walk.squares("path"))
+                        Walk(requireNotNull(reach) { "A walk that costs less than nothing" }, walk.list("dragged", Item.record { it.dragged() }))
+                    },
+                ),
             )
         },
         "pickTargets" to { fields ->

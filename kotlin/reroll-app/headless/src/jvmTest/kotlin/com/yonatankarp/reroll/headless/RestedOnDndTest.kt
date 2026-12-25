@@ -60,8 +60,10 @@ class RestedOnDndTest {
     @Test
     fun `the short rest asks as the hit dice are spent and the camp offers no second rest in the same visit`() {
         // Given
-        val camp = listOf("0", "1", "2", "4", "stow:srd52:item/dagger", "stow:srd52:item/shortbow", "attune:srd52:item/ring-of-protection",
-            "drink:srd52:item/potion-of-healing")
+        val camp = listOf(
+            "0", "1", "2", "4", "stow:srd52:item/dagger", "stow:srd52:item/shortbow", "attune:srd52:item/ring-of-protection",
+            "drink:srd52:item/potion-of-healing",
+        )
         val expected = listOf(
             Triple("dnd5.5e:shortRest:2", "You rest with 7 of 14 HP and 2 Hit Dice left.", listOf("spend", "finish", "gear")),
             Triple("dnd5.5e:shortRest:1", "You rest with 12 of 14 HP and 1 Hit Dice left.", listOf("spend", "finish", "gear")),
@@ -84,8 +86,10 @@ class RestedOnDndTest {
     fun `finishing the short rest spends the companions' hit dice then rests every member as recorded`() {
         // Given
         val rested = "dnd5.5e:rested"
-        val expected = listOf("dnd5.5e:resourceSpent", "dnd5.5e:healed", "dnd5.5e:resourceSpent", "dnd5.5e:healed", rested, rested, rested, rested,
-            "dnd5.5e:restFinished")
+        val expected = listOf(
+            "dnd5.5e:resourceSpent", "dnd5.5e:healed", "dnd5.5e:resourceSpent", "dnd5.5e:healed", rested, rested, rested, rested,
+            "dnd5.5e:restFinished",
+        )
 
         // When
         val actual = hurt.last.ownKinds()[FINISHED]

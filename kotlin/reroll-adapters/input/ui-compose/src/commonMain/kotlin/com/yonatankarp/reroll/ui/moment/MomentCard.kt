@@ -202,7 +202,6 @@ internal fun wordOf(step: Card.Member.Step): String = when (step) {
     Card.Member.Step.Choosing -> "choosing"
 }
 
-
 /** A part of the card's coming in: it starts [delay] milliseconds after the card does and takes [length]. */
 private data class Arrival(val delay: Int, val length: Int) {
     /** How far this part has come in, eased, from nothing to whole (1), [time] milliseconds after the card began to. */

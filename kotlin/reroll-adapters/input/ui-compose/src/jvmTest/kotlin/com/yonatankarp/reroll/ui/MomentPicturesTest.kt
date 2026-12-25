@@ -17,8 +17,8 @@ import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.StartsAt
-import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_LONG_REST_TAKEN
+import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_LEVELLED
 import com.yonatankarp.reroll.ui.fixtures.THE_SHORT_REST_TAKEN
 import com.yonatankarp.reroll.ui.fixtures.TheGame

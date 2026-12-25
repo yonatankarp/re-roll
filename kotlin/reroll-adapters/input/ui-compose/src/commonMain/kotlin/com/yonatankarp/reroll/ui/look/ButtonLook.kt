@@ -70,17 +70,27 @@ enum class ButtonLook {
         }
 
     /** This look's colour at rest where it is drawn. */
-    val rest: Color @Composable @ReadOnlyComposable get() = rest(Palette)
+    val rest: Color
+        @Composable @ReadOnlyComposable
+        get() = rest(Palette)
 
     /** This look's colour while pressed where it is drawn. */
-    val pressed: Color @Composable @ReadOnlyComposable get() = pressed(Palette)
+    val pressed: Color
+        @Composable @ReadOnlyComposable
+        get() = pressed(Palette)
 
     /** This look's text where it is drawn. */
-    val text: Color @Composable @ReadOnlyComposable get() = text(Palette)
+    val text: Color
+        @Composable @ReadOnlyComposable
+        get() = text(Palette)
 
     /** This look's border where it is drawn. */
-    val border: Color @Composable @ReadOnlyComposable get() = border(Palette)
+    val border: Color
+        @Composable @ReadOnlyComposable
+        get() = border(Palette)
 
     /** This look's ring where it is drawn. */
-    val ring: Color @Composable @ReadOnlyComposable get() = ring(Palette)
+    val ring: Color
+        @Composable @ReadOnlyComposable
+        get() = ring(Palette)
 }

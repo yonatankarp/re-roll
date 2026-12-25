@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.ability.Ability.Constitution
 import com.yonatankarp.reroll.dnd.ability.Ability.Strength
 import com.yonatankarp.reroll.dnd.ability.Skill.Insight
@@ -16,6 +15,7 @@ import com.yonatankarp.reroll.dnd.character.level
 import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.spells
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.grid.Square

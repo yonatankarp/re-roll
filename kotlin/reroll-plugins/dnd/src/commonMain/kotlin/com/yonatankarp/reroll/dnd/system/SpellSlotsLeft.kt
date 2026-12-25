@@ -24,6 +24,7 @@ internal fun Actor.canAfford(action: KnownAction, rulebook: Rulebook): Boolean =
 // shortcut: every `type: spell` attack counts as a cast, so an older stat block's spell attack that no Spellcasting casts
 // (one its Multiattack makes, which common practice reads as no spell) is barred and makes no Opportunity Attack too,
 // weaker than printed; upgrade when the data marks which spell attacks a Spellcasting casts.
+
 /**
  * Whether [action] is [this] creature's stat block's spell attack, or a save action its Spellcasting casts, either of
  * which casts a spell, as its Spellcasting does.

@@ -93,7 +93,10 @@ private fun Step(step: Creation.Step, onStep: (Option.Id) -> Unit) {
                 stateDescription = step.status.said
                 if (answer != null) {
                     role = Role.Button
-                    onClick { onStep(answer); true }
+                    onClick {
+                        onStep(answer)
+                        true
+                    }
                 }
             }
             .padding(horizontal = Sizes.capGap),

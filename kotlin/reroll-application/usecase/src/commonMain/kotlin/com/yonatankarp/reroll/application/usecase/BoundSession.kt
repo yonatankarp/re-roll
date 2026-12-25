@@ -6,8 +6,8 @@ import com.yonatankarp.reroll.application.port.input.play.ChapterArt
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
-import com.yonatankarp.reroll.application.port.input.play.Undone
 import com.yonatankarp.reroll.application.port.input.play.Trial
+import com.yonatankarp.reroll.application.port.input.play.Undone
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
@@ -34,7 +34,6 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.log.LogEntry
-import com.yonatankarp.reroll.run.log.Replayed as PlayedAgain
 import com.yonatankarp.reroll.run.log.Telling
 import com.yonatankarp.reroll.run.log.clues
 import com.yonatankarp.reroll.run.log.fold
@@ -53,6 +52,7 @@ import com.yonatankarp.reroll.run.turn.sceneText
 import com.yonatankarp.reroll.run.turn.step
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.state.EndReason
+import com.yonatankarp.reroll.run.log.Replayed as PlayedAgain
 
 /**
  * A session at [table], typed by its classes: the [log] of what the player put in with what each brought about, the

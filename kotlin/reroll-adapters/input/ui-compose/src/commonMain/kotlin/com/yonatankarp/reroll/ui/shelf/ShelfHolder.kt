@@ -65,7 +65,10 @@ class ShelfHolder(
 
     private fun listTheAdventures() {
         viewModelScope.launch {
-            val (adventures, outside) = told({ said -> failed(said); return@launch }) {
+            val (adventures, outside) = told({ said ->
+                failed(said)
+                return@launch
+            }) {
                 withContext(worker) { listAdventures() to listAdventures.rootsOutside() }
             }
             val unread = outside.map(::linkedAway)
@@ -89,7 +92,10 @@ class ShelfHolder(
     /** Lists the saves again, as they are now, for the shelf being shown. */
     fun showSaves() {
         viewModelScope.launch {
-            saves = told({ said -> failed(said); return@launch }) { withContext(worker) { listSaves() } }
+            saves = told({ said ->
+                failed(said)
+                return@launch
+            }) { withContext(worker) { listSaves() } }
             continuing = continuingOf(saves, clock.now())
             showContinuing()
             val latest = continuing?.save ?: return@launch

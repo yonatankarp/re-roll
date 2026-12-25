@@ -144,4 +144,3 @@ internal fun Fields.shop(item: (String) -> ContentId?): Shop = Shop(
     list("stock", Item.record { Shop.Stock(it.value("item", item), it.wholeOrNull("price")?.let(Coins::of), it.wholeOrNull("quantity")) }),
     whole("discount"),
 )
-

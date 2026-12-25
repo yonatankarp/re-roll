@@ -84,6 +84,7 @@ internal fun startFight(
     val terrain = if (encounter.underwater) ground.underwater() else ground
     val fighters =
         party.map { it to partyInitiative(it) } + monsters.map { it.actor to it.monster.initiative }
+
     // Before Initiative is rolled no one is yet behind a count, as the party lights what it carries.
     fun started(order: List<ActorId>, share: PartyShare?, initiatives: Map<ActorId, Int> = emptyMap()) = DndEvent.CombatStarted(
         encounter.id, monsters.map { it.actor }, order, placement, terrain, options, encounter.loot, share,

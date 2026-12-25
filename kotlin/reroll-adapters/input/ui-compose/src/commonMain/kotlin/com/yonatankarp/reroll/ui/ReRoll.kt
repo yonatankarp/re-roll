@@ -25,8 +25,8 @@ import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.print.PrintCases
 import com.yonatankarp.reroll.ui.saves.SavesRoute
-import com.yonatankarp.reroll.ui.shelf.SetupRoute
 import com.yonatankarp.reroll.ui.shelf.ContentCases
+import com.yonatankarp.reroll.ui.shelf.SetupRoute
 import com.yonatankarp.reroll.ui.shelf.ShelfRoute
 import com.yonatankarp.reroll.ui.store.StoreCases
 import com.yonatankarp.reroll.ui.store.StoreRoute

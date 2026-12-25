@@ -211,6 +211,7 @@ class Terrain(
             while (buckets.size <= total / SQUARE_FEET) buckets += mutableListOf<Square>()
             buckets[total / SQUARE_FEET] += square
         }
+
         // Over the difficult squares ahead, onto the first square past them that isn't, if the jump is long enough.
         fun leap(start: Square, dx: Int, dy: Int, spent: Int, jump: LongJump) {
             val length = if (spent >= jump.runUp) jump.running else jump.standing

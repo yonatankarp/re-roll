@@ -19,18 +19,18 @@ class YamlAnchorsTest {
         )
         val expected =
             "actions:\n" +
-            "  - name: Bite\n" +
-            "    cost: &a1\n" +
-            "      amount: 1\n" +
-            "      unit: action\n" +
-            "    onHit: &a2 []\n" +
-            "    damage: &a3\n" +
-            "      - dice: 1d6\n" +
-            "        type: piercing\n" +
-            "  - name: Claw\n" +
-            "    cost: *a1\n" +
-            "    onHit: *a2\n" +
-            "    damage: *a3\n"
+                "  - name: Bite\n" +
+                "    cost: &a1\n" +
+                "      amount: 1\n" +
+                "      unit: action\n" +
+                "    onHit: &a2 []\n" +
+                "    damage: &a3\n" +
+                "      - dice: 1d6\n" +
+                "        type: piercing\n" +
+                "  - name: Claw\n" +
+                "    cost: *a1\n" +
+                "    onHit: *a2\n" +
+                "    damage: *a3\n"
 
         // When
         val actual = yamlText(actions)
@@ -47,17 +47,17 @@ class YamlAnchorsTest {
         val items = sequenceOf(inner, textOf(MOTH), inner, tags, textOf(MOTH), tags, sequenceOf(tags))
         val expected =
             "- &a1\n" +
-            "  a: 1\n" +
-            "- The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
-            "  silver dust that dulls the senses of anything breathing it.\n" +
-            "- *a1\n" +
-            "- &a2\n" +
-            "  - swift\n" +
-            "  - small\n" +
-            "- The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
-            "  silver dust that dulls the senses of anything breathing it.\n" +
-            "- *a2\n" +
-            "- - *a2\n"
+                "  a: 1\n" +
+                "- The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
+                "  silver dust that dulls the senses of anything breathing it.\n" +
+                "- *a1\n" +
+                "- &a2\n" +
+                "  - swift\n" +
+                "  - small\n" +
+                "- The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
+                "  silver dust that dulls the senses of anything breathing it.\n" +
+                "- *a2\n" +
+                "- - *a2\n"
 
         // When
         val actual = yamlText(items)

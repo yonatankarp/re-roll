@@ -102,7 +102,10 @@ class SavesHolder(
     /** Lists the saves, the one selected kept selected, or where it is gone, the one now at its [place], or the first. */
     private suspend fun list(place: Int = 0) {
         val now = clock.now()
-        val listedSaves = told({ said -> shown.value = SavesScreen.Failed(Notice(SOMETHING_WRONG, listOf(said)), attempts); return }) {
+        val listedSaves = told({ said ->
+            shown.value = SavesScreen.Failed(Notice(SOMETHING_WRONG, listOf(said)), attempts)
+            return
+        }) {
             withContext(worker) { listSaves(playing) }
         }
         val saves = listedSaves.map { entryOf(it, now) }.groupBy { it.name.adventure }.values.flatten()

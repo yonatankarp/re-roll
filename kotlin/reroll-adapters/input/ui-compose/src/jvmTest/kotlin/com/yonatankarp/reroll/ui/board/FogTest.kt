@@ -156,7 +156,13 @@ class FogTest {
         // When
         onNodeWithTag(BOARD).requestFocus()
         waitForIdle()
-        onNodeWithTag(BOARD).performKeyInput { repeat(CORNERWARD) { pressKey(Key.DirectionLeft); pressKey(Key.DirectionUp) }; pressKey(Key.Enter) }
+        onNodeWithTag(BOARD).performKeyInput {
+            repeat(CORNERWARD) {
+                pressKey(Key.DirectionLeft)
+                pressKey(Key.DirectionUp)
+            }
+            pressKey(Key.Enter)
+        }
         waitForIdle()
         val actual = walked.toList()
 

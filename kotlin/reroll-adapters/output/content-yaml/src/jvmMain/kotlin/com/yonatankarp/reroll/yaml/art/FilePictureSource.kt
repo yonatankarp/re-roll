@@ -4,8 +4,8 @@ import com.yonatankarp.reroll.application.port.input.picture.Picture
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.output.PictureSource
 import com.yonatankarp.reroll.yaml.plugin.FileText
-import com.yonatankarp.reroll.yaml.plugin.fileText
 import com.yonatankarp.reroll.yaml.plugin.Folders
+import com.yonatankarp.reroll.yaml.plugin.fileText
 
 /**
  * The application's [PictureSource] over the files of [storage], the folder the content is read from: a picture is

@@ -5,10 +5,10 @@ import com.yonatankarp.reroll.ui.frame.TextSize
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import org.junit.jupiter.api.Timeout
 import java.nio.file.Files
+import kotlin.concurrent.thread
 import kotlin.io.path.createDirectories
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.writeBytes
-import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds

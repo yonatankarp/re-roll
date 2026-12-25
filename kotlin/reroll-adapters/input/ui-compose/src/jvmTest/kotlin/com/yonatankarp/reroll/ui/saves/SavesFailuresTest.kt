@@ -2,8 +2,8 @@ package com.yonatankarp.reroll.ui.saves
 
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.DISK_UNREADABLE
-import com.yonatankarp.reroll.ui.fixtures.THAT_DID_NOT_WORK
 import com.yonatankarp.reroll.ui.fixtures.StoppedClock
+import com.yonatankarp.reroll.ui.fixtures.THAT_DID_NOT_WORK
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.thePictures
 import com.yonatankarp.reroll.ui.frame.Notice

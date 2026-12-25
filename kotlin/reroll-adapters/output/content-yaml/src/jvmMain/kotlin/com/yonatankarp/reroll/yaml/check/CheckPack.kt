@@ -21,8 +21,8 @@ import com.yonatankarp.reroll.yaml.library.checkCoverage
 import com.yonatankarp.reroll.yaml.library.checkManifests
 import com.yonatankarp.reroll.yaml.library.shelf
 import com.yonatankarp.reroll.yaml.plugin.Catalog
-import com.yonatankarp.reroll.yaml.plugin.KindFolder
 import com.yonatankarp.reroll.yaml.plugin.Folders
+import com.yonatankarp.reroll.yaml.plugin.KindFolder
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.mapping
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
@@ -35,7 +35,6 @@ import kotlin.io.path.name
 
 /** The kind a world plugin's manifest names. */
 private const val WORLD_KIND = "world"
-
 
 /**
  * Checks every plugin under the [roots] of [storage] for a rule [system] whose content is read through [files] and

@@ -18,7 +18,12 @@ import kotlin.system.exitProcess
  * [--saves=<folder>] [--script=<file>|-]`, the player's lines read from the standard input.
  */
 fun main(args: Array<String>) {
-    exitProcess(play(Path.of("").toAbsolutePath(), System.getenv("RE_ROLL_ROOTS"), args.toList(), generateSequence(::readlnOrNull), { print(it); System.out.flush() }, System.err::println))
+    exitProcess(
+        play(Path.of("").toAbsolutePath(), System.getenv("RE_ROLL_ROOTS"), args.toList(), generateSequence(::readlnOrNull), {
+            print(it)
+            System.out.flush()
+        }, System.err::println),
+    )
 }
 
 /**
