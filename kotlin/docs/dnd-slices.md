@@ -15118,6 +15118,59 @@ its uses at the start of its own turn.
   SDK, CI compiles it) on the merge with main 5444e4fa: exit 0, 13788 tests, 0 failed, 7 skipped; `verifyTestCounts` passes on the raised floors. Check-pack over the books and `npm run test:books` were not run
   here: this cloud machine has no `books/`.
 
+## #279 Defences only against nonmagical attacks
+
+- **Rule** (SRD 5.2.1 `08-rules-glossary.txt`, Resistance, Immunity and Magical Effect; `10-magic-items.txt`, magic
+  weapons). A stat block's Resistance or Immunity printed only "from nonmagical attacks" holds against damage from an
+  attack that is not magical, and not against anything else (owner decisions Q1 to Q3 on #279, 2026-12-22).
+- **Built.** `DamageResponse` carries `nonmagicalResistances` and `nonmagicalImmunities`; `taken`, `takenOnAverage` and
+  `mostTakenOf` take `nonmagicalAttack` (false unless the caller knows the damage is a nonmagical attack's, the weaker
+  side), and `resisting` keeps both sets, so Rage and Petrified don't drop them. Two of a type count once.
+  `Weapon.magical` marks a magic weapon. `isNonmagicalAttack` (system) says a wielded or thrown weapon's attack is
+  nonmagical unless the weapon is magical, an Unarmed Strike's and a stat block's own attack's are, and a spell's is
+  not. `dealt` passes it on: a hit's own damage (with Sneak Attack, a stat block's Advantage dice and damage bonuses
+  folded into it) and Graze; a miss's half damage is only ever a spell's. A favor's or a mark's dice come from a spell, so they are dealt as
+  magical. Every other damage (saves, darts, turn-end, scene, objects, laughter) is not an attack and stays as it was.
+  The bot's likely damage and a stat block's `types` pick read the same flag.
+- **Reader.** `MonsterPassiveFile` reads `nonmagical` on a `resistance` or `immunity` modifier into
+  `MonsterTrait.Resists`/`ImmuneTo(nonmagicalOnly)`, no longer told; `Defences` collects the two sets. A passive gated
+  by `while`, `bloodied` and the rest is still told and left out whole. `EquipmentFile` reads a weapon written with
+  `baseWeapon` (a magic weapon made from a plain one, as `DerivedItem` writes every one) or with `bonuses` as magical;
+  `baseWeapon` is no longer told, `bonuses` still is (a +1 is not added yet, weaker than printed).
+- **Shortcuts.** A silvered or adamantine exception is not written in the data, so such a weapon's nonmagical attack is
+  resisted like any; no weapon can be silvered or adamantine yet (`MonsterPassiveFile`). A stat block's own attack is
+  never magical: none the rules play prints itself so (its spell attacks are left out); Magic Weapon's bonuses are told
+  whole (`NonmagicalAttack.kt`).
+- **Attacks made magical** (coordinator decision on #279, 2026-12-25). A passive modifier
+  `{ kind: magicalAttacks, with: <scope> }` reads as `Passive.MagicalAttacks`; `Actor.attacksNonmagically` makes the
+  bearer's attacks of that scope magical: `weapons` (any weapon attack), `unarmedStrike`, `naturalWeapons` (its stat
+  block's own attacks), `ammunition` (a weapon with the Ammunition property) and `bowArrows`. Every other scope
+  (`kenseiWeapons`, `formOfTheBeast`, anything else) is told and those attacks stay nonmagical, weaker for the hero:
+  no data names a subclass's chosen weapons, and a form's natural weapons do not play. `magicalAttacks` is a known
+  modifier kind, so on an item's passives or an activation's effect, which do not play it, it is told, not refused.
+  **Shortcut:** a bow is any Two-Handed weapon with Ammunition, as no weapon names its ammunition and Loading is not
+  read, so a two-handed crossbow's bolts count too (the defence plays less, weaker).
+- **Common practice** (EN World threads on spell damage and nonmagical resistance; a Stack Exchange answer on silvered
+  weapons): spells and magic weapons get past the defence, a silvered weapon doesn't unless the stat block names it,
+  and a monster's magic weapon counts as magical. That matches the build.
+- **2024 data.** srd52 has no `nonmagical` defence (`MonstersTest` pins none); the users are 2014 book stat blocks with
+  no 2024 version. **Deliberate difference:** the old engine held a `nonmagical` defence against every attack; here
+  it holds only against nonmagical attacks.
+- **Tests.** `NonmagicalDefenceTest` (8: halved, whole otherwise, immunity, another type, counted once, kept through
+  `resisting`, `mostTakenOf`, averages); `NonmagicalAttackTest` (6: which attacks are nonmagical; a plain longsword
+  halved, a magic one whole, a favor's dice whole, Graze halved, the likely damage halved); `MonsterPassivesTest` (3
+  replace the told one); `MonstersTest` (the three physical types against nonmagical attacks, and no srd52 stat block
+  has such a defence); `NonmagicalAttackTest` also pins each `magicalAttacks` scope's attacks, a hero with none, and a
+  hit made magical or not; `FeaturePassivesTest` (each played scope, the told ones); `EquipmentReadTest` (plain,
+  `baseWeapon` and `bonuses` weapons); `DerivedItemsTest` no longer
+  tells `baseWeapon`; `MonsterPickedTypeTest` (a stat block's `types` pick counts a nonmagical-only resistance).
+- **Mutation pass:** 26 mutants and a control over the slice's test classes; the control passed and all 26 were
+  killed (each defence check with and without the flag, `resisting` dropping either set, the pick and the averages
+  ignoring it, which attacks are nonmagical, favors dealt as nonmagical, the hit, `dealt`, Graze, the bot's estimate
+  and the `types` pick dropping the flag, the reader's two keys, `Defences` merging the sets, and the weapon reader).
+- **Counts.** checkPack over the books: 0 issues; pieces not played 18789 to 18553 (234 `nonmagical`, 2 `baseWeapon`).
+  Shipped content has neither key, so no shipped pin moves.
+
 ## #362 S3: Legendary Actions that cast a spell
 
 The design is the #362 comment's S3 section, narrowed by the coordinator (2026-12-25) to the options that cast a

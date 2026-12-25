@@ -35,7 +35,7 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * words saying who may attune to it, and a tool's being one of the Artisan's Tools, which change nothing in play yet; a tool's ability is the one a
  * check with it uses. A
  * magic item's attunement, who may attune to it as `attuneBy` names them, and its bonuses to Armor Class and saving
- * throws, play; its other bonuses, curses, charges and activations, and all of these on magic gear, are not played yet.
+ * throws, play, and a weapon made from a plain one or giving bonuses is a magic weapon; its other bonuses, curses, charges and activations, and all of these on magic gear, are not played yet.
  */
 internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
     val (id, replaces) = base()
@@ -110,14 +110,16 @@ private fun Keys.weapon(): Weapon? {
         .orEmpty().toSet()
     val mastery = required("mastery", Values.oneOf(Words.masteries))
     val range = optional("range", RANGE)
-    notPlayed("baseWeapon", "bonuses", "attunement", "curse", "attuneBy", "returning", "forms", "altTypes", "passives")
+    // A magic weapon is made from a plain one (`baseWeapon`), or gives bonuses; its attacks are magical.
+    val magical = optional("baseWeapon", Values.contentId) != null || has("bonuses")
+    notPlayed("bonuses", "attunement", "curse", "attuneBy", "returning", "forms", "altTypes", "passives")
     notPlayed("hitDamage", "abilities", *CHARGED, *WEAPON_RIDERS)
     val reachesFar = Weapon.Property.Ammunition in properties || Weapon.Property.Thrown in properties
     val unprinted = !has("range") && Weapon.Property.Ammunition in properties && Weapon.Property.Thrown !in properties
     if (has("range") != reachesFar && !unprinted) return refuse("range", Problem.InvalidInput)
     val reach = range ?: UNPRINTED_RANGE.takeIf { unprinted }
     return if (category != null && damage != null && mastery != null && (reach != null || !reachesFar)) {
-        Weapon(category, damage, properties, reach, mastery)
+        Weapon(category, damage, properties, reach, mastery, magical)
     } else {
         null
     }
