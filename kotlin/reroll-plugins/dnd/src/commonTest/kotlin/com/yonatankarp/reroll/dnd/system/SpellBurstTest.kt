@@ -2,12 +2,14 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.spellcasting.HELLISH_REBUKE
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -62,6 +64,12 @@ private fun aRebukingCompanion(): Actor {
         pregen = wizard.pregen,
     )
 }
+
+/** A Hold spell [holder] keeps up by Concentration. */
+private val HOLD = ActiveEffect.Source.of("test:spell/hold")
+
+/** The Paralyzed condition [holder]'s Hold spell leaves, lasting while it concentrates. */
+private fun heldBy(holder: ActorId) = ActiveEffect(HOLD, holder, ActiveEffect.What.Has(Condition.Paralyzed), ActiveEffect.Lasts.WhileConcentrating)
 
 class SpellBurstTest {
     @Test
@@ -288,6 +296,51 @@ class SpellBurstTest {
         // When
         val actual = ARENA_RULES.runFrame(DndFrame.React(PLAYER, castingShield(), Trigger.Hit(hit, 14, 12)), fight, ScriptedDice(listOf(3, 4))).next
             .mapNotNull { (it as? Next.Run)?.frame as? DndFrame.Burst }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a caster that loses its hold to its own burst frees the held hero before the hero saves`() {
+        // Given: the caster, concentrating on a Hold that paralyzes the fighter beside it, is caught first; its save shows
+        // 1, the 7 cold calls for a DC 10 Concentration save that shows 1; the fighter, no longer Paralyzed, rolls 20
+        val holding = aGoblin(CASTER, hp = 200, statBlock = BURSTING_ICE_KNIFE).copy(concentratingOn = HOLD)
+        val fight = anArena(holding to Square(5, 4), thePlayer(SRD_FIGHTER).copy(effects = listOf(heldBy(CASTER))) to Square(5, 5))
+        val expected = listOf(20) to listOf(cold(CASTER, 7))
+
+        // When
+        val played = fight.played(DndFrame.Burst(CASTER, ICE_KNIFE, PLAYER, SEVEN_COLD, listOf(CASTER, PLAYER), emptyList()), 1, 1, 20)
+        val actual = played.savesOf(PLAYER).map { it.natural.value } to played.damaged()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hero that loses its hold to the burst frees the held foe before the foe saves`() {
+        // Given: the fighter, concentrating on a Hold that paralyzes the goblin beside it, is caught first; its save shows
+        // 1, the 7 cold calls for a DC 10 Concentration save that shows 1; the goblin, no longer Paralyzed, rolls 20
+        val holder = thePlayer(SRD_FIGHTER).copy(concentratingOn = HOLD)
+        val fight = aFight(holder to Square(5, 10), aGoblin().copy(effects = listOf(heldBy(PLAYER))) to Square(5, 11))
+        val expected = listOf(20) to listOf(cold(PLAYER, 7))
+
+        // When
+        val played = fight.played(DndFrame.Burst(CASTER, ICE_KNIFE, PLAYER, SEVEN_COLD, listOf(PLAYER, GOBLIN), emptyList()), 1, 1, 20)
+        val actual = played.savesOf(GOBLIN).map { it.natural.value } to played.damaged()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a burst whose target is no longer in the fight lets pass, no one saving`() {
+        // Given: the burst names a rival that is not in the fight
+        val expected = emptyList<Occurrence<DndEvent>>() to emptyList<Next<DndFrame, DndResume>>()
+
+        // When
+        val result = ARENA_RULES.runFrame(DndFrame.Burst(CASTER, ICE_KNIFE, RIVAL, SEVEN_COLD, listOf(PLAYER), emptyList()), aFightWithTheFighter(), ScriptedDice(listOf(1)))
+        val actual = result.events to result.next
 
         // Then
         assertEquals(expected, actual)

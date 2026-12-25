@@ -15628,8 +15628,8 @@ is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52
 
 ## #278 S2: a stat block's spell attack bursts
 
-The design is S2 of the #278 design comment, and its frame's shape was approved on #278 (shape A, 2026-12-25), with
-`target` added beside it (asked on the issue). Rules text: Ice Knife (`07-spells.txt`): hit or miss, the shard explodes,
+The design is S2 of the #278 design comment, and its frame's shape was approved on #278 (shape A, 2026-12-25), and
+`target` was approved beside it (#278, 2026-12-25). Rules text: Ice Knife (`07-spells.txt`): hit or miss, the shard explodes,
 and the target and each creature within 5 feet of it make a Dexterity save or take the Cold damage. The adult and
 ancient silver dragons cast it as their Spellcasting's attack.
 
@@ -15645,12 +15645,16 @@ ancient silver dragons cast it as their Spellcasting's attack.
   creature within the radius of its square, the caster and its allies too, with no one behind Total Cover from that
   square. Each caught creature in turn gets its Luck offer, its save (cover measured from the target's square, Magic
   Resistance as against a spell, the printed DC), all the damage or none, then its strike-back at the caster (none for
-  the caster itself). The dead make no save. A Luck offer or a strike-back pauses the frame, and it resumes from the
-  next creature. Malformed: an empty `caught`, an unknown action, or a negative `rolled`. No new event. The golden save
+  the caster itself), then its Concentration save, before the next creature saves, so a Hold whose Concentration breaks
+  no longer holds those after it. The dead make no save. A Luck offer, a strike-back or a Concentration save pauses the
+  frame, and it resumes from the next creature. Malformed: an empty `caught`, an unknown action, a negative `rolled`,
+  or a missing or blank `target`. No new event. The golden save
   gets additions only.
-- **Shortcuts** (`shortcut:` on `burstGoesOff`): the Concentration saves the burst's damage calls for come once every
-  creature has saved, not each right after its own damage (order only), and the burst's damage sets off no Rampage
-  (weaker).
+- **Shortcut** (`shortcut:` on `burstGoesOff`): the burst's damage sets off no Rampage (weaker).
+- **Validator fix (2026-12-25).** The PR ran every Concentration save after all had saved, which let a Hold outlast its
+  broken Concentration (the held creature still Paralyzed, so failing its Dexterity save unrolled): stronger than
+  printed. Each now runs right after its creature's damage. Tests: the caster's own Hold and a hero's Hold, each
+  breaking before the held creature saves; `DamagedBurstSaveTest` gains a missing, a blank and an unknown `target`.
 - **Stays told.** A hero's Ice Knife burst (the spells' reader is another slice's), and a burst's pieces listed under
   Read.
 - **Unlocked, srd52:** adult and ancient silver dragon `Ice Knife` (radius 5, Dex, DC 19 with 2d6 cold, and DC 23 with

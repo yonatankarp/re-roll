@@ -218,8 +218,9 @@ sealed interface DndFrame : SystemFrame {
     /**
      * [attacker]'s spell attack with its [action] at [target] going off in its burst, hit or miss: the [caught]
      * creatures still to save, one after another, in the Initiative order, against damage already [rolled], each with
-     * the cover it has from [target]'s square, then what their saves [released] (Concentration kept), once a creature
-     * before them was offered a Reaction or asked about a Luck Point. Its [luck] is the first one's choice.
+     * the cover it has from [target]'s square, each keeping Concentration through its damage before the next saves,
+     * then what an earlier step [released], once a creature before them was offered a Reaction, made its Concentration
+     * save or was asked about a Luck Point. Its [luck] is the first one's choice.
      */
     class Burst(
         val attacker: ActorId,

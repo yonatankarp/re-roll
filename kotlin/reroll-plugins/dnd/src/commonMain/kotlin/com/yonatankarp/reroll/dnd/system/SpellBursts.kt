@@ -69,21 +69,21 @@ private fun DndState.coverFrom(target: Actor, creature: Actor): Cover? {
  * save with the cover it has from the target's square, with Magic Resistance as against a spell; a failure takes all
  * the damage rolled and a success none, so Evasion leaves nothing more ([savedAgainst]). Each saves in the state those
  * before it left; one dead by then makes none. One that may spend a Luck Point on its save is asked before it (the
- * first's [DndFrame.Burst.luck] already chosen), and one that may strike back at the attacker is offered it right after
- * its own damage (a stat block strikes back with nothing, so the attacker caught never does): the saves go on from the
- * next in a [DndFrame.Burst] once either is answered. The saves to keep
- * Concentration through the damage come last, once every creature has saved ([DndFrame.Burst.released]). Nothing
- * where the attacker is gone or its action prints no burst that plays, or where the target stands nowhere.
+ * first's [DndFrame.Burst.luck] already chosen); one that may strike back at the attacker is offered it right after
+ * its own damage (a stat block strikes back with nothing, so the attacker caught never does), then makes its save to
+ * keep Concentration through that damage, before the next saves, so a spell its broken Concentration ends no longer
+ * holds those after it: the saves go on from the next in a [DndFrame.Burst]. What an older step [DndFrame.Burst.released]
+ * runs last. Nothing where the attacker is gone or its action prints no burst that plays, or where the target stands
+ * nowhere.
  */
-// shortcut: the saves to keep Concentration through a burst's damage come once every caught creature has saved, not
-// each right after its own damage (order only), and the damage a burst deals sets off no Rampage (weaker).
+// shortcut: the damage a burst deals sets off no Rampage (weaker), until a Rampage reads damage from any source.
 internal fun DndState.burstGoesOff(frame: DndFrame.Burst, rulebook: Rulebook, dice: Dice): Stepped {
     val letPass = SystemResult<DndEvent, DndFrame, DndResume>(next = frame.released.map { Next.Run(it) })
     val attacker = actors[frame.attacker] ?: return letPass
     val burst = attacker.burstOf(frame.action, rulebook) ?: return letPass
     val target = actors[frame.target] ?: return letPass
     val events = mutableListOf<Occurrence<DndEvent>>()
-    val left = frame.released.toMutableList()
+    val left = frame.released
     var now = this
     frame.caught.forEachIndexed { index, caught ->
         val saving = now.actors[caught]?.takeIf { !it.isDead } ?: return@forEachIndexed
@@ -98,21 +98,22 @@ internal fun DndState.burstGoesOff(frame: DndFrame.Burst, rulebook: Rulebook, di
             advantage = saving.spendsLuck(chosen, Passive.Lucky.Test.Save, rulebook), cover = cover, againstSpell = true,
         )
         events += struck.events
-        left += struck.next.map { next ->
+        val kept = struck.next.map { next ->
             when (next) {
-                is Next.Run -> next.frame
+                is Next.Run -> next
                 is Next.Ask -> error("A burst's failed save asks nothing")
             }
         }
         now = now.afterOwn(spent + struck.events)
-        val offer = now.strikeBackOffer(caught, frame.attacker, struck.events.damageTo(caught), rulebook) ?: return@forEachIndexed
+        val offer = now.strikeBackOffer(caught, frame.attacker, struck.events.damageTo(caught), rulebook)
+        if (offer == null && kept.isEmpty()) return@forEachIndexed
         val rest = frame.caught.drop(index + 1)
         val after = if (rest.isEmpty()) {
             left.map { Next.Run(it) }
         } else {
             listOf(Next.Run(DndFrame.Burst(frame.attacker, frame.action, frame.target, frame.rolled, rest, left)))
         }
-        return SystemResult(events = events, next = listOf(Next.Run(offer)) + after)
+        return SystemResult(events = events, next = listOfNotNull(offer).map { Next.Run(it) } + kept + after)
     }
     return SystemResult(events = events, next = left.map { Next.Run(it) })
 }

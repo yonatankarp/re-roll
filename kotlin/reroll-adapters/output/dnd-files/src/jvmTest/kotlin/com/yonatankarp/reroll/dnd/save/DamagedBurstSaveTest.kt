@@ -6,14 +6,20 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // D&D saves holding a spell attack's burst that no run could have written: a burst catches someone, its action is one
-// the rules know, and its damage rolled is never negative. Each is refused as malformed where it stands.
+// the rules know, it names its target, and its damage rolled is never negative. Each is refused as malformed where it
+// stands.
 
 private const val THE_FRAME = "save.log.0.events.1.frame"
 
 /** A goblin's burst of [action] with [rolled] Cold, [caught] still to save. */
-private fun bursting(action: String = """{"is":"printed","index":0}""", rolled: Int = 7, caught: String = """["player"]""") = aSaveTextWith(
+private fun bursting(
+    action: String = """{"is":"printed","index":0}""",
+    rolled: Int = 7,
+    caught: String = """["player"]""",
+    target: String = """"target":"player",""",
+) = aSaveTextWith(
     pushed(
-        """{"kind":"dnd5.5e:burst","attacker":"rearguard:goblin-warrior-1","action":$action,"target":"player",""" +
+        """{"kind":"dnd5.5e:burst","attacker":"rearguard:goblin-warrior-1","action":$action,$target""" +
             """"rolled":{"Cold":$rolled},"caught":$caught,"released":[]}""",
     ),
 )
@@ -74,6 +80,30 @@ class DamagedBurstSaveTest {
 
         // When
         val actual = dndJsonSaves.read(bursting(action = """{"is":"breathed"}"""))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a burst with no target is malformed at its target`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("$THE_FRAME.target"))
+
+        // When
+        val actual = dndJsonSaves.read(bursting(target = ""))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a burst whose target is no creature's id is malformed at its target`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("$THE_FRAME.target"))
+
+        // When
+        val actual = dndJsonSaves.read(bursting(target = """"target":"","""))
 
         // Then
         assertEquals(expected, actual)
