@@ -325,4 +325,28 @@ class ActorSamenessTest {
         // Then
         assertNotEquals(expected, actual)
     }
+
+    @Test
+    fun `a creature attuned to one more item is not the same`() {
+        // Given
+        val expected = hero().copy(attuned = listOf(LONGSWORD))
+
+        // When
+        val actual = hero().copy(attuned = listOf(LONGSWORD, DAGGER))
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature attuned to an item prints apart from one attuned to none`() {
+        // Given
+        val expected = hero().toString()
+
+        // When
+        val actual = hero().copy(attuned = listOf(LONGSWORD)).toString()
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
 }
