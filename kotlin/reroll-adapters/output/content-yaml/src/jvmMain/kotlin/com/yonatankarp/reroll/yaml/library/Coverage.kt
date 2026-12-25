@@ -93,7 +93,9 @@ class CoverageReport(books: List<Book>, entities: List<Entity>, issues: List<Iss
 
 /**
  * Reads every book's library under the [roots] of [storage], with its rules in `coverage/<book>.yaml`, and every
- * entity of the plugins there, world plugins' among them, each played by [system], and classifies each heading.
+ * entity of the plugins there, world plugins' among them, each played by [system], and classifies each heading. A book
+ * whose library holds its record of section ids ([SectionIds]) has each id an entity or its coverage file names read
+ * through the record's aliases, and the record checked against its headings.
  */
 fun checkCoverage(storage: Folders, roots: List<String>, system: CoverageSystem): CoverageReport {
     val plugins = shelf(storage, roots)
@@ -121,8 +123,20 @@ fun checkCoverage(storage: Folders, roots: List<String>, system: CoverageSystem)
         keys.filter { it !in names }.forEach { issues += Issue(system.id, null, "$kind \"$it\", which the system plays, has no entity in any book") }
     }
     val index = EntityIndex(entities)
+    // Each book's record of its section ids, through whose aliases an id an earlier save had still leads to its heading.
+    val records = mutableMapOf<String, SectionIds>()
+    for (root in roots) for ((book, _) in libraryOf(storage, root)) {
+        val path = "$root/library/$book/${SectionIds.FILE}"
+        if (!storage.locate(path).file.isRegularFile()) continue
+        val record = SectionIds.of(textAt(storage, path))
+        if (record == null) issues += Issue(book, path, "${SectionIds.FILE} is no record of section ids") else records[book] = record
+    }
+    fun resolved(id: String): String {
+        val book = id.substringBefore('/')
+        return records[book]?.resolve(id.substringAfter('/'))?.let { "$book/$it" } ?: id
+    }
     val linkedBy = mutableMapOf<String, String>()
-    for (entity in entities) for (id in entity.library) linkedBy[id] = entity.id
+    for (entity in entities) for (id in entity.library) linkedBy[resolved(id)] = entity.id
 
     val books = mutableListOf<CoverageReport.Book>()
     val known = mutableSetOf<String>()
@@ -134,12 +148,15 @@ fun checkCoverage(storage: Folders, roots: List<String>, system: CoverageSystem)
                 null -> null
                 is YamlDocument.Unreadable -> null.also { issues += Issue(book, path, "cannot read: ${document.reason}") }
                 is YamlDocument.Read -> when (val read = CoverageFile.of(document.yaml)) {
-                    is Decoded.Read -> read.value
+                    is Decoded.Read -> read.value.let { file ->
+                        CoverageFile(file.edition, file.adventure, file.rules, file.links.map { (heading, ids) -> resolved(heading) to ids }, file.members, file.manifest)
+                    }
                     is Decoded.Refused -> null.also { issues += read.flaws.map { Issue(book, path, it.message) } }
                 }
             }
             val headings = names.flatMap { name -> headingsOf(book, name, textAt(storage, "$root/library/$book/$name")) }
             known += headings.map { it.id }
+            records[book]?.let { record -> issues += movedWithoutAlias(book, "$root/library/$book/${SectionIds.FILE}", record, headings) }
             val edition = coverage?.edition ?: editionOf(book) ?: ""
             books += CoverageReport.Book(book, edition, classifyBook(book, edition, coverage, headings, index, linkedBy), coverage?.members.orEmpty())
             for ((family, ids) in coverage?.members.orEmpty()) {
@@ -152,18 +169,30 @@ fun checkCoverage(storage: Folders, roots: List<String>, system: CoverageSystem)
             }
         }
     }
-    for (entity in entities) issues += linksOf(entity, index, known)
+    for (entity in entities) issues += linksOf(entity, index, known, ::resolved)
     return CoverageReport(books, entities, issues)
+}
+
+// What the [book]'s library no longer matches of its [record] at [path]: a heading the record lacks, a recorded id no
+// heading has and no alias leads from, and an alias leading to no heading.
+private fun movedWithoutAlias(book: String, path: String, record: SectionIds, headings: List<Heading>): List<Issue> {
+    val now = headings.map { it.id.substringAfter('/') }
+    val present = now.toSet()
+    val recorded = record.ids.toSet()
+    val aliased = SectionIds(now, record.aliases)
+    return now.filter { it !in recorded }.map { Issue(book, path, "heading $book/$it is not in the record of section ids") } +
+        record.ids.filter { aliased.resolve(it) == null }.map { Issue(book, path, "section $book/$it moved with no alias") } +
+        record.aliases.filterValues { it !in present }.map { (from, to) -> Issue(book, path, "alias $book/$from leads to $book/$to, which no heading has") }
 }
 
 // What the entity names that is not there: library headings no book has, entities it rules on or sees that none is,
 // and a reprint that is no entity of its kind, or of a whole id, in another edition.
-private fun linksOf(entity: Entity, index: EntityIndex, known: Set<String>): List<Issue> {
+private fun linksOf(entity: Entity, index: EntityIndex, known: Set<String>, resolved: (String) -> String): List<Issue> {
     val found = mutableListOf<Issue>()
     fun tell(message: String) {
         found += Issue(entity.plugin, null, message)
     }
-    entity.library.filter { it !in known }.forEach { tell("${entity.id} names library heading $it, which no book has") }
+    entity.library.filter { resolved(it) !in known }.forEach { tell("${entity.id} names library heading $it, which no book has") }
     entity.about.filter { it !in index.byId }.forEach { tell("${entity.id} rules on $it, which no entity has") }
     entity.see?.takeIf { it !in index.byId }?.let { tell("${entity.id} sees $it, which no entity has") }
     entity.reprint?.let { id ->
