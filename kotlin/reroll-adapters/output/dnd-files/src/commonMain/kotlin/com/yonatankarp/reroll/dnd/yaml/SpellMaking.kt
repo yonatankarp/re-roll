@@ -168,6 +168,7 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
             Aim.Itself, is Aim.Area, is Aim.Cube, is Aim.CubeAt, is Aim.ChosenInCube -> misaimed(darted)
         }
         is SpellResolved.SaveCommand -> if (oneFoe && !darted) Save(resolved.ability, resolved.commanded, moreTargets = steps.upcastTargets(level)) else misaimed(darted)
+        is SpellResolved.SavePick -> if (oneFoe && !darted) Save(resolved.ability, resolved.picked, moreTargets = steps.upcastTargets(level)) else misaimed(darted)
         is SpellResolved.SaveForm -> if (oneFoe && !darted) Save(resolved.ability, resolved.polymorphs) else misaimed(darted)
         is SpellResolved.Automatic -> automaticOf(resolved.gives, cast, oneFoe, level, steps)
     }
@@ -264,8 +265,12 @@ private fun Keys.misaimed(byDarts: Boolean): Nothing? =
 // save, bonuses, or a ward held.
 private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
     is Spell.Resolution.Attack -> false
-    is Save -> when (resolves.onFail) {
-        is Save.OnFail.Afflicts, is Save.OnFail.Modifies, is Save.OnFail.Polymorphs -> true
+    is Save -> when (val failed = resolves.onFail) {
+        // A condition that lasts so many minutes lasts without Concentration.
+        is Save.OnFail.Afflicts -> failed.minutes == null
+        is Save.OnFail.Picked -> failed.options.first().minutes == null
+        is Save.OnFail.Modifies -> true
+        is Save.OnFail.Polymorphs -> true
         is Save.OnFail.Damages, is Save.OnFail.Commanded -> false
     }
     is Automatic -> resolves.lingers

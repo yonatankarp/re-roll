@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Affl
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Commanded
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Damages.Rider
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Modifies
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Picked
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Polymorphs
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
@@ -35,6 +36,8 @@ internal sealed interface SpellResolved {
     /** A save of [ability] against the spell save DC, whose failure leaves a command for the caster to pick. */
     class SaveCommand(val ability: Ability, val commanded: Commanded) : SpellResolved
 
+    /** A save of [ability] against the spell save DC, whose failure leaves a condition for the caster to pick. */
+    class SavePick(val ability: Ability, val picked: Picked) : SpellResolved
     /** A save of [ability] against the spell save DC, whose failure gives the creature a form its caster picks ([polymorphs]). */
     class SaveForm(val ability: Ability, val polymorphs: Polymorphs) : SpellResolved
 
@@ -122,10 +125,12 @@ private fun Keys.save(): SpellResolved? {
         notPlayedWhenTrue("advantage", "heard", *if (forms) emptyArray() else arrayOf("willing"))
         notPlayed("hpAtMost", "slayAtMost", "chosen", "damageWithin", "burst", "fissure")
     }
-    // With no damage, the failure's conditions or commands are what it does; with damage, what a failure leaves besides
+    // With no damage, the failure's conditions, those to pick from or commands are what it does; with damage, what a failure leaves besides
     // is its rider, when it is one the rules play.
     val dealsNothing = damage?.isEmpty() == true
-    val commanded = if (dealsNothing && givesCommands(written("onFail"))) required("onFail", COMMANDS) else null
+    val picks = dealsNothing && givesConditions(written("onFail"))
+    val commanded = if (dealsNothing && !picks && givesCommands(written("onFail"))) required("onFail", COMMANDS) else null
+    val picked = if (picks) required("onFail", PICKED) else null
     val polymorphs = if (forms) required("onFail", POLYMORPHS) else null
     val riders = if (dealsNothing) emptyList() else optional("onFail", Values.list(SAVE_RIDER)).orEmpty()
     if (riders.size > 1) tellAt("onFail", "onFail")
@@ -154,6 +159,7 @@ private fun Keys.save(): SpellResolved? {
         ability == null || dc == null || damage == null || !readOnSuccess || other || !fair -> null
         damage.size == 1 -> SpellResolved.SaveDamage(ability, damage.single(), riders.singleOrNull(), halved == true)
         damage.isEmpty() -> commanded?.let { SpellResolved.SaveCommand(ability, it) }
+            ?: picked?.let { SpellResolved.SavePick(ability, it) }
             ?: polymorphs?.let { SpellResolved.SaveForm(ability, it) }
             ?: modifies?.let { SpellResolved.SaveModifier(ability, it) }
             ?: afflicts?.takeIf { zones.size <= 1 }?.let { SpellResolved.SaveAffliction(ability, it, zones.singleOrNull()) }

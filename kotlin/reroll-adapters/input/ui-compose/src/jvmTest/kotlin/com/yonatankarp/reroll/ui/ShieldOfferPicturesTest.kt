@@ -2,7 +2,7 @@ package com.yonatankarp.reroll.ui
 
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -52,7 +52,7 @@ class ShieldOfferPicturesTest {
     fun `shield asked while oren is hit on a phone`() =
         onAPhone { pictured("fight-shield-ally-phone", aWalkWhileShieldIsAsked(OREN, OREN_ASKED, OREN_IS_HIT)) }
 
-    private fun DesktopComposeUiTest.pictured(expected: String, walk: Session) {
+    private fun ComposeUiTest.pictured(expected: String, walk: Session) {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = remember { StartsAt(walk) }) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()

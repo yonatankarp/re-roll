@@ -48,6 +48,7 @@ private fun resolves(spell: Spell): List<Any?> = when (val resolves = spell.reso
         resolves.area,
         when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies,
+            is Spell.Resolution.Save.OnFail.Picked,
             is Spell.Resolution.Save.OnFail.Polymorphs,
             -> failed
             is Spell.Resolution.Save.OnFail.Damages -> listOf(

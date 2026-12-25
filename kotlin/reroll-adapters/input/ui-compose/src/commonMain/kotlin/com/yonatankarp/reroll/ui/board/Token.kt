@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Battle.chosen
+import com.yonatankarp.reroll.ui.look.Battle.friendHealth
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.LocalStill
 import com.yonatankarp.reroll.ui.look.Palette
@@ -56,7 +57,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * chosen as a target, or while it is the one an attack hits that the player is asked whether to react to, with how many
  * times at its foot where it is chosen more than once, and the [shield] it has against the
  * player, if it is shown, on its shoulder. Inside the gilt, a ring drained clockwise from the top tells how much of its
- * hit points it has left, where the system shows it, and a badge over its head for each condition it is under. A fighter
+ * hit points it has left, where the system shows it, in gold for a friend and red for a foe, and a badge over its head for each condition it is under. A fighter
  * with none left is down: drawn faint and grey, with no ring or badges. The ring drains as a blow lands, at once where the
  * system asks for less motion. It is read out by its fighter's name, then whether it is down, then whether it is chosen and how many times, then whether it makes or is hit by the attack the player is asked to react to, then its conditions, then its cover's words while the shield shows, which are
  * read out as it shows.
@@ -67,6 +68,10 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
     val side = when (fighter.side) {
         Combat.Side.Ally -> Battle.ally
         Combat.Side.Enemy -> scheme.danger
+    }
+    val drained = when (fighter.side) {
+        Combat.Side.Ally -> scheme.friendHealth
+        Combat.Side.Enemy -> Battle.health
     }
     val acting = if (fighter.acting) Modifier.border(Battle.actingRing, scheme.gilt, CircleShape).padding(Battle.actingRing) else Modifier
     // The one an attack hits, while the player is asked whether to react to it, is ringed as a target chosen is.
@@ -92,7 +97,7 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
             val inner = Size(this.size.width - ring, this.size.height - ring)
             val corner = Offset(ring / 2, ring / 2)
             drawArc(Battle.healthTrack, 0f, FULL_TURN, false, corner, inner, style = Stroke(ring))
-            drawArc(Battle.health, -QUARTER_TURN, FULL_TURN * left, false, corner, inner, style = Stroke(ring))
+            drawArc(drained, -QUARTER_TURN, FULL_TURN * left, false, corner, inner, style = Stroke(ring))
         }.padding(Battle.healthRing)
     } ?: dyingRing(fighter.dying && down)
     Box(

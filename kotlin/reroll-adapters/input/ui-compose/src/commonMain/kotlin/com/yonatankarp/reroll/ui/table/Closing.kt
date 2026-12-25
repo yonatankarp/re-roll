@@ -4,9 +4,10 @@ import com.yonatankarp.reroll.story.state.EndReason
 
 /**
  * The words for how an adventure ended: a [title], a line under it ([text]) where the title alone says too little,
- * and what the run's moments added up to ([tally]), such as "4 foes defeated · 1 level gained", where it counted any.
+ * what the run's moments added up to ([tally]), such as "4 foes defeated · 1 level gained", where it counted any, and
+ * whether it ended in the hero's own death ([fallen]).
  */
-data class Closing(val title: String, val text: String?, val tally: String? = null) {
+data class Closing(val title: String, val text: String?, val tally: String? = null, val fallen: Boolean = false) {
     companion object {
         /**
          * The words for a story that [ended] so: an ending by its title, [ending], since its scene has just been read;
@@ -19,7 +20,7 @@ data class Closing(val title: String, val text: String?, val tally: String? = nu
                 EndReason.Ending -> Closing(ending ?: "The end", null, counted)
                 EndReason.DeadEnd -> Closing("A dead end", "The story has no choices left to offer you.", counted)
                 EndReason.Defeat ->
-                    if (playerDied) Closing("You have died", "Your story ends here, whatever became of your companions.", counted)
+                    if (playerDied) Closing("You have died", "Your story ends here, whatever became of your companions.", counted, fallen = true)
                     else Closing("Your party has fallen", "Nobody is left standing to carry on.", counted)
             }
         }

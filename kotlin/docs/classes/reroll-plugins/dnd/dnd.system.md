@@ -141,6 +141,15 @@ classDiagram
         +spell: Spell.Id
         +target: ActorId
     }
+    class `ChooseCondition` {
+        +answered(answer: Option.Id) DndFrame
+        +caster: ActorId
+        +conditions: List#lt;Condition#gt;
+        +offered: List#lt;Offering#lt;Condition#gt;#gt;
+        +options: List#lt;Option#gt;
+        +spell: Spell.Id
+        +target: ActorId
+    }
     class `ChooseForm` {
         +answered(answer: Option.Id) DndFrame
         +chooser: ActorId
@@ -539,6 +548,13 @@ classDiagram
         <<data>>
         +caster: ActorId
         +command: Spell.Resolution.Save.OnFail.Commanded.Command
+        +spell: Spell.Id
+        +target: ActorId
+    }
+    class `DndFrame.GiveCondition` {
+        <<data>>
+        +caster: ActorId
+        +condition: Condition
         +spell: Spell.Id
         +target: ActorId
     }
@@ -1151,6 +1167,11 @@ classDiagram
     class `PickTargets.Offered.TakeBack` {
         <<data>>
         +candidate: PickTargets.Candidate
+    }
+    class `PickedSpell` {
+        +ability: Ability
+        +picked: Spell.Resolution.Save.OnFail.Picked
+        +spell: Spell
     }
     class `Picking` {
         <<sealed interface>>
@@ -1937,6 +1958,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.FleeFrom`
     `DndFrame` <|.. `DndFrame.GearWhileResting`
     `DndFrame` <|.. `DndFrame.GiveCommand`
+    `DndFrame` <|.. `DndFrame.GiveCondition`
     `DndFrame` <|.. `DndFrame.Hinder`
     `DndFrame` <|.. `DndFrame.KeepPlace`
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
@@ -1976,6 +1998,7 @@ classDiagram
     `DndResume` <|.. `CastOn`
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `ChooseCommand`
+    `DndResume` <|.. `ChooseCondition`
     `DndResume` <|.. `ChooseForm`
     `DndResume` <|.. `ChooseHindrance`
     `DndResume` <|.. `ChooseLeap`
@@ -2129,6 +2152,7 @@ classDiagram
     `ChooseCharacter` *-- `ChooseCharacter.Way` : offered
     `ChooseCharacter` --> `Offering` : offered
     `ChooseCommand` --> `Offering` : offered
+    `ChooseCondition` --> `Offering` : offered
     `ChooseForm` --> `Offering` : offered
     `ChooseHindrance` --> `Offering` : offered
     `ChooseLeap` --> `Offering` : offered

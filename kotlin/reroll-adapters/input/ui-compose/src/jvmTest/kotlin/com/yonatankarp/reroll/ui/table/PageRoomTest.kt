@@ -9,6 +9,7 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -107,13 +108,15 @@ class PageRoomTest {
         }
 
     @Test
-    fun `in a window as short as the desktop allows no sliver of the painting is left across the page's top`() = inTheShortestWindow {
+    fun `in a window as short as the desktop allows no sliver of the painting is left on the page`() = inTheShortestWindow {
         // Given
         intoTheFight(TextSize.Regular)
         val expected = 0
 
         // When
-        val actual = tagged(PAINTING) + tagged(PLATE)
+        val actual = listOf(PAINTING, SHARP_PAINTING, PLATE)
+            .flatMap { onAllNodesWithTag(it, useUnmergedTree = true).fetchSemanticsNodes() }
+            .count { with(density) { it.boundsInRoot.height.toDp() } < Sizes.leastBanner }
 
         // Then
         assertEquals(expected, actual)

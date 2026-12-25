@@ -14369,6 +14369,70 @@ as Bane) says so in its small print, in the same words as the automatic spells. 
   The line is shown at level 1 instead, on the companion Bram's sheet in the goblin ambush's fight (seed u8a), from the
   real game.
 
+## #307 Q2: a condition picked as a choice (Blindness/Deafness)
+
+From #307 (queue #238), the body's Q2, approved 2026-12-22 on the issue (comment 7951199211): a `ChooseCondition`
+DndResume and a `GiveCondition` DndFrame beside ChooseCommand and GiveCommand, their FrameRecords and ResumeRecords tags,
+dnd-view Choices and Stalls cases, every-dnd-kind gaining entries only. Rules text: `sources/srd52` Blindness/Deafness
+(a creature failing a Constitution save is Blinded or Deafened, the caster's choice, for 1 minute, saving again at
+the end of each of its turns; one more creature for each slot level above 2) and Eyebite. No kernel, engine,
+content-yaml or importer change; srd52 data unchanged.
+
+- Rules: `Spell.Resolution.Save.OnFail.Picked(options)`, each option an `Afflicts` of one condition, held alike, sparing
+  no one. A cast rolls each target's save (`Stakes.Harmless` where it is immune to every option); each that fails asks
+  its caster a `ChooseCondition` (`dnd5.5e:option:<target>`, as Command's), each target its own pick. The answer runs
+  `GiveCondition(caster, spell, target, condition)`, which leaves that option's affliction (`given`, shared with every
+  affliction): skipped where the target is immune, saved against again at the end of its turns.
+- A condition for whole minutes with no Concentration: `Afflicts.minutes`. Such a condition is `Lasts.UntilEnded`,
+  running out ten rounds a minute on at the caster's turn (`afflictionRunsOut`), and casting it begins no
+  Concentration (`heldBegun`), so the caster's Concentration ending leaves it. The reader reads `duration: { minutes: N }`
+  on any failed save's condition (not only picked ones), whole minutes only, never beside a `secondFailure` (its worse
+  condition is kept with no end but Concentration, damage or a shake, which would play stronger). In srd52 this
+  changes nothing else: Contagion stays told (`clings`), Sunburst's Blinded is a damaging save's.
+- Reader (`PickedFile.kt`, `AfflictionFile.kt`, `SpellResolutionFile.kt`, `SpellMaking.kt`): an `onFail` whose
+  items are all `applyCondition`, some under an `option`, reads as conditions to pick; each option read as any
+  affliction (`afflicted(picked = true)` reads `option` as its name). An option the rules don't play is told where it is
+  and left off; one of more than one condition, tied to another (`endsWith`, `cantStand`) or repeating another's
+  condition is told under its name and left off (the spell weaker); a condition under no option, or options lasting differently, keep the spell from playing.
+  Aimed at foes chosen one by one, with the higher slot's targets (`addTargets`), as Command.
+- Eyebite stays told, whole. Its caster picks again each turn with a Magic action at a new target, which nothing here
+  plays; Asleep and Sickened have no repeated save, a hold the rules don't read (it would also make Hypnotic Pattern
+  and others play), so their pieces are told; Panicked's Dash away (`flee`) is told. With no option left it does not
+  play, as before.
+- Judge and policy: a picked spell is worth, on a foe, the most any option takes from it (`afflictedWorth`). The policy,
+  for companions, the bot and monsters, gives the condition worth most on its target, the first of equals
+  (`conditionPolicy`): Blinded over Deafened, Deafened on a creature immune to Blinded. Common practice agrees: guides
+  rate Blinded the stronger pick in a fight, Deafened a niche one (dndlounge.com/blindness-deafness-5e,
+  thedailyrpg.com Blindness/Deafness guide, lumenvtt.com/spells/blindness-deafness); each target may take its own.
+  The pick is tactical (`isTactical`), so a bot standing in for the player makes it too.
+- View: `ChooseCondition` gets its option words (the condition's name, as Hex's abilities, `AskedWords.of`) and a
+  plain list in `Choices`; no stall, card, aim, spot or head (the exhaustive cases name it). New option wording, so a
+  screen change.
+- Saves: `dnd5.5e:giveCondition` `{caster, spell, target, condition}` and `dnd5.5e:chooseCondition`
+  `{caster, spell, target, conditions: [...]}`; a condition's name read as any (`condition`), an unknown one Malformed.
+  `every-dnd-kind.json` +37 lines, additions only; `every-dnd-kind-as-first-saved.json` byte-identical. No effect record
+  changes: the picked condition is an `ActiveEffect` as any.
+- Pictures: none can be taken from the real game. No shipped caster knows Blindness/Deafness at a level-2 slot (the
+  pregens are level 1 and the goblin ambush levels to 2 only; no companion knows it), and no shipped monster casts it.
+- Census (`SpellCensusTest`): 39/15/285 to 40/15/284 (Blindness/Deafness whole).
+- Tests: `PickedConditionTest` (11), `PickedConditionReadTest` (11), `SpellSaveReadTest` (its row of a condition for
+  minutes beside a worse one, unchanged), `ConditionChoicesTest` (1), `SpellCensusTest`,
+  `DndSavedAsJsonTest` (the golden's two entries); `CONDITION_IMMUNE_GOBLINS` gains one immune to Blinded.
+- `shortcut:` none added; Eyebite is told, not shortened.
+- Mutation (`<scratchpad>/lane80/mutate.py`, `mutants.out`): 16 mutants, each alone, and two controls (green); all 16
+  killed by the slice's classes (`PickedConditionTest`, `PickedConditionReadTest`, `SpellSaveReadTest`,
+  `DndSavedAsJsonTest`, `SpellCensusTest`). An option of two conditions read as its first first survived (the test's
+  two shared a condition with another option) and gained a test of two conditions of their own.
+- Gate, with `main` merged in (5edca5a6): `check --rerun-tasks --continue` 14396 tests, 0 failed, 5 skipped (fresh
+  result files only); `checkPack` with books (a2da7d2f): 48 plugins, 0 issues. SmartPlayParityTest and
+  DndBlackBoxPartsTest unchanged (no shipped caster knows Blindness/Deafness).
+- Validation: the general `Afflicts.minutes` rule changes no book spell from told to played (every spell of the books'
+  rules read alone, before and after); in srd52 only Blindness/Deafness. 10 validator mutants and a control: 7 killed
+  at once; three survived and gained tests: a legendary goblin immune to Blinded still spends its Legendary
+  Resistance, as Deafened can be picked (`PickedConditionTest`; `legendaryImmuneTo(Blinded)` added), an option ending
+  with another condition is told under its name, and a condition for minutes beside one held with Concentration keeps
+  the spell from playing (`PickedConditionReadTest`).
+
 ## #377 Arrivals at an Initiative count
 
 Design note on #377 (comment 8026531865). In print some reinforcements join at an Initiative count of a later round,
@@ -15586,3 +15650,23 @@ is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52
   11 own mutants and a control: 5 killed at once; 6 more (an extra effect played as damage alone, `damaged: false`
   played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
   back's pool unspent) after added tests.
+
+## Lane 93: a creature's attunement counts in its sameness
+
+`Actor` keeps hand-written `equals` and `hashCode` because its list fields (`effects`, `attuned`, `granted`,
+`diseases`, `prepared`, `usedThisTurn`) are constructor parameters copied with `toList()`, which a data class can't do.
+`attuned` came in with S10 (a3b4ed3a) and never joined either method or `toString`. No memo, cache or comment left it
+out on purpose. Every other field the constructor takes was already in all three.
+
+- **Fixed** (`Actor.kt`). `attuned` is in `equals`, `hashCode` and `toString`, in attunement order, as `granted` is.
+- **Who relied on it.** No main code compares whole creatures or states, puts them in a set or map key, or dedupes
+  them. The kernel's replay check compares event logs, and `GearChanged.equals` already holds `attuned`. Saves,
+  SmartPlayParity and the bot compare text. The fold has no no-op check, Cues compare ids and fields, and the Compose
+  `StateFlow`s hold screens, not D&D state. What it did hurt: every test that judges `DndState` equality, the save
+  round trips (`StateSavedTest`, `SaveFormat.Read.Saved`) above all, could not see an attunement a reader or writer
+  lost.
+- **Tests.** `ActorSamenessTest` (4 new): same attunements are equal with equal hashes, attuned and unattuned differ,
+  another order differs, and attuned and unattuned hash apart. `StateSavedTest` (2 new): a run with a hero attuned to
+  a ring reads back as it was, and it does not read back as the same run with the hero attuned to nothing. That last
+  test and 3 of the sameness tests failed before the fix.
+- **Saves and screen.** Unchanged: `ActorRecords` already wrote and read `attuned`, and goldens are untouched.

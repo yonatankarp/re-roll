@@ -120,6 +120,7 @@ internal class SmallPrint(
             is Spell.Resolution.Save.OnFail.Damages ->
                 "${save(resolves)}, ${damage(listOf(actor.saveDamageOf(failed)))} damage on a failure."
             is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies,
+            is Spell.Resolution.Save.OnFail.Picked,
             is Spell.Resolution.Save.OnFail.Polymorphs,
             -> "${save(resolves)}."
         }

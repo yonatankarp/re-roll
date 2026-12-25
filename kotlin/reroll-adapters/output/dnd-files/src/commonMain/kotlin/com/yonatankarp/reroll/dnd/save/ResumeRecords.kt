@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseCondition
 import com.yonatankarp.reroll.dnd.system.ChooseForm
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
@@ -93,6 +94,13 @@ internal class ResumeRecords(
             "spell" to resume.spell.toString().stored,
             "target" to resume.target.stored,
             "commands" to texts(resume.commands.map { it.name }),
+        )
+        is ChooseCondition -> kinded(
+            "chooseCondition",
+            "caster" to resume.caster.stored,
+            "spell" to resume.spell.toString().stored,
+            "target" to resume.target.stored,
+            "conditions" to texts(resume.conditions.map { it.name }),
         )
         is ChooseForm -> kinded(
             "chooseForm",
@@ -251,6 +259,9 @@ internal class ResumeRecords(
                 fields.actor("target"),
                 fields.list("commands", Item.value { named(Spell.Resolution.Save.OnFail.Commanded.Command.entries, it) }),
             )
+        },
+        "chooseCondition" to { fields ->
+            ChooseCondition(fields.actor("caster"), fields.value("spell", ::spellId), fields.actor("target"), fields.list("conditions", Item.value(::condition)))
         },
         "chooseForm" to { fields ->
             ChooseForm(

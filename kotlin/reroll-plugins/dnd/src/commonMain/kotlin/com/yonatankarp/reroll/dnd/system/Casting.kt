@@ -295,12 +295,26 @@ internal fun DndState.cast(
             is Spell.Resolution.Save.OnFail.Afflicts -> {
                 val source = ActiveEffect.Source.ofSpell(spell)
                 val dc = Dc.of(casting.spellSaveDc(spell, rulebook))
-                val runsOut = runsOutAfter(casting, known)
-                val begun = concentrationBegun(casting, source).map { Occurrence.Own(it) }
+                val runsOut = afflictionRunsOut(casting, known, failed)
+                val begun = heldBegun(casting, known, source).map { Occurrence.Own(it) }
                 spellCast(
                     paid + begun + chosenTargets().flatMap { target ->
                         afflicted(casting, actors.getValue(target), source, resolves.ability, dc, failed, runsOut, rulebook, dice)
                     },
+                )
+            }
+            is Spell.Resolution.Save.OnFail.Picked -> {
+                val source = ActiveEffect.Source.ofSpell(spell)
+                val dc = Dc.of(casting.spellSaveDc(spell, rulebook))
+                val begun = heldBegun(casting, known, source).map { Occurrence.Own(it) }
+                val thrown = chosenTargets().map { target ->
+                    val saving = actors.getValue(target)
+                    val stakes = if (failed.options.all { saving.givenOf(it, rulebook).isEmpty() }) Stakes.Harmless else Stakes.Lasting
+                    target to saving.rollSave(resolves.ability, dc, this, rulebook, dice, coverAgainst(casting, saving), stakes = stakes, againstSpell = true)
+                }
+                spellCast(
+                    paid + begun + thrown.flatMap { (_, it) -> it.events }.map { Occurrence.Own(it) },
+                    asked = thrown.filterNot { (_, it) -> it.saved }.map { (target, _) -> conditionToChoose(casting.id, spell, target, failed) },
                 )
             }
             is Spell.Resolution.Save.OnFail.Modifies -> {
@@ -378,6 +392,49 @@ private fun commandToChoose(
 ): Decision<DndFrame, DndResume> {
     val choice = ChooseCommand(caster, spell, target, commanded.commands)
     return Decision("dnd5.5e:option:${target.value}", caster, "Which effect on ${target.value}?", choice.options, choice)
+}
+
+/** [caster]'s choice of the condition its [spell] gives [target], which failed its save. */
+private fun conditionToChoose(
+    caster: ActorId,
+    spell: Spell.Id,
+    target: ActorId,
+    picked: Spell.Resolution.Save.OnFail.Picked,
+): Decision<DndFrame, DndResume> {
+    val choice = ChooseCondition(caster, spell, target, picked.options.map { it.conditions.single() })
+    return Decision("dnd5.5e:option:${target.value}", caster, "Which effect on ${target.value}?", choice.options, choice)
+}
+
+/**
+ * What [frame]'s condition leaves on its target, which failed its save against the caster's spell: the condition picked,
+ * held and ended as the spell's option for it says ([given]), unless the target is immune to it.
+ */
+internal fun DndState.conditionGiven(frame: DndFrame.GiveCondition, rulebook: Rulebook): List<Occurrence<DndEvent>> {
+    val caster = actors.getValue(frame.caster)
+    val known = caster.pickedSpell(frame.spell)
+    val afflicts = checkNotNull(known.picked.of(frame.condition)) { "${frame.spell} gives no ${frame.condition}" }
+    val dc = Dc.of(caster.spellSaveDc(frame.spell, rulebook))
+    val runsOut = afflictionRunsOut(caster, known.spell, afflicts)
+    return given(caster, actors.getValue(frame.target), ActiveEffect.Source.ofSpell(frame.spell), known.ability, dc, afflicts, runsOut, rulebook)
+}
+
+/** A spell a creature knows whose failed save gives a condition [picked] from several: the [spell], and the [ability] saved with. */
+internal class PickedSpell(val spell: Spell, val ability: Ability, val picked: Spell.Resolution.Save.OnFail.Picked)
+
+/** The spell [this] creature knows by [id] whose failed save gives a condition picked. */
+internal fun Actor.pickedSpell(id: Spell.Id): PickedSpell {
+    val spell = checkNotNull(spellOf(KnownAction.Id.Cast(id))) { "${this.id.value} knows no spell $id" }
+    val save = when (val resolves = spell.resolves) {
+        is Spell.Resolution.Save -> resolves
+        is Spell.Resolution.Attack, is Automatic -> error("$id is saved against by no one")
+    }
+    val picked = when (val failed = save.onFail) {
+        is Spell.Resolution.Save.OnFail.Picked -> failed
+        is Spell.Resolution.Save.OnFail.Damages, is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded,
+        is Spell.Resolution.Save.OnFail.Modifies, is Spell.Resolution.Save.OnFail.Polymorphs,
+        -> error("$id gives no condition picked")
+    }
+    return PickedSpell(spell, save.ability, picked)
 }
 
 /** [caster]'s choice of which of the [abilities] its mark from [source] hinders on [target]. */
@@ -615,10 +672,10 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
         is Spell.Resolution.Save.OnFail.Afflicts -> {
             val source = ActiveEffect.Source.ofSpell(frame.spell)
             val dc = Dc.of(caster.spellSaveDc(frame.spell, rulebook))
-            val runsOut = runsOutAfter(caster, area.spell)
+            val runsOut = afflictionRunsOut(caster, area.spell, failed)
             val roughened = roughGround(caster, source, area.area, frame.square, runsOut)
             SystemResult(
-                events = paid + (concentrationBegun(caster, source) + roughened).map { Occurrence.Own(it) } + caught.flatMap { creature ->
+                events = paid + (heldBegun(caster, area.spell, source) + roughened).map { Occurrence.Own(it) } + caught.flatMap { creature ->
                     afflicted(caster, creature, source, area.ability, dc, failed, runsOut, rulebook, dice)
                 },
             )
@@ -632,6 +689,7 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
         }
         is Spell.Resolution.Save.OnFail.Commanded -> error("${frame.spell} commands one foe")
         is Spell.Resolution.Save.OnFail.Modifies -> error("${frame.spell} modifies the rolls of foes chosen")
+        is Spell.Resolution.Save.OnFail.Picked -> error("${frame.spell} gives a condition picked to foes chosen")
         is Spell.Resolution.Save.OnFail.Polymorphs -> error("${frame.spell} gives one foe a form")
     }
 }
@@ -680,16 +738,51 @@ private fun DndState.afflicted(
     val thrown = target.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, target), stakes = stakes, againstSpell = true)
     val saved = thrown.events.map { Occurrence.Own(it) }
     if (thrown.saved) return saved
+    return saved + given(caster, target, source, ability, dc, afflicts, runsOut, rulebook)
+}
+
+/**
+ * What [afflicts] leaves on [target] once it fails its save of [ability] against [caster]'s spell, [source], at [dc]:
+ * each of its conditions the target is given ([givenOf]), in the order the spell gives them, while the caster keeps
+ * Concentration or, for an affliction of so many minutes, until ended, at most until it [runsOut], each saved against
+ * again at the end of the target's turns, or, where the target breaks free of them, escaped with its check against the
+ * same DC. One that ends with another of them is given with its tie.
+ */
+private fun given(
+    caster: Actor,
+    target: Actor,
+    source: ActiveEffect.Source,
+    ability: Ability,
+    dc: Dc,
+    afflicts: Spell.Resolution.Save.OnFail.Afflicts,
+    runsOut: ActiveEffect.RunsOut?,
+    rulebook: Rulebook,
+): List<Occurrence<DndEvent>> {
     val escape = afflicts.breaksFree?.let { ActiveEffect.Escape(it, dc) }
     val repeated = ActiveEffect.RepeatedSave(ability, dc, afflicts.worse).takeIf { escape == null }
-    return saved + target.givenOf(afflicts, rulebook).map { condition ->
+    val lasts = if (afflicts.minutes == null) ActiveEffect.Lasts.WhileConcentrating else ActiveEffect.Lasts.UntilEnded
+    return target.givenOf(afflicts, rulebook).map { condition ->
         val effect = ActiveEffect(
-            source, caster.id, ActiveEffect.What.Has(condition), ActiveEffect.Lasts.WhileConcentrating, runsOut,
+            source, caster.id, ActiveEffect.What.Has(condition), lasts, runsOut,
             endsOnDamage = afflicts.endsOnDamage, shaken = afflicts.shaken, repeats = repeated,
             savesOnDamage = afflicts.savesOnDamage, escape = escape, endsWith = afflicts.endsWith[condition],
         )
         Occurrence.Own(DndEvent.EffectAdded(target.id, effect))
     }
+}
+
+/** [caster]'s Concentration on [spell], cast as [source] says, begun, ending any it had; nothing for a spell held without it. */
+private fun heldBegun(caster: Actor, spell: Spell, source: ActiveEffect.Source): List<DndEvent> =
+    if (spell.concentration == null) emptyList() else concentrationBegun(caster, source)
+
+/**
+ * When what [afflicts] leaves from [caster]'s [spell] runs out in a fight: after the spell's minutes of Concentration
+ * ([runsOutAfter]), or after the affliction's own minutes where it is held without it. Never outside a fight.
+ */
+private fun DndState.afflictionRunsOut(caster: Actor, spell: Spell, afflicts: Spell.Resolution.Save.OnFail.Afflicts): ActiveEffect.RunsOut? {
+    val minutes = afflicts.minutes ?: return runsOutAfter(caster, spell)
+    val combat = combat ?: return null
+    return ActiveEffect.RunsOut(caster.id, combat.round + ROUNDS_A_MINUTE * minutes)
 }
 
 /**

@@ -112,7 +112,7 @@ fun theSheetDecisionAfter(
 fun theSheetAfter(vararg answers: String, rules: DndSystem = THE_RULES_WITH_COMPANIONS): Sheet =
     when (val asked = theSheetDecisionAfter(*answers, rules = rules).resume) {
         is MakeHero -> asked.sheet
-        is ChooseCharacter, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is PickTargets, is AimArea, is ChooseCommand, is ChooseForm, is GearChoice,
+        is ChooseCharacter, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is PickTargets, is AimArea, is ChooseCommand, is ChooseCondition, is ChooseForm, is GearChoice,
         is ShopChoice, is ShortRestChoice, is LevelChoice, is ChooseHindrance, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer,
         is LuckOffer, is CastOn, is PrepareChoice,
         -> error("No sheet is asked but $asked")
