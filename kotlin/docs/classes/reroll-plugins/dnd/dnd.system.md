@@ -141,6 +141,15 @@ classDiagram
         +spell: Spell.Id
         +target: ActorId
     }
+    class `ChooseCondition` {
+        +answered(answer: Option.Id) DndFrame
+        +caster: ActorId
+        +conditions: List#lt;Condition#gt;
+        +offered: List#lt;Offering#lt;Condition#gt;#gt;
+        +options: List#lt;Option#gt;
+        +spell: Spell.Id
+        +target: ActorId
+    }
     class `ChooseHindrance` {
         +abilities: List#lt;Ability#gt;
         +answered(answer: Option.Id) DndFrame
@@ -530,6 +539,13 @@ classDiagram
         <<data>>
         +caster: ActorId
         +command: Spell.Resolution.Save.OnFail.Commanded.Command
+        +spell: Spell.Id
+        +target: ActorId
+    }
+    class `DndFrame.GiveCondition` {
+        <<data>>
+        +caster: ActorId
+        +condition: Condition
         +spell: Spell.Id
         +target: ActorId
     }
@@ -1920,6 +1936,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.FleeFrom`
     `DndFrame` <|.. `DndFrame.GearWhileResting`
     `DndFrame` <|.. `DndFrame.GiveCommand`
+    `DndFrame` <|.. `DndFrame.GiveCondition`
     `DndFrame` <|.. `DndFrame.Hinder`
     `DndFrame` <|.. `DndFrame.KeepPlace`
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
@@ -1958,6 +1975,7 @@ classDiagram
     `DndResume` <|.. `CastOn`
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `ChooseCommand`
+    `DndResume` <|.. `ChooseCondition`
     `DndResume` <|.. `ChooseHindrance`
     `DndResume` <|.. `ChooseLeap`
     `DndResume` <|.. `ChooseOrbType`
@@ -2110,6 +2128,7 @@ classDiagram
     `ChooseCharacter` *-- `ChooseCharacter.Way` : offered
     `ChooseCharacter` --> `Offering` : offered
     `ChooseCommand` --> `Offering` : offered
+    `ChooseCondition` --> `Offering` : offered
     `ChooseHindrance` --> `Offering` : offered
     `ChooseLeap` --> `Offering` : offered
     `ChooseOrbType` --> `Offering` : offered
