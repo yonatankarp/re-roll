@@ -96,6 +96,26 @@ class LegendarySpellsTest {
     }
 
     @Test
+    fun `the drake does not jolt a fighter a save against its needle spares, as its turn would not`() {
+        // Given: the immunity a success against this drake's Mind Needle, its action at place 1, leaves (#277 S5)
+        val spared = anAlly().copy(
+            effects = listOf(
+                ActiveEffect(
+                    ActiveEffect.Source.ofPrinted(1), DRAKE, ActiveEffect.What.Changes(Modifier.ImmuneAfterSave(Modifier.ImmuneAfterSave.Of.Giver(1))),
+                    ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.Lasting(24),
+                ),
+            ),
+        )
+        val expected = NOTHING_TAKEN
+
+        // When
+        val actual = momentWith(aJoltingDrake(), fighter = spared)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the drake does not jolt a fighter it cannot see`() {
         // Given
         val unseen = anAlly().copy(effects = listOf(anEffectOn(ActiveEffect.What.Has(Condition.Invisible))))
