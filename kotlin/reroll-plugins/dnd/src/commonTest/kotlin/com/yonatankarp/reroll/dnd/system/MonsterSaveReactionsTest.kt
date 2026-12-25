@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.HELLISH_REBUKE
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -224,7 +225,120 @@ class MonsterSaveReactionsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the lucky wizard is asked before the drake's jolt, the moment kept to rerun and nothing spent or rolled yet`() {
+        // Given
+        val fight = theJoltingDrakeFacing(aLuckyWizard())
+        val expected = LuckOffer(PLAYER, Passive.Lucky.Test.Save, DndFrame.LegendaryMoment(PLAYER), 3) to emptyList<Occurrence<DndEvent>>()
+
+        // When
+        val stepped = WIZARD_AND_DRAKES.runFrame(DndFrame.LegendaryMoment(PLAYER), fight, noDice())
+        val actual = stepped.next.filterIsInstance<Next.Ask<DndFrame, DndResume>>().single().decision.resume to stepped.events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `spending the point on the jolt's save spends it, the jolt's uses once, and rolls with advantage`() {
+        // Given
+        val fight = theJoltingDrakeFacing(aLuckyWizard())
+        val expected = listOf(luckSpentBy(PLAYER)) to Triple(JOLT_SPENT, listOf(17), listOf(3))
+
+        // When
+        val events = fight.played(DndFrame.LegendaryMoment(PLAYER), 3, 4, 2, 17, rules = WIZARD_AND_DRAKES, answering = { _, _ -> SPEND }).events
+        val actual = events.filter { it == luckSpentBy(PLAYER) } to Triple(drakeSpent(events), naturalsOf(events), damagesTo(PLAYER, events))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `rolling the jolt's save as it is spends no point and the jolt's uses once`() {
+        // Given
+        val fight = theJoltingDrakeFacing(aLuckyWizard())
+        val expected = emptyList<Occurrence<DndEvent>>() to Triple(JOLT_SPENT, listOf(2), listOf(7))
+
+        // When
+        val events = fight.played(DndFrame.LegendaryMoment(PLAYER), 3, 4, 2, rules = WIZARD_AND_DRAKES, answering = { _, _ -> DECLINE }).events
+        val actual = events.filter { it == luckSpentBy(PLAYER) } to Triple(drakeSpent(events), naturalsOf(events), damagesTo(PLAYER, events))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the moment rerun after the answer jolts the same foe it asked, not the companion beside it`() {
+        // Given
+        val fight = anArena(
+            aLuckyWizard().copy(hp = 5) to Square(5, 5), anAlly(hp = 12) to Square(6, 5),
+            aDrake(statBlock = JOLTING_DRAKE) to Square(5, 4),
+        )
+        val expected = PLAYER to listOf(PLAYER)
+
+        // When
+        val asked = (WIZARD_AND_DRAKES.runFrame(DndFrame.LegendaryMoment(PLAYER), fight, noDice()).next.single() as Next.Ask).decision.resume as LuckOffer
+        val rerun = WIZARD_AND_DRAKES.runFrame(asked.roll.lucked(Luck.Declined), fight, scripted(3, 4, 2)).events
+        val actual = asked.bearer to rerun.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.Damaged>().map { it.actor }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the moment the jolt queues next carries no luck`() {
+        // Given
+        val fight = theJoltingDrakeFacing(aLuckyWizard())
+        val expected = DndFrame.LegendaryMoment(DRAKE)
+
+        // When
+        val actual = WIZARD_AND_DRAKES.runFrame(DndFrame.LegendaryMoment(PLAYER, Luck.Spent), fight, scripted(3, 4, 2, 17)).next
+            .filterIsInstance<Next.Run<DndFrame>>().map { it.frame }.filterIsInstance<DndFrame.LegendaryMoment>().single()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lucky companion spends its point on the jolt's save unasked`() {
+        // Given
+        val fight = anArena(aLuckyCompanion() to Square(5, 5), aDrake(statBlock = JOLTING_DRAKE) to Square(5, 4))
+        val expected = listOf(Next.Run<DndFrame>(DndFrame.LegendaryMoment(ALLY, Luck.Spent)))
+
+        // When
+        val actual = WIZARD_AND_DRAKES.runFrame(DndFrame.LegendaryMoment(ALLY), fight, noDice()).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the drake's rend asks no luck point, as it forces no save`() {
+        // Given
+        val fight = anArena(aLuckyWizard() to Square(5, 5), aDrake() to Square(5, 4))
+
+        // When
+        val actual = WIZARD_AND_DRAKES.runFrame(DndFrame.LegendaryMoment(PLAYER), fight, noDice()).next.filterIsInstance<Next.Ask<DndFrame, DndResume>>()
+
+        // Then
+        assertEquals(emptyList(), actual)
+    }
 }
+
+private val SPEND = Option.Id("luck")
+private val DECLINE = Option.Id("decline")
+
+/** The jolting drake's two uses spent on its Jolt, the first option it prints. */
+private val JOLT_SPENT = legendarySpent(DRAKE, place = 0)
+
+private fun theJoltingDrakeFacing(hero: Actor): DndState = anArena(hero to Square(5, 5), aDrake(statBlock = JOLTING_DRAKE) to Square(5, 4))
+
+private fun drakeSpent(events: List<Occurrence<DndEvent>>): List<DndEvent> =
+    events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filter { it is DndEvent.ResourceSpent && it.actor == DRAKE }
+
+private fun damagesTo(actor: ActorId, events: List<Occurrence<DndEvent>>): List<Int> =
+    events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.Damaged>().filter { it.actor == actor }.map { it.amount }
 
 private fun scripted(vararg faces: Int) = ScriptedDice(faces.toList())
 

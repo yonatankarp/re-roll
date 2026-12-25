@@ -277,7 +277,8 @@ val EVERY_RESUME: List<DndResume> =
         LuckOffer(PLAYER, Passive.Lucky.Test.Attack, ATTACKING_LUCKY, 3) + LuckOffer(PLAYER, Passive.Lucky.Test.Attacked, ATTACKED_LUCKY, 1) +
         MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN, kept = D20Face.of(9), luck = Luck.Spent) +
         listOf(PrepareChoice.Mode.Fill, PrepareChoice.Mode.Change, PrepareChoice.Mode.Replace(GUIDING_BOLT.id)).map { PrepareChoice(PLAYER, it) } +
-        CastOn(PLAYER, CURE_WOUNDS.id, ritual = false, listOf(PLAYER, THE_ROGUE)) + CastOn(THE_ROGUE, MAGE_ARMOR.id, ritual = true, listOf(PLAYER))
+        CastOn(PLAYER, CURE_WOUNDS.id, ritual = false, listOf(PLAYER, THE_ROGUE)) + CastOn(THE_ROGUE, MAGE_ARMOR.id, ritual = true, listOf(PLAYER)) +
+        LuckOffer(PLAYER, Passive.Lucky.Test.Save, LEGENDARY_LUCKY, 3)
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(
