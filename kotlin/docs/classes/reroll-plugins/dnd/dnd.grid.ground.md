@@ -97,6 +97,7 @@ classDiagram
         +feet: Int
         +parse(square: Square, feet: Int, path: List#lt;Square#gt;)$ Terrain.Reach?
         +path: List#lt;Square#gt;
+        +shorter: Terrain.Reach?
         +square: Square
     }
     class `Walls` {

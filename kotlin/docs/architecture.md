@@ -494,6 +494,7 @@ flowchart BT
             package_dnd_view_board --> package_dnd_view_words
             package_dnd_view_card --> package_dnd_view_creation
             package_dnd_view_card --> package_dnd_view_words
+            package_dnd_view_choice --> package_dnd_view_board
             package_dnd_view_choice --> package_dnd_view_words
             package_dnd_view_creation --> package_dnd_view_choice
             package_dnd_view_creation --> package_dnd_view_sheet
@@ -1716,7 +1717,7 @@ dnd.view.card -> application.port.input.shown, dnd.character, dnd.rest, dnd.stat
                  dnd.view.creation, dnd.view.words, kernel.actor, kernel.event, run.log, run.turn
 dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.damage, dnd.dice,
                    dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.health, dnd.spellcasting, dnd.state,
-                   dnd.system, dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
+                   dnd.system, dnd.view.board, dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
 dnd.view.creation -> application.port.input.shown, dnd.ability, dnd.character, dnd.equipment, dnd.feature,
                      dnd.progression, dnd.spellcasting, dnd.state, dnd.system, dnd.view.choice, dnd.view.sheet,
                      dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
