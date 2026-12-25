@@ -127,6 +127,12 @@ fun draconicSorcerer() = buildOf(
     ),
 )
 
+/** That sorcerer at level 7, with Font of Magic from its second level and Sorcery Incarnate from its seventh. */
+fun incarnateSorcerer() = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    listOf(level(SORCERER, skills(Arcana, Insight), spells(FIRE_BOLT, RAY_OF_FROST), spells(MAGIC_MISSILE))) + levels(SORCERER, 6),
+)
+
 /** That sorcerer at level 1, taking [feat] at its sorcerer level. */
 fun sorcererTaking(feat: Feat) = buildOf(
     wizardScores, SAGE, wizardIncrease,
