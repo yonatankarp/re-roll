@@ -96,7 +96,13 @@ class DndState(
             actors.values.all { it.monster != null || (it.side == Actor.Side.Party && it.build != null) }
 
     /** The state after [event]. */
-    fun apply(event: DndEvent): DndState = applied(event).deathsKept(event, this)
+    fun apply(event: DndEvent): DndState = applied(event).deathsKept(event, this).attunementEndedByDeath()
+
+    // Attunement ends if you die (SRD "Ending Attunement"), by whatever way death came; coming back doesn't restore it,
+    // so Revived leaves it ended.
+    private fun attunementEndedByDeath(): DndState =
+        if (actors.values.none { it.isDead && it.attuned.isNotEmpty() }) this
+        else copy(actors = actors.values.map { if (it.isDead) it.copy(attuned = emptyList()) else it })
 
     // A member of the party who dies in a fight is kept with the round it died in, until it lives again.
     private fun deathsKept(event: DndEvent, before: DndState): DndState {
@@ -423,7 +429,7 @@ class DndState(
                 actor.copy(hp = event.hp)
             }
             is DndEvent.OrdealChanged -> actor.copy(ordeal = event.penalty)
-            is DndEvent.Revived -> actor.copy(hp = event.hp, deathSaves = Actor.DeathSaves.None, attuned = emptyList())
+            is DndEvent.Revived -> actor.copy(hp = event.hp, deathSaves = Actor.DeathSaves.None)
             is DndEvent.ExhaustedToDeath ->
                 actor.copy(hp = 0, tempHp = 0, deathSaves = Actor.DeathSaves(0, MOST))
             is DndEvent.BudgetSpent -> actor.copy(budget = actor.budget.without(event.part))

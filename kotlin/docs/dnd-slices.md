@@ -15645,3 +15645,23 @@ out on purpose. Every other field the constructor takes was already in all three
   a ring reads back as it was, and it does not read back as the same run with the hero attuned to nothing. That last
   test and 3 of the sameness tests failed before the fix.
 - **Saves and screen.** Unchanged: `ActorRecords` already wrote and read `attuned`, and goldens are untouched.
+
+## Lane 95 (#238): attunement ends at death
+
+The rule (srd52 equipment, "Ending Attunement"): attunement ends if you die. Before, only `Revived` cleared `attuned`,
+so a dead hero kept counting its attuned ring in the Armor Class and saves shown, and kept it in the save if never
+revived.
+
+- **Fixed** (`DndState.apply`). After every event, any creature `isDead` is attuned to nothing. Death has no single
+  event (a third failed death save, massive damage, a hit on the dying, `ExhaustedToDeath`), and `isDead` is the one
+  predicate they share, so one step after the fold covers every path, heroes and companions alike, with no new event.
+  `Revived` no longer clears `attuned` itself: the dead already hold none. No revival spell restores attunement, so
+  the revived re-attune at a rest.
+- **Saves** (shape approved by the coordinator, on #238). No new event, field or key: a dead hero's `attuned` is
+  empty, so `ActorRecords` leaves the key out. The reader refuses a dead actor that still lists `attuned` as
+  Malformed (`attunedOnlyAlive`). No golden, recording, SmartPlayParity or black-box seed moved.
+- **Tests.** `AttunementEndsAtDeathTest` (7): death by a third failed death save (attuned to nothing, Armor Class and
+  every save 1 lower), by massive damage, by a hit while dying, by exhaustion; a dying hero at two failures stays
+  attuned with the bonus; a revived hero is attuned to nothing; a companion's death ends its attunement, not the
+  hero's beside it. `DamagedAttunementSaveTest` (2): a dead hero still attuned is malformed where it stands; dead and
+  attuned to nothing reads back as it was.
