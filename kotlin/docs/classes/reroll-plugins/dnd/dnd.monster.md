@@ -79,6 +79,35 @@ classDiagram
         +most: Int
         +pool: Pool
     }
+    class `Monster.Afflict` {
+        <<data>>
+        +condition: Condition
+        +endsOnDamage: Boolean
+        +lasts: Monster.Lasting
+        +repeats: Boolean
+    }
+    class `Monster.Immunity` {
+        <<data>>
+        +kin: Boolean
+        +minutes: Int
+    }
+    class `Monster.Lasting` {
+        <<sealed interface>>
+    }
+    class `Monster.Lasting.Minutes` {
+        <<data>>
+        +concentration: Boolean
+        +minutes: Int
+    }
+    class `Monster.Lasting.UntilItsNextTurnEnds` {
+        <<data object>>
+    }
+    class `Monster.Lasting.UntilItsNextTurnStarts` {
+        <<data object>>
+    }
+    class `Monster.Lasting.UntilTheTargetsNextTurnEnds` {
+        <<data object>>
+    }
     class `Monster.Legendary` {
         +leavingOut(places: Set#lt;Int#gt;) Monster.Legendary?
         +most(inItsLair: Boolean) Int
@@ -119,9 +148,11 @@ classDiagram
     }
     class `Monster.Save` {
         +ability: Ability
+        +afflicts: List#lt;Monster.Afflict#gt;
         +damage: List#lt;Damage#gt;
         +dc: Dc
         +halved: Boolean
+        +immunity: Monster.Immunity?
     }
     class `Monster.SaveAction` {
         +feet: Int
@@ -141,6 +172,10 @@ classDiagram
     }
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.PerDay`
     `Monster.Action.Uses` <|.. `Monster.Action.Uses.Recharge`
+    `Monster.Lasting` <|.. `Monster.Lasting.Minutes`
+    `Monster.Lasting` <|.. `Monster.Lasting.UntilItsNextTurnEnds`
+    `Monster.Lasting` <|.. `Monster.Lasting.UntilItsNextTurnStarts`
+    `Monster.Lasting` <|.. `Monster.Lasting.UntilTheTargetsNextTurnEnds`
     `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Makes`
     `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Told`
     `Monster.Printed` <|.. `Monster.Action`
@@ -148,10 +183,13 @@ classDiagram
     `Monster.Printed` <|.. `Monster.Told`
     `Monster.Action` *-- `Monster.Action.Grapple` : grapple
     `Monster.Action` *-- `Monster.Action.Uses` : uses
+    `Monster.Afflict` --> `Monster.Lasting` : lasts
     `Monster.Legendary` *-- `Monster.Legendary.Option.Makes` : played
     `Monster.Legendary` *-- `Monster.Legendary.Option` : options
     `Monster.SaveAction` --> `Monster.Action.Uses` : uses
     `Monster.SaveAction` --> `Monster.Save` : save
+    `Monster.Save` --> `Monster.Afflict` : afflicts
+    `Monster.Save` --> `Monster.Immunity` : immunity
     `Monster` *-- `Monster.Action.Uses.Recharge` : recharges
     `Monster` *-- `Monster.Action` : actions
     `Monster` *-- `Monster.LegendaryResistance` : legendaryResistance

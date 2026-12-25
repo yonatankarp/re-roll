@@ -310,10 +310,11 @@ class MonsterLegendaryReadTest {
         // vampire's Deathless Strike. Twelve dragons also cast a spell their Spellcasting prints: the bronze and gold
         // dragons' Guiding Light its Guiding Bolt, the brass dragons' Blazing Light and the red dragons' Fiery Rays its
         // Scorching Ray, the copper dragons' Mind Jolt and the green dragons' Mind Invasion its Mind Spike. The kraken's
-        // Storm Bolt makes its Lightning Strike, a save action; the lich's and the solar's options are all inline
+        // Storm Bolt makes its Lightning Strike, and the mummy lord's Glare its Dreadful Glare (#277 S2), save actions;
+        // the lich's and the solar's options are all inline
         val expected = mapOf("Lash" to 1, "Tail Swipe" to 2, "Pounce" to 18, "Necrotic Strike" to 1, "Arcane Prowl" to 2,
             "Onslaught" to 1, "Charging Horn" to 1, "Deathless Strike" to 1, "Guiding Light" to 4, "Blazing Light" to 2,
-            "Fiery Rays" to 2, "Mind Jolt" to 2, "Mind Invasion" to 2, "Storm Bolt" to 1)
+            "Fiery Rays" to 2, "Mind Jolt" to 2, "Mind Invasion" to 2, "Storm Bolt" to 1, "Glare" to 1)
 
         // When
         val actual = shippedIds("monsters").mapNotNull { shipped<MonsterEntry>(it.toString()).monster.legendary }

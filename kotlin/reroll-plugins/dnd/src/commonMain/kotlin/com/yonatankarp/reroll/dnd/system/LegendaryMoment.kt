@@ -77,7 +77,7 @@ private fun DndState.legendaryActionOf(monster: Actor, combat: Combat, rulebook:
         walks.filter { it == null || option.moves && save == null }.flatMap { walk ->
             val there = walk?.let { apply(DndEvent.Moved(monster.id, it.reach.square, 0)) } ?: this
             val standing = there.actors.getValue(monster.id)
-            val foes = save?.let { standing.foesSaving(it, there, rulebook) } ?: standing.foesInReach(known.single { it.id == id }, there, rulebook)
+            val foes = save?.let { standing.foesSaving(it, option.makes, there, rulebook) } ?: standing.foesInReach(known.single { it.id == id }, there, rulebook)
             foes.map { foe -> LegendaryChoice(place, id, walk, foe.id, there.coverAgainst(standing, foe) == Cover.ThreeQuarters, foe.hp) }
         }
     }
