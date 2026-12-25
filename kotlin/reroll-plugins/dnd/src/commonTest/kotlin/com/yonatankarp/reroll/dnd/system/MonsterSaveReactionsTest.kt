@@ -314,6 +314,22 @@ class MonsterSaveReactionsTest {
     }
 
     @Test
+    fun `a lucky wizard whose wisdom saves have advantage already is not asked before the jolt`() {
+        // Given
+        val steady = ActiveEffect(
+            ActiveEffect.Source.of("test:steady"), PLAYER, ActiveEffect.What.Changes(Modifier.AdvantageOnSavesWith(Ability.Wisdom)),
+            ActiveEffect.Lasts.UntilEnded,
+        )
+        val fight = theJoltingDrakeFacing(aLuckyWizard().copy(effects = listOf(steady)))
+
+        // When
+        val actual = WIZARD_AND_DRAKES.runFrame(DndFrame.LegendaryMoment(PLAYER), fight, scripted(3, 4, 2, 17)).asked()
+
+        // Then
+        assertEquals(null, actual)
+    }
+
+    @Test
     fun `the drake's rend asks no luck point, as it forces no save`() {
         // Given
         val fight = anArena(aLuckyWizard() to Square(5, 5), aDrake() to Square(5, 4))

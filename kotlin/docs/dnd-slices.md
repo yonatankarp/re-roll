@@ -15542,10 +15542,14 @@ Luck Point (`shortcut:` in `savedFrom`, now gone). The shape (lane81's SHAPE.md)
   `legendaryMoment` with `"luck": "Spent"` and a `luckOffer` nesting a `legendaryMoment` (appended last, so no
   `asked-N` id moves).
 - **Screen.** No new words: the same `LuckOffer`.
-- **Tests.** `MonsterSaveReactionsTest` (+7): asked before the jolt with the moment as its roll and nothing spent or
+- **Tests.** `MonsterSaveReactionsTest` (+8): asked before the jolt with the moment as its roll and nothing spent or
   rolled; spending plays the ask and rerun through, the point spent once, the jolt's uses once, two d20s keeping the
   17 and half damage; declining spends no point, the uses once, one d20; the rerun jolts the same foe it asked (the
   lower-HP wizard, not the companion beside it); the next moment carries no luck; a lucky companion spends unasked;
-  a Rend asks nothing. `LegendaryLuckSavedTest` (dnd-files, 4): the offer and a marked moment read back; `Lucky`
+  a Rend asks nothing; not asked with Advantage on Wisdom saves already. `LegendaryLuckSavedTest` (dnd-files, 4): the offer and a marked moment read back; `Lucky`
   refused as Malformed at `luck`; `Spent` read.
-
+- **Mutation** (lane84): 11 mutants and a control, each alone, `--rerun --no-watch-fs`: 10 killed at once (no ask,
+  the luck not passed to `savedFrom`, a use spent before the ask, the next moment carrying the luck, the rerun from the
+  wrong `after`, the monster asked instead of its foe, `lucked` turning a yes into a no, the record writing no luck,
+  the reader dropping it, `LUCKED` without `legendaryMoment`); 1 (the ask checking the wrong ability's Advantage)
+  killed after the added Advantage test. The control passed.
