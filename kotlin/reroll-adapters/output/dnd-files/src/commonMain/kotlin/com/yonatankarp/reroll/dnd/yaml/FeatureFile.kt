@@ -60,10 +60,9 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
         "spellsBySlot", "preparedWith", "retype", "redice", "addsTo", "castsOnly", "swapCantrip", "hitType",
         "upcast", "overrides", "variantPicks", "variantSwap", "familiar", "companion",
     )
-    // The character level it starts at, as a goliath's Large Form at 5, where written as a level; anything else written
-    // there is told, and the feature starts at level 1.
-    val level = writtenNumber("fromLevel")?.takeIf { it % 1.0 == 0.0 }?.toInt()?.let(Level::parse)
-    val starts = level?.also { optional("fromLevel", Values.whole()) } ?: Level.of(1).also { notPlayed("fromLevel") }
+    // The character level it starts at, as a goliath's Large Form at 5; anything but a level 1 to 20 is refused, so the
+    // feature never plays earlier than written.
+    val starts = optional("fromLevel", Values.whole(least = 1, most = 20))?.let(Level::of) ?: Level.of(1)
     if (id != null && name != null && text != null && automation != null) {
         val variantAsks = variants.associate { (variantId, read) -> variantId to read.asks }
         FeatureEntry(
