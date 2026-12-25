@@ -38,7 +38,7 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * throws, play, and a weapon made from a plain one or giving bonuses is a magic weapon; its other bonuses, curses, charges and activations, and all of these on magic gear, are not played yet.
  */
 internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val cost = optional("costCp", Values.whole(least = 0))?.let(Coins::of)
     val weight = optional("weightLb", POUNDS)
@@ -68,7 +68,7 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
             toolAbility = toolAbility, sheds = shedding?.glow, fuel = shedding?.fuel, kindles = kindles,
             burnsFor = shedding?.burnsFor,
         )
-        EquipmentEntry(id, replaces, item, gear, tool = type == Type.Tool, described.text, weight, spell)
+        EquipmentEntry(id, replaces, library, item, gear, tool = type == Type.Tool, described.text, weight, spell)
     } else {
         null
     }

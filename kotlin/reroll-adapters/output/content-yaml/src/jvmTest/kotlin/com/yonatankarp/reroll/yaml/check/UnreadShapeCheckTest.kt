@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.yaml.check
 
 import com.yonatankarp.reroll.kernel.content.Issue
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.content.UnreadKind
 import com.yonatankarp.reroll.yaml.plugin.Storage
 import com.yonatankarp.reroll.yaml.plugin.aStorage
@@ -232,6 +233,39 @@ class UnreadShapeCheckTest {
 
         // When
         val actual = storage.checkedWith(mapOf("rumours" to RUMOURS)).findings.filterIsInstance<PackFinding.Broken>()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a folder of a kind not played yet that the system's files do not leave out refuses the run, as the game's, and is counted`() {
+        // Given
+        val storage = aStorage {
+            manifest(KEEP)
+            file("$KEEP/rumours/a.yaml", "- { id: keep:rumour/dragon, name: Dragon }\n")
+        }
+        val expected = listOf(Issue("keep", "$KEEP/rumours/a.yaml", "unknown content folder \"rumours\" for system d6"))
+
+        // When
+        val actual = storage.checkedWith(mapOf("rumours" to RUMOURS), leftOut = emptySet())
+            .findings.filterIsInstance<PackFinding.Broken>().map { it.issue }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a folder of a kind not played yet that the system's files leave out is told not played yet and refuses nothing`() {
+        // Given
+        val storage = aStorage {
+            manifest(KEEP)
+            file("$KEEP/rumours/a.yaml", "- { id: keep:rumour/dragon, name: Dragon }\n")
+        }
+        val expected = listOf<PackFinding>(PackFinding.UnplayedFolder(PluginId.of("keep"), "$KEEP/rumours"))
+
+        // When
+        val actual = storage.checkedWith(mapOf("rumours" to RUMOURS)).findings
 
         // Then
         assertEquals(expected, actual)

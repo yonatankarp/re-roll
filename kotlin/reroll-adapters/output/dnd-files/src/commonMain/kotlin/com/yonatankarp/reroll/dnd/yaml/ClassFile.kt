@@ -24,7 +24,7 @@ private val ARMOR_TRAINED: Map<String, Armor.Type?> = Words.armorTypes + ("shiel
  * spell list of its own, are not played yet.
  */
 internal fun readClass(item: Yaml): Decoded<ClassEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val hitDie = required("hitDie", Values.oneOf(Words.hitDice))
     val primary = required("primaryAbilities", Values.list(Values.oneOf(Words.abilities), atLeastOne = true))
@@ -46,7 +46,7 @@ internal fun readClass(item: Yaml): Decoded<ClassEntry> = Keys.entry(item) {
         // A limit whose every property is not played yet limits nothing the rules can tell.
         val training = WeaponTraining(weapons.toSet(), martial?.toSet()?.takeIf { it.isNotEmpty() })
         val armorTraining = ArmorTraining(armor.mapNotNull { it.type }.toSet(), shields = armor.any { it.type == null })
-        ClassEntry(id, replaces, name, hitDie, primary, saves, training, armorTraining, spellcasting, tools, levels)
+        ClassEntry(id, replaces, library, name, hitDie, primary, saves, training, armorTraining, spellcasting, tools, levels)
     } else {
         null
     }

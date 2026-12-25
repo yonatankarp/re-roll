@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 class SubclassEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
+    override val library: List<String>,
     val name: String,
     val characterClass: ContentId,
     grants: Map<Level, List<ContentId>>,

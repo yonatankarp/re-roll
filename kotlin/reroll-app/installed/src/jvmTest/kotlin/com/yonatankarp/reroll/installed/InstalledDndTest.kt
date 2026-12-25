@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.kernel.system.RunSetup
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.readContent
+import com.yonatankarp.reroll.yaml.library.BookSections
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import java.nio.file.Files
@@ -84,7 +85,7 @@ class InstalledDndTest {
         val expected = listOf(plate)
 
         // When
-        val actual = when (val bound = InstalledDnd.bound(adventure, read.adventures.getValue(adventure), read)) {
+        val actual = when (val bound = InstalledDnd.bound(adventure, read.adventures.getValue(adventure), read, BookSections.under(Folders(storage), listOf("plugins")))) {
             is Bound.Ready -> {
                 val dice = SeededDice(RngState.fromSeed("installed"))
                 val party = listOf(RunSetup.Member(ActorId.PLAYER, "You", RunSetup.Member.Role.Player))

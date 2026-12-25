@@ -6,6 +6,10 @@ The classes of `com.yonatankarp.reroll.yaml.library`, in `reroll-adapters/output
 
 ```mermaid
 classDiagram
+    class `BookSections` {
+        +resolve(id: String) String?
+        +under(storage: Folders, roots: List#lt;String#gt;)$ BookSections
+    }
     class `CoverageFile` {
         +adventure: List#lt;String#gt;?
         +edition: String?
@@ -236,6 +240,7 @@ classDiagram
     `Verdict` <|.. `Verdict.Linked`
     `Verdict` <|.. `Verdict.Missing`
     `Verdict` <|.. `Verdict.Structural`
+    `BookSections` --> `SectionIds` : records
     `CoverageFile.Rule` --> `CoverageFile.Match` : match
     `CoverageFile` *-- `CoverageFile.Rule` : rules
     `CoverageReport.Book` --> `Verdict` : verdicts
