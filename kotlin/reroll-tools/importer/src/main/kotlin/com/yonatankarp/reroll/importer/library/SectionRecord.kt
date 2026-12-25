@@ -86,8 +86,10 @@ private fun alike(x: Int, oldKeys: List<String>, newKeys: List<String>, used: Se
 private fun longestCommon(a: List<Int>, b: List<Int>): List<Pair<Int, Int>> {
     val width = b.size + 1
     val lengths = IntArray((a.size + 1) * width)
-    for (x in a.indices.reversed()) for (y in b.indices.reversed()) {
-        lengths[x * width + y] = if (a[x] == b[y]) lengths[(x + 1) * width + y + 1] + 1 else maxOf(lengths[(x + 1) * width + y], lengths[x * width + y + 1])
+    for (x in a.indices.reversed()) {
+        for (y in b.indices.reversed()) {
+            lengths[x * width + y] = if (a[x] == b[y]) lengths[(x + 1) * width + y + 1] + 1 else maxOf(lengths[(x + 1) * width + y], lengths[x * width + y + 1])
+        }
     }
     val pairs = mutableListOf<Pair<Int, Int>>()
     var x = 0

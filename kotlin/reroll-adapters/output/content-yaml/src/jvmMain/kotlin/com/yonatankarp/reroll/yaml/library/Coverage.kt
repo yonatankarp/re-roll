@@ -121,11 +121,13 @@ fun checkCoverage(storage: Folders, roots: List<String>, system: CoverageSystem)
     val index = EntityIndex(entities)
     // Each book's record of its section ids, through whose aliases an id an earlier save had still leads to its heading.
     val records = mutableMapOf<String, SectionIds>()
-    for (root in roots) for ((book, _) in libraryOf(storage, root)) {
-        val path = "$root/library/$book/${SectionIds.FILE}"
-        if (!storage.locate(path).file.isRegularFile()) continue
-        val record = SectionIds.of(textAt(storage, path))
-        if (record == null) issues += Issue(book, path, "${SectionIds.FILE} is no record of section ids") else records[book] = record
+    for (root in roots) {
+        for ((book, _) in libraryOf(storage, root)) {
+            val path = "$root/library/$book/${SectionIds.FILE}"
+            if (!storage.locate(path).file.isRegularFile()) continue
+            val record = SectionIds.of(textAt(storage, path))
+            if (record == null) issues += Issue(book, path, "${SectionIds.FILE} is no record of section ids") else records[book] = record
+        }
     }
     fun resolved(id: String): String {
         val book = id.substringBefore('/')

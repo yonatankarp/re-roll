@@ -14,9 +14,9 @@ import com.yonatankarp.reroll.importer.draft.writeWhole
 import com.yonatankarp.reroll.importer.glossary.GlossaryTerm
 import com.yonatankarp.reroll.importer.glossary.writeGlossary
 import com.yonatankarp.reroll.importer.library.LibrarySection
+import com.yonatankarp.reroll.importer.library.SectionRecord
 import com.yonatankarp.reroll.importer.library.buildLibrary
 import com.yonatankarp.reroll.importer.library.libraryHtml
-import com.yonatankarp.reroll.importer.library.SectionRecord
 import com.yonatankarp.reroll.importer.library.recordLibrary
 import com.yonatankarp.reroll.importer.library.writeLibrary
 import com.yonatankarp.reroll.importer.model.LlamaClient
