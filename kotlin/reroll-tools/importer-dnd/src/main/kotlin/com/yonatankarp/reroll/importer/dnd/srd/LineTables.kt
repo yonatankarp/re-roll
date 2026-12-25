@@ -48,7 +48,7 @@ private fun captionOver(lines: List<String>, at: Int): Boolean =
 // ranges don't count up so, a bare number breaking the count, as a table set in halves side by side does.
 private fun rollsFrom(lines: List<String>, at: Int): LineTable? {
     val die = lines[at]
-    val faces = DIE.matchEntire(die)!!.groupValues[1].toInt()
+    val faces = DIE.matchEntire(die)?.groupValues?.get(1)?.toInt() ?: return null
     var gives: String? = null
     val rows = mutableListOf<MutableList<String>>()
     var next = 1
