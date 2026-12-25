@@ -15151,11 +15151,12 @@ spell, with #362's checklist line on marking them (comment 8018242666). Rules te
 - **Not changed.** No kernel, engine, save or view change: the frames, ids, pools and cues are S2's.
 - **Owed.** S4 (the lair's counts) needs a save shape (`Combat.lair`), sent for approval; Lair Actions on Initiative
   count 20 have nothing to play (SRD 5.2.1 prints none, srd52 writes none, the books' are 2014-only text).
-- **Tests.** `LegendarySpellsTest` (8: the jolt's save failed and saved, once a round, barred from spells, an unseen
-  foe, one past its feet, a party-side jolter, the three rays). `MonsterLegendaryReadTest` (22: a spell's save, a
+- **Tests.** `LegendarySpellsTest` (9: the jolt's save failed and saved, once a round, barred from spells, an unseen
+  foe, one past its feet, a party-side jolter, a jolt written to move that does not walk, the three rays). `MonsterLegendaryReadTest` (22: a spell's save, a
   mismatched `spell` on one, a save of limited use, a spell attack of three rays; the srd52 census gains Guiding Light 4,
   Blazing Light 2, Fiery Rays 2, Mind Jolt 2, Mind Invasion 2 and Storm Bolt 1). `MonsterLeavingOutTest` (4: an option
-  making the left-out save told, the only one leaving none). `MonsterLegendarySpellsMarkedTest` (1).
+  making the left-out save told, the only one leaving none). `MonsterLegendarySpellsMarkedTest` (2: the `spell` marks,
+  and `oncePerRound` written exactly where the printed line says the option can't be taken again before the next turn).
 - **Seeds.** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged: the shipped adventures field no
   legendary stat block.
 - **Mutation pass** (`<scratchpad>/lane76/mut/`): 19 mutants and a control, counted by `*Legendary*`,
@@ -15164,6 +15165,10 @@ spell, with #362's checklist line on marking them (comment 8018242666). Rules te
   save, `oncePerRound` ignored, unseen and out-of-range foes, halves dropped, the save forced on the wrong creature,
   the reader taking a limited save, no save, an unchecked `spell` and a limited attack, `leavingOut` keeping, never
   dropping, never emptying or telling every option, and the data's Beguile unmarked and Mind Jolt naming no action.
+- **Validation** (independent, 2026-12-25): the 27 marks and the 12 `makes` checked against the SRD text (to-hit or
+  DC, dice, range, rays, once a round), the kraken's Storm Bolt as printed. 16 own mutants and a control: 14 killed at
+  once; the two survivors (a save option written to move walking first, a printed once-a-round option written as
+  every use) are killed by the two tests added above.
 - **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1969 files) on the merge with
   main 6ae94998: exit 0, 14347 tests, 0 failed, 5 skipped. `checkPack` over the books (a `cp -c -R` copy at books
   1e3a0f23): 48 plugins, 0 issues.

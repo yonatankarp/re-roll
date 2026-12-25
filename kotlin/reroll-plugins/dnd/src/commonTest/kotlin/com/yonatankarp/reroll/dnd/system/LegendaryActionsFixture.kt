@@ -22,7 +22,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // a Pounce; and one whose Bolt makes its Spirit Bolt, a spell attack (+6, range 60 feet, 1d10 Force), its second
 // action; one whose Jolt, once between its turns, casts its Mind Needle, a spell forcing a Wisdom save (DC 13, within
 // 120 feet, 2d6 Psychic, half on a success), its second action; and one whose Rays cast its Fire Rays, a spell attack
-// of three rays (+6, range 120 feet, 2d6 Fire each), its second action. Each has 30 Hit Points, Dexterity +1, and no other action. No value here is made from another fixture
+// of three rays (+6, range 120 feet, 2d6 Fire each), its second action; and one whose Striding Jolt is written to move
+// first and then cast the same Mind Needle. Each has 30 Hit Points, Dexterity +1, and no other action. No value here is made from another fixture
 // file's, so the rulebooks that hold them may be built in any order, and the view's tests share it.
 
 /** The drake whose Tail Swipe, its second option after one told, makes a Rend where it stands. */
@@ -48,6 +49,9 @@ val RAYING_DRAKE: ContentId = drakeId("raying")
 
 /** The drake whose one option is its tail swipe, with three Legendary Actions, and four in its lair. */
 val LAIR_DRAKE: ContentId = drakeId("lair")
+
+/** The drake whose Striding Jolt is written to move first, then cast its Mind Needle. */
+val STRIDING_JOLTING_DRAKE: ContentId = drakeId("striding-jolting")
 
 /** The drakes' Rend, the only action of all but the bolting, jolting and raying drakes. */
 val DRAKE_REND = KnownAction.Id.Printed(0)
@@ -105,6 +109,10 @@ val LEGENDARY_DRAKES: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(RAYING_DRAKE) to aDrakeWith(
         Monster.Legendary.Option.Makes("Rays", makes = 1, oncePerRound = false, moves = false),
         also = listOf(fireRays()),
+    ),
+    Monster.Id(STRIDING_JOLTING_DRAKE) to aDrakeWith(
+        Monster.Legendary.Option.Makes("Striding Jolt", makes = 1, oncePerRound = false, moves = true),
+        also = listOf(mindNeedle()),
     ),
 )
 
