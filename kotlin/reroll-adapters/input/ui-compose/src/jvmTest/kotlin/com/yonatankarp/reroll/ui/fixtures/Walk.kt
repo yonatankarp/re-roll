@@ -36,7 +36,8 @@ import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.state.EndReason
 
 /**
- * A session of a walk along [stops] from [seed], standing at [at], with [party] beside it, having told [past] at the
+ * A session of a walk along [stops] from [seed], standing at [at], with the party's [sheets] beside it, each one's hit
+ * points as the fight going on has them where it has that member, as a session shows both of one state, having told [past] at the
  * stops before and taken [taken] ways, the last from [before], which it goes back to where it is [forgiving], showing the [card], [shop] or [creation] given, none unless said, and the [rolls]
  * given, none unless said, and what its ending counts ([tally]), nothing unless said, the [fight] going on wherever its
  * stop draws none of its own: it shows the stop's scene, lines, choices, rests, leads and ending, its story the past
@@ -50,7 +51,7 @@ data class Walk(
     val stops: Map<String, Stop>,
     override val seed: Seed,
     val at: String,
-    override val party: List<Sheet> = listOf(ASH, WREN),
+    val sheets: List<Sheet> = listOf(ASH, WREN),
     val past: List<Line> = emptyList(),
     val taken: Int = 0,
     override val card: Card? = null,
@@ -110,6 +111,9 @@ data class Walk(
 
     override val combat: Combat? get() = stop.combat ?: fight
 
+    // The sheets and the fight are often recorded at different moments, so the fight's hit points win.
+    override val party: List<Sheet> get() = sheets.map { it.hurtAsIn(combat) }
+
     override val cues: List<Cue> get() = stop.cues
 
     override val playerDied: Boolean get() = stop.playerDied
@@ -141,6 +145,15 @@ data class Walk(
 
     override fun saved(): SavedText = error("A walk is never kept")
 }
+
+/** This sheet with its Hit Points as [fight]'s turn order tells them of the same member, as it stands where it tells none. */
+private fun Sheet.hurtAsIn(fight: Combat?): Sheet {
+    val (now, max) = fight?.fighters?.firstOrNull { it.id == actor }?.details?.firstNotNullOfOrNull(HP_OF::matchEntire)?.destructured ?: return this
+    return Sheet(actor, title, subtitle, summary.map { if (it.label == "HP") it.copy(value = "$now/$max") else it }, tags, sections, nextFight)
+}
+
+/** How the turn order tells an ally's hit points, such as "HP 7 of 8". */
+private val HP_OF = Regex("HP (\\d+) of (\\d+)")
 
 /** The decision every answer along a walk is given to, which nothing reads. */
 private const val THE_WAY = "the way"
