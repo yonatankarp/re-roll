@@ -13,8 +13,10 @@ import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.LEAVE
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
+import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.REST
+import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TheGame
@@ -32,17 +34,17 @@ import kotlin.test.assertEquals
 // Ash, the hero, has 9 hit points of 12 and an armour class of 16.
 @OptIn(ExperimentalTestApi::class)
 class PlayerFiguresTest {
-    private val ashsFigures = "Ash, Hit points 9 of 12, Armour class 16"
+    private val ashsFigures = "Ash, HP 9/12, AC 16"
 
     @Test
-    fun `on a desktop the bar shows the hero's name and the value of each figure their sheet keeps in view`() = inADesktopWindow {
+    fun `on a desktop the bar shows the hero's name and each figure their sheet keeps in view by its label`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = 1
 
         // When
         ontoTheRoad()
-        val actual = onAllNodesWithText(ASHS_VALUES, useUnmergedTree = true).fetchSemanticsNodes().size
+        val actual = onAllNodesWithText(ASHS_FIGURES, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
 
         // Then
         assertEquals(expected, actual)
@@ -78,21 +80,21 @@ class PlayerFiguresTest {
     }
 
     @Test
-    fun `on a phone the bar shows each figure's value without its label where there is room`() = onAPhone {
+    fun `on a phone at the book's own text size the bar shows each figure by its label`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = 1
 
         // When
         ontoTheRoad()
-        val actual = onAllNodesWithText(ASHS_VALUES, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
+        val actual = onAllNodesWithText(ASHS_FIGURES, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `on a phone at the largest text the figures still stand whole beside the name, the bar holding only the menu besides`() = onAPhone {
+    fun `on a phone at the largest text the figures still stand whole by their labels beside the name, the bar holding only the menu besides`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         ontoTheRoad()
@@ -101,21 +103,55 @@ class PlayerFiguresTest {
         // When
         largerBy(TextSize.Largest.ordinal)
         settled()
-        val actual = onAllNodesWithText(ASHS_VALUES, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
+        val actual = onAllNodesWithText(ASHS_FIGURES, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `on a tablet the bar shows the hero's name and each of the figures whole`() = inATabletWindow {
+    fun `on a tablet the bar shows the hero's name and each of the figures whole by its label`() = inATabletWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = 1
 
         // When
         ontoTheRoad()
-        val actual = onAllNodesWithText(ASHS_VALUES, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
+        val actual = onAllNodesWithText(ASHS_FIGURES, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once the hero has died the bar and the party under the plate read them fallen, not their last hit points`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        ontoTheRoad()
+        val expected = mapOf("Ash, $FALLEN" to 2, ashsFigures to 0)
+
+        // When
+        take("Take the hill path", THE_AMBUSH_READS)
+        take("Scimitar", PLAY_AGAIN)
+        val actual = expected.keys.associateWith { onAllNodesWithContentDescription(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once the hero has died the party under the plate shows them fallen, not their last hit points`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        ontoTheRoad()
+        val expected = mapOf(FALLEN to 2, "9/12" to 0)
+
+        // When
+        take("Take the hill path", THE_AMBUSH_READS)
+        take("Scimitar", PLAY_AGAIN)
+        val actual = expected.keys.associateWith { words ->
+            onAllNodesWithText(words, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
+        }
 
         // Then
         assertEquals(expected, actual)
@@ -172,6 +208,12 @@ class PlayerFiguresTest {
         assertEquals(expected, actual)
     }
 
+    /** Takes [choice] and waits for [next] to be told. */
+    private fun ComposeUiTest.take(choice: String, next: String) {
+        onNodeWithText(choice, substring = true).performClick()
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(next, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
     /** Begins a run on the old road from the shelf. */
     private fun ComposeUiTest.ontoTheRoad() {
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
@@ -181,8 +223,8 @@ class PlayerFiguresTest {
     }
 
     private companion object {
-        /** The values of Ash's figures as the bar shows them, side by side. */
-        const val ASHS_VALUES = "9 of 12  16"
+        /** Ash's figures as the bar shows them where there is room, each by its label. */
+        const val ASHS_FIGURES = "HP 9/12 · AC 16"
 
         /** The steps up from the book's own text size to the largest. */
         const val LARGEST_STEP = 4

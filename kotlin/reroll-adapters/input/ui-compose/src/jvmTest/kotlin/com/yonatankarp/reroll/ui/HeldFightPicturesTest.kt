@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.ui
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -51,7 +51,7 @@ class HeldFightPicturesTest {
     @Test
     fun `victory told over the fight the shortbow ended on a phone`() = onAPhone { played("cue-victory-phone", aWalkFrom("combat-round-two", "combat-won"), VICTORY_TOLD) }
 
-    private fun DesktopComposeUiTest.begun(walk: Session) {
+    private fun ComposeUiTest.begun(walk: Session) {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = remember { StartsAt(walk) }) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
         waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
@@ -60,11 +60,11 @@ class HeldFightPicturesTest {
         waitForIdle()
     }
 
-    private fun DesktopComposeUiTest.pointerAway() {
+    private fun ComposeUiTest.pointerAway() {
         onAllNodes(isRoot()).onFirst().performMouseInput { moveTo(Offset.Zero) }
     }
 
-    private fun DesktopComposeUiTest.played(expected: String, walk: Session, after: Long) {
+    private fun ComposeUiTest.played(expected: String, walk: Session, after: Long) {
         // Given
         begun(walk)
         mainClock.autoAdvance = false

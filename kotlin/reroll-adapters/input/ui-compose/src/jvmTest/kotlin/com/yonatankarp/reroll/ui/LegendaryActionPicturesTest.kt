@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
@@ -34,7 +34,7 @@ class LegendaryActionPicturesTest {
     private fun theGlade(open: PlayScreen.Open? = null) =
         PlayScreen(glade.adventure, PlayScreen.Run.Playing(Page.of(aWalkAsRecorded(glade, GLADE_SEED))), open = open)
 
-    private fun DesktopComposeUiTest.played(expected: String, width: WidthClass) {
+    private fun ComposeUiTest.played(expected: String, width: WidthClass) {
         // Given
         mainClock.autoAdvance = false
         setContent {

@@ -24,6 +24,7 @@ import com.yonatankarp.reroll.ui.look.BookCard
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
+import com.yonatankarp.reroll.ui.look.WholeWords
 import com.yonatankarp.reroll.ui.sheet.glyph
 
 /**
@@ -64,7 +65,11 @@ private fun Face(choice: Creation.Choice, chosen: Boolean, bare: Boolean) {
     val struck = Color.Unspecified
     Pictured(choice.icon?.glyph, chosen) {
         Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
-            Text(choice.label, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium, color = struck)
+            val type = MaterialTheme.typography
+            Text(
+                choice.label, Modifier.weight(1f, fill = false), style = type.titleMedium, color = struck,
+                autoSize = WholeWords(listOf(type.titleMedium.fontSize, type.labelMedium.fontSize)),
+            )
             // One mark at a time: once the suggested pick is chosen, the check stands in for its star.
             if (choice.recommended && !chosen) {
                 Icon(Glyph.Star.vector, null, Modifier.size(Sizes.icon).semantics { contentDescription = SUGGESTED }, tint = Palette.brass)

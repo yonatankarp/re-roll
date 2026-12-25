@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.ui
 
 import androidx.compose.runtime.remember
-import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -58,7 +58,7 @@ class OrbQuestionsPicturesTest {
         return Walk(mapOf("orb" to here), Seed("1"), "orb", RecordedView.of("sheet-in-a-fight").party, fight = fight)
     }
 
-    private fun DesktopComposeUiTest.shown(expected: String, walk: Walk) {
+    private fun ComposeUiTest.shown(expected: String, walk: Walk) {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = remember { StartsAt(walk) }) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
