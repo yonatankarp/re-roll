@@ -68,7 +68,7 @@ private fun theGoblinSaving(natural: Int, total: Int = natural, goblin: ActorId 
 
 private fun givenTo(condition: Condition) = DndFrame.GiveCondition(ActorId.PLAYER, A_BLINDING.id, GOBLIN, condition)
 
-/** The book of a run whose made-up item holds the picked spell, so one who doesn't know it casts it from the item. */
+/** The book of a run whose made-up item holds the picked spell, so the spell is found from the item for one who doesn't know it. */
 private val ITEM_RULEBOOK: Rulebook =
     when (
         val result = Rulebook.of(
@@ -84,9 +84,9 @@ private val ITEM_RULEBOOK: Rulebook =
 
 private val ITEM_RULES = DndSystem(ITEM_RULEBOOK)
 
-/** The wizard pregen at level 1, who doesn't know the picked spell, before the goblins on its turn. */
-private fun theWizardNotKnowingIt(): DndState =
-    anArena(thePlayer(SRD_WIZARD) to Square(5, 5), aGoblin() to Square(5, 1), aGoblin(GOBLIN_2) to Square(9, 1)).atTurnOf(ActorId.PLAYER)
+/** The wizard pregen at level 1, who doesn't know the picked spell, before the goblins ([goblin] first) on its turn. */
+private fun theWizardNotKnowingIt(goblin: Actor = aGoblin()): DndState =
+    anArena(thePlayer(SRD_WIZARD) to Square(5, 5), goblin to Square(5, 1), aGoblin(GOBLIN_2) to Square(9, 1)).atTurnOf(ActorId.PLAYER)
 
 private val CASTING = TurnChoice.Cast(A_BLINDING.id, TurnChoice.Cast.Aim.At(GOBLIN, TurnChoice.Use.Looks.HitPoints(0)))
 
@@ -241,8 +241,9 @@ class PickedConditionTest {
         // Then
         assertEquals(expected, actual)
     }
+
     @Test
-    fun `a wizard casting the spell from an item it holds, not knowing it, gives the goblin the condition picked`() {
+    fun `a wizard not knowing the spell, which an item of the content holds, gives the goblin the condition picked`() {
         // Given
         val expected = listOf(Occurrence.Own(DndEvent.EffectAdded(GOBLIN, given(Condition.Blinded))))
 
@@ -272,12 +273,12 @@ class PickedConditionTest {
     }
 
     @Test
-    fun `the policy picks for a spell the wizard casts from an item, not knowing it`() {
+    fun `the policy deafens a goblin immune to blinded for a spell an item holds, the wizard not knowing it`() {
         // Given
-        val expected = Option.Id("Blinded")
+        val expected = Option.Id("Deafened")
 
         // When
-        val actual = theWizardNotKnowingIt().conditionPolicy(PICKING, ITEM_RULEBOOK)
+        val actual = theWizardNotKnowingIt(aGoblin(statBlock = immuneTo(Condition.Blinded))).conditionPolicy(PICKING, ITEM_RULEBOOK)
 
         // Then
         assertEquals(expected, actual)

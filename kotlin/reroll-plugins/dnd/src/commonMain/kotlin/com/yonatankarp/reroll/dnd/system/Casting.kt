@@ -408,9 +408,10 @@ internal fun DndState.conditionGiven(frame: DndFrame.GiveCondition, rulebook: Ru
 internal class PickedSpell(val spell: Spell, val ability: Ability, val picked: Spell.Resolution.Save.OnFail.Picked)
 
 /**
- * The spell [this] creature casts by [id], from what it knows or else from an item that holds it, as a Spell Scroll's,
- * or null when neither has it.
+ * The spell [this] creature casts by [id], from what it knows or else from an item of the content that holds it, as a
+ * Spell Scroll's, or null when neither has it.
  */
+// shortcut: the item is any of the content's, not one [this] creature holds, as a scroll read is used up before its darts strike; check what it holds once an item casts a save spell.
 internal fun Actor.castingSpell(id: Spell.Id, rulebook: Rulebook): Spell? = spellOf(KnownAction.Id.Cast(id)) ?: rulebook.scrollSpell(id)
 
 /**

@@ -15615,3 +15615,11 @@ shape, kernel, engine, content-yaml, dnd-files or dnd-view change; srd52 data un
   give, a spell saved against by no one, and a spell of that id whose failure gives no condition picked. Before the fix these threw
   `IllegalStateException` instead (the six run before the fix).
 - Goldens: `every-dnd-kind.json` and `every-dnd-kind-as-first-saved.json` unchanged.
+- Validation (val89): `castingSpell`'s item is any of the content's (`Rulebook.scrollSpell`), not one the caster holds, as
+  `dartStruck` needs once a read scroll is used up; marked `shortcut:`, and the tests renamed to say so. A damaged save
+  still faults end to end: load folds a waiting `chooseCondition` without asking the rules (the run returns a waiting
+  decision on top as it is), so the save is taken up as playing, and answering it throws the `Refusal` out of
+  `Session.answer`, since `Stepping` turns a refusal into `Unplayable` only while the answer is handled, not while the
+  frames it stacks settle (Desktop's `told` shows it as a failure). The remainder needs a run change (#307 line).
+  12 mutants and a control, each confirmed compiled by its class hash: 11 killed at once; one (the policy picking the
+  first option for a caster not knowing the spell) after the item policy test was changed to a goblin immune to Blinded.
