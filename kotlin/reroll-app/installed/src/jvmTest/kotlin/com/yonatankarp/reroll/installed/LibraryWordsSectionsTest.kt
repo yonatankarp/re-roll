@@ -1,8 +1,20 @@
 package com.yonatankarp.reroll.installed
 
+import com.yonatankarp.reroll.application.port.output.Opened
+import com.yonatankarp.reroll.dnd.check.DndCheck
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.DndEffect
+import com.yonatankarp.reroll.dnd.system.DndFrame
+import com.yonatankarp.reroll.dnd.system.DndPredicate
+import com.yonatankarp.reroll.dnd.system.DndResume
+import com.yonatankarp.reroll.dnd.yaml.DndEntry
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.selection.Selection
+import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.readContent
 import com.yonatankarp.reroll.yaml.library.BookSections
@@ -15,13 +27,15 @@ import kotlin.io.path.copyToRecursively
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.deleteRecursively
+import kotlin.io.path.moveTo
 import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The SRD 5.2 as it ships beside the adventure a, whose condition Dazed names its book b's headings 0001-dazed, which
- * a re-save moved to 0002-dazed, and 0009-gone, which no heading has; and b's library, with its record of section ids.
+ * The SRD 5.2 as it ships beside the adventure a, whose condition Dazed names its book b's headings 0002-dazed#lasting,
+ * 0001-dazed, which a re-save moved to 0002-dazed, and 0009-gone, which no heading has; and b's library, with its record
+ * of section ids.
  */
 @OptIn(ExperimentalPathApi::class)
 private fun aShelfWithItsBook(): Path {
@@ -36,9 +50,9 @@ private fun aShelfWithItsBook(): Path {
         "plugins/adventures/a/adventure.yaml" to "title: T\nstartScene: start\n",
         "plugins/adventures/a/scenes.yaml" to "- { id: start, text: S }\n",
         "plugins/adventures/a/conditions/c.yaml" to
-            "- { id: 'a:condition/dazed', name: Dazed, source: Here, text: Dazed., library: ['b/0001-dazed', 'b/0009-gone'] }\n",
-        "plugins/library/b/0002-dazed.md" to "## Dazed\n",
-        "plugins/library/b/ids.json" to """{"ids": ["0002-dazed"], "aliases": {"0001-dazed": "0002-dazed"}}""",
+            "- { id: 'a:condition/dazed', name: Dazed, source: Here, text: Dazed., library: ['b/0002-dazed#lasting', 'b/0001-dazed', 'b/0009-gone'] }\n",
+        "plugins/library/b/0002-dazed.md" to "## Dazed\n### Lasting\n",
+        "plugins/library/b/ids.json" to """{"ids": ["0002-dazed", "0002-dazed#lasting"], "aliases": {"0001-dazed": "0002-dazed"}}""",
     )
     for ((name, text) in files) {
         val file = storage.resolve(name)
@@ -65,9 +79,9 @@ class LibraryWordsSectionsTest {
     }
 
     @Test
-    fun `a condition opens its moved heading where it is now and leaves out the one no heading has`() {
+    fun `a condition opens its headings in its order, a moved one where it is now, and leaves out the one no heading has`() {
         // Given
-        val expected = listOf("b/0002-dazed")
+        val expected = listOf("b/0002-dazed#lasting", "b/0002-dazed")
 
         // When
         val actual = wordsOfTheShelf().sections(requireNotNull(ContentId.parse("a:condition/dazed")))
@@ -83,6 +97,33 @@ class LibraryWordsSectionsTest {
 
         // When
         val actual = wordsOfTheShelf().sections(requireNotNull(ContentId.parse("a:condition/gone")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the installed game hands each run the sections of the books under every root`() {
+        // Given: the book b's library under a second root, beside the plugins
+        val storage = aShelfWithItsBook()
+        storage.resolve("books").createDirectories()
+        storage.resolve("plugins/library").moveTo(storage.resolve("books/library"))
+        val handedOn = object : InstalledSystem<DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume, DndEntry> by InstalledDnd {
+            override fun bound(
+                id: PluginId,
+                adventure: Adventure<DndEffect, DndPredicate, DndCheck, DndEncounter>,
+                content: Content.Read<DndEntry, DndEffect, DndPredicate, DndCheck, DndEncounter>,
+                sections: BookSections,
+            ): Bound<DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume> =
+                Bound.Refused(listOf(Issue("a", null, "${sections.resolve("b/0001-dazed")}")))
+        }
+        val expected = listOf(Issue("a", null, "b/0002-dazed"))
+
+        // When
+        val actual = when (val opened = installed(Folders(storage), listOf("plugins", "books"), handedOn).open(PluginId.of("a"))) {
+            is Opened.Refused -> opened.issues
+            is Opened.Ready -> emptyList()
+        }
 
         // Then
         assertEquals(expected, actual)

@@ -56,6 +56,25 @@ class BookSectionsTest {
     }
 
     @Test
+    fun `a book whose record the storage will not let be read has no section, never an error, and the other books' still lead`() {
+        // Given
+        val storage = aStorage {
+            aHandbookSavedAgain()
+            file("books/library/ob/0001-murk.md", "## Murk\n")
+            file("books/library/ob/ids.json", """{"ids": ["0001-murk"], "aliases": {}}""")
+        }
+        check(storage.folder.resolve("books/library/ob/ids.json").toFile().setReadable(false))
+        val asked = listOf("ob/0001-murk", "hb/0001-gloom")
+        val expected = listOf(null, "hb/0002-gloom")
+
+        // When
+        val actual = asked.map(storage.sections()::resolve)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a book with no record has no section`() {
         // Given
         val sections = aStorage { file("books/library/ob/0001-murk.md", "## Murk\n") }.sections()
