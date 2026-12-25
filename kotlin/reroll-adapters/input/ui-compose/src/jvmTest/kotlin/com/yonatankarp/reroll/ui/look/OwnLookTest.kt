@@ -147,6 +147,6 @@ class OwnLookTest {
         val COLOURED = Regex("""(?:\bcolor\s*=|\bprovides|\bcontentColor\s*=)\s*([^,\n]+)""")
 
         /** Where type is sized to what it is drawn on: a token's letters, a die's numbers, a title shrunk to fit its cover. */
-        val SIZED_TO_A_DRAWING = listOf("board/Token.kt", "dice/D20.kt", "shelf/Fitting.kt")
+        val SIZED_TO_A_DRAWING = listOf("board/Token.kt", "dice/Die.kt", "shelf/Fitting.kt")
     }
 }
