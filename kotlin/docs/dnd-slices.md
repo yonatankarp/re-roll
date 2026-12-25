@@ -14279,7 +14279,7 @@ save's damage (Shield and Counterspell answer attacks and casting). Lucky is boo
   saved already.
 - **Out of scope.** Feature and gift activations with a `damaged` trigger (#310's own line) stay told: nothing here
   reads them.
-- **Tests.** `MonsterSaveReactionsTest` (10): asked before the save with nothing paid, spending rolls two d20s and keeps
+- **Tests.** `MonsterSaveReactionsTest` (10, 13 after validation): asked before the save with nothing paid, spending rolls two d20s and keeps
   the higher, declining rolls one, not asked while Incapacitated or with Advantage already, a companion spends
   unasked, Hellish Rebuke offered at the monster after the damage and asked of the player, none for no damage or for
   a hero knowing no rebuke.
@@ -14287,6 +14287,16 @@ save's damage (Shield and Counterspell answer attacks and casting). Lucky is boo
   action, no Advantage, no point spent, no offer, the offer's source the target, Incapacitated still asked, the turn
   step dropping the mark, asked as a check, the offer's damage zero, Advantage already not checked).
 - **Parity.** No seed moved: SmartPlayParity and DndBlackBoxParts pass unchanged.
+- **Validation.** Probed (not committed): the Spark's Recharge is paid once across the ask and the rerun, and the point
+  once; no ask with no point left; no rebuke asked with no Reaction left or while Blinded (the shared
+  `strikeBackFor`). Other SRD Reactions on taking damage (Superior Hunter's Defense, Stone's Endurance, Storm's
+  Thunder) are feature activations, told everywhere (#310's `damaged` line); Countercharm's reroll of a failed save
+  plays nowhere yet. `SaveActionLuckSavedTest` (dnd-files) round-trips a `luckOffer` whose `roll` is a monster's
+  `takeAction`, before and after the point is chosen. The validator's 13 mutants and a control (each alone, against
+  the dnd plugin's tests): 9 killed at once; 3 survived and are killed by three tests it added to
+  `MonsterSaveReactionsTest` (a Legendary Action's save offers the rebuke, the rebuke comes before the Concentration
+  save, the Advantage asked about is the save's own ability); 1 is equivalent (`failsUnrolled` dropped from the ask:
+  every condition that fails a save unrolled also Incapacitates).
 
 ## #307 Q1: Bane's minus die (subtracts)
 

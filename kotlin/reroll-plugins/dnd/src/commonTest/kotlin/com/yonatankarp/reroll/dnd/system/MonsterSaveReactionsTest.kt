@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.HELLISH_REBUKE
@@ -180,6 +181,57 @@ class MonsterSaveReactionsTest {
         // Then
         assertEquals(false, actual)
     }
+
+    @Test
+    fun `a concentrating wizard is offered the rebuke before its concentration save`() {
+        // Given
+        val fight = theSaverFacing(aWizardOnlyKnowing(HELLISH_REBUKE, 1, 20).copy(concentratingOn = BLESSING))
+        val expected = listOf(DndFrame.OfferReaction(Trigger.Damaged(PLAYER, SAVER, 7)), DndFrame.ConcentrationSave(PLAYER, Dc.of(10)))
+
+        // When
+        val actual = ARENA_RULES.runFrame(fight.taking(LASH), fight, scripted(3, 4, 2)).next
+            .filterIsInstance<Next.Run<DndFrame>>().map { it.frame }.take(2)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lucky wizard whose dexterity saves have advantage already is not asked before the spark`() {
+        // Given
+        val steady = ActiveEffect(
+            ActiveEffect.Source.of("test:steady"), PLAYER, ActiveEffect.What.Changes(Modifier.AdvantageOnSavesWith(Ability.Dexterity)),
+            ActiveEffect.Lasts.UntilEnded,
+        )
+        val fight = theSaverFacing(aLuckyWizard().copy(effects = listOf(steady)))
+
+        // When
+        val actual = ARENA_RULES.runFrame(fight.taking(SPARK), fight, scripted(2, 3, 4, 2, 17)).asked()
+
+        // Then
+        assertEquals(null, actual)
+    }
+
+    @Test
+    fun `a wizard knowing hellish rebuke is offered it at a drake whose jolt's needle hurt it`() {
+        // Given
+        val fight = anArena(aWizardOnlyKnowing(HELLISH_REBUKE, 1, 20) to Square(5, 5), aDrake(statBlock = JOLTING_DRAKE) to Square(5, 4))
+        val expected = Next.Run<DndFrame>(DndFrame.OfferReaction(Trigger.Damaged(PLAYER, DRAKE, 7)))
+
+        // When
+        val actual = WIZARD_AND_DRAKES.runFrame(DndFrame.LegendaryMoment(PLAYER), fight, scripted(3, 4, 2)).next.first()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
 
 private fun scripted(vararg faces: Int) = ScriptedDice(faces.toList())
+
+/** The rules of a run with the SRD's fighter and wizard, its gear and monsters, and the legendary drakes. */
+private val WIZARD_AND_DRAKES: DndSystem = DndSystem(
+    when (val result = Rulebook.of(listOf(SRD_FIGHTER, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS + LEGENDARY_DRAKES, items = emptyMap())) {
+        is Rulebook.Result.Built -> result.rulebook
+        is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+    },
+)
