@@ -132,7 +132,9 @@ val A_DISEASE = Disease(
  * player's hit left on the cleric, until the end of the player's next turn, then a venom's Paralyzed on the cleric,
  * lasting while it is Poisoned by the venom, then the breath the cleric holds underwater, running out in round 31, a
  * level of Exhaustion it gained suffocating, the Light spell's light and a Darkness, the light the player holds in
- * hand, Mage Armor's eight hours, and the lamp an ally holds burning with six hours of Oil left.
+ * hand, Mage Armor's eight hours, and the lamp an ally holds burning with six hours of Oil left, then the immunity
+ * the cleric's saves left it for 24 hours: against a goblin's own action, against its stat block's, and against
+ * Imprisonment.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -204,7 +206,16 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.of("light"), THE_ROGUE,
     ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(15, 30), null, null, fuelLeft = 6)), ActiveEffect.Lasts.UntilEnded,
-)
+) + listOf(
+    Modifier.ImmuneAfterSave.Of.Giver(0),
+    Modifier.ImmuneAfterSave.Of.Kin(Monster.Id(requireNotNull(ContentId.parse("srd52:monster/mummy"))), 0),
+    Modifier.ImmuneAfterSave.Of.Spell(requireNotNull(ContentId.parse("srd52:spell/imprisonment")).let(Spell::Id)),
+).map { of ->
+    ActiveEffect(
+        if (of is Modifier.ImmuneAfterSave.Of.Spell) ActiveEffect.Source.ofSpell(of.spell) else ActiveEffect.Source.ofPrinted(0), THE_GOBLIN,
+        ActiveEffect.What.Changes(Modifier.ImmuneAfterSave(of)), ActiveEffect.Lasts.UntilEnded, lingers = ActiveEffect.Lingers.Lasting(24),
+    )
+}
 
 /** An environmental effect whose exposure asks saves, and one whose ice breaks. */
 val EXTREME_COLD = requireNotNull(ContentId.parse("test:environmental-effect/extreme-cold"))
@@ -323,12 +334,17 @@ val SOMEWHERE_TO_FLEE = Encounter.Options(canFlee = true, standOffWins = true, d
 
 /**
  * The rearguard fight in its second round, at the goblin's turn, a third of the damage to the party, under [plan],
- * with the [objects] on its map, and the members of the party who [died] in it.
+ * with the [objects] on its map, the members of the party who [died] in it, and the monster whose [lair] it is fought in.
  */
-private fun theFight(plan: FightPlan = FightPlan.NONE, objects: List<Combat.Thing> = emptyList(), died: Map<ActorId, Int> = emptyMap()) = Combat(
+private fun theFight(
+    plan: FightPlan = FightPlan.NONE,
+    objects: List<Combat.Thing> = emptyList(),
+    died: Map<ActorId, Int> = emptyMap(),
+    lair: ActorId? = null,
+) = Combat(
     THE_REARGUARD, listOf(ActorId.PLAYER, THE_GOBLIN, THE_ROGUE), 1, 2, THE_PLACEMENT, THE_GROUND, SOMEWHERE_TO_FLEE,
     THE_LOOT, 1, mapOf(THE_GOBLIN to 15), PartyShare.of(1.0 / 3),
-    listOf(Combat.Dropped(srdItem("javelin"), Square(5, 3), THE_ROGUE)), THE_PICTURE, plan, objects, died,
+    listOf(Combat.Dropped(srdItem("javelin"), Square(5, 3), THE_ROGUE)), THE_PICTURE, plan, objects, died, lair = lair,
 )
 
 /** A barricade on the rearguard's map, with all an object can be written with. */
@@ -395,7 +411,7 @@ private fun aStateOfEveryKind(
 /** A state holding something of every kind it keeps. */
 val EVERY_STATE = aStateOfEveryKind(
     listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_HOLDING_SPELLS_LIGHT, THE_FALLEN, THE_WIZARD), listOf(EXTREME_COLD),
-    theFight(THE_PLAN, THE_FIGHT_AMONG_OBJECTS.objects, died = mapOf(THE_FALLEN.id to 1, THE_WIZARD.id to 1)),
+    theFight(THE_PLAN, THE_FIGHT_AMONG_OBJECTS.objects, died = mapOf(THE_FALLEN.id to 1, THE_WIZARD.id to 1), lair = THE_GOBLIN),
     listOf(PendingCondition(THE_ROGUE, Condition.Poisoned)),
 )
 

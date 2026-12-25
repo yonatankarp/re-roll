@@ -62,11 +62,11 @@ val THE_FEATHERS_FOUND = Lead.Clue(THE_FEATHERS, 1)
 /** The player's hero on the old road: a fighter, hurt, poisoned. */
 val ASH = Sheet(
     ActorId.PLAYER, "Ash", "Human fighter, level 1",
-    listOf(Sheet.Row("Hit points", "9 of 12"), Sheet.Row("Armour class", "16")), listOf("Poisoned"),
+    listOf(Sheet.Row("HP", "9/12"), Sheet.Row("AC", "16")), listOf("Poisoned"),
 )
 
 /** A friend walking the old road beside the hero. */
-val WREN = Sheet(ActorId("wren"), "Wren", null, listOf(Sheet.Row("Hit points", "7 of 7")), emptyList())
+val WREN = Sheet(ActorId("wren"), "Wren", null, listOf(Sheet.Row("HP", "7/7")), emptyList())
 
 /**
  * A place on the old road, as a session standing there shows it: its scene's text ([scene]), what was told coming

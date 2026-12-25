@@ -242,6 +242,7 @@ classDiagram
         ~hurt() Combat
         +index: Int
         ~joinedBy(arriving: List#lt;ActorId#gt;, at: Map#lt;ActorId, Square#gt;, aheadOf: ActorId?) Combat
+        +lair: ActorId?
         ~landed(item: ContentId, at: Square, by: ActorId) Combat
         +loot: DndEncounter.Loot?
         +moved(actor: ActorId) Int
@@ -320,6 +321,7 @@ classDiagram
     }
     class `DndEvent.CombatStarted` {
         +encounter: Encounter.Id
+        +lair: ActorId?
         +loot: DndEncounter.Loot?
         +monsters: List#lt;Actor#gt;
         +objects: List#lt;MapObject#gt;
@@ -820,6 +822,27 @@ classDiagram
         <<data object>>
         +summary: ModifierSummary
     }
+    class `Modifier.ImmuneAfterSave` {
+        <<data>>
+        +of: Modifier.ImmuneAfterSave.Of
+        +summary: ModifierSummary
+    }
+    class `Modifier.ImmuneAfterSave.Of` {
+        <<sealed interface>>
+    }
+    class `Modifier.ImmuneAfterSave.Of.Giver` {
+        <<data>>
+        +place: Int
+    }
+    class `Modifier.ImmuneAfterSave.Of.Kin` {
+        <<data>>
+        +monster: Monster.Id
+        +place: Int
+    }
+    class `Modifier.ImmuneAfterSave.Of.Spell` {
+        <<data>>
+        +spell: Spell.Id
+    }
     class `Modifier.Lit` {
         <<data>>
         +at: Square?
@@ -1005,6 +1028,9 @@ classDiagram
     `DndEvent` <|.. `DndEvent.TurnAdvanced`
     `DndEvent` <|.. `DndEvent.WeaponThrown`
     `DndEvent` <|.. `DndEvent.XpAwarded`
+    `Modifier.ImmuneAfterSave.Of` <|.. `Modifier.ImmuneAfterSave.Of.Giver`
+    `Modifier.ImmuneAfterSave.Of` <|.. `Modifier.ImmuneAfterSave.Of.Kin`
+    `Modifier.ImmuneAfterSave.Of` <|.. `Modifier.ImmuneAfterSave.Of.Spell`
     `Modifier` <|.. `Modifier.Adds`
     `Modifier` <|.. `Modifier.AdvantageOnChecksWith`
     `Modifier` <|.. `Modifier.AdvantageOnChecks`
@@ -1020,6 +1046,7 @@ classDiagram
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.Favored`
     `Modifier` <|.. `Modifier.Halted`
+    `Modifier` <|.. `Modifier.ImmuneAfterSave`
     `Modifier` <|.. `Modifier.Lit`
     `Modifier` <|.. `Modifier.Marked`
     `Modifier` <|.. `Modifier.MaxHpBonus`
@@ -1106,6 +1133,8 @@ classDiagram
     `Modifier.DisadvantageOnItsNextAttack` --> `ModifierSummary` : summary
     `Modifier.Favored` --> `ModifierSummary` : summary
     `Modifier.Halted` --> `ModifierSummary` : summary
+    `Modifier.ImmuneAfterSave` *-- `Modifier.ImmuneAfterSave.Of` : of
+    `Modifier.ImmuneAfterSave` --> `ModifierSummary` : summary
     `Modifier.Lit` --> `ModifierSummary` : summary
     `Modifier.Marked` --> `ModifierSummary` : summary
     `Modifier.MaxHpBonus` --> `ModifierSummary` : summary

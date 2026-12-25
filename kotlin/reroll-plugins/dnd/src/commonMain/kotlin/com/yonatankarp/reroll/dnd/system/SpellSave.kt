@@ -38,8 +38,9 @@ fun Actor.saveDamageOf(damages: Spell.Resolution.Save.OnFail.Damages, levelsAbov
  * each, each dealt as a hit's damage is, and a failure what the spell's [rider] leaves on it besides, after the damage,
  * with what is still to happen of it to run next: first the save to keep Concentration where the damage hurt a creature
  * concentrating. A Dexterity save of damage halved on a success takes what Evasion leaves ([evaded]). The save has
- * Advantage where [advantage] says, as a Luck Point spent on it gives. The save forced on a foe extends what the caster
- * keeps up turn by turn.
+ * Advantage where [advantage] says, as a Luck Point spent on it gives. A failure also leaves [onAFailure], as the
+ * conditions a stat block's save gives, and a success [onASuccess], as the immunity it leaves, after the damage. The
+ * save forced on a foe extends what the caster keeps up turn by turn.
  */
 internal fun DndState.savedAgainst(
     caster: Actor,
@@ -53,6 +54,8 @@ internal fun DndState.savedAgainst(
     rider: Spell.Resolution.Save.OnFail.Damages.Rider? = null,
     dc: Dc = Dc.of(caster.spellSaveDc(spell, rulebook)),
     advantage: Boolean = false,
+    onAFailure: List<DndEvent> = emptyList(),
+    onASuccess: List<DndEvent> = emptyList(),
 ): Stepped {
     val saving = actors.getValue(target)
     val halves = onSuccess == SavedDamage.Half
@@ -61,13 +64,14 @@ internal fun DndState.savedAgainst(
         saving.evaded(ability, halves, saved, amount) ?: if (saved) onSuccess.kept(amount) else amount
     }
     // A failure that leaves a rider puts something lasting at stake; one with none, the damage alone.
-    val stakes = if (spell != null && rider != null) Stakes.Lasting else Stakes.Damage(failure = takenOn(false), success = takenOn(true))
+    val stakes = if (spell != null && rider != null || onAFailure.isNotEmpty()) Stakes.Lasting else Stakes.Damage(failure = takenOn(false), success = takenOn(true))
     val thrown = saving.rollSave(ability, dc, this, rulebook, dice, coverAgainst(caster, saving), advantage, stakes, againstSpell = spell != null)
     val reported = (thrown.events + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
     // The damage is dealt with the use spent, so a save it gives again counts it.
     val resisted = thrown.spent?.let { afterOwn(listOf(Occurrence.Own(it))) } ?: this
     val damaged = reported + resisted.dealt(target, takenOn(thrown.saved), critical = false, rulebook, dice)
-    val left = spell?.takeIf { !thrown.saved }?.let { riderOnAFailure(caster, it, rider, target, rulebook) } ?: SystemResult()
+    val ridden = spell?.takeIf { !thrown.saved }?.let { riderOnAFailure(caster, it, rider, target, rulebook) } ?: SystemResult()
+    val left = SystemResult(events = (if (thrown.saved) onASuccess else onAFailure).map { Occurrence.Own(it) } + ridden.events, next = ridden.next)
     // Keeping Concentration through the damage comes before what the spell leaves on a failure.
     val kept = listOfNotNull(concentrationTested(target, damaged.damageTo(target))).map { Next.Run(it) }
     return SystemResult(events = damaged + left.events, next = kept + left.next)

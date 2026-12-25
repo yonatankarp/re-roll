@@ -128,6 +128,27 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
+    /**
+     * When a foe within [feet] (one it sees, where [seen]) deals it damage, it may strike back at that foe alone with its
+     * Reaction, spending a use of [spends] where there is one: [does] it, as Storm's Thunder and Retaliation.
+     */
+    data class StrikeBack(val spends: Pool?, val feet: Int, val seen: Boolean, val does: Does) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        init {
+            require(feet >= 1) { "A strike back reaches at least 1 foot, not $feet" }
+        }
+
+        /** What striking back does to the foe. */
+        sealed interface Does {
+            /** [dice] of [type] damage, as Storm's Thunder's 1d8 Thunder. */
+            data class Damage(val dice: DiceExpression, val type: DamageType) : Does
+
+            /** One melee attack with a weapon or an Unarmed Strike, as Retaliation's. */
+            data object Attack : Does
+        }
+    }
+
     /** Checks with [skill] rolled with Advantage, as Remarkable Athlete's Athletics. */
     data class AdvantageOnChecks(val skill: Skill) : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
@@ -227,6 +248,17 @@ sealed interface Passive {
     /** Proficiency with every weapon, as Protector's Martial weapon training. */
     data object MartialTraining : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Its attacks [with] these are magical, so a defence held only against nonmagical attacks does not count against them. */
+    data class MagicalAttacks(val with: Scope) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        /**
+         * The attacks made magical: with any weapon, an Unarmed Strike, its natural weapons (its stat block's own
+         * attacks), a weapon that fires ammunition, or a bow's arrows.
+         */
+        enum class Scope { Weapons, UnarmedStrike, NaturalWeapons, Ammunition, BowArrows }
     }
 
     /** A healing spell cast with a slot heals [bonus] more and the slot's level, as Disciple of Life's 2. */

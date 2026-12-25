@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.look.Battle
+import com.yonatankarp.reroll.ui.look.Battle.safe
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
@@ -32,7 +33,12 @@ fun Legend(board: Combat.Board, acting: String?, modifier: Modifier = Modifier) 
     val reaching = walk?.let { spot ->
         acting?.let { "$it$CAN_REACH" to Combat.Board(1, 1, null, emptySet(), emptyList(), emptySet(), listOf(spot.copied(here))) }
     }
-    val shown = listOfNotNull(reaching) + listOfNotNull(RISKY.takeIf { board.risky.isNotEmpty() }?.let { it to Combat.Board(1, 1, null, emptySet(), emptyList(), setOf(here)) }) +
+    // Where the safe squares are the ones marked, the key names them in place of the risky.
+    val risky = when (board.safeSquares) {
+        null -> RISKY.takeIf { board.risky.isNotEmpty() }?.let { it to Combat.Board(1, 1, null, emptySet(), emptyList(), setOf(here)) }
+        else -> SAFE to Combat.Board(1, 1, null, emptySet(), emptyList(), emptySet())
+    }
+    val shown = listOfNotNull(reaching) + listOfNotNull(risky) +
         Combat.Board.Ground.Kind.entries.filter { kind -> board.ground.any { it.kind == kind } }.mapNotNull { kind ->
             kind.said?.let { it to Combat.Board(1, 1, null, emptySet(), listOf(Combat.Board.Ground(here, kind)), emptySet()) }
         }
@@ -44,6 +50,7 @@ fun Legend(board: Combat.Board, acting: String?, modifier: Modifier = Modifier) 
                     val view = Framing.View(size.width, Offset.Zero)
                     drawBoard(swatch, null, view, scheme)
                     drawPointing(swatch, view, null, null, null, scheme)
+                    if (said == SAFE) dot(Offset.Zero, view.side, scheme.safe)
                 }
                 Text(said, style = MaterialTheme.typography.bodyMedium, color = Palette.ink)
             }
@@ -69,6 +76,9 @@ private fun Combat.Board.Spot.copied(square: Combat.Square) = Combat.Board.Spot(
 
 /** What follows the name of the one whose turn it is in the legend, beside the squares they can walk to. */
 internal const val CAN_REACH = " can reach"
+
+/** What the squares in reach that give no foe an Opportunity Attack are called in the legend, where they are marked. */
+internal const val SAFE = "Safe from Opportunity Attacks"
 
 /** What the squares that give a foe an Opportunity Attack are called in the legend. */
 internal const val RISKY = "Gives a foe an Opportunity Attack"

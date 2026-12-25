@@ -13,6 +13,7 @@ classDiagram
         +endsOnDamage: Boolean
         +endsWith: Condition?
         +immuneWith: Condition?
+        +minutes: Int?
         +savesOnDamage: Boolean
         +shaken: Boolean
         +worse: Condition?
@@ -438,6 +439,7 @@ classDiagram
     }
     class `MonsterTrait.ImmuneTo` {
         <<data>>
+        +nonmagicalOnly: Boolean
         +type: DamageType
     }
     class `MonsterTrait.ImmuneToCondition` {
@@ -456,6 +458,7 @@ classDiagram
     }
     class `MonsterTrait.Resists` {
         <<data>>
+        +nonmagicalOnly: Boolean
         +type: DamageType
     }
     class `MonsterTrait.VulnerableTo` {
@@ -686,6 +689,10 @@ classDiagram
         +ability: Ability
         +modifies: Spell.Resolution.Save.OnFail.Modifies
     }
+    class `SpellResolved.SavePick` {
+        +ability: Ability
+        +picked: Spell.Resolution.Save.OnFail.Picked
+    }
     class `Step` {
         <<sealed interface>>
         +word: String
@@ -747,6 +754,10 @@ classDiagram
         <<data>>
         +seen: Boolean
         +spends: Pool
+    }
+    class `UsedFeature.StrikesBack` {
+        <<data>>
+        +strikes: Passive.StrikeBack
     }
     class `UsedFeature.SwapsInitiative` {
         <<data object>>
@@ -877,6 +888,7 @@ classDiagram
     `SpellResolved` <|.. `SpellResolved.SaveCommand`
     `SpellResolved` <|.. `SpellResolved.SaveDamage`
     `SpellResolved` <|.. `SpellResolved.SaveModifier`
+    `SpellResolved` <|.. `SpellResolved.SavePick`
     `Step` <|.. `Step.AddBonus`
     `Step` <|.. `Step.AddDice`
     `Step` <|.. `Step.AddTargets`
@@ -886,6 +898,7 @@ classDiagram
     `UsedFeature` <|.. `UsedFeature.Lucky`
     `UsedFeature` <|.. `UsedFeature.OnTurn`
     `UsedFeature` <|.. `UsedFeature.RollsAgain`
+    `UsedFeature` <|.. `UsedFeature.StrikesBack`
     `UsedFeature` <|.. `UsedFeature.SwapsInitiative`
     `VariantChoice` <|.. `SpellChoice`
     `VariantChoice` <|.. `VariantChoice.FightingStyle`

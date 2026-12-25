@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.Glow
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 
 /** What an effect changes about the creature it is on, other than giving it a condition. */
@@ -175,5 +176,33 @@ sealed interface Modifier {
      */
     data class SpellSaveDcBonusFor(val characterClass: CharacterClass.Id, val bonus: Int) : Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
+    /**
+     * It succeeded on a save that spares it, while the effect lasts, from what [of] names: checked before that save is
+     * forced on it again.
+     */
+    data class ImmuneAfterSave(val of: Of) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+
+        /** What a save it succeeded on spares it from. */
+        sealed interface Of {
+            /** The stat block action printed at [place] of the effect's own caster, as "this mummy's Dreadful Glare". */
+            data class Giver(val place: Int) : Of {
+                init {
+                    require(place >= 0) { "A printed action's place counts from 0, not $place" }
+                }
+            }
+
+            /** The action printed at [place] of any creature of stat block [monster], as "the Chilling Gaze of all yetis". */
+            data class Kin(val monster: Monster.Id, val place: Int) : Of {
+                init {
+                    require(place >= 0) { "A printed action's place counts from 0, not $place" }
+                }
+            }
+
+            /** Spell [spell], whoever casts it, as Imprisonment. */
+            data class Spell(val spell: com.yonatankarp.reroll.dnd.spellcasting.Spell.Id) : Of
+        }
     }
 }

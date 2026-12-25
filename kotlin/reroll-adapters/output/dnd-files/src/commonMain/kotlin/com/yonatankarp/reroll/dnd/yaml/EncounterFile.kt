@@ -23,7 +23,8 @@ import com.yonatankarp.reroll.yaml.system.Values
  * any, the `monsters` it fields, each by id and so many of it, 1 unless written, and the `loot` the party finds if it
  * wins, each monster with what the fight does with it as it goes on ([fielded]), and whether it is fought in
  * `sunlight` or wholly `underwater`, each written only as true; in sunlight its map's fixed lights are told, lighting
- * no square brighter than Dim. Fought in a lair, it is not played yet and its lair's actions are left off. Once its
+ * no square brighter than Dim. Its `lair` is whose lair it is fought in: `true` for the one legendary creature it
+ * fields, the id of a monster it fields, whose first creature it is, or `false` for no one's. Once its
  * keys read well, what the rules find wrong with the encounter as a whole is told at the key it is about.
  */
 internal fun readEncounter(encounter: Yaml.Mapping): Decoded<DndEncounter> {
@@ -34,16 +35,17 @@ internal fun readEncounter(encounter: Yaml.Mapping): Decoded<DndEncounter> {
         val lines = required("monsters", Values.list(line, atLeastOne = true))
         val monsters = lines?.let { fieldedOf(it, found) }
         val spoils = optional("loot", loot)
-        notPlayedWhenTrue("lair")
+        val lair = optional("lair", lairOf)
         val sunlight = optional("sunlight", onlyTrue)
         val underwater = optional("underwater", onlyTrue)
         // shortcut: a map's fixed lights under the sky in daylight light no square brighter than Dim, as nothing keeps
         // their light apart from the sun's (weaker: less light); upgrade when the ground does.
         if (sunlight == true && map?.lights.orEmpty().isNotEmpty()) tellAt("battlemap", "lights")
         val wellWritten = (map != null || !has("battlemap")) && (spoils != null || !has("loot")) &&
-            (sunlight != null || !has("sunlight")) && (underwater != null || !has("underwater"))
+            (sunlight != null || !has("sunlight")) && (underwater != null || !has("underwater")) &&
+            (lair != null || !has("lair"))
         if (id != null && monsters != null && wellWritten) {
-            Written(id, monsters, map, spoils, sunlight == true, underwater == true)
+            Written(id, monsters, map, spoils, sunlight == true, underwater == true, lair?.lair)
         } else {
             null
         }
@@ -59,6 +61,7 @@ private class Written(
     val loot: DndEncounter.Loot?,
     val sunlight: Boolean,
     val underwater: Boolean,
+    val lair: DndEncounter.Lair?,
 )
 
 /**
@@ -214,6 +217,18 @@ private val broken: Reads<List<MapObject.Id>> = { value, at, found ->
     }
 }
 
+// Whose lair the fight is fought in, if anyone's: true for its one legendary creature, a monster's id, or false for
+// no one's.
+private class LairRead(val lair: DndEncounter.Lair?)
+
+private val lairOf: Reads<LairRead> = { value, at, found ->
+    if (value is Yaml.TrueOrFalse) {
+        LairRead(DndEncounter.Lair.OfItsLegend.takeIf { value.value })
+    } else {
+        Values.contentId(value, at, found)?.let { LairRead(DndEncounter.Lair.Of(it)) }
+    }
+}
+
 // A way the fight is fought, as in sunlight: written only as true.
 private val onlyTrue: Reads<Boolean> = { value, at, found ->
     when (Values.trueOrFalse(value, at, found)) {
@@ -224,7 +239,7 @@ private val onlyTrue: Reads<Boolean> = { value, at, found ->
 }
 
 private fun encounterOf(written: Written, found: Found): DndEncounter? =
-    when (val result = DndEncounter.of(written.id, written.monsters, written.map, written.loot, written.sunlight, written.underwater)) {
+    when (val result = DndEncounter.of(written.id, written.monsters, written.map, written.loot, written.sunlight, written.underwater, written.lair)) {
         is DndEncounter.Result.Built -> result.encounter
         is DndEncounter.Result.Refused -> null.also { found.flaws += result.findings.map(::flawOf) }
     }
@@ -237,4 +252,5 @@ private fun flawOf(finding: DndEncounter.Finding): Flaw = when (finding) {
     is DndEncounter.Finding.FallsBeyondFielded -> Flaw("monsters", Problem.InvalidInput)
     is DndEncounter.Finding.WatchesUnfielded -> Flaw("monsters", Problem.InvalidInput)
     is DndEncounter.Finding.DestroyedBeyondMap -> Flaw("monsters", Problem.InvalidInput)
+    is DndEncounter.Finding.LairUnfielded -> Flaw("lair", Problem.InvalidInput)
 }

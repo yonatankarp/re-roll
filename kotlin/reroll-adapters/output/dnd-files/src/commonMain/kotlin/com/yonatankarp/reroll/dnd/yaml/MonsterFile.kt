@@ -106,12 +106,12 @@ private val SHAPE: Reads<Unit> = Keys.map {
     leaveTheRest()
 }
 
-// Legendary Resistance's uses a day, and its higher count in the monster's lair, no fewer, which plays where the lair
-// does: an encounter's lair is told, so it plays nowhere yet.
+// Legendary Resistance's uses a day, and its higher count in the monster's lair, no fewer, which plays in a fight its
+// encounter says is fought in that lair.
 private val LEGENDARY_RESISTANCE: Reads<Monster.LegendaryResistance> = Keys.map {
     val perDay = required("perDay", Values.whole(least = 1))
-    optional("inLair", Values.whole(least = perDay ?: 1))
-    perDay?.let { Monster.LegendaryResistance(it) }
+    val inLair = optional("inLair", Values.whole(least = perDay ?: 1))
+    perDay?.let { Monster.LegendaryResistance(it, inLair) }
 }
 
 // What a stat block breathes, air, water or both, written as a list: each breath read as whether it is water's.
@@ -144,6 +144,8 @@ private class Defences {
     private val vulnerabilities = mutableSetOf<DamageType>()
     private val immunities = mutableSetOf<DamageType>()
     private val absorbs = mutableSetOf<DamageType>()
+    private val nonmagicalResistances = mutableSetOf<DamageType>()
+    private val nonmagicalImmunities = mutableSetOf<DamageType>()
     val conditionImmunities = mutableSetOf<Condition>()
     var immuneToExhaustion = false
     val tactics = mutableSetOf<Tactic>()
@@ -153,9 +155,9 @@ private class Defences {
 
     fun take(trait: MonsterTrait) {
         when (trait) {
-            is MonsterTrait.Resists -> resistances += trait.type
+            is MonsterTrait.Resists -> (if (trait.nonmagicalOnly) nonmagicalResistances else resistances) += trait.type
             is MonsterTrait.VulnerableTo -> vulnerabilities += trait.type
-            is MonsterTrait.ImmuneTo -> immunities += trait.type
+            is MonsterTrait.ImmuneTo -> (if (trait.nonmagicalOnly) nonmagicalImmunities else immunities) += trait.type
             is MonsterTrait.Absorbs -> absorbs += trait.types
             is MonsterTrait.ImmuneToCondition -> conditionImmunities += trait.condition
             MonsterTrait.ImmuneToExhaustion -> immuneToExhaustion = true
@@ -166,5 +168,5 @@ private class Defences {
         }
     }
 
-    fun response() = DamageResponse(emptyList(), resistances, vulnerabilities, immunities, absorbs)
+    fun response() = DamageResponse(emptyList(), resistances, vulnerabilities, immunities, absorbs, nonmagicalResistances, nonmagicalImmunities)
 }

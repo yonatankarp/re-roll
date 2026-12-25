@@ -44,7 +44,7 @@ class ClosingTest {
     @Test
     fun `a defeat in which the hero died is the hero's death`() {
         // Given
-        val expected = Closing("You have died", "Your story ends here, whatever became of your companions.")
+        val expected = Closing("You have died", "Your story ends here, whatever became of your companions.", fallen = true)
 
         // When
         val actual = Closing.of(EndReason.Defeat, null, playerDied = true)

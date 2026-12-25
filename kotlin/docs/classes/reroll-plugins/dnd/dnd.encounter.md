@@ -49,8 +49,9 @@ classDiagram
         +battlemap: Battlemap?
         +fielded: List#lt;DndEncounter.Fielded#gt;
         +id: Encounter.Id
+        +lair: DndEncounter.Lair?
         +loot: DndEncounter.Loot?
-        +of(id: Encounter.Id, fielded: List#lt;DndEncounter.Fielded#gt;, battlemap: Battlemap?, loot: DndEncounter.Loot?, sunlight: Boolean, underwater: Boolean)$ DndEncounter.Result
+        +of(id: Encounter.Id, fielded: List#lt;DndEncounter.Fielded#gt;, battlemap: Battlemap?, loot: DndEncounter.Loot?, sunlight: Boolean, underwater: Boolean, lair: DndEncounter.Lair?)$ DndEncounter.Result
         +references: List#lt;ContentId#gt;
         +sunlight: Boolean
         +underwater: Boolean
@@ -75,6 +76,10 @@ classDiagram
         <<data>>
         +monster: ContentId
     }
+    class `DndEncounter.Finding.LairUnfielded` {
+        <<data>>
+        +monster: ContentId
+    }
     class `DndEncounter.Finding.NameFieldedTwice` {
         <<data>>
         +name: String
@@ -90,6 +95,16 @@ classDiagram
     class `DndEncounter.Finding.WatchesUnfielded` {
         <<data>>
         +monster: ContentId
+    }
+    class `DndEncounter.Lair` {
+        <<sealed interface>>
+    }
+    class `DndEncounter.Lair.Of` {
+        <<data>>
+        +monster: ContentId
+    }
+    class `DndEncounter.Lair.OfItsLegend` {
+        <<data object>>
     }
     class `DndEncounter.Loot` {
         +gold: Coins
@@ -113,10 +128,13 @@ classDiagram
     `Break` <|.. `Break.Falls`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.DestroyedBeyondMap`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.FallsBeyondFielded`
+    `DndEncounter.Finding` <|.. `DndEncounter.Finding.LairUnfielded`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.NameFieldedTwice`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.NoMonsters`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.TooFewStarts`
     `DndEncounter.Finding` <|.. `DndEncounter.Finding.WatchesUnfielded`
+    `DndEncounter.Lair` <|.. `DndEncounter.Lair.OfItsLegend`
+    `DndEncounter.Lair` <|.. `DndEncounter.Lair.Of`
     `DndEncounter.Result` <|.. `DndEncounter.Result.Built`
     `DndEncounter.Result` <|.. `DndEncounter.Result.Refused`
     `Encounter` <|.. `DndEncounter`
@@ -125,5 +143,6 @@ classDiagram
     `DndEncounter.Result.Built` --> `DndEncounter` : encounter
     `DndEncounter.Result.Refused` --> `DndEncounter.Finding` : findings
     `DndEncounter` *-- `DndEncounter.Fielded` : fielded
+    `DndEncounter` *-- `DndEncounter.Lair` : lair
     `DndEncounter` *-- `DndEncounter.Loot` : loot
 ```

@@ -19,11 +19,11 @@ fun SemanticsNodeInteraction.colours(): Set<Color> {
     return (0 until pixels.width).flatMap { x -> (0 until pixels.height).map { y -> pixels[x, y] } }.toSet()
 }
 
-/** Whether what is drawn is dark on the whole: its pixels' mean luminance below the middle. */
+/** Whether what is drawn is dark on the whole: its pixels' median luminance below the middle, so a dark picture on a light page does not tip it. */
 fun SemanticsNodeInteraction.isDark(): Boolean {
     val pixels = captureToImage().toPixelMap()
     val luminances = (0 until pixels.width).flatMap { x -> (0 until pixels.height).map { y -> pixels[x, y].luminance() } }
-    return luminances.average() < HALFWAY
+    return luminances.sorted()[luminances.size / 2] < HALFWAY
 }
 
 private const val HALFWAY = 0.5

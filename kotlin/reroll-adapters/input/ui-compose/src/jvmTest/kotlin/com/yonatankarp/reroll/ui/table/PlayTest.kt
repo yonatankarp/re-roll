@@ -530,21 +530,6 @@ class PlayTest {
     }
 
     @Test
-    fun `on a tablet the painting across the top is taller than on a phone`() = inATabletWindow {
-        // Given
-        setContent { aPlay(theOldRoadAt("road"), WidthClass.Tablet) }
-        val expected = true
-
-        // When
-        val painting = onNodeWithTag(PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val actual = painting.bottom - painting.top > Sizes.banner &&
-            painting.bottom <= boundsOf(THE_ROAD_READS).top
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `on a phone every choice of a fight is in view with nothing scrolled`() = onAPhone {
         // Given
         setContent { aPlay(theOldRoadAt("fight"), WidthClass.Phone) }

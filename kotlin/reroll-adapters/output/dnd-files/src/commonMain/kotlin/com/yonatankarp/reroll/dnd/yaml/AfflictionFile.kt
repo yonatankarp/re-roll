@@ -18,8 +18,9 @@ import com.yonatankarp.reroll.yaml.system.Values
  * check of a skill and its ability ([Afflicted.breaksFree]). A creature immune to the condition it is given
  * [Afflicted.immuneWith] is not given it either: written `immuneWith: <condition>`. One written `endsWith: <condition>`
  * ([Afflicted.endsWith]) lasts only while the target has that one from the same save, so a creature immune to that one
- * never has it, and a cure that ends that one ends it too. Any other way a condition is given, lasts or ends is told
- * and does not play.
+ * never has it, and a cure that ends that one ends it too. One written to last so many whole `minutes` with no
+ * Concentration lasts them whatever its caster does ([Afflicted.minutes]), with no worse condition. One [picked] by its caster from others under
+ * its `option` reads that key as its name. Any other way a condition is given, lasts or ends is told and does not play.
  */
 internal class Afflicted(
     val condition: Condition,
@@ -31,11 +32,15 @@ internal class Afflicted(
     val breaksFree: Skill?,
     val immuneWith: Condition?,
     val endsWith: Condition?,
+    val minutes: Int? = null,
 ) : Failure
 
-internal fun Keys.afflicted(): Afflicted? {
+internal fun Keys.afflicted(picked: Boolean = false): Afflicted? {
     val condition = required("condition", Values.oneOf(Words.conditions))
-    val held = optional("duration", LASTS)?.let(::heldWithConcentration)
+    val lasting = optional("duration", LASTS)
+    // A worse condition is kept with no end but Concentration, damage or a shake, so it plays only beside Concentration.
+    val minutes = (lasting as? Lasts.Minutes)?.let { wholeMinutes(it.minutes) }?.takeUnless { has("secondFailure") }
+    val held = lasting?.let(::heldWithConcentration) ?: minutes?.let { Lasts.Minutes(it.toDouble()) }
     val repeated = optional("repeatSave", Values.trueOrFalse) == true
     val shaken = optional("shake", Values.trueOrFalse) == true
     val endsOnDamage = optional("endsOnDamage", Values.trueOrFalse) == true
@@ -45,9 +50,11 @@ internal fun Keys.afflicted(): Afflicted? {
     val breaksFree = optional("escape", ESCAPE)
     val endsWith = optional("endsWith", Values.oneOf(Words.conditions))
     val immuneWith = optional("immuneWith", Values.oneOf(Words.conditions))
+    if (picked) optional("option", Values.text)
     val other = tells {
+        if (!picked) notPlayed("option")
         notPlayed(
-            "endSave", "hpAtMost", "hpAbove", "option", "flee", "actionSave", "failExhaustion", "clings", "web",
+            "endSave", "hpAtMost", "hpAbove", "flee", "actionSave", "failExhaustion", "clings", "web",
             "maxSize", "endsOnSpell", "endsOn", "endsInLight", "untilIncapacitated", "casterIncapacitated", "banish", "escapeDc",
         )
     }
@@ -65,7 +72,7 @@ internal fun Keys.afflicted(): Afflicted? {
         (!cantStand || condition == Condition.Prone) ||
         heldTillFree && breaksFree != null
     return if (condition != null && held != null && fits && !other) {
-        Afflicted(condition, worse, endsOnDamage, shaken, savesOnDamage, cantStand, breaksFree, immuneWith, endsWith)
+        Afflicted(condition, worse, endsOnDamage, shaken, savesOnDamage, cantStand, breaksFree, immuneWith, endsWith, minutes)
     } else {
         null
     }
@@ -95,7 +102,7 @@ internal fun Keys.afflictionOf(pieces: List<Afflicted>, spared: List<Spared> = e
     val first = pieces.firstOrNull() ?: return null
     val alike = pieces.all {
         it.worse == first.worse && it.endsOnDamage == first.endsOnDamage && it.shaken == first.shaken &&
-            it.savesOnDamage == first.savesOnDamage && it.breaksFree == first.breaksFree
+            it.savesOnDamage == first.savesOnDamage && it.breaksFree == first.breaksFree && it.minutes == first.minutes
     }
     val conditions = pieces.map { it.condition }
     val distinct = conditions.distinct() == conditions
@@ -108,7 +115,7 @@ internal fun Keys.afflictionOf(pieces: List<Afflicted>, spared: List<Spared> = e
     return Afflicts(
         conditions, first.worse, first.endsOnDamage, first.shaken, first.savesOnDamage, first.breaksFree, immuneWith,
         spared.flatMap { it.types }.toSet(), spared.flatMap { it.peoples }.toSet(), spared.any { it.exhaustionImmune },
-        endsWith,
+        endsWith, first.minutes,
     )
 }
 

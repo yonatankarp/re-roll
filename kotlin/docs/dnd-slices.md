@@ -14256,6 +14256,48 @@ and Disadvantage, and the weaker one ([dnddiceroller.org](https://dnddiceroller.
   Luck Point, so it is told and not played. With no `seen`, a point may be imposed on an attacker the bearer cannot
   see.
 
+## #310 follow-up: Luck and strike-back on a stat block's save actions
+
+From #310's follow-up line (found integrating #375): a hero saving against a stat block's save action (#277 S1) got
+neither the Luck Point offer nor the strike-back a save spell gives. SRD 5.2.1's Hellish Rebuke fires "in response to
+taking damage from a creature that you can see within 60 feet", which a breath or gaze is; common practice agrees a
+breath weapon sets it off ([dumbestdnd.com](https://dumbestdnd.com/p/hellish-rebuke-5e-getting-hurt-is-the-casting-cost/),
+[Black Citadel](https://blackcitadelrpg.com/spells/hellish-rebuke-5e/)). No other SRD Reaction spell triggers on a
+save's damage (Shield and Counterspell answer attacks and casting). Lucky is books-only, as in L2.
+
+- **Rule as built.** `luckBefore(TakeAction)` asks, before a monster's save action is paid for or rolled, its one
+  foe's Luck Point (`luckBeforeSaving`, the same check the save spells now share: not Incapacitated, not failing
+  unrolled, no Advantage already), the same `dnd5.5e:luck:player:save` offer and words as L2; the offer's `roll` is
+  the monster's own `TakeAction`, rerun with the mark, so nothing is paid twice. `savedFrom` spends the point and rolls
+  with Advantage where it is marked, and after the damage offers the foe a strike-back at the monster
+  (`strikeBackOffer`, the same `OfferReaction`/`ReactionOffer` as after a save spell), before Concentration and what
+  follows the action. Companions spend inline as on a save spell; a monster has none.
+- **Legendary Actions.** A Legendary Action's save strikes back the same way. `shortcut:` its save is never asked
+  about a Luck Point (weaker): its step, `LegendaryMoment`, saves no choice of one. That needs a save shape (a `luck` on
+  `legendaryMoment`), sent to the coordinator.
+- **Saves.** None changed: `luckOffer`'s `roll` may already be a `takeAction` with its `luck`, and `offerReaction` is
+  saved already.
+- **Out of scope.** Feature and gift activations with a `damaged` trigger (#310's own line) stay told: nothing here
+  reads them.
+- **Tests.** `MonsterSaveReactionsTest` (10, 13 after validation): asked before the save with nothing paid, spending rolls two d20s and keeps
+  the higher, declining rolls one, not asked while Incapacitated or with Advantage already, a companion spends
+  unasked, Hellish Rebuke offered at the monster after the damage and asked of the player, none for no damage or for
+  a hero knowing no rebuke.
+- **Mutation** (lane81): 10 mutants and a control, run non-incrementally, each alone: all 10 killed (no ask on a save
+  action, no Advantage, no point spent, no offer, the offer's source the target, Incapacitated still asked, the turn
+  step dropping the mark, asked as a check, the offer's damage zero, Advantage already not checked).
+- **Parity.** No seed moved: SmartPlayParity and DndBlackBoxParts pass unchanged.
+- **Validation.** Probed (not committed): the Spark's Recharge is paid once across the ask and the rerun, and the point
+  once; no ask with no point left; no rebuke asked with no Reaction left or while Blinded (the shared
+  `strikeBackFor`). Other SRD Reactions on taking damage (Superior Hunter's Defense, Stone's Endurance, Storm's
+  Thunder) are feature activations, told everywhere (#310's `damaged` line); Countercharm's reroll of a failed save
+  plays nowhere yet. `SaveActionLuckSavedTest` (dnd-files) round-trips a `luckOffer` whose `roll` is a monster's
+  `takeAction`, before and after the point is chosen. The validator's 13 mutants and a control (each alone, against
+  the dnd plugin's tests): 9 killed at once; 3 survived and are killed by three tests it added to
+  `MonsterSaveReactionsTest` (a Legendary Action's save offers the rebuke, the rebuke comes before the Concentration
+  save, the Advantage asked about is the save's own ability); 1 is equivalent (`failsUnrolled` dropped from the ask:
+  every condition that fails a save unrolled also Incapacitates).
+
 ## #307 Q1: Bane's minus die (subtracts)
 
 From #307 (queue #238), the first of R3b's two approved follow-ups (owner approval relayed 2026-12-22 on the issue). Rules
@@ -14326,6 +14368,70 @@ as Bane) says so in its small print, in the same words as the automatic spells. 
   warlock's level-2 slots come at level 3), and the player's cleric pregen does not prepare Bane before the last fight.
   The line is shown at level 1 instead, on the companion Bram's sheet in the goblin ambush's fight (seed u8a), from the
   real game.
+
+## #307 Q2: a condition picked as a choice (Blindness/Deafness)
+
+From #307 (queue #238), the body's Q2, approved 2026-12-22 on the issue (comment 7951199211): a `ChooseCondition`
+DndResume and a `GiveCondition` DndFrame beside ChooseCommand and GiveCommand, their FrameRecords and ResumeRecords tags,
+dnd-view Choices and Stalls cases, every-dnd-kind gaining entries only. Rules text: `sources/srd52` Blindness/Deafness
+(a creature failing a Constitution save is Blinded or Deafened, the caster's choice, for 1 minute, saving again at
+the end of each of its turns; one more creature for each slot level above 2) and Eyebite. No kernel, engine,
+content-yaml or importer change; srd52 data unchanged.
+
+- Rules: `Spell.Resolution.Save.OnFail.Picked(options)`, each option an `Afflicts` of one condition, held alike, sparing
+  no one. A cast rolls each target's save (`Stakes.Harmless` where it is immune to every option); each that fails asks
+  its caster a `ChooseCondition` (`dnd5.5e:option:<target>`, as Command's), each target its own pick. The answer runs
+  `GiveCondition(caster, spell, target, condition)`, which leaves that option's affliction (`given`, shared with every
+  affliction): skipped where the target is immune, saved against again at the end of its turns.
+- A condition for whole minutes with no Concentration: `Afflicts.minutes`. Such a condition is `Lasts.UntilEnded`,
+  running out ten rounds a minute on at the caster's turn (`afflictionRunsOut`), and casting it begins no
+  Concentration (`heldBegun`), so the caster's Concentration ending leaves it. The reader reads `duration: { minutes: N }`
+  on any failed save's condition (not only picked ones), whole minutes only, never beside a `secondFailure` (its worse
+  condition is kept with no end but Concentration, damage or a shake, which would play stronger). In srd52 this
+  changes nothing else: Contagion stays told (`clings`), Sunburst's Blinded is a damaging save's.
+- Reader (`PickedFile.kt`, `AfflictionFile.kt`, `SpellResolutionFile.kt`, `SpellMaking.kt`): an `onFail` whose
+  items are all `applyCondition`, some under an `option`, reads as conditions to pick; each option read as any
+  affliction (`afflicted(picked = true)` reads `option` as its name). An option the rules don't play is told where it is
+  and left off; one of more than one condition, tied to another (`endsWith`, `cantStand`) or repeating another's
+  condition is told under its name and left off (the spell weaker); a condition under no option, or options lasting differently, keep the spell from playing.
+  Aimed at foes chosen one by one, with the higher slot's targets (`addTargets`), as Command.
+- Eyebite stays told, whole. Its caster picks again each turn with a Magic action at a new target, which nothing here
+  plays; Asleep and Sickened have no repeated save, a hold the rules don't read (it would also make Hypnotic Pattern
+  and others play), so their pieces are told; Panicked's Dash away (`flee`) is told. With no option left it does not
+  play, as before.
+- Judge and policy: a picked spell is worth, on a foe, the most any option takes from it (`afflictedWorth`). The policy,
+  for companions, the bot and monsters, gives the condition worth most on its target, the first of equals
+  (`conditionPolicy`): Blinded over Deafened, Deafened on a creature immune to Blinded. Common practice agrees: guides
+  rate Blinded the stronger pick in a fight, Deafened a niche one (dndlounge.com/blindness-deafness-5e,
+  thedailyrpg.com Blindness/Deafness guide, lumenvtt.com/spells/blindness-deafness); each target may take its own.
+  The pick is tactical (`isTactical`), so a bot standing in for the player makes it too.
+- View: `ChooseCondition` gets its option words (the condition's name, as Hex's abilities, `AskedWords.of`) and a
+  plain list in `Choices`; no stall, card, aim, spot or head (the exhaustive cases name it). New option wording, so a
+  screen change.
+- Saves: `dnd5.5e:giveCondition` `{caster, spell, target, condition}` and `dnd5.5e:chooseCondition`
+  `{caster, spell, target, conditions: [...]}`; a condition's name read as any (`condition`), an unknown one Malformed.
+  `every-dnd-kind.json` +37 lines, additions only; `every-dnd-kind-as-first-saved.json` byte-identical. No effect record
+  changes: the picked condition is an `ActiveEffect` as any.
+- Pictures: none can be taken from the real game. No shipped caster knows Blindness/Deafness at a level-2 slot (the
+  pregens are level 1 and the goblin ambush levels to 2 only; no companion knows it), and no shipped monster casts it.
+- Census (`SpellCensusTest`): 39/15/285 to 40/15/284 (Blindness/Deafness whole).
+- Tests: `PickedConditionTest` (11), `PickedConditionReadTest` (11), `SpellSaveReadTest` (its row of a condition for
+  minutes beside a worse one, unchanged), `ConditionChoicesTest` (1), `SpellCensusTest`,
+  `DndSavedAsJsonTest` (the golden's two entries); `CONDITION_IMMUNE_GOBLINS` gains one immune to Blinded.
+- `shortcut:` none added; Eyebite is told, not shortened.
+- Mutation (`<scratchpad>/lane80/mutate.py`, `mutants.out`): 16 mutants, each alone, and two controls (green); all 16
+  killed by the slice's classes (`PickedConditionTest`, `PickedConditionReadTest`, `SpellSaveReadTest`,
+  `DndSavedAsJsonTest`, `SpellCensusTest`). An option of two conditions read as its first first survived (the test's
+  two shared a condition with another option) and gained a test of two conditions of their own.
+- Gate, with `main` merged in (5edca5a6): `check --rerun-tasks --continue` 14396 tests, 0 failed, 5 skipped (fresh
+  result files only); `checkPack` with books (a2da7d2f): 48 plugins, 0 issues. SmartPlayParityTest and
+  DndBlackBoxPartsTest unchanged (no shipped caster knows Blindness/Deafness).
+- Validation: the general `Afflicts.minutes` rule changes no book spell from told to played (every spell of the books'
+  rules read alone, before and after); in srd52 only Blindness/Deafness. 10 validator mutants and a control: 7 killed
+  at once; three survived and gained tests: a legendary goblin immune to Blinded still spends its Legendary
+  Resistance, as Deafened can be picked (`PickedConditionTest`; `legendaryImmuneTo(Blinded)` added), an option ending
+  with another condition is told under its name, and a condition for minutes beside one held with Concentration keeps
+  the spell from playing (`PickedConditionReadTest`).
 
 ## #377 Arrivals at an Initiative count
 
@@ -15118,6 +15224,164 @@ its uses at the start of its own turn.
   SDK, CI compiles it) on the merge with main 5444e4fa: exit 0, 13788 tests, 0 failed, 7 skipped; `verifyTestCounts` passes on the raised floors. Check-pack over the books and `npm run test:books` were not run
   here: this cloud machine has no `books/`.
 
+## #279 Defences only against nonmagical attacks
+
+- **Rule** (SRD 5.2.1 `08-rules-glossary.txt`, Resistance, Immunity and Magical Effect; `10-magic-items.txt`, magic
+  weapons). A stat block's Resistance or Immunity printed only "from nonmagical attacks" holds against damage from an
+  attack that is not magical, and not against anything else (owner decisions Q1 to Q3 on #279, 2026-12-22).
+- **Built.** `DamageResponse` carries `nonmagicalResistances` and `nonmagicalImmunities`; `taken`, `takenOnAverage` and
+  `mostTakenOf` take `nonmagicalAttack` (false unless the caller knows the damage is a nonmagical attack's, the weaker
+  side), and `resisting` keeps both sets, so Rage and Petrified don't drop them. Two of a type count once.
+  `Weapon.magical` marks a magic weapon. `isNonmagicalAttack` (system) says a wielded or thrown weapon's attack is
+  nonmagical unless the weapon is magical, an Unarmed Strike's and a stat block's own attack's are, and a spell's is
+  not. `dealt` passes it on: a hit's own damage (with Sneak Attack, a stat block's Advantage dice and damage bonuses
+  folded into it) and Graze; a miss's half damage is only ever a spell's. A favor's or a mark's dice come from a spell, so they are dealt as
+  magical. Every other damage (saves, darts, turn-end, scene, objects, laughter) is not an attack and stays as it was.
+  The bot's likely damage and a stat block's `types` pick read the same flag.
+- **Reader.** `MonsterPassiveFile` reads `nonmagical` on a `resistance` or `immunity` modifier into
+  `MonsterTrait.Resists`/`ImmuneTo(nonmagicalOnly)`, no longer told; `Defences` collects the two sets. A passive gated
+  by `while`, `bloodied` and the rest is still told and left out whole. `EquipmentFile` reads a weapon written with
+  `baseWeapon` (a magic weapon made from a plain one, as `DerivedItem` writes every one) or with `bonuses` as magical;
+  `baseWeapon` is no longer told, `bonuses` still is (a +1 is not added yet, weaker than printed).
+- **Shortcuts.** A silvered or adamantine exception is not written in the data, so such a weapon's nonmagical attack is
+  resisted like any; no weapon can be silvered or adamantine yet (`MonsterPassiveFile`). A stat block's own attack is
+  never magical: none the rules play prints itself so (its spell attacks are left out); Magic Weapon's bonuses are told
+  whole (`NonmagicalAttack.kt`).
+- **Attacks made magical** (coordinator decision on #279, 2026-12-25). A passive modifier
+  `{ kind: magicalAttacks, with: <scope> }` reads as `Passive.MagicalAttacks`; `Actor.attacksNonmagically` makes the
+  bearer's attacks of that scope magical: `weapons` (any weapon attack), `unarmedStrike`, `naturalWeapons` (its stat
+  block's own attacks), `ammunition` (a weapon with the Ammunition property) and `bowArrows`. Every other scope
+  (`kenseiWeapons`, `formOfTheBeast`, anything else) is told and those attacks stay nonmagical, weaker for the hero:
+  no data names a subclass's chosen weapons, and a form's natural weapons do not play. `magicalAttacks` is a known
+  modifier kind, so on an item's passives or an activation's effect, which do not play it, it is told, not refused.
+  **Shortcut:** a bow is any Two-Handed weapon with Ammunition, as no weapon names its ammunition and Loading is not
+  read, so a two-handed crossbow's bolts count too (the defence plays less, weaker).
+- **Common practice** (EN World threads on spell damage and nonmagical resistance; a Stack Exchange answer on silvered
+  weapons): spells and magic weapons get past the defence, a silvered weapon doesn't unless the stat block names it,
+  and a monster's magic weapon counts as magical. That matches the build.
+- **2024 data.** srd52 has no `nonmagical` defence (`MonstersTest` pins none); the users are 2014 book stat blocks with
+  no 2024 version. **Deliberate difference:** the old engine held a `nonmagical` defence against every attack; here
+  it holds only against nonmagical attacks.
+- **Tests.** `NonmagicalDefenceTest` (8: halved, whole otherwise, immunity, another type, counted once, kept through
+  `resisting`, `mostTakenOf`, averages); `NonmagicalAttackTest` (6: which attacks are nonmagical; a plain longsword
+  halved, a magic one whole, a favor's dice whole, Graze halved, the likely damage halved); `MonsterPassivesTest` (3
+  replace the told one); `MonstersTest` (the three physical types against nonmagical attacks, and no srd52 stat block
+  has such a defence); `NonmagicalAttackTest` also pins each `magicalAttacks` scope's attacks, a hero with none, and a
+  hit made magical or not; `FeaturePassivesTest` (each played scope, the told ones); `EquipmentReadTest` (plain,
+  `baseWeapon` and `bonuses` weapons); `DerivedItemsTest` no longer
+  tells `baseWeapon`; `MonsterPickedTypeTest` (a stat block's `types` pick counts a nonmagical-only resistance).
+- **Mutation pass:** 26 mutants and a control over the slice's test classes; the control passed and all 26 were
+  killed (each defence check with and without the flag, `resisting` dropping either set, the pick and the averages
+  ignoring it, which attacks are nonmagical, favors dealt as nonmagical, the hit, `dealt`, Graze, the bot's estimate
+  and the `types` pick dropping the flag, the reader's two keys, `Defences` merging the sets, and the weapon reader).
+- **Counts.** checkPack over the books: 0 issues; pieces not played 18789 to 18553 (234 `nonmagical`, 2 `baseWeapon`).
+  Shipped content has neither key, so no shipped pin moves.
+
+## #362 S3: Legendary Actions that cast a spell
+
+The design is the #362 comment's S3 section, narrowed by the coordinator (2026-12-25) to the options that cast a
+spell, with #362's checklist line on marking them (comment 8018242666). Rules text:
+`sources/srd52/text/11-monsters-and-animals.txt`, each legendary option printed as "uses Spellcasting to cast X" or
+"casts X".
+
+- **Marked (data).** Every srd52 legendary option printed as casting a spell writes `spell: true`: 27, not the 7 S2's
+  entry named. Frightful Presence (4 dragons, Fear), Cloaked Flight (2, Invisibility), Sonic Boom (2, Shatter), Blazing
+  Light (2) and Fiery Rays (2, Scorching Ray), Guiding Light (4, Guiding Bolt), Mind Jolt (2) and Mind Invasion (2, Mind
+  Spike), Commanding Presence (2, Command), Chill (2, Hold Monster), and the lich's Frightening Gaze (Fear), the mummy
+  lord's Dread Command and the vampire's Beguile (Command). `MonsterLegendarySpellsMarkedTest` holds the marks to the
+  stat blocks' printed text.
+- **Played.** The 12 whose spell the stat block's Spellcasting prints as an action that plays now `makes` it, in place
+  of an inline copy of the same activation (identical but for its cost): Guiding Light makes the Guiding Bolt (a spell
+  attack, its rider left off as on the dragon's turn), Blazing Light and Fiery Rays the Scorching Ray, Mind Jolt and
+  Mind Invasion the Mind Spike (a save action, #277 S1). The other 15 stay inline and told, as their spell plays
+  nowhere yet (Fear, Command, Hold Monster, Invisibility, Shatter) or the stat block prints none to make (the white
+  dragons, the lich, the mummy lord, the vampire).
+- **Read** (`MonsterLegendaryFile.kt`). `makes` may name a save action as well as an attack, of no limited use; an
+  attack may throw several projectiles. `spell`, where written, must match the made action's. So the kraken's Storm
+  Bolt, which makes its Lightning Strike, plays too.
+- **The moment** (`LegendaryMoment.kt`). An option making a save forces it (`savedFrom`, the save of `forcedSave`
+  without the turn's after-action) on one foe it could force it on on its turn (`foesSaving`: within the action's feet,
+  not behind Total Cover, seen), ranked as an attack is, then checks the fight's end; a spell attack throws each of its
+  projectiles at the one foe, as on the monster's turn. Barred from spells, it takes neither.
+- **Left out** (`Monster.leavingOut`). A legendary option making a save action the assembly leaves out is told with it,
+  and Legendary Actions with no option left are none.
+- **Shortcuts** (weaker than printed). An option making a save never walks first, and a party-side stat block takes
+  none, as it forces no printed save on its turn; none in srd52 moves. All the rays go at one foe, as on the turn.
+- **Not changed.** No kernel, engine, save or view change: the frames, ids, pools and cues are S2's.
+- **Owed.** S4 (the lair's counts) needs a save shape (`Combat.lair`), sent for approval; Lair Actions on Initiative
+  count 20 have nothing to play (SRD 5.2.1 prints none, srd52 writes none, the books' are 2014-only text).
+- **Tests.** `LegendarySpellsTest` (9: the jolt's save failed and saved, once a round, barred from spells, an unseen
+  foe, one past its feet, a party-side jolter, a jolt written to move that does not walk, the three rays). `MonsterLegendaryReadTest` (22: a spell's save, a
+  mismatched `spell` on one, a save of limited use, a spell attack of three rays; the srd52 census gains Guiding Light 4,
+  Blazing Light 2, Fiery Rays 2, Mind Jolt 2, Mind Invasion 2 and Storm Bolt 1). `MonsterLeavingOutTest` (4: an option
+  making the left-out save told, the only one leaving none). `MonsterLegendarySpellsMarkedTest` (2: the `spell` marks,
+  and `oncePerRound` written exactly where the printed line says the option can't be taken again before the next turn).
+- **Seeds.** `SmartPlayParityTest` and `DndBlackBoxPartsTest` pass unchanged: the shipped adventures field no
+  legendary stat block.
+- **Mutation pass** (`<scratchpad>/lane76/mut/`): 19 mutants and a control, counted by `*Legendary*`,
+  `MonsterLeavingOutTest` and `MonsterSaveActionTest` in the rules and `MonsterLegendary*` in the reader. The control
+  passed and all 19 were killed: one ray thrown, the save's fight-end check dropped, the spell bar off, a party-side
+  save, `oncePerRound` ignored, unseen and out-of-range foes, halves dropped, the save forced on the wrong creature,
+  the reader taking a limited save, no save, an unchecked `spell` and a limited attack, `leavingOut` keeping, never
+  dropping, never emptying or telling every option, and the data's Beguile unmarked and Mind Jolt naming no action.
+- **Validation** (independent, 2026-12-25): the 27 marks and the 12 `makes` checked against the SRD text (to-hit or
+  DC, dice, range, rays, once a round), the kraken's Storm Bolt as printed. 16 own mutants and a control: 14 killed at
+  once; the two survivors (a save option written to move walking first, a printed once-a-round option written as
+  every use) are killed by the two tests added above.
+- **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1969 files) on the merge with
+  main 6ae94998: exit 0, 14347 tests, 0 failed, 5 skipped. `checkPack` over the books (a `cp -c -R` copy at books
+  1e3a0f23): 48 plugins, 0 issues.
+
+## #362 S4: a lair's counts
+
+The design is the #362 comment's S4 section with the owner's Q21 answer, and the save shape the coordinator approved
+on #362 (comment 8052316669). Rules text: `sources/srd52/text/11-monsters-and-animals.txt`, each legendary stat block's
+"(N/Day, or M/Day in Lair)" and "Legendary Action Uses: N (M in Lair)".
+
+- **Read.** A stat block's `legendaryResistance.inLair` and `legendary.usesInLair` are kept (`Monster.LegendaryResistance.inLair`,
+  `Monster.Legendary.usesInLair`), no fewer than the base counts. An encounter's `lair` (`EncounterFile.kt`) is `true`,
+  the lair of the one legendary creature it fields, or a monster's id, the lair of the first creature of it; `false`
+  is no one's. An id the encounter does not field is refused (`DndEncounter.Finding.LairUnfielded`), as is anything else.
+  It is no longer told.
+- **Fight start** (`FightStart.kt`). The lair resolves to the creature's `ActorId` and goes on `CombatStarted.lair`, then
+  `Combat.lair`; one fielded later (`arrives`) counts. A lair whose creature is gone since a retreat is no one's.
+- **Played.** In its lair a monster resists `inLair` times (`legendaryResistanceLeft`, `resisting`) and takes
+  `usesInLair` Legendary Actions (`LegendaryMoment`); outside it, or in another's, the base counts. Uses spent count
+  against the higher count. The lair is no one's once its creature leaves the fight (`Combat.without`).
+- **Save** (approved shape). `"lair": "<actor id>"` on the fight (`StateRecords.kt`) and on `combatStarted`
+  (`EventRecords.kt`), written only when set. A lair naming no monster of the fight is refused as Malformed at the
+  state (`plansOnlyItsMonsters`), and one that is no text at its key. `every-dnd-kind.json` gains the key on its fight
+  and on its planned `combatStarted` (additions only); `every-dnd-kind-as-first-saved.json` is unchanged.
+- **Lair Actions on count 20: closed, nothing to play.** SRD 5.2.1 prints no Lair Actions and no Initiative count 20
+  (`grep -rni "lair action\|initiative count 20" sources/srd52/text` finds nothing), srd52 writes no `lairActions`, the
+  shipped adventures field no legendary stat block, and the books' Lair Actions are 2014 text whose monsters have 2024
+  versions, so they stay reference text (CLAUDE.md). `Cue.Lair` stays unreachable; its `shortcut:` in dnd-view's
+  `cue/Cues.kt` now says why.
+- **Shortcut** (weaker than printed). `lair: true` with more than one legendary creature plays outside the lair untold,
+  as the reader sees no stat blocks to tell it by (`FightStart.kt`); a `- [ ]` line on #362.
+- **Not changed.** No kernel, engine or application-port change, and no screen: the shipped adventures write no lair.
+- **Tests.** `LairCountsTest` (14: a fourth Legendary Action in the lair, none with four spent, none outside it or in
+  another drake's; a second Legendary Resistance in the lair, none with both spent, none outside it, the count left in
+  and out; the lair of a monster fielded twice, of the one legendary creature, of two legendary ones; the lair kept
+  through a turn and a move, no one's once its creature flees; a party member's lair refused). `EncounterLairReadTest` (5). `LairSavedTest` (6: the fight
+  and its start read back, no key out of a lair, a party member's, an unknown and a numeric lair refused).
+  `MonsterLegendaryReadTest` and `MonsterLegendaryResistanceReadTest` read the lair counts; `StoryPartsNotPlayedTest`
+  tells nothing of a lair now.
+- **Seeds.** The shipped adventures write no lair, so no seed moves.
+- **Mutation pass** (`<scratchpad>/lane79/mut/`): 24 mutants and a control, counted by `*Lair*`, `*Legendary*` and
+  `FightPlannedTest` in the rules and `*Lair*`, `MonsterLegendary*`, `DndSavedAsJsonTest` and `EncountersTest` in the
+  reader. The control passed and all 24 were killed: the base counts in the lair (moment, resistance, no fight passed
+  to the save, both `most`), any lair counting as one's own, the reader dropping either lair count, the start passing
+  no lair, the last copy, any legendary creature or the first creature of all, the fold dropping or not checking the
+  lair, `without` keeping it, `copy` losing it (killed once the kept-through-a-turn test was added), the state's and
+  the event's lair not written or not read, an unfielded lair allowed, `true` as no one's, `false` as the legend's, and
+  the read lair not kept.
+- **Checks.** Full check (`check --rerun-tasks --continue`, fresh result files only, 1973 files) on the merge with
+  main 63104f93: 14385 tests, 1 failed, 5 skipped. The one failure, desktop's `DndPrintoutTest` (a wizard's sheet
+  listing "Companions' help"), passed on its own on the branch and on main and in a rerun of the whole desktop module
+  (`allTests --rerun-tasks`, exit 0), so it is flaky, not this slice's. `checkPack` over the books (a `cp -c -R` copy
+  at books a5ec7d1e): 48 plugins, 0 issues.
+
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
@@ -15129,3 +15393,199 @@ its uses at the start of its own turn.
     and so each package's size and SHA-256, differ: `java.util.zip`'s deflater and headers are not fflate's, entries are
     sorted across a package's parts rather than part by part, and the Store checks a zip against its own `store.json` only,
     so the same content installs the same (agreed with the coordinator, 2026-12-24).
+
+## #277 S2: the conditions a stat block's failed save gives, at one foe
+
+The second slice of #277's design (issue comment of 2026-12-23), built on S1: a stat block's save action at one foe now
+plays the conditions its failure gives, with or without damage. Rules text, `sources/srd52/text/`: Saving Throw Effect
+Notation (`11-monsters-and-animals.txt` 534-544) and each stat block's line, e.g. the mummy lord’s Dreadful Glare (8048-8052)
+or the guardian naga’s Poisonous Spittle (6070-6073). Plugin `monster/Monster.kt` (`Save.afflicts`, `Afflict`, `Lasting`),
+`system/MonsterSaves.kt` (the conditions given, the offer at a creature immune to all of them), `system/SpellSave.kt`
+(`savedAgainst` takes `onAFailure`, defaulting to none, so its callers are unchanged), `state/ActiveEffect.kt`
+(`Source.ofPrinted(place)`, `printed@<place>`, approved for S2 in the 2026-12-23 design); dnd-files
+`MonsterSaveActionFile.kt` (`AFFLICTIONS`, `AFFLICTED`). No engine, kernel, content-yaml, view, save-record, importer,
+data or TypeScript change: the effects reuse stored `ActiveEffect` fields (`source` is a free string).
+- **Read.** A save's `onFail` is read effect by effect. An `applyCondition` plays with a condition the content names (but
+  Grappled, told whole as `grappled`: a grapple a save gives needs its escape DC and #305's hold), a `duration` of
+  `until: yourNextTurnStart`, `yourNextTurnEnd` or `itsNextTurnEnd`, or whole `minutes`, with `concentration: true` or
+  without, and `repeatSave` and `endsOnDamage` as written. Any other time (`itsNextTurnStart`, `turnEnd`, `instantaneous`,
+  part minutes, none) is told `duration`; every other key beside it (`secondFailure`, `shake`, `saveOnDamage`, `escape`,
+  `escapeDc`, `endsWith`, `immuneWith`, `maxSize`, `casterIncapacitated`, `flee`, `option` and the rest the content
+  writes) is told by its key; the same condition twice is told `onFail`; any other effect is told by its kind as before.
+  A save that deals no damage plays when it gives a condition. Told pieces leave the action out, as in S1.
+- **Played.** A failure gives each condition, after the damage, to a target not immune to it (`immuneTo`), as an effect of
+  `printed@<place>` by the monster: `yourNextTurnStart` until the monster's next turn starts (`UntilCastersNextTurn`),
+  `yourNextTurnEnd` until it ends (`UntilCastersNextTurnEnds`), `itsNextTurnEnd` until the target's own next turn ends,
+  and minutes for ten rounds each (`RunsOut`), held with the monster's Concentration where written (it begins
+  concentrating as it takes the action, ending any Concentration it had, as a spell does). `repeatSave` gives the target
+  the save again at the end of each of its turns (`RepeatedSave`, as spells' afflictions), `endsOnDamage` ends it on any
+  damage. A success gives nothing. A save that deals no damage is not offered at a creature immune to every condition it
+  gives. The effect names no content (`Origin.Unnamed`), so the view shows the condition with no source name, as before.
+- **Weaker than printed, never stronger:**
+  - `shortcut: an hour's condition counts whole hours past the fight, rounded down, and one under an hour ends with the
+    fight (weaker), upgrade when time between fights counts minutes`: minutes of an hour or more, not held with
+    Concentration, linger past the fight for their whole hours (`Lingers.Hours`, as a foe's curse lingers), e.g. the
+    pseudodragon's Poisoned for 1 hour.
+  - `shortcut: a second failure's worse condition, a shake, a save again on damage, an escape and the rest are told, as no
+    stat block's one-target save needs them, upgrade with #277 S3, whose areas do` (`MonsterSaveActionFile.kt`).
+  - S1's `Infernal Tail` shortcut now points at the data (its wound is not written as a condition or a mark).
+  - A Multiattack that replaces an attack with a save (the lion's Roar, the pirate's Enthralling Panache, the naga's
+    Spittle, the mummy lord's Glare) still makes its attacks alone, as S1's policy ranks a save as one attack: weaker,
+    left to the Multiattack routine lane (#337).
+- **srd52.** 8 more save actions play (the design's S2 list): guardian-naga#1, mummy-lord#2, pirate#2, pseudodragon#1,
+  quasit#2, adult-silver-dragon#3, ancient-silver-dragon#3, lion#1; 17 in all, 191 of 208 told. The mummy's Dreadful
+  Glare waits on its immunity (S5). `MonstersTest` all/some 174/158 to 177/155, and its census of each played save with
+  its conditions.
+- **Tests.** `MonsterSaveConditionTest` (11: each time a condition lasts, Concentration begun and held, the save again,
+  ended on damage, a condition the target is immune to not given, an immune ally not offered), the glarer fixture in
+  `SaverFixture`; dnd-files `MonsterSaveConditionReadTest` (4), the read and told rows updated in `MonsterActionsTest`,
+  `MonsterGrappleReadTest`, `MonsterSaveActionReadTest`, `MonsterImmuneAfterSaveTest` and `MonstersTest`.
+- **Mutation, Parity, Checks:** with S5's, below.
+
+## #277 S5 (with #315's lines): the immunity a successful save leaves
+
+The fifth slice of #277's design, with the lines #315 folded into it: a creature that succeeds on a stat block's save
+can be spared that action for a while, checked before the save is forced again. Rules text, `sources/srd52/text/`: each
+stat block's "Success: The target is immune to this <monster>'s <action> for 24 hours", e.g. the mummy's Dreadful Glare
+(`11-monsters-and-animals.txt` 7987-7991); Imprisonment's immunity to the spell, whoever casts it (`07-spells.txt`
+4819-4833). Plugin `state/Modifier.kt` (`ImmuneAfterSave` and its `Of`: `Giver`, `Kin`, `Spell`), `monster/Monster.kt`
+(`Save.immunity`, `Immunity`), `system/MonsterSaves.kt` (`sparedFrom`, `immunityOf`, the offer's check), `system/SpellSave.kt`
+(`savedAgainst` takes `onASuccess`, defaulting to none); dnd-files `MonsterSaveActionFile.kt` (`IMMUNITIES`, `IMMUNITY`,
+`playedOrTold`), `save/ActiveEffectRecords.kt` (the mark's record); dnd-view `words/Marks.kt` (the new modifier among those
+with no mark of their own, one line, for the `when` to be whole). No engine, kernel, content-yaml, importer, data or
+TypeScript change.
+- **Census, srd52 (every entry whose text grants immunity after a successful save).** Keyed per giver ("this
+  <monster>'s"), 15 entries of 14 stat blocks: chain-devil Unnerving Gaze (a reaction), cloaker Moan (bonus action),
+  ghast Stench (a passive aura), ghost Horrific Visage and Possession, harpy Luring Song (left out of the data), mummy
+  Dreadful Glare, nalfeshnee Horror Nimbus, pit-fiend Fear Aura (passive), sea-hag Vile Appearance (passive), and the
+  five lycanthropes' curse (a bite or gore's rider). Keyed per spell, whoever casts it: Imprisonment. Per effect, 1
+  minute: Antipathy/Sympathy (plays nothing). Per item: Figurine of Wondrous Power's goat of terror and Pipes of
+  Haunting (srd52 text, no srd52 item data). No srd52 text keys a monster's immunity on its whole stat block; `kin`
+  is books data only (the TypeScript's "all"/"any" reading). Common practice reads "this <monster>'s X" as that
+  individual's, and the text where it says "any" or "all" (no Sage Advice ruling found; see the SHAPE notes on #277).
+- **Read.** A save action's `onSuccess` `modifier: { kind: areaImmunity }` with `duration: { minutes: N }` (whole) plays,
+  with `kin: true` read; any other time is told `duration`, two of them `onSuccess`, any other success effect by its
+  kind as before. An `areaImmunity` on a failure (the ghost's Possession) is still told.
+- **Played.** A success leaves the target an effect of `printed@<place>` by the giver, changing it with
+  `ImmuneAfterSave(Giver(place))`, or with `kin` `ImmuneAfterSave(Kin(stat block, place))`: for N minutes of an hour or
+  more, lasting its whole hours, rounded down (coordinator, 2026-12-25), through every fight and counted down by the time
+  that passes (`Lingers.Lasting`, as Mage Armor's); under an hour, ten rounds a minute (`RunsOut`). Before a save
+  action is offered at a creature, `sparedFrom` checks it: a `Giver` mark spares it from that giver's action at that
+  place (actors are named per encounter, so another encounter's mummy is another creature, as printed), a `Kin` mark
+  from that place's action of every creature of the stat block. A failure leaves no mark.
+- **srd52.** The mummy's Dreadful Glare (mummy#1) now plays: Frightened until the end of its next turn on a failure,
+  immune for 24 hours on a success; 18 save actions in all. Its Multiattack still makes its two Rotting Fists alone (S1's
+  policy, as S2's). `MonstersTest` all/some 177/155 to 178/154, the census with each immunity.
+- **Spell key, built, not yet played.** `Of.Spell(id)` is in the model and the record, as approved, but no spell writes
+  it: srd52 Imprisonment is cut whole (casting outside fights between scene creatures, its 1-minute casting time and
+  its restraint are missing; #312 D43a owed), so nothing yet checks it before a spell's save. The slice that plays
+  Imprisonment checks it there.
+- **Save shape (approved by the coordinator, 2026-12-25, on #277).** The modifier `{"is":"immuneAfterSave","of":{...}}`,
+  `of` one of `{"is":"giver","place":N}`, `{"is":"kin","monster":"<stat block id>","place":N}` and
+  `{"is":"spell","spell":"<spell id>"}`. A kind not known, a place below 0 or missing, and a monster or spell that is no
+  content id are refused, Malformed where they stand (`ImmuneAfterSaveSavedTest`). `every-dnd-kind.json` gains the
+  three, on the cleric (+64 lines, no line changed); the first golden is byte-identical.
+- **Weaker than printed, never stronger:** `shortcut: an immunity under an hour ends with its fight, upgrade when time
+  between fights counts minutes` (`MonsterSaves.kt` `immunityOf`; srd52 writes 1440 minutes on every host it plays).
+  The passive and reaction hosts stay told with their auras, zones and costs (#238 D32), the lycanthropes' with their
+  curse (S6).
+- **View.** The mark has no words of its own, so the log line for it is the one any effect from no named content has
+  ("<creature> is affected by an effect"); no new wording. The approved optional source name
+  (`Origin.Printed(place)`, naming the action) is not built. No shipped adventure fields a mummy, so the moment cannot
+  be reached with shipped content.
+- **Tests.** `MonsterSaveImmunityTest` (9: the mark a success leaves, none on a failure, the kin mark, spared from the
+  same action of the same giver but not its other action, another giver of the stat block still offering it, every
+  giver of the stat block sparing it with kin but one of another stat block not, a minute's immunity running out after
+  ten rounds, 24 hours outlasting the fight and ending once they pass), the two gazers in `SaverFixture`; dnd-files
+  `MonsterImmuneAfterSaveTest` (4, rewritten: it now plays), `ImmuneAfterSaveSavedTest` (the five refusals), the three
+  marks in `EveryState` and `every-dnd-kind.json`.
+- **Mutation pass (S2 and S5, `<scratchpad>/mut/`):** 20 planted defects and a control (a reworded comment, which
+  survived); all 20 killed. S2: each time mapped to another, the target's turn's start for its end, minutes as rounds,
+  no repeat, the offer at an immune target, a failure giving nothing, Concentration and Grappled read wrong. S5: a
+  success giving the failure's, no spare check, a giver mark sparing from any caster or any place, a kin mark from any
+  stat block, kin ignored, hours rounded up, a minute as a round, the reader's kin, two immunities and any time, and the
+  record's place off by one.
+- **Parity.** No shipped adventure fields a monster whose save action now plays (no seed moves); the bot was not run.
+- **Checks.** Full `check --rerun-tasks --continue`: 14,345 fresh tests, 2 failed, both architecture (a cast in
+  `MonsterSaves.kt` and the generated class docs), fixed in the follow-up commit and rerun (`:reroll-tools:architecture:test`
+  140, 0 failed; the plugin's `*MonsterSave*` 49, 0 failed). `checkPack` on a `cp -c -R` books copy: 0 issues.
+  `:reroll-tools:architecture:generate` run, `dnd.monster.md` and `dnd.state.md` updated.
+- **Validation and integration (validator, 2026-12-25).** The 9 actions checked against `11-monsters-and-animals.txt`
+  (conditions, times, repeat saves, ends on damage, Concentration, one target each): none plays longer or at more
+  targets than printed. Weaker, and left so: the pseudodragon's Sting plays its Poisoned for 1 hour without the
+  Unconscious a failure by 5 or more adds (the data writes no key for it), and the lion's Roar and the quasit's Scare
+  only at a creature the monster sees. Merged with #362 S3: `foesSaving` takes the action's place and checks the
+  conditions' immunities and `sparedFrom`, so a Legendary Action that makes a save action (the mummy lord's Glare, now
+  played: `MonsterLegendaryReadTest` counts it) spares what the turn's action spares, and `savedFrom` gives the
+  conditions and the immunity. Fixed: an `areaImmunity` written as its own kind, with no modifier, was dropped silently
+  and the save played without it; it is now told `areaImmunity`. Added tests for three surviving mutants: a condition
+  held with Concentration lingers past no fight and 90 minutes lingers 1 hour (`MonsterSaveConditionTest`, the lingerer
+  in `SaverFixture`), and a Legendary jolt spares a fighter its needle's immunity covers (`LegendarySpellsTest`). The
+  three lane commits were squashed into one so each landed commit passes `:reroll-tools:architecture:test`.
+
+## #310: feature activations triggered by damage strike back
+
+From #310's `damaged` line. A feature activation whose trigger is taking damage (`damaged: true`, with an optional
+`within`) now plays as a Reaction through the same `Damaged` offer as Hellish Rebuke (`strikeBackOffer`,
+`OfferReaction`, `ReactionOffer`), after an attack's damage and after a save action's or save spell's damage. The target
+is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52/text`).
+
+- **Census (srd52 features with a `damaged` trigger).** Plays: `srd52:feature/goliath-storm-giant-ancestry` (Storm's
+  Thunder: Reaction and a `giant-ancestry` use, 1d8 Thunder to the source within 60 feet) and `srd52:feature/retaliation`
+  (Reaction, one melee attack at the source within 5 feet). Told (`before: true`, damage about to land):
+  `srd52:feature/goliath-stone-giant-ancestry` (Stone's Endurance), `srd52:feature/superior-hunter-s-defense`, and Cutting Words' damage
+  use (`srd52:feature/cutting-words`, whose bearer is an ally besides). Monster Reactions on damage (`black-pudding` and
+  `ochre-jelly` Split, `stone-giant`) are stat-block actions, read by `MonsterActionFile` and untouched here. Hunter's
+  Defense options in srd52: only Superior Hunter's Defense, told as above.
+- **Reader.** `ActivationFile` reads such an activation as `UsedFeature.StrikesBack`, kept as `Passive.StrikeBack(spends,
+  feet, seen, does)`: cost the Reaction and at most one pool; targeting one foe (`seen` read from it); resolution either
+  dice alone of one type with no effect (`Does.Damage`) or exactly `effects: [{kind: strike}]` (`Does.Attack`). The reach
+  is the nearer of `within` and the range. Any other cost, reach or resolution is told.
+- **Rules.** `strikeBacksFor` offers a spell first, then each feature that strikes back: not while the bearer is down,
+  Incapacitated or without its Reaction; only at a foe, both on squares, within the feature's feet, seen where asked,
+  with a use left; for an attack, only while one of the bearer's Opportunity Attack actions reaches the source.
+  `featureStruckBack` spends the pool's use, then for damage the Reaction, deals the dice with `dealt`, and lets the
+  source strike back in turn and keep Concentration; for an attack it runs `AttackRoll(opportunity = true)`, which
+  spends the Reaction as an Opportunity Attack does. The player is asked; anyone else takes the first at once.
+- **Before damage lands: told.** `shortcut:` a `before: true` trigger is told, so Stone's Endurance, Superior Hunter's
+  Defense and Cutting Words against damage don't play. Upgrade with D31d's cut of the hit into damage rolled and
+  `DealDamage`. The offer comes only after `dealt`, and putting Hit Points back afterwards would play stronger than
+  printed: by then the damage has already ended effects that any damage ends (a foe's charm among them), given saves
+  again on damage, and set the Concentration DC. Printed wording reduces the damage itself. No ruling found makes it
+  apply after Hit Points fall, and tables apply it before ([CritHit Ceramics](https://crithitceramics.com/best-house-rules-goliath-paladin/),
+  [Ceramic Dice](https://ceramicdice.com/goliath-wizard/)).
+- **Retaliation as a Reaction attack.** It is the same reaction-made melee attack the guides describe
+  ([RollCamp](https://rollcamp.com/compendium/features/retaliation), [Dungeon Mister](https://dungeonmister.com/guides/classes-in-dungeons-dragons/path-of-the-berserker-dnd-2024-guide/)).
+  `shortcut:` the weapon is the first Opportunity Attack action that reaches, not one the player picks, and a bare
+  Unarmed Strike is passed over while the bearer keeps its Reaction for Shield (weaker). Upgrade with a pick when a
+  Retaliation hero is played.
+- **Gifts.** `SupernaturalGiftFile` still tells a gift's activations whole. A gift with a `damaged` trigger would stay
+  told until a gift's workings play.
+- **Saves.** None changed: `react`'s `feature` reaction and `offerReaction`'s `damaged` trigger are saved already.
+- **Screen.** No new words: `AskedWords` already words a feature on a `Damaged` trigger as "Use <feature> on
+  <source>", with "Let it pass". No shipped pregen or companion is a goliath or a Berserker (the srd52 pregens are
+  human), so no shipped moment reaches the offer without a hero built for it.
+- **Tests.** `FeatureStrikeBackTest` (dnd-files, 9): Storm's Thunder and Retaliation read; `seen` kept; `before`, no
+  Reaction, two pools, an ally target, a damage bonus and an extra effect are told. `FeatureStrikeBackTest` (dnd, 13):
+  the offer after a hit, the question, the thunder's pool, Reaction and damage, out of range at 65 feet and in at 60,
+  no use left, Incapacitated, an ally's damage, a companion striking at once, no Reaction left lets it pass,
+  Retaliation's attack, no melee strike back when no melee attack reaches, and no Retaliation at 10 feet.
+  `StrikingBackToldTest` now pins the shipped Storm's Thunder and Retaliation as played and Stone's Endurance as told.
+  `SrdSpecies`' Storm's Thunder trait carries its strike back.
+- **Mutation** (lane83): 17 mutants and a control, each alone, run with `--rerun --no-watch-fs` (a watched file system
+  ran the first pass on stale sources): all 17 killed (no offer for a feature, no distance check, no pool check, an
+  ally's damage struck back, no pool spent, no Reaction spent, the dice plus one, the wrong type, not a Reaction attack,
+  `within` ignored, two pools played, no Reaction needed, a React not checked again, Incapacitated striking, the melee
+  reach unchecked, a companion asked, `seen` dropped by the reader).
+- **Validation** (val83): the print checked against `sources/srd52/text`. Neither Storm's Thunder nor Retaliation says
+  "you can see", so both read `seen: false`; a strike back that asks for sight is refused against an invisible foe in
+  play, and one that asks none is offered (`FeatureStrikeBackTest`). Retaliation's `AttackRoll(opportunity = true)`
+  with no `provokedFrom`: the flag's readers are the Reaction gate and spend, the skipped reach check (the React checks
+  reach again), the Light mark (none off the Attack action) and Second Chance's shortcut; nothing plays
+  Opportunity-Attack-only rules (no Sentinel, Polearm Master, War Caster or Mobile plays), so it plays no stronger.
+  Books: 2 entries go from told to played, the book copies of Storm's Thunder and Retaliation, written as srd52's. With
+  Hellish Rebuke too, the player is offered the spell first, then the feature, as one Reaction; a companion takes the
+  spell at once, spending a slot where Storm's Thunder would spend a Giant Ancestry use (a known waste, not stronger).
+  11 own mutants and a control: 5 killed at once; 6 more (an extra effect played as damage alone, `damaged: false`
+  played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
+  back's pool unspent) after added tests.

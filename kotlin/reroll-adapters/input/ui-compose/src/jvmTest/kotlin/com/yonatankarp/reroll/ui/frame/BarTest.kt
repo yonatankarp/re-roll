@@ -12,6 +12,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.ui.fixtures.ASH
 import com.yonatankarp.reroll.ui.fixtures.BACK
 import com.yonatankarp.reroll.ui.fixtures.HeroInTheMaking
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
@@ -235,6 +237,20 @@ class BarTest {
     }
 
     @Test
+    fun `where the labels do not fit beside the name the figures show their values alone`() = onAPhone {
+        // Given
+        val longLabels = Sheet(ASH.actor, ASH.title, ASH.subtitle, listOf(Sheet.Row("Hit points of the hero just now", "9/12"), Sheet.Row("Armour class when struck", "16")), ASH.tags)
+        setContent { BookTheme { TopBar(WidthClass.Phone, theOldRoadAt("road").bar(intents) {}.copy(player = longLabels), false, {}) } }
+        val expected = 1
+
+        // When
+        val actual = onAllNodesWithText(ASHS_VALUES, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `in a bar too narrow for them the figures are left out whole rather than cut short`() = onAPhone {
         // Given
         setContent { BookTheme { Box(Modifier.width(NARROW_BAR)) { TopBar(WidthClass.Phone, theOldRoadAt("road").bar(intents) {}, false, {}) } } }
@@ -248,14 +264,14 @@ class BarTest {
     }
 
     private companion object {
-        /** The values of Ash's figures as the bar shows them, side by side. */
-        const val ASHS_VALUES = "9 of 12  16"
+        /** The values of Ash's figures as the bar shows them where only they fit. */
+        const val ASHS_VALUES = "9/12 · 16"
 
         /** A bar narrower than the smallest phone, too narrow for the hero's name and figures together. */
         val NARROW_BAR = 200.dp
 
         /** Ash's vitals as read out: her name, then each figure her sheet keeps in view by its label. */
-        const val ASHS_VITALS = "Ash, Hit points 9 of 12, Armour class 16"
+        const val ASHS_VITALS = "Ash, HP 9/12, AC 16"
 
         /** What the bar's Back is seen to do where it looks at every way in again. */
         const val WAYS_IN = "every way in"

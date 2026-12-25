@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.grid.ground.Glow
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Modifier
@@ -140,6 +141,7 @@ private val Modifier.stored: Stored.Record
         is Modifier.AdvantageOnSpellAttacksOf -> tagged("advantageOnSpellAttacksOf", "class" to characterClass.toString().stored)
         is Modifier.SpellSaveDcBonusFor ->
             tagged("spellSaveDcBonusFor", "class" to characterClass.toString().stored, "bonus" to bonus.stored)
+        is Modifier.ImmuneAfterSave -> tagged("immuneAfterSave", "of" to of.stored)
     }
 
 private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
@@ -191,6 +193,7 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "noSpells" to { _ -> Modifier.NoSpells },
     "advantageOnSpellAttacksOf" to { fields -> Modifier.AdvantageOnSpellAttacksOf(fields.value("class", ::classId)) },
     "spellSaveDcBonusFor" to { fields -> Modifier.SpellSaveDcBonusFor(fields.value("class", ::classId), fields.whole("bonus")) },
+    "immuneAfterSave" to { fields -> Modifier.ImmuneAfterSave(fields.record("of") { it.oneOf(IMMUNE_OF) }) },
 )
 
 // A spell's light as a save holds it: Bright and Dim Light by their feet, or Darkness by its radius.
@@ -222,3 +225,20 @@ internal fun Fields.dc(key: String): Dc = Dc.of(whole(key))
 
 // A class named by its content id, which need not be in the run's content to be read.
 private fun classId(text: String): CharacterClass.Id? = ContentId.parse(text)?.let(CharacterClass::Id)
+
+// What a save a creature succeeded on spares it from: its giver's action at a place, any of a stat block's at a place,
+// or a spell.
+private val Modifier.ImmuneAfterSave.Of.stored: Stored.Record
+    get() = when (this) {
+        is Modifier.ImmuneAfterSave.Of.Giver -> tagged("giver", "place" to place.stored)
+        is Modifier.ImmuneAfterSave.Of.Kin -> tagged("kin", "monster" to monster.toString().stored, "place" to place.stored)
+        is Modifier.ImmuneAfterSave.Of.Spell -> tagged("spell", "spell" to spell.toString().stored)
+    }
+
+private val IMMUNE_OF: Map<String, (Fields) -> Modifier.ImmuneAfterSave.Of> = mapOf(
+    "giver" to { fields -> Modifier.ImmuneAfterSave.Of.Giver(fields.whole("place")) },
+    "kin" to { fields -> Modifier.ImmuneAfterSave.Of.Kin(fields.value("monster", ::monsterId), fields.whole("place")) },
+    "spell" to { fields -> Modifier.ImmuneAfterSave.Of.Spell(fields.value("spell", ::spellId)) },
+)
+
+private fun monsterId(text: String): Monster.Id? = ContentId.parse(text)?.let(Monster::Id)

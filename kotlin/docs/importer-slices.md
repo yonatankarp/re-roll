@@ -454,7 +454,8 @@ Deliberate differences:
   is kept as written. A reviewed spell is read the same way. Mechanics written by hand are kept as written, as before.
   A key no map of that schema names, one written since (`seen`, `endsWith`, `material`), is no refusal: it is kept as
   written after the keys its map reads, and the rest is read with its defaults, so a cast spell whose rules gained
-  `seen` still gets a shape-change's Temporary Hit Points (#384). A key another map names, misplaced, still refuses.
+  `seen` still gets a shape-change's Temporary Hit Points (#384). A key another map names, misplaced, still refuses. A reviewed
+  printing it refuses is read by `readPrinting` with each refused part kept as written (see "Spell drafting" below).
   `OldSpellSchema` now fills each default as a value of its own: two empty lists filled in one resolution printed as
   an anchor and an alias (`&a1 []`, `*a1`).
 - **An invalid draft is told in the reader's words**, its flaws joined by `; `.
@@ -1093,7 +1094,15 @@ run's content: neither parser looks a spell or any other id up.
   the entry for a missing base rather than a value that is not a number, and a reviewer fills it in
   (`EquipmentPageEdgesTest`). No saved page has such a row.
 
-Wired to `parse` since (see the parse command below), though this kind reads nothing of the `--requires` plugin. Tested on three invented pages (`pages/ember-armoury.html`, a 2024 book's equipment chapter with a decoy
+Wired to `parse` since (see the parse command below). Of the `--requires` plugins it reads only their light gear (#396,
+`RulesLights`): gear named, by its slug, as an item of theirs that writes `sheds` or `kindles` (the book's own first, the
+SRD last, the first that writes one) is given each key only where its own text bears it out (`lit` in `Equipment.kt`).
+`sheds` needs the Bright Light's feet and shape (a radius, or a cone for `cone: true`), the Dim Light's further feet,
+and the hours, printed by the item or, for a `fuel` burner, by the page's item of the fuel's name, which the burner's
+text must name; the `fuel` stays the rules' id. `kindles` needs its text to say lighting with it takes a Bonus Action.
+Otherwise the key is left out, the weaker. Over the saved pages this adds only the 2024 PHB's Candle, Lamp, both
+Lanterns and Torch (`sheds`) and Tinderbox (`kindles`) (`EquipmentLightsTest` on the invented `equipment/ember-lights.html`
+beside `ember-lights.rules.yaml`, `ParseCommandTest`). Tested on three invented pages (`pages/ember-armoury.html`, a 2024 book's equipment chapter with a decoy
 weapons and armour table, tools, gear, treasure and one magic item; `ember-workshop.html`, an older book's tool
 descriptions and gear tables with no weight or description; `ember-hoard.html`, magic items), against the oracle's
 reads and each entry's YAML (`equipment/*.json`, `equipment/*.yaml`, made by `oracle/equipment.ts`), the fixture
@@ -1828,6 +1837,48 @@ Tests: `SpellPageShapesTest` (one invented page per gap: `tallow-almanac.html`, 
 `ember-litany.html`; and every fixture page from before, read as it was, `spells/page-texts.json`), `SplitSpellsTest`
 (a single round to the next turn's end only where the description keeps it open so, in capitals too, not before it, and
 not for a longer duration; a Duration line naming the next turn's start or end), `SpellDurationTest` unchanged.
+
+## A re-import changes no file it need not (#384)
+
+Two deliberate differences from `ts-final`, each found re-importing every book over a copy of the committed books.
+
+- **One `world` run leaves what two would.** The entries a run writes are coverage the next run reads: a heading that
+  was another book's entity is now this book's own, so the next run drops it from the ruling books' `rulings.json` and
+  writes links it could not before. The old step left those for the next run, so every run after one that wrote
+  anything rewrote other books' indexes. Where a pass writes entries, `writeWorld` now passes again, writing the
+  indexes from them, and tells the second pass's warnings (what a later run would tell) and the first pass's summary.
+  A second pass that still writes entries is told as a warning. Over the test shelf one run now leaves dusk's
+  `links.json`, which the old command wrote only on its second run, so the tests read `world/command/second`.
+- **A `draft` run that writes nothing keeps its `report.md`.** A run over drafts all made from the same text wrote the
+  report again as `Written this run: 0`, its lines gone. A run that writes no draft now leaves the report of the run
+  that made them, so over unchanged text it changes no file; a report that is gone is written. A source newly
+  unparsed or invalid while every other is already done is told only in the summary (a `shortcut:`).
+
+What a re-import still changes, and why it should: `parse` hashes the whole page it reads, so a draft's `sourceHash`
+moves whenever the page does, a library's page made again by `libraryHtml` among them (the captions of cb68c15b);
+`parse` leaves the drafts of entries it no longer finds, so a re-import clears each `import/<plugin>/<folder>` first;
+and a draft whose rules or `--requires` changed is drafted from them.
+
+Tests: `WorldCommandTest`'s one run against two, the shelf copied in reverse order; `ScrollImportTest`'s run again
+over its own drafts, every file byte for byte, and a report gone written again.
+
+## Spell drafting: told-only status, weapon attacks, printings written since the schema (#384)
+
+- **A draft whose mechanics tell only is `textOnly`.** A reviewed spell (or mechanics written by hand) lending nothing
+  but `automation`, `outOfCombat` or `material` plays nothing, so its draft is `textOnly`; the entry still copies those
+  keys, equal to its rules file. A `scene`, `companion` or any activation keeps it `encoded`. `Built.status` carries
+  the kind's word, else the entry's automation decides as before.
+- **An attack made with a weapon is no spell attack.** An encoding in the model's format whose attack the text makes
+  with a weapon ("a melee attack with it", "one attack with the weapon") is rejected, so the spell stays text only, as
+  the reviewed Booming Blade and Green-Flame Blade play nothing (their `weaponAttack` effect is told).
+- **A printing written since the old spell schema still gets its defaults.** `OldSpellSchema.readPrinting` reads a
+  rules printing the schema refuses again with each refused value, list item or field kept as written; an
+  undiscriminated union's options stay strict, as the one that reads is the one meant. Chain Lightning's targets kept
+  within some feet, Slow's and Mass Cure Wounds' creatures chosen in an area, Sleep's exhaustion edge and Ceremony's one
+  shape no longer leave the rest unfilled. Encodings in the model's format still use `read`, kept as written.
+
+Tests: `ReviewedSpellDraftTest`, `ProvidedSpellTest`, `RulesSpellsTest` (the refused printings now keep only the flaw
+as written).
 
 ## Next
 

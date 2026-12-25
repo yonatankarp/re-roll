@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.ui.frame
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
@@ -41,11 +40,11 @@ class TopBarTest {
     @Test
     fun `on a phone at the largest text the bar is no taller than on a desktop`() {
         // Given
-        val onADesktop = pageTopAtTheLargestText(::inADesktopWindow)
+        val onADesktop = pageTopAtTheLargestText { test -> inADesktopWindow(test) }
         val expected = true
 
         // When
-        val actual = pageTopAtTheLargestText(::onAPhone) <= onADesktop
+        val actual = pageTopAtTheLargestText { test -> onAPhone(test) } <= onADesktop
 
         // Then
         assertEquals(expected, actual)
@@ -82,7 +81,7 @@ class TopBarTest {
     }
 
     /** Where the page begins below the bar, at the top of its heading, in a [window] at the largest text. */
-    private fun pageTopAtTheLargestText(window: (DesktopComposeUiTest.() -> Unit) -> Unit): Float {
+    private fun pageTopAtTheLargestText(window: (ComposeUiTest.() -> Unit) -> Unit): Float {
         var top = Float.NaN
         window {
             setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }

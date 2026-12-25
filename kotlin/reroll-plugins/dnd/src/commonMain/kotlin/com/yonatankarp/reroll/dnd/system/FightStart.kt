@@ -88,7 +88,7 @@ internal fun startFight(
     fun started(order: List<ActorId>, share: PartyShare?, initiatives: Map<ActorId, Int> = emptyMap()) = DndEvent.CombatStarted(
         encounter.id, monsters.map { it.actor }, order, placement, terrain, options, encounter.loot, share,
         encounter.battlemap?.picture, planOf(fielded, setOut, gone.groupingBy { it }.eachCount(), initiatives),
-        encounter.battlemap?.objects.orEmpty(), encounter.underwater,
+        encounter.battlemap?.objects.orEmpty(), encounter.underwater, lairOf(encounter.lair, fielded),
     )
     // The party lights what it carries as the fight starts, where it would see nothing without; no flame burns
     // underwater, so there the lights it holds burning go out.
@@ -110,6 +110,16 @@ internal fun startFight(
         .mapNotNull { member -> member.breathHeld(1, rulebook)?.let { Occurrence.Own(DndEvent.EffectAdded(member.id, it)) } }
     return listOf(Occurrence.Told(NarrativeEvent.EncounterStarted(encounter.id)), Occurrence.Own(started(order, share, initiatives))) +
         takingHold(state, party, monsters.map { it.actor }) + breath + lights.map { Occurrence.Own(it) }
+}
+
+// The creature whose lair the fight is fought in: the first [fielded] of the monster the encounter names, or the one
+// legendary creature it fields; none where it fields none of them, or more than one legendary creature where it names
+// none. shortcut: `lair: true` with more than one legendary creature plays outside the lair untold, as the reader sees no
+// stat blocks to tell it by (weaker: the base counts); upgrade when encounters are weighed against stat blocks as read.
+private fun lairOf(lair: DndEncounter.Lair?, fielded: List<Fielded>): ActorId? = when (lair) {
+    null -> null
+    is DndEncounter.Lair.Of -> fielded.firstOrNull { it.line.monster == lair.monster }?.actor?.id
+    DndEncounter.Lair.OfItsLegend -> fielded.singleOrNull { it.monster.isLegendary }?.actor?.id
 }
 
 // One creature an encounter fields, with the line it is fielded on and its stat block.

@@ -207,9 +207,9 @@ class StoryPartsNotPlayedTest {
     }
 
     @Test
-    fun `an encounter in a lair is told and opens, its lair's actions left off`() {
+    fun `an encounter in a lair opens with nothing told`() {
         // Given
-        val expected = listOf("encounters.yaml 0.lair: lair")
+        val expected = emptyList<String>()
 
         // When
         val actual = fighting("{ id: e, monsters: [$WARRIOR], lair: true }").toldNotPlayed()

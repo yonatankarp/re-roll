@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.ui
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -73,7 +73,7 @@ class DicePicturesTest {
     @Test
     fun `a d20 thrown with less motion on a phone`() = onAPhone { pictured("dice-still-phone", THE_DAGGER_THROWN, still = true) }
 
-    private fun DesktopComposeUiTest.pictured(expected: String, roll: Roll, still: Boolean = false) {
+    private fun ComposeUiTest.pictured(expected: String, roll: Roll, still: Boolean = false) {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = remember { StartsAt(aThrowInTheFight(listOf(roll))) }, still = still) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()

@@ -6,7 +6,7 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * What a stat block's passive gives the monster, by its `kind`: Resistance, Vulnerability or Immunity to a type of
- * damage, damage it absorbs, Immunity to a condition or to Exhaustion, tactics it can take with its Bonus Action, and dice it deals
+ * damage, a Resistance or Immunity maybe only against nonmagical attacks, damage it absorbs, Immunity to a condition or to Exhaustion, tactics it can take with its Bonus Action, and dice it deals
  * besides on a hit with Advantage, Disadvantage on rolls in the light that harms it, and Advantage on saves against spells (Magic Resistance). An immunity held only while the monster is Bloodied is told and left out. A passive with any piece the rules do not play is left out whole, and each piece told; so is every other
  * kind the content knows of.
  */
@@ -37,17 +37,19 @@ internal val MONSTER_PASSIVE: Reads<MonsterTrait> = kinded(
 )
 
 // Resistance, Vulnerability or Immunity to one type of damage; every other modifier is not played on a stat block yet.
-// One that holds only against nonmagical attacks (`nonmagical`) is told and left out, so the monster plays without it.
+// A Resistance or Immunity may hold only against nonmagical attacks (`nonmagical`).
+// shortcut: an exception printed for silvered or adamantine weapons is not written, so such a weapon's nonmagical attack
+// is resisted like any; no weapon can be silvered or adamantine yet, upgrade when one can.
 private val DAMAGE_MODIFIER: Reads<MonsterTrait> = kinded(
     mapOf(
         "resistance" to {
-            notPlayedWhenTrue("nonmagical")
-            required("damage", Values.oneOf(Words.damageTypes))?.let(MonsterTrait::Resists)
+            val nonmagical = optional("nonmagical", Values.trueOrFalse) == true
+            required("damage", Values.oneOf(Words.damageTypes))?.let { MonsterTrait.Resists(it, nonmagical) }
         },
         "vulnerability" to { required("damage", Values.oneOf(Words.damageTypes))?.let(MonsterTrait::VulnerableTo) },
         "immunity" to {
-            notPlayedWhenTrue("nonmagical")
-            required("damage", Values.oneOf(Words.damageTypes))?.let(MonsterTrait::ImmuneTo)
+            val nonmagical = optional("nonmagical", Values.trueOrFalse) == true
+            required("damage", Values.oneOf(Words.damageTypes))?.let { MonsterTrait.ImmuneTo(it, nonmagical) }
         },
     ),
     KnownKinds.modifiers,

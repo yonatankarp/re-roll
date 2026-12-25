@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.importer.page.JsRegex
 private val ENTITIES = mapOf("amp" to "&", "apos" to "'", "gt" to ">", "lt" to "<", "nbsp" to " ", "quot" to "\"")
 
 private val tag = JsRegex("<[^>]*>", "g")
+private val lineBreak = JsRegex("""<br\b[^>]*>""", "gi")
 private val decimalEntity = JsRegex("""&#(\d+);""", "g")
 private val namedEntity = JsRegex("&([a-z]+);", "g")
 private val spaces = JsRegex("""\s+""", "g")
@@ -13,7 +14,10 @@ private val outerSpaces = JsRegex("""^\s+|\s+$""", "g")
 private val notSlug = JsRegex("[^a-z0-9]+", "g")
 private val outerDashes = JsRegex("^-+|-+$", "g")
 private val heading = JsRegex("""<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>""", "g")
-private val textLine = JsRegex("""<(?:p|li|tr)\b[^>]*>([\s\S]*?)<\/(?:p|li|tr)>|<\/(?:ul|ol|table)>([^<]+)""", "g")
+private val textLine = JsRegex(
+    """<(?:p|li|tr)\b[^>]*>([\s\S]*?)<\/(?:p|li|tr)>|(?:<\/(?:ul|ol|table)>|(?<=<\/p>))((?:[^<]|<\/?(?:a|b|em|i|strong)\b[^>]*>)+)""",
+    "g",
+)
 private val cellEnd = JsRegex("""<\/t[dh]>""", "g")
 private val statBlockOpening = JsRegex("""<div class="[^"]*stat-block[^"]*"[^>]*>\s*$""")
 private val olderHeader = JsRegex("""^(?:(\d)(?:st|nd|rd|th)-level (\w+)|(\w+) cantrip)( \(ritual\))?$""", "i")
@@ -30,13 +34,13 @@ private val row = JsRegex("""<tr\b[^>]*>([\s\S]*?)<\/tr>""", "g")
 private val cell = JsRegex("""<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>""", "g")
 private val listSeparator = JsRegex(""",\s*""")
 private val spellBlock = JsRegex(
-    """<div class="spell-components"|<div class="condensed-group"[^>]*>\s*(?:<p\b(?:(?!<\/p>)[\s\S])*<\/p>\s*)?<p\b[^>]*>\s*<strong>Casting Time:""",
+    """<div class="(?:spell-components|condensed-group)"[^>]*>\s*(?:<p\b(?:(?!<\/p>)[\s\S])*<\/p>\s*)?<p\b[^>]*>\s*<strong>Casting Time:""",
     "g",
 )
 
-/** The text of a piece of a page: its tags taken out, its entities read, its spaces run together and trimmed. */
+/** The text of a piece of a page: a line break a space, its other tags taken out, its entities read, its spaces run together and trimmed. */
 fun plainText(html: String): String {
-    val decoded = namedEntity.replace(decimalEntity.replace(tag.replace(html, "")) { String(Character.toChars(it.groupValues[1].toInt())) }) {
+    val decoded = namedEntity.replace(decimalEntity.replace(tag.replace(lineBreak.replace(html, " "), "")) { String(Character.toChars(it.groupValues[1].toInt())) }) {
         ENTITIES[it.groupValues[1]] ?: it.value
     }
     return outerSpaces.replace(spaces.replace(decoded, " "), "")
@@ -51,7 +55,8 @@ fun isStatBlockTitle(html: String, start: Int): Boolean = statBlockOpening.test(
 private class Heading(val start: Int, val end: Int, val level: Int, val name: String)
 
 // The lines of a piece of a page: each paragraph, list item and table row, a row's cells kept apart by a space, and
-// the words left loose right after a list or a table, which a book prints as the paragraph closing a spell.
+// the words left loose right after a list, a table or a paragraph (links and emphasis among them), which a book prints
+// as the paragraph closing a spell.
 private fun linesOf(html: String): List<String> = textLine.findAll(html).mapNotNull { match ->
     if (match.groups[1] != null) plainText(cellEnd.replace(match.groupValues[1], "$& ")) else plainText(match.groupValues[2]).ifEmpty { null }
 }.toList()
@@ -60,7 +65,8 @@ private fun linesOf(html: String): List<String> = textLine.findAll(html).mapNotN
  * A saved book page as the plain text spells are split from, from the page's spell blocks: each spell its name, then
  * its block's lines and the lines after it to the next heading as high (a stat block's title inside it is no such
  * heading), or to the end of the part of the page holding its block and the heading above its title, the end of the
- * chapter it is printed in. A block a book marks as a plain group counts where its first lines hold a Casting Time. A
+ * chapter it is printed in. A block counts where its first lines hold a Casting Time: a Bastion facility's block is
+ * styled as a spell's but holds none. A
  * 2014 book's spells, headed "3rd-level enchantment", follow, their classes gathered from the page's spell lists.
  */
 fun spellTextFromHtml(html: String): String {

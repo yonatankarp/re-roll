@@ -52,8 +52,7 @@ internal fun DndState.savedInTurn(
         // The first target's Luck Point was chosen before these saves began; each other's is asked as its turn comes.
         val chosen = if (index == 0) luck else null
         val lucked = DndFrame.SavesAgainst(caster, spell, rolled, targets.drop(index), left, chosen)
-        val matters = !saving.isIncapacitated && !saving.failsUnrolled(save.ability) && !saving.savesWithAdvantage(save.ability, rulebook)
-        saving.beforeTheRoll(lucked, Passive.Lucky.Test.Save, matters, rulebook)?.let { return SystemResult(events = events, next = listOf(it)) }
+        now.luckBeforeSaving(lucked, save.ability, target, rulebook)?.let { return SystemResult(events = events, next = listOf(it)) }
         events += saving.luckSpent(chosen, Passive.Lucky.Test.Save, rulebook)
         val struck = now.savedAgainst(
             casting, save.ability, rolled, onSuccess, target, rulebook, dice, spell, damages.rider, advantage = saving.spendsLuck(chosen, Passive.Lucky.Test.Save, rulebook),

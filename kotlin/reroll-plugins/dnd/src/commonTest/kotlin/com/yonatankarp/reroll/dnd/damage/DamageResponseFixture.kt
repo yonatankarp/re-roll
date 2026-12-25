@@ -7,4 +7,6 @@ fun damageResponse(
     vulnerabilities: Set<DamageType> = emptySet(),
     immunities: Set<DamageType> = emptySet(),
     absorbs: Set<DamageType> = emptySet(),
-) = DamageResponse(adjustments, resistances, vulnerabilities, immunities, absorbs)
+    nonmagicalResistances: Set<DamageType> = emptySet(),
+    nonmagicalImmunities: Set<DamageType> = emptySet(),
+) = DamageResponse(adjustments, resistances, vulnerabilities, immunities, absorbs, nonmagicalResistances, nonmagicalImmunities)

@@ -254,6 +254,19 @@ classDiagram
         Attack
         Attacked
     }
+    class `Passive.MagicalAttacks` {
+        <<data>>
+        +summary: PassiveSummary
+        +with: Passive.MagicalAttacks.Scope
+    }
+    class `Passive.MagicalAttacks.Scope` {
+        <<enum>>
+        Weapons
+        UnarmedStrike
+        NaturalWeapons
+        Ammunition
+        BowArrows
+    }
     class `Passive.MartialArts` {
         <<data>>
         +die: ScalingKey
@@ -330,6 +343,25 @@ classDiagram
         +feet: Int
         +summary: PassiveSummary
     }
+    class `Passive.StrikeBack` {
+        <<data>>
+        +does: Passive.StrikeBack.Does
+        +feet: Int
+        +seen: Boolean
+        +spends: Pool?
+        +summary: PassiveSummary
+    }
+    class `Passive.StrikeBack.Does` {
+        <<sealed interface>>
+    }
+    class `Passive.StrikeBack.Does.Attack` {
+        <<data object>>
+    }
+    class `Passive.StrikeBack.Does.Damage` {
+        <<data>>
+        +dice: DiceExpression
+        +type: DamageType
+    }
     class `Passive.SwimSpeed` {
         <<data object>>
         +summary: PassiveSummary
@@ -394,6 +426,8 @@ classDiagram
     `OriginChoice` <|.. `OriginChoice.Lineage`
     `OriginChoice` <|.. `OriginChoice.Skills`
     `OriginChoice` <|.. `OriginChoice.SpellAbility`
+    `Passive.StrikeBack.Does` <|.. `Passive.StrikeBack.Does.Attack`
+    `Passive.StrikeBack.Does` <|.. `Passive.StrikeBack.Does.Damage`
     `Passive` <|.. `Passive.AdvantageOnChecks`
     `Passive` <|.. `Passive.ArmorClassInArmor`
     `Passive` <|.. `Passive.ArmorTraining`
@@ -412,6 +446,7 @@ classDiagram
     `Passive` <|.. `Passive.JumpsByDexterity`
     `Passive` <|.. `Passive.LightSensitive`
     `Passive` <|.. `Passive.Lucky`
+    `Passive` <|.. `Passive.MagicalAttacks`
     `Passive` <|.. `Passive.MartialArts`
     `Passive` <|.. `Passive.MartialTraining`
     `Passive` <|.. `Passive.PotentCantrip`
@@ -427,6 +462,7 @@ classDiagram
     `Passive` <|.. `Passive.SlotRecovery`
     `Passive` <|.. `Passive.SneakAttack`
     `Passive` <|.. `Passive.SpeedBonus`
+    `Passive` <|.. `Passive.StrikeBack`
     `Passive` <|.. `Passive.SwimSpeed`
     `Passive` <|.. `Passive.ToolProficiency`
     `Passive` <|.. `Passive.TwoWeaponFighting`
@@ -469,6 +505,8 @@ classDiagram
     `Passive.Lucky` *-- `Passive.Lucky.Test` : tests
     `Passive.Lucky` --> `PassiveSummary` : summary
     `Passive.Lucky` --> `Pool` : spends
+    `Passive.MagicalAttacks` *-- `Passive.MagicalAttacks.Scope` : with
+    `Passive.MagicalAttacks` --> `PassiveSummary` : summary
     `Passive.MartialArts` --> `PassiveSummary` : summary
     `Passive.MartialTraining` --> `PassiveSummary` : summary
     `Passive.PotentCantrip` --> `PassiveSummary` : summary
@@ -488,6 +526,9 @@ classDiagram
     `Passive.SlotRecovery` --> `Pool` : pool
     `Passive.SneakAttack` --> `PassiveSummary` : summary
     `Passive.SpeedBonus` --> `PassiveSummary` : summary
+    `Passive.StrikeBack` *-- `Passive.StrikeBack.Does` : does
+    `Passive.StrikeBack` --> `PassiveSummary` : summary
+    `Passive.StrikeBack` --> `Pool` : spends
     `Passive.SwimSpeed` --> `PassiveSummary` : summary
     `Passive.ToolProficiency` --> `PassiveSummary` : summary
     `Passive.TwoWeaponFighting` --> `PassiveSummary` : summary

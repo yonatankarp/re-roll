@@ -7,26 +7,27 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * A stat block's Legendary Actions, read beside its [printed] actions: how many it takes between two of its own turns
- * (`uses`), its higher count in its lair, no fewer, which plays where the lair does (an encounter's lair is told, so it
- * plays nowhere yet), and its options, each at its place. An option plays where it costs one use (`cost: 1`), says
+ * (`uses`), its higher count in its lair, no fewer, which plays in a fight its encounter says is fought in that lair,
+ * and its options, each at its place. An option plays where it costs one use (`cost: 1`), says
  * whether it is taken only once between two of its own turns (`oncePerRound`) and may say whether it moves first
- * (`moves`, up to half its Speed; not where it says nothing), and makes one attack (`makes`, one name) the stat block
- * prints by that name, plays and can use every turn, as one attack roll. `spell` says whether it casts a spell: where
- * written it must say what the attack it makes is, a spell attack or not, as the attack is played as it is printed, so
- * an option that casts a spell is never played as one that does not. A teleport of so many feet before the attack
- * (`teleport`) is told, and the attack plays alone.
+ * (`moves`, up to half its Speed; not where it says nothing), and makes one action (`makes`, one name) the stat block
+ * prints by that name, plays and can use every turn: an attack, each of its projectiles its own attack roll, or a save
+ * it forces, as a dragon's Mind Jolt casts the Mind Spike its Spellcasting prints. `spell` says whether it casts a
+ * spell: where written it must say what the action it makes is, a spell or not, as the action is played as it is
+ * printed, so an option that casts a spell is never played as one that does not. A teleport of so many feet before the
+ * attack (`teleport`) is told, and the attack plays alone.
  *
  * Every other option is told, each piece the rules do not play told, and keeps its place: one costing other than one
- * use, or not saying, or not saying whether it is taken once a round, one making several attacks or none, or an
- * attack printed under no such name or told, and one written inline (`activation`), whatever it casts. Legendary
+ * use, or not saying, or not saying whether it is taken once a round, one making several actions or none, or an
+ * action printed under no such name, of limited use or told, and one written inline (`activation`), whatever it casts. Legendary
  * Actions none of whose options play are told whole, and the stat block plays without them.
  */
 internal fun legendaryOf(printed: List<PrintedRead>): Reads<Monster.Legendary> = Keys.map {
     val uses = required("uses", Values.whole(least = 1))
-    optional("usesInLair", Values.whole(least = uses ?: 1))
+    val usesInLair = optional("usesInLair", Values.whole(least = uses ?: 1))
     val options = required("actions", Values.list(legendaryOption(printed), atLeastOne = true))
-    if (options != null && options.none { it is Monster.Legendary.Option.Attack }) tellWhole("legendary")
-    uses?.let { options?.takeIf { it.any { option -> option is Monster.Legendary.Option.Attack } }?.let { Monster.Legendary(uses, it) } }
+    if (options != null && options.none { it is Monster.Legendary.Option.Makes }) tellWhole("legendary")
+    uses?.let { options?.takeIf { it.any { option -> option is Monster.Legendary.Option.Makes } }?.let { Monster.Legendary(uses, it, usesInLair) } }
 }
 
 // One legendary option, as [legendaryOf] says, against the stat block's [printed] actions.
@@ -45,18 +46,21 @@ private fun legendaryOption(printed: List<PrintedRead>): Reads<Monster.Legendary
     if (makes == null && !has("activation") || makes != null && makes.size != 1) tellAt("makes", "makes")
     val place = makes?.singleOrNull()?.let { named ->
         printed.indexOfFirst { read ->
-            val action = read.printed as? Monster.Action
-            action != null && action.name == named && action.uses == null && action.projectiles == 1
+            when (val action = read.printed) {
+                is Monster.Action -> action.name == named && action.uses == null
+                is Monster.SaveAction -> action.name == named && action.uses == null
+                is Monster.Told -> false
+            }
         }.takeIf { it >= 0 } ?: tellAt("makes", "makes")
     }
-    val made = place?.let { printed[it].printed as? Monster.Action }
-    if (spell != null && made != null && spell != made.spell) tellAt("spell", "spell")
+    val made = place?.let { printed[it].printed }?.let { (it as? Monster.Action)?.spell ?: (it as? Monster.SaveAction)?.spell }
+    if (spell != null && made != null && spell != made) tellAt("spell", "spell")
     val plays = place != null && oncePerRound != null && told == toldBefore
     // shortcut: the teleport printed before the attack is told, and the attack plays alone, weaker than printed.
     if (teleport != null) tellAt("teleport", "teleport")
     name?.let {
         if (plays) {
-            Monster.Legendary.Option.Attack(it, place, oncePerRound, moves)
+            Monster.Legendary.Option.Makes(it, place, oncePerRound, moves)
         } else {
             Monster.Legendary.Option.Told
         }

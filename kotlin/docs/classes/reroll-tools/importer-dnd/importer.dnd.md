@@ -157,6 +157,11 @@ classDiagram
         +activation: Value.Mapping
         +left: List#lt;String#gt;
     }
+    class `LightRules` {
+        <<interface>>
+        +light(name: String)* Value.Mapping?
+        +nameOf(id: String)* String?
+    }
     class `LinkRef` {
         <<data>>
         +book: String?
@@ -178,6 +183,7 @@ classDiagram
     class `OldSpellSchema` {
         <<object>>
         +read(written: Yaml) Value.Mapping?
+        +readPrinting(written: Yaml) Value.Mapping?
     }
     class `OneOff` {
         +actions: List#lt;Value#gt;
@@ -249,6 +255,10 @@ classDiagram
         +cells: List#lt;String#gt;
         +max: Double
         +min: Double
+    }
+    class `RulesLights` {
+        +light(name: String) Value.Mapping?
+        +nameOf(id: String) String?
     }
     class `RulesSpells` {
         +doesSomething(resolution: Value.Mapping) Boolean
@@ -348,6 +358,7 @@ classDiagram
     `ImportKind` <|.. `SpellImportKind` : ImportKind#lt;SpellSource#gt;
     `ImportSource` <|.. `SpellSource`
     `ImportSystem` <|.. `DndImportSystem`
+    `LightRules` <|.. `RulesLights`
     `RequiredRules` <|.. `RequiredRules.Read`
     `RequiredRules` <|.. `RequiredRules.Refused`
     `SpellRules` <|.. `RulesSpells`
