@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.ui
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -65,7 +64,7 @@ class MapPicturesTest {
         }
     }
 
-    private fun DesktopComposeUiTest.pictured(expected: String, walk: Session, there: ComposeUiTest.() -> Unit) {
+    private fun ComposeUiTest.pictured(expected: String, walk: Session, there: ComposeUiTest.() -> Unit) {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = remember { StartsAt(walk) }) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()

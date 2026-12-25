@@ -6,7 +6,6 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEventDispatcher
@@ -43,7 +42,8 @@ class PlatformBack {
      */
     // The test's scene is reached as the window reaches its own, to learn whether the screen took the key.
     @OptIn(ExperimentalTestApi::class, InternalComposeUiApi::class)
-    fun DesktopComposeUiTest.pressEscInTheWindow() {
+    fun ComposeUiTest.pressEscInTheWindow() {
+        val scene = desktop.scene
         runOnUiThread {
             val taken = scene.sendKeyEvent(KeyEvent(Key.Escape, KeyEventType.KeyDown))
             scene.sendKeyEvent(KeyEvent(Key.Escape, KeyEventType.KeyUp))

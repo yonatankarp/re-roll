@@ -191,7 +191,7 @@ class Scheme(
             inkPressed = Color(0xFFD2C6AC),
             muted = Color(0xFFBFAF8F),
             wash = Color(0x24E3C77A),
-            danger = Color(0xFFE39A80),
+            danger = Color(0xFFE8A48C),
             dangerWash = Color(0x2EE39A80),
             foil = Color(0xFFE3C77A),
             edge = Color(0xFFA88B5A),
