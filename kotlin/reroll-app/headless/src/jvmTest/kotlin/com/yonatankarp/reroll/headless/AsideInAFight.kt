@@ -31,10 +31,34 @@ internal val MAP = AsideInAFight(board = setOf("map"))
 
 /**
  * A fight [recorded] and [shown], each with its shares to four places, the recorded one without what is not offered
- * here, and each without the hero's reach.
+ * here, and each without the hero's reach nor its walk to K10.
  */
 internal fun comparableFights(recorded: Any?, shown: Any?): Pair<Any?, Any?> =
-    withoutHerosReach(withSpends(offeredOnly(sharesRounded(recorded)))) to withoutHerosReach(shown)
+    withoutTheWalkToK10(withoutHerosReach(withSpends(offeredOnly(sharesRounded(recorded))))) to
+        withoutTheWalkToK10(withoutHerosReach(shown))
+
+/**
+ * [fight] without the hero's walk to K10 (10,9) nor its mark as risky, which differ from the old game's on purpose
+ * (#416): the old game walked the cheapest way, 25 feet through the goblin chief's reach, giving an Opportunity Attack;
+ * the rules here walk the way that gives the fewest, 30 feet round it, giving none.
+ */
+private fun withoutTheWalkToK10(fight: Any?): Any? = relabelled(fight, "board") { board ->
+    if (board !is Map<*, *>) {
+        board
+    } else {
+        val k10 = { square: Any? -> square is Map<*, *> && square["x"] == K10.first && square["y"] == K10.second }
+        board.mapValues { (part, value) ->
+            when (part) {
+                "risky" -> (value as? List<*>)?.filterNot(k10) ?: value
+                "spots" -> (value as? List<*>)?.filterNot { k10((it as? Map<*, *>)?.get("square")) } ?: value
+                else -> value
+            }
+        }
+    }
+}
+
+/** The square K10, where the hero's walk on the first turn differs from the old game's. */
+private val K10 = 10 to 9
 
 /** [fight] as recorded, a square aimed at recorded with no share of movement it spends holding none, as it spends none. */
 private fun withSpends(fight: Any?): Any? = when (fight) {

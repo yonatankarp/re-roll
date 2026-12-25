@@ -15525,3 +15525,57 @@ is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52
   11 own mutants and a control: 5 killed at once; 6 more (an extra effect played as damage alone, `damaged: false`
   played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
   back's pool unspent) after added tests.
+
+## #416: the way to a square provokes the fewest Opportunity Attacks
+
+From #416's rules-track line (found on the fight-dying golden): a few squares were marked as giving an Opportunity
+Attack only because the walk to them took the cheapest way, though a way that gives none fit in the same movement.
+Rules: `sources/srd52/text/01-playing-the-game.txt` (Opportunity Attacks: leaving a reach provokes; Movement and
+Position) and `08-rules-glossary.txt`. Common practice: the mover picks its own path, and staying inside a reach or
+going round it provokes nothing; only the step out of a reach does
+([Artifice](https://artificerpg.com/blog/opportunity-attacks-5e/),
+[Terraintale](https://terraintale.com/blog/opportunity-attacks-on-a-grid),
+[5eref](https://5eref.com/opportunity-attacks-5e/)). Choosing the way that provokes the fewest is a choice any player
+may make, so it plays no stronger than printed: every way is a legal walk, and the attacks are still counted on the way
+walked, so a square that every way within the movement reaches by leaving a reach still provokes.
+
+- **Before.** `Terrain.reachable` kept one way to each square, the cheapest in feet; `provokedByWalking` judged that
+  way. The old engine's own shortcut said the same ("the walk is the cheapest one, not the one that provokes fewest").
+- **Rule as built.** `Terrain.reachable(..., toll)` takes a step's toll and keeps, for each square, every way that no
+  other beats on both toll and feet (a way that costs more feet can still go farther for less toll), searched cheapest
+  feet first as before; each square ends with its least toll, then its cheapest. With no toll (the default) it finds
+  exactly what it found before. `DndState.provocations(mover, rulebook, spared)` is the toll: how many foes a step
+  leaves the reach of, among those that would attack (`threats`, the eligibility `provoked` used, now shared: Disengage
+  on its own turn, hidden, no Reaction, down, Incapacitated, unseen, barred, charmed, no square), with each action it
+  would attack with. `squaresToMove` tolls the plain search by it, and the dragging search sparing those it drags; the
+  walked and climbed ways merge by toll, then feet. The player's move, the companions' and monsters' moves (`whereTo`),
+  a flight from Dissonant Whispers and the board (`FightReads.squaresToMove`, `provokedBy`) all read `squaresToMove`.
+- **Deliberate difference from the old game's recordings (u8a).** On the hero's first turn K10 (10,9) was 25 feet on the
+  diagonal past the goblin chief, marked risky; it is now 30 feet round his reach, not risky (11,9 and 11,10 stay
+  risky). `testing/dnd-views` and every UI golden are untouched: headless's `comparableFights` leaves K10's spot and
+  risky mark out of both sides (`withoutTheWalkToK10`), `RecordedFightTest` pins the live K10 walk (30 ft, its route)
+  and the risky set as {11,9, 11,10}; this game's own recording `kotlin-after-359/goblin-ambush/combat-struck.json`
+  holds the new K10 spot.
+- **Seeds.** SmartPlayParityTest normal gains bot-60 (114 to 115): before, the companion Ivy's walk to the goblin
+  warrior left the chief's reach and drew his Scimitar (a miss); now it goes round, so that d20 is not drawn, every
+  later die moves, and the run is lost in the first round as the old recording has it. Story and hard unchanged.
+- **Bands** (`dndBot --args="200 --check"`, shipped plugins, untuned), before and after alike: goblin-ambush 0.0% /
+  1.0% / 4.5%, haunted-house 0.0% / 0.0% / 0.0% (story / normal / hard), each within its band.
+- **Saves.** None changed.
+- **Screen.** No new words; the risky marks and a square's cost and route follow the way walked. Pictures through the
+  desktop's real wiring (`PlayedOnTheDesktopTest`'s u8a run to the hero's first turn, `-Preroll.shots`, cursor on K10):
+  before, K10 hatched at 25 ft on the diagonal; after, plain at 30 ft round the chief.
+- **Tests.** `SafestRouteTest` (dnd, 8): round the reach for 5 feet more; with 20 feet left the walk past still
+  provokes; a square only a provoking way reaches is still offered; two goblins, only the one every way leaves; the
+  cheaper of two equal ways; Disengaged and a goblin with no Reaction leave the cheapest way; a climber's way round
+  wins over a cheaper walk. Tests that pinned a way through a reach now force it (walls or movement left):
+  `AttackReachTest`, `OpportunityAttackPushTest` (3); terrain and ordering tests pinned from the old game have the
+  player Disengaged so they keep pinning terrain (`MoveSquaresTest`, `SecondStoryWorkTest`, `MovingTurnTest`).
+- shortcut: the toll counts each reach left, so a way leaving one reach twice tolls 2 against a way leaving two reaches
+  once, and the cheaper of those may be taken though it provokes more; upgrade by tolling each foe once along a way
+  (a search over the set of foes left) if a seed or a picture shows it.
+- **Mutation** (lane85): 10 mutants and a control, each run with `--rerun --no-watch-fs`, the compiled classes checked
+  to differ from the control's: 8 killed. Two are equivalent: picking the dearest of the least-tolled ways (the kept
+  ways never share a toll, one would beat the other) and tolling the step into a reach instead of out (along any way
+  from one square to another the entries and leavings of a reach differ by a number fixed by its two ends, so the
+  order of ways is the same).

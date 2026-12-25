@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 
 // The goblin ambush's fight played from seed u8a, as its views were recorded: what the live board shows at each moment
 // the run reaches as recorded is what the recorded view shows, field by field, but for the hero's reach, which the old
-// game left out on purpose (comparableFights).
+// game left out on purpose, and for its walk to K10, which goes round the goblin chief's reach here (comparableFights).
 // The run leaves the recording at the hero's Heroic Inspiration reroll, which rolls one d20 here and two there; the
 // moments after it are compared with this game's own recording in RecordedAfterTheRerollTest.
 class RecordedFightTest {
@@ -166,13 +166,26 @@ class RecordedFightTest {
 
     @Test
     fun `on the hero's first turn a walk that gives an opportunity attack is risky and says so, and no other is`() {
-        // Given
-        val expected = setOf(Combat.Square(10, 9), Combat.Square(11, 9), Combat.Square(11, 10))
+        // Given: K10 (10,9), risky as recorded by the cheapest way, is reached here by a way round the chief's reach
+        val expected = setOf(Combat.Square(11, 9), Combat.Square(11, 10))
 
         // When
         val board = firstTurn.combat?.board
         val said = board?.spots.orEmpty().filter { it.said.endsWith(GIVES_AN_OPPORTUNITY_ATTACK) }.map { it.square }.toSet()
         val actual = board?.risky.takeIf { it == said }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the hero's first turn K10 is walked round the goblin chief's reach for all 30 feet, giving no opportunity attack`() {
+        // Given: the old game walked the cheapest way, 25 feet on the diagonal from 6,5, giving the chief one
+        val expected = Triple("30 ft", "30 ft", listOf(5 to 5, 6 to 6, 7 to 7, 8 to 8, 9 to 9, 10 to 9))
+
+        // When
+        val spot = firstTurn.combat?.board?.spots.orEmpty().single { it.square == Combat.Square(10, 9) }
+        val actual = Triple(spot.said, spot.cost, spot.route.map { it.x to it.y })
 
         // Then
         assertEquals(expected, actual)
