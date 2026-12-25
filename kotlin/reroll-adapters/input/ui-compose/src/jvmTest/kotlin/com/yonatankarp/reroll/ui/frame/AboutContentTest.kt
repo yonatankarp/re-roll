@@ -22,7 +22,7 @@ class AboutContentTest {
     fun `during a run about gives each line of credit its content asks for under its own heading`() = inADesktopWindow {
         // Given
         begunAt(aWalkOnTheOldRoad().copy(credits = THE_OLD_ROADS_CREDITS))
-        val expected = listOf(CONTENT) + THE_OLD_ROADS_CREDITS
+        val expected = listOf(CONTENT) + THE_OLD_ROADS_CREDITS_AS_DRAWN
 
         // When
         openAbout()
@@ -61,5 +61,14 @@ class AboutContentTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    private companion object {
+        /** The old road's credits as About draws them, each address shown as its site's name. */
+        val THE_OLD_ROADS_CREDITS_AS_DRAWN = listOf(
+            "The old road's rules draw on the Lantern Codex by Imaginary Press, under the Creative Commons Attribution 4.0 licence.",
+            "“A Road at Dusk” by Ben Hollow (public domain), example.org; cropped, WebP",
+            "“The Mere at Noon” by Cy Fenn (CC BY 3.0), example.org",
+        )
     }
 }

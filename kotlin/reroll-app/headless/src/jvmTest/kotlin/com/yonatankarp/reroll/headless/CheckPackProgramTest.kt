@@ -77,7 +77,7 @@ class CheckPackProgramTest {
         }
         val storage = aStorage().apply { resolve(BOOKS).createSymbolicLinkPointingTo(elsewhere) }
         val expected = Checked(
-            listOf("Checked 0 plugins: none", "2 issues", "0 not played yet: none", NONE_LEFT_OUT, NO_BOOKS),
+            listOf("Checked 0 plugins: none", "3 issues", "0 not played yet: none", NONE_LEFT_OUT, NO_BOOKS),
             listOf(
                 "books is a link outside this folder and is not read; clone it in instead (cp -c -R)",
                 "[lore] $BOOKS/worlds/lore/plugin.yaml: cannot read: path escapes storage root: $BOOKS/worlds/lore/plugin.yaml",
@@ -121,7 +121,7 @@ class CheckPackProgramTest {
         // Given
         val storage = aStorage().aBook(heading = "Gloom", rule = "is: spell")
         val expected = Checked(
-            listOf("Checked 0 plugins: none", "0 issues", "0 not played yet: none", NONE_LEFT_OUT),
+            listOf("Checked 0 plugins: none", "2 issues", "0 not played yet: none", NONE_LEFT_OUT),
             listOf(
                 "Library coverage, 1 books, 1 headings: 0 linked, 0 structural, 1 missing",
                 "  handbook: 1 headings: 0 linked, 0 structural, 1 missing (unclassified 1)",
@@ -129,6 +129,153 @@ class CheckPackProgramTest {
                 "Manifest handbook: 1 items: 0 linked, 0 structural, 0 not played, 1 missing, 0 unmapped",
                 "  missing spell: Gloom (heading handbook-1, in Gloom)",
             ),
+            1,
+        )
+
+        // When
+        val actual = storage.checkPack(written = null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book with no coverage file leaves its headings unclassified, counted, and does not pass`() {
+        // Given
+        val storage = aStorage().apply {
+            resolve("$BOOKS/library/handbook").createDirectories()
+            resolve("$BOOKS/library/handbook/0001-intro.md").writeText("# Gloom\n")
+        }
+        val expected = Checked(
+            listOf("Checked 0 plugins: none", "1 issues", "0 not played yet: none", NONE_LEFT_OUT),
+            listOf(
+                "Library coverage, 1 books, 1 headings: 0 linked, 0 structural, 1 missing",
+                "  handbook: 1 headings: 0 linked, 0 structural, 1 missing (unclassified 1)",
+                "Missing by kind: unclassified 1",
+            ),
+            1,
+        )
+
+        // When
+        val actual = storage.checkPack(written = null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a coverage file that writes a top-level key twice is told by both checks, counted, and does not pass`() {
+        // Given
+        val storage = aStorage().aBook(heading = "Chapter 1: Intro", rule = "is: structural")
+            .apply { resolve(COVERAGE).writeText("manifest:\n  rules:\n    - { is: structural }\nmanifest:\n  rules: []\n") }
+        val unreadable = "[handbook] $COVERAGE: cannot read: the key \"manifest\" is written twice in one map"
+        val expected = Checked(
+            listOf("Checked 0 plugins: none", "2 issues", "0 not played yet: none", NONE_LEFT_OUT),
+            listOf(unreadable) + STRUCTURAL_INTRO + unreadable,
+            1,
+        )
+
+        // When
+        val actual = storage.checkPack(written = null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a coverage file that writes a nested key twice is told, counted, and does not pass`() {
+        // Given
+        val storage = aStorage().aBook(heading = "Chapter 1: Intro", rule = "is: structural")
+            .apply { resolve(COVERAGE).writeText("manifest:\n  rules:\n    - { is: structural, is: spell }\n") }
+        val unreadable = "[handbook] $COVERAGE: cannot read: the key \"is\" is written twice in one map"
+        val expected = Checked(
+            listOf("Checked 0 plugins: none", "2 issues", "0 not played yet: none", NONE_LEFT_OUT),
+            listOf(unreadable) + STRUCTURAL_INTRO + unreadable,
+            1,
+        )
+
+        // When
+        val actual = storage.checkPack(written = null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a coverage file that is no YAML document is told, counted, and does not pass`() {
+        // Given
+        val storage = aStorage().aBook(heading = "Chapter 1: Intro", rule = "is: structural")
+            .apply { resolve(COVERAGE).writeText("manifest: [\n") }
+
+        // When
+        val actual = storage.checkPack(written = null)
+
+        // Then
+        val unreadable = actual.err.filter { it.startsWith("[handbook] $COVERAGE: cannot read: ") }
+        assertEquals(Triple("2 issues", 2, 1), Triple(actual.out[1], unreadable.size, actual.code))
+    }
+
+    @Test
+    fun `a coverage file that cannot be opened is told, counted, and does not pass`() {
+        // Given
+        val elsewhere = Files.createTempFile("coverage", ".yaml").toRealPath().apply { writeText("manifest:\n  rules: []\n") }
+        val storage = aStorage().aBook(heading = "Chapter 1: Intro", rule = "is: structural")
+            .apply { resolve(COVERAGE).also(Files::delete).createSymbolicLinkPointingTo(elsewhere) }
+        val unreadable = "[handbook] $COVERAGE: cannot read: path escapes storage root: $COVERAGE"
+        val expected = Checked(
+            listOf("Checked 0 plugins: none", "2 issues", "0 not played yet: none", NONE_LEFT_OUT),
+            listOf(unreadable) + STRUCTURAL_INTRO + unreadable,
+            1,
+        )
+
+        // When
+        val actual = storage.checkPack(written = null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a coverage file whose rules are misshapen is told by both checks, counted, and does not pass`() {
+        // Given
+        val storage = aStorage().aBook(heading = "Chapter 1: Intro", rule = "is: structural")
+            .apply { resolve(COVERAGE).writeText("edition: [2024]\nmanifest:\n  rules:\n    - { is: structural }\n") }
+
+        // When
+        val actual = storage.checkPack(written = null)
+
+        // Then
+        val told = actual.err.filter { it.startsWith("[handbook] $COVERAGE: edition") }
+        assertEquals(Triple("2 issues", 2, 1), Triple(actual.out[1], told.size, actual.code))
+    }
+
+    @Test
+    fun `a book whose library is missing is told, counted, and does not pass`() {
+        // Given
+        val storage = aStorage().aBook(heading = "Chapter 1: Intro", rule = "is: structural")
+            .apply { resolve("$BOOKS/library/handbook").toFile().deleteRecursively() }
+
+        // When
+        val actual = storage.checkPack(written = null)
+
+        // Then
+        val missing = "[handbook] $COVERAGE: no library: $BOOKS/library/handbook holds no Markdown file"
+        assertEquals(Triple("1 issues", true, 1), Triple(actual.out[1], missing in actual.err, actual.code))
+    }
+
+    @Test
+    fun `a manifest that is no YAML document is told, counted, and does not pass`() {
+        // Given
+        val storage = aStorage().aBook(heading = "Chapter 1: Intro", rule = "is: structural")
+            .apply { resolve("$BOOKS/coverage/handbook.manifest.yaml").writeText("items:\n  - { id: a, id: b }\n") }
+        val expected = Checked(
+            listOf(
+                "Checked 0 plugins: none", "1 issues", "0 not played yet: none", NONE_LEFT_OUT,
+                "Library coverage, 1 books, 1 headings: 0 linked, 1 structural, 0 missing",
+                "  handbook: 1 headings: 0 linked, 1 structural, 0 missing",
+                "Missing by kind: none",
+            ),
+            listOf("[handbook] $BOOKS/coverage/handbook.manifest.yaml: cannot read: the key \"id\" is written twice in one map"),
             1,
         )
 
@@ -155,6 +302,16 @@ class CheckPackProgramTest {
 
 /** What the check says when no run leaves a save action out at assembly. */
 private const val NONE_LEFT_OUT = "Left out at assembly (unmarked spell-named save actions): 0"
+
+/** The handbook's coverage file. */
+private const val COVERAGE = "$BOOKS/coverage/handbook.yaml"
+
+/** What library coverage says of the handbook's one heading, Chapter 1: Intro, which is structural with no rules. */
+private val STRUCTURAL_INTRO = listOf(
+    "Library coverage, 1 books, 1 headings: 0 linked, 1 structural, 0 missing",
+    "  handbook: 1 headings: 0 linked, 1 structural, 0 missing",
+    "Missing by kind: none",
+)
 
 /** What the check says when the roots hold no book's library. */
 private const val NO_BOOKS = "Library coverage: no books"
