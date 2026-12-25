@@ -15331,5 +15331,8 @@ moves.
   a spell, a cone's cover from the foe, a line 10 feet wide, a cube read as a sphere, the feet always the area's size,
   the area's feet dropped, unknown keys read, and a cone at a range played. The control survived; all 16 were killed,
   the cone's cover after its test was added.
-- **Checks.** `checkPack` over the shipped plugins (`RE_ROLL_ROOTS=plugins`): exit 0, 0 issues, 2919 not played yet
-  (3030 before). The books checkPack is to run locally.
+- **Checks.** Full `check --continue` on the merge with main 7cff816b: 10615 tests, 1 failed, 6 skipped. The failure
+  is `BookSectionsTest`'s unreadable book record, which fails on main alike on this cloud machine, whose tests run as
+  root and so can read a file made unreadable. `PlayedOnTheDesktopTest`, which timed out once under load, passed run
+  alone. `checkPack` over the shipped plugins (`RE_ROLL_ROOTS=plugins`): exit 0, 0 issues, 2919 not played yet (3030
+  on main a84be6fc). The books checkPack is to run locally.
