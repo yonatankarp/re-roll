@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
@@ -64,6 +65,22 @@ class SorceryIncarnateReadTest {
         // When
         val read = aFeatureWith("activations: [{ cost: [bonusAction], insteadOf: ki, armor: none, wielding: monkWeapon, $STRIKE }]")
         val actual = read.activations.size to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a swap at initiative used instead of another pool is told and left out`() {
+        // Given
+        val expected = Triple(emptyList<Passive>(), 0, listOf(NotPlayedYet("activations.0.insteadOf", "insteadOf")))
+
+        // When
+        val read = aFeatureWith(
+            "activations: [{ cost: [], trigger: { initiative: true }, insteadOf: ki, targeting: { self: true }, " +
+                "resolution: { kind: automatic, effects: [{ kind: swapInitiative }] } }]",
+        )
+        val actual = Triple(read.passives, read.activations.size, read.notPlayed)
 
         // Then
         assertEquals(expected, actual)
