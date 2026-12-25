@@ -22,14 +22,15 @@ import kotlin.test.assertEquals
 // On the desktop the player's portrait, read, shows in the bar's medallion and in the party row under the painting.
 @OptIn(ExperimentalTestApi::class)
 class PartyMedallionsTest {
-    private val red = ImageBitmap(40, 40).also { Canvas(it).drawRect(0f, 0f, 40f, 40f, Paint().apply { color = Color.Red }) }
+    // Made inside the window, once Compose's graphics are there.
+    private fun red() = ImageBitmap(40, 40).also { Canvas(it).drawRect(0f, 0f, 40f, 40f, Paint().apply { color = Color.Red }) }
     private val pictured = Sheet(ASH.actor, ASH.title, ASH.subtitle, ASH.summary, ASH.tags, picture = WARRIOR_TOKEN)
 
     // Whether the red portrait shows in the bar (the window's top) and on the page under it.
     private fun redIn(party: List<Sheet>): Pair<Boolean, Boolean> {
         var found = false to false
         inADesktopWindow {
-            val screen = theOldRoadOn(Page.of(aWalkOnTheOldRoad(party = party))).copy(pieces = mapOf(WARRIOR_TOKEN to red))
+            val screen = theOldRoadOn(Page.of(aWalkOnTheOldRoad(party = party))).copy(pieces = mapOf(WARRIOR_TOKEN to red()))
             setContent { aPlay(screen) }
             waitForIdle()
             val drawn = onRoot().captureToImage().toPixelMap()

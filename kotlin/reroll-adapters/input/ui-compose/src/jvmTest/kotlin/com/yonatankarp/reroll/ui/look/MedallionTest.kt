@@ -18,11 +18,13 @@ import kotlin.test.assertEquals
 // A medallion shows its person's picture where they have one, inside its rim, and their initial where they have none.
 @OptIn(ExperimentalTestApi::class)
 class MedallionTest {
-    private val red = ImageBitmap(40, 40).also { Canvas(it).drawRect(0f, 0f, 40f, 40f, Paint().apply { color = Color.Red }) }
+    // Made inside the window, once Compose's graphics are there.
+    private fun red() = ImageBitmap(40, 40).also { Canvas(it).drawRect(0f, 0f, 40f, 40f, Paint().apply { color = Color.Red }) }
 
-    private fun reds(picture: ImageBitmap?, name: String = "Hollis"): Pair<Boolean, Int> {
+    private fun reds(pictured: Boolean, name: String = "Hollis"): Pair<Boolean, Int> {
         var found = false to 0
         inADesktopWindow {
+            val picture = if (pictured) red() else null
             setContent { BookTheme { Box(Modifier.testTag(MEDALLION)) { Medallion(name, Sizes.heroMedallion, picture = picture) } } }
             val drawn = onNodeWithTag(MEDALLION).captureToImage().toPixelMap()
             val all = (0 until drawn.width).flatMap { x -> (0 until drawn.height).map { y -> drawn[x, y] } }
@@ -37,7 +39,7 @@ class MedallionTest {
         val expected = true
 
         // When
-        val actual = reds(red).first
+        val actual = reds(pictured = true).first
 
         // Then
         assertEquals(expected, actual)
@@ -49,7 +51,7 @@ class MedallionTest {
         val expected = 0
 
         // When
-        val actual = reds(null).second
+        val actual = reds(pictured = false).second
 
         // Then
         assertEquals(expected, actual)
@@ -61,20 +63,21 @@ class MedallionTest {
         val expected = false
 
         // When
-        val actual = inCorner(red)
+        val actual = inCorner()
 
         // Then
         assertEquals(expected, actual)
     }
 
-    private fun inCorner(picture: ImageBitmap): Boolean {
-        var red = false
+    private fun inCorner(): Boolean {
+        var cornered = false
         inADesktopWindow {
+            val picture = red()
             setContent { BookTheme { Box(Modifier.testTag(MEDALLION)) { Medallion("Hollis", Sizes.heroMedallion, picture = picture) } } }
             val drawn = onNodeWithTag(MEDALLION).captureToImage().toPixelMap()
-            red = drawn[1, 1] == Color.Red
+            cornered = drawn[1, 1] == Color.Red
         }
-        return red
+        return cornered
     }
 
     private companion object {
