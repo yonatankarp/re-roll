@@ -127,6 +127,32 @@ class PolymorphTest {
     }
 
     @Test
+    fun `a form above the goblin's challenge rating is refused, whatever the save names`() {
+        // Given
+        val fight = theWizardFacingTheRatedGoblin(wizard = aPolymorphingWizard(POLYMORPHING))
+        val expected = "$BEAR is no form $POLYMORPHING gives ${GOBLIN.value}"
+
+        // When
+        val actual = runCatching { POLYMORPH_RULES.runFrame(theGoblinTurnedInto(BEAR), fight, ScriptedDice(emptyList())) }.exceptionOrNull()?.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a form of a creature type the spell does not give is refused`() {
+        // Given
+        val fight = theWizardFacingTheRatedGoblin(wizard = aPolymorphingWizard(POLYMORPHING))
+        val expected = "$PIXIE is no form $POLYMORPHING gives ${GOBLIN.value}"
+
+        // When
+        val actual = runCatching { POLYMORPH_RULES.runFrame(theGoblinTurnedInto(PIXIE), fight, ScriptedDice(emptyList())) }.exceptionOrNull()?.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the bot gives the beast of the lowest challenge rating, then the fewest hit points`() {
         // Given
         val fight = theWizardFacingTheRatedGoblin()

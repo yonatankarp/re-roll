@@ -61,7 +61,8 @@ internal fun formToChoose(chooser: ActorId, source: ActiveEffect.Source, target:
  * Temporary Hit Points of the form's Hit Points, then the form of the stat block picked, keeping what the chooser's
  * spell keeps, while the chooser keeps Concentration on it, at most the spell's minutes, ending once the target has no
  * Temporary Hit Points left, which vanish as it ends. A form the content holds no
- * stat block for, or a source that is no spell of the chooser's giving a form, is refused.
+ * stat block for, a source that is no spell of the chooser's giving a form, or a form the spell does not offer its
+ * target ([formsFor]) is refused.
  */
 internal fun DndState.formTaken(frame: DndFrame.TakeForm, rulebook: Rulebook): List<Occurrence<DndEvent>> {
     val statBlock = rulebook.monster(frame.form) ?: throw Refusal("No stat block for the form ${frame.form}")
@@ -69,6 +70,10 @@ internal fun DndState.formTaken(frame: DndFrame.TakeForm, rulebook: Rulebook): L
     val spell = (frame.source.origin as? ActiveEffect.Source.Origin.Entry)?.id?.let { chooser.spellOf(KnownAction.Id.Cast(Spell.Id(it))) }
     val polymorphs = (spell?.resolves as? Spell.Resolution.Save)?.onFail as? Polymorphs
         ?: throw Refusal("${frame.source} gives ${frame.chooser.value} no form to pick")
+    // A form picked is one the spell offers its target, so a save never names a stronger one.
+    if (frame.form !in rulebook.formsFor(actors.getValue(frame.target), polymorphs)) {
+        throw Refusal("${frame.form} is no form ${frame.source} gives ${frame.target.value}")
+    }
     val form = Modifier.Form(frame.form, polymorphs.keeps, untilNoTempHp = true, tempHpVanish = true)
     val effect = ActiveEffect(
         frame.source, frame.chooser, ActiveEffect.What.Changes(form), ActiveEffect.Lasts.WhileConcentrating, runsOutAfter(chooser, spell),
