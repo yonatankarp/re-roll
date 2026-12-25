@@ -9,7 +9,7 @@ import com.yonatankarp.reroll.ui.frame.GameBar
  * What the frame's bar shows of this screen and sends to [intents]: the player's sheet, the party's first; whether a
  * hero is being made, with its steps, each gone to by [onStep], and Back looking at every way in again ([toTheWaysIn])
  * from past them; whether a page is shown, the party has sheets, the scene offers rests and the last choice can be taken
- * back; whether the story goes on; which of the bar's drawers or letters is open; the way to the saved games
+ * back; whether the story goes on, and whether it ended in the hero's death; which of the bar's drawers or letters is open; the way to the saved games
  * ([onSaves]); the way back to the menu, [onLeave]; while a fight goes on, whether its board is shown alone; and the
  * credit the run's content asks to be given.
  */
@@ -31,6 +31,7 @@ internal fun PlayScreen.bar(
         undoable = page?.undoable == true,
         undoForbidden = page?.unforgiving == true && !page.undoable,
         underWay = underWay,
+        fallen = page?.closing?.fallen == true,
         open = open.opened,
         intents = intents,
         onSaves = onSaves,

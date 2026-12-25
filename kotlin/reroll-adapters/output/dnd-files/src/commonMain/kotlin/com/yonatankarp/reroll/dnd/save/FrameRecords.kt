@@ -105,6 +105,10 @@ internal class FrameRecords(
             "giveCommand", "caster" to frame.caster.stored, "spell" to frame.spell.toString().stored,
             "target" to frame.target.stored, "command" to frame.command.name.stored,
         )
+        is DndFrame.GiveCondition -> kinded(
+            "giveCondition", "caster" to frame.caster.stored, "spell" to frame.spell.toString().stored,
+            "target" to frame.target.stored, "condition" to frame.condition.name.stored,
+        )
         is DndFrame.Hinder -> kinded(
             "hinder", "caster" to frame.caster.stored, "source" to frame.source.toString().stored,
             "target" to frame.target.stored, "ability" to frame.ability.name.stored,
@@ -263,6 +267,9 @@ internal class FrameRecords(
                 fields.actor("caster"), fields.value("spell", ::spellId), fields.actor("target"),
                 fields.value("command") { named(Spell.Resolution.Save.OnFail.Commanded.Command.entries, it) },
             )
+        },
+        "giveCondition" to { fields ->
+            DndFrame.GiveCondition(fields.actor("caster"), fields.value("spell", ::spellId), fields.actor("target"), fields.value("condition", ::condition))
         },
         "hinder" to { fields ->
             DndFrame.Hinder(

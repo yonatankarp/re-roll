@@ -33,7 +33,7 @@ class PlayReadAloudTest {
         val expected = 1
 
         // When
-        val actual = onAllNodesWithContentDescription("Ash, Hit points 9 of 12").fetchSemanticsNodes().size
+        val actual = onAllNodesWithContentDescription("Ash, HP 9/12").fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)

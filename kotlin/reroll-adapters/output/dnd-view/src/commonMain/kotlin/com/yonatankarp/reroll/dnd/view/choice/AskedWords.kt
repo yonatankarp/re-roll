@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseCondition
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
@@ -157,6 +158,9 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
             Spell.Resolution.Save.OnFail.Commanded.Command.Grovel -> "Grovel: ${names.of(resume.target, state)} falls prone and does nothing more"
         }
     }
+
+    /** Each condition a spell may give by its name, as Blinded. */
+    fun of(resume: ChooseCondition): Map<Option.Id, String> = worded(resume.offered) { it.name }
 
     /** Each ability a mark may hinder by its name, as Strength. */
     fun of(resume: ChooseHindrance): Map<Option.Id, String> = worded(resume.offered) { it.name }

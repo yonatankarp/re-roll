@@ -38,6 +38,13 @@ class ContrastTest {
         "a destructive quiet button in a letter" to (ButtonLook.Quiet.text(scheme, destructive = true) to scheme.panel),
         "a destructive quiet button pressed on the page" to (ButtonLook.Quiet.text(scheme, destructive = true) to ButtonLook.Quiet.pressed(scheme).compositeOver(scheme.parchment)),
         "a destructive quiet button pressed in a letter" to (ButtonLook.Quiet.text(scheme, destructive = true) to ButtonLook.Quiet.pressed(scheme).compositeOver(scheme.panel)),
+        "a destructive quiet button where the light falls on the page" to (ButtonLook.Quiet.text(scheme, destructive = true) to scheme.pageCentre),
+        "a destructive quiet button pressed where the light falls on the page" to
+            (ButtonLook.Quiet.text(scheme, destructive = true) to ButtonLook.Quiet.pressed(scheme).compositeOver(scheme.pageCentre)),
+        "a destructive quiet button pressed at the page's edge" to (ButtonLook.Quiet.text(scheme, destructive = true) to ButtonLook.Quiet.pressed(scheme).compositeOver(scheme.pageDeep)),
+        "a destructive quiet button pressed on a slip" to (ButtonLook.Quiet.text(scheme, destructive = true) to ButtonLook.Quiet.pressed(scheme).compositeOver(scheme.vellum)),
+        "a destructive quiet button pressed on a pressed slip" to (ButtonLook.Quiet.text(scheme, destructive = true) to ButtonLook.Quiet.pressed(scheme).compositeOver(scheme.band)),
+        "a quiet button pressed where the light falls on the page" to (ButtonLook.Quiet.text(scheme) to ButtonLook.Quiet.pressed(scheme).compositeOver(scheme.pageCentre)),
         "a seal's number" to (scheme.parchment to scheme.ink),
         "an open ribbon" to (scheme.parchment to scheme.ink),
         "a ribbon not open" to (scheme.ink to scheme.band),

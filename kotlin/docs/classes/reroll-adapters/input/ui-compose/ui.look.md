@@ -46,6 +46,7 @@ classDiagram
         +deepWater: Color
         +difficult: Color
         +dim: Color
+        +friendHealth: Color
         +grid(onMap: Boolean) Color
         +gridLine: Dp
         +handle: DpSize
@@ -73,6 +74,8 @@ classDiagram
         +riskyRoute: Color
         +route: Color
         +routeLine: Dp
+        +safe: Color
+        +safeDot: Dp
         +shield: Color
         +shieldOut: Dp
         +shieldShape: RoundedCornerShape
@@ -374,7 +377,6 @@ classDiagram
         +stitchGap: Dp
         +tabRule: Dp
         +tableColumn: Dp
-        +tabletBanner: Dp
         +thumbWidth: Dp
         +tie: Dp
         +tile: Dp
@@ -400,6 +402,10 @@ classDiagram
         +SCREEN: TextUnit
         +SECTION: TextUnit
         +all: List#lt;TextUnit#gt;
+    }
+    class `WholeWords` {
+        <<data>>
+        +getFontSize(constraints: Constraints, text: AnnotatedString) TextUnit
     }
     `Key` <|.. `Key.Drawn`
     `Key` <|.. `Key.Typed`

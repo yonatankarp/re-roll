@@ -14369,6 +14369,70 @@ as Bane) says so in its small print, in the same words as the automatic spells. 
   The line is shown at level 1 instead, on the companion Bram's sheet in the goblin ambush's fight (seed u8a), from the
   real game.
 
+## #307 Q2: a condition picked as a choice (Blindness/Deafness)
+
+From #307 (queue #238), the body's Q2, approved 2026-12-22 on the issue (comment 7951199211): a `ChooseCondition`
+DndResume and a `GiveCondition` DndFrame beside ChooseCommand and GiveCommand, their FrameRecords and ResumeRecords tags,
+dnd-view Choices and Stalls cases, every-dnd-kind gaining entries only. Rules text: `sources/srd52` Blindness/Deafness
+(a creature failing a Constitution save is Blinded or Deafened, the caster's choice, for 1 minute, saving again at
+the end of each of its turns; one more creature for each slot level above 2) and Eyebite. No kernel, engine,
+content-yaml or importer change; srd52 data unchanged.
+
+- Rules: `Spell.Resolution.Save.OnFail.Picked(options)`, each option an `Afflicts` of one condition, held alike, sparing
+  no one. A cast rolls each target's save (`Stakes.Harmless` where it is immune to every option); each that fails asks
+  its caster a `ChooseCondition` (`dnd5.5e:option:<target>`, as Command's), each target its own pick. The answer runs
+  `GiveCondition(caster, spell, target, condition)`, which leaves that option's affliction (`given`, shared with every
+  affliction): skipped where the target is immune, saved against again at the end of its turns.
+- A condition for whole minutes with no Concentration: `Afflicts.minutes`. Such a condition is `Lasts.UntilEnded`,
+  running out ten rounds a minute on at the caster's turn (`afflictionRunsOut`), and casting it begins no
+  Concentration (`heldBegun`), so the caster's Concentration ending leaves it. The reader reads `duration: { minutes: N }`
+  on any failed save's condition (not only picked ones), whole minutes only, never beside a `secondFailure` (its worse
+  condition is kept with no end but Concentration, damage or a shake, which would play stronger). In srd52 this
+  changes nothing else: Contagion stays told (`clings`), Sunburst's Blinded is a damaging save's.
+- Reader (`PickedFile.kt`, `AfflictionFile.kt`, `SpellResolutionFile.kt`, `SpellMaking.kt`): an `onFail` whose
+  items are all `applyCondition`, some under an `option`, reads as conditions to pick; each option read as any
+  affliction (`afflicted(picked = true)` reads `option` as its name). An option the rules don't play is told where it is
+  and left off; one of more than one condition, tied to another (`endsWith`, `cantStand`) or repeating another's
+  condition is told under its name and left off (the spell weaker); a condition under no option, or options lasting differently, keep the spell from playing.
+  Aimed at foes chosen one by one, with the higher slot's targets (`addTargets`), as Command.
+- Eyebite stays told, whole. Its caster picks again each turn with a Magic action at a new target, which nothing here
+  plays; Asleep and Sickened have no repeated save, a hold the rules don't read (it would also make Hypnotic Pattern
+  and others play), so their pieces are told; Panicked's Dash away (`flee`) is told. With no option left it does not
+  play, as before.
+- Judge and policy: a picked spell is worth, on a foe, the most any option takes from it (`afflictedWorth`). The policy,
+  for companions, the bot and monsters, gives the condition worth most on its target, the first of equals
+  (`conditionPolicy`): Blinded over Deafened, Deafened on a creature immune to Blinded. Common practice agrees: guides
+  rate Blinded the stronger pick in a fight, Deafened a niche one (dndlounge.com/blindness-deafness-5e,
+  thedailyrpg.com Blindness/Deafness guide, lumenvtt.com/spells/blindness-deafness); each target may take its own.
+  The pick is tactical (`isTactical`), so a bot standing in for the player makes it too.
+- View: `ChooseCondition` gets its option words (the condition's name, as Hex's abilities, `AskedWords.of`) and a
+  plain list in `Choices`; no stall, card, aim, spot or head (the exhaustive cases name it). New option wording, so a
+  screen change.
+- Saves: `dnd5.5e:giveCondition` `{caster, spell, target, condition}` and `dnd5.5e:chooseCondition`
+  `{caster, spell, target, conditions: [...]}`; a condition's name read as any (`condition`), an unknown one Malformed.
+  `every-dnd-kind.json` +37 lines, additions only; `every-dnd-kind-as-first-saved.json` byte-identical. No effect record
+  changes: the picked condition is an `ActiveEffect` as any.
+- Pictures: none can be taken from the real game. No shipped caster knows Blindness/Deafness at a level-2 slot (the
+  pregens are level 1 and the goblin ambush levels to 2 only; no companion knows it), and no shipped monster casts it.
+- Census (`SpellCensusTest`): 39/15/285 to 40/15/284 (Blindness/Deafness whole).
+- Tests: `PickedConditionTest` (11), `PickedConditionReadTest` (11), `SpellSaveReadTest` (its row of a condition for
+  minutes beside a worse one, unchanged), `ConditionChoicesTest` (1), `SpellCensusTest`,
+  `DndSavedAsJsonTest` (the golden's two entries); `CONDITION_IMMUNE_GOBLINS` gains one immune to Blinded.
+- `shortcut:` none added; Eyebite is told, not shortened.
+- Mutation (`<scratchpad>/lane80/mutate.py`, `mutants.out`): 16 mutants, each alone, and two controls (green); all 16
+  killed by the slice's classes (`PickedConditionTest`, `PickedConditionReadTest`, `SpellSaveReadTest`,
+  `DndSavedAsJsonTest`, `SpellCensusTest`). An option of two conditions read as its first first survived (the test's
+  two shared a condition with another option) and gained a test of two conditions of their own.
+- Gate, with `main` merged in (5edca5a6): `check --rerun-tasks --continue` 14396 tests, 0 failed, 5 skipped (fresh
+  result files only); `checkPack` with books (a2da7d2f): 48 plugins, 0 issues. SmartPlayParityTest and
+  DndBlackBoxPartsTest unchanged (no shipped caster knows Blindness/Deafness).
+- Validation: the general `Afflicts.minutes` rule changes no book spell from told to played (every spell of the books'
+  rules read alone, before and after); in srd52 only Blindness/Deafness. 10 validator mutants and a control: 7 killed
+  at once; three survived and gained tests: a legendary goblin immune to Blinded still spends its Legendary
+  Resistance, as Deafened can be picked (`PickedConditionTest`; `legendaryImmuneTo(Blinded)` added), an option ending
+  with another condition is told under its name, and a condition for minutes beside one held with Concentration keeps
+  the spell from playing (`PickedConditionReadTest`).
+
 ## #377 Arrivals at an Initiative count
 
 Design note on #377 (comment 8026531865). In print some reinforcements join at an Initiative count of a later round,
@@ -15458,3 +15522,70 @@ TypeScript change.
   held with Concentration lingers past no fight and 90 minutes lingers 1 hour (`MonsterSaveConditionTest`, the lingerer
   in `SaverFixture`), and a Legendary jolt spares a fighter its needle's immunity covers (`LegendarySpellsTest`). The
   three lane commits were squashed into one so each landed commit passes `:reroll-tools:architecture:test`.
+
+## #310: feature activations triggered by damage strike back
+
+From #310's `damaged` line. A feature activation whose trigger is taking damage (`damaged: true`, with an optional
+`within`) now plays as a Reaction through the same `Damaged` offer as Hellish Rebuke (`strikeBackOffer`,
+`OfferReaction`, `ReactionOffer`), after an attack's damage and after a save action's or save spell's damage. The target
+is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52/text`).
+
+- **Census (srd52 features with a `damaged` trigger).** Plays: `srd52:feature/goliath-storm-giant-ancestry` (Storm's
+  Thunder: Reaction and a `giant-ancestry` use, 1d8 Thunder to the source within 60 feet) and `srd52:feature/retaliation`
+  (Reaction, one melee attack at the source within 5 feet). Told (`before: true`, damage about to land):
+  `srd52:feature/goliath-stone-giant-ancestry` (Stone's Endurance), `srd52:feature/superior-hunter-s-defense`, and Cutting Words' damage
+  use (`srd52:feature/cutting-words`, whose bearer is an ally besides). Monster Reactions on damage (`black-pudding` and
+  `ochre-jelly` Split, `stone-giant`) are stat-block actions, read by `MonsterActionFile` and untouched here. Hunter's
+  Defense options in srd52: only Superior Hunter's Defense, told as above.
+- **Reader.** `ActivationFile` reads such an activation as `UsedFeature.StrikesBack`, kept as `Passive.StrikeBack(spends,
+  feet, seen, does)`: cost the Reaction and at most one pool; targeting one foe (`seen` read from it); resolution either
+  dice alone of one type with no effect (`Does.Damage`) or exactly `effects: [{kind: strike}]` (`Does.Attack`). The reach
+  is the nearer of `within` and the range. Any other cost, reach or resolution is told.
+- **Rules.** `strikeBacksFor` offers a spell first, then each feature that strikes back: not while the bearer is down,
+  Incapacitated or without its Reaction; only at a foe, both on squares, within the feature's feet, seen where asked,
+  with a use left; for an attack, only while one of the bearer's Opportunity Attack actions reaches the source.
+  `featureStruckBack` spends the pool's use, then for damage the Reaction, deals the dice with `dealt`, and lets the
+  source strike back in turn and keep Concentration; for an attack it runs `AttackRoll(opportunity = true)`, which
+  spends the Reaction as an Opportunity Attack does. The player is asked; anyone else takes the first at once.
+- **Before damage lands: told.** `shortcut:` a `before: true` trigger is told, so Stone's Endurance, Superior Hunter's
+  Defense and Cutting Words against damage don't play. Upgrade with D31d's cut of the hit into damage rolled and
+  `DealDamage`. The offer comes only after `dealt`, and putting Hit Points back afterwards would play stronger than
+  printed: by then the damage has already ended effects that any damage ends (a foe's charm among them), given saves
+  again on damage, and set the Concentration DC. Printed wording reduces the damage itself. No ruling found makes it
+  apply after Hit Points fall, and tables apply it before ([CritHit Ceramics](https://crithitceramics.com/best-house-rules-goliath-paladin/),
+  [Ceramic Dice](https://ceramicdice.com/goliath-wizard/)).
+- **Retaliation as a Reaction attack.** It is the same reaction-made melee attack the guides describe
+  ([RollCamp](https://rollcamp.com/compendium/features/retaliation), [Dungeon Mister](https://dungeonmister.com/guides/classes-in-dungeons-dragons/path-of-the-berserker-dnd-2024-guide/)).
+  `shortcut:` the weapon is the first Opportunity Attack action that reaches, not one the player picks, and a bare
+  Unarmed Strike is passed over while the bearer keeps its Reaction for Shield (weaker). Upgrade with a pick when a
+  Retaliation hero is played.
+- **Gifts.** `SupernaturalGiftFile` still tells a gift's activations whole. A gift with a `damaged` trigger would stay
+  told until a gift's workings play.
+- **Saves.** None changed: `react`'s `feature` reaction and `offerReaction`'s `damaged` trigger are saved already.
+- **Screen.** No new words: `AskedWords` already words a feature on a `Damaged` trigger as "Use <feature> on
+  <source>", with "Let it pass". No shipped pregen or companion is a goliath or a Berserker (the srd52 pregens are
+  human), so no shipped moment reaches the offer without a hero built for it.
+- **Tests.** `FeatureStrikeBackTest` (dnd-files, 9): Storm's Thunder and Retaliation read; `seen` kept; `before`, no
+  Reaction, two pools, an ally target, a damage bonus and an extra effect are told. `FeatureStrikeBackTest` (dnd, 13):
+  the offer after a hit, the question, the thunder's pool, Reaction and damage, out of range at 65 feet and in at 60,
+  no use left, Incapacitated, an ally's damage, a companion striking at once, no Reaction left lets it pass,
+  Retaliation's attack, no melee strike back when no melee attack reaches, and no Retaliation at 10 feet.
+  `StrikingBackToldTest` now pins the shipped Storm's Thunder and Retaliation as played and Stone's Endurance as told.
+  `SrdSpecies`' Storm's Thunder trait carries its strike back.
+- **Mutation** (lane83): 17 mutants and a control, each alone, run with `--rerun --no-watch-fs` (a watched file system
+  ran the first pass on stale sources): all 17 killed (no offer for a feature, no distance check, no pool check, an
+  ally's damage struck back, no pool spent, no Reaction spent, the dice plus one, the wrong type, not a Reaction attack,
+  `within` ignored, two pools played, no Reaction needed, a React not checked again, Incapacitated striking, the melee
+  reach unchecked, a companion asked, `seen` dropped by the reader).
+- **Validation** (val83): the print checked against `sources/srd52/text`. Neither Storm's Thunder nor Retaliation says
+  "you can see", so both read `seen: false`; a strike back that asks for sight is refused against an invisible foe in
+  play, and one that asks none is offered (`FeatureStrikeBackTest`). Retaliation's `AttackRoll(opportunity = true)`
+  with no `provokedFrom`: the flag's readers are the Reaction gate and spend, the skipped reach check (the React checks
+  reach again), the Light mark (none off the Attack action) and Second Chance's shortcut; nothing plays
+  Opportunity-Attack-only rules (no Sentinel, Polearm Master, War Caster or Mobile plays), so it plays no stronger.
+  Books: 2 entries go from told to played, the book copies of Storm's Thunder and Retaliation, written as srd52's. With
+  Hellish Rebuke too, the player is offered the spell first, then the feature, as one Reaction; a companion takes the
+  spell at once, spending a slot where Storm's Thunder would spend a Giant Ancestry use (a known waste, not stronger).
+  11 own mutants and a control: 5 killed at once; 6 more (an extra effect played as damage alone, `damaged: false`
+  played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
+  back's pool unspent) after added tests.

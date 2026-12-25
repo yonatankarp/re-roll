@@ -23,6 +23,7 @@ classDiagram
         <<data>>
         +back() Unit
         +credits: List#lt;String#gt;
+        +fallen: Boolean
         +intents: BarIntents
         +lookBack: Function0#lt;Unit#gt;?
         +making: Boolean

@@ -343,6 +343,25 @@ classDiagram
         +feet: Int
         +summary: PassiveSummary
     }
+    class `Passive.StrikeBack` {
+        <<data>>
+        +does: Passive.StrikeBack.Does
+        +feet: Int
+        +seen: Boolean
+        +spends: Pool?
+        +summary: PassiveSummary
+    }
+    class `Passive.StrikeBack.Does` {
+        <<sealed interface>>
+    }
+    class `Passive.StrikeBack.Does.Attack` {
+        <<data object>>
+    }
+    class `Passive.StrikeBack.Does.Damage` {
+        <<data>>
+        +dice: DiceExpression
+        +type: DamageType
+    }
     class `Passive.SwimSpeed` {
         <<data object>>
         +summary: PassiveSummary
@@ -407,6 +426,8 @@ classDiagram
     `OriginChoice` <|.. `OriginChoice.Lineage`
     `OriginChoice` <|.. `OriginChoice.Skills`
     `OriginChoice` <|.. `OriginChoice.SpellAbility`
+    `Passive.StrikeBack.Does` <|.. `Passive.StrikeBack.Does.Attack`
+    `Passive.StrikeBack.Does` <|.. `Passive.StrikeBack.Does.Damage`
     `Passive` <|.. `Passive.AdvantageOnChecks`
     `Passive` <|.. `Passive.ArmorClassInArmor`
     `Passive` <|.. `Passive.ArmorTraining`
@@ -441,6 +462,7 @@ classDiagram
     `Passive` <|.. `Passive.SlotRecovery`
     `Passive` <|.. `Passive.SneakAttack`
     `Passive` <|.. `Passive.SpeedBonus`
+    `Passive` <|.. `Passive.StrikeBack`
     `Passive` <|.. `Passive.SwimSpeed`
     `Passive` <|.. `Passive.ToolProficiency`
     `Passive` <|.. `Passive.TwoWeaponFighting`
@@ -504,6 +526,9 @@ classDiagram
     `Passive.SlotRecovery` --> `Pool` : pool
     `Passive.SneakAttack` --> `PassiveSummary` : summary
     `Passive.SpeedBonus` --> `PassiveSummary` : summary
+    `Passive.StrikeBack` *-- `Passive.StrikeBack.Does` : does
+    `Passive.StrikeBack` --> `PassiveSummary` : summary
+    `Passive.StrikeBack` --> `Pool` : spends
     `Passive.SwimSpeed` --> `PassiveSummary` : summary
     `Passive.ToolProficiency` --> `PassiveSummary` : summary
     `Passive.TwoWeaponFighting` --> `PassiveSummary` : summary

@@ -143,9 +143,6 @@ object Sizes {
     /** The height of the cover across the top of the setup screen. */
     val banner = 180.dp
 
-    /** The height of the scene's painting across the top of a tablet's one page. */
-    val tabletBanner = 260.dp
-
     /**
      * The least room one page keeps below its painting where its choices scroll anyway, to see its title, read a few
      * lines and see a choice or two; where every choice can be shown, the page keeps what they need instead.

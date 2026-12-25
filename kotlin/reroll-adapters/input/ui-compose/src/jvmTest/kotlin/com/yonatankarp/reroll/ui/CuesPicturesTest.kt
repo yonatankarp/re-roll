@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.ui
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -62,7 +62,7 @@ class CuesPicturesTest {
     @Test
     fun `the goblins first seen on a phone`() = onAPhone { sighted("first-sight-phone") }
 
-    private fun DesktopComposeUiTest.begun(walk: Session) {
+    private fun ComposeUiTest.begun(walk: Session) {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = remember { StartsAt(walk) }) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
         waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
@@ -71,11 +71,11 @@ class CuesPicturesTest {
         waitForIdle()
     }
 
-    private fun DesktopComposeUiTest.pointerAway() {
+    private fun ComposeUiTest.pointerAway() {
         onAllNodes(isRoot()).onFirst().performMouseInput { moveTo(Offset.Zero) }
     }
 
-    private fun DesktopComposeUiTest.pictured(expected: String, walk: Session) {
+    private fun ComposeUiTest.pictured(expected: String, walk: Session) {
         // Given
         begun(walk)
         pointerAway()
@@ -88,7 +88,7 @@ class CuesPicturesTest {
         assertPicture(expected, actual)
     }
 
-    private fun DesktopComposeUiTest.played(expected: String, after: Long) {
+    private fun ComposeUiTest.played(expected: String, after: Long) {
         // Given
         begun(aWalkThroughTheCues())
         mainClock.autoAdvance = false
@@ -105,7 +105,7 @@ class CuesPicturesTest {
         assertPicture(expected, actual)
     }
 
-    private fun DesktopComposeUiTest.sighted(expected: String) {
+    private fun ComposeUiTest.sighted(expected: String) {
         // Given
         begun(aWalkUpToTheFight())
         onNodeWithText(TAKE_THE_HILL_PATH, substring = true).performClick()

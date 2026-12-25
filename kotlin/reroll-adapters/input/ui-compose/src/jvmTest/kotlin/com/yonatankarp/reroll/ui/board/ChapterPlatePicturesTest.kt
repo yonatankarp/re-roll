@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.runDesktopComposeUiTest
@@ -31,7 +32,7 @@ class ChapterPlatePicturesTest {
     @Test
     fun `a title page on a phone held sideways`() = runDesktopComposeUiTest(860, 400) { pictured("chapter-plate-phone-sideways") }
 
-    private fun DesktopComposeUiTest.pictured(name: String) {
+    private fun ComposeUiTest.pictured(name: String) {
         // A made-up picture, larger than a phone, its frame showing that it is drawn whole.
         val picture = ImageBitmap(1200, 800)
         val canvas = Canvas(picture)

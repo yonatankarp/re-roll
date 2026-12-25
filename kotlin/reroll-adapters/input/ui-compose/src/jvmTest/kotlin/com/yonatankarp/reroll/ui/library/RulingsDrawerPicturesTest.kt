@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.ui.library
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
@@ -25,7 +25,7 @@ class RulingsDrawerPicturesTest {
     @Test
     fun `an opened ruling on a phone`() = onAPhone { pictured("rulings-drawer-phone") }
 
-    private fun DesktopComposeUiTest.pictured(name: String) {
+    private fun ComposeUiTest.pictured(name: String) {
         val loud = RulingRef("sage", "a.md", "Is Hush loud?")
         val text = "## Is Hush loud?\n\nNo. This made-up answer runs long enough that a narrow screen has to wrap it onto more lines."
         setContent {
