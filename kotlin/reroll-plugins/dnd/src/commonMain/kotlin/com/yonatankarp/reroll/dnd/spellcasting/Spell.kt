@@ -23,7 +23,8 @@ import kotlin.jvm.JvmInline
  * can see ([seen]), as one aimed at "a creature you can see" does, the costly [material] components its caster
  * must have, if any, for one cast with the Reaction what it answers ([trigger]), an attack roll hitting its caster
  * unless written otherwise, whether casting it [takesAHand], with a Somatic or a Material component, and whether it has
- * the Ritual tag ([ritual]), so it may be cast between fights without a slot.
+ * the Ritual tag ([ritual]), so it may be cast between fights without a slot, and for a cantrip whose range doubles
+ * each time it grows, that it does ([doublesRange]).
  */
 class Spell(
     override val id: Id,
@@ -38,6 +39,7 @@ class Spell(
     val trigger: Trigger? = if (castingTime == CastingTime.Reaction) Trigger.HIT else null,
     val takesAHand: Boolean = false,
     val ritual: Boolean = false,
+    val doublesRange: Boolean = false,
 ) : ListedSpell {
     val creatureTypes: Set<CreatureType> = creatureTypes.toSet()
 
@@ -54,7 +56,7 @@ class Spell(
             }
             is Resolution.Automatic -> false
         }
-        require(!grows || level.isCantrip) { "Only a cantrip grows with its caster's level" }
+        require(!(grows || doublesRange) || level.isCantrip) { "Only a cantrip grows with its caster's level" }
         require(!upcasts || !level.isCantrip) { "A cantrip is cast without a slot, so no higher slot adds to it" }
         require((resolves as? Resolution.Attack)?.leap == null || !level.isCantrip) {
             "Only a levelled spell's attack leaps, as often as the level of its slot"
@@ -84,6 +86,9 @@ class Spell(
     /** A spell the rules cast always does something. */
     override val acts: Boolean get() = true
 
+    /** How far it reaches at [tier]: its [range], doubled each time it grows where it [doublesRange]. */
+    fun rangeAt(tier: CantripTier): Int = if (doublesRange) range shl tier.upgrades else range
+
     /** A cantrip, cast without a spell slot. */
     val isCantrip: Boolean get() = level.isCantrip
 
@@ -96,7 +101,8 @@ class Spell(
                 is Resolution.Automatic.Healing -> true
                 is Resolution.Automatic.Toughness -> gift.upcast > 0
                 is Resolution.Automatic.Bonuses, is Resolution.Automatic.Ward, is Resolution.Automatic.Cure, is Resolution.Automatic.Mark,
-                is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, is Resolution.Automatic.Glows, null,
+                is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, is Resolution.Automatic.Glows,
+                Resolution.Automatic.Stabilize, null,
                 -> false
             }
         }
@@ -579,7 +585,7 @@ class Spell(
 
             /**
              * What a spell landing without a roll gives each creature it strikes: [Bonuses], [Healing], a [Ward],
-             * [Toughness], a [Cure], a [Mark], a [Favor], a [Revival] or [Glows].
+             * [Toughness], a [Cure], a [Mark], a [Favor], a [Revival], [Glows] or [Stabilize].
              */
             sealed interface Gift {
                 /** Whether it lasts while its caster keeps Concentration. */
@@ -679,6 +685,11 @@ class Spell(
                     require(minutes >= 1) { "A favor lasts a minute or more, not $minutes" }
                 }
 
+                override val lingers: Boolean get() = false
+            }
+
+            /** A dying creature not yet Stable becomes Stable, with no check, as Spare the Dying makes it. */
+            data object Stabilize : Gift {
                 override val lingers: Boolean get() = false
             }
 

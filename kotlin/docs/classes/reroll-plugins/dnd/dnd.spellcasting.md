@@ -31,12 +31,14 @@ classDiagram
         +castingTime: Spell.CastingTime
         +concentration: Int?
         +creatureTypes: Set#lt;CreatureType#gt;
+        +doublesRange: Boolean
         +id: Spell.Id
         +isCantrip: Boolean
         +level: Spell.Level
         +levelsAbove(slot: Spell.Level) Int
         +material: Spell.Material?
         +range: Int
+        +rangeAt(tier: CantripTier) Int
         +resolves: Spell.Resolution
         +ritual: Boolean
         +seen: Boolean
@@ -168,6 +170,10 @@ classDiagram
         +hp: Int
         +lingers: Boolean
         +withinRounds: Int
+    }
+    class `Spell.Resolution.Automatic.Stabilize` {
+        <<data object>>
+        +lingers: Boolean
     }
     class `Spell.Resolution.Automatic.Toughness` {
         <<data>>
@@ -349,6 +355,7 @@ classDiagram
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Healing`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Mark`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Revival`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Stabilize`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Toughness`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Ward`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.BaseArmorClass`

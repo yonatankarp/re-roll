@@ -148,6 +148,7 @@ internal class SmallPrint(
                         is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward,
                         is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Cure, is Spell.Resolution.Automatic.Mark,
                         is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival, is Spell.Resolution.Automatic.Glows,
+                        Spell.Resolution.Automatic.Stabilize,
                         -> null
                     }
                 }
@@ -170,6 +171,8 @@ internal class SmallPrint(
         Feature.Activation.Effect.UnarmedStrike -> summary(KnownAction.Id.UnarmedStrike)
         is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
         Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
+        is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics,
+        is Feature.Activation.Effect.Regain,
         -> ""
     }
 
@@ -181,6 +184,8 @@ internal class SmallPrint(
             Feature.Activation.Effect.UnarmedStrike -> action(KnownAction.Id.UnarmedStrike).orEmpty()
             is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
             Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
+            is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics,
+            is Feature.Activation.Effect.Regain,
             -> NO_ROLL
         }
         return numbers

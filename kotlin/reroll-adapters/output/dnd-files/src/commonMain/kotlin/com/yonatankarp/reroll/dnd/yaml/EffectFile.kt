@@ -1,14 +1,19 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Pool
+import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
 
 /**
- * One effect of an activation the rules play a part of: healing, healing shared out, one more action, Advantage on the
- * next attack this turn, no moving this turn, swapping Initiative with an ally, a change for some minutes of a fight, or
- * ending the user's Concentration. An activation plays the parts it is made of only together.
+ * One effect of an activation the rules play a part of: healing, healing shared out or drawn from a pool, one more
+ * action, Advantage on the next attack this turn, no moving this turn, swapping Initiative with an ally, a change for
+ * some minutes of a fight, ending the user's Concentration, ending a condition, a Dash, Disengage or Dodge, or getting
+ * back a spell slot or a use. An activation plays the parts it is made of only together.
  */
 internal sealed interface Leaf {
     class Heal(val effect: Feature.Activation.Effect) : Leaf
@@ -32,6 +37,15 @@ internal sealed interface Leaf {
 
     /** The one who rolled rolls the d20 again, the new roll standing, as Second Chance makes a foe. */
     data object Reroll : Leaf
+
+    /** The [condition] ends on the creature it reaches, as Lay On Hands ends Poisoned. */
+    data class EndCondition(val condition: Condition) : Leaf
+
+    /** The user takes [tactic], as Step of the Wind's Dash. */
+    data class Takes(val tactic: Tactic) : Leaf
+
+    /** The user gets back one of what [regained] names, as Wild Resurgence's level 1 spell slot. */
+    data class Regain(val regained: Feature.Activation.Effect.Regain.Regained) : Leaf
 }
 
 /** An effect of an activation, by its `kind`; any other kind, and an effect with a piece not played, is told. */
@@ -43,6 +57,11 @@ internal val EFFECT: Reads<Leaf> = kinded(
         "modifier" to { modifier() },
         "endConcentration" to { Leaf.EndConcentration },
         "reroll" to { reroll() },
+        "removeCondition" to { endCondition() },
+        "dash" to { dash() },
+        "disengage" to { Leaf.Takes(Tactic.Disengage) },
+        "dodge" to { Leaf.Takes(Tactic.Dodge) },
+        "regain" to { regain() },
     ),
     KnownKinds.effects,
 )
@@ -55,12 +74,58 @@ private fun Keys.heal(): Leaf? {
     // Shared out among the creatures it reaches, each up to half its Hit Point maximum.
     val divided = optional("divided", Values.trueOrFalse) == true
     val half = optional("half", Values.trueOrFalse) == true
-    notPlayed("creatureTypes", "pool")
+    // Healing drawn from a pool, as Lay On Hands', heals all the room the target has up to what the pool holds, so its
+    // amount is read and goes unused.
+    val pool = optional("pool", HEALING_POOL)
+    notPlayed("creatureTypes")
     notPlayedWhenTrue("full", "perSlot")
-    if (divided != half) tellWhole("heal")
-    val effect = amount?.let { if (divided) Feature.Activation.Effect.SharedHeal(it) else Feature.Activation.Effect.Heal(it) }
+    if (divided != half || (pool != null && divided)) tellWhole("heal")
+    val effect = when {
+        pool != null -> Feature.Activation.Effect.PoolHeal(pool)
+        else -> amount?.let { if (divided) Feature.Activation.Effect.SharedHeal(it) else Feature.Activation.Effect.Heal(it) }
+    }
     return effect?.let(Leaf::Heal)?.takeIf { allPlayed }
 }
+
+// The pool a heal draws on, by the resource it names.
+private val HEALING_POOL: Reads<Pool> = Keys.map { required("resource", POOL) }
+
+// A condition ended; one the user picks among several (`option`) is told.
+private fun Keys.endCondition(): Leaf? {
+    val condition = required("condition", Values.oneOf(Words.conditions))
+    notPlayed("option")
+    return condition?.let(Leaf::EndCondition)?.takeIf { allPlayed }
+}
+
+// A Dash; one for half the speed or one that provokes no Opportunity Attacks is told.
+private fun Keys.dash(): Leaf? {
+    notPlayedWhenTrue("half", "safe")
+    return Leaf.Takes(Tactic.Dash).takeIf { allPlayed }
+}
+
+// One spell slot of a level (`slot:2`) or one use of a pool got back. All the slots (`slots`), more than one, a slot up
+// to a level and one for each slot spent are told.
+private fun Keys.regain(): Leaf? {
+    val resource = required("resource", Values.text)
+    val one = written("count").let { it == null || (it as? Yaml.Number)?.value == 1.0 }
+    optional("count", ANYTHING)
+    if (!one) tellAt("count", "count")
+    notPlayed("maxLevel", "perSlot")
+    val regained = resource?.let { regainedOf(it) ?: tellAt("resource", it) }
+    return regained?.let(Leaf::Regain)?.takeIf { allPlayed }
+}
+
+private const val SLOT = "slot:"
+
+// What a resource's name gives back: a spell slot of its level, or a use of the pool it names; null for all the slots.
+private fun regainedOf(resource: String): Feature.Activation.Effect.Regain.Regained? = when {
+    resource.startsWith(SLOT) -> resource.removePrefix(SLOT).toIntOrNull()?.takeIf { it in 1..HIGHEST_SLOT }
+        ?.let(Feature.Activation.Effect.Regain.Regained::Slot)
+    resource == "slots" -> null
+    else -> Pool.parse(resource)?.let(Feature.Activation.Effect.Regain.Regained::Use)
+}
+
+private const val HIGHEST_SLOT = 9
 
 // The d20 rolled again as it was rolled; rolled again with Advantage or with neither edge, or giving Temporary Hit
 // Points, is told.
