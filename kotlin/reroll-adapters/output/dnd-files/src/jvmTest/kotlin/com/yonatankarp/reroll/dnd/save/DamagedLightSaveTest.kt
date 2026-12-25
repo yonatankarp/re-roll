@@ -357,10 +357,11 @@ class DamagedLightSaveTest {
 
     @Test
     fun `oil kept in a lamp put out reads up to a flask's six hours, and is malformed at none, past a flask, or in what keeps no oil`() {
-        // Given: the lamp's six and seven hours and none, the candle it carries, which burns no oil, and a torch and rope it doesn't carry
+        // Given: the lamp's six and seven hours and none, the candle it carries, which burns no oil, a hooded lantern, which
+        // burns oil, that it doesn't carry, and rope
         val kept = listOf(
             """"srd52:item/lamp":6""", """"srd52:item/lamp":7""", """"srd52:item/lamp":0""", """"srd52:item/candle":1""",
-            """"srd52:item/torch":1""", """"srd52:item/rope":1""",
+            """"srd52:item/lantern-hooded":1""", """"srd52:item/rope":1""",
         )
         val expected = listOf(false, true, true, true, true, true)
 
