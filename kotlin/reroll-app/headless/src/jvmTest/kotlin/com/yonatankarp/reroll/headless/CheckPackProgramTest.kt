@@ -236,6 +236,20 @@ class CheckPackProgramTest {
     }
 
     @Test
+    fun `a coverage file whose rules are misshapen is told by both checks, counted, and does not pass`() {
+        // Given
+        val storage = aStorage().aBook(heading = "Chapter 1: Intro", rule = "is: structural")
+            .apply { resolve(COVERAGE).writeText("edition: [2024]\nmanifest:\n  rules:\n    - { is: structural }\n") }
+
+        // When
+        val actual = storage.checkPack(written = null)
+
+        // Then
+        val told = actual.err.filter { it.startsWith("[handbook] $COVERAGE: edition") }
+        assertEquals(Triple("2 issues", 2, 1), Triple(actual.out[1], told.size, actual.code))
+    }
+
+    @Test
     fun `a book whose library is missing is told, counted, and does not pass`() {
         // Given
         val storage = aStorage().aBook(heading = "Chapter 1: Intro", rule = "is: structural")
