@@ -72,7 +72,7 @@ private fun givenTo(condition: Condition) = DndFrame.GiveCondition(ActorId.PLAYE
 private val ITEM_RULEBOOK: Rulebook =
     when (
         val result = Rulebook.of(
-            listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS,
+            listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS + CONDITION_IMMUNE_GOBLINS,
             SrdItems.catalogue + mapOf(
                 requireNotNull(ContentId.parse("test:item/made-up-blinding-wand")) to Item("Made-up Blinding Wand", null, null, spell = A_BLINDING),
             ),
