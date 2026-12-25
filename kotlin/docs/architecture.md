@@ -3154,8 +3154,9 @@ classDiagram
     class `Sheet` {
         <<data>>
         +actor: ActorId
-        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;, nextFight: List#lt;String#gt;)$ Sheet
+        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;, nextFight: List#lt;String#gt;, picture: PicturePath?)$ Sheet
         +nextFight: List#lt;String#gt;
+        +picture: PicturePath?
         +sections: List#lt;Sheet.Section#gt;
         +subtitle: String?
         +summary: List#lt;Sheet.Row#gt;

@@ -12,6 +12,7 @@ classDiagram
         +inPlay(entry: ContentId)* InPlay?
         +name(entry: ContentId)* String?
         +picture(image: String)* PicturePath?
+        +portrait(person: ContentId)* PicturePath?
         +size(entry: ContentId)* String?
         +text(entry: ContentId)* String?
         +token(monster: ContentId)* PicturePath?

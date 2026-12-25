@@ -6,9 +6,41 @@ The classes of `com.yonatankarp.reroll.yaml.check`, in `reroll-adapters/output/c
 
 ```mermaid
 classDiagram
+    class `BookArtCheck` {
+        +findings(npcs: Set#lt;String#gt;) List#lt;PackFinding#gt;
+        +hold(content: Content.Read#lt;*, *, *, *, *#gt;) Unit
+    }
     class `PackFinding` {
         <<sealed interface>>
         +issue: Issue
+    }
+    class `PackFinding.BookIndexNotAList` {
+        <<data>>
+        +book: String
+        +file: String
+        +issue: Issue
+    }
+    class `PackFinding.BookIndexNotAPicture` {
+        <<data>>
+        +book: String
+        +file: String
+        +issue: Issue
+        +picture: String
+    }
+    class `PackFinding.BookIndexNotLoaded` {
+        <<data>>
+        +book: String
+        +file: String
+        +issue: Issue
+        +picture: String
+        +shown: String
+    }
+    class `PackFinding.BookIndexPictureMissing` {
+        <<data>>
+        +book: String
+        +file: String
+        +issue: Issue
+        +picture: String
     }
     class `PackFinding.BookPictureMissing` {
         <<data>>
@@ -80,6 +112,14 @@ classDiagram
         +issue: Issue
         +plugin: PluginId
     }
+    class `PackFinding.NoSuchNpc` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +owner: String
+        +person: String
+        +picture: String
+    }
     class `PackFinding.NoSuchPicture` {
         <<data>>
         +file: String
@@ -126,6 +166,14 @@ classDiagram
         +plugin: PluginId
         +scene: String
     }
+    class `PackFinding.ShownTwice` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +owner: String
+        +pictures: List#lt;String#gt;
+        +shown: String
+    }
     class `PackFinding.Uncredited` {
         <<data>>
         +file: String
@@ -166,6 +214,10 @@ classDiagram
     class `Written.Unreadable` {
         +reason: String
     }
+    `PackFinding.Broken` <|.. `PackFinding.BookIndexNotAList`
+    `PackFinding.Broken` <|.. `PackFinding.BookIndexNotAPicture`
+    `PackFinding.Broken` <|.. `PackFinding.BookIndexNotLoaded`
+    `PackFinding.Broken` <|.. `PackFinding.BookIndexPictureMissing`
     `PackFinding.Broken` <|.. `PackFinding.BookPictureMissing`
     `PackFinding.Broken` <|.. `PackFinding.ChapterOfNoScene`
     `PackFinding.Broken` <|.. `PackFinding.CoverOfNoPlugin`
@@ -176,12 +228,14 @@ classDiagram
     `PackFinding.Broken` <|.. `PackFinding.Lint`
     `PackFinding.Broken` <|.. `PackFinding.Misshapen`
     `PackFinding.Broken` <|.. `PackFinding.NoLicence`
+    `PackFinding.Broken` <|.. `PackFinding.NoSuchNpc`
     `PackFinding.Broken` <|.. `PackFinding.NoSuchPicture`
     `PackFinding.Broken` <|.. `PackFinding.NotAPicture`
     `PackFinding.Broken` <|.. `PackFinding.NotLoadedContent`
     `PackFinding.Broken` <|.. `PackFinding.Refused`
     `PackFinding.Broken` <|.. `PackFinding.Scanned`
     `PackFinding.Broken` <|.. `PackFinding.SceneArtNotAPicture`
+    `PackFinding.Broken` <|.. `PackFinding.ShownTwice`
     `PackFinding.Broken` <|.. `PackFinding.Uncredited`
     `PackFinding.Broken` <|.. `PackFinding.UnknownReference`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.Piece`
