@@ -746,6 +746,60 @@ class ParseCommandTest {
         assertEquals(expected, actual)
     }
 
+    // The invented light gear page parsed beside the invented rules its gear is named after, with the book's [own] rules
+    // files, and which of its drafts are written shedding or kindling light.
+    private fun lightsParsed(own: Map<String, String> = emptyMap()): List<String> {
+        val equipment = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/equipment")
+        val manifest = { plugin: String, requires: String -> "id: $plugin\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n${requires}distribution: shipped\n" }
+        val shelf = aShelf(
+            others = mapOf(
+                "plugins/rules/ember-rules/plugin.yaml" to manifest("ember-rules", ""),
+                "plugins/rules/ember-rules/equipment/core.yaml" to equipment.resolve("ember-lights.rules.yaml").readText(),
+            ) + own.mapKeys { "books/rules/ember-lights/${it.key}" } +
+                (if (own.isEmpty()) emptyMap() else mapOf("books/rules/ember-lights/plugin.yaml" to manifest("ember-lights", "requires:\n  - { plugin: ember-rules, version: ^1 }\n"))),
+        )
+        val run = parse(shelf, "--plugin", "ember-lights", "--kind", "equipment", "--requires", "ember-rules", "--input", equipment.resolve("ember-lights.html").path)
+        return run.drafts.filterValues { "sheds:" in it || "kindles: true" in it }.keys.sorted()
+    }
+
+    @Test
+    fun `a book's light gear is drafted with the light the rules it requires shed or kindle where its text bears it out`() {
+        // Given
+        val expected = listOf("beam-lantern", "ember-lamp", "glow-stick", "strike-box").map { "equipment/$it" }
+
+        // When
+        val actual = lightsParsed()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The book's own rules rank first, but an item of theirs that sheds nothing lends nothing, so the next one lends.
+    @Test
+    fun `a book's own item that sheds no light leaves its light to the rules it requires`() {
+        // Given
+        val expected = listOf("beam-lantern", "ember-lamp", "glow-stick", "strike-box").map { "equipment/$it" }
+
+        // When
+        val actual = lightsParsed(own = mapOf("equipment/core.yaml" to "- { id: ember-lights:item/glow-stick, name: Glow Stick, type: gear, category: adventuring }\n"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The book's own item that sheds light lends it before the rules it requires, whose item of that name the page does not bear out.
+    @Test
+    fun `a book's own item that sheds light lends it ahead of the rules it requires`() {
+        // Given
+        val expected = listOf("beam-lantern", "ember-lamp", "glow-stick", "short-taper", "strike-box").map { "equipment/$it" }
+
+        // When
+        val actual = lightsParsed(own = mapOf("equipment/core.yaml" to "- { id: ember-lights:item/short-taper, name: Short Taper, type: gear, category: adventuring, sheds: { bright: 5, dim: 5, hours: 1 } }\n"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a thrown weapon is drafted with the range its row prints`() {
         // Given

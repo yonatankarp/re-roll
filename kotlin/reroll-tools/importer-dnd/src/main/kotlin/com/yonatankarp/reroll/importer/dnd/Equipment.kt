@@ -230,12 +230,15 @@ private fun parseTools(html: String, headings: List<BookHeading>, pluginId: Stri
 
 private val treasureCaption = JsRegex("""^([\d,]+ GP) (?:Gemstones|Art Objects)$""")
 
-/** The equipment a page prints, its magic items last, each id under [pluginId]. */
-fun parseEquipmentFromHtml(html: String, pluginId: String): List<ParsedEntry> {
+/**
+ * The equipment a page prints, its magic items last, each id under [pluginId], its light gear given the light the
+ * [lights] of the rules it requires shed or kindle where its own text bears them out ([lit]).
+ */
+fun parseEquipmentFromHtml(html: String, pluginId: String, lights: LightRules? = null): List<ParsedEntry> {
     val tables = tablesIn(html)
     val headings = headingsIn(html)
     val descriptions = descriptionsOfGear(html, headings)
-    return groupedRows(tables.firstOrNull { captionOf(it) == "Weapons" && "Mastery" in it }) { cells, group, columns ->
+    val entries = groupedRows(tables.firstOrNull { captionOf(it) == "Weapons" && "Mastery" in it }) { cells, group, columns ->
         parseWeapon(cells, group, columns, pluginId)
     } +
         groupedRows(tables.firstOrNull { captionOf(it) == "Armor" && "Armor Class" in it }) { cells, group, columns ->
@@ -250,4 +253,47 @@ fun parseEquipmentFromHtml(html: String, pluginId: String): List<ParsedEntry> {
             if (value != null) parseTreasureTable(table, value, pluginId) else emptyList()
         } +
         parseMagicItemsFromHtml(html, pluginId)
+    return lights?.let { lit(entries, it) } ?: entries
+}
+
+private val brightLight = JsRegex("""Bright\s+Light\s+in\s+a\s+(\d+)-?\s*foot\s+(radius|cone)""", "i")
+private val dimLight = JsRegex("""Dim\s+Light\s+for\s+an\s+additional\s+(\d+)\s+feet""", "i")
+private val hoursPrinted = JsRegex("""\b(\d+)\s+hours?\b""", "i")
+private val lightsWithBonusAction = JsRegex("""\blight\b[^.]*\bBonus\s+Action\b""", "i")
+private val SHED_KEYS = setOf("bright", "dim", "hours", "cone", "fuel")
+
+/**
+ * Gear named as an item of the required rules that sheds light (`sheds`) or kindles it (`kindles`) is given those keys
+ * where the page bears each out, and otherwise nothing: `sheds` where its text prints the Bright Light's feet and
+ * shape (a radius, or a cone where `cone: true`) and the Dim Light's further feet, and the hours it burns, its own or,
+ * for a light burning a `fuel`, those printed by the page's item of the fuel's name, which its text names; `kindles`
+ * where its text says lighting takes a Bonus Action. The fuel stays the rules' id, which the game knows by name.
+ */
+private fun lit(entries: List<ParsedEntry>, lights: LightRules): List<ParsedEntry> {
+    val texts = entries.mapNotNull { it.entry as? Value.Mapping }.associate { it.textAt("name") to it.textAt("text").orEmpty() }
+    return entries.map { parsed ->
+        val entry = parsed.entry as? Value.Mapping ?: return@map parsed
+        val name = entry.textAt("name")?.takeIf { entry.textAt("type") == "gear" } ?: return@map parsed
+        val lent = lights.light(name) ?: return@map parsed
+        val text = entry.textAt("text").orEmpty()
+        // The fuel's own entry on the page, by the rules' name for it, and only where this item's text names it.
+        val fuelText = { fuel: String -> lights.nameOf(fuel)?.takeIf { " ${words(text)} ".contains(" ${words(it)} ") }?.let(texts::get) }
+        val sheds = (lent["sheds"] as? Value.Mapping)?.takeIf { shedsBorneOut(it, text, fuelText) }
+        val kindles = lent["kindles"] == Value.Flag(true) && lightsWithBonusAction.test(text)
+        if (sheds == null && !kindles) return@map parsed
+        ParsedEntry(parsed.slug, entry.with(sheds?.let { "sheds" to it }, if (kindles) "kindles" to true.flag else null), parsed.notes)
+    }
+}
+
+// Whether [text] prints each of [sheds]' numbers, the hours from the text [fuelText] gives for its fuel where it burns one.
+private fun shedsBorneOut(sheds: Value.Mapping, text: String, fuelText: (String) -> String?): Boolean {
+    fun whole(key: String) = (sheds[key] as? Value.Number)?.number
+    val bright = brightLight.find(text) ?: return false
+    val dim = dimLight.find(text) ?: return false
+    val burning = if (sheds["fuel"] == null) text else (sheds["fuel"] as? Value.Text)?.text?.let(fuelText) ?: return false
+    return sheds.entries.all { it.first in SHED_KEYS } && whole("hours") != null &&
+        whole("bright") == jsNumber(bright.groupValues[1]) &&
+        bright.groupValues[2].equals("cone", ignoreCase = true) == (sheds["cone"] == Value.Flag(true)) &&
+        whole("dim") == jsNumber(dim.groupValues[1]) &&
+        hoursPrinted.findAll(burning).map { jsNumber(it.groupValues[1]) }.toSet() == setOfNotNull(whole("hours"))
 }
