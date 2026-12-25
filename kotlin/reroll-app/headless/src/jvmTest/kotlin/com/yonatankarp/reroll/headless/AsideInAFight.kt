@@ -50,7 +50,8 @@ private fun withoutTheWalkToK10(fight: Any?): Any? = relabelled(fight, "board") 
         board.mapValues { (part, value) ->
             when (part) {
                 "risky" -> (value as? List<*>)?.filterNot(k10) ?: value
-                "spots" -> (value as? List<*>)?.filterNot { k10((it as? Map<*, *>)?.get("square")) } ?: value
+                // Only the walk there, which has a cost: an aim at K10 (Sleep's) is still compared.
+                "spots" -> (value as? List<*>)?.filterNot { (it as? Map<*, *>)?.let { spot -> k10(spot["square"]) && spot["cost"] != null } == true } ?: value
                 else -> value
             }
         }
