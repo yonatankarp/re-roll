@@ -56,7 +56,7 @@ internal fun ListedRow(row: Sheet.Row, onAnswer: (Sheet.Answer) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(Sizes.near),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            row.icon?.let { Icon(it.glyph.vector, null, Modifier.size(Sizes.icon).testTag(ROW_ICON), tint = Palette.accent) }
+            row.icon?.let { Icon(it.glyph.vector, null, Modifier.size(Sizes.icon).testTag(ROW_ICON), tint = Palette.ink) }
             Column(Modifier.weight(1f)) {
                 Text(
                     if (row.detail == null) row.label else "${if (unfolded) UNFOLDED else FOLDED} ${row.label}",
@@ -96,7 +96,7 @@ private fun folding(unfolded: Boolean, onFold: () -> Unit): Modifier {
     return Modifier
         .heightIn(min = Sizes.fingertip)
         .then(if (pressed) Modifier.background(Palette.band, shape) else Modifier)
-        .then(if (focused) Modifier.border(BorderStroke(Sizes.ring, ButtonLook.Plain.ring(Palette)), shape) else Modifier)
+        .then(if (focused) Modifier.border(BorderStroke(Sizes.ring, ButtonLook.Quiet.ring(Palette)), shape) else Modifier)
         .clickable(presses, indication = null, role = Role.Button, onClick = onFold)
         .semantics { stateDescription = if (unfolded) SHOWN else HIDDEN }
 }

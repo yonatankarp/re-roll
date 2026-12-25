@@ -4,98 +4,69 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 
 /**
- * How a [BookButton] looks: its colours at rest and pressed, or with the keyboard's focus, which looks as a pointer
- * resting on it does; its text; its border and the border's width; and its ring, drawn a little outside it while it
- * has the keyboard's focus, standing out at 3:1 from the ground it stands on; each in the scheme the page is drawn in.
+ * How a [BookButton] looks, one of the book's two: its colours at rest and pressed, or with the keyboard's focus, which
+ * looks as a pointer resting on it does; its text; its border; and its ring, drawn a little outside it while it has the
+ * keyboard's focus, standing out at 3:1 from the ground it stands on; each in the scheme the page is drawn in.
  */
 enum class ButtonLook {
-    /** The page's one next step, filled with oxblood. */
-    Filled,
+    /** The page's one next step, filled with ink, its words in the page's colour. */
+    Primary,
 
-    /** Any other button on the page: oxblood words in an outline. */
-    Plain,
-
-    /** A button on the leather bar. */
-    Leather,
-
-    /** A button that deletes what cannot be brought back: danger's words in its outline, never the one to prefer. */
-    Destructive,
-
-    /** A quiet way elsewhere, such as Back: oxblood words alone, no outline. */
-    Text,
+    /** Any other button: ink words in the gold rule's outline. */
+    Quiet,
     ;
 
     /** This look's colour at rest in [scheme]. */
     fun rest(scheme: Scheme): Color = when (this) {
-        Filled -> scheme.fill
-        Plain, Destructive, Text -> Color.Transparent
-        Leather -> scheme.leatherRaised
+        Primary -> scheme.ink
+        Quiet -> Color.Transparent
     }
 
     /** This look's colour while pressed or focused in [scheme]. */
     fun pressed(scheme: Scheme): Color = when (this) {
-        Filled -> scheme.fillPressed
-        Plain, Text -> scheme.wash
-        Destructive -> scheme.dangerWash
-        // Pressed, a disc on the bar sinks to the leather itself.
-        Leather -> scheme.leather
+        Primary -> scheme.inkPressed
+        Quiet -> scheme.wash
     }
 
     /** This look's text in [scheme]. */
     fun text(scheme: Scheme): Color = when (this) {
-        Filled -> scheme.accentInk
-        Plain, Text -> scheme.accent
-        Leather -> scheme.leatherInk
-        Destructive -> scheme.danger
+        Primary -> scheme.parchment
+        Quiet -> scheme.ink
     }
 
-    /** This look's border at rest in [scheme]. */
+    /** This look's words in [scheme]: a [destructive] quiet button's in danger's red, as what it does cannot be taken back. */
+    fun text(scheme: Scheme, destructive: Boolean): Color = if (destructive && this == Quiet) scheme.danger else text(scheme)
+
+    /** This look's border in [scheme]. */
     fun border(scheme: Scheme): Color = when (this) {
-        Filled -> scheme.fillEdge
-        Plain -> scheme.label
-        Leather -> scheme.leatherRing
-        Destructive -> scheme.danger
-        Text -> Color.Transparent
-    }
-
-    /** This look's border while focused in [scheme], as a pointer resting on it lights it. */
-    fun lit(scheme: Scheme): Color = when (this) {
-        Filled -> scheme.fillEdge
-        Plain -> scheme.label
-        Leather -> scheme.gold
-        Destructive -> scheme.danger
-        Text -> Color.Transparent
+        Primary -> scheme.ink
+        Quiet -> scheme.edge
     }
 
     /** This look's ring, with the keyboard's focus, in [scheme]. */
-    fun ring(scheme: Scheme): Color = when (this) {
-        Filled, Plain, Destructive, Text -> scheme.focus
-        Leather -> scheme.focusDark
-    }
+    fun ring(scheme: Scheme): Color = scheme.focus
 
     /** How wide this look's border is. */
     val borderWidth: Dp
         get() = when (this) {
-            Filled, Leather -> Sizes.line
-            Plain, Destructive -> Sizes.control
-            Text -> 0.dp
+            Primary -> Sizes.line
+            Quiet -> Sizes.control
         }
 
-    /** The least width of a button of this look: a page's step has room for its words, a bar's button only a fingertip. */
+    /** The least width of a button of this look: a page's step has room for its words, another only a fingertip. */
     val least: Dp
         get() = when (this) {
-            Filled -> Sizes.button
-            Plain, Leather, Destructive, Text -> Sizes.fingertip
+            Primary -> Sizes.button
+            Quiet -> Sizes.fingertip
         }
 
-    /** How far a button of this look keeps its words in from its sides: a bar's buttons closer, so a phone's bar holds the game's name whole. */
+    /** How far a button of this look keeps its words in from its sides. */
     val inset: Dp
         get() = when (this) {
-            Filled, Plain, Destructive -> Sizes.margin
-            Leather, Text -> Sizes.near
+            Primary -> Sizes.wide
+            Quiet -> Sizes.margin
         }
 
     /** This look's colour at rest where it is drawn. */
@@ -107,11 +78,8 @@ enum class ButtonLook {
     /** This look's text where it is drawn. */
     val text: Color @Composable @ReadOnlyComposable get() = text(Palette)
 
-    /** This look's border at rest where it is drawn. */
+    /** This look's border where it is drawn. */
     val border: Color @Composable @ReadOnlyComposable get() = border(Palette)
-
-    /** This look's border while focused where it is drawn. */
-    val lit: Color @Composable @ReadOnlyComposable get() = lit(Palette)
 
     /** This look's ring where it is drawn. */
     val ring: Color @Composable @ReadOnlyComposable get() = ring(Palette)

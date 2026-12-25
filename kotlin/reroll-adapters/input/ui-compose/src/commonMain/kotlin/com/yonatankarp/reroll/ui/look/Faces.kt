@@ -18,9 +18,9 @@ import com.yonatankarp.reroll.ui.look.resources.scaly_sans_caps_bold
 import org.jetbrains.compose.resources.Font
 
 /**
- * The book's typefaces, Solbera's recreations under CC BY-SA 4.0 (credited in About): [body] for what is read,
- * [heading] for headings, [title] for the game's name, [face] for buttons and labels, [caps] for small labels in
- * capitals.
+ * The book's typefaces, Solbera's recreations under CC BY-SA 4.0 (credited in About): [body] for what is read
+ * and for buttons, [title] for titles, [face] for labels and small print; [heading] and [caps], small capitals, set
+ * the printed sheet's headings and labels alone.
  */
 class Faces(
     val body: FontFamily,

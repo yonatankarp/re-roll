@@ -58,7 +58,7 @@ fun SoundPanel(sound: SoundSettings, onSound: (SoundSettings) -> Unit) {
 /** What stands at an end of the volume's slider: a speaker, not read out. */
 @Composable
 private fun End(glyph: Glyph) {
-    Icon(glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent)
+    Icon(glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink)
 }
 
 /** The volume's whole, as the slider counts it. */

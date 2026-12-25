@@ -121,10 +121,10 @@ private fun Traded(said: String, onUndo: (() -> Unit)?) {
             horizontalArrangement = Arrangement.spacedBy(Sizes.near),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Glyph.Check.vector, null, Modifier.size(Sizes.icon), tint = Palette.success)
+            Icon(Glyph.Check.vector, null, Modifier.size(Sizes.icon), tint = Palette.edge)
             Text(said, style = MaterialTheme.typography.titleSmall)
         }
-        onUndo?.let { BookButton(UNDO_TRADE, it, look = ButtonLook.Text, description = "$UNDO_TRADE: $said", command = FrameShortcut.Undo) }
+        onUndo?.let { BookButton(UNDO_TRADE, it, look = ButtonLook.Quiet, description = "$UNDO_TRADE: $said", command = FrameShortcut.Undo) }
     }
 }
 
@@ -147,7 +147,7 @@ private fun Ware(number: Int, ware: Shop.Ware, tab: ShopTab, focus: FocusRequest
             Column(Modifier.weight(1f)) {
                 Text(ware.name, style = MaterialTheme.typography.bodyLarge)
                 Text(ware.summary, style = MaterialTheme.typography.bodyMedium)
-                ware.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.accent) }
+                ware.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.ink) }
             }
             Text(ware.price, style = MaterialTheme.typography.bodyMedium, color = Palette.ink)
             BookButton(

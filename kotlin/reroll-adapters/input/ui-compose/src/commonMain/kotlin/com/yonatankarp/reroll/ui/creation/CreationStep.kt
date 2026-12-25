@@ -70,7 +70,7 @@ fun CreationStep(
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Heading(creation.heading, Modifier.weight(1f))
-            BookButton(UNDO, onUndo, look = ButtonLook.Text, enabled = undoable, description = UNDO_SAID, glyph = Glyph.Undo, command = FrameShortcut.Undo)
+            BookButton(UNDO, onUndo, look = ButtonLook.Quiet, enabled = undoable, description = UNDO_SAID, glyph = Glyph.Undo, command = FrameShortcut.Undo)
         }
         creation.intro?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         // A name typed and not yet given is given before the way on, so pressing it never loses the name.
@@ -93,14 +93,14 @@ fun CreationStep(
         // The way on is carried under the pick chosen where it is opened there.
         creation.next?.takeUnless { creation.groups.any { it.opened != null } }?.let { next ->
             Row(Modifier.fillMaxWidth().padding(top = Sizes.near), horizontalArrangement = Arrangement.End) {
-                BookButton(next.label, { onward(next.answer) }, look = ButtonLook.Filled)
+                BookButton(next.label, { onward(next.answer) }, look = ButtonLook.Primary)
             }
         }
     }
 }
 
 /**
- * A thing chosen, or a figure of the character so far, on a hairline: its [label] in small capitals beside its
+ * A thing chosen, or a figure of the character so far, on a hairline: its [label] in bold sans beside its
  * [value]; one that can be changed ([onChange]) is a row to press, with a chevron, read out as changing it.
  */
 @Composable
@@ -119,9 +119,9 @@ private fun Entry(label: String, value: String, onChange: (() -> Unit)? = null) 
             horizontalArrangement = Arrangement.spacedBy(Sizes.margin),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(label, Modifier.weight(LABEL_SHARE), style = MaterialTheme.typography.titleSmall, color = Palette.label)
+            Text(label, Modifier.weight(LABEL_SHARE), style = MaterialTheme.typography.titleSmall)
             Text(value, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            if (onChange != null) Icon(Glyph.Onward.vector, null, Modifier.size(Sizes.icon), tint = Palette.label)
+            if (onChange != null) Icon(Glyph.Onward.vector, null, Modifier.size(Sizes.icon), tint = Palette.ink)
         }
     }
 }

@@ -44,7 +44,7 @@ fun FirstSight(kinds: List<Combat.Fighter.Kind>, pictures: Map<PicturePath, Imag
     val names = namesOf(kinds)
     val shape = MaterialTheme.shapes.medium
     Column(
-        modifier.widthIn(max = Battle.sightWidth).shadow(Sizes.cardLift, shape).background(Palette.vellum, shape).border(Sizes.line, Palette.accent, shape)
+        modifier.widthIn(max = Battle.sightWidth).shadow(Sizes.cardLift, shape).background(Palette.vellum, shape).border(Sizes.line, Palette.danger, shape)
             .pointerInput(onDone) { detectTapGestures { onDone() } }
             .padding(Sizes.margin)
             .semantics {
@@ -60,7 +60,7 @@ fun FirstSight(kinds: List<Combat.Fighter.Kind>, pictures: Map<PicturePath, Imag
             }
         }
         Text(kicker, style = MaterialTheme.typography.titleSmall, color = Palette.muted)
-        Text(names, style = MaterialTheme.typography.headlineMedium, color = Palette.accent, textAlign = TextAlign.Center)
+        Text(names, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
         BookButton(CONTINUE, onDone, keycap = ESC)
     }
 }
