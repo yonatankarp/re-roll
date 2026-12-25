@@ -185,7 +185,7 @@ internal fun DndState.likelyDamage(
     val numbers = attacker.numbers(rulebook)
     val response = damageResponseOf(target, rulebook)
     val savage = SavageDamage.strikes(attacker, action.id)
-    val nonmagical = action.id.isNonmagicalAttack(rulebook)
+    val nonmagical = attacker.attacksNonmagically(action.id, rulebook)
     // Damage whose type its dealer picks (a spell attack's or a stat block's) is of the one the target takes the most from, as the hit does.
     val dealt = attacker.typedAgainst(action.id, target, attack.damage, rulebook).foldIndexed(0.0) { index, total, damage ->
         val average = if (savage && index == 0) {

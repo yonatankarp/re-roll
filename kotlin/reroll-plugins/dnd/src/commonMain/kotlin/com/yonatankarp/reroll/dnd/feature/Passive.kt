@@ -229,6 +229,17 @@ sealed interface Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING
     }
 
+    /** Its attacks [with] these are magical, so a defence held only against nonmagical attacks does not count against them. */
+    data class MagicalAttacks(val with: Scope) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        /**
+         * The attacks made magical: with any weapon, an Unarmed Strike, its natural weapons (its stat block's own
+         * attacks), a weapon that fires ammunition, or a bow's arrows.
+         */
+        enum class Scope { Weapons, UnarmedStrike, NaturalWeapons, Ammunition, BowArrows }
+    }
+
     /** A healing spell cast with a slot heals [bonus] more and the slot's level, as Disciple of Life's 2. */
     class SlotHealing(val bonus: Formula) : Passive {
         override val summary: PassiveSummary get() = PassiveSummary.NOTHING

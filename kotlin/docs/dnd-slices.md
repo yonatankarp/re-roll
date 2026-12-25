@@ -15139,8 +15139,17 @@ its uses at the start of its own turn.
   `baseWeapon` is no longer told, `bonuses` still is (a +1 is not added yet, weaker than printed).
 - **Shortcuts.** A silvered or adamantine exception is not written in the data, so such a weapon's nonmagical attack is
   resisted like any; no weapon can be silvered or adamantine yet (`MonsterPassiveFile`). A stat block's own attack is
-  never magical: none the rules play prints itself so (its spell attacks are left out), and no played item, feature or
-  spell makes a weapon or an Unarmed Strike magical; Magic Weapon's bonuses are told whole (`NonmagicalAttack.kt`).
+  never magical: none the rules play prints itself so (its spell attacks are left out); Magic Weapon's bonuses are told
+  whole (`NonmagicalAttack.kt`).
+- **Attacks made magical** (coordinator decision on #279, 2026-12-25). A passive modifier
+  `{ kind: magicalAttacks, with: <scope> }` reads as `Passive.MagicalAttacks`; `Actor.attacksNonmagically` makes the
+  bearer's attacks of that scope magical: `weapons` (any weapon attack), `unarmedStrike`, `naturalWeapons` (its stat
+  block's own attacks), `ammunition` (a weapon with the Ammunition property) and `bowArrows`. Every other scope
+  (`kenseiWeapons`, `formOfTheBeast`, anything else) is told and those attacks stay nonmagical, weaker for the hero:
+  no data names a subclass's chosen weapons, and a form's natural weapons do not play. `magicalAttacks` is a known
+  modifier kind, so on an item's passives or an activation's effect, which do not play it, it is told, not refused.
+  **Shortcut:** a bow is any Two-Handed weapon with Ammunition, as no weapon names its ammunition and Loading is not
+  read, so a two-handed crossbow's bolts count too (the defence plays less, weaker).
 - **Common practice** (EN World threads on spell damage and nonmagical resistance; a Stack Exchange answer on silvered
   weapons): spells and magic weapons get past the defence, a silvered weapon doesn't unless the stat block names it,
   and a monster's magic weapon counts as magical. That matches the build.
@@ -15151,7 +15160,9 @@ its uses at the start of its own turn.
   `resisting`, `mostTakenOf`, averages); `NonmagicalAttackTest` (6: which attacks are nonmagical; a plain longsword
   halved, a magic one whole, a favor's dice whole, Graze halved, the likely damage halved); `MonsterPassivesTest` (3
   replace the told one); `MonstersTest` (the three physical types against nonmagical attacks, and no srd52 stat block
-  has such a defence); `EquipmentReadTest` (plain, `baseWeapon` and `bonuses` weapons); `DerivedItemsTest` no longer
+  has such a defence); `NonmagicalAttackTest` also pins each `magicalAttacks` scope's attacks, a hero with none, and a
+  hit made magical or not; `FeaturePassivesTest` (each played scope, the told ones); `EquipmentReadTest` (plain,
+  `baseWeapon` and `bonuses` weapons); `DerivedItemsTest` no longer
   tells `baseWeapon`; `MonsterPickedTypeTest` (a stat block's `types` pick counts a nonmagical-only resistance).
 - **Mutation pass:** 26 mutants and a control over the slice's test classes; the control passed and all 26 were
   killed (each defence check with and without the flag, `resisting` dropping either set, the pick and the averages

@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.Species
+import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -8,6 +11,10 @@ import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.equipment.Weapon
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.feature.Passive.MagicalAttacks.Scope
+import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -26,12 +33,13 @@ private val PLAYER = ActorId.PLAYER
 private val MAGIC_LONGSWORD_ID = requireNotNull(ContentId.parse("test:item/magic-longsword"))
 private val MAGIC_LONGSWORD = KnownAction.Id.Wielded(MAGIC_LONGSWORD_ID)
 private val GREATSWORD = KnownAction.Id.Wielded(srdItem("greatsword"))
+private val BLOWGUN = KnownAction.Id.Wielded(srdItem("blowgun"))
 
 private val MAGIC_RULEBOOK: Rulebook =
     when (
         val result = Rulebook.of(
             listOf(SRD_FIGHTER), SRD_ARMOUR,
-            SRD_WEAPONS + (srdItem("greatsword") to SrdEquipment.greatsword) + (MAGIC_LONGSWORD_ID to magical(SrdEquipment.longsword)),
+            SRD_WEAPONS + (srdItem("greatsword") to SrdEquipment.greatsword) + (srdItem("blowgun") to SrdEquipment.blowgun) + (MAGIC_LONGSWORD_ID to magical(SrdEquipment.longsword)),
             SRD_SHIELDS, SRD_MONSTERS + MADE_UP_GOBLINS,
             items = emptyMap(),
         )
@@ -47,15 +55,29 @@ private fun magical(weapon: Weapon) = Weapon(weapon.category, weapon.baseDamage,
 private fun aGoblinResistingNonmagicalSlashing() = aGoblin(hp = 10, statBlock = testMonster("slash-resistant-to-nonmagical"))
 
 // The fighter carrying [item] beside that goblin, with [effects] on it.
-private fun theFighterWith(item: ContentId, effects: List<ActiveEffect> = emptyList()) = anArena(
-    thePlayer(SRD_FIGHTER, effects).copy(usedThisTurn = listOf(SAVAGE_ATTACKER_MARK), inventory = Actor.Inventory(listOf(item), emptyList())) to
-        Square(5, 5),
+private fun theFighterWith(item: ContentId, effects: List<ActiveEffect> = emptyList(), magicalWith: Scope? = null) = anArena(
+    thePlayer(SRD_FIGHTER, effects).copy(usedThisTurn = listOf(SAVAGE_ATTACKER_MARK), inventory = Actor.Inventory(listOf(item), emptyList()))
+        .let { fighter -> magicalWith?.let(fighter::magicalWith) ?: fighter } to Square(5, 5),
     aGoblinResistingNonmagicalSlashing() to Square(5, 4),
 )
 
-private fun swingWith(item: ContentId, action: KnownAction.Id, vararg faces: Int, effects: List<ActiveEffect> = emptyList()) =
-    MAGIC_RULES.runFrame(DndFrame.ApplyHit(PLAYER, action, GOBLIN, critical = false, Edge.None), theFighterWith(item, effects), ScriptedDice(faces.toList()))
-        .events
+private fun swingWith(
+    item: ContentId,
+    action: KnownAction.Id,
+    vararg faces: Int,
+    effects: List<ActiveEffect> = emptyList(),
+    magicalWith: Scope? = null,
+) = MAGIC_RULES.runFrame(
+    DndFrame.ApplyHit(PLAYER, action, GOBLIN, critical = false, Edge.None), theFighterWith(item, effects, magicalWith), ScriptedDice(faces.toList()),
+).events
+
+// The same creature, its species granting a trait that makes its attacks [with] that magical.
+private fun Actor.magicalWith(with: Scope): Actor {
+    val build = checkNotNull(build)
+    val trait = Feature(featureId("magical-attacks"), "Magical Attacks", listOf(Passive.MagicalAttacks(with)), null, emptyList())
+    val species = Species(build.species.id, build.species.speed, build.species.traits + trait)
+    return copy(build = CharacterBuild.of(build.base, species, build.background, build.backgroundIncrease, build.levels).built())
+}
 
 class NonmagicalAttackTest {
     @Test
@@ -145,6 +167,69 @@ class NonmagicalAttackTest {
             val known = fighter.knownActions(rulebook).single { it.id == action }
             fight.likelyDamage(fighter, fight.actors.getValue(GOBLIN), known, rulebook, Reckoning.Sure)
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each scope a passive makes magical covers its own attacks and no other`() {
+        // Given: for each scope, the attacks left nonmagical
+        val attacks = mapOf(
+            "a plain longsword" to LONGSWORD, "a dagger thrown" to THROWN_DAGGER, "a shortbow" to SHORTBOW, "a blowgun" to BLOWGUN,
+            "an unarmed strike" to UNARMED_STRIKE, "a stat block's own attack" to SCIMITAR,
+        )
+        val expected = mapOf(
+            Scope.Weapons to setOf("an unarmed strike", "a stat block's own attack"),
+            Scope.UnarmedStrike to setOf("a plain longsword", "a dagger thrown", "a shortbow", "a blowgun", "a stat block's own attack"),
+            Scope.NaturalWeapons to setOf("a plain longsword", "a dagger thrown", "a shortbow", "a blowgun", "an unarmed strike"),
+            Scope.Ammunition to setOf("a plain longsword", "a dagger thrown", "an unarmed strike", "a stat block's own attack"),
+            Scope.BowArrows to setOf("a plain longsword", "a dagger thrown", "a blowgun", "an unarmed strike", "a stat block's own attack"),
+        )
+        val fighter = theFighterWith(srdItem("longsword")).actors.getValue(PLAYER)
+
+        // When
+        val actual = Scope.entries.associateWith { scope ->
+            val bearer = fighter.magicalWith(scope)
+            attacks.filterValues { bearer.attacksNonmagically(it, MAGIC_RULEBOOK) }.keys
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hero without a passive making attacks magical attacks nonmagically but with a spell or a magic weapon`() {
+        // Given
+        val expected = mapOf(LONGSWORD to true, UNARMED_STRIKE to true, MAGIC_LONGSWORD to false, CAST_FIRE_BOLT to false)
+        val fighter = theFighterWith(srdItem("longsword")).actors.getValue(PLAYER)
+
+        // When
+        val actual = expected.keys.associateWith { fighter.attacksNonmagically(it, MAGIC_RULEBOOK) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a plain longsword's hit by a hero whose weapon attacks are magical is dealt whole past a resistance to nonmagical slashing`() {
+        // Given
+        val expected = listOf(damagedBy(GOBLIN, 7, DamageType.Slashing))
+
+        // When
+        val actual = swingWith(srdItem("longsword"), LONGSWORD, 4, magicalWith = Scope.Weapons)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a plain longsword's hit by a hero whose unarmed strikes alone are magical is still halved`() {
+        // Given
+        val expected = listOf(damagedBy(GOBLIN, 3, DamageType.Slashing))
+
+        // When
+        val actual = swingWith(srdItem("longsword"), LONGSWORD, 4, magicalWith = Scope.UnarmedStrike)
 
         // Then
         assertEquals(expected, actual)

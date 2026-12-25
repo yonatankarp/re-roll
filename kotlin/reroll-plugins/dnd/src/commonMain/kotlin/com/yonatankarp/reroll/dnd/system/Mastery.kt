@@ -144,7 +144,7 @@ internal fun DndState.masteryMiss(
     val amount = missing.weaponModifier(action, rulebook)
     if (amount <= 0) return emptyList()
     val type = missing.knownActions(rulebook).single { it.id == action }.attack.damage.first().type
-    return dealt(target, mapOf(type to amount), critical = false, rulebook, dice, nonmagicalAttack = action.isNonmagicalAttack(rulebook))
+    return dealt(target, mapOf(type to amount), critical = false, rulebook, dice, nonmagicalAttack = missing.attacksNonmagically(action, rulebook))
 }
 
 /** The modifier of the ability [this] character uses its weapon for [action] with; 0 for an action with no weapon. */

@@ -33,7 +33,7 @@ internal fun Actor.typedAgainst(
     if (spellTypes.isEmpty() && damages.all { it.types.isEmpty() }) return damages
     val response = target.damageResponse(rulebook)
     return damages.mapIndexed { index, damage ->
-        val type = if (index == 0 && spellTypes.isNotEmpty()) picked ?: response.mostTakenOf(spellTypes) else response.mostTakenOf(damage.types, action.isNonmagicalAttack(rulebook))
+        val type = if (index == 0 && spellTypes.isNotEmpty()) picked ?: response.mostTakenOf(spellTypes) else response.mostTakenOf(damage.types, attacksNonmagically(action, rulebook))
         if (type == null) damage else Damage(damage.amount, type)
     }
 }

@@ -76,7 +76,7 @@ internal fun DndState.hit(
     val rider = riderOf(hitting, action, target, slot, rulebook).map { Occurrence.Own(it) }
     val parts = listOf(byType) + favors + marks
     // Favors and marks are a spell's, so only the attack's own damage can be a nonmagical attack's.
-    val nonmagical = action.isNonmagicalAttack(rulebook)
+    val nonmagical = hitting.attacksNonmagically(action, rulebook)
     val struck = parts.foldIndexed(events.toList()) { index, so, hits ->
         so + afterOwn(so).dealt(target, hits, critical, rulebook, dice, laughs = false, nonmagicalAttack = nonmagical && index == 0)
     }
