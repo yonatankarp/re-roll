@@ -218,6 +218,7 @@ classDiagram
         +endsOnDamage: Boolean
         +endsWith: Map#lt;Condition, Condition#gt;
         +immuneWith: Map#lt;Condition, Condition#gt;
+        +minutes: Int?
         +savesOnDamage: Boolean
         +shaken: Boolean
         +sparedPeoples: Set#lt;String#gt;
@@ -259,6 +260,10 @@ classDiagram
     }
     class `Spell.Resolution.Save.OnFail.Modifies` {
         +bonuses: List#lt;RollBonus#gt;
+    }
+    class `Spell.Resolution.Save.OnFail.Picked` {
+        +of(condition: Condition) Spell.Resolution.Save.OnFail.Afflicts?
+        +options: List#lt;Spell.Resolution.Save.OnFail.Afflicts#gt;
     }
     class `Spell.Resolution.Save.Sphere` {
         <<data>>
@@ -359,6 +364,7 @@ classDiagram
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Modifies`
+    `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Picked`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.InACube`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.NearTheFirst`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.WithinEachOther`
@@ -379,6 +385,7 @@ classDiagram
     `Spell.Resolution.Automatic` --> `Spell.Targets` : targets
     `Spell.Resolution.Save.OnFail.Commanded` *-- `Spell.Resolution.Save.OnFail.Commanded.Command` : commands
     `Spell.Resolution.Save.OnFail.Damages` *-- `Spell.Resolution.Save.OnFail.Damages.Rider` : rider
+    `Spell.Resolution.Save.OnFail.Picked` --> `Spell.Resolution.Save.OnFail.Afflicts` : options
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.Area` : area
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.OnFail` : onFail
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.Together` : together

@@ -13,6 +13,7 @@ classDiagram
         +endsOnDamage: Boolean
         +endsWith: Condition?
         +immuneWith: Condition?
+        +minutes: Int?
         +savesOnDamage: Boolean
         +shaken: Boolean
         +worse: Condition?
@@ -688,6 +689,10 @@ classDiagram
         +ability: Ability
         +modifies: Spell.Resolution.Save.OnFail.Modifies
     }
+    class `SpellResolved.SavePick` {
+        +ability: Ability
+        +picked: Spell.Resolution.Save.OnFail.Picked
+    }
     class `Step` {
         <<sealed interface>>
         +word: String
@@ -883,6 +888,7 @@ classDiagram
     `SpellResolved` <|.. `SpellResolved.SaveCommand`
     `SpellResolved` <|.. `SpellResolved.SaveDamage`
     `SpellResolved` <|.. `SpellResolved.SaveModifier`
+    `SpellResolved` <|.. `SpellResolved.SavePick`
     `Step` <|.. `Step.AddBonus`
     `Step` <|.. `Step.AddDice`
     `Step` <|.. `Step.AddTargets`

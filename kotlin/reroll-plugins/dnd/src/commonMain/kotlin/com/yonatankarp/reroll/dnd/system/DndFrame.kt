@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
@@ -332,6 +333,9 @@ sealed interface DndFrame : SystemFrame {
         val target: ActorId,
         val command: Spell.Resolution.Save.OnFail.Commanded.Command,
     ) : DndFrame
+
+    /** [caster]'s [spell] gives [target], which failed its save, the [condition] picked. */
+    data class GiveCondition(val caster: ActorId, val spell: Spell.Id, val target: ActorId, val condition: Condition) : DndFrame
 
     /**
      * [actor], having failed its save against [from]'s spell, flees from it with its Reaction, its way chosen where the
