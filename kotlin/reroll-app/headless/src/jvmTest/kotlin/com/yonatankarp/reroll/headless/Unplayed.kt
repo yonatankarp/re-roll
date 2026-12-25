@@ -50,7 +50,7 @@ private const val SPELLBOOK = "Spellbook"
 
 /**
  * The [shown] sheets with each row of [sheet]'s [section] labelled [label] labelled [recordedAs] instead, once the
- * [recorded] sheets are checked to show no row so labelled, so a row the old game named otherwise is compared whole.
+ * [recorded] sheets are checked to show no row so labelled, so a row the recording names otherwise is compared whole.
  */
 internal fun namedAsRecorded(recorded: Any?, shown: Any?, sheet: String, section: String, label: String, recordedAs: String): Any? {
     check(rowsOf(recorded).none { (title, heading, row) -> title == sheet && heading == section && row == label }) {
