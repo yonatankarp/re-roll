@@ -18,7 +18,8 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
  * named Ash, the sheet the party's drawer would print.
  */
 fun aReadyWizardsSheet(): Sheet {
-    val started = StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), RandomSeeds, autosave = null)(PluginId.of("goblin-ambush"), emptyMap())
+    // One seed, as a random one sometimes deals Ash a companion whose spells add a section (2 seeds in 40 did).
+    val started = StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), OneSeed("00000000"), autosave = null)(PluginId.of("goblin-ambush"), emptyMap())
     val session = when (started) {
         is Started.Playing -> started.session
         is Started.Refused -> error("Refused: ${started.issues}")
