@@ -2370,6 +2370,7 @@
         cost: 1
         oncePerRound: true
         moves: false
+        spell: true
         activation:
           cost: []
           targeting:
@@ -2648,6 +2649,7 @@
         cost: 1
         oncePerRound: true
         moves: false
+        spell: true
         activation:
           cost: []
           targeting:
@@ -3221,6 +3223,7 @@
         cost: 1
         oncePerRound: true
         moves: true
+        spell: true
         activation:
           cost: []
           targeting:
@@ -3241,6 +3244,7 @@
         cost: 1
         oncePerRound: true
         moves: false
+        spell: true
         activation:
           cost: []
           targeting:
@@ -3433,6 +3437,7 @@
         cost: 1
         oncePerRound: true
         moves: true
+        spell: true
         activation:
           cost: []
           targeting:
@@ -3453,6 +3458,7 @@
         cost: 1
         oncePerRound: true
         moves: false
+        spell: true
         activation:
           cost: []
           targeting:
@@ -4038,24 +4044,9 @@
         cost: 1
         oncePerRound: false
         moves: false
-        activation:
-          cost: []
-          projectiles: 3
-          targeting:
-            creatures: 1
-            range: 120
-            side: enemy
-          resolution:
-            kind: attack
-            attack:
-              type: spell
-              flatBonus: 8
-            damage:
-              - amount:
-                  dice: 2d6
-                type: fire
-            onHit: []
-            onMiss: []
+        spell: true
+        makes:
+          - Scorching Ray
   text: |-
     Huge Dragon (Metallic), Chaotic Good
     AC 18 Initiative +10
@@ -4256,24 +4247,9 @@
         cost: 1
         oncePerRound: false
         moves: false
-        activation:
-          cost: []
-          projectiles: 4
-          targeting:
-            creatures: 1
-            range: 120
-            side: enemy
-          resolution:
-            kind: attack
-            attack:
-              type: spell
-              flatBonus: 12
-            damage:
-              - amount:
-                  dice: 2d6
-                type: fire
-            onHit: []
-            onMiss: []
+        spell: true
+        makes:
+          - Scorching Ray
   text: |-
     Gargantuan Dragon (Metallic), Chaotic Good
     AC 20 Initiative +12
@@ -4726,30 +4702,9 @@
         cost: 1
         oncePerRound: false
         moves: false
-        activation:
-          cost: []
-          targeting:
-            creatures: 1
-            range: 120
-            side: enemy
-          resolution:
-            kind: attack
-            attack:
-              type: spell
-              flatBonus: 10
-            damage:
-              - amount:
-                  dice: 5d6
-                type: radiant
-            onHit:
-              - kind: modifier
-                modifier:
-                  kind: advantage
-                  on: attacksAgainst
-                  once: true
-                duration:
-                  until: yourNextTurnEnd
-            onMiss: []
+        spell: true
+        makes:
+          - Guiding Bolt
   text: |-
     Huge Dragon (Metallic), Lawful Good
     AC 18 Initiative +10
@@ -4958,30 +4913,9 @@
         cost: 1
         oncePerRound: false
         moves: false
-        activation:
-          cost: []
-          targeting:
-            creatures: 1
-            range: 120
-            side: enemy
-          resolution:
-            kind: attack
-            attack:
-              type: spell
-              flatBonus: 14
-            damage:
-              - amount:
-                  dice: 5d6
-                type: radiant
-            onHit:
-              - kind: modifier
-                modifier:
-                  kind: advantage
-                  on: attacksAgainst
-                  once: true
-                duration:
-                  until: yourNextTurnEnd
-            onMiss: []
+        spell: true
+        makes:
+          - Guiding Bolt
   text: |-
     Gargantuan Dragon (Metallic), Lawful Good
     AC 22 Initiative +14
@@ -6838,25 +6772,9 @@
         cost: 1
         oncePerRound: true
         moves: false
-        activation:
-          cost: []
-          targeting:
-            creatures: 1
-            range: 120
-            side: enemy
-          resolution:
-            kind: save
-            ability: wis
-            dc:
-              base: 17
-              add: []
-            damage:
-              - amount:
-                  dice: 5d8
-                type: psychic
-            onSuccessDamage: half
-            onFail: []
-            onSuccess: []
+        spell: true
+        makes:
+          - Mind Spike
   text: |-
     Huge Dragon (Metallic), Chaotic Good
     AC 18 Initiative +11
@@ -7086,25 +7004,9 @@
         cost: 1
         oncePerRound: true
         moves: false
-        activation:
-          cost: []
-          targeting:
-            creatures: 1
-            range: 120
-            side: enemy
-          resolution:
-            kind: save
-            ability: wis
-            dc:
-              base: 21
-              add: []
-            damage:
-              - amount:
-                  dice: 6d8
-                type: psychic
-            onSuccessDamage: half
-            onFail: []
-            onSuccess: []
+        spell: true
+        makes:
+          - Mind Spike
   text: |-
     Gargantuan Dragon (Metallic), Chaotic Good
     AC 21 Initiative +15
@@ -12189,30 +12091,9 @@
         cost: 1
         oncePerRound: false
         moves: false
-        activation:
-          cost: []
-          targeting:
-            creatures: 1
-            range: 120
-            side: enemy
-          resolution:
-            kind: attack
-            attack:
-              type: spell
-              flatBonus: 13
-            damage:
-              - amount:
-                  dice: 5d6
-                type: radiant
-            onHit:
-              - kind: modifier
-                modifier:
-                  kind: advantage
-                  on: attacksAgainst
-                  once: true
-                duration:
-                  until: yourNextTurnEnd
-            onMiss: []
+        spell: true
+        makes:
+          - Guiding Bolt
   text: |-
     Huge Dragon (Metallic), Lawful Good
     AC 19 Initiative +14
@@ -12475,30 +12356,9 @@
         cost: 1
         oncePerRound: false
         moves: false
-        activation:
-          cost: []
-          targeting:
-            creatures: 1
-            range: 120
-            side: enemy
-          resolution:
-            kind: attack
-            attack:
-              type: spell
-              flatBonus: 16
-            damage:
-              - amount:
-                  dice: 7d6
-                type: radiant
-            onHit:
-              - kind: modifier
-                modifier:
-                  kind: advantage
-                  on: attacksAgainst
-                  once: true
-                duration:
-                  until: yourNextTurnEnd
-            onMiss: []
+        spell: true
+        makes:
+          - Guiding Bolt
   text: |-
     Gargantuan Dragon (Metallic), Lawful Good
     AC 22 Initiative +16
@@ -13085,25 +12945,9 @@
         cost: 1
         oncePerRound: false
         moves: false
-        activation:
-          cost: []
-          targeting:
-            creatures: 1
-            range: 120
-            side: enemy
-          resolution:
-            kind: save
-            ability: wis
-            dc:
-              base: 17
-              add: []
-            damage:
-              - amount:
-                  dice: 4d8
-                type: psychic
-            onSuccessDamage: half
-            onFail: []
-            onSuccess: []
+        spell: true
+        makes:
+          - Mind Spike
   text: |-
     Huge Dragon (Chromatic), Lawful Evil
     AC 19 Initiative +11
@@ -13322,25 +13166,9 @@
         cost: 1
         oncePerRound: false
         moves: false
-        activation:
-          cost: []
-          targeting:
-            creatures: 1
-            range: 120
-            side: enemy
-          resolution:
-            kind: save
-            ability: wis
-            dc:
-              base: 21
-              add: []
-            damage:
-              - amount:
-                  dice: 6d8
-                type: psychic
-            onSuccessDamage: half
-            onFail: []
-            onSuccess: []
+        spell: true
+        makes:
+          - Mind Spike
   text: |-
     Gargantuan Dragon (Chromatic), Lawful Evil
     AC 21 Initiative +15
@@ -16894,6 +16722,7 @@
         cost: 1
         oncePerRound: true
         moves: false
+        spell: true
         activation:
           cost: []
           targeting:
@@ -19254,6 +19083,7 @@
         cost: 1
         oncePerRound: true
         moves: false
+        spell: true
         activation:
           cost: []
           targeting:
@@ -22672,6 +22502,7 @@
         cost: 1
         oncePerRound: true
         moves: false
+        spell: true
         activation:
           cost: []
           targeting:
@@ -22738,24 +22569,9 @@
         cost: 1
         oncePerRound: true
         moves: false
-        activation:
-          cost: []
-          projectiles: 3
-          targeting:
-            creatures: 1
-            range: 120
-            side: enemy
-          resolution:
-            kind: attack
-            attack:
-              type: spell
-              flatBonus: 12
-            damage:
-              - amount:
-                  dice: 2d6
-                type: fire
-            onHit: []
-            onMiss: []
+        spell: true
+        makes:
+          - Scorching Ray
   text: |-
     Huge Dragon (Chromatic), Chaotic Evil
     AC 19 Initiative +12
@@ -22985,6 +22801,7 @@
         cost: 1
         oncePerRound: true
         moves: false
+        spell: true
         activation:
           cost: []
           targeting:
@@ -23051,24 +22868,9 @@
         cost: 1
         oncePerRound: true
         moves: false
-        activation:
-          cost: []
-          projectiles: 4
-          targeting:
-            creatures: 1
-            range: 120
-            side: enemy
-          resolution:
-            kind: attack
-            attack:
-              type: spell
-              flatBonus: 15
-            damage:
-              - amount:
-                  dice: 2d6
-                type: fire
-            onHit: []
-            onMiss: []
+        spell: true
+        makes:
+          - Scorching Ray
   text: |-
     Gargantuan Dragon (Chromatic), Chaotic Evil
     AC 22 Initiative +14
@@ -24810,6 +24612,7 @@
         cost: 1
         oncePerRound: true
         moves: false
+        spell: true
         activation:
           cost: []
           targeting:
@@ -25096,6 +24899,7 @@
         cost: 1
         oncePerRound: true
         moves: false
+        spell: true
         activation:
           cost: []
           targeting:
@@ -28620,6 +28424,7 @@
         cost: 1
         oncePerRound: true
         moves: false
+        spell: true
         activation:
           cost: []
           targeting:
@@ -30575,6 +30380,7 @@
         cost: 1
         oncePerRound: true
         moves: false
+        spell: true
         activation:
           cost: []
           targeting:
@@ -30753,6 +30559,7 @@
         cost: 1
         oncePerRound: true
         moves: false
+        spell: true
         activation:
           cost: []
           targeting:
