@@ -142,8 +142,11 @@ class OwnLookTest {
         /** A button of Material's drawn in place of the book's. */
         val MATERIAL_BUTTON = Regex("""(^|[^\w.]|material3\.)(Button|TextButton|OutlinedButton|ElevatedButton|FilledTonalButton|IconButton|FilledIconButton|OutlinedIconButton)\(""")
 
-        /** Gold leaf, which is never words: the gold rule and foil, the slip's cut edge, the wash, gold, brass and gilt. */
-        val GOLD = Regex("""\.(edge|foil|cardEdge|wash|gold|brass|brassDeep|giltLight|gilt|giltDeep)\b""")
+        /**
+         * Gold leaf, which is never words: the gold rule and foil, the slip's cut edge, the wash, gold, brass and gilt, read
+         * off a scheme or bare, as the look's own extensions of the scheme read them, but not named as an argument.
+         */
+        val GOLD = Regex("""(?:\.|(?<![\w.]))(edge|foil|cardEdge|wash|gold|brass|brassDeep|giltLight|gilt|giltDeep)\b(?!\s*=[^=])""")
 
         /** A local value set from a colour: `val ink = …`. */
         val GOLD_LOCAL = Regex("""\bval\s+(\w+)\s*=""")
