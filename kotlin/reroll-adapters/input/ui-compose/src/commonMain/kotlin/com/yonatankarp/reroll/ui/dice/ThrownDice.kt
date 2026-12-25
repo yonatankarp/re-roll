@@ -73,14 +73,14 @@ private fun Throw(roll: Roll, kept: Roll.Kept, thrown: Float) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
         Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
             val left = 1 - thrown
-            D20(
+            Die(
                 kept.face, thrown, bodyOf(kept),
                 Modifier.size(Dice.thrown).graphicsLayer {
                     scaleX = 1 + DROP * left * left
                     scaleY = scaleX
                 },
             )
-            roll.setAside?.let { D20(it.face, thrown, bodyOf(it), Modifier.size(Dice.setAside).alpha(Dice.SET_ASIDE_ALPHA)) }
+            roll.setAside?.let { Die(it.face, thrown, bodyOf(it), Modifier.size(Dice.setAside).alpha(Dice.SET_ASIDE_ALPHA)) }
         }
         Note(roll, Modifier.alpha(if (thrown == 1f) 1f else 0f))
     }

@@ -4328,6 +4328,36 @@ owner's A2a, A3a, L2 A, "Yes, add the Done/Choosing step", and L3 A, recorded on
   only the player is ever asked (companions pick by policy, A3a).
 - **Pictures**: `level-up-pick-desktop` and `level-up-pick-phone`, a spell picked at level 2 with the party gone up.
 
+### No-slop slice 5a in detail: Hit Points at level up (#416)
+
+The UI side of the rules' new-game setting "Hit Points at level up" (Average, Roll, Ask each time; `claude/dnd-lane91`).
+
+- **The setting row**: the setup screen already lists every `SystemSetting` the rules offer, under its name, its
+  options as tiles numbered across the settings, by keyboard and touch, with nothing that needs hover; so nothing is
+  added. `SetupTest` and `SetupKeysTest` prove it with D&D's two settings (tiles 1 to 3 the difficulty, 4 to 6 the
+  Hit Points, Ask each time chosen and begun with), and the headless `LevelUpHitPointsOnDndTest` that the live rules
+  offer those words, the average the default. The choice goes to `StartRun` with the difficulty, so it is the run's
+  own and is saved with it (the engine's `LevelUpHpSavedTest`).
+- **The Ask choice** (`dnd-view` `creation/Creations.kt`, `card/Moments.kt`): a `HitPointsChoice` is drawn as the
+  level's tiles, as a `LevelChoice` is: "Level 2" over the system's own prompt, "Hit Points at level up." (owner's
+  wording), and a tile for each option under the system's label, "Take the average (6)" and "Roll the Hit Die", with
+  the class's name and its Hit Die under them in words the view gives ("Wizard · the same every time", "Wizard · d6 +
+  Constitution", short enough for one line on a tile). The UI reckons nothing and names no rule system: the tiles are `LevelUp`'s, with their
+  number keys, focus order and touch. While it is asked the "Level up!" card has the player's row "choosing Hit
+  Points", the companions done, as for any pick.
+- **Sting**: the card is a fanfare only on the answer that awarded the level, so `Sting.LevelUp` is still heard once
+  a level, whichever way the Hit Points are taken (`HitPointsMomentsTest`, and `LevelUpHitPointsOnDndTest` over two
+  live runs of u8a asked each time, one taking the average and one rolling).
+- **Dice** (`ui/dice/DieShape.kt`, `Die.kt`): the game's own die solid, once the d20 alone, is now any of the d6
+  (cube), d8 (octahedron), d10 (pentagonal trapezohedron, kites kept flat), d12 (dodecahedron) and d20, each found
+  from its corners as the flat sides they bound, numbered so opposite faces make one more than its sides, drawn and
+  turned by each face's own outward direction. `Die` draws any of them, a d20 unless told. Nothing throws the new
+  ones yet (the thrown Hit Die is 5b, after lane90's `DieRolled`); `DieShapesPicturesTest` shows them at rest.
+- **Recorded view**: `testing/dnd-views/goblin-ambush/level-up-hit-points.json` is the live view at the Hit Points
+  asked, recorded from this game (not the old one), checked against the live session by `LevelUpHitPointsOnDndTest`.
+- **Pictures**: `setup-hit-points-desktop`, `setup-hit-points-phone` (scrolled to the row), `level-up-hit-points-desktop`,
+  `level-up-hit-points-phone`, `dice-shapes-desktop`, `dice-shapes-phone`.
+
 ### #376 S3 in detail: a condition that waits for the next fight
 
 The view of the story condition S1 and S2 play (`DndState.pending`, `DndEvent.ConditionPending`), approved by the
