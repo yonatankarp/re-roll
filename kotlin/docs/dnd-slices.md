@@ -15632,3 +15632,8 @@ ancient silver dragons cast it as their Spellcasting's attack.
   warded hit, the burst before a hit's strike-back, and the caster striking back at itself. 10 killed, 3 of them after
   a test was added for each (Total Cover, the dead taking nothing, the strike-back before the burst). The 11th is
   equivalent: a stat block has nothing to strike back with, and only a stat block bursts, so its guard was removed.
+- **Checks.** Full `check --continue` on the merge with main 5dbb38bf: 14621 tests, 1 failed, 7 skipped. The failure is
+  `DndPrintoutTest`'s wizard lists, the order-dependent failure main's own merge reports; `:reroll-app:desktop:jvmTest
+  --rerun` passed, 118 tests, 0 failed, and `check` then ended green. `checkPack` over the shipped plugins
+  (`RE_ROLL_ROOTS=plugins`): exit 0, 3110 not played yet, the one `burst` line left the hero's Ice Knife. The books
+  checkPack is to run locally.
