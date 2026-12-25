@@ -144,7 +144,7 @@ internal fun DndState.masteryMiss(
     val amount = missing.weaponModifier(action, rulebook)
     if (amount <= 0) return emptyList()
     val type = missing.knownActions(rulebook).single { it.id == action }.attack.damage.first().type
-    return dealt(target, mapOf(type to amount), critical = false, rulebook, dice)
+    return dealt(target, mapOf(type to amount), critical = false, rulebook, dice, nonmagicalAttack = missing.attacksNonmagically(action, rulebook))
 }
 
 /** The modifier of the ability [this] character uses its weapon for [action] with; 0 for an action with no weapon. */
@@ -159,7 +159,7 @@ private fun Actor.masteryDc(action: KnownAction.Id, rulebook: Rulebook): Dc =
     Dc.of(MASTERY_DC_BASE + weaponModifier(action, rulebook) + (build?.proficiency ?: 0))
 
 /** The weapon behind [action], by its content; null for an action no weapon makes. */
-private fun weaponOf(action: KnownAction.Id): ContentId? = when (action) {
+internal fun weaponOf(action: KnownAction.Id): ContentId? = when (action) {
     is KnownAction.Id.Wielded -> action.weapon
     is KnownAction.Id.Thrown -> action.weapon
     is KnownAction.Id.Printed, KnownAction.Id.UnarmedStrike, is KnownAction.Id.Cast -> null

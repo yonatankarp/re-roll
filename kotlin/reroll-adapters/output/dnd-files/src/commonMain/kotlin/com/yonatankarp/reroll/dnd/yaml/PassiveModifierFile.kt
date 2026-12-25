@@ -12,7 +12,7 @@ import com.yonatankarp.reroll.yaml.system.Values
  * Advantage on checks with some skills (one passive for each), a Climb Speed, a base Armor Class without armour (as
  * Unarmored Defense's), breathing underwater, and a bonus to Armor Class in armour, to
  * Initiative by the Proficiency Bonus, to Speed, to the Hit Point maximum by the character level, or to checks with a
- * skill, and Darkvision. A modifier with any piece the rules do not play is left out whole, and each piece told.
+ * skill, Darkvision, and attacks made magical. A modifier with any piece the rules do not play is left out whole, and each piece told.
  */
 internal val PASSIVE_MODIFIER: Reads<List<Passive>> = kinded(
     mapOf(
@@ -23,6 +23,7 @@ internal val PASSIVE_MODIFIER: Reads<List<Passive>> = kinded(
         "waterBreathing" to { listOf(Passive.WaterBreathing) },
         "sense" to { sense() },
         "acFormula" to { unarmoredDefense() },
+        "magicalAttacks" to { magicalAttacks() },
     ),
     KnownKinds.modifiers,
 )
@@ -129,4 +130,20 @@ private fun Keys.unarmoredDefense(): List<Passive>? {
     val noShield = optional("noShield", Values.trueOrFalse) == true
     if (formula != null && !unarmored) tellWhole("acFormula")
     return formula?.let { (base, added) -> listOf(Passive.UnarmoredDefense(base, added, withShield = !noShield)) }
+}
+
+private val MAGICAL_WITH = mapOf(
+    "weapons" to Passive.MagicalAttacks.Scope.Weapons,
+    "unarmedStrike" to Passive.MagicalAttacks.Scope.UnarmedStrike,
+    "naturalWeapons" to Passive.MagicalAttacks.Scope.NaturalWeapons,
+    "ammunition" to Passive.MagicalAttacks.Scope.Ammunition,
+    "bowArrows" to Passive.MagicalAttacks.Scope.BowArrows,
+)
+
+// The attacks a passive makes magical. Any other scope, as a subclass's chosen weapons or a form's natural weapons the
+// rules do not know of, is told, so those attacks stay nonmagical.
+private fun Keys.magicalAttacks(): List<Passive>? {
+    val with = required("with", Values.text) ?: return null
+    val scope = MAGICAL_WITH[with] ?: return tellAt("with", with)
+    return listOf(Passive.MagicalAttacks(scope))
 }
