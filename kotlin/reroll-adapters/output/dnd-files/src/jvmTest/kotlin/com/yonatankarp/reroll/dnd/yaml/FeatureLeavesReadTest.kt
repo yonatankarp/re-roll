@@ -60,6 +60,38 @@ class FeatureLeavesReadTest {
     }
 
     @Test
+    fun `a pool of dice spent up to a most is told, never read as healing point for point`() {
+        // Given
+        val expected = listOf(
+            NotPlayedYet("activations.0.resolution.effects.0.pool.most", "most"),
+            NotPlayedYet("activations.0.resolution.effects.0", "heal"),
+        )
+
+        // When
+        val actual = activations(
+            "cost: [bonusAction], $touchingAnAlly, ${automatic("{ kind: heal, amount: { dice: 1d6 }, pool: { resource: pool, most: { base: 1 } } }")}",
+        )
+
+        // Then
+        assertEquals(expected, actual.notPlayed)
+        assertEquals(emptyList(), actual.activations)
+    }
+
+    @Test
+    fun `a pool of dice with no most is told too`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activations.0.resolution.effects.0", "heal"))
+
+        // When
+        val actual = activations(
+            "cost: [bonusAction], $touchingAnAlly, ${automatic("{ kind: heal, amount: { dice: 1d6 }, pool: { resource: pool } }")}",
+        ).notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a pool spent several at once spends that count`() {
         // Given
         val expected = listOf(listOf(Feature.Activation.Spend(Pool.of("pool"), 5)))

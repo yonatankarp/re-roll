@@ -79,7 +79,9 @@ private fun Keys.heal(): Leaf? {
     val pool = optional("pool", HEALING_POOL)
     notPlayed("creatureTypes")
     notPlayedWhenTrue("full", "perSlot")
-    if (divided != half || (pool != null && divided)) tellWhole("heal")
+    // A pool of dice, as Healing Light's, heals by what is rolled, not point for point: told.
+    val dicePool = pool != null && (written("amount") as? Yaml.Mapping)?.get("dice") != null
+    if (divided != half || (pool != null && divided) || dicePool) tellWhole("heal")
     val effect = when {
         pool != null -> Feature.Activation.Effect.PoolHeal(pool)
         else -> amount?.let { if (divided) Feature.Activation.Effect.SharedHeal(it) else Feature.Activation.Effect.Heal(it) }
@@ -87,8 +89,11 @@ private fun Keys.heal(): Leaf? {
     return effect?.let(Leaf::Heal)?.takeIf { allPlayed }
 }
 
-// The pool a heal draws on, by the resource it names.
-private val HEALING_POOL: Reads<Pool> = Keys.map { required("resource", POOL) }
+// The pool a heal draws on, by the resource it names; a most spent at once, or Temporary Hit Points given, is told.
+private val HEALING_POOL: Reads<Pool> = Keys.map {
+    notPlayed("most", "temp")
+    required("resource", POOL)
+}
 
 // A condition ended; one the user picks among several (`option`) is told.
 private fun Keys.endCondition(): Leaf? {

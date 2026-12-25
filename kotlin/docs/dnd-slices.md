@@ -15609,7 +15609,15 @@ slot and use a rest brings back, which moves recorded logs beyond this slice.
   effect are told. `shortcut: companions never spend a use on tactics a feature gives; upgrade when the judge prices
   escapes` (worth 0). Plays: srd52 Monk's Focus, Patient Defense and Step of the Wind.
 - **R10f, `regain`, and a cost of two pools.** `Activation.spends` is a list of `Spend(pool, count)`, a pool's
-  `count` read for features (the monsters' and Lucky's readers still tell it); the same pool twice is told. `regain`
+  `count` read for features (the monsters' and Lucky's readers still tell it); the same pool twice is told.
+  **A cost's `count`, exactly:** on a `{ resource: <pool> }` part of a feature activation's `cost`, it is how many uses
+  of that pool one use of the activation spends at once (Lay On Hands' cure 5, Nature Magician's Wild Shape 2 to 4,
+  Dragon Wings' Sorcery Points 3). A whole number, at least 1, no upper bound; absent is 1 (`ActivationFile.kt`
+  `FEATURE_COST_PART`, `Values.whole(least = 1)`). A count below 1, not a whole number or not a number is refused as
+  a flaw (an issue in checkPack), not told; the same pool written twice in one cost is told. The activation is offered only while the pool has at least `count` uses left, and
+  using it logs one `ResourceSpent(pool, count)` (`Feature.Activation.Spend`, which refuses a count below 1). Outside
+  feature activations (`COST_PART`: monster actions, Lucky) `count` stays told. A `regain` effect's own `count` is a
+  different key: only 1 (or absent) plays, any other value (`all` among them) is told. `regain`
   reads `resource`: `slot:N` (1 to 9) is `Regained.Slot`, a pool's name `Regained.Use`; `slots`, a `count` other
   than 1, `maxLevel` and `perSlot` are told. It logs `ResourceRestored(Uses(1))`, offered while one is spent.
   `shortcut: a slot comes back only when one of its level is spent; upgrade when a lower slot can be bought back`;
@@ -15618,7 +15626,9 @@ slot and use a rest brings back, which moves recorded logs beyond this slice.
 - **R7a, Lay On Hands.** `range: touch` is 5 feet for a feature's creatures. `heal: { pool }` is `Effect.PoolHeal`:
   it heals n = the least of the pool left and the target's room, logging `ResourceSpent(n)` then `Healed(n)`, nothing
   on one that cannot heal; offered with one use left. A shared-out heal or a `divided` amount beside the pool is
-  told. `shortcut: the user can't pick fewer than that` (D7). The Poisoned way spends 5 and ends Poisoned
+  told, and so is a pool of dice (an `amount` with `dice`, as Healing Light's and Balm of the Summer Court's) and a
+  pool's `most` or `temp` (validator, 2026-12-25: the book copies of those two were refused as unknown keys and their
+  subclasses with them). `shortcut: the user can't pick fewer than that` (D7). The Poisoned way spends 5 and ends Poisoned
   (`EndConditions`). srd52's second activation gains `label: Poisoned`, so the sheet reads "Lay On Hands (Poisoned)".
 - **R10a, Spare the Dying.** A spell's `stabilize` effect is `Automatic.Stabilize` to its caster's side, a foe's
   side told. A cantrip's `perTier: { doubleRange: true }` is `Spell.doublesRange`, and `rangeAt(tier)` doubles the
