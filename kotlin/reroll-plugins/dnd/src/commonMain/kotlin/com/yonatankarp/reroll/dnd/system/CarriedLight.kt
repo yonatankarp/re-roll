@@ -12,22 +12,32 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.state.lessOne
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.SceneAction
 
 // A light a creature carries, as a torch or a lantern, burning in its hand: lit with a Tinderbox as a fight starts where
 // it would see nothing without it, or with a Bonus Action, and put out with the Utilize action. No magic makes it, so a
 // spell's Darkness outshines it where it falls and ends nothing. It burns on past the fight, for the hours the hours that
 // pass spend: one that burns fuel, as a lamp burns Oil, is filled from a flask of it as it is lit and goes out once it has
-// none left, and lighting it again fills it from another flask; one that burns itself, as a torch, burns its own hours
-// and is used up as it burns out, so lighting another takes another.
+// none left, and lighting it again fills it from another flask; put out before then, it keeps what it had left, and
+// lighting it again burns that first, pouring no flask. One that burns itself, as a torch, burns its own hours and is
+// used up as it burns out, so lighting another takes another. Outside a fight the player may put out its light from
+// its sheet, between a scene's choices.
 // shortcut: hands are counted only so far that a light is lit by a creature with no shield at hand, and while it burns
 // its weapons are swung in one hand, a Two-Handed one not at all, and no off-hand attack is made, until it is put out
 // with the Utilize action (weaker: less light, and the light is never dropped for free to swing in both hands).
-// shortcut: a light keeps no burn time while it is out, so one put out, or put out as a fight underwater starts, loses
-// the fuel it had left, and one that burns itself, as a torch, is used up; outside a fight it is never put out, so it
-// burns on through rests; a fight's minutes spend none, and each scene gone on to spends an hour (weaker: more burnt);
-// upgrade when burn time is kept in minutes.
+// shortcut: a light that burns itself, as a torch or a candle, keeps no burn time while it is out, so one put out, or
+// put out as a fight underwater starts, is used up whatever it had left (the Torch prints no relighting); fuel is kept
+// apart by the item's id, so of two lamps alike only one keeps its oil and the other is filled again from a flask; a
+// fight's minutes spend none, and each scene gone on to spends an hour (weaker: more burnt), but a lamp lit only for
+// fights and put out between them keeps the whole hours it was lit with, so the minutes those fights burn are never
+// taken off (stronger by about a minute of Oil a fight, as a fight is ten rounds or so; filed on #396); upgrade when
+// burn time is kept in minutes and items one by one.
+// shortcut: between a scene's choices only the player puts out its light, so a companion's burns on through rests
+// (weaker: more fuel burnt); upgrade once a companion's sheet offers it.
 
 /** Where a light a creature holds burning reads in effects: one at a time. */
 internal val CARRIED_LIGHT = ActiveEffect.Source.of("light")
@@ -46,10 +56,10 @@ private fun Actor.flaskOf(fuel: Item.Fuel): ContentId? = inventory.items.firstOr
 
 /**
  * The light it lights first: the first item it carries that sheds light and that it can light, with something to light
- * it with, and a flask of the fuel it burns where it burns one; null with none.
+ * it with, and, where it burns fuel, fuel kept in it from when it was put out or a flask of it; null with none.
  */
 private fun Actor.lightCarried(rulebook: Rulebook): TurnChoice.LightUp? = inventory.items.takeIf { carriesKindling(rulebook) }
-    ?.filter { item -> rulebook.item(item)?.fuel?.let { flaskOf(it) != null } ?: true }
+    ?.filter { item -> rulebook.item(item)?.fuel?.let { item in fuelKept || flaskOf(it) != null } ?: true }
     ?.firstNotNullOfOrNull { TurnChoice.LightUp.of(it, rulebook) }
 
 /**
@@ -66,16 +76,18 @@ private fun Actor.hasAHandToSpare(rulebook: Rulebook): Boolean = atHand().none {
 
 /**
  * [bearer] lights [light], which sheds [glow] round it until it puts it out or its burn time runs out: one that burns
- * fuel is filled from a flask of it first, for the flask's hours, and with no flask it lights nothing; one that burns
- * itself burns its own hours.
+ * fuel burns what it kept from when it was put out, or else is filled from a flask of it first, for the flask's hours,
+ * and with neither it lights nothing; one that burns itself burns its own hours.
  */
 private fun lit(bearer: Actor, light: ContentId, glow: Glow.Shining, rulebook: Rulebook): List<DndEvent> {
     val item = rulebook.item(light)
     val fuel = item?.fuel
-    val flask = fuel?.let { bearer.flaskOf(it) }
-    if (fuel != null && flask == null) return emptyList()
-    val burning = Modifier.Lit(glow, null, null, fuelLeft = item?.burnHours)
-    return listOfNotNull(flask?.let { DndEvent.ItemUsed(bearer.id, it) }) + DndEvent.EffectAdded(
+    val kept = bearer.fuelKept[light].takeIf { fuel != null }
+    val flask = fuel?.takeIf { kept == null }?.let { bearer.flaskOf(it) }
+    if (fuel != null && kept == null && flask == null) return emptyList()
+    val burning = Modifier.Lit(glow, null, null, fuelLeft = kept ?: item?.burnHours)
+    val poured = flask?.let { DndEvent.ItemUsed(bearer.id, it) } ?: kept?.let { DndEvent.FuelKept(bearer.id, light, null) }
+    return listOfNotNull(poured) + DndEvent.EffectAdded(
         bearer.id,
         ActiveEffect(CARRIED_LIGHT, bearer.id, ActiveEffect.What.Changes(burning), ActiveEffect.Lasts.UntilEnded),
     )
@@ -97,15 +109,27 @@ internal fun DndState.lightsLitBy(party: List<Actor>, rulebook: Rulebook): List<
 internal fun quenched(party: List<Actor>, rulebook: Rulebook): List<DndEvent> =
     party.filter { it.holdsALight }.flatMap { goneOut(it, rulebook) }
 
-/** The light [bearer] holds going out, and the item burning itself in it used up with it, as a torch. */
-private fun goneOut(bearer: Actor, rulebook: Rulebook): List<DndEvent> =
-    listOf(DndEvent.EffectEnded(bearer.id, CARRIED_LIGHT, bearer.id)) + listOfNotNull(bearer.burningItself(rulebook)?.let { DndEvent.ItemUsed(bearer.id, it) })
+/**
+ * The light [bearer] holds going out: the item burning itself in it used up with it, as a torch, and the fuel left in
+ * one that burns fuel, as a lamp, kept in it.
+ */
+private fun goneOut(bearer: Actor, rulebook: Rulebook): List<DndEvent> {
+    val lamp = bearer.lightHeld(rulebook) { it.fuel != null }
+    val left = bearer.effects.firstOrNull { it.source == CARRIED_LIGHT }?.burning?.fuelLeft
+    return listOf(DndEvent.EffectEnded(bearer.id, CARRIED_LIGHT, bearer.id)) + listOfNotNull(
+        bearer.burningItself(rulebook)?.let { DndEvent.ItemUsed(bearer.id, it) },
+        lamp?.let { item -> left?.let { DndEvent.FuelKept(bearer.id, item, it) } },
+    )
+}
+
+/** The item it carries that sheds the light it holds burning, the first that is [such]; null when it holds none. */
+fun Actor.lightHeld(rulebook: Rulebook, such: (Item) -> Boolean = { true }): ContentId? {
+    val glow = (effects.firstOrNull { it.source == CARRIED_LIGHT }?.modifier as? Modifier.Lit)?.glow ?: return null
+    return inventory.items.firstOrNull { rulebook.item(it)?.let { item -> item.sheds == glow && such(item) } == true }
+}
 
 /** The item it carries that burns itself in the light it holds, as a torch; null when it holds none, or a lamp. */
-fun Actor.burningItself(rulebook: Rulebook): ContentId? {
-    val glow = (effects.firstOrNull { it.source == CARRIED_LIGHT }?.modifier as? Modifier.Lit)?.glow ?: return null
-    return inventory.items.firstOrNull { rulebook.item(it)?.let { item -> item.sheds == glow && item.burnsFor != null } == true }
-}
+fun Actor.burningItself(rulebook: Rulebook): ContentId? = lightHeld(rulebook) { it.burnsFor != null }
 
 /**
  * The items burning themselves, as torches, that [hours] passing burns out, each used up as its light goes out: the
@@ -143,5 +167,22 @@ internal val Actor.dousingOffered: TurnChoice.Douse? get() = TurnChoice.Douse.ta
 internal fun lightingUp(bearer: Actor, light: ContentId, glow: Glow.Shining, rulebook: Rulebook): List<Occurrence<DndEvent>> =
     lit(bearer, light, glow, rulebook).map { Occurrence.Own(it) }
 
-/** [bearer] puts out the light it holds: one burning itself, as a torch, is used up with it. */
+/** [bearer] puts out the light it holds: one burning itself, as a torch, is used up with it, and a lamp keeps its fuel. */
 internal fun dousing(bearer: Actor, rulebook: Rulebook): List<Occurrence<DndEvent>> = goneOut(bearer, rulebook).map { Occurrence.Own(it) }
+
+/** The answer, between a scene's choices, that has [bearer] put out the light it holds. */
+fun dousingBetween(bearer: ActorId): Option.Id = Option.Id("douse:${bearer.value}")
+
+/**
+ * What the player can put out between a scene's choices, outside a fight, as from its sheet: the light it holds
+ * burning, by the item that sheds it. None in a fight, where it takes the Utilize action.
+ */
+internal fun sceneDouseActions(state: DndState, rulebook: Rulebook): List<SceneAction<DndEffect>> {
+    val player = state.actors[ActorId.PLAYER]?.takeIf { state.combat == null } ?: return emptyList()
+    val item = player.lightHeld(rulebook) ?: return emptyList()
+    return listOf(SceneAction(Option(dousingBetween(player.id), "Put out your ${rulebook.itemNamed(item).name}"), DndEffect.Douse(player.id)))
+}
+
+/** [douse]'s bearer puts out the light it holds, between a scene's choices; nothing once it holds none. */
+internal fun DndState.dousedBetween(douse: DndEffect.Douse, rulebook: Rulebook): List<Occurrence<DndEvent>> =
+    actors[douse.bearer]?.takeIf { it.holdsALight }?.let { dousing(it, rulebook) }.orEmpty()

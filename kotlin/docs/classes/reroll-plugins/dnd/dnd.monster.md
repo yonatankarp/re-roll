@@ -48,6 +48,7 @@ classDiagram
     }
     class `Monster.Action` {
         +attack: Attack
+        +burst: Monster.Action.Burst?
         +grapple: Monster.Action.Grapple?
         +name: String
         +projectiles: Int
@@ -56,6 +57,12 @@ classDiagram
         +stabilizes: Boolean
         +unbloodiedDamage: List#lt;Damage#gt;?
         +uses: Monster.Action.Uses?
+    }
+    class `Monster.Action.Burst` {
+        +ability: Ability
+        +damage: List#lt;Damage#gt;
+        +dc: Dc
+        +radius: Int
     }
     class `Monster.Action.Grapple` {
         <<data>>
@@ -181,6 +188,7 @@ classDiagram
     `Monster.Printed` <|.. `Monster.Action`
     `Monster.Printed` <|.. `Monster.SaveAction`
     `Monster.Printed` <|.. `Monster.Told`
+    `Monster.Action` *-- `Monster.Action.Burst` : burst
     `Monster.Action` *-- `Monster.Action.Grapple` : grapple
     `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster.Afflict` --> `Monster.Lasting` : lasts

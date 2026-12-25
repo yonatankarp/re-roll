@@ -215,6 +215,43 @@ sealed interface DndFrame : SystemFrame {
             "SavesAgainst(caster=$caster, spell=$spell, rolled=$rolled, targets=$targets, released=$released, luck=$luck)"
     }
 
+    /**
+     * [attacker]'s spell attack with its [action] at [target] going off in its burst, hit or miss: the [caught]
+     * creatures still to save, one after another, in the Initiative order, against damage already [rolled], each with
+     * the cover it has from [target]'s square, each keeping Concentration through its damage before the next saves,
+     * then what an earlier step [released], once a creature before them was offered a Reaction, made its Concentration
+     * save or was asked about a Luck Point. Its [luck] is the first one's choice.
+     */
+    class Burst(
+        val attacker: ActorId,
+        val action: KnownAction.Id,
+        val target: ActorId,
+        rolled: Map<DamageType, Int>,
+        caught: List<ActorId>,
+        released: List<DndFrame>,
+        override val luck: Luck? = null,
+    ) : Lucked {
+        val rolled: Map<DamageType, Int> = rolled.toMap()
+        val caught: List<ActorId> = caught.toList()
+        val released: List<DndFrame> = released.toList()
+
+        init {
+            require(this.caught.isNotEmpty()) { "A burst catches someone" }
+            require(this.rolled.values.all { it >= 0 }) { "Damage rolled is never negative: ${this.rolled}" }
+        }
+
+        override fun lucked(luck: Luck): Burst = Burst(attacker, action, target, rolled, caught, released, luck)
+
+        override fun equals(other: Any?): Boolean = other is Burst && other.attacker == attacker && other.action == action &&
+            other.target == target && other.rolled == rolled && other.caught == caught && other.released == released &&
+            other.luck == luck
+
+        override fun hashCode(): Int = listOf(attacker, action, target, rolled, caught, released, luck).hashCode()
+
+        override fun toString(): String =
+            "Burst(attacker=$attacker, action=$action, target=$target, rolled=$rolled, caught=$caught, released=$released, luck=$luck)"
+    }
+
     /** Whether the one [trigger] befell may react to it, looked at once what set it off has landed. */
     data class OfferReaction(val trigger: Trigger.Damaged) : DndFrame
 
