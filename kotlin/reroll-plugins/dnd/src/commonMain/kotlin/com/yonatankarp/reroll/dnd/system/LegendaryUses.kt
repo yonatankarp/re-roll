@@ -27,7 +27,7 @@ fun Actor.legendaryOptionNamed(resource: Actor.Resource, rulebook: Rulebook): St
         Actor.Resource.HitDice, is Actor.Resource.SpellSlot -> null
     } ?: return null
     if (build != null) return null
-    return (statBlock(rulebook).legendary?.options?.getOrNull(place) as? Monster.Legendary.Option.Attack)?.name
+    return (statBlock(rulebook).legendary?.options?.getOrNull(place) as? Monster.Legendary.Option.Makes)?.name
 }
 
 /**
