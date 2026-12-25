@@ -199,6 +199,17 @@ oracle and with the Kotlin command into two empty folders: all 10,520 files are 
 lines. The libraries committed under `books/library/` differ from both in 30 books, so they come from older runs of
 the importer or later edits, not from what it writes now; running `library` again over a book would change them.
 
+**The read-aloud mark (#276 B7 groundwork, a Kotlin addition the oracle never had).** A scene's linked sections are
+the model's DM context, and a player may see only their read-aloud text, so the library tells the boxes apart. Each
+blockquote whose innermost box is a read-aloud box (a class naming `quote-box` or `read-aloud`, so `text--quote-box`
+and `read-aloud-text`) opens with the line `> [!read-aloud]` (`READ_ALOUD_MARK` in the port's `input.library`); a
+sidebar's, an aside's or another box's blockquote has none. It is the GitHub and Obsidian callout form: a Markdown
+reader that knows callouts shows a box, one that does not shows a quote, and the line adds no word of the book. Every
+quote of a box carries it, since the library writes each paragraph of a box as a blockquote of its own. The words of
+a section and its kind are read without the marks, so `index.json` stays as it was; `headingsOf` leaves the marks out
+of a heading's body, so the record of section ids matches as before; the page made again (`libraryHtml`) and the
+rulings drawer print none (`withoutReadAloudMarks`). The fixtures' libraries gained their marks by hand, nothing else.
+
 ## Slice 4: drafts (in part)
 
 `importer.draft` holds the draft file and the seam a rule system fills:

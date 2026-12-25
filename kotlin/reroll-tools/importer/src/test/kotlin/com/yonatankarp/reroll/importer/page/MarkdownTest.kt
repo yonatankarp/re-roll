@@ -53,4 +53,30 @@ class MarkdownTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // The mark opens each read-aloud quote once, a table's included; a sidebar's quote and plain text get none.
+    @Test
+    fun `a read-aloud quote opens with the mark and a sidebar's does not`() {
+        // Given
+        val blocks = listOf(
+            Block.Paragraph("Rain.\nWind.", quote = true, readAloud = true),
+            Block.ListItem("- Moss", quote = true, readAloud = true),
+            Block.Table("Omens", listOf(listOf("d4")), quote = true, readAloud = true),
+            Block.Paragraph("Rule.", quote = true),
+            Block.Paragraph("Plain.", quote = false),
+        )
+        val expected = listOf(
+            "> [!read-aloud]\n> Rain.\n> Wind.",
+            "> [!read-aloud]\n> - Moss",
+            "> [!read-aloud]\n> **Omens**\n> \n> | d4 |\n> | --- |",
+            "> Rule.",
+            "Plain.",
+        )
+
+        // When
+        val actual = blocks.map(::render)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
