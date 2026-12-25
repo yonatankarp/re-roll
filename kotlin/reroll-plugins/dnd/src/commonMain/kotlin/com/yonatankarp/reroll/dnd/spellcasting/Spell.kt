@@ -23,8 +23,9 @@ import kotlin.jvm.JvmInline
  * can see ([seen]), as one aimed at "a creature you can see" does, the costly [material] components its caster
  * must have, if any, for one cast with the Reaction what it answers ([trigger]), an attack roll hitting its caster
  * unless written otherwise, whether casting it [takesAHand], with a Somatic or a Material component, and whether it has
- * the Ritual tag ([ritual]), so it may be cast between fights without a slot, and for a cantrip whose range doubles
- * each time it grows, that it does ([doublesRange]).
+ * the Ritual tag ([ritual]), so it may be cast between fights without a slot, whether it is cast [onlyBetweenFights],
+ * as one that takes longer to cast than a fight leaves, or that its activation keeps for outside a fight, and for a
+ * cantrip whose range doubles each time it grows, that it does ([doublesRange]).
  */
 class Spell(
     override val id: Id,
@@ -39,6 +40,7 @@ class Spell(
     val trigger: Trigger? = if (castingTime == CastingTime.Reaction) Trigger.HIT else null,
     val takesAHand: Boolean = false,
     val ritual: Boolean = false,
+    val onlyBetweenFights: Boolean = false,
     val doublesRange: Boolean = false,
 ) : ListedSpell {
     val creatureTypes: Set<CreatureType> = creatureTypes.toSet()

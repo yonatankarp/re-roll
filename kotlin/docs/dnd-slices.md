@@ -14573,6 +14573,42 @@ Ritual tag that it has prepared (a wizard's whole spellbook is owed with Ritual 
   story 0.0% (0-10%), normal 1.0% (0-15%), hard 4.5% (0-25%); haunted-house 0.0% at story, normal and hard (0-5%). All
   ok. Hard was 5.0% before that merge; the bots take no scene action, so the change is main's.
 
+## #312 D43a-2: spells cast only between fights (`outOfCombat` activations)
+
+The first part of the line D43a left owed: a spell whose activation is kept for outside a fight (`outOfCombat: true`)
+or whose casting takes longer than a fight leaves (the spell's `outOfCombat: castingTime`). It needs no new saved
+kind, frame, field or wording: it is cast between fights through D43a's `castBetween`, offered and worded as any
+other cast there. Scene aids and scene spells, higher slots and Light wait on the coordinator's answer on #312.
+
+- **Before.** Both marks were told, so no such spell played anywhere.
+- **Data.** `Spell.onlyBetweenFights`, read where the activation says `outOfCombat: true` (`CastFile`) or the spell says
+  `outOfCombat: castingTime` (`SpellFile`). An activation kept for a scene's checks (`outOfCombat: scene`) and a spell
+  of use only outside a fight (`outOfCombat: utility`) are still told. A spell cast only between fights that does
+  nothing then (`castsBetweenFights` false: an attack, a save, anything but a heal or a ward of an hour or more) is
+  told at its mark (`outOfCombat`) and plays no spell. No YAML changed.
+- **Rule as built.** In a fight it is not among the caster's spells (`spellsInAFight`): not offered on a turn
+  (`spellChoices`), and not the heal a healer keeps its last slot for (`PartyPolicy`). A creature's threat needs no
+  change, since only a heal or a ward is ever cast only between fights, and neither adds to it. Between fights it is offered as D43a offers any cast (`castsBetweenFights`), as a scene action that
+  `needsRest`, as a ritual is.
+- **Shipped content.** No srd52 spell plays yet, each for its own reason, all weaker than printed: Prayer of Healing's
+  Short Rest (`shortRest`, with the hit dice lane) and its once a Long Rest for each creature (no key says so, so it
+  must not play until one does); Regenerate's `full` heal; the raising spells' dead targets (D43c); the rest do nothing
+  the rules play between fights. So no seed, band or recording moves.
+- **Deviations.** `shortcut:` a spell cast only between fights is offered only where the scene leaves time to rest,
+  whatever its casting time (weaker; the clock counts whole hours).
+- **Owed.** Prayer of Healing: a key for "not again on this creature until it finishes a Long Rest", and the state to
+  hold it, before its Short Rest or its heal plays; Regenerate's full heal.
+- **Tests.** `BetweenFightsSpellReadTest` (5, dnd-files): both marks read and not told, a heal with neither cast in a
+  fight too, an attack under either mark told at it with no spell, `outOfCombat: scene` told. `CastOnlyBetweenFightsTest`
+  (3, plugin): a hurt cleric knowing an invented long prayer is offered it between fights where the scene leaves time
+  to rest, never on its turn in a fight, and cast between fights it heals. `PartyHealTest` (1 more): a cleric whose
+  only heal is the long prayer spends its last slot on Guiding Bolt. `SpellsNotPlayedTest` moves: Resurrection is no
+  longer told for its casting time, and still plays no spell, told for its ordeal.
+- **Mutation** (9 mutants, each run alone after a control that passed, against the slice's tests): the fight's
+  spells left unfiltered, at `spellsInAFight` and at `spellChoices`; the last slot kept for a heal cast only between
+  fights; either mark never read; every spell read as cast only between fights; a spell that does nothing then made
+  anyway; the cast needing no rest; the activation's mark still told. 9 of 9 killed.
+
 ## #312 D43 W1: the Wizard's spellbook, and the prepared spells it casts
 
 The design is #312's "D43 design, update 1", section A (the owner's answers: A1 the scaling key, A3 W1 ships with W2,
@@ -15654,3 +15690,23 @@ slot and use a rest brings back, which moves recorded logs beyond this slice.
   ally, doing nothing, its range never doubled by the rules or the reader, and the cast left out of the turn's
   finish). The survivor, the cast sorted before Help, was a tie-break that never decides: a turn offers its casts
   before Help, so it was taken out.
+
+## Lane 93: a creature's attunement counts in its sameness
+
+`Actor` keeps hand-written `equals` and `hashCode` because its list fields (`effects`, `attuned`, `granted`,
+`diseases`, `prepared`, `usedThisTurn`) are constructor parameters copied with `toList()`, which a data class can't do.
+`attuned` came in with S10 (a3b4ed3a) and never joined either method or `toString`. No memo, cache or comment left it
+out on purpose. Every other field the constructor takes was already in all three.
+
+- **Fixed** (`Actor.kt`). `attuned` is in `equals`, `hashCode` and `toString`, in attunement order, as `granted` is.
+- **Who relied on it.** No main code compares whole creatures or states, puts them in a set or map key, or dedupes
+  them. The kernel's replay check compares event logs, and `GearChanged.equals` already holds `attuned`. Saves,
+  SmartPlayParity and the bot compare text. The fold has no no-op check, Cues compare ids and fields, and the Compose
+  `StateFlow`s hold screens, not D&D state. What it did hurt: every test that judges `DndState` equality, the save
+  round trips (`StateSavedTest`, `SaveFormat.Read.Saved`) above all, could not see an attunement a reader or writer
+  lost.
+- **Tests.** `ActorSamenessTest` (4 new): same attunements are equal with equal hashes, attuned and unattuned differ,
+  another order differs, and attuned and unattuned hash apart. `StateSavedTest` (2 new): a run with a hero attuned to
+  a ring reads back as it was, and it does not read back as the same run with the hero attuned to nothing. That last
+  test and 3 of the sameness tests failed before the fix.
+- **Saves and screen.** Unchanged: `ActorRecords` already wrote and read `attuned`, and goldens are untouched.

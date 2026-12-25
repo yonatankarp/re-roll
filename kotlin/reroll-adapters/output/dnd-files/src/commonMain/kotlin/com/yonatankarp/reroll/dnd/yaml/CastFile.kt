@@ -9,7 +9,8 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * How a spell is cast in a fight, as the rules play it: the part of the turn it takes, whom it reaches, how it
- * resolves, for darts how many, whether it spends a spell slot, and for a Reaction what it answers.
+ * resolves, for darts how many, whether it spends a spell slot, for a Reaction what it answers, and whether it is cast
+ * only [betweenFights].
  */
 internal class Cast(
     val time: Spell.CastingTime,
@@ -19,6 +20,7 @@ internal class Cast(
     val slot: Boolean,
     val roughGround: Boolean = false,
     val trigger: Spell.Trigger? = null,
+    val betweenFights: Boolean = false,
 )
 
 // One part of what casting costs: a part of the turn, or the spell slot.
@@ -42,8 +44,9 @@ private val TIMES = mapOf(
  * the ground its area roughens ([ROUGH_GROUND]).
  * A Reaction plays as one taken when an attack roll hits the caster or when it takes damage from a creature
  * ([REACTION_TRIGGER]); turning another spell aside is told and left off.
- * A spell attack at a touch is a melee spell attack. Any other cost or trigger, and every other key, are told, and the
- * spell does not play.
+ * A spell attack at a touch is a melee spell attack. An activation kept for outside a fight (`outOfCombat: true`) is cast
+ * only between fights; one kept for a scene's checks (`outOfCombat: scene`) is told. Any other cost or trigger, and every
+ * other key, are told, and the spell does not play.
  */
 internal val CAST: Reads<Cast> = Keys.map { cast() }
 
@@ -66,8 +69,11 @@ private fun Keys.cast(vararg reads: String): Cast? {
     val darts = optional("projectiles", Values.whole(least = 1))
     val ground = if (has("area")) required("area", ROUGH_GROUND) else null
     optional("label", Values.words)
+    val betweenFights = written("outOfCombat") == Yaml.TrueOrFalse(true)
+    if (betweenFights) optional("outOfCombat", Values.trueOrFalse)
+    val read = if (betweenFights) arrayOf("outOfCombat", *reads) else reads
     val other = tells {
-        notPlayed(*KnownKeys.activation.without("trigger", "label", "projectiles", "area", *reads))
+        notPlayed(*KnownKeys.activation.without("trigger", "label", "projectiles", "area", *read))
     }
     val time = cost?.let { parts -> parts.mapNotNull(TIMES::get).singleOrNull() ?: tellAt("cost", "cost") }
     val reacts = time == Spell.CastingTime.Reaction
@@ -79,7 +85,7 @@ private fun Keys.cast(vararg reads: String): Cast? {
     val triggered = if (reacts) trigger != null else !has("trigger")
     val groundRead = !has("area") || ground != null
     return if (time != null && aim != null && resolved != null && triggered && groundRead && !other) {
-        Cast(time, aim, resolved, darts, CastingCost.Slot in cost.orEmpty(), ground != null, trigger.takeIf { reacts })
+        Cast(time, aim, resolved, darts, CastingCost.Slot in cost.orEmpty(), ground != null, trigger.takeIf { reacts }, betweenFights)
     } else {
         null
     }

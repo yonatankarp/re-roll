@@ -31,10 +31,10 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * ([freeCastChoices]), then each in the order known, a spell attack as offered among the [attacks] and its beams spread
  * as [spreadChoices] offers them, and a spell cast without an attack roll as [castChoices] offers it, then the moves of
  * its mark ([markMoves]). None is cast without its costly components ([hasMaterialFor]), nor with its hands too full
- * ([handsTooFullFor]).
+ * ([handsTooFullFor]), nor one cast only between fights ([spellsInAFight]).
  */
 internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, rulebook: Rulebook): List<TurnChoice> {
-    val known = spells(rulebook)
+    val known = spellsInAFight(rulebook)
     fun castable(spell: Spell) = state.hasMaterialFor(this, spell, rulebook) && !handsTooFullFor(spell, rulebook)
     return known.filter(::castable).flatMap { freeCastChoices(it, state, rulebook) } + known.flatMap { spell ->
         when {

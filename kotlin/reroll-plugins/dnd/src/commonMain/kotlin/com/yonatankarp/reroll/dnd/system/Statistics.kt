@@ -198,3 +198,6 @@ private fun Actor.projectilesOf(action: KnownAction.Id, rulebook: Rulebook): Int
 
 /** The spells it can cast, in the order its character knows them: none for a stat block. */
 fun Actor.spells(rulebook: Rulebook): List<Spell> = character(rulebook)?.spells.orEmpty()
+
+/** The spells it can cast in a fight, as [spells] lists them: all but those cast only between fights. */
+internal fun Actor.spellsInAFight(rulebook: Rulebook): List<Spell> = spells(rulebook).filterNot { it.onlyBetweenFights }
