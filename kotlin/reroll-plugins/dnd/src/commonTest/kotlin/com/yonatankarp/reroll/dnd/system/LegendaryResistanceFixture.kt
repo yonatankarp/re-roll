@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
-// Goblin warriors made up with Legendary Resistance (1/Day), one each immune to Prone, Grappled or Incapacitated, one
+// Goblin warriors made up with Legendary Resistance (1/Day), one each immune to Prone, Grappled, Incapacitated or Blinded, one
 // immune to Fire damage, and one with it twice and one three times a day. Their numbers are a goblin warrior's: 10 Hit Points, Strength -1,
 // Dexterity +2, Constitution +0, Wisdom -1. No value here is made from another fixture file's, so the rulebooks
 // that hold them may be built in any order, and the view's tests share it.
@@ -32,7 +32,7 @@ val THRICE_LEGENDARY_GOBLIN: ContentId = legendaryId("legendary-thrice")
 /** The goblin warrior made up with Legendary Resistance once a day and immune to Fire damage. */
 val FIREPROOF_LEGENDARY_GOBLIN: ContentId = legendaryId("legendary-fireproof")
 
-/** The goblin warrior made up with Legendary Resistance once a day and immune to [condition]: Prone, Grappled or Incapacitated. */
+/** The goblin warrior made up with Legendary Resistance once a day and immune to [condition]: Prone, Grappled, Incapacitated or Blinded. */
 fun legendaryImmuneTo(condition: Condition): ContentId = legendaryId("legendary-immune-to-${condition.name.lowercase()}")
 
 // A made-up stat block's id, `test:monster/<name>`.
@@ -67,6 +67,7 @@ val LEGENDARY_GOBLINS: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(legendaryImmuneTo(Condition.Prone)) to aLegendaryGoblinWarrior(1, setOf(Condition.Prone)),
     Monster.Id(legendaryImmuneTo(Condition.Grappled)) to aLegendaryGoblinWarrior(1, setOf(Condition.Grappled)),
     Monster.Id(legendaryImmuneTo(Condition.Incapacitated)) to aLegendaryGoblinWarrior(1, setOf(Condition.Incapacitated)),
+    Monster.Id(legendaryImmuneTo(Condition.Blinded)) to aLegendaryGoblinWarrior(1, setOf(Condition.Blinded)),
     Monster.Id(FIREPROOF_LEGENDARY_GOBLIN) to aLegendaryGoblinWarrior(
         1, damageResponse = DamageResponse(emptyList(), emptySet(), emptySet(), setOf(DamageType.Fire), emptySet()),
     ),

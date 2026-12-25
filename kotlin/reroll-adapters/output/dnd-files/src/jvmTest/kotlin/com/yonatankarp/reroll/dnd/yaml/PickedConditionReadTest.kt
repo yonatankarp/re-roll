@@ -109,6 +109,34 @@ class PickedConditionReadTest {
     }
 
     @Test
+    fun `an option ending with another condition is told under its name`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.onFail", "Deafened")) to Picked(listOf(forAMinute(Condition.Blinded)))
+
+        // When
+        val actual = aSpellPicking("${option("Blinded", "blinded")}, ${option("Deafened", "deafened", more = ", endsWith: blinded")}")
+            .let { it.notPlayed.drop(1) to it.picked() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition for minutes beside one held with concentration keeps the spell from playing`() {
+        // Given
+        val expected = true to null
+
+        // When
+        val actual = aSpellPicking(
+            "{ kind: applyCondition, condition: blinded, duration: { minutes: 1 }, repeatSave: true }, " +
+                "{ kind: applyCondition, condition: deafened, duration: { concentration: true, minutes: 1 }, repeatSave: true }",
+        ).let { (NotPlayedYet("activation.resolution.onFail", "onFail") in it.notPlayed) to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a condition under no option keeps the spell from playing`() {
         // Given
         val expected = listOf(NotPlayedYet("activation.resolution.onFail", "option")) to null

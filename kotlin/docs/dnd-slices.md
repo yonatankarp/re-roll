@@ -14384,6 +14384,12 @@ content-yaml or importer change; srd52 data unchanged.
 - Gate, with `main` merged in (5edca5a6): `check --rerun-tasks --continue` 14396 tests, 0 failed, 5 skipped (fresh
   result files only); `checkPack` with books (a2da7d2f): 48 plugins, 0 issues. SmartPlayParityTest and
   DndBlackBoxPartsTest unchanged (no shipped caster knows Blindness/Deafness).
+- Validation: the general `Afflicts.minutes` rule changes no book spell from told to played (every spell of the books'
+  rules read alone, before and after); in srd52 only Blindness/Deafness. 10 validator mutants and a control: 7 killed
+  at once; three survived and gained tests: a legendary goblin immune to Blinded still spends its Legendary
+  Resistance, as Deafened can be picked (`PickedConditionTest`; `legendaryImmuneTo(Blinded)` added), an option ending
+  with another condition is told under its name, and a condition for minutes beside one held with Concentration keeps
+  the spell from playing (`PickedConditionReadTest`).
 
 ## #377 Arrivals at an Initiative count
 

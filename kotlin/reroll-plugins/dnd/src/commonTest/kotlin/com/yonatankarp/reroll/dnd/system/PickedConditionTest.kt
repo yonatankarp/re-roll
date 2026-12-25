@@ -141,6 +141,19 @@ class PickedConditionTest {
     }
 
     @Test
+    fun `a legendary goblin immune to blinded still spends its resistance, as deafened can be picked`() {
+        // Given
+        val expected = SLEEP_PAID + theGoblinSaving(12) + aResistanceUsed() to null
+
+        // When
+        val actual = theWizardFacing(aLegendaryGoblin(statBlock = legendaryImmuneTo(Condition.Blinded))).played(castingAt(A_BLINDING.id, GOBLIN), 12)
+            .let { it.events to it.asked }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a blinded goblin saving at the end of its turn is no longer blinded`() {
         // Given
         val fight = theWizardFacing(aGoblin(effects = listOf(given(Condition.Blinded))), whose = GOBLIN)
