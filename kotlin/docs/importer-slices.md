@@ -1093,7 +1093,15 @@ run's content: neither parser looks a spell or any other id up.
   the entry for a missing base rather than a value that is not a number, and a reviewer fills it in
   (`EquipmentPageEdgesTest`). No saved page has such a row.
 
-Wired to `parse` since (see the parse command below), though this kind reads nothing of the `--requires` plugin. Tested on three invented pages (`pages/ember-armoury.html`, a 2024 book's equipment chapter with a decoy
+Wired to `parse` since (see the parse command below). Of the `--requires` plugins it reads only their light gear (#396,
+`RulesLights`): gear named, by its slug, as an item of theirs that writes `sheds` or `kindles` (the book's own first, the
+SRD last, the first that writes one) is given each key only where its own text bears it out (`lit` in `Equipment.kt`).
+`sheds` needs the Bright Light's feet and shape (a radius, or a cone for `cone: true`), the Dim Light's further feet,
+and the hours, printed by the item or, for a `fuel` burner, by the page's item of the fuel's name, which the burner's
+text must name; the `fuel` stays the rules' id. `kindles` needs its text to say lighting with it takes a Bonus Action.
+Otherwise the key is left out, the weaker. Over the saved pages this adds only the 2024 PHB's Candle, Lamp, both
+Lanterns and Torch (`sheds`) and Tinderbox (`kindles`) (`EquipmentLightsTest` on the invented `equipment/ember-lights.html`
+beside `ember-lights.rules.yaml`, `ParseCommandTest`). Tested on three invented pages (`pages/ember-armoury.html`, a 2024 book's equipment chapter with a decoy
 weapons and armour table, tools, gear, treasure and one magic item; `ember-workshop.html`, an older book's tool
 descriptions and gear tables with no weight or description; `ember-hoard.html`, magic items), against the oracle's
 reads and each entry's YAML (`equipment/*.json`, `equipment/*.yaml`, made by `oracle/equipment.ts`), the fixture
