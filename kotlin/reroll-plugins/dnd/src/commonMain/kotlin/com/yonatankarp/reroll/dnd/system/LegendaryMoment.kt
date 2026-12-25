@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
@@ -24,15 +25,17 @@ internal fun DndState.holdsALegendaryBesidesTheCurrent(combat: Combat, rulebook:
  * ended: the monsters after [DndFrame.LegendaryMoment.after] in the Initiative order, round to the one whose turn ended,
  * which takes none after its own turn, are each asked in turn, one Legendary Action each. The first that can take one
  * spends a use of its Legendary Actions and of the option's own pool, walks first where the option moves, and makes the
- * option's attack, after which the moment goes on from it, so each monster chooses once the one before has played out.
+ * option's action: its attack, each of its projectiles its own attack roll at the one foe, or the save it forces on
+ * the one foe, after which the moment goes on from it, so each monster chooses once the one before has played out.
  * With none left that can, the moment is over.
  *
  * A monster takes one while it is up, not Incapacitated or halted, with a use left and an option it can take: one
- * taken only once between its own turns and taken already is not, nor one whose attack is a spell while it is barred
- * from spells ([barredFrom]). After an ally's turn it takes one only where no foe of its has a turn before its own.
+ * taken only once between its own turns and taken already is not, nor one whose action is a spell while it is barred
+ * from spells ([barredFrom]). A save reaches the foes its save action would on its turn ([foesSaving]). After an
+ * ally's turn it takes one only where no foe of its has a turn before its own.
  * It takes one whenever it can, as a monster uses them as often as it can (SRD 5.2.1, Running a Monster).
  *
- * Which option, and at whom, by simple rules: an attack at a foe it reaches where it stands before one it reaches only
+ * Which option, and at whom, by simple rules, a save ranked as an attack is: one at a foe it reaches where it stands before one it reaches only
  * after the option's walk of up to half its Speed, a foe not behind three-quarters cover before one that is, then the
  * foe with the fewest Hit Points, then the one it reaches from nearest, then the option printed first, then the foe
  * first in the Initiative order. The walk provokes Opportunity Attacks as any walk does, so one may drop it before it
@@ -40,13 +43,15 @@ internal fun DndState.holdsALegendaryBesidesTheCurrent(combat: Combat, rulebook:
  */
 // shortcut: half its Speed rounds down to the 5-foot square, and every walk provokes, though a few options print a move
 // that doesn't (the unicorn's Charging Horn); each plays weaker than printed.
-internal fun DndState.legendaryMoment(frame: DndFrame.LegendaryMoment, rulebook: Rulebook): Stepped {
+// shortcut: an option that forces a save never walks first, nor does a party-side monster take one, as on its turn
+// (none in srd52 moves); weaker than printed, upgrade when one is written and the save waits on the walk's frames.
+internal fun DndState.legendaryMoment(frame: DndFrame.LegendaryMoment, rulebook: Rulebook, dice: Dice): Stepped {
     val combat = combat ?: return SystemResult()
     val order = combat.order
     val from = order.indexOf(frame.after)
     if (from < 0) return SystemResult()
     val asked = (1 until order.size).map { order[(from + it) % order.size] }.takeWhile { it != combat.current }
-    asked.firstNotNullOfOrNull { legendaryActionOf(actors.getValue(it), combat, rulebook) }?.let { return it }
+    asked.firstNotNullOfOrNull { legendaryActionOf(actors.getValue(it), combat, rulebook, dice) }?.let { return it }
     return SystemResult()
 }
 
@@ -55,23 +60,24 @@ private fun Actor.legendary(rulebook: Rulebook): Monster.Legendary? =
     if (build == null) statBlock(rulebook).legendary else null
 
 // The Legendary Action [monster] takes now, as [legendaryMoment] says; null where it takes none.
-private fun DndState.legendaryActionOf(monster: Actor, combat: Combat, rulebook: Rulebook): Stepped? {
+private fun DndState.legendaryActionOf(monster: Actor, combat: Combat, rulebook: Rulebook, dice: Dice): Stepped? {
     val legendary = monster.legendary(rulebook) ?: return null
     val able = !monster.isUnconscious && !monster.isDead && !monster.isIncapacitated && !monster.isHalted
     if (!able || monster.spent[LEGENDARY] >= legendary.uses || !monster.mayActAfter(combat, this)) return null
     val half = if (monster.isHeldInPlace) Stride(0, null) else monster.fullStride(rulebook).half()
     val walks = listOf<Walk?>(null) + monster.squaresToMove(this, rulebook, left = half)
     val known = monster.knownActions(rulebook)
-    val takes = legendary.attacks.flatMap { (place, option) ->
-        val attack = known.single { it.id == KnownAction.Id.Printed(option.makes) }
+    val block = monster.statBlock(rulebook)
+    val takes = legendary.played.flatMap { (place, option) ->
+        val id = KnownAction.Id.Printed(option.makes)
+        val save = block.saveAction(option.makes)
         val open = !option.oncePerRound || monster.spent[legendaryOption(place)] == 0
-        if (!open || monster.barredFrom(attack.id, rulebook)) return@flatMap emptyList()
-        walks.filter { it == null || option.moves }.flatMap { walk ->
+        if (!open || monster.barredFrom(id, rulebook) || save != null && monster.side != Actor.Side.Enemy) return@flatMap emptyList()
+        walks.filter { it == null || option.moves && save == null }.flatMap { walk ->
             val there = walk?.let { apply(DndEvent.Moved(monster.id, it.reach.square, 0)) } ?: this
             val standing = there.actors.getValue(monster.id)
-            standing.foesInReach(attack, there, rulebook).map { foe ->
-                LegendaryChoice(place, attack.id, walk, foe.id, there.coverAgainst(standing, foe) == Cover.ThreeQuarters, foe.hp)
-            }
+            val foes = save?.let { standing.foesSaving(it, there, rulebook) } ?: standing.foesInReach(known.single { it.id == id }, there, rulebook)
+            foes.map { foe -> LegendaryChoice(place, id, walk, foe.id, there.coverAgainst(standing, foe) == Cover.ThreeQuarters, foe.hp) }
         }
     }
     val order = combat.order
@@ -80,10 +86,12 @@ private fun DndState.legendaryActionOf(monster: Actor, combat: Combat, rulebook:
     ) ?: return null
     val spent = listOf(DndEvent.ResourceSpent(monster.id, LEGENDARY, 1), DndEvent.ResourceSpent(monster.id, legendaryOption(taken.place), 1))
     val moved = taken.walk?.let { walked(monster, it, 0, rulebook) } ?: SystemResult()
+    val made = savedFrom(monster.id, taken.action, taken.foe, rulebook, dice)?.let { saved ->
+        SystemResult(saved.events, saved.next + Next.Run(DndFrame.CheckCombatEnd))
+    } ?: SystemResult(next = List(block.action(taken.action.index)?.projectiles ?: 1) { Next.Run(DndFrame.AttackRoll(monster.id, taken.action, taken.foe)) })
     return SystemResult(
-        events = spent.map { Occurrence.Own(it) } + moved.events,
-        next = moved.next + Next.Run(DndFrame.AttackRoll(monster.id, taken.action, taken.foe)) +
-            Next.Run(DndFrame.LegendaryMoment(monster.id)),
+        events = spent.map { Occurrence.Own(it) } + moved.events + made.events,
+        next = moved.next + made.next + Next.Run(DndFrame.LegendaryMoment(monster.id)),
     )
 }
 
@@ -99,4 +107,4 @@ private fun Actor.mayActAfter(combat: Combat, state: DndState): Boolean {
 
 // One Legendary Action a monster could take: the option at [place], its attack [action], the [walk] first, if any, the
 // [foe] attacked, whether it is [covered] by three-quarters cover from there, and its Hit Points ([hp]).
-private class LegendaryChoice(val place: Int, val action: KnownAction.Id, val walk: Walk?, val foe: ActorId, val covered: Boolean, val hp: Int)
+private class LegendaryChoice(val place: Int, val action: KnownAction.Id.Printed, val walk: Walk?, val foe: ActorId, val covered: Boolean, val hp: Int)

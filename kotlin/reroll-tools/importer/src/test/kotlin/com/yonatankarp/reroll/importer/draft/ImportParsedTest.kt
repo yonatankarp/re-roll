@@ -30,6 +30,24 @@ class ImportParsedTest {
         assertEquals(expected, actual)
     }
 
+    // A page saved with Windows line ends is the same page: its drafts are the same bytes.
+    @Test
+    fun `a page saved with other line ends gives the same drafts`() {
+        // Given
+        val lines = listOf("<html>", "<body>", "<p>An invented page.</p>", "</body>", "</html>")
+        val unix = createTempDirectory("books").toFile()
+        val windows = createTempDirectory("books").toFile()
+        importParsed(unix, BestiarySystem(), "ashfall-bestiary", "monsters", lines.joinToString("\n"))
+        val expected = filesOf(unix.resolve("import/ashfall-bestiary/monsters"))
+
+        // When
+        importParsed(windows, BestiarySystem(), "ashfall-bestiary", "monsters", lines.joinToString("\r\n"))
+        val actual = filesOf(windows.resolve("import/ashfall-bestiary/monsters"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a slug met again is a duplicate before it is checked and rejected entries and unsafe slugs are invalid`() {
         // Given

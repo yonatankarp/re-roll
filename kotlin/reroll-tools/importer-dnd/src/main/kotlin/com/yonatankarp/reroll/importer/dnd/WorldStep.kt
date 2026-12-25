@@ -80,9 +80,26 @@ private class Plan(
  * and options' text kinds, in the book's rules plugin (lore in its world plugin, made where it has none); each ruling
  * book's index of the sections its rulings rule on; each book's indexes of the sections its families and lairs link and
  * of its sections' text kinds; and the skills a book's table of skills lists. Each problem is told to [warn]; the line
- * telling what was written is returned.
+ * telling what was written is returned. One run leaves what running it again over its output would: where it writes
+ * entries, which change the coverage its indexes are read from, it passes again to write the indexes from them.
  */
 fun writeWorld(books: File, warn: (String) -> Unit): String {
+    val warnings = mutableListOf<String>()
+    val first = worldPass(books, warnings::add)
+    // The second pass's warnings are the ones a later run tells, of what is left.
+    if (first.wrote > 0) {
+        warnings.clear()
+        val second = worldPass(books, warnings::add)
+        if (second.wrote > 0) warnings += "${second.wrote} entries more on a second pass: the world step does not settle"
+    }
+    warnings.forEach(warn)
+    return first.line
+}
+
+// What one pass wrote: the line telling it, and how many entries.
+private class Pass(val line: String, val wrote: Int)
+
+private fun worldPass(books: File, warn: (String) -> Unit): Pass {
     val base = books.absoluteFile.parentFile
     val roots = listOf("plugins", books.name)
     fun read(path: String): String? = File(base, path).takeIf { it.isFile }?.readText()
@@ -303,5 +320,5 @@ fun writeWorld(books: File, warn: (String) -> Unit): String {
     for ((book, sections) in rulingIndex(rulings, report.books.flatMap { it.verdicts }, originals)) {
         write("${rootOf[book] ?: books.name}/library/$book/rulings.json", rulingsJson(sections))
     }
-    return "Wrote ${counts.entries.joinToString(", ") { "${it.key} ${it.value}" }.ifEmpty { "nothing" }}"
+    return Pass("Wrote ${counts.entries.joinToString(", ") { "${it.key} ${it.value}" }.ifEmpty { "nothing" }}", counts.values.sum())
 }
