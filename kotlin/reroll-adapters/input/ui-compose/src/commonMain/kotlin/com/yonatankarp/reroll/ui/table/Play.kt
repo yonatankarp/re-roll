@@ -68,6 +68,7 @@ import com.yonatankarp.reroll.ui.creation.keyed
 import com.yonatankarp.reroll.ui.dice.ThrownDice
 import com.yonatankarp.reroll.ui.dice.skipsTheDice
 import com.yonatankarp.reroll.ui.frame.Confirmation
+import com.yonatankarp.reroll.ui.frame.FALLEN
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.NoticeLine
 import com.yonatankarp.reroll.ui.frame.NumberKeys
@@ -233,7 +234,7 @@ fun Play(
                             LeftPage(screen, Modifier.weight(1f).fillMaxWidth())
                             // While a level's pick is made, its card takes the party's place under the painting.
                             when (val levelling = page?.card?.takeIf { page.levelUp != null && page.closing == null }) {
-                                null -> page?.party?.takeIf { it.isNotEmpty() }?.let { PartyRow(it, Modifier.padding(top = Sizes.wide)) }
+                                null -> page?.party?.takeIf { it.isNotEmpty() }?.let { PartyRow(it, page.closing?.fallen == true, Modifier.padding(top = Sizes.wide)) }
                                 else -> MomentCard(levelling, Modifier.padding(top = Sizes.wide))
                             }
                         }
@@ -251,7 +252,7 @@ fun Play(
                         Row(Modifier.fillMaxSize().padding(Sizes.margin), horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
                             Column(Modifier.weight(1f).fillMaxHeight()) {
                                 LeftPage(screen, Modifier.weight(1f).fillMaxWidth())
-                                page?.party?.takeIf { it.isNotEmpty() }?.let { PartyRow(it, Modifier.padding(top = Sizes.margin)) }
+                                page?.party?.takeIf { it.isNotEmpty() }?.let { PartyRow(it, page.closing?.fallen == true, Modifier.padding(top = Sizes.margin)) }
                             }
                             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent)
                         }
@@ -595,26 +596,27 @@ private fun RunningHead(title: String, modifier: Modifier = Modifier) {
 /**
  * Who travels, under the plate: each of the [party] as a medallion, with their name and the first figure their sheet
  * keeps in view beside it, such as hit points, a party too large for one line going on to the next; each read out as
- * one, its figure by its label.
+ * one, its figure by its label. Once the player's hero, the first, has [fallen], they read so, as the bar does.
  */
 @Composable
-private fun PartyRow(party: List<Sheet>, modifier: Modifier = Modifier) {
+private fun PartyRow(party: List<Sheet>, fallen: Boolean, modifier: Modifier = Modifier) {
     FlowRow(
         modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Sizes.wide, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(Sizes.near),
     ) {
-        party.forEach { member ->
-            val figure = member.summary.firstOrNull()
+        party.forEachIndexed { at, member ->
+            // Shown and read: the fallen hero's word, else the first figure, by its label when read.
+            val (figure, read) = if (fallen && at == 0) FALLEN to FALLEN else member.summary.firstOrNull().let { row -> row?.value to row?.let { "${it.label} ${it.value}" } }
             Row(
-                Modifier.clearAndSetSemantics { contentDescription = listOfNotNull(member.title, figure?.let { "${it.label} ${it.value}" }).joinToString(", ") },
+                Modifier.clearAndSetSemantics { contentDescription = listOfNotNull(member.title, read).joinToString(", ") },
                 horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Medallion(member.title, Sizes.medallion)
                 Column {
                     Text(member.title, style = MaterialTheme.typography.bodyMedium, color = Palette.ink)
-                    figure?.let { Text(it.value, style = MaterialTheme.typography.bodyMedium) }
+                    figure?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 }
             }
         }

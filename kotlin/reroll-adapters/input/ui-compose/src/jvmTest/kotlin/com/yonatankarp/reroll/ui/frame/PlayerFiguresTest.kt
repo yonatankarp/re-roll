@@ -124,16 +124,34 @@ class PlayerFiguresTest {
     }
 
     @Test
-    fun `once the hero has died the bar says they have fallen, not their last hit points`() = inADesktopWindow {
+    fun `once the hero has died the bar and the party under the plate read them fallen, not their last hit points`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         ontoTheRoad()
-        val expected = mapOf("Ash, $FALLEN" to 1, ashsFigures to 0)
+        val expected = mapOf("Ash, $FALLEN" to 2, ashsFigures to 0)
 
         // When
         take("Take the hill path", THE_AMBUSH_READS)
         take("Scimitar", PLAY_AGAIN)
         val actual = expected.keys.associateWith { onAllNodesWithContentDescription(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once the hero has died the party under the plate shows them fallen, not their last hit points`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        ontoTheRoad()
+        val expected = mapOf(FALLEN to 2, "9/12" to 0)
+
+        // When
+        take("Take the hill path", THE_AMBUSH_READS)
+        take("Scimitar", PLAY_AGAIN)
+        val actual = expected.keys.associateWith { words ->
+            onAllNodesWithText(words, useUnmergedTree = true).fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
+        }
 
         // Then
         assertEquals(expected, actual)

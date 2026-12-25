@@ -42,6 +42,34 @@ class SafeSquaresTest {
     }
 
     @Test
+    fun `where exactly half the squares in reach are risky they are hatched, not the safe ones marked`() {
+        // Given
+        val walks = besideTheChief.spots.filter { it.cost != null }.map { it.square }
+        val halfRisky = with(besideTheChief) { Combat.Board(columns, rows, map, walls, ground, walks.take(walks.size / 2).toSet(), spots, fog) }
+        val expected: List<Combat.Square>? = null
+
+        // When
+        val actual = halfRisky.safeSquares
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `where one more than half the squares in reach are risky the safe ones are marked`() {
+        // Given
+        val walks = besideTheChief.spots.filter { it.cost != null }.map { it.square }
+        val overHalfRisky = with(besideTheChief) { Combat.Board(columns, rows, map, walls, ground, walks.take(walks.size / 2 + 1).toSet(), spots, fog) }
+        val expected = walks.drop(walks.size / 2 + 1)
+
+        // When
+        val actual = overHalfRisky.safeSquares
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `far from the foes no safe square is marked in place of the risky ones`() {
         // Given
         val expected: List<Combat.Square>? = null

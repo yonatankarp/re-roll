@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.inANarrowDesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.look.BookTheme
@@ -22,8 +23,8 @@ import com.yonatankarp.reroll.ui.look.LocalKeyNames
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A question put before leaving the old road, whose safe answer names Esc beside it where keys are named: on a phone
-// none is, whether the platform names none or the window is as narrow as a phone's.
+// A question put before leaving the old road, whose safe answer names Esc beside it where keys are named. Key names follow
+// the platform, not the width: a phone names none, a desktop window names them however narrow.
 @OptIn(ExperimentalTestApi::class)
 class PhoneNamesNoKeyTest {
     @Test
@@ -58,6 +59,19 @@ class PhoneNamesNoKeyTest {
 
     @Test
     fun `on a desktop the question before leaving names esc beside its safe answer`() = inADesktopWindow {
+        // Given
+        val expected = 1
+
+        // When
+        askedWhetherToLeave()
+        val actual = onAllNodesWithText(ESC, useUnmergedTree = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a desktop window as narrow as a phone still names esc beside the safe answer`() = inANarrowDesktopWindow {
         // Given
         val expected = 1
 

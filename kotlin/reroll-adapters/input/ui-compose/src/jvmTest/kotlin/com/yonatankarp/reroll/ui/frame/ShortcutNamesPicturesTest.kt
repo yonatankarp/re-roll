@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.requestFocus
@@ -44,7 +44,7 @@ class ShortcutNamesPicturesTest {
         assertPicture("shortcut-names-tooltip-desktop", window())
     }
 
-    private fun DesktopComposeUiTest.menu(name: String, names: KeyNames?) {
+    private fun ComposeUiTest.menu(name: String, names: KeyNames?) {
         setContent {
             CompositionLocalProvider(LocalKeyNames provides names) {
                 BookTheme { Column(Modifier.fillMaxSize().background(Palette.vellum)) { MenuItems(game, TextSize.Regular, {}, SoundSettings(), {}) } }
