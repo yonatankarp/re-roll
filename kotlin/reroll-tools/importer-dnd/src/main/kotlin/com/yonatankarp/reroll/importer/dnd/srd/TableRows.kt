@@ -9,13 +9,102 @@ internal val NUMERIC = Regex("""(?U)^([+−-]?[\d,./–]+\b.*|—|\d+d\d+.*|[\d,
  * as many columns as best fit the kinds of their cells, numbers under numbers and words under words. A header said
  * again over a page is left out.
  */
-internal fun rowsOfCells(read: List<String>): List<List<String>> {
-    val cells = withoutHeaderAgain(read.flatMap { if (ABBREVIATIONS.matches(it)) it.split(" ") else listOf(it) })
-    val rows = rolledEntries(cells) ?: sideBySide(cells) ?: byCounts(cells) ?: cells.chunked(columnsOf(cells))
+internal fun rowsOfCells(read: List<String>, mended: Boolean = true): List<List<String>> {
+    val cells = withoutHeaderAgain(halfHeaderSplit(read.flatMap(::headerCells)))
+    val rows = rolledEntries(cells) ?: sideBySide(cells) ?: byKinds(cells) ?: byCounts(cells) ?: cells.chunked(columnsOf(cells))
     val width = rows.first().size
     // A header the table says again, where it goes on over a page, is said once.
-    return rows.filterIndexed { at, row -> at == 0 || row != rows.first() }.map { it + List(width - it.size) { "" } }
+    val once = rows.filterIndexed { at, row -> at == 0 || row != rows.first() }.map { it + List(width - it.size) { "" } }
+    return if (mended) lastRowSplit(headerAfter(labelInRows(once))) else once
 }
+
+// The cells of one cell the text ran together: column labels each a word cut short ("Dex. Con. Int."), or a class
+// table's two-line label set around the one beside it ("Proficiency", "Level Bonus": "Level", "Proficiency Bonus").
+private fun headerCells(cell: String): List<String> = when {
+    ABBREVIATIONS.matches(cell) -> cell.split(" ")
+    cell.startsWith(AROUND_LEVEL) -> listOf("Level", "Proficiency Bonus") + headerCells(cell.removePrefix(AROUND_LEVEL).trim()).filter { it.isNotEmpty() }
+    // "Proficiency Bonus Class Features", two labels on one line.
+    cell.endsWith(" $CLASS_FEATURES") && titleCase(cell) -> listOf(cell.removeSuffix(" $CLASS_FEATURES"), CLASS_FEATURES)
+    else -> listOf(cell)
+}
+
+// A table in halves side by side whose left half's labels the text set on one line, "AC Substance" before "AC" and
+// "Substance": that line split into its labels.
+private fun halfHeaderSplit(cells: List<String>): List<String> {
+    val width = (2..3).firstOrNull { cells.size > it && cells.drop(1).take(it).joinToString(" ") == cells[0] } ?: return cells
+    return cells.drop(1).take(width) + cells.drop(1)
+}
+
+private const val AROUND_LEVEL = "Proficiency Level Bonus"
+private const val CLASS_FEATURES = "Class Features"
+
+// A header cell the text ran on into a row's cell under it, "Ability Score Improvement Class Features": back over its column.
+private fun labelInRows(rows: List<List<String>>): List<List<String>> {
+    val column = rows.first().indexOf("")
+    val at = rows.indexOfFirst { row -> column >= 0 && row[column].endsWith(" $CLASS_FEATURES") }
+    if (at < 1) return rows
+    return rows.mapIndexed { n, row ->
+        when (n) {
+            0 -> row.toMutableList().apply { set(column, CLASS_FEATURES) }
+            at -> row.toMutableList().apply { set(column, row[column].removeSuffix(" $CLASS_FEATURES")) }
+            else -> row
+        }
+    }
+}
+
+// A header the text set after the table's rows, where the header is short of them: "Class Features", "Bardic Die".
+private fun headerAfter(rows: List<List<String>>): List<List<String>> {
+    val header = rows.first()
+    val missing = header.takeLastWhile { it.isEmpty() }.size
+    val named = rows.last().takeWhile { it.isNotEmpty() }
+    if (missing == 0 || rows.size < 3 || named.size != missing || rows.last().drop(missing).any { it.isNotEmpty() }) return rows
+    if (named.any { NUMERIC.matches(it) || !titleCase(it) }) return rows
+    return listOf(header.dropLast(missing) + named) + rows.drop(1).dropLast(1)
+}
+
+// A table whose last row is a cell short, the text having set two of its cells on one line ("Gargantuan 64 gallons"):
+// the cell split where its two halves are of the kinds of their columns' cells above, a word and a number, or two
+// cells each starting with a capital.
+private fun lastRowSplit(rows: List<List<String>>): List<List<String>> {
+    val last = rows.last()
+    val width = last.size
+    if (rows.size < 3 || last.last().isNotEmpty() || last.dropLast(1).any { it.isEmpty() }) return rows
+    if (rows.drop(1).dropLast(1).any { row -> row.any { it.isEmpty() } }) return rows
+    val above = rows.drop(1).dropLast(1)
+    fun kind(column: Int) = above.map { NUMERIC.matches(it[column]) }.distinct().singleOrNull()
+    for (column in width - 2 downTo 0) {
+        val words = wordsOf(last[column])
+        if (words.size > SPLIT_MOST_WORDS) continue
+        val cut = (1 until words.size).firstOrNull { at ->
+            val left = words.take(at).joinToString(" ")
+            val right = words.drop(at).joinToString(" ")
+            kind(column) == NUMERIC.matches(left) && kind(column + 1) == NUMERIC.matches(right) &&
+                (NUMERIC.matches(left) != NUMERIC.matches(right) || (upperStart(right) && at == 1 && words.size - at >= 2))
+        } ?: continue
+        val split = last.take(column) + words.take(cut).joinToString(" ") + words.drop(cut).joinToString(" ") + last.drop(column + 1).dropLast(1)
+        return rows.dropLast(1) + listOf(split)
+    }
+    return rows
+}
+
+// The most words of a last row's cell [lastRowSplit] splits: two short cells, not a sentence.
+private const val SPLIT_MOST_WORDS = 6
+
+// A table whose columns each hold one kind of cell, words or numbers, at least one of each, under a header of words:
+// "Spell" over names and "Charge Cost" over numbers. Read so before by counts, where a column of numbers would count.
+private fun byKinds(cells: List<String>): List<List<String>>? {
+    for (width in 2..MOST_KINDS) {
+        val header = cells.take(width)
+        val data = cells.drop(width)
+        if (data.size < 3 * width || data.size % width != 0 || header.any { NUMERIC.matches(it) }) continue
+        val kinds = (0 until width).map { column -> data.filterIndexed { at, _ -> at % width == column }.map { NUMERIC.matches(it) }.distinct() }
+        if (kinds.all { it.size == 1 } && kinds.map { it.single() }.distinct().size == 2) return listOf(header) + data.chunked(width)
+    }
+    return null
+}
+
+// The widest table [byKinds] reads.
+private const val MOST_KINDS = 4
 
 // Column labels the text ran into one cell, each a word cut short: "Dex. Con. Int.".
 private val ABBREVIATIONS = Regex("""(?U)\p{Lu}\p{Ll}{1,3}\.(?: \p{Lu}\p{Ll}{1,3}\.)+""")
@@ -37,8 +126,10 @@ private fun withoutHeaderAgain(cells: List<String>): List<String> {
 private fun sideBySide(cells: List<String>): List<List<String>>? {
     for (half in 1..3) {
         val header = cells.take(half)
-        if (cells.size <= 4 * half || header != cells.subList(half, 2 * half) || (cells.size - 2 * half) % (2 * half) != 0) continue
-        val rows = cells.drop(2 * half).chunked(2 * half)
+        val uneven = (cells.size - 2 * half) % (2 * half)
+        if (cells.size <= 4 * half || header != cells.subList(half, 2 * half) || (uneven != 0 && uneven != half)) continue
+        // The right half a row short where the halves are uneven.
+        val rows = cells.drop(2 * half).chunked(2 * half).map { it + List(2 * half - it.size) { "" } }
         return listOf(header) + rows.map { it.take(half) } + rows.map { it.drop(half) }.filter { row -> row.any { it.isNotEmpty() } }
     }
     return null
@@ -80,6 +171,12 @@ private fun byCounts(cells: List<String>): List<List<String>>? {
             }
             return listOf(header) + cells.drop(shift).chunked(width)
         }
+    }
+    // Whole rows before the first count, "Cantrip" before "1": rows of their own after a header of [width].
+    if (counts.from > width && counts.from % width == 0 && counts.shifted == 0 && cells.take(width).none { NUMERIC.matches(it) } &&
+        (cells.size - counts.from) % width == 0
+    ) {
+        return cells.chunked(width)
     }
     val header = cells.take(counts.from).toMutableList()
     val first = cells.subList(counts.from, counts.at[1]).toMutableList()
@@ -139,7 +236,13 @@ private fun countsFrom(cells: List<String>, from: Int, start: Int, width: Int, f
 // A header of [width] cells: a roll and its result written as one cell split, too few padded, too many run together.
 private fun headerOf(header: List<String>, width: Int): List<String> {
     val dice = if (header.size == 1 && width == 2) DICE_AND_RESULT.matchEntire(header[0]) else null
-    val cells = dice?.groupValues?.drop(1) ?: header
+    val cells = (dice?.groupValues?.drop(1) ?: header).toMutableList()
+    // A header of two labels the text set on one line, "Hit Points Effect": the last word a label of its own.
+    val words = wordsOf(cells.singleOrNull().orEmpty())
+    if (width == 2 && cells.size == 1 && words.size in 3..4 && titleCase(cells[0]) && upperStart(words.last())) {
+        cells[0] = words.dropLast(1).joinToString(" ")
+        cells += words.last()
+    }
     return if (cells.size <= width) cells + List(width - cells.size) { "" } else cells.take(width - 1) + cells.drop(width - 1).joinToString(" ")
 }
 

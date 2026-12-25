@@ -24,4 +24,12 @@ classDiagram
         +kind: LibraryKind
         +title: String
     }
+    class `TableMend` {
+        +after: String?
+        +before: String?
+        +caption: String?
+        +letters: String
+        +rows: List#lt;List#lt;String#gt;#gt;
+        +saidAgain: List#lt;String#gt;
+    }
 ```

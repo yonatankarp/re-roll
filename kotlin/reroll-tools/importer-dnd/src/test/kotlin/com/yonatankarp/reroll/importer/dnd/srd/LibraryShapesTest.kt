@@ -237,4 +237,134 @@ class LibraryShapesTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an empty header cell is found`() {
+        // Given
+        val text = "### Bard\n\n| Level | Proficiency Bonus |  |\n|---|---|---|\n| 1 | +2 | Spellcasting |\n"
+        val expected = setOf(LibraryShape.ScrambledTable)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a header cell cut at its start is found`() {
+        // Given
+        val text = "### Wizard\n\n| Level | antrips | Prepared Spells |\n|---|---|---|\n| 1 | 3 | 4 |\n"
+        val expected = setOf(LibraryShape.ScrambledTable)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `column labels run together are found`() {
+        // Given
+        val text = "### Sorcerer\n\n| Proficiency Level Bonus Class Features | Points |\n|---|---|\n| 1 +2 Spellcasting | — |\n"
+        val expected = setOf(LibraryShape.ScrambledTable)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a label run on into a row's cell is found`() {
+        // Given
+        val text = "### Ranger\n\n| Level | Bonus | Features |\n|---|---|---|\n| 15 | +5 | Subclass feature |\n| 16 | +5 | Ability Score Improvement Class Features |\n"
+        val expected = setOf(LibraryShape.ScrambledTable)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a header cell holding a row's values is found`() {
+        // Given
+        val text = "### Cantrips\n\n| Spell Level | Time | Cost Cantrip 1 day 15 GP |\n|---|---|---|\n| 1 | 1 day | 25 GP |\n"
+        val expected = setOf(LibraryShape.ScrambledTable)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a header cell holding a sentence is found`() {
+        // Given
+        val text = "### Poisons\n\n| Injury Poison | A creature subjected to this poison makes a saving throw and takes damage on a failed one. |\n|---|---|\n| Torpor | Ingested |\n"
+        val expected = setOf(LibraryShape.ScrambledTable)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a header said again in a row is found`() {
+        // Given
+        val text = "### Experience Points\n\n| CR | XP | Kind |\n|---|---|---|\n| 0 | 10 | Beast |\n| CR | XP | Kind |\n| 1 | 200 | Beast |\n"
+        val expected = setOf(LibraryShape.ScrambledTable)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `one column of numbers under a label is found`() {
+        // Given
+        val text = "### Multiclassing\n\n| Spell Slots per Spell Level Level |\n|---|\n| 1 |\n| 2 |\n| 3 |\n"
+        val expected = setOf(LibraryShape.ScrambledTable)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a class's features table set as a paragraph is found`() {
+        // Given
+        val text = "### Druid\n\nDruid Features Level Proficiency Bonus Class Features 1 +2 Spellcasting 2 +2 Wild Shape 3 +2 Druid Subclass 4 +2 Ability Score Improvement 5 +3 Wild Resurgence\n"
+        val expected = setOf(LibraryShape.ScrambledTable)
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a whole table with a group row and values in its cells is not found`() {
+        // Given
+        val text = "### Saddles\n\n| Item | Weight | Cost |\n|---|---|---|\n| Cart | 200 lb. | 15 GP |\n| Saddle |  |  |\n| Exotic | 40 lb. | 60 GP |\n| 1d4 | 2 lb. | 1 GP |\n"
+        val expected = emptySet<LibraryShape>()
+
+        // When
+        val actual = shapesOf(text, LibraryKind.Rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

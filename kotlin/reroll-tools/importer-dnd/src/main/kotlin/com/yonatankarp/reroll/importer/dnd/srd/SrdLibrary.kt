@@ -99,7 +99,7 @@ private fun headsOf(chapter: SrdChapter, lines: List<String>, inTable: BooleanAr
         }
         // The line under a subclass's heading is its tagline.
         if (heading && heads.lastOrNull() == at - 1 && SUBCLASS.matches(lines[at - 1])) heading = false
-        if (chapter == SrdChapter.Classes && ((s in CLASSES && next == "Core $s Traits") || SUBCLASS.matches(s))) heading = true
+        if (chapter == SrdChapter.Classes && ((s in CLASSES && next == "Core $s Traits") || SUBCLASS.matches(s) || (s.endsWith(" Spell List") && s.removeSuffix(" Spell List") in CLASSES))) heading = true
         if (heading) {
             heads += at
             afterEnded = true

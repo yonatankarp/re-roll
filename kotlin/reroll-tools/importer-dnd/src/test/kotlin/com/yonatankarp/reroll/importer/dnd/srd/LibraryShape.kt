@@ -39,8 +39,10 @@ internal enum class LibraryShape {
     RollAsProse,
 
     /**
-     * A table the text scrambled: its last row left short where every other is whole, or column labels run into one
-     * cell ("Dex. Con. Int.").
+     * A table the text scrambled: its last row left short where every other is whole; a header cell empty, cut at its
+     * start ("antrips"), of column labels run into one ("Dex. Con. Int.", "Proficiency Level Bonus Class Features"),
+     * holding a row's values or a sentence; its header said again in a row; one column of numbers under a label; or a
+     * class's features table set as a paragraph.
      */
     ScrambledTable,
 }

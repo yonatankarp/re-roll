@@ -62,36 +62,27 @@ class ShippedSrdLibraryTest {
 }
 
 // The sections whose tables pdftotext scrambled past what the converter can read back without the PDF's layout: cells
-// cut off at a column's edge and printed elsewhere, headers in the wrong order, rows set before their header.
+// cut off at a column's edge, or two tables' cells set in turn.
 private val SCRAMBLED_PAST_READING = listOf(
+    // The ability table's cells cut off at its column's edge ("n normal", "lie, or wear").
     "Playing the Game › Saving Throw Proficiencies",
-    "Playing the Game › Search",
-    "Playing the Game › Travel Pace",
-    "Playing the Game › Cover",
-    "Character Creation › Choose Languages",
-    "Classes › Cleric › Cleric Spell List",
-    "Classes › Paladin › Level 1: Lay On Hands",
-    "Classes › Paladin › Paladin Spell List",
-    "Classes › Ranger › Level 1: Spellcasting",
-    "Classes › Ranger › Ranger Spell List",
+    // The elf lineages' table: its cells cut off at the column's edge and printed after it.
     "Character Origins › Wood Elf",
+    // The weapons table's Mastery and Properties cells cut off and set among the next rows.
     "Equipment › Vex",
+    // The gear table's rows set in turn with the Holy Symbol and the Ammunition tables'.
     "Equipment › Adventuring Gear",
+    // The airborne and waterborne vehicles' table set in turn with the lifestyle table, its header cut.
     "Equipment › Lifestyle Expenses",
-    "Spells › School of Magic",
-    "Spells › Creation",
-    "Spells › Prismatic Spray",
-    "Spells › Scrying",
+    // The abbreviations' two columns set in turn, a pair to a line where they fit.
     "Rules Glossary › Glossary Conventions",
-    "Rules Glossary › Dehydration [Hazard]",
-    "Rules Glossary › Influence [Action]",
+    // The travel terrain and encounter distance tables set in turn, "Encounter Distan" cut.
     "Gameplay Toolbox › Special Movement",
+    // The traps' Levels 1–4 rows set in their stat lines, out of the tables.
     "Gameplay Toolbox › Parts of a Trap",
     "Gameplay Toolbox › Fire-Casting Statue",
-    "Magic Items › Tools",
-    "Magic Items › Manual of Golems",
+    // The levers' Down column cut off, its first cells at the column's edge ("sw", "atta").
+    "Magic Items › Apparatus of the Crab",
+    // The two decks' rolls and the card names set in turn.
     "Magic Items › Mysterious Deck",
-    "Magic Items › Potions of Healing",
-    "Magic Items › Staff of the Magi",
-    "Monsters › Experience Points",
 )

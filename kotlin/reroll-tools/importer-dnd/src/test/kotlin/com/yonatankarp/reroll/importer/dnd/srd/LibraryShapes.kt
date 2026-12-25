@@ -24,7 +24,7 @@ internal fun shapesOf(text: String, kind: LibraryKind): Set<LibraryShape> {
     if (paragraphs.any { plain(it) && ROLL_ROW.containsMatchIn(it) } || tables.any { it.first().size == 1 && ROLL.matches(it.first()[0]) }) {
         found += LibraryShape.RollAsProse
     }
-    if (tables.any(::scrambled)) found += LibraryShape.ScrambledTable
+    if (tables.any(::scrambled) || paragraphs.any { plain(it) && CLASS_ROWS.containsMatchIn(it) }) found += LibraryShape.ScrambledTable
     return found
 }
 
@@ -49,11 +49,32 @@ private val EMPTY_ITEM = Regex("""(?m)^- *$""")
 private fun rowsOf(table: String): List<List<String>> =
     table.trim().lines().filter { !it.startsWith("|---") }.map { row -> row.trim().removeSurrounding("|").split(" | ").map(String::trim) }
 
-// A table whose last row is short where every other is whole, or a header cell of several column labels cut short.
+// A table whose last row is short where every other is whole; a header cell empty, cut at its start, of several column
+// labels cut short or run together, holding a row's values or a sentence; the header said again in a row; or one
+// column of numbers under a label.
 private fun scrambled(rows: List<List<String>>): Boolean {
+    val (header, body) = rows.first() to rows.drop(1)
     val short = rows.size >= 3 && rows.last().last().isEmpty() && rows.dropLast(1).all { it.last().isNotEmpty() }
-    return short || rows.first().any { ABBREVIATIONS_RUN.matches(it) }
+    val badHeader = header.any { cell ->
+        cell.isEmpty() || cell.first().isLowerCase() || ABBREVIATIONS_RUN.matches(cell) || RUN_ON_LABEL.matches(cell) ||
+            wordsOf(cell).let { words -> words.size >= PROSE_HEADER_WORDS || (words.size >= 3 && words.any { VALUE.matches(it) }) }
+    }
+    val saidAgain = body.any { row -> row.count { it.isNotEmpty() && it in header && !VALUE.matches(it) } >= 2 }
+    val runOnRow = body.any { row -> row.any(RUN_ON_LABEL::matches) }
+    val numbers = header.size == 1 && body.isNotEmpty() && !VALUE.matches(header[0]) && body.all { VALUE.matches(it[0]) }
+    return short || badHeader || saidAgain || runOnRow || numbers
 }
+
+// A label the text ran on into another: "Proficiency Level Bonus Class Features", "… Improvement Class Features".
+private val RUN_ON_LABEL = Regex("""(?:.*Proficiency Level Bonus.*|.+ Class Features)""")
+
+// A value: a number, a range, a die or a dash.
+private val VALUE = Regex("""[+−-]?\d[\d,./–×d ]*\S*|—""")
+
+// A class's features table set as a paragraph: five or more levels each with its bonus.
+private val CLASS_ROWS = Regex("""(?:\b\d{1,2} \+\d\b.*){5}""")
+
+private const val PROSE_HEADER_WORDS = 12
 
 private val ROLL = Regex("""\d{2}(?:–\d{2})?""")
 private val ROLL_ROW = Regex("""^\d{2}(?:–\d{2})? [A-Z]""")

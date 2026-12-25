@@ -17,7 +17,9 @@ internal fun linesOf(text: String): List<String> {
                 page = marker.groupValues[1]
                 out += ""
             }
-            s == FOOTER || s == page || s == COLUMN_LABELS -> Unit
+            s == FOOTER || s == COLUMN_LABELS -> Unit
+            // The page's number, but for a roll's row that counts on from the one before: "26" after "25" on page 26.
+            s == page && out.takeLast(COUNTED_WITHIN).none { it == (s.toInt() - 1).toString() } -> Unit
             CLIPPED.matches(s) && s !in WORDS_ALONE -> Unit
             ABILITIES_ON_ONE_LINE.matches(s) -> out += ONE_ABILITY.findAll(s).map { it.value }
             // A class's feature heading the text ran on from a table's last cell, with no blank line between.
@@ -74,6 +76,9 @@ internal fun runsOf(lines: List<String>): List<IntRange> {
 internal val FEATURE_HEADING = Regex("""Level \d+: \p{Lu}.*""")
 
 private const val FOOTER = "System Reference Document 5.2.1"
+
+// The most lines back a row's count stands from the next row's.
+private const val COUNTED_WITHIN = 6
 
 // The labels over a stat block's columns of modifiers and saves.
 private const val COLUMN_LABELS = "MOD SAVE"

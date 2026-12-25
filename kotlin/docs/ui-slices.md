@@ -4725,7 +4725,7 @@ placed beside it. Glossary links in story text (U11c), the Store (#365) and prin
   parts under `####` with its abilities one table from Str to Cha, a table's runs of cells set as a Markdown table
   (a table of rolls by its ranges, else its rows cut where its first column counts up, or where its cells' kinds line
   up; a header the text set at a paragraph's end taken in, and one said again over a page left out), and a paragraph a heading or a
-  box cut in two made whole. 1,785 sections. The text is the SRD's, nothing added; a cell the extract clipped stays
+  box cut in two made whole. 1,801 sections. The text is the SRD's, nothing added; a cell the extract clipped stays
   clipped, since the PDF's layout is not read. A check fails on each shape badly read text takes (`LibraryShape`:
   a table as runs of words, a paragraph cut off, a run-in left unmarked, a monster's abilities read across its
   columns, a path two sections share) and on any difference between the shipped library and what the command makes
@@ -4748,7 +4748,22 @@ placed beside it. Glossary links in story text (U11c), the Store (#365) and prin
   by level printed apart from its table are rows under their header, their spell slot levels taken from either side
   of the numbers (Bard, Cleric, Druid, Wizard, Barbarian, Fighter, Monk, Warlock); a class's feature heading run on from a table's last cell starts its own section again. `ScrambledTable` counts the tables
   still left short or with labels run together: 45 before, 30 after, each listed in `ShippedSrdLibraryTest` as past
-  what the text can rebuild. The page
+  what the text can rebuild. Re-validation found some of the 30 readable, and others broken that the check missed. The
+  check now also fails on a header cell that is empty, cut at its start ("antrips"), run together ("Proficiency Level
+  Bonus Class Features"), holding a row's values or a sentence; on a header said again in a row; on one column of
+  numbers under a label; and on a class's features table set as a paragraph. It finds 11 sections
+  now, each listed with the reason it is past reading: cells clipped at a column's edge (Saving Throw
+  Proficiencies, Wood Elf, Vex, Apparatus of the Crab) or two tables' cells set in turn (Adventuring Gear, Lifestyle
+  Expenses, Glossary Conventions, Special Movement, the two traps, Mysterious Deck). New readers: a table of two labels
+  said again (Actions), a class's spell list level by level, a die line naming its column ("1d8 Ray"), a page number
+  kept where it counts a table's rows (Trinkets), labels after the rows (Bard), labels of a left half on one line
+  (Object Armor Class), whole rows before the first count (Spell Scroll Costs), slot labels unruled (Multiclass) or
+  with a cell before them (Paladin, Ranger), a ruled label over columns (XP Budget), a label run on into a row's cell
+  (Ranger), a cell table after a line table (Druid Features). Where the text holds a table's words in an order no rule
+  puts back, a mend (`TableMends`) stands for it only when it holds the same letters and digits as the table read
+  from the text, so it moves the text's words and adds none: Cover, Influence, Travel Pace, Potions of Healing,
+  Experience Points, Horn of Valhalla, Manual of Golems, Food Needs, Tack, Teleportation Outcome, Prayer Beads and
+  Mental Stress. The page
   sets a table as the handbook does (`PageTable`): its header bold over a rule, every other row on the band, its
   columns sharing the room down to their longest word and scrolling sideways past that. Its credit
   is in About (a Book library heading) and `THIRD_PARTY_NOTICES.md`. A rules plugin's `library` folder is not read for

@@ -298,7 +298,7 @@ class SrdConverterTest {
     @Test
     fun `a class's starting equipment is the last cell of its core traits`() {
         // Given
-        val lines = ("Primary Ability\n\nStrength\n\nHit Point Die\n\nD12 per level\n\nStarting Equipment\n\n" +
+        val lines = ("Core Barbarian Traits\nPrimary Ability\n\nStrength\n\nHit Point Die\n\nD12 per level\n\nStarting Equipment\n\n" +
             "Choose A or B: (A) Greataxe,\n4 Handaxes, Explorer’s Pack,\nand 15 GP; or (B) 75 GP").split("\n")
         val expected = listOf(lines.indices)
 
@@ -463,7 +463,8 @@ class SrdConverterTest {
         // Given
         val lines = ("Ability\n\nBackground\n\nStrength\n\nSoldier\n\nWisdom\n\nAcolyte\n\nCharisma\n\nAcolyte\n\n" +
             "The background you choose shapes your character's story and the things they learned before they took\n" +
-            "up the life of an adventurer, as the backgrounds below").split("\n")
+            "up the life of an adventurer, as the backgrounds below show, each with the ability scores it raises, the skills\n" +
+            "it trains, the feat it gives and the gear a character starts with").split("\n")
         val expected = listOf(0..14)
 
         // When
