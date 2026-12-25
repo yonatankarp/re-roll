@@ -598,11 +598,16 @@ classDiagram
         +makes: String
         +pool: Pool
     }
+    class `ReadArea` {
+        +area: Monster.SaveAction.Area
+        +feet: Int
+    }
     class `ReadRampage` {
         +makes: String
         +uses: Monster.Action.Uses.PerDay
     }
     class `ReadSave` {
+        +area: Monster.SaveAction.Area?
         +feet: Int
         +pool: Pool?
         +save: Monster.Save
