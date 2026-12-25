@@ -16,12 +16,19 @@ class FolderRulingsSource(private val books: () -> Map<String, Path>) : RulingsS
 
     override suspend fun section(book: String, file: String): String? {
         val folder = books()[book]?.toAbsolutePath()?.normalize() ?: return null
-        val path = try {
-            folder.resolve(file).normalize()
-        } catch (_: InvalidPathException) {
-            return null
-        }
-        return if (path.startsWith(folder)) read(path) else null
+        val path = inside(folder, file) ?: return null
+        if (path.exists()) return read(path)
+        // A file an earlier save had: read where the book's record of its section ids says it is now.
+        val record = folder.resolve(SectionIds.FILE).takeIf { it.exists() }?.let(::read)?.let(SectionIds::of) ?: return null
+        val moved = record.resolve(file.removeSuffix(".md"))?.substringBefore('#') ?: return null
+        return inside(folder, "$moved.md")?.let(::read)
+    }
+
+    // [file] in [folder], or null where it names no path or one outside the folder.
+    private fun inside(folder: Path, file: String): Path? = try {
+        folder.resolve(file).normalize().takeIf { it.startsWith(folder) }
+    } catch (_: InvalidPathException) {
+        null
     }
 
     // A damaged rulings file is no rulings for its book, never a refusal of the others.
