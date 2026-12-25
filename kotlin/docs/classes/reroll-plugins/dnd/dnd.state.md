@@ -715,6 +715,7 @@ classDiagram
         +diedOnlyTheDead: Boolean
         +difficulty: Difficulty
         +fightsOnlyCharactersAndMonsters: Boolean
+        +foughtSinceSceneStep: Boolean
         +gold: Coins
         +ordersEveryoneInItsFight: Boolean
         ~outlasts(effect: ActiveEffect, bearer: Actor) Boolean
