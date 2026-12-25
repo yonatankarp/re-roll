@@ -15,7 +15,7 @@ internal fun Actor.occasionalDamage(action: KnownAction.Id, target: Actor, edge:
     val place = (action as? KnownAction.Id.Printed)?.index ?: return null
     val occasional = monster?.let { rulebook.monster(it) }?.action(place)?.occasional ?: return null
     val now = when (occasional.on) {
-        Monster.Action.Occasional.On.BloodiedTarget -> target.hp * 2 <= target.maxHp(rulebook)
+        Monster.Action.Occasional.On.BloodiedTarget -> target.isBloodied(rulebook)
         Monster.Action.Occasional.On.Advantage -> edge == Edge.Advantage
     }
     return occasional.damage.takeIf { now }

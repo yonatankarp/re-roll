@@ -237,7 +237,7 @@ internal fun DndState.alliesReached(user: Actor, feet: Int, notSelf: Boolean = f
  * those it sees.
  */
 internal fun DndState.bloodiedReached(user: Actor, reaches: Feature.Activation.Reach.BloodiedAllies, rulebook: Rulebook): List<Actor> =
-    alliesReached(user, reaches.feet, reaches.notSelf).filter { it.hp * 2 <= it.maxHp(rulebook) }
+    alliesReached(user, reaches.feet, reaches.notSelf).filter { it.isBloodied(rulebook) }
         .filter(seenBy(user, reaches.seen, rulebook))
 
 /** Whether [user] may pick a creature for a feature: any, or for one of creatures it must see, itself or one it sees. */
