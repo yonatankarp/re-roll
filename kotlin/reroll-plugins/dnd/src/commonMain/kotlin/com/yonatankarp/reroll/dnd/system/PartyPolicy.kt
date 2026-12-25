@@ -98,7 +98,7 @@ private fun DndState.weighedBest(actor: Actor, choices: List<TurnChoice>, rulebo
     } + listOfNotNull(dodging)
     val fresh = actor.budget.action && actor.budget.bonusAction
     // A healer keeps its last slot to bring someone back.
-    val lastSlot = actor.slotsLeftCount() <= 1 && actor.spells(rulebook).any { !it.isCantrip && it.heals }
+    val lastSlot = actor.slotsLeftCount() <= 1 && actor.spellsInAFight(rulebook).any { !it.isCantrip && it.heals }
     val worthy = weighed.filter {
         it.worth > 0 && (!actor.spendsASlot(it.choice) || (fresh && (!lastSlot || actor.heals(it.choice))))
     }
