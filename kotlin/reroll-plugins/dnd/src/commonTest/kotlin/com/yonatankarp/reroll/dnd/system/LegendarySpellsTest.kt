@@ -134,6 +134,18 @@ class LegendarySpellsTest {
     }
 
     @Test
+    fun `a jolt written to move first does not walk the drake into the needle's reach`() {
+        // Given: 125 feet south of the drake, within 120 feet after a walk of 15
+        val expected = NOTHING_TAKEN
+
+        // When
+        val actual = momentWith(aDrake(statBlock = STRIDING_JOLTING_DRAKE), at = Square(5, 29))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the raying drake throws its three rays at the fighter, each its own attack roll`() {
         // Given
         val ray = Next.Run(DndFrame.AttackRoll(DRAKE, FIRE_RAYS, ALLY))
