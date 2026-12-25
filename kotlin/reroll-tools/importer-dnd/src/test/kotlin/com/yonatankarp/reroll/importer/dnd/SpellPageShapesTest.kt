@@ -84,6 +84,20 @@ class SpellPageShapesTest {
         assertEquals(expected, actual)
     }
 
+    // A spell's last sentence loose after its last paragraph, led by a link and holding emphasis, and the next chapter's
+    // Bastion facility, whose block is styled as a spell's but holds no Casting Time, so it is no spell.
+    @Test
+    fun `a loose last sentence after a paragraph is kept and a facility's block is no spell`() {
+        // Given
+        val expected = printedTextOf("quill-postscript")
+
+        // When
+        val actual = spellTextOf("quill-postscript")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `the fixture pages printed before read as they did`() {
         // Given
