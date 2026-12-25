@@ -279,6 +279,18 @@ class MonsterLegendaryReadTest {
     }
 
     @Test
+    fun `the uses in the lair are read beside the uses a round`() {
+        // Given
+        val expected = 3 to 4
+
+        // When
+        val actual = aLegendaryClawer(aTailSwipe()).monster.legendary?.let { it.uses to it.usesInLair }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a lair count lower than the uses a round is refused`() {
         // Given
         val expected = listOf("0.legendary.usesInLair: must be at least 3")

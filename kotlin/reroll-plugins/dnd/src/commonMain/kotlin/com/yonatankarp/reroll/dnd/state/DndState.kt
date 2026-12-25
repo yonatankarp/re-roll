@@ -72,14 +72,15 @@ class DndState(
 
     /**
      * Whether a fight's plan names only its own monsters: none still to arrive is there yet, and each that may give up
-     * or whose fall ends the fight is a monster in the fight or one still to arrive; true out of a fight.
+     * or whose fall ends the fight, and the one whose lair it is, is a monster in the fight or one still to arrive; true
+     * out of a fight.
      */
     val plansOnlyItsMonsters: Boolean
         get() = combat?.plan?.let { plan ->
             val arriving = plan.arrivals.map { it.actor }.toSet()
             val itsOwn = { actor: ActorId -> actor in arriving || actors[actor]?.side == Actor.Side.Enemy }
             arriving.none(actors::containsKey) && plan.breaks.keys.all(itsOwn) &&
-                plan.endings.all { it.actors.all(itsOwn) }
+                plan.endings.all { it.actors.all(itsOwn) } && combat.lair.let { it == null || itsOwn(it) }
         } ?: true
 
     // A creature's numbers come from its character or its stat block, and an enemy's from its stat block alone, so one
@@ -161,13 +162,14 @@ class DndState(
                     plan = event.plan,
                     objects = event.objects.map { Combat.Thing(it, it.maxHp) },
                     underwater = event.underwater,
+                    lair = event.lair,
                 ),
             ).also {
                 if (!it.ordersEveryoneInItsFight) throw Refusal("A fight's order is not everyone in it once")
                 if (!it.fightsOnlyCharactersAndMonsters) {
                     throw Refusal("A fight holds someone the rules have no numbers for")
                 }
-                if (!it.plansOnlyItsMonsters) throw Refusal("A fight's plan names someone not among its monsters")
+                if (!it.plansOnlyItsMonsters) throw Refusal("A fight's plan or lair names someone not among its monsters")
             }
         }
         is DndEvent.SquaresSeen ->

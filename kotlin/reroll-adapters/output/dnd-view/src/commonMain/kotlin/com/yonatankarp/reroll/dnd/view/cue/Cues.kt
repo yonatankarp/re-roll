@@ -82,7 +82,7 @@ internal class Cues(
             is DndEvent.ResourceSpent -> when {
                 event.resource is Actor.Resource.SpellSlot -> Cue.Cast(event.actor, said())
                 // A save failed with or without a roll and turned into a success: told by the use spent alone.
-                event.resource == LEGENDARY_RESISTANCE -> after.actors[event.actor]?.legendaryResistanceLeft(rulebook)?.let { left ->
+                event.resource == LEGENDARY_RESISTANCE -> after.actors[event.actor]?.legendaryResistanceLeft(rulebook, after.combat)?.let { left ->
                     said()?.let { Cue.LegendaryResistance(event.actor, left, it) }
                 }
                 // A Legendary Action plays as the option taken, told by the use of its own pool, spent right after the

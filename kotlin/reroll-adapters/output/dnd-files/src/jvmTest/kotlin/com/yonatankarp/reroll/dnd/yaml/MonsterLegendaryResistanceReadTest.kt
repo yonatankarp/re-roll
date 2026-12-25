@@ -4,13 +4,13 @@ import com.yonatankarp.reroll.dnd.monster.Monster
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A stat block's Legendary Resistance is read as its uses a day, and its higher count in the monster's lair checked to
-// be no fewer, which plays nowhere yet, as an encounter's lair is told.
+// A stat block's Legendary Resistance is read as its uses a day, and its higher count in the monster's lair, no fewer,
+// which plays in a fight fought in that lair.
 class MonsterLegendaryResistanceReadTest {
     @Test
-    fun `legendary resistance is read as its uses a day`() {
+    fun `legendary resistance is read as its uses a day and its count in its lair`() {
         // Given
-        val expected = Monster.LegendaryResistance(3)
+        val expected = Monster.LegendaryResistance(3, inLair = 4)
 
         // When
         val actual = aMonsterWith("legendaryResistance: { perDay: 3, inLair: 4 }").monster.legendaryResistance

@@ -245,12 +245,13 @@ fun anArena(
     options: Encounter.Options = NO_WAY_OUT,
     index: Int = 0,
     plan: FightPlan = FightPlan.NONE,
+    lair: ActorId? = null,
 ): DndState {
     val combat = Combat(
         A_FIGHT, standing.map { it.first.id }, index, 1,
         placed(terrain.grid.width, terrain.grid.height, *standing.map { (it, at) -> it.id to at }.toTypedArray()),
         terrain, options, null, 0, emptyMap(), null,
-        emptyList(), plan = plan,
+        emptyList(), plan = plan, lair = lair,
     )
     return DndState(standing.map { it.first }, ARENA_PURSE, combat = combat)
 }

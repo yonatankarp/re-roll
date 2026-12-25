@@ -1458,7 +1458,8 @@
                                         "actor": "wizard",
                                         "round": 1
                                     }
-                                ]
+                                ],
+                                "lair": "rearguard:goblin-warrior-1"
                             },
                             "shopBought": [
                                 {
@@ -9660,7 +9661,8 @@
                         ],
                         "endings": []
                     },
-                    "objects": []
+                    "objects": [],
+                    "lair": "rearguard:goblin-warrior-1"
                 },
                 {
                     "kind": "dnd5.5e:combatStarted",
