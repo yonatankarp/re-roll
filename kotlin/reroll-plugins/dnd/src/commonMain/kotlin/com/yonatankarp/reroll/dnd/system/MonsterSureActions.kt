@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.sight.seesCreature
 import com.yonatankarp.reroll.dnd.sight.squareOf
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -41,12 +42,18 @@ internal fun Actor.sureActions(state: DndState, rulebook: Rulebook): List<TurnCh
 
 /**
  * The creatures [actor]'s sure action that [does] so reaches, in the Initiative order, each within its feet and not
- * behind Total Cover: for damage, each foe it sees; for a heal, each of its side that is not dead, itself too unless it
- * may not; for a pull, each foe it sees that the action it names holds Restrained and that would move.
+ * behind Total Cover: for damage, each foe it sees that knows no Shield; for a heal, each of its side that is not dead and
+ * that it sees, itself too unless it may not; for a pull, each foe it sees that the action it names holds Restrained and
+ * that would move.
  */
 internal fun DndState.reachedBy(actor: Actor, does: Monster.SureAction.Does, rulebook: Rulebook): List<Actor> = when (does) {
+    // shortcut: Shield's "no damage from Magic Missile" is not played, so a sure action's damage never reaches a foe who
+    // knows a spell cast with the Reaction to a hit, as Shield is (weaker than printed); upgrade when Shield answers it.
     is Monster.SureAction.Does.Deals -> foesOf(actor, rulebook).filter { within(actor, it, does.feet) && seesCreature(actor, it, rulebook) }
-    is Monster.SureAction.Does.Heal -> alliesReached(actor, does.feet, does.notSelf)
+        .filterNot { foe -> foe.spells(rulebook).any { it.trigger?.on == Spell.Trigger.On.Hit } }
+    // shortcut: a heal reaches only one of its side it sees, as Healing Word prints, though Cure Wounds' touch needs no
+    // sight (weaker); upgrade when the data marks which heals need sight.
+    is Monster.SureAction.Does.Heal -> alliesReached(actor, does.feet, does.notSelf).filter { it.id == actor.id || seesCreature(actor, it, rulebook) }
     is Monster.SureAction.Does.Pull -> foesOf(actor, rulebook)
         .filter { within(actor, it, does.feet) && seesCreature(actor, it, rulebook) }
         .filter { it.heldBy(actor, does.heldBy, rulebook) && pulledAlong(squareOf(actor), it, does.pulls) != null }

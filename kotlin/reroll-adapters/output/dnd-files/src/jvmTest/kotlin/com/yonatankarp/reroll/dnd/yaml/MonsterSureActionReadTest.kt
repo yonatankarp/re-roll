@@ -217,4 +217,22 @@ class MonsterSureActionReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the shipped sure actions are the SRD ones, each a spell where its stat block casts one`() {
+        // Given
+        val expected = listOf(
+            "deva" to "Cure Wounds", "ettercap" to "Reel", "guardian-naga" to "Cure Wounds", "night-hag" to "Magic Missile",
+            "planetar" to "Cure Wounds", "priest-acolyte" to "Healing Word", "priest" to "Healing Word", "solar" to "Cure Wounds",
+            "unicorn" to "Cure Wounds",
+        ).map { (monster, action) -> Triple(monster, action, action != "Reel") }.toSet()
+
+        // When
+        val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }.flatMap { entry ->
+            entry.monster.sureActions.values.map { Triple(entry.id.toString().substringAfterLast('/'), it.name, it.spell) }
+        }.toSet()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
