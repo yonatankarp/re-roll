@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.port.input.shown
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.decision.TextAnswer
 
@@ -37,8 +38,9 @@ data class Creation private constructor(
     /**
      * A pick, drawn as a card: the [option] it answers, its [label], a short line under it, such as its hit die
      * ([summary]), more of it to open on demand ([detail]), whether the character has it now ([selected]), and whether
-     * it is the pick suggested ([recommended]), and the small picture beside its label ([icon]), none unless the rule
-     * system names one.
+     * it is the pick suggested ([recommended]), the small picture beside its label ([icon]), none unless the rule
+     * system names one, and the portrait the content shows the hero it makes by, in its place ([picture]), none unless
+     * the content has one.
      */
     data class Choice(
         val option: Option.Id,
@@ -48,6 +50,7 @@ data class Creation private constructor(
         val selected: Boolean,
         val recommended: Boolean,
         val icon: Icon? = null,
+        val picture: PicturePath? = null,
     )
 
     /**
@@ -136,7 +139,8 @@ data class Creation private constructor(
 
     /**
      * The hero as it stands, kept in view while it changes: its [title] and [subtitle], its main [numbers], its
-     * [abilities], and what it is good at, a few words each ([strengths]). Its lists are copied.
+     * [abilities], what it is good at, a few words each ([strengths]), and the picture the content shows it by, where
+     * it has one ([picture]). Its lists are copied.
      */
     @ConsistentCopyVisibility
     data class Hero private constructor(
@@ -145,10 +149,17 @@ data class Creation private constructor(
         val numbers: List<Sheet.Row>,
         val abilities: List<Sheet.Row>,
         val strengths: List<String>,
+        val picture: PicturePath?,
     ) {
         companion object {
-            operator fun invoke(title: String, subtitle: String, numbers: List<Sheet.Row>, abilities: List<Sheet.Row>, strengths: List<String>): Hero =
-                Hero(title, subtitle, numbers.toList(), abilities.toList(), strengths.toList())
+            operator fun invoke(
+                title: String,
+                subtitle: String,
+                numbers: List<Sheet.Row>,
+                abilities: List<Sheet.Row>,
+                strengths: List<String>,
+                picture: PicturePath? = null,
+            ): Hero = Hero(title, subtitle, numbers.toList(), abilities.toList(), strengths.toList(), picture)
         }
     }
 
