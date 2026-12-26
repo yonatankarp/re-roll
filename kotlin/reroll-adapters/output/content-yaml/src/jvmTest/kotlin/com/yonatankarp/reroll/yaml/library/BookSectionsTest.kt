@@ -105,6 +105,23 @@ class BookSectionsTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a book under two roots is led by the later root's record`() {
+        // Given
+        val sections = aStorage {
+            file("plugins/library/hb/0001-gloom.md", "## Gloom\n")
+            file("plugins/library/hb/ids.json", """{"ids": ["0001-gloom"], "aliases": {}}""")
+            aHandbookSavedAgain()
+        }.sections()
+        val expected = "hb/0002-gloom"
+
+        // When
+        val actual = sections.resolve("hb/0001-gloom")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private fun Storage.sections(): BookSections = BookSections.under(Folders(folder), listOf("plugins", "books"))
 
     // A handbook whose Gloom section moved from file 0001 to 0002, with its record of section ids saying so.
