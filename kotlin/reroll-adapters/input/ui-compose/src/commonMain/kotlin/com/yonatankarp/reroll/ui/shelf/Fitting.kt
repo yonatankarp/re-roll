@@ -12,8 +12,9 @@ internal fun TextMeasurer.fitting(title: String, style: TextStyle, room: Int, ta
     val smallest = style.fontSize * SMALLEST
     var set = style
     while (!fits(title, set, room, tall) && set.fontSize > smallest) {
-        val smaller = set.fontSize * SHRINK
-        set = set.copy(fontSize = if (smaller < smallest) smallest else smaller)
+        val smaller = (set.fontSize * SHRINK).let { if (it < smallest) smallest else it }
+        // Its lines close up as it is set smaller.
+        set = set.copy(fontSize = smaller, lineHeight = if (set.lineHeight.isSp) set.lineHeight * (smaller.value / set.fontSize.value) else set.lineHeight)
     }
     return set
 }
