@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.board
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -326,6 +327,104 @@ class ShorterWayTest {
 
         // When
         val actual = shorterWayAt(Offset(10f, 100f), 50f, Size(380f, 40f), Size(400f, 300f))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the shorter way's button stands after its square where it just fits before the board's edge`() {
+        // Given
+        val expected = Offset(270f, 105f)
+
+        // When
+        val actual = shorterWayAt(Offset(220f, 100f), 50f, Size(130f, 40f), Size(400f, 300f))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the shorter way's button stands past the cost's slip where the slip reaches beside the square`() {
+        // Given
+        val slip = Rect(50f, 90f, 130f, 115f)
+        val expected = Offset(130f, 105f)
+
+        // When
+        val actual = shorterWayAt(Offset(60f, 100f), 50f, Size(80f, 40f), Size(400f, 300f), slip)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the shorter way's button stands before the cost's slip where after it there is no room`() {
+        // Given
+        val slip = Rect(340f, 90f, 410f, 115f)
+        val expected = Offset(260f, 105f)
+
+        // When
+        val actual = shorterWayAt(Offset(350f, 100f), 50f, Size(80f, 40f), Size(400f, 300f), slip)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a slip above the button's reach leaves it beside the square`() {
+        // Given
+        val slip = Rect(50f, 60f, 130f, 100f)
+        val expected = Offset(110f, 105f)
+
+        // When
+        val actual = shorterWayAt(Offset(60f, 100f), 50f, Size(80f, 40f), Size(400f, 300f), slip)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a way that gives two Opportunity Attacks tells how many on its button`() {
+        // Given
+        val two = requireNotNull(k10.shorter).let { Combat.Board.Spot.Way(it.answers, it.said, it.cost, it.route, spends = it.spends, provokes = 2) }
+        val expected = "×2"
+
+        // When
+        val actual = two.times
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a way that gives one Opportunity Attack tells no count on its button`() {
+        // Given
+        val one = requireNotNull(k10.shorter)
+        val expected: String? = null
+
+        // When
+        val actual = one.times
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the hero's token dragged over a square with two ways shows no shorter way's button before it is let go`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = 0
+
+        // When
+        onNodeWithTag(BOARD).performMouseInput {
+            val middles = (listOf(theHerosSquare) + k10.route).map { middleOf(board, it) }
+            moveTo(middles.first())
+            press()
+            middles.zipWithNext().forEach { (from, to) -> (1..STEPS).forEach { moveTo(from + (to - from) * (it / STEPS.toFloat())) } }
+        }
+        waitForIdle()
+        val actual = onAllNodesWithTag(SHORTER_WAY).fetchSemanticsNodes().size
+        onNodeWithTag(BOARD).performMouseInput { release() }
 
         // Then
         assertEquals(expected, actual)

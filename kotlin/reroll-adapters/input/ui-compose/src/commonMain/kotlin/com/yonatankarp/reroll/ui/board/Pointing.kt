@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.ui.look.Battle.reach
 import com.yonatankarp.reroll.ui.look.Battle.reachEdge
 import com.yonatankarp.reroll.ui.look.Battle.riskyRoute
 import com.yonatankarp.reroll.ui.look.Battle.route
+import com.yonatankarp.reroll.ui.look.Battle.routeHalo
 import com.yonatankarp.reroll.ui.look.Battle.spot
 import com.yonatankarp.reroll.ui.look.Battle.spotEdge
 import com.yonatankarp.reroll.ui.look.Scheme
@@ -55,7 +56,7 @@ internal fun DrawScope.drawPointing(
     }
     if (walked != null && from != null) {
         // The shorter way first, so the default one is drawn over it where they share squares.
-        walked.shorter?.let { way -> drawRoute((listOf(from) + way.route).map(view::middleOf), scheme.riskyRoute, shorter = true) }
+        walked.shorter?.let { way -> drawRoute((listOf(from) + way.route).map(view::middleOf), scheme.riskyRoute, shorter = true, halo = scheme.routeHalo) }
         if (walked.route.isNotEmpty()) {
             drawRoute((listOf(from) + walked.route).map(view::middleOf), if (walked.square in board.risky) scheme.riskyRoute else scheme.route, shorter = false)
         }
@@ -97,24 +98,24 @@ internal fun DrawScope.drawCursor(view: Framing.View, square: Combat.Square, sch
 
 /**
  * A route through [points] in [colour]: dashed, or, for the [shorter] way that gives a foe an Opportunity Attack, dotted,
- * so the two read apart without their colours.
+ * so the two read apart without their colours, each dot ringed in [halo] where there is one.
  */
-internal fun DrawScope.drawRoute(points: List<Offset>, colour: Color, shorter: Boolean) {
+internal fun DrawScope.drawRoute(points: List<Offset>, colour: Color, shorter: Boolean, halo: Color? = null) {
     val line = Path().apply {
         points.forEachIndexed { at, middle -> if (at == 0) moveTo(middle.x, middle.y) else lineTo(middle.x, middle.y) }
     }
     val width = Battle.routeLine.toPx()
     val dash = Battle.dash.toPx()
-    // A dot is a dash of no length, which the round cap draws as wide as the line; each is ringed dark.
+    // A dot is a dash of no length, which the round cap draws as wide as the line.
     val gap = width * DOT_GAP
-    if (shorter) {
-        drawPath(line, Battle.routeHalo, style = Stroke(width * HALO, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0f, gap))))
+    if (shorter && halo != null) {
+        drawPath(line, halo, style = Stroke(width * HALO, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0f, gap))))
     }
     val intervals = if (shorter) floatArrayOf(0f, gap) else floatArrayOf(dash, dash)
     drawPath(line, colour, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(intervals)))
 }
 
-/** How far apart a shorter way's dots stand, in lines' widths, and how wide the dark ring round each is. */
+/** How far apart a shorter way's dots stand, in lines' widths, and how wide the ring round each is. */
 private const val DOT_GAP = 3f
 private const val HALO = 2f
 

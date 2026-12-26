@@ -13,9 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Battle.riskyRoute
+import com.yonatankarp.reroll.ui.look.Battle.routeHalo
 import com.yonatankarp.reroll.ui.look.Battle.safe
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -49,18 +51,21 @@ fun Legend(board: Combat.Board, acting: String?, modifier: Modifier = Modifier) 
         val scheme = Palette
         shown.forEach { (said, swatch) ->
             Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near / 2), verticalAlignment = Alignment.CenterVertically) {
-                Canvas(Modifier.size(Battle.swatch)) {
+                Canvas(Modifier.size(Battle.swatch).testTag(SWATCH + said)) {
                     val view = Framing.View(size.width, Offset.Zero)
                     drawBoard(swatch, null, view, scheme)
                     drawPointing(swatch, view, null, null, null, scheme)
                     if (said == SAFE) dot(Offset.Zero, view.side, scheme.safe)
-                    if (said == SHORTER) drawRoute(listOf(Offset(0f, size.height / 2), Offset(size.width, size.height / 2)), scheme.riskyRoute, shorter = true)
+                    if (said == SHORTER) drawRoute(listOf(Offset(0f, size.height / 2), Offset(size.width, size.height / 2)), scheme.riskyRoute, shorter = true, halo = scheme.routeHalo)
                 }
                 Text(said, style = MaterialTheme.typography.bodyMedium, color = Palette.ink)
             }
         }
     }
 }
+
+/** The tag a swatch in the legend is found by in tests, before the words beside it. */
+internal const val SWATCH = "swatch: "
 
 /** What a square's ground is called in the legend, none for the light a source casts, which shows for itself. */
 private val Combat.Board.Ground.Kind.said: String?
