@@ -83,25 +83,29 @@ private sealed interface SureDoes {
 // and damage beside an effect, is told.
 private val SURE: Reads<SureDoes> = Keys.map {
     required("kind", Values.oneOf(mapOf("automatic" to Unit)))
-    val damage = optional("damage", Values.list(DEALT)).orEmpty()
-    val effects = optional("effects", Values.list(SURE_EFFECT)).orEmpty()
     val written = (written("effects") as? Yaml.Sequence)?.items.orEmpty().size
     val dealt = (written("damage") as? Yaml.Sequence)?.items.orEmpty().size
+    // Any other shape is told whole unread, as its effects may be written in shapes only their own readers know.
+    if (!(written == 0 && dealt > 0) && !(written == 1 && dealt == 0)) {
+        leaveTheRest()
+        return@map tellWhole("automatic")
+    }
+    val damage = optional("damage", Values.list(DEALT)).orEmpty()
+    val effects = optional("effects", Values.list(SURE_EFFECT)).orEmpty()
     when {
         !allPlayed -> null
-        written == 0 && dealt > 0 -> SureDoes.Deals(damage)
-        written == 1 && dealt == 0 -> effects.singleOrNull()
-        else -> tellWhole("automatic")
+        written == 0 -> SureDoes.Deals(damage)
+        else -> effects.singleOrNull()
     }
 }
 
 private val SURE_EFFECT: Reads<SureDoes> = kinded(
     mapOf(
         "heal" to {
-            val amount = required("amount", AMOUNT)
-            // Every other piece of a heal is not played on a stat block's action.
+            // Every other piece of a heal is not played on a stat block's action; beside one, its amount is left unread.
             notPlayed("halfMax", "divided", "half", "pool", "creatureTypes", "full", "perSlot")
-            amount?.let(SureDoes::Heal)?.takeIf { allPlayed }
+            val heal: SureDoes? = if (allPlayed) required("amount", AMOUNT)?.let(SureDoes::Heal) else null.also { notPlayed("amount") }
+            heal
         },
         "forcedMove" to {
             val feet = required("feet", Values.whole(least = PULL_LEAST))

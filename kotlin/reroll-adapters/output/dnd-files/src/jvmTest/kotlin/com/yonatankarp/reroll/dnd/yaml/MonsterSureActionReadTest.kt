@@ -146,6 +146,32 @@ class MonsterSureActionReadTest {
     }
 
     @Test
+    fun `a heal beside another effect, its amount written in no shape a heal reads, is told whole and not refused`() {
+        // Given
+        val expected = listOf(NotPlayedYet(at("resolution"), "automatic")) to null
+
+        // When
+        val read = readWith(aMend(heal = "{ kind: heal, amount: {}, full: true }, { kind: ordeal, penalty: 4 }"))
+        val actual = read.notPlayed to read.monster.sureAction(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a full heal is told at its full and its amount left unread`() {
+        // Given
+        val expected = listOf(NotPlayedYet(at("resolution.effects.0.full"), "full")) to null
+
+        // When
+        val read = readWith(aMend(heal = "{ kind: heal, amount: {}, full: true }"))
+        val actual = read.notPlayed to read.monster.sureAction(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an effect the rules do not play is told by its kind and the action keeps its place left out`() {
         // Given
         val expected = listOf(NotPlayedYet(at("resolution.effects.0"), "shapeShift")) to listOf("Claw", "Bolt")
