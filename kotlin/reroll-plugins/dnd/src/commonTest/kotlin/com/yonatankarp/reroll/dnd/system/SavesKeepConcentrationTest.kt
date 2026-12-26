@@ -140,6 +140,18 @@ class SavesKeepConcentrationTest {
         // Then
         assertEquals(expected, actual)
     }
+    @Test
+    fun `the last target's flight still comes once it has made its concentration save`() {
+        // Given: Dissonant Whispers' 7 Psychic at one concentrating goblin, which fails its Wisdom save on a 1
+        val fight = anArena(aWizardOnlyKnowing(DISSONANT_WHISPERS, 5, 30) to Square(5, 5), aGoblin(hp = 200).copy(concentratingOn = HOLD) to Square(5, 2))
+        val expected: List<Next<DndFrame, DndResume>> = listOf(Next.Run(DndFrame.ConcentrationSave(GOBLIN, Dc.of(10))), Next.Run(DndFrame.FleeFrom(GOBLIN, PLAYER)))
+
+        // When
+        val actual = fight.savedInTurn(PLAYER, DISSONANT_WHISPERS.id, mapOf(DamageType.Psychic to 7), listOf(GOBLIN), ARENA_RULEBOOK, ScriptedDice(listOf(1))).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
 
 private fun Played.damaged(): List<DndEvent.Damaged> = events.mapNotNull { (it as? Occurrence.Own)?.event as? DndEvent.Damaged }
