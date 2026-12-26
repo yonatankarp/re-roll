@@ -15378,8 +15378,8 @@ save-record, importer or data change: the choice is the `TurnChoice.Use` save ac
     foe it sees, whether or not it prints so.
   - The ettercap's Reel plays, but its Web Strand is told (`escape` on its save), so no srd52 foe is held by it yet.
 - **srd52.** 9 sure actions play: night-hag Magic Missile; deva, guardian-naga, planetar, solar and unicorn Cure
-  Wounds; priest-acolyte and priest Healing Word; ettercap Reel. checkPack over the shipped plugins: 3030 not played
-  yet before, 2848 after.
+  Wounds; priest-acolyte and priest Healing Word; ettercap Reel. checkPack over the shipped plugins: 3014 not played
+  yet before, 2832 after.
 - **Tests.** `MonsterSureActionReadTest` (13) and `MonsterSureActionTest` (14).
 - **Changed tests.** A healing of a creature other than its monster (`MonsterSparesTheGrappledReadTest`) now plays,
   where it was told; the raising action of `MonsterNotDiedOfReadTest` writes a heal amount the reader accepts, since a
