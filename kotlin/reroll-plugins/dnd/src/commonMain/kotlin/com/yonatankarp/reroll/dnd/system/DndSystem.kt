@@ -250,6 +250,8 @@ class DndSystem(private val rulebook: Rulebook) :
 
     override fun applyEvent(state: DndState, event: DndEvent): DndState = state.apply(event)
 
+    override fun stands(frame: DndFrame, state: DndState): Boolean = state.stands(frame)
+
     /**
      * The choice of character is never the policy's: only the player makes it. On the hero's sheet it begins the
      * adventure as the sheet stands, a sound build as offered. A monster plays its turn and its moves

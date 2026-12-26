@@ -91,7 +91,8 @@ internal data class Asked(val predicate: HasLuck, val tally: Tally)
  * it offers its [restsOffered] and its [actionsOffered], and as a scene is entered it tells [onEntered], unless that
  * scene is the [jamsAtEntry]th entered, where its wheel jams, a fault in its rules. Once its [chalkSnaps], folding a
  * mark is a fault in its rules, thrown as a broken `require` is. Given what it [refusesDeals] in, it refuses every deal
- * in those words, as rules refuse what a damaged save stacked. It remembers all it was handed.
+ * in those words, as rules refuse what a damaged save stacked. A deal stands on the stack only once it has marked
+ * [dealsFrom] times. It remembers all it was handed.
  */
 internal class Croupier(
     private val onEffect: Call = Call(),
@@ -105,6 +106,7 @@ internal class Croupier(
     private val jamsAtEntry: Int? = null,
     private val chalkSnaps: Boolean = false,
     private val refusesDeals: String? = null,
+    private val dealsFrom: Int = 0,
 ) : GameSystem<Tally, D6Check, D6Encounter, CroupierFrame, GainLuck, HasLuck, Marked, Raise>(
     SystemDefinition(
         PluginId.of("croupier"), Version.of("1.0.0"), CaretRange.of("^1"), D6System.definition.outcomes, emptyMap(),
@@ -160,6 +162,11 @@ internal class Croupier(
     override fun applyEvent(state: Tally, event: Marked): Tally {
         require(!chalkSnaps) { "The croupier's chalk snaps" }
         return Tally(state.marks + 1)
+    }
+
+    override fun stands(frame: CroupierFrame, state: Tally): Boolean = when (frame) {
+        is CroupierFrame.Deal -> state.marks >= dealsFrom
+        is CroupierFrame.Countdown -> true
     }
 
     private val decidingFor = mutableListOf<Tally>()

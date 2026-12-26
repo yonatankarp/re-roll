@@ -60,6 +60,13 @@ abstract class GameSystem<
     abstract fun applyEvent(state: State, event: OwnEvent): State
 
     /**
+     * Whether [frame] can have been stacked where the run stood at [state], as a saved log is taken up: false for one
+     * naming what is not there, such as a creature not in the fight. Every frame stands for a system that says nothing
+     * of it.
+     */
+    open fun stands(frame: OwnFrame, state: State): Boolean = true
+
+    /**
      * The answer the system gives for an actor the player doesn't control. Only its own decisions reach it. An answer
      * that is none of the decision's options means the system is broken, and is refused for every caller.
      */
