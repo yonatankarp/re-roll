@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.yaml.content
 import com.yonatankarp.reroll.application.port.output.PluginStamp
 import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.yaml.art.ClassPictures
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.content.ContentEntry
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -29,7 +30,10 @@ sealed interface Content<
      * [adventures] holds the adventure of each adventure plugin of the run, by its id, in the order they load, and
      * [presentations] how each shows its scenes, by the same id. [tokens] holds the picture of each monster the art
      * indexes of the run's plugins draw, by the monster's id: the last plugin to load that names it gives it, so an
-     * adventure's own art, loaded after the rules it requires, draws a monster in place of the rules'. [roots] holds the
+     * adventure's own art, loaded after the rules it requires, draws a monster in place of the rules'; then the books'
+     * own art indexes, for a monster no plugin of the run draws. [portraits] holds the picture of each person, an
+     * adventure's npc (`<adventure>:npc/<id>`) or a pregen, by their id: the one an art index names them in (`people`),
+     * in the order [tokens] reads the indexes, else, for an npc, the token of the monster its stats are. [roots] holds the
      * folder of each plugin of the run in the content's storage, by its id, so what a plugin names of its own files is
      * found there.
      *
@@ -51,6 +55,8 @@ sealed interface Content<
      *
      * [links] holds what each scene of each adventure links of the books, by the adventure's id, then the scene's.
      *
+     * [classPictures] holds the pictures the art indexes, in the order [tokens] reads them, show heroes of a class by.
+     *
      * [headingsIn] gives the library headings of each entry of a rules plugin's folder the system leaves unread, by
      * id, as its file writes them, plugin by plugin as they load: read the first time each folder is asked for, as only
      * what a run links of its books needs them, and none for a folder no plugin holds.
@@ -66,6 +72,7 @@ sealed interface Content<
         adventures: Map<PluginId, Adventure<E, P, C, N>>,
         presentations: Map<PluginId, Presentation>,
         tokens: Map<ContentId, PicturePath>,
+        portraits: Map<ContentId, PicturePath>,
         roots: Map<PluginId, String>,
         entries: List<T>,
         derived: List<T>,
@@ -73,6 +80,7 @@ sealed interface Content<
         stamps: () -> List<PluginStamp>,
         credits: () -> List<String>,
         links: Map<PluginId, Map<Scene.Id, SceneLinks<C>>> = emptyMap(),
+        val classPictures: ClassPictures = ClassPictures.NONE,
         private val unreadHeadings: (String) -> Map<ContentId, List<String>> = { emptyMap() },
     ) : Content<T, E, P, C, N> {
         private val headings = mutableMapOf<String, Map<ContentId, List<String>>>()
@@ -86,6 +94,7 @@ sealed interface Content<
         val presentations: Map<PluginId, Presentation> = presentations.toMap()
         val links: Map<PluginId, Map<Scene.Id, SceneLinks<C>>> = links.mapValues { it.value.toMap() }
         val tokens: Map<ContentId, PicturePath> = tokens.toMap()
+        val portraits: Map<ContentId, PicturePath> = portraits.toMap()
         val roots: Map<PluginId, String> = roots.toMap()
         val entries: List<T> = entries.toList()
         val derived: List<T> = derived.toList()
