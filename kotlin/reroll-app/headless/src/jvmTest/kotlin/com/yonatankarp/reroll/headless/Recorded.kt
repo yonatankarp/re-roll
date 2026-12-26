@@ -31,7 +31,7 @@ internal fun List<Sheet>.recorded(): Any? = map { sheet ->
 internal fun Sheet.Section.recorded(): Any? =
     mapOf("title" to title, "layout" to layout.name, "mark" to mark, "rows" to rows.map { it.recorded() })
 
-// A spell row's answer that casts it between a scene's choices is set aside: the old game never offered one
+// A spell row's answer that casts it between a scene's choices is set aside: the recordings never offer one
 // (dnd-slices.md, #312 D43a; differences.json, cast-between-fights).
 private fun Sheet.Row.recorded() = mapOf(
     "label" to label, "value" to value, "detail" to detail, "note" to note, "marked" to marked,

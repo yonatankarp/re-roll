@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 
 // The ending's tally of the recorded smart bot's goblin ambush from bot-0 at story, played through the black box over
 // the D&D adventures as they ship: it comes to its ending having defeated the four goblins and gained the hero a level,
-// as the recorded game's ending counted them. The case answers the one spell the old game asked at level 2, where the
+// as the recorded game's ending counted them. The case answers the one spell the recording asked at level 2, where the
 // wizard's book learns two here, so its second, which rolls nothing, is answered after it (#312 W1).
 class DndTallyTest {
     @Test

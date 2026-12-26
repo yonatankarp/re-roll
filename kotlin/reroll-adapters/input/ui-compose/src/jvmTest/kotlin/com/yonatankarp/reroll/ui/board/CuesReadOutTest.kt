@@ -16,7 +16,7 @@ import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The board of the fight on the road in its second round, as the old game recorded it from u8a, with one moment played
+// The board of the fight on the road in its second round, as recorded from u8a, with one moment played
 // over it that a screen reader reads out as it plays, though the board draws it on the tokens themselves: a spell cast,
 // the turn passing, a step; and the start of a fight with the party surprised, where the system asks for less motion.
 @OptIn(ExperimentalTestApi::class)
