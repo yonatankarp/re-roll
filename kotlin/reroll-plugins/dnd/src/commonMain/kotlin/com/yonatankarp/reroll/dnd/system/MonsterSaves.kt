@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
@@ -84,7 +85,11 @@ internal fun DndState.savedFrom(
     val monster = actors.getValue(actor)
     val saveAction = monster.saveActionOf(action, rulebook) ?: return null
     val save = saveAction.save
-    val paid = monster.useSpentOn(action, rulebook).map { Occurrence.Own(it) }
+    // What the deed ends on the monster: one that is a spell is a spell cast, and its damage damage dealt.
+    // shortcut: damage dealt ends it as the action is taken, even where the target takes none, upgrade when damage keeps
+    // who dealt it.
+    val deeds = listOfNotNull(Deed.SpellCast.takeIf { saveAction.spell }, Deed.DamageDealt.takeIf { save.damage.isNotEmpty() })
+    val paid = (monster.useSpentOn(action, rulebook) + monster.endedByItsDeeds(*deeds.toTypedArray())).map { Occurrence.Own(it) }
     val numbers = monster.numbers(rulebook)
     val rolled = save.damage.groupBy { it.type }.mapValues { (_, parts) -> parts.sumOf { it.amount.roll(numbers, dice, times = 1) } }
     // A save action plays the damage its data writes and nothing else:

@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.ScoreMethod
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
@@ -48,7 +49,7 @@ val EVERY_SET_WRITTEN_BY_NAME: List<List<Enum<*>>> = listOf(
     CharacterBuild.Answer.Abilities.Cap.entries, Edge.entries, CharacterClass.HitDie.entries, Wounds.entries,
     Difficulty.entries, Rest.entries, Actor.Side.entries, Actor.Budget.Part.entries, ActiveEffect.Lasts.entries,
     TurnChoice.Spending.entries, TurnChoice.Shove.How.entries, ScoreMethod.entries, Sheet.Section.entries,
-    DndEvent.LeftFight.Way.entries,
+    DndEvent.LeftFight.Way.entries, Deed.entries,
 )
 
 private fun anEffectOf(what: ActiveEffect.What) =

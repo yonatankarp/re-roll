@@ -121,6 +121,13 @@ classDiagram
         +pool: Pool?
         +turn: Feature.Activation.Cost?
     }
+    class `DamageCutActivation` {
+        +against: Set#lt;DamageType#gt;
+        +amount: Amount
+        +leftOff: Int
+        +pool: Pool?
+        +ranged: Boolean
+    }
     class `DiceDamage` {
         +dice: DiceExpression
         +type: DamageType
@@ -345,6 +352,7 @@ classDiagram
         +passiveModifier: Array#lt;String#gt;
         +passiveModifierWhenTrue: Array#lt;String#gt;
         +rolled: Array#lt;String#gt;
+        +trigger: Array#lt;String#gt;
     }
     class `KnownKinds` {
         <<object>>
@@ -517,6 +525,10 @@ classDiagram
     class `OriginQuestion.OriginFeat` {
         +id: String
         +references: List#lt;ContentId#gt;
+    }
+    class `ParryActivation` {
+        +bonus: Int
+        +melee: Boolean
     }
     class `Part` {
         <<sealed interface>>
@@ -799,6 +811,11 @@ classDiagram
     class `SureDoes.Deals` {
         +damage: List#lt;Damage#gt;
     }
+    class `SureDoes.Gives` {
+        +condition: Condition
+        +endedBy: Set#lt;Deed#gt;
+        +minutes: Int
+    }
     class `SureDoes.Heal` {
         +amount: Amount
     }
@@ -976,6 +993,7 @@ classDiagram
     `Step` <|.. `Step.DoubleRange`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
     `SureDoes` <|.. `SureDoes.Deals`
+    `SureDoes` <|.. `SureDoes.Gives`
     `SureDoes` <|.. `SureDoes.Heal`
     `SureDoes` <|.. `SureDoes.Pull`
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;

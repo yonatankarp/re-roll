@@ -227,9 +227,9 @@ class MonsterSureActionReadTest {
     }
 
     @Test
-    fun `the srd's stat blocks play one damage, seven heals and one pull with no roll or save`() {
+    fun `the srd's stat blocks play one damage, seven heals, one pull and fifteen invisibilities with no roll or save`() {
         // Given
-        val expected = listOf(1, 7, 1)
+        val expected = listOf(1, 7, 1, 15)
 
         // When
         val read = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()).monster }
@@ -238,6 +238,7 @@ class MonsterSureActionReadTest {
             does.count { it is Monster.SureAction.Does.Deals },
             does.count { it is Monster.SureAction.Does.Heal },
             does.count { it is Monster.SureAction.Does.Pull },
+            does.count { it is Monster.SureAction.Does.Gives },
         )
 
         // Then
@@ -250,8 +251,12 @@ class MonsterSureActionReadTest {
         val expected = listOf(
             "deva" to "Cure Wounds", "ettercap" to "Reel", "guardian-naga" to "Cure Wounds", "night-hag" to "Magic Missile",
             "planetar" to "Cure Wounds", "priest-acolyte" to "Healing Word", "priest" to "Healing Word", "solar" to "Cure Wounds",
-            "unicorn" to "Cure Wounds",
-        ).map { (monster, action) -> Triple(monster, action, action != "Reel") }.toSet()
+            "unicorn" to "Cure Wounds", "will-o-wisp" to "Vanish",
+        ).map { (monster, action) -> Triple(monster, action, action != "Reel" && action != "Vanish") }.toSet() +
+            listOf(
+                "adult-blue-dragon", "ancient-blue-dragon", "archmage", "djinni", "efreeti", "green-hag", "imp", "lich", "mage", "oni",
+                "planetar", "quasit", "rakshasa", "sprite",
+            ).map { Triple(it, "Invisibility", true) }
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }.flatMap { entry ->

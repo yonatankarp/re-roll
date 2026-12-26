@@ -3159,6 +3159,7 @@
           onFail: []
           onSuccess: []
     - name: Invisibility
+      spell: true
       activation:
         cost:
           - action
@@ -3373,6 +3374,7 @@
           onFail: []
           onSuccess: []
     - name: Invisibility
+      spell: true
       activation:
         cost:
           - action
@@ -8053,6 +8055,7 @@
               endsOnDamage: false
           onMiss: []
     - name: Invisibility
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -9326,6 +9329,7 @@
           onHit: []
           onMiss: []
     - name: Invisibility
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -13247,6 +13251,7 @@
           onHit: []
           onMiss: []
     - name: Invisibility
+      spell: true
       activation:
         cost:
           - action
@@ -15170,6 +15175,7 @@
           onHit: []
           onMiss: []
     - name: Invisibility
+      spell: true
       activation:
         cost:
           - action
@@ -16484,6 +16490,7 @@
           onFail: []
           onSuccess: []
     - name: Invisibility
+      spell: true
       activation:
         cost:
           - action
@@ -16873,6 +16880,7 @@
           onFail: []
           onSuccess: []
     - name: Invisibility
+      spell: true
       perDay: 2
       activation:
         cost:
@@ -17092,6 +17100,7 @@
           onHit: []
           onMiss: []
     - name: Invisibility
+      spell: true
       activation:
         cost:
           - action
@@ -20059,6 +20068,7 @@
                 - undead
               roll: succeed
     - name: Invisibility
+      spell: true
       activation:
         cost:
           - bonusAction
@@ -21064,6 +21074,7 @@
                   base: 7
                   add: []
     - name: Invisibility
+      spell: true
       perDay: 2
       activation:
         cost:
@@ -21857,6 +21868,7 @@
               endsOnDamage: false
           onMiss: []
     - name: Invisibility
+      spell: true
       activation:
         cost:
           - action
@@ -22091,6 +22103,7 @@
               endsOnDamage: false
           onSuccess: []
     - name: Invisibility
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -26204,6 +26217,7 @@
           onMiss: []
     # shortcut: Heart Sight is left out (it reads emotions and alignment, nothing a fight plays).
     - name: Invisibility
+      spell: true
       activation:
         cost:
           - action

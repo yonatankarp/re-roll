@@ -22,6 +22,7 @@ classDiagram
         +breathesWater: Boolean
         +challenge: Challenge?
         +creatureType: CreatureType?
+        +damageCuts: Map#lt;Int, Monster.DamageCut#gt;
         +damageResponse: DamageResponse
         +holdBreath: Int?
         +immuneTo(condition: Condition) Boolean
@@ -33,6 +34,8 @@ classDiagram
         +legendaryResistance: Monster.LegendaryResistance?
         +lightSensitivity: LightSensitivity?
         +magicResistance: Boolean
+        +nameAt(place: Int) String?
+        +parries: Map#lt;Int, Monster.Parry#gt;
         +placeOf(name: String) Int?
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
@@ -110,6 +113,13 @@ classDiagram
         +repeats: Boolean
         +shaken: Boolean
     }
+    class `Monster.DamageCut` {
+        +against: Set#lt;DamageType#gt;
+        +amount: Amount
+        +name: String
+        +ranged: Boolean
+        +uses: Monster.Action.Uses?
+    }
     class `Monster.Immunity` {
         <<data>>
         +kin: Boolean
@@ -166,6 +176,12 @@ classDiagram
         Climb
         Burrow
     }
+    class `Monster.Parry` {
+        <<data>>
+        +bonus: Int
+        +melee: Boolean
+        +name: String
+    }
     class `Monster.Printed` {
         <<sealed interface>>
         +name: String
@@ -196,12 +212,17 @@ classDiagram
     }
     class `Monster.SureAction.Does` {
         <<sealed interface>>
-        +feet: Int
     }
     class `Monster.SureAction.Does.Deals` {
         +damage: List#lt;Damage#gt;
         +feet: Int
         +projectiles: Int
+    }
+    class `Monster.SureAction.Does.Gives` {
+        +condition: Condition
+        +endedBy: Set#lt;Deed#gt;
+        +feet: Int?
+        +minutes: Int
     }
     class `Monster.SureAction.Does.Heal` {
         +amount: Amount
@@ -232,10 +253,13 @@ classDiagram
     `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Makes`
     `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Told`
     `Monster.Printed` <|.. `Monster.Action`
+    `Monster.Printed` <|.. `Monster.DamageCut`
+    `Monster.Printed` <|.. `Monster.Parry`
     `Monster.Printed` <|.. `Monster.SaveAction`
     `Monster.Printed` <|.. `Monster.SureAction`
     `Monster.Printed` <|.. `Monster.Told`
     `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Deals`
+    `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Gives`
     `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Heal`
     `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Pull`
     `Monster.Action.Occasional` *-- `Monster.Action.Occasional.On` : on
@@ -244,6 +268,7 @@ classDiagram
     `Monster.Action` *-- `Monster.Action.Occasional` : occasional
     `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster.Afflict` --> `Monster.Lasting` : lasts
+    `Monster.DamageCut` --> `Monster.Action.Uses` : uses
     `Monster.Legendary` *-- `Monster.Legendary.Option.Makes` : played
     `Monster.Legendary` *-- `Monster.Legendary.Option` : options
     `Monster.SaveAction` --> `Monster.Action.Uses` : uses
@@ -254,9 +279,11 @@ classDiagram
     `Monster.SureAction` --> `Monster.Action.Uses` : uses
     `Monster` *-- `Monster.Action.Uses.Recharge` : recharges
     `Monster` *-- `Monster.Action` : actions
+    `Monster` *-- `Monster.DamageCut` : damageCuts
     `Monster` *-- `Monster.LegendaryResistance` : legendaryResistance
     `Monster` *-- `Monster.Legendary` : legendary
     `Monster` *-- `Monster.Movement` : speeds
+    `Monster` *-- `Monster.Parry` : parries
     `Monster` *-- `Monster.Printed` : printed
     `Monster` *-- `Monster.SaveAction` : saveActions
     `Monster` *-- `Monster.SureAction` : sureActions
