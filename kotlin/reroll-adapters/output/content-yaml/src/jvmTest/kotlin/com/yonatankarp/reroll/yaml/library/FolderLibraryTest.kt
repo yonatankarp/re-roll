@@ -77,6 +77,71 @@ class FolderLibraryTest {
     }
 
     @Test
+    fun `a book that shares its name with a rules plugin shipping no library is kept, and its sections read`() = now {
+        // Given
+        val storage = aStorage {
+            plugin("books/rules/lore")
+            book("books/library/lore", "Lore")
+        }
+        val library = FolderLibrary(Folders(storage.folder), listOf("books"))
+        val expected = listOf(mapOf("lore" to storage.folder.resolve("books/library/lore")), listOf("Lore"), "### Prone\n\nOn the ground.")
+
+        // When
+        val actual = listOf(library.folders(), library.books().filterIsInstance<ShelvedBook.Opened>().map { it.book.title }, library.section("lore", PRONE.file))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rules plugin with no library in the first root hides no book of its name in a later one`() {
+        // Given
+        val storage = aStorage {
+            plugin("plugins/rules/lore")
+            book("books/library/lore", "Lore")
+        }
+        val expected = mapOf("lore" to storage.folder.resolve("books/library/lore"))
+
+        // When
+        val actual = FolderLibrary(Folders(storage.folder), listOf("plugins", "books")).folders()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rules plugin that ships a library is kept before the players book of its name in the same root`() {
+        // Given
+        val storage = aStorage {
+            book("books/rules/lore/library", "Shipped Lore", licence = "CC BY 4.0")
+            book("books/library/lore", "Player Lore")
+        }
+        val expected = mapOf("lore" to storage.folder.resolve("books/rules/lore/library"))
+
+        // When
+        val actual = FolderLibrary(Folders(storage.folder), listOf("books")).folders()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `of a players book under two roots the first roots copy is kept`() {
+        // Given
+        val storage = aStorage {
+            book("plugins/library/hb", "First")
+            book("books/library/hb", "Second")
+        }
+        val expected = mapOf("hb" to storage.folder.resolve("plugins/library/hb"))
+
+        // When
+        val actual = FolderLibrary(Folders(storage.folder), listOf("plugins", "books")).folders()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a book with no index cannot be opened`() {
         // Given
         val storage = aStorage { file("books/library/homebrew/0001-intro.md", "### Intro") }

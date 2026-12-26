@@ -22,7 +22,7 @@ import com.yonatankarp.reroll.ui.frame.WidthClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The wizard Corin Vale's first turn in the fight on the road as the old game recorded it, its End your turn marked by
+// The wizard Corin Vale's first turn in the fight on the road as recorded, its End your turn marked by
 // the fight as the choice that ends the turn: pinned at the foot of the actions, apart from the rest.
 @OptIn(ExperimentalTestApi::class)
 class EndTurnTest {

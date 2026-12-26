@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
+import com.yonatankarp.reroll.dnd.system.HitPointsChoice
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.maxHp
@@ -43,27 +44,33 @@ internal class Moments(private val rulebook: Rulebook, private val names: Names)
     }
 
     /**
-     * "Level up!" while the player picks what their level gives: the player's level the last answer finished, if it
-     * did, and their row choosing, "Wren reaches level 2" over "Cleric · choosing a spell", then a row for each companion
+     * "Level up!" while the player picks what their level gives, or how it takes its Hit Points: the player's level the
+     * last answer finished, if it did, and their row choosing, "Wren reaches level 2" over "Cleric · choosing a spell", then a row for each companion
      * who took the level being picked, done. A fanfare only on the answer that awarded the levels, so it is heard once
      * an award however many levels and picks it asks; else as [of] the answer alone.
      */
     fun of(said: List<Said>, pending: Pending<DndFrame, DndResume>, state: DndState): Card? {
-        val choice = ((pending as? Pending.OfSystem)?.decision?.resume as? LevelChoice) ?: return of(said)
-        val player = state.actors[choice.actor] ?: return null
+        val resume = (pending as? Pending.OfSystem)?.decision?.resume
+        val actor = (resume as? LevelChoice)?.actor ?: (resume as? HitPointsChoice)?.actor ?: return of(said)
+        val player = state.actors[actor] ?: return null
         val build = player.build ?: return null
+        val characterClass = build.levels.last().characterClass
+        val (level, picking) = when (resume) {
+            is LevelChoice -> resume.level.value to choosing(resume.choice)
+            // The level the Hit Points are for: the next of the class it goes up in.
+            else -> build.classLevels.getValue(characterClass.id).value + 1 to "Hit Points"
+        }
         val finished = said.mapNotNull { told ->
-            (told.own as? DndEvent.CharacterAdvanced)?.takeIf { it.actor == choice.actor }?.let { advanced(it, told.before) }
+            (told.own as? DndEvent.CharacterAdvanced)?.takeIf { it.actor == actor }?.let { advanced(it, told.before) }
         }.map { (id, member) -> id to member.copy(step = Card.Member.Step.Done) }
         // The party goes up together, so a companion one level above the player has taken the level the player is picking for.
-        val done = state.actors.values.filter { it.id != choice.actor && it.build?.level?.value == build.level.value + 1 }
-            .mapNotNull { actor -> levelled(actor, state)?.let { actor.id to it.copy(step = Card.Member.Step.Done) } }
-        val characterClass = build.levels.last().characterClass
-        val name = names.of(choice.actor, state)
-        val note = listOfNotNull(names.nameOf(characterClass.id.content), "choosing ${choosing(choice.choice)}").joinToString(" · ")
-        val chooser = Card.Member(name, "$name reaches level ${choice.level.value}", null, null, note, classPicture(characterClass.id.content.name), Card.Member.Step.Choosing)
+        val done = state.actors.values.filter { it.id != actor && it.build?.level?.value == build.level.value + 1 }
+            .mapNotNull { companion -> levelled(companion, state)?.let { companion.id to it.copy(step = Card.Member.Step.Done) } }
+        val name = names.of(actor, state)
+        val note = listOfNotNull(names.nameOf(characterClass.id.content), "choosing $picking").joinToString(" · ")
+        val chooser = Card.Member(name, "$name reaches level $level", null, null, note, classPicture(characterClass.id.content.name), Card.Member.Step.Choosing)
         val awarded = said.any { it.own is DndEvent.XpAwarded }
-        return Card.of("Level up!", null, null, (finished + (choice.actor to chooser) + done).playerFirst(), fanfare = awarded)
+        return Card.of("Level up!", null, null, (finished + (actor to chooser) + done).playerFirst(), fanfare = awarded)
     }
 
     /** The row of [actor], a companion already up a level, as its [CharacterAdvanced][DndEvent.CharacterAdvanced] told it. */
