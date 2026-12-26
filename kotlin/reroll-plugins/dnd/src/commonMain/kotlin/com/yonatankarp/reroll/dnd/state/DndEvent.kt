@@ -249,6 +249,16 @@ sealed interface DndEvent : SystemEvent {
     data class ItemUsed(override val actor: ActorId, val item: ContentId) : ToActor
 
     /**
+     * The [actor]'s [item], a light that burns fuel, as a lamp burns Oil, keeps [hours] of it while it is out, or, with
+     * null, keeps none apart, as it is lit again and burns it.
+     */
+    data class FuelKept(override val actor: ActorId, val item: ContentId, val hours: Int?) : ToActor {
+        init {
+            require(hours == null || hours >= 1) { "A light kept out keeps some fuel" }
+        }
+    }
+
+    /**
      * The [actor] took a [rest], after which it has [spent] what is still spent. A Long Rest also heals it to its [maxHp],
      * unless a disease has it [keepHp], and takes away its Temporary Hit Points, its Death Saving Throws and a level of
      * Exhaustion, unless a disease has it [keepExhaustion]. Over the whole rest it [healed] Hit Points and spent
@@ -569,6 +579,22 @@ sealed interface DndEvent : SystemEvent {
     data class AttackLost(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId, val why: Why) : DndEvent {
         /** Why an attack was lost: its target [Down], standing [OutOfReach] of it, or [Moved] off where it provoked it. */
         enum class Why { Down, OutOfReach, Moved }
+    }
+
+    /**
+     * The [actor] rolled one die that isn't a d20, for the log: a [sides]-sided die that showed [face], plus [bonus], for
+     * [total], rolled as [what]. What the roll does is its own event after it (Healed, for a Hit Die spent on a Short
+     * Rest). It changes nothing.
+     */
+    data class DieRolled(val actor: ActorId, val what: What, val sides: Int, val face: Int, val bonus: Int, val total: Int) : DndEvent {
+        init {
+            require(sides >= 2) { "A die has at least 2 sides, not $sides" }
+            require(face in 1..sides) { "A d$sides can't show $face" }
+            require(total == face + bonus) { "A d$sides showing $face plus $bonus totals ${face + bonus}, not $total" }
+        }
+
+        /** What a die was rolled as: a creature's Hit Die. */
+        enum class What { HitDie }
     }
 
     /**

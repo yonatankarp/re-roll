@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.DndFrame.BuildStep.HitPointsPick
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.RunSetup
 import com.yonatankarp.reroll.kernel.system.SystemSetting
@@ -178,6 +179,46 @@ class LevelUpHitPointsTest {
 
         // Then
         assertEquals("Not a way to take Hit Points: max", actual)
+    }
+
+    @Test
+    fun `a rolled level throws its hit die before the level is taken, and the fixed value throws none`() {
+        // Given: the SRD fighter's d10 shows 7, Constitution +2
+        val table = listOf(LevelUpHp.Roll to listOf(7), LevelUpHp.Average to emptyList())
+        val expected = listOf(
+            listOf(
+                DndEvent.DieRolled(ActorId.PLAYER, DndEvent.DieRolled.What.HitDie, 10, 7, 2, 9),
+                DndEvent.CharacterAdvanced(ActorId.PLAYER, rolledFighterLevel(7), 21),
+            ),
+            listOf(DndEvent.CharacterAdvanced(ActorId.PLAYER, level(FIGHTER), 20)),
+        )
+
+        // When
+        val actual = table.map { (mode, faces) ->
+            partyOf(mode).playingOut(DndFrame.AdvanceParty, ScriptedDice(faces)).events
+                .filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }
+                .filter { it is DndEvent.DieRolled || it is DndEvent.CharacterAdvanced }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `asked each time, a roll throws the hit die and the average throws none`() {
+        // Given
+        val table = listOf("roll" to 1, "average" to 0)
+        val expected = table.map { it.second }
+
+        // When
+        val actual = table.map { (answer, _) ->
+            partyOf(LevelUpHp.Ask).playingOut(DndFrame.AdvanceParty, ScriptedDice(listOf(4))) { decision, _ ->
+                if (decision.resume is HitPointsChoice) Option.Id(answer) else decision.options.first().id
+            }.events.count { (it as? Occurrence.Own<DndEvent>)?.event is DndEvent.DieRolled }
+        }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }
 

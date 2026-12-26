@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.spellcasting
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
@@ -23,7 +24,9 @@ import kotlin.jvm.JvmInline
  * can see ([seen]), as one aimed at "a creature you can see" does, the costly [material] components its caster
  * must have, if any, for one cast with the Reaction what it answers ([trigger]), an attack roll hitting its caster
  * unless written otherwise, whether casting it [takesAHand], with a Somatic or a Material component, and whether it has
- * the Ritual tag ([ritual]), so it may be cast between fights without a slot.
+ * the Ritual tag ([ritual]), so it may be cast between fights without a slot, whether it is cast [onlyBetweenFights],
+ * as one that takes longer to cast than a fight leaves, or that its activation keeps for outside a fight, and for a
+ * cantrip whose range doubles each time it grows, that it does ([doublesRange]).
  */
 class Spell(
     override val id: Id,
@@ -38,6 +41,8 @@ class Spell(
     val trigger: Trigger? = if (castingTime == CastingTime.Reaction) Trigger.HIT else null,
     val takesAHand: Boolean = false,
     val ritual: Boolean = false,
+    val onlyBetweenFights: Boolean = false,
+    val doublesRange: Boolean = false,
 ) : ListedSpell {
     val creatureTypes: Set<CreatureType> = creatureTypes.toSet()
 
@@ -50,11 +55,12 @@ class Spell(
                 is Resolution.Save.OnFail.Damages -> failed.upgrade != null
                 is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Commanded, is Resolution.Save.OnFail.Modifies,
                 is Resolution.Save.OnFail.Picked,
+                is Resolution.Save.OnFail.Polymorphs,
                 -> false
             }
             is Resolution.Automatic -> false
         }
-        require(!grows || level.isCantrip) { "Only a cantrip grows with its caster's level" }
+        require(!(grows || doublesRange) || level.isCantrip) { "Only a cantrip grows with its caster's level" }
         require(!upcasts || !level.isCantrip) { "A cantrip is cast without a slot, so no higher slot adds to it" }
         require((resolves as? Resolution.Attack)?.leap == null || !level.isCantrip) {
             "Only a levelled spell's attack leaps, as often as the level of its slot"
@@ -76,6 +82,7 @@ class Spell(
                 is Resolution.Save.OnFail.Afflicts -> failed.minutes == null
                 is Resolution.Save.OnFail.Picked -> failed.options.first().minutes == null
                 is Resolution.Save.OnFail.Modifies -> true
+                is Resolution.Save.OnFail.Polymorphs -> true
                 is Resolution.Save.OnFail.Damages, is Resolution.Save.OnFail.Commanded -> false
             }
             is Resolution.Automatic -> resolves.lingers
@@ -83,6 +90,9 @@ class Spell(
 
     /** A spell the rules cast always does something. */
     override val acts: Boolean get() = true
+
+    /** How far it reaches at [tier]: its [range], doubled each time it grows where it [doublesRange]. */
+    fun rangeAt(tier: CantripTier): Int = if (doublesRange) range shl tier.upgrades else range
 
     /** A cantrip, cast without a spell slot. */
     val isCantrip: Boolean get() = level.isCantrip
@@ -96,7 +106,8 @@ class Spell(
                 is Resolution.Automatic.Healing -> true
                 is Resolution.Automatic.Toughness -> gift.upcast > 0
                 is Resolution.Automatic.Bonuses, is Resolution.Automatic.Ward, is Resolution.Automatic.Cure, is Resolution.Automatic.Mark,
-                is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, is Resolution.Automatic.Glows, null,
+                is Resolution.Automatic.Favor, is Resolution.Automatic.Revival, is Resolution.Automatic.Glows,
+                Resolution.Automatic.Stabilize, null,
                 -> false
             }
         }
@@ -492,6 +503,26 @@ class Spell(
                      */
                     enum class Command { Halt, Grovel }
                 }
+
+                /**
+                 * The creature takes the form of a stat block of one of the [types], of a challenge rating no higher
+                 * than its own, which its caster picks, keeping of its own what it [keeps], for as long as the caster
+                 * keeps Concentration: it gains Temporary Hit Points of the form's Hit Points, the form ends once none
+                 * are left, and those left vanish as it ends.
+                 */
+                class Polymorphs(types: Set<CreatureType>, keeps: Set<Kept>) : OnFail {
+                    val types: Set<CreatureType> = types.toSet()
+
+                    val keeps: Set<Kept> = keeps.toSet()
+
+                    init {
+                        require(this.types.isNotEmpty()) { "A form is a stat block of at least one creature type" }
+                    }
+
+                    override fun equals(other: Any?): Boolean = other is Polymorphs && other.types == types && other.keeps == keeps
+
+                    override fun hashCode(): Int = listOf(types, keeps).hashCode()
+                }
             }
 
             /** Where the creatures that save stand: an area that catches them. */
@@ -579,7 +610,7 @@ class Spell(
 
             /**
              * What a spell landing without a roll gives each creature it strikes: [Bonuses], [Healing], a [Ward],
-             * [Toughness], a [Cure], a [Mark], a [Favor], a [Revival] or [Glows].
+             * [Toughness], a [Cure], a [Mark], a [Favor], a [Revival], [Glows] or [Stabilize].
              */
             sealed interface Gift {
                 /** Whether it lasts while its caster keeps Concentration. */
@@ -679,6 +710,11 @@ class Spell(
                     require(minutes >= 1) { "A favor lasts a minute or more, not $minutes" }
                 }
 
+                override val lingers: Boolean get() = false
+            }
+
+            /** A dying creature not yet Stable becomes Stable, with no check, as Spare the Dying makes it. */
+            data object Stabilize : Gift {
                 override val lingers: Boolean get() = false
             }
 

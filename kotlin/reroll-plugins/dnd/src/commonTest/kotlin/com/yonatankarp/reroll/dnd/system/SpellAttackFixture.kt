@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -26,6 +28,15 @@ val RENDS_AND_ICE_KNIFE: ContentId = requireNotNull(ContentId.parse("test:monste
 /** A Multiattack of two printing no sentence, and Ice Knife its only action, at 0. */
 val LONE_ICE_KNIFE: ContentId = requireNotNull(ContentId.parse("test:monster/lone-ice-knife"))
 
+/**
+ * Ice Knife its only action, at 0, whose shard bursts round its target, hit or miss: a Dexterity save against DC 19 for
+ * 2d6 Cold, none on a success, within 5 feet.
+ */
+val BURSTING_ICE_KNIFE: ContentId = requireNotNull(ContentId.parse("test:monster/bursting-ice-knife"))
+
+/** The same Ice Knife, its shard bursting within 10 feet of its target. */
+val WIDE_ICE_KNIFE: ContentId = requireNotNull(ContentId.parse("test:monster/wide-ice-knife"))
+
 /** Two Claws, at 0, and a Ray the Multiattack doesn't name, at 1. */
 val CLAWS_AND_RAY: ContentId = requireNotNull(ContentId.parse("test:monster/claws-and-ray"))
 
@@ -40,6 +51,12 @@ private fun spell(name: String, bonus: Int, range: Int, damage: String, type: Da
     Monster.Action(name, Attack(bonus, listOf(printed(damage, null, type)), Attack.Range(range, normal = null)), spell = true)
 
 private val CASTERS_ICE_KNIFE = spell("Ice Knife", 11, 60, "1d10", DamageType.Piercing)
+
+/** Ice Knife whose shard bursts within [radius] feet: a Dexterity save against DC 19 for 2d6 Cold. */
+private fun aBurstingIceKnife(radius: Int) = Monster.Action(
+    "Ice Knife", CASTERS_ICE_KNIFE.attack, spell = true,
+    burst = Monster.Action.Burst(radius, Ability.Dexterity, Dc.of(19), listOf(printed("2d6", null, DamageType.Cold))),
+)
 
 /** A Shock, at 0, that its Rampage, once a day, makes again. */
 val RAMPAGING_SHOCK: ContentId = requireNotNull(ContentId.parse("test:monster/rampaging-shock"))
@@ -72,6 +89,8 @@ val SPELL_ATTACKERS: Map<Monster.Id, Monster> = mapOf(
     ),
     Monster.Id(RENDS_AND_ICE_KNIFE) to aCaster(3, "Multiattack. The creature makes two Rend attacks and uses Ice Knife.", CASTERS_REND, CASTERS_ICE_KNIFE),
     Monster.Id(LONE_ICE_KNIFE) to aCaster(2, null, CASTERS_ICE_KNIFE),
+    Monster.Id(BURSTING_ICE_KNIFE) to aCaster(1, null, aBurstingIceKnife(5)),
+    Monster.Id(WIDE_ICE_KNIFE) to aCaster(1, null, aBurstingIceKnife(10)),
     Monster.Id(CLAWS_AND_RAY) to aCaster(
         2, "Multiattack. The creature makes two Claw attacks.", CASTERS_CLAW, spell("Ray", 4, 60, "4d8", DamageType.Poison),
     ),

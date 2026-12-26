@@ -12,11 +12,11 @@ import com.yonatankarp.reroll.yaml.system.Values
  * id.
  */
 internal fun readBudget(item: Yaml): Decoded<UnplayedEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val source = required("source", Values.words)
     val rows = required("rows", Values.list(ROW, atLeastOne = true))
-    if (id != null && name != null && source != null && rows != null) UnplayedEntry(id, replaces) else null
+    if (id != null && name != null && source != null && rows != null) UnplayedEntry(id, replaces, library) else null
 }
 
 // A level's row: the level, and the XP of a low, a moderate and a high encounter for a character of it.

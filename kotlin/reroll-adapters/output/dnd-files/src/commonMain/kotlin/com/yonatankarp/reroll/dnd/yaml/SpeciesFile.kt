@@ -14,7 +14,7 @@ private val SIZE = Values.oneOf(Words.sizes.slice(0..Words.sizes.indexOf("large"
  * what it asks, its text, and its size, one of four, which limits what pushes, shoves and grapples a character of it.
  */
 internal fun readSpecies(item: Yaml): Decoded<SpeciesEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val text = required("text", Values.words)
     val size = required("size", SIZE)
@@ -23,7 +23,7 @@ internal fun readSpecies(item: Yaml): Decoded<SpeciesEntry> = Keys.entry(item) {
     val traits = optional("traits", Values.list(Values.contentId)).orEmpty()
     val questions = optional("choices", Values.list(ORIGIN_QUESTION)).orEmpty()
     if (id != null && name != null && speed != null && text != null && size != null && creatureType != null) {
-        SpeciesEntry(id, replaces, name, speed, creatureType, traits, questions, text, size)
+        SpeciesEntry(id, replaces, library, name, speed, creatureType, traits, questions, text, size)
     } else {
         null
     }

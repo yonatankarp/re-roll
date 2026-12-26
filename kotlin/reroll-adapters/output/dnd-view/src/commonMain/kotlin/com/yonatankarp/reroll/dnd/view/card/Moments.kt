@@ -105,7 +105,7 @@ internal class Moments(private val rulebook: Rulebook, private val names: Names)
         val grown = checkNotNull(now.build) { "A character advanced keeps its build" }
         val characterClass = entry.characterClass
         val level = grown.classLevels.getValue(characterClass.id)
-        val features = grown.features.filter { feature -> build.features.none { it.id == feature.id } }.map { it.name }
+        val features = grown.granted.filter { feature -> build.granted.none { it.id == feature.id } }.map { it.name }
         val gained = (features + entry.answers.flatMap(::picked)).distinct() + slotsGained(build, grown)
         val note = listOfNotNull(
             names.nameOf(characterClass.id.content),
