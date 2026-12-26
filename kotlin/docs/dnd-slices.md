@@ -15730,6 +15730,50 @@ shape, kernel, engine, content-yaml, dnd-files or dnd-view change; srd52 data un
   12 mutants and a control, each confirmed compiled by its class hash: 11 killed at once; one (the policy picking the
   first option for a caster not knowing the spell) after the item policy test was changed to a goblin immune to Blinded.
 
+
+## #285 Monster action targeting and range
+
+What already played on `main`: a stat block's attack reaches only foes within its printed reach or range (with
+Disadvantage past a normal range) and not behind Total Cover (`foesInReach`, `aimOf`), and a save action only a foe
+within its printed feet, not behind Total Cover and one the monster sees (`foesSaving`), at one foe. Rules text: SRD
+5.2.1's stat blocks ("one creature the monster can see within 60 feet").
+
+- **Read** (`ReachFile`, `MonsterActionFile`, `MonsterSaveActionFile`). `seen: true` on a stat block's attack is no
+  longer told: it is read into `Monster.Action.seen` (false unless printed). A stat block's attack or save at up to a
+  count of foes above one (`creatures: N`, `side: enemy`) is no longer told whole by its `creatures`: the attack's
+  reach (`ATTACK_REACH`) and the save's (`SAVE_REACH`, new) read it as one foe within the same feet. A count above one
+  of allies, and every feature's and spell's reach, are told as before.
+- **Played** (`Attacking.seesToAim`). An attack printed with `seen` is offered, and made, only at a creature its
+  monster sees itself (`seesCreature`): `foesInReach` leaves out one it doesn't see, and `aimOf` makes none at one it
+  no longer sees (`AttackAim.Unmade`, no event).
+- **Shortcut** (in `ReachFile.kt`, weaker than printed): an attack or save at up to N foes plays at one of them. Each
+  foe saving in turn needs a step of its own after each save (a Luck Point asked, a strike-back), as
+  `DndFrame.SavesAgainst` does for a spell: a new frame, asked on #285 as a coordinator question.
+- **Not changed.** No event, frame, save record or view. A save action still checks sight whether or not it prints
+  `seen` (weaker where it doesn't). `within` (Chain Lightning's chain) stays told.
+- **srd52.** No stat block prints `seen` on an attack. The five at up to N foes (the lich's Chain Lightning, the oni's
+  Charm Person, the red dragons' Command, the spirit naga's Hold Person) each lose their `creatures` line and stay left
+  out by another piece (`within`, `creatureTypes`, Command's options), so no shipped fight plays differently.
+- **Tests.** `WatcherSeenTest` (3, `WatcherFixture`: offered at a foe it sees, not at an Invisible one beside the
+  other attack, and not made at one it no longer sees). `FeatureSeenReachReadTest` (seen on an attack plays; false or
+  none is any creature). `MonsterActionsTest` (an attack at up to two foes plays at one; at two allies is told).
+  `MonsterSaveActionReadTest` (a save at up to two foes plays at one; at two allies is told).
+- **Mutation pass**: 9 mutants, each alone after a fresh compile (`--no-watch-fs`), each confirmed in the compiled
+  class: 9 killed (sight check always true, inverted, dropped from `foesInReach`, dropped from `aimOf`; `seen` not
+  read; up-to read for allies; the attack's and the save's up-to reading dropped; up-to for every reader).
+- **Checks.** Full `check --continue` on the merge with main d3bd5dfb: 14811 tests, 1 failed, 7 skipped. The failure
+  is `BookSectionsTest`'s unreadable record, which fails the same on unchanged main on this cloud machine, where tests
+  run as root and root reads a file set unreadable. `checkPack` over the shipped plugins (`RE_ROLL_ROOTS=plugins`):
+  exit 0, 0 issues, 3025 not played yet (3030 before, the five `creatures` lines). The books checkPack is to run locally.
+- **Validation (val436, Mac).** Rules checked against the SRD: playing up to N foes as one is weaker than printed and
+  is reached only by a stat block's attack (`ATTACK_REACH`) and save (`SAVE_REACH`). Spread across one foe, Scorching
+  Ray's rays and Magic Missile's darts stay inside what the spells allow. `seen` is read from `targeting.seen`, and every
+  `AttackRoll` passes through `aimOf`. 11 own mutants and 2 controls, each confirmed compiled, all killed. One
+  (`REACH` reading up to N, which a strike-back reads) survived until `FeatureStrikeBackTest` got the told case for up to
+  two foes. Full `check --rerun-tasks --continue` on the merge with main 5d760d95: 15342 tests, 0 failed, 5 skipped
+  (`BookSectionsTest` 8/8 on the Mac). checkPack with books 3758449c: exit 0, 0 issues. `dndBot 300 --check`: goblin
+  0.0/0.0/3.0, haunted 0/0/0 (main's bands).
+
 ## Lane 99 (#287): a trait not usable yet is marked on the sheet
 
 Since `fromLevel` (PR #433), a feature that starts at a later character level is had only from that level, but the
@@ -15866,3 +15910,93 @@ names a spell its actor doesn't know threw the rules' `Refusal` out of `suggeste
   fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest`
   5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6
   bands ok (goblin-ambush 0.0/0.0/3.0%, haunted-house 0.0/0.0/0.0%).
+
+## #276 B7 follow-up: a book of a rules plugin's name, and checkPack opens every story link
+
+Found by the UI track's drawer on the books: a book in `<root>/library/<id>/` vanished when a rules plugin of the same
+id sat in `<root>/rules/<id>/` with no `library/` folder. `FolderLibrary.kept()` claimed the id for the plugin's
+missing library first, then filtered that entry out, so the book was in no list, `section(...)` was null and
+`readAloud` returned nothing, while checkPack said 0 issues.
+
+- **Fix.** A rules plugin's library is kept only where its `library/` folder exists, so a plugin that ships none hides
+  no book of its name; the filter that dropped the missing entry is gone. Otherwise unchanged: in each root a rules
+  plugin's library comes before the player's book of its name, and the first root that holds a name keeps it.
+- **BookSections** reads only `<root>/library/<id>`, so it never had this bug. Its root precedence (the last root's
+  record and headings) still differs from `FolderLibrary`'s (the first root's): the open B7 follow-up line on #276.
+- **checkPack** now opens every heading a scene links for its DM (its own, its NPCs' and its encounters', as
+  `SceneLinks.written`) through the game's own lookup: `BookSections.resolve`, then `BookSections.heading`, then
+  `FolderLibrary`'s section read (the one `LibrarySource.section` is), with the section's file and anchor from
+  `BookSection`. A link that fails is the broken finding `LinkToNoSection`, which names the scene, the link as written
+  and which step failed (no record leads it, its file prints no such heading, or the library cannot read it). It is
+  counted in checkPack's issues, so the task exits 1.
+- **Callers.** `FolderLibrary` is built by the desktop game (`CONTENT_ROOTS`) and checkPack; `folders()`, `books()`,
+  `section()` and `shippedFaults()` all read `kept()`, so each now sees the book.
+- **Screen.** None changes on main: the drawer is not on main. The book library screen (`books()`) now lists such a
+  book where it listed none before.
+- **Tests.** `FolderLibraryTest` (+4): a book of a rules plugin's name with no library is kept, listed and read; a
+  first root's plugin with no library hides no later root's book; a plugin that ships a library still wins in its
+  root; of a book under two roots the first root's copy is kept. `BookLinkCheckTest` (content-yaml, 5): a link that
+  opens is not told; a link no record leads and one whose heading the file doesn't print are told; a book of a rules
+  plugin's name opens its links; a heading the library can't read (an earlier root's copy of the book) is told; NPCs'
+  and encounters' links are held too. `SameNameBookTest` (installed, 1): read aloud through `ReadSectionService` over
+  `CONTENT_ROOTS`, the marked box is returned.
+- **Mutants** (lane102-mut, mutant.sh, content-yaml tests): 10 and a control, each compiled; 9 killed: the old order
+  and filter back, a missing rules library preferred, the first root lost (by `put`, and by reversed roots), the check
+  skipped, the check without the library's read, with another root order's library, without the heading step, and
+  holding only a scene's first link. 1 equivalent: the old filter put back on the new order, which drops nothing now
+  that every kept rules library exists.
+- Validation (val102): precedence unchanged (first root wins; a rules library before the player's book in its root);
+  the old filter is equivalent, since every kept rules library is a folder when it is kept. checkPack reads the roots
+  the game does (`contentRoots`, `CONTENT_ROOTS` unset). An NPC's or encounter's `library` is read only through
+  `SceneLinks`, so one never met or started opens nowhere. Not covered: the links D&D adds to a scene (`DndLinks`: the
+  stat blocks fought, skill and dungeon-feature headings), a follow-up line on #276. 8 mutants and a control through
+  `coord/mutant.sh` (content-yaml tests), each compiled: 5 killed (the player's book first in a root, the last root's
+  book kept, the two reasons swapped, the library read over reversed roots, one finding per scene); 2 survived and got
+  `BookLinkCheckTest` tests, then killed (the anchor dropped from the library read, a link not followed through its
+  book's aliases); 1 equivalent (`distinct()` dropped: findings are kept by issue, so a twice-written link is told
+  once; its test stays).
+- Checks on the merge with main e428a317: full `check --rerun-tasks --continue` 15286 tests, 0 failed, 5 skipped (2080
+  fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest`
+  5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6
+  bands ok (goblin-ambush 0.0/0.0/3.0%, haunted-house 0.0/0.0/0.0%).
+
+## #285 Up-to-N save actions and `within`
+
+Approved on #285 (option 1): a new frame, `DndFrame.SavesAgainstAction(actor, place, rolled, targets, released, luck)`,
+resumed as `SavesAgainst` is for a spell. The monster picks its own foes, so there is no new wording. Rules text: SRD
+5.2.1's stat blocks ("up to N creatures it can see within 60 feet"; the lich's Chain Lightning, each other one within 30
+feet of the first).
+
+- **Read** (`ReachFile`, `MonsterSaveActionFile`). A save action's `creatures: N` on foes is read into
+  `Monster.SaveAction.count`, and `within` into `Monster.SaveAction.within`. `within` is read only by `SAVE_REACH`;
+  any other reader still reports it.
+- **Played** (`MonsterSaves.savedFrom`, `othersSaving`, `DndState.savesAgainstAction`). The damage is rolled once.
+  The foe the action is aimed at saves first, then up to `count - 1` others among those `foesSaving` allows (within
+  the printed feet, seen, not behind Total Cover), each within `within` feet of the first where printed. Others are
+  taken nearest the monster first, ties in Initiative order. Each save is one step of the frame: a Luck Point asked,
+  a strike-back offered or a Concentration save resumes the frame with the foes still to save, and the frames it
+  released come last.
+- **Shortcut** (in `LegendaryMoment.kt`, weaker than printed): a save forced after a Legendary walk takes its one foe
+  alone. Another shortcut, in `ReachFile.kt`: an attack at up to N foes still plays at one.
+- **Saved.** A new frame record `savesAgainstAction`, with luck (golden `every-dnd-kind.json`).
+- **srd52.** The lich's Chain Lightning now plays (up to 4 within 150 feet, the others within 30 feet of the first,
+  Dexterity DC 20, half), so `checkPack` loses its `within` line.
+- **Tests.** `ChainedSaveActionTest` (6, `ChainerFixture`): a Bolt at up to two takes the foe nearest the chainer
+  second, with the damage rolled once. A Chain takes only the foe within 10 feet of the first. A foe the chainer
+  can't see is passed over. A lucky wizard caught second is asked with a frame holding only it. A concentrating
+  fighter caught first keeps its Concentration before the rest save, held in a frame. A frame taken up
+  again saves the foes it holds, then lets go of what it released. `MonsterSaveActionReadTest` (count and within
+  read). `MonsterActionsTest` (`within` on an attack is reported). `MonstersTest` (the lich's Chain Lightning).
+  Save records in `EveryFrame` and `EveryResume`.
+- **Validation (val440, Mac).** Rules checked against the SRD's Chain Lightning, Hold Person and Charm Person. Each bolt
+  leaps from the first target, so the other targets also need a clear path from that target: `othersSaving` now leaves
+  out a foe behind Total Cover from the first target where `within` is printed (`ChainLeapCoverTest`). The other
+  targets also have to be in the monster's range and sight, which is weaker than printed. 10 own mutants and a control,
+  each confirmed compiled. 9 killed, two of them (the first foe's Luck choice applied to every foe, and `within` read by
+  a feature's reach) only after the tests added in `ChainedSaveActionTest` and `FeatureStrikeBackTest`. One is
+  equivalent: the Legendary walk's `others` switch is never false, since a save option never walks
+  (`LegendaryMoment.kt`, the `option.moves && save == null` filter). `every-dnd-kind.json`: 78 lines added, none
+  changed. `every-dnd-kind-as-first-saved.json`: byte-identical. Full `check --rerun-tasks --continue` on the merge with
+  main 3981efe0: 15456 tests, 0 failed, 39 skipped. ui-compose was re-run alone after a JDK 21.0.0 C1 crash (SIGABRT,
+  not a test failure). checkPack with books 3758449c: exit 0, 0 issues, 17807 not played yet (17812 before).
+  `dndBot 300 --check`: goblin 0.0/0.0/3.0, haunted 0/0/0.
