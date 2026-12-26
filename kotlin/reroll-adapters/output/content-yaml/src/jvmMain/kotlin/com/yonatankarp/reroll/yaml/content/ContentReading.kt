@@ -23,6 +23,8 @@ import com.yonatankarp.reroll.yaml.art.chapters
 import com.yonatankarp.reroll.yaml.art.people
 import com.yonatankarp.reroll.yaml.art.tokens
 import com.yonatankarp.reroll.yaml.library.WORLD_KINDS
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.yaml.adventure.SceneLinks
 import com.yonatankarp.reroll.yaml.plugin.Catalog
 import com.yonatankarp.reroll.yaml.plugin.FileText
 import com.yonatankarp.reroll.yaml.plugin.Folders
@@ -34,6 +36,7 @@ import com.yonatankarp.reroll.yaml.plugin.fileText
 import com.yonatankarp.reroll.yaml.plugin.mapping
 import com.yonatankarp.reroll.yaml.plugin.sequence
 import com.yonatankarp.reroll.yaml.plugin.text
+import com.yonatankarp.reroll.yaml.plugin.yamlAt
 
 private const val YAML = ".yaml"
 private const val MANIFEST = "plugin.yaml"
@@ -70,6 +73,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     val named = linkedMapOf<PluginId, List<ContentId>>()
     val adventures = linkedMapOf<PluginId, Adventure<E, P, C, N>>()
     val presentations = linkedMapOf<PluginId, Presentation>()
+    val links = linkedMapOf<PluginId, Map<Scene.Id, SceneLinks<C>>>()
     val notPlayed = mutableListOf<Content.NotPlayed>()
     val chapters = chapters(storage, catalog.plugins)
     val stats = linkedMapOf<ContentId, ContentId>()
@@ -80,13 +84,14 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         told += own
         notPlayed += notPlayedOf(own)
         if (plugin.folder != KindFolder.Adventures) continue
-        val read = readAdventure(documents, plugin.files.toSet(), selected.system, story)
+        val read = readAdventure(documents, plugin.files.toSet(), selected.system, story, manifest.id.value)
         stats += npcStats(manifest.id, documents[StoryFile.Npcs])
         named[manifest.id] = read.references
         when (read) {
             is StoryRead.Built -> {
                 adventures[manifest.id] = read.adventure
                 presentations[manifest.id] = presentationOf(plugin.root, read.scenes, chapters, manifest.id.value)
+                links[manifest.id] = read.links
                 notPlayed += read.notPlayed.map {
                     Content.NotPlayed.of(manifest.id, "${plugin.root}/${it.file.fileName}", it.piece)
                 }
@@ -121,7 +126,9 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
                 entriesOf(library.library, handed.filterNot { it in derivedTold }, precedence),
                 entriesOf(library.library, handed.filter { it in derivedTold }, precedence), notPlayed,
                 { stampsOf(storage, catalog, selected.order) },
-            ) { creditsOf(storage, catalog, selected.order) }
+                { creditsOf(storage, catalog, selected.order) },
+                links,
+            ) { folder -> unreadHeadings(storage, selected.order.mapNotNull { catalog.plugin(it.id) }, files, folder) }
         }
         is Library.Result.Refused -> Content.Refused(precedence.issues + issuesOf(told, library.findings))
     }
@@ -141,6 +148,25 @@ private fun npcStats(plugin: PluginId, npcs: Yaml?): Map<ContentId, ContentId> =
  */
 internal fun portraits(people: Map<ContentId, PicturePath>, stats: Map<ContentId, ContentId>, tokens: Map<ContentId, PicturePath>): Map<ContentId, PicturePath> =
     stats.mapNotNull { (npc, monster) -> tokens[monster]?.let { npc to it } }.toMap() + people
+
+// The library headings of each entry, by id, in the [folder] of the [plugins] that are rules plugins, when the system
+// leaves that folder unread: as each file writes them, the plugins in the order they load, an id met again keeping its
+// first. An item with no id, or a file that is no YAML, gives none: the scan and the shelf's check tell those.
+private fun unreadHeadings(storage: Folders, plugins: List<Catalog.Plugin>, files: SystemFiles<*>, folder: String): Map<ContentId, List<String>> {
+    if (folder !in files.leftUnread) return emptyMap()
+    val found = linkedMapOf<ContentId, List<String>>()
+    for (plugin in plugins.filter { it.folder == KindFolder.Rules }) {
+        for (file in plugin.files.filter { it.startsWith("$folder/") && it.endsWith(YAML) }) {
+            val written = yamlAt(storage, "${plugin.root}/$file") ?: continue
+            for (item in written.sequence() ?: listOf(written)) {
+                val entry = item.mapping() ?: continue
+                val id = entry["id"]?.text()?.let(ContentId::parse) ?: continue
+                found.putIfAbsent(id, entry["library"]?.sequence().orEmpty().mapNotNull { it.text() })
+            }
+        }
+    }
+    return found
+}
 
 // Each piece not played yet of the entries [told] hands over, in their order, each in its own file.
 private fun notPlayedOf(told: List<Told<*>>): List<Content.NotPlayed> = told.flatMap { each ->

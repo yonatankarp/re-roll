@@ -191,10 +191,13 @@ class OpportunityAttackPushTest {
 
     @Test
     fun `the ally's opportunity attack is made at a goblin whose walk enters its reach from outside, when the warhammer misses`() {
-        // Given: the ally on 2,3, 15 feet from the goblin; the goblin walks west to 0,4, through the ally's reach; the
-        // fighter's 2 misses; the ally's 2 misses
-        val fight = anArena(theFighterMastering("warhammer") to Square(5, 5), anAlly() to Square(2, 3), aGoblin() to Square(5, 4))
-            .onTurnOf(GOBLIN)
+        // Given: the ally on 2,3, 15 feet from the goblin; the goblin walks west to 0,4, through the ally's reach, as a
+        // wall along row 5 leaves it no way round within its speed; the fighter's 2 misses; the ally's 2 misses
+        val walls = List(30) { ".".repeat(30) }.marked('#', *(0..4).map { Square(it, 5) }.toTypedArray())
+        val fight = anArena(
+            theFighterMastering("warhammer") to Square(5, 5), anAlly() to Square(2, 3), aGoblin() to Square(5, 4),
+            terrain = terrainOf(walls),
+        ).onTurnOf(GOBLIN)
         val expected = listOf(PLAYER, ALLY)
 
         // When
@@ -207,9 +210,13 @@ class OpportunityAttackPushTest {
     @Test
     fun `a later walk the same turn through the ally's reach is attacked, the push on the first walk long done`() {
         // Given: the goblin's walk north to 5,3 out of the fighter's reach, pushed to 5,2 by its 18 and 1s, then a
-        // walk from 5,3 west to 0,3 through the reach of the ally on 2,2; the ally's 2 misses
-        val walked = anArena(theFighterMastering("warhammer") to Square(5, 5), anAlly() to Square(2, 2), aGoblin() to Square(5, 4))
-            .onTurnOf(GOBLIN)
+        // walk from 5,3 west to 0,3 through the reach of the ally on 2,2, as a wall along row 4 leaves it no way round
+        // within its speed; the ally's 2 misses
+        val walls = List(30) { ".".repeat(30) }.marked('#', *(0..4).map { Square(it, 4) }.toTypedArray())
+        val walked = anArena(
+            theFighterMastering("warhammer") to Square(5, 5), anAlly() to Square(2, 2), aGoblin() to Square(5, 4),
+            terrain = terrainOf(walls),
+        ).onTurnOf(GOBLIN)
             .played(DndFrame.Move(GOBLIN, Square(5, 3)), 18, 1, 1, rules = MASTERY_RULES).state
         val expected = listOf(ALLY)
 
@@ -266,10 +273,11 @@ class OpportunityAttackPushTest {
     fun `a walk that leaves a reach, comes back into it and leaves again is attacked from that reach at its first leaving`() {
         // Given: a wall on 4,5 and rough ground on 3,4 send the goblin on 4,6 to 4,3 by 3,5 and 4,4: out of the reach of
         // the ally on 5,5 on its first step, out of that of the fighter on 2,5, earlier in the Initiative order, on its
-        // second, and back into the ally's reach to leave it again on its third; the ally's 2 misses, the fighter's 2 misses
+        // second, and back into the ally's reach to leave it again on its third, the only way with the 15 feet it has
+        // left; the ally's 2 misses, the fighter's 2 misses
         val map = List(30) { ".".repeat(30) }.marked('#', Square(4, 5)).marked('~', Square(3, 4))
         val fight = anArena(theFighterMastering("club") to Square(2, 5), anAlly() to Square(5, 5), aGoblin() to Square(4, 6), terrain = terrainOf(map))
-            .onTurnOf(GOBLIN)
+            .onTurnOf(GOBLIN).standing(GOBLIN, Square(4, 6), moved = 15)
         val expected = listOf(ALLY, PLAYER)
 
         // When

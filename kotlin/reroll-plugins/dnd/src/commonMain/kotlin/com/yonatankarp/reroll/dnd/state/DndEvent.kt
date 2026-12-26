@@ -143,8 +143,8 @@ sealed interface DndEvent : SystemEvent {
     }
 
     /**
-     * The dead [actor] returned to life with [hp] Hit Points, its Death Saving Throws reset and attuned to no magic item
-     * any more, as the dead come back.
+     * The dead [actor] returned to life with [hp] Hit Points, its Death Saving Throws reset; it is attuned to no magic
+     * item, since attunement ended when it died.
      */
     data class Revived(override val actor: ActorId, val hp: Int) : ToActor {
         init {
@@ -579,6 +579,22 @@ sealed interface DndEvent : SystemEvent {
     data class AttackLost(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId, val why: Why) : DndEvent {
         /** Why an attack was lost: its target [Down], standing [OutOfReach] of it, or [Moved] off where it provoked it. */
         enum class Why { Down, OutOfReach, Moved }
+    }
+
+    /**
+     * The [actor] rolled one die that isn't a d20, for the log: a [sides]-sided die that showed [face], plus [bonus], for
+     * [total], rolled as [what]. What the roll does is its own event after it (Healed, for a Hit Die spent on a Short
+     * Rest). It changes nothing.
+     */
+    data class DieRolled(val actor: ActorId, val what: What, val sides: Int, val face: Int, val bonus: Int, val total: Int) : DndEvent {
+        init {
+            require(sides >= 2) { "A die has at least 2 sides, not $sides" }
+            require(face in 1..sides) { "A d$sides can't show $face" }
+            require(total == face + bonus) { "A d$sides showing $face plus $bonus totals ${face + bonus}, not $total" }
+        }
+
+        /** What a die was rolled as: a creature's Hit Die. */
+        enum class What { HitDie }
     }
 
     /**

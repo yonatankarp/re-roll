@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.SRD_ARMOUR
@@ -71,5 +72,21 @@ class LightRowTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a dead hero's lamp burning outside a fight offers nothing`() {
+        // Given
+        val lamp = Actor.Inventory(listOf(A_LAMP), emptyList())
+        val dead = HOLLIS_CHOSEN.withHollis(effects = listOf(aLampBurning(4)), inventory = lamp)
+            .apply(DndEvent.ExhaustedToDeath(ActorId.PLAYER))
+        check(dead.actors.getValue(ActorId.PLAYER).effects.isNotEmpty()) { "The dead hero still holds its lamp burning" }
+
+        // When
+        val actual = A_VIEW_WITH_A_LAMP.party(dead).first { it.actor == ActorId.PLAYER }.sections.first { it.title == "Equipment" }
+            .rows.first { it.label == A_LAMP.toString() }.answer
+
+        // Then
+        assertEquals(null, actual)
     }
 }

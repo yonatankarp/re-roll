@@ -26,14 +26,16 @@ import kotlin.math.roundToInt
  * What a character carries, as its sheet lists it: the party's gold on the player's sheet, the weight carried against
  * what its Strength allows, how many magic items it is attuned to once it carries one that needs it, then each item
  * once, in the order it came by it, pictured as a weapon, armour, a potion or other gear, saying whether it is worn or
- * attuned, and on the player's sheet the change its rules
+ * attuned, and on the living player's sheet the change its rules
  * allow to it, putting on before taking off, attuning or ending that, drinking a potion, and putting out the light it
  * holds outside a fight, each with when it can be made.
  */
 internal class EquipmentRows(private val rulebook: Rulebook, private val names: Names, private val words: ContentWords) {
     fun of(actor: Actor, build: CharacterBuild, state: DndState): List<Sheet.Row> {
         val player = actor.id == ActorId.PLAYER
-        val changes = if (player) actor.changes(rulebook, found = null) else emptyList()
+        // The dead change no gear: their rows show its state and offer nothing.
+        val offers = player && !actor.isDead
+        val changes = if (offers) actor.changes(rulebook, found = null) else emptyList()
         val atHand = actor.atHand()
         val items = actor.inventory.items.distinct().map { item ->
             val count = actor.inventory.items.count { it == item }
@@ -49,7 +51,7 @@ internal class EquipmentRows(private val rulebook: Rulebook, private val names: 
             } else if (attunes) {
                 val attuned = item in actor.attuned
                 val answer = when {
-                    !player -> null
+                    !offers -> null
                     attuned -> Sheet.Answer(GearChoice.unattuning(item), "End attunement", ATTUNE_HINT)
                     actor.attuned.size < ATTUNEMENT_LIMIT -> Sheet.Answer(GearChoice.attuning(item), "Attune", ATTUNE_HINT)
                     else -> Sheet.Answer(GearChoice.attuning(item), "Attune", "Already attuned to $ATTUNEMENT_LIMIT items")
@@ -58,9 +60,9 @@ internal class EquipmentRows(private val rulebook: Rulebook, private val names: 
             } else {
                 val potion = rulebook.item(item)?.healing != null
                 val answer = when {
-                    player && potion ->
+                    offers && potion ->
                         Sheet.Answer(drinking(item), "Drink", if (actor.hp >= actor.maxHp(rulebook)) FULL_HINT else DRINK_HINT)
-                    player && state.combat == null && item == actor.lightHeld(rulebook) ->
+                    offers && state.combat == null && item == actor.lightHeld(rulebook) ->
                         Sheet.Answer(dousingBetween(actor.id), "Put out your ${rulebook.item(item)?.name ?: names.nameOf(item)}", null)
                     else -> null
                 }
