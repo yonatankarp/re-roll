@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.FightPlan
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.state.Retreat
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Next
@@ -100,7 +101,8 @@ private fun DndState.ended(rulebook: Rulebook, outcome: Encounter.Outcome): List
 
 /**
  * The monsters the party leaves behind as it runs from [combat]: each still alive as it is, with only the effects on it
- * that outlast the fight, its Hit Points kept to the maximum it has without the rest and the Exhaustion it suffocated
+ * that outlast the fight, its Hit Points kept to the maximum it has without the rest, the Temporary Hit Points a form
+ * that ends with the fight makes vanish gone, and the Exhaustion it suffocated
  * taken off, as it breathes again, and each still to arrive: as
  * the party left it when it last ran from the fight, if it had arrived then, or fresh.
  */
@@ -111,7 +113,9 @@ private fun DndState.retreat(combat: Combat, rulebook: Rulebook): Retreat {
         standing = actors.values.filter { it.side == Actor.Side.Enemy && !it.isDead }.associate { foe ->
             val lasting = foe.effects.filter { outlasts(it, foe) }
             val hp = minOf(foe.hp, foe.copy(effects = lasting).maxHp(rulebook))
-            foe.id to Retreat.Foe(hp, foe.tempHp, foe.spent, lasting, foe.exhaustion + -foe.suffocatedLevels)
+            // A form ends with its fight, and the Temporary Hit Points it makes vanish go with it.
+            val vanish = foe.effects.any { it !in lasting && (it.modifier as? Modifier.Form)?.tempHpVanish == true }
+            foe.id to Retreat.Foe(hp, if (vanish) 0 else foe.tempHp, foe.spent, lasting, foe.exhaustion + -foe.suffocatedLevels)
         } + leftAsBefore.associateWith { before.getValue(it) },
         toArrive = fresh.toSet(),
     )

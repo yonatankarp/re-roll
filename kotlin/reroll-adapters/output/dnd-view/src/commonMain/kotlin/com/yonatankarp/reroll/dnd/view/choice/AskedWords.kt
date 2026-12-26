@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseCondition
+import com.yonatankarp.reroll.dnd.system.ChooseForm
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
@@ -161,6 +162,8 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
 
     /** Each condition a spell may give by its name, as Blinded. */
     fun of(resume: ChooseCondition): Map<Option.Id, String> = worded(resume.offered) { it.name }
+    /** Each form by its stat block's name, as Frog. */
+    fun of(resume: ChooseForm): Map<Option.Id, String> = worded(resume.offered) { names.nameOf(it.content) }
 
     /** Each ability a mark may hinder by its name, as Strength. */
     fun of(resume: ChooseHindrance): Map<Option.Id, String> = worded(resume.offered) { it.name }
