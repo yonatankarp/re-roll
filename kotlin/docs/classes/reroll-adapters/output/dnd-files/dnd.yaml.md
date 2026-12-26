@@ -148,6 +148,7 @@ classDiagram
         +leftUnread: Set#lt;String#gt;
         +predicate(name: String, args: Yaml) Decoded#lt;DndPredicate#gt;?
         +rank(plugin: PluginId) Int
+        +weighed(encounter: DndEncounter, entry: Function1#lt;ContentId, ContentEntry?#gt;) List#lt;NotPlayedYet#gt;
     }
     class `DndWords` {
         <<object>>

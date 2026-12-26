@@ -5,13 +5,16 @@ import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.dnd.system.DndPredicate
 import com.yonatankarp.reroll.dnd.system.DndSystem
+import com.yonatankarp.reroll.dnd.system.lairOfMoreThanOneLegend
 import com.yonatankarp.reroll.dnd.system.precedence
+import com.yonatankarp.reroll.kernel.content.ContentEntry
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.content.Derived
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 
 /**
@@ -23,7 +26,8 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
  * that something names, as a +2 Longsword, is made from the item and read as written. An entry of a kind the rules
  * do not play (companions, and conditions other than those the rules build in) is held to its shape, kept by its id and
  * told whole as not played yet. An adventure's effects, predicates, checks and encounters are read into D&D's own: one the rules cannot
- * play at all is refused, and a piece they do not play yet of one whose rest plays as written is told. The books rank as
+ * play at all is refused, and a piece they do not play yet of one whose rest plays as written is told, an encounter's
+ * also once it is weighed against the stat blocks. The books rank as
  * the rules rank them where entries of two share a name.
  */
 object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, DndCheck, DndEncounter> {
@@ -81,4 +85,15 @@ object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, Dnd
     override fun check(check: Yaml): Decoded<DndCheck> = readCheck(check)
 
     override fun encounter(encounter: Yaml.Mapping): Decoded<DndEncounter> = readEncounter(encounter)
+
+    /**
+     * An encounter's `lair: true` is told once the stat blocks show it fields more than one legendary creature, as it
+     * is then fought in no one's lair.
+     */
+    override fun weighed(encounter: DndEncounter, entry: (ContentId) -> ContentEntry?): List<NotPlayedYet> =
+        if (encounter.lairOfMoreThanOneLegend { (entry(it) as? MonsterEntry)?.monster }) listOf(NotPlayedYet("lair", LAIR_OF_LEGENDS)) else emptyList()
 }
+
+/** The piece told of a `lair: true` fought where more than one legendary creature is fielded. */
+internal const val LAIR_OF_LEGENDS = "lair: true with more than one legendary creature"
+

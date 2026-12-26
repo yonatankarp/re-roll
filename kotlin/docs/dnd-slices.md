@@ -14930,6 +14930,37 @@ on #362 (comment 8052316669). Rules text: `sources/srd52/text/11-monsters-and-an
   (`allTests --rerun-tasks`, exit 0), so it is flaky, not this slice's. `checkPack` over the books (a `cp -c -R` copy
   at books a5ec7d1e): 48 plugins, 0 issues.
 
+
+## #362: a lair of more than one legend, told
+
+The last open box on #362 (from S4): `lair: true` with more than one legendary creature fielded plays outside the lair,
+and nothing told it, as the encounter reader sees no stat blocks. Not made to play.
+
+- **Weighed** (`ContentReading.kt`). Once the entries that play are known by precedence, the content reader hands each
+  adventure's encounters, in their file's order, to `StoryFiles.weighed` with a lookup of those entries by id. What it
+  gives is told after everything else, at the encounter's place in `encounters.yaml` (`StoryRead.Built.encounters`).
+  The hook tells nothing unless a system says so; no kernel, engine or port change.
+- **Told** (`DndFiles.weighed`). `DndEncounter.lairOfMoreThanOneLegend` (`FightStart.kt`): `lair: true`, and more than
+  one legendary creature of the lines as written, each count counted, those still to arrive among them, and only stat
+  blocks the encounter fields (`fields`, the sunlight burn and water harm shortcuts the fight start already applies,
+  now one function). The piece is `<place>.lair: lair: true with more than one legendary creature is not played yet`.
+  `lair: <monster id>` and no lair are never told; a monster with no stat block counts as none.
+- **Played.** Unchanged: such a fight is still in no one's lair (base counts, weaker); `lairOf`'s `shortcut:` now says
+  where it is told. A one-legend lair plays as S4 left it.
+- **Not changed.** No saved field, no player-facing wording, no screen, no golden.
+- **Tests.** `LairOfMoreThanOneLegendTest` (7: two of one legend on a line; one beside goblin warriors; a lair named by
+  its monster; no lair; underwater a water-shy legend left out and kept; no stat block). `DndCheckLairTest` (6, an
+  adventure of our own over the srd52 unicorn and vampire through `dndCheck`: two unicorns on a line told at the
+  second encounter's place; a unicorn and an arriving vampire told at the third's; one unicorn beside goblin warriors,
+  a lair named as the unicorn's, two unicorns in no lair, and a sunlit fight that leaves the vampire out, each telling
+  nothing). `LairCountsTest` still passes through the `fields` refactor.
+- **Mutation pass**: 11 mutants and a control, each run alone after a fresh compile with `--no-watch-fs`, its class
+  confirmed changed (md5 of `FightStartKt`, `ContentReadingKt` or `DndFiles`), counted by `LairOfMoreThanOneLegendTest`,
+  `LairCountsTest` and `DndCheckLairTest`. The control passed; all 11 were killed: more than two, the legendary check
+  dropped, the fielded check dropped, each line counting one, any lair weighed, the underwater and the sunlight clause
+  dropped, the weighed pieces not told, the place left off, only versions weighed against, and D&D telling nothing.
+- **checkPack** over the shipped plugins: 3012 not played yet before and after, the same findings, 0 issues (no shipped
+  adventure fields a legendary creature). The books' checkPack is to run locally.
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.

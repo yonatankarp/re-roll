@@ -43,7 +43,9 @@ sealed interface Content<
      *
      * [notPlayed] holds each piece of the content its rule system reads and does not play yet: plugin by plugin as
      * they load, each one's entries file by file and item by item, then its adventure's story, in the order the system
-     * is asked for its parts; then those of the entries that play as another, in the order they are read.
+     * is asked for its parts; then those of the entries that play as another, in the order they are read, and of the
+     * versions made; last, those of each adventure's encounters weighed against the entries that play, adventure by
+     * adventure, encounter by encounter.
      *
      * [plugins] stamps each plugin of the run, in the order they load, worked out the first time it is asked for, as
      * only a run that is played records them, and [credits] the credit they ask to be given, plugin by plugin as they
