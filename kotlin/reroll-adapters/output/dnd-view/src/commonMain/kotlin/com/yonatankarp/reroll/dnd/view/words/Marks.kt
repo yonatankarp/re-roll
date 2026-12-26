@@ -37,7 +37,7 @@ internal val ActiveEffect.mark: String?
             is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus,
             is Modifier.DamageAtTurnEnd, is Modifier.Resists, is Modifier.Marked, is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith,
             is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor,
-            is Modifier.Favored, is Modifier.DisadvantageOnChecksWith, is Modifier.RoughGround, is Modifier.Lit, is Modifier.ImmuneAfterSave,
+            is Modifier.Favored, is Modifier.DisadvantageOnChecksWith, is Modifier.RoughGround, is Modifier.Lit, is Modifier.ImmuneAfterSave, is Modifier.Form,
             -> null
         }
     }

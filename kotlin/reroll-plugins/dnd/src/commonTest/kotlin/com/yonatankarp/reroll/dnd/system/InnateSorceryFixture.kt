@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.SORCERER
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.incarnateSorcerer
+import com.yonatankarp.reroll.dnd.character.incarnateWithoutInnateSorcery
 import com.yonatankarp.reroll.dnd.character.sorcererFromTheWizard
 import com.yonatankarp.reroll.dnd.character.sorcererThenWizard
 import com.yonatankarp.reroll.dnd.feature.INNATE_SORCERY
@@ -27,6 +28,10 @@ val SRD_SORCERER_THEN_WIZARD = pregen("sorcerer-wizard", "Human Sorcerer", sorce
 
 /** The sorcerer at level 7, with Font of Magic's seven Sorcery Points and Sorcery Incarnate. */
 val SRD_SORCERER_INCARNATE = pregen("sorcerer-incarnate", "Human Sorcerer", incarnateSorcerer().built(), "dagger")
+
+/** The level 7 sorcerer of a class that grants Sorcery Incarnate but not Innate Sorcery. */
+val SRD_SORCERER_INCARNATE_ONLY =
+    pregen("sorcerer-incarnate-only", "Human Sorcerer", incarnateWithoutInnateSorcery().built(), "dagger")
 
 /** The sorcerer's Innate Sorcery, on itself. */
 val UNLEASHING = TurnChoice.UseFeature(ActorId.PLAYER, INNATE_SORCERY.id, 0, "Innate Sorcery")

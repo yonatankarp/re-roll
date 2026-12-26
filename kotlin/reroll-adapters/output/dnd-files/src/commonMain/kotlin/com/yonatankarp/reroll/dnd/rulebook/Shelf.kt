@@ -107,6 +107,8 @@ internal class Shelf(entries: List<DndEntry>) {
         val free = entry.freeCasts?.let { pool -> Passive.FreeCasts(pool, prepared.map { it.id }.toSet()) }
         val passives = listOfNotNull(prepared.takeIf { it.isNotEmpty() }?.let(Passive::PreparedSpells)) +
             listOfNotNull(free.takeIf { prepared.isNotEmpty() }) + entry.passives
-        return Feature(Feature.Id(entry.id), entry.name, passives, entry.uses, entry.activations, entry.variants.values.toList())
+        return Feature(
+            Feature.Id(entry.id), entry.name, passives, entry.uses, entry.activations, entry.variants.values.toList(), entry.starts,
+        )
     }
 }

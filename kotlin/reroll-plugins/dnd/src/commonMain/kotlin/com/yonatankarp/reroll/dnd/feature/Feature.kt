@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.formula.Numbers
+import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
@@ -16,7 +17,8 @@ import kotlin.jvm.JvmInline
  * A class's, species' or feat's feature, as far as the rules read it: its [name], what it does all the time, the
  * [uses] it counts, if any, the ways it can be used on a turn, in the order its content lists them (Channel
  * Divinity's Divine Spark, then its Radiant and Necrotic sparks), and the [variants] a character picks one of, as Divine
- * Order's Protector or Thaumaturge. A character has a feature once, however many times it is granted.
+ * Order's Protector or Thaumaturge, and the character level it [starts] at, as a goliath's Large Form at 5: granted
+ * earlier, the character has it from then. A character has a feature once, however many times it is granted.
  */
 class Feature(
     val id: Id,
@@ -25,6 +27,7 @@ class Feature(
     val uses: Uses?,
     activations: List<Activation>,
     variants: List<Variant> = emptyList(),
+    val starts: Level = Level.of(1),
 ) {
     val passives: List<Passive> = passives.toList()
 

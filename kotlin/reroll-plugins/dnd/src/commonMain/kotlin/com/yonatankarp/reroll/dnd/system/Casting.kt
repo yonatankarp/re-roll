@@ -22,6 +22,7 @@ import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // Spells cast without an attack roll: offering them, choosing whom they strike, casting them, and their darts.
@@ -131,13 +132,15 @@ internal fun Spell.targetsAbove(levelsAbove: Int): Spell.Targets = when (val res
 /**
  * The creatures [caster]'s [spell] can strike on [side], within its range at the caster's cantrip tier ([inReach]): of
  * one of its creature types, where it names any ([creatureType]; a stat block that prints none is of none), for a spell
- * that strikes only creatures its caster can see, those it sees itself ([seesCreature]), whatever its allies see, and
- * for one that makes the dying Stable, only those dying and not Stable yet.
+ * that gives a form, those with a form to take ([takesAFormOf]), for one that strikes only creatures its caster can
+ * see, those it sees itself ([seesCreature]), whatever its allies see, and for one that makes the dying Stable, only
+ * those dying and not Stable yet.
  */
 internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> {
     val feet = spell.rangeAt(caster.build?.let { CantripTier.at(it.level) } ?: CantripTier.BelowFive)
     return (spell.revival?.let { revivable(caster, feet, it) } ?: inReach(caster, feet, side, rulebook))
         .filter { spell.creatureTypes.isEmpty() || it.creatureType(rulebook) in spell.creatureTypes }
+        .filter { it.takesAFormOf(spell, rulebook) }
         .filter(choosableBy(caster, spell, rulebook))
         .filter { !spell.stabilizes || it.canBeStabilized }
 }
@@ -248,7 +251,7 @@ internal fun DndState.pickDecision(pick: PickTargets): Decision<DndFrame, DndRes
 /**
  * What casting a spell without an attack roll does: what happens now ([events]), then the [darts] still to strike, one by
  * one, and what its caster is then [asked] to pick for each creature it struck: the command a creature that failed its
- * save follows, or the ability a mark hinders.
+ * save follows, the form it takes, or the ability a mark hinders.
  */
 private fun spellCast(
     events: List<Occurrence<DndEvent>>,
@@ -264,7 +267,8 @@ private fun spellCast(
  * strike one at a time, after. A saving throw's damage is rolled once, first, then each target saves, one failing it left
  * the spell's rider after the damage; one whose failure
  * afflicts begins the caster's Concentration on it first, ending any it had, and each target saves as [afflicted] says;
- * one whose failure modifies rolls does the same, each target saving as [modified] says. Creatures it strikes are healed, given its
+ * one whose failure modifies rolls does the same, each target saving as [modified] says; one whose failure gives a form
+ * does the same, and its caster then picks the form of each target that failed ([formsFor]). Creatures it strikes are healed, given its
  * ward, or given its bonuses or its mark once the caster has begun to concentrate on it, ending any Concentration it had.
  */
 internal fun DndState.cast(
@@ -348,6 +352,20 @@ internal fun DndState.cast(
                     asked = thrown.filterNot { (_, it) -> it.saved }.map { (target, _) -> commandToChoose(casting.id, spell, target, failed) },
                 )
             }
+            is Spell.Resolution.Save.OnFail.Polymorphs -> {
+                val source = ActiveEffect.Source.ofSpell(spell)
+                val dc = Dc.of(casting.spellSaveDc(spell, rulebook))
+                val begun = concentrationBegun(casting, source).map { Occurrence.Own(it) }
+                val thrown = chosenTargets().map { target ->
+                    target to actors.getValue(target).rollSave(resolves.ability, dc, this, rulebook, dice, coverAgainst(casting, actors.getValue(target)), againstSpell = true)
+                }
+                val forms = thrown.filterNot { (_, it) -> it.saved }
+                    .map { (target, _) -> target to rulebook.formsFor(actors.getValue(target), failed) }.filter { (_, it) -> it.isNotEmpty() }
+                spellCast(
+                    paid + begun + thrown.flatMap { (_, it) -> it.events }.map { Occurrence.Own(it) },
+                    asked = forms.map { (target, offered) -> formToChoose(casting.id, source, target, offered) },
+                )
+            }
         }
         is Automatic.Darts -> spellCast(paid, aims.map { DndFrame.Dart(caster, spell, it) })
         is Automatic.Gives -> {
@@ -404,33 +422,37 @@ private fun conditionToChoose(
 
 /**
  * What [frame]'s condition leaves on its target, which failed its save against the caster's spell: the condition picked,
- * held and ended as the spell's option for it says ([given]), unless the target is immune to it.
+ * held and ended as the spell's option for it says ([given]), unless the target is immune to it. Refused for a condition
+ * the spell does not give, as only a damaged save asks for one.
  */
 internal fun DndState.conditionGiven(frame: DndFrame.GiveCondition, rulebook: Rulebook): List<Occurrence<DndEvent>> {
     val caster = actors.getValue(frame.caster)
-    val known = caster.pickedSpell(frame.spell)
-    val afflicts = checkNotNull(known.picked.of(frame.condition)) { "${frame.spell} gives no ${frame.condition}" }
+    val known = caster.pickedSpell(frame.spell, rulebook)
+    val afflicts = known.picked.of(frame.condition) ?: throw Refusal("${frame.spell} gives no ${frame.condition}")
+    // shortcut: a spell an item holds saves at its caster's DC, not the item's; upgrade once an item casts a save spell (scrollsToRead reads only darts).
     val dc = Dc.of(caster.spellSaveDc(frame.spell, rulebook))
     val runsOut = afflictionRunsOut(caster, known.spell, afflicts)
     return given(caster, actors.getValue(frame.target), ActiveEffect.Source.ofSpell(frame.spell), known.ability, dc, afflicts, runsOut, rulebook)
 }
 
-/** A spell a creature knows whose failed save gives a condition [picked] from several: the [spell], and the [ability] saved with. */
+/** A spell a creature casts whose failed save gives a condition [picked] from several: the [spell], and the [ability] saved with. */
 internal class PickedSpell(val spell: Spell, val ability: Ability, val picked: Spell.Resolution.Save.OnFail.Picked)
 
-/** The spell [this] creature knows by [id] whose failed save gives a condition picked. */
-internal fun Actor.pickedSpell(id: Spell.Id): PickedSpell {
-    val spell = checkNotNull(spellOf(KnownAction.Id.Cast(id))) { "${this.id.value} knows no spell $id" }
-    val save = when (val resolves = spell.resolves) {
-        is Spell.Resolution.Save -> resolves
-        is Spell.Resolution.Attack, is Automatic -> error("$id is saved against by no one")
-    }
-    val picked = when (val failed = save.onFail) {
-        is Spell.Resolution.Save.OnFail.Picked -> failed
-        is Spell.Resolution.Save.OnFail.Damages, is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded,
-        is Spell.Resolution.Save.OnFail.Modifies,
-        -> error("$id gives no condition picked")
-    }
+/**
+ * The spell [this] creature casts by [id], from what it knows or else from an item of the content that holds it, as a
+ * Spell Scroll's, or null when neither has it.
+ */
+// shortcut: the item is any of the content's, not one [this] creature holds, as a scroll read is used up before its darts strike; check what it holds once an item casts a save spell.
+internal fun Actor.castingSpell(id: Spell.Id, rulebook: Rulebook): Spell? = spellOf(KnownAction.Id.Cast(id)) ?: rulebook.scrollSpell(id)
+
+/**
+ * The spell [this] creature casts by [id] ([castingSpell]) whose failed save gives a condition picked. Refused when it casts
+ * no such spell, as only a damaged save names one.
+ */
+internal fun Actor.pickedSpell(id: Spell.Id, rulebook: Rulebook): PickedSpell {
+    val spell = castingSpell(id, rulebook) ?: throw Refusal("${this.id.value} casts no spell $id")
+    val save = spell.resolves as? Spell.Resolution.Save ?: throw Refusal("$id is saved against by no one")
+    val picked = save.onFail as? Spell.Resolution.Save.OnFail.Picked ?: throw Refusal("$id gives no condition picked")
     return PickedSpell(spell, save.ability, picked)
 }
 
@@ -612,7 +634,7 @@ internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice:
     val target = when (val aimed = frame.aimed) {
         is DndFrame.Dart.Aimed.At -> actors.getValue(aimed.target).takeUnless { it.isDown }
     } ?: return emptyList()
-    val spell = caster.spellOf(KnownAction.Id.Cast(frame.spell)) ?: rulebook.scrollSpell(frame.spell)
+    val spell = caster.castingSpell(frame.spell, rulebook)
     val damage = checkNotNull(spell?.resolves as? Automatic.Darts) { "${frame.spell} makes no darts" }.damage
     val rolled = damage.amount.roll(caster.numbers(rulebook), dice, times = 1)
     return dealt(target.id, mapOf(damage.type to rolled), critical = false, rulebook, dice)
@@ -687,6 +709,7 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
         is Spell.Resolution.Save.OnFail.Commanded -> error("${frame.spell} commands one foe")
         is Spell.Resolution.Save.OnFail.Modifies -> error("${frame.spell} modifies the rolls of foes chosen")
         is Spell.Resolution.Save.OnFail.Picked -> error("${frame.spell} gives a condition picked to foes chosen")
+        is Spell.Resolution.Save.OnFail.Polymorphs -> error("${frame.spell} gives one foe a form")
     }
 }
 

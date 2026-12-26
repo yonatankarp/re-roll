@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
+import com.yonatankarp.reroll.dnd.health.bloodiedAt
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 
@@ -171,10 +172,10 @@ class Monster(
     /**
      * Its actions as it knows them at [current] Hit Points: as [stats] gives them, each attack dealing the damage it
      * prints for while the monster is not Bloodied ([Action.unbloodiedDamage]) while it has more than half its Hit
-     * Points.
+     * Points: more than half its Hit Point [maximum], the printed one unless its effects raise it.
      */
-    fun actionsAt(current: Int): List<KnownAction> {
-        val bloodied = current * 2 <= hp
+    fun actionsAt(current: Int, maximum: Int = hp): List<KnownAction> {
+        val bloodied = bloodiedAt(current, maximum)
         return stats().actions.zip(actions) { known, played ->
             val unbloodied = played.unbloodiedDamage
             if (unbloodied == null || bloodied) known else KnownAction(known.id, known.attack.dealing(unbloodied), known.cost)
@@ -319,6 +320,12 @@ class Monster(
         init {
             require(this.damage.isNotEmpty() || this.afflicts.isNotEmpty()) { "A save action deals damage or gives a condition" }
             require(this.afflicts.map { it.condition }.distinct().size == this.afflicts.size) { "A failed save gives each condition once" }
+            require(
+                this.afflicts.all { tied ->
+                    val root = tied.endsWith?.let { root -> this.afflicts.find { it.condition == root } }
+                    tied.endsWith == null || root != null && root.condition != tied.condition && (root.failedBy ?: 0) <= (tied.failedBy ?: 0)
+                },
+            ) { "A condition a failed save gives ends only with another it gives on every such failure" }
         }
     }
 
@@ -335,9 +342,23 @@ class Monster(
     /**
      * A condition a failed save gives: [condition], for as long as it [lasts], saved against again at the end of each of
      * the target's turns where it [repeats], a success ending it, and ended by any damage the target takes where it
-     * [endsOnDamage].
+     * [endsOnDamage], by another creature's action where it can be [shaken] off, and with the other condition of the
+     * same save it [endsWith], where tied; given only on a failure by [failedBy] or more, where that is set, as the
+     * pseudodragon's Unconscious on a failure by 5 or more.
      */
-    data class Afflict(val condition: Condition, val lasts: Lasting, val repeats: Boolean = false, val endsOnDamage: Boolean = false)
+    data class Afflict(
+        val condition: Condition,
+        val lasts: Lasting,
+        val repeats: Boolean = false,
+        val endsOnDamage: Boolean = false,
+        val shaken: Boolean = false,
+        val endsWith: Condition? = null,
+        val failedBy: Int? = null,
+    ) {
+        init {
+            require(failedBy == null || failedBy >= 1) { "A failure by a margin is by 1 or more, not $failedBy" }
+        }
+    }
 
     /** How long a condition a stat block's failed save gives lasts. */
     sealed interface Lasting {
@@ -368,8 +389,9 @@ class Monster(
      * and the [grapple] a hit of it leaves on its target, where it grapples (null for one that grapples nothing), and
      * whether it is a spell attack ([spell]), which casts a spell, as one its Spellcasting casts does, so nothing barred
      * from spells makes it, and how many [projectiles] its spell attack throws, each its own attack roll, as Scorching
-     * Ray's rays are (1 for one attack), and the [burst] a spell attack's shard goes off in, hit or miss, where it prints
-     * one (null for none). An attack that grapples may deal no damage, its hit grappling in place of it.
+     * Ray's rays are (1 for one attack), the [burst] a spell attack's shard goes off in, hit or miss, where it prints
+     * one (null for none), and the damage a hit deals in place of the attack's on an [occasional] moment its stat block
+     * prints (null for one that prints none). An attack that grapples may deal no damage, its hit grappling in place of it.
      */
     class Action(
         override val name: String,
@@ -382,6 +404,7 @@ class Monster(
         val spell: Boolean = false,
         val projectiles: Int = 1,
         val burst: Burst? = null,
+        val occasional: Occasional? = null,
     ) : Printed {
         val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
 
@@ -408,6 +431,21 @@ class Monster(
                 require(radius >= 1) { "A burst reaches 1 foot or more, not $radius" }
                 require(this.damage.isNotEmpty()) { "A burst deals damage" }
             }
+        }
+
+        /**
+         * The [damage] a hit deals in place of the attack's [on] a moment its stat block prints more for: against a
+         * target that is Bloodied, or when the attack roll had Advantage.
+         */
+        class Occasional(val on: On, damage: List<Damage>) {
+            val damage: List<Damage> = damage.toList()
+
+            init {
+                require(this.damage.isNotEmpty()) { "An attack deals at least one kind of damage on its occasion" }
+            }
+
+            /** When a hit deals the occasion's damage. */
+            enum class On { BloodiedTarget, Advantage }
         }
 
         /**

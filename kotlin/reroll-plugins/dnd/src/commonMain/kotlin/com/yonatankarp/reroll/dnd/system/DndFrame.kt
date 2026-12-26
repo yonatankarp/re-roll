@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.shop.Shop
@@ -374,6 +375,8 @@ sealed interface DndFrame : SystemFrame {
 
     /** [caster]'s [spell] gives [target], which failed its save, the [condition] picked. */
     data class GiveCondition(val caster: ActorId, val spell: Spell.Id, val target: ActorId, val condition: Condition) : DndFrame
+    /** [chooser] gives [target], which failed its save against what [source] does, the [form] picked. */
+    data class TakeForm(val chooser: ActorId, val source: ActiveEffect.Source, val target: ActorId, val form: Monster.Id) : DndFrame
 
     /**
      * [actor], having failed its save against [from]'s spell, flees from it with its Reaction, its way chosen where the
