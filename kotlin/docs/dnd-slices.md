@@ -15795,7 +15795,8 @@ save-record, importer or data change: the choice is the `TurnChoice.Use` save ac
   - checkPack over the books found the reader refusing a book stat block's Resurrection (a full heal with an empty
     amount, beside a second effect), which kept that book's stat blocks from loading. A sure action of any shape it
     doesn't play is now told whole unread (`leaveTheRest`), and a heal beside a piece not played leaves its amount unread.
-  - Mutants (val437): 14 and a control, all compiled, through `mutant.sh`. 13 were killed. Five of those were killed
+  - Mutants (val437): 16 and a control, all compiled, through `mutant.sh`. 15 were killed, two of them on the reader
+    fix above (every shape read; a full heal's amount read). Five were killed
     only after a new test: a foe another monster holds, an unseen foe, Total Cover, a heal at one that can't regain Hit
     Points, a party stat block. One is equivalent: a pull into the monster's own square, which `blocked` already holds.
 
