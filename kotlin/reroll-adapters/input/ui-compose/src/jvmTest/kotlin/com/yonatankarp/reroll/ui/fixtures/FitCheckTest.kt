@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.yonatankarp.reroll.ui.creation.YOUR_HERO
 import com.yonatankarp.reroll.ui.look.BookTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -87,6 +88,11 @@ class FitCheckTest {
     @Test
     fun `a drawer over the page is not an overlap`() = told(emptyList()) {
         Box { Text(WORDS); Box(Modifier.semantics { paneTitle = PANE }) { Text(OTHER) } }
+    }
+
+    @Test
+    fun `the hero card is no layer, so a text over it is told`() = told(listOf("overlap: $WORDS / $OTHER")) {
+        Box { Text(WORDS); Box(Modifier.semantics { paneTitle = YOUR_HERO }) { Text(OTHER) } }
     }
 
     @Test

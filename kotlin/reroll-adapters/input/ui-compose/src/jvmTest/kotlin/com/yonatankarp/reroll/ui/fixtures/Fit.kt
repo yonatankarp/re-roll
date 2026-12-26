@@ -17,6 +17,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.toSize
 import com.yonatankarp.reroll.ui.board.BOARD
+import com.yonatankarp.reroll.ui.creation.YOUR_HERO
 import com.yonatankarp.reroll.ui.frame.TextSize
 
 /** The mocks' stress list (no-slop `fit/check.js`): each short name swapped for a long one, made-up words only. */
@@ -102,9 +103,13 @@ private fun SemanticsNode.isOutOfTheWindow(): Boolean {
         (!down && (unclipped.top < window.top - HALF_PIXEL || unclipped.bottom > window.bottom + HALF_PIXEL))
 }
 
-// shortcut: any pane counts as a layer over the page, the hero card's too, which lies in it; mark drawers apart if a pane ever sits beside text.
-/** The id of the nearest pane (a node with a pane title: a drawer, a letter) this lies in, or null on the page. */
-private val SemanticsNode.pane: Int? get() = generateSequence(parent) { it.parent }.firstOrNull { SemanticsProperties.PaneTitle in it.config }?.id
+// shortcut: every pane but the hero card counts as a layer over the page; mark drawers apart if another pane ever sits beside text.
+/**
+ * The id of the nearest pane (a node with a pane title: a drawer, a letter) this lies in, or null on the page. The hero
+ * card is titled a pane for the screen reader, but it sits beside the page's text, not over it, so it is no layer.
+ */
+private val SemanticsNode.pane: Int?
+    get() = generateSequence(parent) { it.parent }.firstOrNull { it.config.getOrNull(SemanticsProperties.PaneTitle).let { title -> title != null && title != YOUR_HERO } }?.id
 
 private val Rect.said: String get() = "(${left.toInt()},${top.toInt()} ${width.toInt()}x${height.toInt()})"
 
