@@ -36,7 +36,10 @@ private fun DndState.swing(vararg faces: Int): SystemResult<DndEvent, DndFrame, 
 private fun DndState.shoot(vararg faces: Int): SystemResult<DndEvent, DndFrame, DndResume> =
     ARENA_RULES.runFrame(DndFrame.AttackRoll(PLAYER, SHORTBOW, GOBLIN), this, dice(*faces))
 
-private val PARRIED: Occurrence<DndEvent> = Occurrence.Own(DndEvent.BudgetSpent(GOBLIN, Actor.Budget.Part.Reaction))
+private val PARRIED: Occurrence<DndEvent> = Occurrence.Own(DndEvent.BudgetSpent(GOBLIN, Actor.Budget.Part.Reaction, place = PARRY_PLACE))
+
+// Where the goblin warriors print their Parry, after their Scimitar and Shortbow.
+private const val PARRY_PLACE = 2
 
 private val NO_REACTION = Actor.Budget(action = true, bonusAction = true, reaction = false)
 

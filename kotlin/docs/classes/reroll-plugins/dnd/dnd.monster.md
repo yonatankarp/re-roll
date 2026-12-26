@@ -22,6 +22,7 @@ classDiagram
         +breathesWater: Boolean
         +challenge: Challenge?
         +creatureType: CreatureType?
+        +damageCuts: Map#lt;Int, Monster.DamageCut#gt;
         +damageResponse: DamageResponse
         +holdBreath: Int?
         +immuneTo(condition: Condition) Boolean
@@ -33,7 +34,8 @@ classDiagram
         +legendaryResistance: Monster.LegendaryResistance?
         +lightSensitivity: LightSensitivity?
         +magicResistance: Boolean
-        +parries: List#lt;Monster.Parry#gt;
+        +nameAt(place: Int) String?
+        +parries: Map#lt;Int, Monster.Parry#gt;
         +placeOf(name: String) Int?
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
@@ -110,6 +112,13 @@ classDiagram
         +lasts: Monster.Lasting
         +repeats: Boolean
         +shaken: Boolean
+    }
+    class `Monster.DamageCut` {
+        +against: Set#lt;DamageType#gt;
+        +amount: Amount
+        +name: String
+        +ranged: Boolean
+        +uses: Monster.Action.Uses?
     }
     class `Monster.Immunity` {
         <<data>>
@@ -239,6 +248,7 @@ classDiagram
     `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Makes`
     `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Told`
     `Monster.Printed` <|.. `Monster.Action`
+    `Monster.Printed` <|.. `Monster.DamageCut`
     `Monster.Printed` <|.. `Monster.Parry`
     `Monster.Printed` <|.. `Monster.SaveAction`
     `Monster.Printed` <|.. `Monster.SureAction`
@@ -252,6 +262,7 @@ classDiagram
     `Monster.Action` *-- `Monster.Action.Occasional` : occasional
     `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster.Afflict` --> `Monster.Lasting` : lasts
+    `Monster.DamageCut` --> `Monster.Action.Uses` : uses
     `Monster.Legendary` *-- `Monster.Legendary.Option.Makes` : played
     `Monster.Legendary` *-- `Monster.Legendary.Option` : options
     `Monster.SaveAction` --> `Monster.Action.Uses` : uses
@@ -262,6 +273,7 @@ classDiagram
     `Monster.SureAction` --> `Monster.Action.Uses` : uses
     `Monster` *-- `Monster.Action.Uses.Recharge` : recharges
     `Monster` *-- `Monster.Action` : actions
+    `Monster` *-- `Monster.DamageCut` : damageCuts
     `Monster` *-- `Monster.LegendaryResistance` : legendaryResistance
     `Monster` *-- `Monster.Legendary` : legendary
     `Monster` *-- `Monster.Movement` : speeds
