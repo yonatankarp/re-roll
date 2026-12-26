@@ -6,8 +6,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // `seen` on a feature's targeting of creatures (#380): "a creature you can see". It is read on a reach of one creature
-// of the user's side, of one foe and of Bloodied creatures of its side, and a stat block's attack, which checks no
-// sight, tells it. On a reach of its user alone it is told, so a stat block's action on itself with it is not refused (#387).
+// of the user's side, of one foe and of Bloodied creatures of its side, and a stat block's attack printed with it is
+// made only at a creature its monster sees (#285). On a reach of its user alone it is told, so a stat block's action on itself with it is not refused (#387).
 
 private const val HEAL = "resolution: { kind: automatic, effects: [{ kind: heal, amount: { dice: 1d8 } }] }"
 
@@ -34,12 +34,26 @@ class FeatureSeenReachReadTest {
     }
 
     @Test
-    fun `a stat block's attack only at a creature its user sees is told, as an attack checks no sight`() {
+    fun `a stat block's attack only at a creature its user sees plays, made only at one it sees`() {
         // Given
-        val expected = listOf(NotPlayedYet("actions.0.activation.targeting.seen", "seen"))
+        val expected = emptyList<NotPlayedYet>() to listOf(true)
 
         // When
-        val actual = aMonsterWith("actions: [${A_CLAW.replace("side: enemy", "side: enemy, seen: true")}]").notPlayed.take(1)
+        val actual = aMonsterWith("actions: [${A_CLAW.replace("side: enemy", "side: enemy, seen: true")}]").let { entry ->
+            entry.notPlayed to entry.monster.actions.map { it.seen }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block's attack with seen false or none is made at any creature`() {
+        // Given
+        val expected = listOf(false, false)
+
+        // When
+        val actual = aMonsterWith("actions: [$A_CLAW, ${A_CLAW.replace("side: enemy", "side: enemy, seen: false")}]").monster.actions.map { it.seen }
 
         // Then
         assertEquals(expected, actual)
