@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.system.Judge.Companion.MOST_ROUNDS
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.QUARTER
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.Refusal
 import kotlin.math.ceil
 
 // What a spell is worth to the party as [Judge] weighs it: a spell attack's rider, a save's damage and what a failure
@@ -62,7 +63,7 @@ internal fun Judge.riderWorth(actor: Actor, action: KnownAction, target: Actor, 
  * ([nextPick]), and for a spell attack's beams spread.
  */
 internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
-    val spell = checkNotNull(actor.spellOf(KnownAction.Id.Cast(cast.spell))) { "${actor.id.value} knows no spell ${cast.spell}" }
+    val spell = actor.spellOf(KnownAction.Id.Cast(cast.spell)) ?: throw Refusal("${actor.id.value} knows no spell ${cast.spell}")
     val level = if (cast.free) null else actor.slotFor(KnownAction.Id.Cast(cast.spell), cast.slot)
     val levels = level?.let(spell::levelsAbove) ?: 0
     val gained = when (val resolves = spell.resolves) {
@@ -109,7 +110,8 @@ internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
  * What [target] failing or making its save against [actor]'s [spell], which [resolves] so, cast [levels] above its own
  * level, is worth: the damage it likely takes and what a failure leaves besides ([saveRiderWorth]), or the chance it
  * fails times what being afflicted takes from it (nothing where the affliction spares it, [sparedBy]), the command
- * it would follow first, or the dice taken off its rolls ([modifiedWorth]).
+ * it would follow first, the dice taken off its rolls ([modifiedWorth]), or the chance it fails times its threat for
+ * a form.
  */
 private fun Judge.saveWorthOn(actor: Actor, target: Actor, spell: Spell, resolves: Spell.Resolution.Save, levels: Int): Double {
     val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
@@ -122,6 +124,8 @@ private fun Judge.saveWorthOn(actor: Actor, target: Actor, spell: Spell, resolve
         is Spell.Resolution.Save.OnFail.Commanded -> (1 - saved) * commandWorth(actor, target, spell.id, failed.commands.first())
         is Spell.Resolution.Save.OnFail.Modifies -> (1 - saved) * modifiedWorth(target, spell.id, failed)
         is Spell.Resolution.Save.OnFail.Picked -> (1 - saved) * failed.options.maxOf { afflictedWorth(target, it, saved) }
+        // A foe in a weaker form is as good as out of the fight.
+        is Spell.Resolution.Save.OnFail.Polymorphs -> (1 - saved) * threat(target)
     }
 }
 
@@ -175,7 +179,7 @@ internal fun Judge.readWorth(actor: Actor, read: TurnChoice.Read): Double? {
 
 /** What moving [actor]'s mark as [move] says is worth: what the mark is worth on its new bearer ([worthOn]), as it spends no slot. */
 internal fun Judge.moveWorth(actor: Actor, move: TurnChoice.MoveMark): Double {
-    val spell = checkNotNull(actor.spellOf(KnownAction.Id.Cast(move.spell))) { "${actor.id.value} knows no spell ${move.spell}" }
+    val spell = actor.spellOf(KnownAction.Id.Cast(move.spell)) ?: throw Refusal("${actor.id.value} knows no spell ${move.spell}")
     val automatic = spell.resolves as? Spell.Resolution.Automatic ?: error("${move.spell} leaves no mark")
     return worthOn(actor, state.actors.getValue(move.target), move.spell, automatic, 1, 0)
 }
@@ -225,6 +229,7 @@ private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Do
             is Spell.Resolution.Save.OnFail.Commanded -> error("$spell commands one foe")
             is Spell.Resolution.Save.OnFail.Modifies -> error("$spell modifies the rolls of foes chosen")
             is Spell.Resolution.Save.OnFail.Picked -> error("$spell gives a condition picked to foes chosen")
+            is Spell.Resolution.Save.OnFail.Polymorphs -> error("$spell gives one foe a form")
         }
     }
 }

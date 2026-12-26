@@ -14294,6 +14294,74 @@ already read a stat block's `size` and `speeds`, so this slice adds the rating a
   stat block's `legendaryResistance`, so such a monster plays weaker. This slice leaves it alone (#362 S2 owns that
   field) and records it on #309.
 
+## #309 D38b1: Polymorph on a foe
+
+From #309's D38 design (`D38-shape.md` §2 to §5, approved: R1 A, R2, R3 A, R4, R5) and SRD 5.2.1's Polymorph. The
+owner approved the question's words: "Which form?", each option a stat block.
+
+- **Data.** srd52 Polymorph's `polymorph` gains `forms: {types: [beast], maxCr: target}`, `keep: [type]` and
+  `untilNoTempHp: true` (Kotlin-only keys, Q1), and its targeting is `side: enemy`, marked
+  `shortcut: polymorph-foes-only`. True Polymorph's `forms: {}` stays told: an empty or missing `forms` is never any form.
+- **Domain.** `Kept` (type, mind, features, proficiencies, spells; only `type` is ever made, the reader tells the rest),
+  `Spell.Resolution.Save.OnFail.Polymorphs(types, keeps)`, and `Modifier.Form(monster, keeps, untilIncapacitated,
+  untilNoTempHp, tempHpVanish)`.
+- **Play.**
+  - A monster in a form plays by the form's stat block (`statBlock`, and `statBlockId` where a stat block is looked up
+    by id: hits, grapples, sizes, threat, saves against a giver), but keeps its own maximum Hit Points (`maxHp` reads
+    `ownStatBlock`) and, with `keep: [type]`, its own creature type. It can't cast spells: `barredFromSpells` now also
+    holds in a form that does not keep `spells`, and every check that read `NoSpells` alone reads it. Its gear gives
+    nothing (R5): a monster's numbers are its stat block's already.
+  - On a failed save the caster is asked `chooseForm` ("Which form?") from the loaded stat blocks of the spell's types
+    rated at or under the target's own rating, lowest rating first, then fewest Hit Points, then id (R3 A: all of
+    them). The bot and every policy pick the first. A target that prints no rating, a character, one already in a form
+    or one holding Temporary Hit Points (`shortcut: polymorph-own-temp-hp`, R1 A) is no target.
+  - `takeForm` gains the form's Hit Points as Temporary Hit Points, then adds the form while the caster concentrates,
+    running out with the spell. A form the content holds no stat block for is a `Refusal` there, and so is a form the
+    spell does not offer its target (above its rating, or of another type), so a save never names a stronger one
+    (from the validation).
+  - The settle pass for forms (the first of the three decided above): after each of the system's own events,
+    `formsSettled` ends a form on a dead creature, an `untilNoTempHp` form at 0 Temporary Hit Points, and an
+    `untilIncapacitated` form on an Incapacitated creature, with `EffectEnded`. Ending a `tempHpVanish` form (by
+    `EffectEnded`, `EffectRanOut` or `ConcentrationEnded`) sets its creature's Temporary Hit Points to 0, and a foe
+    fleeing in a form keeps none.
+  - The target keeps its own Concentration (R2).
+  - Worth: a foe in a form counts as its threat times the chance it fails.
+- **Saves.** The `form` modifier, `dnd5.5e:chooseForm` and `dnd5.5e:takeForm`, with §3's refusals: a non-id monster or
+  form, `keeps` not a list, unknown, repeated or empty, `untilNoTempHp` without `tempHpVanish`, a form lasting other
+  than `UntilEnded` or `WhileConcentrating`, a creature in two forms, a question with no forms, a form twice, or a
+  source that is no spell's or feature's.
+- **Golden.** `every-dnd-kind.json` gains 56 lines and loses none; the first golden is unchanged. Deviations from §4:
+  one form sample, the Polymorph one, since every effect sample sits on the dying cleric and a creature in two forms
+  is refused; `FormSavedTest` reads back a form keeping every word and ending on incapacitation instead. The
+  `chooseForm` question is the last resume, as the questions are numbered by place. `EveryNameSavedTest` gains
+  nothing: the `keeps` words are written lowercase, not by enum name.
+- **Kept told, each marked `shortcut:`.** Polymorph on a hero or ally (`polymorph-foes-only`), a target already holding
+  Temporary Hit Points (`polymorph-own-temp-hp`), a form's limited-use pools sharing its creature's spent counts by
+  name (`form-pool-names`), True Polymorph, Shapechange, Animal Shapes and Wild Shape.
+- **Census (R1).** Two srd52 monster actions give other creatures Temporary Hit Points: the Frost Giant's War Cry and
+  the Unicorn's Shimmering Shield, both to allies. Neither plays (nothing emits `TempHpGained` in play yet). When they
+  do, they stay told against a foe in a form.
+- **Census (pool names).** srd52's 90 Beasts carry five pools (`recharge:rock`, `recharge:boulder-toss`,
+  `day:rampage`, `recharge:web`, `recharge:cacophony`). One name clashes: `day:rampage`, the Giant Hyena's (CR 1) and
+  the Gnoll Warrior's (CR 1/2). A gnoll is never offered the hyena, whose rating is higher, so the clash is unreachable.
+- **Real view.** Unreachable: the pregens start at level 1, goblin-ambush's one level-up reaches level 2 and
+  haunted-house has none, while Polymorph needs a 4th-level slot; no companion knows it, and the one srd52 stat block
+  that changes a shape (the Deva's Shapechange) stays told.
+- **Census (`SpellCensusTest`).** 41/15/283 to 42/15/282 on main after #308 R10 and R7a (Polymorph whole).
+- **Tests.** `PolymorphTest` (22, two from the validation), `FormSavedTest` (6), `PolymorphReadTest` (4), `ShippedSpellsTest` +2, and the
+  golden samples. Expected values are worked from the rule text.
+- **Mutants.** Each run used `--rerun`, and its class files were checked rebuilt after the change. Two controls pass
+  (plugin 20 tests, files 18). Killed, 11 of 11: the cap below rather than at the rating, any creature type, no Hit
+  Points order, targets holding Temporary Hit Points, a form not ended at 0 Temporary Hit Points, Temporary Hit Points
+  kept as a form ends, a form kept on the dead, any challenge-rating cap in the reader, repeated `keeps`, any
+  duration for a form, and any source for a form question (the save mutants each fail one test).
+  The validation's own 13, through `coord/mutant.sh` with a passing control, all killed: the cap a rating higher,
+  no check of the form taken, Temporary Hit Points doubled, casting allowed in a form, no end at 0 Temporary Hit
+  Points, a form not held with Concentration, the save ignored, the DC one lower, the last form picked, the forms
+  sorted highest first, Temporary Hit Points kept as a form ends, the form's maximum Hit Points, and a Dexterity save.
+- **Gate.** `check --rerun-tasks --continue`: 1986 fresh result files, 14542 tests, 5 skipped, 0 failed. `checkPack`
+  on books 83a81d19: 48 plugins, 0 issues.
+
 ## #354 part 1: a Draconic Sorcerer's always-prepared spells are Sorcerer spells
 
 From #354 (2026-12-24). SRD 5.2.1 (Draconic Spells: "When you reach a Sorcerer level specified in the Draconic Spells
@@ -14567,6 +14635,46 @@ which "doesn't need to be consecutive"), Torch.
   actor before. Found: a lamp lit only for fights and put out between them never has those fights' minutes taken off
   its oil (stronger by about a minute a fight; the shortcut now says so, filed on #396). The sheet's douse row in a
   fight lived as a mutant; `LightRowTest` now pins it. 14 mutants and a control: 14 of 14 killed.
+
+## #396 A lamp put out after a fight keeps an hour less (lane96)
+
+The validator's finding on #396 and the coordinator's decision there (2026-12-25): a lamp lit only for fights and put
+out after each kept the whole hours it was lit with, as a fight's minutes spend none, so it never ran down (stronger
+than printed). Rules text: SRD 5.2.1 equipment, Oil (six hours in a Lamp or Lantern, not needing to be consecutive).
+
+- **Play.** A light burning fuel that burned in a fight since the last scene gone on to keeps one hour less as it is
+  put out (the Utilize action in a fight, between a scene's choices after one, or quenched as a fight underwater starts
+  after another), and none at all once that is none: its last hour so put out keeps nothing (no `FuelKept`), so the
+  next lighting takes a flask. Put out with no fight since the last scene gone on to, it keeps every hour it had left,
+  as before. A torch or a candle is unchanged (used up).
+- **How it is known.** `DndState.foughtSinceSceneStep`: set as a fight ends (`CombatEnded`, which every end, flight
+  included, logs), cleared as a scene's hour passes (`TimePassed`); while a fight goes on, `combat` says it. It is the
+  fold's own and never written: a save is its log played again, so a run saved after a fight and loaded knows it as the
+  run never saved does, and a state saved mid-fight reads back equal. A light is lit only in a fight, so one burning
+  now with a fight since the last scene gone on to burned through it (`lightsBurnedInAFight`).
+- **Shortcut** (CarriedLight.kt, weaker): up to about an hour of Oil lost per lamp put out after a fight, as a fight is
+  ten rounds or so; upgrade when burn time is kept in minutes.
+- **Save.** No change: no field, no event. `every-dnd-kind.json` and `every-dnd-kind-as-first-saved.json` unchanged.
+- **Tests.** `LampFuelKeptTest` (+7, one changed: put out in a fight keeps an hour less): a fight-only lamp over seven
+  fights keeps 5, 4, 3, 2, 1, then nothing, and is not lit again; the control (a scene gone on to after the fight keeps
+  every hour left); the last hour after a fight keeps nothing, with no fight it keeps it; a torch is used up either
+  way; an underwater fight after another keeps an hour less; the flag's set and clear; a run with it is not the run
+  alike without. `LampFoughtSavedTest` (new, 2): a run saved after a fight and loaded puts its lamp out an hour less,
+  as unsaved; the state writes nothing of it. `FightEndFoldTest` (2) and `StandOffTest` (1) expect the run after a
+  fight to be marked fought.
+- **Mutation pass:** 13 planted defects and a control (`mutant.sh`, `LampFuelKeptTest`, `LightFuelTest`,
+  `CarriedLightTest`): the fight check never or always, two hours off, the floor at 0 or 2, the run's flag or the fight
+  going on left out of it, the scene's hour or the fight's end not touching the flag, the quench or the douse told no
+  fight, `copy` dropping the flag, `equals` ignoring it. 12 killed at once; `equals` lived until the test that a run
+  with the flag is not the run without, then killed. 13 of 13 killed.
+- **Validation (val96):** 10 more mutants and a control, on the same tests plus the underwater, stand-off and fight-end
+  tests: or for and, the floor held at 1, the quench read after the fight starts, the scene's hour toggling the flag,
+  the hour taken only with no fight, a 0 kept, a torch kept as fuel, `equals` inverted, the fight's end keeping the
+  flag as it was, round 1 of a fight free. 9 killed at once; the toggle lived until the flag test went on a second
+  scene's hour, then killed. 10 of 10 killed.
+- **Checks.** On this branch merged with main at 1258ca66: `check --rerun-tasks --continue` 14733 tests, 0 failed, 5
+  skipped (`ui-compose:jvmTest`'s test JVM aborted once, SIGABRT, and passed run again alone); checkPack with books
+  8b880df5a, exit 0, 0 issues. No shipped adventure carries a light, so no bot seed moves and nothing new shows.
 
 ## #362 S2: Legendary Actions that make a printed attack
 
@@ -14962,6 +15070,59 @@ change.
   in `SaverFixture`), and a Legendary jolt spares a fighter its needle's immunity covers (`LegendarySpellsTest`). The
   three lane commits were squashed into one so each landed commit passes `:reroll-tools:architecture:test`.
 
+## #277: a stat block's save that gives more on a failure by 5 or more (the pseudodragon's Sting)
+
+From #277's finding line (lane77's validation): the srd52 pseudodragon's Sting played its Poisoned for 1 hour alone.
+Rules text, `sources/srd52/text/11-monsters-and-animals.txt` 8962-8968 (Sting: Poisoned for 1 hour on a failure; on a
+failure by 5 or more, Unconscious while so Poisoned, ended early by damage or by a creature within 5 feet taking an
+action to wake it). Plugin `monster/Monster.kt` (`Afflict.shaken`, `endsWith`, `failedBy`; `Save`'s tie invariant),
+`system/MonsterSaves.kt` (the conditions grouped by margin, the tie's immunity, no lingering for a shake),
+`system/SpellSave.kt` (`savedAgainst` takes `onAFailureBy`, defaulting to none, so its callers are unchanged); dnd-files
+`MonsterSaveActionFile.kt` (`AFFLICTED` reads `shake`, `endsWith` and the new `failBy`; `tiedWithin`); srd52
+`monsters/srd.yaml` (the pseudodragon's second `applyCondition`). No engine, kernel, content-yaml, view, save-record,
+importer, books or TypeScript change: the effect's `shaken` and `endsWith` are stored fields already (#361 slice 3).
+- **Key.** No spell reader has a fail-by margin (`secondFailure` is a second failed save, another rule), so a new key on
+  the condition: `failBy: N`, a whole number of at least 1 (0 or less refused, `must be at least 1`). A condition
+  with it is given only where the rolled total is N or more under the DC.
+- **Read.** A save action's `applyCondition` now also reads `shake: true` (another creature's action ends it, as Sleep's)
+  and `endsWith: <condition>` (it lasts only while the target has that condition from the same save). A tie to a
+  condition the save doesn't give, to itself, or to one given only on a wider margin than the tied one is told
+  `onFail`. No other srd52 save action starts to play: the chuul's, the green dragons' and the incubus's ties wait on
+  other told pieces, as before.
+- **Played.** A failure gives the conditions with no margin; a rolled failure by N or more gives those of N besides,
+  after them. A creature immune to the root condition gets neither. The tied effect carries `endsWith`, so a cure of
+  the Poisoned ends the Unconscious too (#361 slice 3); damage ends the Unconscious alone (`EffectRanOut`); an ally
+  within 5 feet can shake the target awake with its action (`TurnChoice.Shake`, as for Sleep).
+- **Weaker than printed, never stronger:**
+  - `shortcut: a failure with no roll fails by no margin` (`SpellSave.kt`): no ruling found either way on whether an
+    automatic failure counts as "by 5 or more" (general practice reads the margin as the total at least 5 under the DC;
+    https://www.rollfortwo.com/articles/poisoned-condition-5e/, https://rpgbot.net/dnd5/characters/status-conditions/),
+    and the Sting is a Constitution save, which no condition fails automatically anyway.
+  - `shortcut: a condition another creature can shake off ends with the fight`, upgrade when the time between fights
+    offers the shake (`MonsterSaves.kt`): the Unconscious does not linger, the Poisoned does, for its hour.
+  - `shortcut:` (in the data) a shake ends the Sting's Poisoned with its Unconscious, as a shake ends every effect of
+    its source; and only the target's own side is offered the shake.
+- **Census, srd52 (every "Failure by 5 or More").** Two stat blocks: the pseudodragon's Sting (a save action, now
+  played) and the homunculus's Bite (`onHitSave`, a hit's rider, not a save action: there the margin replaces the
+  Poisoned's time, 1 minute in place of the end of its next turn, with the Unconscious beside it; stays told by its
+  existing `shortcut:`, a new finding on #277). The gameplay toolbox's poisons (`09-gameplay-toolbox.txt` 823) are not
+  imported. `MonstersTest`'s census now shows each condition's shake, tie and margin.
+- **Tests.** `MonsterSaveMarginTest` (6: a failure by exactly 5 gives both, the Unconscious shaken, tied and not
+  lingering; by 4 the Poisoned alone; a success nothing; the order after the damage; damage wakes and the poison stays;
+  immune to Poisoned, neither), the stinger in `SaverFixture`; dnd-files `MonsterSaveConditionReadTest` (+2: the tie
+  on a margin read as written; `failBy: 0` refused; +3 told rows: a tie to a condition not given, to itself, to one on
+  a wider margin; the `shake` told row now `endsInLight`), `MonstersTest`'s census.
+- **Mutation** (`<scratchpad>/lane88/mut/mutants.py`, `mutants.log`; failing classes read from fresh result files):
+  13 planted, 13 killed, the control (a comment changed) passing; each run with `--no-watch-fs` and `--rerun`, each
+  mutant confirmed compiled (class files newer than the mutation). Killing classes: `MonsterSaveMarginTest` (the margin
+  `>` for `>=`, ignored, dropped or its sign flipped; the tie's immunity ignored; `shaken` or `endsWith` not set; a
+  shaken condition lingering), `MonsterSaveConditionReadTest` and `MonstersTest` (`failBy` dropped, the tie check
+  off, the margin order unchecked, `failBy: 0` accepted, a tie to itself).
+- **Parity and checks.** No shipped adventure fields a pseudodragon (no seed moves; `SmartPlayParityTest` and
+  `DndBlackBoxPartsTest` pass). Full `check --rerun-tasks --continue`: 1993 fresh result files, 14563 tests, 0 failed,
+  5 skipped. `checkPack` on a `cp -c -R` books copy at 691e0a44b: exit 0, 0 issues. `:reroll-tools:architecture:generate`
+  run, `dnd.monster.md` updated.
+
 ## #310: feature activations triggered by damage strike back
 
 From #310's `damaged` line. A feature activation whose trigger is taking damage (`damaged: true`, with an optional
@@ -15134,6 +15295,70 @@ rules for a monster, a feature, a condition or a spell. This slice builds no scr
   - Not pinned yet: `InstalledDnd.bound` handing its `sections` to the view, and `dndCheck`'s `BookSections` (checkPack
     resolves none), since nothing reads them before U-c; and the readers of the 14 entry kinds other than spells and
     conditions keeping `library`.
+
+## #276 B7: scenes, encounters and NPCs link the books for their DM
+
+The owner chose option A (#276). Scenes, encounters and NPCs in an adventure's story files may now name the books'
+sections a DM needs to run them, and the game hands those sections to the scene the story stands in. They are DM
+context, so the model that will run the table (#233) can read them. A player is shown only the boxes the library marks
+to be read aloud. The drawer that shows them is the UI track's, and no screen changes here.
+
+- **Content shape.** `library: [<book>/<section id>]` is optional on a scene (`scenes.yaml`), an encounter
+  (`encounters.yaml`) and an NPC (`npcs.yaml`). It uses R1's form, anchors included
+  (`<book>/<file stem>#<anchor>`). It is read by content-yaml's story readers, so d6 reads it too. An encounter's
+  `library` is the story's: it is never handed to the rule system's encounter reader. No domain, kernel or save type
+  changes. Ids only, never text.
+- **What a scene links** (`SceneLinks`, worked out once when the run is read), in order:
+  - the scene's own headings;
+  - the NPCs met there, in this order: each NPC an attitude condition of a text or a choice names, then each one an
+    attitude effect names (check results included), then each NPC whose stat block an encounter the scene starts
+    fights. The stat block counts only when it is the adventure's own and no other NPC has it, so a bandit shared
+    by several NPCs meets none of them;
+  - the encounters the scene starts, each one's own headings;
+  - then, for D&D (`DndLinks`): the stat block headings of each monster those encounters fight (R1's
+    `ContentWords.sections`, loot left out), and for each check, the headings of the `skill` entry in every rules
+    plugin of the run, in load order, or those of the dungeon feature it is made against. `shortcut:` no book has an
+    entry for an ability, only its table, so an ability check links none; link one when a book's importer makes them.
+  - A run leaves `skills/` unread, so `Content.Read.headingsIn(folder)` reads the `library:` of a folder the system
+    leaves unread, by id. It reads the files the first time that folder is asked for, and nothing else of them.
+- **Resolution.** Each heading is resolved through R1's `BookSections` (aliases included), then deduplicated (the
+  first place wins), then given its heading. `BookSections.heading` reads it from the book's file, through
+  `headingsOf`, the function B0's ids come from, in the library whose record leads it (the last root's). A heading no
+  record resolves, or that its file no longer prints, is left out. checkPack tells both.
+- **Ports** (owner-approved):
+  - `BookSection(book, section, heading)` in port.input.library. `section` is where it opens now. The heading is the
+    DM's, never shown to a player.
+  - `Presentation.sections(scene)`, which `installed(...)` sets through `linking(...)`, worked out lazily for each
+    scene and kept.
+  - `Session.sections`, the current scene's, empty before a scene.
+  - `ReadSection.read(book, file, anchor)` reads the whole file, or the anchor's heading and what follows up to the
+    next heading of its level or a higher one (`LibrarySource.section(book, file, anchor)`).
+  - `ReadSection.readAloud(book, file, anchor)` returns only the blockquotes whose first line is `> [!read-aloud]`,
+    without the mark. A plain blockquote, as a sidebar's, is never one. Until the books are re-saved with the mark,
+    every book returns none.
+  - `Bound.Ready.linked` is how a rule system adds its own links (d6 adds none).
+- **checkPack.** Coverage reads the story items that carry `library` as link-only entities
+  (`<adventure>:scene|encounter|npc/<slug>`). Their headings count as links, and an unknown or moved-without-alias
+  heading is the existing issue `… names library heading …, which no book has`.
+- **Saves.** None: everything here is derived from content. No golden or seed moved.
+- **Shipped content.** No shipped story file writes `library`, so nothing changes there.
+- **Tests.**
+  - `SceneLinksTest` (content-yaml, 6): the order of a scene's links; NPCs met by a text, a choice and a check result;
+    a stat block meets only its own NPC, and each NPC and encounter counts once; what the started encounters fight and
+    the checks asked; an encounter's `library` never handed to its system; misshapen headings told in place.
+  - `CoverageReportTest` (+1): story items link and their unknown headings are told.
+  - `BookSectionsTest` (+2): a later root's record leads; a heading is the file's, from the library whose record
+    leads it, and none for an id the file does not print.
+  - `FolderLibraryTest` (+1): a section at an anchor keeps its subsections and stops at the next heading of its level.
+  - `ReadAloudTest` (usecase, 3): marked boxes are read aloud without their mark, an unmarked quote never; a section
+    with no mark, or unreadable, has none; a section at an anchor is read whole for the DM.
+  - `UnreadHeadingsTest` (dnd-files, 3; an id written again keeps its first), and `EveryKindKeepsLibraryTest` (dnd-files, 2), which pins every entry
+    kind's `library` (R1's survivors).
+  - `SceneSectionsTest` (installed, 2): end to end through `installed(...)`, a scene's own, its fight's, its
+    monster's and its check's skill's sections, each once and where it is now, read from a later root.
+- **Mutants** (lane94-mut, mutant.sh): 19 compiled, 19 killed, plus a control. R1's survivors are all killed now: the
+  view's sections, an I/O error thrown, a later root's record, a monster's library, and the order of an entry's headings.
+  `dndCheck`'s roots can't be killed: checkPack resolves no heading through them (a finding on #276).
 
 ## #310 follow-up: Luck before a Legendary Action's save
 
@@ -15316,3 +15541,50 @@ within its printed feet, not behind Total Cover and one the monster sees (`foesS
   is `BookSectionsTest`'s unreadable record, which fails the same on unchanged main on this cloud machine, where tests
   run as root and root reads a file set unreadable. `checkPack` over the shipped plugins (`RE_ROLL_ROOTS=plugins`):
   exit 0, 0 issues, 3025 not played yet (3030 before, the five `creatures` lines). The books checkPack is to run locally.
+
+## #307: a Refusal while an answer's frames settle is refused, never thrown (lane98)
+
+The engine change the owner approved on #307 (2026-12-25): a damaged save whose waiting question names something the
+rules refuse, as a `chooseCondition` for a spell its caster doesn't cast, loads as playing (folding asks the rules
+nothing), and answering it threw the rules' `Refusal` out of `Session.answer`, since `Stepping` caught one only while
+the answer was handled, not while the frames it stacks settle. Desktop showed it as a failed press, and headless
+crashed.
+
+- Fix (`reroll-domain/run` `Stepping.kt`): the `try` now holds the settle too, so a `Refusal` raised there is refused as
+  `Step.Refused.Unplayable` in the rules' words, the outcome a damaged save's answer already had. No new outcome, port
+  or API: `Session.answer` and `AnswerDecisionService` hand it on as `Answered.Refused`, as before. Only a `Refusal` is
+  caught: a plain `require`, `check` or any other throwable still escapes.
+- Also changed by it: a scene the adventure doesn't have, entered while settling (the adventure's `Refusal`), is now
+  refused the same way instead of thrown. `StepUnplayableTest`'s "fault escapes" case moved to the croupier's chalk
+  snapping (a plain `require` folding a mark).
+- Six more "knows no spell" sites in the dnd plugin, `checkNotNull` before, now refuse (`Refusal`) in the same words:
+  `picked` (targets to pick, Casting.kt), `areaSpell` (an area to aim and its cast, Casting.kt), `markMoved`
+  (MarkMoving.kt), `castWorth` and `moveWorth` (SpellWorth.kt), `castingCost` (TurnCost.kt). The frames that reach them
+  (`ChooseTargets`, `AimingArea`, `CastAt`, `CastInArea`, `TakeAction`) and the policy for an actor the player doesn't
+  control all run while the run settles, so a damaged save's answer is refused there. Not caught: the same policies
+  asked for a suggestion (`DndSystem.tactical`, through `Session.suggested`), which runs outside a step; a damaged save
+  waiting on such a decision throws the `Refusal` there still (follow-up on #307).
+- A stacked `giveCondition` for a spell the caster doesn't cast never takes this path: load refuses it as `Unsettled`.
+- Screen: the words are the rules' own (`player casts no spell <id>`, approved on #307); Desktop now shows them on the
+  refusal line above the choices, as for any damaged save's answer, where before it showed the failed-press note.
+- Tests: `UnknownSpellRefusedTest` (dnd, new, 6): each converted site refuses the fighter's unknown spell, through
+  `runFrame` for the frames and the judge for the two worths (each threw `IllegalStateException` before). `StepUnplayableTest` +2 (a frame the answer stacks refused while settling; an unknown scene entered while
+  settling), 1 changed (the fault case); `DamagedDndAnswerTest` (headless, new, 3): the damaged save loaded through the
+  real `LoadRunService` and answered through `Session` and through `AnswerDecisionService` is refused in the rules'
+  words (both threw a `Refusal` before the fix), and the stacked `giveCondition` is refused as `Unsettled` at load.
+- Mutation: 14 mutants and a control through `coord/mutant.sh`, each compiled, all killed. In `Stepping`: the catch
+  removed, widened to `Throwable`, widened to `IllegalArgumentException` (which `Refusal` extends), the refusal turned
+  into a normal end (`Step.Taken`), into empty words, into `NothingWaiting`, into other words, and the settle moved
+  back out of the `try`. In the dnd plugin: each of the six sites back to an `IllegalStateException` (`error`).
+- Checks on the merge with main 4c255f84: full `check --rerun-tasks --continue` 14875 tests, 0 failed, 5 skipped
+  (2031 fresh result files, none stale), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest` 5/5 among them;
+  `checkPack` on a `cp -c -R` books copy at 3b503d20: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6 bands ok.
+  Goldens unchanged.
+- Validation (val98): `DamagedDndAnswerTest` +6, one per site, each a damaged save loaded through `LoadRunService` and
+  answered through `Session`: the fighter's own turn offering a spell or mark it doesn't know (targets picked, an area
+  aimed, a cast at a goblin, a mark moved), and a companion's turn stacked under the fighter's aiming, weighed by the
+  policy as the run settles (a cast, and a mark moved by the third companion, since the first holds its own Hunter's
+  Mark and weighs moving none). 8 mutants and a control through `coord/mutant.sh` on that class, each compiled, all
+  killed: each site back to `checkNotNull`/`error` is killed by its own test alone, and `Stepping`'s refusal turned into
+  `NotOffered` or cut words is killed by all nine. No unknown scene is reachable in play: every scene an adventure
+  names (start, `goto`, beats, clues, encounter ends) is checked when it is built, so only a save names one.

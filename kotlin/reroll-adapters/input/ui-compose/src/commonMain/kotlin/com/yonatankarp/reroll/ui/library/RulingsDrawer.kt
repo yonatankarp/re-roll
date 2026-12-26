@@ -13,20 +13,25 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
 import com.yonatankarp.reroll.application.port.input.library.RulingRef
 import com.yonatankarp.reroll.application.port.input.library.RulingText
-import com.yonatankarp.reroll.ui.look.BookButton
-import com.yonatankarp.reroll.ui.look.ButtonLook
+import com.yonatankarp.reroll.application.port.input.library.withoutReadAloudMarks
+import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Sizes
 
-/** The rulings on the section shown, closed until asked for, each read by [read] the first time it is opened. */
+/**
+ * The rulings on the section shown, from the player's other books, closed until asked for, each under its heading and
+ * book and read by [read] the first time it is opened.
+ */
 @Composable
 fun RulingsDrawer(refs: List<RulingRef>, read: suspend (RulingRef) -> RulingText, modifier: Modifier = Modifier) {
     if (refs.isEmpty()) return
     var open by remember(refs) { mutableStateOf(false) }
     val texts = remember(refs) { mutableStateMapOf<RulingRef, RulingText>() }
     Column(modifier.fillMaxWidth()) {
-        BookButton("Rulings (${refs.size})", { open = !open }, look = ButtonLook.Quiet)
+        val title = "$RULINGS (${refs.size})"
+        FoldingRow(AnnotatedString(title), { open = !open }, words = ELSEWHERE, glyph = Glyph.Page, unfolded = open, description = title)
         if (open) refs.forEach { Ruling(it, texts[it], read) { text -> texts[it] = text } }
     }
 }
@@ -35,7 +40,7 @@ fun RulingsDrawer(refs: List<RulingRef>, read: suspend (RulingRef) -> RulingText
 private fun Ruling(ref: RulingRef, text: RulingText?, read: suspend (RulingRef) -> RulingText, keep: (RulingText) -> Unit) {
     var open by remember(ref) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(start = Sizes.margin)) {
-        BookButton(ref.heading, { open = !open }, look = ButtonLook.Quiet)
+        FoldingRow(AnnotatedString(ref.heading), { open = !open }, words = ref.book, unfolded = open, description = ref.heading)
         if (!open) return@Column
         if (text == null) LaunchedEffect(ref) { keep(read(ref)) }
         when (text) {
@@ -46,10 +51,10 @@ private fun Ruling(ref: RulingRef, text: RulingText?, read: suspend (RulingRef) 
     }
 }
 
-/** A book's Markdown as its paragraphs and headings. */
+/** A book's Markdown as its paragraphs and headings, without the library's read-aloud marks. */
 @Composable
 private fun BookText(markdown: String) {
-    markdown.replace(HEADING_LINE) { "\n${it.value}\n" }.split(BLANK).map { it.trim() }.filter { it.isNotEmpty() }.forEach { block ->
+    withoutReadAloudMarks(markdown).replace(HEADING_LINE) { "\n${it.value}\n" }.split(BLANK).map { it.trim() }.filter { it.isNotEmpty() }.forEach { block ->
         val heading = block.startsWith("#")
         Text(
             (if (heading) block.trimStart('#').trim() else block).withoutEmphasis(),
@@ -66,4 +71,8 @@ private val STARRED = Regex("""(\*{1,3}|`)(?=\S)(.+?)(?<=\S)\1""")
 private val UNDERSCORED = Regex("""(?<![\p{L}\p{N}])(_{1,3})(?=\S)(.+?)(?<=\S)\1(?![\p{L}\p{N}])""")
 
 private fun String.withoutEmphasis(): String = replace(STARRED, "$2").replace(UNDERSCORED, "$2")
+/** What the drawer is called, and the words under it. */
+internal const val RULINGS = "Rulings on this section"
+internal const val ELSEWHERE = "From your other books"
+
 internal const val UNREADABLE = "This ruling's book can't be read."

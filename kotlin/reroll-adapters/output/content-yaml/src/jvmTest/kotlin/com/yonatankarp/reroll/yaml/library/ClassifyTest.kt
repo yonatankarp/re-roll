@@ -236,6 +236,20 @@ class ClassifyTest {
         assertEquals(expected, actual)
     }
 
+    // The library's read-aloud mark is no word the book prints, so a body leaves its line out and keeps the quote's own.
+    @Test
+    fun `a heading's body leaves out the read-aloud mark and keeps the quote`() {
+        // Given
+        val markdown = "## Keep\n\n> [!read-aloud]\n> The gate creaks.\n\n> A sidebar's note.\n"
+        val expected = listOf("> The gate creaks.\n\n> A sidebar's note.")
+
+        // When
+        val actual = headingsOf("bk", "0003-keep.md", markdown).map { it.body }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a heading's emphasis is not part of its words`() {
         // Given

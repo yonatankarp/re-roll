@@ -202,15 +202,21 @@ private fun linksOf(entity: Entity, index: EntityIndex, known: Set<String>, reso
     return found
 }
 
+// The story files of an adventure whose items may name library headings for the DM, each with the kind its items are
+// told as: they write a slug of the adventure's own, not a content id.
+private val STORY_KINDS = mapOf("scenes.yaml" to "scene", "encounters.yaml" to "encounter", "npcs.yaml" to "npc")
+
 // Every entry of the [plugin]'s files of entries, as an entity of the [book] that owns a world plugin, or its own;
-// an adventure's only where it names its library headings.
+// an adventure's only where it names its library headings, its scenes, encounters and NPCs among them, each as
+// `<adventure>:<kind>/<slug>`.
 private fun entitiesOf(storage: Folders, plugin: ShelvedPlugin, book: String?, edition: String, lore: Set<String>): List<Entity> {
     val linkOnly = plugin.kind == "adventure"
-    return plugin.files.filter { ENTRY_FILE.matches(it) }.flatMap { file ->
+    return plugin.files.filter { ENTRY_FILE.matches(it) || (linkOnly && it in STORY_KINDS) }.flatMap { file ->
         val written = yamlAt(storage, "${plugin.root}/$file") ?: Yaml.Nothing
         (written.sequence() ?: listOf(written)).mapNotNull { item ->
             val entry = item.mapping() ?: return@mapNotNull null
-            val id = entry["id"]?.text() ?: return@mapNotNull null
+            val slug = entry["id"]?.text() ?: return@mapNotNull null
+            val id = STORY_KINDS[file]?.let { "${plugin.id}:$it/$slug" } ?: slug
             val library = entry["library"]?.sequence()
             if (linkOnly && library == null) return@mapNotNull null
             val kind = KIND_OF_ID.find(id)?.groupValues?.get(1).orEmpty()
