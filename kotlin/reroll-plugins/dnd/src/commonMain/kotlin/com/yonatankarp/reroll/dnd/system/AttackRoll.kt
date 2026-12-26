@@ -172,7 +172,7 @@ internal class AttackRolled(
 )
 
 /** What [this] creature adds to an attack roll with [attack]: its bonus, 2 less for each level of Exhaustion. */
-internal fun Actor.attackBonus(attack: Attack): Int = attack.bonus - d20Penalty
+fun Actor.attackBonus(attack: Attack): Int = attack.bonus - d20Penalty
 
 /** Grappled, and not by [target]: it can only fight well against what holds it. */
 internal fun Actor.grappledAwayFrom(target: Actor): Boolean {

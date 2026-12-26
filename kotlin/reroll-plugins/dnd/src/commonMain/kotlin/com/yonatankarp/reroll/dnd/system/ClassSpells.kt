@@ -18,7 +18,7 @@ internal fun Actor.favoured(spell: Spell.Id): Boolean =
  * class [spell] is of, once for each source however many such effects that source leaves; for no spell, as a feature's
  * save, its own.
  */
-internal fun Actor.spellSaveDc(spell: Spell.Id?, rulebook: Rulebook): Int = ownSpellSaveDc(spell, rulebook) +
+fun Actor.spellSaveDc(spell: Spell.Id?, rulebook: Rulebook): Int = ownSpellSaveDc(spell, rulebook) +
     effects.filter { effect -> effect.raisedDc?.let { spell != null && spell in classSpells(it.characterClass) } == true }
         .distinctBy { it.source }
         .sumOf { it.raisedDc?.bonus ?: 0 }
