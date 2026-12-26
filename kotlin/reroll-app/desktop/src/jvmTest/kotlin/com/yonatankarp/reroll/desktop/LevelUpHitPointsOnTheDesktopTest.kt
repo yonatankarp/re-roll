@@ -8,6 +8,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelectable
@@ -40,7 +41,8 @@ import kotlin.time.Duration.Companion.minutes
 // the old road's setup, and the level's Hit Points asked in the desktop window once a run of the goblin ambush asked
 // each time, played from seed u8a through the use cases the window calls to the party's level, is taken up again by
 // Continue from its autosave. Pictures are kept only when a folder is given for them, so the owner can see the real
-// game at those moments, at a desktop's 1280 by 800 and at a phone's 400 by 860.
+// game at those moments, at a desktop's 1280 by 800 and at a phone's 400 by 860. The Hit Die rolled for the level, and
+// the one the hurt wizard of seed s10f spends in the camp's short rest, are thrown on the table as the hero's own d6.
 @OptIn(ExperimentalTestApi::class)
 class LevelUpHitPointsOnTheDesktopTest {
     private val shots: Path? = System.getProperty("reroll.shots")?.let(Path::of)
@@ -52,11 +54,19 @@ class LevelUpHitPointsOnTheDesktopTest {
     fun `asking each time is chosen on the setup in a window as narrow as a phone`() = onTheSetup(PHONE_WIDTH, PHONE_HEIGHT, "01-setup-phone")
 
     @Test
-    fun `the level's hit points are asked as tiles in the window, and rolling takes the level`() = atTheLevel(WIDTH, HEIGHT, "02-ask-desktop")
+    fun `the level's hit points are asked as tiles in the window, and rolling throws its hit die and takes the level`() =
+        atTheLevel(WIDTH, HEIGHT, "02-ask-desktop", "04-rolled-desktop")
 
     @Test
-    fun `the level's hit points are asked as tiles in a window as narrow as a phone, and rolling takes the level`() =
-        atTheLevel(PHONE_WIDTH, PHONE_HEIGHT, "02-ask-phone")
+    fun `the level's hit points are asked as tiles in a window as narrow as a phone, and rolling throws its hit die and takes the level`() =
+        atTheLevel(PHONE_WIDTH, PHONE_HEIGHT, "02-ask-phone", "04-rolled-phone")
+
+    @Test
+    fun `a hit die spent in a short rest is thrown on the table`() = inTheRest(WIDTH, HEIGHT, "05-short-rest-desktop")
+
+    @Test
+    fun `a hit die spent in a short rest is thrown on the table in a window as narrow as a phone`() =
+        inTheRest(PHONE_WIDTH, PHONE_HEIGHT, "05-short-rest-phone")
 
     // The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
     @Suppress("DEPRECATION")
@@ -81,7 +91,7 @@ class LevelUpHitPointsOnTheDesktopTest {
 
     // The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
     @Suppress("DEPRECATION")
-    private fun atTheLevel(width: Int, height: Int, shot: String) = runDesktopComposeUiTest(width, height, testTimeout = PLAYED) {
+    private fun atTheLevel(width: Int, height: Int, shot: String, thrownShot: String) = runDesktopComposeUiTest(width, height, testTimeout = PLAYED) {
         // Given
         val saves = Files.createTempDirectory("saves")
         playedToTheHitPoints(saves)
@@ -93,16 +103,80 @@ class LevelUpHitPointsOnTheDesktopTest {
         // The pointer taken off what it last pressed, so no tooltip stands in the picture.
         onAllNodes(isRoot()).onFirst().performMouseInput { moveTo(Offset.Zero) }
         keep(shot)
-        val expected = listOf(true, true, true)
+        val expected = listOf(true, true, true, true)
 
         // When
         val asked = listOf(TAKE_THE_AVERAGE, ROLL_THE_HIT_DIE).all { shows(it) }
-        onAllNodesWithText(ROLL_THE_HIT_DIE, useUnmergedTree = true).onFirst().performScrollTo().performClick()
+        val thrown = thrownOn(ROLL_THE_HIT_DIE, thrownShot)
         waitUntil(timeoutMillis = OPENING) { !shows(ROLL_THE_HIT_DIE) }
-        val actual = listOf(asked, shows(LEVEL_UP), shows(CHOOSING_HIT_POINTS).not())
+        val actual = listOf(asked, thrown, shows(LEVEL_UP), shows(CHOOSING_HIT_POINTS).not())
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    // The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
+    @Suppress("DEPRECATION")
+    private fun inTheRest(width: Int, height: Int, shot: String) = runDesktopComposeUiTest(width, height, testTimeout = PLAYED) {
+        // Given
+        val saves = Files.createTempDirectory("saves")
+        playedToTheShortRest(saves)
+        setContent { Desktop(bundled, OneSeed("s10f"), saves, worker = DRAWING, speakers = { null }) }
+        waitUntil(timeoutMillis = OPENING) { shows(CONTINUE) }
+        onAllNodes(hasText(CONTINUE) and hasClickAction()).onFirst().performClick()
+        waitUntil(timeoutMillis = OPENING) { shows(SPEND) }
+        val expected = true
+
+        // When
+        val actual = thrownOn(SPEND, shot)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /**
+     * Whether pressing [option] throws the hero's Hit Die on the table, the clock held to the moment it lies at rest with
+     * its note, kept as [shot]; then let run on.
+     */
+    private fun DesktopComposeUiTest.thrownOn(option: String, shot: String): Boolean {
+        onAllNodesWithText(option, substring = true, useUnmergedTree = true).onFirst().performScrollTo()
+        onAllNodes(isRoot()).onFirst().performMouseInput { moveTo(Offset.Zero) }
+        mainClock.autoAdvance = false
+        onAllNodesWithText(option, substring = true, useUnmergedTree = true).onFirst().performClick()
+        var thrown = false
+        for (step in 0 until THROW_STEPS) {
+            mainClock.advanceTimeBy(STEP_MILLIS)
+            thrown = onAllNodes(hasContentDescription(HIT_DIE, substring = true)).fetchSemanticsNodes().isNotEmpty()
+            if (thrown) break
+        }
+        // A tumble takes 800 milliseconds, then the die lies at rest with its note for 1400.
+        mainClock.advanceTimeBy(AT_REST_MILLIS)
+        keep(shot)
+        mainClock.autoAdvance = true
+        return thrown
+    }
+
+    /**
+     * The goblin ambush begun from seed s10f and answered as RestedOnDndTest's recorded run is, through the answer use
+     * case the window wires, which keeps it under its autosave in [saves]: the hurt wizard to the camp's short rest.
+     */
+    private fun playedToTheShortRest(saves: Path) {
+        val answer = AnswerDecisionService(AutosaveService(FileSaveStore(saves)))
+        var session = when (val started = StartRunService(shippedAdventures(bundled), OneSeed("s10f"), autosave = null)(GOBLIN_AMBUSH, emptyMap())) {
+            is Started.Playing -> started.session
+            is Started.Refused -> error("The adventure is refused: ${started.issues}")
+        }
+        listOf(
+            "srd52:pregen/wizard", "0", "done", "0", "decline", "weapon:srd52:item/dagger|rearguard:chief-1", "pass",
+            "weapon:srd52:item/dagger|rearguard:chief-1", "pass", "deathSave", "done", "arcana", "srd52:spell/burning-hands",
+            "srd52:spell/charm-person", "srd52:spell/burning-hands", "rest:short",
+        ).forEach { option ->
+            session = when (val answered = answer(session, Option.Id(option))) {
+                is Answered.Next -> answered.session
+                is Answered.Refused -> error("$option refused at ${session.pending?.id}: ${answered.reason.said}")
+            }
+        }
+        check(session.pending?.id.orEmpty().startsWith("dnd5.5e:shortRest:")) { "Not at the short rest: ${session.pending?.id}" }
     }
 
     /**
@@ -172,5 +246,11 @@ class LevelUpHitPointsOnTheDesktopTest {
         const val ROLL_THE_HIT_DIE = "Roll the Hit Die"
         const val LEVEL_UP = "Level up!"
         const val CHOOSING_HIT_POINTS = "choosing Hit Points"
+        const val SPEND = "Spend a Hit Die"
+        const val HIT_DIE = "· Hit Die ·"
+
+        const val THROW_STEPS = 200
+        const val STEP_MILLIS = 50L
+        const val AT_REST_MILLIS = 1_000L
     }
 }

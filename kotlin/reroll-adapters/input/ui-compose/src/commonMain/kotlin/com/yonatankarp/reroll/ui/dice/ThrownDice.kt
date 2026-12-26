@@ -37,12 +37,12 @@ import com.yonatankarp.reroll.ui.look.Sizes
 import kotlinx.coroutines.delay
 
 /**
- * The dice [thrown] on the table for the player's own rolls, one under another: each d20 tumbles in and comes to rest
- * on the face that counted, gilt on its highest face and dark on its lowest, with a die rolled beside it and set aside
- * drawn faint at its side; once at rest, what was rolled and how it came out are written under it. A while after they
- * come to rest they are put away ([onDone]). Where the system asks for less motion ([LocalStill]) they are at rest from
- * the first frame and put away sooner. A screen reader reads each roll out as the dice come, in the journal's words.
- * They take no press: whatever is pressed beneath them is pressed.
+ * The dice [thrown] on the table for the player's own rolls, one under another: each die, drawn in the shape of its
+ * sides, tumbles in and comes to rest on the face that counted, gilt on its highest face and dark on its lowest, with a
+ * die rolled beside it and set aside drawn faint at its side; once at rest, what was rolled and how it came out are
+ * written under it. A while after they come to rest they are put away ([onDone]). Where the system asks for less motion
+ * ([LocalStill]) they are at rest from the first frame and put away sooner. A screen reader reads each roll out as the
+ * dice come, in the journal's words. They take no press: whatever is pressed beneath them is pressed.
  */
 @Composable
 fun ThrownDice(thrown: List<Roll>, onDone: () -> Unit, modifier: Modifier = Modifier) {
@@ -73,14 +73,16 @@ private fun Throw(roll: Roll, kept: Roll.Kept, thrown: Float) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
         Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
             val left = 1 - thrown
+            val shape = DieShape.of(kept.sides) ?: return@Row
             Die(
                 kept.face, thrown, bodyOf(kept),
                 Modifier.size(Dice.thrown).graphicsLayer {
                     scaleX = 1 + DROP * left * left
                     scaleY = scaleX
                 },
+                shape,
             )
-            roll.setAside?.let { Die(it.face, thrown, bodyOf(it), Modifier.size(Dice.setAside).alpha(Dice.SET_ASIDE_ALPHA)) }
+            roll.setAside?.let { Die(it.face, thrown, bodyOf(it), Modifier.size(Dice.setAside).alpha(Dice.SET_ASIDE_ALPHA), shape) }
         }
         Note(roll, Modifier.alpha(if (thrown == 1f) 1f else 0f))
     }
