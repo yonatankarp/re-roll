@@ -126,6 +126,20 @@ class MonsterActionsTest {
     }
 
     @Test
+    fun `an attack leaping from its first foe is told by its within, which only a save action reads`() {
+        // Given
+        val leaping = "{ cost: [action], targeting: { creatures: 2, range: 5, side: enemy, within: 10 }, " +
+            "resolution: { kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6 }, type: slashing }] } }"
+        val expected = listOf(NotPlayedYet("actions.0.activation.targeting.within", "within"), NotPlayedYet("", "monster"))
+
+        // When
+        val actual = aMonsterWith("actions: [${anAttack("Sweep", leaping)}]").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an attack at two allies is told by its creatures`() {
         // Given
         val twoAllies = "{ cost: [action], targeting: { creatures: 2, range: 5, side: ally }, " +

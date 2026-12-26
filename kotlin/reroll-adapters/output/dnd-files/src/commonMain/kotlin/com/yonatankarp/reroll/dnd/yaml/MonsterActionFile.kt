@@ -72,7 +72,7 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
         val plays = save?.takeIf { told == toldBefore }
         return@map name?.let {
             PrintedRead(
-                plays?.let { Monster.SaveAction(name, it.feet, it.save, uses, spell = spell == true) } ?: Monster.Told(name, attackWithTheAction = false),
+                plays?.let { Monster.SaveAction(name, it.feet, it.save, uses, spell = spell == true, count = it.count, within = it.within) } ?: Monster.Told(name, attackWithTheAction = false),
                 rampage = null,
                 unmarked = plays != null && spell == null,
             )

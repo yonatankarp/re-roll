@@ -283,9 +283,11 @@ class Monster(
     }
 
     /**
-     * One of its printed actions that plays by forcing a saving throw on one foe it sees within [feet]: what it is
-     * called, the [save] it forces, how often it can be used where that is limited ([uses]; null for every turn), and
-     * whether it is a spell its Spellcasting casts ([spell]), so nothing barred from spells makes it.
+     * One of its printed actions that plays by forcing a saving throw on foes it sees within [feet], up to [count] of
+     * them, each other one within [within] feet of the first where it prints that (null for none), as Chain
+     * Lightning's leaps: what it is called, the [save] it forces, how often it can be used where that is limited
+     * ([uses]; null for every turn), and whether it is a spell its Spellcasting casts ([spell]), so nothing barred from
+     * spells makes it.
      */
     class SaveAction(
         override val name: String,
@@ -293,10 +295,14 @@ class Monster(
         val save: Save,
         val uses: Action.Uses? = null,
         val spell: Boolean = false,
+        val count: Int = 1,
+        val within: Int? = null,
     ) : Printed {
         init {
             require(name.isNotEmpty()) { "An action has a name" }
             require(feet >= 1) { "A save action reaches at least 1 foot, not $feet" }
+            require(count >= 1) { "A save action reaches at least one foe, not $count" }
+            require(within == null || within >= 1) { "Foes kept within some feet of the first are within 1 foot or more, not $within" }
         }
     }
 

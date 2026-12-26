@@ -226,6 +226,20 @@ private val BURSTS: List<DndFrame> = listOf(
     ),
 )
 
+/** A stat block's save action at its place 2 with foes still to save, as asked about a Luck Point, since #285. */
+internal val SAVES_AGAINST_AN_ACTION_LUCKY = DndFrame.SavesAgainstAction(
+    THE_GOBLIN, 2, mapOf(DamageType.Lightning to 9), listOf(PLAYER, THE_ROGUE), emptyList(),
+)
+
+/** The same saves once a foe before them was offered a Reaction and the first's point was spent. */
+private val SAVES_AGAINST_AN_ACTION: List<DndFrame> = listOf(
+    SAVES_AGAINST_AN_ACTION_LUCKY,
+    DndFrame.SavesAgainstAction(
+        THE_GOBLIN, 2, mapOf(DamageType.Lightning to 9, DamageType.Thunder to 0), listOf(THE_ROGUE),
+        listOf(DndFrame.ConcentrationSave(PLAYER, Dc.of(10)), DndFrame.CheckCombatEnd), Luck.Spent,
+    ),
+)
+
 /** An attack roll a Luck Point was spent on, by its attacker or against it by its target, or declined, since L1. */
 private val LUCKY_ATTACKS: List<DndFrame> = listOf(
     ATTACKING_LUCKY.lucked(Luck.Spent), ATTACKED_LUCKY.lucked(Luck.Imposed), ATTACKING_LUCKY.lucked(Luck.Declined),
@@ -274,6 +288,6 @@ val EVERY_FRAME: List<DndFrame> =
         MARKED_REROLLS + BURSTS +
         DndFrame.CastBetween(PLAYER, CURE_WOUNDS.id, ritual = false, THE_ROGUE) + DndFrame.CastBetween(THE_ROGUE, MAGE_ARMOR.id, ritual = true, PLAYER) +
         LEGENDARY_MOMENTS +
-        DndFrame.GiveCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Condition.Deafened)
+        DndFrame.GiveCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Condition.Deafened) + SAVES_AGAINST_AN_ACTION
 
 

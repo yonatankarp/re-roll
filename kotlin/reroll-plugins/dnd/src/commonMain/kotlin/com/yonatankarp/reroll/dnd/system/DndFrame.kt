@@ -216,6 +216,40 @@ sealed interface DndFrame : SystemFrame {
     }
 
     /**
+     * [actor]'s save action printed at [place] forced on [targets] still to save, one after another, against damage
+     * already [rolled], then what an earlier step [released], once a target before them was offered a Reaction, made its
+     * Concentration save or was asked about a Luck Point. Its [luck] is the first one's choice.
+     */
+    class SavesAgainstAction(
+        val actor: ActorId,
+        val place: Int,
+        rolled: Map<DamageType, Int>,
+        targets: List<ActorId>,
+        released: List<DndFrame>,
+        override val luck: Luck? = null,
+    ) : Lucked {
+        val rolled: Map<DamageType, Int> = rolled.toMap()
+        val targets: List<ActorId> = targets.toList()
+        val released: List<DndFrame> = released.toList()
+
+        init {
+            require(place >= 0) { "An action is printed at a place of 0 or more, not $place" }
+            require(this.targets.isNotEmpty()) { "A save action is forced on someone" }
+            require(this.rolled.values.all { it >= 0 }) { "Damage rolled is never negative: ${this.rolled}" }
+        }
+
+        override fun lucked(luck: Luck): SavesAgainstAction = SavesAgainstAction(actor, place, rolled, targets, released, luck)
+
+        override fun equals(other: Any?): Boolean = other is SavesAgainstAction && other.actor == actor && other.place == place &&
+            other.rolled == rolled && other.targets == targets && other.released == released && other.luck == luck
+
+        override fun hashCode(): Int = listOf(actor, place, rolled, targets, released, luck).hashCode()
+
+        override fun toString(): String =
+            "SavesAgainstAction(actor=$actor, place=$place, rolled=$rolled, targets=$targets, released=$released, luck=$luck)"
+    }
+
+    /**
      * [attacker]'s spell attack with its [action] at [target] going off in its burst, hit or miss: the [caught]
      * creatures still to save, one after another, in the Initiative order, against damage already [rolled], each with
      * the cover it has from [target]'s square, each keeping Concentration through its damage before the next saves,
