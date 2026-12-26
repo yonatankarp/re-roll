@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.system.numbers
 import com.yonatankarp.reroll.dnd.view.creation.classPicture
 import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.dnd.view.words.nameOn
 import com.yonatankarp.reroll.dnd.view.words.words
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -105,7 +106,7 @@ internal class Moments(private val rulebook: Rulebook, private val names: Names)
         val grown = checkNotNull(now.build) { "A character advanced keeps its build" }
         val characterClass = entry.characterClass
         val level = grown.classLevels.getValue(characterClass.id)
-        val features = grown.granted.filter { feature -> build.granted.none { it.id == feature.id } }.map { it.name }
+        val features = grown.granted.filter { feature -> build.granted.none { it.id == feature.id } }.map { it.nameOn(grown) }
         val gained = (features + entry.answers.flatMap(::picked)).distinct() + slotsGained(build, grown)
         val note = listOfNotNull(
             names.nameOf(characterClass.id.content),

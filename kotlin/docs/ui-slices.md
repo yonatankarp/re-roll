@@ -6015,6 +6015,35 @@ From #321 and the owner's ruling of 2026-12-25 (a real `licence` field, an SPDX 
   credit. The shipped indexes record Kokoro-82M for every clip. Tests: `ManifestCreditTest` (6), `NarrationNoticesTest`
   (3), `NarrationTest` (2 more), `NarrationFilesTest` (1 more).
 
+### #416 (b) safer routes on the board: the shorter way that provokes
+
+On lane85b's port (`Combat.Board.Spot.shorter: Way?`), owner-approved shape; no port, engine or rules change.
+
+- **Default.** A click on a square, a second tap on touch, Enter on the board's cursor and Confirm on the sheet take the
+  safe way (`Spot.answers`), as before.
+- **The shorter way's button** (`board/ShorterWay.kt`). Where the square pointed at, tapped once or under the cursor has
+  a shorter way, a button stands beside it: `Way.cost`, the hatch a square giving an Opportunity Attack is marked with,
+  and `×N` when it gives more than one. A fingertip at least either way, read out as `Way.said`, it sends `Way.answers`
+  (as `Spot.shorterWay`, which `PlayHolder.walk` takes beside the board's own spots). It stands after the square, or
+  before it where that runs off the board, past the cost's slip where the slip reaches beside the square (small phone
+  squares), always inside the board's frame, so on a phone never under the sheet. A touch board's zoom row keeps clear
+  of it as of the slip (`zoomRowAt`'s `shown`). It is not shown while the hero's token is dragged. It stays while the mouse leaves the square for it, and goes as another square is pointed at or a tap lands elsewhere.
+- **Drag.** The hero's token dragged across a square only `shorter.route` crosses, not the safe route, takes the shorter
+  way; any other drag the safe way.
+- **Drawing** (`Pointing.kt` `drawRoute`). The shorter route is dotted in `riskyRoute`, under the safe route's dashes
+  (red where it provokes), so the two read apart without colour. Tapping a line chooses nothing: a tap goes to its square.
+  By candlelight, where the red is pale, each dot is ringed dark (`Scheme.routeHalo`) so it stands out at 3:1 from the
+  light map; by day there is no ring, the dark red itself standing out at 3:1 or more.
+- **Keyboard and phone list.** Unchanged: lane85b lists `K10 (25 ft, the shorter way, gives an Opportunity Attack)` right
+  after the safe option. The Legend gains "Shorter way, gives a foe an Opportunity Attack" (a dotted line) only where a
+  spot has a shorter way.
+- Tests: `ShorterWayTest` (click, second tap, the button on desktop and phone, its name, size and place, no button on a
+  one-way square, drags along each way, no button while dragging, the legend line both ways, `shorterWayAt` with and
+  without the slip, `×N` only past one), `ShorterRouteDrawnTest` (pixels: round dots three widths apart in the risky red,
+  the dark ring in the dark and none by day, the legend's dotted sample), `ZoomRowPlaceTest` (the row clear of the
+  button), `ContrastTest` (the dots at 3:1 beside them by day and in the dark), and `PlayFightHolderTest`'s walk of the
+  shorter way.
+
 ## 7. Ownership and parallel work
 
 - **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26
