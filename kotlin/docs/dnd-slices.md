@@ -15730,6 +15730,26 @@ shape, kernel, engine, content-yaml, dnd-files or dnd-view change; srd52 data un
   12 mutants and a control, each confirmed compiled by its class hash: 11 killed at once; one (the policy picking the
   first option for a caster not knowing the spell) after the item policy test was changed to a goblin immune to Blinded.
 
+## Lane 99 (#287): a trait not usable yet is marked on the sheet
+
+Since `fromLevel` (PR #433), a feature that starts at a later character level is had only from that level, but the
+sheet still lists it, as a level 1 goliath's Large Form and a level 1 dragonborn's Draconic Flight. The owner's
+wording (2026-12-25): until then its name is followed by "(from level N)", "Large Form (from level 5)".
+
+- **Built** (dnd-view only). `Feature.nameOn(build)` (`view/words/FeatureNames.kt`) compares the feature's `starts`
+  with the character level, never its class level. The sheet's Features rows and its Attacks and actions rows (a use's
+  labelled name included, "Name (label) (from level N)") and the level-up card's list of what a level gave use it.
+  The row is kept, and an actions row answers nothing, as before. No rule, save or port changed.
+- **Shipped content.** Only Large Form and Draconic Flight start later, at 5. Neither has a use the rules read, so on
+  the shipped heroes only the Features row changes; the actions rows change only for a later feature with a use.
+- **Tests.** `LaterFeatureRowsTest` (8) and `LaterFeatureCardTest` (2) in dnd-view; `LaterTraitsOnTheDesktopTest`
+  (4) plays the goblin ambush's ready goliath barbarian and dragonborn monk through the desktop's real wiring and
+  opens the party's drawer, at 1280 by 800 and 400 by 860, keeping pictures with `-Preroll.shots=<folder>`.
+- **Recorded views.** `testing/dnd-views/goblin-ambush` camp, camp-after-the-rest, sheet-changing-gear and
+  sheet-in-a-fight: Oren, a goliath ranger of level 1 or 2, has the Features row "Large Form (from level 5)" where it
+  was "Large Form"; so too in the headless tests' `kotlin-after-359/goblin-ambush` camp, camp-after-the-rest and
+  sheet-changing-gear. No screenshot golden shows Oren's Features, so none changes.
+
 ## #310 follow-up (lane97): a save spell's targets keep Concentration in turn
 
 `savedInTurn` (`SavesInTurn.kt`) ran every Concentration save a save spell's damage called for once all its targets
@@ -15797,6 +15817,105 @@ crashed.
   `NotOffered` or cut words is killed by all nine. No unknown scene is reachable in play: every scene an adventure
   names (start, `goto`, beats, clues, encounter ends) is checked when it is built, so only a save names one.
 
+## #307: a Refusal while the tactics weigh a suggestion is no suggestion, never thrown (lane100)
+
+lane98's follow-up, under the same owner approval on #307 (2026-12-26): `Session.suggested` asks the rule system's
+tactics (`DndSystem.tactical`, the party policy) outside any step, so a damaged save waiting on a player decision that
+names a spell its actor doesn't know threw the rules' `Refusal` out of `suggested`, and out of the bot through
+`SuggestAnswer`.
+
+- Fix (`reroll-application/usecase` `BoundSession.suggested`, the one place a session asks the system's tactics): a
+  `Refusal` there is no suggestion (`null`), the outcome the port already has for "the tactics suggest none". No new
+  outcome, port or API. Only a `Refusal` is caught: a plain `require`, `check` or any other throwable still escapes.
+- The bot is unchanged: given no suggestion it answers at random as before, and that answer is refused as a damaged
+  save's answer is (`Answered.Refused`, lane98), which ends its run as `Broke`. Desktop and ui-compose never call
+  `suggested`, so nothing on screen changes.
+- The sites reached, each already a `Refusal` since lane98: `castWorth` and `moveWorth` (through the judge in
+  `partyTurn`), `areaSpell` (through `aimedForNothing` in `partyTurn`, and `aimPolicy`), `picked` (through
+  `pickPolicy`'s `nextPick`), and `pickedSpell` (through `conditionPolicy`). `areaWorth`'s `areaSpell` is reached only
+  after `castWorth` has found the spell, so never for an unknown one.
+- `spends` (PartyPolicy.kt) has no guard of its own (val100, the coordinator's ruling): `weighedBest`, its one caller,
+  asks the judge's `castWorth` first, which refuses an unknown spell already. `castWorth`, `moveWorth`, `castingCost`
+  and `spends` now find a cast spell through one refusing lookup, `Actor.knownSpell` (SpellSlotsLeft.kt), with the
+  same words.
+- Tests: `SuggestAnswerTest` (usecase) +3, with the salle's tactics made to throw: a `Refusal` suggests nothing, an
+  `IllegalStateException` and a plain `IllegalArgumentException` (the type `Refusal` extends) escape.
+  `DamagedDndAnswerTest` (headless) +8, each a damaged save loaded through the real `FileSaveStore` and
+  `LoadRunService` and asked through `SuggestAnswerService` as the bot asks: the fighter's condition asked for
+  Blindness/Deafness, its turn offering Magic Missile at a goblin, a Hunter's Mark moved, Thunderwave at an area, its
+  aiming of Thunderwave, and its picking of Magic Missile's targets each get no suggestion (each threw a `Refusal`
+  before); a condition asked for a goblin the fight doesn't hold still throws its `NoSuchElementException`; and the undamaged fight's turn still gets one.
+- Mutation: 12 mutants and a control through `coord/mutant.sh`, each compiled. Killed: in `suggested`, the catch
+  removed (by the headless tests and, separately, the usecase tests), widened to `Throwable`, widened to
+  `IllegalArgumentException`, and the refusal turned into a normal suggestion (the first option); each site back to an
+  `IllegalStateException` (`castWorth`, `moveWorth`, `picked`, `areaSpell`, `pickedSpell`). Survived: `spends` back to `error`, and `spends`'
+  words changed, since `castWorth` refuses an unknown spell first; val100 removed that unreachable guard.
+- Checks on the merge with main bec3d834: full `check --rerun-tasks --continue` 15133 tests, 0 failed, 5 skipped
+  (2061 fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and
+  `DndBlackBoxPartsTest` 5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues;
+  `dndBot 300 --check`: 6 of 6 bands ok, unchanged (goblin-ambush 0.0/0.0/3.3%, haunted-house 0.0/0.0/0.0%).
+  Goldens unchanged.
+- Validation (val100): `null` is the port's existing "no suggestion"; no screen calls `suggested`; no bot test relied
+  on the throw. 8 mutants and a control through `coord/mutant.sh`, each compiled: 6 killed at once (the catch giving
+  the first option, the catch on `IllegalArgumentException`, `knownSpell` throwing `IllegalStateException`, its words
+  without the actor, `spends` taking a Bonus Action cast as an action, `castingCost` always an action); 2 survived and
+  got tests, then killed: `spends` taking a Reaction cast as an action (`PartyReactionSpellTest`, a Hellish Rebuke
+  offered on the wizard's turn is passed over) and `castWorth` weighing an unknown spell as nothing
+  (`UnknownSpellWeighedTest`, the judge refuses Magic Missile the wizard doesn't know).
+  Checks on the merge with main 28678021: full `check --rerun-tasks --continue` 15224 tests, 0 failed, 5 skipped (2073
+  fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest`
+  5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6
+  bands ok (goblin-ambush 0.0/0.0/3.0%, haunted-house 0.0/0.0/0.0%).
+
+## #276 B7 follow-up: a book of a rules plugin's name, and checkPack opens every story link
+
+Found by the UI track's drawer on the books: a book in `<root>/library/<id>/` vanished when a rules plugin of the same
+id sat in `<root>/rules/<id>/` with no `library/` folder. `FolderLibrary.kept()` claimed the id for the plugin's
+missing library first, then filtered that entry out, so the book was in no list, `section(...)` was null and
+`readAloud` returned nothing, while checkPack said 0 issues.
+
+- **Fix.** A rules plugin's library is kept only where its `library/` folder exists, so a plugin that ships none hides
+  no book of its name; the filter that dropped the missing entry is gone. Otherwise unchanged: in each root a rules
+  plugin's library comes before the player's book of its name, and the first root that holds a name keeps it.
+- **BookSections** reads only `<root>/library/<id>`, so it never had this bug. Its root precedence (the last root's
+  record and headings) still differs from `FolderLibrary`'s (the first root's): the open B7 follow-up line on #276.
+- **checkPack** now opens every heading a scene links for its DM (its own, its NPCs' and its encounters', as
+  `SceneLinks.written`) through the game's own lookup: `BookSections.resolve`, then `BookSections.heading`, then
+  `FolderLibrary`'s section read (the one `LibrarySource.section` is), with the section's file and anchor from
+  `BookSection`. A link that fails is the broken finding `LinkToNoSection`, which names the scene, the link as written
+  and which step failed (no record leads it, its file prints no such heading, or the library cannot read it). It is
+  counted in checkPack's issues, so the task exits 1.
+- **Callers.** `FolderLibrary` is built by the desktop game (`CONTENT_ROOTS`) and checkPack; `folders()`, `books()`,
+  `section()` and `shippedFaults()` all read `kept()`, so each now sees the book.
+- **Screen.** None changes on main: the drawer is not on main. The book library screen (`books()`) now lists such a
+  book where it listed none before.
+- **Tests.** `FolderLibraryTest` (+4): a book of a rules plugin's name with no library is kept, listed and read; a
+  first root's plugin with no library hides no later root's book; a plugin that ships a library still wins in its
+  root; of a book under two roots the first root's copy is kept. `BookLinkCheckTest` (content-yaml, 5): a link that
+  opens is not told; a link no record leads and one whose heading the file doesn't print are told; a book of a rules
+  plugin's name opens its links; a heading the library can't read (an earlier root's copy of the book) is told; NPCs'
+  and encounters' links are held too. `SameNameBookTest` (installed, 1): read aloud through `ReadSectionService` over
+  `CONTENT_ROOTS`, the marked box is returned.
+- **Mutants** (lane102-mut, mutant.sh, content-yaml tests): 10 and a control, each compiled; 9 killed: the old order
+  and filter back, a missing rules library preferred, the first root lost (by `put`, and by reversed roots), the check
+  skipped, the check without the library's read, with another root order's library, without the heading step, and
+  holding only a scene's first link. 1 equivalent: the old filter put back on the new order, which drops nothing now
+  that every kept rules library exists.
+- Validation (val102): precedence unchanged (first root wins; a rules library before the player's book in its root);
+  the old filter is equivalent, since every kept rules library is a folder when it is kept. checkPack reads the roots
+  the game does (`contentRoots`, `CONTENT_ROOTS` unset). An NPC's or encounter's `library` is read only through
+  `SceneLinks`, so one never met or started opens nowhere. Not covered: the links D&D adds to a scene (`DndLinks`: the
+  stat blocks fought, skill and dungeon-feature headings), a follow-up line on #276. 8 mutants and a control through
+  `coord/mutant.sh` (content-yaml tests), each compiled: 5 killed (the player's book first in a root, the last root's
+  book kept, the two reasons swapped, the library read over reversed roots, one finding per scene); 2 survived and got
+  `BookLinkCheckTest` tests, then killed (the anchor dropped from the library read, a link not followed through its
+  book's aliases); 1 equivalent (`distinct()` dropped: findings are kept by issue, so a twice-written link is told
+  once; its test stays).
+- Checks on the merge with main e428a317: full `check --rerun-tasks --continue` 15286 tests, 0 failed, 5 skipped (2080
+  fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest`
+  5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6
+  bands ok (goblin-ambush 0.0/0.0/3.0%, haunted-house 0.0/0.0/0.0%).
+
 ## #416: a fight row's figures, the rules half (lane101)
 
 - Shape approved by the owner on #416 (comment 8086793383, answers 2026-12-26), with the `ChoiceGroup.note` addendum
@@ -15820,8 +15939,11 @@ crashed.
   other group's note is null. `BoundSession` now keeps a group's note when it filters the rests out.
 - dnd plugin: public `Actor.attacksOf(action, rulebook, slot)`, `slotToSpend`, `slotHealing` and `offHandLeftOut`, so the
   view reads the engine's own rules. `Ability.brief` (`Dex`) in dnd-view.
-- shortcut: the odds read the caster's one spell save DC and attack bonus, not a lineage spell's own ability; upgrade
-  when a lineage spell's DC differs in play.
+- val101: every figure is the one play rolls, through the rules' own functions: a spell's save DC is
+  `Actor.spellSaveDc` (a lineage's spell with the ability chosen for it, and what effects such as Innate Sorcery add;
+  the sheet's spell line and small print too), the bonus to hit `attackBonus` (Exhaustion's penalty), a weapon's damage
+  adds `damageBonus` (Rage), and a spell attack reaches as far as its attack does (riders such as Eldritch Spear).
+  Tests: `FightFiguresAsPlayedTest`.
 - Recorded views: `combat-dying`, `-first-round`, `-first-turn`, `-gained`, `-round-two`, `-walked` (goblin ambush) and
   `combat-legendary` (unicorn glade) carry each fight row's figures and the spell group's note, from the live view;
   their labels and every other field are as recorded. Saves and goldens unchanged.

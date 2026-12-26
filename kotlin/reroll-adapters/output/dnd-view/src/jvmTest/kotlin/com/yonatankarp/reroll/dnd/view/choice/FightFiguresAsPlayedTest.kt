@@ -27,9 +27,13 @@ import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.character.srdSpecies
 import com.yonatankarp.reroll.dnd.character.wizardIncrease
 import com.yonatankarp.reroll.dnd.character.wizardScores
+import com.yonatankarp.reroll.dnd.damage.Damage
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.featureId
+import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.spellcasting.ELDRITCH_BLAST
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
@@ -48,8 +52,10 @@ import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_2
 import com.yonatankarp.reroll.dnd.system.SRD_RULEBOOK
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.system.after
+import com.yonatankarp.reroll.dnd.system.numbers
 import com.yonatankarp.reroll.dnd.view.DndView
 import com.yonatankarp.reroll.dnd.view.SHIPPED_NAMES
+import com.yonatankarp.reroll.dnd.view.THE_VIEW
 import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
 import com.yonatankarp.reroll.dnd.view.WordsOf
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -100,6 +106,12 @@ private val NAMING_ELDRITCH_BLAST = DndView(SRD_RULEBOOK, WordsOf(SHIPPED_NAMES 
 
 /** [this] run with [effect] on the player. */
 private fun DndState.with(effect: ActiveEffect): DndState = after(listOf(Occurrence.Own(DndEvent.EffectAdded(ActorId.PLAYER, effect))))
+
+/** The row of [spell] in the player's cantrips on the sheet in [state]: what it does in a line, and its details. */
+private fun cantripRowOf(state: DndState, spell: String): Pair<String, String?> = THE_VIEW.party(state).first { it.actor == ActorId.PLAYER }
+    .sections.first { it.title == "Cantrips" }.rows.first { it.label == spell }.let { it.value to it.detail }
+
+private fun dice(expression: String, type: DamageType) = Damage(Amount(Amount.Rolled(DiceExpression.of(expression), null), null), type)
 
 private fun lasting(modifier: Modifier) =
     ActiveEffect(ActiveEffect.Source.of("raised"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), ActiveEffect.Lasts.UntilEnded)
@@ -167,6 +179,31 @@ class FightFiguresAsPlayedTest {
 
         // When
         val actual = figuresOf(choice, corinAtTheRoadside().withBuild(A_SPEAR_WARLOCK), NAMING_ELDRITCH_BLAST)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the sheet gives a lineages save spell the dc of the ability chosen for it in its line and its details`() {
+        // Given
+        val expected = "DC 10 DEX" to "DC 10 DEX save, 1d8 radiant damage on a failure."
+
+        // When
+        val actual = cantripRowOf(corinOfTheFlameLegacy(), "Sacred Flame").let { (value, detail) -> value to detail?.substringBefore("\n\n") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what is added to an attacks damage goes on its first part only`() {
+        // Given
+        val numbers = THE_ROADSIDE.actors.getValue(ActorId.PLAYER).numbers(SRD_RULEBOOK)
+        val expected = "1d8+2 slashing plus 1d6 fire"
+
+        // When
+        val actual = damage(listOf(dice("1d8", DamageType.Slashing), dice("1d6", DamageType.Fire)), numbers, added = 2)
 
         // Then
         assertEquals(expected, actual)

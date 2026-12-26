@@ -33,6 +33,7 @@ import com.yonatankarp.reroll.dnd.view.choice.FightFigures
 import com.yonatankarp.reroll.dnd.view.choice.SmallPrint
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.dnd.view.words.nameOn
 import com.yonatankarp.reroll.dnd.view.words.short
 import com.yonatankarp.reroll.dnd.view.words.words
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -77,7 +78,7 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
         ) + spellbook(build, unprepared, print, figures) + listOf(
             list("Features", build.granted.map { feature ->
                 val entry = feature.id.content
-                Sheet.Row(feature.name, words.inPlay(entry)?.words.orEmpty(), words.text(entry))
+                Sheet.Row(feature.nameOn(build), words.inPlay(entry)?.words.orEmpty(), words.text(entry))
             }),
             list("Picks", emptyList()),
             list("Granted", emptyList()),
@@ -191,7 +192,7 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
         }
         val uses = build.granted.flatMap { feature ->
             feature.activations.map { use ->
-                val name = use.label?.let { "${feature.name} ($it)" } ?: feature.name
+                val name = feature.nameOn(build, use.label?.let { "${feature.name} ($it)" } ?: feature.name)
                 val barred = if (use.effect == Feature.Activation.Effect.UnarmedStrike) actor.martialArtsBar(rulebook)?.let(::whyBarred) else null
                 // A barred strike shows only why (owner, #308): no numbers for an attack it cannot make.
                 if (barred != null) {

@@ -36,7 +36,7 @@ import com.yonatankarp.reroll.ui.frame.WidthClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The wizard Corin Vale's first turn in the fight on the road as the old game recorded it, with a fighter picked on the
+// The wizard Corin Vale's first turn in the fight on the road as recorded, with a fighter picked on the
 // board: the actions narrowed to those aimed at it, numbered afresh, or why there are none, and the ways back to all.
 @OptIn(ExperimentalTestApi::class)
 class PlayAimedTest {

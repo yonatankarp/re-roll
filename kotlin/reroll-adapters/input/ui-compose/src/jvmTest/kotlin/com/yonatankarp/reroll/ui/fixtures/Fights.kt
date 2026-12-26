@@ -101,6 +101,7 @@ fun aWalkToASquare(
     endsEarly: Set<Option.Id> = emptySet(),
     moveRefused: String? = null,
     askedWhereTo: Boolean = false,
+    fight: Combat = RecordedView.of("combat-first-turn").combat,
 ): Walk {
     val turn = Stop(
         THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)), RecordedView.of("combat-first-turn").choices, endsEarly,
@@ -113,8 +114,31 @@ fun aWalkToASquare(
         ways = if (refused == null) mapOf(there to FIGHTING) else emptyMap(), refusals = refused?.let { mapOf(there to it) }.orEmpty(),
         prompt = RecordedView.of("combat-moving").decision.prompt,
     )
-    return Walk(mapOf(FIGHTING to turn, WHERE_TO to asked), Seed("1"), if (askedWhereTo) WHERE_TO else FIGHTING, RecordedView.of("sheet-in-a-fight").party, fight = RecordedView.of("combat-first-turn").combat)
+    return Walk(mapOf(FIGHTING to turn, WHERE_TO to asked), Seed("1"), if (askedWhereTo) WHERE_TO else FIGHTING, RecordedView.of("sheet-in-a-fight").party, fight = fight)
 }
+
+/**
+ * The fight on the road as first recorded, but for the walk to K10 ([TWO_WAYS_TO]), as u8a's run offers it now that the
+ * shorter way that gives a foe an Opportunity Attack may be taken (#416, kotlin-after-359's combat-struck): 30 ft round
+ * the goblin chief by default, and 25 ft on the diagonal past him, which gives him one.
+ */
+fun theFightWithTwoWays(): Combat {
+    val fight = RecordedView.of("combat-first-turn").combat
+    val board = requireNotNull(fight.board)
+    val safe = listOf(5 to 5, 6 to 6, 7 to 7, 8 to 8, 9 to 9, 10 to 9).map { (x, y) -> Combat.Square(x, y) }
+    val shorter = Combat.Board.Spot.Way(
+        listOf(MOVE, Option.Id("10,9,shorter")), "25 ft, the shorter way, gives an Opportunity Attack", "25 ft",
+        listOf(6 to 5, 7 to 6, 8 to 7, 9 to 8, 10 to 9).map { (x, y) -> Combat.Square(x, y) }, spends = 0.8333f, provokes = 1,
+    )
+    val spots = board.spots.map {
+        if (it.square != TWO_WAYS_TO) it else Combat.Board.Spot(it.square, it.answers, "30 ft, the safer way", "30 ft", safe, spends = 1f, shorter = shorter)
+    }
+    val twoWays = Combat.Board(board.columns, board.rows, board.map, board.walls, board.ground, board.risky - TWO_WAYS_TO, spots, board.fog)
+    return Combat(fight.title, fight.fighters, twoWays, fight.picking, fight.turn, fight.endTurn)
+}
+
+/** The square on the road the wizard's first turn offers two ways to, in [theFightWithTwoWays]. */
+val TWO_WAYS_TO = Combat.Square(10, 9)
 
 /** The square by the pines on the road, as the wizard's first turn offers walking there. */
 fun theSquareByThePines(): Combat.Board.Spot = requireNotNull(RecordedView.of("combat-first-turn").combat.board).spots.first { it.square == Combat.Square(4, 0) }

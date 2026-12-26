@@ -21,7 +21,8 @@ import kotlin.io.path.name
  * own folder (`rules/<plugin>/library`), known by the plugin's id and given under the licence its index names, then
  * each book of the root's `library` folder, the player's own, known by its folder's name; each in the order of its
  * name, and a book of a name already met left out. A book is its `index.json`, its title and its sections, each a
- * Markdown file beside it; a section of a name that would leave the book's folder is no section. Nothing is read
+ * Markdown file beside it; a section of a name that would leave the book's folder is no section. A rules plugin with no
+ * `library` folder ships no book and hides none of its name. Nothing is read
  * outside the folder a root is placed in.
  */
 class FolderLibrary(private val storage: Folders, private val roots: List<String>) : LibrarySource {
@@ -50,7 +51,10 @@ class FolderLibrary(private val storage: Folders, private val roots: List<String
         }
     }
 
-    override suspend fun section(book: String, file: String, anchor: String?): String? {
+    override suspend fun section(book: String, file: String, anchor: String?): String? = text(book, file, anchor)
+
+    /** What [section] reads, the same lookup, for a caller that does not suspend: the pack check. */
+    internal fun text(book: String, file: String, anchor: String?): String? {
         val kept = kept()[book] ?: return null
         if (!PLAIN_NAME.matches(file)) return null
         val text = when (val read = fileText(storage, "${kept.at}/$file")) {
@@ -66,11 +70,14 @@ class FolderLibrary(private val storage: Folders, private val roots: List<String
     private fun kept(): Map<String, Kept> {
         val found = linkedMapOf<String, Kept>()
         for (root in roots) {
-            for (plugin in foldersIn("$root/rules")) found.putIfAbsent(plugin, Kept("$root/rules/$plugin/library", shipped = true))
+            // A rules plugin with no library of its own ships no book, so it hides no book of its name.
+            for (plugin in foldersIn("$root/rules")) {
+                val at = "$root/rules/$plugin/library"
+                if (storage.locate(at).file.isDirectory()) found.putIfAbsent(plugin, Kept(at, shipped = true))
+            }
             for (book in foldersIn("$root/library")) found.putIfAbsent(book, Kept("$root/library/$book", shipped = false))
         }
-        // A rules plugin with no library of its own ships no book.
-        return found.filter { (_, kept) -> !kept.shipped || storage.locate(kept.at).file.isDirectory() }
+        return found
     }
 
     // The names of the folders in [path], inside the folder its root is placed in, in the order of their names.
