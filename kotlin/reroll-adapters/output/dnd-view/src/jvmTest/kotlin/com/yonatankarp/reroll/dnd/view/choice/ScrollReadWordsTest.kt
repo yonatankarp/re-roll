@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
@@ -16,7 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Reading the Spell Scroll of Magic Missile at the roadside, as recorded: named by the scroll, among the
-// items, its small print the darts' damage and then the scroll's own text, and its darts picked under its name.
+// items, its small print the scroll's own text, its columns the darts', and its darts picked under its name.
 
 private val SCROLL = srdItem("spell-scroll-magic-missile")
 private val AT_THE_GOBLIN = TurnChoice.Read(SCROLL, "Spell Scroll (Magic Missile)", TurnChoice.Cast.Aim.At(ROADSIDE_GOBLIN_1, UNHURT_GOBLIN))
@@ -47,12 +48,24 @@ class ScrollReadWordsTest {
     }
 
     @Test
-    fun `its small print is the darts' damage with no roll, then the scroll's text`() {
+    fun `its small print is the scroll's text`() {
         // Given
-        val expected = "1d4+1 force damage, no roll.\n\n${textOf("srd52:item/spell-scroll-magic-missile")}"
+        val expected = textOf("srd52:item/spell-scroll-magic-missile")
 
         // When
         val actual = smallPrintOf(AT_THE_GOBLIN)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `its columns are the scroll's spell's, read at the spell's own level`() {
+        // Given
+        val expected = ChoiceGroup.Choice.Figures("Read Spell Scroll (Magic Missile)", "120 ft", null, "3 × 1d4+1 force")
+
+        // When
+        val actual = figuresOf(AT_THE_GOBLIN)
 
         // Then
         assertEquals(expected, actual)

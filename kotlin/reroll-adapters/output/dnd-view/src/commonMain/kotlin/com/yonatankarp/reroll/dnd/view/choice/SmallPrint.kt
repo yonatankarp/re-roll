@@ -24,9 +24,9 @@ import com.yonatankarp.reroll.dnd.view.words.words
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
- * What an option of [actor]'s turn says under its words: an action's numbers worked out for the creature, what a higher
- * slot adds, and the content's own text, each a paragraph; or what one of the actions anyone can take does. Null for
- * an option that says nothing more.
+ * What an option of [actor]'s turn says under its words: what a higher slot adds and the content's own text, each a
+ * paragraph, the action's numbers being its [FightFigures]; or what one of the actions anyone can take does. Null for
+ * an option that says nothing more. The sheet's rows read an action's numbers worked out for the creature here too.
  */
 internal class SmallPrint(
     private val rulebook: Rulebook,
@@ -39,14 +39,14 @@ internal class SmallPrint(
     private val spells: List<Spell> = actor.spells(rulebook)
 
     fun of(choice: TurnChoice): String? = when (choice) {
-        is TurnChoice.Use -> action(choice.action)
+        is TurnChoice.Use -> behind(choice.action)
         is TurnChoice.Smash -> paragraphs(thing(choice.thing), action(choice.action))
-        is TurnChoice.Cast -> spells.find { it.id == choice.spell }?.let(::spell)
+        is TurnChoice.Cast -> spells.find { it.id == choice.spell }?.let(::behind)
         is TurnChoice.MoveMark -> spells.find { it.id == choice.spell }?.let(::spell)
-        is TurnChoice.UseFeature -> feature(choice)
+        is TurnChoice.UseFeature -> actor.build?.features?.find { it.id == choice.feature }?.let { words.text(it.id.content) }
         is TurnChoice.Extend -> EXTEND
         is TurnChoice.Drink -> drink(choice.potion)
-        is TurnChoice.Read -> read(choice.scroll)
+        is TurnChoice.Read -> rulebook.item(choice.scroll)?.spell?.let { words.text(choice.scroll) }
         is TurnChoice.Dash -> choice.spending.only(DASH)
         is TurnChoice.Disengage -> choice.spending.only(DISENGAGE)
         is TurnChoice.Dodge -> choice.spending.only(DODGE)
@@ -68,25 +68,6 @@ internal class SmallPrint(
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.Shake, is TurnChoice.BreakFree, is TurnChoice.PickUp,
         is TurnChoice.Escape, is TurnChoice.Flee,
         -> null
-    }
-
-    /** What the action [id] the creature knows does in a line: an attack's bonus and damage, "+4, 1d4+2 piercing". */
-    fun summary(id: KnownAction.Id): String {
-        val known = actions.find { it.id == id } ?: return ""
-        return when (id) {
-            is KnownAction.Id.Cast -> spells.find { it.id == id.spell }?.let(::summary).orEmpty()
-            is KnownAction.Id.Wielded, is KnownAction.Id.Thrown, is KnownAction.Id.Printed, KnownAction.Id.UnarmedStrike ->
-                "${signed(known.attack.bonus)}, ${damage(known.attack.damage)}"
-        }
-    }
-
-    /** What [spell] does in a line, at its own level: an attack's bonus and damage, a save's DC and ability, or its damage. */
-    fun summary(spell: Spell): String = when (val resolves = spell.resolves) {
-        is Spell.Resolution.Attack -> actions.find { it.id == KnownAction.Id.Cast(spell.id) }?.attack
-            ?.let { "${signed(it.bonus)}, ${damage(it.damage)}" }.orEmpty()
-        is Spell.Resolution.Save -> "DC ${numbers.spellSaveDc} ${resolves.ability.short}"
-        is Spell.Resolution.Automatic.Darts -> damage(listOf(resolves.damage))
-        is Spell.Resolution.Automatic.Gives -> ""
     }
 
     /** What the player sees of an object on the map: its Armor Class and how broken it looks, "AC 14, hurt". */
@@ -115,18 +96,28 @@ internal class SmallPrint(
 
     fun spell(spell: Spell): String = paragraphs(resolution(spell), upcast(spell), words.text(spell.id.content))
 
+    /** What sits behind a turn's row of the action [id]: a weapon's or a spell's text, and what a spell's higher slot adds. */
+    private fun behind(id: KnownAction.Id): String? = when (id) {
+        is KnownAction.Id.Cast -> spells.find { it.id == id.spell }?.let(::behind)
+        is KnownAction.Id.Wielded -> words.text(id.weapon)
+        is KnownAction.Id.Thrown -> words.text(id.weapon)
+        is KnownAction.Id.Printed, KnownAction.Id.UnarmedStrike -> null
+    }
+
+    private fun behind(spell: Spell): String? = paragraphs(upcast(spell), words.text(spell.id.content)).ifEmpty { null }
+
     /** How [spell] lands, at its own level: an attack's numbers, a save's DC and damage, or nothing to roll. */
     private fun resolution(spell: Spell): String? = when (val resolves = spell.resolves) {
         is Spell.Resolution.Attack -> actions.find { it.id == KnownAction.Id.Cast(spell.id) }?.attack?.let(::attack)
         is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Damages ->
-                "${save(resolves)}, ${damage(listOf(actor.saveDamageOf(failed)))} damage on a failure."
+                "${save(resolves)}, ${damage(listOf(actor.saveDamageOf(failed)), numbers)} damage on a failure."
             is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies,
             is Spell.Resolution.Save.OnFail.Picked,
             is Spell.Resolution.Save.OnFail.Polymorphs,
             -> "${save(resolves)}."
         }
-        is Spell.Resolution.Automatic.Darts -> "${damage(listOf(resolves.damage))} damage, no roll."
+        is Spell.Resolution.Automatic.Darts -> "${damage(listOf(resolves.damage), numbers)} damage, no roll."
         is Spell.Resolution.Automatic.Gives -> NO_ROLL
     }
 
@@ -161,29 +152,11 @@ internal class SmallPrint(
 
     private fun targets(count: Int) = "$count target${if (count > 1) "s" else ""}"
 
-    /** A feature's way of being used: a save's DC and damage, or nothing to roll; then the feature's text. */
-    private fun feature(use: TurnChoice.UseFeature): String? {
-        val feature = actor.build?.features?.find { it.id == use.feature } ?: return null
-        val effect = feature.activations.getOrNull(use.activation)?.effect ?: return null
-        return paragraphs(numbers(effect), words.text(feature.id.content))
-    }
-
-    /** What a feature's way of being used does in a line: a save's DC and ability, an Unarmed Strike's bonus and damage, or nothing. */
-    fun summary(effect: Feature.Activation.Effect): String = when (effect) {
-        is Feature.Activation.Effect.SaveDamage -> "DC ${this.numbers.spellSaveDc} ${effect.ability.short}"
-        Feature.Activation.Effect.UnarmedStrike -> summary(KnownAction.Id.UnarmedStrike)
-        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
-        Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
-        is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics,
-        is Feature.Activation.Effect.Regain,
-        -> ""
-    }
-
     /** What a feature's way of being used rolls: a save's DC and damage, an Unarmed Strike's attack, or nothing to roll. */
     fun numbers(effect: Feature.Activation.Effect): String {
         val numbers = when (effect) {
             is Feature.Activation.Effect.SaveDamage -> "DC ${this.numbers.spellSaveDc} ${effect.ability.short} save, " +
-                "${damage(listOf(effect.damage))} damage on a failure, half on a success."
+                "${damage(listOf(effect.damage), numbers)} damage on a failure, half on a success."
             Feature.Activation.Effect.UnarmedStrike -> action(KnownAction.Id.UnarmedStrike).orEmpty()
             is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
             Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
@@ -197,30 +170,10 @@ internal class SmallPrint(
     /** Drinking [potion]: nothing to roll, then the potion's text. */
     fun drink(potion: ContentId): String = paragraphs(NO_ROLL, words.text(potion))
 
-    /** A Spell Scroll read: how its spell lands, then the scroll's text. Null for an item that holds no spell. */
-    private fun read(scroll: ContentId): String? = rulebook.item(scroll)?.spell?.let { paragraphs(resolution(it), words.text(scroll)) }
-
     /** A spell learned for the story only, which the rules don't cast: nothing to roll, then its text. */
     fun story(spell: ContentId): String = paragraphs(NO_ROLL, words.text(spell))
 
-    private fun attack(attack: Attack): String = "${signed(attack.bonus)} to hit, ${damage(attack.damage)} damage on a hit."
-
-    /** Each part of the damage, its dice and bonus for the creature and its type: "1d6+2 piercing plus 1d4 fire". */
-    private fun damage(damage: List<Damage>): String = damage.joinToString(" plus ") { part ->
-        val dice = part.amount.diceFor(numbers)
-        val bonus = part.amount.bonusFor(numbers)
-        val amount = when {
-            dice == null -> "$bonus"
-            bonus == 0 -> dice(dice)
-            else -> "${dice(dice)}${signed(bonus)}"
-        }
-        "$amount ${part.type.words}"
-    }
-
-    /** A number with its sign, "+3" or "-1". */
-    private fun signed(number: Int) = if (number < 0) "$number" else "+$number"
-
-    private fun dice(dice: DiceExpression) = "${dice.count}d${dice.die.sides}"
+    private fun attack(attack: Attack): String = "${signed(attack.bonus)} to hit, ${damage(attack.damage, numbers)} damage on a hit."
 
     /** A tactic's text when taken with the action; with a Bonus Action it says nothing more. */
     private fun TurnChoice.Spending.only(text: String): String? = when (this) {

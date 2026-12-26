@@ -82,7 +82,7 @@ internal fun Actor.spellOf(action: KnownAction.Id): Spell? = when (action) {
 }
 
 /** The slot casting [spell] spends unless a higher one is chosen: the lowest left of its level or higher. */
-internal fun Actor.slotToSpend(spell: Spell): Spell.Level? = slotsLeft().firstOrNull { it >= spell.level }
+fun Actor.slotToSpend(spell: Spell): Spell.Level? = slotsLeft().firstOrNull { it >= spell.level }
 
 /** The higher slots worth offering for [spell]: those left above the one it would spend, if a higher slot adds to it. */
 internal fun Actor.upcastSlots(spell: Spell): List<Spell.Level> {

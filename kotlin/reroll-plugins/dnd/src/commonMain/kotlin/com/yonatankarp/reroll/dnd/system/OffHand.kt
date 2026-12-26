@@ -83,6 +83,13 @@ internal fun Actor.offHand(choice: TurnChoice.OffHand): SystemResult<DndEvent, D
     )
 }
 
+/**
+ * How much of [action]'s first damage an off-hand attack with it leaves out: the weapon's ability modifier above 0,
+ * none for an attacker who fights with Two-Weapon Fighting.
+ */
+fun Actor.offHandLeftOut(action: KnownAction.Id, rulebook: Rulebook): Int =
+    if (build?.passives.orEmpty().contains(Passive.TwoWeaponFighting)) 0 else maxOf(0, weaponModifier(action, rulebook))
+
 /** The action of this mark's attack with a Light weapon; null for any other mark. */
 private val Actor.TurnMark.lightAttack: KnownAction.Id?
     get() = when (this) {

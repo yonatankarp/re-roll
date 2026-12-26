@@ -174,7 +174,8 @@ data class Combat private constructor(
     ) {
         init {
             require(columns > 0 && rows > 0) { "A board is at least one square, not $columns by $rows" }
-            val off = (walls + ground.map { it.square } + risky + spots.flatMap { it.route + it.area + it.square } + fog?.revealed.orEmpty() + fog?.seen.orEmpty())
+            val spotted = spots.flatMap { it.route + it.area + it.square + it.shorter?.route.orEmpty() }
+            val off = (walls + ground.map { it.square } + risky + spotted + fog?.revealed.orEmpty() + fog?.seen.orEmpty())
                 .filterNot(::holds)
             require(off.isEmpty()) { "Squares off a board of $columns by $rows: $off" }
         }
@@ -217,8 +218,10 @@ data class Combat private constructor(
          * asked and each after it to the one that follows, such as walking there and then which square; what pointing
          * at it says ([said]); what walking there costs ([cost]), none where it costs nothing to tell; the [route]
          * walked there, square by square from the one after the player's own to it, empty where none is shown;
-         * where an area is aimed there, the squares it lands on ([area]), empty where it is not; and the share of the
-         * turn's whole movement walking there [spends], from 0 to 1, none where the system shows none.
+         * where an area is aimed there, the squares it lands on ([area]), empty where it is not; the share of the
+         * turn's whole movement walking there [spends], from 0 to 1, none where the system shows none; and where a
+         * shorter way there gives more Opportunity Attacks than the one walked by default (the one [route] shows), that
+         * way ([shorter]), none where there is no other.
          */
         @ConsistentCopyVisibility
         data class Spot private constructor(
@@ -229,10 +232,48 @@ data class Combat private constructor(
             val route: List<Square>,
             val area: Set<Square>,
             val spends: Float?,
+            val shorter: Way?,
         ) {
             init {
                 require(answers.isNotEmpty()) { "A square answers something, not nothing at $square" }
                 require(spends == null || spends in 0f..1f) { "A walk spends a share of the turn's movement from 0 to 1, not $spends" }
+                require(shorter == null || shorter.answers != answers) { "A shorter way to $square answers other than the square's own" }
+                require(shorter == null || shorter.route.last() == square) { "A shorter way to $square ends on it, not ${shorter?.route}" }
+            }
+
+            /**
+             * Another way to a spot's square, shorter than the one walked there by default and giving more Opportunity
+             * Attacks: the [answers] that take it, as a spot's; what pointing at it says ([said]); what walking it
+             * costs ([cost]); the [route] walked, square by square from the one after the player's own to the spot's;
+             * the share of the turn's whole movement it [spends], from 0 to 1, none where the system shows none; and
+             * how many foes the party sees it gives an Opportunity Attack to ([provokes]), one or more.
+             */
+            @ConsistentCopyVisibility
+            data class Way private constructor(
+                val answers: List<Option.Id>,
+                val said: String,
+                val cost: String,
+                val route: List<Square>,
+                val spends: Float?,
+                val provokes: Int,
+            ) {
+                init {
+                    require(answers.isNotEmpty()) { "A way answers something, not nothing" }
+                    require(route.isNotEmpty()) { "A way walks at least one square" }
+                    require(provokes >= 1) { "A shorter way gives at least one Opportunity Attack, not $provokes" }
+                    require(spends == null || spends in 0f..1f) { "A way spends a share of the turn's movement from 0 to 1, not $spends" }
+                }
+
+                companion object {
+                    operator fun invoke(
+                        answers: List<Option.Id>,
+                        said: String,
+                        cost: String,
+                        route: List<Square>,
+                        spends: Float?,
+                        provokes: Int,
+                    ): Way = Way(answers.toList(), said, cost, route.toList(), spends, provokes)
+                }
             }
 
             companion object {
@@ -244,7 +285,8 @@ data class Combat private constructor(
                     route: List<Square>,
                     area: Set<Square> = emptySet(),
                     spends: Float? = null,
-                ): Spot = Spot(square, answers.toList(), said, cost, route.toList(), area.toSet(), spends)
+                    shorter: Way? = null,
+                ): Spot = Spot(square, answers.toList(), said, cost, route.toList(), area.toSet(), spends, shorter)
             }
         }
 

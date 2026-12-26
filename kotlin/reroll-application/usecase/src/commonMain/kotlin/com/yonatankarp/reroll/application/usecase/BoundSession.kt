@@ -121,7 +121,7 @@ internal data class BoundSession<
 
     override val choices: List<ChoiceGroup>
         get() = shown().mapNotNull { group ->
-            group.choices.filter { it.option !in apart }.takeIf { it.isNotEmpty() }?.let { ChoiceGroup(group.title, it) }
+            group.choices.filter { it.option !in apart }.takeIf { it.isNotEmpty() }?.let { ChoiceGroup(group.title, it, group.note) }
         }
 
     override val rests: List<ChoiceGroup.Choice>

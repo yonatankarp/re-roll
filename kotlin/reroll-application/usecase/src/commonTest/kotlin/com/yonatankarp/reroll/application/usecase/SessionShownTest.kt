@@ -36,10 +36,14 @@ class SessionShownTest {
     }
 
     @Test
-    fun `the goblins cost is shown under its heading with the luck there is to spend`() {
+    fun `the goblins cost is shown under its heading and its note with the luck there is to spend`() {
         // Given
         val expected = listOf(
-            ChoiceGroup("Cost", listOf(choice("spendLuck", "Spend your luck", "You have 0 luck"), choice("takeTime", "Take your time"))),
+            ChoiceGroup(
+                "Cost",
+                listOf(choice("spendLuck", "Spend your luck", "You have 0 luck"), choice("takeTime", "Take your time")),
+                "Once a scene",
+            ),
         )
 
         // When
