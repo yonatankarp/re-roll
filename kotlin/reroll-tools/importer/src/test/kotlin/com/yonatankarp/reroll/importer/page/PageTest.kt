@@ -127,4 +127,95 @@ class PageTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // Text standing loose in a box, outside any <p>, is quoted (and marked read aloud) like the box's paragraphs.
+    @Test
+    fun `loose text in a read-aloud box is quoted and read aloud`() {
+        // Given
+        val page = """<aside class="text--quote-box">Fog rolls in.</aside><div class="read-aloud-text">A bell <em>tolls</em>.</div>"""
+        val expected = listOf(
+            Block.Paragraph("Fog rolls in.", quote = true, readAloud = true),
+            Block.Paragraph("A bell *tolls*.", quote = true, readAloud = true),
+        )
+
+        // When
+        val actual = blocksOf(page).blocks
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `loose text in a sidebar is quoted but not read aloud`() {
+        // Given
+        val page = """<aside class="aside--note">Keep a torch.</aside><p>After.</p>"""
+        val expected = listOf(
+            Block.Paragraph("Keep a torch.", quote = true),
+            Block.Paragraph("After.", quote = false),
+        )
+
+        // When
+        val actual = blocksOf(page).blocks
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `loose text mixed with paragraphs in a box is quoted on both sides`() {
+        // Given
+        val page = """<aside class="text--quote-box">Before.<p>Middle.</p>After.</aside>Outside."""
+        val expected = listOf(
+            Block.Paragraph("Before.", quote = true, readAloud = true),
+            Block.Paragraph("Middle.", quote = true, readAloud = true),
+            Block.Paragraph("After.", quote = true, readAloud = true),
+            Block.Paragraph("Outside.", quote = false),
+        )
+
+        // When
+        val actual = blocksOf(page).blocks
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The innermost box decides for loose text too, and an unclosed <p> is told by the box it stands in.
+    @Test
+    fun `loose text in nested boxes is told by the innermost box`() {
+        // Given
+        val page = """<div class="quote-box">Outer.<aside class="sidebar">Inner.</aside>Back.</div>""" +
+            """<aside class="sidebar">Note.<div class="quote-box">Spoken.</div></aside>""" +
+            """<div class="quote-box"><p>Open paragraph.</div>"""
+        val expected = listOf(
+            Block.Paragraph("Outer.", quote = true, readAloud = true),
+            Block.Paragraph("Inner.", quote = true),
+            Block.Paragraph("Back.", quote = true, readAloud = true),
+            Block.Paragraph("Note.", quote = true),
+            Block.Paragraph("Spoken.", quote = true, readAloud = true),
+            Block.Paragraph("Open paragraph.", quote = true, readAloud = true),
+        )
+
+        // When
+        val actual = blocksOf(page).blocks
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Closing an element ends every box left open inside it, so a sidebar missing its end tag stops at its container.
+    @Test
+    fun `an unclosed box ends with the element around it`() {
+        // Given
+        val page = """<div><aside class="sidebar">Note.</div>Outside."""
+        val expected = listOf(
+            Block.Paragraph("Note.", quote = true),
+            Block.Paragraph("Outside.", quote = false),
+        )
+
+        // When
+        val actual = blocksOf(page).blocks
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
