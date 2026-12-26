@@ -11,16 +11,27 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import com.yonatankarp.reroll.ui.fixtures.WARRIOR_TOKEN
 import com.yonatankarp.reroll.ui.fixtures.aCreationStep
+import com.yonatankarp.reroll.ui.fixtures.aPlay
+import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.theClassStepAllPictured
 import com.yonatankarp.reroll.ui.fixtures.theClassStepPictured
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
+import com.yonatankarp.reroll.ui.look.splitsAWord
+import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -99,6 +110,31 @@ class ClassArtTest {
 
         // When
         val actual = (heroReds(read = true) > 0) to (heroReds(read = false) == 0)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `three across on the desktop's page, a class card drawn by its picture keeps its name whole`() {
+        // Given
+        val step = theClassStepAllPictured(WARRIOR_TOKEN)
+        val names = step.groups[0].choices.map { it.label }
+        var actual = listOf<String>()
+        val expected = emptyList<String>()
+
+        // When
+        inADesktopWindow {
+            val picture = red()
+            val screen = theOldRoadOn(Page.of(aWalkOnTheOldRoad(party = emptyList()).copy(creation = step))).copy(pieces = mapOf(WARRIOR_TOKEN to picture))
+            setContent { aPlay(screen) }
+            waitForIdle()
+            actual = names.filter { name ->
+                val layouts = mutableListOf<TextLayoutResult>()
+                onAllNodesWithText(name, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+                layouts.single().splitsAWord(name)
+            }
+        }
 
         // Then
         assertEquals(expected, actual)

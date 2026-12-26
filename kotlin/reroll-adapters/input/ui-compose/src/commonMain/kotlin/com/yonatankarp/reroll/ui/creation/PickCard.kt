@@ -92,7 +92,10 @@ private fun Face(choice: Creation.Choice, chosen: Boolean, bare: Boolean, portra
  */
 @Composable
 internal fun Pictured(picture: Glyph?, chosen: Boolean, portrait: ImageBitmap? = null, content: @Composable () -> Unit) {
-    val margins = if (picture == null && portrait == null) {
+    // A portrait's rim is its own frame, so its tile's margins are narrower still, keeping a class's name whole three across.
+    val margins = if (portrait != null) {
+        PaddingValues(start = Sizes.near, top = Sizes.near, end = Sizes.wide + Sizes.near, bottom = Sizes.near)
+    } else if (picture == null) {
         PaddingValues(start = Sizes.margin, top = Sizes.apart, end = Sizes.wide + Sizes.apart, bottom = Sizes.apart)
     } else {
         PaddingValues(start = Sizes.apart, top = Sizes.apart, end = Sizes.wide + Sizes.near, bottom = Sizes.apart)

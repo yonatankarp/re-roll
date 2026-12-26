@@ -31,3 +31,13 @@ fun theClassStepPictured(card: PicturePath? = null, hero: PicturePath? = null): 
         recorded.steppers, made, recorded.review, recorded.next, recorded.name,
     )
 }
+
+/** The class's part of making a hero, as the goblin ambush recorded it, every class card pictured by [card]. */
+fun theClassStepAllPictured(card: PicturePath): Creation {
+    val recorded = RecordedView.of("creation-class").creation
+    val groups = recorded.groups.map { group -> Creation.Group(group.title, group.note, group.layout, group.choices.map { it.copy(picture = card) }, group.folded) }
+    return Creation(
+        recorded.steps, recorded.heading, recorded.intro, recorded.choices, recorded.summary, recorded.doors, groups,
+        recorded.steppers, recorded.hero, recorded.review, recorded.next, recorded.name,
+    )
+}
