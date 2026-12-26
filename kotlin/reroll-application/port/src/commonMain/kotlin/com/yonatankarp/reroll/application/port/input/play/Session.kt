@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.port.input.play
 
+import com.yonatankarp.reroll.application.port.input.library.BookSection
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
@@ -184,6 +185,13 @@ interface Session {
      * title; none before it has come to one.
      */
     val sceneTitle: String?
+
+    /**
+     * The sections of the books the scene the story stands in links, for the DM who runs it, in the order its content
+     * names them; none before it has come to one. Their headings and what they say are the DM's: a player is shown only
+     * what each marks to be read aloud.
+     */
+    val sections: List<BookSection> get() = emptyList()
 
     /**
      * The sound heard behind the scene the story stands in, as it reads now: the one the scene names, or else the one

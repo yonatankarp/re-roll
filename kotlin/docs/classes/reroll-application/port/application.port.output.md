@@ -65,6 +65,11 @@ classDiagram
         +installers: Map#lt;Platform, Installer#gt;
         +version: Version
     }
+    class `LibrarySource` {
+        <<interface>>
+        +books()* List#lt;ShelvedBook#gt;
+        +section(book: String, file: String, anchor: String?)* String?
+    }
     class `OfficialSheet` {
         <<interface>>
         +fill(sheet: Sheet)* Unit
@@ -92,8 +97,10 @@ classDiagram
     class `Presentation` {
         +ambience(scene: Scene.Id, text: String) Ambience
         +chapterPicture(scene: Scene.Id) PicturePath?
+        +linking(sections: Function1#lt;Scene.Id, List#lt;BookSection#gt;#gt;) Presentation
         +picture(scene: Scene.Id) PicturePath?
         +reading(text: String) SoundPath?
+        +sections(scene: Scene.Id) List#lt;BookSection#gt;
         +title(scene: Scene.Id) String
     }
     class `Printer` {

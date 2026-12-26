@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.yaml.content
 
+import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.yaml.plugin.aStorage
 import com.yonatankarp.reroll.yaml.plugin.outside
 import kotlin.test.Test
@@ -56,6 +57,42 @@ class ContentFilesTest {
 
         // When
         val actual = storage.content("p").issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rules plugin's book library is not read for entries`() {
+        // Given
+        val storage = aStorage {
+            coinsPlugin("plugins/rules/p")
+            file("plugins/rules/p/cards/a.yaml", "- { id: p:card/a, name: a }\n")
+            file("plugins/rules/p/library/index.json", "{}")
+            file("plugins/rules/p/library/0001-a.md", "### A\n")
+        }
+        val expected = emptyList<Issue>()
+
+        // When
+        val actual = storage.content("p").issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adventure's library is a folder of no content kind`() {
+        // Given
+        val storage = aStorage {
+            coinsPlugin("plugins/rules/p")
+            coinsPlugin("plugins/adventures/tale", requires = listOf("p"))
+            story("plugins/adventures/tale")
+            file("plugins/adventures/tale/library/index.json", "{}")
+        }
+        val expected = listOf(issue("tale", "plugins/adventures/tale/library/index.json", "unknown content folder \"library\" for system coins"))
+
+        // When
+        val actual = storage.content("tale").issues()
 
         // Then
         assertEquals(expected, actual)

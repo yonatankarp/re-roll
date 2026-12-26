@@ -33,7 +33,7 @@ class RulingsDrawerPicturesTest {
                 RulingsDrawer(listOf(loud, loud.copy(heading = "Is Gloom dark?")), { RulingText.Readable(text) }, Modifier.fillMaxSize().background(Palette.vellum))
             }
         }
-        onNodeWithContentDescription("Rulings (2)").performClick()
+        onNodeWithContentDescription("$RULINGS (2)").performClick()
         onNodeWithContentDescription(loud.heading).performClick()
         assertPicture(name, window())
     }

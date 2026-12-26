@@ -126,7 +126,6 @@ private class PageReader {
         if (skip != 0) return
         val at = stack.indexOfLast { it.name == name }
         val frame = stack.getOrNull(at)
-        if (at >= 0) stack.subList(at, stack.size).clear()
         when (name) {
             "strong", "b" -> buffer.append("**")
             "em", "i" -> buffer.append('*')
@@ -158,5 +157,7 @@ private class PageReader {
             }
             name in BREAKS && !(reading != null && headingTag.test(name)) -> flush()
         }
+        // Popped only now, so text standing loose in a box, outside any <p>, is quoted like the box's paragraphs.
+        if (at >= 0) stack.subList(at, stack.size).clear()
     }
 }

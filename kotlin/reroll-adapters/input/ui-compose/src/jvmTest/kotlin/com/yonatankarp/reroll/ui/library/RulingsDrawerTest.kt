@@ -33,7 +33,7 @@ class RulingsDrawerTest {
                 })
             }
         }
-        onNodeWithContentDescription("Rulings (2)").performClick()
+        onNodeWithContentDescription("$RULINGS (2)").performClick()
         assertEquals(emptyList(), read)
         repeat(3) { onNodeWithContentDescription(loud.heading).performClick() }
         onNodeWithText("No.").assertExists()

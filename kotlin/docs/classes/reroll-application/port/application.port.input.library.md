@@ -6,6 +6,36 @@ The classes of `com.yonatankarp.reroll.application.port.input.library`, in `rero
 
 ```mermaid
 classDiagram
+    class `BookSection` {
+        <<data>>
+        +anchor: String?
+        +book: String
+        +file: String
+        +heading: String
+        +section: String
+    }
+    class `LibraryBook` {
+        <<data>>
+        +id: String
+        +licence: String?
+        +sections: List#lt;LibraryBook.Section#gt;
+        +title: String
+    }
+    class `LibraryBook.Section` {
+        <<data>>
+        +file: String
+        +heading: String
+        +path: List#lt;String#gt;
+    }
+    class `ListBooks` {
+        <<interface>>
+        +list()* List#lt;ShelvedBook#gt;
+    }
+    class `ReadSection` {
+        <<interface>>
+        +read(book: String, file: String, anchor: String?)* SectionText
+        +readAloud(book: String, file: String, anchor: String?)* List#lt;String#gt;
+    }
     class `RulingRef` {
         <<data>>
         +book: String
@@ -27,6 +57,36 @@ classDiagram
         +on(book: String, section: String)* List#lt;RulingRef#gt;
         +read(ref: RulingRef)* RulingText
     }
+    class `SectionText` {
+        <<sealed interface>>
+    }
+    class `SectionText.Readable` {
+        <<data>>
+        +markdown: String
+    }
+    class `SectionText.Unreadable` {
+        <<data object>>
+    }
+    class `ShelvedBook` {
+        <<sealed interface>>
+        +id: String
+    }
+    class `ShelvedBook.Opened` {
+        <<data>>
+        +book: LibraryBook
+        +id: String
+    }
+    class `ShelvedBook.Unopened` {
+        <<data>>
+        +id: String
+        +why: String
+    }
     `RulingText` <|.. `RulingText.Readable`
     `RulingText` <|.. `RulingText.Unreadable`
+    `SectionText` <|.. `SectionText.Readable`
+    `SectionText` <|.. `SectionText.Unreadable`
+    `ShelvedBook` <|.. `ShelvedBook.Opened`
+    `ShelvedBook` <|.. `ShelvedBook.Unopened`
+    `LibraryBook` *-- `LibraryBook.Section` : sections
+    `ShelvedBook.Opened` --> `LibraryBook` : book
 ```
