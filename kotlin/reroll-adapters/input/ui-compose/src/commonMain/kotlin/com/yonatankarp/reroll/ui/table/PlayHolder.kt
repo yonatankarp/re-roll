@@ -24,6 +24,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.audio.Accompanist
+import com.yonatankarp.reroll.ui.board.shorterWay
 import com.yonatankarp.reroll.ui.creation.Making
 import com.yonatankarp.reroll.ui.creation.answers
 import com.yonatankarp.reroll.ui.dice.thrownBetween
@@ -123,13 +124,13 @@ class PlayHolder(
         }
     }
 
-    // A square is taken only with nothing open over the page, its first answer one the page offers and none that ends
+    // A square, or the shorter way to it, is taken only with nothing open over the page, its first answer one the page offers and none that ends
     // the adventure, which is only ever asked about first.
     override fun walk(spot: Combat.Board.Spot) {
         val screen = shown.value
         val page = screen.page ?: return
         val first = spot.answers.first()
-        val offered = spot in page.combat?.board?.spots.orEmpty() && page.choiceOf(first) != null && first !in page.endsEarly
+        val offered = page.combat?.board?.spots.orEmpty().any { it == spot || it.shorterWay == spot } && page.choiceOf(first) != null && first !in page.endsEarly
         if (working || screen.open != null || !offered) return
         answer(spot.answers)
     }

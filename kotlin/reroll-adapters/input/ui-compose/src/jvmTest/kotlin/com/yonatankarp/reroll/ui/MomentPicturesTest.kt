@@ -41,7 +41,7 @@ import com.yonatankarp.reroll.ui.fixtures.window
 import kotlin.test.Test
 
 /**
- * The goblin ambush's moments as the old game recorded them, each begun from the shelf so the game is drawn whole, its
+ * The goblin ambush's moments as recorded, each begun from the shelf so the game is drawn whole, its
  * leather bar and the player's figures above the page, as pictures at a desktop's 1280 by 800 and a phone's 400 by
  * 860: the treasure cards of the first find and of the spoils, Tam's stall before the dagger is bought and its Sell tab
  * after, a skill and a spell gained at level 2 and the spell's details, the short rest, the camp, the camp after a short

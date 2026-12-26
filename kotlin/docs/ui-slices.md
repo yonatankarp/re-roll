@@ -5970,6 +5970,35 @@ From #321 and the owner's ruling of 2026-12-25 (a real `licence` field, an SPDX 
   credit. The shipped indexes record Kokoro-82M for every clip. Tests: `ManifestCreditTest` (6), `NarrationNoticesTest`
   (3), `NarrationTest` (2 more), `NarrationFilesTest` (1 more).
 
+### #416 (b) safer routes on the board: the shorter way that provokes
+
+On lane85b's port (`Combat.Board.Spot.shorter: Way?`), owner-approved shape; no port, engine or rules change.
+
+- **Default.** A click on a square, a second tap on touch, Enter on the board's cursor and Confirm on the sheet take the
+  safe way (`Spot.answers`), as before.
+- **The shorter way's button** (`board/ShorterWay.kt`). Where the square pointed at, tapped once or under the cursor has
+  a shorter way, a button stands beside it: `Way.cost`, the hatch a square giving an Opportunity Attack is marked with,
+  and `×N` when it gives more than one. A fingertip at least either way, read out as `Way.said`, it sends `Way.answers`
+  (as `Spot.shorterWay`, which `PlayHolder.walk` takes beside the board's own spots). It stands after the square, or
+  before it where that runs off the board, past the cost's slip where the slip reaches beside the square (small phone
+  squares), always inside the board's frame, so on a phone never under the sheet. A touch board's zoom row keeps clear
+  of it as of the slip (`zoomRowAt`'s `shown`). It is not shown while the hero's token is dragged. It stays while the mouse leaves the square for it, and goes as another square is pointed at or a tap lands elsewhere.
+- **Drag.** The hero's token dragged across a square only `shorter.route` crosses, not the safe route, takes the shorter
+  way; any other drag the safe way.
+- **Drawing** (`Pointing.kt` `drawRoute`). The shorter route is dotted in `riskyRoute`, under the safe route's dashes
+  (red where it provokes), so the two read apart without colour. Tapping a line chooses nothing: a tap goes to its square.
+  By candlelight, where the red is pale, each dot is ringed dark (`Scheme.routeHalo`) so it stands out at 3:1 from the
+  light map; by day there is no ring, the dark red itself standing out at 3:1 or more.
+- **Keyboard and phone list.** Unchanged: lane85b lists `K10 (25 ft, the shorter way, gives an Opportunity Attack)` right
+  after the safe option. The Legend gains "Shorter way, gives a foe an Opportunity Attack" (a dotted line) only where a
+  spot has a shorter way.
+- Tests: `ShorterWayTest` (click, second tap, the button on desktop and phone, its name, size and place, no button on a
+  one-way square, drags along each way, no button while dragging, the legend line both ways, `shorterWayAt` with and
+  without the slip, `×N` only past one), `ShorterRouteDrawnTest` (pixels: round dots three widths apart in the risky red,
+  the dark ring in the dark and none by day, the legend's dotted sample), `ZoomRowPlaceTest` (the row clear of the
+  button), `ContrastTest` (the dots at 3:1 beside them by day and in the dark), and `PlayFightHolderTest`'s walk of the
+  shorter way.
+
 ## 7. Ownership and parallel work
 
 - **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26
@@ -6038,6 +6067,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [ ] U12 Parity sweep and the black-box gate
 - [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1, R2, R3a, R3b, R4 and R5 built ("R1 in detail" to "R5 in detail"), with what R4 left out for want of the seam built after it ("Seam shields in detail")
 - [x] N1 No-slop slice 1 (decisions D1 and D3 of the no-slop plan): reading surfaces flat and straight (the folio casts no shadow, the story's choices are flat lines on hairlines, the moment over them lies flat, the leads are lines, not cards), and the ruled page (`look/Ruled.kt`: `ruled()`, `onRule()`, `ruled(style)`), whose rules are a reading line apart and carry every baseline of the journal's story, rolls and leads, at every size of type and text size; `OwnLookTest` refuses a tilt, a shadow, an elevation, a lifted slip or an overlap on a reading surface. The story's event row and a roll's die (`Kept`) keep `onRule` though no test can tell it gone: their words are exactly one rule tall and start on a rule already (the die's face is set as large as the roll's words, and its 20 dp picture is shorter than a rule down to text at 0.77 of its size, below any phone's or computer's smallest setting), so each guards only a row a later change makes taller
+- [x] N2 No-slop slice 2 (decision D1): a fight's actions are flat numbered rows on the DM's screen, the one row (`Choice`, `CHOICE_ROW`) the reaction prompt, the spells and the story's choices share; a row shows the choice's label and small print as the view gives them, and the seal of its number key only where keys are named (`LocalKeyNames`), so a phone names none and gives the words the room; the seal is flat ink, the desktop's panel and the phone's sheet lie flat beside the board under a hairline, and the turn's end at the sheet's foot lies flat on it (no `Pinned` lift); `OwnLookTest` guards `Battlefield.kt`, `AimedAt.kt`, `PickBar.kt` and `Seal.kt` and refuses `Pinned` on a reading surface; `ActionRowsTest` proves the rows fit, words neither overflowing nor overlapping, with the no-slop stress names at desktop and phone size and at 100% and 175% text. The view carries no reach or range for an option, and its damage and bonus only inside the small print's words, so the rows show no column of their own for them. `DmScreenHairlinesTest` reads the hairlines under the sheet and beside the panel, and the foot's hairline and padding, from the pixels on every machine (it kills the validator's v05, v06, v09 and v16, which the CI goldens alone had caught)
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes

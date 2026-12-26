@@ -34,16 +34,19 @@ class CharacterBuild private constructor(
     /** Each level taken, in the order taken. */
     val levels: List<LevelEntry> = levels.toList()
 
-    /** One level taken, in a class, with the answers given at it. */
-    class LevelEntry(val characterClass: CharacterClass, answers: List<Answer>) {
+    /**
+     * One level taken, in a class, with the answers given at it, and the face its Hit Die showed when its Hit Points
+     * were rolled: null for the class's fixed value.
+     */
+    class LevelEntry(val characterClass: CharacterClass, answers: List<Answer>, val hitDie: Int? = null) {
         val answers: List<Answer> = answers.toList()
 
         override fun equals(other: Any?): Boolean =
-            other is LevelEntry && other.characterClass == characterClass && other.answers == answers
+            other is LevelEntry && other.characterClass == characterClass && other.answers == answers && other.hitDie == hitDie
 
-        override fun hashCode(): Int = listOf(characterClass, answers).hashCode()
+        override fun hashCode(): Int = listOf(characterClass, answers, hitDie).hashCode()
 
-        override fun toString(): String = "LevelEntry(${characterClass.id}, $answers)"
+        override fun toString(): String = "LevelEntry(${characterClass.id}, $answers${hitDie?.let { ", hitDie=$it" }.orEmpty()})"
     }
 
     /** What a player picked at a level. The build checks the numbers in them. */
@@ -176,6 +179,9 @@ class CharacterBuild private constructor(
 
         /** An increase is +1 or +2 to one ability. */
         data class IncreaseOutOfRange(val ability: Ability, val amount: Int) : Finding
+
+        /** A rolled Hit Die face on the first level, which always takes the die's maximum, or one the die can't show. */
+        data class HitDieFace(val index: Int, val face: Int) : Finding
     }
 
     sealed interface Result {
@@ -189,14 +195,19 @@ class CharacterBuild private constructor(
     val abilities: AbilityScores = raised(base, backgroundIncrease, levels)
 
     /**
-     * The class's die maximum at character level 1, its fixed value after, and the Constitution modifier at each, with
-     * one more at each level for a feature such as Dwarven Toughness.
+     * The class's die maximum at character level 1, after it the face rolled or the fixed value, and the Constitution
+     * modifier at each, each level at least 1, with one more at each level for a feature such as Dwarven Toughness.
      */
     val maxHp: Int
-        get() = levels.withIndex().sumOf { (index, entry) ->
-            val hitDie = entry.characterClass.hitDie
-            (if (index == 0) hitDie.die.sides else hitDie.fixedValue) + abilities[Ability.Constitution].modifier
-        } + passives.count { it == Passive.HitPointPerLevel } * level.value
+        get() = levels.indices.sumOf(::hitPointsAt) + passives.count { it == Passive.HitPointPerLevel } * level.value
+
+    /** What the level at [index] of [levels] adds to the Hit Point maximum, Constitution counted: at least 1. */
+    internal fun hitPointsAt(index: Int): Int {
+        val entry = levels[index]
+        val hitDie = entry.characterClass.hitDie
+        val base = if (index == 0) hitDie.die.sides else entry.hitDie ?: hitDie.fixedValue
+        return maxOf(1, base + abilities[Ability.Constitution].modifier)
+    }
 
     /** The Hit Point Dice of its levels, in the order taken: resting spends them in this order. */
     val hitDice: List<CharacterClass.HitDie> = levels.map { it.characterClass.hitDie }
@@ -472,6 +483,9 @@ class CharacterBuild private constructor(
                 Ability.entries.filter { it in backgroundIncrease && it !in background.abilities }
                     .forEach { add(Finding.IncreaseOutsideBackground(it)) }
                 val reached = mutableMapOf<CharacterClass.Id, Int>()
+                levels.withIndex().filter { (index, entry) ->
+                    entry.hitDie != null && (index == 0 || entry.hitDie !in 1..entry.characterClass.hitDie.die.sides)
+                }.forEach { (index, entry) -> add(Finding.HitDieFace(index, checkNotNull(entry.hitDie))) }
                 for (entry in levels.take(MAX_LEVELS)) {
                     val characterClass = entry.characterClass
                     val level = Level.of((reached[characterClass.id] ?: 0) + 1)

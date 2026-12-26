@@ -1747,8 +1747,8 @@ dnd.view.sheet -> application.port.input.shown, dnd.ability, dnd.action, dnd.cha
 dnd.view.shop -> application.port.input.shown, dnd.formula, dnd.state, dnd.system, dnd.view.words, kernel.actor,
                  kernel.content, kernel.decision, run.turn
 dnd.view.words -> application.port.input.picture, dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.damage,
-                  dnd.equipment, dnd.fog, dnd.formula, dnd.grid.battlemap, dnd.state, dnd.system, dnd.treasure,
-                  kernel.actor, kernel.content
+                  dnd.equipment, dnd.feature, dnd.fog, dnd.formula, dnd.grid.battlemap, dnd.state, dnd.system,
+                  dnd.treasure, kernel.actor, kernel.content
 dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature.form, dnd.creature.size,
             dnd.creature.type, dnd.damage, dnd.dice, dnd.disease, dnd.encounter, dnd.environment, dnd.equipment,
             dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.monster, dnd.progression,
@@ -1865,8 +1865,9 @@ yaml.adventure -> application.port.input.content, application.port.input.picture
                   application.port.output, kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.system,
                   story.adventure, story.finding, story.party, story.scene, yaml.plugin
 yaml.art -> application.port.input.picture, application.port.output, kernel.content, yaml.plugin
-yaml.check -> kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.selection, kernel.system,
-              story.adventure, yaml.adventure, yaml.art, yaml.content, yaml.library, yaml.plugin, yaml.run, yaml.system
+yaml.check -> application.port.input.library, kernel.check, kernel.content, kernel.encounter, kernel.plugin,
+              kernel.selection, kernel.system, story.adventure, story.scene, yaml.adventure, yaml.art, yaml.content,
+              yaml.library, yaml.plugin, yaml.run, yaml.system
 yaml.content -> application.port.input.picture, application.port.output, kernel.check, kernel.content, kernel.encounter,
                 kernel.library, kernel.plugin, kernel.selection, kernel.system, story.adventure, story.scene,
                 yaml.adventure, yaml.art, yaml.library, yaml.plugin
