@@ -16192,3 +16192,12 @@ Option A of the Coordinator question on #285, approved with its policy.
   and a sure spell each ending nothing; any deed ending any ending; minutes left as rounds; no Concentration begun; the
   touch reach 5 feet longer; the policy giving to one that has it, giving while concentrating, and fading after the
   attack; `endsOn: attack` read as a spell's; `self` read as 5 feet; `endedBy` not saved.
+- **Validator fixes (#445 review).** The PR played stronger than printed; now as printed:
+  - The 14 srd52 Invisibility sure actions are spells their stat blocks cast, but carried no `spell: true`, so a monster
+    barred from spells still cast it, and casting it was no spell cast. They now carry it, as #437's eight sure spells
+    do; `MonsterSureActionReadTest` pins every shipped sure action and which are spells (the Vanish and the Reel not).
+  - Assembly's guard (`playedBeside`) now covers sure actions too: one that plays with no `spell` key written and is
+    named as a spell the content holds is left out, told, and counted in checkPack's `Left out at assembly` line, as an
+    unmarked spell-named save action already was. A book's unmarked Invisibility is told, never played as no spell.
+  - Tests: `MonsterInvisibilityTest` +2 (a veiler barred from spells is offered no Cloak; casting it ends what a spell
+    cast ends on the veiler) on the fixture's new spell-marked Cloak; `MonsterInvisibilityReadTest` +1 (the guard).

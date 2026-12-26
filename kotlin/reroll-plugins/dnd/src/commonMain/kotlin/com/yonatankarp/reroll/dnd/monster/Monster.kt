@@ -146,12 +146,12 @@ class Monster(
     }
 
     /**
-     * This stat block with its save actions at [places] left out, each told by its name, and each legendary option
+     * This stat block with its save and sure actions at [places] left out, each told by its name, and each legendary option
      * making one of them told with it; itself where none is.
      */
-    fun leavingOut(places: Set<Int>): Monster = if (places.none { it in saveActions }) this else Monster(
+    fun leavingOut(places: Set<Int>): Monster = if (places.none { it in saveActions || it in sureActions }) this else Monster(
         armorClass, hp, abilities, proficiency, multiattack,
-        printed.mapIndexed { place, it -> if (it is SaveAction && place in places) Told(it.name, attackWithTheAction = false) else it },
+        printed.mapIndexed { place, it -> if ((it is SaveAction || it is SureAction) && place in places) Told(it.name, attackWithTheAction = false) else it },
         text, initiative, speed, damageResponse, advantageDamage, bonusTactics, creatureType, saves, conditionImmunities,
         lightSensitivity, rampage, immuneToExhaustion, speeds, size, breathesWater, holdBreath, waterSusceptible,
         legendaryResistance, legendary?.leavingOut(places), magicResistance = magicResistance, challenge = challenge,

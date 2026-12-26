@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.rulebook.leftOutAtAssembly
+import com.yonatankarp.reroll.dnd.rulebook.playedBeside
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,6 +26,13 @@ private fun givenBy(action: String): Monster.SureAction.Does.Gives? = readWith(a
 private fun toldOf(action: String) = readWith(action).notPlayed.map { it.at }
 
 private fun at(key: String) = "actions.1.activation.$key"
+
+// A spell Fade the content holds, beside a stat block's sure action of the same name.
+private val A_FADE_SPELL: SpellEntry = readOf(
+    "spells/s.yaml", "a:spell/fade",
+    "{ id: 'a:spell/fade', name: fade, school: illusion, classes: ['srd52:class/wizard'], castingTime: Action, " +
+        "range: Touch, components: V, text: T, automation: full, level: 2, duration: instantaneous }",
+)
 
 class MonsterInvisibilityReadTest {
     @Test
@@ -97,6 +106,27 @@ class MonsterInvisibilityReadTest {
             "{ creatures: 1, range: 30, side: enemy }",
             "{ creatures: 1, range: touch, side: ally, notSelf: true }",
         ).map { (at("targeting") in toldOf(aFade(targeting = it))) to givenBy(aFade(targeting = it)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an unmarked sure fade beside a fade spell is told at assembly and left out, and a marked one plays as a spell`() {
+        // Given
+        val expected = listOf<Any?>(null, mapOf(readWith(aFade()).id to setOf(1)), true)
+
+        // When
+        val unmarked = readWith(aFade())
+        val markedFade = aFade().replaceFirst("{ name: Fade,", "{ name: Fade, spell: true,")
+        val marked = readOf<MonsterEntry>(
+            "monsters/m.yaml", "a:monster/y", aStatBlock("actions: [$A_CLAW, $markedFade]").replaceFirst("a:monster/x", "a:monster/y"),
+        )
+        val actual = listOf(
+            unmarked.playedBeside(listOf(A_FADE_SPELL)).sureAction(1),
+            leftOutAtAssembly(listOf(unmarked, marked, A_FADE_SPELL)),
+            marked.playedBeside(listOf(A_FADE_SPELL)).sureAction(1)?.spell,
+        )
 
         // Then
         assertEquals(expected, actual)

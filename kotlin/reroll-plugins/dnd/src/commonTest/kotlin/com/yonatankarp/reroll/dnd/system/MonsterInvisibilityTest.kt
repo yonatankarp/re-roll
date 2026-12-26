@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -25,6 +26,10 @@ private val FADE = Option.Id("monster:1|veiler")
 private val VEIL_FRIEND = Option.Id("monster:2|friend")
 private val SPARK = Option.Id("monster:3|player")
 private val GUST = Option.Id("monster:4|player")
+private val CLOAK_FRIEND = Option.Id("monster:5|friend")
+
+// Something that bars the veiler from spells, as a failed save against Befuddlement does.
+private val BARRED = ActiveEffect(ActiveEffect.Source.of("test:befuddled"), PLAYER, ActiveEffect.What.Changes(Modifier.NoSpells), ActiveEffect.Lasts.UntilEnded)
 
 // The fade's Invisibility on the veiler, as its Fade leaves it in the fight's first round: 60 minutes are 600 rounds.
 private val FADED = ActiveEffect(
@@ -124,6 +129,31 @@ class MonsterInvisibilityTest {
             val effect = endedOnlyBy(deed)
             DndEvent.EffectRanOut(VEILER, effect) in theVeilerFacing(theVeiler(listOf(effect))).answering(action, 3, 3, 3, 3)
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cloak, a spell, is offered to a veiler free to cast and to none barred from spells`() {
+        // Given
+        val expected = listOf(true, false)
+
+        // When
+        val actual = listOf(emptyList(), listOf(BARRED)).map { CLOAK_FRIEND.value in theVeilerFacing(theVeiler(it)).offered() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `cloaking its friend is a spell cast, so it ends what a spell cast ends on the veiler`() {
+        // Given
+        val expected = true
+
+        // When
+        val effect = endedOnlyBy(Deed.SpellCast)
+        val actual = DndEvent.EffectRanOut(VEILER, effect) in theVeilerFacing(theVeiler(listOf(effect))).answering(CLOAK_FRIEND)
 
         // Then
         assertEquals(expected, actual)

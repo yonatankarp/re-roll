@@ -17,8 +17,9 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // (+4, 5 feet, 1d4 + 2 Slashing), a Fade at monster:1 (its Bonus Action: itself Invisible for an hour while it keeps
 // Concentration, until it makes an attack roll, deals damage or casts a spell), a Veil at monster:2 (its action: one of
 // its side within 5 feet, itself too, Invisible the same way until the one veiled makes an attack roll), a Spark at
-// monster:3 (a spell its Spellcasting casts: 1d4 + 1 Force at one foe it sees within 60 feet) and a Gust at monster:4
-// (Dexterity save DC 12, 30 feet, 1d6 Thunder, half on a success). Nothing here reads the other fixture files.
+// monster:3 (a spell its Spellcasting casts: 1d4 + 1 Force at one foe it sees within 60 feet), a Gust at monster:4
+// (Dexterity save DC 12, 30 feet, 1d6 Thunder, half on a success) and a Cloak at monster:5 (a spell its Spellcasting
+// casts, as the Invisibility spell: one of its side within 5 feet, itself too, Invisible as by the Fade). Nothing here reads the other fixture files.
 
 /** The id of the stat block made up to turn Invisible. */
 val A_VEILER: ContentId = requireNotNull(ContentId.parse("test:monster/veiler"))
@@ -37,6 +38,7 @@ private fun aVeiler() = Monster(
         Monster.SureAction("Veil", Monster.SureAction.Does.Gives(5, Condition.Invisible, 60, setOf(Deed.AttackRoll))),
         Monster.SureAction("Spark", Monster.SureAction.Does.Deals(60, listOf(printed("1d4", 1, DamageType.Force))), spell = true),
         Monster.SaveAction("Gust", 30, Monster.Save(Ability.Dexterity, Dc.of(12), listOf(printed("1d6", 0, DamageType.Thunder)), halved = true, emptyList())),
+        Monster.SureAction("Cloak", Monster.SureAction.Does.Gives(5, Condition.Invisible, 60, THE_FADES_ENDINGS), spell = true),
     ),
     null,
     initiative = 1,
