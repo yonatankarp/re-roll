@@ -50,6 +50,19 @@ class DetailsFoldTest {
     }
 
     @Test
+    fun `a first paragraph longer than the folded lines shows whole, with More for the rest`() = onAPhone {
+        // Given
+        opened(LONGEST)
+        val expected = listOf(listOf(LONG_FIRST), listOf(MORE), emptyList())
+
+        // When
+        val actual = listOf(detailsShown(), buttons(), textsThatDoNotFit())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `details within the folded lines show whole with no More`() = onAPhone {
         // Given
         opened(SHORT)
@@ -81,6 +94,9 @@ class DetailsFoldTest {
             "at the edges of the road, where travellers rarely look and never linger after the bells."
         const val SECOND = "Lantern Folk Traits. Lamplight, Long Walk, Road Sense and Wick Trimming, each told in its own entry."
         const val LONG = "$FIRST\n\n$SECOND"
+        const val LONG_FIRST = "$FIRST Their lanterns are older than the road itself, and each keeper learns the names of every " +
+            "stone between two towns before they are trusted with a flame of their own, walking it twice in every season."
+        const val LONGEST = "$LONG_FIRST\n\n$SECOND"
         const val SHORT = "Lantern Folk keep the lamps."
     }
 }
