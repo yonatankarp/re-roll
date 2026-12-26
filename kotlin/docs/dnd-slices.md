@@ -15834,23 +15834,35 @@ names a spell its actor doesn't know threw the rules' `Refusal` out of `suggeste
   `partyTurn`), `areaSpell` (through `aimedForNothing` in `partyTurn`, and `aimPolicy`), `picked` (through
   `pickPolicy`'s `nextPick`), and `pickedSpell` (through `conditionPolicy`). `areaWorth`'s `areaSpell` is reached only
   after `castWorth` has found the spell, so never for an unknown one.
-- `spends` (PartyPolicy.kt) refuses with `Refusal("<actor> knows no spell <id>")` instead of `checkNotNull`. Nothing
-  reaches it with an unknown spell today: `weighedBest` asks the judge's `castWorth` first, which refuses already.
+- `spends` (PartyPolicy.kt) has no guard of its own (val100, the coordinator's ruling): `weighedBest`, its one caller,
+  asks the judge's `castWorth` first, which refuses an unknown spell already. `castWorth`, `moveWorth`, `castingCost`
+  and `spends` now find a cast spell through one refusing lookup, `Actor.knownSpell` (SpellSlotsLeft.kt), with the
+  same words.
 - Tests: `SuggestAnswerTest` (usecase) +3, with the salle's tactics made to throw: a `Refusal` suggests nothing, an
   `IllegalStateException` and a plain `IllegalArgumentException` (the type `Refusal` extends) escape.
   `DamagedDndAnswerTest` (headless) +8, each a damaged save loaded through the real `FileSaveStore` and
   `LoadRunService` and asked through `SuggestAnswerService` as the bot asks: the fighter's condition asked for
   Blindness/Deafness, its turn offering Magic Missile at a goblin, a Hunter's Mark moved, Thunderwave at an area, its
   aiming of Thunderwave, and its picking of Magic Missile's targets each get no suggestion (each threw a `Refusal`
-  before); the first companion aiming Hunter's Mark, which it knows but which aims at no area, still throws its
-  `IllegalStateException`; and the undamaged fight's turn still gets one.
+  before); a condition asked for a goblin the fight doesn't hold still throws its `NoSuchElementException`; and the undamaged fight's turn still gets one.
 - Mutation: 12 mutants and a control through `coord/mutant.sh`, each compiled. Killed: in `suggested`, the catch
   removed (by the headless tests and, separately, the usecase tests), widened to `Throwable`, widened to
   `IllegalArgumentException`, and the refusal turned into a normal suggestion (the first option); each site back to an
-  `IllegalStateException` (`castWorth`, `moveWorth`, `picked`, `areaSpell`, `pickedSpell`). Survived, and no test can
-  reach them: `spends` back to `error`, and `spends`' words changed, since `castWorth` refuses an unknown spell first.
+  `IllegalStateException` (`castWorth`, `moveWorth`, `picked`, `areaSpell`, `pickedSpell`). Survived: `spends` back to `error`, and `spends`'
+  words changed, since `castWorth` refuses an unknown spell first; val100 removed that unreachable guard.
 - Checks on the merge with main bec3d834: full `check --rerun-tasks --continue` 15133 tests, 0 failed, 5 skipped
   (2061 fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and
   `DndBlackBoxPartsTest` 5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues;
   `dndBot 300 --check`: 6 of 6 bands ok, unchanged (goblin-ambush 0.0/0.0/3.3%, haunted-house 0.0/0.0/0.0%).
   Goldens unchanged.
+- Validation (val100): `null` is the port's existing "no suggestion"; no screen calls `suggested`; no bot test relied
+  on the throw. 8 mutants and a control through `coord/mutant.sh`, each compiled: 6 killed at once (the catch giving
+  the first option, the catch on `IllegalArgumentException`, `knownSpell` throwing `IllegalStateException`, its words
+  without the actor, `spends` taking a Bonus Action cast as an action, `castingCost` always an action); 2 survived and
+  got tests, then killed: `spends` taking a Reaction cast as an action (`PartyReactionSpellTest`, a Hellish Rebuke
+  offered on the wizard's turn is passed over) and `castWorth` weighing an unknown spell as nothing
+  (`UnknownSpellWeighedTest`, the judge refuses Magic Missile the wizard doesn't know).
+  Checks on the merge with main 28678021: full `check --rerun-tasks --continue` 15224 tests, 0 failed, 5 skipped (2073
+  fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest`
+  5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6
+  bands ok (goblin-ambush 0.0/0.0/3.0%, haunted-house 0.0/0.0/0.0%).
