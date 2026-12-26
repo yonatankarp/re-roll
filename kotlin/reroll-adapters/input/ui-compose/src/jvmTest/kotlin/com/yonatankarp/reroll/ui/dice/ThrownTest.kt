@@ -41,9 +41,22 @@ class ThrownTest {
     }
 
     @Test
-    fun `a roll of the player's whose die that counted is no d20 is not thrown`() {
+    fun `a roll of the player's whose die that counted is a d6 to a d20 is thrown`() {
         // Given
-        val turn = aThrowInTheFight(listOf(THE_DAGGER_THROWN.copy(kept = Roll.Kept(6, 4))))
+        val dice = listOf(6, 8, 10, 12, 20).map { THE_DAGGER_THROWN.copy(kept = Roll.Kept(it, 4)) }
+        val turn = aThrowInTheFight(dice)
+
+        // When
+        val actual = thrownBetween(turn, turn.walkedTo(THE_THROW_TAKEN))
+
+        // Then
+        assertEquals(dice, actual)
+    }
+
+    @Test
+    fun `a roll of the player's whose die the table has no shape for is not thrown`() {
+        // Given
+        val turn = aThrowInTheFight(listOf(4, 100).map { THE_DAGGER_THROWN.copy(kept = Roll.Kept(it, 4)) })
         val expected = emptyList<Roll>()
 
         // When

@@ -14,6 +14,8 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.SystemSetting
+import com.yonatankarp.reroll.ui.fixtures.DND_DIFFICULTY
+import com.yonatankarp.reroll.ui.fixtures.DND_LEVEL_UP_HP
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -40,6 +42,24 @@ class SetupKeysTest {
     private fun ComposeUiTest.keys(key: Key) {
         onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(key) }
         waitForIdle()
+    }
+
+    @Test
+    fun `the hit points at level up are chosen by the number keys after the difficulty's`() = inADesktopWindow {
+        // Given
+        val chosen = mutableListOf<Pair<SystemSetting.Id, Option.Id>>()
+        val offer = SetupScreen.Offer.Settings(listOf(DND_DIFFICULTY, DND_LEVEL_UP_HP), mapOf(DND_DIFFICULTY.id to DND_DIFFICULTY.default, DND_LEVEL_UP_HP.id to DND_LEVEL_UP_HP.default))
+        setContent { BookTheme { Setup(SetupScreen(cardOf(THE_OLD_ROAD), offer = offer), WidthClass.Desktop, { setting, option -> chosen += setting to option }, {}, {}) } }
+        val expected = listOf(DND_LEVEL_UP_HP.id to Option.Id("ask"), DND_LEVEL_UP_HP.id to Option.Id("roll"), DND_DIFFICULTY.id to Option.Id("hard"))
+
+        // When
+        keys(Key.Six)
+        keys(Key.Five)
+        keys(Key.Three)
+        val actual = chosen
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
