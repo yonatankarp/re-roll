@@ -711,6 +711,25 @@
                                             "shaken": false
                                         },
                                         {
+                                            "source": "spell:srd52:spell/polymorph",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "form",
+                                                    "monster": "srd52:monster/frog",
+                                                    "keeps": [
+                                                        "type"
+                                                    ],
+                                                    "untilNoTempHp": true,
+                                                    "tempHpVanish": true
+                                                }
+                                            },
+                                            "lasts": "WhileConcentrating",
+                                            "endsOnDamage": false,
+                                            "shaken": false
+                                        },
+                                        {
                                             "source": "printed@0",
                                             "caster": "rearguard:goblin-warrior-1",
                                             "what": {
@@ -3606,6 +3625,16 @@
                         "spell": "srd52:spell/magic-missile",
                         "target": "rearguard:goblin-warrior-1",
                         "command": "Grovel"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:takeForm",
+                        "chooser": "player",
+                        "source": "spell:srd52:spell/polymorph",
+                        "target": "rearguard:goblin-warrior-1",
+                        "form": "srd52:monster/frog"
                     }
                 },
                 {
@@ -8375,6 +8404,33 @@
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-69",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:chooseForm",
+                                "chooser": "player",
+                                "source": "spell:srd52:spell/polymorph",
+                                "target": "rearguard:goblin-warrior-1",
+                                "forms": [
+                                    "srd52:monster/frog",
+                                    "srd52:monster/rat"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-70",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [

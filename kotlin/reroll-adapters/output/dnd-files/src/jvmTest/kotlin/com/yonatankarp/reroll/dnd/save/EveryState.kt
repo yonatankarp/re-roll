@@ -25,6 +25,7 @@ import com.yonatankarp.reroll.dnd.character.weaponMastery
 import com.yonatankarp.reroll.dnd.character.WOOD_ELF
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -206,6 +207,12 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.of("light"), THE_ROGUE,
     ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(15, 30), null, null, fuelLeft = 6)), ActiveEffect.Lasts.UntilEnded,
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/polymorph"), ActorId.PLAYER,
+    ActiveEffect.What.Changes(
+        Modifier.Form(Monster.Id(requireNotNull(ContentId.parse("srd52:monster/frog"))), setOf(Kept.Type), untilNoTempHp = true, tempHpVanish = true),
+    ),
+    ActiveEffect.Lasts.WhileConcentrating,
 ) + listOf(
     Modifier.ImmuneAfterSave.Of.Giver(0),
     Modifier.ImmuneAfterSave.Of.Kin(Monster.Id(requireNotNull(ContentId.parse("srd52:monster/mummy"))), 0),
@@ -227,7 +234,7 @@ val A_GIFT = requireNotNull(ContentId.parse("test:supernatural-gift/blessing-of-
 /**
  * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing
  * the [pregen] it was chosen as, attuned to [attuned], going by [name], granted [granted], sick with [diseases], under an
- * [ordeal] of coming back from the dead, carrying [items] (a potion of healing of them stowed).
+ * [ordeal] of coming back from the dead, carrying [items] (a potion of healing of them stowed), its Death Saving Throws [deathSaves], at [exhaustion].
  */
 fun theDyingCleric(
     pregen: Pregen.Id?,
@@ -238,9 +245,11 @@ fun theDyingCleric(
     diseases: List<Actor.Infection> = emptyList(),
     ordeal: Int = 0,
     items: List<ContentId> = listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing")),
+    deathSaves: Actor.DeathSaves = Actor.DeathSaves(2, 1),
+    exhaustion: Actor.Exhaustion = Actor.Exhaustion.of(2),
     fuelKept: Map<ContentId, Int> = emptyMap(),
 ) = Actor(
-    ActorId.PLAYER, Actor.Side.Party, 0, 3, Actor.DeathSaves(2, 1), effects, Actor.Exhaustion.of(2),
+    ActorId.PLAYER, Actor.Side.Party, 0, 3, deathSaves, effects, exhaustion,
     Actor.Budget(action = false, bonusAction = true, reaction = false),
     listOf(Actor.TurnMark.of("attacked"), Actor.TurnMark.LightAttack(KnownAction.Id.Wielded(srdItem("dagger")))),
     Actor.Spent(mapOf(Actor.Resource.HitDice to 1, Actor.Resource.of("slot:1") to 2, Actor.Resource.of("channel-divinity") to 1)),

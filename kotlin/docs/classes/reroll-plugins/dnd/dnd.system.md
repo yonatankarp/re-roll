@@ -150,6 +150,15 @@ classDiagram
         +spell: Spell.Id
         +target: ActorId
     }
+    class `ChooseForm` {
+        +answered(answer: Option.Id) DndFrame
+        +chooser: ActorId
+        +forms: List#lt;Monster.Id#gt;
+        +offered: List#lt;Offering#lt;Monster.Id#gt;#gt;
+        +options: List#lt;Option#gt;
+        +source: ActiveEffect.Source
+        +target: ActorId
+    }
     class `ChooseHindrance` {
         +abilities: List#lt;Ability#gt;
         +answered(answer: Option.Id) DndFrame
@@ -742,6 +751,13 @@ classDiagram
         +luck: Luck?
         +lucked(luck: Luck) DndFrame.TakeAction
     }
+    class `DndFrame.TakeForm` {
+        <<data>>
+        +chooser: ActorId
+        +form: Monster.Id
+        +source: ActiveEffect.Source
+        +target: ActorId
+    }
     class `DndFrame.ThrowWeapon` {
         <<data>>
         +target: ActorId
@@ -1332,6 +1348,7 @@ classDiagram
         ~shields: Map#lt;ContentId, Shield#gt;
         +species(id: ContentId) Species?
         +species: List#lt;Species#gt;
+        +statBlocks: Map#lt;Monster.Id, Monster#gt;
         ~toolFor(check: DndCheck) ContentId?
         +weapon(item: ContentId) Weapon?
         ~weapons: Map#lt;ContentId, Weapon#gt;
@@ -1998,6 +2015,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.Stay`
     `DndFrame` <|.. `DndFrame.Stow`
     `DndFrame` <|.. `DndFrame.SwapInitiative`
+    `DndFrame` <|.. `DndFrame.TakeForm`
     `DndFrame` <|.. `DndFrame.ThrowWeapon`
     `DndFrame` <|.. `DndFrame.TurnEndDamage`
     `DndFrame` <|.. `DndFrame.Unattune`
@@ -2010,6 +2028,7 @@ classDiagram
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `ChooseCommand`
     `DndResume` <|.. `ChooseCondition`
+    `DndResume` <|.. `ChooseForm`
     `DndResume` <|.. `ChooseHindrance`
     `DndResume` <|.. `ChooseLeap`
     `DndResume` <|.. `ChooseOrbType`
@@ -2163,6 +2182,7 @@ classDiagram
     `ChooseCharacter` --> `Offering` : offered
     `ChooseCommand` --> `Offering` : offered
     `ChooseCondition` --> `Offering` : offered
+    `ChooseForm` --> `Offering` : offered
     `ChooseHindrance` --> `Offering` : offered
     `ChooseLeap` --> `Offering` : offered
     `ChooseOrbType` --> `Offering` : offered

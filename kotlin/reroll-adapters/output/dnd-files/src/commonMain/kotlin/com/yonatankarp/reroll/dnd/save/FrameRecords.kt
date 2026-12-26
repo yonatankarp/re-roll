@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -108,6 +109,10 @@ internal class FrameRecords(
         is DndFrame.GiveCondition -> kinded(
             "giveCondition", "caster" to frame.caster.stored, "spell" to frame.spell.toString().stored,
             "target" to frame.target.stored, "condition" to frame.condition.name.stored,
+        )
+        is DndFrame.TakeForm -> kinded(
+            "takeForm", "chooser" to frame.chooser.stored, "source" to frame.source.toString().stored,
+            "target" to frame.target.stored, "form" to frame.form.toString().stored,
         )
         is DndFrame.Hinder -> kinded(
             "hinder", "caster" to frame.caster.stored, "source" to frame.source.toString().stored,
@@ -282,6 +287,12 @@ internal class FrameRecords(
         },
         "giveCondition" to { fields ->
             DndFrame.GiveCondition(fields.actor("caster"), fields.value("spell", ::spellId), fields.actor("target"), fields.value("condition", ::condition))
+        },
+        "takeForm" to { fields ->
+            DndFrame.TakeForm(
+                fields.actor("chooser"), fields.value("source", ::storedSource), fields.actor("target"),
+                fields.value("form") { ContentId.parse(it)?.let(Monster::Id) },
+            )
         },
         "hinder" to { fields ->
             DndFrame.Hinder(

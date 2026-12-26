@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.importer.library
 
+import com.yonatankarp.reroll.application.port.input.library.withoutReadAloudMarks
 import com.yonatankarp.reroll.importer.page.JsRegex
 import com.yonatankarp.reroll.importer.page.trimmed
 
@@ -39,7 +40,7 @@ private fun cellsOf(line: String): List<String> =
 fun libraryHtml(title: String, sections: List<LibrarySection>): String {
     val out = mutableListOf("<html><head><title>${escapeHtml(title)}</title></head><body>")
     for (section in sections) {
-        val blocks = blockGap.split(trimmed(section.text)).map { it.orEmpty() }.map { quoteMark.replace(it, "") }
+        val blocks = blockGap.split(trimmed(withoutReadAloudMarks(section.text))).map { it.orEmpty() }.map { quoteMark.replace(it, "") }
         var list: String? = null
         var caption = ""
         blocks.forEachIndexed { at, block ->
