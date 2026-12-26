@@ -15296,6 +15296,70 @@ rules for a monster, a feature, a condition or a spell. This slice builds no scr
     resolves none), since nothing reads them before U-c; and the readers of the 14 entry kinds other than spells and
     conditions keeping `library`.
 
+## #276 B7: scenes, encounters and NPCs link the books for their DM
+
+The owner chose option A (#276). Scenes, encounters and NPCs in an adventure's story files may now name the books'
+sections a DM needs to run them, and the game hands those sections to the scene the story stands in. They are DM
+context, so the model that will run the table (#233) can read them. A player is shown only the boxes the library marks
+to be read aloud. The drawer that shows them is the UI track's, and no screen changes here.
+
+- **Content shape.** `library: [<book>/<section id>]` is optional on a scene (`scenes.yaml`), an encounter
+  (`encounters.yaml`) and an NPC (`npcs.yaml`). It uses R1's form, anchors included
+  (`<book>/<file stem>#<anchor>`). It is read by content-yaml's story readers, so d6 reads it too. An encounter's
+  `library` is the story's: it is never handed to the rule system's encounter reader. No domain, kernel or save type
+  changes. Ids only, never text.
+- **What a scene links** (`SceneLinks`, worked out once when the run is read), in order:
+  - the scene's own headings;
+  - the NPCs met there, in this order: each NPC an attitude condition of a text or a choice names, then each one an
+    attitude effect names (check results included), then each NPC whose stat block an encounter the scene starts
+    fights. The stat block counts only when it is the adventure's own and no other NPC has it, so a bandit shared
+    by several NPCs meets none of them;
+  - the encounters the scene starts, each one's own headings;
+  - then, for D&D (`DndLinks`): the stat block headings of each monster those encounters fight (R1's
+    `ContentWords.sections`, loot left out), and for each check, the headings of the `skill` entry in every rules
+    plugin of the run, in load order, or those of the dungeon feature it is made against. `shortcut:` no book has an
+    entry for an ability, only its table, so an ability check links none; link one when a book's importer makes them.
+  - A run leaves `skills/` unread, so `Content.Read.headingsIn(folder)` reads the `library:` of a folder the system
+    leaves unread, by id. It reads the files the first time that folder is asked for, and nothing else of them.
+- **Resolution.** Each heading is resolved through R1's `BookSections` (aliases included), then deduplicated (the
+  first place wins), then given its heading. `BookSections.heading` reads it from the book's file, through
+  `headingsOf`, the function B0's ids come from, in the library whose record leads it (the last root's). A heading no
+  record resolves, or that its file no longer prints, is left out. checkPack tells both.
+- **Ports** (owner-approved):
+  - `BookSection(book, section, heading)` in port.input.library. `section` is where it opens now. The heading is the
+    DM's, never shown to a player.
+  - `Presentation.sections(scene)`, which `installed(...)` sets through `linking(...)`, worked out lazily for each
+    scene and kept.
+  - `Session.sections`, the current scene's, empty before a scene.
+  - `ReadSection.read(book, file, anchor)` reads the whole file, or the anchor's heading and what follows up to the
+    next heading of its level or a higher one (`LibrarySource.section(book, file, anchor)`).
+  - `ReadSection.readAloud(book, file, anchor)` returns only the blockquotes whose first line is `> [!read-aloud]`,
+    without the mark. A plain blockquote, as a sidebar's, is never one. Until the books are re-saved with the mark,
+    every book returns none.
+  - `Bound.Ready.linked` is how a rule system adds its own links (d6 adds none).
+- **checkPack.** Coverage reads the story items that carry `library` as link-only entities
+  (`<adventure>:scene|encounter|npc/<slug>`). Their headings count as links, and an unknown or moved-without-alias
+  heading is the existing issue `… names library heading …, which no book has`.
+- **Saves.** None: everything here is derived from content. No golden or seed moved.
+- **Shipped content.** No shipped story file writes `library`, so nothing changes there.
+- **Tests.**
+  - `SceneLinksTest` (content-yaml, 6): the order of a scene's links; NPCs met by a text, a choice and a check result;
+    a stat block meets only its own NPC, and each NPC and encounter counts once; what the started encounters fight and
+    the checks asked; an encounter's `library` never handed to its system; misshapen headings told in place.
+  - `CoverageReportTest` (+1): story items link and their unknown headings are told.
+  - `BookSectionsTest` (+2): a later root's record leads; a heading is the file's, from the library whose record
+    leads it, and none for an id the file does not print.
+  - `FolderLibraryTest` (+1): a section at an anchor keeps its subsections and stops at the next heading of its level.
+  - `ReadAloudTest` (usecase, 3): marked boxes are read aloud without their mark, an unmarked quote never; a section
+    with no mark, or unreadable, has none; a section at an anchor is read whole for the DM.
+  - `UnreadHeadingsTest` (dnd-files, 3; an id written again keeps its first), and `EveryKindKeepsLibraryTest` (dnd-files, 2), which pins every entry
+    kind's `library` (R1's survivors).
+  - `SceneSectionsTest` (installed, 2): end to end through `installed(...)`, a scene's own, its fight's, its
+    monster's and its check's skill's sections, each once and where it is now, read from a later root.
+- **Mutants** (lane94-mut, mutant.sh): 19 compiled, 19 killed, plus a control. R1's survivors are all killed now: the
+  view's sections, an I/O error thrown, a later root's record, a monster's library, and the order of an entry's headings.
+  `dndCheck`'s roots can't be killed: checkPack resolves no heading through them (a finding on #276).
+
 ## #310 follow-up: Luck before a Legendary Action's save
 
 From lane81's stop point: a hero saving against the save a monster's Legendary Action forces was never asked about a

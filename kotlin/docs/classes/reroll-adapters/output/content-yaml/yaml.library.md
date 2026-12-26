@@ -7,6 +7,7 @@ The classes of `com.yonatankarp.reroll.yaml.library`, in `reroll-adapters/output
 ```mermaid
 classDiagram
     class `BookSections` {
+        +heading(at: String) String?
         +resolve(id: String) String?
         +under(storage: Folders, roots: List#lt;String#gt;)$ BookSections
     }
@@ -91,7 +92,7 @@ classDiagram
     class `FolderLibrary` {
         +books() List#lt;ShelvedBook#gt;
         +folders() Map#lt;String, Path#gt;
-        +section(book: String, file: String) String?
+        +section(book: String, file: String, anchor: String?) String?
         +shippedFaults() List#lt;LibraryFault#gt;
     }
     class `FolderLibrary.Index.Read` {
