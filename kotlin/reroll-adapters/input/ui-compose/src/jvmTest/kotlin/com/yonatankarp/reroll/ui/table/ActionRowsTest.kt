@@ -32,6 +32,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.requestFocus
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup.Choice.Figures
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup.Choice.Odds
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -322,6 +323,21 @@ class ActionRowsTest {
 
         // When
         onNode(hasTestTag(CHOICE_ROW) and hasAnyDescendant(hasText("Fire Bolt")), useUnmergedTree = true).performMouseInput { moveTo(center) }
+        waitForIdle()
+        val actual = detailsShown()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `stepping to a row with the keyboard shows its detail`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFiguredFight) }
+        val expected = listOf(requireNotNull(fireBolt.detail))
+
+        // When
+        onNode(hasTestTag(CHOICE_ROW) and hasAnyDescendant(hasText("Fire Bolt")), useUnmergedTree = true).requestFocus()
         waitForIdle()
         val actual = detailsShown()
 
