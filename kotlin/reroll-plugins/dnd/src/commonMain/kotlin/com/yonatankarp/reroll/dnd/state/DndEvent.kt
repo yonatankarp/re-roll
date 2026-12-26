@@ -143,8 +143,8 @@ sealed interface DndEvent : SystemEvent {
     }
 
     /**
-     * The dead [actor] returned to life with [hp] Hit Points, its Death Saving Throws reset and attuned to no magic item
-     * any more, as the dead come back.
+     * The dead [actor] returned to life with [hp] Hit Points, its Death Saving Throws reset; it is attuned to no magic
+     * item, since attunement ended when it died.
      */
     data class Revived(override val actor: ActorId, val hp: Int) : ToActor {
         init {
