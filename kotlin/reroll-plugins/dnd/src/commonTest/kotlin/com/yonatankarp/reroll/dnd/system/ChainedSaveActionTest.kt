@@ -122,6 +122,24 @@ class ChainedSaveActionTest {
     }
 
     @Test
+    fun `the first foe's Luck choice is its own, so a lucky wizard caught after it is still asked before it saves`() {
+        // Given
+        val ally = dexterityOf(anAlly(ALLY_2))
+        val expected = listOf(
+            own(aSave(ALLY_2, Ability.Dexterity, 13, 2, 2 + ally)),
+            own(DndEvent.Damaged(ALLY_2, 7, false, false, DamageType.Lightning)),
+        )
+
+        // When
+        val fight = anArena(theChainer() to Square(5, 1), aLuckyWizard() to Square(5, 9), anAlly(ALLY_2) to Square(3, 3))
+        val frame = DndFrame.SavesAgainstAction(CHAINER, 0, SEVEN_LIGHTNING, listOf(ALLY_2, PLAYER), emptyList(), Luck.Declined)
+        val actual = ARENA_RULES.runFrame(frame, fight, ScriptedDice(listOf(2))).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a concentrating fighter caught first keeps its concentration before the rest save, who are held in a frame`() {
         // Given
         val fighter = dexterityOf(thePlayer(SRD_FIGHTER))
