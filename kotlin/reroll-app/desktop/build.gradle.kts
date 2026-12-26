@@ -91,6 +91,7 @@ val libraries = runtimeJars.map { jars ->
         }.toMap()
     val xpath = javax.xml.xpath.XPathFactory.newInstance().newXPath()
     val read = { file: File -> javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file) }
+
     // The licences a POM names, or where it names none, those of the parent it names, and so up (dbus-java's modules
     // name theirs only in their parent's).
     fun licencesOf(pom: org.w3c.dom.Document): List<Pair<String, String>> {
@@ -136,35 +137,69 @@ val libraries = runtimeJars.map { jars ->
     }
     val googlesource = "googlesource.com"
     val natives = listOf(
-        Triple("Skia", "BSD-3-Clause",
-            "https://github.com/JetBrains/skia/blob/6416302ae5e66d164eb51100efb06c9eee332b99/LICENSE"),
-        Triple("ICU, in the binaries and as icudtl.dat", "Unicode-3.0",
-            "https://chromium.$googlesource/chromium/deps/icu.git/+/d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738/LICENSE"),
-        Triple("HarfBuzz", "MIT-Modern-Variant", "https://chromium.$googlesource/external/github.com/harfbuzz/" +
-            "harfbuzz.git/+/9cb1fee51069b206effb4736e443b038d230789d/COPYING"),
-        Triple("FreeType: portions of this software are copyright © 1996-2026 The FreeType Project (www.freetype.org)",
-            "FTL", "https://chromium.$googlesource/chromium/src/third_party/freetype2.git/+/" +
-            "264b5fbf5b912b39f98d038bf75d39be0a73f21b/LICENSE.TXT"),
-        Triple("libpng 1.6.56", "libpng-2.0",
-            "https://skia.$googlesource/third_party/libpng.git/+/d5515b5b8be3901aac04e5bd8bd5c89f287bcd33/LICENSE"),
-        Triple("zlib 1.3.0.1 (Chromium's)", "Zlib", "https://chromium.$googlesource/chromium/src/third_party/zlib/+/" +
-            "646b7f569718921d7d4b5b8e22572ff6c76f2596/LICENSE"),
-        Triple("libjpeg-turbo 3.1.0: this software is based in part on the work of the Independent JPEG Group",
-            "IJG AND BSD-3-Clause AND Zlib", "https://chromium.$googlesource/chromium/deps/" +
-            "libjpeg_turbo.git/+/e14cbfaa85529d47f9f55b0f104a579c1061f9ad/LICENSE.md"),
-        Triple("libwebp", "BSD-3-Clause",
-            "https://chromium.$googlesource/webm/libwebp.git/+/845d5476a866141ba35ac133f856fa62f0b7445f/COPYING"),
-        Triple("Expat 2.7.4", "MIT", "https://chromium.$googlesource/external/github.com/libexpat/libexpat.git/+/" +
-            "6154446fccefbf3ca644894f598969113b0c7bcd/expat/COPYING"),
-        Triple("Wuffs", "Apache-2.0", "https://skia.$googlesource/external/github.com/google/" +
-            "wuffs-mirror-release-c.git/+/e3f919ccfe3ef542cfc983a82146070258fb57f8/LICENSE"),
-        Triple("Piex", "Apache-2.0", "https://android.$googlesource/platform/external/piex.git/+/" +
-            "bb217acdca1cc0c16b704669dd6f91a1b509c406/LICENSE"),
-        Triple("DNG SDK: this product includes DNG technology under license by Adobe Systems Incorporated",
-            "the DNG SDK License Agreement", "https://android.$googlesource/platform/external/dng_sdk.git/+/" +
-            "dbe0a676450d9b8c71bf00688bb306409b779e90/LICENSE"),
-        Triple("Spider Symbol, a font Skia embeds, copyright 2015 Google, in the macOS binaries", "OFL-1.1",
-            "https://openfontlicense.org/open-font-license-official-text/"),
+        Triple(
+            "Skia", "BSD-3-Clause",
+            "https://github.com/JetBrains/skia/blob/6416302ae5e66d164eb51100efb06c9eee332b99/LICENSE",
+        ),
+        Triple(
+            "ICU, in the binaries and as icudtl.dat", "Unicode-3.0",
+            "https://chromium.$googlesource/chromium/deps/icu.git/+/d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738/LICENSE",
+        ),
+        Triple(
+            "HarfBuzz", "MIT-Modern-Variant",
+            "https://chromium.$googlesource/external/github.com/harfbuzz/" +
+                "harfbuzz.git/+/9cb1fee51069b206effb4736e443b038d230789d/COPYING",
+        ),
+        Triple(
+            "FreeType: portions of this software are copyright © 1996-2026 The FreeType Project (www.freetype.org)",
+            "FTL",
+            "https://chromium.$googlesource/chromium/src/third_party/freetype2.git/+/" +
+                "264b5fbf5b912b39f98d038bf75d39be0a73f21b/LICENSE.TXT",
+        ),
+        Triple(
+            "libpng 1.6.56", "libpng-2.0",
+            "https://skia.$googlesource/third_party/libpng.git/+/d5515b5b8be3901aac04e5bd8bd5c89f287bcd33/LICENSE",
+        ),
+        Triple(
+            "zlib 1.3.0.1 (Chromium's)", "Zlib",
+            "https://chromium.$googlesource/chromium/src/third_party/zlib/+/" +
+                "646b7f569718921d7d4b5b8e22572ff6c76f2596/LICENSE",
+        ),
+        Triple(
+            "libjpeg-turbo 3.1.0: this software is based in part on the work of the Independent JPEG Group",
+            "IJG AND BSD-3-Clause AND Zlib",
+            "https://chromium.$googlesource/chromium/deps/" +
+                "libjpeg_turbo.git/+/e14cbfaa85529d47f9f55b0f104a579c1061f9ad/LICENSE.md",
+        ),
+        Triple(
+            "libwebp", "BSD-3-Clause",
+            "https://chromium.$googlesource/webm/libwebp.git/+/845d5476a866141ba35ac133f856fa62f0b7445f/COPYING",
+        ),
+        Triple(
+            "Expat 2.7.4", "MIT",
+            "https://chromium.$googlesource/external/github.com/libexpat/libexpat.git/+/" +
+                "6154446fccefbf3ca644894f598969113b0c7bcd/expat/COPYING",
+        ),
+        Triple(
+            "Wuffs", "Apache-2.0",
+            "https://skia.$googlesource/external/github.com/google/" +
+                "wuffs-mirror-release-c.git/+/e3f919ccfe3ef542cfc983a82146070258fb57f8/LICENSE",
+        ),
+        Triple(
+            "Piex", "Apache-2.0",
+            "https://android.$googlesource/platform/external/piex.git/+/" +
+                "bb217acdca1cc0c16b704669dd6f91a1b509c406/LICENSE",
+        ),
+        Triple(
+            "DNG SDK: this product includes DNG technology under license by Adobe Systems Incorporated",
+            "the DNG SDK License Agreement",
+            "https://android.$googlesource/platform/external/dng_sdk.git/+/" +
+                "dbe0a676450d9b8c71bf00688bb306409b779e90/LICENSE",
+        ),
+        Triple(
+            "Spider Symbol, a font Skia embeds, copyright 2015 Google, in the macOS binaries", "OFL-1.1",
+            "https://openfontlicense.org/open-font-license-official-text/",
+        ),
     ).map { (component, licence, text) -> "| $component | $licence | $text |" }
     val nativeSection = listOf(
         "",

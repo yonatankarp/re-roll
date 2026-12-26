@@ -302,10 +302,13 @@ internal class ResumeRecords(
         "moveTo" to { fields ->
             MoveTo(
                 fields.actor("actor"),
-                fields.list("walks", Item.record { walk ->
-                    val reach = Terrain.Reach.parse(walk.record("square") { it.square() }, walk.whole("feet"), walk.squares("path"))
-                    Walk(requireNotNull(reach) { "A walk that costs less than nothing" }, walk.list("dragged", Item.record { it.dragged() }))
-                }),
+                fields.list(
+                    "walks",
+                    Item.record { walk ->
+                        val reach = Terrain.Reach.parse(walk.record("square") { it.square() }, walk.whole("feet"), walk.squares("path"))
+                        Walk(requireNotNull(reach) { "A walk that costs less than nothing" }, walk.list("dragged", Item.record { it.dragged() }))
+                    },
+                ),
             )
         },
         "pickTargets" to { fields ->

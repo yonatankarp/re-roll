@@ -182,10 +182,12 @@ class KeptNearTheFirstTest {
         val expected = checkNotNull(fight.worthOfTheTurns(choosing))
 
         // When
-        val actual = checkNotNull(anArena(
-            aWizardKnowingOnly(CHAIN_BOLT) to Square(5, 10), aGoblin() to Square(5, 4), aGoblin(GOBLIN_2) to Square(5, 2),
-            aGoblin(GOBLIN_3) to Square(25, 25),
-        ).worthOfTheTurns(choosing))
+        val actual = checkNotNull(
+            anArena(
+                aWizardKnowingOnly(CHAIN_BOLT) to Square(5, 10), aGoblin() to Square(5, 4), aGoblin(GOBLIN_2) to Square(5, 2),
+                aGoblin(GOBLIN_3) to Square(25, 25),
+            ).worthOfTheTurns(choosing),
+        )
 
         // Then
         assertEquals(expected, actual, 1e-9)

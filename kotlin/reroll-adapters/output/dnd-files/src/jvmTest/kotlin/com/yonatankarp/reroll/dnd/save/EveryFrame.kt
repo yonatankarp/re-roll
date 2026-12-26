@@ -237,6 +237,7 @@ private val LUCKY_ATTACKS: List<DndFrame> = listOf(
 private val MARKED_REROLLS: List<DndFrame> = listOf(
     DndFrame.AttackRoll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6), again = true),
 )
+
 /**
  * The moment Legendary Actions are taken in after the goblin's turn, since #362 S2, and with the Luck Point its next
  * save's foe chose, since #310, and the turn passing after it.
@@ -280,5 +281,3 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.BuildStep(PLAYER, listOf(skills(Skill.Insight)), DndFrame.BuildStep.HitPointsPick.Roll) +
         // A move by the shorter way the player chose, since #416.
         DndFrame.Move(PLAYER, Square(3, 6), shorter = true)
-
-

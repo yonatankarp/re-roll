@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test

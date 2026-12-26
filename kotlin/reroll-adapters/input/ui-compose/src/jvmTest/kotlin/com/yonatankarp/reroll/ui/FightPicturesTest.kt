@@ -2,26 +2,35 @@ package com.yonatankarp.reroll.ui
 
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.ui.board.BOARD
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.StartsAt
+import com.yonatankarp.reroll.ui.fixtures.THE_ATTACK_IS_LOST
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
-import com.yonatankarp.reroll.ui.fixtures.aShelfOf
-import com.yonatankarp.reroll.ui.fixtures.THE_ATTACK_IS_LOST
 import com.yonatankarp.reroll.ui.fixtures.aRetargetOnTheRoad
+import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -31,16 +40,7 @@ import com.yonatankarp.reroll.ui.fixtures.theFightWithAWarband
 import com.yonatankarp.reroll.ui.fixtures.theRoadInAFog
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performTouchInput
-import com.yonatankarp.reroll.application.port.input.shown.Combat
-import com.yonatankarp.reroll.ui.board.BOARD
 import com.yonatankarp.reroll.ui.look.Battle
-import androidx.compose.ui.test.click
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.requestFocus
 import kotlin.test.Test
 
 /**

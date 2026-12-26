@@ -19,12 +19,12 @@ import com.yonatankarp.reroll.dnd.feature.MAGICIAN
 import com.yonatankarp.reroll.dnd.feature.PRIMAL_ORDER
 import com.yonatankarp.reroll.dnd.feature.featId
 import com.yonatankarp.reroll.dnd.feature.featureId
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.LIGHT
 import com.yonatankarp.reroll.dnd.system.EVERY_SRD_SPECIES
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.SRD_PRICES
-import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.system.SrdItems
 import com.yonatankarp.reroll.dnd.system.aRulebookWithCompanions
 import com.yonatankarp.reroll.dnd.treasure.Coins

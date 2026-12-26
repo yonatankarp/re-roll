@@ -71,6 +71,7 @@ internal object Read {
     }
 
     /** Anything at all, which must be written. */
+
     /** The library headings a story item names for the DM, each `<book>/<section id>` as R1's rules entries write them. */
     val library: Reads<List<String>> = list(item = text(least = 1))
 

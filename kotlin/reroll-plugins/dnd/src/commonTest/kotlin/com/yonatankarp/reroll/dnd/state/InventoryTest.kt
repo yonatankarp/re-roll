@@ -99,7 +99,10 @@ class InventoryTest {
         val expected = carrying(listOf(LONGSWORD), stowed = listOf(HEALING_POTION))
 
         // When
-        val actual = inventory.also { items += SHIELD; stowed += SHIELD }
+        val actual = inventory.also {
+            items += SHIELD
+            stowed += SHIELD
+        }
 
         // Then
         assertEquals(expected, actual)

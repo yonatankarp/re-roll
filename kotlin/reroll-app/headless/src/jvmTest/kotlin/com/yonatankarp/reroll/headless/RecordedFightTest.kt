@@ -258,6 +258,7 @@ class RecordedFightTest {
     private companion object {
         /** The hero's first turn of the fight, before anything is done with it. */
         val firstTurn get() = u8a.waitingOn("dnd5.5e:turn:player")
+
         /** Whether a fighter is dying, recorded only after the boards of acting on them were first recorded. */
         const val DYING = "dying"
         const val MOVE = "move"
@@ -265,6 +266,7 @@ class RecordedFightTest {
         const val MISSILES = "spell:srd52:spell/magic-missile|pick"
         const val ONE_AT_THE_CHIEF = "+rearguard:chief-1"
         const val SLEEP = "spell:srd52:spell/sleep|aim"
+
         /** Turning back from aiming an area. */
         const val BACK = "back"
         const val STAY = "stay"

@@ -1,15 +1,15 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.character.FIGHTER
 import com.yonatankarp.reroll.dnd.character.INFERNAL_LEGACY
 import com.yonatankarp.reroll.dnd.character.TIEFLING
 import com.yonatankarp.reroll.dnd.character.buildOf
 import com.yonatankarp.reroll.dnd.character.built
+import com.yonatankarp.reroll.dnd.character.feats
 import com.yonatankarp.reroll.dnd.character.level
 import com.yonatankarp.reroll.dnd.character.lineage
-import com.yonatankarp.reroll.dnd.ability.Skill
-import com.yonatankarp.reroll.dnd.ability.abilityScores
-import com.yonatankarp.reroll.dnd.character.feats
 import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.weaponMastery
 import com.yonatankarp.reroll.dnd.condition.Condition
@@ -17,10 +17,10 @@ import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
-import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option

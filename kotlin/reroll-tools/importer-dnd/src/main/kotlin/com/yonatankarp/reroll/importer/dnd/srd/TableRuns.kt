@@ -28,9 +28,11 @@ private fun cellTablesIn(lines: List<String>, entry: Regex?): List<IntRange> {
         var first = at
         var last = end
         // Prose before the table: a paragraph, a heading over one, or an entry's name over its kind ("Ring, Rare").
-        while (last - first >= MIN_CELLS && (wordCount(lines, runs[first]) >= LONG ||
-                (runs[first].count() == 1 && wordCount(lines, runs[first + 1]) >= LONG) ||
-                (entry != null && lines.slice(runs[first]).drop(1).any { entry.containsMatchIn(it) }))
+        while (last - first >= MIN_CELLS && (
+                wordCount(lines, runs[first]) >= LONG ||
+                    (runs[first].count() == 1 && wordCount(lines, runs[first + 1]) >= LONG) ||
+                    (entry != null && lines.slice(runs[first]).drop(1).any { entry.containsMatchIn(it) })
+                )
         ) {
             first++
         }
@@ -40,6 +42,7 @@ private fun cellTablesIn(lines: List<String>, entry: Regex?): List<IntRange> {
         var headed = false
         fun sentence(at: Int) = at > first && wordCount(lines, runs[at]) >= LONG && wordsOf(lines[runs[at].first]).size > SHORT_CELL &&
             ended(lines[runs[at].last]) && shortCells(lines, runs.subList(first, at))
+
         // A heading run on into the sentence that opens what follows the table: "Rules Definitions" over "Here are…".
         fun introduced(at: Int) = at > first && runs[at].count() >= 2 && titleCase(lines[runs[at].first]) && !ended(lines[runs[at].first]) &&
             ended(lines[runs[at].last]) && upperStart(lines[runs[at].first + 1]) &&

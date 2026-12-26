@@ -131,7 +131,7 @@ private fun Shelves(
                     FoldingRow(
                         AnnotatedString(book.title), { onOpenBook(book.id) },
                         words = book.licence?.let { "$RULES, $it" } ?: YOURS,
-                                                glyph = Glyph.Story, unfolded = open, chosen = open,
+                        glyph = Glyph.Story, unfolded = open, chosen = open,
                     )
                 }
             }

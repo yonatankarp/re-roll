@@ -9,8 +9,8 @@ import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.state.PendingCondition
 import com.yonatankarp.reroll.dnd.system.LEGENDARY
 import com.yonatankarp.reroll.dnd.system.Rulebook
-import com.yonatankarp.reroll.dnd.system.legendaryOptionNamed
 import com.yonatankarp.reroll.dnd.system.armorClass
+import com.yonatankarp.reroll.dnd.system.legendaryOptionNamed
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.coins
 import com.yonatankarp.reroll.dnd.view.words.reads

@@ -15,8 +15,8 @@ import com.yonatankarp.reroll.ui.fixtures.theSettings
 import com.yonatankarp.reroll.ui.shelf.SetupHolder
 import com.yonatankarp.reroll.ui.shelf.ShelfHolder
 import com.yonatankarp.reroll.ui.shelf.ShelfScreen
-import kotlinx.coroutines.async
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher

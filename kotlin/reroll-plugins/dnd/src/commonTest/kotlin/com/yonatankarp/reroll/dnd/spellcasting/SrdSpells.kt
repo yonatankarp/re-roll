@@ -79,30 +79,36 @@ val RAY_OF_FROST = spellAttack(
     spellId("ray-of-frost"), Spell.Level.of(0), DiceExpression.of("1d8"), DamageType.Cold, DiceExpression.of("1d8"),
     range = 60,
 )
+
 /** A cantrip, a touch: 1d10 Necrotic, 1d10 more at each tier, and the target regains no Hit Points until the caster's next turn ends. */
 val CHILL_TOUCH = spellAttack(
     spellId("chill-touch"), Spell.Level.of(0), DiceExpression.of("1d10"), DamageType.Necrotic, DiceExpression.of("1d10"),
     range = 5, onHit = Spell.Resolution.Attack.OnHit.NoHealing,
 )
+
 /** A cantrip, a touch: 1d8 Lightning, 1d8 more at each tier, and the target makes no Opportunity Attacks until its turn. */
 val SHOCKING_GRASP = spellAttack(
     spellId("shocking-grasp"), Spell.Level.of(0), DiceExpression.of("1d8"), DamageType.Lightning, DiceExpression.of("1d8"),
     range = 5, onHit = Spell.Resolution.Attack.OnHit.NoOpportunityAttacks,
 )
+
 /** A cantrip, 120 feet: one beam of 1d10 Force, one beam more at each tier, each its own attack roll. */
 val ELDRITCH_BLAST = Spell(
     spellId("eldritch-blast"), Spell.Level.of(0), 120,
     Spell.Resolution.Attack(DiceExpression.of("1d10"), DamageType.Force, null, beams = 1, moreBeams = 1),
 )
+
 /** A cantrip, 30 feet: 1d12 Poison, 1d12 more at each tier. */
 val POISON_SPRAY = spellAttack(
     spellId("poison-spray"), Spell.Level.of(0), DiceExpression.of("1d12"), DamageType.Poison, DiceExpression.of("1d12"), range = 30,
 )
+
 /** Level 1, 120 feet: 4d6 Radiant, 1d6 more for each higher slot level, and the next attack at the target has Advantage. */
 val GUIDING_BOLT = spellAttack(
     spellId("guiding-bolt"), Spell.Level.of(1), DiceExpression.of("4d6"), DamageType.Radiant, null, range = 120,
     upcast = DiceExpression.of("1d6"), onHit = Spell.Resolution.Attack.OnHit.OpenToTheNextAttack,
 )
+
 /**
  * Level 2, 90 feet: 4d4 Acid and 2d4 Acid at the end of the target's next turn, half the 4d4 on a miss, 1d4 more to
  * both for each higher slot level.

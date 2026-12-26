@@ -44,7 +44,8 @@ private val THE_PAGEANT = SystemSetting(
 internal enum class Bearing(val prompt: String, val revisable: Boolean, vararg offered: String) {
     Oath("Swear your oath.", false, "fealty", "vengeance"),
     Crest("Choose your crest.", true, "lion", "stag"),
-    Motto("Choose your motto.", true, "valour", "wit");
+    Motto("Choose your motto.", true, "valour", "wit"),
+    ;
 
     val options: List<Option> = offered.map { Option(Option.Id(it), it.replaceFirstChar(Char::uppercase)) }
 }

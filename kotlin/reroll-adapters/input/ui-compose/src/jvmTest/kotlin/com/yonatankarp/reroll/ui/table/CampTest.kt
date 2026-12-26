@@ -23,12 +23,12 @@ import com.yonatankarp.reroll.ui.fixtures.LONG_REST
 import com.yonatankarp.reroll.ui.fixtures.RESTORE_EVERYTHING
 import com.yonatankarp.reroll.ui.fixtures.SHORT_REST
 import com.yonatankarp.reroll.ui.fixtures.SPEND_HIT_DICE
+import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
-import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
-import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

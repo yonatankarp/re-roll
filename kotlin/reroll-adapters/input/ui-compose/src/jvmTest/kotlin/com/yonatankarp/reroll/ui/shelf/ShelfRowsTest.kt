@@ -138,4 +138,3 @@ class ShelfRowsTest {
         const val TENTHS = 10
     }
 }
-

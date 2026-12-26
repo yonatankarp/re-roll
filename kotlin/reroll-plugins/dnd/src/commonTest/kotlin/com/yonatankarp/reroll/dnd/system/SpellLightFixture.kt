@@ -13,11 +13,11 @@ import com.yonatankarp.reroll.dnd.character.wizardIncrease
 import com.yonatankarp.reroll.dnd.character.wizardScores
 import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.Square
-import com.yonatankarp.reroll.dnd.grid.terrainOf
 import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.grid.ground.Light
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.grid.ground.Walls
+import com.yonatankarp.reroll.dnd.grid.terrainOf
 import com.yonatankarp.reroll.dnd.sight.lightAt
 import com.yonatankarp.reroll.dnd.spellcasting.DARKNESS
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT

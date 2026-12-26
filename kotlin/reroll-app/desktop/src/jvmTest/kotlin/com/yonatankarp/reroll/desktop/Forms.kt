@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.desktop
 
+import org.apache.pdfbox.cos.COSDictionary
 import org.apache.pdfbox.cos.COSName
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
@@ -13,7 +14,6 @@ import org.apache.pdfbox.pdmodel.interactive.annotation.PDAppearanceStream
 import org.apache.pdfbox.pdmodel.interactive.form.PDAcroForm
 import org.apache.pdfbox.pdmodel.interactive.form.PDCheckBox
 import org.apache.pdfbox.pdmodel.interactive.form.PDTextField
-import org.apache.pdfbox.cos.COSDictionary
 import java.nio.file.Path
 
 /**

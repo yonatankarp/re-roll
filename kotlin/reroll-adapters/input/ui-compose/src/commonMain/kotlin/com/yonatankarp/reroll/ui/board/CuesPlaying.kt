@@ -47,7 +47,8 @@ internal class CuesPlaying(val cues: List<Cue>, start: Int) {
                 if (lunges && target != null) (view.corner(target) - view.corner(square)) * (LUNGE_SHARE * lunge(shown.value)) else Offset.Zero
             }
             is Cue.Hurt, is Cue.Gained, is Cue.Healed, is Cue.Rose, is Cue.Lost, is Cue.Down, is Cue.Began, is Cue.Ended, is Cue.Cast, is Cue.Turned,
-            is Cue.Legendary, is Cue.LegendaryResistance, is Cue.Lair, is Cue.Resisted, null -> Offset.Zero
+            is Cue.Legendary, is Cue.LegendaryResistance, is Cue.Lair, is Cue.Resisted, null,
+            -> Offset.Zero
         }
 
     /**

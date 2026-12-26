@@ -1,8 +1,8 @@
 package com.yonatankarp.reroll.yaml.content
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.output.PluginStamp
 import com.yonatankarp.reroll.application.port.output.Presentation
-import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.content.ContentEntry
 import com.yonatankarp.reroll.kernel.content.ContentId

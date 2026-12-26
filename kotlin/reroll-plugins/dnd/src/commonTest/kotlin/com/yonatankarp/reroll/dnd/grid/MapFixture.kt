@@ -105,6 +105,7 @@ fun actors(prefix: String, count: Int): List<ActorId> = List(count) { ActorId("$
 fun Map<ActorId, Square>.byName(): Map<String, Square> = mapKeys { (id, _) -> id.value }
 
 /** The roadside map of the shipped goblin-ambush adventure: # pines, ~ brambles, h cover (open ground to a walker). */
+
 /** The picture the road's maps are cropped from: 1600 by 1100 pixels, the whole of it, in squares of 100 pixels. */
 val ROAD_PICTURE = Picture.of("assets/road-map.webp", Picture.Crop(0, 0, 1600, 1100), 16, 11)
 

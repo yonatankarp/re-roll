@@ -20,11 +20,11 @@ import com.yonatankarp.reroll.yaml.art.covers
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.content.readContent
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.checkRoots
 import com.yonatankarp.reroll.yaml.plugin.rootsOutside
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import com.yonatankarp.reroll.yaml.plugin.yamlAt
-import com.yonatankarp.reroll.yaml.plugin.Folders
 
 /**
  * The adventures in the plugins under the [roots] of [storage], played under one rule [system], whose content is read

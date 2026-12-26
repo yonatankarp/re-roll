@@ -1,10 +1,10 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
-import com.yonatankarp.reroll.dnd.character.built
-import com.yonatankarp.reroll.dnd.character.fighterPregen
 import com.yonatankarp.reroll.dnd.character.GNOME
 import com.yonatankarp.reroll.dnd.character.Species
+import com.yonatankarp.reroll.dnd.character.built
+import com.yonatankarp.reroll.dnd.character.fighterPregen
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.dice.D20Face
@@ -17,8 +17,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
-import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 // A story's contagion: each living character it reaches that can catch the disease saves, if it has a save, and
 // catches it on a failure, its symptoms setting in at once when it takes no Long Rest to.

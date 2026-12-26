@@ -13,10 +13,10 @@ import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.ALLY
 import com.yonatankarp.reroll.dnd.system.A_FIGHT
 import com.yonatankarp.reroll.dnd.system.AimArea
-import com.yonatankarp.reroll.dnd.system.GOBLIN
-import com.yonatankarp.reroll.dnd.system.NO_WAY_OUT
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
+import com.yonatankarp.reroll.dnd.system.GOBLIN
+import com.yonatankarp.reroll.dnd.system.NO_WAY_OUT
 import com.yonatankarp.reroll.dnd.system.REARGUARD_FIGHT
 import com.yonatankarp.reroll.dnd.system.REARGUARD_GOBLIN
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_FIGHT
@@ -25,10 +25,10 @@ import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_2
 import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
 import com.yonatankarp.reroll.dnd.system.aRunAs
 import com.yonatankarp.reroll.dnd.system.fighter
+import com.yonatankarp.reroll.dnd.system.fighting
 import com.yonatankarp.reroll.dnd.system.goblin
 import com.yonatankarp.reroll.dnd.system.openGround
 import com.yonatankarp.reroll.dnd.system.placed
-import com.yonatankarp.reroll.dnd.system.fighting
 import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
 import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
 import com.yonatankarp.reroll.dnd.view.THE_VIEW

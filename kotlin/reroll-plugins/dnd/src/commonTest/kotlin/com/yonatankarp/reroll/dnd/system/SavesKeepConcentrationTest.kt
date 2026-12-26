@@ -125,6 +125,7 @@ class SavesKeepConcentrationTest {
         // Then
         assertEquals(expected, actual)
     }
+
     @Test
     fun `a flight a failure forces is kept past that creature's concentration save, for after the last target`() {
         // Given: Dissonant Whispers' 7 Psychic at two goblins, the first concentrating; it fails its Wisdom save on a 1
@@ -140,6 +141,7 @@ class SavesKeepConcentrationTest {
         // Then
         assertEquals(expected, actual)
     }
+
     @Test
     fun `the last target's flight still comes once it has made its concentration save`() {
         // Given: Dissonant Whispers' 7 Psychic at one concentrating goblin, which fails its Wisdom save on a 1

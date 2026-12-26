@@ -55,7 +55,8 @@ class GitHubReleasesTest {
 
     private fun listingOf(version: String, padding: String = ""): ByteArray =
         """{"version": "$version", "platforms": {"windows-x86_64": {"url": "${listed.url}", "sha256": "${listed.sha256}",
-        |"size": ${listed.size}}}$padding}""".trimMargin().encodeToByteArray()
+        |"size": ${listed.size}}}$padding}
+        """.trimMargin().encodeToByteArray()
 
     @AfterTest
     fun closeThePage() = page.close()
@@ -307,7 +308,9 @@ private const val INSTALLER_SIZE = 100_000
 private const val LISTING_LIMIT = 64 * 1024
 private const val COULD_NOT_READ = "latest.json couldn't be read: "
 private const val WITHIN_SECONDS = 20L
+
 // Short, so a line that goes wrong is given up quickly, yet long enough for a busy Windows runner's first request, which once took over 2 seconds.
 private val IDLE: Duration = Duration.ofSeconds(5)
+
 // What a line that answers is given: a busy Windows runner once took over 5 seconds to answer, and latest()'s two waits fit in the test's 60.
 private val PATIENT: Duration = Duration.ofSeconds(25)

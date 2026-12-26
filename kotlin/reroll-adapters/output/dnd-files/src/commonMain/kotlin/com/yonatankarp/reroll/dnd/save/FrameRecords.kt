@@ -383,6 +383,7 @@ internal class FrameRecords(
 
     private val REASONS: Map<DndFrame.PrepareStep.Reason, String> =
         DndFrame.PrepareStep.Reason.entries.associateWith { it.name.replaceFirstChar(Char::lowercaseChar) }
+
     /** A step held inside another, under its own name. */
     private fun nested(frame: DndFrame): Stored.Record = write(frame).let { Stored.Record(mapOf(IS to it.name.stored) + it.fields.fields) }
 

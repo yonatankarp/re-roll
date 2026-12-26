@@ -1,23 +1,23 @@
 package com.yonatankarp.reroll.dnd.view.board
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Combat.Board.Ground.Kind
-import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.system.GOBLIN
-import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
-import com.yonatankarp.reroll.dnd.system.SRD_RULEBOOK
-import com.yonatankarp.reroll.dnd.view.DndView
-import com.yonatankarp.reroll.dnd.view.SHIPPED_NAMES
-import com.yonatankarp.reroll.dnd.view.WordsOf
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_IN_ROWS
+import com.yonatankarp.reroll.dnd.system.SRD_RULEBOOK
 import com.yonatankarp.reroll.dnd.system.fighting
+import com.yonatankarp.reroll.dnd.view.DndView
 import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
+import com.yonatankarp.reroll.dnd.view.SHIPPED_NAMES
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
+import com.yonatankarp.reroll.dnd.view.WordsOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

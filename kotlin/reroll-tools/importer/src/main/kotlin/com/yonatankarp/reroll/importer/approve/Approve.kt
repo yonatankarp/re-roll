@@ -133,8 +133,10 @@ private fun draftsIn(root: File): List<String> {
 // A draft file's entry, refusing a file that is not a draft.
 private fun draftEntry(text: String): Value? {
     val draft = readYamlValue(text) as? Value.Mapping
-    require(draft != null && draft["sourceHash"] is Value.Text && draft["notes"] is Value.Sequence &&
-        (draft["status"] == Value.Text("encoded") || draft["status"] == Value.Text("textOnly"))) { "Not a draft file" }
+    require(
+        draft != null && draft["sourceHash"] is Value.Text && draft["notes"] is Value.Sequence &&
+            (draft["status"] == Value.Text("encoded") || draft["status"] == Value.Text("textOnly")),
+    ) { "Not a draft file" }
     return draft["entry"]
 }
 

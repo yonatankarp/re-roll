@@ -20,7 +20,10 @@ internal class PageParts(html: String) {
         for (tag in partTag.findAll(html)) {
             val name = tag.groupValues[2].lowercase()
             if (tag.groupValues[1].isEmpty()) {
-                Part(name, tag.range.first, html.length).also { all += it; open += it }
+                Part(name, tag.range.first, html.length).also {
+                    all += it
+                    open += it
+                }
             } else {
                 val at = open.indexOfLast { it.name == name }
                 if (at < 0) continue

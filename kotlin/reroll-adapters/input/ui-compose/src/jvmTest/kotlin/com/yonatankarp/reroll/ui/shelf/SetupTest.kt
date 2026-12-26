@@ -1,13 +1,12 @@
 package com.yonatankarp.reroll.ui.shelf
 
-import com.yonatankarp.reroll.ui.fixtures.OPENING_THE_BOOK
-import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -26,6 +25,7 @@ import com.yonatankarp.reroll.ui.fixtures.DND_LEVEL_UP_HP
 import com.yonatankarp.reroll.ui.fixtures.NO_ATTIC
 import com.yonatankarp.reroll.ui.fixtures.OLD_ROAD_PAINTING
 import com.yonatankarp.reroll.ui.fixtures.OMENS
+import com.yonatankarp.reroll.ui.fixtures.OPENING_THE_BOOK
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD

@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.ui.frame
 
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.KeyInjectionScope
@@ -9,6 +8,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -29,9 +29,9 @@ import com.yonatankarp.reroll.ui.fixtures.largerBy
 import com.yonatankarp.reroll.ui.fixtures.openTheMenu
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.titleOf
+import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.Dispatchers
 
 // The text size from the keyboard, as a browser's or a reader's keys set it, in a run on the old road.
 @OptIn(ExperimentalTestApi::class)
@@ -176,7 +176,6 @@ class TextSizeKeysTest {
     /** How tall the first choice's label stands, in dp, which grows with its text. */
     private fun ComposeUiTest.choiceHeight(): Float =
         onNodeWithText(HILL_PATH, useUnmergedTree = true).getUnclippedBoundsInRoot().height.value
-
 
     private companion object {
         const val HILL_PATH = "Take the hill path"

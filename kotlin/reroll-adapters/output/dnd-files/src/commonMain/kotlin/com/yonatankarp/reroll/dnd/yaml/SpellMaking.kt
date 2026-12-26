@@ -266,6 +266,7 @@ private fun Keys.glowsOf(glows: Automatic.Glows, aim: Aim, darts: Int?): Automat
 }
 
 // Nothing, with the darts told where they are the piece that does not fit, else whom it reaches.
+
 /**
  * The cube of rough ground [aim] makes with [affliction]'s zone and [cast]'s ground: one whose zone reaches half the
  * cube's side round the point aimed at, the same squares. A cube with no zone, no ground or a zone of another size is
@@ -298,7 +299,6 @@ private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
     }
     is Automatic -> resolves.lingers
 }
-
 
 // The spell's resolution, its mark moving where [moved] moves it as the cast leaves it; else as it is, the move told.
 // Hex's curse moves only on a later turn than its bearer dropped on: the file says so in its words alone, so Hex is known

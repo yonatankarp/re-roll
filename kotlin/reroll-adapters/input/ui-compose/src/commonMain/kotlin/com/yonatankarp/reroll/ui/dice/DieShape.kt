@@ -55,14 +55,18 @@ internal class DieShape private constructor(val sides: Int, val corners: List<Ve
      */
     private fun flatSides(): List<Pair<List<Int>, Vector>> {
         val found = mutableListOf<Pair<List<Int>, Vector>>()
-        for (a in corners.indices) for (b in a + 1 until corners.size) for (c in b + 1 until corners.size) {
-            val across = (corners[b] + corners[a] * -1f) cross (corners[c] + corners[a] * -1f)
-            if (across.length < FLAT) continue
-            val out = across.unit.let { if (it dot corners[a] < 0) it * -1f else it }
-            val reach = out dot corners[a]
-            if (corners.any { (out dot it) > reach + FLAT }) continue
-            val on = corners.indices.filter { (out dot corners[it]) > reach - FLAT }
-            if (found.none { it.first.toSet() == on.toSet() }) found += round(on, out) to out
+        for (a in corners.indices) {
+            for (b in a + 1 until corners.size) {
+                for (c in b + 1 until corners.size) {
+                    val across = (corners[b] + corners[a] * -1f) cross (corners[c] + corners[a] * -1f)
+                    if (across.length < FLAT) continue
+                    val out = across.unit.let { if (it dot corners[a] < 0) it * -1f else it }
+                    val reach = out dot corners[a]
+                    if (corners.any { (out dot it) > reach + FLAT }) continue
+                    val on = corners.indices.filter { (out dot corners[it]) > reach - FLAT }
+                    if (found.none { it.first.toSet() == on.toSet() }) found += round(on, out) to out
+                }
+            }
         }
         return found
     }
@@ -72,7 +76,10 @@ internal class DieShape private constructor(val sides: Int, val corners: List<Ve
         val middle = on.map(corners::get).reduce(Vector::plus) * (1f / on.size)
         val across = (corners[on.first()] + middle * -1f).unit
         val along = out cross across
-        return on.sortedBy { val to = corners[it] + middle * -1f; atan2(to dot along, to dot across) }
+        return on.sortedBy {
+            val to = corners[it] + middle * -1f
+            atan2(to dot along, to dot across)
+        }
     }
 
     // Each side takes the lowest number not yet given, and the side opposite it the number that makes one more than the sides with it.

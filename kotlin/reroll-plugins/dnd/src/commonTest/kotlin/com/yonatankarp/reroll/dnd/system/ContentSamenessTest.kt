@@ -2,8 +2,8 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.ACOLYTE
 import com.yonatankarp.reroll.dnd.character.Background
-import com.yonatankarp.reroll.dnd.character.CRIMINAL
 import com.yonatankarp.reroll.dnd.character.CLERIC
+import com.yonatankarp.reroll.dnd.character.CRIMINAL
 import com.yonatankarp.reroll.dnd.character.FIGHTER
 import com.yonatankarp.reroll.dnd.character.ROGUE
 import com.yonatankarp.reroll.dnd.character.SAGE

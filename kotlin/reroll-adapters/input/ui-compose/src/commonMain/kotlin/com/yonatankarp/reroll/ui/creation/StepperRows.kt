@@ -1,11 +1,11 @@
 package com.yonatankarp.reroll.ui.creation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -103,7 +103,10 @@ private fun Sign(glyph: Glyph, description: String, answer: Option.Id?, onPick: 
     val focused by presses.collectIsFocusedAsState()
     val ring = Palette.edge
     val enabled = answer != null
-    val press = { answer?.let(onPick); Unit }
+    val press = {
+        answer?.let(onPick)
+        Unit
+    }
     Box(
         Modifier.focusRing(focused, CircleShape, Palette.focus).size(Sizes.fingertip)
             .background(if (pressed && enabled) Palette.wash else Color.Transparent, CircleShape)
@@ -123,7 +126,10 @@ private fun Sign(glyph: Glyph, description: String, answer: Option.Id?, onPick: 
                 contentDescription = description
                 role = Role.Button
                 if (!enabled) disabled()
-                onClick { press(); enabled }
+                onClick {
+                    press()
+                    enabled
+                }
             },
         contentAlignment = Alignment.Center,
     ) {

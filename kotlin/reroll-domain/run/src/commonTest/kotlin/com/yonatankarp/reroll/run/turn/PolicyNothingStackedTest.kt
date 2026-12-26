@@ -30,8 +30,7 @@ import kotlin.test.assertEquals
 private val THE_PLAYER_AND_THE_MONSTER = listOf(ActorId.PLAYER, MONSTER)
 
 /** The turn an answer that is taken settles to. */
-private fun <S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEffect, V : SystemEvent>
-Step<S, F, R, E, V>.turn(): Turn<S, F, R, E, V> = when (this) {
+private fun <S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEffect, V : SystemEvent> Step<S, F, R, E, V>.turn(): Turn<S, F, R, E, V> = when (this) {
     is Step.Taken -> turn
     is Step.Refused -> error("The answer was refused: $this")
 }

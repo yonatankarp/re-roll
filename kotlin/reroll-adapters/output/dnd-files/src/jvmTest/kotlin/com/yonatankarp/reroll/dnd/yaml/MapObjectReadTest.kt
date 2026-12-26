@@ -116,8 +116,10 @@ class MapObjectReadTest {
     @Test
     fun `an object of a damage type the rules do not know is told at its key`() {
         // Given
-        val expected = listOf("0.battlemap.objects.0.immune.0: must be one of \"acid\", \"bludgeoning\", \"cold\", \"fire\", \"force\", " +
-                "\"lightning\", \"necrotic\", \"piercing\", \"poison\", \"psychic\", \"radiant\", \"slashing\", \"thunder\"")
+        val expected = listOf(
+            "0.battlemap.objects.0.immune.0: must be one of \"acid\", \"bludgeoning\", \"cold\", \"fire\", \"force\", " +
+                "\"lightning\", \"necrotic\", \"piercing\", \"poison\", \"psychic\", \"radiant\", \"slashing\", \"thunder\"",
+        )
 
         // When
         val actual = aMapWith("[{ id: crate, at: [[1, 2]], ac: 15, hp: 10, immune: [cheese] }]").told()

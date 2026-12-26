@@ -16,26 +16,38 @@ class WeaponTrainingTest {
     fun `each class is proficient with the weapons its training covers`() {
         // Given: for each class, the SRD weapons it is proficient with, in the content's order of names
         val table = listOf(
-            Trained(fighter, listOf(
-                "battleaxe", "blowgun", "club", "dagger", "dart", "flail", "glaive", "greataxe", "greatclub",
-                "greatsword", "halberd", "hand-crossbow", "handaxe", "heavy-crossbow", "javelin", "lance",
-                "light-crossbow", "light-hammer", "longbow", "longsword", "mace", "maul", "morningstar", "musket",
-                "pike", "pistol", "quarterstaff", "rapier", "scimitar", "shortbow", "shortsword", "sickle", "sling",
-                "spear", "trident", "war-pick", "warhammer", "whip"
-            )),
-            Trained(rogue, listOf(
-                "club", "dagger", "dart", "greatclub", "hand-crossbow", "handaxe", "javelin", "light-crossbow",
-                "light-hammer", "mace", "quarterstaff", "rapier", "scimitar", "shortbow", "shortsword", "sickle",
-                "sling", "spear", "whip"
-            )),
-            Trained(cleric, listOf(
-                "club", "dagger", "dart", "greatclub", "handaxe", "javelin", "light-crossbow", "light-hammer", "mace",
-                "quarterstaff", "shortbow", "sickle", "sling", "spear"
-            )),
-            Trained(wizard, listOf(
-                "club", "dagger", "dart", "greatclub", "handaxe", "javelin", "light-crossbow", "light-hammer", "mace",
-                "quarterstaff", "shortbow", "sickle", "sling", "spear"
-            )),
+            Trained(
+                fighter,
+                listOf(
+                    "battleaxe", "blowgun", "club", "dagger", "dart", "flail", "glaive", "greataxe", "greatclub",
+                    "greatsword", "halberd", "hand-crossbow", "handaxe", "heavy-crossbow", "javelin", "lance",
+                    "light-crossbow", "light-hammer", "longbow", "longsword", "mace", "maul", "morningstar", "musket",
+                    "pike", "pistol", "quarterstaff", "rapier", "scimitar", "shortbow", "shortsword", "sickle", "sling",
+                    "spear", "trident", "war-pick", "warhammer", "whip",
+                ),
+            ),
+            Trained(
+                rogue,
+                listOf(
+                    "club", "dagger", "dart", "greatclub", "hand-crossbow", "handaxe", "javelin", "light-crossbow",
+                    "light-hammer", "mace", "quarterstaff", "rapier", "scimitar", "shortbow", "shortsword", "sickle",
+                    "sling", "spear", "whip",
+                ),
+            ),
+            Trained(
+                cleric,
+                listOf(
+                    "club", "dagger", "dart", "greatclub", "handaxe", "javelin", "light-crossbow", "light-hammer", "mace",
+                    "quarterstaff", "shortbow", "sickle", "sling", "spear",
+                ),
+            ),
+            Trained(
+                wizard,
+                listOf(
+                    "club", "dagger", "dart", "greatclub", "handaxe", "javelin", "light-crossbow", "light-hammer", "mace",
+                    "quarterstaff", "shortbow", "sickle", "sling", "spear",
+                ),
+            ),
         )
         val expected = table.map { it.weapons }
 

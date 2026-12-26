@@ -9,10 +9,10 @@ import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.FightPlan
-import com.yonatankarp.reroll.save.record.Fields
-import com.yonatankarp.reroll.save.record.Fields.Item
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.save.record.Fields
+import com.yonatankarp.reroll.save.record.Fields.Item
 import com.yonatankarp.reroll.save.record.Stored
 
 /**
@@ -111,9 +111,12 @@ private fun Fields.combat(item: (String) -> ContentId?, monster: (String) -> Mon
     whole("calmRounds"),
     map("moved", ::storedActorId, Item.whole),
     partyShare("partyShare"),
-    list("dropped", Item.record {
-        Combat.Dropped(it.value("item", item), it.record("at") { at -> at.square() }, it.value("by", ::storedActorId))
-    }),
+    list(
+        "dropped",
+        Item.record {
+            Combat.Dropped(it.value("item", item), it.record("at") { at -> at.square() }, it.value("by", ::storedActorId))
+        },
+    ),
     recordOrNull("picture") { it.picture() },
     recordOrNull("plan") { it.plan(monster) } ?: FightPlan.NONE,
     list("objects", Item.record { it.thing() }),

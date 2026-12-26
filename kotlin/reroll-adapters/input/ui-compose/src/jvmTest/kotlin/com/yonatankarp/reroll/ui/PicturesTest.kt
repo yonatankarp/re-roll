@@ -9,12 +9,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.requestFocus
-import com.yonatankarp.reroll.ui.fixtures.openAbout
 import com.yonatankarp.reroll.ui.fixtures.APACHE_LICENCE
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
-import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.DND_DIFFICULTY
 import com.yonatankarp.reroll.ui.fixtures.DND_LEVEL_UP_HP
+import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
@@ -35,6 +34,7 @@ import com.yonatankarp.reroll.ui.fixtures.inASheetWindow
 import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
 import com.yonatankarp.reroll.ui.fixtures.largerBy
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.openAbout
 import com.yonatankarp.reroll.ui.fixtures.openTheMenu
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.theSettings
@@ -405,7 +405,6 @@ class PicturesTest {
     private companion object {
         /** Six adventures, one past the handful a shelf shows without a filter. */
         val PAST_A_HANDFUL = arrayOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE, THE_FERRY, THE_MILL, THE_ORCHARD)
-
 
         /** The steps up from the book's own text size to the largest. */
         const val LARGEST_STEP = 4

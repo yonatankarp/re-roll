@@ -87,9 +87,12 @@ private fun rowsOf(party: Any?): List<Triple<String, String?, String>> = party.i
 
 private fun without(party: Any?, unplayed: List<Unplayed>): Any? = party.items().map { sheet ->
     val title = sheet.at("title").text()
-    replaced(replaced(sheet, "tags") { tags ->
-        tags.items().filterNot { tag -> unplayed.any { it.names(title, null, tag.text()) } }
-    }, "sections") { sections ->
+    replaced(
+        replaced(sheet, "tags") { tags ->
+            tags.items().filterNot { tag -> unplayed.any { it.names(title, null, tag.text()) } }
+        },
+        "sections",
+    ) { sections ->
         sections.items().map { section ->
             val heading = section.at("title").text()
             replaced(section, "rows") { rows ->

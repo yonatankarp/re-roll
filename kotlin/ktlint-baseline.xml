@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="reroll-adapters/input/bot/src/commonTest/kotlin/com/yonatankarp/reroll/bot/fixtures/Replays.kt">
+        <error line="1" column="1" source="standard:filename" />
+    </file>
+    <file name="reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/audio/Mixer.kt">
+        <error line="89" column="17" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/frame/Frame.kt">
+        <error line="88" column="21" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui/store/Store.kt">
+        <error line="192" column="1" source="standard:kdoc" />
+    </file>
+    <file name="reroll-adapters/output/content-yaml/src/commonMain/kotlin/com/yonatankarp/reroll/yaml/adventure/Read.kt">
+        <error line="73" column="5" source="standard:kdoc" />
+    </file>
+    <file name="reroll-adapters/output/content-yaml/src/jvmMain/kotlin/com/yonatankarp/reroll/yaml/library/Shelf.kt">
+        <error line="1" column="1" source="standard:filename" />
+    </file>
+    <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/save/EffectRecords.kt">
+        <error line="67" column="17" source="standard:property-naming" />
+    </file>
+    <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/save/FrameRecords.kt">
+        <error line="384" column="17" source="standard:property-naming" />
+        <error line="441" column="17" source="standard:property-naming" />
+        <error line="450" column="17" source="standard:property-naming" />
+        <error line="458" column="17" source="standard:property-naming" />
+        <error line="462" column="17" source="standard:property-naming" />
+        <error line="500" column="17" source="standard:property-naming" />
+    </file>
+    <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/save/TurnChoiceRecords.kt">
+        <error line="97" column="17" source="standard:property-naming" />
+        <error line="172" column="17" source="standard:property-naming" />
+        <error line="178" column="17" source="standard:property-naming" />
+    </file>
+    <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/AfflictionFile.kt">
+        <error line="71" column="16" source="standard:mixed-condition-operators" />
+        <error line="71" column="16" source="standard:mixed-condition-operators" />
+        <error line="71" column="31" source="standard:mixed-condition-operators" />
+        <error line="71" column="16" source="standard:mixed-condition-operators" />
+        <error line="111" column="65" source="standard:mixed-condition-operators" />
+        <error line="111" column="65" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/AmountFile.kt">
+        <error line="44" column="9" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/MonsterActionFile.kt">
+        <error line="331" column="10" source="standard:mixed-condition-operators" />
+        <error line="351" column="10" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/MonsterLegendaryFile.kt">
+        <error line="38" column="9" source="standard:mixed-condition-operators" />
+        <error line="38" column="9" source="standard:mixed-condition-operators" />
+        <error line="46" column="9" source="standard:mixed-condition-operators" />
+        <error line="46" column="9" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/MonsterSaveActionFile.kt">
+        <error line="84" column="5" source="standard:mixed-condition-operators" />
+        <error line="84" column="5" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/SpellResolutionFile.kt">
+        <error line="155" column="55" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/StoryEffectFile.kt">
+        <error line="68" column="24" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-adapters/output/dnd-files/src/jvmTest/kotlin/com/yonatankarp/reroll/dnd/yaml/MonsterEscapeTextTest.kt">
+        <error line="75" column="17" source="standard:property-naming" />
+    </file>
+    <file name="reroll-app/desktop/build.gradle.kts">
+        <error line="354" column="5" source="standard:property-naming" />
+    </file>
+    <file name="reroll-application/usecase/src/commonTest/kotlin/com/yonatankarp/reroll/application/fixtures/Releases.kt">
+        <error line="19" column="1" source="standard:kdoc" />
+    </file>
+    <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/monster/Challenge.kt">
+        <error line="12" column="17" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/monster/Monster.kt">
+        <error line="97" column="17" source="standard:mixed-condition-operators" />
+        <error line="326" column="21" source="standard:mixed-condition-operators" />
+        <error line="326" column="21" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/spellcasting/Spell.kt">
+        <error line="234" column="25" source="standard:mixed-condition-operators" />
+        <error line="234" column="25" source="standard:mixed-condition-operators" />
+        <error line="304" column="25" source="standard:mixed-condition-operators" />
+        <error line="421" column="33" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/Areas.kt">
+        <error line="65" column="41" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/Casting.kt">
+        <error line="643" column="1" source="standard:kdoc" />
+    </file>
+    <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/ConditionImmunity.kt">
+        <error line="31" column="5" source="standard:mixed-condition-operators" />
+        <error line="31" column="5" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/Contagion.kt">
+        <error line="93" column="17" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/LegendaryMoment.kt">
+        <error line="77" column="13" source="standard:mixed-condition-operators" />
+        <error line="78" column="24" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/PartyPolicy.kt">
+        <error line="94" column="39" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/SavingThrow.kt">
+        <error line="54" column="24" source="standard:mixed-condition-operators" />
+        <error line="87" column="5" source="standard:mixed-condition-operators" />
+        <error line="118" column="9" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/SpellSave.kt">
+        <error line="74" column="22" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-plugins/dnd/src/commonTest/kotlin/com/yonatankarp/reroll/dnd/grid/MapFixture.kt">
+        <error line="107" column="1" source="standard:kdoc" />
+    </file>
+    <file name="reroll-plugins/dnd/src/commonTest/kotlin/com/yonatankarp/reroll/dnd/system/ChromaticOrbCastTest.kt">
+        <error line="122" column="13" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-tools/architecture/src/main/kotlin/com/yonatankarp/reroll/tools/architecture/Violations.kt">
+        <error line="23" column="29" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-tools/cli/src/main/kotlin/com/yonatankarp/reroll/tools/narration/Kokoro.kt">
+        <error line="1" column="1" source="standard:filename" />
+    </file>
+    <file name="reroll-tools/importer-dnd/src/main/kotlin/com/yonatankarp/reroll/importer/dnd/EncodingsCheck.kt">
+        <error line="1" column="1" source="standard:filename" />
+    </file>
+    <file name="reroll-tools/importer-dnd/src/main/kotlin/com/yonatankarp/reroll/importer/dnd/OneOffLegendary.kt">
+        <error line="1" column="1" source="standard:filename" />
+    </file>
+    <file name="reroll-tools/importer-dnd/src/main/kotlin/com/yonatankarp/reroll/importer/dnd/SkillRows.kt">
+        <error line="1" column="1" source="standard:filename" />
+    </file>
+    <file name="reroll-tools/importer-dnd/src/main/kotlin/com/yonatankarp/reroll/importer/dnd/SlayingSaves.kt">
+        <error line="1" column="1" source="standard:filename" />
+    </file>
+    <file name="reroll-tools/importer-dnd/src/test/kotlin/com/yonatankarp/reroll/importer/dnd/FixtureCoverageTest.kt">
+        <error line="35" column="17" source="standard:property-naming" />
+        <error line="38" column="17" source="standard:property-naming" />
+    </file>
+    <file name="reroll-tools/importer/src/main/kotlin/com/yonatankarp/reroll/importer/approve/MergeEntry.kt">
+        <error line="1" column="1" source="standard:filename" />
+    </file>
+    <file name="reroll-tools/importer/src/main/kotlin/com/yonatankarp/reroll/importer/draft/SplitSource.kt">
+        <error line="1" column="1" source="standard:filename" />
+    </file>
+    <file name="reroll-tools/importer/src/main/kotlin/com/yonatankarp/reroll/importer/picture/ConvertBooks.kt">
+        <error line="179" column="15" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="reroll-tools/importer/src/main/kotlin/com/yonatankarp/reroll/importer/yaml/YamlRewrite.kt">
+        <error line="1" column="1" source="standard:filename" />
+    </file>
+    <file name="reroll-tools/notices/src/main/kotlin/com/yonatankarp/reroll/notices/Narration.kt">
+        <error line="1" column="1" source="standard:filename" />
+    </file>
+</baseline>

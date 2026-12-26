@@ -117,16 +117,30 @@ class DiceRolledOnDndTest {
         val camp = "With the goblins scattered, you make camp in the pines and tend your wounds. A peddler's mule is tethered by the fire."
         val resting = "You rest with 14 of 14 HP and 2 Hit Dice left."
         val expected = listOf(
-            Triple("scene:camp", camp, listOf("0", "1", "2", "4", "rest:short", "rest:long", "stow:srd52:item/shortbow",
-                "attune:srd52:item/ring-of-protection", MAGE_ARMOR_BETWEEN_FIGHTS)),
+            Triple(
+                "scene:camp", camp,
+                listOf(
+                    "0", "1", "2", "4", "rest:short", "rest:long", "stow:srd52:item/shortbow",
+                    "attune:srd52:item/ring-of-protection", MAGE_ARMOR_BETWEEN_FIGHTS,
+                ),
+            ),
             Triple("dnd5.5e:shortRest:2", resting, listOf("finish", "gear")),
-            Triple("dnd5.5e:gear:5:0", "Change your gear. You are attuned to 0 of 3 items.",
-                listOf("stow:srd52:item/shortbow", "attune:srd52:item/ring-of-protection", "done")),
-            Triple("dnd5.5e:gear:5:1", "Change your gear. You are attuned to 1 of 3 items.",
-                listOf("stow:srd52:item/shortbow", "unattune:srd52:item/ring-of-protection", "done")),
+            Triple(
+                "dnd5.5e:gear:5:0", "Change your gear. You are attuned to 0 of 3 items.",
+                listOf("stow:srd52:item/shortbow", "attune:srd52:item/ring-of-protection", "done"),
+            ),
+            Triple(
+                "dnd5.5e:gear:5:1", "Change your gear. You are attuned to 1 of 3 items.",
+                listOf("stow:srd52:item/shortbow", "unattune:srd52:item/ring-of-protection", "done"),
+            ),
             Triple("dnd5.5e:shortRest:2", resting, listOf("finish", "gear")),
-            Triple("scene:camp", camp, listOf("0", "1", "2", "4", "stow:srd52:item/shortbow", "unattune:srd52:item/ring-of-protection",
-                MAGE_ARMOR_BETWEEN_FIGHTS)),
+            Triple(
+                "scene:camp", camp,
+                listOf(
+                    "0", "1", "2", "4", "stow:srd52:item/shortbow", "unattune:srd52:item/ring-of-protection",
+                    MAGE_ARMOR_BETWEEN_FIGHTS,
+                ),
+            ),
         )
 
         // When

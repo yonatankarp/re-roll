@@ -2,10 +2,10 @@ package com.yonatankarp.reroll.yaml.adventure
 
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.yaml.content.issues
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.YamlDocument
-import com.yonatankarp.reroll.yaml.content.issues
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

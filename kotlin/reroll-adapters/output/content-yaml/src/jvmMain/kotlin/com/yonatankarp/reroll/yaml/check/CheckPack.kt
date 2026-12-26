@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.yaml.check
 
+import com.yonatankarp.reroll.application.port.input.library.BookSection
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.content.ContentEntry
 import com.yonatankarp.reroll.kernel.content.Issue
@@ -11,14 +12,13 @@ import com.yonatankarp.reroll.kernel.system.SystemDefinition
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.yaml.adventure.SceneLinks
 import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.content.UnreadKind
 import com.yonatankarp.reroll.yaml.content.readContent
-import com.yonatankarp.reroll.application.port.input.library.BookSection
-import com.yonatankarp.reroll.story.scene.Scene
-import com.yonatankarp.reroll.yaml.adventure.SceneLinks
 import com.yonatankarp.reroll.yaml.library.BookSections
 import com.yonatankarp.reroll.yaml.library.CoverageSystem
 import com.yonatankarp.reroll.yaml.library.FolderLibrary
@@ -26,8 +26,8 @@ import com.yonatankarp.reroll.yaml.library.checkCoverage
 import com.yonatankarp.reroll.yaml.library.checkManifests
 import com.yonatankarp.reroll.yaml.library.shelf
 import com.yonatankarp.reroll.yaml.plugin.Catalog
-import com.yonatankarp.reroll.yaml.plugin.KindFolder
 import com.yonatankarp.reroll.yaml.plugin.Folders
+import com.yonatankarp.reroll.yaml.plugin.KindFolder
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.mapping
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
@@ -40,7 +40,6 @@ import kotlin.io.path.name
 
 /** The kind a world plugin's manifest names. */
 private const val WORLD_KIND = "world"
-
 
 /**
  * Checks every plugin under the [roots] of [storage] for a rule [system] whose content is read through [files] and

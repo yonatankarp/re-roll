@@ -1,10 +1,10 @@
 package com.yonatankarp.reroll.dnd.character
 
 import com.yonatankarp.reroll.dnd.progression.Level
-import com.yonatankarp.reroll.dnd.spellcasting.THAUMATURGY
 import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_HAND
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
+import com.yonatankarp.reroll.dnd.spellcasting.THAUMATURGY
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

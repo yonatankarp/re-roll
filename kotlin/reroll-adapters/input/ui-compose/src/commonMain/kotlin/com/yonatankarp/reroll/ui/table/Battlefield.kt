@@ -126,11 +126,19 @@ private fun Handle(raised: Boolean, onRaise: (Boolean) -> Unit) {
         Modifier.fillMaxWidth().height(Sizes.fingertip)
             .focusRing(focused, MaterialTheme.shapes.small, Palette.focus)
             .clickable(presses, null, role = Role.Button) { onRaise(!raised) }
-            .pointerInput(raised) { detectVerticalDragGestures { change, by -> change.consume(); if (by < 0) onRaise(true) else if (by > 0) onRaise(false) } }
+            .pointerInput(raised) {
+                detectVerticalDragGestures { change, by ->
+                    change.consume()
+                    if (by < 0) onRaise(true) else if (by > 0) onRaise(false)
+                }
+            }
             .clearAndSetSemantics {
                 contentDescription = said
                 role = Role.Button
-                onClick { onRaise(!raised); true }
+                onClick {
+                    onRaise(!raised)
+                    true
+                }
             },
         contentAlignment = Alignment.Center,
     ) {

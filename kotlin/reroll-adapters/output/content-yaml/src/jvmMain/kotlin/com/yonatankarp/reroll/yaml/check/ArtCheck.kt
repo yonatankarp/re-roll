@@ -7,13 +7,13 @@ import com.yonatankarp.reroll.yaml.art.Credits
 import com.yonatankarp.reroll.yaml.art.entriesOf
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.plugin.Catalog
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.KindFolder
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.mapping
 import com.yonatankarp.reroll.yaml.plugin.sequence
 import com.yonatankarp.reroll.yaml.plugin.text
 import com.yonatankarp.reroll.yaml.plugin.yamlAt
-import com.yonatankarp.reroll.yaml.plugin.Folders
 
 private const val ART_INDEX = "assets/index.json"
 private const val ASSETS = "assets/"

@@ -154,6 +154,7 @@ internal fun DndState.attackAimed(attacker: ActorId, action: KnownAction.Id, tar
 // stands, though in print its walk goes on from the pushed square and leaves a reach it is still in when it ends outside
 // it (weaker than printed: the end square is not on the frame). Upgrade with the walk's steps played one by one (#332's
 // Owed), or with the walk's end square on the frame (a save change).
+
 /** Whether [mover] no longer stands on [provokedFrom], the square it provoked an Opportunity Attack from. */
 private fun DndState.movedSinceItProvoked(mover: ActorId, provokedFrom: Square?): Boolean =
     provokedFrom != null && combat?.placement?.positions?.get(mover) != provokedFrom

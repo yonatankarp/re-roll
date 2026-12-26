@@ -10,6 +10,7 @@ fun same(a: Value?, b: Value?): Boolean = when (a) {
     is Value.Text, is Value.Flag, Value.Null -> a == b
     is Value.Number -> b is Value.Number && a.number == b.number
     is Value.Sequence -> b is Value.Sequence && a.items.size == b.items.size && a.items.indices.all { same(a.items[it], b.items[it]) }
-    is Value.Mapping -> b is Value.Mapping && a.entries.size == b.entries.size &&
-        a.entries.all { (name, value) -> b.entries.any { it.first == name } && same(value, b[name]) }
+    is Value.Mapping ->
+        b is Value.Mapping && a.entries.size == b.entries.size &&
+            a.entries.all { (name, value) -> b.entries.any { it.first == name } && same(value, b[name]) }
 }

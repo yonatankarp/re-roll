@@ -559,4 +559,3 @@ class RulesSpellsTest {
         assertEquals(expected, actual)
     }
 }
-

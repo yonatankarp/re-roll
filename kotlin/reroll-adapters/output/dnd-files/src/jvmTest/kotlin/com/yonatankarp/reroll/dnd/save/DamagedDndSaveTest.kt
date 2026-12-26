@@ -378,4 +378,3 @@ class DamagedDndSaveTest {
         assertEquals(expected, actual)
     }
 }
-

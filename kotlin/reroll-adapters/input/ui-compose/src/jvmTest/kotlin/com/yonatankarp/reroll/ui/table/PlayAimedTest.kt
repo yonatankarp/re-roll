@@ -11,8 +11,8 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -260,7 +260,11 @@ class PlayAimedTest {
         // When
         onNodeWithTag(BOARD).requestFocus()
         waitForIdle()
-        onNodeWithTag(BOARD).performKeyInput { repeat(5) { pressKey(Key.DirectionRight) }; repeat(3) { pressKey(Key.DirectionDown) }; pressKey(Key.Enter) }
+        onNodeWithTag(BOARD).performKeyInput {
+            repeat(5) { pressKey(Key.DirectionRight) }
+            repeat(3) { pressKey(Key.DirectionDown) }
+            pressKey(Key.Enter)
+        }
         waitForIdle()
         val actual = listOf(
             onAllNodesWithContentDescription(LOWER_ACTIONS).fetchSemanticsNodes().size,

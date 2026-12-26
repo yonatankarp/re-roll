@@ -2,9 +2,9 @@ package com.yonatankarp.reroll.importer.dnd
 
 import com.yonatankarp.reroll.dnd.yaml.DndWords
 import com.yonatankarp.reroll.importer.draft.Checked
+import com.yonatankarp.reroll.importer.draft.Verdict
 import com.yonatankarp.reroll.importer.value.Value
 import com.yonatankarp.reroll.importer.yaml.readJsonValue
-import com.yonatankarp.reroll.importer.draft.Verdict
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import java.io.File
 import java.security.MessageDigest

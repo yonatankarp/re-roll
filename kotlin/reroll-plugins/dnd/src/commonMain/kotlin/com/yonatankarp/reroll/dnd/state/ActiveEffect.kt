@@ -227,4 +227,3 @@ data class ActiveEffect(
      */
     enum class Lasts { UntilCastersNextTurn, UntilCastersNextTurnEnds, UntilCastersTurnEnds, UntilEnded, WhileConcentrating }
 }
-

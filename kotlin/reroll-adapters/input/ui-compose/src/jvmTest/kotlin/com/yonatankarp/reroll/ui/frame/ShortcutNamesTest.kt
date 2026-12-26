@@ -30,10 +30,13 @@ class ShortcutNamesTest {
         val game = checkNotNull(theOldRoadAt("road").bar(PressedOnTheBar()) {})
         var taken = false
         setContent {
-            Box(Modifier.size(10.dp).testTag("keys").onKeyEvent { val took = barKeys(it, game) || TextSize.Large.keyed(it) != null
-                taken = taken || took
-                took
-            }.focusable())
+            Box(
+                Modifier.size(10.dp).testTag("keys").onKeyEvent {
+                    val took = barKeys(it, game) || TextSize.Large.keyed(it) != null
+                    taken = taken || took
+                    took
+                }.focusable(),
+            )
         }
         onNodeWithTag("keys").requestFocus()
         // Equals is Plus unshifted, and 0 puts the words back, which no control does of itself.

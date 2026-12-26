@@ -61,8 +61,10 @@ class RetargetChoiceTest {
         val expected = "Where does the attack go now?"
 
         // When
-        val actual = (ARENA_RULES.runFrame(DndFrame.AttackRoll(ActorId.PLAYER, THE_RAY, GOBLIN_2, slot = Spell.Level.of(2)), fight, ScriptedDice(emptyList()))
-            .next.single() as Next.Ask).decision.prompt
+        val actual = (
+            ARENA_RULES.runFrame(DndFrame.AttackRoll(ActorId.PLAYER, THE_RAY, GOBLIN_2, slot = Spell.Level.of(2)), fight, ScriptedDice(emptyList()))
+                .next.single() as Next.Ask
+            ).decision.prompt
 
         // Then
         assertEquals(expected, actual)

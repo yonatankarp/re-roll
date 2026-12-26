@@ -16,10 +16,10 @@ import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.FightPlan
 import com.yonatankarp.reroll.dnd.treasure.Coins
-import com.yonatankarp.reroll.save.record.Fields
-import com.yonatankarp.reroll.save.record.Fields.Item
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.save.record.Fields
+import com.yonatankarp.reroll.save.record.Fields.Item
 import com.yonatankarp.reroll.save.record.Stored
 
 // What a fight is set out on, as a save holds it both in the fight going on and in the event that began it: the grid
@@ -36,6 +36,7 @@ internal fun Fields.grid(): GridSize = GridSize(whole("width"), whole("height"))
 // shortcut: a saved grid holds at most the largest battlemap's squares (60 by 60), so a damaged save can't hold one too
 // large to reckon sight and cover over; a fight set out with no map is at most 14 squares across and reaches that only
 // past about 1,500 monsters. Raise it when a map or an encounter is larger.
+
 /** The squares along a side of the largest battlemap. */
 internal const val LARGEST_MAP_SIDE = 60
 
@@ -207,15 +208,21 @@ internal val FightPlan.stored: Stored.Record?
 
 /** A fight's plan, each monster still to arrive by its stat block, read by [monster]. */
 internal fun Fields.plan(monster: (String) -> Monster.Id?): FightPlan = FightPlan(
-    list("arrivals", Item.record {
-        FightPlan.Arrival(
-            it.record("arrives") { a -> a.oneOf(ARRIVES) }, it.value("actor", ::storedActorId), it.value("monster", monster),
-            it.recordOrNull("at") { at -> at.square() }, it.listOrNull("behind", Item.value(::storedActorId)).orEmpty().toSet(),
-        )
-    }),
-    list("breaks", Item.record {
-        it.value("actor", ::storedActorId) to FightPlan.Breaks(it.recordOrNull("flees") { b -> b.oneOf(BREAKS) }, it.recordOrNull("surrenders") { b -> b.oneOf(BREAKS) })
-    }).toMap(),
+    list(
+        "arrivals",
+        Item.record {
+            FightPlan.Arrival(
+                it.record("arrives") { a -> a.oneOf(ARRIVES) }, it.value("actor", ::storedActorId), it.value("monster", monster),
+                it.recordOrNull("at") { at -> at.square() }, it.listOrNull("behind", Item.value(::storedActorId)).orEmpty().toSet(),
+            )
+        },
+    ),
+    list(
+        "breaks",
+        Item.record {
+            it.value("actor", ::storedActorId) to FightPlan.Breaks(it.recordOrNull("flees") { b -> b.oneOf(BREAKS) }, it.recordOrNull("surrenders") { b -> b.oneOf(BREAKS) })
+        },
+    ).toMap(),
     list("endings", Item.record { FightPlan.Ending(it.list("actors", Item.value(::storedActorId)), it.whole("falls")) }),
 )
 

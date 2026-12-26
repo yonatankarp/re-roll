@@ -332,4 +332,3 @@ class LightFuelTest {
         assertEquals(expected, actual)
     }
 }
-

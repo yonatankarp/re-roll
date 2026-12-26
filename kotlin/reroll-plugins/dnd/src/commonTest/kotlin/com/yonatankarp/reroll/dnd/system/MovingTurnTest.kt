@@ -23,7 +23,6 @@ private val PASS = TurnChoice.Pass.option
 
 private fun DndState.turn() = requireNotNull(THE_RULES.nextDecision(this))
 
-
 /** Where the fighter is asked to move, once it chooses to. */
 private fun DndState.whereTo(): Decision<DndFrame, DndResume> {
     val moving = THE_RULES.runFrame(DndFrame.TakeAction(PLAYER, TurnChoice.Move(30)), this, noDice())

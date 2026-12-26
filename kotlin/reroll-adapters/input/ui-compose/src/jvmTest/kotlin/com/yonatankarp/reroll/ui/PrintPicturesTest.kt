@@ -9,9 +9,9 @@ import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_AT_CAMP
 import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_IN_A_FIGHT
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aPrintedPage
-import com.yonatankarp.reroll.ui.fixtures.corinsPrintout
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
+import com.yonatankarp.reroll.ui.fixtures.corinsPrintout
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.onAPrintedPage

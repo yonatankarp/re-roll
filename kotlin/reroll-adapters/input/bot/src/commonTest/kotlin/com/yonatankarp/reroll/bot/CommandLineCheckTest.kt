@@ -142,7 +142,10 @@ class CommandLineCheckTest {
             "--seed-prefix=night",
             "--difficulty=hard",
             trails = mapOf("haunted-house" to aCrossroadsTo(EndReason.Ending)),
-            opens = { prefixes += it; opens },
+            opens = {
+                prefixes += it
+                opens
+            },
             bands = bands,
         )
         val actual = prefixes.toList() to opens.asked.toList()

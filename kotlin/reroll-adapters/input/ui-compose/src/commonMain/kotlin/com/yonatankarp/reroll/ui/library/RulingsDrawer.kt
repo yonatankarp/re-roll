@@ -66,11 +66,13 @@ private fun BookText(markdown: String) {
 
 private val BLANK = Regex("""\n\s*\n""")
 private val HEADING_LINE = Regex("(?m)^#{1,6} .*$")
+
 // A mark is emphasis only in a pair hugging its words, and an underscore only outside them.
 private val STARRED = Regex("""(\*{1,3}|`)(?=\S)(.+?)(?<=\S)\1""")
 private val UNDERSCORED = Regex("""(?<![\p{L}\p{N}])(_{1,3})(?=\S)(.+?)(?<=\S)\1(?![\p{L}\p{N}])""")
 
 private fun String.withoutEmphasis(): String = replace(STARRED, "$2").replace(UNDERSCORED, "$2")
+
 /** What the drawer is called, and the words under it. */
 internal const val RULINGS = "Rulings on this section"
 internal const val ELSEWHERE = "From your other books"

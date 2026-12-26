@@ -6,8 +6,8 @@ import java.nio.channels.Channels
 import java.nio.channels.FileChannel
 import java.nio.file.FileSystemException
 import java.nio.file.InvalidPathException
-import java.nio.file.NoSuchFileException
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.io.path.isDirectory

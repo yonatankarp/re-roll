@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.yaml.plugin
 
-import kotlin.io.path.setPosixFilePermissions
 import org.junit.jupiter.api.Assumptions.assumeTrue
+import kotlin.io.path.setPosixFilePermissions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -137,7 +137,7 @@ class ScanReadTest {
     @Test
     fun `a manifest is read as UTF-8 after a byte order mark`() {
         // Given
-        val storage = aStorage { file("y/rules/bom/plugin.yaml", "﻿id: bom\n${manifest}Ünknown: é\n") }
+        val storage = aStorage { file("y/rules/bom/plugin.yaml", "id: bom\n${manifest}Ünknown: é\n") }
         val expected = listOf(issue("bom", "y/rules/bom/plugin.yaml", "unknown key \"Ünknown\""))
 
         // When

@@ -13,6 +13,7 @@ object Bestiary {
     private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer")
     private val page = File(folder, "pages/ember-bestiary.html").readText()
     private val rules = (readYamlValue(File(folder, "monsters/ember-bestiary.rules.json").readText()) as Value.Sequence).items.filterIsInstance<Value.Mapping>()
+
     // A deliberate difference: a listed spell the rules hold and left out, where the list casts others, is told among
     // the monster's notes.
     private val toldSpells = mapOf("ember-adept" to listOf("not automated: Create or Destroy Water"))

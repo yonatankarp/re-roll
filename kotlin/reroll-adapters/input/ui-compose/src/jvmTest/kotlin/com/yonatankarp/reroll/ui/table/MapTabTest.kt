@@ -10,11 +10,10 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.down
-import androidx.compose.ui.test.moveTo
-import androidx.compose.ui.test.up
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.moveTo
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
@@ -25,6 +24,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.up
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.board.BOARD
@@ -35,8 +35,8 @@ import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
-import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.Battle
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -188,6 +188,7 @@ class MapTabTest {
         // Then
         assertEquals(expected, actual)
     }
+
     @Test
     fun `the heros token dragged across squares on the board alone walks there and keeps the board alone`() = onAPhone {
         // Given
@@ -210,6 +211,7 @@ class MapTabTest {
         // Then
         assertEquals(expected, actual)
     }
+
     @Test
     fun `the board shown alone on a phone and the window widened to a tablet the 1 key takes the first action`() = onAPhone {
         // Given
@@ -225,6 +227,7 @@ class MapTabTest {
         // Then
         assertEquals(expected, actual)
     }
+
     @Test
     fun `the board zoomed in on the board alone keeps its squares as large as the sheet comes back`() = onAPhone {
         // Given

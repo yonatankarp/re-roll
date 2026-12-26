@@ -72,28 +72,42 @@ class SpellGlowReadTest {
         // Given
         val rows = mapOf(
             "a zone of another kind is told whole" to
-                ("{ kind: zone, zone: area, radius: 10, duration: { concentration: true, minutes: 1 } }" to "targeting: { self: true }" to
-                    listOf(NotPlayedYet("activation.resolution.effects.0", "zone"))),
+                (
+                    "{ kind: zone, zone: area, radius: 10, duration: { concentration: true, minutes: 1 } }" to "targeting: { self: true }" to
+                        listOf(NotPlayedYet("activation.resolution.effects.0", "zone"))
+                    ),
             "sunlight is told whole" to
-                ("{ kind: zone, zone: sunlight, radius: 60, dim: 60, duration: { concentration: true, minutes: 1 } }" to "targeting: { self: true }" to
-                    listOf(NotPlayedYet("activation.resolution.effects.0", "zone"))),
+                (
+                    "{ kind: zone, zone: sunlight, radius: 60, dim: 60, duration: { concentration: true, minutes: 1 } }" to "targeting: { self: true }" to
+                        listOf(NotPlayedYet("activation.resolution.effects.0", "zone"))
+                    ),
             "dim feet past a darkness are told" to
-                ("{ kind: zone, zone: darkness, radius: 15, dim: 5, duration: { concentration: true, minutes: 1 } }" to "targeting: { self: true }" to
-                    listOf(NotPlayedYet("activation.resolution.effects.0.dim", "dim"))),
+                (
+                    "{ kind: zone, zone: darkness, radius: 15, dim: 5, duration: { concentration: true, minutes: 1 } }" to "targeting: { self: true }" to
+                        listOf(NotPlayedYet("activation.resolution.effects.0.dim", "dim"))
+                    ),
             "a bare light is told" to
-                ("{ kind: zone, zone: light, radius: 20, bare: true, duration: { concentration: true, minutes: 1 } }" to "targeting: { self: true }" to
-                    listOf(NotPlayedYet("activation.resolution.effects.0.bare", "bare"))),
+                (
+                    "{ kind: zone, zone: light, radius: 20, bare: true, duration: { concentration: true, minutes: 1 } }" to "targeting: { self: true }" to
+                        listOf(NotPlayedYet("activation.resolution.effects.0.bare", "bare"))
+                    ),
             "a light in parts is told" to
-                ("{ kind: zone, zone: light, radius: 10, part: 0, duration: { concentration: true, minutes: 1 } }" to "targeting: { self: true }" to
-                    listOf(NotPlayedYet("activation.resolution.effects.0.part", "part"))),
+                (
+                    "{ kind: zone, zone: light, radius: 10, part: 0, duration: { concentration: true, minutes: 1 } }" to "targeting: { self: true }" to
+                        listOf(NotPlayedYet("activation.resolution.effects.0.part", "part"))
+                    ),
             "a light that lasts no time is told at its duration" to
-                ("{ kind: zone, zone: light, radius: 20, duration: instantaneous }" to "targeting: { self: true }" to
-                    listOf(NotPlayedYet("activation.resolution.effects.0.duration", "duration"))),
+                (
+                    "{ kind: zone, zone: light, radius: 20, duration: instantaneous }" to "targeting: { self: true }" to
+                        listOf(NotPlayedYet("activation.resolution.effects.0.duration", "duration"))
+                    ),
             "a darkness aimed at creatures is told at its targeting" to
                 (A_HELD_DARKNESS to "targeting: { creatures: 1, range: 60, side: enemy }" to listOf(NotPlayedYet("activation.targeting", "targeting"))),
             "a darkness round a point that follows its caster is told at its targeting" to
-                ("{ kind: zone, zone: darkness, radius: 15, follows: true, duration: { concentration: true, minutes: 1 } }" to
-                    "targeting: { area: { shape: sphere, radius: 15 }, range: 60, side: enemy }" to listOf(NotPlayedYet("activation.targeting", "targeting"))),
+                (
+                    "{ kind: zone, zone: darkness, radius: 15, follows: true, duration: { concentration: true, minutes: 1 } }" to
+                        "targeting: { area: { shape: sphere, radius: 15 }, range: 60, side: enemy }" to listOf(NotPlayedYet("activation.targeting", "targeting"))
+                    ),
         )
         val expected = rows.mapValues { (_, row) -> row.second to null }
 

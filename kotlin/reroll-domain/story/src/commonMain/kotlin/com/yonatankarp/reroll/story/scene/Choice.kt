@@ -1,10 +1,10 @@
 package com.yonatankarp.reroll.story.scene
 
-import com.yonatankarp.reroll.kernel.check.Check as SystemCheck
 import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import kotlin.jvm.JvmInline
+import com.yonatankarp.reroll.kernel.check.Check as SystemCheck
 
 /** Something the player may do in a scene, on offer while its [condition] holds. */
 sealed interface Choice<out E : SystemEffect, out P : SystemPredicate, out C : SystemCheck> {
