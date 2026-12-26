@@ -15955,8 +15955,10 @@ is a circle on the grid, so a sphere's footprint.
   step 5 (bot-0 at story, normal and hard: the hero's Sleep) or step 4 (bot-1 at normal: companion Bram's). There the
   old 3-by-3 sphere caught a goblin this one does not. `DndBlackBoxPartsTest` pins them there (log and party).
   `DndTallyTest` now reads bot-1's ending tally, which is still 4 foes defeated and 1 level gained. Bot-0 at story no
-  longer reaches its ending. `RecordedSmallPrintTest` no longer reaches a skill pick as recorded, and its guard is
-  pinned to false until a recorded run reaches one again. `RecordedFightTest` keeps from the recorded aim board each
+  longer reaches its ending. No recorded run reaches a skill pick by its own commands now. So
+  `RecordedSmallPrintTest` plays bot-0 at story as recorded to the hero's first turn, then on by the tactics' own
+  answers to the wizard's level 2 skill pick. It compares that pick with the recorded one, choice for choice, and it
+  replaces the guard. The old game that recorded the cases is gone, so no case can be recorded again. `RecordedFightTest` keeps from the recorded aim board each
   area's squares the new sphere covers (`withHalfSquareSpheres`). It compares the squares both sides say catch nobody,
   and a new test names the four that catch the chief. In dnd-view, `SpotsTest` and `AreaChoicesTest` follow the
   2-by-2 Sleep. The every-dnd-kind goldens are unchanged.
