@@ -34,7 +34,7 @@ class FillScenesTest {
     }
 
     @Test
-    fun `a scene whose old text carries a comment on its line takes paragraphs of read-aloud text as the TypeScript filler gave them`() {
+    fun `a scene whose old text carries a comment on its line takes the paragraphs of read-aloud text in place of both`() {
         // Given
         val scenes = "- id: a\n  text: old # a stand-in until the book's words are copied\n"
         val expected = jsonText(readYamlValue("""[{"id":"a","text":"One & done—truly.\n\nTwo's here, \"now\"."}]"""))
@@ -48,7 +48,7 @@ class FillScenesTest {
     }
 
     @Test
-    fun `a flow map scene an anchored scene an indented list and windows line ends are filled as the TypeScript filler filled them`() {
+    fun `a flow map scene an anchored scene an indented list and windows line ends are each filled with the paragraphs, the next scene kept`() {
         // Given
         val files = listOf(
             "# Scenes\n- {id: a, text: old}\n# After a\n- id: b\n  text: kept\n",

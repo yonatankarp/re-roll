@@ -145,6 +145,14 @@ sealed interface PackFinding {
         override val issue: Issue get() = with(fault) { Issue(book, file, message) }
     }
 
+    /**
+     * A heading the [scene] of the adventure [plugin], at [root], links for its DM, as written ([link]), that the game
+     * cannot open for the [why] given.
+     */
+    data class LinkToNoSection(val plugin: PluginId, val root: String, val scene: String, val link: String, val why: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, root, "scene $scene links \"$link\": $why")
+    }
+
     /** A content [folder] of the [plugin] whose kind the game does not read yet, so its entries are held to their shape and left out of the rest of the check. */
     data class UnplayedFolder(val plugin: PluginId, val folder: String) : NotPlayedYet {
         override val issue: Issue get() = Issue(plugin.value, folder, "content of this kind is not played yet, so it is checked only for its shape")

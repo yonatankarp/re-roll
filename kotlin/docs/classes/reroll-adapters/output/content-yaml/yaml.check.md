@@ -100,6 +100,15 @@ classDiagram
         +fault: LibraryFault
         +issue: Issue
     }
+    class `PackFinding.LinkToNoSection` {
+        <<data>>
+        +issue: Issue
+        +link: String
+        +plugin: PluginId
+        +root: String
+        +scene: String
+        +why: String
+    }
     class `PackFinding.Lint` {
         <<data>>
         +entry: String
@@ -231,6 +240,7 @@ classDiagram
     `PackFinding.Broken` <|.. `PackFinding.EncounterPictureMissing`
     `PackFinding.Broken` <|.. `PackFinding.IndexNotAList`
     `PackFinding.Broken` <|.. `PackFinding.LibraryBroken`
+    `PackFinding.Broken` <|.. `PackFinding.LinkToNoSection`
     `PackFinding.Broken` <|.. `PackFinding.Lint`
     `PackFinding.Broken` <|.. `PackFinding.Misshapen`
     `PackFinding.Broken` <|.. `PackFinding.NoLicence`

@@ -20,7 +20,7 @@ import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 
 /**
- * The board of the fight on the road in its second round, as the old game recorded it from u8a, with one moment the
+ * The board of the fight on the road in its second round, as recorded from u8a, with one moment the
  * shipped fight never brings about played over it partway, as pictures at a desktop's 1280 by 800 and a phone's 400 by
  * 860: the party surprised, the fight lost, Tobin healed, Tobin and Oren rising again, the chief's attack lost, Bram casting, a legendary action standing in on the chief, and
  * a lair acting with its shadow round the board. Each is compared with its committed picture when CI verifies.
