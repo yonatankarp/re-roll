@@ -27,6 +27,12 @@ val BRACING_GOBLIN: ContentId = requireNotNull(ContentId.parse("test:monster/bra
 /** The goblin warrior made up with a Brace against any attack dealing Slashing damage alone. */
 val SLASH_BRACING_GOBLIN: ContentId = requireNotNull(ContentId.parse("test:monster/slash-bracing"))
 
+/**
+ * The goblin warrior made up with a Deflect Missile against a ranged attack dealing Bludgeoning, Piercing or Slashing
+ * damage, as the stone giant prints it, on a recharge of 5.
+ */
+val RANGED_DEFLECTING_GOBLIN: ContentId = requireNotNull(ContentId.parse("test:monster/ranged-deflecting"))
+
 /** The made-up goblins' Flaming Bolt, of two types of damage, printed after their cut. */
 val FLAMING_BOLT = KnownAction.Id.Printed(3)
 
@@ -57,6 +63,12 @@ val CUTTING_GOBLINS: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(DEFLECTING_GOBLIN) to aCuttingGoblinWarrior(
         Monster.DamageCut(
             "Deflect Missile", ONE_D6_PLUS_3, ranged = true, setOf(DamageType.Piercing),
+            Monster.Action.Uses.Recharge(DEFLECT_MISSILE_USES, 5),
+        ),
+    ),
+    Monster.Id(RANGED_DEFLECTING_GOBLIN) to aCuttingGoblinWarrior(
+        Monster.DamageCut(
+            "Deflect Missile", ONE_D6_PLUS_3, ranged = true, setOf(DamageType.Bludgeoning, DamageType.Piercing, DamageType.Slashing),
             Monster.Action.Uses.Recharge(DEFLECT_MISSILE_USES, 5),
         ),
     ),

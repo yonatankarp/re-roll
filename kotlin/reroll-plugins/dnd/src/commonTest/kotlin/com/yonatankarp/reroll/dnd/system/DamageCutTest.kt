@@ -98,6 +98,18 @@ class DamageCutTest {
     }
 
     @Test
+    fun `a scimitar hit of slashing damage on a goblin deflecting ranged slashing attacks is not cut, since it is a melee attack`() {
+        // Given
+        val expected = emptyList<DndEvent>() to 6
+
+        // When
+        val actual = hitWith(SCIMITAR, aCuttingGoblin(statBlock = RANGED_DEFLECTING_GOBLIN), 4, 2)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a goblin with its reaction spent takes the whole shot`() {
         // Given
         val expected = emptyList<DndEvent>() to 6
