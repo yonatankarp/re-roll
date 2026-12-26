@@ -20,7 +20,7 @@ val CHIEF_TOKEN = PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin
 
 /**
  * A walk standing in the fight on the road as recorded as [recorded], or in the fight [view] recorded, or as [combat]
- * shows it where a test draws it otherwise: the wizard's turn, what it asks and its choices as the recording has them, the party as their sheets stood
+ * shows it where a test draws it otherwise: the wizard's turn, what it asks and its [choices] as the recording has them, the party as their sheets stood
  * in the fight, with the scene's words told and then the system's [told] since the last answer.
  */
 fun aWalkInTheFight(
@@ -28,9 +28,10 @@ fun aWalkInTheFight(
     combat: Combat? = null,
     told: List<String> = emptyList(),
     view: RecordedView = RecordedView.of(recorded),
+    choices: List<ChoiceGroup> = view.choices,
 ): Walk {
     val here = Stop(
-        THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)) + told.map { Line(Line.Kind.Event, it) }, view.choices,
+        THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)) + told.map { Line(Line.Kind.Event, it) }, choices,
         picture = FIGHT_PAINTED, prompt = view.decision.prompt,
     )
     val fight = combat ?: view.combat

@@ -1,6 +1,29 @@
 package com.yonatankarp.reroll.ui.table
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import com.yonatankarp.reroll.ui.look.Glyph
+import com.yonatankarp.reroll.ui.look.focusRing
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,7 +47,7 @@ import com.yonatankarp.reroll.ui.look.Subheading
 /**
  * The choices of the decision waited on, each group under its heading where it has one, numbered across the groups
  * in the order drawn, each a flat line of the page with the seal of the number key that picks it, where there is one. A
- * choice shows its small print under its label, and says so when it ends the adventure ([endsEarly]). Pressing one
+ * group's heading carries its note, as "Level 1 spells · 2 slots". A choice shows its small print under its label, and says so when it ends the adventure ([endsEarly]). Pressing one
  * sends it up ([onChoose]).
  */
 @Composable
@@ -37,7 +60,7 @@ fun ChoiceList(
     val numbers = groups.flatMap { it.choices }.withIndex().associate { (place, choice) -> choice to place + 1 }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
         groups.forEach { group ->
-            group.title?.let { Subheading(it) }
+            listOfNotNull(group.title, group.note).takeIf { it.isNotEmpty() }?.let { Subheading(it.joinToString(" · ")) }
             group.choices.forEach { choice ->
                 Choice(numbers.getValue(choice), choice, choice.option in endsEarly) { onChoose(choice) }
             }
@@ -48,10 +71,54 @@ fun ChoiceList(
 /**
  * One [choice], a flat line of the page to press: a story's choice, a fight's action, a spell or a reaction alike. It
  * shows the choice's words as the view gives them, its label and its small print, and the seal of the [number] key that
- * picks it where there is one and keys are named; a phone, naming none, gives the words the seal's room.
+ * picks it where there is one and keys are named; a phone, naming none, gives the words the seal's room. A fight action
+ * with figures shows them as columns instead: its name, its reach · effect under it, and its odds at the trailing edge,
+ * written out ([written]). Its detail then shows only while the row is hovered or focused, or while its own disclosure,
+ * a fingertip's target beside the row's press and apart from it, is opened; opening it chooses nothing. Every figured
+ * row keeps the disclosure's room, so the odds line up whether a row has a detail or not.
  */
 @Composable
 internal fun Choice(number: Int?, choice: ChoiceGroup.Choice, ends: Boolean, onClick: () -> Unit) {
+    val figures = choice.figures ?: return Line(number, choice, ends, onClick)
+    val detail = choice.detail
+    val presses = remember { MutableInteractionSource() }
+    val hovered by presses.collectIsHoveredAsState()
+    val focused by presses.collectIsFocusedAsState()
+    var opened by remember(detail) { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        val row = Modifier.weight(1f).testTag(CHOICE_ROW).semantics { contentDescription = spoken(choice.label, figures) }
+        LineToPress(onClick, row, presses) {
+            Row(
+                Modifier.heightIn(min = Sizes.choice).padding(start = Sizes.near, top = Sizes.near, end = Sizes.near, bottom = Sizes.near),
+                horizontalArrangement = Arrangement.spacedBy(Sizes.margin),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (LocalKeyNames.current != null) Seal(number)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
+                    Text(figures.name, style = MaterialTheme.typography.bodyLarge)
+                    listOfNotNull(figures.reach, figures.effect).takeIf { it.isNotEmpty() }
+                        ?.let { Text(it.joinToString(" · "), style = MaterialTheme.typography.bodyMedium) }
+                    if (detail != null && (opened || hovered || focused)) {
+                        Text(detail, Modifier.testTag(CHOICE_DETAIL), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    if (ends) Text(ENDS_HERE, style = MaterialTheme.typography.bodyMedium, color = Palette.danger)
+                }
+                figures.odds?.let { Text(written(it), style = MaterialTheme.typography.titleMedium) }
+            }
+        }
+        // The disclosure's cell carries on the row's hairline under it; the disclosure stays by the name however tall the detail makes the row.
+        Column(Modifier.width(Sizes.fingertip).fillMaxHeight()) {
+            Box(Modifier.weight(1f).padding(top = Sizes.near / 2), contentAlignment = Alignment.TopCenter) {
+                if (detail != null) Disclosure(figures.name, opened) { opened = !opened }
+            }
+            HorizontalDivider(thickness = Sizes.line, color = Palette.cardEdge)
+        }
+    }
+}
+
+/** A row without figures: its label and small print as the view gives them, after its key's seal where keys are named. */
+@Composable
+private fun Line(number: Int?, choice: ChoiceGroup.Choice, ends: Boolean, onClick: () -> Unit) {
     LineToPress(onClick, Modifier.fillMaxWidth().testTag(CHOICE_ROW)) {
         Row(
             Modifier.heightIn(min = Sizes.choice).padding(start = Sizes.near, top = Sizes.near, end = Sizes.near, bottom = Sizes.near),
@@ -68,8 +135,45 @@ internal fun Choice(number: Int?, choice: ChoiceGroup.Choice, ends: Boolean, onC
     }
 }
 
+/** The disclosure of the detail of the row of the action [name]: a fingertip's target, read out as shown or hidden. */
+@Composable
+private fun Disclosure(name: String, opened: Boolean, onToggle: () -> Unit) {
+    val presses = remember { MutableInteractionSource() }
+    val focused by presses.collectIsFocusedAsState()
+    Box(
+        Modifier.size(Sizes.fingertip)
+            .focusRing(focused, CircleShape, Palette.focus)
+            .clickable(presses, indication = null, role = Role.Button, onClick = onToggle)
+            .semantics {
+                contentDescription = "$MORE_ABOUT $name"
+                stateDescription = if (opened) DETAIL_SHOWN else DETAIL_HIDDEN
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon((if (opened) Glyph.Unfold else Glyph.Onward).vector, null, Modifier.size(Sizes.icon))
+    }
+}
+
+/** How [odds] reads on a row: a bonus with its sign, "+4" or "−1", a save as "DC 13 Dex". */
+internal fun written(odds: ChoiceGroup.Choice.Odds): String = when (odds) {
+    is ChoiceGroup.Choice.Odds.Bonus -> if (odds.value < 0) "\u2212${-odds.value}" else "+${odds.value}"
+    is ChoiceGroup.Choice.Odds.Save -> "DC ${odds.dc} ${odds.ability}"
+}
+
+/** What a screen reader reads for a fight row: its full [label], then its figures. */
+private fun spoken(label: String, figures: ChoiceGroup.Choice.Figures): String =
+    listOfNotNull(label, figures.reach, figures.effect, figures.odds?.let(::written)).joinToString(", ")
+
 /** The tag each choice's row is found by in tests. */
 const val CHOICE_ROW = "choice row"
 
 /** What a choice that ends the adventure early says under its label. */
 const val ENDS_HERE = "Ends the adventure"
+
+/** The tag a fight row's detail is found by in tests, while it shows. */
+const val CHOICE_DETAIL = "choice detail"
+
+/** How a fight row's disclosure is read out: what it is about, and whether its detail shows. */
+const val MORE_ABOUT = "More about"
+const val DETAIL_SHOWN = "Shown"
+const val DETAIL_HIDDEN = "Hidden"

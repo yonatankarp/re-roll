@@ -74,7 +74,7 @@ data class PlayScreen(
     val aimed: List<ChoiceGroup>?
         get() = pickedFighter?.let { fighter ->
             page?.choices.orEmpty().mapNotNull { group ->
-                group.choices.filter { it.option in fighter.aimedAt }.takeIf { it.isNotEmpty() }?.let { ChoiceGroup(group.title, it) }
+                group.choices.filter { it.option in fighter.aimedAt }.takeIf { it.isNotEmpty() }?.let { ChoiceGroup(group.title, it, group.note) }
             }
         }
 
@@ -84,7 +84,7 @@ data class PlayScreen(
     /** The choices listed: those aimed at the fighter picked, else every one of the page, but for the turn's end pinned apart; groups left with none left out. */
     val listed: List<ChoiceGroup>
         get() = (aimed ?: page?.choices.orEmpty()).mapNotNull { group ->
-            group.choices.filter { it != endTurn }.takeIf { it.isNotEmpty() }?.let { ChoiceGroup(group.title, it) }
+            group.choices.filter { it != endTurn }.takeIf { it.isNotEmpty() }?.let { ChoiceGroup(group.title, it, group.note) }
         }
 
     /**

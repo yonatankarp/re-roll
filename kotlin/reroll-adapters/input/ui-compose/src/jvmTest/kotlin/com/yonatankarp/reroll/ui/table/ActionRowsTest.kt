@@ -27,6 +27,17 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.toSize
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performMouseInput
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup.Choice.Figures
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup.Choice.Odds
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.fixtures.RecordedView
+import com.yonatankarp.reroll.ui.fixtures.SLOTS_LEFT
+import com.yonatankarp.reroll.ui.fixtures.withFigures
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkWhileShieldIsAsked
@@ -42,11 +53,16 @@ import kotlin.test.assertEquals
 // The wizard Corin Vale's first turn in the fight on the road as the old game recorded it: each action a row of the
 // list on the DM's screen, the reaction prompt and the spells drawn with the same row, and every row's words fitting
 // with names as long as the mocks' stress list gives, on a desktop and a phone, at the regular and the largest text.
+// The same turn with its attacks and spells figured (#416): the name, reach and effect, and odds as columns, the detail
+// behind the row's own disclosure, the tactics drawn as before, and a group's heading carrying its note.
 @OptIn(ExperimentalTestApi::class)
 class ActionRowsTest {
     private val theTurn = Page.of(aWalkInTheFight())
     private val theFight = theOldRoadOn(theTurn)
     private val dagger = theTurn.choices.first { it.title == ATTACKS }.choices.first()
+    private val figuredTurn = RecordedView.of("combat-first-turn").let { Page.of(aWalkInTheFight(view = it, choices = withFigures(it.choices))) }
+    private val theFiguredFight = theOldRoadOn(figuredTurn)
+    private val fireBolt = figuredTurn.choices.flatMap { it.choices }.first { it.figures?.name == "Fire Bolt" }
 
     @Test
     fun `a row shows the actions words and small print as the view gives them`() = inADesktopWindow {
@@ -185,10 +201,177 @@ class ActionRowsTest {
         assertEquals(expected, actual)
     }
 
-    /** The stressed fight drawn at [width] and [size]: no word of any row overflows its box or lies over another's. */
-    private fun ComposeUiTest.assertTheRowsFit(width: WidthClass, size: TextSize) {
+    @Test
+    fun `odds are written with their sign or as a save`() {
         // Given
-        setContent { atTextSize(size) { aPlay(stressed(), width) } }
+        val odds = listOf(Odds.Bonus(4), Odds.Bonus(0), Odds.Bonus(-1), Odds.Save(13, "Dex"))
+        val expected = listOf("+4", "+0", "\u22121", "DC 13 Dex")
+
+        // When
+        val actual = odds.map(::written)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a row with figures shows its name, its reach and effect, and its odds at the trailing edge`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFiguredFight) }
+        val expected = listOf(listOf("Throw Dagger", "20/60 ft · 1d4+2 piercing", "+4"), true)
+
+        // When
+        val texts = textNodesOf(firstRow())
+        val odds = texts.last().boundsInRoot
+        val actual = listOf(texts.map(::wordsOf), texts.dropLast(1).all { it.boundsInRoot.right <= odds.left })
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a screen reader reads a figured rows full label and its figures`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFiguredFight) }
+        val label = figuredTurn.choices.first().choices.first().label
+        val expected = listOf("$label, 20/60 ft, 1d4+2 piercing, +4")
+
+        // When
+        val actual = firstRow().config[SemanticsProperties.ContentDescription]
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a row without figures is drawn as before among figured ones`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFiguredFight) }
+        val dash = figuredTurn.choices.flatMap { it.choices }.first { it.label.startsWith("Dash") }
+        val expected = listOf(dash.label, requireNotNull(dash.detail))
+
+        // When
+        val actual = rowTextsOf(rowOf(dash.label))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a foes row has no odds`() = inADesktopWindow {
+        // Given
+        val scimitar = ChoiceGroup.Choice(
+            Option.Id("weapon:srd52:item/scimitar|player"), "Scimitar: Corin Vale (8 HP)", null,
+            Figures("Scimitar", "5 ft", null, "1d6+2 slashing"),
+        )
+        setContent { aPlay(theOldRoadOn(figuredTurn.copy(choices = listOf(ChoiceGroup(ATTACKS, listOf(scimitar)))))) }
+        val expected = listOf("Scimitar", "5 ft · 1d6+2 slashing")
+
+        // When
+        val actual = rowTextsOf(firstRow())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rows detail is hidden until its disclosure is opened and again once it is closed, and neither chooses`() = onAPhone {
+        // Given
+        val sent = mutableListOf<ChoiceGroup.Choice>()
+        setContent { aPlay(theFiguredFight, WidthClass.Phone, onChoose = { sent += it }) }
+        val expected = listOf(emptyList(), listOf(requireNotNull(fireBolt.detail)), emptyList(), emptyList<Any>())
+
+        // When
+        val before = detailsShown()
+        onNodeWithContentDescription("$MORE_ABOUT Fire Bolt").performScrollTo().performClick()
+        waitForIdle()
+        val opened = detailsShown()
+        onNodeWithContentDescription("$MORE_ABOUT Fire Bolt").performClick()
+        waitForIdle()
+        val actual = listOf(before, opened, detailsShown(), sent.toList())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rows disclosure is a fingertips target read as hidden then shown`() = onAPhone {
+        // Given
+        setContent { aPlay(theFiguredFight, WidthClass.Phone) }
+        val disclosure = onNodeWithContentDescription("$MORE_ABOUT Fire Bolt")
+        val fingertip = with(density) { Sizes.fingertip.roundToPx() }
+        val expected = listOf(true, DETAIL_HIDDEN, DETAIL_SHOWN)
+
+        // When
+        val big = disclosure.fetchSemanticsNode().size.let { it.width >= fingertip && it.height >= fingertip }
+        val closed = disclosure.fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        disclosure.performScrollTo().performClick()
+        waitForIdle()
+        val open = disclosure.fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        val actual = listOf(big, closed, open)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a desktop pointing at a row shows its detail`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFiguredFight) }
+        val expected = listOf(requireNotNull(fireBolt.detail))
+
+        // When
+        onNode(hasTestTag(CHOICE_ROW) and hasAnyDescendant(hasText("Fire Bolt")), useUnmergedTree = true).performMouseInput { moveTo(center) }
+        waitForIdle()
+        val actual = detailsShown()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a groups heading carries its note`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFiguredFight) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodesWithText("Level 1 spells · $SLOTS_LEFT").fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `where no key is named no figured row names one`() = onAPhone {
+        // Given
+        setContent { aPlay(theFiguredFight, WidthClass.Phone) }
+        val expected = emptyList<String>()
+
+        // When
+        val actual = onAllNodes(hasAnyAncestor(hasTestTag(CHOICE_ROW)) and SEAL_DIGIT, useUnmergedTree = true).fetchSemanticsNodes()
+            .mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `long names fit figured rows on a desktop`() = inADesktopWindow { assertTheRowsFit(WidthClass.Desktop, TextSize.Regular, figuredTurn) }
+
+    @Test
+    fun `long names fit figured rows on a desktop at the largest text`() = inADesktopWindow { assertTheRowsFit(WidthClass.Desktop, TextSize.Largest, figuredTurn) }
+
+    @Test
+    fun `long names fit figured rows on a phone`() = onAPhone { assertTheRowsFit(WidthClass.Phone, TextSize.Regular, figuredTurn) }
+
+    @Test
+    fun `long names fit figured rows on a phone at the largest text`() = onAPhone { assertTheRowsFit(WidthClass.Phone, TextSize.Largest, figuredTurn) }
+
+    /** The stressed fight of [turn] drawn at [width] and [size]: no word of any row overflows its box or lies over another's. */
+    private fun ComposeUiTest.assertTheRowsFit(width: WidthClass, size: TextSize, turn: Page = theTurn) {
+        // Given
+        setContent { atTextSize(size) { aPlay(stressed(turn), width) } }
         waitForIdle()
         val expected = emptyList<String>()
 
@@ -224,11 +407,21 @@ class ActionRowsTest {
         layout.isLineEllipsized(layout.lineCount - 1) ||
         (0 until layout.lineCount).any { layout.getLineRight(it) > layout.size.width + HALF_PIXEL }
 
-    /** The fight with every row's words made as long as the mocks' stress list makes them. */
-    private fun stressed(): PlayScreen = theOldRoadOn(
-        theTurn.copy(
-            choices = theTurn.choices.map { group ->
-                ChoiceGroup(group.title, group.choices.map { it.copy(label = longer(it.label), detail = it.detail?.let(::longer)) })
+    /** The fight of [turn] with every row's words, its figures' among them, made as long as the mocks' stress list makes them. */
+    private fun stressed(turn: Page = theTurn): PlayScreen = theOldRoadOn(
+        turn.copy(
+            choices = turn.choices.map { group ->
+                ChoiceGroup(
+                    group.title,
+                    group.choices.map {
+                        it.copy(
+                            label = longer(it.label),
+                            detail = it.detail?.let(::longer),
+                            figures = it.figures?.let { f -> f.copy(name = longer(f.name), reach = f.reach?.let(::longer), effect = f.effect?.let(::longer)) },
+                        )
+                    },
+                    group.note,
+                )
             },
         ),
     )
@@ -247,6 +440,22 @@ class ActionRowsTest {
     /** Whether [inner] lies inside this, give or take half a pixel. */
     private fun Rect.contains(inner: Rect): Boolean = inner.left >= left - HALF_PIXEL && inner.top >= top - HALF_PIXEL &&
         inner.right <= right + HALF_PIXEL && inner.bottom <= bottom + HALF_PIXEL
+
+    /** The words of the details shown, in order. */
+    private fun ComposeUiTest.detailsShown(): List<String> =
+        onAllNodesWithTag(CHOICE_DETAIL, useUnmergedTree = true).fetchSemanticsNodes().map(::wordsOf)
+
+    /** The row whose words include [label]. */
+    private fun ComposeUiTest.rowOf(label: String): SemanticsNode = onAllNodesWithTag(CHOICE_ROW).fetchSemanticsNodes()
+        .first { row -> row.config.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == label } }
+
+    private fun wordsOf(node: SemanticsNode): String = node.config[SemanticsProperties.Text].joinToString { it.text }
+
+    /** The nodes of words drawn in [row], in order, its seal's key left out. */
+    private fun ComposeUiTest.textNodesOf(row: SemanticsNode): List<SemanticsNode> =
+        onAllNodes(HAS_LAYOUT, useUnmergedTree = true).fetchSemanticsNodes()
+            .filter { node -> generateSequence(node.parent) { it.parent }.any { it.id == row.id } }
+            .filter { node -> !wordsOf(node).all(Char::isDigit) } // a seal, not odds such as "+4"
 
     private fun ComposeUiTest.firstRow() = onAllNodesWithTag(CHOICE_ROW).onFirst().fetchSemanticsNode()
 
