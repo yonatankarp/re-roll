@@ -42,6 +42,22 @@ class UnreadHeadingsTest {
     }
 
     @Test
+    fun `an id written again keeps the headings it was first written with`() {
+        // Given
+        val content = aRunWithSkills(
+            "- { id: 'srd52:skill/athletics', name: Athletics, library: ['b/0028-skills#athletics'] }\n" +
+                "- { id: 'srd52:skill/athletics', name: Athletics, library: ['b/0009-again'] }\n",
+        )
+        val expected = mapOf(id("srd52:skill/athletics") to listOf("b/0028-skills#athletics"))
+
+        // When
+        val actual = content.headingsIn("skills")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a folder the run reads, or one no plugin holds, gives no headings`() {
         // Given
         val content = aRunWithSkills("- { id: 'srd52:skill/athletics', name: Athletics, library: ['b/0028-skills'] }\n")
