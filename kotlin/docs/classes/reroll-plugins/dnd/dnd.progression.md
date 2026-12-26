@@ -14,6 +14,12 @@ classDiagram
         +proficiencyBonus: Int
         +value: Int
     }
+    class `LevelUpHp` {
+        <<enum>>
+        Average
+        Roll
+        Ask
+    }
     class `Xp` {
         <<value>>
         +level: Level

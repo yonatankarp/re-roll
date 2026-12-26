@@ -730,6 +730,7 @@ classDiagram
         +fightsOnlyCharactersAndMonsters: Boolean
         +foughtSinceSceneStep: Boolean
         +gold: Coins
+        +levelUpHp: LevelUpHp
         +ordersEveryoneInItsFight: Boolean
         ~outlasts(effect: ActiveEffect, bearer: Actor) Boolean
         +pending: List#lt;PendingCondition#gt;
