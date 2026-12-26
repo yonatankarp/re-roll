@@ -15420,4 +15420,5 @@ wording (2026-12-25): until then its name is followed by "(from level N)", "Larg
   opens the party's drawer, at 1280 by 800 and 400 by 860, keeping pictures with `-Preroll.shots=<folder>`.
 - **Recorded views.** `testing/dnd-views/goblin-ambush` camp, camp-after-the-rest, sheet-changing-gear and
   sheet-in-a-fight: Oren, a goliath ranger of level 1 or 2, has the Features row "Large Form (from level 5)" where it
-  was "Large Form". No screenshot golden shows Oren's Features, so none changes.
+  was "Large Form"; so too in the headless tests' `kotlin-after-359/goblin-ambush` camp, camp-after-the-rest and
+  sheet-changing-gear. No screenshot golden shows Oren's Features, so none changes.
