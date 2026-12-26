@@ -206,6 +206,7 @@ classDiagram
         +effect(name: String, args: Yaml)* Decoded#lt;E#gt;?
         +encounter(encounter: Yaml.Mapping)* Decoded#lt;N#gt;
         +predicate(name: String, args: Yaml)* Decoded#lt;P#gt;?
+        +weighed(encounter: N, entry: Function1#lt;ContentId, ContentEntry?#gt;) List#lt;NotPlayedYet#gt;
     }
     class `StoryRead`~out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter~ {
         <<sealed interface>>
@@ -213,6 +214,7 @@ classDiagram
     }
     class `StoryRead.Built`~out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter~ {
         +adventure: Adventure#lt;E, P, C, N#gt;
+        +encounters: List#lt;N#gt;
         +links: Map#lt;Scene.Id, SceneLinks#lt;C#gt;#gt;
         +notPlayed: List#lt;StoryRead.NotPlayed#gt;
         +references: List#lt;ContentId#gt;
