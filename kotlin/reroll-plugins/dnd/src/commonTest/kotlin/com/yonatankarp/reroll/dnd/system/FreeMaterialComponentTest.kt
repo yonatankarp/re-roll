@@ -59,6 +59,12 @@ private fun Spell.withAMaterialComponent() = Spell(
 
 private val CURING = CURE_WOUNDS.withAMaterialComponent()
 
+/** Cure Wounds with a Material component worth 300 GP, which the spell consumes, as Revivify's diamond. */
+private val CURING_DIAMOND = Spell(
+    CURE_WOUNDS.id, CURE_WOUNDS.level, CURE_WOUNDS.range, CURE_WOUNDS.resolves, CURE_WOUNDS.castingTime, CURE_WOUNDS.concentration,
+    CURE_WOUNDS.creatureTypes, CURE_WOUNDS.seen, Spell.Material(Coins.of(30_000), Coins.of(30_000)), materialComponent = true,
+)
+
 /** [actor] carrying [carried] and nothing else, [stowed] of it in its pack. */
 private fun Actor.carrying(carried: List<ContentId>, stowed: List<ContentId> = emptyList()) =
     copy(inventory = Actor.Inventory(carried, stowed))
@@ -68,6 +74,12 @@ private fun theClericKnowing(spell: Spell, carried: List<ContentId>, stowed: Lis
     val cleric = aClericOnlyKnowing(spell, 1, 10).carrying(carried, stowed)
     val fight = anArena(cleric to Square(5, 5), anAlly().copy(hp = 4) to Square(6, 5), aGoblin() to Square(5, 4))
     return DndState(fight.actors.values.toList(), Coins.None, fight.difficulty, fight.combat)
+}
+
+/** The cleric knowing [spell] and carrying [carried] beside its hurt ally once the fight is over, with no gold. */
+private fun theClericBetweenFights(spell: Spell, carried: List<ContentId>): DndState {
+    val fight = theClericKnowing(spell, carried)
+    return DndState(fight.actors.values.toList(), Coins.None, fight.difficulty, null)
 }
 
 /** Whether the cleric knowing [spell] and carrying [carried] has what its Material components ask. */
@@ -221,6 +233,32 @@ class FreeMaterialComponentTest {
         val actual = rows.map { (spell, carried) ->
             wizard.carrying(listOf(carried)).hasFreeMaterialFor(spell.withAMaterialComponent(), RULEBOOK)
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `neither a component pouch nor a holy symbol stands in for a component with a cost`() {
+        // Given
+        val rows = listOf(POUCH, SYMBOL)
+        val expected = listOf(false, false)
+
+        // When
+        val actual = rows.map { theClericHasMaterialFor(CURING_DIAMOND, it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `between fights the cleric casts its healing only with a pouch at hand`() {
+        // Given
+        val rows = listOf(ROPE, POUCH)
+        val expected = listOf(emptyList(), listOf(CURE_WOUNDS.id))
+
+        // When
+        val actual = rows.map { carried -> theClericBetweenFights(CURING, listOf(carried)).castsBetweenFights(RULEBOOK).map { it.spell.id } }
 
         // Then
         assertEquals(expected, actual)
