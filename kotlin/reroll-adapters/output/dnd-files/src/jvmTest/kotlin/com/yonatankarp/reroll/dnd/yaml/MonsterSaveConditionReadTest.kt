@@ -18,6 +18,8 @@ private fun aGlare(onFail: String, damage: String = "[]") =
 private fun frightened(duration: String, rest: String = "") =
     "{ kind: applyCondition, condition: frightened, duration: $duration, repeatSave: false, endsOnDamage: false$rest }"
 
+private const val POISONED_BY_5 = "{ kind: applyCondition, condition: poisoned, duration: { minutes: 60 }, failBy: 5 }"
+
 private fun readWith(glare: String) = aMonsterWith("actions: [$A_CLAW, $glare]")
 
 private fun afflictsOf(glare: String) = readWith(glare).monster.saveActions[1]?.save?.afflicts
@@ -81,13 +83,16 @@ class MonsterSaveConditionReadTest {
             listOf(NotPlayedYet(at("onFail.0.duration"), "duration")),
             listOf(NotPlayedYet(at("onFail.0.duration"), "duration")),
             listOf(NotPlayedYet(at("onFail.0.secondFailure"), "secondFailure")),
-            listOf(NotPlayedYet(at("onFail.0.shake"), "shake")),
+            listOf(NotPlayedYet(at("onFail.0.endsInLight"), "endsInLight")),
             listOf(NotPlayedYet(at("onFail.0.saveOnDamage"), "saveOnDamage")),
             listOf(NotPlayedYet(at("onFail.0.maxSize"), "maxSize")),
             listOf(NotPlayedYet(at("onFail.0.casterIncapacitated"), "casterIncapacitated")),
             listOf(NotPlayedYet(at("onFail.0"), "grappled")),
             listOf(NotPlayedYet(at("onFail"), "onFail")),
             listOf(NotPlayedYet(at("onFail.1"), "forcedMove")),
+            listOf(NotPlayedYet(at("onFail"), "onFail")),
+            listOf(NotPlayedYet(at("onFail"), "onFail")),
+            listOf(NotPlayedYet(at("onFail"), "onFail")),
         )
 
         // When
@@ -97,14 +102,52 @@ class MonsterSaveConditionReadTest {
             aGlare(frightened("{ minutes: 1.5 }")),
             aGlare("{ kind: applyCondition, condition: frightened }"),
             aGlare(frightened("{ minutes: 1 }", ", secondFailure: { condition: unconscious }")),
-            aGlare(frightened("{ minutes: 1 }", ", shake: true")),
+            aGlare(frightened("{ minutes: 1 }", ", endsInLight: true")),
             aGlare(frightened("{ minutes: 1 }", ", saveOnDamage: true")),
             aGlare(frightened("{ minutes: 1 }", ", maxSize: large")),
             aGlare(frightened("{ minutes: 1 }", ", casterIncapacitated: true")),
             aGlare("{ kind: applyCondition, condition: grappled, escapeDc: 13, duration: { minutes: 1 } }"),
             aGlare("${frightened("{ minutes: 1 }")}, ${frightened("{ minutes: 2 }")}"),
             aGlare("${frightened("{ minutes: 1 }")}, { kind: forcedMove, feet: 10, direction: away }"),
+            aGlare(frightened("{ minutes: 1 }", ", endsWith: poisoned")),
+            aGlare(frightened("{ minutes: 1 }", ", endsWith: frightened")),
+            // A tie to a condition given only on a failure by more, so it could be given without it.
+            aGlare("$POISONED_BY_5, { kind: applyCondition, condition: unconscious, duration: { minutes: 1 }, endsWith: poisoned }"),
         ).map { glare -> readWith(glare).also { check(it.monster.saveActions.isEmpty()) { "$glare played" } }.notPlayed }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition tied to another on a failure by a margin, ended by damage or a shake, is read as written`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to listOf(
+            Monster.Afflict(Condition.Poisoned, Monster.Lasting.Minutes(60)),
+            Monster.Afflict(
+                Condition.Unconscious, Monster.Lasting.Minutes(60), endsOnDamage = true, shaken = true, endsWith = Condition.Poisoned,
+                failedBy = 5,
+            ),
+        )
+
+        // When
+        val glare = aGlare(
+            "{ kind: applyCondition, condition: poisoned, duration: { minutes: 60 } }, { kind: applyCondition, condition: unconscious, " +
+                "duration: { minutes: 60 }, failBy: 5, endsWith: poisoned, endsOnDamage: true, shake: true }",
+        )
+        val actual = readWith(glare).notPlayed to afflictsOf(glare)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a failure by less than 1 is refused`() {
+        // Given
+        val expected = listOf("0.${at("onFail.0.failBy")}: must be at least 1")
+
+        // When
+        val actual = toldOfAMonsterWith("actions: [$A_CLAW, ${aGlare(frightened("{ minutes: 1 }", ", failBy: 0"))}]")
 
         // Then
         assertEquals(expected, actual)

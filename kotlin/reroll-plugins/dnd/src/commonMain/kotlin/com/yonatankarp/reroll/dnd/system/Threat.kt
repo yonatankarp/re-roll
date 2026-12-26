@@ -8,7 +8,6 @@ import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
-import com.yonatankarp.reroll.dnd.state.Modifier
 
 // What a creature is likely to deal: averages only, never the game's dice.
 
@@ -38,11 +37,11 @@ internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckon
         maxOf(most, castDamage(actor, spell, foes, rulebook, reckoning))
     }
     // A Spell Scroll it can read counts however the threat is reckoned, as reading it spends no slot.
-    val barred = actor.effects.any { it.modifier == Modifier.NoSpells }
+    val barred = actor.barredFromSpells
     val readable = if (barred) emptyList() else actor.scrollsToRead(rulebook)
     val bestRead = readable.fold(bestCast) { most, (_, spell) -> maxOf(most, castDamage(actor, spell, foes, rulebook, reckoning)) }
     val bestUse = actor.build?.features.orEmpty().flatMap { it.activations }
-        .filter { activation -> reckoning.counts(activation) && activation.spends.all { actor.usesLeft(it.pool, rulebook) >= it.count } }
+        .filter { activation -> reckoning.counts(activation) && actor.canPayFor(activation, rulebook) }
         .fold(bestRead) { most, activation -> maxOf(most, featureDamage(actor, activation, foes, rulebook, reckoning)) }
     return if (actor.side == Actor.Side.Party) bestUse else bestUse * (combat.partyShare ?: difficulty.share).fraction
 }
@@ -85,6 +84,7 @@ private fun castDamage(caster: Actor, spell: Spell, foes: List<Actor>, rulebook:
             }
             is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies,
             is Spell.Resolution.Save.OnFail.Picked,
+            is Spell.Resolution.Save.OnFail.Polymorphs,
             -> 0.0
         }
         is Spell.Resolution.Automatic.Darts -> {
@@ -199,7 +199,7 @@ internal fun DndState.likelyDamage(
         }
         total + response.takenOnAverage(average, damage.type, nonmagical)
     }
-    val extra = attacker.monster?.let { rulebook.monster(it)?.advantageDamage }
+    val extra = attacker.statBlockId?.let { rulebook.monster(it)?.advantageDamage }
         ?.takeIf { edge == Edge.Advantage }
         ?.let { it.average * times } ?: 0.0
     val sneak = sneakAttack(attacker, action.id, target, edge, rulebook)?.dice?.averageAt(numbers, times) ?: 0.0

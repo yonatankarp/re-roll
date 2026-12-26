@@ -711,6 +711,25 @@
                                             "shaken": false
                                         },
                                         {
+                                            "source": "spell:srd52:spell/polymorph",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "form",
+                                                    "monster": "srd52:monster/frog",
+                                                    "keeps": [
+                                                        "type"
+                                                    ],
+                                                    "untilNoTempHp": true,
+                                                    "tempHpVanish": true
+                                                }
+                                            },
+                                            "lasts": "WhileConcentrating",
+                                            "endsOnDamage": false,
+                                            "shaken": false
+                                        },
+                                        {
                                             "source": "printed@0",
                                             "caster": "rearguard:goblin-warrior-1",
                                             "what": {
@@ -3611,6 +3630,16 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:takeForm",
+                        "chooser": "player",
+                        "source": "spell:srd52:spell/polymorph",
+                        "target": "rearguard:goblin-warrior-1",
+                        "form": "srd52:monster/frog"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "dnd5.5e:hinder",
                         "caster": "player",
                         "source": "spell:srd52:spell/hex",
@@ -4174,6 +4203,52 @@
                             "y": 6
                         },
                         "again": true
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:burst",
+                        "attacker": "rearguard:goblin-warrior-1",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "player",
+                        "rolled": {
+                            "Cold": 7
+                        },
+                        "caught": [
+                            "player",
+                            "ally"
+                        ],
+                        "released": []
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:burst",
+                        "attacker": "rearguard:goblin-warrior-1",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "player",
+                        "rolled": {
+                            "Cold": 7
+                        },
+                        "caught": [
+                            "ally"
+                        ],
+                        "released": [
+                            {
+                                "is": "concentrationSave",
+                                "actor": "player",
+                                "dc": 10
+                            }
+                        ],
+                        "luck": "Spent"
                     }
                 },
                 {
@@ -8237,6 +8312,73 @@
                                     "after": "rearguard:goblin-warrior-1"
                                 },
                                 "left": 3
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-68",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:luckOffer",
+                                "bearer": "player",
+                                "test": "Save",
+                                "roll": {
+                                    "is": "burst",
+                                    "attacker": "rearguard:goblin-warrior-1",
+                                    "action": {
+                                        "is": "printed",
+                                        "index": 0
+                                    },
+                                    "target": "player",
+                                    "rolled": {
+                                        "Cold": 7
+                                    },
+                                    "caught": [
+                                        "player",
+                                        "ally"
+                                    ],
+                                    "released": []
+                                },
+                                "left": 2
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-69",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:chooseForm",
+                                "chooser": "player",
+                                "source": "spell:srd52:spell/polymorph",
+                                "target": "rearguard:goblin-warrior-1",
+                                "forms": [
+                                    "srd52:monster/frog",
+                                    "srd52:monster/rat"
+                                ]
                             }
                         }
                     }

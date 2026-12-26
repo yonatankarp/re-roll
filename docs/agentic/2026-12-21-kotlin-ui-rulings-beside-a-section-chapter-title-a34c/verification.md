@@ -2854,7 +2854,6 @@ Consider enabling configuration cache to speed up this build: https://docs.gradl
 
 Steps CI runs that the lab's checks can't:
 
-- `npm run typecheck, lint, format:check, check-pack:fixtures, npm test` (ci.yml / check (ubuntu-latest, windows-latest, macos-latest); pull request, push to main, manual): other, TypeScript job; this ticket changes only Kotlin (TS changes are banned), and Node 26 lives under the real HOME's nvm, which the empty-HOME sandbox lacks
 - `./gradlew check -Proborazzi.test.verify=true (with Android compile), checkPack, verifyTestCounts` (ci.yml / kotlin (ubuntu-latest); pull request, push to main, manual): different OS, Picture baselines are made and verified on Linux only, with the runner's Android SDK
 - `./gradlew check, checkPack, verifyTestCounts` (ci.yml / kotlin (windows-latest); pull request, push to main, manual): different OS, Windows runner
 - `./gradlew :reroll-app:headless:soak` (ci.yml / nightly; nightly, manual): different OS, ubuntu-latest only, long soak

@@ -7,9 +7,10 @@ import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// An attack's damage on an occasion its stat block prints (`altDamage`): while its monster is not Bloodied it takes the
-// place of the printed part of its type; on any other occasion it is told and left off, and the attack plays as printed.
-// A charge prints the feet moved first, a whole number of at least 1, which no other occasion may print.
+// An attack's damage on an occasion its stat block prints (`altDamage`): while its monster is not Bloodied, against a
+// Bloodied target or with Advantage, it takes the place of the printed part of its type; after a charge it is told and
+// left off, and the attack plays as printed. A charge prints the feet moved first, a whole number of at least 1, which
+// no other occasion may print.
 
 /** Bites at 5 feet, +2, for 1d4 Piercing and [more] beside it, with `altDamage` written as [alt]. */
 private fun bitesWith(alt: String, more: String = "") =
@@ -55,14 +56,57 @@ class MonsterAltDamageReadTest {
     }
 
     @Test
-    fun `more damage on a bloodied target is told and the attack plays as printed`() {
+    fun `more damage on a bloodied target is read for that moment in place of the printed part and tells nothing`() {
         // Given
-        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.altDamage.when", "targetBloodied")) to
-            (listOf(ONE_D4_PIERCING) to null)
+        val expected = Monster.Action.Occasional.On.BloodiedTarget to listOf(TWO_D4_PIERCING) to emptyList<NotPlayedYet>()
 
         // When
         val read = aMonsterWith("actions: [${bitesWith("{ when: targetBloodied, damage: $TWO_D4 }")}]")
-        val actual = read.notPlayed to (seenOn(read) { it.attack.damage } to seenOn(read) { it.unbloodiedDamage })
+        val occasional = read.monster.actions.single().occasional
+        val actual = occasional?.on to seenOn(read) { it.occasional?.damage } to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `more damage with advantage is read for that moment and the attack keeps its printed damage otherwise`() {
+        // Given
+        val expected = Monster.Action.Occasional.On.Advantage to listOf(TWO_D4_PIERCING) to (listOf(ONE_D4_PIERCING) to null)
+
+        // When
+        val read = aMonsterWith("actions: [${bitesWith("{ when: advantage, damage: $TWO_D4 }")}]")
+        val occasional = read.monster.actions.single().occasional
+        val actual = occasional?.on to seenOn(read) { it.occasional?.damage } to
+            (seenOn(read) { it.attack.damage } to seenOn(read) { it.unbloodiedDamage })
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `more damage while not bloodied is no moment of the hit`() {
+        // Given
+        val expected: Monster.Action.Occasional? = null
+
+        // When
+        val actual = aMonsterWith("actions: [${bitesWith("{ when: notBloodied, damage: $TWO_D4 }")}]").monster.actions.single().occasional
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `more damage on a bloodied target of a type the attack does not print is told and plays as printed`() {
+        // Given
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.altDamage.damage", "altDamage")) to
+            (listOf(ONE_D4_PIERCING) to null)
+
+        // When
+        val read = aMonsterWith(
+            "actions: [${bitesWith("{ when: targetBloodied, damage: [{ amount: { dice: 2d4 }, type: acid }] }")}]",
+        )
+        val actual = read.notPlayed to (seenOn(read) { it.attack.damage } to seenOn(read) { it.occasional?.damage })
 
         // Then
         assertEquals(expected, actual)
@@ -137,7 +181,7 @@ class MonsterAltDamageReadTest {
 
         // When
         val read = aMonsterWith("actions: [${bitesWith("{ when: charge, feet: 20, damage: $TWO_D4 }")}]")
-        val actual = read.notPlayed to (seenOn(read) { it.attack.damage } to seenOn(read) { it.unbloodiedDamage })
+        val actual = read.notPlayed to (seenOn(read) { it.attack.damage } to seenOn(read) { it.occasional?.damage })
 
         // Then
         assertEquals(expected, actual)

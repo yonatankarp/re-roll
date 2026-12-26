@@ -304,22 +304,22 @@ What slice 8 (checks, encounters, the director, companions) renamed, reshaped or
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `EncounterOutcomeSchema` (`"victory" \| "defeat" \| "flee"`) | `com.yonatankarp.reroll.kernel.encounter.Encounter.Outcome` (`Victory`, `Defeat`, `Flee`) |
-| `EncounterOptions` (`kernel/system.ts`) | `com.yonatankarp.reroll.kernel.encounter.Encounter.Options(canFlee, standOffWins, defeatContinues)` |
-| `checkResolved` event | `com.yonatankarp.reroll.story.state.StoryEvent.CheckResolved(outcome: Outcomes.Key)` |
-| `beatFired` event | `com.yonatankarp.reroll.story.state.StoryEvent.BeatFired(beat: Beat.Id)` |
-| `story.firedBeats` | `StoryState.fired(beat): Boolean` |
-| `story.encounterOutcome` | `StoryState.lastEncounter: Encounter.Outcome?`, set by `StoryState.apply(event: NarrativeEvent.EncounterEnded)` |
-| `story:director` frame, `DIRECTOR_FRAME` | `com.yonatankarp.reroll.story.frame.StoryFrame.Director` |
-| `story:afterEncounter` frame | `com.yonatankarp.reroll.story.frame.StoryFrame.AfterEncounter(encounter: Encounter.Id, effects: List<StoryEffect<E>>)` |
-| `runDirector`, `runAfterEncounter`, `runApplyEffects`' `case "startEncounter"` | internal `direct`, `afterEncounter`, `start` in `story.frame` (`Director.kt`, `AfterEncounter.kt`, `StartEncounter.kt`) |
-| `resolveResults` | internal `Choice.Check.result(outcome, outcomes)` |
-| a choice's `when` being absent or holding | `Choice.isOpen(story, rules)` |
-| `CompanionProfile`, `Companion` (`story/companions.ts`) | `com.yonatankarp.reroll.story.party.Companion(name, pronouns)`; its id is the key it is drawn under |
-| adventure `party` (`size`, `companions`), `DEFAULT_PARTY_SIZE`, `DEFAULT_COMPANIONS` | `com.yonatankarp.reroll.story.party.Party(size = 4, candidates = the six)` |
-| `rollCompanions(dice, count, candidates)` | `Party.companions(dice): Map<ActorId, Companion>` |
+| Kotlin |
+|---|
+| `com.yonatankarp.reroll.kernel.encounter.Encounter.Outcome` (`Victory`, `Defeat`, `Flee`) |
+| `com.yonatankarp.reroll.kernel.encounter.Encounter.Options(canFlee, standOffWins, defeatContinues)` |
+| `com.yonatankarp.reroll.story.state.StoryEvent.CheckResolved(outcome: Outcomes.Key)` |
+| `com.yonatankarp.reroll.story.state.StoryEvent.BeatFired(beat: Beat.Id)` |
+| `StoryState.fired(beat): Boolean` |
+| `StoryState.lastEncounter: Encounter.Outcome?`, set by `StoryState.apply(event: NarrativeEvent.EncounterEnded)` |
+| `com.yonatankarp.reroll.story.frame.StoryFrame.Director` |
+| `com.yonatankarp.reroll.story.frame.StoryFrame.AfterEncounter(encounter: Encounter.Id, effects: List<StoryEffect<E>>)` |
+| internal `direct`, `afterEncounter`, `start` in `story.frame` (`Director.kt`, `AfterEncounter.kt`, `StartEncounter.kt`) |
+| internal `Choice.Check.result(outcome, outcomes)` |
+| `Choice.isOpen(story, rules)` |
+| `com.yonatankarp.reroll.story.party.Companion(name, pronouns)`; its id is the key it is drawn under |
+| `com.yonatankarp.reroll.story.party.Party(size = 4, candidates = the six)` |
+| `Party.companions(dice): Map<ActorId, Companion>` |
 
 ### Test sources
 
@@ -350,15 +350,14 @@ everything above. All of it is in `com.yonatankarp.reroll.kernel.system`.
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `SystemContext<S>` (`state`, `dice`) | no type: `state` and `dice` are parameters of each handler |
-| an element of `RunSetup.actors` (`id`, `name`, `role`) | `RunSetup.Member(id: ActorId, name, role)` (first built as a top-level `PartyMember`) |
-| `"player" \| "companion"` | `RunSetup.Member.Role` (`Player`, `Companion`) |
-| `SystemSetting` (`id`, `label`, `options`, `default`) | `SystemSetting(id: SystemSetting.Id, label, options: List<Option>, default: Option.Id)` |
-| a setting's `id` | `SystemSetting.Id` |
-| one setting's step of `resolveSettings` (`engine/run/turn.ts`) | `SystemSetting.resolve(chosen: Option.Id?): Option.Id` |
-| `SystemDefinition.settings` | `SystemDefinition.settings` |
+| Kotlin |
+|---|
+| `RunSetup.Member(id: ActorId, name, role)` (first built as a top-level `PartyMember`) |
+| `RunSetup.Member.Role` (`Player`, `Companion`) |
+| `SystemSetting(id: SystemSetting.Id, label, options: List<Option>, default: Option.Id)` |
+| `SystemSetting.Id` |
+| `SystemSetting.resolve(chosen: Option.Id?): Option.Id` |
+| `SystemDefinition.settings` |
 
 ### Test sources
 
@@ -393,11 +392,10 @@ everything above.
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `NarrativeEvent \| NamespacedEvent` in a result's `events` (`engine/kernel/events.ts`) | `kernel.event.Occurrence<out V : SystemEvent>` (sealed): `Occurrence.Told(event: NarrativeEvent)`, `Occurrence.Own(event: V)` |
-| `{ kind: "partyDefeated" }` | `NarrativeEvent.PartyDefeated` (`data object`). Built in slice 10, removed in its fix round, and back in the kernel for D14 to emit; the run's fold changes nothing on it, and slice 20's loop follows it with `AdventureEnded(Defeat)` |
-| `isNarrativeEvent`, `isNamespacedEvent` | no function: a `when` over `Occurrence` |
+| Kotlin |
+|---|
+| `kernel.event.Occurrence<out V : SystemEvent>` (sealed): `Occurrence.Told(event: NarrativeEvent)`, `Occurrence.Own(event: V)` |
+| `NarrativeEvent.PartyDefeated` (`data object`). Built in slice 10, removed in its fix round, and back in the kernel for D14 to emit; the run's fold changes nothing on it, and slice 20's loop follows it with `AdventureEnded(Defeat)` |
 
 ### Test sources
 
@@ -443,12 +441,10 @@ everything above.
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| an element of a result's `frames`: a frame, or `awaitDecision(decision)` (`engine/kernel/system.ts`) | `kernel.decision.Next<out F : Frame, out R : Resume<F>>` (sealed): `Next.Run(frame: F)`, `Next.Ask(decision: Decision<F, R>)` |
-| `AWAIT_FRAME`, `"kernel:await"` | no frame: `Next.Ask` where a handler asks; the run's own wait is slice 16's |
-| `decision.resume` read by a policy (`decision.resume.payload`, the id's prefix, option ids split on a bar) | `decision.resume`, the system's own sealed class, opened by an exhaustive `when` |
-| `step()` refusing an answer that is no option, for the scene's decision | also the scene's resume itself: `Scene <id> does not offer "<answer>"` |
+| Kotlin |
+|---|
+| `kernel.decision.Next<out F : Frame, out R : Resume<F>>` (sealed): `Next.Run(frame: F)`, `Next.Ask(decision: Decision<F, R>)` |
+| `decision.resume`, the system's own sealed class, opened by an exhaustive `when` |
 
 ### Test sources
 
@@ -476,26 +472,25 @@ What slice 12 (plugin manifests and choosing a run's plugins) added or reshaped.
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `PluginManifest` (`engine/kernel/manifest.ts`): `id`, `version`, `sdk`, `system`, `requires` | `kernel.plugin.PluginManifest(id: PluginId, version: Version, sdk: CaretRange, system: SystemRequirement, requires: List<PluginManifest.Requirement>)` |
-| an element of `requires`: `{ plugin, version }` | `PluginManifest.Requirement(plugin: PluginId, range: CaretRange)` |
-| `kind`, `distribution`, `edition`, `attribution`, `precedence` of a manifest | not in the model: `kind` arrives in slice 24, the rest are Later |
-| `GameSystem.version` (`engine/kernel/system.ts`) | `SystemDefinition.version` |
-| `resolveOrder` and `resolveSystem` (`engine/run/loader.ts`), as `loadRun` calls them | `kernel.selection.Selection.of(installed: List<PluginManifest>, requested: PluginId, systems: List<SystemDefinition>): Selection` |
-| `Registry.plugins` (in load order), `Registry.system` | `Selection.Selected.order`, `Selection.Selected.system` |
-| `{ ok: false, issues }` | `Selection.Refused.findings: List<Selection.Finding>` |
-| `[from] missing plugin "<id>"` | `Selection.Finding.Missing(plugin = from, missing = id)` |
-| `[id] dependency cycle through "<from>"` | `Selection.Finding.Cycle(plugin = id, through = from)` |
-| `[id] needs "<plugin>" <range>, found <version>` | `Selection.Finding.RequirementNotMet(plugin, required, range, found)` |
-| `[id] needs SDK <range>, found <SDK_VERSION>` | `Selection.Finding.SdkNotMet(plugin, range)` |
-| `[first loaded] a run uses one system, found: <ids, sorted>` | `Selection.Finding.SeveralSystems(plugin, systems)`, built only by `Selection.of` (was `SeveralSystems.of`, until the validator round) |
-| `[id] duplicate plugin id, also at <root>`, a scan issue of a selected plugin | `Selection.Finding.InstalledTwice(plugin)`, once for each copy past the first (validator round) |
-| `[id] unknown system "<system>"` | `Selection.Finding.UnknownSystem(plugin, system)` |
-| `[id] needs system <system> <range>, found <version>` | `Selection.Finding.SystemNotMet(plugin, system, range, found)` |
-| `Catalog.plugins`, a map by id, and the scan's duplicate issues | `installed: List<PluginManifest>` in the order met: the first of an id loads |
-| a version, text matching `VERSION_PATTERN` | `Version.parse(text)` or `Version.of(text)`; the constructor and `copy` are private (was `Version(major, minor, patch)`, until the validator round) |
-| `requested: readonly string[]` | `requested: PluginId`, one |
+| Kotlin |
+|---|
+| `kernel.plugin.PluginManifest(id: PluginId, version: Version, sdk: CaretRange, system: SystemRequirement, requires: List<PluginManifest.Requirement>)` |
+| `PluginManifest.Requirement(plugin: PluginId, range: CaretRange)` |
+| `SystemDefinition.version` |
+| `kernel.selection.Selection.of(installed: List<PluginManifest>, requested: PluginId, systems: List<SystemDefinition>): Selection` |
+| `Selection.Selected.order`, `Selection.Selected.system` |
+| `Selection.Refused.findings: List<Selection.Finding>` |
+| `Selection.Finding.Missing(plugin = from, missing = id)` |
+| `Selection.Finding.Cycle(plugin = id, through = from)` |
+| `Selection.Finding.RequirementNotMet(plugin, required, range, found)` |
+| `Selection.Finding.SdkNotMet(plugin, range)` |
+| `Selection.Finding.SeveralSystems(plugin, systems)`, built only by `Selection.of` (was `SeveralSystems.of`, until the validator round) |
+| `Selection.Finding.InstalledTwice(plugin)`, once for each copy past the first (validator round) |
+| `Selection.Finding.UnknownSystem(plugin, system)` |
+| `Selection.Finding.SystemNotMet(plugin, system, range, found)` |
+| `installed: List<PluginManifest>` in the order met: the first of an id loads |
+| `Version.parse(text)` or `Version.of(text)`; the constructor and `copy` are private (was `Version(major, minor, patch)`, until the validator round) |
+| `requested: PluginId`, one |
 
 ### Test sources
 
@@ -520,25 +515,22 @@ What slice 13 (content entries, replacements, the library) added. Apply it after
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `ContentEntry` (`engine/kernel/system.ts`): `id`, `replaces`; the `references` closure of its kind | `kernel.content.ContentEntry`: `id: ContentId`, `replaces: ContentId?`, `references: List<ContentId>` |
-| `playsAs`, `reprint`, `library` of an entry; `derive`, `lore`, `keys` of a kind | not in the model: the D&D track's. `playsAs` is resolved by the YAML adapter (internal `Twin`, `twinsRead`, `yaml.content`, slice 27's validator round): a twin is filled from the entry it plays as before the system decodes it |
-| the content half of `loadRun` (`engine/run/loader.ts`): `addEntry`, the replacement pass, `checkReference` | `kernel.library.Library.of(selected: Selection.Selected, declared: Map<PluginId, List<T>>, named: Map<PluginId, List<ContentId>>): Library.Result<T>` |
-| `Registry.content(id)` | `Library.entry(id: ContentId): T?` |
-| `Registry.contentIds()`, `precedence`, `pluginHash` | not built: Later |
-| `{ ok: true, registry }` / `{ ok: false, issues }` | `Library.Result.Built(library)` / `Library.Result.Refused(findings: List<Library.Finding>)` |
-| `id "<id>" must start with "<plugin>:<kind>/"` | `Library.Finding.NotOwn(plugin, entry)`, the plugin half; the kind half is slice 25's |
-| `duplicate id "<id>"` | `Library.Finding.DeclaredTwice(plugin, entry)` |
-| `<id>: replaces unknown entry "<target>"` | `Library.Finding.ReplacesUnknown(plugin, entry, replaced)` |
-| `<id>: replaces "<target>" without requiring its plugin` | `Library.Finding.ReplacesUnrequired(plugin, entry, replaced)` |
-| `<id>: replaces a different kind` | `Library.Finding.ReplacesAnotherKind(plugin, entry)` |
-| `<id>: "<target>" is already replaced by "<other>"` | `Library.Finding.AlreadyReplaced(plugin, entry, replaced, by)` |
-| `replacement cycle through "<id>"` | `Library.Finding.ReplacementCycle(plugin, through, from)` |
-| `unknown reference "<id>"` | `Library.Finding.UnknownReference(plugin, reference, from)` |
-| `reference "<id>" needs its plugin in requires` | `Library.Finding.ReferenceUnrequired(plugin, reference, from)` |
-| an issue's `file`, for a reference | `from: ContentId?`, the entry the reference is of; null for what an adventure names |
-| `EncounterKind`'s and a story effect's `references` | not here: `Encounter.references` and `SystemEffect.references` arrive in slice 15 |
+| Kotlin |
+|---|
+| `kernel.content.ContentEntry`: `id: ContentId`, `replaces: ContentId?`, `references: List<ContentId>` |
+| `kernel.library.Library.of(selected: Selection.Selected, declared: Map<PluginId, List<T>>, named: Map<PluginId, List<ContentId>>): Library.Result<T>` |
+| `Library.entry(id: ContentId): T?` |
+| `Library.Result.Built(library)` / `Library.Result.Refused(findings: List<Library.Finding>)` |
+| `Library.Finding.NotOwn(plugin, entry)`, the plugin half; the kind half is slice 25's |
+| `Library.Finding.DeclaredTwice(plugin, entry)` |
+| `Library.Finding.ReplacesUnknown(plugin, entry, replaced)` |
+| `Library.Finding.ReplacesUnrequired(plugin, entry, replaced)` |
+| `Library.Finding.ReplacesAnotherKind(plugin, entry)` |
+| `Library.Finding.AlreadyReplaced(plugin, entry, replaced, by)` |
+| `Library.Finding.ReplacementCycle(plugin, through, from)` |
+| `Library.Finding.UnknownReference(plugin, reference, from)` |
+| `Library.Finding.ReferenceUnrequired(plugin, reference, from)` |
+| `from: ContentId?`, the entry the reference is of; null for what an adventure names |
 
 ### Test sources
 
@@ -574,10 +566,10 @@ What slice 14 (the rule system's answer stays typed) reshaped. Apply it after ev
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `resolveCheck`'s `{ outcome, events, frames }` as the story reads it (`runResolveChoice`, `engine/story/runtime.ts`) | `story.scene.Rules.Resolved<out X : Any>(outcome: Outcomes.Key, made: X)` |
-| `events: [...result.events, …]`, `frames: [...(result.frames ?? []), …]` in `runResolveChoice` and `runApplyEffects` | `StoryResult.made`, which comes before `events` and `frames` by the type's contract |
+| Kotlin |
+|---|
+| `story.scene.Rules.Resolved<out X : Any>(outcome: Outcomes.Key, made: X)` |
+| `StoryResult.made`, which comes before `events` and `frames` by the type's contract |
 
 ### Test sources
 
@@ -622,14 +614,13 @@ The plan is `engine-slices.md` section 14.3 (slice 15); what was built is its se
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `Adventure.party` (`AdventureInfoSchema.party`, `engine/story/adventure.ts`) | `Adventure.party: Party` |
-| the variant loop of `startRun` and `stack: [enterSceneFrame(startScene), ...variantFrames]` (`engine/run/turn.ts` 429-451) | `fun <E> Adventure<E, *, *, *>.opening(dice: Dice): List<StoryFrame<E>>` (`story.frame`), the first one listed to run first; one variant's roll is `Variant.rolled(dice): Variant.Option<E>` |
-| `AdventureResult.contentReferences` (`validateAdventure`, `engine/story/adventure.ts` 364, 430-455, 571) | `Adventure.references: List<ContentId>` |
-| `EncounterDef.references`, `StoryEffectDef.references` (`engine/kernel/system.ts`) | `Encounter.references`, `SystemEffect.references` |
-| `NpcSchema.statsId` | `Npc.statsId` |
-| a variant option's `id`, `story.variants` | not ported: nothing reads which option was rolled |
+| Kotlin |
+|---|
+| `Adventure.party: Party` |
+| `fun <E> Adventure<E, *, *, *>.opening(dice: Dice): List<StoryFrame<E>>` (`story.frame`), the first one listed to run first; one variant's roll is `Variant.rolled(dice): Variant.Option<E>` |
+| `Adventure.references: List<ContentId>` |
+| `Encounter.references`, `SystemEffect.references` |
+| `Npc.statsId` |
 
 ### Test sources
 
@@ -662,14 +653,14 @@ everything above.
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `RunContext` (`engine/run/turn.ts`, `engine/story/runtime.ts`) | `run.state.Game<S, C, N, F, E, P, V, R>(system)`; the adventure joins in slice 17 |
-| `GameState` (`engine/kernel/events.ts`): `rng.play`, `stack`, `story`, `system` | `run.state.GameState<S, F, R, E>(dice: RngState, stack: List<Stacked<F, R, E>>, story: StoryState, system: S)`, a data class that copies its stack. `rng.world`, `partyIds` and `companions` are not ported |
-| a frame on the stack: a story frame, a system frame, or `kernel:await` with its decision | `run.state.Stacked<F, R, E>` (sealed): `Story(frame: StoryFrame<E>)`, `System(frame: F)`, `Waiting(decision: Decision<F, R>)` |
-| `runStarted`, `diceRolled`, `framePushed`, `framePopped` | `run.state.RunEvent<S, F, R, E>` (sealed): `RunStarted(state)`, `DiceRolled(dice: RngState)` (no `rolls` until slice 18), `FramePushed(frame: Stacked)`, `FramePopped` |
-| `GameEvent`: an engine event, a narrative one or a namespaced one | `run.state.Happened<S, F, R, E, V>` (sealed): `OfRun(event: RunEvent)`, `OfStory(event: StoryEvent)`, `OfSystem(occurrence: Occurrence<V>)` |
-| `applyEvent(run, state, event)` | `Game.apply(state, happened): GameState` |
+| Kotlin |
+|---|
+| `run.state.Game<S, C, N, F, E, P, V, R>(system)`; the adventure joins in slice 17 |
+| `run.state.GameState<S, F, R, E>(dice: RngState, stack: List<Stacked<F, R, E>>, story: StoryState, system: S)`, a data class that copies its stack. `rng.world`, `partyIds` and `companions` are not ported |
+| `run.state.Stacked<F, R, E>` (sealed): `Story(frame: StoryFrame<E>)`, `System(frame: F)`, `Waiting(decision: Decision<F, R>)` |
+| `run.state.RunEvent<S, F, R, E>` (sealed): `RunStarted(state)`, `DiceRolled(dice: RngState)` (no `rolls` until slice 18), `FramePushed(frame: Stacked)`, `FramePopped` |
+| `run.state.Happened<S, F, R, E, V>` (sealed): `OfRun(event: RunEvent)`, `OfStory(event: StoryEvent)`, `OfSystem(occurrence: Occurrence<V>)` |
+| `Game.apply(state, happened): GameState` |
 
 ### Test sources
 
@@ -691,16 +682,15 @@ What slice 17 (the opening of a run) reshaped or added. Apply it after everythin
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| the `seed: string` a run is started from | `run.start.Seed(text)`, a value class; not empty; `toString` is the text |
-| `startRun(run, seed, settings)` (`engine/run/turn.ts`) without its last line, the settle | `fun Game<…>.opening(seed: Seed, chosen: Map<SystemSetting.Id, Option.Id>): RunEvent.RunStarted<S, F, R, E>` (`run.start`, an extension) |
-| `resolveSettings(run, chosen)` | inside `opening`: `system.definition.settings.associate { it.id to it.resolve(chosen[it.id]) }` |
-| the `actors` of `RunSetup`: `{ id: PLAYER_ACTOR, name: "You", role: "player" }` and each companion profile | `RunSetup.Member(ActorId.PLAYER, "You", Role.Player)`, then `RunSetup.Member(id, companion.name, Role.Companion)` for each of `Party.companions(world)` |
-| `stack: [enterSceneFrame(startScene), ...variantFrames]` | `adventure.opening(world).reversed().map { Stacked.Story(it) }`: the frames listed in the order they run, pushed last first |
-| `rng: { play: rngFromSeed(`${seed}:play`) }` | `GameState.dice = RngState.fromSeed("$seed:play")` |
-| `story: { ...initialStory(run.adventure), variants }` | `adventure.begin()`; `variants` not ported (slice 15) |
-| `partyIds`, `companions` in the state | not ported (Later, the party view) |
+| Kotlin |
+|---|
+| `run.start.Seed(text)`, a value class; not empty; `toString` is the text |
+| `fun Game<…>.opening(seed: Seed, chosen: Map<SystemSetting.Id, Option.Id>): RunEvent.RunStarted<S, F, R, E>` (`run.start`, an extension) |
+| inside `opening`: `system.definition.settings.associate { it.id to it.resolve(chosen[it.id]) }` |
+| `RunSetup.Member(ActorId.PLAYER, "You", Role.Player)`, then `RunSetup.Member(id, companion.name, Role.Companion)` for each of `Party.companions(world)` |
+| `adventure.opening(world).reversed().map { Stacked.Story(it) }`: the frames listed in the order they run, pushed last first |
+| `GameState.dice = RngState.fromSeed("$seed:play")` |
+| `adventure.begin()`; `variants` not ported (slice 15) |
 
 ### Test sources
 
@@ -725,17 +715,17 @@ What slice 18 (settling) reshaped or added. Apply it after everything above.
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `settle(run, start, startEvents)` (`engine/run/turn.ts`) | `fun Game<…>.settle(state: GameState<S, F, R, E>, events: List<Happened<S, F, R, E, V>>): Turn<S, F, R, E, V>` (`run.turn`, an extension) |
-| `StepResult { state, events, pending }` | `run.turn.Turn<S, F, R, E, V>(state, events, pending: Pending<F, R>?)`, its constructor internal; copies its events |
-| `pending: Decision \| null`, any decision | `run.turn.Pending<F, R>` (sealed): `OfStory(decision: Decision<StoryFrame.ResolveChoice, Resume<…>>)`, `OfSystem(decision: Decision<F, R>)`, data classes |
-| `handle(popFrame, work)` | the private `worked(dice, result)`: popped, `DiceRolled` when it rolled, the system's occurrences, the story's events, the director when told of a `GmOpportunity`, then `made.next` and the story's frames pushed last first |
-| `systemContext(dice, current, ask)` handed to a story effect, `resolveCheck`, `startEncounter`, a predicate | `run.turn.SystemRules<S, C, N, F, E, P, V, R>(system, state, dice)`, internal, a `story.scene.Rules<E, P, C, N, SystemResult<V, F, R>>`; a check's `made` is `SystemResult(result.events, result.next)` |
-| `waitingDecision(run, state)` in the loop | inside `settle`: a `Stacked.Waiting` on top stops the run on its decision; with a story frame or nothing on top, `system.nextDecision(state)` is asked first and any decision it gives stops the run (the policy is slice 20) |
-| `storyDecision(run, state)` `{ kind: "ended", reason }` | `StoryDecision.Ending` or `DeadEnd` recorded as `StoryEvent.AdventureEnded(EndReason.Ending or DeadEnd)` |
-| `MAX_WORK_PER_STEP = 10_000` and its message | `WORK_LIMIT` (private), the same message, thrown as an `IllegalStateException` |
-| `opensDirector`: any produced event of kind `gmOpportunity` | `made.events` holding `Occurrence.Told(NarrativeEvent.GmOpportunity)`; the director is pushed under all that comes next |
+| Kotlin |
+|---|
+| `fun Game<…>.settle(state: GameState<S, F, R, E>, events: List<Happened<S, F, R, E, V>>): Turn<S, F, R, E, V>` (`run.turn`, an extension) |
+| `run.turn.Turn<S, F, R, E, V>(state, events, pending: Pending<F, R>?)`, its constructor internal; copies its events |
+| `run.turn.Pending<F, R>` (sealed): `OfStory(decision: Decision<StoryFrame.ResolveChoice, Resume<…>>)`, `OfSystem(decision: Decision<F, R>)`, data classes |
+| the private `worked(dice, result)`: popped, `DiceRolled` when it rolled, the system's occurrences, the story's events, the director when told of a `GmOpportunity`, then `made.next` and the story's frames pushed last first |
+| `run.turn.SystemRules<S, C, N, F, E, P, V, R>(system, state, dice)`, internal, a `story.scene.Rules<E, P, C, N, SystemResult<V, F, R>>`; a check's `made` is `SystemResult(result.events, result.next)` |
+| inside `settle`: a `Stacked.Waiting` on top stops the run on its decision; with a story frame or nothing on top, `system.nextDecision(state)` is asked first and any decision it gives stops the run (the policy is slice 20) |
+| `StoryDecision.Ending` or `DeadEnd` recorded as `StoryEvent.AdventureEnded(EndReason.Ending or DeadEnd)` |
+| `WORK_LIMIT` (private), the same message, thrown as an `IllegalStateException` |
+| `made.events` holding `Occurrence.Told(NarrativeEvent.GmOpportunity)`; the director is pushed under all that comes next |
 
 ### Test sources
 
@@ -760,21 +750,19 @@ What slice 19 (answering; start) added. Apply it after everything above. No main
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `Input` (`engine/kernel/events.ts`): `{ kind: "start", settings? }`, `{ kind: "answer", decisionId, optionId }` | `run.turn.Input` (sealed): `Start(settings: Map<SystemSetting.Id, Option.Id>)`, a data class whose companion's `invoke` copies the map; `Answer(decision: String, option: Option.Id)`, a data class refusing a blank decision id |
-| `pendingDecision(run, state)` | `fun Game<…>.pending(state: GameState<S, F, R, E>): Pending<F, R>?` (`run.turn`, an extension) |
-| `waitingDecision(run, state)` in `pendingDecision` | inside `pending`: a `Stacked.Waiting` on top is the decision; a `Stacked.System` on top is none; a `Stacked.Story` or nothing on top asks `system.nextDecision(state)` |
-| `storyDecision(run, state)` in `pendingDecision` | `adventure.offer(state.story, SystemRules(system, state.system, SeededDice(state.dice)))`: `Asked` is `Pending.OfStory`, `Ending` and `DeadEnd` none |
-| `step(run, state, input)` | `fun Game<…>.step(state: GameState<S, F, R, E>, answer: Input.Answer): Step<S, F, R, E, V>` (`run.turn`, an extension) |
-| `StepOutcome`: `{ ok: true, …StepResult }`, `{ ok: false, error }` | `run.turn.Step<S, F, R, E, V>` (sealed): `Taken(turn: Turn<S, F, R, E, V>)`; `Refused` (sealed): `NothingWaiting`, a data object; `AnotherWaiting(waiting: String, answered: String)`, `NotOffered(option: Option.Id)`, data classes |
-| `"No decision is waiting"` | `Step.Refused.NothingWaiting` |
-| `` `Expected an answer to ${decision.id}, not ${input.decisionId}` `` | `Step.Refused.AnotherWaiting(waiting = decision.id, answered = input.decisionId)` |
-| `` `Unknown option "${input.optionId}"` `` | `Step.Refused.NotOffered(option)` |
-| `answerEvents(state, decision, optionId)` | inside `step`: `FramePopped` when a `Stacked.Waiting` is on top, then `FramePushed` of `Stacked.Story(decision.answered(option))` for the scene's decision or `Stacked.System(decision.answered(option))` for the system's |
-| `startRun(run, seed, settings)`, the opening and its settle | `fun Game<…>.start(seed: Seed, start: Input.Start): Turn<S, F, R, E, V>` (`run.turn`, an extension): `settle(opening.state, [RunStarted])` |
-| `typedAnswer` | not ported (S8) |
-| `wouldEnd` | not ported (milestone B, with the smart bot) |
+| Kotlin |
+|---|
+| `run.turn.Input` (sealed): `Start(settings: Map<SystemSetting.Id, Option.Id>)`, a data class whose companion's `invoke` copies the map; `Answer(decision: String, option: Option.Id)`, a data class refusing a blank decision id |
+| `fun Game<…>.pending(state: GameState<S, F, R, E>): Pending<F, R>?` (`run.turn`, an extension) |
+| inside `pending`: a `Stacked.Waiting` on top is the decision; a `Stacked.System` on top is none; a `Stacked.Story` or nothing on top asks `system.nextDecision(state)` |
+| `adventure.offer(state.story, SystemRules(system, state.system, SeededDice(state.dice)))`: `Asked` is `Pending.OfStory`, `Ending` and `DeadEnd` none |
+| `fun Game<…>.step(state: GameState<S, F, R, E>, answer: Input.Answer): Step<S, F, R, E, V>` (`run.turn`, an extension) |
+| `run.turn.Step<S, F, R, E, V>` (sealed): `Taken(turn: Turn<S, F, R, E, V>)`; `Refused` (sealed): `NothingWaiting`, a data object; `AnotherWaiting(waiting: String, answered: String)`, `NotOffered(option: Option.Id)`, data classes |
+| `Step.Refused.NothingWaiting` |
+| `Step.Refused.AnotherWaiting(waiting = decision.id, answered = input.decisionId)` |
+| `Step.Refused.NotOffered(option)` |
+| inside `step`: `FramePopped` when a `Stacked.Waiting` is on top, then `FramePushed` of `Stacked.Story(decision.answered(option))` for the scene's decision or `Stacked.System(decision.answered(option))` for the system's |
+| `fun Game<…>.start(seed: Seed, start: Input.Start): Turn<S, F, R, E, V>` (`run.turn`, an extension): `settle(opening.state, [RunStarted])` |
 
 ### Test sources
 
@@ -793,12 +781,10 @@ above.
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| the policy branch of `settle`: `waiting.actor !== PLAYER_ACTOR`, then `handle(false, …)` over `decidePolicy` and `answerEvents` | the internal `fun Game<…>.byPolicy(decision: Decision<F, R>, state: GameState<S, F, R, E>, dice: SeededDice): List<Happened<S, F, R, E, V>>?` (`run.turn`, `Policy.kt`): none for a decision whose actor is `ActorId.PLAYER`; otherwise `DiceRolled` when the policy rolled, `FramePopped` when a `Stacked.Waiting` is on top, then `FramePushed(Stacked.System(decision.answered(answer)))` |
-| `` `Policy chose unknown option "${answer}" for ${waiting.id}` `` | the same words, thrown as an `IllegalStateException` before the decision is answered |
-| `produced.some((item) => item.kind === "partyDefeated")` and its `{ kind: "adventureEnded", reason: "defeat" }` | in `worked`: `made.events` holding `Occurrence.Told(NarrativeEvent.PartyDefeated)`, then `StoryEvent.AdventureEnded(EndReason.Defeat)` last of the piece, after its pushes |
-| `waiting.policy` (a player's decision answered by the policy) | not ported (S7, Later) |
+| Kotlin |
+|---|
+| the internal `fun Game<…>.byPolicy(decision: Decision<F, R>, state: GameState<S, F, R, E>, dice: SeededDice): List<Happened<S, F, R, E, V>>?` (`run.turn`, `Policy.kt`): none for a decision whose actor is `ActorId.PLAYER`; otherwise `DiceRolled` when the policy rolled, `FramePopped` when a `Stacked.Waiting` is on top, then `FramePushed(Stacked.System(decision.answered(answer)))` |
+| in `worked`: `made.events` holding `Occurrence.Told(NarrativeEvent.PartyDefeated)`, then `StoryEvent.AdventureEnded(EndReason.Defeat)` last of the piece, after its pushes |
 
 ### Changed in main code
 
@@ -836,19 +822,17 @@ code of slices 16 to 20 changed.
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `LogEntry` (`engine/run/save.ts`): `{ input, events }` | `run.log.LogEntry<S, F, R, E, V>(input: Input, events: List<Happened<S, F, R, E, V>>)`, a data class whose companion's `invoke` copies the events |
-| `SaveFile` (`formatVersion`, `system: { id, version }`, `plugins`, `adventure`, `seed`, `log`) and `createSave` | `run.log.Save<S, F, R, E, V>(header: Save.Header, log: List<LogEntry<…>>)`, a data class whose `invoke` copies the log; `Save.Header(system: PluginId, adventure: PluginId, seed: Seed)`. The format version, the system's version and the plugins' hashes are not in the domain (28 or Later) |
-| `foldEvents(run, log)` | `fun Game<…>.fold(log: List<LogEntry<S, F, R, E, V>>): GameState<S, F, R, E>?` (`run.log`, an extension): none when the first event is not `RunStarted` |
-| `replayInputs(run, seed, inputs)`, `ReplayResult` | `fun Game<…>.replay(seed: Seed, inputs: List<Input>): Replayed<S, F, R, E, V>`; `run.log.Replayed(state, log)`, a data class whose `invoke` copies the log |
-| `"A replay must begin with start"`, `"A run can only start once"`, a refused step's `outcome.error` | the same words, thrown as `IllegalArgumentException`s; a `Step.Refused` is said as the old engine says it |
-| `loadSave(text, registry, run)`'s system check and `checkLog`, `LoadedSave` | `fun Game<…>.resume(save: Save<…>): Resumption<S, F, R, E>`; `run.log.Resumption` (sealed): `Resumed(state)`, `Refused(findings)`, a data class refusing no findings and copying them |
-| `` `This save uses the "${save.system.id}" system, not "${run.system.id}"` `` | `Resumption.Finding.AnotherSystem(saved: PluginId, playing: PluginId)`, refusing the two equal |
-| `"The save has no run start"` | `Resumption.Finding.NoRunStart` |
-| `"The save starts its run more than once"` | `Resumption.Finding.StartedTwice` |
-| (none) | `Resumption.Finding.Unsettled`: the log leaves the run where settling it would still do something |
-| `checkFrame`, `checkResume`, `checkResumable`, the schema checks, `"The save is damaged"`, plugin hashes and warnings, `migrate` | not ported: no JSON in the domain (0.1, 28), and a load never asks the rules to read a frame |
+| Kotlin |
+|---|
+| `run.log.LogEntry<S, F, R, E, V>(input: Input, events: List<Happened<S, F, R, E, V>>)`, a data class whose companion's `invoke` copies the events |
+| `run.log.Save<S, F, R, E, V>(header: Save.Header, log: List<LogEntry<…>>)`, a data class whose `invoke` copies the log; `Save.Header(system: PluginId, adventure: PluginId, seed: Seed)`. The format version, the system's version and the plugins' hashes are not in the domain (28 or Later) |
+| `fun Game<…>.fold(log: List<LogEntry<S, F, R, E, V>>): GameState<S, F, R, E>?` (`run.log`, an extension): none when the first event is not `RunStarted` |
+| `fun Game<…>.replay(seed: Seed, inputs: List<Input>): Replayed<S, F, R, E, V>`; `run.log.Replayed(state, log)`, a data class whose `invoke` copies the log |
+| `fun Game<…>.resume(save: Save<…>): Resumption<S, F, R, E>`; `run.log.Resumption` (sealed): `Resumed(state)`, `Refused(findings)`, a data class refusing no findings and copying them |
+| `Resumption.Finding.AnotherSystem(saved: PluginId, playing: PluginId)`, refusing the two equal |
+| `Resumption.Finding.NoRunStart` |
+| `Resumption.Finding.StartedTwice` |
+| `Resumption.Finding.Unsettled`: the log leaves the run where settling it would still do something |
 
 ### Test sources
 
@@ -885,17 +869,17 @@ What slice 22 (the application's playing) added. Apply it after everything above
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `Game` (`engine/shell/session.ts`), the session a driver plays | `application.play.Table` (`start(seed, settings): Session`) and `Session` (`seed`, `inputs`, `pending`, `ended`, `scene`, `told`, `answer`, `replayed`); `BoundTable<S, C, N, F, E, P, V, R>(game)`, and its internal `BoundSession` |
-| `game.answer(optionId)` and its thrown errors | `Session.answer(option: Option.Id): Answered`, `Answered.Next(session)` or `Answered.Refused(reason: Step.Refused)`; the use case `AnswerDecision` |
-| `replayInputs` as the bot calls it | `Session.replayed()`; the use case `ReplayRun` |
-| `game.listAdventures()` (by title) | `application.content.ListAdventures(content)()` (by id) |
-| `game.start(adventure, seed, settings)` and `openFresh` | `application.content.StartRun(content, seeds)(adventure, settings): Started`, `Started.Playing(session)` or `Started.Refused(issues)` |
-| `scanPlugins`, `loadRun` behind the session | the port `application.content.ContentSource` (`adventures()`, `open(adventure): Opened`, `Opened.Ready(table)` or `Opened.Refused(issues)`) |
-| the driver's seed (`randomUUID().slice(0, 8)` or given) | the port `application.play.SeedSource` (`next(): Seed`) |
-| `sceneText(run, state, scene)` (`engine/story/runtime.ts`) for the scene the run is in | `fun Game<…>.sceneText(state): String?` (`run.turn`) |
-| `narrate`'s scene lines (`session.ts`) | `fun Game<…>.told(before: GameState?, events): List<String>` (`run.log`) |
+| Kotlin |
+|---|
+| `application.play.Table` (`start(seed, settings): Session`) and `Session` (`seed`, `inputs`, `pending`, `ended`, `scene`, `told`, `answer`, `replayed`); `BoundTable<S, C, N, F, E, P, V, R>(game)`, and its internal `BoundSession` |
+| `Session.answer(option: Option.Id): Answered`, `Answered.Next(session)` or `Answered.Refused(reason: Step.Refused)`; the use case `AnswerDecision` |
+| `Session.replayed()`; the use case `ReplayRun` |
+| `application.content.ListAdventures(content)()` (by id) |
+| `application.content.StartRun(content, seeds)(adventure, settings): Started`, `Started.Playing(session)` or `Started.Refused(issues)` |
+| the port `application.content.ContentSource` (`adventures()`, `open(adventure): Opened`, `Opened.Ready(table)` or `Opened.Refused(issues)`) |
+| the port `application.play.SeedSource` (`next(): Seed`) |
+| `fun Game<…>.sceneText(state): String?` (`run.turn`) |
+| `fun Game<…>.told(before: GameState?, events): List<String>` (`run.log`) |
 
 ### Test sources
 
@@ -921,15 +905,15 @@ What slice 23 (the application's saves) added. Apply it after everything above.
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `createSave(registry, adventure, seed, log)` (`engine/run/save.ts`) | `fun Game<…>.save(adventure, seed, log): Save` (`run.log`) |
-| `JSON.stringify(save)` and `loadSave`'s parsing, behind the session | the port `application.play.SaveFormat<S, F, R, E, V>` (`write(save): SavedText`, `read(text): Save?`), held by the `BoundTable`; the text is `application.play.SavedText` |
-| `loadSave(text, registry, run)` with the session's opening of the save's adventure | `Table.load(text): Loaded`, `Loaded.Playing(session)` or `Loaded.Refused(findings)`, each a `Loaded.Finding`: `Unreadable`, `AnotherAdventure(saved, playing)`, `Unresumable(Resumption.Finding)` |
-| the save's path, `saves/<adventure>-<name>.json` | `application.save.SaveName(adventure, name)` |
-| `Storage.read`, `replaceAtomically` (`engine/kernel/storage.ts`) for saves | the port `application.save.SaveStore` (`write(name, text)`, `read(name): SavedText?`) |
-| `game.save(name)` | `application.save.SaveRun(saves)(session, name)` |
-| `game.load(path)` and "There is no save …" | `application.save.LoadRun(content, saves)(name): Restored`: `Playing(session)`, `NoSuchSave`, `Unplayable(issues)` or `Refused(findings)` |
+| Kotlin |
+|---|
+| `fun Game<…>.save(adventure, seed, log): Save` (`run.log`) |
+| the port `application.play.SaveFormat<S, F, R, E, V>` (`write(save): SavedText`, `read(text): Save?`), held by the `BoundTable`; the text is `application.play.SavedText` |
+| `Table.load(text): Loaded`, `Loaded.Playing(session)` or `Loaded.Refused(findings)`, each a `Loaded.Finding`: `Unreadable`, `AnotherAdventure(saved, playing)`, `Unresumable(Resumption.Finding)` |
+| `application.save.SaveName(adventure, name)` |
+| the port `application.save.SaveStore` (`write(name, text)`, `read(name): SavedText?`) |
+| `application.save.SaveRun(saves)(session, name)` |
+| `application.save.LoadRun(content, saves)(name): Restored`: `Playing(session)`, `NoSuchSave`, `Unplayable(issues)` or `Refused(findings)` |
 
 ### Test sources
 
@@ -939,7 +923,7 @@ seed. New in `application`: the fakes `fixtures/KeptSaves.kt` (a `SaveFormat`) a
 `save/SaveRunTest.kt`, `save/LoadRunTest.kt`, `save/LoadRunPlayOnTest.kt`, `save/LoadRunRefusedTest.kt`,
 `save/RestoredTest.kt`, `save/SaveNameTest.kt`, `play/LoadedTest.kt`, `play/SavedTextTest.kt`.
 
-Slice 23's validator round added `Resumption.Finding.Damaged` (`run.log`): the old engine's "The save is damaged",
+Slice 23's validator round added `Resumption.Finding.Damaged` (`run.log`): "The save is damaged",
 given by `Game.resume` for a log the rules or the adventure refuse to take up. New in `domain/run`'s tests:
 `log/ResumeDamagedTest.kt`; in `application`'s: `save/LoadRunSeedTest.kt`.
 
@@ -958,16 +942,16 @@ everything above.
 
 New module `adapters/content-yaml`, package `com.yonatankarp.reroll.yaml.plugin`.
 
-| TypeScript | Kotlin |
-|---|---|
-| `scanPlugins(storage, roots)` (`engine/run/loader.ts`) over a `Storage` | `fun scanPlugins(storage: Path, roots: List<String>): Catalog` (JVM): files are named relative to `storage` |
-| `Catalog { plugins, issues }` | `Catalog`: `installed` (every manifest read, a later copy of an id too, in scan order: what `Selection.of` takes), `adventures` (the ids whose first copy is in `adventures/`), `findings` |
-| the scan's issues, each `{ plugin, file, message }` | `Catalog.Finding`, sealed, each with its `issue: Issue`: `Symlink`, `StrayFile`, `FileTypeNotAllowed`, `NoManifest`, `Unreadable(reason)`, `Malformed(flaw)`, `IdNotFolder(id)`, `KindNotFolder(kind, folder)`, `InstalledTwice(alsoAt)` |
-| `KIND_FOLDERS` | `enum KindFolder(word, kind)`: `Rules`, `Adventures`; `worlds/` is not scanned (Later) |
-| a manifest's `kind` | `enum Kind(word)`: `Rules`, `Adventure`, `World` (read only to be refused: no folder holds one) |
-| `PluginManifestSchema.safeParse` and `zodIssues` | internal `ManifestRead.of(yaml)`: `Written(kind, manifest)`, `World(id)` or `Refused(flaws)`, each a `Flaw(at, problem)` |
-| zod's issue messages for a manifest | `Problem`, sealed: `WrongShape(expected, received)` over `enum Shape`, `NotPluginId`, `NotVersion`, `NotCaretRange`, `NotSystemRequirement`, `NotDistribution`, `NoSuchKind`, `UnknownKeys(keys)` |
-| `parse` of the `yaml` package | internal `YamlDocument.of(text)`: `Read(yaml)` or `Unreadable(reason)`, over the internal tree `Yaml` (`Mapping`, `Sequence`, `Text`, `Number`, `TrueOrFalse`, `Nothing`) |
+| Kotlin |
+|---|
+| `fun scanPlugins(storage: Path, roots: List<String>): Catalog` (JVM): files are named relative to `storage` |
+| `Catalog`: `installed` (every manifest read, a later copy of an id too, in scan order: what `Selection.of` takes), `adventures` (the ids whose first copy is in `adventures/`), `findings` |
+| `Catalog.Finding`, sealed, each with its `issue: Issue`: `Symlink`, `StrayFile`, `FileTypeNotAllowed`, `NoManifest`, `Unreadable(reason)`, `Malformed(flaw)`, `IdNotFolder(id)`, `KindNotFolder(kind, folder)`, `InstalledTwice(alsoAt)` |
+| `enum KindFolder(word, kind)`: `Rules`, `Adventures`; `worlds/` is not scanned (Later) |
+| `enum Kind(word)`: `Rules`, `Adventure`, `World` (read only to be refused: no folder holds one) |
+| internal `ManifestRead.of(yaml)`: `Written(kind, manifest)`, `World(id)` or `Refused(flaws)`, each a `Flaw(at, problem)` |
+| `Problem`, sealed: `WrongShape(expected, received)` over `enum Shape`, `NotPluginId`, `NotVersion`, `NotCaretRange`, `NotSystemRequirement`, `NotDistribution`, `NoSuchKind`, `UnknownKeys(keys)` |
+| internal `YamlDocument.of(text)`: `Read(yaml)` or `Unreadable(reason)`, over the internal tree `Yaml` (`Mapping`, `Sequence`, `Text`, `Number`, `TrueOrFalse`, `Nothing`) |
 
 ### Test sources
 
@@ -997,15 +981,15 @@ everything above.
 
 Package `com.yonatankarp.reroll.yaml.content` in `adapters/content-yaml`.
 
-| TypeScript | Kotlin |
-|---|---|
-| `ContentKind.parse(raw)` (`contentKind({ idPrefix, schema, references })`), one per content folder | `interface SystemFiles<out T : ContentEntry> { fun entry(folder: String, item: Yaml): SystemFiles.Decoded<T> }`: the system's one decoder; which folders and which kind of id each holds stays `SystemDefinition.contentKinds` |
-| `Parsed<T>`: `{ ok: true, entry, references }` or `{ ok: false, error }` | `SystemFiles.Decoded`: `Entry(entry)` (the references are the entry's own, `ContentEntry.references`) or `Refused(flaws)`, never empty, each a `Flaw` relative to the item |
-| the content half of `loadRun` (`parseContentFile`, `addEntry`, the issues of the replace and reference checks) | `fun <T : ContentEntry> readContent(storage: Path, catalog: Catalog, selected: Selection.Selected, files: SystemFiles<T>): Content<T>` (JVM) |
-| `LoadResult` for content: `{ ok: true, registry }` or `{ ok: false, issues }` | `Content`: `Read(library: Library<T>)` or `Refused(issues: List<Issue>)` |
-| the issues of reading a content file | internal `Told.Found`: `UnknownFolder`, `NotYaml`, `Unreadable(reason)`, `NotAList`, `Malformed(item, flaw)`, `KindNotFolder(entry, kind)` (the folder's half of "must start with"); an entry handed on is `Told.Handed`. Slice 27's validator round adds the twin issues `PlaysAsUnknown`, `PlaysAsUnrequired`, `PlaysAsAnotherKind`, and `Told.Handed.written`, the item it was read from |
-| `zodIssues(plugin, path, error, String(index))` | `Told.Malformed`: the item's place before the flaw's, `2.links.1` |
-| each issue of the library check, in the entry's file | internal `issuesOf(told, found)`: each `Library.Finding` in the old words, `NotOwn` and `DeclaredTwice` at the declaration they are of |
+| Kotlin |
+|---|
+| `interface SystemFiles<out T : ContentEntry> { fun entry(folder: String, item: Yaml): SystemFiles.Decoded<T> }`: the system's one decoder; which folders and which kind of id each holds stays `SystemDefinition.contentKinds` |
+| `SystemFiles.Decoded`: `Entry(entry)` (the references are the entry's own, `ContentEntry.references`) or `Refused(flaws)`, never empty, each a `Flaw` relative to the item |
+| `fun <T : ContentEntry> readContent(storage: Path, catalog: Catalog, selected: Selection.Selected, files: SystemFiles<T>): Content<T>` (JVM) |
+| `Content`: `Read(library: Library<T>)` or `Refused(issues: List<Issue>)` |
+| internal `Told.Found`: `UnknownFolder`, `NotYaml`, `Unreadable(reason)`, `NotAList`, `Malformed(item, flaw)`, `KindNotFolder(entry, kind)` (the folder's half of "must start with"); an entry handed on is `Told.Handed`. Slice 27's validator round adds the twin issues `PlaysAsUnknown`, `PlaysAsUnrequired`, `PlaysAsAnotherKind`, and `Told.Handed.written`, the item it was read from |
+| `Told.Malformed`: the item's place before the flaw's, `2.links.1` |
+| internal `issuesOf(told, found)`: each `Library.Finding` in the old words, `NotOwn` and `DeclaredTwice` at the declaration they are of |
 
 ### Test sources
 
@@ -1046,14 +1030,14 @@ plugin) added. Apply it after everything above.
 
 Package `com.yonatankarp.reroll.yaml.adventure` in `adapters/content-yaml`; the module's `api` gains `domain/story`.
 
-| TypeScript | Kotlin |
-|---|---|
-| `GameSystem.storyEffects[name].schema`, `storyPredicates[name].schema`, `checkSchema`, `encounters.parse` | `interface StoryFiles<out E, out P, out C, out N>`: `effect(name, args): Decoded<E>?`, `predicate(name, args): Decoded<P>?` (null: no such name), `check(check): Decoded<C>`, `encounter(encounter: Yaml.Mapping): Decoded<N>` (the item without the story's three keys) |
-| `STORY_FILES`, `StoryFile` | internal `enum StoryFile(word)` |
-| `validateAdventure` (`engine/story/adventure.ts`) | internal `readAdventure(documents, files, system, story): StoryRead` |
-| `AdventureResult { adventure, issues, contentReferences }` | internal `StoryRead`: `Built(adventure)` or `Refused(findings, references)`, each `StoryRead.Finding` with its `StoryFile` and the old words |
-| zod's `safeParse` of `AdventureInfoSchema`, `SceneSchema`, `NpcSchema`, `FactionSchema`, `SecretSchema`, `VariantSchema`, `BeatSchema`, `EncounterOutcomesSchema`, `StoryEffectSchema`, `ConditionSchema` | internal `Read` (scalars, lists, records, `either` for a union, `ofKind` for a discriminated union), `Fields` (a strict object), `Got` (a value or its flaws); the drafts `EffectDraft`, `ConditionDraft`, `ChoiceDraft`, `SceneDraft` (with the scene's `art`; its `title` and `ambience`, an `Ambience`, were kept for the screen until slice 26a's validator round), `FactionDraft`, `VariantDraft`, `BeatDraft`, `EncounterDraft`, `Info` (its `title` and `blurb` kept until the same round), and `Cast` (NPCs, secrets); `StoryDrafts.of(documents, encounter)` |
-| the checks of `validateAdventure` past the schemas | `Adventure.of`, through internal `Assembly`: the system's parts asked once each, and what cannot be built as written standing in for itself (`ScenePart`, `ChoicePart`, `Unchecked`) |
+| Kotlin |
+|---|
+| `interface StoryFiles<out E, out P, out C, out N>`: `effect(name, args): Decoded<E>?`, `predicate(name, args): Decoded<P>?` (null: no such name), `check(check): Decoded<C>`, `encounter(encounter: Yaml.Mapping): Decoded<N>` (the item without the story's three keys) |
+| internal `enum StoryFile(word)` |
+| internal `readAdventure(documents, files, system, story): StoryRead` |
+| internal `StoryRead`: `Built(adventure)` or `Refused(findings, references)`, each `StoryRead.Finding` with its `StoryFile` and the old words |
+| internal `Read` (scalars, lists, records, `either` for a union, `ofKind` for a discriminated union), `Fields` (a strict object), `Got` (a value or its flaws); the drafts `EffectDraft`, `ConditionDraft`, `ChoiceDraft`, `SceneDraft` (with the scene's `art`; its `title` and `ambience`, an `Ambience`, were kept for the screen until slice 26a's validator round), `FactionDraft`, `VariantDraft`, `BeatDraft`, `EncounterDraft`, `Info` (its `title` and `blurb` kept until the same round), and `Cast` (NPCs, secrets); `StoryDrafts.of(documents, encounter)` |
+| `Adventure.of`, through internal `Assembly`: the system's parts asked once each, and what cannot be built as written standing in for itself (`ScenePart`, `ChoicePart`, `Unchecked`) |
 
 ### Test sources
 
@@ -1165,10 +1149,10 @@ everything above.
 
 Package `com.yonatankarp.reroll.yaml.run` in `adapters/output/content-yaml`.
 
-| TypeScript | Kotlin |
-|---|---|
-| `scanPlugins` and `loadRun` behind the session (`engine/shell/session.ts`'s `listAdventures`, `openFresh`, `loadFresh`), and `createRunContext`'s `Adventure "…" is not loaded` | `class YamlContentSource<T, E, P, C, N>(storage, roots, system: SystemDefinition, files: SystemFiles<T>, story: StoryFiles<E, P, C, N>, table: (PluginId, Adventure<E, P, C, N>) -> Table) : ContentSource` (JVM) |
-| the issues `resolveOrder` and `resolveSystem` push, and `loadRun`'s selected plugins' scan issues | internal `Selection.Refused.issues(catalog)`, `Catalog.issuesOf(plugins)` (`ChoiceIssues.kt`) |
+| Kotlin |
+|---|
+| `class YamlContentSource<T, E, P, C, N>(storage, roots, system: SystemDefinition, files: SystemFiles<T>, story: StoryFiles<E, P, C, N>, table: (PluginId, Adventure<E, P, C, N>) -> Table) : ContentSource` (JVM) |
+| internal `Selection.Refused.issues(catalog)`, `Catalog.issuesOf(plugins)` (`ChoiceIssues.kt`) |
 
 ### Test sources
 
@@ -1191,10 +1175,10 @@ What slice 27 (d6 read from YAML) added. Apply it after everything above.
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| the d6 fixture's `FoeSchema` and `TrickSchema` (`tests/fixtures/system-d6/index.ts`), their entries and `references` | `sealed interface D6Entry : ContentEntry` with `D6Entry.Foe(id, replaces, trick)` and `D6Entry.Trick(id, replaces)` (`fixtures.d6`, `fixtures/system-d6`); a foe's name and menace, and an entry's `playsAs`, `reprint` and `library`, are read and checked, not kept |
-| the d6 fixture's `contentKinds` schemas, `checkSchema`, `encounters.schema`, and the schemas of `d6:gainLuck` and `d6:hasLuck` | `object D6Files : SystemFiles<D6Entry>, StoryFiles<GainLuck, HasLuck, D6Check, D6Encounter>` (`fixtures.d6.yaml`, new module `fixtures/system-d6-files`), with its readers `Item` and `Values` (internal) |
+| Kotlin |
+|---|
+| `sealed interface D6Entry : ContentEntry` with `D6Entry.Foe(id, replaces, trick)` and `D6Entry.Trick(id, replaces)` (`fixtures.d6`, `fixtures/system-d6`); a foe's name and menace, and an entry's `playsAs`, `reprint` and `library`, are read and checked, not kept |
+| `object D6Files : SystemFiles<D6Entry>, StoryFiles<GainLuck, HasLuck, D6Check, D6Encounter>` (`fixtures.d6.yaml`, new module `fixtures/system-d6-files`), with its readers `Item` and `Values` (internal) |
 
 ### Test sources
 
@@ -1241,13 +1225,13 @@ everything above.
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `loadSave`'s refusals (`engine/run/save.ts`): not JSON, an unknown format version, another system, `Invalid save file`, `Invalid event in save` | `sealed interface SaveFlaw` (`application.port.input.play`): `Garbled`, `NewerFormat(version)`, `UnknownFormat(version)`, `AnotherSystem(saved, reading)`, `Malformed(at)`, `UnknownKind(at, kind)`, each with `said` |
-| `SaveFileSchema`, `createSave`, the JSON half of `loadSave` | `class JsonSaveFormat<S, F, R, E, V>(system: SystemJson<…>) : SaveFormat<…>` (`json.save`, new module `adapters/output/save-json`), with `RunJson`, `StoryJson`, `ToldJson` and `OwnKinds` (internal) |
-| a system's `kinds` and `assertNamespaced` (`engine/kernel/system.ts`) | `interface SystemJson<S, F, R, E, V>`: `system`, and a write and a read of its state, frames, resumes, effects and events; `Kinded(name, fields)`, a system's thing as saved, namespaced by the save; `Fields`, the fields of a saved object read at its place |
-| `platform/node/storage.ts`'s `replaceAtomically` and `read` under `saves/` | `class FileSaveStore(root) : SaveStore` (`json.store`, JVM) |
-| the d6 fixture's state, frames, resume, effect and event as JSON | `object D6Json : SystemJson<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged>` (`fixtures.d6.json`, `fixtures/system-d6-files`) |
+| Kotlin |
+|---|
+| `sealed interface SaveFlaw` (`application.port.input.play`): `Garbled`, `NewerFormat(version)`, `UnknownFormat(version)`, `AnotherSystem(saved, reading)`, `Malformed(at)`, `UnknownKind(at, kind)`, each with `said` |
+| `class JsonSaveFormat<S, F, R, E, V>(system: SystemJson<…>) : SaveFormat<…>` (`json.save`, new module `adapters/output/save-json`), with `RunJson`, `StoryJson`, `ToldJson` and `OwnKinds` (internal) |
+| `interface SystemJson<S, F, R, E, V>`: `system`, and a write and a read of its state, frames, resumes, effects and events; `Kinded(name, fields)`, a system's thing as saved, namespaced by the save; `Fields`, the fields of a saved object read at its place |
+| `class FileSaveStore(root) : SaveStore` (`json.store`, JVM) |
+| `object D6Json : SystemJson<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged>` (`fixtures.d6.json`, `fixtures/system-d6-files`) |
 
 ### Test sources
 
@@ -1277,16 +1261,15 @@ What slice 30 (the random bot) added. Apply it after everything above.
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `testAdventure` and `playRun` (`engine/tools/bot.ts`), random play only | `class RandomBot(startRun, answerDecision, replayRun, limit)` (`bot`, new module `adapters/input/bot`): `test(adventure, runs): Tested` |
-| `testAdventure`'s seeds, `${seedPrefix ?? "bot"}-${index}` | `class NumberedSeeds(prefix) : SeedSource` |
-| `BotRun` (`seed`, `outcome`, `inputs`, `log`, `state`, `scenes`) | `BotRun(seed, inputs, outcome)`; where it stopped and what it entered are the outcome's |
-| `BotRun.outcome`, `"ending" \| "deadEnd" \| "defeat" \| "tooLong"`, and a run that threw | `sealed interface Outcome`: `Ended(reason, scene, visited, replay)` for an ending or a defeat, `DeadEnd(scene, visited)`, `TooLong(scene, visited)`, `Broke(said)`; `Outcome.Played` the first three; `failed` |
-| the replay check, `Replay diverged`, a replay that throws | `Outcome.Ended.Replay`: `Same`, `Diverged`, `Refused(said)` |
-| `BotReport` (`runs`, `failures`, `endings`, `defeats`, `unvisitedScenes`) and `BotFailure` | `Report`: `runs` (each `BotRun`), `failures` (the runs that failed), `endings` (`Map<Scene.Id?, Int>`, none for a run before any scene), `defeats`, `unvisited` |
-| an adventure that does not load, before the bot runs | `sealed interface Tested`: `Reported(report)` or `Refused(issues)` |
-| `smart`, `rests`, `avoidEndings`, `settings`, `onState` | not ported: the D&D track's and Later (section 38 of the plan) |
+| Kotlin |
+|---|
+| `class RandomBot(startRun, answerDecision, replayRun, limit)` (`bot`, new module `adapters/input/bot`): `test(adventure, runs): Tested` |
+| `class NumberedSeeds(prefix) : SeedSource` |
+| `BotRun(seed, inputs, outcome)`; where it stopped and what it entered are the outcome's |
+| `sealed interface Outcome`: `Ended(reason, scene, visited, replay)` for an ending or a defeat, `DeadEnd(scene, visited)`, `TooLong(scene, visited)`, `Broke(said)`; `Outcome.Played` the first three; `failed` |
+| `Outcome.Ended.Replay`: `Same`, `Diverged`, `Refused(said)` |
+| `Report`: `runs` (each `BotRun`), `failures` (the runs that failed), `endings` (`Map<Scene.Id?, Int>`, none for a run before any scene), `defeats`, `unvisited` |
+| `sealed interface Tested`: `Reported(report)` or `Refused(issues)` |
 
 ### Test sources
 
@@ -1336,16 +1319,15 @@ What slice 31 (the wiring, milestone A) added. Apply it after everything above.
 
 ### New in main code
 
-| TypeScript | Kotlin |
-|---|---|
-| `createGame` with the installed systems, and `openHeadless` (`app/cli/headless-game.ts`) | `installed(storage, roots, system, files, story, json): ContentSource` and `d6Adventures(storage, roots)` (`headless`, new module `app/headless`): the composition root, d6 only |
-| `app/cli/bot.ts`, its arguments and its printed report | `class BotCommandLine(listAdventures, startRun, answerDecision, replayRun)` (`bot`): `run(args, out, err): Int`; `botCommandLine(content)` and `main` (`headless`), `./gradlew :reroll-app:headless:bot` |
-| `createDriver` (`engine/tools/headless.ts`) as the recorder drives it, and the recorder's `perform`, `observe` and `refusal` (`app/cli/record-blackbox.ts`) | `class BlackBox(startRun, answerDecision, saveRun, loadRun)` (`blackbox`, new module `adapters/input/blackbox`): `play(command): Played`; `blackBox(content, saves)` (`headless`) wires it |
-| the recorder's `Command` (a number, a string, `choose`, `act`, `save`, `load`, `restart`, `saves`, `delete`) | `sealed interface Command`: `Start`, `Choose(pick)`, `Act(ids)`, `Save`, `Load`, `Restart`, `ListSaves`, `Delete`; `sealed interface Pick`: `Place(number)`, `Text(text)` |
-| `observe(screen, told)` | `data class Screen(scene, told, decision, actor, prompt, choices, ended)`, the core screen |
-| the step's `refused` code | `enum class Refusal`: `NotAChoice`, `Ambiguous`, `NoSuchSave` |
-| a step's screen or a thrown error | `sealed interface Played`: `Shown(screen, refused)`, `Stopped(said)`, `Owed(command)` |
-| `play.ts` (text play) | not ported: Later (14.5) |
+| Kotlin |
+|---|
+| `installed(storage, roots, system, files, story, json): ContentSource` and `d6Adventures(storage, roots)` (`headless`, new module `app/headless`): the composition root, d6 only |
+| `class BotCommandLine(listAdventures, startRun, answerDecision, replayRun)` (`bot`): `run(args, out, err): Int`; `botCommandLine(content)` and `main` (`headless`), `./gradlew :reroll-app:headless:bot` |
+| `class BlackBox(startRun, answerDecision, saveRun, loadRun)` (`blackbox`, new module `adapters/input/blackbox`): `play(command): Played`; `blackBox(content, saves)` (`headless`) wires it |
+| `sealed interface Command`: `Start`, `Choose(pick)`, `Act(ids)`, `Save`, `Load`, `Restart`, `ListSaves`, `Delete`; `sealed interface Pick`: `Place(number)`, `Text(text)` |
+| `data class Screen(scene, told, decision, actor, prompt, choices, ended)`, the core screen |
+| `enum class Refusal`: `NotAChoice`, `Ambiguous`, `NoSuchSave` |
+| `sealed interface Played`: `Shown(screen, refused)`, `Stopped(said)`, `Owed(command)` |
 
 ### Test sources
 
@@ -1398,7 +1380,7 @@ What the fixes to slice 31 changed. Apply it after everything above.
 |---|---|
 | `Game.step` read an `IllegalArgumentException` anywhere in the step, settling too, as `Step.Refused.Unplayable` | only one from the decision's answering (`Resume.answered`); one thrown while the run settles escapes |
 | `Loaded.Finding`, no words of its own; the black box stopped a refused load with the findings' `toString` | `Loaded.Finding.said`, each finding in the words a player is told (the old `loadSave`'s where it had them: `"The save has no run start"`, `"The save starts its run more than once"`, `"This save uses the … system, not …"`); the black box stops with each finding's words, a line each |
-| `BotCommandLine` read the runs with `toIntOrNull` | as a number is written (`app/cli/bot.ts`'s `Number(args[0])`): decimal with a sign, a point or an exponent, hexadecimal, octal or binary, spaces around; whole, from 1 to 2147483647 |
+| `BotCommandLine` read the runs with `toIntOrNull` | as a number is written: decimal with a sign, a point or an exponent, hexadecimal, octal or binary, spaces around; whole, from 1 to 2147483647 |
 | `FileSaveStore`: a reason-less file system error other than permission or a file there told by its class's name | by its message alone; a folder of saves that is a link to no folder says so (`A link that leads to no folder`) where `File exists` was said |
 | `packagePage` (`tools/architecture`): a package that showed no class got a line in place of its diagram | removed: no package reaches it, so every page draws its diagram |
 
@@ -1415,7 +1397,7 @@ of its own). In `tools/architecture`: `tavern/Cask.kt` and `DocsTest`'s two page
 ## Slice 32
 
 Saves stored in no encoding: what a save stores moved out of the JSON adapter into `adapters/output/save`, and
-`save-json` is its JSON encoding. No TypeScript name changes meaning here; the rows are Kotlin's own.
+`save-json` is its JSON encoding. The rows are Kotlin's own.
 
 ### Changed in main code
 

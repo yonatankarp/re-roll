@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -109,6 +110,10 @@ internal class FrameRecords(
             "giveCondition", "caster" to frame.caster.stored, "spell" to frame.spell.toString().stored,
             "target" to frame.target.stored, "condition" to frame.condition.name.stored,
         )
+        is DndFrame.TakeForm -> kinded(
+            "takeForm", "chooser" to frame.chooser.stored, "source" to frame.source.toString().stored,
+            "target" to frame.target.stored, "form" to frame.form.toString().stored,
+        )
         is DndFrame.Hinder -> kinded(
             "hinder", "caster" to frame.caster.stored, "source" to frame.source.toString().stored,
             "target" to frame.target.stored, "ability" to frame.ability.name.stored,
@@ -142,6 +147,12 @@ internal class FrameRecords(
             "savesAgainst", "caster" to frame.caster.stored, "spell" to frame.spell.toString().stored,
             "rolled" to Stored.Record(frame.rolled.map { (type, amount) -> type.name to amount.stored }.toMap()),
             "targets" to objects(frame.targets) { it.stored }, "released" to objects(frame.released, ::nested),
+            "luck" to frame.luck?.name?.stored,
+        )
+        is DndFrame.Burst -> kinded(
+            "burst", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
+            "rolled" to Stored.Record(frame.rolled.map { (type, amount) -> type.name to amount.stored }.toMap()),
+            "caught" to objects(frame.caught) { it.stored }, "released" to objects(frame.released, ::nested),
             "luck" to frame.luck?.name?.stored,
         )
         is DndFrame.TurnEndDamage ->
@@ -271,6 +282,12 @@ internal class FrameRecords(
         "giveCondition" to { fields ->
             DndFrame.GiveCondition(fields.actor("caster"), fields.value("spell", ::spellId), fields.actor("target"), fields.value("condition", ::condition))
         },
+        "takeForm" to { fields ->
+            DndFrame.TakeForm(
+                fields.actor("chooser"), fields.value("source", ::storedSource), fields.actor("target"),
+                fields.value("form") { ContentId.parse(it)?.let(Monster::Id) },
+            )
+        },
         "hinder" to { fields ->
             DndFrame.Hinder(
                 fields.actor("caster"), fields.value("source", ::storedSource), fields.actor("target"), fields.value("ability", ::ability),
@@ -295,6 +312,7 @@ internal class FrameRecords(
         "letPass" to { fields -> DndFrame.LetPass(fields.actor("reactor"), fields.record("trigger") { it.trigger() }) },
         "offerReaction" to { fields -> DndFrame.OfferReaction(fields.record("trigger") { it.oneOf(DAMAGED) }) },
         "savesAgainst" to { fields -> fields.savesAgainst() },
+        "burst" to { fields -> fields.burst() },
         "turnEndDamage" to { fields ->
             DndFrame.TurnEndDamage(fields.actor("actor"), fields.value("source", ::storedSource))
         },
@@ -363,6 +381,13 @@ internal class FrameRecords(
         list("targets", Item.value(::storedActorId)), list("released", Item.record { it.nested() }), luck(),
     )
 
+    // A burst catches someone, and its damage rolled is never less than none.
+    private fun Fields.burst() = DndFrame.Burst(
+        actor("attacker"), record("action") { it.knownAction() }, actor("target"),
+        map("rolled", { named(DamageType.entries, it) }, Item.whole),
+        list("caught", Item.value(::storedActorId)), list("released", Item.record { it.nested() }), luck(),
+    )
+
     // A reroll's mark is written only on a reroll, so one marked false is no run's.
     private fun Fields.attackRoll(): DndFrame.AttackRoll = DndFrame.AttackRoll(
         actor("attacker"), record("action") { it.knownAction() }, actor("target"), truth("withoutModifier"), slot(), leapt(),
@@ -402,6 +427,7 @@ internal class FrameRecords(
         "takeAction" to { fields -> DndFrame.TakeAction(fields.actor("actor"), fields.record("choice", choices::read), fields.luck()) },
         "concentrationSave" to { fields -> DndFrame.ConcentrationSave(fields.actor("actor"), fields.dc("dc"), fields.luck()) },
         "savesAgainst" to { fields -> fields.savesAgainst() },
+        "burst" to { fields -> fields.burst() },
         "attackRoll" to { fields -> fields.attackRoll() },
         "legendaryMoment" to { fields -> DndFrame.LegendaryMoment(fields.actor("after"), fields.luck()) },
     )

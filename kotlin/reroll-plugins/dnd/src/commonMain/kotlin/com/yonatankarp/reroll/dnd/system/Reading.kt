@@ -6,7 +6,6 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
-import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Decision
@@ -49,7 +48,7 @@ private fun Actor.canReadNow(spell: Spell): Boolean = when (spell.castingTime) {
     Spell.CastingTime.Action -> budget.action && !onSurgedAction
     Spell.CastingTime.BonusAction -> budget.bonusAction
     Spell.CastingTime.Reaction -> false
-} && effects.none { it.modifier == Modifier.NoSpells }
+} && !barredFromSpells
 
 /** The spell the Spell Scroll [scroll] holds. */
 internal fun Rulebook.spellOfScroll(scroll: ContentId): Spell = checkNotNull(item(scroll)?.spell) { "$scroll holds no spell" }

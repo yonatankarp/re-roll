@@ -61,6 +61,24 @@ class LibraryCommandTest {
         assertEquals(expected, actual)
     }
 
+    // The world step writes its indexes and rulings into the library's folder; saving the page again must keep them.
+    @Test
+    fun `a library written again keeps the indexes and rulings the world step wrote beside it`() {
+        // Given
+        val folder = books().resolve("library/mirefen-hollow").apply { mkdirs() }
+        val kept = listOf("kinds.json", "links.json", "rulings.json").associateWith { "{\"$it\":1}\n" }
+        kept.forEach { (name, text) -> folder.resolve(name).writeText(text) }
+
+        // When
+        library(folder.parentFile.parentFile, "mirefen-hollow")
+        val actual = kept.keys.associateWith { folder.resolve(it).takeIf(File::isFile)?.readText() }
+
+        // Then
+        assertEquals(kept, actual)
+    }
+
+    private fun books(): File = createTempDirectory("books").toFile()
+
     @Test
     fun `a plugin id that is not lower case letters digits and dashes is refused`() {
         // Given
