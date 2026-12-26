@@ -368,8 +368,9 @@ class MonsterSureActionTest {
 
         // When
         val actual = listOf(Actor.Side.Enemy, Actor.Side.Party).map { side ->
-            val mender = fighter(MENDER, side, hp = 30, statBlock = A_MENDER)
-            val fight = anArena(mender to Square(5, 1), fighter(FRIEND, side, hp = 10, statBlock = A_MENDER) to Square(6, 1))
+            // A stat block on [side], with no character build, as a companion's or a summon's would be.
+            val mender = theMender().copy(side = side)
+            val fight = anArena(mender to Square(5, 1), aFriend(hp = 10).copy(side = side) to Square(6, 1))
             mender.sureActions(fight, ARENA_RULEBOOK).any { it.target == FRIEND }
         }
 
