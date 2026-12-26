@@ -15915,3 +15915,34 @@ missing library first, then filtered that entry out, so the book was in no list,
   fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest`
   5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6
   bands ok (goblin-ambush 0.0/0.0/3.0%, haunted-house 0.0/0.0/0.0%).
+
+## #278 S2 follow-up: a saved attack or burst at nobody in the fight is damaged
+
+The last line of #278 S2: a `Burst.target` or an `attackRoll`'s `target` naming nobody in the run was read, and the
+burst or attack did nothing. No reader of a saved frame sees the run's state: a save is a log, read record by record.
+The owner approved option A on #278 (2026-12-26): the check runs where the log is folded, through the existing
+`Refusal` path, so such a save is refused as `Damaged`, not `Malformed`.
+
+- **Seam.** `GameSystem.stands(frame, state)`, true unless a system says otherwise. `resume` holds each of the system's
+  own frames pushed in the log to it, against where the run stood just before the push (a step's events are folded
+  before its frames are pushed), and throws a `Refusal` for one that does not stand, which `resume` already refuses as
+  `Damaged`. Play is unchanged: only a save being taken up is checked.
+- **D&D** (`FrameStanding.kt`). An `AttackRoll` or a `Burst` stands only where its `target` is among the run's actors.
+  Every other frame stands. A burst's `released` frames and the other frames that name a target are not checked.
+- **Tests.** `ResumeStandingTest` (run, 2: a save whose frames stand is taken up where its log leaves it; one with a
+  frame the rules say cannot stand, held to the marks made just before it was pushed, is damaged), `FrameStandingTest`
+  (dnd, 5: an attack and a burst at the fighter stand, at a creature not in the fight they don't, and a frame that aims
+  at no one stands), `DamagedDndLoadTest` (+4: the roadside fight's save with a goblin's attack roll or burst pushed and
+  popped, at the fighter taken up, at nobody damaged).
+- **Mutation.** 12 mutants, each applied alone, compiled fresh with `--no-watch-fs` and seen changed in its class file:
+  all 12 killed. `resume`: the check negated, the `Refusal` not thrown, the log folded with plain `apply`, a pushed
+  frame of the system's own not held to the check; the kernel's default turned false; D&D's: `in` turned `!in`, every
+  attack and burst standing, the attack roll's target dropped, the burst's dropped, every other frame refused, and the
+  override removed.
+- **Checks.** Full `check --continue` on main 5d760d95: 15344 tests in 2090 fresh result files, 1 failed, 7 skipped. The
+  failure is `BookSectionsTest`, which fails as root; run as a non-root user, it passes (8 tests). `checkPack` over the
+  shipped plugins (`RE_ROLL_ROOTS=plugins`): exit 0, 0 issues, 3012 not played yet. The soak over the shipped plugins:
+  exit 0, 0 failures, every run saved, taken up again and replayed. After the merge with main d5b3c19f (UI tests
+  and `ui-slices.md` only), `check --continue` is green; `ui-compose` and the architecture tests ran fresh, the rest
+  from the build cache, `content-yaml` with `--rerun`: as root only `BookSectionsTest` fails, and as a non-root user
+  511 tests pass, 0 failed. The books checkPack is to run locally.
