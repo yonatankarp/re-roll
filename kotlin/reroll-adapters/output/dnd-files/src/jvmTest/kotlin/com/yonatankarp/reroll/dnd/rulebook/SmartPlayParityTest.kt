@@ -123,6 +123,7 @@ class SmartPlayParityTest {
     @Test
     fun `smart runs on normal play as recorded on these 109 seeds`() {
         // Given
+        // bot-60, played as recorded since #416, no longer is with the focus #238 adds to the starting kit (dnd-slices.md, #238)
         val expected = seeds(
             """
             4 5 6 8 9 11 12 13 14 15 16 17 18 22 24 25 27 28 29 30 34 35 36 37 38 39 40 41 42 43 44 45 47 48 49 50 51

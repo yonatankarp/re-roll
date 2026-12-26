@@ -23,7 +23,7 @@ import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The wizard Corin Vale picking Magic Missile's darts one at a time, and aiming Sleep, as the old game recorded them:
+// The wizard Corin Vale picking Magic Missile's darts one at a time, and aiming Sleep, as recorded:
 // the bar heading the actions with how far the pick has got, Cast once it can be, and Back, which Esc takes too.
 @OptIn(ExperimentalTestApi::class)
 class PlayPickingTest {

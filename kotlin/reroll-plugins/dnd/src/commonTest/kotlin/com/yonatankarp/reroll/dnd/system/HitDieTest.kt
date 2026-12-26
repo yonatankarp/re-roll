@@ -11,8 +11,13 @@ import kotlin.test.assertEquals
 
 private val PLAYER = ActorId.PLAYER
 
-private fun healedByHitDie(amount: Int) = listOf(
+// A_FRAIL_FIGHTER's Constitution modifier.
+private const val FRAIL = -3
+
+/** A Hit Die spent: a [sides]-sided die showing [face], with [bonus] from Constitution, that heals [amount]. */
+private fun healedByHitDie(face: Int, amount: Int, sides: Int = 10, bonus: Int = 2) = listOf(
     Occurrence.Own(DndEvent.ResourceSpent(PLAYER, Actor.Resource.HitDice, 1)),
+    Occurrence.Own(DndEvent.DieRolled(PLAYER, DndEvent.DieRolled.What.HitDie, sides, face, bonus, face + bonus)),
     Occurrence.Own(DndEvent.Healed(PLAYER, amount)),
 )
 
@@ -23,7 +28,7 @@ class HitDieTest {
     fun `a hit die heals its roll and the Constitution modifier`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayerAt(hp = 5)
-        val expected = healedByHitDie(5)
+        val expected = healedByHitDie(3, 5)
 
         // When
         val actual = run.spendingOn(3).events
@@ -36,7 +41,7 @@ class HitDieTest {
     fun `healing past the maximum is lost`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayerAt(hp = 5)
-        val expected = healedByHitDie(7)
+        val expected = healedByHitDie(10, 7)
 
         // When
         val actual = run.spendingOn(10).events
@@ -49,7 +54,7 @@ class HitDieTest {
     fun `a hit die that heals exactly the hit points missing heals all of them`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayerAt(hp = 5)
-        val expected = healedByHitDie(7)
+        val expected = healedByHitDie(5, 7)
 
         // When
         val actual = run.spendingOn(5).events
@@ -62,7 +67,7 @@ class HitDieTest {
     fun `the wizard's d6 heals with its Constitution too`() {
         // Given
         val run = aRunAs(SRD_WIZARD).withPlayerAt(hp = 2)
-        val expected = healedByHitDie(3)
+        val expected = healedByHitDie(1, 3, sides = 6)
 
         // When
         val actual = run.spendingOn(1).events
@@ -75,7 +80,7 @@ class HitDieTest {
     fun `a hit die heals at least 1 whatever the Constitution`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayerAt(2, build = A_FRAIL_FIGHTER)
-        val expected = healedByHitDie(1)
+        val expected = healedByHitDie(1, 1, bonus = FRAIL)
 
         // When
         val actual = run.spendingOn(1).events
@@ -88,7 +93,7 @@ class HitDieTest {
     fun `a poor Constitution takes from what a hit die heals`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayerAt(2, build = A_FRAIL_FIGHTER)
-        val expected = healedByHitDie(3)
+        val expected = healedByHitDie(6, 3, bonus = FRAIL)
 
         // When
         val actual = run.spendingOn(6).events
@@ -101,7 +106,7 @@ class HitDieTest {
     fun `the next hit die is the next level's`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayerAt(5, hitDiceSpent(1), A_FIGHTER_TURNED_ROGUE)
-        val expected = healedByHitDie(10)
+        val expected = healedByHitDie(8, 10, sides = 8)
 
         // When
         val actual = run.spendingOn(8).events
@@ -128,7 +133,7 @@ class HitDieTest {
     fun `a hit die rolls on seeded dice`() {
         // Given
         val run = aRunAs(SRD_FIGHTER).withPlayerAt(hp = 5)
-        val expected = healedByHitDie(5)
+        val expected = healedByHitDie(3, 5)
 
         // When
         val actual = run.running(DndFrame.SpendHitDie(run.restStart()), seeded("rest-1")).events
@@ -154,8 +159,8 @@ class HitDieTest {
     fun `the next level's hit die is the one rolled`() {
         // Given: seeds, and what the second level's d8 heals on each
         val run = aRunAs(SRD_FIGHTER).withPlayerAt(5, hitDiceSpent(1), A_FIGHTER_TURNED_ROGUE)
-        val table = listOf("rest-2" to 6, "rest-3" to 9, "rest-4" to 6)
-        val expected = table.map { (_, amount) -> healedByHitDie(amount) }
+        val table = listOf("rest-2" to 4, "rest-3" to 7, "rest-4" to 4)
+        val expected = table.map { (_, face) -> healedByHitDie(face, face + 2, sides = 8) }
 
         // When
         val actual = table.map { (seed, _) -> run.running(DndFrame.SpendHitDie(run.restStart()), seeded(seed)).events }

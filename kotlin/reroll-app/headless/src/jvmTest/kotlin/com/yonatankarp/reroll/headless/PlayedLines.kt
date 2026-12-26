@@ -45,7 +45,7 @@ internal val JsonObject.recordedScreen: JsonElement
     }
 
 /**
- * The screen a written line shows, but for the spells cast between a scene's choices, which the old game never offered
+ * The screen a written line shows, but for the spells cast between a scene's choices, which the recordings never offer
  * (dnd-slices.md, #312 D43a; differences.json, cast-between-fights).
  */
 internal val JsonObject.screen: JsonElement

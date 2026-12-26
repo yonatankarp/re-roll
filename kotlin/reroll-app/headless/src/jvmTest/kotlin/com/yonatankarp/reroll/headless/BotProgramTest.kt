@@ -25,7 +25,7 @@ private fun ranAsAProgram(vararg args: String): Ran {
 // The bot's program over the d6 packs: its report goes to the output, a refusal to the error stream.
 class BotProgramTest {
     @Test
-    fun `the program reports the runs on its output as the old bot did and exits with nought`() {
+    fun `the program reports the runs on its output as recorded and exits with nought`() {
         // Given
         val expected = Ran(
             listOf(

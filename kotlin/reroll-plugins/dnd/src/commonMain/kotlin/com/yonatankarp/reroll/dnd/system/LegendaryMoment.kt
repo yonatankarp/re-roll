@@ -91,7 +91,10 @@ private fun DndState.legendaryActionOf(monster: Actor, combat: Combat, moment: D
     }
     val spent = listOf(DndEvent.ResourceSpent(monster.id, LEGENDARY, 1), DndEvent.ResourceSpent(monster.id, legendaryOption(taken.place), 1))
     val moved = taken.walk?.let { walked(monster, it, 0, rulebook) } ?: SystemResult()
-    val made = savedFrom(monster.id, taken.action, taken.foe, rulebook, dice, moment.luck)?.let { saved ->
+    // shortcut: a save made after a Legendary Action's walk is forced on its one foe alone, not on the others it may
+    // print (weaker), since they would be picked where the monster stood before it walked; upgrade when the walk is
+    // folded in before the others are picked.
+    val made = savedFrom(monster.id, taken.action, taken.foe, rulebook, dice, moment.luck, others = taken.walk == null)?.let { saved ->
         SystemResult(saved.events, saved.next + Next.Run(DndFrame.CheckCombatEnd))
     } ?: SystemResult(next = List(block.action(taken.action.index)?.projectiles ?: 1) { Next.Run(DndFrame.AttackRoll(monster.id, taken.action, taken.foe)) })
     return SystemResult(

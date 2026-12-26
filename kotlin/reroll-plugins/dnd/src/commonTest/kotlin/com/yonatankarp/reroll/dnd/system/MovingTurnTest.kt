@@ -97,7 +97,7 @@ class MovingTurnTest {
     @Test
     fun `squares are offered by the nearest standing foe, then by what they cost`() {
         // Given
-        val fight = aRoadsideFight().standing(PLAYER, Square(6, 5))
+        val fight = aRoadsideFight().standing(PLAYER, Square(6, 5)).disengaged()
         val expected = OFFERED_FROM_6_5
 
         // When

@@ -14,7 +14,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The sounds the old game made in code for a heal, a spell cast and a miss: the chief's scimitar missing Tobin, the
+// The sounds made in code for a heal, a spell cast and a miss: the chief's scimitar missing Tobin, the
 // wizard's own dagger missing the chief, Tobin healed and Bram casting. Heard alone, the game's own recordings missing,
 // so only what is made in code sounds.
 class MadeSoundsTest {
@@ -65,7 +65,7 @@ class MadeSoundsTest {
     }
 
     @Test
-    fun `a heal chimes first at the old game's 1047 hertz`() {
+    fun `a heal chimes first at 1047 hertz, a high C`() {
         // Given: its first note alone sounds for 80ms, crossing nothing twice in each of its 1047 cycles a second
         val expected = (2 * 1047 * 0.08).toInt() / 10
 
@@ -78,7 +78,7 @@ class MadeSoundsTest {
     }
 
     @Test
-    fun `each sound ends within two thirds of a second, as the old game's did`() {
+    fun `each sound ends within two thirds of a second`() {
         // Given
         val expected = listOf(true, true, true)
 

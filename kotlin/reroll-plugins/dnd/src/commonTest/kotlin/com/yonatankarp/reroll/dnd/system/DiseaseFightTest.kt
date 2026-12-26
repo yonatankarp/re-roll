@@ -198,8 +198,9 @@ class HalvedHitDiceTest {
     private fun DndState.spending(face: Int): List<Occurrence<DndEvent>> =
         hitDieSpent(restStart(), this, RULEBOOK_WITH_DISEASES, ScriptedDice(listOf(face))).events
 
-    private fun healed(amount: Int) = listOf(
+    private fun healed(face: Int, amount: Int) = listOf(
         Occurrence.Own(DndEvent.ResourceSpent(PLAYER, Actor.Resource.HitDice, 1)),
+        Occurrence.Own(DndEvent.DieRolled(PLAYER, DndEvent.DieRolled.What.HitDie, 10, face, 2, face + 2)),
         Occurrence.Own(DndEvent.Healed(PLAYER, amount)),
     )
 
@@ -207,7 +208,7 @@ class HalvedHitDiceTest {
     fun `while Exhausted under the symptoms a die heals half, rounded down`() {
         // Given
         val sick = aSickFighter(1, infected(FILTH_FEVER), hp = 3)
-        val expected = listOf(healed(4), healed(1))
+        val expected = listOf(healed(7, 4), healed(1, 1))
 
         // When
         val actual = listOf(sick.spending(7), sick.spending(1))
@@ -221,7 +222,7 @@ class HalvedHitDiceTest {
         // Given
         val rested = aSickFighter(0, infected(FILTH_FEVER), hp = 3)
         val early = aSickFighter(1, infected(FILTH_FEVER, onset = 1), hp = 3)
-        val expected = listOf(healed(9), healed(9))
+        val expected = listOf(healed(7, 9), healed(7, 9))
 
         // When
         val actual = listOf(rested.spending(7), early.spending(7))

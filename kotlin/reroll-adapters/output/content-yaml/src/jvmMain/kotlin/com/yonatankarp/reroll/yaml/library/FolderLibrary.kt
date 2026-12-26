@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.yaml.library
 
 import com.yonatankarp.reroll.application.port.input.library.LibraryBook
 import com.yonatankarp.reroll.application.port.input.library.ShelvedBook
+import com.yonatankarp.reroll.application.port.input.library.readAloudBoxes
 import com.yonatankarp.reroll.application.port.output.LibrarySource
 import com.yonatankarp.reroll.yaml.plugin.FileText
 import com.yonatankarp.reroll.yaml.plugin.Folders
@@ -21,7 +22,8 @@ import kotlin.io.path.name
  * own folder (`rules/<plugin>/library`), known by the plugin's id and given under the licence its index names, then
  * each book of the root's `library` folder, the player's own, known by its folder's name; each in the order of its
  * name, and a book of a name already met left out. A book is its `index.json`, its title and its sections, each a
- * Markdown file beside it; a section of a name that would leave the book's folder is no section. Nothing is read
+ * Markdown file beside it; a section of a name that would leave the book's folder is no section. A rules plugin with no
+ * `library` folder ships no book and hides none of its name. Nothing is read
  * outside the folder a root is placed in.
  */
 class FolderLibrary(private val storage: Folders, private val roots: List<String>) : LibrarySource {
@@ -50,7 +52,36 @@ class FolderLibrary(private val storage: Folders, private val roots: List<String
         }
     }
 
-    override suspend fun section(book: String, file: String, anchor: String?): String? {
+    override suspend fun section(book: String, file: String, anchor: String?): String? = text(book, file, anchor)
+
+    /**
+     * What [section] reads, the same lookup, for a caller that does not suspend: the pack check. An [anchor] that ends in
+     * a box fragment, `box=N` or `box=N-M` after a `#` (or alone), reads only those read-aloud boxes of its part, counted
+     * from 1, N to M inclusive, each as written and nothing around them; or null where the fragment is malformed or the
+     * part has fewer boxes.
+     */
+    internal fun text(book: String, file: String, anchor: String?): String? {
+        val (heading, fragment) = boxFragment(anchor)
+        val part = whole(book, file, heading) ?: return null
+        if (fragment == null) return part
+        val boxes = boxesOf(fragment) ?: return null
+        return readAloudBoxes(part).map { it.joinToString("\n") }.takeIf { boxes.last <= it.size }?.subList(boxes.first - 1, boxes.last)?.joinToString("\n\n")
+    }
+
+    /**
+     * Why the box fragment [anchor] ends in names no read-aloud box of its part, for the pack check: malformed, or past the
+     * part's last box; null where it names none, the part cannot be read, or every box it names is there.
+     */
+    internal fun boxFault(book: String, file: String, anchor: String?): String? {
+        val (heading, fragment) = boxFragment(anchor)
+        fragment ?: return null
+        val boxes = boxesOf(fragment) ?: return "its box fragment \"box=$fragment\" is not box=N or box=N-M, N from 1 and M no less"
+        val count = whole(book, file, heading)?.let { readAloudBoxes(it).size } ?: return null
+        return if (boxes.last > count) "its section has no read-aloud box numbered ${boxes.last}, only $count" else null
+    }
+
+    // The file [file] of [book], or its part at [anchor], as written; or null where it cannot be read.
+    private fun whole(book: String, file: String, anchor: String?): String? {
         val kept = kept()[book] ?: return null
         if (!PLAIN_NAME.matches(file)) return null
         val text = when (val read = fileText(storage, "${kept.at}/$file")) {
@@ -66,11 +97,14 @@ class FolderLibrary(private val storage: Folders, private val roots: List<String
     private fun kept(): Map<String, Kept> {
         val found = linkedMapOf<String, Kept>()
         for (root in roots) {
-            for (plugin in foldersIn("$root/rules")) found.putIfAbsent(plugin, Kept("$root/rules/$plugin/library", shipped = true))
+            // A rules plugin with no library of its own ships no book, so it hides no book of its name.
+            for (plugin in foldersIn("$root/rules")) {
+                val at = "$root/rules/$plugin/library"
+                if (storage.locate(at).file.isDirectory()) found.putIfAbsent(plugin, Kept(at, shipped = true))
+            }
             for (book in foldersIn("$root/library")) found.putIfAbsent(book, Kept("$root/library/$book", shipped = false))
         }
-        // A rules plugin with no library of its own ships no book.
-        return found.filter { (_, kept) -> !kept.shipped || storage.locate(kept.at).file.isDirectory() }
+        return found
     }
 
     // The names of the folders in [path], inside the folder its root is placed in, in the order of their names.
@@ -134,6 +168,26 @@ private fun partOf(book: String, file: String, anchor: String, markdown: String)
     val written = lines.indices.filter { headingsOf(book, file, lines[it]).isNotEmpty() }
     return lines.subList(written[at], end?.let(written::get) ?: lines.size).joinToString("\n").trimEnd()
 }
+
+// [anchor] without the box fragment written at its end, and the fragment's value after `box=`, or null where it has
+// none. The anchor is a link's part after its first `#`, so a link to a whole file's boxes has the fragment alone.
+private fun boxFragment(anchor: String?): Pair<String?, String?> {
+    val (heading, boxes) = boxesApart("#${anchor ?: return null to null}")
+    return heading.removePrefix("#").ifEmpty { null } to boxes.takeIf { it.isNotEmpty() }?.removePrefix(BOX)
+}
+
+// The boxes a fragment's value names, 1-based and inclusive, or null where it is not `N` or `N-M` with 1 <= N <= M.
+private fun boxesOf(fragment: String): IntRange? {
+    val match = BOXES.matchEntire(fragment) ?: return null
+    val first = match.groupValues[1].toIntOrNull() ?: return null
+    val last = match.groupValues[2].ifEmpty { match.groupValues[1] }.toIntOrNull() ?: return null
+    return (first..last).takeIf { first <= last }
+}
+
+/** What starts a link's box fragment. */
+internal const val BOX = "#box="
+
+private val BOXES = Regex("""([1-9][0-9]{0,8})(?:-([1-9][0-9]{0,8}))?""")
 
 /** The file a book's library is listed in. */
 private const val INDEX = "index.json"

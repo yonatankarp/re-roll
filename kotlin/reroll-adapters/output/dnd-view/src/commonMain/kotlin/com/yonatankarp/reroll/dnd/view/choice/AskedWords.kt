@@ -25,6 +25,7 @@ import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
+import com.yonatankarp.reroll.dnd.system.FightReads
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.Offering
 import com.yonatankarp.reroll.dnd.system.PickTargets
@@ -50,6 +51,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
  */
 internal class AskedWords(private val rulebook: Rulebook, private val names: Names, private val state: DndState) {
     private val build = BuildWords(names)
+    private val reads = FightReads.of(rulebook)
 
     fun of(resume: ChooseCharacter): Map<Option.Id, String> = worded(resume.offered) { way ->
         when (way) {
@@ -89,10 +91,21 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
     fun of(resume: CastOn): Map<Option.Id, String> =
         resume.targets.associate { Option.Id(it.value) to names.of(it, state) } + (CastOn.NEVER_MIND.id to "Never mind")
 
-    fun of(resume: MoveTo): Map<Option.Id, String> = worded(resume.offered) { step ->
-        when (step) {
-            is MoveTo.Step.Walking -> walk(step.walk)
-            MoveTo.Step.Stay -> "Stay where you are"
+    fun of(resume: MoveTo): Map<Option.Id, String> {
+        val mover = state.actors[resume.actor]
+        val paired = resume.walks.filter { it.shorter != null }.map { it.reach.square }.toSet()
+        // The foes the party sees that [walk] gives an Opportunity Attack, as the board counts them.
+        val provokes = { walk: Walk -> mover?.let { reads.provokedBy(state, it, walk).count { foe -> !names.unseen(foe, state) } } ?: 0 }
+        return worded(resume.offered) { step ->
+            when (step) {
+                is MoveTo.Step.Walking -> when {
+                    step.shorter -> walk(step.walk, ", the shorter way, gives ${opportunityAttacks(provokes(step.walk))}")
+                    step.walk.reach.square in paired ->
+                        walk(step.walk, ", the safer way" + provokes(step.walk).let { if (it > 0) ", gives ${opportunityAttacks(it)}" else "" })
+                    else -> walk(step.walk)
+                }
+                MoveTo.Step.Stay -> "Stay where you are"
+            }
         }
     }
 
@@ -280,10 +293,10 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
     }
 
     /** A square walked to, how far it is, and whom the walk drags along. */
-    private fun walk(walk: Walk): String {
+    private fun walk(walk: Walk, way: String = ""): String {
         val dragging = if (walk.dragged.isEmpty()) "" else
             ", dragging ${walk.dragged.joinToString(" and ") { names.of(it.actor, state) }}"
-        return "${walk.reach.square.name} (${walk.reach.feet} ft$dragging)"
+        return "${walk.reach.square.name} (${walk.reach.feet} ft$dragging$way)"
     }
 
     /** Each option [offered], worded by what taking it does. */
@@ -295,3 +308,6 @@ internal class AskedWords(private val rulebook: Rulebook, private val names: Nam
         const val SOMETHING_ELSE = "Choose something else"
     }
 }
+
+/** [count] Opportunity Attacks, as "an Opportunity Attack" or "2 Opportunity Attacks". */
+internal fun opportunityAttacks(count: Int): String = if (count == 1) "an Opportunity Attack" else "$count Opportunity Attacks"

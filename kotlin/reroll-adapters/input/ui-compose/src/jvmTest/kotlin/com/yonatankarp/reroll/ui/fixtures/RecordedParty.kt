@@ -4,16 +4,16 @@ import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.start.Seed
 
-/** The party in the goblin ambush's first fight, as the old game showed it: Corin Vale the wizard first, then Tobin, Bram and Oren. */
+/** The party in the goblin ambush's first fight, as recorded: Corin Vale the wizard first, then Tobin, Bram and Oren. */
 val THE_PARTY_IN_A_FIGHT: List<Sheet> get() = RecordedView.of("sheet-in-a-fight").party
 
 /**
- * The party as Corin changes gear after the fight, as the old game showed it: the shortbow can be stowed and the ring
+ * The party as Corin changes gear after the fight, as recorded: the shortbow can be stowed and the ring
  * attuned, and the potion not drunk, at full health.
  */
 val THE_PARTY_CHANGING_GEAR: List<Sheet> get() = RecordedView.of("sheet-changing-gear").party
 
-/** The party at the goblins' camp, as the old game showed it. */
+/** The party at the goblins' camp, as recorded. */
 val THE_PARTY_AT_CAMP: List<Sheet> get() = RecordedView.of("camp").party
 
 /**

@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 
 // The goblin ambush's fight played from seed u8a, as its views were recorded: what the live board shows at each moment
 // the run reaches as recorded is what the recorded view shows, field by field, but for the hero's reach, which the old
-// game left out on purpose (comparableFights).
+// game left out on purpose, and for its walk to K10, which goes round the goblin chief's reach here (comparableFights).
 // The run leaves the recording at the hero's Heroic Inspiration reroll, which rolls one d20 here and two there; the
 // moments after it are compared with this game's own recording in RecordedAfterTheRerollTest.
 class RecordedFightTest {
@@ -51,13 +51,13 @@ class RecordedFightTest {
     }
 
     @Test
-    fun `the board as the hero is asked where to move is shown as first recorded, each square to walk to answering it`() {
+    fun `the board as the hero is asked where to move is shown as first recorded, each square to walk to answering it, but for the routes the recording drew none of`() {
         // Given
         val recorded = recordedView("combat-moving").at("combat")
 
         // When
         val shown = withoutFighters(firstTurn.given(MOVE).combat.recorded(), setOf(DYING))
-        val (expected, actual) = comparableFights(recorded, shown)
+        val (expected, actual) = comparableFights(recorded, shown).let { (expected, actual) -> withoutRoutes(expected) to withoutRoutes(actual) }
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
@@ -152,13 +152,14 @@ class RecordedFightTest {
     }
 
     @Test
-    fun `on the hero's first turn each square to walk to answers move and then a square the rules then offer to walk to`() {
+    fun `on the hero's first turn each square to walk to, by either way, answers move and then a square the rules then offer to walk to`() {
         // Given
         val moving = firstTurn.given(MOVE).pending?.options.orEmpty().map { it.id.value }.filterNot { it == STAY }.toSet()
         val expected = moving.map { listOf(MOVE, it) }.toSet()
 
         // When
-        val actual = firstTurn.combat?.board?.spots.orEmpty().map { spot -> spot.answers.map { it.value } }.toSet()
+        val actual = firstTurn.combat?.board?.spots.orEmpty()
+            .flatMap { spot -> listOfNotNull(spot.answers, spot.shorter?.answers) }.map { answers -> answers.map { it.value } }.toSet()
 
         // Then
         assertEquals(expected, actual)
@@ -166,13 +167,39 @@ class RecordedFightTest {
 
     @Test
     fun `on the hero's first turn a walk that gives an opportunity attack is risky and says so, and no other is`() {
-        // Given
-        val expected = setOf(Combat.Square(10, 9), Combat.Square(11, 9), Combat.Square(11, 10))
+        // Given: K10 (10,9), risky as recorded by the cheapest way, is reached here by a way round the chief's reach
+        val expected = setOf(Combat.Square(11, 9), Combat.Square(11, 10))
 
         // When
         val board = firstTurn.combat?.board
         val said = board?.spots.orEmpty().filter { it.said.endsWith(GIVES_AN_OPPORTUNITY_ATTACK) }.map { it.square }.toSet()
         val actual = board?.risky.takeIf { it == said }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the hero's first turn K10 is walked round the goblin chief's reach for all 30 feet, giving no opportunity attack`() {
+        // Given: the recording walked the cheapest way, 25 feet on the diagonal from 6,5, giving the chief one
+        val expected = Triple("30 ft, the safer way", "30 ft", listOf(5 to 5, 6 to 6, 7 to 7, 8 to 8, 9 to 9, 10 to 9))
+
+        // When
+        val spot = firstTurn.combat?.board?.spots.orEmpty().single { it.square == Combat.Square(10, 9) }
+        val actual = Triple(spot.said, spot.cost, spot.route.map { it.x to it.y })
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the hero's first turn K10's shorter way is the recorded one, 25 feet past the goblin chief, giving him an opportunity attack`() {
+        // Given
+        val expected = Triple("25 ft, the shorter way, gives an Opportunity Attack", "25 ft", 1)
+
+        // When
+        val shorter = checkNotNull(firstTurn.combat?.board?.spots.orEmpty().single { it.square == Combat.Square(10, 9) }.shorter)
+        val actual = Triple(shorter.said, shorter.cost, shorter.provokes)
 
         // Then
         assertEquals(expected, actual)

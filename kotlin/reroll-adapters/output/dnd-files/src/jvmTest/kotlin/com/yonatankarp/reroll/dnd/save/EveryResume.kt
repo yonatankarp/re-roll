@@ -54,6 +54,7 @@ import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
+import com.yonatankarp.reroll.dnd.system.HitPointsChoice
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.Luck
 import com.yonatankarp.reroll.dnd.system.LuckOffer
@@ -285,8 +286,10 @@ val EVERY_RESUME: List<DndResume> =
         ChooseCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, listOf(Condition.Blinded, Condition.Deafened)) +
         LuckOffer(PLAYER, Passive.Lucky.Test.Save, LEGENDARY_LUCKY, 3) +
         LuckOffer(PLAYER, Passive.Lucky.Test.Save, BURST_LUCKY, 2) +
-        // Last, so no question before it is numbered anew.
-        ChooseForm(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/polymorph"), THE_GOBLIN, listOf("frog", "rat").map(::srdMonster))
+        // Added last, so no question before them is numbered anew.
+        ChooseForm(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/polymorph"), THE_GOBLIN, listOf("frog", "rat").map(::srdMonster)) +
+        HitPointsChoice(PLAYER, listOf(skills(Skill.Insight))) +
+        LuckOffer(PLAYER, Passive.Lucky.Test.Save, SAVES_AGAINST_AN_ACTION_LUCKY, 2)
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

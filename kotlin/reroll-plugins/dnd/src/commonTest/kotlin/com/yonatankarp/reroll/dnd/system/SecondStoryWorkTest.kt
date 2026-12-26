@@ -18,10 +18,10 @@ import kotlin.test.assertEquals
 // Jump by the higher of Strength and Dexterity, which clears the squares of creatures it passes. The level 3 Thief has a
 // Dexterity of 17 and a Strength of 8; a rogue with no subclass walks, and jumps by its Strength.
 
-/** The roadside fight with the rogue pregen playing [build], moved to 10,2 by the brambles. */
+/** The roadside fight with the rogue pregen playing [build], moved to 10,2 by the brambles, having Disengaged. */
 private fun theRogueByTheBrambles(build: CharacterBuild): DndState =
     aRunAs(SRD_ROGUE).fighting(ROADSIDE_FIGHT, "start-0").withPlayer { it.copy(build = build) }
-        .standing(ActorId.PLAYER, Square(10, 2))
+        .standing(ActorId.PLAYER, Square(10, 2)).disengaged()
 
 /** The level 3 rogue playing [build], with nothing to hand, on 4,7 in an open field ringed by stunned goblins. */
 private fun theRogueRingedByStunnedFoes(build: CharacterBuild): DndState {

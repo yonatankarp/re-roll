@@ -237,10 +237,10 @@ class PlayedOnTheDesktopTest {
         /** The old road's title page, as it reads out. */
         const val OLD_ROAD_PLATE = "Ambush on the Old Road:"
 
-        /** The fight's foe the hero aims at, its token on the board as read out, the turn narrowed to it, and the dagger thrown at it. */
+        /** The fight's foe the hero aims at, its token on the board as read out, the turn narrowed to it, and the dagger thrown at it, by the name its row is drawn with. */
         const val GOBLIN_CHIEF = "Goblin Chief"
         const val AIMED_AT_THE_CHIEF = "Aimed at Goblin Chief"
-        const val THROW_THE_DAGGER = "Throw Dagger: Goblin Chief"
+        const val THROW_THE_DAGGER = "Throw Dagger"
 
         /** The dagger's miss kept, and as the page tells it. */
         const val KEEP_THE_MISS = "Keep the miss"
