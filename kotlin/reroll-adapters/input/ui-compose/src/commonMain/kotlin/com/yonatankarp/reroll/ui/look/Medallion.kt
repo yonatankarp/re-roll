@@ -22,7 +22,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 
 /**
- * A person, as a medallion: a sunk disc in a brass rim, with their [picture] in it, or, where they have none, the first
+ * A person, as a medallion: a sunk disc in a brass rim, with their [picture] in it, its top kept where it is cropped, or, where they have none, the first
  * letter of their [name], in the [letter] style. It is not read out: the name beside it is.
  */
 @Composable
@@ -43,6 +43,7 @@ fun Medallion(
         contentAlignment = Alignment.Center,
     ) {
         if (picture == null) Text(name.take(1), style = letter)
-        else Image(picture, null, Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
+        // Cropped from the top, so a full-figure drawing shows the head.
+        else Image(picture, null, Modifier.fillMaxSize().clip(CircleShape), alignment = Alignment.TopCenter, contentScale = ContentScale.Crop)
     }
 }

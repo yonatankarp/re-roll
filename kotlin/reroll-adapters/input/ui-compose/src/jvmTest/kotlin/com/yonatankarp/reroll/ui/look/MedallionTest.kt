@@ -80,6 +80,34 @@ class MedallionTest {
         return cornered
     }
 
+    @Test
+    fun `a tall picture is cropped from its top, so a figure's head shows`() {
+        // Given
+        val expected = Color.Red to Color.Blue
+
+        // When
+        val actual = topAndBottomOfATallPicture()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A picture twice as tall as wide, red in its top quarter and blue below: what the medallion shows near its top and its bottom.
+    private fun topAndBottomOfATallPicture(): Pair<Color, Color> {
+        var found = Color.Unspecified to Color.Unspecified
+        inADesktopWindow {
+            val picture = ImageBitmap(40, 80).also {
+                Canvas(it).drawRect(0f, 0f, 40f, 80f, Paint().apply { color = Color.Blue })
+                Canvas(it).drawRect(0f, 0f, 40f, 20f, Paint().apply { color = Color.Red })
+            }
+            setContent { BookTheme { Box(Modifier.testTag(MEDALLION)) { Medallion("Hollis", Sizes.heroMedallion, picture = picture) } } }
+            val drawn = onNodeWithTag(MEDALLION).captureToImage().toPixelMap()
+            val x = drawn.width / 2
+            found = drawn[x, drawn.height / 8] to drawn[x, drawn.height * 7 / 8]
+        }
+        return found
+    }
+
     private companion object {
         const val MEDALLION = "medallion"
     }
