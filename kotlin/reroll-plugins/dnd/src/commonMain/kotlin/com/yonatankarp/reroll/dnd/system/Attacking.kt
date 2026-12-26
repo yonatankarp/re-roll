@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.sight.feetBetween
+import com.yonatankarp.reroll.dnd.sight.seesCreature
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 
@@ -29,12 +30,23 @@ internal fun Actor.attacks(state: DndState, rulebook: Rulebook): List<TurnChoice
 
 /**
  * The foes [action] reaches from where this creature stands, in the Initiative order: still standing, within its reach
- * or range, not behind Total Cover, not one that has it Charmed, one its side knows of, and not one it [spares].
+ * or range, not behind Total Cover, not one that has it Charmed, one its side knows of, not one it [spares], and one it
+ * sees where the action is printed only at a creature it can see ([seesToAim]).
  */
 internal fun Actor.foesInReach(action: KnownAction, state: DndState, rulebook: Rulebook): List<Actor> =
     state.foesOf(this, rulebook)
         .filter { reaches(action, it, state, rulebook) }
         .filterNot { spares(action.id, it, rulebook) }
+        .filter { seesToAim(action.id, it, state, rulebook) }
+
+/**
+ * Whether [this] creature may aim [action] at [target] for what it sees: at any creature, but at one it sees itself
+ * ([seesCreature]) where the action is a stat block's attack printed only at a creature it can see.
+ */
+internal fun Actor.seesToAim(action: KnownAction.Id, target: Actor, state: DndState, rulebook: Rulebook): Boolean {
+    val printed = (action as? KnownAction.Id.Printed)?.let { place -> monster?.let { rulebook.monster(it) }?.action(place.index) }
+    return printed?.seen != true || state.seesCreature(this, target, rulebook)
+}
 
 /**
  * Whether [action] reaches [target] from where this creature stands: within its reach or long range (underwater, a

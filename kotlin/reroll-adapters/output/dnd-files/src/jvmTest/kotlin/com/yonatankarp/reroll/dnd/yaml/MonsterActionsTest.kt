@@ -110,14 +110,44 @@ class MonsterActionsTest {
     }
 
     @Test
-    fun `an attack at two creatures is told by its targeting`() {
+    fun `an attack at up to two foes plays at one of them within its reach`() {
         // Given
         val twoFoes = "{ cost: [action], targeting: { creatures: 2, range: 5, side: enemy }, " +
+            "resolution: { kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6 }, type: slashing }] } }"
+        val expected = emptyList<NotPlayedYet>() to listOf(5)
+
+        // When
+        val actual = aMonsterWith("actions: [${anAttack("Sweep", twoFoes)}]").let { entry ->
+            entry.notPlayed to entry.monster.actions.map { it.attack.range.feet }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack leaping from its first foe is told by its within, which only a save action reads`() {
+        // Given
+        val leaping = "{ cost: [action], targeting: { creatures: 2, range: 5, side: enemy, within: 10 }, " +
+            "resolution: { kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6 }, type: slashing }] } }"
+        val expected = listOf(NotPlayedYet("actions.0.activation.targeting.within", "within"), NotPlayedYet("", "monster"))
+
+        // When
+        val actual = aMonsterWith("actions: [${anAttack("Sweep", leaping)}]").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack at two allies is told by its creatures`() {
+        // Given
+        val twoAllies = "{ cost: [action], targeting: { creatures: 2, range: 5, side: ally }, " +
             "resolution: { kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6 }, type: slashing }] } }"
         val expected = listOf(NotPlayedYet("actions.0.activation.targeting", "creatures"), NotPlayedYet("", "monster"))
 
         // When
-        val actual = aMonsterWith("actions: [${anAttack("Sweep", twoFoes)}]").notPlayed
+        val actual = aMonsterWith("actions: [${anAttack("Sweep", twoAllies)}]").notPlayed
 
         // Then
         assertEquals(expected, actual)
