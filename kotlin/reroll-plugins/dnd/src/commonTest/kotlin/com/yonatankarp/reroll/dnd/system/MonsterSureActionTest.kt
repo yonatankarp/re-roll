@@ -371,7 +371,7 @@ class MonsterSureActionTest {
             val mender = fighter(MENDER, side, hp = 30, statBlock = A_MENDER)
             val foe = if (side == Actor.Side.Enemy) thePlayer(SRD_FIGHTER) else aGoblin()
             val fight = anArena(mender to Square(5, 1), foe to Square(5, 5))
-            "monster:1|${foe.id.value}" in requireNotNull(ARENA_RULES.nextDecision(fight)).options.map { it.id.value }
+            mender.sureActions(fight, ARENA_RULEBOOK).any { it.target == foe.id }
         }
 
         // Then
