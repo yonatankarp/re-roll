@@ -16,7 +16,7 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * A stat block's action that forces a saving throw, as the rules play it: it costs the action (and a use of one pool
- * besides, where it is of limited use), at one foe within a number of feet (one of up to a count there, [SAVE_REACH]), a save of one ability against the DC printed
+ * besides, where it is of limited use), at up to a count of foes within a number of feet ([SAVE_REACH]), a save of one ability against the DC printed
  * (`dc.base`, with nothing added), damage on a failure, rolled once, and on a success half of it (`onSuccessDamage:
  * half`) or none, and the conditions a failure gives besides (`onFail`, each `applyCondition` as [AFFLICTED] reads
  * it), and the immunity a success leaves (`onSuccess`, an `areaImmunity` as [IMMUNITY] reads it). Whatever else a
@@ -35,17 +35,20 @@ internal val SAVE_ACTIVATION: Reads<ReadSave> = Keys.map {
     val action = cost?.takeIf { turns == listOf(Feature.Activation.Cost.Action) && pools.size <= 1 && turns.size + pools.size == it.size }
     // A cost of parts each read, other than the action alone, is told as a whole; a part told already says enough.
     if (cost != null && action == null && cost.size == partsOf(written("cost"))) tellAt("cost", "cost")
-    val feet = when (reach) {
-        is Feature.Activation.Reach.Foe -> reach.feet
+    val feet = when (val first = reach?.reach) {
+        is Feature.Activation.Reach.Foe -> first.feet
         null -> null
         Feature.Activation.Reach.Itself, is Feature.Activation.Reach.Ally, is Feature.Activation.Reach.BloodiedAllies ->
             tellAt("targeting", "targeting")
     }
-    if (action != null && feet != null && save != null) ReadSave(feet, save, pools.singleOrNull()) else null
+    if (action != null && feet != null && save != null && reach != null) ReadSave(feet, save, pools.singleOrNull(), reach.count, reach.within) else null
 }
 
-/** A save action as read: how far it reaches, the save it forces, and the pool a use of it spends, if any. */
-internal class ReadSave(val feet: Int, val save: Monster.Save, val pool: Pool?)
+/**
+ * A save action as read: how far it reaches, the save it forces, the pool a use of it spends, if any, how many foes it
+ * reaches, and how near to the first the others are kept, if it says.
+ */
+internal class ReadSave(val feet: Int, val save: Monster.Save, val pool: Pool?, val count: Int, val within: Int?)
 
 /** Whether an activation as written resolves by a saving throw (`resolution.kind: save`). */
 internal fun resolvesBySave(activation: Yaml?): Boolean {

@@ -74,6 +74,18 @@ class FeatureStrikeBackTest {
     }
 
     @Test
+    fun `a targeting that keeps its creatures within some feet of the first is told, as only a stat block's save plays it`() {
+        // Given
+        val expected = emptyList<Passive>()
+
+        // When
+        val actual = activation("cost: [reaction], trigger: { damaged: true }, targeting: { creatures: 1, range: 60, side: enemy, within: 10 }, $strike").passives
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `damage about to land is told by its trigger and the feature does not strike back`() {
         // Given
         val expected = emptyList<Passive>() to NotPlayedYet("activations.0.trigger", "trigger")

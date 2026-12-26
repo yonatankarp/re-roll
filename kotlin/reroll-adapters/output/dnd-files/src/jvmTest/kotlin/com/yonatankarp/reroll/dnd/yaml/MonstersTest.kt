@@ -184,7 +184,7 @@ class MonstersTest {
     }
 
     @Test
-    fun `each save action the srd ships at one foe plays at its printed DC, reach, success, conditions and immunity`() {
+    fun `each save action the srd ships plays at its printed DC, reach, success, foes, conditions and immunity`() {
         // Given
         val expected = mapOf(
             "adult-copper-dragon#2" to "Wisdom DC 17, 120 feet, half", "adult-green-dragon#2" to "Wisdom DC 17, 120 feet, half",
@@ -193,6 +193,7 @@ class MonstersTest {
             "ancient-silver-dragon#3" to "Wisdom DC 23, 90 feet, none, Paralyzed Minutes(minutes=1, concentration=true) repeats",
             "guardian-naga#1" to "Constitution DC 16, 60 feet, half, Blinded UntilItsNextTurnStarts",
             "horned-devil#2" to "Dexterity DC 17, 10 feet, none", "kraken#2" to "Dexterity DC 23, 120 feet, half",
+            "lich#7" to "Dexterity DC 20, 150 feet, half, 1 a day, up to 4, within 30 feet of the first",
             "lich#8" to "Constitution DC 20, 60 feet, half, 1 a day",
             "lion#1" to "Wisdom DC 11, 15 feet, none, Frightened UntilItsNextTurnStarts",
             "mummy#1" to "Wisdom DC 11, 60 feet, none, Frightened UntilItsNextTurnEnds, immune 1440 minutes",
@@ -216,8 +217,10 @@ class MonstersTest {
                         ", ${it.condition} ${it.lasts}${if (it.repeats) " repeats" else ""}$ends$tie"
                     }
                     val immunity = save.immunity?.let { ", immune ${it.minutes} minutes${if (it.kin) " of its kin" else ""}" }.orEmpty()
+                    val upTo = if (action.count > 1) ", up to ${action.count}" else ""
+                    val within = action.within?.let { ", within $it feet of the first" }.orEmpty()
                     "${entry.id.toString().substringAfter("/")}#$place" to
-                        "${save.ability} ${save.dc}, ${action.feet} feet, ${if (save.halved) "half" else "none"}$uses$afflicts$immunity"
+                        "${save.ability} ${save.dc}, ${action.feet} feet, ${if (save.halved) "half" else "none"}$uses$upTo$within$afflicts$immunity"
                 }
             }
             .sortedBy { it.first }
