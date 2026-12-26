@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.ui.look
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import com.yonatankarp.reroll.ui.look.Battle.riskyRoute
+import com.yonatankarp.reroll.ui.look.Battle.routeHalo
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -68,6 +70,7 @@ class ContrastTest {
         "a slip's cut edge on its slip" to contrast(scheme.cardEdge, scheme.vellum),
         "a slip's cut edge on a panel" to contrast(scheme.cardEdge, scheme.panel),
         "a slip's cut edge at the page's edge" to contrast(scheme.cardEdge, scheme.pageDeep),
+        "a row's hairline where the light falls on the page" to contrast(scheme.cardEdge, scheme.pageCentre),
         "a chosen slip's gold edge on the page" to contrast(scheme.edge, scheme.parchment),
         "a chosen slip's gold edge on a panel" to contrast(scheme.edge, scheme.panel),
         "a chosen slip's gold check on its slip" to contrast(scheme.edge, scheme.wash.compositeOver(scheme.vellum)),
@@ -111,6 +114,23 @@ class ContrastTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a shorter way's red dots stand out at 3 to 1 from what is beside them on the map, by day and in the dark`() {
+        // Given
+        val expected = emptyList<String>()
+
+        // When
+        val actual = schemes.flatMap { (light, scheme) ->
+            MAP.filter { ground ->
+                val beside = scheme.routeHalo?.compositeOver(ground) ?: ground
+                contrast(scheme.riskyRoute, beside) < NON_TEXT
+            }.map { "the dots on $it $light" }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     /** WCAG's contrast ratio between two colours, from 1 (none) to 21 (black on white). */
     private fun contrast(text: Color, ground: Color): Float {
         val (lighter, darker) = listOf(text.luminance(), ground.luminance()).sortedDescending()
@@ -123,5 +143,8 @@ class ContrastTest {
 
         /** WCAG's least contrast for what is not text, a control's outline among it. */
         const val NON_TEXT = 3f
+
+        /** The light paper of a map at its lightest and darkest, as the parchment over squares never seen is mottled. */
+        val MAP = listOf(Battle.unseen(0, 7), Battle.unseen(0, 0))
     }
 }
