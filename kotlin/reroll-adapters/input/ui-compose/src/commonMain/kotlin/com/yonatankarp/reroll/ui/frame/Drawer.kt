@@ -118,8 +118,8 @@ fun Drawer(
                         Modifier.widthIn(min = Sizes.drawer).fillMaxWidth(RIGHT_PAGE).fillMaxHeight().testTag(FOLIO),
                         shape = MaterialTheme.shapes.small,
                         color = Palette.panel,
+                        // Flat on the page, edged by a hairline: a reading surface casts no shadow.
                         border = BorderStroke(Sizes.line, Palette.cardEdge),
-                        shadowElevation = Sizes.float,
                     ) {
                         panel(Modifier.padding(start = Sizes.wide, end = Sizes.wide, bottom = Sizes.margin))
                     }

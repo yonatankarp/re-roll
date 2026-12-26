@@ -22,7 +22,9 @@ classDiagram
         +credits: List#lt;String#gt;
         +derived: List#lt;T#gt;
         +entries: List#lt;T#gt;
+        +headingsIn(folder: String) Map#lt;ContentId, List#lt;String#gt;#gt;
         +library: Library#lt;T#gt;
+        +links: Map#lt;PluginId, Map#lt;Scene.Id, SceneLinks#lt;C#gt;#gt;#gt;
         +notPlayed: List#lt;Content.NotPlayed#gt;
         +plugins: List#lt;PluginStamp#gt;
         +presentations: Map#lt;PluginId, Presentation#gt;

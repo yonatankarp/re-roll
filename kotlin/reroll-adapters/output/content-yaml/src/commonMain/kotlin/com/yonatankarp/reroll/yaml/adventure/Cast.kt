@@ -7,10 +7,13 @@ import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.Secret
 import com.yonatankarp.reroll.yaml.plugin.Problem
 
+/** An NPC as its file writes it, and the library headings it names for the DM ([library]), as written. */
+internal class NpcDraft(val npc: Npc, val library: List<String>)
+
 /** How the story files' NPCs and secrets are read: neither holds anything of the rule system's but a content id. */
 internal object Cast {
     /** An NPC. Its name, pronouns and motive are kept as written. */
-    val npc: Reads<Npc> = Read.map {
+    val npc: Reads<NpcDraft> = Read.map {
         val id = required("id", Read.slug)
         val name = required("name", Read.text(least = 1))
         val pronouns = required("pronouns", Read.text(least = 1))
@@ -18,9 +21,10 @@ internal object Cast {
         val attitude = defaulted("attitude", 0, Read.whole())
         val knows = defaulted("knows", emptyList(), Read.list(item = Read.slug))
         val statsId = optional("statsId", Read.parsed(Problem.NotContentId, ContentId::parse))
+        val library = defaulted("library", emptyList(), Read.library)
         done {
             val known = knows.read.map(Secret::Id)
-            Npc(Npc.Id(id.read), attitude.read, known, statsId.read, name.read, pronouns.read, motive.read)
+            NpcDraft(Npc(Npc.Id(id.read), attitude.read, known, statsId.read, name.read, pronouns.read, motive.read), library.read)
         }
     }
 

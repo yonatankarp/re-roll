@@ -234,6 +234,32 @@ class CoverageReportTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `an adventure's scenes, encounters and NPCs link the headings they name, and each that no book has is told`() {
+        // Given
+        val storage = aStorage {
+            aBookSavedAgain(RECORD)
+            file("books/adventures/adv/plugin.yaml", "id: adv\nkind: adventure\nversion: 1.0.0\nsdk: ^1\nsystem: sys@^1\ndistribution: private\n")
+            file("books/adventures/adv/scenes.yaml", "- { id: gate, text: T, library: [hb/0003-dusk, hb/0009-gone] }\n- { id: hall, text: T }\n")
+            file("books/library/hb/0004-hall.md", "## Hall\n### Door\n")
+            file("books/adventures/adv/encounters.yaml", "- { id: ambush, library: [hb/0004-hall#door] }\n")
+            // Night Words moved with its file, whose alias leads to it; Gone was never a heading.
+            file("books/adventures/adv/npcs.yaml", "- { id: sage, name: S, library: [hb/0001-gloom#night-words, hb/0001-gloom#gone] }\n")
+        }
+        val expected = listOf(
+            "adv:npc/sage names library heading hb/0001-gloom#gone, which no book has",
+            "adv:scene/gate names library heading hb/0009-gone, which no book has",
+        ) to mapOf("hb/0002-gloom#night-words" to "adv:npc/sage", "hb/0003-dusk" to "adv:scene/gate", "hb/0004-hall#door" to "adv:encounter/ambush")
+
+        // When
+        val covered = storage.covered()
+        val linked = covered.books.single().verdicts.filterIsInstance<Verdict.Linked>().filter { it.entity.id.startsWith("adv:") }
+        val actual = covered.issues.map { it.message }.filter { it.startsWith("adv:") } to linked.associate { it.heading.id to it.entity.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // A handbook whose Gloom section moved from file 0001 to 0002, its spell and coverage still naming the old ids, and
     // the [record] of its section ids.
     private fun Storage.aBookSavedAgain(record: String) {

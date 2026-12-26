@@ -14636,6 +14636,46 @@ which "doesn't need to be consecutive"), Torch.
   its oil (stronger by about a minute a fight; the shortcut now says so, filed on #396). The sheet's douse row in a
   fight lived as a mutant; `LightRowTest` now pins it. 14 mutants and a control: 14 of 14 killed.
 
+## #396 A lamp put out after a fight keeps an hour less (lane96)
+
+The validator's finding on #396 and the coordinator's decision there (2026-12-25): a lamp lit only for fights and put
+out after each kept the whole hours it was lit with, as a fight's minutes spend none, so it never ran down (stronger
+than printed). Rules text: SRD 5.2.1 equipment, Oil (six hours in a Lamp or Lantern, not needing to be consecutive).
+
+- **Play.** A light burning fuel that burned in a fight since the last scene gone on to keeps one hour less as it is
+  put out (the Utilize action in a fight, between a scene's choices after one, or quenched as a fight underwater starts
+  after another), and none at all once that is none: its last hour so put out keeps nothing (no `FuelKept`), so the
+  next lighting takes a flask. Put out with no fight since the last scene gone on to, it keeps every hour it had left,
+  as before. A torch or a candle is unchanged (used up).
+- **How it is known.** `DndState.foughtSinceSceneStep`: set as a fight ends (`CombatEnded`, which every end, flight
+  included, logs), cleared as a scene's hour passes (`TimePassed`); while a fight goes on, `combat` says it. It is the
+  fold's own and never written: a save is its log played again, so a run saved after a fight and loaded knows it as the
+  run never saved does, and a state saved mid-fight reads back equal. A light is lit only in a fight, so one burning
+  now with a fight since the last scene gone on to burned through it (`lightsBurnedInAFight`).
+- **Shortcut** (CarriedLight.kt, weaker): up to about an hour of Oil lost per lamp put out after a fight, as a fight is
+  ten rounds or so; upgrade when burn time is kept in minutes.
+- **Save.** No change: no field, no event. `every-dnd-kind.json` and `every-dnd-kind-as-first-saved.json` unchanged.
+- **Tests.** `LampFuelKeptTest` (+7, one changed: put out in a fight keeps an hour less): a fight-only lamp over seven
+  fights keeps 5, 4, 3, 2, 1, then nothing, and is not lit again; the control (a scene gone on to after the fight keeps
+  every hour left); the last hour after a fight keeps nothing, with no fight it keeps it; a torch is used up either
+  way; an underwater fight after another keeps an hour less; the flag's set and clear; a run with it is not the run
+  alike without. `LampFoughtSavedTest` (new, 2): a run saved after a fight and loaded puts its lamp out an hour less,
+  as unsaved; the state writes nothing of it. `FightEndFoldTest` (2) and `StandOffTest` (1) expect the run after a
+  fight to be marked fought.
+- **Mutation pass:** 13 planted defects and a control (`mutant.sh`, `LampFuelKeptTest`, `LightFuelTest`,
+  `CarriedLightTest`): the fight check never or always, two hours off, the floor at 0 or 2, the run's flag or the fight
+  going on left out of it, the scene's hour or the fight's end not touching the flag, the quench or the douse told no
+  fight, `copy` dropping the flag, `equals` ignoring it. 12 killed at once; `equals` lived until the test that a run
+  with the flag is not the run without, then killed. 13 of 13 killed.
+- **Validation (val96):** 10 more mutants and a control, on the same tests plus the underwater, stand-off and fight-end
+  tests: or for and, the floor held at 1, the quench read after the fight starts, the scene's hour toggling the flag,
+  the hour taken only with no fight, a 0 kept, a torch kept as fuel, `equals` inverted, the fight's end keeping the
+  flag as it was, round 1 of a fight free. 9 killed at once; the toggle lived until the flag test went on a second
+  scene's hour, then killed. 10 of 10 killed.
+- **Checks.** On this branch merged with main at 1258ca66: `check --rerun-tasks --continue` 14733 tests, 0 failed, 5
+  skipped (`ui-compose:jvmTest`'s test JVM aborted once, SIGABRT, and passed run again alone); checkPack with books
+  8b880df5a, exit 0, 0 issues. No shipped adventure carries a light, so no bot seed moves and nothing new shows.
+
 ## #362 S2: Legendary Actions that make a printed attack
 
 The design is the #362 comment's S2 section with sections 6 to 8, the review of 2026-12-23 and the owner's decision
@@ -15256,6 +15296,70 @@ rules for a monster, a feature, a condition or a spell. This slice builds no scr
     resolves none), since nothing reads them before U-c; and the readers of the 14 entry kinds other than spells and
     conditions keeping `library`.
 
+## #276 B7: scenes, encounters and NPCs link the books for their DM
+
+The owner chose option A (#276). Scenes, encounters and NPCs in an adventure's story files may now name the books'
+sections a DM needs to run them, and the game hands those sections to the scene the story stands in. They are DM
+context, so the model that will run the table (#233) can read them. A player is shown only the boxes the library marks
+to be read aloud. The drawer that shows them is the UI track's, and no screen changes here.
+
+- **Content shape.** `library: [<book>/<section id>]` is optional on a scene (`scenes.yaml`), an encounter
+  (`encounters.yaml`) and an NPC (`npcs.yaml`). It uses R1's form, anchors included
+  (`<book>/<file stem>#<anchor>`). It is read by content-yaml's story readers, so d6 reads it too. An encounter's
+  `library` is the story's: it is never handed to the rule system's encounter reader. No domain, kernel or save type
+  changes. Ids only, never text.
+- **What a scene links** (`SceneLinks`, worked out once when the run is read), in order:
+  - the scene's own headings;
+  - the NPCs met there, in this order: each NPC an attitude condition of a text or a choice names, then each one an
+    attitude effect names (check results included), then each NPC whose stat block an encounter the scene starts
+    fights. The stat block counts only when it is the adventure's own and no other NPC has it, so a bandit shared
+    by several NPCs meets none of them;
+  - the encounters the scene starts, each one's own headings;
+  - then, for D&D (`DndLinks`): the stat block headings of each monster those encounters fight (R1's
+    `ContentWords.sections`, loot left out), and for each check, the headings of the `skill` entry in every rules
+    plugin of the run, in load order, or those of the dungeon feature it is made against. `shortcut:` no book has an
+    entry for an ability, only its table, so an ability check links none; link one when a book's importer makes them.
+  - A run leaves `skills/` unread, so `Content.Read.headingsIn(folder)` reads the `library:` of a folder the system
+    leaves unread, by id. It reads the files the first time that folder is asked for, and nothing else of them.
+- **Resolution.** Each heading is resolved through R1's `BookSections` (aliases included), then deduplicated (the
+  first place wins), then given its heading. `BookSections.heading` reads it from the book's file, through
+  `headingsOf`, the function B0's ids come from, in the library whose record leads it (the last root's). A heading no
+  record resolves, or that its file no longer prints, is left out. checkPack tells both.
+- **Ports** (owner-approved):
+  - `BookSection(book, section, heading)` in port.input.library. `section` is where it opens now. The heading is the
+    DM's, never shown to a player.
+  - `Presentation.sections(scene)`, which `installed(...)` sets through `linking(...)`, worked out lazily for each
+    scene and kept.
+  - `Session.sections`, the current scene's, empty before a scene.
+  - `ReadSection.read(book, file, anchor)` reads the whole file, or the anchor's heading and what follows up to the
+    next heading of its level or a higher one (`LibrarySource.section(book, file, anchor)`).
+  - `ReadSection.readAloud(book, file, anchor)` returns only the blockquotes whose first line is `> [!read-aloud]`,
+    without the mark. A plain blockquote, as a sidebar's, is never one. Until the books are re-saved with the mark,
+    every book returns none.
+  - `Bound.Ready.linked` is how a rule system adds its own links (d6 adds none).
+- **checkPack.** Coverage reads the story items that carry `library` as link-only entities
+  (`<adventure>:scene|encounter|npc/<slug>`). Their headings count as links, and an unknown or moved-without-alias
+  heading is the existing issue `… names library heading …, which no book has`.
+- **Saves.** None: everything here is derived from content. No golden or seed moved.
+- **Shipped content.** No shipped story file writes `library`, so nothing changes there.
+- **Tests.**
+  - `SceneLinksTest` (content-yaml, 6): the order of a scene's links; NPCs met by a text, a choice and a check result;
+    a stat block meets only its own NPC, and each NPC and encounter counts once; what the started encounters fight and
+    the checks asked; an encounter's `library` never handed to its system; misshapen headings told in place.
+  - `CoverageReportTest` (+1): story items link and their unknown headings are told.
+  - `BookSectionsTest` (+2): a later root's record leads; a heading is the file's, from the library whose record
+    leads it, and none for an id the file does not print.
+  - `FolderLibraryTest` (+1): a section at an anchor keeps its subsections and stops at the next heading of its level.
+  - `ReadAloudTest` (usecase, 3): marked boxes are read aloud without their mark, an unmarked quote never; a section
+    with no mark, or unreadable, has none; a section at an anchor is read whole for the DM.
+  - `UnreadHeadingsTest` (dnd-files, 3; an id written again keeps its first), and `EveryKindKeepsLibraryTest` (dnd-files, 2), which pins every entry
+    kind's `library` (R1's survivors).
+  - `SceneSectionsTest` (installed, 2): end to end through `installed(...)`, a scene's own, its fight's, its
+    monster's and its check's skill's sections, each once and where it is now, read from a later root.
+- **Mutants** (lane94-mut, mutant.sh): 19 compiled, 19 killed, plus a control. R1's survivors are all killed now: the
+  view's sections, an I/O error thrown, a later root's record, a monster's library, and the order of an entry's headings.
+  `dndCheck`'s roots can't be killed: checkPack resolves no heading through them (a finding on #276).
+
 ## #310 follow-up: Luck before a Legendary Action's save
 
 From lane81's stop point: a hero saving against the save a monster's Legendary Action forces was never asked about a
@@ -15458,3 +15562,50 @@ told.
 - **Checks.** `./gradlew check`: 0 failed but `BookSectionsTest`'s unreadable record, which fails on main alike in a
   container run as root (root reads the file the test makes unreadable). `PlayedOnTheDesktopTest` timed out once under
   load and passed alone.
+
+## #307: a Refusal while an answer's frames settle is refused, never thrown (lane98)
+
+The engine change the owner approved on #307 (2026-12-25): a damaged save whose waiting question names something the
+rules refuse, as a `chooseCondition` for a spell its caster doesn't cast, loads as playing (folding asks the rules
+nothing), and answering it threw the rules' `Refusal` out of `Session.answer`, since `Stepping` caught one only while
+the answer was handled, not while the frames it stacks settle. Desktop showed it as a failed press, and headless
+crashed.
+
+- Fix (`reroll-domain/run` `Stepping.kt`): the `try` now holds the settle too, so a `Refusal` raised there is refused as
+  `Step.Refused.Unplayable` in the rules' words, the outcome a damaged save's answer already had. No new outcome, port
+  or API: `Session.answer` and `AnswerDecisionService` hand it on as `Answered.Refused`, as before. Only a `Refusal` is
+  caught: a plain `require`, `check` or any other throwable still escapes.
+- Also changed by it: a scene the adventure doesn't have, entered while settling (the adventure's `Refusal`), is now
+  refused the same way instead of thrown. `StepUnplayableTest`'s "fault escapes" case moved to the croupier's chalk
+  snapping (a plain `require` folding a mark).
+- Six more "knows no spell" sites in the dnd plugin, `checkNotNull` before, now refuse (`Refusal`) in the same words:
+  `picked` (targets to pick, Casting.kt), `areaSpell` (an area to aim and its cast, Casting.kt), `markMoved`
+  (MarkMoving.kt), `castWorth` and `moveWorth` (SpellWorth.kt), `castingCost` (TurnCost.kt). The frames that reach them
+  (`ChooseTargets`, `AimingArea`, `CastAt`, `CastInArea`, `TakeAction`) and the policy for an actor the player doesn't
+  control all run while the run settles, so a damaged save's answer is refused there. Not caught: the same policies
+  asked for a suggestion (`DndSystem.tactical`, through `Session.suggested`), which runs outside a step; a damaged save
+  waiting on such a decision throws the `Refusal` there still (follow-up on #307).
+- A stacked `giveCondition` for a spell the caster doesn't cast never takes this path: load refuses it as `Unsettled`.
+- Screen: the words are the rules' own (`player casts no spell <id>`, approved on #307); Desktop now shows them on the
+  refusal line above the choices, as for any damaged save's answer, where before it showed the failed-press note.
+- Tests: `UnknownSpellRefusedTest` (dnd, new, 6): each converted site refuses the fighter's unknown spell, through
+  `runFrame` for the frames and the judge for the two worths (each threw `IllegalStateException` before). `StepUnplayableTest` +2 (a frame the answer stacks refused while settling; an unknown scene entered while
+  settling), 1 changed (the fault case); `DamagedDndAnswerTest` (headless, new, 3): the damaged save loaded through the
+  real `LoadRunService` and answered through `Session` and through `AnswerDecisionService` is refused in the rules'
+  words (both threw a `Refusal` before the fix), and the stacked `giveCondition` is refused as `Unsettled` at load.
+- Mutation: 14 mutants and a control through `coord/mutant.sh`, each compiled, all killed. In `Stepping`: the catch
+  removed, widened to `Throwable`, widened to `IllegalArgumentException` (which `Refusal` extends), the refusal turned
+  into a normal end (`Step.Taken`), into empty words, into `NothingWaiting`, into other words, and the settle moved
+  back out of the `try`. In the dnd plugin: each of the six sites back to an `IllegalStateException` (`error`).
+- Checks on the merge with main 4c255f84: full `check --rerun-tasks --continue` 14875 tests, 0 failed, 5 skipped
+  (2031 fresh result files, none stale), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest` 5/5 among them;
+  `checkPack` on a `cp -c -R` books copy at 3b503d20: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6 bands ok.
+  Goldens unchanged.
+- Validation (val98): `DamagedDndAnswerTest` +6, one per site, each a damaged save loaded through `LoadRunService` and
+  answered through `Session`: the fighter's own turn offering a spell or mark it doesn't know (targets picked, an area
+  aimed, a cast at a goblin, a mark moved), and a companion's turn stacked under the fighter's aiming, weighed by the
+  policy as the run settles (a cast, and a mark moved by the third companion, since the first holds its own Hunter's
+  Mark and weighs moving none). 8 mutants and a control through `coord/mutant.sh` on that class, each compiled, all
+  killed: each site back to `checkNotNull`/`error` is killed by its own test alone, and `Stepping`'s refusal turned into
+  `NotOffered` or cut words is killed by all nine. No unknown scene is reachable in play: every scene an adventure
+  names (start, `goto`, beats, clues, encounter ends) is checked when it is built, so only a save names one.

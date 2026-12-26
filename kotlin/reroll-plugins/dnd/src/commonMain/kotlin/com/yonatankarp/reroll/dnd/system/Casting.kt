@@ -646,7 +646,7 @@ internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice:
  * throw's at foes or one landing without a roll.
  */
 internal fun Actor.picked(id: Spell.Id): Spell {
-    val spell = checkNotNull(spellOf(KnownAction.Id.Cast(id))) { "${this.id.value} knows no spell $id" }
+    val spell = spellOf(KnownAction.Id.Cast(id)) ?: throw Refusal("${this.id.value} knows no spell $id")
     return when (spell.resolves) {
         is Automatic, is Spell.Resolution.Save -> spell
         is Spell.Resolution.Attack -> error("$id strikes with a spell attack")
@@ -839,7 +839,7 @@ internal class AreaSpell(
 
 /** The spell [this] creature knows by [id] that is aimed at an area. */
 internal fun Actor.areaSpell(id: Spell.Id): AreaSpell {
-    val spell = checkNotNull(spellOf(KnownAction.Id.Cast(id))) { "${this.id.value} knows no spell $id" }
+    val spell = spellOf(KnownAction.Id.Cast(id)) ?: throw Refusal("${this.id.value} knows no spell $id")
     val save = when (val resolves = spell.resolves) {
         is Spell.Resolution.Save -> resolves
         is Spell.Resolution.Attack, is Automatic -> error("$id is saved against by no area")

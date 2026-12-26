@@ -6,6 +6,14 @@ The classes of `com.yonatankarp.reroll.application.port.input.library`, in `rero
 
 ```mermaid
 classDiagram
+    class `BookSection` {
+        <<data>>
+        +anchor: String?
+        +book: String
+        +file: String
+        +heading: String
+        +section: String
+    }
     class `LibraryBook` {
         <<data>>
         +id: String
@@ -25,7 +33,8 @@ classDiagram
     }
     class `ReadSection` {
         <<interface>>
-        +read(book: String, file: String)* SectionText
+        +read(book: String, file: String, anchor: String?)* SectionText
+        +readAloud(book: String, file: String, anchor: String?)* List#lt;String#gt;
     }
     class `RulingRef` {
         <<data>>

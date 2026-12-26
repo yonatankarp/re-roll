@@ -36,7 +36,8 @@ import com.yonatankarp.reroll.story.finding.Finding as StoryFinding
 
 /**
  * The adventure the story [documents] tell, one for each story file there is (null for one that could not be read),
- * for [system], whose own parts are read through [story], its pictures among the plugin's [files]; or everything
+ * for [system], whose own parts are read through [story], its pictures among the plugin's [files], with what each of
+ * its scenes links of the books, the plugin [adventure]'s own stat blocks naming its NPCs; or everything
  * wrong with them, as its author is told it: what reading the files found, file by file, then what the story finds
  * wrong with the parts that read well.
  */
@@ -45,10 +46,11 @@ internal fun <E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> r
     files: Set<String>,
     system: SystemDefinition,
     story: StoryFiles<E, P, C, N>,
+    adventure: String = "",
 ): StoryRead<E, P, C, N> {
     val drafts = StoryDrafts.of(documents, story::encounter)
     val unnamed = "x".repeat(1 + (documents.values.maxOfOrNull { it?.longest() ?: 0 } ?: 0))
-    return Assembly(drafts, files, system, story, unnamed).read()
+    return Assembly(drafts, files, system, story, unnamed, adventure).read()
 }
 
 // The length of the longest text the value holds, a key or a value.
@@ -75,6 +77,7 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     private val system: SystemDefinition,
     private val story: StoryFiles<E, P, C, N>,
     private val unnamed: String,
+    private val adventure: String,
 ) {
     private val standIns = mutableMapOf<Scene.Id, List<Finding>>()
     private val blankResults = mutableMapOf<Outcomes.Name, String>()
@@ -95,12 +98,12 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         val scenes = drafts.scenes.map(::scene)
 
         fun <K : Check> of(scenes: List<Scene<E, P, K>>): AdventureResult<E, P, K, N> = Adventure.of(
-            system.outcomes, start, info?.resources.orEmpty(), scenes, drafts.npcs, factions, drafts.secrets,
+            system.outcomes, start, info?.resources.orEmpty(), scenes, drafts.npcs.map { it.npc }, factions, drafts.secrets,
             variants, beats, encounters, info?.party ?: Party(),
         )
 
         val typed = scenes.mapNotNull { it.scene<C> { check -> check } }
-        return if (typed.size == scenes.size) outcome(of(typed)) { StoryRead.Built(it, notPlayed, drafts.scenes) }
+        return if (typed.size == scenes.size) outcome(of(typed)) { StoryRead.Built(it, notPlayed, drafts.scenes, linksOf(adventure, drafts, scenes)) }
         else outcome(of(scenes.mapNotNull { it.scene<Check> { check -> check ?: Unchecked } })) {
             StoryRead.Refused(findingsOf(emptyList()), it.references)
         }

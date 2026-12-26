@@ -32,7 +32,7 @@ class StoryKeptTest {
         val expected = listOf(" Ada ", "She/Her", "Go, now!", "2", "[well]", "d6:foe/ghost")
 
         // When
-        val actual = drafted(StoryFile.Npcs, text).npcs.single().let {
+        val actual = drafted(StoryFile.Npcs, text).npcs.single().npc.let {
             listOf(it.name, it.pronouns, it.motive, "${it.attitude}", "${it.knows}", "${it.statsId}")
         }
 
