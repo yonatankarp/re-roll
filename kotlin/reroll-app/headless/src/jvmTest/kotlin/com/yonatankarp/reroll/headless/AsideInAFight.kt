@@ -31,10 +31,43 @@ internal val MAP = AsideInAFight(board = setOf("map"))
 
 /**
  * A fight [recorded] and [shown], each with its shares to four places, the recorded one without what is not offered
- * here, and each without the hero's reach.
+ * here, and each without the hero's reach nor its walk to K10.
  */
 internal fun comparableFights(recorded: Any?, shown: Any?): Pair<Any?, Any?> =
-    withoutHerosReach(withSpends(offeredOnly(sharesRounded(recorded)))) to withoutHerosReach(shown)
+    withoutTheWalkToK10(withoutHerosReach(withSpends(offeredOnly(sharesRounded(recorded))))) to
+        withoutTheWalkToK10(withoutHerosReach(shown))
+
+/**
+ * [fight] without the hero's walk to K10 (10,9) nor its mark as risky, which differ from the recording's on purpose
+ * (#416): the recording walked the cheapest way, 25 feet through the goblin chief's reach, giving an Opportunity Attack;
+ * the rules here walk the way that gives the fewest, 30 feet round it, giving none.
+ */
+private fun withoutTheWalkToK10(fight: Any?): Any? = relabelled(fight, "board") { board ->
+    if (board !is Map<*, *>) {
+        board
+    } else {
+        val k10 = { square: Any? -> square is Map<*, *> && square["x"] == K10.first && square["y"] == K10.second }
+        board.mapValues { (part, value) ->
+            when (part) {
+                "risky" -> (value as? List<*>)?.filterNot(k10) ?: value
+                // Only the walk there, which has a cost: an aim at K10 (Sleep's) is still compared.
+                "spots" -> (value as? List<*>)?.filterNot { (it as? Map<*, *>)?.let { spot -> k10(spot["square"]) && spot["cost"] != null } == true } ?: value
+                else -> value
+            }
+        }
+    }
+}
+
+/**
+ * [fight] with no route to any square on its board: asked where to move, the recording drew none, and the board here
+ * draws each square's safe way as on the turn (#416 b).
+ */
+internal fun withoutRoutes(fight: Any?): Any? = relabelled(fight, "board") { board ->
+    if (board !is Map<*, *>) board else board.mapValues { (part, spots) -> if (part == "spots") spots.items().map { replaced(it, "route", null) } else spots }
+}
+
+/** The square K10, where the hero's walk on the first turn differs from the recording's. */
+private val K10 = 10 to 9
 
 /** [fight] as recorded, a square aimed at recorded with no share of movement it spends holding none, as it spends none. */
 private fun withSpends(fight: Any?): Any? = when (fight) {
@@ -46,7 +79,7 @@ private fun withSpends(fight: Any?): Any? = when (fight) {
 }
 
 /**
- * [fight] with no reach for the hero, which differs from the old game's on purpose: the old game read a melee weapon
+ * [fight] with no reach for the hero, which differs from the recording's on purpose: the recording read a melee weapon
  * that can be thrown, as Corin Vale's dagger, by its range thrown, so it gave Corin no melee reach; the rules here reach
  * 5 feet with it, as the dagger strikes in melee.
  */
@@ -67,7 +100,7 @@ private fun offeredOnly(fight: Any?): Any? = relabelled(fight, "fighters") { fig
 }
 
 /**
- * The options the old game offered on the hero's first turn that the rules here do not offer yet: Help with an ally's
+ * The options recorded on the hero's first turn that the rules here do not offer yet: Help with an ally's
  * check, offered only once it names the skill helped with (#308 R9c).
  */
 private val UNOFFERED = setOf("tactic:help|companion-3")

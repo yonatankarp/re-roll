@@ -15,8 +15,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 
 // Fights for the masteries no pregen's weapon has: the fighter made to master other SRD weapons, carrying only those.
 
-/** The rules of a run with the SRD's pregens and monsters, and the SRD weapons the masteries are played with. */
-val MASTERY_RULES = DndSystem(
+/** The rulebook of a run with the SRD's pregens and monsters, and the SRD weapons the masteries are played with. */
+val MASTERY_RULEBOOK: Rulebook =
     when (
         val result = Rulebook.of(
             listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR,
@@ -32,8 +32,10 @@ val MASTERY_RULES = DndSystem(
     ) {
         is Rulebook.Result.Built -> result.rulebook
         is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
-    },
-)
+    }
+
+/** The rules of a run by [MASTERY_RULEBOOK]. */
+val MASTERY_RULES = DndSystem(MASTERY_RULEBOOK)
 
 /** The fighter mastering the SRD weapons named [items], carrying only those. */
 fun theFighterMastering(vararg items: String): Actor = thePlayer(SRD_FIGHTER).copy(

@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
+import com.yonatankarp.reroll.dnd.system.HitPointsChoice
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MakeHero
@@ -46,6 +47,7 @@ internal class Creations(rulebook: Rulebook, private val names: Names, words: Co
         is Pending.OfStory -> null
         is Pending.OfSystem -> when (val resume = pending.decision.resume) {
             is LevelChoice -> levelUp(resume)
+            is HitPointsChoice -> hitPoints(resume, pending.decision.prompt, pending.decision.options, state)
             is PrepareChoice -> preparing(resume, pending.decision.options, state)
             is ChooseCharacter -> waysIn.of(resume, state)
             is MakeHero -> heroSheets.of(resume, state)
@@ -94,6 +96,33 @@ internal class Creations(rulebook: Rulebook, private val names: Names, words: Co
         review = emptyList(),
         next = null,
     )
+
+    /**
+     * How a level's Hit Points are taken, where the run asks each time: the level reached, what the system asks under it,
+     * and a card for each way offered, under the system's own words for it, with the class's Hit Die named under the roll.
+     */
+    private fun hitPoints(choice: HitPointsChoice, prompt: String, options: List<Option>, state: DndState): Creation? {
+        val build = state.actors[choice.actor]?.build ?: return null
+        val characterClass = build.levels.last().characterClass
+        val className = names.nameOf(characterClass.id.content)
+        val summaries = mapOf(
+            HitPointsChoice.AVERAGE to "$className · the same every time",
+            HitPointsChoice.ROLL.id to "$className · d${characterClass.hitDie.die.sides} + Constitution",
+        )
+        return Creation(
+            steps = emptyList(),
+            heading = "Level ${build.classLevels.getValue(characterClass.id).value + 1}",
+            intro = prompt,
+            choices = options.map { Creation.Choice(it.id, it.label, summaries[it.id], null, selected = false, recommended = false) },
+            summary = emptyList(),
+            doors = emptyList(),
+            groups = emptyList(),
+            steppers = null,
+            hero = null,
+            review = emptyList(),
+            next = null,
+        )
+    }
 }
 
 /** The heading of a choice of what to prepare from the spellbook. */

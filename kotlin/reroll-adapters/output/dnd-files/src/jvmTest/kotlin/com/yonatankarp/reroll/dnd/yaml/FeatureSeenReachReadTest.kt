@@ -60,6 +60,18 @@ class FeatureSeenReachReadTest {
     }
 
     @Test
+    fun `a feature's reach of up to two foes is told by its creatures, not played at one of them as a stat block's is`() {
+        // Given
+        val expected = listOf("activations.0.targeting")
+
+        // When
+        val actual = aReach("creatures: 2, range: 30, side: enemy").second
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a stat block's action on itself only that its user sees is told, not refused`() {
         // Given
         val expected = listOf(NotPlayedYet("actions.0.activation.targeting.seen", "seen"))

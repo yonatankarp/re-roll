@@ -156,6 +156,10 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             "weaponThrown",
             fieldsOf("by" to event.by.value.stored, "item" to event.item.toString().stored, "at" to event.at.stored).fields,
         )
+        is DndEvent.DieRolled -> kinded(
+            "dieRolled", event.actor, "what" to WHAT.getValue(event.what).stored, "sides" to event.sides.stored,
+            "face" to event.face.stored, "bonus" to event.bonus.stored, "total" to event.total.stored,
+        )
         is DndEvent.SearchedBlind -> Kinded("searchedBlind", fieldsOf("searcher" to event.searcher.value.stored).fields)
         is DndEvent.AttackLost -> Kinded(
             "attackLost",
@@ -351,6 +355,12 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 fields.value("why") { named(DndEvent.AttackLost.Why.entries, it) },
             )
         },
+        "dieRolled" to { fields ->
+            DndEvent.DieRolled(
+                fields.actor(), fields.value("what") { name -> WHAT.entries.find { it.value == name }?.key },
+                fields.whole("sides"), fields.whole("face"), fields.whole("bonus"), fields.whole("total"),
+            )
+        },
         "searchedBlind" to { fields -> DndEvent.SearchedBlind(fields.value("searcher", ::storedActorId)) },
         "itemPickedUp" to { fields -> DndEvent.ItemPickedUp(fields.actor(), fields.whole("place")) },
         "objectDamaged" to { fields ->
@@ -375,6 +385,9 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
 
     private fun Fields.actor(): ActorId = value("actor", ::storedActorId)
 }
+
+// What a die was rolled as, by the name a save keeps it under.
+private val WHAT: Map<DndEvent.DieRolled.What, String> = mapOf(DndEvent.DieRolled.What.HitDie to "hitDie")
 
 private fun rest(name: String): Rest? = named(Rest.entries, name)
 

@@ -76,7 +76,7 @@ class RecordedHeroBuiltTest {
     }
 
     @Test
-    fun `the spells folded for the story only here that the old game played are the ones the rules here don't cast (D30d)`() {
+    fun `the spells folded for the story only here that the recording played are the ones the rules here don't cast (D30d)`() {
         // Given
         val shown = shownAfter(answers = 7)
         val expected = listOf(
@@ -290,7 +290,7 @@ class RecordedHeroBuiltTest {
         /** The two more level 1 spells the wizard's book takes, as they follow in a spell chip's answer. */
         const val BOOK_MORE = "srd52:spell/burning-hands|srd52:spell/chromatic-orb"
 
-        /** The old game's slot for each origin pick, by the slot it is keyed by here. */
+        /** The recorded slot for each origin pick, by the slot it is keyed by here. */
         val ORIGIN_SLOTS = mapOf(
             "species-elven-lineage" to "elf-lineage", "species-keen-senses" to "elf-skills", "species-spellcasting" to "elf-spellcasting",
         )

@@ -41,7 +41,7 @@ internal class FrameRecords(
         is DndFrame.TakeAction -> kinded(
             "takeAction", "actor" to frame.actor.stored, "choice" to choices.write(frame.choice), "luck" to frame.luck?.name?.stored,
         )
-        is DndFrame.Move -> kinded("move", "actor" to frame.actor.stored, "to" to frame.to.stored)
+        is DndFrame.Move -> kinded("move", "actor" to frame.actor.stored, "to" to frame.to.stored, "shorter" to frame.shorter.takeIf { it }?.stored)
         is DndFrame.FinishMove -> kinded(
             "finishMove", "actor" to frame.actor.stored, "to" to frame.to.stored, "feet" to frame.feet.stored,
             "dragged" to objects(frame.dragged) { it.stored }, "path" to frame.path.takeIf { it.isNotEmpty() }?.let(::squares),
@@ -191,8 +191,12 @@ internal class FrameRecords(
         is DndFrame.PrepareReplace ->
             kinded("prepareReplace", "actor" to frame.actor.stored, "replacing" to frame.replacing.toString().stored)
         DndFrame.AdvanceParty -> kinded("advanceParty")
-        is DndFrame.BuildStep ->
-            kinded("buildStep", "actor" to frame.actor.stored, "answered" to objects(frame.answered, builds::write))
+        is DndFrame.BuildStep -> kinded(
+            "buildStep",
+            "actor" to frame.actor.stored,
+            "answered" to objects(frame.answered, builds::write),
+            "hitPoints" to frame.hitPoints?.name?.stored,
+        )
     }
 
     fun read(name: String, fields: Fields): DndFrame? = readers[name]?.invoke(fields)
@@ -206,7 +210,11 @@ internal class FrameRecords(
             DndFrame.ChangeSheet(fields.record("sheet", sheets::sheet), fields.record("change", sheets::change))
         },
         "takeAction" to { fields -> DndFrame.TakeAction(fields.actor("actor"), fields.record("choice", choices::read), fields.luck()) },
-        "move" to { fields -> DndFrame.Move(fields.actor("actor"), fields.record("to") { it.square() }) },
+        // The shorter way is marked only where the player chose it, so one marked false is no run's.
+        "move" to { fields ->
+            val shorter = fields.truthOrNull("shorter")?.also { require(it) { "A move's shorter way is marked only when taken" } } ?: false
+            DndFrame.Move(fields.actor("actor"), fields.record("to") { it.square() }, shorter)
+        },
         "finishMove" to { fields ->
             DndFrame.FinishMove(
                 fields.actor("actor"), fields.record("to") { it.square() }, fields.whole("feet"),
@@ -351,7 +359,13 @@ internal class FrameRecords(
         },
         "prepareReplace" to { fields -> DndFrame.PrepareReplace(fields.actor("actor"), fields.value("replacing", ::spellId)) },
         "advanceParty" to { _ -> DndFrame.AdvanceParty },
-        "buildStep" to { fields -> DndFrame.BuildStep(fields.actor("actor"), fields.list("answered", Item.record(builds::answer))) },
+        "buildStep" to { fields ->
+            DndFrame.BuildStep(
+                fields.actor("actor"),
+                fields.list("answered", Item.record(builds::answer)),
+                fields.valueOrNull("hitPoints") { named(DndFrame.BuildStep.HitPointsPick.entries, it) },
+            )
+        },
     )
 
     /** A step the gear is chosen at, as a frame of its own or as the step a change to the gear returns to. */

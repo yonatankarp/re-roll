@@ -10,7 +10,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.LayoutModifier
@@ -19,7 +18,6 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 
 /**
  * A seal of ink with the number-row key that picks the [number]th of what it stands beside struck into it in the page's colour: 1 to 9, then
@@ -36,7 +34,7 @@ fun Seal(number: Int?, modifier: Modifier = Modifier, small: Boolean = false) {
     }
     val scheme = Palette
     Box(
-        modifier.shadow(1.dp, CircleShape, ambientColor = scheme.shade, spotColor = scheme.shade).background(scheme.ink, CircleShape).round(size),
+        modifier.background(scheme.ink, CircleShape).round(size),
         contentAlignment = Alignment.Center,
     ) {
         when (key) {

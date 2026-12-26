@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +19,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -41,7 +43,6 @@ import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.ButtonLook
 import com.yonatankarp.reroll.ui.look.Palette
-import com.yonatankarp.reroll.ui.look.Pinned
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.focusRing
 import com.yonatankarp.reroll.ui.look.paper
@@ -53,7 +54,8 @@ import com.yonatankarp.reroll.ui.look.paper
  * [picked]; a square tapped once on the board ([tapped]) is offered there with Confirm, which takes it ([onConfirm]).
  * The choice that ends the turn ([endTurn]) is pinned at the foot of the panel or the sheet, where Confirm, the next step
  * once a square is tapped, takes its place on the sheet. On a phone the board may be shown alone ([mapped]), filling the
- * screen with no sheet, so the player can look about the map.
+ * screen with no sheet, so the player can look about the map. The panel and the sheet are the DM's screen, a flat page
+ * set off from the board by a hairline, and what is pinned at the sheet's foot lies flat on it too.
  */
 @Composable
 internal fun Battlefield(
@@ -69,8 +71,9 @@ internal fun Battlefield(
     when (width) {
         WidthClass.Desktop -> Row(Modifier.fillMaxSize().paper()) {
             board(Modifier.weight(1f).fillMaxHeight().padding(Sizes.margin))
+            VerticalDivider(thickness = Sizes.line, color = Palette.cardEdge)
             Column(
-                Modifier.width(Battle.panel).fillMaxHeight().shadow(Sizes.lift).paper().padding(Sizes.margin),
+                Modifier.width(Battle.panel).fillMaxHeight().paper().padding(Sizes.margin),
                 verticalArrangement = Arrangement.spacedBy(Sizes.margin),
             ) {
                 Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = actions)
@@ -85,7 +88,8 @@ internal fun Battlefield(
             val room = maxHeight
             Column(Modifier.fillMaxSize()) {
                 board(Modifier.weight(1f).fillMaxWidth().padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin))
-                if (!mapped) Column(Modifier.fillMaxWidth().height(room * if (raised) Battle.SHEET_RAISED else Battle.SHEET_LOWERED).shadow(Sizes.lift).paper()) {
+                if (!mapped) Column(Modifier.fillMaxWidth().height(room * if (raised) Battle.SHEET_RAISED else Battle.SHEET_LOWERED).paper()) {
+                    HorizontalDivider(thickness = Sizes.line, color = Palette.cardEdge)
                     Handle(raised) { raised = it }
                     Column(
                         Modifier.weight(1f).fillMaxWidth().padding(horizontal = Sizes.phoneMargin),
@@ -93,13 +97,20 @@ internal fun Battlefield(
                         content = actions,
                     )
                     when {
-                        tapped != null -> Pinned { BookButton("$CONFIRM: ${tapped.said}", { onConfirm(tapped) }, Modifier.weight(1f), look = ButtonLook.Primary) }
-                        endTurn != null -> Pinned { Box(Modifier.weight(1f)) { endTurn() } }
+                        tapped != null -> Foot { BookButton("$CONFIRM: ${tapped.said}", { onConfirm(tapped) }, Modifier.weight(1f), look = ButtonLook.Primary) }
+                        endTurn != null -> Foot { Box(Modifier.weight(1f)) { endTurn() } }
                     }
                 }
             }
         }
     }
+}
+
+/** The strip at the foot of the sheet holding the next step in reach of a thumb, flat on the sheet under a hairline. */
+@Composable
+private fun Foot(content: @Composable RowScope.() -> Unit) {
+    HorizontalDivider(thickness = Sizes.line, color = Palette.cardEdge)
+    Row(Modifier.fillMaxWidth().padding(horizontal = Sizes.phoneMargin, vertical = Sizes.margin), horizontalArrangement = Arrangement.spacedBy(Sizes.apart), content = content)
 }
 
 /**

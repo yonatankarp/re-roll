@@ -235,4 +235,23 @@ class RevealTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a walk shows what was seen from each square of the way it went, not of the way the rules would pick`() {
+        // Given: the fighter's walk to 1,6 went through the door to 8,3 and back (#416, a way the player chose), not straight
+        // down its wall, from which 7,0 behind the wall is never seen
+        val fight = aFoggedFight(thePlayer(SRD_FIGHTER) to Square(1, 0), aGoblin() to Square(9, 1))
+        val throughTheDoor = through("1,0 2,1 3,2 4,3 5,3 6,3 7,3 8,3 7,3 6,3 5,3 4,4 3,5 2,6 1,6")
+        val expected = true to false
+
+        // When
+        val seen = { path: List<Square> ->
+            THE_RULES.runFrame(DndFrame.FinishMove(PLAYER, Square(1, 6), 30, emptyList(), path), fight, noDice()).events.fogs()
+                .filterIsInstance<DndEvent.SquaresSeen>().flatMap { it.cells }.toSet()
+        }
+        val actual = (Square(7, 0) in seen(throughTheDoor)) to (Square(7, 0) in seen(emptyList()))
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
