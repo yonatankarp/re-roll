@@ -45,9 +45,9 @@ private val HIT_TRIGGER: Reads<Boolean> = Keys.map {
     melee.takeIf { hit && allPlayed }
 }
 
-// Whether it targets the monster itself, written `self: true`; any other target, as a Riposte's attacker, is told,
-// and nothing of it read.
-private val ITS_OWN: Reads<Boolean> = Keys.map {
+// Whether a stat block's Reaction targets the monster itself, written `self: true`; any other target, as a Riposte's
+// attacker, is told, and nothing of it read.
+internal val ITS_OWN: Reads<Boolean> = Keys.map {
     val itself = written("self") == Yaml.TrueOrFalse(true) && !has("creatures")
     if (itself) {
         required("self", Values.trueOrFalse)

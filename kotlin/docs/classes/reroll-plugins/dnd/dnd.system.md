@@ -204,6 +204,10 @@ classDiagram
         +type: DamageType?
         +withoutModifier: Boolean
     }
+    class `Cut` {
+        +parts: List#lt;Map#lt;DamageType, Int#gt;#gt;
+        +spent: List#lt;DndEvent#gt;
+    }
     class `D20Test` {
         <<data>>
         +added: Int

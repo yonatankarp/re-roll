@@ -39,6 +39,7 @@ classDiagram
         +nameOf(entry: ContentId) String
         +objectOf(id: MapObject.Id, state: DndState) String
         +of(id: ActorId, state: DndState) String
+        +printedOf(actor: ActorId, place: Int, state: DndState) String?
         +sourceOf(source: ActiveEffect.Source) String
         +unseen(id: ActorId, state: DndState) Boolean
     }

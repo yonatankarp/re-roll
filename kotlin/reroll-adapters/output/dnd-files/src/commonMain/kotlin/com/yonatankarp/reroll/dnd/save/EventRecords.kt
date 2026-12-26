@@ -57,7 +57,10 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.EffectRanOut -> kinded("effectRanOut", event.actor, "effect" to event.effect.stored)
         is DndEvent.EffectNarrowed -> kinded("effectNarrowed", event.actor, "effect" to event.effect.stored)
         is DndEvent.BudgetSpent ->
-            kinded("budgetSpent", event.actor, "part" to event.part.name.stored, "spell" to event.spell?.toString()?.stored)
+            kinded(
+                "budgetSpent", event.actor, "part" to event.part.name.stored, "spell" to event.spell?.toString()?.stored,
+                "place" to event.place?.stored,
+            )
         is DndEvent.ActionRegained -> kinded("actionRegained", event.actor)
         is DndEvent.ReactionRegained -> kinded("reactionRegained", event.actor)
         is DndEvent.OncePerTurnUsed -> kinded("oncePerTurnUsed", event.actor, "mark" to event.mark.stored)
@@ -235,6 +238,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "budgetSpent" to { fields ->
             DndEvent.BudgetSpent(
                 fields.actor(), fields.value("part") { named(Actor.Budget.Part.entries, it) }, fields.valueOrNull("spell", ::spellId),
+                fields.wholeOrNull("place"),
             )
         },
         "actionRegained" to { fields -> DndEvent.ActionRegained(fields.actor()) },

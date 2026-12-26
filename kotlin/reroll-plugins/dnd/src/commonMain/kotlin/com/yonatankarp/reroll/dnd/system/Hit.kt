@@ -24,8 +24,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * at least 0, is then dealt type by type in the order the attack lists them, as [dealt] does. A levelled spell deals
  * the damage of the [slot] it was cast with. Each favor on the attacker its weapon hit carries ([favorsOn]), then each
  * mark the attacker left on the target ([marksBy]), rolls its dice, twice over on a Critical Hit, after the attack's own
- * and deals them after it, in that order. A stat block action printed to grapple then grapples the target, as
- * [grappledOnAHit] says, and the spell leaves its rider on it, as [riderOf] says. A spell
+ * and deals them after it, in that order. A target with a stat block's damage cut, as Deflect Missile, rolls it after
+ * them all and takes it off them before any is dealt ([cut]). A stat block action printed to grapple then grapples the
+ * target, as [grappledOnAHit] says, and the spell leaves its rider on it, as [riderOf] says. A spell
  * attack whose caster picks its type deals the [type] picked as it was cast; with none picked, and a stat block's damage
  * printed with `types`, it deals the one the target takes the most from ([typedAgainst]); a spell attack that leaps
  * [Struck.leaps] when two or more of its first damage's dice show the same number.
@@ -43,9 +44,10 @@ internal fun DndState.hit(
     dice: Dice,
 ): Struck {
     val hitting = actors.getValue(attacker)
+    val attack = hitting.knownActions(rulebook).single { it.id == action }.attack
     // A stat block's attack that prints more damage for a Bloodied target, or with Advantage, deals it then.
     val known = hitting.occasionalDamage(action, actors.getValue(target), edge, rulebook)
-        ?: hitting.knownActions(rulebook).single { it.id == action }.attack.damage
+        ?: attack.damage
     // A levelled spell deals the damage of the slot it was cast with.
     val damages = hitting.typedAgainst(action, actors.getValue(target), slot?.let { listOf(hitting.spellAttackDamage(action, it)) } ?: known, rulebook, type)
     val leaping = hitting.spellAttackOf(action)?.leap != null
@@ -77,7 +79,10 @@ internal fun DndState.hit(
     val favors = hitting.favorsOn(action).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val marks = actors.getValue(target).marksBy(attacker).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val rider = riderOf(hitting, action, target, slot, rulebook).map { Occurrence.Own(it) }
-    val parts = listOf(byType) + favors + marks
+    // A stat block's Reaction may cut the damage once it is all rolled, before any of it is dealt.
+    val cut = cut(listOf(byType) + favors + marks, attack, actors.getValue(target), rulebook, dice)
+    val parts = cut?.parts ?: (listOf(byType) + favors + marks)
+    events += cut?.spent.orEmpty().map { Occurrence.Own(it) }
     // Favors and marks are a spell's, so only the attack's own damage can be a nonmagical attack's.
     val nonmagical = hitting.attacksNonmagically(action, rulebook)
     val struck = parts.foldIndexed(events.toList()) { index, so, hits ->

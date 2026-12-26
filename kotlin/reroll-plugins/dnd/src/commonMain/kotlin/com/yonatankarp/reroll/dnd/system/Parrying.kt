@@ -11,28 +11,28 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 
 /**
  * The Parry [this] creature takes against an attack roll of [total] with [attack] that hits it at [armorClass] (its
- * cover counted): the first its stat block prints whose bonus turns the hit into a miss, and that holds against the
+ * cover counted), by its printed place: the first its stat block prints whose bonus turns the hit into a miss, and that holds against the
  * attack (a melee one, where the Parry is only against those). None for a creature with no stat block, as a hero, on a Critical
  * Hit, which hits whatever the Armor Class, nor while it has no Reaction or is Incapacitated (an attack is never rolled
  * at a creature already down).
  */
-internal fun Actor.parryAgainst(attack: Attack, total: Int, armorClass: Int, critical: Boolean, rulebook: Rulebook): Monster.Parry? {
+internal fun Actor.parryAgainst(attack: Attack, total: Int, armorClass: Int, critical: Boolean, rulebook: Rulebook): Map.Entry<Int, Monster.Parry>? {
     if (critical || !budget.reaction || isIncapacitated) return null
     val statBlock = monster?.let(rulebook::monster) ?: return null
-    return statBlock.parries.firstOrNull { (!it.melee || attack.range.isMelee) && total < armorClass + it.bonus }
+    return statBlock.parries.entries.firstOrNull { (_, it) -> (!it.melee || attack.range.isMelee) && total < armorClass + it.bonus }
 }
 
 /**
  * [report]'s attack roll with [attack] as [target] answers it: where the roll hits and the target takes a Parry
- * ([parryAgainst]), its Reaction spent, and the roll reported as a miss at the Armor Class the Parry raised; null
+ * ([parryAgainst]), its Reaction spent on the Parry's place, and the roll reported as a miss at the Armor Class the Parry raised; null
  * where it takes none.
  */
 internal fun parried(report: DndEvent.RollReported, attack: Attack, target: Actor, rulebook: Rulebook): Parried? {
     val against = report.against as? DndEvent.RollReported.Against.Attack ?: return null
     val hit = against.outcome as? AttackOutcome.Hit ?: return null
-    val parry = target.parryAgainst(attack, report.total, against.armorClass, hit.critical, rulebook) ?: return null
+    val (place, parry) = target.parryAgainst(attack, report.total, against.armorClass, hit.critical, rulebook) ?: return null
     val missed = report.copy(against = against.copy(armorClass = against.armorClass + parry.bonus, outcome = AttackOutcome.Miss))
-    return Parried(DndEvent.BudgetSpent(target.id, Actor.Budget.Part.Reaction), missed)
+    return Parried(DndEvent.BudgetSpent(target.id, Actor.Budget.Part.Reaction, place = place), missed)
 }
 
 /** A hit parried: the target's Reaction [spent] on it, and the attack roll [report]ed as the miss it now is. */

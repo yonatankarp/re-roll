@@ -41,8 +41,9 @@ private const val LOWEST_RECHARGE = 2
  * ([RAMPAGE_ACTIVATION]) and keeps its place as an action left out of the attacks; one set off by a kill
  * (`trigger.afterKill`) is told by it and left out at its place, whatever else it writes. A Reaction that adds to its
  * monster's Armor Class against a hit is read as a Parry ([PARRY_ACTIVATION]), told and left out where any piece of it
- * does not play, as a Riposte's attack back. Any other action, and one with any other piece the rules do not play, is
- * left out, and each piece told. An action that forces a saving throw is read as [SAVE_ACTIVATION] says, its uses as an
+ * does not play, as a Riposte's attack back; one that cuts the damage of a hit, as Deflect Missile
+ * ([DAMAGE_CUT_ACTIVATION]), its uses as an attack's, the same way. Any other action, and one with any other piece the
+ * rules do not play, is left out, and each piece told. An action that forces a saving throw is read as [SAVE_ACTIVATION] says, its uses as an
  * attack's; `spell: true` beside it says it casts a spell, and `spell` beside any other action is told and leaves it out. Its name, and the name of each shape it is printed for, may be anything but empty.
  */
 internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
@@ -75,6 +76,18 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
         val plays = parry?.takeIf { told == toldBefore }
         return@map name?.let {
             PrintedRead(plays?.let { Monster.Parry(name, it.bonus, it.melee) } ?: Monster.Told(name, attackWithTheAction = false), rampage = null)
+        }
+    }
+    if (cutsDamage(written("activation"))) {
+        val cut = required("activation", DAMAGE_CUT_ACTIVATION)
+        if (spell != null) tellAt("spell", "spell")
+        val uses = usesOf(cut?.pool, recharge, perDay)
+        val plays = cut?.takeIf { told - toldBefore == it.leftOff }
+        return@map name?.let {
+            PrintedRead(
+                plays?.let { Monster.DamageCut(name, it.amount, it.ranged, it.against, uses) } ?: Monster.Told(name, attackWithTheAction = false),
+                rampage = null,
+            )
         }
     }
     if (resolvesBySave(written("activation"))) {

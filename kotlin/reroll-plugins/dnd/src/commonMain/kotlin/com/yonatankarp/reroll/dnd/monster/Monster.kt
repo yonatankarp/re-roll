@@ -13,9 +13,11 @@ import com.yonatankarp.reroll.dnd.creature.Stats
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.feature.Pool
+import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.health.bloodiedAt
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -39,7 +41,8 @@ import kotlin.jvm.JvmInline
  * ([SaveAction]), so an action is known by its printed place whatever is left out before it. Its [legendaryResistance],
  * where it prints one, turns a save it fails into a success, and its [legendary] actions, where it prints some that play,
  * are taken right after other creatures' turns. With [magicResistance] it has Advantage on saves against
- * spells. Its [parries] raise its Armor Class with its Reaction against an attack that hits it. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
+ * spells. Its [parries] raise its Armor Class with its Reaction against an attack that hits it, and its [damageCuts]
+ * cut the damage of one. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
  */
 class Monster(
     private val armorClass: Int,
@@ -81,8 +84,13 @@ class Monster(
     val saveActions: Map<Int, SaveAction> =
         this.printed.withIndex().mapNotNull { (place, it) -> (it as? SaveAction)?.let { place to it } }.toMap()
 
-    /** The Reactions it raises its Armor Class with against a hit, as a Parry, in the order printed. */
-    val parries: List<Parry> = this.printed.filterIsInstance<Parry>()
+    /** The Reactions it raises its Armor Class with against a hit, as a Parry, by their places, in the order printed. */
+    val parries: Map<Int, Parry> =
+        this.printed.withIndex().mapNotNull { (place, it) -> (it as? Parry)?.let { place to it } }.toMap()
+
+    /** The Reactions it cuts a hit's damage with, as Deflect Missile, by their places, in the order printed. */
+    val damageCuts: Map<Int, DamageCut> =
+        this.printed.withIndex().mapNotNull { (place, it) -> (it as? DamageCut)?.let { place to it } }.toMap()
 
     /** How often each of its actions that recharges can be used, attack or save, in the order printed. */
     val recharges: List<Action.Uses.Recharge> = this.printed.mapNotNull { usesOf(it) as? Action.Uses.Recharge }
@@ -123,7 +131,7 @@ class Monster(
             val routine = when (action) {
                 is Action -> action.uses == null
                 is Told -> action.attackWithTheAction
-                is SaveAction, is Parry -> false
+                is SaveAction, is Parry, is DamageCut -> false
             }
             (KnownAction.Id.Printed(place) to action.name).takeIf { routine }
         }
@@ -159,6 +167,9 @@ class Monster(
 
     /** Its action printed at [place], the first being 0; null where none is printed there or it is left out. */
     fun action(place: Int): Action? = printed.getOrNull(place) as? Action
+
+    /** What its action printed at [place] is called, whether it plays or is told; null where none is printed there. */
+    fun nameAt(place: Int): String? = printed.getOrNull(place)?.name
 
     /** Its action printed at [place] that forces a saving throw; null where none that plays is printed there. */
     fun saveAction(place: Int): SaveAction? = saveActions[place]
@@ -312,6 +323,26 @@ class Monster(
         init {
             require(name.isNotEmpty()) { "A Reaction has a name" }
             require(bonus >= 1) { "A Parry adds 1 or more to Armor Class, not $bonus" }
+        }
+    }
+
+    /**
+     * One of its printed Reactions that plays, as Deflect Missile: when an attack roll hits it, it cuts the damage that
+     * attack deals by [amount], rolled; only against a ranged attack where it is [ranged], and only against an attack
+     * that deals a type of damage it is printed [against], where it is printed against any. It is used as often as its
+     * [uses] allow, where they are limited. What it is called is [name].
+     */
+    class DamageCut(
+        override val name: String,
+        val amount: Amount,
+        val ranged: Boolean,
+        against: Set<DamageType>,
+        val uses: Action.Uses? = null,
+    ) : Printed {
+        val against: Set<DamageType> = against.toSet()
+
+        init {
+            require(name.isNotEmpty()) { "A Reaction has a name" }
         }
     }
 
@@ -504,6 +535,7 @@ private const val UNARMORED = 10
 private fun usesOf(printed: Monster.Printed): Monster.Action.Uses? = when (printed) {
     is Monster.Action -> printed.uses
     is Monster.SaveAction -> printed.uses
+    is Monster.DamageCut -> printed.uses
     is Monster.Told, is Monster.Parry -> null
 }
 

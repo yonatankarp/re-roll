@@ -15446,3 +15446,45 @@ changed there.
   melee-only Parry against any attack; parried at the raised Armor Class itself; a parried miss offered a reroll; the
   miss reported at the unraised Armor Class; every Parry read as melee-only; a trigger of no hit not told; a recharge
   beside a Parry not told; any target read as the monster itself).
+
+## #285 Monster reactions, part 2: the Parry told, and a stat block's damage cut
+
+The coordinator's answers on #285: Q1 (b), an optional place on `BudgetSpent`, with the owner's line "<monster> uses
+Parry."; Q2 (a), the damage cut played with that line; Q3 waits for #332's step-by-step walks; Q4 is dropped until a
+book shows its shape.
+
+- **Saved** (Q1). `DndEvent.BudgetSpent` keeps the printed place of the stat-block action its Reaction was spent on
+  (`place`, saved as `place`; null for any other part spent, and in a save from before it was kept). A Parry and a
+  damage cut spend it so.
+- **Told** (Q1). A Reaction spent on a printed action says which: "<monster> uses <the action printed there>.", as
+  "Knight uses Parry." (`OwnLines`, `Names.printedOf`, `Monster.nameAt`). One spent at a place its stat block prints
+  nothing at is not told.
+- **Read** (Q2, `MonsterDamageCutFile`, `MonsterActionFile`). An action costing the Reaction (and at most one use of a
+  pool) with a `reduceDamage` effect (`cutsDamage`) is read as a `Monster.DamageCut(name, amount, ranged, against,
+  uses)`: set off by `hitByAttack`, against ranged attacks only where it writes `ranged: true`, against the damage types
+  `damagedBy` lists where it lists any, targeting the monster itself, cutting by the effect's `amount`, its uses read as
+  an attack's (`recharge`, `perDay`). Its throw back (`deflect`) is told while the cut plays. Anything else beside it is
+  told and the action left out at its place: halving in place of cutting (`halve: true`), another trigger piece, a
+  second effect, another target, a recharge with no pool, two pools. One srd52 stat block prints one: the stone giant's
+  Deflect Missile (1d10 + 6, ranged, Bludgeoning, Piercing or Slashing, recharge 5).
+- **Played** (Q2, `DamageCutting.kt`, `Hit.hit`). As a hit's damage is rolled, the attack's own, then its favors and
+  marks, a creature with a stat block takes its first damage cut that holds against the attack and has a use left, at
+  once, never asked: not while it has no Reaction or is Incapacitated, nor against a hit that deals no damage. The cut is
+  rolled after the hit's dice, on the cutter's numbers, and taken off the damage in the order it is dealt, each type in
+  turn, none below 0; the Reaction is spent on the cut's place and a use of it where its uses are limited, and it
+  recharges as a monster's other actions do as its turn starts.
+- **Shortcut** (in `MonsterDamageCutFile.kt`, weaker than printed): the missile thrown back once the damage is cut to
+  nothing (`deflect`) is told and never thrown; upgrade when a Reaction's attack back plays.
+- **Not changed.** No new frame or event; the tactics don't weigh a foe's damage cut.
+- **Tests.** `DamageCutTest` (10: a shot cut after its own roll with the Reaction and the use spent, a cut larger than
+  the hit leaving nothing, a cut larger than the first type of damage taking the rest off the next, a melee hit not cut by a ranged-only cut, none with the Reaction spent, Incapacitated or the
+  use spent, one against any attack cutting a melee hit and spending no use, one against Slashing alone leaving a
+  Piercing shot whole, the use back on a 5 as the turn starts). `MonsterDamageCutReadTest` (9). `RolledLinesTest` (2: the
+  line naming the action at the place, none past its actions). `ParryTest` and `MonsterParryReadTest` now hold the
+  Parry's place. The save's every-event list holds a `BudgetSpent` with a place.
+- **Mutants**, each run alone after a fresh compile (`--no-watch-fs`), its compiled classes compared with the
+  control's: 15 of 15 killed (a cut taken with no Reaction left, while Incapacitated, with its use spent; a ranged-only
+  cut against a melee hit; the damage types turned about; no use spent; the cut's dice rolled twice over; the cut
+  taking more than the damage, killed once the two-type test was added; the cut's and the Parry's Reaction spent on no
+  place; a throw back keeping the cut from playing; halving read as a cut; every cut read as against any attack; the
+  line not told; the place left out of the save).

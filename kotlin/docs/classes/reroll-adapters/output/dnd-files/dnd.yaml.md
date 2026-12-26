@@ -120,6 +120,13 @@ classDiagram
         +pool: Pool?
         +turn: Feature.Activation.Cost?
     }
+    class `DamageCutActivation` {
+        +against: Set#lt;DamageType#gt;
+        +amount: Amount
+        +leftOff: Int
+        +pool: Pool?
+        +ranged: Boolean
+    }
     class `DiceDamage` {
         +dice: DiceExpression
         +type: DamageType

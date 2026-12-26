@@ -21,9 +21,9 @@ private const val A_RIPOSTE = "{ name: Riposte, activation: { cost: [reaction], 
 
 class MonsterParryReadTest {
     @Test
-    fun `a Parry against melee attacks is read with its bonus and tells nothing`() {
+    fun `a Parry against melee attacks is read at its place with its bonus and tells nothing`() {
         // Given
-        val expected = listOf(Monster.Parry("Parry", 3, melee = true)) to emptyList<NotPlayedYet>()
+        val expected = mapOf(1 to Monster.Parry("Parry", 3, melee = true)) to emptyList<NotPlayedYet>()
 
         // When
         val read = aMonsterWith("actions: [$A_CLAW, ${aParry(bonus = 3)}]")
@@ -36,7 +36,7 @@ class MonsterParryReadTest {
     @Test
     fun `a Parry printing no melee holds against any attack that hits`() {
         // Given
-        val expected = listOf(Monster.Parry("Parry", 2, melee = false))
+        val expected = mapOf(1 to Monster.Parry("Parry", 2, melee = false))
 
         // When
         val actual = aMonsterWith("actions: [$A_CLAW, ${aParry(trigger = "{ hitByAttack: true }")}]").monster.parries
@@ -60,7 +60,7 @@ class MonsterParryReadTest {
     @Test
     fun `a Riposte is told by its attack back and its target and plays no Parry`() {
         // Given
-        val expected = emptyList<Monster.Parry>() to listOf("strike", "targeting")
+        val expected = emptyMap<Int, Monster.Parry>() to listOf("strike", "targeting")
 
         // When
         val read = aMonsterWith("actions: [$A_CLAW, $A_RIPOSTE]")
@@ -73,7 +73,7 @@ class MonsterParryReadTest {
     @Test
     fun `a Parry that also teleports is told by its teleport and plays no Parry`() {
         // Given
-        val expected = emptyList<Monster.Parry>() to listOf("teleport")
+        val expected = emptyMap<Int, Monster.Parry>() to listOf("teleport")
 
         // When
         val read = aMonsterWith("actions: [$A_CLAW, ${aParry(effects = ", { kind: teleport, feet: 60 }")}]")
@@ -86,7 +86,7 @@ class MonsterParryReadTest {
     @Test
     fun `a Parry set off by a hit on an ally is told by its trigger and plays no Parry`() {
         // Given
-        val expected = emptyList<Monster.Parry>() to listOf("allyHit", "within")
+        val expected = emptyMap<Int, Monster.Parry>() to listOf("allyHit", "within")
 
         // When
         val read = aMonsterWith("actions: [$A_CLAW, ${aParry(trigger = "{ hitByAttack: true, allyHit: true, within: 30 }")}]")
@@ -99,7 +99,7 @@ class MonsterParryReadTest {
     @Test
     fun `a Parry set off by no hit is told by its trigger and plays no Parry`() {
         // Given
-        val expected = emptyList<Monster.Parry>() to listOf("trigger", "missed")
+        val expected = emptyMap<Int, Monster.Parry>() to listOf("trigger", "missed")
 
         // When
         val read = aMonsterWith("actions: [$A_CLAW, ${aParry(trigger = "{ missed: true }")}]")
@@ -112,7 +112,7 @@ class MonsterParryReadTest {
     @Test
     fun `a Parry printing a recharge is told by it and plays no Parry`() {
         // Given
-        val expected = emptyList<Monster.Parry>() to listOf("recharge")
+        val expected = emptyMap<Int, Monster.Parry>() to listOf("recharge")
 
         // When
         val read = aMonsterWith("actions: [$A_CLAW, ${aParry(keys = "recharge: 5,")}]")
@@ -133,7 +133,7 @@ class MonsterParryReadTest {
 
         // When
         val read = shippedIds("monsters").associate { it.toString() to shipped<MonsterEntry>(it.toString()).monster.parries }
-        val actual = read.filterValues { it.isNotEmpty() }.mapValues { (_, parries) -> parries.single().bonus }
+        val actual = read.filterValues { it.isNotEmpty() }.mapValues { (_, parries) -> parries.values.single().bonus }
 
         // Then
         assertEquals(expected, actual)

@@ -9385,6 +9385,12 @@
                     "spell": "srd52:spell/shield"
                 },
                 {
+                    "kind": "dnd5.5e:budgetSpent",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "part": "Reaction",
+                    "place": 2
+                },
+                {
                     "kind": "dnd5.5e:characterChosen",
                     "actor": "player",
                     "build": {

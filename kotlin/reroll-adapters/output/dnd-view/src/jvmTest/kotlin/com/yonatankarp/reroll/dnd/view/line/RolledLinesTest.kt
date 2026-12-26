@@ -24,12 +24,16 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 // What a roll and a Reaction tell of what was done: an attack's weapon, spell or bare hand, a check's skill or ability
-// and what it was for, and the spell a Reaction cast. Corin Vale, the wizard pregen, at the start of the roadside
+// and what it was for, and the spell a Reaction cast or the stat block's action it was spent on. Corin Vale, the wizard pregen, at the start of the roadside
 // fight, unless the test says Hollis Brand.
 
 private val CORIN_AT_THE_ROADSIDE: DndState = aRunAs(SRD_WIZARD).fighting(ROADSIDE_FIGHT, "start-0")
 
 private val A_HIT = AttackOutcome.Hit(critical = false)
+
+// Where the goblin warrior's stat block prints its Shortbow, after its Scimitar, and a place past its two actions.
+private const val SHORTBOWS_PLACE = 1
+private const val PAST_ITS_ACTIONS = 2
 
 /** Corin Vale's attack roll with [action] at Goblin Warrior 1, of Armor Class 15. */
 private fun corinsAttack(action: KnownAction.Id, natural: Int, total: Int, outcome: AttackOutcome) = DndEvent.RollReported(
@@ -202,6 +206,30 @@ class RolledLinesTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a reaction spent on a stat block's printed action names the action printed at its place`() {
+        // Given
+        val expected = "Goblin Warrior 1 uses Shortbow."
+
+        // When
+        val actual = told(DndEvent.BudgetSpent(ROADSIDE_GOBLIN_1, Actor.Budget.Part.Reaction, place = SHORTBOWS_PLACE), CORIN_AT_THE_ROADSIDE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a reaction spent at a place its stat block prints nothing at is not told`() {
+        // Given
+        val spent = DndEvent.BudgetSpent(ROADSIDE_GOBLIN_1, Actor.Budget.Part.Reaction, place = PAST_ITS_ACTIONS)
+
+        // When
+        val actual = told(spent, CORIN_AT_THE_ROADSIDE)
+
+        // Then
+        assertNull(actual)
     }
 
     @Test

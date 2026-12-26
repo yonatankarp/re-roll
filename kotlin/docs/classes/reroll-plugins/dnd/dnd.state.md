@@ -301,6 +301,7 @@ classDiagram
         <<data>>
         +actor: ActorId
         +part: Actor.Budget.Part
+        +place: Int?
         +spell: Spell.Id?
     }
     class `DndEvent.CharacterAdvanced` {

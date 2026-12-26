@@ -74,8 +74,9 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.CharacterAdvanced -> null
         // The sheet's Spells and Spellbook show what is prepared; the choice itself is the line.
         is DndEvent.SpellsPrepared -> null
-        // A Reaction taken on its own to cast a spell says which it was.
+        // A Reaction taken on its own to cast a spell, or spent on a stat block's printed action, says which it was.
         is DndEvent.BudgetSpent -> event.spell?.let { "${name(event.actor)} uses ${names.nameOf(it.content)}." }
+            ?: event.place?.let { place -> names.printedOf(event.actor, place, before)?.let { "${name(event.actor)} uses $it." } }
         is DndEvent.ActionRegained, is DndEvent.ReactionRegained,
         is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet,
         is DndEvent.InspirationSpent, is DndEvent.SquaresSeen,

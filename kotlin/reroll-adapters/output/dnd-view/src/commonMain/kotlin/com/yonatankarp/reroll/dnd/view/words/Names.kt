@@ -53,6 +53,10 @@ internal class Names(private val rulebook: Rulebook, private val words: ContentW
         is KnownAction.Id.Cast -> nameOf(id.spell.content)
     }
 
+    /** What [actor]'s stat block calls its action printed at [place] at [state]; null where it has none printed there. */
+    fun printedOf(actor: ActorId, place: Int, state: DndState): String? =
+        state.actors[actor]?.monster?.let(rulebook::monster)?.nameAt(place)
+
     /** What [build] is: its species and the class it began in, "Human Fighter". */
     fun kindOf(build: CharacterBuild): String =
         "${nameOf(build.species.id)} ${nameOf(build.levels.first().characterClass.id.content)}"
