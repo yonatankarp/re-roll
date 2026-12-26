@@ -67,6 +67,14 @@ sealed interface PackFinding {
         override val issue: Issue get() = Issue(owner, file, "$picture: \"$person\" names no npc")
     }
 
+    /**
+     * The art index at [file] of [owner], a plugin or a book, has its [picture] show heroes of [shown], which names no
+     * loaded content of the [kind] it is listed as, a class or a species, so no hero is ever shown by it.
+     */
+    data class HeroOfNothing(val owner: String, val file: String, val picture: String, val shown: String, val kind: String) : Broken {
+        override val issue: Issue get() = Issue(owner, file, "$picture: \"$shown\" names no $kind loaded")
+    }
+
     /** The art index at [file], of the plugin or the book [owner], names [shown] in more than one entry, those of [pictures]. */
     data class ShownTwice(val owner: String, val file: String, val shown: String, val pictures: List<String>) : Broken {
         override val issue: Issue get() = Issue(owner, file, "\"$shown\" is in more than one entry: ${pictures.joinToString(", ")}")

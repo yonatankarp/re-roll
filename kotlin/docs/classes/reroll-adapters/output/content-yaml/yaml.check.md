@@ -89,6 +89,15 @@ classDiagram
         +issue: Issue
         +plugin: PluginId
     }
+    class `PackFinding.HeroOfNothing` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +kind: String
+        +owner: String
+        +picture: String
+        +shown: String
+    }
     class `PackFinding.IndexNotAList` {
         <<data>>
         +file: String
@@ -247,6 +256,7 @@ classDiagram
     `PackFinding.Broken` <|.. `PackFinding.CreditedNotThere`
     `PackFinding.Broken` <|.. `PackFinding.CreditsMalformed`
     `PackFinding.Broken` <|.. `PackFinding.EncounterPictureMissing`
+    `PackFinding.Broken` <|.. `PackFinding.HeroOfNothing`
     `PackFinding.Broken` <|.. `PackFinding.IndexNotAList`
     `PackFinding.Broken` <|.. `PackFinding.LibraryBroken`
     `PackFinding.Broken` <|.. `PackFinding.LinkToNoSection`
