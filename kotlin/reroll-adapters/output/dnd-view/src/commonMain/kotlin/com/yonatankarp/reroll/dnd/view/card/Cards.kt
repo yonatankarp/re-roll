@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseCondition
+import com.yonatankarp.reroll.dnd.system.ChooseForm
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
@@ -15,6 +16,7 @@ import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
+import com.yonatankarp.reroll.dnd.system.HitPointsChoice
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MakeHero
@@ -43,8 +45,8 @@ internal class Cards(private val names: Names) {
                 is DndFrame.GearStep -> found(step, state)
                 is DndFrame.GearAtRest -> null
             }
-            is ChooseCharacter, is LevelChoice, is MakeHero, is ShopChoice, is TurnOf, is MissedAttack,
-            is InitiativeSwap, is CastOn, is ChooseCommand, is ChooseCondition, is ChooseHindrance, is MoveTo, is PickTargets, is ShortRestChoice, is AimArea,
+            is ChooseCharacter, is LevelChoice, is HitPointsChoice, is MakeHero, is ShopChoice, is TurnOf, is MissedAttack,
+            is InitiativeSwap, is CastOn, is ChooseCommand, is ChooseCondition, is ChooseForm, is ChooseHindrance, is MoveTo, is PickTargets, is ShortRestChoice, is AimArea,
             is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer, is PrepareChoice,
             -> null
         }

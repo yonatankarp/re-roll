@@ -69,13 +69,20 @@ private val SAVE: Reads<Monster.Save> = kinded(
             // A save that deals no damage, gives no condition and does nothing else told is told by its damage, so it is
             // never left out unsaid.
             if (damage.isEmpty() && afflicts.isEmpty() && allPlayed) tellAt("damage", "damage")
-            if (afflicts.map { it.condition }.distinct().size != afflicts.size) tellAt("onFail", "onFail")
+            if (afflicts.map { it.condition }.distinct().size != afflicts.size || !tiedWithin(afflicts)) tellAt("onFail", "onFail")
             val plays = ability != null && dc != null && (damage.isNotEmpty() || afflicts.isNotEmpty()) && allPlayed
             if (plays) Monster.Save(ability, dc, damage, halved, afflicts, immunities.singleOrNull()) else null
         },
     ),
     KnownKinds.resolutions,
 )
+
+// Whether each condition tied to another ends with one the same save gives, not itself, and given on every failure
+// the tied one is given on, so it is never given without the condition it ends with.
+private fun tiedWithin(afflicts: List<Monster.Afflict>): Boolean = afflicts.all { tied ->
+    val root = tied.endsWith?.let { root -> afflicts.find { it.condition == root } }
+    tied.endsWith == null || root != null && root !== tied && (root.failedBy ?: 0) <= (tied.failedBy ?: 0)
+}
 
 // The DC a stat block prints: a whole number, at least 1, with nothing added to it, which is told.
 private val PRINTED_DC: Reads<Dc> = Keys.map {
@@ -146,8 +153,10 @@ private fun <T> playedOrTold(kind: String, reads: Reads<T>): Reads<List<T>> = { 
  * A condition a stat block's failed save gives, as the rules play it: one the content names, but Grappled (a grapple
  * needs its escape DC, told), lasting until the start or the end of the giver's next turn (`until: yourNextTurnStart`,
  * `yourNextTurnEnd`), until the end of the target's next turn (`itsNextTurnEnd`), or for whole minutes, held with
- * Concentration or not; saved against again at the end of each of its turns (`repeatSave`) and ended by damage
- * (`endsOnDamage`), where written true. Any other time, and every other piece written beside it, is told by its key.
+ * Concentration or not; saved against again at the end of each of its turns (`repeatSave`), ended by damage
+ * (`endsOnDamage`) and by another creature's action (`shake`), where written true; lasting only while the target has
+ * another condition the same save gives (`endsWith: <condition>`); and given only on a failure by a margin or more
+ * (`failBy: N`, at least 1). Any other time, and every other piece written beside it, is told by its key.
  */
 private val AFFLICTED: Reads<Monster.Afflict> = Keys.map {
     required("kind", Values.text)
@@ -163,12 +172,16 @@ private val AFFLICTED: Reads<Monster.Afflict> = Keys.map {
     }
     val repeats = optional("repeatSave", Values.trueOrFalse) == true
     val endsOnDamage = optional("endsOnDamage", Values.trueOrFalse) == true
-    // shortcut: a second failure's worse condition, a shake, a save again on damage, an escape and the rest are told, as
-    // no stat block's one-target save needs them, upgrade with #277 S3, whose areas do.
+    val shaken = optional("shake", Values.trueOrFalse) == true
+    val endsWith = optional("endsWith", Values.oneOf(Words.conditions))
+    val failedBy = optional("failBy", Values.whole())
+    if (failedBy != null && failedBy < 1) refuse("failBy", Problem.TooSmall(1))
+    // shortcut: a second failure's worse condition, a save again on damage, an escape and the rest are told, as no stat
+    // block's one-target save needs them, upgrade with #277 S3, whose areas do.
     notPlayed(*UNPLAYED_PIECES)
     if (lasting == null) tellAt("duration", "duration")
-    if (condition != null && lasting != null && allPlayed) {
-        Monster.Afflict(condition, lasting, repeats, endsOnDamage)
+    if (condition != null && lasting != null && allPlayed && (failedBy == null || failedBy >= 1)) {
+        Monster.Afflict(condition, lasting, repeats, endsOnDamage, shaken, endsWith, failedBy)
     } else {
         null
     }
@@ -181,7 +194,7 @@ private val MOMENTS = mapOf(
 )
 
 private val UNPLAYED_PIECES = arrayOf(
-    "secondFailure", "shake", "saveOnDamage", "escape", "escapeDc", "endsWith", "immuneWith", "cantStand", "endSave",
+    "secondFailure", "saveOnDamage", "escape", "escapeDc", "immuneWith", "cantStand", "endSave",
     "hpAtMost", "hpAbove", "option", "flee", "actionSave", "failExhaustion", "clings", "web", "maxSize", "endsOnSpell",
     "endsOn", "endsInLight", "untilIncapacitated", "casterIncapacitated", "banish",
 )

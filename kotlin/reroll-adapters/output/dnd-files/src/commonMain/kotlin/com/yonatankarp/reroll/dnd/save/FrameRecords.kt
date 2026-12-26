@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -40,7 +41,7 @@ internal class FrameRecords(
         is DndFrame.TakeAction -> kinded(
             "takeAction", "actor" to frame.actor.stored, "choice" to choices.write(frame.choice), "luck" to frame.luck?.name?.stored,
         )
-        is DndFrame.Move -> kinded("move", "actor" to frame.actor.stored, "to" to frame.to.stored)
+        is DndFrame.Move -> kinded("move", "actor" to frame.actor.stored, "to" to frame.to.stored, "shorter" to frame.shorter.takeIf { it }?.stored)
         is DndFrame.FinishMove -> kinded(
             "finishMove", "actor" to frame.actor.stored, "to" to frame.to.stored, "feet" to frame.feet.stored,
             "dragged" to objects(frame.dragged) { it.stored }, "path" to frame.path.takeIf { it.isNotEmpty() }?.let(::squares),
@@ -109,6 +110,10 @@ internal class FrameRecords(
             "giveCondition", "caster" to frame.caster.stored, "spell" to frame.spell.toString().stored,
             "target" to frame.target.stored, "condition" to frame.condition.name.stored,
         )
+        is DndFrame.TakeForm -> kinded(
+            "takeForm", "chooser" to frame.chooser.stored, "source" to frame.source.toString().stored,
+            "target" to frame.target.stored, "form" to frame.form.toString().stored,
+        )
         is DndFrame.Hinder -> kinded(
             "hinder", "caster" to frame.caster.stored, "source" to frame.source.toString().stored,
             "target" to frame.target.stored, "ability" to frame.ability.name.stored,
@@ -144,10 +149,16 @@ internal class FrameRecords(
             "targets" to objects(frame.targets) { it.stored }, "released" to objects(frame.released, ::nested),
             "luck" to frame.luck?.name?.stored,
         )
+        is DndFrame.Burst -> kinded(
+            "burst", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
+            "rolled" to Stored.Record(frame.rolled.map { (type, amount) -> type.name to amount.stored }.toMap()),
+            "caught" to objects(frame.caught) { it.stored }, "released" to objects(frame.released, ::nested),
+            "luck" to frame.luck?.name?.stored,
+        )
         is DndFrame.TurnEndDamage ->
             kinded("turnEndDamage", "actor" to frame.actor.stored, "source" to frame.source.toString().stored)
         DndFrame.FinishTurn -> kinded("finishTurn")
-        is DndFrame.LegendaryMoment -> kinded("legendaryMoment", "after" to frame.after.stored)
+        is DndFrame.LegendaryMoment -> kinded("legendaryMoment", "after" to frame.after.stored, "luck" to frame.luck?.name?.stored)
         DndFrame.PassTurn -> kinded("passTurn")
         DndFrame.CheckCombatEnd -> kinded("checkCombatEnd")
         is DndFrame.GearStep -> kinded("gearStep", *gearStepFields(frame))
@@ -174,8 +185,12 @@ internal class FrameRecords(
         is DndFrame.PrepareReplace ->
             kinded("prepareReplace", "actor" to frame.actor.stored, "replacing" to frame.replacing.toString().stored)
         DndFrame.AdvanceParty -> kinded("advanceParty")
-        is DndFrame.BuildStep ->
-            kinded("buildStep", "actor" to frame.actor.stored, "answered" to objects(frame.answered, builds::write))
+        is DndFrame.BuildStep -> kinded(
+            "buildStep",
+            "actor" to frame.actor.stored,
+            "answered" to objects(frame.answered, builds::write),
+            "hitPoints" to frame.hitPoints?.name?.stored,
+        )
     }
 
     fun read(name: String, fields: Fields): DndFrame? = readers[name]?.invoke(fields)
@@ -189,7 +204,11 @@ internal class FrameRecords(
             DndFrame.ChangeSheet(fields.record("sheet", sheets::sheet), fields.record("change", sheets::change))
         },
         "takeAction" to { fields -> DndFrame.TakeAction(fields.actor("actor"), fields.record("choice", choices::read), fields.luck()) },
-        "move" to { fields -> DndFrame.Move(fields.actor("actor"), fields.record("to") { it.square() }) },
+        // The shorter way is marked only where the player chose it, so one marked false is no run's.
+        "move" to { fields ->
+            val shorter = fields.truthOrNull("shorter")?.also { require(it) { "A move's shorter way is marked only when taken" } } ?: false
+            DndFrame.Move(fields.actor("actor"), fields.record("to") { it.square() }, shorter)
+        },
         "finishMove" to { fields ->
             DndFrame.FinishMove(
                 fields.actor("actor"), fields.record("to") { it.square() }, fields.whole("feet"),
@@ -271,6 +290,12 @@ internal class FrameRecords(
         "giveCondition" to { fields ->
             DndFrame.GiveCondition(fields.actor("caster"), fields.value("spell", ::spellId), fields.actor("target"), fields.value("condition", ::condition))
         },
+        "takeForm" to { fields ->
+            DndFrame.TakeForm(
+                fields.actor("chooser"), fields.value("source", ::storedSource), fields.actor("target"),
+                fields.value("form") { ContentId.parse(it)?.let(Monster::Id) },
+            )
+        },
         "hinder" to { fields ->
             DndFrame.Hinder(
                 fields.actor("caster"), fields.value("source", ::storedSource), fields.actor("target"), fields.value("ability", ::ability),
@@ -295,11 +320,12 @@ internal class FrameRecords(
         "letPass" to { fields -> DndFrame.LetPass(fields.actor("reactor"), fields.record("trigger") { it.trigger() }) },
         "offerReaction" to { fields -> DndFrame.OfferReaction(fields.record("trigger") { it.oneOf(DAMAGED) }) },
         "savesAgainst" to { fields -> fields.savesAgainst() },
+        "burst" to { fields -> fields.burst() },
         "turnEndDamage" to { fields ->
             DndFrame.TurnEndDamage(fields.actor("actor"), fields.value("source", ::storedSource))
         },
         "finishTurn" to { _ -> DndFrame.FinishTurn },
-        "legendaryMoment" to { fields -> DndFrame.LegendaryMoment(fields.actor("after")) },
+        "legendaryMoment" to { fields -> DndFrame.LegendaryMoment(fields.actor("after"), fields.luck()) },
         "passTurn" to { _ -> DndFrame.PassTurn },
         "checkCombatEnd" to { _ -> DndFrame.CheckCombatEnd },
         "gearStep" to { fields -> fields.gearStep() },
@@ -326,7 +352,13 @@ internal class FrameRecords(
         },
         "prepareReplace" to { fields -> DndFrame.PrepareReplace(fields.actor("actor"), fields.value("replacing", ::spellId)) },
         "advanceParty" to { _ -> DndFrame.AdvanceParty },
-        "buildStep" to { fields -> DndFrame.BuildStep(fields.actor("actor"), fields.list("answered", Item.record(builds::answer))) },
+        "buildStep" to { fields ->
+            DndFrame.BuildStep(
+                fields.actor("actor"),
+                fields.list("answered", Item.record(builds::answer)),
+                fields.valueOrNull("hitPoints") { named(DndFrame.BuildStep.HitPointsPick.entries, it) },
+            )
+        },
     )
 
     /** A step the gear is chosen at, as a frame of its own or as the step a change to the gear returns to. */
@@ -362,6 +394,13 @@ internal class FrameRecords(
             require(rolled.values.all { it >= 0 }) { "Damage rolled is never negative: $rolled" }
         },
         list("targets", Item.value(::storedActorId)), list("released", Item.record { it.nested() }), luck(),
+    )
+
+    // A burst catches someone, and its damage rolled is never less than none.
+    private fun Fields.burst() = DndFrame.Burst(
+        actor("attacker"), record("action") { it.knownAction() }, actor("target"),
+        map("rolled", { named(DamageType.entries, it) }, Item.whole),
+        list("caught", Item.value(::storedActorId)), list("released", Item.record { it.nested() }), luck(),
     )
 
     // A reroll's mark is written only on a reroll, so one marked false is no run's.
@@ -403,7 +442,9 @@ internal class FrameRecords(
         "takeAction" to { fields -> DndFrame.TakeAction(fields.actor("actor"), fields.record("choice", choices::read), fields.luck()) },
         "concentrationSave" to { fields -> DndFrame.ConcentrationSave(fields.actor("actor"), fields.dc("dc"), fields.luck()) },
         "savesAgainst" to { fields -> fields.savesAgainst() },
+        "burst" to { fields -> fields.burst() },
         "attackRoll" to { fields -> fields.attackRoll() },
+        "legendaryMoment" to { fields -> DndFrame.LegendaryMoment(fields.actor("after"), fields.luck()) },
     )
 
     private val DAMAGED: Map<String, (Fields) -> Trigger.Damaged> = mapOf(

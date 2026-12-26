@@ -5,19 +5,23 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.CastOn
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseCondition
+import com.yonatankarp.reroll.dnd.system.ChooseForm
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseLeap
 import com.yonatankarp.reroll.dnd.system.ChooseOrbType
 import com.yonatankarp.reroll.dnd.system.ChooseRetarget
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.HitPointsChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.LuckOffer
@@ -75,6 +79,7 @@ internal class ResumeRecords(
             "picks" to objects(resume.picks, builds::write),
             "nth" to resume.nth.stored,
         )
+        is HitPointsChoice -> kinded("hitPointsChoice", "actor" to resume.actor.stored, "answered" to objects(resume.answered, builds::write))
         is PrepareChoice -> kinded("prepareChoice", "actor" to resume.actor.stored, *prepareMode(resume.mode))
         is AimArea -> kinded(
             "aimArea",
@@ -98,6 +103,13 @@ internal class ResumeRecords(
             "spell" to resume.spell.toString().stored,
             "target" to resume.target.stored,
             "conditions" to texts(resume.conditions.map { it.name }),
+        )
+        is ChooseForm -> kinded(
+            "chooseForm",
+            "chooser" to resume.chooser.stored,
+            "source" to resume.source.toString().stored,
+            "target" to resume.target.stored,
+            "forms" to texts(resume.forms),
         )
         is ChooseHindrance -> kinded(
             "chooseHindrance",
@@ -238,6 +250,7 @@ internal class ResumeRecords(
                 fields.whole("nth"),
             )
         },
+        "hitPointsChoice" to { fields -> HitPointsChoice(fields.actor("actor"), fields.list("answered", Item.record(builds::answer))) },
         "prepareChoice" to { fields ->
             val replacing = fields.valueOrNull("replacing", ::spellId)
             PrepareChoice(fields.actor("actor"), fields.value("mode") { prepareMode(it, replacing) })
@@ -252,6 +265,14 @@ internal class ResumeRecords(
         },
         "chooseCondition" to { fields ->
             ChooseCondition(fields.actor("caster"), fields.value("spell", ::spellId), fields.actor("target"), fields.list("conditions", Item.value(::condition)))
+        },
+        "chooseForm" to { fields ->
+            ChooseForm(
+                fields.actor("chooser"),
+                fields.value("source", ::formSource),
+                fields.actor("target"),
+                fields.list("forms", Item.value(::monsterId)),
+            )
         },
         "chooseHindrance" to { fields ->
             ChooseHindrance(
@@ -486,3 +507,8 @@ private fun prepareMode(text: String, replacing: Spell.Id?): PrepareChoice.Mode?
     "replace" -> replacing?.let(PrepareChoice.Mode::Replace)
     else -> null
 }
+
+// What gives a form: a spell, or a feature's activation.
+private fun formSource(text: String): ActiveEffect.Source? = storedSource(text)?.takeIf { it.ofASpell || text.startsWith("feature:") }
+
+private fun monsterId(text: String): Monster.Id? = ContentId.parse(text)?.let(Monster::Id)

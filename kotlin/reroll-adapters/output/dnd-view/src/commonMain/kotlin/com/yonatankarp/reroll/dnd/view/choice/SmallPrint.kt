@@ -52,7 +52,9 @@ internal class SmallPrint(
         is TurnChoice.Dodge -> choice.spending.only(DODGE)
         is TurnChoice.Hide -> choice.spending.only(HIDE)
         TurnChoice.Search -> SEARCH
-        is TurnChoice.LightUp -> rulebook.item(choice.item)?.let { it.fuel?.let { fuel -> fuelled(fuel.hours) } ?: it.burnsFor?.let(::burnsItself) }
+        is TurnChoice.LightUp -> rulebook.item(choice.item)?.let { item ->
+            item.fuel?.let { fuel -> actor.fuelKept[choice.item]?.let(::burnsOn) ?: fuelled(fuel.hours) } ?: item.burnsFor?.let(::burnsItself)
+        }
         TurnChoice.Douse -> actor.burningItself(rulebook)?.let { rulebook.item(it)?.name }?.let { "$DOUSE Your $it is used up." } ?: DOUSE
         is TurnChoice.Study -> STUDY
         is TurnChoice.HelpAttack -> HELP_ATTACK
@@ -121,6 +123,7 @@ internal class SmallPrint(
                 "${save(resolves)}, ${damage(listOf(actor.saveDamageOf(failed)))} damage on a failure."
             is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies,
             is Spell.Resolution.Save.OnFail.Picked,
+            is Spell.Resolution.Save.OnFail.Polymorphs,
             -> "${save(resolves)}."
         }
         is Spell.Resolution.Automatic.Darts -> "${damage(listOf(resolves.damage))} damage, no roll."
@@ -148,6 +151,7 @@ internal class SmallPrint(
                         is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward,
                         is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Cure, is Spell.Resolution.Automatic.Mark,
                         is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival, is Spell.Resolution.Automatic.Glows,
+                        Spell.Resolution.Automatic.Stabilize,
                         -> null
                     }
                 }
@@ -170,6 +174,8 @@ internal class SmallPrint(
         Feature.Activation.Effect.UnarmedStrike -> summary(KnownAction.Id.UnarmedStrike)
         is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
         Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
+        is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics,
+        is Feature.Activation.Effect.Regain,
         -> ""
     }
 
@@ -182,6 +188,8 @@ internal class SmallPrint(
             Feature.Activation.Effect.UnarmedStrike -> action(KnownAction.Id.UnarmedStrike).orEmpty()
             is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
             Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
+            is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics,
+            is Feature.Activation.Effect.Regain,
             -> NO_ROLL
         }
         return numbers
@@ -224,6 +232,9 @@ internal class SmallPrint(
     // What lighting a light that burns fuel does: a flask fills it for its [hours].
     private fun fuelled(hours: Int) =
         "You fill it from a flask of its fuel. It burns in your hand, shedding its light round you, for ${hours(hours)} or until you put it out."
+
+    // What lighting a light that burns fuel does when it kept [hours] of it from when it was put out: no flask is poured.
+    private fun burnsOn(hours: Int) = "It burns in your hand, shedding its light round you, for ${hours(hours)} or until you put it out."
 
     // What lighting a light that burns itself, as a torch, does: it burns its [hours] and is used up.
     private fun burnsItself(hours: Int) =

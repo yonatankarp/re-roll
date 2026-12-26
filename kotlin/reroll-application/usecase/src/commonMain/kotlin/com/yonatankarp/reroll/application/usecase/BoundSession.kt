@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.usecase
 
+import com.yonatankarp.reroll.application.port.input.library.BookSection
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.ChapterArt
@@ -31,6 +32,7 @@ import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemEffect
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.log.LogEntry
@@ -214,6 +216,8 @@ internal data class BoundSession<
 
     override val sceneTitle: String? get() = state.story.scene?.let(table.presentation::title)
 
+    override val sections: List<BookSection> get() = state.story.scene?.let(table.presentation::sections).orEmpty()
+
     override val ambience: Ambience get() = standsIn?.let { table.presentation.ambience(it, scene.orEmpty()) } ?: Ambience.None
 
     override val reading: SoundPath? get() = scene?.let(table.presentation::reading)
@@ -258,9 +262,14 @@ internal data class BoundSession<
         )
     }
 
-    // A scene's choice is the story's, so only the system's own decisions get a suggestion.
+    // A scene's choice is the story's, so only the system's own decisions get a suggestion. A Refusal is the rules'
+    // word that a damaged save asks what cannot be played: no suggestion, as answering it is refused. Anything else escapes.
     override fun suggested(dice: Dice): Option.Id? = when (waiting) {
-        is Pending.OfSystem -> table.tactics?.tactical(waiting.decision, state.system, dice)
+        is Pending.OfSystem -> try {
+            table.tactics?.tactical(waiting.decision, state.system, dice)
+        } catch (refused: Refusal) {
+            null
+        }
         is Pending.OfStory, null -> null
     }
 

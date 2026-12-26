@@ -1,11 +1,13 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.kernel.system.Refusal
 
 // Which spell slots a caster has left to cast a levelled spell with.
 
@@ -81,6 +83,10 @@ internal fun Actor.spellOf(action: KnownAction.Id): Spell? = when (action) {
     is KnownAction.Id.Printed, is KnownAction.Id.Wielded, is KnownAction.Id.Thrown, KnownAction.Id.UnarmedStrike -> null
 }
 
+/** The spell [spell] that [this] creature's character knows; refused as a damaged save's when it knows no such spell. */
+internal fun Actor.knownSpell(spell: Spell.Id): Spell =
+    spellOf(KnownAction.Id.Cast(spell)) ?: throw Refusal("${id.value} knows no spell $spell")
+
 /** The slot casting [spell] spends unless a higher one is chosen: the lowest left of its level or higher. */
 internal fun Actor.slotToSpend(spell: Spell): Spell.Level? = slotsLeft().firstOrNull { it >= spell.level }
 
@@ -111,4 +117,6 @@ private val SLOT_SPENT = Actor.TurnMark.of("slotSpent")
 private fun Actor.slotsLeft(): List<Spell.Level> =
     build?.spellSlots?.levelsLeft { spent[spellSlot(it)] }.orEmpty()
 
-internal val Actor.barredFromSpells: Boolean get() = effects.any { it.modifier == Modifier.NoSpells }
+/** Barred from casting: by an effect that bars spells, or in a form that does not keep its spells. */
+internal val Actor.barredFromSpells: Boolean get() =
+    effects.any { it.modifier == Modifier.NoSpells } || form?.let { Kept.Spells !in it.keeps } == true

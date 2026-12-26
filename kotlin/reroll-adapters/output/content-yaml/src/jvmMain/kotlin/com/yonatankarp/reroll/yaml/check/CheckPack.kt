@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.content.UnreadKind
 import com.yonatankarp.reroll.yaml.content.readContent
 import com.yonatankarp.reroll.yaml.library.CoverageSystem
+import com.yonatankarp.reroll.yaml.library.FolderLibrary
 import com.yonatankarp.reroll.yaml.library.checkCoverage
 import com.yonatankarp.reroll.yaml.library.checkManifests
 import com.yonatankarp.reroll.yaml.library.shelf
@@ -42,7 +43,8 @@ private const val WORLD_KIND = "world"
  * with everything it requires, world plugins among them, as a run of it would be, an adventure also handed to [bound] for what the system refuses in its content.
  * A shipped adventure that names no licence is told.
  * The files in a content folder of a kind the system knows of and does not read yet, one of [unread] or of a world
- * plugin's kinds, are left out of every run and told as not played yet; each of their entries, world plugins' among
+ * plugin's kinds, are told as not played yet, and read by each run as the game's run reads them: left out where
+ * [files] leave the folder unread, and refusing the run where they do not; each of their entries, world plugins' among
  * them, is held to its kind's shape, and the places, pantheons and factions a world plugin's entries name to the entries
  * of that world and the worlds it requires. The pictures of the books every plugin's own
  * entries name, a lookup's among them, are there. Of a plugin that loads, its pictures are checked, the ids its own
@@ -50,7 +52,8 @@ private const val WORLD_KIND = "world"
  * every content id its own entries name held by its run too, and each of its
  * own entries is handed to [lint] for what the
  * system finds would play wrong. What a plugin's run tells of the plugins it requires is told once, the first time.
- * The pieces of content not played yet are told as not played yet. Last, each
+ * The pieces of content not played yet are told as not played yet. Each book a rules plugin ships in its `library`
+ * folder is opened, and each entry of its index held to a section of the book that can be read. Last, each
  * book's library is held to the entities of every plugin, world plugins' among them, as the system's [coverage] reads
  * them, and each book's manifest of items to its rules.
  */
@@ -69,7 +72,8 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     val met = scanPlugins(storage, roots)
     val unreadKinds = (unread + WORLD_UNREAD).filterKeys { it !in system.contentKinds }
     fun isUnplayed(file: String) = file.substringBefore('/', "") in unreadKinds
-    val catalog = met.keeping { _, file -> !isUnplayed(file) }
+    // Each run reads every file, as the game's does: a folder its system's files neither read nor leave out refuses it.
+    val catalog = met
     val found = linkedMapOf<Issue, PackFinding>()
     fun tell(finding: PackFinding) {
         found.putIfAbsent(finding.issue, finding)
@@ -127,6 +131,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         shippedReferencesOf(storage, plugin, content, system.contentKinds.keys).forEach(::tell)
         lintOf(storage, plugin, system, lint).forEach(::tell)
     }
+    FolderLibrary(storage, roots).shippedFaults().forEach { tell(PackFinding.LibraryBroken(it)) }
     val covered = checkCoverage(storage, roots, coverage)
     val manifests = if (covered.books.isEmpty()) null else checkManifests(storage, roots, covered)
     return PackReport(checked.map { it.manifest.id }, found.values.toList(), covered, manifests)

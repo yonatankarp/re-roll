@@ -6,6 +6,11 @@ The classes of `com.yonatankarp.reroll.yaml.library`, in `reroll-adapters/output
 
 ```mermaid
 classDiagram
+    class `BookSections` {
+        +heading(at: String) String?
+        +resolve(id: String) String?
+        +under(storage: Folders, roots: List#lt;String#gt;)$ BookSections
+    }
     class `CoverageFile` {
         +adventure: List#lt;String#gt;?
         +edition: String?
@@ -84,6 +89,18 @@ classDiagram
         +edition: String
         +kinds: List#lt;String#gt;?
     }
+    class `FolderLibrary` {
+        +books() List#lt;ShelvedBook#gt;
+        +folders() Map#lt;String, Path#gt;
+        +section(book: String, file: String, anchor: String?) String?
+        +shippedFaults() List#lt;LibraryFault#gt;
+    }
+    class `FolderLibrary.Index.Read` {
+        +fields: Yaml.Mapping?
+    }
+    class `FolderLibrary.Index.Unread` {
+        +why: String
+    }
     class `FolderRulingsSource` {
         +rulingMaps() List#lt;Map#lt;String, List#lt;RulingRef#gt;#gt;#gt;
         +section(book: String, file: String) String?
@@ -122,6 +139,12 @@ classDiagram
     class `ItemVerdict.Unmapped` {
         <<data>>
         +item: ManifestItem
+    }
+    class `LibraryFault` {
+        <<data>>
+        +book: String
+        +file: String
+        +message: String
     }
     class `ManifestItem` {
         +id: String
@@ -206,15 +229,19 @@ classDiagram
     }
     `CoverageFile.Match` <|.. `CoverageFile.Match.AnyKind`
     `CoverageFile.Match` <|.. `CoverageFile.Match.Kinds`
+    `FolderLibrary.Index` <|.. `FolderLibrary.Index.Read`
+    `FolderLibrary.Index` <|.. `FolderLibrary.Index.Unread`
     `ItemVerdict` <|.. `ItemVerdict.Linked`
     `ItemVerdict` <|.. `ItemVerdict.Missing`
     `ItemVerdict` <|.. `ItemVerdict.NotPlayed`
     `ItemVerdict` <|.. `ItemVerdict.Structural`
     `ItemVerdict` <|.. `ItemVerdict.Unmapped`
+    `LibrarySource` <|.. `FolderLibrary`
     `RulingsSource` <|.. `FolderRulingsSource`
     `Verdict` <|.. `Verdict.Linked`
     `Verdict` <|.. `Verdict.Missing`
     `Verdict` <|.. `Verdict.Structural`
+    `BookSections` --> `SectionIds` : records
     `CoverageFile.Rule` --> `CoverageFile.Match` : match
     `CoverageFile` *-- `CoverageFile.Rule` : rules
     `CoverageReport.Book` --> `Verdict` : verdicts

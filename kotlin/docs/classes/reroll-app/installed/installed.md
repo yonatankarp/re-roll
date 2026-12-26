@@ -10,6 +10,7 @@ classDiagram
         <<sealed interface>>
     }
     class `Bound.Ready`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
+        +linked: Function1#lt;SceneLinks#lt;C#gt;, List#lt;String#gt;#gt;
         +records: SystemRecords#lt;S, F, R, E, V#gt;
         +system: GameSystem#lt;S, C, N, F, E, P, V, R#gt;
         +view: SystemView#lt;S, F, R, V#gt;
@@ -17,16 +18,19 @@ classDiagram
     class `Bound.Refused`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         +issues: List#lt;Issue#gt;
     }
+    class `DndLinks` {
+        +of(links: SceneLinks#lt;DndCheck#gt;) List#lt;String#gt;
+    }
     class `InstalledDnd` {
         <<object>>
-        +bound(id: PluginId, adventure: Adventure#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;, content: Content.Read#lt;DndEntry, DndEffect, DndPredicate, DndCheck, DndEncounter#gt;) Bound#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
+        +bound(id: PluginId, adventure: Adventure#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;, content: Content.Read#lt;DndEntry, DndEffect, DndPredicate, DndCheck, DndEncounter#gt;, sections: BookSections) Bound#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
         +definition: SystemDefinition
         +files: SystemFiles#lt;DndEntry#gt;
         +story: StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
     }
     class `InstalledSystem`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;, T : ContentEntry~ {
         <<interface>>
-        +bound(id: PluginId, adventure: Adventure#lt;E, P, C, N#gt;, content: Content.Read#lt;T, E, P, C, N#gt;)* Bound#lt;S, C, N, F, E, P, V, R#gt;
+        +bound(id: PluginId, adventure: Adventure#lt;E, P, C, N#gt;, content: Content.Read#lt;T, E, P, C, N#gt;, sections: BookSections)* Bound#lt;S, C, N, F, E, P, V, R#gt;
         +definition: SystemDefinition
         +files: SystemFiles#lt;T#gt;
         +story: StoryFiles#lt;E, P, C, N#gt;
@@ -36,6 +40,7 @@ classDiagram
         +inPlay(entry: ContentId) InPlay?
         +name(entry: ContentId) String?
         +picture(image: String) PicturePath?
+        +sections(entry: ContentId) List#lt;String#gt;
         +size(entry: ContentId) String?
         +text(entry: ContentId) String?
         +token(monster: ContentId) PicturePath?

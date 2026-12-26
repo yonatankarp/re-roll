@@ -51,6 +51,9 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         "ordeal" to actor.ordeal.stored.takeIf { actor.ordeal > 0 },
         // Written only once it chose what to prepare, so a save from before choosing played reads the same.
         "prepared" to actor.prepared?.let(::texts),
+        // Written only while a light it carries is out and keeps fuel apart.
+        "fuelKept" to Stored.Record(actor.fuelKept.map { (item, hours) -> item.toString() to hours.stored }.toMap())
+            .takeIf { actor.fuelKept.isNotEmpty() },
     )
 
     fun read(fields: Fields): Actor = Actor(
@@ -76,7 +79,14 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.listOrNull("diseases", Item.record { it.infection(::disease) }).orEmpty(),
         fields.wholeOrNull("ordeal") ?: 0,
         fields.listOrNull("prepared", Item.value(::spellId)),
-    ).also(::preparedAsItMay).also(::carriesItsLight).also(::knowsItsSpellsLight)
+        fields.mapOrNull("fuelKept", ::item, Item.whole).orEmpty(),
+    ).also(::preparedAsItMay).also(::carriesItsLight).also(::keepsFuelItCarries).also(::knowsItsSpellsLight).also(::inOneForm)
+        .also(::attunedOnlyAlive)
+
+    /** Refuses [actor] dead and still attuned: attunement ends at death, so no run leaves one so. */
+    private fun attunedOnlyAlive(actor: Actor) {
+        require(!actor.isDead || actor.attuned.isEmpty()) { "${actor.id.value} is dead and still attuned" }
+    }
 
     /**
      * Refuses [actor] as no run could have left it, preparing what its spellbooks do not hold or more than their
@@ -101,6 +111,18 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
     }
 
     /**
+     * Refuses [actor] keeping fuel apart for an item it doesn't carry, for one that burns no fuel, as a torch, or more
+     * than a flask of its fuel burns in it: only a lamp put out keeps what it had left.
+     */
+    private fun keepsFuelItCarries(actor: Actor) {
+        require(
+            actor.fuelKept.all { (item, hours) ->
+                item in actor.inventory.items && hours <= (rulebook.item(item)?.fuel?.hours ?: 0)
+            },
+        ) { "${actor.id.value} keeps fuel in a light it can't" }
+    }
+
+    /**
      * Refuses a character holding a spell's light that it didn't cast, or cast from a spell it doesn't know: a light
      * spell lights only its own caster, who casts it from what it knows.
      */
@@ -109,6 +131,11 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         val lights = actor.effects.filter { it.source.ofASpell && (it.what as? ActiveEffect.What.Changes)?.modifier is Modifier.Lit }
         val known = actor.spells(rulebook).flatMap { listOf(ActiveEffect.Source.ofSpell(it.id), ActiveEffect.Source.ofSpell(it.id, free = true)) }
         require(lights.all { it.caster == actor.id && it.source in known }) { "${actor.id.value} holds a spell's light it didn't cast" }
+    }
+
+    /** Refuses [actor] in two forms at once: a creature takes one form at a time, and a new one ends the last. */
+    private fun inOneForm(actor: Actor) {
+        require(actor.effects.count { (it.what as? ActiveEffect.What.Changes)?.modifier is Modifier.Form } <= 1) { "${actor.id.value} is in two forms" }
     }
 
     /** A name [text] gives, which is never blank. */

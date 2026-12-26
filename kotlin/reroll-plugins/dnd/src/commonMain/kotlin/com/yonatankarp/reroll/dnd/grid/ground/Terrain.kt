@@ -122,16 +122,25 @@ class Terrain(
         deep = (0 until grid.width).flatMap { x -> (0 until grid.height).map { y -> Square(x, y) } }.toSet(),
     )
 
-    /** A square a creature can end its move on: what getting there costs, and the squares walked through to it. */
-    class Reach internal constructor(val square: Square, val feet: Int, path: List<Square>) {
+    /**
+     * A square a creature can end its move on: what getting there costs, and the squares walked through to it; and a
+     * [shorter] way there, for fewer feet but more toll, where the search found one.
+     */
+    class Reach internal constructor(val square: Square, val feet: Int, path: List<Square>, val shorter: Reach? = null) {
         val path: List<Square> = path.toList()
 
+        init {
+            require(shorter == null || (shorter.square == square && shorter.feet < feet && shorter.shorter == null)) {
+                "A shorter way to $square costs fewer than $feet feet and has none shorter: $shorter"
+            }
+        }
+
         override fun equals(other: Any?): Boolean =
-            other is Reach && other.square == square && other.feet == feet && other.path == path
+            other is Reach && other.square == square && other.feet == feet && other.path == path && other.shorter == shorter
 
-        override fun hashCode(): Int = listOf(square, feet, path).hashCode()
+        override fun hashCode(): Int = listOf(square, feet, path, shorter).hashCode()
 
-        override fun toString(): String = "Reach(square=$square, feet=$feet, path=$path)"
+        override fun toString(): String = "Reach(square=$square, feet=$feet, path=$path, shorter=$shorter)"
 
         companion object {
             /** [square], reached for [feet] along [path], or none for a cost below no feet. */
@@ -179,14 +188,17 @@ class Terrain(
     private fun with(walls: Walls) = copy(walls = walls)
 
     /**
-     * Every square a creature at [start] can end a move of [feet] on, each at its cheapest and in the order found.
+     * Every square a creature at [start] can end a move of [feet] on, each by the way that pays the least [toll], then
+     * at its cheapest, in the order first found.
      * It can't enter [blocked] squares nor stop on [occupied] ones, entering difficult terrain or shallow water costs
      * double, and it can't cut a corner of the walls unless it can [squeeze]. With a [jump] it can leap over difficult
      * terrain in a straight line, landing on the first square past it that isn't, for 5 feet a square. In deep water it
      * swims: with a Swim Speed it goes on as far as the feet it can [swim] allow, at the cost it walks at, and
      * without one ([swim] null) every foot costs 1 extra, 2 extra in all where the square is also difficult. Each step
      * counts against the speed it is taken with, so what it has spent already is taken from the other when it
-     * goes into or out of the water.
+     * goes into or out of the water. A step's [toll] (a leap's from where it sets off to where it lands) adds up along
+     * the way, as the Opportunity Attacks leaving a reach provokes. Where a way of fewer feet pays more toll, each square
+     * keeps it as its [Reach.shorter], the shortest, then the least toll of those.
      */
     fun reachable(
         start: Square,
@@ -196,32 +208,41 @@ class Terrain(
         squeeze: Boolean,
         jump: LongJump?,
         swim: Int? = null,
+        toll: (from: Square, to: Square) -> Int = { _, _ -> 0 },
     ): List<Reach> {
-        val cost = linkedMapOf(start to 0)
-        val from = mutableMapOf<Square, Square>()
+        // Each square keeps every way to it that no other beats on both toll and feet: one costing more feet can still
+        // go farther for less toll.
+        class Way(val square: Square, val tolls: Int, val feet: Int, val from: Way?) {
+            var beaten = false
+        }
+        val ways = linkedMapOf(start to mutableListOf(Way(start, 0, 0, null)))
         // Cheapest first, from one bucket per 5 feet spent, since a square costs a multiple of 5 feet.
-        val buckets = mutableListOf(mutableListOf(start))
+        val buckets = mutableListOf(mutableListOf(ways.getValue(start).single()))
         fun open(at: Square, square: Square) =
             square in grid && square !in blocked && (squeeze || !walls.cutsCorner(at, square))
-        fun reach(square: Square, at: Square, total: Int) {
+        fun reach(square: Square, at: Way, total: Int) {
             val most = if (square in deep && swim != null) swim else feet
-            if (total > most || total >= (cost[square] ?: Int.MAX_VALUE)) return
-            cost[square] = total
-            from[square] = at
-            while (buckets.size <= total / SQUARE_FEET) buckets += mutableListOf<Square>()
-            buckets[total / SQUARE_FEET] += square
+            if (total > most) return
+            val tolls = at.tolls + toll(at.square, square)
+            val known = ways.getOrPut(square) { mutableListOf() }
+            if (known.any { it.tolls <= tolls && it.feet <= total }) return
+            known.filter { it.tolls >= tolls && it.feet >= total }.forEach { it.beaten = true; known.remove(it) }
+            val way = Way(square, tolls, total, at)
+            known += way
+            while (buckets.size <= total / SQUARE_FEET) buckets += mutableListOf<Way>()
+            buckets[total / SQUARE_FEET] += way
         }
 
         // Over the difficult squares ahead, onto the first square past them that isn't, if the jump is long enough.
-        fun leap(start: Square, dx: Int, dy: Int, spent: Int, jump: LongJump) {
-            val length = if (spent >= jump.runUp) jump.running else jump.standing
-            var at = start
+        fun leap(start: Way, dx: Int, dy: Int, jump: LongJump) {
+            val length = if (start.feet >= jump.runUp) jump.running else jump.standing
+            var at = start.square
             var squares = 1
             while (squares * SQUARE_FEET <= length) {
                 val square = at.step(dx, dy) ?: return
                 if (!open(at, square)) return
                 if (!isDifficult(square)) {
-                    if (squares > 1) reach(square, start, spent + squares * SQUARE_FEET)
+                    if (squares > 1) reach(square, start, start.feet + squares * SQUARE_FEET)
                     return
                 }
                 at = square
@@ -230,23 +251,25 @@ class Terrain(
         }
         var bucket = 0
         while (bucket < buckets.size) {
-            val spent = bucket * SQUARE_FEET
-            for (at in buckets[bucket]) {
-                // A square reached more cheaply since it was put here was gone on from there already.
-                if (cost[at] != spent) continue
+            for (way in buckets[bucket]) {
+                // A way beaten since it was put here is gone on from by the one that beat it.
+                if (way.beaten) continue
                 for ((dx, dy) in STEPS) {
-                    val square = at.step(dx, dy) ?: continue
-                    if (!open(at, square)) continue
-                    reach(square, at, spent + stepCost(square, swims = swim != null))
-                    if (jump != null && isDifficult(square)) leap(at, dx, dy, spent, jump)
+                    val square = way.square.step(dx, dy) ?: continue
+                    if (!open(way.square, square)) continue
+                    reach(square, way, way.feet + stepCost(square, swims = swim != null))
+                    if (jump != null && isDifficult(square)) leap(way, dx, dy, jump)
                 }
             }
             bucket += 1
         }
-        return cost.entries
-            .filter { (square, spent) -> spent > 0 && square !in occupied }
-            .map { (square, spent) ->
-                Reach(square, spent, generateSequence(square) { from[it] }.toList().asReversed().drop(1))
+        return ways.entries
+            .filter { (square, known) -> square != start && square !in occupied && known.isNotEmpty() }
+            .map { (square, known) ->
+                fun Way.walked() = generateSequence(this) { it.from }.map { it.square }.toList().asReversed().drop(1)
+                val best = known.minWith(compareBy({ it.tolls }, { it.feet }))
+                val shortest = known.minWith(compareBy({ it.feet }, { it.tolls })).takeIf { it.feet < best.feet }
+                Reach(square, best.feet, best.walked(), shortest?.let { Reach(square, it.feet, it.walked()) })
             }
     }
 

@@ -711,6 +711,25 @@
                                             "shaken": false
                                         },
                                         {
+                                            "source": "spell:srd52:spell/polymorph",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "form",
+                                                    "monster": "srd52:monster/frog",
+                                                    "keeps": [
+                                                        "type"
+                                                    ],
+                                                    "untilNoTempHp": true,
+                                                    "tempHpVanish": true
+                                                }
+                                            },
+                                            "lasts": "WhileConcentrating",
+                                            "endsOnDamage": false,
+                                            "shaken": false
+                                        },
+                                        {
                                             "source": "printed@0",
                                             "caster": "rearguard:goblin-warrior-1",
                                             "what": {
@@ -893,7 +912,10 @@
                                             "streak": 1
                                         }
                                     ],
-                                    "ordeal": 3
+                                    "ordeal": 3,
+                                    "fuelKept": {
+                                        "srd52:item/lamp": 4
+                                    }
                                 },
                                 {
                                     "id": "ally",
@@ -1152,7 +1174,8 @@
                                                         "is": "subclass",
                                                         "subclass": "srd52:subclass/thief"
                                                     }
-                                                ]
+                                                ],
+                                                "hitDie": 5
                                             },
                                             {
                                                 "class": "srd52:class/rogue",
@@ -1259,6 +1282,7 @@
                             ],
                             "gold": 12345,
                             "difficulty": "Hard",
+                            "levelUpHp": "Roll",
                             "combat": {
                                 "encounter": "rearguard",
                                 "order": [
@@ -3608,6 +3632,16 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:takeForm",
+                        "chooser": "player",
+                        "source": "spell:srd52:spell/polymorph",
+                        "target": "rearguard:goblin-warrior-1",
+                        "form": "srd52:monster/frog"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "dnd5.5e:hinder",
                         "caster": "player",
                         "source": "spell:srd52:spell/hex",
@@ -4176,6 +4210,52 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:burst",
+                        "attacker": "rearguard:goblin-warrior-1",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "player",
+                        "rolled": {
+                            "Cold": 7
+                        },
+                        "caught": [
+                            "player",
+                            "ally"
+                        ],
+                        "released": []
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:burst",
+                        "attacker": "rearguard:goblin-warrior-1",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "player",
+                        "rolled": {
+                            "Cold": 7
+                        },
+                        "caught": [
+                            "ally"
+                        ],
+                        "released": [
+                            {
+                                "is": "concentrationSave",
+                                "actor": "player",
+                                "dc": 10
+                            }
+                        ],
+                        "luck": "Spent"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "dnd5.5e:castBetween",
                         "caster": "player",
                         "spell": "srd52:spell/cure-wounds",
@@ -4203,6 +4283,14 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:legendaryMoment",
+                        "after": "rearguard:goblin-warrior-1",
+                        "luck": "Spent"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "dnd5.5e:passTurn"
                     }
                 },
@@ -4214,6 +4302,34 @@
                         "spell": "srd52:spell/magic-missile",
                         "target": "rearguard:goblin-warrior-1",
                         "condition": "Deafened"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:buildStep",
+                        "actor": "player",
+                        "answered": [
+                            {
+                                "is": "skills",
+                                "skills": [
+                                    "Insight"
+                                ]
+                            }
+                        ],
+                        "hitPoints": "Roll"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:move",
+                        "actor": "player",
+                        "to": {
+                            "x": 3,
+                            "y": 6
+                        },
+                        "shorter": true
                     }
                 },
                 {
@@ -8206,6 +8322,129 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-67",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:luckOffer",
+                                "bearer": "player",
+                                "test": "Save",
+                                "roll": {
+                                    "is": "legendaryMoment",
+                                    "after": "rearguard:goblin-warrior-1"
+                                },
+                                "left": 3
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-68",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:luckOffer",
+                                "bearer": "player",
+                                "test": "Save",
+                                "roll": {
+                                    "is": "burst",
+                                    "attacker": "rearguard:goblin-warrior-1",
+                                    "action": {
+                                        "is": "printed",
+                                        "index": 0
+                                    },
+                                    "target": "player",
+                                    "rolled": {
+                                        "Cold": 7
+                                    },
+                                    "caught": [
+                                        "player",
+                                        "ally"
+                                    ],
+                                    "released": []
+                                },
+                                "left": 2
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-69",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:chooseForm",
+                                "chooser": "player",
+                                "source": "spell:srd52:spell/polymorph",
+                                "target": "rearguard:goblin-warrior-1",
+                                "forms": [
+                                    "srd52:monster/frog",
+                                    "srd52:monster/rat"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-70",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:hitPointsChoice",
+                                "actor": "player",
+                                "answered": [
+                                    {
+                                        "is": "skills",
+                                        "skills": [
+                                            "Insight"
+                                        ]
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -8518,6 +8757,18 @@
                                 "caster": "ally",
                                 "spell": "srd52:spell/mage-armor",
                                 "ritual": true
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:douse",
+                                "bearer": "player"
                             }
                         ]
                     }
@@ -10016,6 +10267,17 @@
                     ]
                 },
                 {
+                    "kind": "dnd5.5e:fuelKept",
+                    "actor": "player",
+                    "item": "srd52:item/lamp",
+                    "hours": 4
+                },
+                {
+                    "kind": "dnd5.5e:fuelKept",
+                    "actor": "player",
+                    "item": "srd52:item/lamp"
+                },
+                {
                     "kind": "dnd5.5e:attackLost",
                     "actor": "player",
                     "action": {
@@ -10084,6 +10346,15 @@
                 {
                     "kind": "dnd5.5e:searchedBlind",
                     "searcher": "player"
+                },
+                {
+                    "kind": "dnd5.5e:dieRolled",
+                    "actor": "player",
+                    "what": "hitDie",
+                    "sides": 10,
+                    "face": 7,
+                    "bonus": 2,
+                    "total": 9
                 },
                 {
                     "kind": "dnd5.5e:rollReported",

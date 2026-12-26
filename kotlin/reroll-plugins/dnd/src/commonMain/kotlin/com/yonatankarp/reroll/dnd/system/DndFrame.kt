@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.rest.RestStart
 import com.yonatankarp.reroll.dnd.shop.Shop
@@ -49,8 +50,11 @@ sealed interface DndFrame : SystemFrame {
         override fun lucked(luck: Luck): TakeAction = copy(luck = luck)
     }
 
-    /** [actor] moves to [to], along the cheapest way there. */
-    data class Move(val actor: ActorId, val to: Square) : DndFrame
+    /**
+     * [actor] moves to [to], by the way there that gives the fewest Opportunity Attacks, or by the [shorter] way that
+     * gives more, where the player chose it.
+     */
+    data class Move(val actor: ActorId, val to: Square, val shorter: Boolean = false) : DndFrame
 
     /**
      * [actor] ends its walk on [to], having spent [feet] of its movement, once any Opportunity Attacks it provoked are
@@ -189,8 +193,9 @@ sealed interface DndFrame : SystemFrame {
     data class LetPass(val reactor: ActorId, val trigger: Trigger) : DndFrame
 
     /**
-     * The [targets] still to save against [caster]'s [spell], one after another, against damage already [rolled], then
-     * what the failures before them [released] (a flight), once a target before them was offered a Reaction.
+     * The [targets] still to save against [caster]'s [spell], one after another, against damage already [rolled], each
+     * keeping Concentration through its damage before the next saves, then what the failures before them [released] (a
+     * flight), once a target before them was offered a Reaction or made its Concentration save.
      */
     class SavesAgainst(
         val caster: ActorId,
@@ -213,6 +218,43 @@ sealed interface DndFrame : SystemFrame {
 
         override fun toString(): String =
             "SavesAgainst(caster=$caster, spell=$spell, rolled=$rolled, targets=$targets, released=$released, luck=$luck)"
+    }
+
+    /**
+     * [attacker]'s spell attack with its [action] at [target] going off in its burst, hit or miss: the [caught]
+     * creatures still to save, one after another, in the Initiative order, against damage already [rolled], each with
+     * the cover it has from [target]'s square, each keeping Concentration through its damage before the next saves,
+     * then what an earlier step [released], once a creature before them was offered a Reaction, made its Concentration
+     * save or was asked about a Luck Point. Its [luck] is the first one's choice.
+     */
+    class Burst(
+        val attacker: ActorId,
+        val action: KnownAction.Id,
+        val target: ActorId,
+        rolled: Map<DamageType, Int>,
+        caught: List<ActorId>,
+        released: List<DndFrame>,
+        override val luck: Luck? = null,
+    ) : Lucked {
+        val rolled: Map<DamageType, Int> = rolled.toMap()
+        val caught: List<ActorId> = caught.toList()
+        val released: List<DndFrame> = released.toList()
+
+        init {
+            require(this.caught.isNotEmpty()) { "A burst catches someone" }
+            require(this.rolled.values.all { it >= 0 }) { "Damage rolled is never negative: ${this.rolled}" }
+        }
+
+        override fun lucked(luck: Luck): Burst = Burst(attacker, action, target, rolled, caught, released, luck)
+
+        override fun equals(other: Any?): Boolean = other is Burst && other.attacker == attacker && other.action == action &&
+            other.target == target && other.rolled == rolled && other.caught == caught && other.released == released &&
+            other.luck == luck
+
+        override fun hashCode(): Int = listOf(attacker, action, target, rolled, caught, released, luck).hashCode()
+
+        override fun toString(): String =
+            "Burst(attacker=$attacker, action=$action, target=$target, rolled=$rolled, caught=$caught, released=$released, luck=$luck)"
     }
 
     /** Whether the one [trigger] befell may react to it, looked at once what set it off has landed. */
@@ -336,6 +378,8 @@ sealed interface DndFrame : SystemFrame {
 
     /** [caster]'s [spell] gives [target], which failed its save, the [condition] picked. */
     data class GiveCondition(val caster: ActorId, val spell: Spell.Id, val target: ActorId, val condition: Condition) : DndFrame
+    /** [chooser] gives [target], which failed its save against what [source] does, the [form] picked. */
+    data class TakeForm(val chooser: ActorId, val source: ActiveEffect.Source, val target: ActorId, val form: Monster.Id) : DndFrame
 
     /**
      * [actor], having failed its save against [from]'s spell, flees from it with its Reaction, its way chosen where the
@@ -381,9 +425,12 @@ sealed interface DndFrame : SystemFrame {
     /**
      * The moment right after the turn of whoever's turn it is ended, when the monsters after [after] in the Initiative
      * order, round to that one, may each take a Legendary Action: [after] is the one whose turn ended as the moment
-     * opens, and then the last that took one.
+     * opens, and then the last that took one. [luck] is what the foe of the save the next one forces chose of a Luck
+     * Point; the moment is rerun with it, and picks the same option and foe, as nothing has changed since it was asked.
      */
-    data class LegendaryMoment(val after: ActorId) : DndFrame
+    data class LegendaryMoment(val after: ActorId, override val luck: Luck? = null) : Lucked {
+        override fun lucked(luck: Luck): LegendaryMoment = copy(luck = luck)
+    }
 
     /** The turn of whoever's turn it is, ended, passes to the next one's. */
     data object PassTurn : DndFrame
@@ -495,14 +542,22 @@ sealed interface DndFrame : SystemFrame {
      * The player's character goes up a level, having [answered] the level's choices so far, in the order asked: the next
      * is asked, or the level is taken once nothing is left to ask.
      */
-    class BuildStep(val actor: ActorId, answered: List<CharacterBuild.Answer>) : DndFrame {
+    class BuildStep(
+        val actor: ActorId,
+        answered: List<CharacterBuild.Answer>,
+        /** How the player picked to take the level's Hit Points when the run asks each time: null until asked. */
+        val hitPoints: HitPointsPick? = null,
+    ) : DndFrame {
         val answered: List<CharacterBuild.Answer> = answered.toList()
 
         override fun equals(other: Any?): Boolean =
-            other is BuildStep && other.actor == actor && other.answered == answered
+            other is BuildStep && other.actor == actor && other.answered == answered && other.hitPoints == hitPoints
 
-        override fun hashCode(): Int = listOf(actor, answered).hashCode()
+        override fun hashCode(): Int = listOf(actor, answered, hitPoints).hashCode()
 
-        override fun toString(): String = "BuildStep(actor=$actor, answered=$answered)"
+        override fun toString(): String = "BuildStep(actor=$actor, answered=$answered, hitPoints=$hitPoints)"
+
+        /** The fixed value or a roll of the Hit Die. */
+        enum class HitPointsPick { Average, Roll }
     }
 }

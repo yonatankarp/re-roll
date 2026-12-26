@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.progression.LevelUpHp
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -42,7 +43,7 @@ private typealias Result = SystemResult<DndEvent, DndFrame, DndResume>
 class DndSystem(private val rulebook: Rulebook) :
     GameSystem<DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume>(DEFINITION) {
     /**
-     * The party as it sets out, at the difficulty chosen, each under the name the party gave it: the player with no
+     * The party as it sets out, at the difficulty chosen and going up in Hit Points as chosen, each under the name the party gave it: the player with no
      * character yet, at 1 Hit Point, and each companion made in the party's order, each with a class no companion
      * before it took while one is left.
      */
@@ -57,7 +58,8 @@ class DndSystem(private val rulebook: Rulebook) :
                     .also { taken += checkNotNull(it.build).classes.first().id }
             }
         }
-        return DndState(party, difficulty = difficulty)
+        val levelUpHp = LevelUpHp.entries.first { LEVEL_UP_HP_OPTIONS.getValue(it).id == LEVEL_UP_HP.resolve(setup.settings[LEVEL_UP_HP.id]) }
+        return DndState(party, difficulty = difficulty, levelUpHp = levelUpHp)
     }
 
     /**
@@ -93,9 +95,12 @@ class DndSystem(private val rulebook: Rulebook) :
         return state.revealing(SystemResult(events = started, next = swap), rulebook)
     }
 
-    /** Each step ends by revealing what the party sees once its events land, so the fog lifts as it happens. */
+    /**
+     * Each step ends forms that must end as each of its events lands ([formsSettled]), then reveals what the party sees
+     * once its events land, so the fog lifts as it happens.
+     */
     override fun runFrame(frame: DndFrame, state: DndState, dice: Dice): Result =
-        state.revealing(ranFrame(frame, state, dice), rulebook)
+        state.revealing(state.formsSettled(ranFrame(frame, state, dice)), rulebook)
 
     private fun ranFrame(frame: DndFrame, state: DndState, dice: Dice): Result = when (frame) {
         is DndFrame.CharacterChosen -> characterChosen(frame)
@@ -128,6 +133,7 @@ class DndSystem(private val rulebook: Rulebook) :
             .paidAround(frame.actor, state, state.castInArea(frame, rulebook, dice).thenDoneActing(frame.actor))
         is DndFrame.GiveCommand -> SystemResult(events = state.commanded(frame, rulebook))
         is DndFrame.GiveCondition -> SystemResult(events = state.conditionGiven(frame, rulebook))
+        is DndFrame.TakeForm -> SystemResult(events = state.formTaken(frame, rulebook))
         is DndFrame.Hinder -> SystemResult(events = state.hindered(frame))
         is DndFrame.FleeFrom -> state.fledFrom(frame, rulebook)
         DndFrame.ChooseSomethingElse -> SystemResult()
@@ -149,6 +155,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.OfferReaction -> reactionOffered(frame, state, rulebook)
         is DndFrame.SavesAgainst ->
             state.savedInTurn(frame.caster, frame.spell, frame.rolled, frame.targets, rulebook, dice, released = frame.released, luck = frame.luck)
+        is DndFrame.Burst -> state.burstGoesOff(frame, rulebook, dice)
         is DndFrame.MasteryHit -> masteryHitPlayed(frame, state, rulebook, dice)
         is DndFrame.ApplyMiss -> missApplied(frame, state, rulebook, dice)
         is DndFrame.MasteryMiss -> masteryMissPlayed(frame, state, rulebook, dice)
@@ -185,7 +192,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.PrepareReplace -> state.prepareReplaced(frame)
         is DndFrame.PreparePick -> state.preparePicked(frame)
         DndFrame.AdvanceParty -> state.partyAdvanced(rulebook, dice)
-        is DndFrame.BuildStep -> state.buildStepped(frame, rulebook)
+        is DndFrame.BuildStep -> state.buildStepped(frame, rulebook, dice)
         is DndFrame.StartSheet -> rulebook.startedSheet(frame.ready)
         is DndFrame.ChangeSheet -> rulebook.sheetChanged(frame.sheet, frame.change)
     }
@@ -207,6 +214,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndEffect.Contagion -> SystemResult(events = state.exposedTo(effect, rulebook, dice))
         is DndEffect.StoryCondition -> SystemResult(events = state.leftWith(effect, rulebook, dice))
         is DndEffect.ChangeGear -> changedGear(effect.change, state, rulebook)
+        is DndEffect.Douse -> SystemResult(events = state.dousedBetween(effect, rulebook))
         is DndEffect.CastBetween -> state.castBetween(effect, rulebook, dice)
         DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep(state.restStart()))))
         DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long, state.restStart()))))
@@ -227,11 +235,11 @@ class DndSystem(private val rulebook: Rulebook) :
         }
 
     /**
-     * What the player can do from its sheet between a scene's choices: change its gear, drink a potion, and have the
-     * party cast what helps it between fights.
+     * What the player can do from its sheet between a scene's choices: change its gear, drink a potion, put out the
+     * light it holds, and have the party cast what helps it between fights.
      */
     override fun sceneActions(state: DndState): List<SceneAction<DndEffect>> =
-        sceneGearActions(state, rulebook) + state.sceneCastActions(rulebook)
+        sceneGearActions(state, rulebook) + sceneDouseActions(state, rulebook) + state.sceneCastActions(rulebook)
 
     private fun nameOf(item: ContentId): String = rulebook.itemNamed(item).name
 
@@ -247,13 +255,15 @@ class DndSystem(private val rulebook: Rulebook) :
      * adventure as the sheet stands, a sound build as offered. A monster plays its turn and its moves
      * by the monsters' rules ([monsterTurn], [monsterMove]); a party member, the player too when a bot plays it, by the
      * party's ([partyTurn], [partyMove]). A miss is rerolled, the first command offered given, the condition worth most
-     * on its target given ([conditionPolicy]), the first ability offered hindered, Initiative kept rather than swapped, the first Reaction offered taken, and a Luck Point spent on a save
+     * on its target given ([conditionPolicy]), the first form offered given (the lowest challenge rating, then the
+     * fewest Hit Points, [formsFor]), the first ability offered hindered, Initiative kept rather than swapped, the first
+     * Reaction offered taken, and a Luck Point spent on a save
      * and never on a check or its own attack roll, and on a foe's attack roll against it only once that is worth it
      * ([worthImposing]). An orb is cast of the type its target takes the most from
      * ([orbTypePolicy]) and leaps to the first creature offered, the nearest, then the fewest Hit Points. An attack whose
      * target is gone goes to the first foe offered, in the Initiative order. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
-     * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it, and prepares the first spell of its spellbook offered;
+     * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it, takes the fixed Hit Points when asked, and prepares the first spell of its spellbook offered;
      * after a Long Rest it keeps the spells it has prepared.
      * The policy draws no dice in a fight.
      * Choosing a spell's targets, it picks them one at a time as [pickPolicy] does, and aims an area as [aimPolicy] does.
@@ -274,6 +284,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is AimArea -> state.aimPolicy(asked, rulebook)
             is ChooseCommand -> asked.offered.first().option.id
             is ChooseCondition -> state.conditionPolicy(asked, rulebook)
+            is ChooseForm -> asked.offered.first().option.id
             is ChooseHindrance -> asked.offered.first().option.id
             is ChooseOrbType -> orbTypePolicy(asked, state, rulebook)
             is ChooseLeap -> asked.offered.first().option.id
@@ -282,6 +293,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is ShopChoice -> ShopChoice.LEAVE.id
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
             is LevelChoice -> state.levelPolicy(asked, rulebook, dice)
+            is HitPointsChoice -> HitPointsChoice.AVERAGE
             is PrepareChoice -> preparePolicy(asked, decision.options)
         }
     }
@@ -289,7 +301,8 @@ class DndSystem(private val rulebook: Rulebook) :
     /**
      * The policy's answer to [decision] where it plays well enough to stand in for the player, as a bot that plays
      * sensibly asks it to: the turns and moves of a fight, where an attack goes, the command a spell gives (the first
-     * offered), the condition a spell gives ([conditionPolicy]), an orb's type and where it leaps, a missed attack, swapping Initiative, a Reaction (the first offered), the hero's sheet,
+     * offered), the condition a spell gives ([conditionPolicy]), the form it gives (the first offered), an orb's type and
+     * where it leaps, a missed attack, swapping Initiative, a Reaction (the first offered), the hero's sheet,
      * going up a level, the gear after a find and a Short Rest. None for the choice of character, which the policy
      * never makes, nor a shop, where it would only ever leave, nor the ability a mark hinders, which it would only ever
      * pick first: those stay the player's.
@@ -300,9 +313,9 @@ class DndSystem(private val rulebook: Rulebook) :
     /** Whether [decision] is one the policy answers when asked for its tactics. */
     internal fun isTactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
         is ChooseCharacter, is ShopChoice, is ChooseHindrance -> false
-        is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is CastOn, is PickTargets, is AimArea, is ChooseCommand, is ChooseCondition,
+        is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is CastOn, is PickTargets, is AimArea, is ChooseCommand, is ChooseCondition, is ChooseForm,
         is GearChoice,
-        is ShortRestChoice, is LevelChoice, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer, is PrepareChoice,
+        is ShortRestChoice, is LevelChoice, is HitPointsChoice, is ChooseOrbType, is ChooseLeap, is ChooseRetarget, is ReactionOffer, is LuckOffer, is PrepareChoice,
         -> true
     }
 
@@ -357,6 +370,19 @@ class DndSystem(private val rulebook: Rulebook) :
             forgiving = setOf(DIFFICULTY_OPTIONS.getValue(Difficulty.Story).id),
         )
 
+        private val LEVEL_UP_HP_OPTIONS = mapOf(
+            LevelUpHp.Average to Option(Option.Id("average"), "Average"),
+            LevelUpHp.Roll to Option(Option.Id("roll"), "Roll"),
+            LevelUpHp.Ask to Option(Option.Id("ask"), "Ask each time"),
+        )
+
+        private val LEVEL_UP_HP = SystemSetting(
+            SystemSetting.Id("levelUpHp"),
+            "Hit Points at level up",
+            LevelUpHp.entries.map { LEVEL_UP_HP_OPTIONS.getValue(it) },
+            LEVEL_UP_HP_OPTIONS.getValue(LevelUpHp.Average).id,
+        )
+
         /** What D&D is: its id and version, the SDK it plays, its outcomes, the kinds of content it reads and its settings. */
         val DEFINITION = SystemDefinition(
             id = PluginId.of("dnd5.5e"),
@@ -364,7 +390,7 @@ class DndSystem(private val rulebook: Rulebook) :
             sdk = CaretRange.of("^1"),
             outcomes = Outcomes(listOf(SUCCESS, FAILURE)),
             contentKinds = CONTENT_KINDS,
-            settings = listOf(DIFFICULTY),
+            settings = listOf(DIFFICULTY, LEVEL_UP_HP),
         )
 
         private const val CHOOSE_CHARACTER = "dnd5.5e:chooseCharacter"

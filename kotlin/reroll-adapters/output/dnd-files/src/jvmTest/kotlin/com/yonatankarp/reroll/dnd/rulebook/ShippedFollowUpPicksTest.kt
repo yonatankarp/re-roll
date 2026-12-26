@@ -89,7 +89,7 @@ class ShippedFollowUpPicksTest {
     fun `a warlock companion that takes pact of the tome learns the book's cantrips and rituals last`() {
         // Given
         val expected = listOf("srd52:feature/warlock-pact-of-the-tome") + spells(
-            "eldritch-blast", "poison-spray", "hellish-rebuke", "hideous-laughter", "produce-flame", "shillelagh", "ray-of-frost",
+            "eldritch-blast", "poison-spray", "hellish-rebuke", "hideous-laughter", "sacred-flame", "produce-flame", "dancing-lights",
             "identify", "unseen-servant",
         )
 
@@ -103,8 +103,8 @@ class ShippedFollowUpPicksTest {
     @Test
     fun `a druid companion learns the magician's cantrip after its class's picks`() {
         // Given
-        val expected = spells("poison-spray", "guidance", "entangle", "create-or-destroy-water", "thunderwave", "faerie-fire") +
-            listOf("Magician") + spells("resistance")
+        val expected = spells("produce-flame", "spare-the-dying", "entangle", "create-or-destroy-water", "thunderwave", "faerie-fire") +
+            listOf("Magician") + spells("starry-wisp")
 
         // When
         val actual = picked(companionOf("companion-14"))
@@ -131,9 +131,9 @@ class ShippedFollowUpPicksTest {
         // Given
         val expected = spells(
             "acid-splash", "chill-touch", "dancing-lights", "fire-bolt", "guidance", "light", "minor-illusion", "produce-flame",
-            "ray-of-frost", "resistance", "sacred-flame", "shillelagh", "shocking-grasp", "sorcerous-burst", "starry-wisp",
-            "true-strike", "vicious-mockery", "druidcraft", "elementalism", "mage-hand", "mending", "message", "prestidigitation",
-            "spare-the-dying", "thaumaturgy",
+            "ray-of-frost", "resistance", "sacred-flame", "shillelagh", "shocking-grasp", "sorcerous-burst", "spare-the-dying",
+            "starry-wisp", "true-strike", "vicious-mockery", "druidcraft", "elementalism", "mage-hand", "mending", "message",
+            "prestidigitation", "thaumaturgy",
         )
 
         // When
@@ -162,8 +162,8 @@ class ShippedFollowUpPicksTest {
     fun `the magician offers the druid cantrips not known, those that act first`() {
         // Given
         val expected = spells(
-            "produce-flame", "resistance", "shillelagh", "starry-wisp", "druidcraft", "elementalism", "mending", "message",
-            "spare-the-dying",
+            "guidance", "poison-spray", "resistance", "shillelagh", "starry-wisp", "druidcraft", "elementalism", "mending",
+            "message",
         )
 
         // When

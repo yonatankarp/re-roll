@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.progression.LevelUpHp
 import com.yonatankarp.reroll.dnd.progression.Xp
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.state.Combat
@@ -15,7 +16,8 @@ import com.yonatankarp.reroll.save.record.Fields.Item
 import com.yonatankarp.reroll.save.record.Stored
 
 /**
- * The D&D state as a save holds it: its actors, written by [actors], the party's gold, the difficulty, the fight going
+ * The D&D state as a save holds it: its actors, written by [actors], the party's gold, the difficulty, how Hit Points
+ * go up at a level (only when not the fixed value), the fight going
  * on, what each merchant has sold, the hours since the last Long Rest, the side caught unaware, the squares seen of
  * each picture, the player's Experience Points, the environmental effects the party is in, what each encounter's
  * monsters were as the party ran from its fight and the conditions the story left it for its next fight, each of the
@@ -27,6 +29,8 @@ internal class StateRecords(private val actors: ActorRecords) {
         "actors" to objects(state.actors.values, actors::write),
         "gold" to state.gold.stored,
         "difficulty" to state.difficulty.name.stored,
+        // Written only when the run doesn't take the fixed value.
+        "levelUpHp" to state.levelUpHp.takeIf { it != LevelUpHp.Average }?.name?.stored,
         "combat" to state.combat?.stored,
         "shopBought" to objects(state.shopBought.entries) { (merchant, items) ->
             fieldsOf("merchant" to merchant.toString().stored, "items" to texts(items))
@@ -57,6 +61,7 @@ internal class StateRecords(private val actors: ActorRecords) {
         fields.listOrNull("ambient", Item.value(ContentId::parse)).orEmpty(),
         fields.listOrNull("pending", Item.record { it.pendingCondition(it.value("actor", ::storedActorId), actors::monster) }).orEmpty(),
         fields.retreats("retreats"),
+        fields.valueOrNull("levelUpHp") { named(LevelUpHp.entries, it) } ?: LevelUpHp.Average,
     ).also {
         require(it.ordersEveryoneInItsFight) { "A fight's order is not everyone in it once" }
         require(it.fightsOnlyCharactersAndMonsters) { "A fight holds someone the rules have no numbers for" }

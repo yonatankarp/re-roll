@@ -11,15 +11,10 @@ class SpellsNotPlayedTest {
         // Given
         val rows = mapOf(
             "guidance's bonus to checks is told" to ("srd52:spell/guidance" to (listOf(NotPlayedYet("activation.resolution.effects.0.modifier.to", "checks"), NotPlayedYet("activation.resolution.effects.0.pick", "pick")) to null)),
-            "spare the dying's stabilising is told" to ("srd52:spell/spare-the-dying" to (listOf(NotPlayedYet("activation.resolution.effects.0", "stabilize")) to null)),
-            "burning hands' cone is told" to (
-                "srd52:spell/burning-hands" to (
-                    listOf(
-                        NotPlayedYet("activation.targeting.area.shape", "cone"),
-                        NotPlayedYet("upcast.perSlotLevel", "addDice"),
-                    ) to null
-                    )
-                ),
+            "burning hands' cone is told" to ("srd52:spell/burning-hands" to (listOf(
+                NotPlayedYet("activation.targeting.area.shape", "cone"),
+                NotPlayedYet("upcast.perSlotLevel", "addDice"),
+            ) to null)),
             "counterspell's trigger and what it does are told" to ("srd52:spell/counterspell" to (listOf(NotPlayedYet("activation.trigger.spellCast", "spellCast"), NotPlayedYet("activation.resolution.onFail.0", "counter")) to null)),
         )
         val expected = rows.mapValues { (_, row) -> row.second }
@@ -32,12 +27,13 @@ class SpellsNotPlayedTest {
     }
 
     @Test
-    fun `a spell that takes longer than a turn to cast is told why`() {
+    fun `a spell that takes longer than a turn to cast is not told for it, and plays no spell while its ordeal is told`() {
         // Given
-        val expected = NotPlayedYet("outOfCombat", "castingTime") to null
+        val expected = listOf(NotPlayedYet("activation.resolution.effects.1", "ordeal")) to null
 
         // When
-        val actual = shipped<SpellEntry>("srd52:spell/resurrection").let { it.notPlayed.last() to it.spell }
+        val actual = shipped<SpellEntry>("srd52:spell/resurrection")
+            .let { entry -> entry.notPlayed.filter { it.at == "outOfCombat" || it.piece == "ordeal" } to entry.spell }
 
         // Then
         assertEquals(expected, actual)

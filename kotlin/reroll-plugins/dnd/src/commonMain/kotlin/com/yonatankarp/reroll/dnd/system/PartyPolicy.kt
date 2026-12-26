@@ -98,7 +98,7 @@ private fun DndState.weighedBest(actor: Actor, choices: List<TurnChoice>, rulebo
     } + listOfNotNull(dodging)
     val fresh = actor.budget.action && actor.budget.bonusAction
     // A healer keeps its last slot to bring someone back.
-    val lastSlot = actor.slotsLeftCount() <= 1 && actor.spells(rulebook).any { !it.isCantrip && it.heals }
+    val lastSlot = actor.slotsLeftCount() <= 1 && actor.spellsInAFight(rulebook).any { !it.isCantrip && it.heals }
     val worthy = weighed.filter {
         it.worth > 0 && (!actor.spendsASlot(it.choice) || (fresh && (!lastSlot || actor.heals(it.choice))))
     }
@@ -149,7 +149,7 @@ private val Spell.heals: Boolean
             is Spell.Resolution.Automatic.Healing, is Spell.Resolution.Automatic.Toughness -> true
             is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward, is Spell.Resolution.Automatic.Cure,
             is Spell.Resolution.Automatic.Mark, is Spell.Resolution.Automatic.Favor, is Spell.Resolution.Automatic.Revival,
-            is Spell.Resolution.Automatic.Glows,
+            is Spell.Resolution.Automatic.Glows, Spell.Resolution.Automatic.Stabilize,
             -> false
         }
         is Spell.Resolution.Attack, is Spell.Resolution.Save, is Spell.Resolution.Automatic.Darts -> false
@@ -166,7 +166,7 @@ private fun DndState.holdingConcentration(actor: Actor): Boolean {
 /** What [choice] spends of [actor]'s turn, for one of its attacks, spells, potions, scrolls or features; null for any other. */
 private fun spends(actor: Actor, choice: TurnChoice, rulebook: Rulebook): Spends? = when (choice) {
     is TurnChoice.Use -> Spends.Action
-    is TurnChoice.Cast -> when (checkNotNull(actor.spellOf(KnownAction.Id.Cast(choice.spell))).castingTime) {
+    is TurnChoice.Cast -> when (actor.knownSpell(choice.spell).castingTime) {
         Spell.CastingTime.Action -> Spends.Action
         Spell.CastingTime.BonusAction -> Spends.BonusAction
         Spell.CastingTime.Reaction -> null

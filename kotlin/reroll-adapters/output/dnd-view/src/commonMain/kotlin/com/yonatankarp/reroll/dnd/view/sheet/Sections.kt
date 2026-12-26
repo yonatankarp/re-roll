@@ -13,11 +13,11 @@ import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.Rulebook
-import com.yonatankarp.reroll.dnd.system.alreadyWardedBy
 import com.yonatankarp.reroll.dnd.system.armorClass
-import com.yonatankarp.reroll.dnd.system.atHand
 import com.yonatankarp.reroll.dnd.system.castingBetweenFights
+import com.yonatankarp.reroll.dnd.system.alreadyWardedBy
 import com.yonatankarp.reroll.dnd.system.castsBetweenFights
+import com.yonatankarp.reroll.dnd.system.atHand
 import com.yonatankarp.reroll.dnd.system.checkBonus
 import com.yonatankarp.reroll.dnd.system.initiativeBonus
 import com.yonatankarp.reroll.dnd.system.knownActions
@@ -32,6 +32,7 @@ import com.yonatankarp.reroll.dnd.system.walkingSpeed
 import com.yonatankarp.reroll.dnd.view.choice.SmallPrint
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.dnd.view.words.nameOn
 import com.yonatankarp.reroll.dnd.view.words.short
 import com.yonatankarp.reroll.dnd.view.words.words
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -73,13 +74,10 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
             list("Cantrips", spells.filter { it.level.isCantrip }.map { spell -> spellRow(spell, print) { castAnswer(actor, it, ritual = false, state) } }),
             list("Spells", spells.filterNot { it.level.isCantrip }.map { spell -> levelledRow(spell, print) { castAnswer(actor, it, ritual = false, state) } }),
         ) + spellbook(build, unprepared, print) + listOf(
-            list(
-                "Features",
-                build.features.map { feature ->
-                    val entry = feature.id.content
-                    Sheet.Row(feature.name, words.inPlay(entry)?.words.orEmpty(), words.text(entry))
-                },
-            ),
+            list("Features", build.granted.map { feature ->
+                val entry = feature.id.content
+                Sheet.Row(feature.nameOn(build), words.inPlay(entry)?.words.orEmpty(), words.text(entry))
+            }),
             list("Picks", emptyList()),
             list("Granted", emptyList()),
         )
@@ -190,9 +188,9 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
         val row = { known: KnownAction ->
             Sheet.Row(names.actionOf(actor.id, known.id, state), print.summary(known.id), print.action(known.id))
         }
-        val uses = build.features.flatMap { feature ->
+        val uses = build.granted.flatMap { feature ->
             feature.activations.map { use ->
-                val name = use.label?.let { "${feature.name} ($it)" } ?: feature.name
+                val name = feature.nameOn(build, use.label?.let { "${feature.name} ($it)" } ?: feature.name)
                 val barred = if (use.effect == Feature.Activation.Effect.UnarmedStrike) actor.martialArtsBar(rulebook)?.let(::whyBarred) else null
                 // A barred strike shows only why (owner, #308): no numbers for an attack it cannot make.
                 if (barred != null) {

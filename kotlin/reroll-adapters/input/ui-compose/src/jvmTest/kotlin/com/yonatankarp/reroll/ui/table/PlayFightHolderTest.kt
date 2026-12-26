@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.board.shorterWay
 import com.yonatankarp.reroll.ui.fixtures.CHIEF_TOKEN
 import com.yonatankarp.reroll.ui.fixtures.Gallery
 import com.yonatankarp.reroll.ui.fixtures.MOVE
@@ -11,6 +12,7 @@ import com.yonatankarp.reroll.ui.fixtures.ROAD_MAP
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.StartsAt
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.TWO_WAYS_TO
 import com.yonatankarp.reroll.ui.fixtures.WARRIOR_TOKEN
 import com.yonatankarp.reroll.ui.fixtures.WHERE_TO_READS
 import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
@@ -22,6 +24,7 @@ import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theGallery
 import com.yonatankarp.reroll.ui.fixtures.theRuns
+import com.yonatankarp.reroll.ui.fixtures.theFightWithTwoWays
 import com.yonatankarp.reroll.ui.fixtures.theSquareByThePines
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -96,6 +99,24 @@ class PlayFightHolderTest {
 
         // When
         holder.walk(theSquareByThePines())
+        table.advanceUntilIdle()
+        val actual = answers.asked.map { it.first }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `walking the shorter way to a square on the turn answers move and then the shorter way in turn`() {
+        // Given
+        val answers = WatchedAnswers()
+        val twoWays = theFightWithTwoWays()
+        val holder = aRunStandingAt(aWalkToASquare("10,9,shorter", fight = twoWays), answers = answers)
+        val way = requireNotNull(requireNotNull(twoWays.board).spots.first { it.square == TWO_WAYS_TO }.shorterWay)
+        val expected = listOf(MOVE, Option.Id("10,9,shorter"))
+
+        // When
+        holder.walk(way)
         table.advanceUntilIdle()
         val actual = answers.asked.map { it.first }
 

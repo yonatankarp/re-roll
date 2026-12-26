@@ -7,6 +7,9 @@ private const val CONCENTUS = "kotlin/third-party/concentus"
 private val BACKTICKS = Regex("`+")
 private const val KOKORO = "https://huggingface.co/hexgrad/Kokoro-82M"
 
+// The licence and source of each voice model a shipped clip may be read by, by the name its index records.
+private val NARRATION_MODELS = mapOf("Kokoro-82M" to ("Apache-2.0" to KOKORO))
+
 /**
  * The third-party notices the game's installers carry ([text]): the work it ships, each bundled file's credit and the
  * licence texts, each text once with every work that carries it, and how many texts there are ([licenceTexts]).
@@ -40,7 +43,10 @@ fun thirdPartyNotices(repository: Path): Notices {
         ).joinToString("\n")
     val clips = (
         listOf("| File | Voice | Read by | Licence | Source |", "| --- | --- | --- | --- | --- |") +
-            narrationClips(repository).map { "| ${cell(it.file)} | ${cell(it.voice)} | Kokoro-82M | Apache-2.0 | $KOKORO |" }
+            narrationClips(repository).map { clip ->
+                val (licence, source) = NARRATION_MODELS[clip.model] ?: error("${clip.file} was read by ${clip.model}, a model the notices do not credit")
+                "| ${cell(clip.file)} | ${cell(clip.voice)} | ${cell(clip.model)} | $licence | $source |"
+            }
         ).joinToString("\n")
     val texts = users.entries.joinToString("\n\n") { (text, names) -> "Used by: ${names.joinToString(", ")}\n\n${fenced(text)}" }
     val notices = """
@@ -57,7 +63,7 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 - **Art in the shipped adventures**: public-domain paintings from Wikimedia Commons, and icons by Lorc and Delapouite from game-icons.net (CC BY 3.0), resized or drawn onto tokens and a map. Each file is listed under Music, sounds and art below, and a game's About credits its own.
 - **Music and sounds**: Kevin MacLeod's music from incompetech.com (CC BY 4.0) and Kenney's audio packs from kenney.nl (CC0 1.0), trimmed and re-encoded. Each file is listed under Music, sounds and art below, and the game's About credits them.
 - **System Reference Document 5.2** (CC BY 4.0) by Wizards of the Coast, the basis of `plugins/rules/srd52` and the shipped adventures' rules. See the attribution in that plugin.
-- **System Reference Document 5.2.1** (CC BY 4.0), kept as text in `sources/srd52/text` to check `plugins/rules/srd52` against; not shipped in the game. This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Changes: the text was extracted from the PDF with `pdftotext`, one column at a time, and split into files by chapter, so its layout, tables and art are lost (see `sources/srd52/README.md`).
+- **System Reference Document 5.2.1** (CC BY 4.0), kept as text in `sources/srd52/text` to check `plugins/rules/srd52` against, and shipped in the game as the book library made from it, `plugins/rules/srd52/library`. This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Changes: the text was extracted from the PDF with `pdftotext`, one column at a time, and split into files by chapter, so its layout, tables and art are lost (see `sources/srd52/README.md`); for the book library that text was then cut into one Markdown file a heading, with its run-in headings marked, its tables and stat blocks' abilities set as tables rebuilt from the text's runs of cells, and its paragraphs cut by a page or a box made whole.
 - **Concentus** (BSD-3-Clause), the Java port of the Opus reference library by Logan Stromberg, after the Xiph.Org Foundation, Skype, CSIRO, Octasic, Jean-Marc Valin, Gregory Maxwell, Koen Vos, Timothy B. Terriberry and Mark Borgerding, vendored unmodified in `kotlin/third-party/concentus` from ${concentus.source} at commit 9edc8dcd3ae9f3fa4793c03ff3caeaec1add42c5; the Kotlin desktop game decodes its sounds with it. Its licence is below.
 - **The Kotlin desktop game's Maven libraries**: Compose Multiplatform, the Kotlin standard library, kotlinx, AndroidX and the rest, each with its licence in `kotlin/THIRD_PARTY_LIBRARIES.md`, which `./gradlew :reroll-app:desktop:notices` writes from their POMs and the game's installers carry beside this file.
 
@@ -69,7 +75,7 @@ $table
 
 ## Recorded narration
 
-Each clip the shipped adventures carry in their `narration` folders, read aloud from the adventure's own scene text by the Kokoro-82M voice model in the voice named, as the ONNX build onnx-community/Kokoro-82M-v1.0-ONNX. The model and its voices are licensed Apache-2.0, at https://www.apache.org/licenses/LICENSE-2.0.
+Each clip the shipped adventures carry in their `narration` folders, read aloud from the adventure's own scene text by the voice model its narration index records, in the voice named. Kokoro-82M was run as the ONNX build onnx-community/Kokoro-82M-v1.0-ONNX; the model and its voices are licensed Apache-2.0, at https://www.apache.org/licenses/LICENSE-2.0.
 
 $clips
 

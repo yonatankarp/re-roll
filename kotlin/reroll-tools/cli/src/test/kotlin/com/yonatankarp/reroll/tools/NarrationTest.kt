@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.tools.narration.ClipEncoder
 import com.yonatankarp.reroll.tools.narration.FfmpegOpusEncoder
 import com.yonatankarp.reroll.tools.narration.ModelFile
 import com.yonatankarp.reroll.tools.narration.ModelFiles
+import com.yonatankarp.reroll.tools.narration.NARRATION_MODEL
 import com.yonatankarp.reroll.tools.narration.NarrationClip
 import com.yonatankarp.reroll.tools.narration.SpeechSynthesizer
 import com.yonatankarp.reroll.tools.narration.readNarrationIndex
@@ -48,13 +49,16 @@ class NarrationTest {
 
     private fun mp3Of(text: String) = "af_heart/${textHash(text)}.mp3"
 
-    /** The index lists [text]'s `.mp3` alone, and its Ogg clip is on disk only where [withOgg] says. */
+    /** The index lists [text]'s `.mp3` alone, read by an older model, and its Ogg clip is on disk only where [withOgg] says. */
     private fun anMp3Listed(text: String, withOgg: Boolean) {
         folder.resolve("af_heart").createDirectories()
         folder.resolve(mp3Of(text)).writeText("old")
         if (withOgg) folder.resolve(oggOf(text)).writeText("OggS OpusHead")
-        folder.resolve("index.yaml").writeText("version: 1\nclips:\n  ${mp3Of(text)}: {scene: a, voice: af_heart, seconds: 9}\n")
+        folder.resolve("index.yaml").writeText("version: 1\nclips:\n  ${mp3Of(text)}: {scene: a, voice: af_heart, seconds: 9, model: $olderModel}\n")
     }
+
+    // A model an older clip was read by, not the one the narrator reads with now.
+    private val olderModel = "Elder-1"
 
     private fun counts() = said.filter { "to read" in it || "listed now" in it }
 
@@ -65,8 +69,8 @@ class NarrationTest {
         folder.resolve("af_heart").createDirectories().resolve("0a.mp3").writeText("old")
         folder.resolve("bm_george").createDirectories().resolve("0b.mp3").writeText("other")
         folder.resolve("index.yaml").writeText(
-            "version: 1\nclips:\n  af_heart/0a.mp3: {scene: a, voice: af_heart, seconds: 1}\n" +
-                "  bm_george/0b.mp3: {scene: a, voice: bm_george, seconds: 1}\n",
+            "version: 1\nclips:\n  af_heart/0a.mp3: {scene: a, voice: af_heart, seconds: 1, model: Kokoro-82M}\n" +
+                "  bm_george/0b.mp3: {scene: a, voice: bm_george, seconds: 1, model: Kokoro-82M}\n",
         )
 
         assertEquals(0, narrate("x"))
@@ -99,7 +103,7 @@ class NarrationTest {
     fun `a key that leaves the folder deletes nothing`() {
         val sentinel = root.resolve("escape.ogg").also { it.writeText("keep") }
         folder.createDirectories().resolve("index.yaml")
-            .writeText("version: 1\nclips:\n  ../escape.ogg: {scene: a, voice: af_heart, seconds: 1}\n")
+            .writeText("version: 1\nclips:\n  ../escape.ogg: {scene: a, voice: af_heart, seconds: 1, model: Kokoro-82M}\n")
 
         assertEquals(1, narrate("x"))
         assertTrue(sentinel.exists())
@@ -159,6 +163,33 @@ class NarrationTest {
     }
 
     @Test
+    fun `an Ogg clip listed beside an mp3 keeps the model the mp3 was read by`() {
+        // Given
+        anMp3Listed("First.", withOgg = true)
+        val expected = olderModel
+
+        // When
+        narrate("x")
+        val actual = clips().getValue(oggOf("First.")).model
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a clip read now records the model that read it`() {
+        // Given
+        val expected = NARRATION_MODEL
+
+        // When
+        narrate("x")
+        val actual = clips().getValue(oggOf("Second.")).model
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the Ogg clip beside an mp3 goes when its text changes, and the mp3 stays`() {
         // Given
         anMp3Listed("Old first.", withOgg = true)
@@ -185,9 +216,9 @@ class NarrationTest {
     private val expectedReads = listOf("af_heart: First.", "af_heart: Second.", "af_heart: Third.")
 
     private val expectedClips = mapOf(
-        oggOf("First.") to NarrationClip("a", "af_heart", 1.0),
-        oggOf("Second.") to NarrationClip("b", "af_heart", 1.0),
-        oggOf("Third.") to NarrationClip("b", "af_heart", 1.0),
+        oggOf("First.") to NarrationClip("a", "af_heart", 1.0, NARRATION_MODEL),
+        oggOf("Second.") to NarrationClip("b", "af_heart", 1.0, NARRATION_MODEL),
+        oggOf("Third.") to NarrationClip("b", "af_heart", 1.0, NARRATION_MODEL),
     )
 
     @Test

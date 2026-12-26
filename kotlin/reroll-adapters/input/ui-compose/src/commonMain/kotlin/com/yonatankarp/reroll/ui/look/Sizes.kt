@@ -174,6 +174,9 @@ object Sizes {
     /** The rule along the top of a moment to celebrate, such as a level reached. */
     val fanfareRule = 4.dp
 
+    /** The widest a column of a book's table grows before its words wrap. */
+    val tableColumn = 240.dp
+
     /** How far a moment drawn above the choices, such as treasure found, rises as it comes in. */
     val rise = 10.dp
 

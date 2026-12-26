@@ -30,7 +30,7 @@ internal fun DndState.revealing(result: Stepped, rulebook: Rulebook): Stepped {
         val walker = actors[moved.actor] ?: continue
         val walked = after.actors[moved.actor] ?: continue
         if (walker.side != Actor.Side.Party || moved.feet <= 0) continue
-        val path = walker.squaresToMove(this, rulebook).find { it.reach.square == moved.to }?.reach?.path.orEmpty()
+        val path = moved.path.drop(1).ifEmpty { walker.squaresToMove(this, rulebook).find { it.reach.square == moved.to }?.reach?.path.orEmpty() }
         path.forEach { seen += after.seenFrom(walked, it, rulebook) }
     }
     val known = after.revealed[picture.id].orEmpty()
@@ -77,7 +77,7 @@ private val DndEvent.startsAFight: Boolean
         is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent,
         is DndEvent.ResourceRestored, is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen,
         is DndEvent.InspirationGranted, is DndEvent.SpellsPrepared, is DndEvent.InspirationSpent, is DndEvent.Moved, is DndEvent.SquaresSeen,
-        is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.SearchedBlind, is DndEvent.ItemPickedUp, is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed, is DndEvent.Traded, is DndEvent.ItemUsed,
+        is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.DieRolled, is DndEvent.SearchedBlind, is DndEvent.ItemPickedUp, is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed, is DndEvent.Traded, is DndEvent.ItemUsed, is DndEvent.FuelKept,
         is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet, is DndEvent.ConditionPending, is DndEvent.ConcentrationStarted,
         is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped,
         DndEvent.CombatEnded, is DndEvent.Retreated, is DndEvent.LeftFight, is DndEvent.MonstersArrived, is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted,
@@ -96,8 +96,8 @@ private val DndEvent.moved: DndEvent.Moved?
         is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent,
         is DndEvent.ResourceRestored, is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen,
         is DndEvent.InspirationGranted, is DndEvent.SpellsPrepared, is DndEvent.InspirationSpent, is DndEvent.CombatStarted,
-        is DndEvent.SquaresSeen, is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.SearchedBlind, is DndEvent.ItemPickedUp, is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed, is DndEvent.Traded,
-        is DndEvent.ItemUsed, is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet, is DndEvent.ConditionPending,
+        is DndEvent.SquaresSeen, is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.DieRolled, is DndEvent.SearchedBlind, is DndEvent.ItemPickedUp, is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed, is DndEvent.Traded,
+        is DndEvent.ItemUsed, is DndEvent.FuelKept, is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet, is DndEvent.ConditionPending,
         is DndEvent.ConcentrationStarted, is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced,
         is DndEvent.XpAwarded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, DndEvent.CombatEnded, is DndEvent.Retreated, is DndEvent.LeftFight, is DndEvent.MonstersArrived,
         is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.ToolMissing, is DndEvent.DiseaseCaught, is DndEvent.DiseaseChanged, is DndEvent.DiseaseCured,

@@ -34,16 +34,19 @@ class CharacterBuild private constructor(
     /** Each level taken, in the order taken. */
     val levels: List<LevelEntry> = levels.toList()
 
-    /** One level taken, in a class, with the answers given at it. */
-    class LevelEntry(val characterClass: CharacterClass, answers: List<Answer>) {
+    /**
+     * One level taken, in a class, with the answers given at it, and the face its Hit Die showed when its Hit Points
+     * were rolled: null for the class's fixed value.
+     */
+    class LevelEntry(val characterClass: CharacterClass, answers: List<Answer>, val hitDie: Int? = null) {
         val answers: List<Answer> = answers.toList()
 
         override fun equals(other: Any?): Boolean =
-            other is LevelEntry && other.characterClass == characterClass && other.answers == answers
+            other is LevelEntry && other.characterClass == characterClass && other.answers == answers && other.hitDie == hitDie
 
-        override fun hashCode(): Int = listOf(characterClass, answers).hashCode()
+        override fun hashCode(): Int = listOf(characterClass, answers, hitDie).hashCode()
 
-        override fun toString(): String = "LevelEntry(${characterClass.id}, $answers)"
+        override fun toString(): String = "LevelEntry(${characterClass.id}, $answers${hitDie?.let { ", hitDie=$it" }.orEmpty()})"
     }
 
     /** What a player picked at a level. The build checks the numbers in them. */
@@ -176,6 +179,9 @@ class CharacterBuild private constructor(
 
         /** An increase is +1 or +2 to one ability. */
         data class IncreaseOutOfRange(val ability: Ability, val amount: Int) : Finding
+
+        /** A rolled Hit Die face on the first level, which always takes the die's maximum, or one the die can't show. */
+        data class HitDieFace(val index: Int, val face: Int) : Finding
     }
 
     sealed interface Result {
@@ -189,14 +195,19 @@ class CharacterBuild private constructor(
     val abilities: AbilityScores = raised(base, backgroundIncrease, levels)
 
     /**
-     * The class's die maximum at character level 1, its fixed value after, and the Constitution modifier at each, with
-     * one more at each level for a feature such as Dwarven Toughness.
+     * The class's die maximum at character level 1, after it the face rolled or the fixed value, and the Constitution
+     * modifier at each, each level at least 1, with one more at each level for a feature such as Dwarven Toughness.
      */
     val maxHp: Int
-        get() = levels.withIndex().sumOf { (index, entry) ->
-            val hitDie = entry.characterClass.hitDie
-            (if (index == 0) hitDie.die.sides else hitDie.fixedValue) + abilities[Ability.Constitution].modifier
-        } + passives.count { it == Passive.HitPointPerLevel } * level.value
+        get() = levels.indices.sumOf(::hitPointsAt) + passives.count { it == Passive.HitPointPerLevel } * level.value
+
+    /** What the level at [index] of [levels] adds to the Hit Point maximum, Constitution counted: at least 1. */
+    internal fun hitPointsAt(index: Int): Int {
+        val entry = levels[index]
+        val hitDie = entry.characterClass.hitDie
+        val base = if (index == 0) hitDie.die.sides else entry.hitDie ?: hitDie.fixedValue
+        return maxOf(1, base + abilities[Ability.Constitution].modifier)
+    }
 
     /** The Hit Point Dice of its levels, in the order taken: resting spends them in this order. */
     val hitDice: List<CharacterClass.HitDie> = levels.map { it.characterClass.hitDie }
@@ -240,10 +251,14 @@ class CharacterBuild private constructor(
     val classLevels: Map<CharacterClass.Id, Level>
 
     /**
-     * Every feature the character has, each once however often it is granted, in the order first granted: the
+     * Every feature the character is granted, each once however often it is granted, in the order first granted: the
      * species' traits, the background's feat's, then level by level what the class grants at it, then the feats
-     * answered there, the subclass's features up to its class's level and the lineage picked.
+     * answered there, the subclass's features up to its class's level and the lineage picked. Its sheet lists them all,
+     * those that start at a later character level too.
      */
+    val granted: List<Feature>
+
+    /** The features [granted] that it has at its character level: those that start at it or before ([Feature.starts]). */
     val features: List<Feature>
 
     /** What the features do all the time, feature by feature. */
@@ -389,11 +404,9 @@ class CharacterBuild private constructor(
 
     /** What every class of the character trains it with, and what its features do, together. */
     val armorTraining: ArmorTraining
-        get() = (
-            classes.map { it.armorTraining } + passives.mapNotNull { it.summary.armorTraining }.map {
-                ArmorTraining(it, shields = false)
-            }
-            ).reduce { all, next -> all + next }
+        get() = (classes.map { it.armorTraining } + passives.mapNotNull { it.summary.armorTraining }.map {
+            ArmorTraining(it, shields = false)
+        }).reduce { all, next -> all + next }
 
     /** Two builds are the same when made of the same scores, species, background, increase and levels. */
     override fun equals(other: Any?): Boolean = other is CharacterBuild && other.base == base &&
@@ -439,19 +452,18 @@ class CharacterBuild private constructor(
         scaling = numbers.toMap()
         spellSlots = SpellSlots.multiclass(casters.values.toList()) ?: last
         val taken = mutableMapOf<CharacterClass.Id, Int>()
-        features = (
-            species.traits + listOfNotNull(background.feat?.grant) + levels.flatMap { entry ->
-                val characterClass = entry.characterClass
-                val level = Level.of((taken[characterClass.id] ?: 0) + 1)
-                taken[characterClass.id] = level.value
-                characterClass.grantsAt(level) + entry.answers.flatMap { answer ->
-                    val summary = answer.summary
-                    summary.feats.mapNotNull { it.grant } +
-                        summary.subclass?.featuresTo(reached.getValue(characterClass.id)).orEmpty() +
-                        listOfNotNull(summary.lineage, summary.invocation?.feature)
-                }
+        granted = (species.traits + listOfNotNull(background.feat?.grant) + levels.flatMap { entry ->
+            val characterClass = entry.characterClass
+            val level = Level.of((taken[characterClass.id] ?: 0) + 1)
+            taken[characterClass.id] = level.value
+            characterClass.grantsAt(level) + entry.answers.flatMap { answer ->
+                val summary = answer.summary
+                summary.feats.mapNotNull { it.grant } +
+                    summary.subclass?.featuresTo(reached.getValue(characterClass.id)).orEmpty() +
+                    listOfNotNull(summary.lineage, summary.invocation?.feature)
             }
-            ).distinctBy { it.id }
+        }).distinctBy { it.id }
+        features = granted.filter { it.starts.value <= level.value }
         passives = features.flatMap { it.passivesWith(pickedVariants) }
     }
 
@@ -471,6 +483,9 @@ class CharacterBuild private constructor(
                 Ability.entries.filter { it in backgroundIncrease && it !in background.abilities }
                     .forEach { add(Finding.IncreaseOutsideBackground(it)) }
                 val reached = mutableMapOf<CharacterClass.Id, Int>()
+                levels.withIndex().filter { (index, entry) ->
+                    entry.hitDie != null && (index == 0 || entry.hitDie !in 1..entry.characterClass.hitDie.die.sides)
+                }.forEach { (index, entry) -> add(Finding.HitDieFace(index, checkNotNull(entry.hitDie))) }
                 for (entry in levels.take(MAX_LEVELS)) {
                     val characterClass = entry.characterClass
                     val level = Level.of((reached[characterClass.id] ?: 0) + 1)

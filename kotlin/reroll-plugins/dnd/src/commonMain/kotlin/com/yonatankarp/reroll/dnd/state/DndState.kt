@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.health.DeathSave
+import com.yonatankarp.reroll.dnd.progression.LevelUpHp
 import com.yonatankarp.reroll.dnd.progression.Xp
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
@@ -39,6 +40,13 @@ class DndState(
     ambient: List<ContentId> = emptyList(),
     pending: List<PendingCondition> = emptyList(),
     retreats: Map<Encounter.Id, Retreat> = emptyMap(),
+    /** How the party's Hit Points go up at each level after the first, as the player chose for the run. */
+    val levelUpHp: LevelUpHp = LevelUpHp.Average,
+    /**
+     * Whether a fight has ended since the hour of the last scene gone on to passed ([DndEvent.TimePassed]): the log's
+     * own, worked out as it is folded and never saved, as a save is its log played again.
+     */
+    val foughtSinceSceneStep: Boolean = false,
 ) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
 
@@ -98,7 +106,13 @@ class DndState(
             actors.values.all { it.monster != null || (it.side == Actor.Side.Party && it.build != null) }
 
     /** The state after [event]. */
-    fun apply(event: DndEvent): DndState = applied(event).deathsKept(event, this)
+    fun apply(event: DndEvent): DndState = applied(event).deathsKept(event, this).attunementEndedByDeath()
+
+    // Attunement ends if you die (SRD "Ending Attunement"), by whatever way death came; coming back doesn't restore it,
+    // so Revived leaves it ended.
+    private fun attunementEndedByDeath(): DndState =
+        if (actors.values.none { it.isDead && it.attuned.isNotEmpty() }) this
+        else copy(actors = actors.values.map { if (it.isDead) it.copy(attuned = emptyList()) else it })
 
     // A member of the party who dies in a fight is kept with the round it died in, until it lives again.
     private fun deathsKept(event: DndEvent, before: DndState): DndState {
@@ -128,7 +142,8 @@ class DndState(
                 retreats = retreatsLingeredLess(event.hours),
             )
         }
-        is DndEvent.TimePassed -> copy(actors = lingeredLess(event.hours), retreats = retreatsLingeredLess(event.hours))
+        is DndEvent.TimePassed ->
+            copy(actors = lingeredLess(event.hours), retreats = retreatsLingeredLess(event.hours), foughtSinceSceneStep = false)
         is DndEvent.RollReported -> this
         is DndEvent.XpAwarded -> {
             if (event.amount > Int.MAX_VALUE - xp.value) throw Refusal("Experience Points can't go past ${Int.MAX_VALUE}")
@@ -200,7 +215,7 @@ class DndState(
             if (combat != null && event.to !in combat.placement.grid) throw Refusal("A creature can't move off the fight's grid")
             copy(combat = combat?.movedTo(event.actor, event.to, event.feet))
         }
-        is DndEvent.AttackLost, is DndEvent.SearchedBlind -> this
+        is DndEvent.AttackLost, is DndEvent.DieRolled, is DndEvent.SearchedBlind -> this
         is DndEvent.WeaponThrown -> copy(
             actors = actors.values.map { if (it.id == event.by) it.without(event.item) else it },
             combat = combat?.landed(event.item, event.at, event.by),
@@ -251,6 +266,7 @@ class DndState(
         ambient: List<ContentId> = this.ambient,
         retreats: Map<Encounter.Id, Retreat> = this.retreats,
         pending: List<PendingCondition> = this.pending,
+        foughtSinceSceneStep: Boolean = this.foughtSinceSceneStep,
     ) = DndState(
         actors = actors,
         gold = gold,
@@ -264,6 +280,8 @@ class DndState(
         ambient = ambient,
         retreats = retreats,
         pending = pending,
+        levelUpHp = levelUpHp,
+        foughtSinceSceneStep = foughtSinceSceneStep,
     )
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
@@ -344,6 +362,7 @@ class DndState(
             )
         },
         combat = null,
+        foughtSinceSceneStep = true,
     )
 
     // An effect that lingers for hours outlasts the fight when a creature of the other side left it, and one that
@@ -394,12 +413,8 @@ class DndState(
             is DndEvent.DeathSaveRolled -> actor.deathSaveRolled(DeathSave.of(event.counts, event.total))
             is DndEvent.Stabilized -> actor.copy(deathSaves = Actor.DeathSaves.Stable)
             is DndEvent.EffectAdded -> actor.copy(effects = actor.effects + event.effect)
-            is DndEvent.EffectEnded -> actor.copy(
-                effects = actor.effects.filterNot {
-                    it.source == event.source && (event.caster == null || it.caster == event.caster)
-                },
-            )
-            is DndEvent.EffectRanOut -> actor.copy(effects = actor.effects.filterNot { it == event.effect })
+            is DndEvent.EffectEnded -> actor.without { it.source == event.source && (event.caster == null || it.caster == event.caster) }
+            is DndEvent.EffectRanOut -> actor.without { it == event.effect }
             is DndEvent.EffectNarrowed -> actor.copy(
                 effects = actor.effects.map {
                     if (it == event.effect) it.copy(lasts = ActiveEffect.Lasts.UntilCastersTurnEnds) else it
@@ -425,7 +440,7 @@ class DndState(
                 actor.copy(hp = event.hp)
             }
             is DndEvent.OrdealChanged -> actor.copy(ordeal = event.penalty)
-            is DndEvent.Revived -> actor.copy(hp = event.hp, deathSaves = Actor.DeathSaves.None, attuned = emptyList())
+            is DndEvent.Revived -> actor.copy(hp = event.hp, deathSaves = Actor.DeathSaves.None)
             is DndEvent.ExhaustedToDeath ->
                 actor.copy(hp = 0, tempHp = 0, deathSaves = Actor.DeathSaves(0, MOST))
             is DndEvent.BudgetSpent -> actor.copy(budget = actor.budget.without(event.part))
@@ -439,10 +454,13 @@ class DndState(
             )
             is DndEvent.GearChanged ->
                 actor.copy(inventory = Actor.Inventory(actor.inventory.items, event.stowed), attuned = event.attuned)
-            is DndEvent.Traded -> actor.copy(inventory = actor.inventory.traded(event))
+            is DndEvent.Traded -> actor.copy(inventory = actor.inventory.traded(event)).fuelKeptOnlyCarried()
             is DndEvent.Rested -> actor.rested(event)
             is DndEvent.ItemUsed -> actor.copy(
                 inventory = Actor.Inventory(actor.inventory.items.lessOne(event.item), actor.inventory.stowed),
+            ).fuelKeptOnlyCarried()
+            is DndEvent.FuelKept -> actor.copy(
+                fuelKept = event.hours?.let { actor.fuelKept + (event.item to it) } ?: (actor.fuelKept - event.item),
             )
             is DndEvent.CharacterChosen -> {
                 if (actor.monster != null) throw Refusal("${actor.id.value} is a monster, not a character to choose")
@@ -456,6 +474,9 @@ class DndState(
             }
             is DndEvent.CharacterAdvanced -> {
                 val build = actor.build ?: throw Refusal("${actor.id.value} has no character to advance")
+                if (event.entry.hitDie != null && levelUpHp == LevelUpHp.Average) {
+                    throw Refusal("${actor.id.value} rolled its Hit Points in a run that takes the fixed value")
+                }
                 when (val advanced = build.then(event.entry)) {
                     is CharacterBuild.Result.Built -> actor.copy(build = advanced.build, hp = event.hp)
                     is CharacterBuild.Result.Refused ->
@@ -484,15 +505,16 @@ class DndState(
     override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold &&
         other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
         other.sinceLongRest == sinceLongRest && other.surprise == surprise && other.revealed == revealed &&
-        other.xp == xp && other.ambient == ambient && other.retreats == retreats && other.pending == pending
+        other.xp == xp && other.ambient == ambient && other.retreats == retreats && other.pending == pending &&
+        other.levelUpHp == levelUpHp && other.foughtSinceSceneStep == foughtSinceSceneStep
 
     override fun hashCode(): Int =
-        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending).hashCode()
+        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending, levelUpHp, foughtSinceSceneStep).hashCode()
 
     override fun toString(): String =
         "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
             "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed, xp=$xp, ambient=$ambient, retreats=$retreats, " +
-            "pending=$pending)"
+            "pending=$pending, levelUpHp=$levelUpHp, foughtSinceSceneStep=$foughtSinceSceneStep)"
 }
 
 // Each effect that lingers for hours has [hours] fewer, and each light burning fuel burns [hours] of it, each ending
@@ -515,10 +537,16 @@ private fun ActiveEffect.burnedFor(lit: Modifier.Lit, hours: Int): ActiveEffect?
     checkNotNull(lit.fuelLeft).takeIf { it > hours }?.let { copy(what = ActiveEffect.What.Changes(lit.copy(fuelLeft = it - hours))) }
 
 // The effects [caster] kept up with its Concentration end, and it concentrates on nothing.
-private fun Actor.concentrationEnded(caster: ActorId): Actor = copy(
-    effects = effects.filterNot { it.caster == caster && it.lasts == ActiveEffect.Lasts.WhileConcentrating },
-    concentratingOn = if (id == caster) null else concentratingOn,
-)
+private fun Actor.concentrationEnded(caster: ActorId): Actor =
+    without { it.caster == caster && it.lasts == ActiveEffect.Lasts.WhileConcentrating }
+        .copy(concentratingOn = if (id == caster) null else concentratingOn)
+
+// [this] creature without the effects [ended] picks out; the Temporary Hit Points a form among them makes vanish as it
+// ends vanish with it.
+private fun Actor.without(ended: (ActiveEffect) -> Boolean): Actor {
+    val vanish = effects.any { ended(it) && (it.modifier as? Modifier.Form)?.tempHpVanish == true }
+    return copy(effects = effects.filterNot(ended), tempHp = if (vanish) 0 else tempHp)
+}
 
 // Temporary Hit Points take the damage first, and the Death Saving Throws are what the damage left them; the effects
 // any damage ends are the rules' to log after it, never ended here.
@@ -546,6 +574,9 @@ private fun Actor.rested(event: DndEvent.Rested): Actor = when (event.rest) {
 
 // Bought, it is carried, in the pack when it goes there; sold, one copy goes, from the pack before from what is at
 // hand.
+/** It, keeping fuel apart only for the lights it still carries: the oil left in the last lamp it sold or used up goes with it. */
+private fun Actor.fuelKeptOnlyCarried(): Actor = copy(fuelKept = fuelKept.filterKeys { it in inventory.items })
+
 private fun Actor.Inventory.traded(event: DndEvent.Traded): Actor.Inventory = if (event.bought) {
     Actor.Inventory(items + event.item, if (event.stowed) stowed + event.item else stowed)
 } else {

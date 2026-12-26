@@ -38,9 +38,9 @@ internal data object OnGuard : Resume<Lunge> {
 
 /**
  * Fencing: before anything else the player lunges high or low, once, and the riposte rolls a d6. With [tactics], its
- * tactics suggest a line drawn on the asker's dice; without, they suggest none.
+ * tactics suggest a line drawn on the asker's dice; without, they suggest none. With [faulting], asking its tactics throws it.
  */
-internal class Fencing(private val tactics: Boolean) :
+internal class Fencing(private val tactics: Boolean, private val faulting: Throwable? = null) :
     GameSystem<Bout, Nothing, Nothing, Lunge, Nothing, Nothing, Lunged, OnGuard>(
         SystemDefinition(
             PluginId.of("fencing"), Version.of("1.0.0"), CaretRange.of("^1"),
@@ -58,7 +58,7 @@ internal class Fencing(private val tactics: Boolean) :
     override fun applyEvent(state: Bout, event: Lunged): Bout = Bout(event.line, event.riposte)
 
     override fun tactical(decision: Decision<Lunge, OnGuard>, state: Bout, dice: Dice): Option.Id? =
-        if (tactics) decision.options[dice.below(decision.options.size)].id else super.tactical(decision, state, dice)
+        if (faulting != null) throw faulting else if (tactics) decision.options[dice.below(decision.options.size)].id else super.tactical(decision, state, dice)
 
     override fun decidePolicy(decision: Decision<Lunge, OnGuard>, state: Bout, dice: Dice) = decision.options.first().id
 

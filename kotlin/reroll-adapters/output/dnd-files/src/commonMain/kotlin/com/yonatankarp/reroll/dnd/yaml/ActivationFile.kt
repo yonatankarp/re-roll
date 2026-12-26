@@ -10,7 +10,8 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * A way of using a feature, as the rules play it: on a turn, with what it costs (the action, the Bonus Action or
- * neither, and a use of a pool; `magic` for an action that is the Magic action), its label, whom it reaches and what it does; or, right after Initiative is rolled at
+ * neither, and a use of a pool, or its `count` of uses; `magic` for an action that is the Magic action), its label, the
+ * pool of another feature it is used `insteadOf` once that pool is spent, whom it reaches and what it does; or, right after Initiative is rolled at
  * no cost, swapping Initiative with an ally, as Alert's. An activation with any piece the rules do not play is left out
  * whole, and each piece told; so is one whose effects make none of the uses the rules know: healing, healing shared
  * out, damage on a failed save, one more action, or Steady Aim's Advantage and standing still before moving. An Unarmed
@@ -28,21 +29,33 @@ internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     if (written("trigger").isAttacked() && written("cost").isOnePool()) return@map lucky(setOf(ATTACKED))
     val atInitiative = written("trigger").isAtInitiative()
     if (atInitiative) required("trigger", ANYTHING) else notPlayed("trigger")
-    val cost = required("cost", Values.list(COST_PART))
+    val cost = required("cost", Values.list(FEATURE_COST_PART))
     val unmoved = optional("unmoved", Values.trueOrFalse) == true
     val label = optional("label", Values.words)
-    val reaches = required("targeting", REACH)
+    val insteadOf = optional("insteadOf", POOL)
+    val reaches = required("targeting", FEATURE_REACH)
     val resolved = required("resolution", RESOLUTION)
     val unarmored = optional("armor", Values.oneOf(mapOf("none" to Unit))) != null
     val monkWeapons = optional("wielding", Values.oneOf(mapOf("monkWeapon" to Unit))) != null
-    notPlayed(*KnownKeys.activation.without("trigger", "unmoved", "label"))
+    notPlayed(*KnownKeys.activation.without("trigger", "unmoved", "label", "insteadOf"))
+    // Another feature's pool is stood in for only by a use on a turn of the kind read below.
+    if (atInitiative || resolved == Resolved.Strike) notPlayed("insteadOf")
     if (atInitiative) return@map swapping(cost, reaches, resolved)
     if (resolved == Resolved.Strike) return@map striking(cost, reaches, unarmored && monkWeapons, unmoved, label)
     if (has("armor") || has("wielding")) notPlayed("armor", "wielding")
     val turn = cost?.let(::turnCost)
-    val pools = cost.orEmpty().mapNotNull { it.pool }
-    if (cost != null && (turn == null || pools.size > 1)) notPlayed("cost")
-    val effect = resolved?.let { effectOf(it, unmoved, pools.singleOrNull()) }
+    val spends = cost.orEmpty().mapNotNull { part -> part.pool?.let { Feature.Activation.Spend(it, part.count) } }
+    // The same pool written twice is not played.
+    if (cost != null && (turn == null || spends.map { it.pool }.distinct().size < spends.size)) notPlayed("cost")
+    val effect = resolved?.let { effectOf(it, unmoved, spends.singleOrNull()?.pool) }
+    // Tactics a feature gives are played with the Bonus Action alone, and only on its user; getting something back, on
+    // its user alone.
+    if (effect is Feature.Activation.Effect.Tactics && turn != null && turn != Feature.Activation.Cost.BonusAction) notPlayed("cost")
+    if ((effect is Feature.Activation.Effect.Tactics || effect is Feature.Activation.Effect.Regain) && reaches != null &&
+        reaches != Feature.Activation.Reach.Itself
+    ) {
+        notPlayed("targeting")
+    }
     // A change that ends early when its user is Incapacitated plays only as a Rage, which such a user cannot keep up.
     if (effect is Feature.Activation.Effect.Lasting && !effect.extended && resolved is Resolved.Effects) {
         resolved.leaves.forEachIndexed { index, leaf ->
@@ -51,7 +64,7 @@ internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     }
     if (resolved != null && effect == null) notPlayed("resolution")
     if (turn != null && reaches != null && effect != null && allPlayed) {
-        UsedFeature.OnTurn(Feature.Activation(turn, pools.singleOrNull(), effect, label, reaches, cost.any { it.magic }))
+        UsedFeature.OnTurn(Feature.Activation(turn, spends, effect, label, reaches, cost.any { it.magic }, insteadOf))
     } else {
         null
     }
@@ -285,7 +298,7 @@ private fun Yaml?.isAtInitiative(): Boolean = when (this) {
 internal val ANYTHING: Reads<Unit> = { _, _, _ -> Unit }
 
 // One part of what an activation costs: a part of the turn, the Magic action among actions, or a use of a pool.
-internal class CostPart(val turn: Feature.Activation.Cost?, val pool: Pool?, val magic: Boolean = false)
+internal class CostPart(val turn: Feature.Activation.Cost?, val pool: Pool?, val magic: Boolean = false, val count: Int = 1)
 
 private val TURN_PARTS = mapOf(
     "action" to CostPart(Feature.Activation.Cost.Action, null),
@@ -293,7 +306,13 @@ private val TURN_PARTS = mapOf(
     "bonusAction" to CostPart(Feature.Activation.Cost.BonusAction, null),
 )
 
-internal val COST_PART: Reads<CostPart> = { value, at, found ->
+internal val COST_PART: Reads<CostPart> = costPart(counted = false)
+
+// One part of what a feature's way of being used on a turn costs, as [COST_PART] reads it, with a pool's `count` read.
+private val FEATURE_COST_PART: Reads<CostPart> = costPart(counted = true)
+
+// One part of a cost; a pool's `count`, of uses spent at once, read only where [counted] and told otherwise.
+private fun costPart(counted: Boolean): Reads<CostPart> = { value, at, found ->
     when (value) {
         is Yaml.Mapping -> Keys.map {
             if (has("gold")) {
@@ -301,8 +320,8 @@ internal val COST_PART: Reads<CostPart> = { value, at, found ->
                 null
             } else {
                 val pool = required("resource", POOL)
-                notPlayed("count")
-                pool?.let { CostPart(null, it) }?.takeIf { allPlayed }
+                val count = if (counted) optional("count", Values.whole(least = 1)) ?: 1 else 1.also { notPlayed("count") }
+                pool?.let { CostPart(null, it, count = count) }?.takeIf { allPlayed }
             }
         }(value, at, found)
         null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing ->
@@ -332,6 +351,11 @@ private fun effectOf(resolved: Resolved, unmoved: Boolean, pool: Pool?): Feature
             unmoved -> Feature.Activation.Effect.SteadyAim.takeIf { leaves == listOf(Leaf.NextAttackAdvantage, Leaf.NoMoving) }
             single is Leaf.Heal -> single.effect
             single == Leaf.ExtraAction -> Feature.Activation.Effect.ExtraAction
+            single is Leaf.Regain -> Feature.Activation.Effect.Regain(single.regained)
+            leaves.isNotEmpty() && leaves.all { it is Leaf.EndCondition } ->
+                Feature.Activation.Effect.EndConditions(leaves.filterIsInstance<Leaf.EndCondition>().map { it.condition }.toSet())
+            leaves.isNotEmpty() && leaves.all { it is Leaf.Takes } ->
+                Feature.Activation.Effect.Tactics(leaves.filterIsInstance<Leaf.Takes>().map { it.tactic }.toSet())
             else -> lastingOf(leaves, extended = pool == RAGE)
         }
     }
@@ -345,7 +369,7 @@ private fun lastingOf(leaves: List<Leaf>, extended: Boolean): Feature.Activation
         when (leaf) {
             is Leaf.Lasting -> leaf
             is Leaf.Heal, Leaf.ExtraAction, Leaf.NextAttackAdvantage, Leaf.NoMoving, Leaf.SwapInitiative,
-            Leaf.EndConcentration, Leaf.Reroll,
+            Leaf.EndConcentration, Leaf.Reroll, is Leaf.EndCondition, is Leaf.Takes, is Leaf.Regain,
             -> return null
         }
     }

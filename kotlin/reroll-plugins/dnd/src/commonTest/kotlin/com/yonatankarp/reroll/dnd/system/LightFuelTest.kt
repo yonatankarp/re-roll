@@ -129,9 +129,9 @@ class LightFuelTest {
     }
 
     @Test
-    fun `a fight underwater puts out the lamp burning from before`() {
+    fun `a fight underwater puts out the lamp burning from before, which keeps its oil`() {
         // Given
-        val expected = listOf(DndEvent.EffectEnded(PLAYER, aLampBurning().source, PLAYER))
+        val expected = listOf(DndEvent.EffectEnded(PLAYER, aLampBurning().source, PLAYER), DndEvent.FuelKept(PLAYER, LAMP, 3))
 
         // When
         val actual = lightingAsTheFightStarts(theRogueCarrying(LAMP, OIL, effects = listOf(aLampBurning(3))), aPassage('x', underwater = true))

@@ -16,7 +16,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // The steps of an attack in a fight: the roll, the reroll or the kept miss, the hit or the miss dealt, the mastery after
-// it, and a thrown weapon landing.
+// it, a spell attack's burst, and a thrown weapon landing.
 
 /**
  * The attack roll, reported, where it goes ([aimOf]): lost, it is told and nothing is rolled, spent or thrown; the player
@@ -114,7 +114,8 @@ internal fun attackRolled(
         AttackOutcome.Miss -> Unit
     }
     if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration || again != null) {
-        return SystemResult(events = spent, next = missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook) + thrown)
+        val burst = state.afterOwn(spent).burstAfter(frame.attacker, frame.action, rolled.target, rulebook, dice)
+        return SystemResult(events = spent, next = missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook) + burst + thrown)
     }
     // Asked whether to reroll, nothing the roll would spend is spent yet, and a thrown weapon is still in hand.
     // The reroll is at whoever the attack went to, which may not be the creature first aimed at.
@@ -131,6 +132,10 @@ internal fun attackRolled(
     )
     return SystemResult(events = reported, next = listOf(Next.Ask(asked)))
 }
+
+/** The burst [attacker]'s missed spell attack with [action] at [target] goes off in ([burstOf]), then a look at the fight. */
+private fun DndState.burstAfter(attacker: ActorId, action: KnownAction.Id, target: ActorId, rulebook: Rulebook, dice: Dice): List<Next.Run<DndFrame>> =
+    burstOf(attacker, action, target, rulebook, dice)?.let { listOf(Next.Run(it), Next.Run(DndFrame.CheckCombatEnd)) }.orEmpty()
 
 /** [attacker]'s weapon landing by [target] when its [action] throws one. */
 private fun throwOf(attacker: ActorId, action: KnownAction.Id, target: ActorId): List<Next.Run<DndFrame>> =
@@ -185,10 +190,11 @@ internal fun reacted(frame: DndFrame.React, state: DndState, rulebook: Rulebook,
             reactor == null || reactor.id != trigger.hit.target || frame.reaction !in reactor.reactionsAt(trigger, attacker, state, rulebook) ->
                 letPass(DndFrame.LetPass(frame.reactor, trigger))
             else -> when (val reaction = frame.reaction) {
-                is Reaction.Cast -> SystemResult(
-                    events = reactor.wardCast(reaction, rulebook).map { Occurrence.Own(it) },
-                    next = missFollowUps(attacker, trigger.hit, rulebook) + trigger.hit.thrown,
-                )
+                is Reaction.Cast -> {
+                    val warded = reactor.wardCast(reaction, rulebook).map { Occurrence.Own(it) }
+                    val burst = state.afterOwn(warded).burstAfter(attacker.id, trigger.hit.action, trigger.hit.target, rulebook, dice)
+                    SystemResult(events = warded, next = missFollowUps(attacker, trigger.hit, rulebook) + burst + trigger.hit.thrown)
+                }
                 is Reaction.Feature -> state.rolledAgain(reactor, reaction, trigger.hit)
             }
         }
@@ -284,7 +290,12 @@ internal fun hitApplied(frame: DndFrame.ApplyHit, state: DndState, rulebook: Rul
     val type = frame.type ?: state.actors.getValue(frame.attacker).typeAgainst(frame.action, state.actors.getValue(frame.target), rulebook)
     val leap = if (struck.leaps) listOf(Next.Run(DndFrame.Leap(frame.attacker, frame.action, frame.target, frame.slot, frame.leapt, type))) else emptyList()
     val rampage = state.rampaged(frame.attacker, frame.target, dealt, rulebook)
-    return SystemResult(events = dealt + rampage.events, next = struckBack + kept + mastery + leap + rampage.next + Next.Run(DndFrame.CheckCombatEnd))
+    // A spell attack's burst goes off once the hit is dealt and the target has struck back and kept Concentration through it.
+    val burst = listOfNotNull(state.afterOwn(dealt).burstOf(frame.attacker, frame.action, frame.target, rulebook, dice)).map { Next.Run(it) }
+    return SystemResult(
+        events = dealt + rampage.events,
+        next = struckBack + kept + burst + mastery + leap + rampage.next + Next.Run(DndFrame.CheckCombatEnd),
+    )
 }
 
 /**

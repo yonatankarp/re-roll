@@ -23,8 +23,8 @@ class RulingsListTest {
                 }
             }
         }
-        onNodeWithContentDescription("Rulings (1)").performClick()
+        onNodeWithContentDescription("$RULINGS (1)").performClick()
         onNodeWithContentDescription(one.heading).assertExists()
-        onNodeWithContentDescription("Rulings (2)").assertExists()
+        onNodeWithContentDescription("$RULINGS (2)").assertExists()
     }
 }

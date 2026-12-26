@@ -97,6 +97,11 @@ sealed interface DndEffect : SystemEffect {
         override val references: List<ContentId> get() = listOf(spell.content)
     }
 
+    /** The [bearer] puts out the light it holds burning, as from the player's sheet between a scene's choices. */
+    data class Douse(val bearer: ActorId) : DndEffect {
+        override val references: List<ContentId> get() = emptyList()
+    }
+
     /** The player's character makes [change] to its gear, as from its sheet between a scene's choices. */
     data class ChangeGear(val change: GearChoice.Change) : DndEffect {
         override val references: List<ContentId> get() = listOf(change.item)

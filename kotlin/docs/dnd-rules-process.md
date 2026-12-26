@@ -7,13 +7,11 @@ owner's decisions in force are in #314. `kotlin/docs/dnd-slices.md` records ever
 ## Common rules
 - Gradle only through `gtimeout 30m kotlin/scripts/gradle-slot.sh <worktree> <args>`, in the foreground (two builds at once
   machine-wide). Before a full check, total CPU (`ps -A -o %cpu | awk '{s+=$1} END {print s}'`) must be under 700.
-- Expected values come from the TS oracle: a worktree pinned at cc1526809 (with node_modules), never edited; node scripts
-  run from the agent's scratchpad with `RE_ROLL_ROOTS=plugins` and Node 26 on PATH (see CLAUDE.md). Seeded dice draw in
-  the oracle's order. Where Kotlin deliberately differs, the rule text decides.
+- Where expected values are in doubt, the rule text decides.
 - Rules text comes only from the repo (`sources/srd52/text`, `plugins/rules/srd52`), never the web or D&D Beyond.
 - Kernel and engine modules (reroll-domain, reroll-application, reroll-app, content-yaml and other non-D&D adapters) are
   not edited without the owner's approval of that exact change. DndBlackBoxPartsTest pins: stop and list moves.
-- No TypeScript changes; no TypeScript references or "old engine" wording in `.kt` files. Domain is name-free (ids).
+- No references to the deleted game or "old engine" wording in `.kt` files. Domain is name-free (ids).
 - Saves: the first golden save stays byte-identical, samples are additions only, never regenerate a golden.
 - SmartPlayParityTest: list every seed gained or lost with its cause; re-pin only explained changes. Report
   `dndBot --check` bands; don't tune them.
@@ -43,8 +41,8 @@ owner's decisions in force are in #314. `kotlin/docs/dnd-slices.md` records ever
 You get the sha and the item text, not the implementer's conclusions.
 1. Make a detached worktree of the sha under your scratchpad; remove it when done. Never commit or push.
 2. Read the item and `kotlin/CLAUDE.md`. Judge scope: is every place the item names handled?
-3. One sweep across every axis: rules against SRD 5.2 and the oracle; behaviour unchanged where claimed (replays,
-   parity, draw order); saves additions only; no TS wording; no engine edits beyond approved ones.
+3. One sweep across every axis: rules against SRD 5.2; behaviour unchanged where claimed (replays,
+   parity, draw order); saves additions only; no old-engine wording; no engine edits beyond approved ones.
 4. Plant at least 15 defects in the changed code; count kills only by the item's own and touched tests, with a control.
 5. Full check, which must exit 0; count tests fresh.
 6. Report in at most 8 lines: PASS, or FIX with a numbered list (file:line, what, why).
@@ -52,8 +50,8 @@ You get the sha and the item text, not the implementer's conclusions.
 ## Integrator (per request)
 In the integration worktree on `claude/kotlin-dnd-rules`:
 1. Fetch; the worktree is clean.
-2. Verify the lane commits: no engine diff beyond what the coordinator says was approved; no attribution lines; no TS
-   wording in `.kt`; first golden byte-identical; saves additions only; changes since the validated sha are as stated.
+2. Verify the lane commits: no engine diff beyond what the coordinator says was approved; no attribution lines; no
+   old-engine wording in `.kt`; first golden byte-identical; saves additions only; changes since the validated sha are as stated.
 3. Integrate (`--ff-only`, else `--no-ff`); merge `origin/main` if not contained; regenerate the architecture docs. If a
    behaviour judgement is needed, stop and tell the coordinator in 2 lines.
 4. Full check, run alone in this worktree, exit 0, fresh counts; also a source-level `@Test` count of the D&D modules

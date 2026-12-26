@@ -64,7 +64,6 @@ class CoverageReport(books: List<Book>, entities: List<Entity>, issues: List<Iss
     fun lines(): List<String> {
         val all = books.flatMap { it.verdicts }
         val byId = entities.associateBy { it.id }
-
         // Linked to an entity of another edition, or to an older one reprinted there: reference text, not played.
         fun reprinted(verdicts: List<Verdict>, edition: String): String {
             val n = verdicts.filterIsInstance<Verdict.Linked>().count { verdict ->
@@ -125,19 +124,9 @@ fun checkCoverage(storage: Folders, roots: List<String>, system: CoverageSystem)
     }
     val index = EntityIndex(entities)
     // Each book's record of its section ids, through whose aliases an id an earlier save had still leads to its heading.
-    val records = mutableMapOf<String, SectionIds>()
-    for (root in roots) {
-        for ((book, _) in libraryOf(storage, root)) {
-            val path = "$root/library/$book/${SectionIds.FILE}"
-            if (!storage.locate(path).file.isRegularFile()) continue
-            val record = SectionIds.of(textAt(storage, path))
-            if (record == null) issues += Issue(book, path, "${SectionIds.FILE} is no record of section ids") else records[book] = record
-        }
-    }
-    fun resolved(id: String): String {
-        val book = id.substringBefore('/')
-        return records[book]?.resolve(id.substringAfter('/'))?.let { "$book/$it" } ?: id
-    }
+    val records = sectionRecords(storage, roots) { book, path -> issues += Issue(book, path, "${SectionIds.FILE} is no record of section ids") }
+    val sections = BookSections { records }
+    fun resolved(id: String): String = sections.resolve(id) ?: id
     val linkedBy = mutableMapOf<String, String>()
     for (entity in entities) for (id in entity.library) linkedBy[resolved(id)] = entity.id
 
@@ -213,15 +202,21 @@ private fun linksOf(entity: Entity, index: EntityIndex, known: Set<String>, reso
     return found
 }
 
+// The story files of an adventure whose items may name library headings for the DM, each with the kind its items are
+// told as: they write a slug of the adventure's own, not a content id.
+private val STORY_KINDS = mapOf("scenes.yaml" to "scene", "encounters.yaml" to "encounter", "npcs.yaml" to "npc")
+
 // Every entry of the [plugin]'s files of entries, as an entity of the [book] that owns a world plugin, or its own;
-// an adventure's only where it names its library headings.
+// an adventure's only where it names its library headings, its scenes, encounters and NPCs among them, each as
+// `<adventure>:<kind>/<slug>`.
 private fun entitiesOf(storage: Folders, plugin: ShelvedPlugin, book: String?, edition: String, lore: Set<String>): List<Entity> {
     val linkOnly = plugin.kind == "adventure"
-    return plugin.files.filter { ENTRY_FILE.matches(it) }.flatMap { file ->
+    return plugin.files.filter { ENTRY_FILE.matches(it) || (linkOnly && it in STORY_KINDS) }.flatMap { file ->
         val written = yamlAt(storage, "${plugin.root}/$file") ?: Yaml.Nothing
         (written.sequence() ?: listOf(written)).mapNotNull { item ->
             val entry = item.mapping() ?: return@mapNotNull null
-            val id = entry["id"]?.text() ?: return@mapNotNull null
+            val slug = entry["id"]?.text() ?: return@mapNotNull null
+            val id = STORY_KINDS[file]?.let { "${plugin.id}:$it/$slug" } ?: slug
             val library = entry["library"]?.sequence()
             if (linkOnly && library == null) return@mapNotNull null
             val kind = KIND_OF_ID.find(id)?.groupValues?.get(1).orEmpty()
@@ -244,7 +239,7 @@ private fun entitiesOf(storage: Folders, plugin: ShelvedPlugin, book: String?, e
 }
 
 // Each book's library under the [root], by name, with the names of its Markdown files, each in code-point order.
-private fun libraryOf(storage: Folders, root: String): List<Pair<String, List<String>>> {
+internal fun libraryOf(storage: Folders, root: String): List<Pair<String, List<String>>> {
     val (folder, inside) = storage.locate("$root/library")
     if (!folder.isDirectory() || !folder.toRealPath().startsWith(inside.toRealPath())) return emptyList()
     return folder.listDirectoryEntries().filter { it.isDirectory() }.map { book ->
@@ -263,4 +258,4 @@ private fun coveredIn(storage: Folders, root: String): List<String> {
 private fun coverageFileAt(storage: Folders, path: String): YamlDocument? =
     if (storage.locate(path).file.isRegularFile()) documentAt(storage, path) else null
 
-private fun textAt(storage: Folders, path: String): String = storage.locate(path).file.readText()
+internal fun textAt(storage: Folders, path: String): String = storage.locate(path).file.readText()

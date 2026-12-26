@@ -114,6 +114,7 @@ classDiagram
     class `ImportCommand` {
         <<enum>>
         Library
+        Srd
         Parse
         Extract
         Split
