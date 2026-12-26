@@ -183,6 +183,22 @@ class FolderLibraryTest {
     }
 
     @Test
+    fun `a section at an anchor keeps its read-aloud marks as written`() = now {
+        // Given
+        val storage = aStorage {
+            book("books/library/homebrew", "Homebrew")
+            file("books/library/homebrew/0002-keep.md", "## Keep\n\n> [!read-aloud]\n> Walls.\n\n### Gate\n\n> [!read-aloud]\n> A *door*.\n\n> Bars.\n\n## Yard\n")
+        }
+        val expected = "### Gate\n\n> [!read-aloud]\n> A *door*.\n\n> Bars."
+
+        // When
+        val actual = FolderLibrary(Folders(storage.folder), listOf("books")).section("homebrew", "0002-keep.md", "gate")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the players books are read from the folder their root is placed in`() {
         // Given
         val shipped = aStorage { book("plugins/rules/srd52/library", "System Reference Document 5.2.1", licence = "CC BY 4.0") }

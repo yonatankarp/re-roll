@@ -124,13 +124,15 @@ class FolderLibrary(private val storage: Folders, private val roots: List<String
 
 // The heading of [book]'s [file], whose Markdown is [markdown], at [anchor], and what follows it up to the next heading of
 // its level or a higher one, so its own subsections are kept; or null where the file has no heading of that anchor.
+// It is cut from the lines as written, so the library's read-aloud marks, which a heading's body leaves out, are kept.
 private fun partOf(book: String, file: String, anchor: String, markdown: String): String? {
     val headings = headingsOf(book, file, markdown)
     val at = headings.indexOfFirst { it.id == "$book/${file.removeSuffix(".md")}#$anchor" }.takeIf { it >= 0 } ?: return null
-    val end = (at + 1 until headings.size).firstOrNull { headings[it].level <= headings[at].level } ?: headings.size
-    return headings.subList(at, end).joinToString("\n\n") { heading ->
-        "#".repeat(heading.level) + " " + heading.text + if (heading.body.isEmpty()) "" else "\n\n" + heading.body
-    }
+    val end = (at + 1 until headings.size).firstOrNull { headings[it].level <= headings[at].level }
+    val lines = markdown.split("\n")
+    // The line each heading is written on, in order: a line that alone reads as a heading.
+    val written = lines.indices.filter { headingsOf(book, file, lines[it]).isNotEmpty() }
+    return lines.subList(written[at], end?.let(written::get) ?: lines.size).joinToString("\n").trimEnd()
 }
 
 /** The file a book's library is listed in. */
