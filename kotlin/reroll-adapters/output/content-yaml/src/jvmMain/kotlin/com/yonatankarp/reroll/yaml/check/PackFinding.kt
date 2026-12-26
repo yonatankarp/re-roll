@@ -59,6 +59,39 @@ sealed interface PackFinding {
         override val issue: Issue get() = Issue(plugin.value, file, "$picture: \"$shown\" isn't loaded content")
     }
 
+    /**
+     * The art index at [file], of the plugin or the book [owner], has its [picture] show [person] in its `people`, an
+     * npc (`<adventure>:npc/<id>`) that no adventure has.
+     */
+    data class NoSuchNpc(val owner: String, val file: String, val picture: String, val person: String) : Broken {
+        override val issue: Issue get() = Issue(owner, file, "$picture: \"$person\" names no npc")
+    }
+
+    /** The art index at [file], of the plugin or the book [owner], names [shown] in more than one entry, those of [pictures]. */
+    data class ShownTwice(val owner: String, val file: String, val shown: String, val pictures: List<String>) : Broken {
+        override val issue: Issue get() = Issue(owner, file, "\"$shown\" is in more than one entry: ${pictures.joinToString(", ")}")
+    }
+
+    /** A book's own art index (`<root>/assets/<book>/index.json`) at [file] is not a list of pictures. */
+    data class BookIndexNotAList(val book: String, val file: String) : Broken {
+        override val issue: Issue get() = Issue(book, file, "isn't a list of pictures")
+    }
+
+    /** A book's own art index at [file] lists a [picture] that is not in its folder. */
+    data class BookIndexPictureMissing(val book: String, val file: String, val picture: String) : Broken {
+        override val issue: Issue get() = Issue(book, file, "$picture: no such file beside the index")
+    }
+
+    /** A book's own art index at [file] lists a file, [picture], that is no picture. */
+    data class BookIndexNotAPicture(val book: String, val file: String, val picture: String) : Broken {
+        override val issue: Issue get() = Issue(book, file, "$picture: isn't a picture")
+    }
+
+    /** A book's own art index at [file] has its [picture] show [shown], a monster, an item or a pregen no run loads. */
+    data class BookIndexNotLoaded(val book: String, val file: String, val picture: String, val shown: String) : Broken {
+        override val issue: Issue get() = Issue(book, file, "$picture: \"$shown\" isn't loaded content")
+    }
+
     /** The [scene]'s art, the [file] it names, is no picture. */
     data class SceneArtNotAPicture(val plugin: PluginId, val file: String, val scene: String) : Broken {
         override val issue: Issue get() = Issue(plugin.value, file, "scene $scene: isn't a picture")
@@ -110,6 +143,14 @@ sealed interface PackFinding {
     /** A book a rules plugin ships that cannot be opened, or an entry of its index with no section to read: the [fault]. */
     data class LibraryBroken(val fault: LibraryFault) : Broken {
         override val issue: Issue get() = with(fault) { Issue(book, file, message) }
+    }
+
+    /**
+     * A heading the [scene] of the adventure [plugin], at [root], links for its DM, as written ([link]), that the game
+     * cannot open for the [why] given.
+     */
+    data class LinkToNoSection(val plugin: PluginId, val root: String, val scene: String, val link: String, val why: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, root, "scene $scene links \"$link\": $why")
     }
 
     /** A content [folder] of the [plugin] whose kind the game does not read yet, so its entries are held to their shape and left out of the rest of the check. */

@@ -16,7 +16,7 @@ import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The board of the fight on the road in its second round, as the old game recorded it from u8a, with Tobin brought back
+// The board of the fight on the road in its second round, as recorded from u8a, with Tobin brought back
 // or the chief's attack lost played over it, neither of which the shipped fight brings about.
 @OptIn(ExperimentalTestApi::class)
 class RoseAndLostCuesTest {

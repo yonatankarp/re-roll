@@ -17,8 +17,8 @@ import kotlinx.serialization.json.JsonPrimitive
  * The packages the store [repo] lists in its store.json: `{"format": 1, "packages": [{"id": …, "title": …, "file":
  * "<id>.zip", "size": <bytes>, "sha256": <64 hex digits>, "parts": ["adventures/<id>", "rules/<id>", "worlds/<id>",
  * "assets/<id>", "library/<file>", …], "plugins": [{"id": …, "kind": "adventure" | "rules" | "world", "version": …,
- * "distribution": "shipped" | "private", "requires": [<plugin id>, …]}, …]}, …]}`, as the old game's StoreIndexSchema
- * (tag `ts-final`) has it, each package's kinds read from the folders of its parts, each once, in the order first met.
+ * "distribution": "shipped" | "private", "requires": [<plugin id>, …]}, …]}, …]}`, each package's
+ * kinds read from the folders of its parts, each once, in the order first met.
  * Anything else, a field missing, a part of another folder or naming more than one name (`adventures/../x`), a zip
  * named other than for its package or a package listed twice among it, is not a list this game can read, told so,
  * never thrown.

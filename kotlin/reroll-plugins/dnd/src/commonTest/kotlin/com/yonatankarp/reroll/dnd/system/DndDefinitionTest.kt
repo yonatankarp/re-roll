@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.SystemSetting
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -32,9 +33,9 @@ class DndDefinitionTest {
     }
 
     @Test
-    fun `the player chooses the difficulty alone as a game starts`() {
+    fun `the player chooses the difficulty, then how hit points go up, as a game starts`() {
         // Given
-        val expected = listOf(DIFFICULTY)
+        val expected = listOf(DIFFICULTY, SystemSetting.Id("levelUpHp"))
 
         // When
         val actual = THE_RULES.definition.settings.map { it.id }
@@ -50,7 +51,7 @@ class DndDefinitionTest {
         val expected = chosen
 
         // When
-        val actual = chosen.map { THE_RULES.definition.settings.single().resolve(it) }
+        val actual = chosen.map { THE_RULES.definition.settings.single { it.id == DIFFICULTY }.resolve(it) }
 
         // Then
         assertEquals(expected, actual)

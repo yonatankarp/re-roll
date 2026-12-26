@@ -419,6 +419,12 @@ classDiagram
     class `DndFrame.BuildStep` {
         +actor: ActorId
         +answered: List#lt;CharacterBuild.Answer#gt;
+        +hitPoints: DndFrame.BuildStep.HitPointsPick?
+    }
+    class `DndFrame.BuildStep.HitPointsPick` {
+        <<enum>>
+        Average
+        Roll
     }
     class `DndFrame.Burst` {
         +action: KnownAction.Id
@@ -637,6 +643,7 @@ classDiagram
     class `DndFrame.Move` {
         <<data>>
         +actor: ActorId
+        +shorter: Boolean
         +to: Square
     }
     class `DndFrame.OfferReaction` {
@@ -701,6 +708,15 @@ classDiagram
         +released: List#lt;DndFrame#gt;
         +rolled: Map#lt;DamageType, Int#gt;
         +spell: Spell.Id
+        +targets: List#lt;ActorId#gt;
+    }
+    class `DndFrame.SavesAgainstAction` {
+        +actor: ActorId
+        +luck: Luck?
+        +lucked(luck: Luck) DndFrame.SavesAgainstAction
+        +place: Int
+        +released: List#lt;DndFrame#gt;
+        +rolled: Map#lt;DamageType, Int#gt;
         +targets: List#lt;ActorId#gt;
     }
     class `DndFrame.Sell` {
@@ -807,6 +823,7 @@ classDiagram
         +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +sceneActions(state: DndState) List#lt;SceneAction#lt;DndEffect#gt;#gt;
         +sceneEntered(state: DndState) List#lt;DndEvent#gt;
+        +stands(frame: DndFrame, state: DndState) Boolean
         +startEncounter(encounter: DndEncounter, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +tactical(decision: Decision#lt;DndFrame, DndResume#gt;, state: DndState, dice: Dice) Option.Id?
     }
@@ -994,6 +1011,14 @@ classDiagram
         +option: Option
         +takesARest: Boolean
     }
+    class `HitPointsChoice` {
+        +AVERAGE: Option.Id$
+        +ROLL: Option$
+        +actor: ActorId
+        +answered(answer: Option.Id) DndFrame
+        +answered: List#lt;CharacterBuild.Answer#gt;
+        +options(average: Int)$ List#lt;Option#gt;
+    }
     class `InitiativeSwap` {
         +KEEP: Option$
         +actor: ActorId
@@ -1133,6 +1158,7 @@ classDiagram
     }
     class `MoveTo.Step.Walking` {
         <<data>>
+        +shorter: Boolean
         +walk: Walk
     }
     class `Offering`~out T~ {
@@ -1899,6 +1925,7 @@ classDiagram
         +dragged: List#lt;Walk.Dragged#gt;
         +pathFrom(start: Square) List#lt;Square#gt;
         +reach: Terrain.Reach
+        +shorter: Walk?
     }
     class `Walk.Dragged` {
         <<data>>
@@ -1953,6 +1980,7 @@ classDiagram
     `DndFrame.Lucked` <|.. `DndFrame.Burst`
     `DndFrame.Lucked` <|.. `DndFrame.ConcentrationSave`
     `DndFrame.Lucked` <|.. `DndFrame.LegendaryMoment`
+    `DndFrame.Lucked` <|.. `DndFrame.SavesAgainstAction`
     `DndFrame.Lucked` <|.. `DndFrame.SavesAgainst`
     `DndFrame.Lucked` <|.. `DndFrame.TakeAction`
     `DndFrame` <|.. `DndFrame.AdvanceParty`
@@ -2032,6 +2060,7 @@ classDiagram
     `DndResume` <|.. `ChooseOrbType`
     `DndResume` <|.. `ChooseRetarget`
     `DndResume` <|.. `GearChoice`
+    `DndResume` <|.. `HitPointsChoice`
     `DndResume` <|.. `InitiativeSwap`
     `DndResume` <|.. `LevelChoice`
     `DndResume` <|.. `LuckOffer`
@@ -2193,6 +2222,7 @@ classDiagram
     `DndEffect.StoryCondition` --> `DndEffect.Contagion.Who` : who
     `DndFrame.AttackRoll` --> `Luck` : luck
     `DndFrame.Attune` --> `DndFrame.ChoosingGear` : step
+    `DndFrame.BuildStep` *-- `DndFrame.BuildStep.HitPointsPick` : hitPoints
     `DndFrame.Burst` --> `DndFrame` : released
     `DndFrame.Burst` --> `Luck` : luck
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
@@ -2211,6 +2241,8 @@ classDiagram
     `DndFrame.React` --> `Reaction` : reaction
     `DndFrame.React` --> `Trigger` : trigger
     `DndFrame.Reroll` --> `Luck` : luck
+    `DndFrame.SavesAgainstAction` --> `DndFrame` : released
+    `DndFrame.SavesAgainstAction` --> `Luck` : luck
     `DndFrame.SavesAgainst` --> `DndFrame` : released
     `DndFrame.SavesAgainst` --> `Luck` : luck
     `DndFrame.Sell` --> `DndFrame.ShopStep` : step

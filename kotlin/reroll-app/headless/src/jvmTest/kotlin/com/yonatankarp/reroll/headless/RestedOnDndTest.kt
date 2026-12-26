@@ -84,8 +84,8 @@ class RestedOnDndTest {
     fun `finishing the short rest spends the companions' hit dice then rests every member as recorded`() {
         // Given
         val rested = "dnd5.5e:rested"
-        val expected = listOf("dnd5.5e:resourceSpent", "dnd5.5e:healed", "dnd5.5e:resourceSpent", "dnd5.5e:healed", rested, rested, rested, rested,
-            "dnd5.5e:restFinished")
+        val hitDie = listOf("dnd5.5e:resourceSpent", "dnd5.5e:dieRolled", "dnd5.5e:healed")
+        val expected = hitDie + hitDie + listOf(rested, rested, rested, rested, "dnd5.5e:restFinished")
 
         // When
         val actual = hurt.last.ownKinds()[FINISHED]

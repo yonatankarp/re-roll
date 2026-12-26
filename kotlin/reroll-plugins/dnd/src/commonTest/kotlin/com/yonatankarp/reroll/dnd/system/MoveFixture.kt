@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.text
@@ -19,6 +20,10 @@ fun DndState.standing(actor: ActorId, square: Square, moved: Int = 0): DndState 
     val combat = checkNotNull(combat)
     return DndState(actors.values.toList(), gold, difficulty, combat.movedTo(actor, square, moved))
 }
+
+/** The player having taken the Disengage this turn, so no route it walks provokes an Opportunity Attack. */
+fun DndState.disengaged(): DndState =
+    withPlayer { it.copy(effects = it.effects + tookThe(Tactic.Disengage, by = ActorId.PLAYER)) }
 
 /** Fear of [caster] on a creature. */
 fun fearOf(caster: ActorId) =

@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 private const val DEAD_ALLY = "creatures: 1, range: 5, side: ally, dead: true, diedWithinRounds: 10"
 
 private fun aRaisingAction(targeting: String) = "{ name: Raise, activation: { cost: [action], targeting: { $targeting }, " +
-    "resolution: { kind: automatic, effects: [{ kind: heal, amount: { base: 1 } }] } } }"
+    "resolution: { kind: automatic, effects: [{ kind: heal, amount: { dice: 1d8 } }] } } }"
 
 class MonsterNotDiedOfReadTest {
     @Test

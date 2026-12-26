@@ -1,0 +1,42 @@
+{
+  "decision": {
+    "id": "dnd5.5e:build:player:2:hitPoints",
+    "actor": "player",
+    "prompt": "Hit Points at level up.",
+    "options": [
+      "average",
+      "roll"
+    ],
+    "typedAnswers": false
+  },
+  "creation": {
+    "steps": [],
+    "heading": "Level 2",
+    "intro": "Hit Points at level up.",
+    "choices": [
+      {
+        "option": "average",
+        "label": "Take the average (6)",
+        "summary": "Wizard · the same every time",
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "roll",
+        "label": "Roll the Hit Die",
+        "summary": "Wizard · d6 + Constitution",
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      }
+    ],
+    "summary": [],
+    "doors": [],
+    "groups": [],
+    "steppers": null,
+    "hero": null,
+    "review": [],
+    "next": null
+  }
+}

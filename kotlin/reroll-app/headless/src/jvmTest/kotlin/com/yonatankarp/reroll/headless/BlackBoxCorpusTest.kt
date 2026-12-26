@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.headless
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Milestone A: the d6 black-box cases recorded from the old game, each command played through the black box over the
+// Milestone A: the d6 black-box cases as recorded, each command played through the black box over the
 // d6 packs as they ship, show the recorded core screens and refusals, and of what is drawn around them the recorded log,
 // small print, party and whether the hero died. Which cases there are, and which milestone each must pass by, is the
 // corpus's to say.

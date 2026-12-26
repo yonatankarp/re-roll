@@ -384,4 +384,117 @@ class CombatTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    private val theSafeWay = listOf(Option.Id("move"), Option.Id("7,4"))
+    private val theShorterWay = listOf(Option.Id("move"), Option.Id("7,4,shorter"))
+
+    private fun aShorterWay(
+        answers: List<Option.Id> = theShorterWay,
+        route: List<Combat.Square> = listOf(Combat.Square(4, 4), Combat.Square(5, 3), Combat.Square(6, 3), Combat.Square(7, 4)),
+        spends: Float? = 0.67f,
+        provokes: Int = 1,
+    ) = Combat.Board.Spot.Way(answers, "20 ft, the shorter way, gives an Opportunity Attack", "20 ft", route, spends, provokes)
+
+    private fun theSpotAt74(shorter: Combat.Board.Spot.Way?) =
+        Combat.Board.Spot(Combat.Square(7, 4), theSafeWay, "25 ft, the safer way", "25 ft", listOf(Combat.Square(7, 4)), shorter = shorter)
+
+    @Test
+    fun `a square whose shorter way runs past the boards last row is off the board`() {
+        // Given
+        val expected = "Squares off a board of 16 by 11: [Square(x=7, y=11)]"
+        val spot = theSpotAt74(aShorterWay(route = listOf(Combat.Square(7, 11), Combat.Square(7, 4))))
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Board(16, 11, null, emptySet(), emptyList(), emptySet(), listOf(spot)) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a square keeps its shorter way, with its route as it was whatever becomes of the list given`() {
+        // Given
+        val route = mutableListOf(Combat.Square(6, 4), Combat.Square(7, 4))
+        val spot = theSpotAt74(aShorterWay(route = route))
+        val expected = listOf(Combat.Square(6, 4), Combat.Square(7, 4))
+
+        // When
+        route.clear()
+        val actual = spot.shorter?.route
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a shorter way that answers as the square itself is refused`() {
+        // Given
+        val expected = "A shorter way to Square(x=7, y=4) answers other than the square's own"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { theSpotAt74(aShorterWay(answers = theSafeWay)) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a shorter way that ends on another square is refused`() {
+        // Given
+        val expected = "A shorter way to Square(x=7, y=4) ends on it, not [Square(x=6, y=4)]"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { theSpotAt74(aShorterWay(route = listOf(Combat.Square(6, 4)))) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a shorter way that answers nothing is refused`() {
+        // Given
+        val expected = "A way answers something, not nothing"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { aShorterWay(answers = emptyList()) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a shorter way that walks no square is refused`() {
+        // Given
+        val expected = "A way walks at least one square"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { aShorterWay(route = emptyList()) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a shorter way that gives no Opportunity Attack is refused`() {
+        // Given
+        val expected = "A shorter way gives at least one Opportunity Attack, not 0"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { aShorterWay(provokes = 0) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a shorter way cannot spend more than the turns whole movement`() {
+        // Given
+        val expected = "A way spends a share of the turn's movement from 0 to 1, not 1.5"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { aShorterWay(spends = 1.5f) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

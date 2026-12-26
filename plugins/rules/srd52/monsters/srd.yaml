@@ -7888,6 +7888,7 @@
           onHit: []
           onMiss: []
     - name: Cure Wounds
+      spell: true
       perDay: 2
       activation:
         cost:
@@ -13635,6 +13636,7 @@
               endsOnDamage: false
           onSuccess: []
     - name: Cure Wounds
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -19402,6 +19404,7 @@
     # shortcut: Detect Magic, Etherealness, Plane Shift, Coven Magic and Nightmare Haunting are left out (weaker; none
     # of them acts in a fight here).
     - name: Magic Missile
+      spell: true
       activation:
         cost:
           - action
@@ -21040,6 +21043,7 @@
     # shortcut: Remove Curse, Dispel Evil and Good's Dismissal and Break Enchantment, and Detect Evil and Good, Commune,
     # Control Weather and Raise Dead are left out (weaker).
     - name: Cure Wounds
+      spell: true
       perDay: 2
       activation:
         cost:
@@ -21240,6 +21244,7 @@
                 concentration: true
                 minutes: 1
     - name: Healing Word
+      spell: true
       perDay: 1
       activation:
         cost:
@@ -21426,6 +21431,7 @@
                 concentration: true
                 minutes: 1
     - name: Healing Word
+      spell: true
       perDay: 3
       activation:
         cost:
@@ -25235,6 +25241,7 @@
     # shortcut: Remove Curse, Dispel Evil and Good's Dismissal and Break Enchantment, and Detect Evil and Good, Commune,
     # Control Weather and Resurrection are left out (weaker).
     - name: Cure Wounds
+      spell: true
       perDay: 3
       activation:
         cost:
@@ -27895,6 +27902,7 @@
                 bonus:
                   base: 10
     - name: Cure Wounds
+      spell: true
       perDay: 3
       activation:
         cost:

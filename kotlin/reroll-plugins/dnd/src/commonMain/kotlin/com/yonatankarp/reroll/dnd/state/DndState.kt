@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.health.DeathSave
+import com.yonatankarp.reroll.dnd.progression.LevelUpHp
 import com.yonatankarp.reroll.dnd.progression.Xp
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
@@ -39,6 +40,8 @@ class DndState(
     ambient: List<ContentId> = emptyList(),
     pending: List<PendingCondition> = emptyList(),
     retreats: Map<Encounter.Id, Retreat> = emptyMap(),
+    /** How the party's Hit Points go up at each level after the first, as the player chose for the run. */
+    val levelUpHp: LevelUpHp = LevelUpHp.Average,
     /**
      * Whether a fight has ended since the hour of the last scene gone on to passed ([DndEvent.TimePassed]): the log's
      * own, worked out as it is folded and never saved, as a save is its log played again.
@@ -210,7 +213,7 @@ class DndState(
             if (combat != null && event.to !in combat.placement.grid) throw Refusal("A creature can't move off the fight's grid")
             copy(combat = combat?.movedTo(event.actor, event.to, event.feet))
         }
-        is DndEvent.AttackLost, is DndEvent.SearchedBlind -> this
+        is DndEvent.AttackLost, is DndEvent.DieRolled, is DndEvent.SearchedBlind -> this
         is DndEvent.WeaponThrown -> copy(
             actors = actors.values.map { if (it.id == event.by) it.without(event.item) else it },
             combat = combat?.landed(event.item, event.at, event.by),
@@ -275,6 +278,7 @@ class DndState(
         ambient = ambient,
         retreats = retreats,
         pending = pending,
+        levelUpHp = levelUpHp,
         foughtSinceSceneStep = foughtSinceSceneStep,
     )
 
@@ -468,6 +472,9 @@ class DndState(
             }
             is DndEvent.CharacterAdvanced -> {
                 val build = actor.build ?: throw Refusal("${actor.id.value} has no character to advance")
+                if (event.entry.hitDie != null && levelUpHp == LevelUpHp.Average) {
+                    throw Refusal("${actor.id.value} rolled its Hit Points in a run that takes the fixed value")
+                }
                 when (val advanced = build.then(event.entry)) {
                     is CharacterBuild.Result.Built -> actor.copy(build = advanced.build, hp = event.hp)
                     is CharacterBuild.Result.Refused ->
@@ -497,15 +504,15 @@ class DndState(
         other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
         other.sinceLongRest == sinceLongRest && other.surprise == surprise && other.revealed == revealed &&
         other.xp == xp && other.ambient == ambient && other.retreats == retreats && other.pending == pending &&
-        other.foughtSinceSceneStep == foughtSinceSceneStep
+        other.levelUpHp == levelUpHp && other.foughtSinceSceneStep == foughtSinceSceneStep
 
     override fun hashCode(): Int =
-        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending, foughtSinceSceneStep).hashCode()
+        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending, levelUpHp, foughtSinceSceneStep).hashCode()
 
     override fun toString(): String =
         "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
             "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed, xp=$xp, ambient=$ambient, retreats=$retreats, " +
-            "pending=$pending, foughtSinceSceneStep=$foughtSinceSceneStep)"
+            "pending=$pending, levelUpHp=$levelUpHp, foughtSinceSceneStep=$foughtSinceSceneStep)"
 }
 
 // Each effect that lingers for hours has [hours] fewer, and each light burning fuel burns [hours] of it, each ending
