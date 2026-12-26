@@ -1166,6 +1166,10 @@ classDiagram
         +action: KnownAction.Id
         +foe: Actor
     }
+    class `Parried` {
+        +report: DndEvent.RollReported
+        +spent: DndEvent.BudgetSpent
+    }
     class `PickAhead` {
         +character: CharacterBuild
         +choice: CharacterClass.Choice

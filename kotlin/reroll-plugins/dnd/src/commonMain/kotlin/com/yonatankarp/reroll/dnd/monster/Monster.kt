@@ -40,7 +40,7 @@ import kotlin.jvm.JvmInline
  * ([SaveAction]) or one that needs neither ([SureAction]), so an action is known by its printed place whatever is left out before it. Its [legendaryResistance],
  * where it prints one, turns a save it fails into a success, and its [legendary] actions, where it prints some that play,
  * are taken right after other creatures' turns. With [magicResistance] it has Advantage on saves against
- * spells. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
+ * spells. Its [parries] raise its Armor Class with its Reaction against an attack that hits it. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
  */
 class Monster(
     private val armorClass: Int,
@@ -81,6 +81,9 @@ class Monster(
     /** The printed actions that force a saving throw and play, by their places, in the order printed. */
     val saveActions: Map<Int, SaveAction> =
         this.printed.withIndex().mapNotNull { (place, it) -> (it as? SaveAction)?.let { place to it } }.toMap()
+
+    /** The Reactions it raises its Armor Class with against a hit, as a Parry, in the order printed. */
+    val parries: List<Parry> = this.printed.filterIsInstance<Parry>()
 
     /** The printed actions that play with no attack roll and no save, by their places, in the order printed. */
     val sureActions: Map<Int, SureAction> =
@@ -125,7 +128,7 @@ class Monster(
             val routine = when (action) {
                 is Action -> action.uses == null
                 is Told -> action.attackWithTheAction
-                is SaveAction, is SureAction -> false
+                is SaveAction, is SureAction, is Parry -> false
             }
             (KnownAction.Id.Printed(place) to action.name).takeIf { routine }
         }
@@ -374,6 +377,18 @@ class Monster(
     }
 
     /**
+     * One of its printed Reactions that plays, as a Parry: when an attack roll hits it, it adds [bonus] to its Armor
+     * Class against that attack, possibly causing it to miss; only against a melee attack where it is [melee]. What it
+     * is called is [name].
+     */
+    data class Parry(override val name: String, val bonus: Int, val melee: Boolean) : Printed {
+        init {
+            require(name.isNotEmpty()) { "A Reaction has a name" }
+            require(bonus >= 1) { "A Parry adds 1 or more to Armor Class, not $bonus" }
+        }
+    }
+
+    /**
      * A saving throw a stat block forces: of [ability] against its printed [dc], the [damage] a failure takes, rolled
      * once, and on a success half of it, rounded down, where [halved], or else none; the conditions a failure gives
      * besides ([afflicts]), each once; and the [immunity] a success leaves, if any.
@@ -565,7 +580,7 @@ private fun usesOf(printed: Monster.Printed): Monster.Action.Uses? = when (print
     is Monster.Action -> printed.uses
     is Monster.SaveAction -> printed.uses
     is Monster.SureAction -> printed.uses
-    is Monster.Told -> null
+    is Monster.Told, is Monster.Parry -> null
 }
 
 private const val LOWEST_RECHARGE = 2

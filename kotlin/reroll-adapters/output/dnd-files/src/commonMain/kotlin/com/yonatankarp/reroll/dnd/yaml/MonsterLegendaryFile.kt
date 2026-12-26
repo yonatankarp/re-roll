@@ -51,7 +51,7 @@ private fun legendaryOption(printed: List<PrintedRead>): Reads<Monster.Legendary
                 is Monster.SaveAction -> action.name == named && action.uses == null
                 // shortcut: a legendary option that makes a sure action is told, weaker than printed; upgrade when
                 // legendary actions play one.
-                is Monster.SureAction, is Monster.Told -> false
+                is Monster.SureAction, is Monster.Told, is Monster.Parry -> false
             }
         }.takeIf { it >= 0 } ?: tellAt("makes", "makes")
     }

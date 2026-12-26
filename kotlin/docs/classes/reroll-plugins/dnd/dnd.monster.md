@@ -33,6 +33,7 @@ classDiagram
         +legendaryResistance: Monster.LegendaryResistance?
         +lightSensitivity: LightSensitivity?
         +magicResistance: Boolean
+        +parries: List#lt;Monster.Parry#gt;
         +placeOf(name: String) Int?
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
@@ -166,6 +167,12 @@ classDiagram
         Climb
         Burrow
     }
+    class `Monster.Parry` {
+        <<data>>
+        +bonus: Int
+        +melee: Boolean
+        +name: String
+    }
     class `Monster.Printed` {
         <<sealed interface>>
         +name: String
@@ -232,6 +239,7 @@ classDiagram
     `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Makes`
     `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Told`
     `Monster.Printed` <|.. `Monster.Action`
+    `Monster.Printed` <|.. `Monster.Parry`
     `Monster.Printed` <|.. `Monster.SaveAction`
     `Monster.Printed` <|.. `Monster.SureAction`
     `Monster.Printed` <|.. `Monster.Told`
@@ -257,6 +265,7 @@ classDiagram
     `Monster` *-- `Monster.LegendaryResistance` : legendaryResistance
     `Monster` *-- `Monster.Legendary` : legendary
     `Monster` *-- `Monster.Movement` : speeds
+    `Monster` *-- `Monster.Parry` : parries
     `Monster` *-- `Monster.Printed` : printed
     `Monster` *-- `Monster.SaveAction` : saveActions
     `Monster` *-- `Monster.SureAction` : sureActions
