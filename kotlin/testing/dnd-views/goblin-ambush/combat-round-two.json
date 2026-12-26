@@ -133,7 +133,8 @@
           "figures": {
             "name": "Read Spell Scroll (Magic Missile)",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "Goblin Chief (bloodied)"
           }
         },
         {
@@ -143,7 +144,8 @@
           "figures": {
             "name": "Read Spell Scroll (Magic Missile)",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "choose where 3 go"
           }
         },
         {
@@ -153,7 +155,8 @@
           "figures": {
             "name": "Read Spell Scroll (Magic Missile)",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "lowest HP first"
           }
         }
       ]
@@ -169,7 +172,8 @@
           "figures": {
             "name": "Magic Missile",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "Goblin Chief (bloodied)"
           }
         },
         {
@@ -179,7 +183,8 @@
           "figures": {
             "name": "Magic Missile",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "choose where 3 go"
           }
         },
         {
@@ -189,7 +194,8 @@
           "figures": {
             "name": "Magic Missile",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "lowest HP first"
           }
         },
         {
@@ -212,7 +218,8 @@
           "detail": "You touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor.",
           "figures": {
             "name": "Mage Armor",
-            "reach": "Touch"
+            "reach": "Touch",
+            "aim": "Oren (12 HP)"
           }
         },
         {
@@ -221,7 +228,8 @@
           "detail": "You touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor.",
           "figures": {
             "name": "Mage Armor",
-            "reach": "Touch"
+            "reach": "Touch",
+            "aim": "Corin Vale (8 HP)"
           }
         }
       ]

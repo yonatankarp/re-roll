@@ -157,10 +157,15 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
         val headings = turn.choices.associate { it.option.id to Heading.of(it, levels::getValue) }
         val print = SmallPrint(rulebook, words, actor, state.combat)
         val figures = FightFigures(rulebook, actor, names, state)
+        val aims = TurnWords(names, turn.actor, state)
+        val columns = turn.choices.associate { it.option.id to figures.of(it) }
+        // A row's aim tells it from the others of the turn with the same name, in the words its label gives it.
+        val alike = columns.values.filterNotNull().groupingBy { it.name }.eachCount().filterValues { it > 1 }.keys
         val shown = turn.choices.associate { choice ->
             val routine = (choice as? TurnChoice.Use)?.let(figures::routine)
+            val figured = columns.getValue(choice.option.id)?.let { if (it.name in alike) it.copy(aim = aims.aimOf(choice)) else it }
             choice.option.id to ChoiceGroup.Choice(
-                choice.option.id, "", listOfNotNull(routine, print.of(choice)).joinToString("\n\n").ifEmpty { null }, figures.of(choice),
+                choice.option.id, "", listOfNotNull(routine, print.of(choice)).joinToString("\n\n").ifEmpty { null }, figured,
             )
         }
         val spellLevels = turn.choices.associate { it.option.id to Heading.spellOf(it)?.let(levels::getValue) }

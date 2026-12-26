@@ -241,6 +241,7 @@ private fun choice(json: JsonObject) =
 
 private fun figures(json: JsonObject) = ChoiceGroup.Choice.Figures(
     json.string("name"), json["reach"]?.jsonPrimitive?.content, json["odds"]?.jsonObject?.let(::odds), json["effect"]?.jsonPrimitive?.content,
+    json["aim"]?.jsonPrimitive?.content,
 )
 
 private fun odds(json: JsonObject): ChoiceGroup.Choice.Odds =

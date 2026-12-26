@@ -19,6 +19,9 @@ private val SACRED_FLAME = text("srd52:spell/sacred-flame")
 private val SACRED_FLAMES = Figures("Sacred Flame", "60 ft", Odds.Save(13, "Dex"), "1d8 radiant")
 private val GUIDING_BOLT = "Each slot level above 1 adds 1d6 damage.\n\n${text("srd52:spell/guiding-bolt")}"
 private val GUIDING_BOLTS = Figures("Guiding Bolt", "120 ft", Odds.Bonus(5), "4d6 radiant")
+
+/** [this] row aimed at the roadside's goblin warrior [number], as its label names it among rows alike. */
+private fun Figures.at(number: Int) = copy(aim = "Goblin Warrior $number (unhurt)")
 private const val DASH = "Gain extra movement equal to your Speed for the rest of this turn."
 private const val DODGE =
     "Until your next turn, attacks against you have Disadvantage and you have Advantage on Dexterity saving throws."
@@ -58,8 +61,8 @@ class ShownFightChoicesTest {
             ChoiceGroup(
                 "Attacks",
                 listOf(
-                    choice("weapon:srd52:item/shortbow|roadside:goblin-warrior-1", "Shortbow: Goblin Warrior 1 (unhurt)", figures = SHORTBOW),
-                    choice("weapon:srd52:item/shortbow|roadside:goblin-warrior-2", "Shortbow: Goblin Warrior 2 (unhurt)", figures = SHORTBOW),
+                    choice("weapon:srd52:item/shortbow|roadside:goblin-warrior-1", "Shortbow: Goblin Warrior 1 (unhurt)", figures = SHORTBOW.at(1)),
+                    choice("weapon:srd52:item/shortbow|roadside:goblin-warrior-2", "Shortbow: Goblin Warrior 2 (unhurt)", figures = SHORTBOW.at(2)),
                 ),
             ),
             ChoiceGroup(
@@ -69,13 +72,13 @@ class ShownFightChoicesTest {
                         "spell:srd52:spell/sacred-flame|roadside:goblin-warrior-1",
                         "Sacred Flame: Goblin Warrior 1 (unhurt)",
                         SACRED_FLAME,
-                        SACRED_FLAMES,
+                        SACRED_FLAMES.at(1),
                     ),
                     choice(
                         "spell:srd52:spell/sacred-flame|roadside:goblin-warrior-2",
                         "Sacred Flame: Goblin Warrior 2 (unhurt)",
                         SACRED_FLAME,
-                        SACRED_FLAMES,
+                        SACRED_FLAMES.at(2),
                     ),
                 ),
             ),
@@ -114,13 +117,13 @@ class ShownFightChoicesTest {
                         "spell:srd52:spell/guiding-bolt|roadside:goblin-warrior-1",
                         "Guiding Bolt: Goblin Warrior 1 (unhurt)",
                         GUIDING_BOLT,
-                        GUIDING_BOLTS,
+                        GUIDING_BOLTS.at(1),
                     ),
                     choice(
                         "spell:srd52:spell/guiding-bolt|roadside:goblin-warrior-2",
                         "Guiding Bolt: Goblin Warrior 2 (unhurt)",
                         GUIDING_BOLT,
-                        GUIDING_BOLTS,
+                        GUIDING_BOLTS.at(2),
                     ),
                 ),
                 "2 slots",

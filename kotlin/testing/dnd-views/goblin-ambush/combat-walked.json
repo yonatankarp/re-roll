@@ -146,7 +146,8 @@
           "figures": {
             "name": "Read Spell Scroll (Magic Missile)",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "Goblin Chief (unhurt)"
           }
         },
         {
@@ -156,7 +157,8 @@
           "figures": {
             "name": "Read Spell Scroll (Magic Missile)",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "choose where 3 go"
           }
         },
         {
@@ -166,7 +168,8 @@
           "figures": {
             "name": "Read Spell Scroll (Magic Missile)",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "lowest HP first"
           }
         }
       ]
@@ -182,7 +185,8 @@
           "figures": {
             "name": "Magic Missile",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "Goblin Chief (unhurt)"
           }
         },
         {
@@ -192,7 +196,8 @@
           "figures": {
             "name": "Magic Missile",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "choose where 3 go"
           }
         },
         {
@@ -202,7 +207,8 @@
           "figures": {
             "name": "Magic Missile",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "lowest HP first"
           }
         },
         {

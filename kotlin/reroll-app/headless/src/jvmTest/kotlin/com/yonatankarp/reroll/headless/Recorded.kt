@@ -45,7 +45,7 @@ internal fun List<ChoiceGroup>.recordedGroups(): Any? = map { group ->
 }
 
 private fun ChoiceGroup.Choice.Figures.recorded(): Map<String, Any> = listOfNotNull(
-    "name" to name, reach?.let { "reach" to it }, odds?.let { "odds" to it.recorded() }, effect?.let { "effect" to it },
+    "name" to name, reach?.let { "reach" to it }, odds?.let { "odds" to it.recorded() }, effect?.let { "effect" to it }, aim?.let { "aim" to it },
 ).toMap()
 
 private fun ChoiceGroup.Choice.Odds.recorded(): Map<String, Any> = when (this) {
