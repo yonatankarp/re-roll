@@ -790,6 +790,11 @@ classDiagram
     class `SureDoes.Deals` {
         +damage: List#lt;Damage#gt;
     }
+    class `SureDoes.Gives` {
+        +condition: Condition
+        +endedBy: Set#lt;Deed#gt;
+        +minutes: Int
+    }
     class `SureDoes.Heal` {
         +amount: Amount
     }
@@ -967,6 +972,7 @@ classDiagram
     `Step` <|.. `Step.DoubleRange`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
     `SureDoes` <|.. `SureDoes.Deals`
+    `SureDoes` <|.. `SureDoes.Gives`
     `SureDoes` <|.. `SureDoes.Heal`
     `SureDoes` <|.. `SureDoes.Pull`
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
