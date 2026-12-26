@@ -55,11 +55,14 @@ classDiagram
         +health: Color
         +healthRing: Dp
         +healthTrack: Color
+        +initialLine: TextUnit
         +lairShadow: Color
+        +leastInitial: TextUnit
         +leastSquare: Dp
         +legendaryGlow: Color
         +lit: Color
         +markLine: Dp
+        +mostInitial: TextUnit
         +movementBar: Dp
         +movementHatch: Dp
         +movementTrack: Color
