@@ -147,16 +147,19 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
 }
 
 // Each heading a scene of the adventure [id] at [root] links for its DM, its NPCs' and encounters' among them, that the
-// game cannot open: led nowhere by its book's record, printed by no heading of its file, or with no text to read.
+// game cannot open: led nowhere by its book's record, printed by no heading of its file, a box fragment naming no
+// read-aloud box of it, or with no text to read.
 private fun linksToNoSection(id: PluginId, root: String, links: Map<Scene.Id, SceneLinks<*>>, sections: BookSections, library: FolderLibrary): List<PackFinding> =
     links.flatMap { (scene, linked) ->
         linked.written.distinct().mapNotNull { link ->
             val at = sections.resolve(link)
             val heading = at?.let(sections::heading)
             val section = heading?.let { BookSection(at.substringBefore('/'), at.substringAfter('/'), it) }
+            val boxFault = section?.let { library.boxFault(it.book, it.file, it.anchor) }
             val why = when {
                 at == null -> "no book's record of section ids leads it to a heading"
                 section == null -> "its book's file prints no heading of it"
+                boxFault != null -> boxFault
                 library.text(section.book, section.file, section.anchor) == null -> "its book's library cannot read its section"
                 else -> return@mapNotNull null
             }
