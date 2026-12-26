@@ -8,9 +8,13 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_ROLLS
+import com.yonatankarp.reroll.ui.fixtures.THE_BRAND
+import com.yonatankarp.reroll.ui.fixtures.THE_CHIEFS_SWING
+import com.yonatankarp.reroll.ui.fixtures.THE_FEATHERS
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -19,6 +23,7 @@ import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.look.RULED_PAGE
 import com.yonatankarp.reroll.ui.look.Ruled
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -27,7 +32,8 @@ import kotlin.test.assertTrue
 // text size and at the largest, on a desktop and on a phone.
 @OptIn(ExperimentalTestApi::class)
 class JournalRulesTest {
-    private val journal = theOldRoadOn(Page.of(aWalkIntoTheFight().copy(rolls = THE_AMBUSH_ROLLS)), open = PlayScreen.Open.Journal)
+    // The recorded rolls, and one with the die that counted, whose face leads its row.
+    private val journal = theOldRoadOn(Page.of(aWalkIntoTheFight().copy(rolls = listOf(listOf(THE_CHIEFS_SWING)) + THE_AMBUSH_ROLLS)), open = PlayScreen.Open.Journal)
 
     @Test
     fun `every line of the journal's story sits on a rule`() = assertOnRules(PlayScreen.JournalTab.Story)
@@ -37,6 +43,32 @@ class JournalRulesTest {
 
     @Test
     fun `every line of the journal's leads sits on a rule`() = assertOnRules(PlayScreen.JournalTab.Leads)
+
+    @Test
+    fun `a ruled line is left blank between one lead and the next`() = inADesktopWindow {
+        // Given: two leads of one clue each, the feathers' first.
+        var line = 0
+        setContent {
+            BookTheme { line = Ruled.rulePx() }
+            aPlay(journal.copy(tab = PlayScreen.JournalTab.Leads))
+        }
+        val expected = 2 * line
+
+        // When
+        val actual = (baselines(THE_BRAND).first() - baselines(THE_FEATHERS).last()).roundToInt()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** The baselines of every line of the text [words], in the window. */
+    private fun ComposeUiTest.baselines(words: String): List<Float> {
+        val node = onNodeWithText(words, useUnmergedTree = true).fetchSemanticsNode()
+        val layouts = mutableListOf<TextLayoutResult>()
+        val _ = node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val layout = layouts.single()
+        return (0 until layout.lineCount).map { node.positionInRoot.y + layout.getLineBaseline(it) }
+    }
 
     private fun assertOnRules(tab: PlayScreen.JournalTab) {
         // Given
