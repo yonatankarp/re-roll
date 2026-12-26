@@ -110,6 +110,18 @@ class DamageCutTest {
     }
 
     @Test
+    fun `a long pike hit reaching 15 feet on a goblin deflecting ranged attacks is not cut, since it prints no range`() {
+        // Given
+        val expected = emptyList<DndEvent>() to 6
+
+        // When
+        val actual = hitWith(LONG_PIKE, aCuttingGoblin(statBlock = RANGED_DEFLECTING_GOBLIN), 4, 2, archer = RANGED_DEFLECTING_GOBLIN)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a goblin with its reaction spent takes the whole shot`() {
         // Given
         val expected = emptyList<DndEvent>() to 6

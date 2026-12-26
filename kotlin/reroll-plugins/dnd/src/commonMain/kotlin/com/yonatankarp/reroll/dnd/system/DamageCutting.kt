@@ -17,14 +17,14 @@ import com.yonatankarp.reroll.kernel.dice.Dice
  * creature with no stat block, as a hero, nor while it has no Reaction or is Incapacitated.
  */
 internal fun Actor.damageCutAgainst(attack: Attack, parts: List<Map<DamageType, Int>>, rulebook: Rulebook): Map.Entry<Int, Monster.DamageCut>? {
-    // shortcut: a melee attack reaching past 10 feet counts as ranged (`Attack.Range.isMelee`), so a ranged-only
-    // cut would answer it, stronger than printed; no heroes'-side attack does so with a cut's damage today
-    // (Spiritual Weapon and Bigby's Hand deal Force). Upgrade: give attacks a melee or ranged kind first.
+    // shortcut: an attack is taken as ranged only where it prints a long range (`Attack.Range.normal`), never by its reach
+    // alone, so a ranged-only cut answers no long-reach melee attack and no ranged attack printed with one range only, as
+    // most ranged spell attacks are: the weaker side of the doubt. Upgrade: give attacks a melee or ranged kind (#285).
     if (!budget.reaction || isIncapacitated) return null
     val statBlock = monster?.let(rulebook::monster) ?: return null
     val dealt = parts.flatMap { hits -> hits.filterValues { it > 0 }.keys }.toSet()
     return statBlock.damageCuts.entries.firstOrNull { (place, cut) ->
-        (!cut.ranged || !attack.range.isMelee) && (cut.against.isEmpty() || cut.against.any { it in dealt }) &&
+        (!cut.ranged || attack.range.normal != null) && (cut.against.isEmpty() || cut.against.any { it in dealt }) &&
             hasUseOf(KnownAction.Id.Printed(place), rulebook)
     }
 }

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
@@ -15,8 +16,9 @@ import com.yonatankarp.reroll.dnd.monster.printed
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // Goblin warriors made up with a Reaction that cuts a hit's damage by 1d6 + 3: Armor Class 15, 10 Hit Points, a
-// Scimitar (+4, reach 5 feet, 1d6 + 2 Slashing) and a Shortbow (+4, range 80 feet, 1d6 + 2 Piercing), the cut
-// printed after them, at place 2, and a Flaming Bolt (+4, range 80 feet, 1d6 + 2 Piercing and 1d6 Fire) after it.
+// Scimitar (+4, reach 5 feet, 1d6 + 2 Slashing) and a Shortbow (+4, range 80/320 feet, 1d6 + 2 Piercing), the cut
+// printed after them, at place 2, a Flaming Bolt (+4, range 80/320 feet, 1d6 + 2 Piercing and 1d6 Fire) after it, and
+// a Long Pike (+4, reach 15 feet, 1d6 + 2 Piercing) last.
 
 /** The goblin warrior made up with a Deflect Missile against a ranged attack dealing Piercing damage, on a recharge of 5. */
 val DEFLECTING_GOBLIN: ContentId = requireNotNull(ContentId.parse("test:monster/deflecting"))
@@ -36,6 +38,9 @@ val RANGED_DEFLECTING_GOBLIN: ContentId = requireNotNull(ContentId.parse("test:m
 /** The made-up goblins' Flaming Bolt, of two types of damage, printed after their cut. */
 val FLAMING_BOLT = KnownAction.Id.Printed(3)
 
+/** The made-up goblins' Long Pike, a melee attack reaching 15 feet, printed last. */
+val LONG_PIKE = KnownAction.Id.Printed(4)
+
 /** The pool a use of the deflecting goblin's Deflect Missile spends. */
 val DEFLECT_MISSILE_USES: Pool = Pool.of("recharge:deflect-missile")
 
@@ -45,9 +50,13 @@ private fun aCuttingGoblinWarrior(cut: Monster.DamageCut) = Monster(
     15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
     listOf(
         action("Scimitar", 4, 5, printed("1d6", 2, DamageType.Slashing)),
-        action("Shortbow", 4, 80, printed("1d6", 2, DamageType.Piercing)),
+        Monster.Action("Shortbow", Attack(4, listOf(printed("1d6", 2, DamageType.Piercing)), Attack.Range(320, normal = 80))),
         cut,
-        action("Flaming Bolt", 4, 80, printed("1d6", 2, DamageType.Piercing), printed("1d6", null, DamageType.Fire)),
+        Monster.Action(
+            "Flaming Bolt",
+            Attack(4, listOf(printed("1d6", 2, DamageType.Piercing), printed("1d6", null, DamageType.Fire)), Attack.Range(320, normal = 80)),
+        ),
+        action("Long Pike", 4, 15, printed("1d6", 2, DamageType.Piercing)),
     ),
     null,
     initiative = 2,
