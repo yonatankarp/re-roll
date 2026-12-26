@@ -105,6 +105,41 @@ class BookSectionsTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a book under two roots is led by the later root's record`() {
+        // Given
+        val sections = aStorage {
+            file("plugins/library/hb/0001-gloom.md", "## Gloom\n")
+            file("plugins/library/hb/ids.json", """{"ids": ["0001-gloom"], "aliases": {}}""")
+            aHandbookSavedAgain()
+        }.sections()
+        val expected = "hb/0002-gloom"
+
+        // When
+        val actual = sections.resolve("hb/0001-gloom")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a section's heading is the one its file prints for its id, read from the library whose record leads it`() {
+        // Given
+        val sections = aStorage {
+            file("plugins/library/hb/0002-gloom.md", "## Daylight\n### Noon\n")
+            file("plugins/library/hb/ids.json", """{"ids": ["0002-gloom", "0002-gloom#noon"], "aliases": {}}""")
+            aHandbookSavedAgain()
+        }.sections()
+        val asked = listOf("hb/0002-gloom", "hb/0002-gloom#night-words", "hb/0002-gloom#attic", "hb/0003-none", "ob/0001-murk")
+        val expected = listOf("Gloom", "Night Words", null, null, null)
+
+        // When
+        val actual = asked.map(sections::heading)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private fun Storage.sections(): BookSections = BookSections.under(Folders(folder), listOf("plugins", "books"))
 
     // A handbook whose Gloom section moved from file 0001 to 0002, with its record of section ids saying so.

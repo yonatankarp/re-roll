@@ -23,6 +23,10 @@ sealed interface Route {
     @Serializable
     data object Store : Route
 
+    /** The book library, its books and their sections, with the rulings beside a section. */
+    @Serializable
+    data object Library : Route
+
     /**
      * The setup of a new run of the [adventure] picked on the shelf, its card carried in words, as a route carries what
      * it names, so the screen shows it at once.

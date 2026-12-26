@@ -61,6 +61,20 @@ class OwnLookTest {
     }
 
     @Test
+    fun `no reading surface is tilted, lifted or stacked`() {
+        // Given
+        val expected = emptyList<String>()
+
+        // When
+        val actual = linesOf(UI.walk().filter { file -> READING.any { file.startsWith(UI.resolve(it)) } })
+            .filter { (_, line) -> TILTED_LIFTED_OR_STACKED.containsMatchIn(line) }
+            .map { it.first }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `no words anywhere are set in gold`() {
         // Given
         val expected = emptyList<String>()
@@ -145,6 +159,21 @@ class OwnLookTest {
 
         /** The colour given in a call that colours words, or the content colour provided. */
         val COLOURED = Regex("""(?:\bcolor\s*=|\bprovides|\bcontentColor\s*=)\s*([^,\n]+)""")
+
+        /**
+         * The reading surfaces, flat and straight (D1): the story page's words and choices, the folios and what they
+         * hold (the journal, the sheet, the menu, the rulings), the moment over the choices, and the ruled page itself.
+         */
+        val READING = listOf(
+            "frame/Drawer.kt", "frame/About.kt", "frame/SoundPanel.kt", "table/JournalDrawer.kt", "table/ChoiceList.kt",
+            "table/StoryLines.kt", "table/Prompt.kt", "table/TurnHead.kt", "sheet", "library/RulingsDrawer.kt",
+            "moment/MomentCard.kt", "look/Ruled.kt", "look/LineToPress.kt",
+        )
+
+        /** A tilt, a lift off the page (a shadow, an elevation, a lifted slip) or a stack (one thing laid over another). */
+        val TILTED_LIFTED_OR_STACKED = Regex(
+            """\brotat(e|ion[XYZ]?)\b|\bshadow\(|\b(shadow|tonal)Elevation\b|\bBookCard\(|\bSizes\.(lift|cardLift|float)\b|\.offset\(|\bzIndex\(""",
+        )
 
         /** Where type is sized to what it is drawn on: a token's letters, a die's numbers, a title shrunk to fit its cover. */
         val SIZED_TO_A_DRAWING = listOf("board/Token.kt", "dice/Die.kt", "shelf/Fitting.kt")

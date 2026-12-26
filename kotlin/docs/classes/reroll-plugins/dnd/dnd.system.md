@@ -639,6 +639,7 @@ classDiagram
     class `DndFrame.Move` {
         <<data>>
         +actor: ActorId
+        +shorter: Boolean
         +to: Square
     }
     class `DndFrame.OfferReaction` {
@@ -1143,6 +1144,7 @@ classDiagram
     }
     class `MoveTo.Step.Walking` {
         <<data>>
+        +shorter: Boolean
         +walk: Walk
     }
     class `Offering`~out T~ {
@@ -1905,6 +1907,7 @@ classDiagram
         +dragged: List#lt;Walk.Dragged#gt;
         +pathFrom(start: Square) List#lt;Square#gt;
         +reach: Terrain.Reach
+        +shorter: Walk?
     }
     class `Walk.Dragged` {
         <<data>>

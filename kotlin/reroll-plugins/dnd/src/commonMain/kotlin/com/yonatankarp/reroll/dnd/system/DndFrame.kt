@@ -50,8 +50,11 @@ sealed interface DndFrame : SystemFrame {
         override fun lucked(luck: Luck): TakeAction = copy(luck = luck)
     }
 
-    /** [actor] moves to [to], along the cheapest way there. */
-    data class Move(val actor: ActorId, val to: Square) : DndFrame
+    /**
+     * [actor] moves to [to], by the way there that gives the fewest Opportunity Attacks, or by the [shorter] way that
+     * gives more, where the player chose it.
+     */
+    data class Move(val actor: ActorId, val to: Square, val shorter: Boolean = false) : DndFrame
 
     /**
      * [actor] ends its walk on [to], having spent [feet] of its movement, once any Opportunity Attacks it provoked are
@@ -190,8 +193,9 @@ sealed interface DndFrame : SystemFrame {
     data class LetPass(val reactor: ActorId, val trigger: Trigger) : DndFrame
 
     /**
-     * The [targets] still to save against [caster]'s [spell], one after another, against damage already [rolled], then
-     * what the failures before them [released] (a flight), once a target before them was offered a Reaction.
+     * The [targets] still to save against [caster]'s [spell], one after another, against damage already [rolled], each
+     * keeping Concentration through its damage before the next saves, then what the failures before them [released] (a
+     * flight), once a target before them was offered a Reaction or made its Concentration save.
      */
     class SavesAgainst(
         val caster: ActorId,

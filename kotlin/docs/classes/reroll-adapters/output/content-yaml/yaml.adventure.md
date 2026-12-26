@@ -15,7 +15,7 @@ classDiagram
     }
     class `Cast` {
         <<object>>
-        +npc: Function2#lt;Yaml?, String, Got#lt;Npc#gt;#gt;
+        +npc: Function2#lt;Yaml?, String, Got#lt;NpcDraft#gt;#gt;
         +secret: Function2#lt;Yaml?, String, Got#lt;Secret#gt;#gt;
     }
     class `ChoiceDraft` {
@@ -84,6 +84,7 @@ classDiagram
     }
     class `EncounterDraft`~out N : Encounter~ {
         +encounter: N
+        +library: List#lt;String#gt;
         +notPlayed: List#lt;NotPlayedYet#gt;
         +onDefeat: List#lt;EffectDraft#gt;?
         +onFlee: List#lt;EffectDraft#gt;?
@@ -128,10 +129,15 @@ classDiagram
         +resources: Map#lt;ResourceId, Int#gt;
         +startScene: Scene.Id
     }
+    class `NpcDraft` {
+        +library: List#lt;String#gt;
+        +npc: Npc
+    }
     class `Read` {
         <<object>>
         +anything: Function2#lt;Yaml?, String, Got#lt;Yaml#gt;#gt;
         +either(ways: Array#lt;out Function2#lt;Yaml?, String, Got#lt;T#gt;#gt;#gt;) Function2#lt;Yaml?, String, Got#lt;T#gt;#gt;
+        +library: Function2#lt;Yaml?, String, Got#lt;List#lt;String#gt;#gt;#gt;
         +list(least: Int, item: Function2#lt;Yaml?, String, Got#lt;T#gt;#gt;) Function2#lt;Yaml?, String, Got#lt;List#lt;T#gt;#gt;#gt;
         +map(read: Function1#lt;Fields, Got#lt;T#gt;#gt;) Function2#lt;Yaml?, String, Got#lt;T#gt;#gt;
         +ofKind(kinds: Map#lt;String, Function1#lt;Fields, Got#lt;T#gt;#gt;#gt;) Function2#lt;Yaml?, String, Got#lt;T#gt;#gt;
@@ -148,11 +154,17 @@ classDiagram
         +art: String?
         +choices: List#lt;ChoiceDraft#gt;
         +id: Scene.Id
+        +library: List#lt;String#gt;
         +rest: Boolean
         +scene: Function2#lt;Yaml?, String, Got#lt;SceneDraft#gt;#gt;$
         +text: String
         +textVariants: List#lt;Pair#lt;ConditionDraft, String#gt;#gt;
         +title: String?
+    }
+    class `SceneLinks`~out C : Check~ {
+        +checks: List#lt;C#gt;
+        +named: List#lt;ContentId#gt;
+        +written: List#lt;String#gt;
     }
     class `ScenePart`~out E : SystemEffect, out P : SystemPredicate, out C : Check~ {
         +choices: List#lt;ChoicePart#lt;E, P, C#gt;#gt;
@@ -168,7 +180,7 @@ classDiagram
         +factions: List#lt;FactionDraft#gt;
         +findings: List#lt;StoryRead.Finding#gt;
         +info: Info?
-        +npcs: List#lt;Npc#gt;
+        +npcs: List#lt;NpcDraft#gt;
         +of(documents: Map#lt;StoryFile, Yaml?#gt;, encounter: Function1#lt;Yaml.Mapping, Decoded#lt;N#gt;#gt;)$ StoryDrafts#lt;N#gt;
         +scenes: List#lt;SceneDraft#gt;
         +secrets: List#lt;Secret#gt;
@@ -201,6 +213,7 @@ classDiagram
     }
     class `StoryRead.Built`~out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter~ {
         +adventure: Adventure#lt;E, P, C, N#gt;
+        +links: Map#lt;Scene.Id, SceneLinks#lt;C#gt;#gt;
         +notPlayed: List#lt;StoryRead.NotPlayed#gt;
         +references: List#lt;ContentId#gt;
         +scenes: List#lt;SceneDraft#gt;
@@ -349,6 +362,7 @@ classDiagram
     `StoryRead` <|.. `StoryRead.Refused` : StoryRead#lt;Nothing, Nothing, Nothing, Nothing#gt;
     `BeatDraft` --> `ConditionDraft` : condition
     `Cast` --> `Got` : clue, npc, secret
+    `Cast` --> `NpcDraft` : npc
     `ChoiceDraft.Act.Check` --> `EffectDraft` : results
     `ChoiceDraft.Act.Effects` --> `EffectDraft` : effects
     `ChoiceDraft` *-- `ChoiceDraft.Act` : act
@@ -359,7 +373,7 @@ classDiagram
     `EncounterDraft` --> `EffectDraft` : onDefeat, onFlee, onVictory
     `FactionDraft.ClockDraft` --> `EffectDraft` : thresholds
     `FactionDraft` *-- `FactionDraft.ClockDraft` : clocks
-    `Read` --> `Got` : anything, slug, truth
+    `Read` --> `Got` : anything, library, slug, truth
     `SceneDraft` --> `ChoiceDraft` : choices
     `SceneDraft` --> `ConditionDraft` : textVariants
     `ScenePart` --> `ChoicePart` : choices
@@ -367,10 +381,12 @@ classDiagram
     `StoryDrafts` --> `EncounterDraft` : encounters
     `StoryDrafts` --> `FactionDraft` : factions
     `StoryDrafts` --> `Info` : info
+    `StoryDrafts` --> `NpcDraft` : npcs
     `StoryDrafts` --> `SceneDraft` : scenes
     `StoryDrafts` --> `StoryRead.Finding` : findings
     `StoryDrafts` --> `VariantDraft` : variants
     `StoryRead.Built` --> `SceneDraft` : scenes
+    `StoryRead.Built` --> `SceneLinks` : links
     `StoryRead.Built` --> `StoryRead.NotPlayed` : notPlayed
     `StoryRead.Finding.AboveMax` --> `StoryFile` : file
     `StoryRead.Finding.BeatsTooHeavy` --> `StoryFile` : file

@@ -158,6 +158,8 @@ class CharacterBuildHitPointsTest {
             listOf(level(FIGHTER), LevelEntry(FIGHTER, emptyList(), hitDie = 0)) to listOf(CharacterBuild.Finding.HitDieFace(1, 0)),
             listOf(level(WIZARD), LevelEntry(WIZARD, emptyList(), hitDie = 7)) to listOf(CharacterBuild.Finding.HitDieFace(1, 7)),
             listOf(level(WIZARD), LevelEntry(WIZARD, emptyList(), hitDie = 6)) to emptyList(),
+            // each level's face is held to its own class's die, not the first class's
+            listOf(level(FIGHTER), LevelEntry(WIZARD, emptyList(), hitDie = 7)) to listOf(CharacterBuild.Finding.HitDieFace(1, 7)),
         )
         val expected = table.map { it.second }
 

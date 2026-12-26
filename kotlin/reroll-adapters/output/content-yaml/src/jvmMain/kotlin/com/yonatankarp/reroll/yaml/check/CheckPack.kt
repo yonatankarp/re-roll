@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.content.UnreadKind
 import com.yonatankarp.reroll.yaml.content.readContent
 import com.yonatankarp.reroll.yaml.library.CoverageSystem
+import com.yonatankarp.reroll.yaml.library.FolderLibrary
 import com.yonatankarp.reroll.yaml.library.checkCoverage
 import com.yonatankarp.reroll.yaml.library.checkManifests
 import com.yonatankarp.reroll.yaml.library.shelf
@@ -52,7 +53,8 @@ private const val WORLD_KIND = "world"
  * every content id its own entries name held by its run too, and each of its
  * own entries is handed to [lint] for what the
  * system finds would play wrong. What a plugin's run tells of the plugins it requires is told once, the first time.
- * The pieces of content not played yet are told as not played yet. Last, each
+ * The pieces of content not played yet are told as not played yet. Each book a rules plugin ships in its `library`
+ * folder is opened, and each entry of its index held to a section of the book that can be read. Last, each
  * book's library is held to the entities of every plugin, world plugins' among them, as the system's [coverage] reads
  * them, and each book's manifest of items to its rules.
  */
@@ -130,6 +132,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         shippedReferencesOf(storage, plugin, content, system.contentKinds.keys).forEach(::tell)
         lintOf(storage, plugin, system, lint).forEach(::tell)
     }
+    FolderLibrary(storage, roots).shippedFaults().forEach { tell(PackFinding.LibraryBroken(it)) }
     val covered = checkCoverage(storage, roots, coverage)
     val manifests = if (covered.books.isEmpty()) null else checkManifests(storage, roots, covered)
     return PackReport(checked.map { it.manifest.id }, found.values.toList(), covered, manifests)
