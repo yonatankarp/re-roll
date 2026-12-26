@@ -4,8 +4,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.shownAs
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theSquareByThePines
 import com.yonatankarp.reroll.ui.frame.WidthClass
@@ -37,7 +38,7 @@ class FightSheetTest {
     fun `on a phone the lowered sheet shows the first two actions whole above the pinned end your turn`() = onAPhone {
         // Given
         setContent { aPlay(theWalkedTurn, WidthClass.Phone) }
-        val firstTwo = theWalkedTurn.listed.flatMap { it.choices }.take(2).map { it.label }
+        val firstTwo = theWalkedTurn.listed.flatMap { it.choices }.take(2).map { it.shownAs }
         val expected = listOf(true, true)
 
         // When
@@ -142,7 +143,7 @@ class FightSheetTest {
     fun `on a phone the lines told stand under whose turn it is and above the actions`() = onAPhone {
         // Given
         setContent { aPlay(theTurnWithALostAttack, WidthClass.Phone) }
-        val firstAction = theTurnWithALostAttack.listed.flatMap { it.choices }.first().label
+        val firstAction = theTurnWithALostAttack.listed.flatMap { it.choices }.first().shownAs
         val expected = true
 
         // When
@@ -159,7 +160,7 @@ class FightSheetTest {
     fun `on a phone with a lost attack told the lowered sheet still shows the first action whole above end your turn`() = onAPhone {
         // Given
         setContent { aPlay(theTurnWithALostAttack, WidthClass.Phone) }
-        val first = theTurnWithALostAttack.listed.flatMap { it.choices }.take(1).map { it.label }
+        val first = theTurnWithALostAttack.listed.flatMap { it.choices }.take(1).map { it.shownAs }
         val expected = listOf(true)
 
         // When

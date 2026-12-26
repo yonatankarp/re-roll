@@ -4,6 +4,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -11,6 +13,7 @@ import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.table.CHOICE_ROW
 import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,7 +33,8 @@ class BoardMomentsTest {
 
     private fun ComposeUiTest.said(): String = onNode(readOut).fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
 
-    private fun ComposeUiTest.shown(text: String): Int = onAllNodesWithText(text).fetchSemanticsNodes().size
+    // A fight row's odds, such as "+5", are words of the actions, not of the board.
+    private fun ComposeUiTest.shown(text: String): Int = onAllNodes(hasText(text) and !hasTestTag(CHOICE_ROW)).fetchSemanticsNodes().size
 
     @Test
     fun `a heal shows the points regained over the one healed`() = inADesktopWindow {

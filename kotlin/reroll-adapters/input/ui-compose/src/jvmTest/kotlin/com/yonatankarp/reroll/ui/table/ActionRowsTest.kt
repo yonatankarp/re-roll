@@ -33,12 +33,11 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.graphics.toPixelMap
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup.Choice.Figures
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup.Choice.Odds
 import com.yonatankarp.reroll.kernel.decision.Option
-import com.yonatankarp.reroll.ui.fixtures.RecordedView
-import com.yonatankarp.reroll.ui.fixtures.SLOTS_LEFT
-import com.yonatankarp.reroll.ui.fixtures.withFigures
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkWhileShieldIsAsked
@@ -54,25 +53,24 @@ import kotlin.test.assertEquals
 // The wizard Corin Vale's first turn in the fight on the road as the old game recorded it: each action a row of the
 // list on the DM's screen, the reaction prompt and the spells drawn with the same row, and every row's words fitting
 // with names as long as the mocks' stress list gives, on a desktop and a phone, at the regular and the largest text.
-// The same turn with its attacks and spells figured (#416): the name, reach and effect, and odds as columns, the detail
-// behind the row's own disclosure, the tactics drawn as before, and a group's heading carrying its note.
+// Its attacks and spells are figured (#416): the name, reach and effect, and odds as columns, the detail behind the row's
+// own disclosure, the tactics drawn as before, and a group's heading carrying its note.
 @OptIn(ExperimentalTestApi::class)
 class ActionRowsTest {
     private val theTurn = Page.of(aWalkInTheFight())
     private val theFight = theOldRoadOn(theTurn)
     private val dagger = theTurn.choices.first { it.title == ATTACKS }.choices.first()
-    private val figuredTurn = RecordedView.of("combat-first-turn").let { Page.of(aWalkInTheFight(view = it, choices = withFigures(it.choices))) }
-    private val theFiguredFight = theOldRoadOn(figuredTurn)
-    private val fireBolt = figuredTurn.choices.flatMap { it.choices }.first { it.figures?.name == "Fire Bolt" }
+    private val dash = theTurn.choices.flatMap { it.choices }.first { it.label.startsWith("Dash") }
+    private val fireBolt = theTurn.choices.flatMap { it.choices }.first { it.figures?.name == "Fire Bolt" }
 
     @Test
-    fun `a row shows the actions words and small print as the view gives them`() = inADesktopWindow {
+    fun `a row without figures shows its words and small print as the view gives them`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
-        val expected = listOf(dagger.label, requireNotNull(dagger.detail))
+        val expected = listOf(dash.label, requireNotNull(dash.detail))
 
         // When
-        val actual = rowTextsOf(firstRow())
+        val actual = rowTextsOf(rowOf(dash.label))
 
         // Then
         assertEquals(expected, actual)
@@ -86,7 +84,7 @@ class ActionRowsTest {
         val expected = listOf(dagger)
 
         // When
-        onNodeWithText(dagger.label).performClick()
+        onNodeWithText(requireNotNull(dagger.figures).name).performClick()
         waitForIdle()
         val actual = sent.toList()
 
@@ -115,7 +113,7 @@ class ActionRowsTest {
     fun `on a desktop each row names the number key that picks it`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
-        val expected = listOf("1", dagger.label, requireNotNull(dagger.detail))
+        val expected = listOf("1", "Throw Dagger", "20/60 ft · 1d4+2 piercing", "+4")
 
         // When
         val actual = rowTextsOf(firstRow(), seals = true)
@@ -143,7 +141,7 @@ class ActionRowsTest {
         // Given
         val asked = Page.of(aWalkWhileShieldIsAsked())
         setContent { aPlay(theOldRoadOn(asked)) }
-        val expected = asked.choices.flatMap { it.choices }.map { it.label }
+        val expected = asked.choices.flatMap { it.choices }.map { it.figures?.name ?: it.label }
 
         // When
         val actual = rowLabels()
@@ -156,7 +154,7 @@ class ActionRowsTest {
     fun `the spells are drawn with the actions row`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
-        val spells = theFight.listed.filter { it.title in SPELL_GROUPS }.flatMap { it.choices }.map { it.label }
+        val spells = theFight.listed.filter { it.title in SPELL_GROUPS }.flatMap { it.choices }.map { it.figures?.name ?: it.label }
         val expected = spells
 
         // When
@@ -218,7 +216,7 @@ class ActionRowsTest {
     @Test
     fun `a row with figures shows its name, its reach and effect, and its odds at the trailing edge`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theFiguredFight) }
+        setContent { aPlay(theFight) }
         val expected = listOf(listOf("Throw Dagger", "20/60 ft · 1d4+2 piercing", "+4"), true)
 
         // When
@@ -233,26 +231,12 @@ class ActionRowsTest {
     @Test
     fun `a screen reader reads a figured rows full label and its figures`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theFiguredFight) }
-        val label = figuredTurn.choices.first().choices.first().label
+        setContent { aPlay(theFight) }
+        val label = theTurn.choices.first().choices.first().label
         val expected = listOf("$label, 20/60 ft, 1d4+2 piercing, +4")
 
         // When
         val actual = firstRow().config[SemanticsProperties.ContentDescription]
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a row without figures is drawn as before among figured ones`() = inADesktopWindow {
-        // Given
-        setContent { aPlay(theFiguredFight) }
-        val dash = figuredTurn.choices.flatMap { it.choices }.first { it.label.startsWith("Dash") }
-        val expected = listOf(dash.label, requireNotNull(dash.detail))
-
-        // When
-        val actual = rowTextsOf(rowOf(dash.label))
 
         // Then
         assertEquals(expected, actual)
@@ -265,7 +249,7 @@ class ActionRowsTest {
             Option.Id("weapon:srd52:item/scimitar|player"), "Scimitar: Corin Vale (8 HP)", null,
             Figures("Scimitar", "5 ft", null, "1d6+2 slashing"),
         )
-        setContent { aPlay(theOldRoadOn(figuredTurn.copy(choices = listOf(ChoiceGroup(ATTACKS, listOf(scimitar)))))) }
+        setContent { aPlay(theOldRoadOn(theTurn.copy(choices = listOf(ChoiceGroup(ATTACKS, listOf(scimitar)))))) }
         val expected = listOf("Scimitar", "5 ft · 1d6+2 slashing")
 
         // When
@@ -279,7 +263,7 @@ class ActionRowsTest {
     fun `a rows detail is hidden until its disclosure is opened and again once it is closed, and neither chooses`() = onAPhone {
         // Given
         val sent = mutableListOf<ChoiceGroup.Choice>()
-        setContent { aPlay(theFiguredFight, WidthClass.Phone, onChoose = { sent += it }) }
+        setContent { aPlay(theFight, WidthClass.Phone, onChoose = { sent += it }) }
         val expected = listOf(emptyList(), listOf(requireNotNull(fireBolt.detail)), emptyList(), emptyList<Any>())
 
         // When
@@ -298,7 +282,7 @@ class ActionRowsTest {
     @Test
     fun `a rows disclosure is a fingertips target read as hidden then shown`() = onAPhone {
         // Given
-        setContent { aPlay(theFiguredFight, WidthClass.Phone) }
+        setContent { aPlay(theFight, WidthClass.Phone) }
         val disclosure = onNodeWithContentDescription("$MORE_ABOUT Fire Bolt")
         val fingertip = with(density) { Sizes.fingertip.roundToPx() }
         val expected = listOf(true, DETAIL_HIDDEN, DETAIL_SHOWN)
@@ -318,7 +302,7 @@ class ActionRowsTest {
     @Test
     fun `on a desktop pointing at a row shows its detail`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theFiguredFight) }
+        setContent { aPlay(theFight) }
         val expected = listOf(requireNotNull(fireBolt.detail))
 
         // When
@@ -333,7 +317,7 @@ class ActionRowsTest {
     @Test
     fun `stepping to a row with the keyboard shows its detail`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theFiguredFight) }
+        setContent { aPlay(theFight) }
         val expected = listOf(requireNotNull(fireBolt.detail))
 
         // When
@@ -346,48 +330,39 @@ class ActionRowsTest {
     }
 
     @Test
+    fun `a figured rows hairline runs on under its disclosure`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        waitForIdle()
+        val row = rowOf("Fire Bolt").boundsInRoot
+        val picture = onAllNodes(isRoot()).onFirst().captureToImage().toPixelMap()
+        val y = (row.bottom - 1).toInt()
+        val expected = picture[(row.left + row.width / 2).toInt(), y]
+
+        // When
+        val actual = picture[(row.right + with(density) { Sizes.fingertip.toPx() } / 2).toInt(), y]
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a groups heading carries its note`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theFiguredFight) }
+        setContent { aPlay(theFight) }
         val expected = 1
 
         // When
-        val actual = onAllNodesWithText("Level 1 spells · $SLOTS_LEFT").fetchSemanticsNodes().size
+        val actual = onAllNodesWithText("Level 1 spells · 2 slots").fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)
     }
 
-    @Test
-    fun `where no key is named no figured row names one`() = onAPhone {
+    /** The stressed fight drawn at [width] and [size]: no word of any row overflows its box or lies over another's. */
+    private fun ComposeUiTest.assertTheRowsFit(width: WidthClass, size: TextSize) {
         // Given
-        setContent { aPlay(theFiguredFight, WidthClass.Phone) }
-        val expected = emptyList<String>()
-
-        // When
-        val actual = onAllNodes(hasAnyAncestor(hasTestTag(CHOICE_ROW)) and SEAL_DIGIT, useUnmergedTree = true).fetchSemanticsNodes()
-            .mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text } }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `long names fit figured rows on a desktop`() = inADesktopWindow { assertTheRowsFit(WidthClass.Desktop, TextSize.Regular, figuredTurn) }
-
-    @Test
-    fun `long names fit figured rows on a desktop at the largest text`() = inADesktopWindow { assertTheRowsFit(WidthClass.Desktop, TextSize.Largest, figuredTurn) }
-
-    @Test
-    fun `long names fit figured rows on a phone`() = onAPhone { assertTheRowsFit(WidthClass.Phone, TextSize.Regular, figuredTurn) }
-
-    @Test
-    fun `long names fit figured rows on a phone at the largest text`() = onAPhone { assertTheRowsFit(WidthClass.Phone, TextSize.Largest, figuredTurn) }
-
-    /** The stressed fight of [turn] drawn at [width] and [size]: no word of any row overflows its box or lies over another's. */
-    private fun ComposeUiTest.assertTheRowsFit(width: WidthClass, size: TextSize, turn: Page = theTurn) {
-        // Given
-        setContent { atTextSize(size) { aPlay(stressed(turn), width) } }
+        setContent { atTextSize(size) { aPlay(stressed(), width) } }
         waitForIdle()
         val expected = emptyList<String>()
 
