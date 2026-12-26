@@ -218,13 +218,14 @@ class LampFuelKeptTest {
     }
 
     @Test
-    fun `a fight ended marks the run fought until the next scene's hour passes, where one going on does not`() {
+    fun `a fight ended marks the run fought until the next scene's hour passes, and no later hour marks it again, where one going on does not`() {
         // Given
         val fought = foughtThrough(DndState(listOf(theRogueCarrying(LAMP, OIL))))
-        val expected = listOf(false, false, true, false)
+        val expected = listOf(false, false, true, false, false)
 
         // When
-        val actual = listOf(DndState(listOf(theRogueCarrying(LAMP, OIL))), begunIn(DndState(listOf(theRogueCarrying(LAMP, OIL)))), fought, fought.apply(DndEvent.TimePassed(1)))
+        val onward = fought.apply(DndEvent.TimePassed(1))
+        val actual = listOf(DndState(listOf(theRogueCarrying(LAMP, OIL))), begunIn(DndState(listOf(theRogueCarrying(LAMP, OIL)))), fought, onward, onward.apply(DndEvent.TimePassed(1)))
             .map { it.foughtSinceSceneStep }
 
         // Then
