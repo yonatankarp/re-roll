@@ -14962,6 +14962,59 @@ change.
   in `SaverFixture`), and a Legendary jolt spares a fighter its needle's immunity covers (`LegendarySpellsTest`). The
   three lane commits were squashed into one so each landed commit passes `:reroll-tools:architecture:test`.
 
+## #277: a stat block's save that gives more on a failure by 5 or more (the pseudodragon's Sting)
+
+From #277's finding line (lane77's validation): the srd52 pseudodragon's Sting played its Poisoned for 1 hour alone.
+Rules text, `sources/srd52/text/11-monsters-and-animals.txt` 8962-8968 (Sting: Poisoned for 1 hour on a failure; on a
+failure by 5 or more, Unconscious while so Poisoned, ended early by damage or by a creature within 5 feet taking an
+action to wake it). Plugin `monster/Monster.kt` (`Afflict.shaken`, `endsWith`, `failedBy`; `Save`'s tie invariant),
+`system/MonsterSaves.kt` (the conditions grouped by margin, the tie's immunity, no lingering for a shake),
+`system/SpellSave.kt` (`savedAgainst` takes `onAFailureBy`, defaulting to none, so its callers are unchanged); dnd-files
+`MonsterSaveActionFile.kt` (`AFFLICTED` reads `shake`, `endsWith` and the new `failBy`; `tiedWithin`); srd52
+`monsters/srd.yaml` (the pseudodragon's second `applyCondition`). No engine, kernel, content-yaml, view, save-record,
+importer, books or TypeScript change: the effect's `shaken` and `endsWith` are stored fields already (#361 slice 3).
+- **Key.** No spell reader has a fail-by margin (`secondFailure` is a second failed save, another rule), so a new key on
+  the condition: `failBy: N`, a whole number of at least 1 (0 or less refused, `must be at least 1`). A condition
+  with it is given only where the rolled total is N or more under the DC.
+- **Read.** A save action's `applyCondition` now also reads `shake: true` (another creature's action ends it, as Sleep's)
+  and `endsWith: <condition>` (it lasts only while the target has that condition from the same save). A tie to a
+  condition the save doesn't give, to itself, or to one given only on a wider margin than the tied one is told
+  `onFail`. No other srd52 save action starts to play: the chuul's, the green dragons' and the incubus's ties wait on
+  other told pieces, as before.
+- **Played.** A failure gives the conditions with no margin; a rolled failure by N or more gives those of N besides,
+  after them. A creature immune to the root condition gets neither. The tied effect carries `endsWith`, so a cure of
+  the Poisoned ends the Unconscious too (#361 slice 3); damage ends the Unconscious alone (`EffectRanOut`); an ally
+  within 5 feet can shake the target awake with its action (`TurnChoice.Shake`, as for Sleep).
+- **Weaker than printed, never stronger:**
+  - `shortcut: a failure with no roll fails by no margin` (`SpellSave.kt`): no ruling found either way on whether an
+    automatic failure counts as "by 5 or more" (general practice reads the margin as the total at least 5 under the DC;
+    https://www.rollfortwo.com/articles/poisoned-condition-5e/, https://rpgbot.net/dnd5/characters/status-conditions/),
+    and the Sting is a Constitution save, which no condition fails automatically anyway.
+  - `shortcut: a condition another creature can shake off ends with the fight`, upgrade when the time between fights
+    offers the shake (`MonsterSaves.kt`): the Unconscious does not linger, the Poisoned does, for its hour.
+  - `shortcut:` (in the data) a shake ends the Sting's Poisoned with its Unconscious, as a shake ends every effect of
+    its source; and only the target's own side is offered the shake.
+- **Census, srd52 (every "Failure by 5 or More").** Two stat blocks: the pseudodragon's Sting (a save action, now
+  played) and the homunculus's Bite (`onHitSave`, a hit's rider, not a save action: there the margin replaces the
+  Poisoned's time, 1 minute in place of the end of its next turn, with the Unconscious beside it; stays told by its
+  existing `shortcut:`, a new finding on #277). The gameplay toolbox's poisons (`09-gameplay-toolbox.txt` 823) are not
+  imported. `MonstersTest`'s census now shows each condition's shake, tie and margin.
+- **Tests.** `MonsterSaveMarginTest` (6: a failure by exactly 5 gives both, the Unconscious shaken, tied and not
+  lingering; by 4 the Poisoned alone; a success nothing; the order after the damage; damage wakes and the poison stays;
+  immune to Poisoned, neither), the stinger in `SaverFixture`; dnd-files `MonsterSaveConditionReadTest` (+2: the tie
+  on a margin read as written; `failBy: 0` refused; +3 told rows: a tie to a condition not given, to itself, to one on
+  a wider margin; the `shake` told row now `endsInLight`), `MonstersTest`'s census.
+- **Mutation** (`<scratchpad>/lane88/mut/mutants.py`, `mutants.log`; failing classes read from fresh result files):
+  13 planted, 13 killed, the control (a comment changed) passing; each run with `--no-watch-fs` and `--rerun`, each
+  mutant confirmed compiled (class files newer than the mutation). Killing classes: `MonsterSaveMarginTest` (the margin
+  `>` for `>=`, ignored, dropped or its sign flipped; the tie's immunity ignored; `shaken` or `endsWith` not set; a
+  shaken condition lingering), `MonsterSaveConditionReadTest` and `MonstersTest` (`failBy` dropped, the tie check
+  off, the margin order unchecked, `failBy: 0` accepted, a tie to itself).
+- **Parity and checks.** No shipped adventure fields a pseudodragon (no seed moves; `SmartPlayParityTest` and
+  `DndBlackBoxPartsTest` pass). Full `check --rerun-tasks --continue`: 1993 fresh result files, 14563 tests, 0 failed,
+  5 skipped. `checkPack` on a `cp -c -R` books copy at 691e0a44b: exit 0, 0 issues. `:reroll-tools:architecture:generate`
+  run, `dnd.monster.md` updated.
+
 ## #310: feature activations triggered by damage strike back
 
 From #310's `damaged` line. A feature activation whose trigger is taking damage (`damaged: true`, with an optional
@@ -15247,6 +15300,40 @@ out on purpose. Every other field the constructor takes was already in all three
   a ring reads back as it was, and it does not read back as the same run with the hero attuned to nothing. That last
   test and 3 of the sameness tests failed before the fix.
 - **Saves and screen.** Unchanged: `ActorRecords` already wrote and read `attuned`, and goldens are untouched.
+
+## #307: a condition picked from a spell the caster doesn't know is refused, never thrown
+
+From the #307 body line: `GiveCondition` and the policy's `conditionPolicy` found their spell with `pickedSpell` among
+the spells the caster knows only, with `checkNotNull` and `error`, so a cast from anywhere else would crash. No save
+shape, kernel, engine, content-yaml, dnd-files or dnd-view change; srd52 data unchanged.
+
+- Routes checked (shipped srd52 and a `cp -c -R` books copy, read only): every route into `ChooseCondition` is `cast`,
+  which needs the caster to know the spell (class, species, feat and feature spells are all known spells). A Spell
+  Scroll reads darts only (`scrollsToRead`); a magic item's `casts` are not played yet (EquipmentFile `CHARGED`), and
+  no book item casts Blindness/Deafness (a staff in the books casts Command, an artifact Eyebite, still told); monster
+  Spellcasting, its `makes` and legendary options are the stat block's own actions, never a `Spell`, and no srd52 stat
+  block casts Blindness/Deafness. So today only a damaged save reaches it: a waiting `chooseCondition` or a stacked
+  `giveCondition` naming a spell its caster doesn't cast.
+- Fix: `Actor.castingSpell(id, rulebook)` finds the spell as the cast's own sources hold it, known or else held by an
+  item (the dart's lookup, now shared with `dartStruck`). `pickedSpell(id, rulebook)` refuses (`Refusal`) a spell the
+  caster casts from neither, one saved against by no one, and one whose failure gives no condition picked;
+  `conditionGiven` refuses a condition the spell doesn't give. As `castBetween` does for a spell no longer offered.
+  `shortcut: a spell an item holds saves at its caster's DC, not the item's; upgrade once an item casts a save spell`.
+- Command checked: `commanded` reads only the frame (its command and spell id) and never looks the spell up, so it has
+  no such crash; `ChooseCommand`'s policy takes the first command offered.
+- Tests: `PickedConditionTest` +7: the condition given and the policy's pick from an item holding the spell, by a wizard
+  who doesn't know it; refused for a spell neither known nor held (frame and policy), a condition the spell doesn't
+  give, a spell saved against by no one, and a spell of that id whose failure gives no condition picked. Before the fix these threw
+  `IllegalStateException` instead (the six run before the fix).
+- Goldens: `every-dnd-kind.json` and `every-dnd-kind-as-first-saved.json` unchanged.
+- Validation (val89): `castingSpell`'s item is any of the content's (`Rulebook.scrollSpell`), not one the caster holds, as
+  `dartStruck` needs once a read scroll is used up; marked `shortcut:`, and the tests renamed to say so. A damaged save
+  still faults end to end: load folds a waiting `chooseCondition` without asking the rules (the run returns a waiting
+  decision on top as it is), so the save is taken up as playing, and answering it throws the `Refusal` out of
+  `Session.answer`, since `Stepping` turns a refusal into `Unplayable` only while the answer is handled, not while the
+  frames it stacks settle (Desktop's `told` shows it as a failure). The remainder needs a run change (#307 line).
+  12 mutants and a control, each confirmed compiled by its class hash: 11 killed at once; one (the policy picking the
+  first option for a caster not knowing the spell) after the item policy test was changed to a goblin immune to Blinded.
 
 ## #285: a stat block's sure actions, with no attack roll and no save
 

@@ -18,17 +18,20 @@ classDiagram
     class `Block.ListItem` {
         <<data>>
         +quote: Boolean
+        +readAloud: Boolean
         +text: String
     }
     class `Block.Paragraph` {
         <<data>>
         +quote: Boolean
+        +readAloud: Boolean
         +text: String
     }
     class `Block.Table` {
         <<data>>
         +caption: String
         +quote: Boolean
+        +readAloud: Boolean
         +rows: List#lt;List#lt;String#gt;#gt;
     }
     class `ClassAtom.Unit` {

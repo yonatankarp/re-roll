@@ -1773,8 +1773,9 @@ importer.dnd -> dnd.ability, dnd.progression, dnd.spellcasting, dnd.system, dnd.
 importer.draft -> importer.json, importer.model, importer.page, importer.value, importer.yaml, kernel.dice
 importer.glossary -> importer.json, importer.page, importer.value, importer.yaml
 importer.json -> importer.page, importer.value
-importer.library -> importer.json, importer.page, importer.value, yaml.library
+importer.library -> application.port.input.library, importer.json, importer.page, importer.value, yaml.library
 importer.model -> importer.json, importer.value
+importer.page -> application.port.input.library
 importer.picture -> importer.page, importer.value, importer.yaml
 importer.rulings -> application.port.input.library, importer.json, importer.page, importer.value, yaml.library
 importer.world -> importer.page, importer.value, yaml.library
@@ -1866,8 +1867,7 @@ yaml.sound -> application.port.input.sound, application.port.output, yaml.plugin
 yaml.system -> kernel.content, yaml.plugin
 application.port.input.library, application.port.input.picture, application.port.input.sound,
 application.port.input.store, dnd.ability, dnd.condition, dnd.creature.size, dnd.difficulty, dnd.grid, dnd.progression,
-dnd.treasure, importer.page, importer.value, kernel.actor, kernel.dice, kernel.frame, kernel.version, ui.look,
-yaml.document -> (none)
+dnd.treasure, importer.value, kernel.actor, kernel.dice, kernel.frame, kernel.version, ui.look, yaml.document -> (none)
 ```
 <!-- end generated: baseline -->
 
