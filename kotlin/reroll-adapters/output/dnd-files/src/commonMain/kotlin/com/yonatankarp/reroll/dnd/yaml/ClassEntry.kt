@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 class ClassEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
+    override val library: List<String>,
     val name: String,
     val hitDie: CharacterClass.HitDie,
     primaryAbilities: List<Ability>,

@@ -29,6 +29,12 @@ interface ContentWords {
     /** The picture the content shows the person [person], a pregen or an adventure's npc, by; null when it has none. */
     fun portrait(person: ContentId): PicturePath?
 
+    /**
+     * The library sections [entry] describes, each `<book>/<section id>` where it is now, in the order its content names
+     * them: none a book of the run's does not hold. Empty when the content has no such entry or it names none.
+     */
+    fun sections(entry: ContentId): List<String>
+
     /** The picture the adventure played names [image], as its battle maps name theirs; null when it has none there. */
     fun picture(image: String): PicturePath?
 

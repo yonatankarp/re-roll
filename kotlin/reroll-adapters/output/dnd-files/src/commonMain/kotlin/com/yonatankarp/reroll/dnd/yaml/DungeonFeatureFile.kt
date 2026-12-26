@@ -12,14 +12,14 @@ import com.yonatankarp.reroll.yaml.system.Values
  * source, page, rules text and how much of it the rules play are checked and not kept, since only its check plays.
  */
 internal fun readDungeonFeature(item: Yaml): Decoded<DungeonFeatureEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val source = required("source", Values.words)
     optional("page", Values.whole(least = 1))
     val text = required("text", Values.text)
     optional("automation", Values.oneOf(GLOSSARY_AUTOMATION))
     val check = optional("check", CHECK)
-    if (id != null && name != null && source != null && text != null) DungeonFeatureEntry(id, replaces, check) else null
+    if (id != null && name != null && source != null && text != null) DungeonFeatureEntry(id, replaces, library, check) else null
 }
 
 /** How much of an entry of a glossary's shape the rules play, as its file writes it: checked and not kept. */

@@ -33,6 +33,8 @@ class WordsOf(
 
     override fun casting(entry: ContentId): ContentWords.Casting? = castings[entry.toString()]
 
+    override fun sections(entry: ContentId): List<String> = emptyList()
+
     override fun token(monster: ContentId): PicturePath? = tokens[monster.toString()]?.let(PicturePath::of)
 
     override fun portrait(person: ContentId): PicturePath? = portraits[person.toString()]?.let(PicturePath::of)

@@ -1,8 +1,7 @@
 # Releasing the desktop game
 
 How the Kotlin desktop game's installers are built and released. `.github/workflows/kotlin-release.yml` does all of
-it; its opening comment is the reference, and this page sums it up. The Tauri app this page used to describe, and its
-`release.yml`, are deleted (the tag `ts-final` keeps them).
+it; its opening comment is the reference, and this page sums it up.
 
 ## What a build contains
 

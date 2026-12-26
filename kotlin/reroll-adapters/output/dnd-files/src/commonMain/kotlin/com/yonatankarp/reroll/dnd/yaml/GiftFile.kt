@@ -36,6 +36,9 @@ internal sealed interface Gift {
 
     /** A light or a darkness its caster sheds. */
     class Glows(val glows: Automatic.Glows) : Gift
+
+    /** A dying creature made Stable. */
+    data object Stabilizes : Gift
 }
 
 /**
@@ -55,6 +58,9 @@ internal sealed interface Part {
 
     /** A light or a darkness its caster sheds. */
     class Glows(val glows: Automatic.Glows) : Part
+
+    /** A dying creature made Stable. */
+    data object Stabilize : Part
 }
 
 /** A modifier one effect gives, before how long it lasts is known. */
@@ -99,6 +105,7 @@ internal fun giftOf(parts: List<Part>): Gift? {
         one is Part.Cure -> Gift.Cures(Automatic.Cure(one.conditions))
         one is Part.FlatHeal -> Gift.Revives(one.points)
         one is Part.Glows -> Gift.Glows(one.glows)
+        one == Part.Stabilize -> Gift.Stabilizes
         one is Part.Lasting -> markOf(one.modifier, one.lasts)?.let(Gift::Marks) ?: wardOf(one.modifier, one.lasts)?.let(Gift::Wards)
         else -> toughnessOf(parts)?.let(Gift::Toughens)
     }
@@ -110,7 +117,7 @@ private fun heldRoll(part: Part): RollBonus? = when (part) {
         is Given.Roll -> given.bonus.takeIf { part.lasts is Lasts.Concentration }
         is Given.ArmorBonus, is Given.MaxHp, is Given.BaseArmor, is Given.Mark, is Given.Favor, is Given.Hindrance -> null
     }
-    is Part.Heal, is Part.FlatHeal, is Part.Cure, is Part.Glows -> null
+    is Part.Heal, is Part.FlatHeal, is Part.Cure, is Part.Glows, Part.Stabilize -> null
 }
 
 private fun wardOf(given: Given, lasts: Lasts): Automatic.Ward? = when (given) {
@@ -157,11 +164,11 @@ private fun toughnessOf(parts: List<Part>): Automatic.Toughness? {
             is Given.MaxHp -> given.points.takeIf { first.lasts is Lasts.Minutes }
             is Given.Roll, is Given.ArmorBonus, is Given.BaseArmor, is Given.Mark, is Given.Favor, is Given.Hindrance -> null
         }
-        is Part.Heal, is Part.FlatHeal, is Part.Cure, is Part.Glows, null -> null
+        is Part.Heal, is Part.FlatHeal, is Part.Cure, is Part.Glows, Part.Stabilize, null -> null
     }
     val regained = when (val second = parts.getOrNull(1)) {
         is Part.FlatHeal -> second.points
-        is Part.Lasting, is Part.Heal, is Part.Cure, is Part.Glows, null -> null
+        is Part.Lasting, is Part.Heal, is Part.Cure, is Part.Glows, Part.Stabilize, null -> null
     }
     return if (parts.size == 2 && raised != null && raised >= 1 && regained == raised) Automatic.Toughness(raised) else null
 }

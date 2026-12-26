@@ -11,14 +11,14 @@ import com.yonatankarp.reroll.yaml.system.Values
  * checks that earn a hint and how to change it, checked, and kept by its id.
  */
 internal fun readPuzzle(item: Yaml): Decoded<UnplayedEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     optional("difficulty", Values.oneOf(listOf("easy", "medium", "hard").associateWith { }))
     val text = required("text", Values.words)
     val solution = required("solution", Values.words)
     optional("hints", Values.list(HINT))
     optional("customizing", Values.words)
-    if (id != null && name != null && text != null && solution != null) UnplayedEntry(id, replaces) else null
+    if (id != null && name != null && text != null && solution != null) UnplayedEntry(id, replaces, library) else null
 }
 
 // A hint: the ability checked, the skills either of which serves, its DC, 1 or more, and what it tells.

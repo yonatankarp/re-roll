@@ -1,9 +1,11 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.A_USE
+import com.yonatankarp.reroll.dnd.system.Judge.Companion.HALF
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.HARDER_HITTING
 
 // What a feature is worth to the party as [Judge] weighs it: healing, damage, an extra action, Steady Aim, and what a
@@ -12,8 +14,10 @@ import com.yonatankarp.reroll.dnd.system.Judge.Companion.HARDER_HITTING
 /**
  * A feature's worth: what it does to the creature it reaches, less a little for the use it spends. Healing is worked
  * out from the one using it; healing shared among creatures chosen one by one is weighed as if each of those it
- * would heal most got all of it; one more action (offered only once the actor's own is spent) is worth a round of
- * what it deals; an Unarmed Strike is weighed as the attack it is.
+ * would heal most got all of it; healing from a pool as the room it fills, up to what the pool has left; ending
+ * conditions as a cure of the worst of them the target has; one more action (offered only once the actor's own is spent) is worth a round of
+ * what it deals; an Unarmed Strike is weighed as the attack it is; tactics and getting something back are worth
+ * nothing to a companion.
  */
 internal fun Judge.featureWorth(actor: Actor, use: TurnChoice.UseFeature): Double {
     val (_, activation) = actor.activationOf(use)
@@ -31,9 +35,17 @@ internal fun Judge.featureWorth(actor: Actor, use: TurnChoice.UseFeature): Doubl
         Feature.Activation.Effect.SteadyAim -> steadyAimWorth(actor)
         is Feature.Activation.Effect.Lasting -> lastingWorth(actor, target, use, effect)
         Feature.Activation.Effect.UnarmedStrike -> attackWorth(actor, KnownAction.Id.UnarmedStrike, target)
+        is Feature.Activation.Effect.PoolHeal ->
+            healWorth(target, minOf(actor.usesLeft(effect.pool, rulebook), target.maxHp(rulebook) - maxOf(target.hp, 0)).toDouble())
+        is Feature.Activation.Effect.EndConditions -> Condition.worstFirst.firstOrNull { it in effect.conditions && target.has(it) }
+            ?.let { hampering(it) * maxOf(threat(target), HALF * meanFoeThreat) } ?: 0.0
+        // shortcut: companions never spend a use on tactics a feature gives; upgrade when the judge prices escapes.
+        is Feature.Activation.Effect.Tactics -> 0.0
+        // shortcut: companions never buy back a slot or a use in a fight; upgrade when the judge prices what is kept.
+        is Feature.Activation.Effect.Regain -> 0.0
     }
     if (gained <= 0) return gained
-    val used = if (activation.spends == null) 0.0 else A_USE
+    val used = if (activation.spends.isEmpty()) 0.0 else A_USE
     return gained - used * reference(actor)
 }
 
@@ -76,6 +88,8 @@ internal fun Judge.extendWorth(actor: Actor, extending: TurnChoice.Extend): Doub
         is Feature.Activation.Effect.Lasting -> changesWorth(actor, effect)
         is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, is Feature.Activation.Effect.SaveDamage,
         Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, Feature.Activation.Effect.UnarmedStrike,
+        is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics,
+        is Feature.Activation.Effect.Regain,
         -> 0.0
     }
 }

@@ -85,6 +85,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             "price" to event.price.stored, "bought" to event.bought.stored, "stowed" to event.stowed.stored,
         )
         is DndEvent.ItemUsed -> kinded("itemUsed", event.actor, "item" to event.item.toString().stored)
+        is DndEvent.FuelKept -> kinded("fuelKept", event.actor, "item" to event.item.toString().stored, "hours" to event.hours?.stored)
         is DndEvent.Rested -> kinded(
             "rested", event.actor, "rest" to event.rest.name.stored, "maxHp" to event.maxHp.stored, "spent" to event.spent.stored,
             "healed" to event.healed.stored, "hitDiceSpent" to event.hitDiceSpent.stored,
@@ -274,6 +275,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             )
         },
         "itemUsed" to { fields -> DndEvent.ItemUsed(fields.actor(), fields.value("item", actors::item)) },
+        "fuelKept" to { fields -> DndEvent.FuelKept(fields.actor(), fields.value("item", actors::item), fields.wholeOrNull("hours")) },
         "rested" to { fields ->
             DndEvent.Rested(
                 fields.actor(), fields.value("rest", ::rest), fields.whole("maxHp"), fields.spent("spent"),

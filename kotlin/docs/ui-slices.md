@@ -1,9 +1,8 @@
 # Re-roll in Kotlin: the UI track
 
-The plan for the player-facing half of the Kotlin rewrite (issue
-[#239](https://github.com/yonatankarp/re-roll/issues/239)): a Compose Multiplatform app that replaces the Vite UI and
-the Tauri shell, reaching a window the owner can play as early as the engine allows, and then parity with today's
-app, screen by screen. It targets desktop first and is mobile compatible from the start: the screens are shared code
+The plan for the player-facing half of the Kotlin game (issue
+[#239](https://github.com/yonatankarp/re-roll/issues/239)): a Compose Multiplatform app, reaching a window the owner
+can play as early as the engine allows, and then parity with the reference screens, screen by screen. It targets desktop first and is mobile compatible from the start: the screens are shared code
 with a phone layout and touch input, so a port to Android and iOS after the desktop release adds platforms without
 moving code (section 1, "Already decided", and section 4.4).
 
@@ -14,8 +13,8 @@ How to read it:
   The two spikes that followed are done and decided: the die trial (decision 9, our own Compose die) and U5's audio
   spike (decision 11, re-decided: our own sound port with each platform's Opus decoder). Nothing else here asks
   anything of the owner.
-- **Today's app** is in [`ui-reference/`](ui-reference/README.md): every screen captured, with what the player can do
-  there and a critique. It is the list of what each screen must let the player do. It is not the look to copy:
+- **The reference screens** are in [`ui-reference/`](ui-reference/README.md): every screen captured, with what the player can do
+  there and a critique. They are the list of what each screen must let the player do. They are not the look to copy:
   where a screen can be better, the Kotlin one will be (section 3).
 - **Implementers and validators** read sections 2 and 4 to 8. A UI slice follows `kotlin/CLAUDE.md` like any other,
   plus the UI rules proposed in section 8.
@@ -38,7 +37,7 @@ Improvements that are plainly better and not a matter of taste need no answer: t
 Every decision was weighed again for phones and tablets (the "mobile compatible" rule below). Each one ends with a
 **Mobile** line that says what that changed, or that nothing did. Where a recommendation moved, the line says so.
 
-The screens of today's app, with a critique of each, are in [`ui-reference/`](ui-reference/README.md). Today's app is
+The reference screens, with a critique of each, are in [`ui-reference/`](ui-reference/README.md). They are
 the list of what each screen must let the player do, not a look to copy: where a screen can be better, the Kotlin
 one will be.
 
@@ -83,12 +82,12 @@ one will be.
 | 5 | Building the look | A Material underneath, parchment on top · B our own widgets from scratch | **Decided: A** (owner, 2026-12-07) | U0 |
 | 6 | Screen sizes | A one layout that scales · B a layout for each width: phone, tablet, desktop · C full screen first | **Decided: B** (owner, 2026-12-07) | U1 |
 | 7 | The game screen's layout | A a single column · B an open book, two pages (one on a phone) · C a stage with a dock below | **Decided: B** (owner, 2026-12-07) | U2 |
-| 8 | Playing by keyboard | A today's keys · B today's keys and the whole board by keyboard · C B and screen-reader parity | **Decided: B** (owner, 2026-12-07) | U2, U9 |
+| 8 | Playing by keyboard | A the reference keys · B the reference keys and the whole board by keyboard · C B and screen-reader parity | **Decided: B** (owner, 2026-12-07) | U2, U9 |
 | 9 | Motion and dice | A quiet transitions, a flat animated die · B rich, a 3D die · C no motion | **Decided: B**, the die our own Compose die after the trial (owner, 2026-12-07) | U2, U9 |
 | 10 | Where the journal and sheets live | A drawers (sheets from below on a phone), made better · B a side rail always there · C full pages of a book | **Decided: A** (owner, 2026-12-07) | U4, U8 |
 | 11 | Sound and narration | A our own sound port, clips only · B a multiplatform audio library, clips only · C A and narration made on the device · D no sound at first | **Re-decided: A**, Ogg Opus decoded by each platform (after U5's spike; was B) | U5 |
 | 12 | How D&D's views reach the UI | A generic views any system fills · B generic views, the board drawn by a D&D UI module | **Decided: A** (owner, 2026-12-07) | U7 |
-| 13 | The board and the actions in a fight | A today's grouped buttons · B the full action list, numbered · C an action bar under the map | **Decided: B** (owner, 2026-12-07) | U9 |
+| 13 | The board and the actions in a fight | A grouped buttons · B the full action list, numbered · C an action bar under the map | **Decided: B** (owner, 2026-12-07) | U9 |
 | 14 | Packaging and signing | A the desktop installers, built on each OS · B a packaging service that cross-builds and updates | **Decided: A** (owner, 2026-12-07) | U6 |
 | 15 | Checking for desktop-only code | A an Android build from U0, compile only · B Android and iOS builds from U0 · C desktop only until the port | **Decided: A** (owner, 2026-12-07) | U0 |
 
@@ -102,10 +101,10 @@ it.
 - **A. Compose Multiplatform, desktop first.** Kotlin all the way down, the same language as the game, one build. A
   real desktop window on macOS, Windows and Linux. Everything is drawn by us, so the parchment look is fully ours.
   The same screens run on Android, where Compose is Google's own toolkit, and on iOS, which JetBrains declared stable
-  in Compose Multiplatform 1.8.0 (May 2025). Costs: today's CSS is redrawn by hand; the desktop app ships its own
+  in Compose Multiplatform 1.8.0 (May 2025). Costs: the look is drawn by hand; the desktop app ships its own
   Java runtime (about 80 to 120 MB). Phones need no Java runtime from us.
-- **B. Keep a web page in a window** (today's HTML and CSS in an embedded browser). Reuses today's look, but keeps
-  two languages (Kotlin for the game, TypeScript or Kotlin compiled to JavaScript for the page) and a bridge between
+- **B. Keep a web page in a window** (HTML and CSS in an embedded browser). Reuses a web look, but keeps
+  two languages (Kotlin for the game, JavaScript or Kotlin compiled to it for the page) and a bridge between
   them, plus a browser engine bundled or one per OS. If the game itself were later run inside the page, its file
   reads would have to become asynchronous, a large change to the core. On phones the page would sit in each phone's
   web view, as Tauri 2 does it, and the bridge would have to be built and kept on every platform.
@@ -128,7 +127,7 @@ The owner wants to see screens, not read code. Something must check each slice b
   fake game and check what happens; screenshot tests render each screen and compare it with a committed picture, so
   a change to a screen shows up as a picture diff. Each screen is rendered at a desktop size and at a phone size, on
   the desktop, with no phone or emulator needed. Baselines are made on Linux in CI only (fonts render differently per
-  OS), as today's `visual.e2e.ts` does. A validator agent judges a slice from these, and the owner gets the pictures.
+  OS). A validator agent judges a slice from these, and the owner gets the pictures.
   Costs: twice the pictures to look at and keep.
 - **B. Behaviour tests only.** Cheaper, but a broken layout passes, and a phone layout nobody looks at breaks first.
 - **C. By hand.** The owner becomes the test suite.
@@ -220,7 +219,7 @@ and a large tablet held sideways or a desktop window above 840dp.
   pages held sideways and one held upright. On a phone, one page, the choices at the bottom, and drawers that come up
   from below (decision 10). Turning a phone or tablet is just a change of width, so it needs no rule of its own. On
   desktop the window can be made as narrow as a phone, which is how the phone layout is checked before there is a
-  phone build. Text size can be raised and lowered, as today.
+  phone build. Text size can be raised and lowered.
 - **C. Full screen first**, like a console game, with a window as an option. On phones every app is full screen
   anyway, so this only answers the desktop question and still needs B's layouts for phones.
 
@@ -239,11 +238,11 @@ title or its first lines under it, and screenshots both on a real scene before c
 2026-12-07): crop to fill the left page, and show the painting whole with the scene's title under it when filling
 would enlarge it past 1.5 times on the screen; [`ui-decisions.md`](ui-decisions.md), decision 7, has the record.
 
-The screen the player spends nearly all their time on. Today the picture pushes the choices below the window
-(`09`, `41`, `49`), and fights switch to a different layout (`21`).
+The screen the player spends nearly all their time on. In the reference screens the picture pushes the choices
+below the window (`09`, `41`, `49`), and fights switch to a different layout (`21`).
 
 - **A. A single column, tidied.** Picture, text, choices, top to bottom; in a fight, map on the left, choices on the
-  right. On a phone: the same column, but the picture must shrink to a band, or today's flaw (choices pushed off the
+  right. On a phone: the same column, but the picture must shrink to a band, or the reference screens' flaw (choices pushed off the
   screen) is worse on a small screen.
 
 ```
@@ -328,16 +327,16 @@ mobile rule; this makes it explicit for the board. Every board action done by ke
 on a square or a foe previews what would happen, and a second tap or Confirm does it; a drag on the hero's token
 moves it; two fingers pinch to zoom.
 
-Today: number keys pick a choice, Enter throws a waiting die, Esc closes, Ctrl+J opens the journal, Ctrl+S saves,
+The reference keys: number keys pick a choice, Enter throws a waiting die, Esc closes, Ctrl+J opens the journal, Ctrl+S saves,
 and Ctrl or ⌘ with `=`, `-` and `0` make the text larger, smaller and the book's own size again (this last left out
-of the list when the owner decided; it is one of today's keys all the same, and comes with the rest in U2).
+of the list when the owner decided; it is one of the reference keys all the same, and comes with the rest in U2).
 
 Whatever is chosen here, touch is the main way to play on phones and tablets: every action can be done by tap or
 drag. The keyboard is an addition for desktop players (and tablets with a keyboard), never the only way to do
 something.
 
-- **A. Today's keys.**
-- **B. Today's keys, and the whole board by keyboard.** Arrow keys move a cursor over the squares, Enter acts on the
+- **A. The reference keys.**
+- **B. The reference keys, and the whole board by keyboard.** Arrow keys move a cursor over the squares, Enter acts on the
   square under it, Tab steps through the tokens. A desktop player never needs the mouse.
 - **C. B, and the same for screen readers.** Every square and token announced. Compose's screen-reader support is good
   on macOS and Windows and limited on Linux, so this costs more and is uneven across systems. On phones it would use
@@ -369,12 +368,12 @@ followed from it (the spike below is done: it was the die trial):
 - The owner sees the spike's result before the die is built.
 - The setting to turn motion down stays, and so does following the system's own "reduce motion" setting.
 
-Today: pages fade, tokens walk, and a 3D d20 rolls on the map (`24`).
+In the reference screens pages fade, tokens walk, and a 3D d20 rolls on the map (`24`).
 
 - **A. Quiet transitions and a flat animated die.** Scenes fade or turn like a page (about a quarter of a second),
   tokens slide, the die is a drawn d20 that spins and lands on its number. Cheap, smooth on every computer and on
   modest phones.
-- **B. Rich: a 3D die and card flips.** Closest to today's die. Compose has no 3D, so the die is a pre-rendered
+- **B. Rich: a 3D die and card flips.** Closest to the reference die. Compose has no 3D, so the die is a pre-rendered
   animation or a separate 3D library: more weight and work, and on a phone more battery, heat and app size.
 - **C. No motion.** Fastest to build; feels flat, against the "UI direction".
 
@@ -388,9 +387,10 @@ Today: pages fade, tokens walk, and a 3D d20 rolls on the map (`24`).
 **Decided: A** (the owner, 2026-12-07). Drawers made better, sheets from below on a phone, the party's HP in the top
 bar.
 
-Today both are full-height drawers over the page (`11`, `12`) that dim the story and are mostly empty.
+In the reference screens both are full-height drawers over the page (`11`, `12`) that dim the story and are mostly
+empty.
 
-- **A. Drawers, as today, made better.** A narrower drawer that does not dim the story, sized to its content, with
+- **A. Drawers, made better.** A narrower drawer that does not dim the story, sized to its content, with
   tabs for Story, Rolls and Leads, and the party's sheets as tabs; Ctrl+J and a key for the sheet on desktop. On a
   phone the drawer becomes a sheet that comes up from the bottom (half or full height, swiped down to close), the
   usual place for one on phones.
@@ -400,7 +400,7 @@ Today both are full-height drawers over the page (`11`, `12`) that dim the story
 - **C. Full pages of the book.** The journal and the sheet are pages the player turns to, replacing the scene. Very
   bookish, and it works on a phone as full screens; the story is out of sight while reading them.
 
-**Recommended: A**, with the party's HP kept in the top bar as today.
+**Recommended: A**, with the party's HP kept in the top bar.
 
 **Mobile:** rules B out on phones and gives A its phone form, the sheet from below. Recommendation unchanged.
 
@@ -423,9 +423,9 @@ What was decided before the spike, kept as history:
   A candidate passes if it plays from bytes; plays OGG, or there is a plan for OGG; runs on desktop with no JavaFX;
   runs on Android and iOS; and is maintained.
 - If none passes, the owner decides again. A, our own sound port, is the fallback to put to them; it is not decided.
-- Narration is clip-only either way, so the Kotlin narration tool is still owed before the old app goes (#240).
+- Narration is clip-only either way, made by the Kotlin narration tool (#240).
 
-Today: ambience, music and effects (OGG, M4A and MP3 files; the shipped adventures hold about as many OGG as M4A),
+The reference sound: ambience, music and effects (OGG, M4A and MP3 files; the shipped adventures hold about as many OGG as M4A),
 and narration that is either a recorded clip or made on the device by a downloaded voice model.
 
 Two facts shape this decision for phones. Java's own sound (the plan's old option A) exists only in desktop Java:
@@ -437,7 +437,7 @@ converted to M4A or decoded by our own code. That is to be checked when the port
   this sound"; each platform answers with its own player (Kotlin's `expect`/`actual`). Desktop now: Java's audio,
   with small decoders written in Java, no native parts, the same on every desktop system. Android and iOS: their own
   players, written when the port starts. Narration plays the clips an adventure ships (`narration/`). What the player
-  loses against today: a scene without a clip is not read aloud (today the app reads it with the voice model), and
+  loses: a scene without a clip is not read aloud, and
   the narrator picker offers only the voices clips were recorded in (the shipped clips are one voice, `af_heart`).
   Costs: one small player for each platform to keep, and the OGG question on iOS.
 - **B. A multiplatform audio library; narration from recorded clips only.** Less code of ours, if a good one exists.
@@ -445,16 +445,14 @@ converted to M4A or decoded by our own code. That is to be checked when the port
   on desktop (a large extra runtime that, as far as we know, does not play OGG either) and its examples play from an
   address, while our sounds arrive as bytes; Soundscape (0.4.0) lists Android, iOS and desktop, but is young (5 stars
   on GitHub, last active about six months ago). Neither is one we would rely on yet.
-- **C. A, and narration made on the device too.** The voice model runs inside the app, as today. On desktop, about
+- **C. A, and narration made on the device too.** The voice model runs inside the app. On desktop, about
   100 MB more (downloaded once), and one more native runtime to keep working on three systems. On a phone it is far
   harder: a model that size competes for the phone's memory and battery, and the runtime and the part that turns
   words into sounds must each be built for Android and for iOS.
 - **D. No sound at first**, added later.
 
 **Recommended: A.** Every shipped scene already has a recorded clip, and a book adventure gets its clips once, ahead
-of time, from the narration tool. That tool is TypeScript today (`npm run narrate`) and goes with the old app
-(#240), so with A a Kotlin narration tool is owed before then (the plan's section 4.3), or no new clips are made
-after it.
+of time, from Kotlin's narration tool, `narrate` (#240; the plan's section 4.3).
 
 **Mobile:** changed the recommendation. It was "Java's own audio", which works on desktop only. It is now our own
 sound port, with Java's audio behind it on desktop and each phone's own player added at the port. Option B is new;
@@ -469,7 +467,7 @@ The sheet, the board, the shop, the treasure card and character creation are D&D
 (already decided), so D&D describes them in generic terms and the UI draws them.
 
 - **A. Generic views any system fills.** Sheets as sections of rows and tiles, the board as a grid of squares with
-  tokens, walls and highlighted squares, creation as steps of cards: the same idea as today's TypeScript. The UI
+  tokens, walls and highlighted squares, creation as steps of cards. The UI
   module never names D&D.
 - **B. Generic views, but the board drawn by a D&D UI module.** The same as A, except that a separate D&D module draws
   the board, so it can show D&D-only things (cover, areas of spells) in its own way. One more module.
@@ -485,15 +483,15 @@ different board.
 free-text input later, so this may be rethought then: decision 13 is to be looked at again when free-text input is
 planned.
 
-Today the turn's actions hide behind three buttons (Attacks, Actions, Other, in `21`), and the hero's token opens a
-menu on the map (`23`).
+In the reference screens the turn's actions hide behind three buttons (Attacks, Actions, Other, in `21`), and the
+hero's token opens a menu on the map (`23`).
 
 On touch, whichever option is chosen: fingers are fatter than a mouse pointer, and there is no hover. So a square
 on the map is at least 48dp once zoomed (two fingers pinch to zoom); a drag that starts on the hero's token moves
 it, and a drag anywhere else moves the map; a tap on a square or a foe shows what would happen (the path to a
-square, a foe's reach, a spell's area: today shown on hover), and a second tap or a Confirm button does it.
+square, a foe's reach, a spell's area: shown on hover in the reference screens), and a second tap or a Confirm button does it.
 
-- **A. Today's grouped buttons**, tidied. On a phone three buttons save room, but they still hide the actions.
+- **A. Grouped buttons**, tidied. On a phone three buttons save room, but they still hide the actions.
 - **B. The full action list, numbered,** on the right page under whose turn it is, grouped by headings (Attacks,
   Actions, Move), with the same number keys as story choices. Clicking or tapping the map still moves and attacks;
   the token's menu stays. On a phone the list is in the sheet pulled up below the map (decision 7); its rows are wide,
@@ -594,13 +592,13 @@ becomes the mobile port's first step.
 
 | Rule (`kotlin/CLAUDE.md`) | In the UI |
 |---|---|
-| 1 Hexagonal | `adapters/input/ui-compose` depends on `application/port` only, and calls use cases. Its code names only its own packages, the driving ports (`application.port.input`) and the packages those ports name: of `domain/run`, the start, turn and log packages whose types the ports carry (`Seed`, `Input`, `Step`, `Resumption`), never a run's state; of `domain/story` and the kernel, likewise only what the ports carry; never a rule system or another adapter. The build cannot stop more, since `application/port` hands `domain/run` on as an `api`; `tools/architecture` refuses any other package (U0's fix round). The module names kotlinx-serialization only for the navigation library's typed routes (decision 4), as the adapter's own choice, and `tools/architecture` allows it only in `ui.frame`, where the routes are declared. `app/desktop` is the only module that sees everything, and only wires; the phone apps of the port will be roots beside it. |
+| 1 Hexagonal | `adapters/input/ui-compose` depends on `application/port` only, and calls use cases. Its code names only its own packages, the driving ports (`application.port.input`) and the packages those ports name: of `domain/run`, the start, turn and log packages whose types the ports carry (`Seed`, `Input`, `Step`, `Resumption`), never a run's state; of `domain/story` and the kernel, likewise only what the ports carry; never a rule system or another adapter. The build cannot stop more, since `application/port` hands `domain/run` on as an `api`; `tools/architecture` refuses any other package (U0's fix round). The module names kotlinx-serialization only for the navigation library's typed routes (decision 4), as the adapter's own choice, and `tools/architecture` allows it only in `ui.frame`, where the routes are declared. `reroll-app/desktop` is the only module that sees everything, and only wires; the phone apps of the port will be roots beside it. |
 | 2 DDD | The UI holds no game state. Its screen states are plain immutable data classes built from a `Session`; a new session gives a new state. What the player has chosen goes through `AnswerDecision`, never into a field of the UI. |
 | 3 Plugin pattern | The UI never names D&D or d6, in code or in tests. It draws the generic views of section 4.1; a D&D-only word appears only as text a rule system supplied. |
 | 4 SRP | One screen, one state holder, one file each; a reusable piece (the top bar, a choice list, a card) is its own file. |
 | 5 No over-engineering | A view member, a screen state field or a theme token exists only when a screen reads it. No component library "for later", no screen before its use cases. |
-| 6 Meaningful tests | Behaviour tests drive the state holders and the screens (section 5.4); expected screens come from today's app (the reference set and the black-box `shown` goldens), never from the code under test. |
-| 7 Port fidelity | What a screen lets the player do equals today's app; how it looks may improve (section 3), and each visible difference is recorded in the slice's section of this file. |
+| 6 Meaningful tests | Behaviour tests drive the state holders and the screens (section 5.4); expected screens come from the reference set and the black-box `shown` goldens, never from the code under test. |
+| 7 Port fidelity | What a screen lets the player do equals the reference set; how it looks may improve (section 3), and each visible difference is recorded in the slice's section of this file. |
 | 8 Idiomatic Kotlin | Sealed types for screens and events, `StateFlow` for state, no `Any`, no casts. |
 | 9 Test layout | Unchanged: Given, When, Then, sentence names, fixtures in the domain's words (`aSessionAtTheRoad()`), hand-written fakes of `Session` and the use cases' ports. |
 | 12 Closed sets are types | A screen, a drawer, a dice skin, a text size step: sealed types or enums, not strings. |
@@ -608,7 +606,7 @@ becomes the mobile port's first step.
 
 ## 3. Improvements we will make (no decision needed)
 
-Plainly better than today, from the critique in [`ui-reference/README.md`](ui-reference/README.md); each lands in the
+Plainly better than the reference screens, from the critique in [`ui-reference/README.md`](ui-reference/README.md); each lands in the
 slice that builds its screen.
 
 - **Choices stay in view.** The scene's picture never pushes the decision below the window (`09`, `41`, `49`, `51`).
@@ -622,7 +620,7 @@ slice that builds its screen.
   death saves show their count (`45`).
 - **Captions that match the moment**: the map's "Click a square to move" only when a move is offered (`20`, `45b`,
   `46`).
-- **Rest only when one is offered**: the Rest button shows if and only if the session offers a rest (today it shows,
+- **Rest only when one is offered**: the Rest button shows if and only if the session offers a rest (the reference shows it,
   greyed, on the creation screen, `05`). Whether D&D should offer a rest at full health in the first scene (`15`) is a
   rules question for the D&D track (4.3), not the UI's.
 - **Drawers sized to their content**, not full-height panels with one line in them (`08`, `12`).
@@ -634,9 +632,9 @@ slice that builds its screen.
 
 Ready for phones and tablets (the mobile rule in section 1), and better on desktop too:
 
-- **Touch targets of at least 48dp** on every control: today's text size buttons (`01`), "All the ways in" (`06`),
+- **Touch targets of at least 48dp** on every control: the reference text size buttons (`01`), "All the ways in" (`06`),
   "Not now" (`15`) and the steppers (`32`) are small even for a mouse.
-- **Nothing only on hover, right-click or a key.** Whatever a hover shows today (the token's label in `23`, the path
+- **Nothing only on hover, right-click or a key.** Whatever a hover shows in the reference screens (the token's label in `23`, the path
   to a square, a foe's reach) is also shown by a tap, and every shortcut has a button or a choice beside it.
 - **A layout that adapts to width** (decision 6): no row of buttons that wraps onto two lines when the window narrows
   (`26`), and no panel pushed out of sight below the map.
@@ -664,19 +662,19 @@ rule system's name in them. As built (U7): the package is `application.port.inpu
 the application splits by role first (rule 11) and these are what the driving ports carry, so the UI may name them;
 `SystemView` is in `application.port.output` beside `SaveFormat`. `engine-slices.md` section 42 has the API. D&D implements it in a new driven adapter, `adapters/output/dnd-view` (depending on
 `plugins/dnd` and `application`); d6 implements it beside `D6Files` and `D6Records` in `fixtures/system-d6-files`, saying
-nothing, as today's d6 stub does.
+nothing.
 
-| Member | What it is | Filled by | `shown` field (today's `SystemUi`) | First reader |
+| Member | What it is | Filled by | `shown` field | First reader |
 |---|---|---|---|---|
-| `endsEarly: Set<Option.Id>` | story choices that end the adventure while another goes on | story (`wouldEnd`) | `endsEarly` | U2 |
+| `endsEarly: Set<Option.Id>` | story choices that end the adventure while another goes on | story | `endsEarly` | U2 |
 | `ending: String?` | the ending's title | story, from the adventure's presentation (4.3) | `ending` | U2 |
 | `picture: AssetPath?` | the scene's painting | story, presentation | not compared (art) | U2 |
 | `sceneTitle: String?` | the scene's title, for the whole painting's caption and the window's title | story, presentation | not compared | U2b |
-| `story: List<Line>` | every line told since the run began, scenes and the system's words, so the journal survives a load (built as `Line`s, not strings: the old journal showed the system's lines too) | story and `SystemView.line`, folded from the log | not compared (U4 in detail) | U4 ✓ |
+| `story: List<Line>` | every line told since the run began, scenes and the system's words, so the journal survives a load (built as `Line`s, not strings: the journal shows the system's lines too) | story and `SystemView.line`, folded from the log | not compared (U4 in detail) | U4 ✓ |
 | `leads: List<Lead>` | the clues revealed so far, those of one secret together, the newest first, each with the step it was found at | story (`ClueRevealed`) | not compared (U4 in detail) | U4 ✓ |
-| `lines: List<Line>` | every line told since the last input: scenes and the system's events in words | story and `SystemView.line` (`describe`) | `log` | U7 |
-| `choices: List<ChoiceGroup>` | the pending decision's options grouped under headings, each with its small print | `SystemView.choices` (`optionGroups`) | `details` | U7 |
-| `party: List<Sheet>` | the player's sheet first, then the party's: summary and tags (U7); sections of rows, each row's answer drawn offered only where the decision offers it to the sheet's actor (U8a) | `SystemView.party` (`sheets`) | `party` | U7 (sections U8a ✓, drawn U8b ✓) |
+| `lines: List<Line>` | every line told since the last input: scenes and the system's events in words | story and `SystemView.line` | `log` | U7 |
+| `choices: List<ChoiceGroup>` | the pending decision's options grouped under headings, each with its small print | `SystemView.choices` | `details` | U7 |
+| `party: List<Sheet>` | the player's sheet first, then the party's: summary and tags (U7); sections of rows, each row's answer drawn offered only where the decision offers it to the sheet's actor (U8a) | `SystemView.party` | `party` | U7 (sections U8a ✓, drawn U8b ✓) |
 | `playerDied: Boolean` | the hero is dead, for the defeat's title | `SystemView.playerDied` | `playerDied` | U7 |
 | `card: Card?` | a moment above the choices, such as treasure found | `SystemView.card` | `card` | U8a ✓ (drawn U8d ✓) |
 | `shop: Shop?` | a merchant in place of the choices | `SystemView.shop` | not in `blackbox/1` | U8a ✓ (drawn U8d ✓) |
@@ -687,7 +685,7 @@ nothing, as today's d6 stub does.
 | `combat: Combat?` | the turn order and, for a board, its grid, tokens, walls, light and which squares answer which option | `SystemView.combat` | `combat` | U9a ✓, U9b ✓ (the squares that answer, what is aimed at each fighter, its reach and cover; `DndView`'s owed, "U9a in detail", "U9b in detail") |
 | `cues: List<Cue>` | what the board animates since the last input: a walk, a roll, a hit | `SystemView.cue` | not compared (animation) | U9d |
 
-Glossary terms (`SystemUi.terms`) are Later, with the library (U11).
+Glossary terms are Later, with the library (U11).
 
 ### 4.2 Use cases and ports the UI needs
 
@@ -696,7 +694,7 @@ Glossary terms (`SystemUi.terms`) are Later, with the library (U11).
 | `ListAdventures` gives cards | each adventure's id, title, blurb, levels and cover, sorted by title | use case change | U1 | built (U1, engine-slices 43) |
 | `SettingsFor(adventure)` | the run's settings with their words: the system's difficulty, variant rules | use case, new | U1 | built (U1): the system's settings; their words wait for a `detail` (D&D's, U10) |
 | `ReadPicture(path)` over `PictureSource` | the bytes of a content picture: covers, scene art, portraits, tokens | use case and driven port, new; `adapters/output/content-yaml` implements the port | U1 | built (U1): covers; scene art and portraits read through it later |
-| `RandomSeeds : SeedSource` | a fresh seed for each run a player starts | driven adapter, new, in `app/desktop` | U2 | Later list |
+| `RandomSeeds : SeedSource` | a fresh seed for each run a player starts | driven adapter, new, in `reroll-app/desktop` | U2 | Later list |
 | `ListSaves`, `DeleteSave` | the save cards of every adventure, newest first; delete one | use cases, new; `SaveStore` gains `list` and `delete` | U3 | built (U3, engine-slices 46) |
 | `Autosave` | keep the run under its adventure's autosave after each answer | use case, new | U3 | built (U3) |
 | `RestartRun` | the same adventure and settings, a new seed | use case, new | U3 | built (U3) |
@@ -717,7 +715,7 @@ Jetpack DataStore; neither checked yet). They never enter a save.
   `ambience`, `art`; each scene's `art` and title; NPC names; clock labels. They go into an adventure's
   presentation, held beside the `Table` by the content adapter, not into the story's domain model (no rule reads
   them). Doing it in 26 avoids a second pass over the same files. If 26 has already landed, U1 adds it. (U1 kept the
-  title, blurb and levels, read for the cards from `adventure.yaml` alone as the old menu read it; the rest wait for
+  title, blurb and levels, read for the cards from `adventure.yaml` alone; the rest wait for
   their readers.)
 - **Slice 28's format holds a save's card** (4.2), so U3 can list saves without resuming each one. (U3 kept the card in its
   own file beside the save instead, so 28's format did not change: engine-slices 46.)
@@ -726,7 +724,7 @@ Jetpack DataStore; neither checked yet). They never enter a save.
 - **A rest on offer at full health** (`15`): today D&D offers one in the first scene; whether it should is the D&D
   track's call, as a recorded deliberate difference if it changes.
 - ~~**A Kotlin narration tool**, since narration stays clip-only (decision 11)~~: built, `./gradlew :reroll-tools:cli:narrate` (`reroll-tools/cli`,
-  `tools.narration`), writing Ogg Opus and reading as `npm run narrate` reads ("The narration tool in detail").
+  `tools.narration`), writing Ogg Opus ("The narration tool in detail").
 
 - **The D&D track owes three things the UI needs and no plan names yet**: `DndRecords`, the D&D `SystemRecords` (without it
   a D&D adventure cannot be saved); `adapters/output/dnd-view`, the D&D `SystemView`; and the D&D composition root's
@@ -747,7 +745,7 @@ Recorded so the port is not a surprise; none of it is done before the desktop re
   hexagon makes them swappable; the core does not change. The parsers are multiplatform already:
   `kotlinx-serialization` supports iOS, and `snakeyaml-engine-kmp` lists Kotlin/Native among its targets (which iOS
   targets exactly, not checked).
-- **`app/desktop` holds `RandomSeeds` and the file save store's wiring.** Each phone app needs its own composition
+- **`reroll-app/desktop` holds `RandomSeeds` and the file save store's wiring.** Each phone app needs its own composition
   root beside it (`app/android`, `app/ios`), and `RandomSeeds` moves to shared code or gets a phone twin.
 - **Sound** plays on Android and iOS through our own sound port (decision 11): each phone's `opusDecoder` and
   `openSpeaker` (Android's `MediaCodec` and `AudioTrack`, iOS's `AudioConverter`), the rest shared ("U5 in detail",
@@ -765,7 +763,7 @@ Recorded so the port is not a surprise; none of it is done before the desktop re
 | Module | Kind | Depends on | Holds |
 |---|---|---|---|
 | `adapters/input/ui-compose` | driving adapter | `application` | the theme, the screens, their state holders, the board renderer; Compose Multiplatform, all of it in `commonMain`; the desktop (JVM) target, and an Android target compiled as a check (decision 15) |
-| `app/desktop` | composition root and app | everything it wires | `main`: the window, the content roots, the systems' lines, `RandomSeeds`, the file save store; packaging. The only desktop-only UI module |
+| `reroll-app/desktop` | composition root and app | everything it wires | `main`: the window, the content roots, the systems' lines, `RandomSeeds`, the file save store; packaging. The only desktop-only UI module |
 | `adapters/output/dnd-view` | driven adapter | `plugins/dnd`, `application` | `DndView : SystemView` (D&D track) |
 | `fixtures/system-d6-files` | test rule system's adapters | as planned | `D6View : SystemView` beside `D6Files` and `D6Records` |
 
@@ -784,13 +782,13 @@ desktop's `actual` written now, the phones' at the port; preferences are text th
 
 ### 5.3 The look
 
-`app/desktop/style.css` is ported into one theme, not copied rule by rule:
+One theme holds the look, not a stylesheet copied rule by rule:
 
-- **Colours**: `style.css`'s custom properties (`--bg`, `--panel`, `--ink`, `--muted`, `--line`, `--edge`, `--accent`,
+- **Colours**: its custom properties (`--bg`, `--panel`, `--ink`, `--muted`, `--line`, `--edge`, `--accent`,
   `--leather` and the rest) as named theme colours; each text and background pair checked for AA contrast.
-- **Fonts**: the Solbera fonts in `app/desktop/fonts/` (Bookinsanity for text, Mr Eaves Small Caps for headings,
+- **Fonts**: the Solbera fonts (Bookinsanity for text, Mr Eaves Small Caps for headings,
   Nodesto Caps Condensed for titles, Scaly Sans and Scaly Sans Caps for the interface), moved under the new module's resources with their CC BY-SA licence and
-  credited in the app's About panel, as today.
+  credited in the app's About panel.
 - **The leather top bar**, the parchment gradient, the gold rules under headings, the drop cap.
 - **Material 3 underneath** (decision 5): its components restyled with these tokens, ripple off and a pressed look
   of our own in its place; Material's 48dp minimum touch area kept on.
@@ -804,11 +802,11 @@ desktop's `actual` written now, the phones' at the port; preferences are text th
   at a desktop and at a phone width, and a test checks that every control can be reached without a key or a hover.
 - **Screenshot tests**: Roborazzi on desktop renders each screen in its states at 1280 by 800 and at a phone's 400 by
   860 (and at a tablet width where a screen differs there), and compares with a committed image. Baselines are made
-  by CI on Linux only, as `visual.e2e.ts` does today; a slice that changes a screen on purpose commits the new images
+  by CI on Linux only; a slice that changes a screen on purpose commits the new images
   from the failed job's artifact after looking at each.
-- **Parity data**: the view data of D&D's screens is checked against today's app by the black-box `shown` goldens
+- **Parity data**: the view data of D&D's screens is checked against the black-box `shown` goldens
   (`kotlin/testing/blackbox/cases/dnd`) and, for what `blackbox/1` does not hold (sheets in full, creation, shop,
-  board), against fixtures recorded once from the old app's `SystemUi` for the shipped adventures.
+  board), against view fixtures recorded once for the shipped adventures.
 - **The validator** gets the code, these rules and the screenshots, plants its own defects in holders and screens,
   and reports PASS or FAIL as for engine slices.
 
@@ -839,7 +837,7 @@ D30 and the D&D adapters land (U10), and the book features last (U11, U12).
                 │                                                                     └─ U9 ─┘    ^
  D&D Mac:       └ D13 … D30, D29's file adapter, DndRecords, dnd-view, D&D root ──────────────────────────┘
  *  first playable window (d6)
- ** parity with today's app for the shipped adventures
+ ** parity with the reference set for the shipped adventures
 ```
 
 Each slice ends as any slice does (`kotlin/CLAUDE.md`, "How a slice is done"), and sends the owner its screenshots:
@@ -850,7 +848,7 @@ rendered by the screenshot tests.
 |---|---|---|---|---|---|
 | U0 | The look and the frame | nothing new | **now** | this | screenshots |
 | U1 | Menu and setup | 26, 27; `ListAdventures` cards, `SettingsFor`, `ReadPicture` | after 27 | this | screenshots |
-| U2 | The game screen: a d6 adventure in a window | U1, 28, 29; `endsEarly`, `ending`, `picture`; `RandomSeeds`; `app/desktop` | after U1 and 29 | this | **a build to play** |
+| U2 | The game screen: a d6 adventure in a window | U1, 28, 29; `endsEarly`, `ending`, `picture`; `RandomSeeds`; `reroll-app/desktop` | after U1 and 29 | this | **a build to play** |
 | U3 | Saves | U2; `ListSaves`, `DeleteSave`, `Autosave`, `RestartRun`, save cards | after U2 | this | a build |
 | U4 | The journal, notices and errors | U2; `story`, `leads` | after U2 | this | screenshots |
 | U5 | Sound and preferences | U2; `ReadSound`, the narration index; the audio spike is done (decision 11 re-decided) | after U2 | this | a build |
@@ -876,7 +874,7 @@ rendered by the screenshot tests.
   Android compile check runs on CI from U0 (decision 15); the iOS check waits for the port. The frame reads the width
   class (decision 6) and the shelf has its phone layout; the theme carries the 48dp touch area and the pressed look;
   the screenshot pipeline renders the desktop and the phone sizes from the start.
-- **Not**: `app/desktop` (nothing to wire before 26 to 29: content, and a save format to build a table with; no
+- **Not**: `reroll-app/desktop` (nothing to wire before 26 to 29: content, and a save format to build a table with; no
   throwaway root).
 - **Owner gets**: the menu and the frame rendered at desktop and phone sizes, beside `01-menu`; the colour and type
   sheet (one picture of every colour, font and heading style).
@@ -885,7 +883,7 @@ rendered by the screenshot tests.
 ### U0 in detail
 
 Built on `claude/kotlin-rewrite`. What follows is what U0 did, the versions it chose and why, and every visible
-difference from today's menu (rule 7 in the table of section 2).
+difference from the reference menu (rule 7 in the table of section 2).
 
 **The module.** `adapters/input/ui-compose`, all of its code in `commonMain`, with two targets: `jvm()` (the desktop)
 and `android { }`, from the Android Gradle plugin's Kotlin Multiplatform library plugin
@@ -914,22 +912,22 @@ now it refuses them. `tools/architecture` refuses them by name as well (Architec
 | Roborazzi (`roborazzi-compose-desktop` and its Gradle plugin) | `1.81.0` | The current release (2 December 2026, GitHub releases of takahirom/roborazzi), with Compose Desktop support (its `compose_multiplatform.md`) |
 | `kotlinx-coroutines-core` and `kotlinx-coroutines-test` | `1.11.0` | The current release on Maven Central: the holder's worker and its `StateFlow` (core, named in the module's own dependencies rather than taken through Compose), and the holder's tests |
 
-**The look** (`ui.look`, section 5.3). `Palette`: today's colours by role, parchment, panel, ink, muted, gold, edge,
+**The look** (`ui.look`, section 5.3). `Palette`: the colours by role, parchment, panel, ink, muted, gold, edge,
 accent and the leather's, with a pressed shade for each surface a button sits on, the page's glow, age and sheen, and
 brass, the preferred button's focus ring. `Sizes`: the book's sizes by role, the space between things, the page's, the
 reading column's and the drawer's widths, the cards' heights, the lines and rings, so no screen writes a size of its
 own. `Faces`: the Solbera fonts, copied (renamed with underscores, which Compose resources need; all but Mr Eaves Small
 Caps with USE_TYPO_METRICS set, so Windows sets their lines and baselines as other systems do) into
 `composeResources/font/`, with their CC BY-SA 4.0 licence and an attribution in `composeResources/files/fonts/`, and
-credited in About; `app/desktop/fonts/` keeps its copies, which the Tauri app still loads. `bookType`: the book's type
+credited in About. `bookType`: the book's type
 in Material's slots (the game's name, a page's heading, a section's heading, what is read, a hint, a button, a small
 label in capitals). `BookTheme`: Material 3 with our colour scheme, type and shapes (small for a button, medium for a
 card, large for the drawer beside the page, rounded at its lower left alone), Material's ripple off. `BookButton` with
 `ButtonLook` (filled, plain, on the leather): at least 48dp either way, darker while pressed, a 3dp ring in its look's
 ring colour while it has the keyboard's focus, each ring at 3:1 or more against its button and the ground it stands on
 (WCAG's contrast for what is not text). A button that is not enabled looks faded, is read out as unavailable and does
-nothing, but keeps its place in the keyboard's order and its focus, as today's `aria-disabled` buttons do. `Heading`,
-`Subheading` over a gold rule, and `paper`, the page's three gradients, today's. Every text colour is checked against
+nothing, but keeps its place in the keyboard's order and its focus. `Heading`,
+`Subheading` over a gold rule, and `paper`, the page's three gradients. Every text colour is checked against
 its ground for WCAG AA.
 
 **The frame** (`ui.frame`). `Frame` puts the leather `TopBar` (the name, A− and A+, About) above the screen the
@@ -940,7 +938,7 @@ height and every button stays in the window (at 400dp and 175% it was three line
 platform's back goes back a screen: Android's Back and the phones' gestures through the library, and Esc in a desktop
 window through Compose Desktop's own window, which turns Esc into a back; no key handler of ours. `WidthClass` (phone,
 tablet, desktop) is read once from `material3-adaptive` at Material's breakpoints, 600dp and 840dp (a window of
-exactly 840dp is a desktop), and handed to the screens. `TextSize` has today's five steps (100% to 175%), applied as
+exactly 840dp is a desktop), and handed to the screens. `TextSize` has five steps (100% to 175%), applied as
 a font scale on top of the system's own, so the system's text size counts too. `Drawer`: headed by its title
 and a Close button in both forms; a sheet from below on a phone, which a swipe down or a tap above it also closes, with
 no drag handle (Material's took the keyboard's first step and could not be pressed by it); on a tablet or desktop a
@@ -963,24 +961,24 @@ with the adventures, possibly none), `ShelfHolder` asks `ListAdventures` once, o
 publishes the state as a `StateFlow`, and `Shelf` draws it. Each adventure is a card with its id until U1 gives cards
 titles and covers: on a phone a column of rows, two to a row on a tablet, three on a desktop, in a 760dp reading
 column. The shelf has no event yet: picking an adventure comes with U1's setup screen. `ReRoll` (package `ui`) is the
-screens in the frame in the book's look, the entry `app/desktop` will call.
+screens in the frame in the book's look, the entry `reroll-app/desktop` will call.
 
-**Visible differences from today's menu** (`01-menu`):
+**Visible differences from the reference menu** (`01-menu`):
 
 - The shelf shows ids, not titles and covers (U1), and no filter (U1 shows it only past a handful of adventures).
 - No "Shipped (2)" heading over the cards (section 3, words for players).
-- About is a button on the bar opening a drawer, since there is no journal yet; today it is in the journal drawer.
-- A− and A+ at their ends are as today's: they stay in the keyboard's order and keep its focus, are said to be
+- About is a button on the bar opening a drawer, since there is no journal yet; the reference has it in the journal drawer.
+- A− and A+ at their ends stay in the keyboard's order and keep its focus, are said to be
   unavailable, look faded and do nothing. Ctrl or ⌘ with `=`, `-` and `0` are not built yet; they come with decision
   8's keys in U2.
 - The text size is kept while the app runs, not across launches: keeping preferences is U5's.
-- No dark scheme. Today's page follows the system's dark mode; section 5.3 does not ask for it, and U5 builds it
+- No dark scheme. Section 5.3 does not ask for it, and U5 builds it
   with the preferences.
 - No drop cap: it needs a scene's text, and U2 builds it.
 - Focus is shown by a ring, a 3dp border in the button's look's ring colour (the heading red on the page, brass on the
   preferred red button, the bar's light ink on the leather), since the ripple's focus layer is off with the ripple. A
   click gives a button focus too, so About wears its ring while its drawer is open.
-- The phone's sheet has a Close button and no drag handle; today's journal drawer has a Close.
+- The phone's sheet has a Close button and no drag handle.
 - A button's label sits 16dp from its sides, not Material's 24dp, so the bar's three buttons and the name fit a phone
   at the largest text.
 
@@ -996,10 +994,10 @@ real `ListAdventuresService`, `WatchedListing`, a `ListAdventures` that notes th
 - `FrameNavigationTest` (3), with a second screen of the tests' own: the frame opens on its start; going to another
   screen; the platform's back, sent through the navigation-event dispatcher as Android, a phone's gesture and a
   desktop window's Esc send it, goes back. Esc's own translation is Compose Desktop's window's, which a test scene
-  does not have; it is seen in `app/desktop` (U2).
+  does not have; it is seen in `reroll-app/desktop` (U2).
 - `FrameWidthTest` (2): the frame reads a phone's window and a desktop's and lays the shelf out for each.
 - `WidthClassTest` (1): the width class at 360, 599, 600, 839, 840 and 1280dp.
-- `TextSizeTest` (8): the steps up give today's sizes, 100, 115, 130, 150 and 175 percent, read off the page's
+- `TextSizeTest` (8): the steps up give the sizes 100, 115, 130, 150 and 175 percent, read off the page's
   heading, the largest among them; a step down after a step up restores the size; at each end its button leaves the
   text as it is, and is said to be unavailable (two each); the system's text size (a font scale of 1.3) scales the
   page's text too, as section 3 promises; opening About keeps the size the player chose.
@@ -1078,19 +1076,19 @@ adventure and Begin. While the adventure opens it shows no Begin; if it cannot b
 Begin sends up the options chosen and does nothing yet: starting the run is U2's. Back and the platform's back both
 return to the shelf.
 
-**Visible differences from today's screens** (`01`, `02`, `03`, `04`, `52`):
+**Visible differences from the reference screens** (`01`, `02`, `03`, `04`, `52`):
 
 - A card puts its cover beside the title and blurb, not above the title alone, so a phone shows them in a column of
-  rows; the blurb is on the card (today it is on the setup only). Levels show where declared.
-- The filter appears only past five adventures (decision 6's plan); today it is always there. It has no clear button.
-- No "Shipped (2)" heading (U0's difference stands), so the order changes too: today's menu groups the adventures
-  by source, shipped first, each group by title; here they are one list by title, `ListAdventures`' order.
-- The setup screen is shown even when the system has no settings (U1's scope); today the menu skips it. Its way back
+  rows; the blurb is on the card (the reference has it on the setup only). Levels show where declared.
+- The filter appears only past five adventures (decision 6's plan). It has no clear button.
+- No "Shipped (2)" heading (U0's difference stands), so the adventures
+  are one list by title, `ListAdventures`' order.
+- The setup screen is shown even when the system has no settings (U1's scope); the reference menu skips it. Its way back
   is a Back button on the page, not "Menu" in the bar.
-- An option shows its label only: an option's words (today's "Your party takes a third of the damage…") and the
+- An option shows its label only: an option's words ("Your party takes a third of the damage…") and the
   folded "Variant rules" (`04`) need a description the engine does not have yet (section 43, for the D&D track).
 - An adventure that cannot be opened says so on its setup; the issues themselves are U4's notices.
-- The title's heading uses the page's heading style, not the display face of today's setup.
+- The title's heading uses the page's heading style, not the display face of the reference setup.
 
 **Tests** (`src/jvmTest`, rule 9; fakes in `ui.fixtures`: `Bookcase`, a `ContentSource` in memory whose tables offer
 the settings it is given or refuse; `Gallery`, a `PictureSource` holding the shipped covers and bytes that are no
@@ -1149,15 +1147,15 @@ retakes them):
 
 - **Needs 29**: the composition root's d6 line builds each table with `JsonSaveFormat(D6Records)`; no stand-in format
   is made for the window.
-- **Scope**: `app/desktop` with `main`, a window (decision 6) and the composition root for d6 (the d6 fixture packs
+- **Scope**: `reroll-app/desktop` with `main`, a window (decision 6) and the composition root for d6 (the d6 fixture packs
   as content until the packs' home is settled, 14.7 question 4); the game screen in the chosen layout (decision 7),
   at desktop and phone widths: the scene's painting, its text, what was told, the choices by click, tap and number
   key, a refused answer said in plain words; the early-ending confirmation; the ending screen with Play again. After
   a load the scene itself is shown, since `told` is then empty (slice 23's owed note). U7's owed drawing: the log
-  lines and the grouped choices from `Session.lines` and `Session.choices`, and the sheet drawer hidden for d6 (U7). Today's keys (decision 8),
+  lines and the grouped choices from `Session.lines` and `Session.choices`, and the sheet drawer hidden for d6 (U7). The reference keys (decision 8),
   the text size's among them (Ctrl or ⌘ with `=`, `-` and `0`). Esc in the window goes back, through Compose
   Desktop's window, which turns it into the platform's back (U0's tests send that back straight to the dispatcher,
-  having no window); a test in `app/desktop` sees the window do it. The drop cap on a scene's first letter (5.3),
+  having no window); a test in `reroll-app/desktop` sees the window do it. The drop cap on a scene's first letter (5.3),
   which needs a scene's text.
 - **The die**: not drawn here. It is our own Compose die (decision 9, decided after the die trial), and U9 builds it.
 - **Before**: `09`, `17`, `33`, `48`.
@@ -1167,7 +1165,7 @@ retakes them):
 ### U2 in detail
 
 Built on `claude/kotlin-rewrite` as U2a: the engine side (`f16fd15`, `engine-slices.md` section 44), the game screen
-and `app/desktop` (`e2fa428`), the mutation round (`4021875`) and CI's pictures (`12172d3`). U2b, the polish, is
+and `reroll-app/desktop` (`e2fa428`), the mutation round (`4021875`) and CI's pictures (`12172d3`). U2b, the polish, is
 built after it (below, "U2b"). The owner plays it from this folder with `./gradlew :reroll-app:desktop:run`.
 
 **The engine side** (section 44). `Session.endsEarly` (the choices that surely end the adventure while another
@@ -1177,9 +1175,8 @@ move to `port.input.picture`.
 
 Since the audit's round 1 (`claude/kotlin-audit-session-cost`), a session works out `endsEarly`, `story`, `rolls`,
 `tally` and `leads` once, at their first read, and keeps them, and only the scene's own decision is tried. Each choice
-is tried no further than its first roll, which already makes it uncertain. A deliberate difference: a fault the rule
-system meets while a choice is tried leaves the choice uncertain, where the old game's `wouldEnd` let it escape and
-fail the screen. Playing that choice for real meets the same fault, where it is told.
+is tried no further than its first roll, which already makes it uncertain. A fault the rule
+system meets while a choice is tried leaves the choice uncertain, rather than failing the screen. Playing that choice for real meets the same fault, where it is told.
 
 **The game screen** (`ui.table`). Begin on the setup navigates to `Route.Play`, which carries the card in words as
 `Route.Setup` does and the settings chosen as two lists, the settings' ids and the options at the same places (a
@@ -1207,8 +1204,8 @@ scroll in the rest. On a tablet or a phone it is one page with the painting acro
   adventure. Other choices carry the story on."), Keep playing preferred; nothing else is taken meanwhile.
 - **A refused answer** is told in the game's words above the choices, in a polite live region, and goes once an
   answer is taken.
-- **The closing**: the ending's title, or "The end" with none; a dead end; the hero's death; or the party's fall
-  (the old game's words), then Play again (a new run with the same settings, from a new seed) and Back to the menu.
+- **The closing**: the ending's title, or "The end" with none; a dead end; the hero's death; or the party's fall,
+  then Play again (a new run with the same settings, from a new seed) and Back to the menu.
 - **The party's drawer** (decision 10): each sheet's title, its line under it, its figures as label and value, and its
   words joined by " · ". No button when the party is empty, as for d6.
 - **Back**: the platform's back (a gesture, Back, Esc on desktop) asks first while the story goes on, since a run
@@ -1228,7 +1225,7 @@ scroll in the rest. On a tablet or a phone it is one page with the painting acro
   every screen once something in the window has the keyboard's focus.
 - **An adventure that cannot be played** says so in plain words, with Back to the menu.
 
-**`app/desktop`**. `main` opens a 1280 by 800 window titled Re-roll holding `Desktop`, which wires the UI's use cases
+**`reroll-app/desktop`**. `main` opens a 1280 by 800 window titled Re-roll holding `Desktop`, which wires the UI's use cases
 over the d6 packs in `kotlin/testing/d6` (through `app/headless`'s `d6Adventures`, a recorded shortcut until D&D plays),
 `FilePictureSource` over the same folder, and `RandomSeeds` (the first eight characters of a random UUID, a seed a
 player can read out). Its test plays both d6 adventures from the shelf to their end through that wiring, each answer
@@ -1242,14 +1239,13 @@ decision 7). The owner may still choose the other.
 
 **Differences from the plan, and why**:
 
-- `RandomSeeds` is in `app/desktop`, not the application: a seed source is an adapter, and only the window needs a
+- `RandomSeeds` is in `reroll-app/desktop`, not the application: a seed source is an adapter, and only the window needs a
   random one.
-- The d6 wiring comes from `app/headless` rather than a line of `app/desktop`'s own, until a shipped rule system is
+- The d6 wiring comes from `app/headless` rather than a line of `reroll-app/desktop`'s own, until a shipped rule system is
   wired there.
 - The game screen's state names where the run stands (`Opening`, `Refused`, `Playing` with its page) rather than
   holding the session: a session is the holder's, the screen draws plain data.
-- The old game's ending with no scene ("Adventure complete") has no Kotlin form: a story that ends always stands in
-  a scene.
+- An ending with no scene has no form: a story that ends always stands in a scene.
 - A digit key is matched by the character it types and by Compose's `Key`, never by the key's physical place (the
   web's `KeyboardEvent.code`), which Compose Multiplatform's shared key events do not carry. `Key` comes from the
   platform's key code: on Android the key's place; on the desktop AWT's virtual key, which for AZERTY's top row is
@@ -1257,7 +1253,7 @@ decision 7). The owner may still choose the other.
   page counts a digit held from its press to its release: a key let go where the page cannot see it (over a dialog)
   is forgotten when the question is put away.
 
-**Visible differences from today's screens** (`09`, `17`, `33`, `48`):
+**Visible differences from the reference screens** (`09`, `17`, `33`, `48`):
 
 - The painting takes the left page beside the story on a desktop, never above it, so the choices are never pushed
   below the window (decision 7).
@@ -1266,7 +1262,7 @@ decision 7). The owner may still choose the other.
 - The early-ending question is a confirmation over the page (`17`), its preferred answer Keep playing; each choice
   that ends early says so on its card before it is pressed.
 - A choice's number is on its card, and the digits pick it without a click first.
-- Leaving a run asks first; today's Menu leaves at once.
+- Leaving a run asks first.
 
 **The validator's fix round**. The validator failed U2a on five findings, each fixed with a test that kills its
 mutant alone:
@@ -1274,11 +1270,11 @@ mutant alone:
 - A second press while the game worked on the first could put a choice of the page before to the player, and taking
   it sent it to the next page's session. `PlayHolder.choose` now takes nothing while the game works or when the page
   shown does not offer the choice, and a new page puts away any question left open (`PlayHolderTest`, +3).
-- The digit keys lacked the old game's guards: held-key repeats, Alt, Ctrl, ⌘ and Shift, a drawer open, and the
+- The digit keys lacked guards: held-key repeats, Alt, Ctrl, ⌘ and Shift, a drawer open, and the
   digit row on AZERTY. `NumberKeys` holds them (`NumberKeysTest`, 6: the number pad, the digit row typing `&`, zero,
   a held key, a key let go, the four held keys); `Play` ignores digits behind the party's drawer and starts the keys
   afresh after a question (`PlayTest`, +2); the About drawer already takes the keyboard to the top bar, and a test
-  keeps it so (`PlayRouteTest`, +1). The old game's guard against a text field has nothing to guard here: the
+  keeps it so (`PlayRouteTest`, +1). A guard against a text field has nothing to guard here: the
   page has none.
 - A painting already shown being read again lived (mutant M19): the test now walks from the fight to the hollow,
   both showing the cover, which is read once.
@@ -1302,7 +1298,7 @@ its new test. The validator's probe of the race passes. No screenshot changes (C
   scale, which Android's "Remove animations" sets to nothing, so the fade is then skipped (from Compose's documented
   behaviour, not checked on a device); the desktop follows each system's own setting since gap C32. iOS is the port's.
 - **A two-line drop cap.** The scene's first letter in the title face stands two lines tall, the first two lines set
-  beside it and the rest under it the page's full width, as the old page's `initial-letter: 2`. The split is measured
+  beside it and the rest under it the page's full width. The split is measured
   at the page's width, so it holds at every text size; the scene is read out as one text. A scene that takes fewer
   lines beside the cap than the cap spans (one line, such as "Make your hero." or the fight's opening line) stands on
   the cap's baseline instead, a raised initial, so its first word reads as one and the line does not hang at the cap's
@@ -1310,8 +1306,8 @@ its new test. The validator's probe of the race passes. No screenshot changes (C
   (since the alignment pass after C1, the owner's report: `StoryLinesTest`'s `a scene of one line stands on its first
   letter's baseline` and its phone twin at the largest text).
 - **The window.** It is titled by the adventure and the scene the story stands in (`Ambush on the Old Road — Ambush`),
-  as the old game titled its page, and by the game's name elsewhere (`ReRoll`'s `onTitle`, set by `main`). It opens at
-  1280 by 800 and may be made as narrow as 360, the old app's least width, so the phone layout can be tried in it,
+  and by the game's name elsewhere (`ReRoll`'s `onTitle`, set by `main`). It opens at
+  1280 by 800 and may be made as narrow as 360, so the phone layout can be tried in it,
   and as short as 480, where one page's painting gives way to the page (the fix round, below). Keeping its size
   across launches is U5's preferences.
 - **The text-size keys before anything has the keyboard's focus.** The frame takes the keyboard whenever a screen is
@@ -1420,7 +1416,7 @@ session's scratch folder (`u2b-fix-shots/`).
 
 **Deferred from U2b, and why**:
 
-- **The ending's tally** (the old ending's "2 foes defeated · 1 level gained") moves to U10. The old game counted the
+- **The ending's tally** ("2 foes defeated · 1 level gained") moves to U10. It counts the
   rule system's own moments, a foe of the party's defeated and the hero gaining a level, which only D&D has: d6 has
   neither, so a `Session` member for it would show nothing in anything that plays, and a rule system's events are its
   own to count (a `SystemView` member). U10, where D&D first plays in the window, adds it with its first reader.
@@ -1430,8 +1426,7 @@ session's scratch folder (`u2b-fix-shots/`).
   one to CI for one test is the owner's call; until then the tests send the back straight to the dispatcher, and Esc
   was tried by hand in U2a.
 
-**A question for U9**: the old game never picked a choice by its number key during a fight (the board's actions took
-the keys); the Kotlin game screen picks any decision's choices by number, a fight's among them. U9, which draws the
+**A question for U9**: the Kotlin game screen picks any decision's choices by number, a fight's among them. U9, which draws the
 board and its keys (decision 8: arrows over the squares, Enter, Tab through the tokens), decides whether the digits
 keep picking a fight's actions beside the board's own keys.
 
@@ -1457,7 +1452,7 @@ built"); U3b, the engine side (`9c68cb3` and its mutation round `ce4a300`, `engi
 screens (`982eead`) and their mutation round; then a fix round after the validator (below).
 
 - **The shelf**: once a save is kept, the heading is followed by **Continue**, a card of the newest save of a run that
-  has not ended, as the old game laid it out: "Continue", the adventure's title, who and where ("Ash, Human fighter ·
+  has not ended: "Continue", the adventure's title, who and where ("Ash, Human fighter ·
   9 of 12 Hit points · Ambush", either left out when the save shows none) and how long ago it was kept ("5 min. ago",
   or its date from a week on), all read out in that order; then **Load a game (*n*)**.
 - **Load a game** (`ui.saves`: `SavesScreen`, `SavesHolder`, `Saves`, `Route.Saves`): every save, newest first, as a
@@ -1496,8 +1491,8 @@ Deliberate differences, with their reasons:
 
 - **Delete asks in a dialog**, not by a second press of an armed button: the dialog is the game's one way to ask
   (`Confirmation`), and it reads the same to touch, keyboard and screen readers.
-- ~~One autosave per adventure~~: removed by the fix round, which keeps one autosave per run with the five newest, as
-  the old game did, since one per adventure let a new run, or another run taken up, write over the only save of the
+- ~~One autosave per adventure~~: removed by the fix round, which keeps one autosave per run with the five newest, since
+  one per adventure let a new run, or another run taken up, write over the only save of the
   run before.
 - **Autosave after each answer only**, not at the start: a run with no answer has nothing to lose.
 - **A save older than its content** was not told yet: telling it needs the content's hash in the card, which no port
@@ -1506,17 +1501,14 @@ Deliberate differences, with their reasons:
 - **Continue is on the menu only**, not on each adventure's card: one row serves every adventure until the owner asks
   for more.
 - **Ties** in the list (two saves kept in the same instant) are ordered by adventure id and name, the last first by
-  UTF-16 code unit (`String.compareTo`), not by the old game's path comparison, which depended on the system's locale.
-- **A Save or a Start again pressed during an answer waits for it**: the old game made its page inert while it worked,
-  so a press then did nothing (a slow step showed "One moment…"); here the press is kept and done once the answer is,
+  UTF-16 code unit (`String.compareTo`), never by the system's locale.
+- **A Save or a Start again pressed during an answer waits for it**: the press is kept and done once the answer is,
   since nothing on the page shows that the game is working.
-- **The current save** (gap E-U2): the old game marked the autosave of the run being played "Current" on its card,
-  and only when the saves were opened from that run, never from the main menu; a run's earlier autosave and the
-  player's own saves of it were never marked. `ListSaves` takes the run it is listed from (`playing`) and tells its own
+- **The current save** (gap E-U2): `ListSaves` takes the run it is listed from (`playing`) and tells its own
   autosave as `current`, matched by name (the run's adventure and seed), and the saves screen draws the mark under the
   row's words, on its own line so it wraps on a phone and in large text, and reads it out in the row's label. Gap C2
-  (below) opens the saves from a run, which passes the run. The black box does not record `current`: the old
-  recorder's listing never held it (only kind, name, adventure, steps and ended), so adding it would change
+  (below) opens the saves from a run, which passes the run. The black box does not record `current`: the
+  recorded listings never held it (only kind, name, adventure, steps and ended), so adding it would change
   `blackbox/1`; `steps` was already recorded.
 
 Pictures (CI's baselines): `shelf-saves-desktop`, `shelf-saves-phone`, `saves-desktop`, `saves-phone`,
@@ -1526,10 +1518,7 @@ again, now with Save and Restart in the heading's row. The fix round changed `sh
 `shelf-saves-phone` (Continue) and `play-restart-desktop` (the question's words). The current save added
 `saves-current-desktop`, `saves-current-phone` and `saves-current-selected-phone-largest-text`.
 
-**Load mid-game** (gap C2). The old game's game menu held Load game, after Save game and before Undo, with ⌘L or
-Ctrl+L; it closed the menu and opened the load screen with Back returning to the game (`showLoad(ctx.showGame)`), the
-run's own autosave marked Current (`back === ctx.showGame`); a save loaded there was taken up as one loaded from the
-main menu (`ctx.resume`), with no question, whatever the run being played. Built the same way: the bar's Menu, on every
+**Load mid-game** (gap C2). Built: the bar's Menu, on every
 width, holds Load a game first among a run's items (Save is on the bar since R3a), and Ctrl+L (⌘L) does the same from
 anywhere in a run (`barKeys`). Either puts the Menu away and opens `Route.Saves` over the run, which stays on the back
 stack with its holder, so Back, Esc or the platform's back returns to it as it was left; the run's last session is
@@ -1540,22 +1529,20 @@ when its page leaves the screen), so closing the window there asks as it does fr
 `PlayUnkeptTest`, `FocusTest` (the Menu's order: Close, Load a game, Undo, Restart, Back to the menu). Pictures:
 `saves-from-a-run-desktop`, `saves-from-a-run-phone`, and `bar-menu-desktop`, `bar-menu-phone` changed.
 The run replaced is let go only once the navigation is done with its entry, after the loaded run has begun to sound,
-so the game's one `Accompanist` is told which session is left (`leave(session)`) and ignores the old run's, or the
+so the game's one `Accompanist` is told which session is left (`leave(session)`) and ignores the replaced run's, or the
 loaded run would fall silent until its next answer (`AccompanimentTest`). The run replaced also tells the window it
 would lose nothing (`onUnkept(false)`) only then; harmless while a loaded run starts kept, but an answer given within
 that moment would leave the window not asking until the run's next change. Asking before loading over an unkept run
 would have to account for it.
 
-Owner's question left open: Back to the menu asks first over a run that is not kept ("Leave this adventure?"), a
-question the old game never put since it autosaved every run from its start, but loading another save over such a run
-does not ask, as the old game's load never did. Asking there too is a one-line change if wanted.
+Owner's question left open: Back to the menu asks first over a run that is not kept ("Leave this adventure?"), but
+loading another save over such a run does not ask. Asking there too is a one-line change if wanted.
 
-**Shortcuts on keyboards whose letters are not Latin** (gap C10). The old game read a shortcut's letter from the
-character the layout typed when it was a Latin letter, and otherwise from the key's place (`event.code`, `KeyS`), so
-Ctrl+S saved on a Hebrew, Cyrillic or Greek keyboard (`letterOf` in `engine/shell/keys.ts`); the number keys took the
-digit typed, else the number row's place (`DigitN`), and the text size's keys went by place alone. Compose's `Key` on
+**Shortcuts on keyboards whose letters are not Latin** (gap C10). A shortcut's letter is read from the character the
+layout types when it is a Latin letter, and otherwise from the key's place, so Ctrl+S saves on a Hebrew, Cyrillic or
+Greek keyboard. Compose's `Key` on
 the desktop is AWT's key code, so what happens there is the JDK's (jdk21u's own sources read): a Mac names a Latin
-letter by its character and any other by the key's place (`NsCharToJavaVirtualKeyCode` in `AWTEvent.m`), the old rule
+letter by its character and any other by the key's place (`NsCharToJavaVirtualKeyCode` in `AWTEvent.m`), that rule
 exactly; Windows names letters by their virtual keys, which these layouts keep on QWERTY's places; Linux names every
 key by its keysym in the first configured layout (`XKeysym.getLegacyJavaKeycodeOnly`), and with no Hebrew, Cyrillic or
 Greek keysym in AWT's table a player whose first layout is one of them got `Key.Unknown`, and no shortcut. Built:
@@ -1565,14 +1552,11 @@ already and answers none). A Mac carries no raw code and Windows' raw codes for 
 five letters, so the read never fires there. The number keys need nothing: these layouts type digits on the number row,
 and the digit path already reads them; the text size's `=`, `-` and `0` are the same on them. Not matched: Linux with
 AZERTY first names the number row by `&`, `é` and the rest, so the number keys pick there only by the digit typed with
-Shift, which they refuse; the old game picked by place. Tests: `BarKeysLayoutsTest` (a Mac's Hebrew ⌘+ד saves, Linux's
+Shift, which they refuse. Tests: `BarKeysLayoutsTest` (a Mac's Hebrew ⌘+ד saves, Linux's
 unknown key at S's X key code saves, one at a place no shortcut has is not taken).
 
-**Reduced motion** (gap C32). The old game followed the system's `prefers-reduced-motion` and had no setting of its
-own: under it every CSS animation and transition was off (the page's and the painting's fade, the drawers', the
-moment card's rise and glint, the camp's fade), the camp closed at once and a deleted save's card folded away at once.
-Its one exception, the "Saved" flash, which only fades and would otherwise never show, has nothing to port: the Kotlin
-game's notice does not animate. Built: `LocalStill` in `look`, provided by `BookTheme(still)` from `ReRoll(still)`;
+**Reduced motion** (gap C32). The game follows the system's reduced-motion setting and has no setting of its own.
+The game's notice does not animate. Built: `LocalStill` in `look`, provided by `BookTheme(still)` from `ReRoll(still)`;
 under it `turnsIn` and the moment card start whole (their `Animatable` begun at its end, so no frame is drawn at
 nothing), the desktop's drawer starts in place, and Material's components (the phone's sheet and its scrim, the boxes and
 the slider) move by `StillMotion`, a `MotionScheme` of snaps. The setting is read by the desktop's composition root
@@ -1581,7 +1565,7 @@ Windows' `SPI_GETCLIENTAREAANIMATION` through PowerShell and WPF's `SystemParame
 GNOME's `gsettings get org.gnome.desktop.interface enable-animations` (false); anything else, or a question that fails,
 asks for none. A change applies at the next launch; Windows' answer takes a moment, so its first frames may move.
 Android needs no code: Compose there scales every animation by the animator duration scale, which "Remove animations"
-sets to nothing. The screens themselves never fade: the navigation library's transitions are none on the desktop. Decision 9's in-game setting to turn motion down is still open; the old game had none to port. Tests:
+sets to nothing. The screens themselves never fade: the navigation library's transitions are none on the desktop. Decision 9's in-game setting to turn motion down is still open. Tests:
 `StillTest` (each thing drawn in its first frames as it is settled), `StillnessTest`
 (each system's answer, the inverted ones among them).
 
@@ -1603,10 +1587,9 @@ is rewritten by the restyle slice, so nothing here touched the UI. What the wind
 - ~~**Deleting a save** on the saves screen asks first with the restyled confirmation of
   `kotlin/docs/ui-mocks/screens/a-saves-delete.webp`, then calls `DeleteSave`, as U3's screen does today.~~ Built
   with R2 ("R2 in detail").
-- **The steps played** are on each save's card (`SaveCard.steps`, none on a card written before); the old load screen
-  showed them where a save had no time. Optional.
-- **The autosave at the start** stays U3's departure ("U3 in detail"): the old game also autosaved a run as it started,
-  which the black box now does; the window may add it with one call after a start, or keep the departure.
+- **The steps played** are on each save's card (`SaveCard.steps`, none on a card written before). Optional.
+- **The autosave at the start** stays U3's departure ("U3 in detail"): the black box autosaves a run as it starts;
+  the window may add it with one call after a start, or keep the departure.
 
 ### U4. The journal, notices and errors
 
@@ -1629,12 +1612,11 @@ Built on `claude/kotlin-rewrite` in two parts: U4a, the engine's `story` and `le
   opened below the game screen's heading row, so Party, Journal, Menu (since C1), Save and Restart stay in view and pressable while it
   is open (each drawer's own button puts it away, Save saves with the drawer left open, Restart asks in its place); on
   a phone the sheet from below, opened at its full height. In both the title, Close and the tabs stay in place and only
-  the story or the leads scroll below them (`Drawer`'s fixed `head`), as the old journal's head and body were apart.
-  - **Story**: every line told since the run began, the scenes in the accent's italics and the system's lines plain,
-    as the old journal showed them; it opens at the newest line. A very long run shows its newest 500 lines
+  the story or the leads scroll below them (`Drawer`'s fixed `head`).
+  - **Story**: every line told since the run began, the scenes in the accent's italics and the system's lines plain;
+    it opens at the newest line. A very long run shows its newest 500 lines
     (`Page.STORY_KEPT`), so the drawer never lays out an unbounded list.
-  - **Leads**: the clues found, those of one secret on one card, the newest secret first, as the old journal's
-    groups. A clue found since the leads were last looked at wears a **New** pill, and the Leads tab reads "Leads •"
+  - **Leads**: the clues found, those of one secret on one card, the newest secret first. A clue found since the leads were last looked at wears a **New** pill, and the Leads tab reads "Leads •"
     ("Leads, with new clues") while one does and the tab is not shown. Clues are seen when the leads are put away,
     by closing or by turning to Story; those of a run just begun or taken up again are no news. With none: "No leads
     yet. The clues you find are kept here."
@@ -1648,30 +1630,26 @@ Built on `claude/kotlin-rewrite` in two parts: U4a, the engine's `story` and `le
   finding as details; a save whose adventure cannot be opened says the adventure's words, with its issues); a save
   that could not be deleted ("… couldn't be deleted.", what the store said as details); a save of the player's that
   failed ("Not saved.") and the failed autosave ("Autosave failed."), each with what the store said, or why the name
-  could not be kept, as details. The words for an adventure and a save that cannot be opened are the old game's; the
-  others are new (below). "✓ Saved" stays a polite note.
+  could not be kept, as details. "✓ Saved" stays a polite note.
 
 Deliberate differences, with their reasons:
 
-- **The whole story is told again after a load.** The old game retold only from the last scene; the plan's row asks
-  for a journal that survives a load, so `story` is folded from the whole log.
-- **The notice is the screen's own**, under its heading, not the old global bar hung from the top bar, and it is not
+- **The whole story is told again after a load.** The plan's row asks for a journal that survives a load, so `story` is folded from the whole log.
+- **The notice is the screen's own**, under its heading, not a global bar hung from the top bar, and it is not
   put away by Esc or a click: each screen with an error shows it where the work failed, and it goes with the screen.
   Whether its details are unfolded is the line's own `rememberSaveable` state, like a scroll, not screen state: it
   opens nothing over the screen and the game does not wait on it.
-- **The Journal button toggles**; the old one only opened. Focus moves into the journal when it opens and back with
+- **The Journal button toggles**. Focus moves into the journal when it opens and back with
   the platform's own handling when it closes; the party's and About drawers are unchanged.
 - **On a phone the game screen's four buttons (five since C1's Menu) wrap** at the largest text sizes (a `FlowRow`), against section 3's "no
   wrapping row": in a plain row, "Restart" broke inside the word.
 - **A save that could not be deleted says "<label> couldn't be deleted."**, with what the store said under Details.
-  The old game said "That didn't work. Try again; Details says what went wrong." for any action that failed; naming
-  the save says which one, and trying again would not help a store that refuses.
+  Naming the save says which one, and trying again would not help a store that refuses.
 - **A failed save's plain line is plain**: "Autosave failed." and "Not saved.", with what the store said under
-  Details. The old game put the store's message in the line ("Autosave failed: <reason>"), and a store's message can
-  carry absolute paths and the system's own errors. "Not saved." is now a notice, told at once like the others, where
+  Details, not in the line: a store's message can carry absolute paths and the system's own errors. "Not saved." is now a notice, told at once like the others, where
   U3 made "Not saved: …" a polite note: the player's save did not happen and the next press of Save is theirs to make.
 - **The drawers open below the game screen's heading row on a desktop or tablet** (the coordinator, 2026-12-08, in
-  the fix round), still over the page and undimmed as decision 10 says: the old drawers hung from the top and covered
+  the fix round), still over the page and undimmed as decision 10 says: drawers hung from the top would cover
   the buttons that open them, so a button that toggles could not be pressed by pointer. The Party button toggles too,
   and opens its drawer in the journal's place; Save works while a drawer is open and leaves it open, and Restart asks
   in a drawer's place (U3 refused both while anything was open). About, opened from the top bar, still opens at the
@@ -1680,7 +1658,7 @@ Deliberate differences, with their reasons:
   tap on the screen's buttons lands on the sheet's scrim, which puts the sheet away. Close, back, a swipe down and the
   scrim close it. The sheet opens at its full height (no half-open stop): half open, a long journal showed neither its
   header nor its newest line.
-- **Not ported**: the old journal's About section (About is in the top bar) and its Rolls tab (U8's, with the rolls).
+- **Not in the journal**: About (in the top bar) and a Rolls tab (U8's, with the rolls).
 
 Owed, with why:
 
@@ -1688,7 +1666,7 @@ Owed, with why:
   Kotlin save held no plugin list (`engine-slices.md` 14.5, Later) and `SaveStore.read` returned no card. Built since
   in gap O17 (`engine-slices.md`, "Plugins a save was played with (O17)"): each save holds its run's plugins with their
   content fingerprints, and a changed one is told once on the page.
-- **A line's actor** (the old journal's "Ash: …") and **moment** (U2's owed items): `SystemView.line` gives a string,
+- **A line's actor** ("Ash: …") and **moment** (U2's owed items): `SystemView.line` gives a string,
   so an actor needs the seam to give one; D&D's view is the first that has speakers (U8).
 
 Tests: `JournalHolderTest` (16, 19 after the fix round), `JournalTest` (20, 22 after it), `PageTest`'s story and leads, `NoticeLineTest` (7), and the
@@ -1710,7 +1688,7 @@ notice's colour ("This save is no longer there." has no details); and `play-auto
 - The Journal and Party buttons could not toggle by pointer, the drawer covering them on a desktop and the scrim on a
   phone: the drawers now open below the heading row on a desktop or tablet (deliberate differences, above).
 - The failed saves' plain lines showed the store's message; it is under Details now.
-- The delete wording was said to be the old game's; it is recorded as a deliberate difference.
+- The delete wording is recorded as a deliberate difference.
 - Surviving mutants killed: clue order within one answer, only an answer's first clue, a clue found again dropped
   (`engine-slices.md` 47, Fix round); a run started again keeping the leads seen of the run before; a new page from an
   answer in flight closing the journal (it stays open: a player reading it should not lose it); the Journal button
@@ -1741,9 +1719,7 @@ sheet's fixed head) and `play-autosave-failed-desktop` ("Autosave failed." with 
   itself, so pre-skip is not trimmed twice); the converter's priming read from its prime info; CRC checks and chained
   Ogg streams. The trials' code stays out of the repository; U5 writes its own.
 - **Scope**: ambience per adventure, music, effects, recorded narration (decision 11), through that port; the Sound panel; the preferences store (4.2), desktop's `actual` only, which keeps the text size across
-  launches. The dark scheme: today's page follows the system's dark mode (`style.css`'s
-  `prefers-color-scheme: dark` colours), a second `Palette` that U0 left out, following the system as today's
-  does.
+  launches. The dark scheme: a second `Palette` that U0 left out, following the system's dark mode.
 - **Before**: `13`.
 
 ### U5 in detail
@@ -1779,7 +1755,7 @@ mutation round (`cf62f61`).
     high and band pass, Q in decibels for the first two as Web Audio has it), held sine and triangle notes, slow
     sways (`Sway`), short noise bursts and falling pings at moments a `Random` picks (`Swell`, exponential like Web
     Audio's ramps), and a stone echo for caves and temples (`Echo`, 0.23 s, fed back through a 1,800 Hz low pass at
-    0.4). Each of the ten places keeps the old recipe's numbers. A change of place crossfades over 1.5 s; a place
+    0.4). Each of the ten places keeps its recipe's numbers. A change of place crossfades over 1.5 s; a place
     with no sound fades out; the ambience is ducked under a reading.
   - **The music**: `Mood.of(ambience, ended)` (calm, or darker in a cave, temple, storm or swamp; none once the story
     has ended), crossfading over 2 s, looped. The two pieces are Kevin MacLeod's (CC BY 4.0), loudness-normalised,
@@ -1793,7 +1769,7 @@ mutation round (`cf62f61`).
     The game's own sounds (`files/sounds/*.ogg`, Compose resources) are read once each.
 - **The Sound drawer** (`ui.frame.SoundPanel`), opened by a **Sound** button on the bar between A+ and About: the
   volume as a slider from 0 to 100 percent (said as "N percent"), and a box each for Ambience, Music, Effects and
-  Narration, as the old panel had them, each a 48dp row that the whole row ticks, with a ring, sent up as it changes. A phone gets it as a sheet, a desktop as the drawer.
+  Narration, each a 48dp row that the whole row ticks, with a ring, sent up as it changes. A phone gets it as a sheet, a desktop as the drawer.
 - **The preferences** (`ui.preferences.Preferences`): the text size, the sound settings and the window's size, kept
   as `key=value` lines (`text-size`, `volume`, `ambience`, `music`, `effects`, `narration`, `window=WxH`). Each is
   read on its own: one missing or damaged is the game's own and the rest are kept; a volume past its ends is taken
@@ -1803,8 +1779,7 @@ mutation round (`cf62f61`).
   that cannot be written is not remembered and applies for now. The window opens at its kept size.
 - **The dark scheme** (`ui.look.Scheme`): a night scheme beside the day's, read through `LocalScheme` by the
   composable `Palette`; `ReRoll` follows the system's dark mode (`isSystemInDarkTheme`), `BookTheme` defaults to day
-  so tests are the same everywhere. The colours are the old page's `prefers-color-scheme: dark` ones where it had
-  them; every text and ring is checked at AA by `ContrastTest`, for both schemes.
+  so tests are the same everywhere. Every text and ring is checked at AA by `ContrastTest`, for both schemes.
 
 Deliberate differences, with their reasons:
 
@@ -1813,7 +1788,7 @@ Deliberate differences, with their reasons:
   button, which stands out from the page itself. `ContrastTest` checks the button or its ring against the page.
 - **No voice picker**: the shipped clips are one voice (`af_heart`), and narration is clips only (decision 11).
 - **No narration Pause or Skip**: the reading stops at an answer or when Narration is turned off.
-- **A drawer, not a dialog** (`docs/ui-reference/13-sound-panel.webp`): the old panel was a dialog over the page; the
+- **A drawer, not a dialog** (`docs/ui-reference/13-sound-panel.webp`): the
   Kotlin frame shows its panels in drawers (decision 10), so the page stays in view beside it on a desktop.
 - **Close, not Done**, at the head of the Sound drawer, as every drawer of the frame has it.
 - **No narrator note about a downloaded voice**: a line says narration is quiet where a scene has no recording.
@@ -1821,13 +1796,12 @@ Deliberate differences, with their reasons:
   below). With Sound a fourth button, A−, A+, Sound and About filled a 400dp bar at the largest text size, and the
   game's name was cut to nothing. On a phone the bar now has one Settings button. It opens a single drawer with the
   Sound panel at its top and About below it. Desktop and tablet keep Sound and About.
-- **The soundscape has no oracle run.** The old one ran only in a browser's Web Audio, which Node 26 lacks. The Kotlin
+- **The soundscape has no recorded run to compare with.** It
   keeps its recipes' numbers; the filters, ramps and echo are tested against their published definitions (the
   cookbook biquad's level at and away from its frequency, an exponential ramp's ends, the delay's time); and its
   moments are random by nature, so the tests check properties (every place heard, both ears alike, never ending).
 - **The music starts from its beginning** when its mood comes back.
-- **The old migration of ambience and music from the old single "effects" setting** is not ported: no Kotlin
-  preferences existed before.
+- **No migration of ambience and music from a single "effects" setting**: no Kotlin preferences existed before.
 - **The game's own sounds** are UI resources (Compose's `files/`), not content, since every adventure shares them.
 - **Preferences in a plain file**, not `java.util.prefs`: shared code reads and writes the text, and the desktop's
   file sits beside the saves, so a player can find, move or delete it.
@@ -1884,7 +1858,7 @@ The validator failed U5 at `ad80bcd` with six findings and nine further notes. W
 - **Concentus's BSD notice is in About**, under Code, with its copyright, conditions and disclaimer. Test:
   `DrawerTest`'s "about carries the licence of the code the game's sounds are decoded with". The installers
   carry the repository's `THIRD_PARTY_NOTICES.md`, which holds Concentus's licence, in the resources they install
-  beside the game, as the old app's `tauri.conf.json` bundles it. Added after U6 reached `main`; `BundledNoticesTest`
+  beside the game. Added after U6 reached `main`; `BundledNoticesTest`
   checks the installers' resources hold it as it stands.
 - **The duck is released when a reading ends by itself**: `AccompanimentTest`'s "the place comes back up once a
   reading has ended by itself" fails with the narrator's `onEnd` emptied.
@@ -2058,9 +2032,8 @@ published. None is signed, and the release notes say how to open each.
 
 - **Owner decision taken by U6, marked:** the Kotlin game's version starts at **1.0.0**, kept in
   `kotlin/gradle.properties` (`reroll.version`): macOS refuses an app whose version starts with 0 (tried: jpackage
-  fails on 0.1.0), and the Kotlin app has versions of its own, apart from the old app's `package.json`. Change it there.
-- **Owner decision taken by U6, marked:** a release of the Kotlin game is tagged **`kotlin-v<version>`**, since the old
-  app's `release.yml` already fires on `v*`; once the old app is deleted (#240), the Kotlin release can take `v*`.
+  fails on 0.1.0). Change it there.
+- **Owner decision taken by U6, marked:** a release of the Kotlin game is tagged **`kotlin-v<version>`**.
 
 **The release workflow** (`.github/workflows/kotlin-release.yml`): each archive built, unpacked and started on its own GitHub-hosted runner
 (`macos-latest` for Apple silicon, `macos-15-intel` for Intel Macs, `windows-latest`, and `ubuntu-22.04` for the Linux
@@ -2106,14 +2079,12 @@ downloads no archive.
 
 Deliberate differences and limits, with their reasons:
 
-- **The old app never had updates**; `docs/release.md` planned Tauri's updater. This one keeps that plan's rules: it
-  asks before installing and never updates during a game.
+- **It asks before installing and never updates during a game.**
 - **`latest.json` is signed**, rather than each archive: a `latest.json` changed after signing (a newer version written over an old release, to offer its old archive as an upgrade) is refused, and one replayed whole from an old release is that old release and offers
   nothing, since it is not newer. A new release published between reading `latest.json` and its signature fails that
   launch's check; the next one reads both of the new release.
-- **`releases/latest` is the repository's**: once the old app's Tauri releases (`release.yml`, `v*` tags) are published
-  too, the newest published release may be one with no `latest.json`, and installed copies see a 404 and nothing more
-  until the next Kotlin release. Mark old-app releases not latest when publishing them, until #240 deletes the old app.
+- **`releases/latest` is the repository's**: if the newest published release has no `latest.json`, installed copies
+  see a 404 and nothing more until the next Kotlin release.
 - **The player downloads and unpacks the new release** (issue #294): the game opens its release page in the system's
   browser and installs nothing itself, so nothing needs admin rights.
 - **No archive for Linux or Windows on ARM**: GitHub's ARM runners are free for public repositories, but nothing has
@@ -2231,14 +2202,14 @@ app had no updates.
   numbered across groups in the order drawn); the sheet drawer for a d6 run, whose `party` is empty, is hidden; and
   the screenshots of both from a fake `Session`. U7 is ticked when they land. **Landed with U2** ("U2 in detail"):
   the pictures `play-fight-desktop` and `play-fight-phone` show the log lines and the grouped choices, and the d6
-  runs in `app/desktop` show no Party button.
+  runs in `reroll-app/desktop` show no Party button.
 
 ### U8. D&D's screens against recorded data
 
 - **Scope**: the sheet drawer (rows, tiles, marks; party tabs; stow and equip as answers), character creation (ways
   in, ready heroes, the question, build steps with the hero card, steppers, review, name), the treasure card, the
   shop, the camp and rests, level-up, the Rolls tab, undo for Story difficulty. Each drawn from view data recorded
-  from the old app for `goblin-ambush`, as test fixtures.
+  for `goblin-ambush`, as test fixtures.
 - **Split** (2026-12-08): U8a, the seam the screens share, built first and alone; then the screens, none of them
   editing the port. Creation ships with suggested names only and no undo, and the camp's rests wait on S10 ("U8a in
   detail"; S10's engine side is built since, "S10" below, and S8's, "S8. What the UI owes for the hero's name").
@@ -2250,7 +2221,7 @@ app had no updates.
 - **Scope**: what U8's screens read of a session, built alone so the screens can follow in parallel without editing
   the port: the `shown` types (a sheet's sections, rows and answers; `Card`, `Shop`, `Creation`, `Roll`),
   `SystemView`'s `card`, `shop`, `creation` and `roll`, `Session`'s `card`, `shop`, `creation` and `rolls`, d6's empty
-  answers, the fake `Session`s, and the goblin ambush's views recorded from the old game as test fixtures. No screen.
+  answers, the fake `Session`s, and the goblin ambush's recorded views as test fixtures. No screen.
 - **Claimed**: by the U8a session on `claude/kotlin-u8-seam` (2026-12-08).
 
 ### U8a in detail
@@ -2275,15 +2246,15 @@ reader (`12169f4`), U5's loose ends (`51cf7ef`), and the mutation round's test (
 - **The ports**: `SystemView`'s new members answer none unless a system draws them, so `D6View`, the test views and
   `DndView` compile unchanged and d6 answers empty. `Session.rolls` is a list for each input, the start first, worked
   out over the log against the state before each entry, so a loaded or replayed run lists the same rolls. Only the
-  system's own events are asked for a roll, as the old game did: the dice are the system's, and an event every system
+  system's own events are asked for a roll: the dice are the system's, and an event every system
   shares (a foe beaten, a fight begun) rolls none.
 - **Each row's answer is worked out by the session**: offered only where the decision waited on is the sheet's actor's
   and accepts the option; otherwise kept, not pressable, if it has a hint, and dropped if not. A stow or equip is then an
   answer through `AnswerDecision` like any choice, and the screen reckons nothing.
-- **Where the fixtures came from**: the old game, played headless (Node 26, `engine/tools/headless.ts`'s driver over
-  `createGame` with the D&D UI, `plugins` as the only root) over the shipped `goblin-ambush` at the default
+- **Where the fixtures came from**: recorded headless (with the D&D UI, `plugins` as the
+  only root) over the shipped `goblin-ambush` at the default
   difficulty (normal), the view it gave after each input mapped into `kotlin/testing/dnd-views/goblin-ambush`, 20 JSON
-  files. Recording twice gave the same bytes. Enough to record them again, or to bring a Kotlin run to the same
+  files. Recording twice gave the same bytes. Enough to bring a Kotlin run to the same
   moments (U10):
   - **Seed `u8a`**, the inputs in order: `srd52:pregen/wizard`, `0`, `done`, `0`, the fight, `done`, `arcana`,
     `srd52:spell/burning-hands`, `rest:short`, `gear`, `attune:srd52:item/ring-of-protection`, `done`, `finish`, `2`,
@@ -2299,7 +2270,7 @@ reader (`12169f4`), U5's loose ends (`51cf7ef`), and the mutation round's test (
     starting `dnd5.5e:gear`; `shop` at the first view with a shop, and `shop-after-buying` just after the dagger is
     bought; `rolls` at the last view. From `u8b`, after its 1st, 3rd, 5th, 6th, 7th, 8th and 9th inputs:
     `creation-species`, `-class`, `-background`, `-abilities`, `-skills`, `-name` and `-review`.
-  - **What each file holds**: `decision` (its id, its actor, `options`, every option's id, those the old list hid
+  - **What each file holds**: `decision` (its id, its actor, `options`, every option's id, hidden ones
     included, and `typedAnswers`, whether the decision has a `text` field), and the moment's view: `card`, `shop`,
     `creation`, `party`, the camp's `choices` (the option groups: title, and each option's id, label and detail) and
     `rests`, or `rolls` with `inputs`.
@@ -2329,13 +2300,12 @@ reader (`12169f4`), U5's loose ends (`51cf7ef`), and the mutation round's test (
     modelled.
   - **Things with no reader yet** (rule 5): glossary terms in rows (U11), print and the character form (U11), a
     sheet's level and kind (the save cards have their own), pinned rows, the top bar's meter, a ware's item id. A step
-    drawn as a list rather than cards: the old game draws one only for choices with no summary or picture, and every
-    recorded step is cards, so `Creation` has no layout; the screen slice adds it back with its first reader.
+    drawn as a list rather than cards: every recorded step is cards, so `Creation` has no layout; the screen slice adds it back with its first reader.
   - **What the screens decide**: a shop or creation is drawn in place of the choices, a section with no rows and an
     empty list of creation choices are not drawn. The recorded data says what is there; drawing it is U8's.
-  - **Typed build answers.** The old build sheet sent its changes as typed text; the Kotlin `MakeHero` offers each as
+  - **Typed build answers.** The Kotlin `MakeHero` offers each build change as
     an option with the same id, so the fixtures' answers are options.
-  - **Hidden options.** The old decisions hid two options from the list: a potion's Drink at full health, drawn on the
+  - **Hidden options.** Two options are hidden from the list: a potion's Drink at full health, drawn on the
     sheet as not offered with its hint, and taking the suggested build before the review. Kotlin's `Option` has no
     `hidden`, so the fixtures record every option of each decision. The camp's full-health Drink, recorded not
     offered, is settled with D29e (`dnd-slices.md`, "Drink at full health"): outside a fight a Drink is never offered at full health, so it is not among the decision's options and the sheet draws it not offered with its hint. Whether the build's early accept is listed is U8's to settle.
@@ -2360,18 +2330,18 @@ Built on `claude/kotlin-u8-sheets`, beside U8c and U8d, in its own package, `ui.
 `ui.table` and `ui.frame`.
 
 - **The sheet drawer** (`ui.sheet`: `SheetDrawer`, `SheetSection`, `ListedRow`), drawn from `Session.party`. The
-  Party button, and **Ctrl+I** (⌘I on a Mac, the old game's own key for the sheet, free beside Ctrl+J, Ctrl+S and the
+  Party button, and **Ctrl+I** (⌘I on a Mac, free beside Ctrl+J, Ctrl+S and the
   text size's `=`, `-` and `0`), open it and put it away; it replaces U2's `PartyDrawer`. It is the same `Drawer` as
   the journal (decision 10's A): on a desktop or tablet a narrow panel from the right below the heading row, leaving
   the story undimmed; on a phone a sheet from the bottom, swiped down to close.
-  - **Tabs**: one for each of the party, the player first, when there is more than one, as the old game drew them.
+  - **Tabs**: one for each of the party, the player first, when there is more than one.
     Which one is shown is the game screen's state (`PlayScreen.sheet`), kept while the drawer is put away; a sheet no
     longer in the party falls back to the player's. The tab shown takes the keyboard as the drawer opens.
   - **The sheet**: its title, the line under it, its words (such as its conditions), then each section with rows, in
     its layout: **boxes** as tiles, three to a row, each its label, value and note read out together; **marks** as a
     dot, filled and read out as the section's mark (such as "proficient") when the row is marked, then its value,
     label and note; a **list** as each row's label beside its value and its answer, the rows with more to them drawn
-    after the rest, as the old sheet did, each folded until pressed (read out as shown or hidden).
+    after the rest, each folded until pressed (read out as shown or hidden).
   - **Answers**: a row's answer (stow, equip, attune, drink) is a button that gives its option through
     `AnswerDecision` (`PlayIntents.giveAnswer`), taken only from the open drawer and only when the page shown offers
     it, so a press meant for the page before is never given; the drawer stays open over the page the answer brings,
@@ -2390,26 +2360,25 @@ Built on `claude/kotlin-u8-sheets`, beside U8c and U8d, in its own package, `ui.
 - **The journal's Rolls tab** (`ui.sheet`: `RollList`), between Story and Leads (`PlayScreen.JournalTab.Rolls`), from
   `Session.rolls`: the newest answer's rolls first, each answer's in the order rolled, a gold rule between answers, and
   an answer that rolled nothing left out; the newest 100 rolls only (`Page.ROLLS_KEPT`), cutting the oldest answer's
-  oldest rolls, as the old tab kept a recent history. A roll reads "Who · what · the arithmetic" and a ✓ or ✗, read out
+  oldest rolls. A roll reads "Who · what · the arithmetic" and a ✓ or ✗, read out
   as success or failure; damage has no mark. With none: "No rolls yet." Turning from Leads to Rolls counts the leads
   as seen, as turning to Story does.
 
 Deliberate differences, with their reasons:
 
-- **The sheet's summary is not drawn in the drawer**: it is the bar's, as in the old game, whose sheet drew only its
+- **The sheet's summary is not drawn in the drawer**: it is the bar's, and the sheet draws only its
   sections; U2's drawer showed it because it had nothing else.
-- **The bar's figures do not open the sheet**: the old bar's figures were the sheet's button. The Party button and
-  Ctrl+I open it, and a second button in the bar would only duplicate them. The old bar's meter and its "Down" are not
+- **The bar's figures do not open the sheet**: the Party button and
+  Ctrl+I open it, and a second button in the bar would only duplicate them. A meter and a "Down" are not
   drawn: the seam has no meter (U8a left it out, rule 5), and the status of a fallen hero comes from the fight (U9).
-- **The bar's figures are shortened on a phone and left out where they would be cut**: the old bar showed every
-  figure and wrapped. A phone's bar has room for the first figure's value alone ("9 of 12", its label still read
+- **The bar's figures are shortened on a phone and left out where they would be cut**, never wrapped. A phone's bar has room for the first figure's value alone ("9 of 12", its label still read
   out), and at larger text sizes for none, since a figure cut mid-word misleads and the bar keeps one line and its
   height; the sheet keeps every figure a press away. Which figures a narrow bar keeps was the owner's to settle: on
   2026-12-08 the owner chose (a), keep it as built, the phone's short "9 of 12".
 - **A not-offered answer's hint is shown**, not only in a tooltip on hover: section 3 rules out anything shown only on
   hover.
 - **The rolls' marks are drawn in ink**, the actor in the headings' red: the book's scheme has no green, and the ✓ and
-  ✗ say it alone. The old list's "Recent rolls, newest first" label is not given.
+  ✗ say it alone. No "Recent rolls, newest first" label is given.
 - **A folded row is unfolded by the row's own state**, like a scroll and as the notice's Details are (U4): it opens
   nothing over the screen and the game does not wait on it.
 - **Not ported**: pictures before a row's label
@@ -2452,8 +2421,8 @@ D&D's character creation, built on `claude/kotlin-u8-creation` beside U8b and U8
 recorded views (U8a). The screen is the game screen's: while `Session.creation` makes a hero, `Play` draws the step in
 place of the choices and `PlayHolder` answers its presses, so it has no route, state or holder of its own.
 
-A `Creation` makes a hero when it has doors or a hero card (`Creation.makesAHero`, in `ui.creation`), the old game's
-own rule for drawing the sheet. A level-up has neither, so it makes no hero; the rule holds over all ten recorded
+A `Creation` makes a hero when it has doors or a hero card (`Creation.makesAHero`, in `ui.creation`), the
+rule for drawing the sheet. A level-up has neither, so it makes no hero; the rule holds over all ten recorded
 creation views. Until U8d draws it, a level-up is read as the page's ordinary choices with nothing hidden, numbered and keyed,
 and the page turns as any page does. U8d reads the negation of the same rule.
 
@@ -2489,8 +2458,8 @@ and the page turns as any page does. U8d reads the negation of the same rule.
     - While they are open nothing is given but their own pick, pressed on its own card beside them on a desktop
       (through `pick`); it is answered and the drawer is put away at once.
     - The next session shown puts them away.
-    - The old sheet view's drawer (`08-creation-hero-details`) has only Close, so U8c's has no Choose button. The old
-      list layout's drawer, a level-up's, had "Choose <label>"; U8d draws it and gives it through `choose`, not `pick`,
+    - The reference drawer (`08-creation-hero-details`) has only Close, so U8c's has no Choose button. A level-up's
+      drawer has "Choose <label>"; U8d draws it and gives it through `choose`, not `pick`,
       which acts only while a hero is made.
   - `Play` draws `CreationStep` in place of `ChoiceList`, the hero card on a desktop's left page in place of the
     painting, and the details drawer. While a hero is made, the page turns, and takes the keyboard back, only as the
@@ -2506,7 +2475,7 @@ and the page turns as any page does. U8d reads the negation of the same rule.
   |---|---|---|
   | `creation-ways-in` | `05-creation-ways-in` | the `creation-ways-in` recording |
   | `creation-question` | `06-creation-question` | the same recording, the question's door opened |
-  | `creation-answered` | none (the old game showed it; no reference was taken) | the same recording, With magic answered |
+  | `creation-answered` | none (no reference was taken) | the same recording, With magic answered |
   | `creation-ready-heroes` | `07-creation-ready-heroes` | the same recording, the ready heroes' door opened |
   | `creation-hero-details` | `08-creation-hero-details` | the same recording, the Human Fighter's details open |
   | `build-species` | `30-build-species` | `creation-species` |
@@ -2523,13 +2492,13 @@ and the page turns as any page does. U8d reads the negation of the same rule.
   summary rows have no recorded value (every recording's is empty) and are checked by a UI test with a row made by hand.
   No step needs `Creation.Layout`: every recorded step is cards or chips.
 
-  No recorded step of making a hero, nor either level-up, holds a party, and the old game's references (05 to 08, 30
+  No recorded step of making a hero, nor either level-up, holds a party, and the references (05 to 08, 30
   to 32) show no figures in the bar and no Party button. So the fake session making a hero has no party, and no picture
   shows the bar's figures or a way into the party. What party `DndView` reports while a hero is made is open for U10,
   which wires D&D's view to the game.
-- **Deliberate differences from the old game**:
+- **Deliberate differences**:
   - **The hero card on a desktop has the left page**, in place of the painting, as the map takes it in a fight (decision
-    7); the old game put it beside the step in one column. On a tablet or phone it is folded above the step, its title
+    7). On a tablet or phone it is folded above the step, its title
     and subtitle in view, and Show unfolds the rest.
   - **The scene's words stay above the step.** The task named the step "in place of the story and choices", but the old
     game showed the scene's line ("Choose your character.", "Make your hero.") above it, and `Session.creation` is
@@ -2538,21 +2507,20 @@ and the page turns as any page does. U8d reads the negation of the same rule.
     name". Typed names wait for S8, as section 4.2's row says ("U8 ships suggested names only"). S8's engine and D&D
     sides are built since, and the field with R5 ("S8. What the UI owes for the hero's name").
   - **No Undo or Back**: `UndoAnswer` is on the Later list (4.2).
-  - **Taking the hero early is not drawn.** Every build step's decision lists `accept`, which the old game hid until the
-    review. The step draws only its own answers, `Page.choices` is empty under it, and `PlayHolder.pick` gives only an
+  - **Taking the hero early is not drawn.** Every build step's decision lists `accept`. The step draws only its own answers, `Page.choices` is empty under it, and `PlayHolder.pick` gives only an
     answer the step shows, so it can be neither pressed nor keyed. This settles the question U8a left to U8.
-  - **The steps carry no numbers** ("1. Species" in the old game): the UI numbers nothing the view does not give. A step
+  - **The steps carry no numbers**: the UI numbers nothing the view does not give. A step
     done carries a tick and is read out "Done", the current one "Current step", one to come "To do".
-  - **A folded group's button shows its title alone**, without the old count of its picks, for the same reason.
-  - **Picks are read out as checked or not**, as the old `aria-pressed` was, on every group, since a group's note alone
+  - **A folded group's button shows its title alone**, without a count of its picks, for the same reason.
+  - **Picks are read out as checked or not**, on every group, since a group's note alone
     says whether it takes one pick or several. A chosen pick is the book's chosen card, the darker parchment edged in
     red, not a filled red chip. Ready heroes, doors and question answers are plain buttons. A chip the hero has already
-    is not given again, as in the old game; a card is.
+    is not given again; a card is.
   - **Chips are small cards**, two to a row on a phone and on a desktop's right page, three on a tablet, each with its
     summary and badge as a card has.
-  - **The details drawer has no "Choose" button**, as the old sheet view's had none; the pick is pressed on the page.
-  - **The ways in's top-level `choices`**, which repeat the doors' picks without their summaries, are not drawn, as the
-    old game drew the doors, and are not answered: a top-level choice behind no door is never given.
+  - **The details drawer has no "Choose" button**; the pick is pressed on the page.
+  - **The ways in's top-level `choices`**, which repeat the doors' picks without their summaries, are not drawn, since
+    the doors are, and are not answered: a top-level choice behind no door is never given.
 - **Tests** (rule 9, hand-written fakes): `MakingHolderTest` (22) drives `PlayHolder` over `HeroInTheMaking`, a fake
   session that stands at a recorded moment and walks on to the moment each answer names. `AnswersTest` (11) checks
   `Creation.answers`, and `MakesAHeroTest` (2) the rule over the ten recordings. `WaysInTest` (13) and `BuildStepTest`
@@ -2586,11 +2554,11 @@ built the same piece, U8c's was kept (below).
   face with the coin beside it (`Coin`, drawn on a canvas in the bar's gold, edged in the card's border, since the
   icon is `Card.Icon.Coin` and no picture comes with it), its lines with a gold hairline between them, and its footer
   under a gold rule, on a panel with the accent's rule along its top. It is read out politely as it comes. It comes in
-  as the old card did, each time what it says changes (the card is a value, so a second find of the same things, its
+  each time what it says changes (the card is a value, so a second find of the same things, its
   purse in the footer, still comes in): it rises 10dp into place while fading in over 0.45s, its lines follow 0.25s
   in and 140ms apart, each over 0.35s, and a glint sweeps across it once from 0.3s for 0.9s, in the scheme's `glow`.
-  The find's choice stays a numbered story choice below it, picked by its digit as before. The old game labelled the
-  find's one option, `done`, "Carry on"; the recordings of a find hold the card and the decision's options but not the
+  The find's choice stays a numbered story choice below it, picked by its digit as before. The
+  find's one option, `done`, reads "Carry on"; the recordings of a find hold the card and the decision's options but not the
   choices' labels, so the tests' fixture names it so (`CARRY_ON`).
 - **The stall** (`Stall`), in place of the choices: the merchant under a gold rule, "Your purse: …" with the coin, the
   Buy and Sell tabs, the open tab's wares two to a row on the right page of a tablet's or desktop's book and one to a
@@ -2600,7 +2568,7 @@ built the same piece, U8c's was kept (below).
   buy.", "Nothing they'll buy."). The tabs are read out as tabs, the open one selected, and the arrow keys move between
   them. The tab is the screen's state (`PlayScreen.wares`): Buy whenever a stall opens, kept across trades. After a
   trade the keyboard's focus goes back to the ware traded, or to the first ware still to be traded once it cannot be,
-  or else to Leave, as the old stall kept it; the page's own taking of the keyboard as it turns is overtaken by it.
+  or else to Leave; the page's own taking of the keyboard as it turns is overtaken by it.
 - **A level's choice** (`LevelUp`), in place of the choices: the step's heading ("Level 2") under a gold rule, its
   intro when it has one, and its picks as U8c's cards (`PickCard`, pressed rather than toggled), two to a row on the
   right page and one on a phone, each its label and the line under it, pressed to take its option. A pick with more
@@ -2608,16 +2576,14 @@ built the same piece, U8c's was kept (below).
   of the text, and "Choose Burning Hands"), U8c's `PlayScreen.Open.Details` opened by U8c's `showDetails`; putting it
   away gives the keyboard back to the Details it was opened by (`PickCard` gained a `details` modifier for it). A
   skill has nothing more, so no Details, as `51` shows.
-- **How a level's choice is told from making a hero.** Both are `Session.creation`. The old game drew a step as the
-  making of a hero when it had ways in or a hero card, and as plain picks otherwise. U8c's `Creation.makesAHero` is
-  that rule (doors or a hero), checked over every recorded step by `MakesAHeroTest`, so U8d's own `isLevelUp` and its
+- **How a level's choice is told from making a hero.** Both are `Session.creation`. U8c's `Creation.makesAHero` tells
+  them (doors or a hero), checked over every recorded step by `MakesAHeroTest`, so U8d's own `isLevelUp` and its
   test were dropped in the merge. `steps` cannot tell them, as the ways in have none either. `Page.levelUp` is a
   creation that makes no hero and `Page.making` one that does; in `Play` the level-up branch stands before
   `CreationStep`'s. Until this merge U8c drew a level's picks as numbered story choices; they are now `LevelUp`'s
   cards, which no digit picks (`NewLevelOnThePageTest`'s key test was turned round to say so).
 - **The game screen's hooks** (`ui.table`): `Page` carries `card` and `shop` beside U8c's `creation`; its `numbered`
-  is empty while a stall or a level's choice is drawn, so the digits pick nothing there (the old game picked by digit
-  only among a story's choices). One intent per act: a ware, Leave and a level's pick are each taken by `choose`, as
+  is empty while a stall or a level's choice is drawn, so the digits pick nothing there. One intent per act: a ware, Leave and a level's pick are each taken by `choose`, as
   the page's choice that gives its option (`Page.choiceOf`), since the session's choices hold every option of the
   decision waited on; U8d's own `give` was dropped in the merge, and U8c's `pick` stays the making of a hero's alone.
   `choose` takes any choice the page offers (`Page.offers`), numbered or not, so it asks before a ware or a pick that
@@ -2664,25 +2630,25 @@ none; the hand-made Ash of the old road's fixtures stood there at first, a hero 
 
 - **The decision's prompt.** "Choose a skill." and "Choose a spell." over a level's choice (`40`, `51`), and the rest's
   "You rest with 20 of 20 HP and 2 Hit Dice left." (`43`), are the decision's prompt; the recordings do not hold it and
-  the game screen draws no prompt yet. The old game left it out where a card or a stall stood in for it. Built since
+  the game screen draws no prompt yet. Built since
   (U12b).
 - **The campfire.** The bar's Rest button and the Make camp dialog with the short and long rests (`15`, `50`) need
   `Session.rests`, built since S10 ("S10" below); the dialog itself is owed there.
-- **What a rest brought back.** The old camp's "Rested" summary compared each sheet before and after; the UI reckons
+- **What a rest brought back.** A "Rested" summary would compare each sheet before and after; the UI reckons
   nothing, so it waits on the system's words for it (lines, or a card) with the rests.
-- **The "Level up!" callout** (`49`): a line of the system's that the old game set apart; drawing a kind of line
+- **The "Level up!" callout** (`49`): a line of the system's set apart; drawing a kind of line
   differently needs the line to say it is one.
-- **The card's and a trade's sound.** The old game rang a coin as a card came and on each trade; the game's own sounds
+- **The card's and a trade's sound.** A coin as a card comes and on each trade; the game's own sounds
   (`files/sounds`) have none, so neither is heard yet.
 - The camp's full-health Drink, recorded not offered: settled with D29e (`dnd-slices.md`, "Drink at full health"): outside a fight a Drink is never offered at full health, so it is not among the decision's options and the sheet draws it not offered with its hint.
 
-**Differences from the old screens, and why**:
+**Differences from the reference screens, and why**:
 
-- The stall's tabs, wares and Leave are drawn in the book's look (U2's cards and buttons) rather than as the old pill
-  tabs and grid of three; two to a row is what the right page has room for.
+- The stall's tabs, wares and Leave are drawn in the book's look (U2's cards and buttons) rather than as pill
+  tabs and a grid of three; two to a row is what the right page has room for.
 - A pick's Details is a button of its own under its card, not a strip joined to it: Compose's book card is one press,
   and a second press inside it would be a button within a button for a screen reader.
-- The card also comes in on the first page of a run taken up from a save, where the old game skipped it; the whole page
+- The card also comes in on the first page of a run taken up from a save; the whole page
   fades in there anyway.
 
 **Shared with U8c** since the merge: U8c's `Grid` (U8d's `SideBySide` dropped), `PickCard`, `PlayScreen.Open.Details`,
@@ -2704,7 +2670,7 @@ either.
 
 - **The die is decided** (decision 9): our own Compose die, a d20 drawn in 3D on a Compose canvas in shared code,
   chosen by the owner from the die trial. No spike is left; U9 builds it.
-- **A question from U2b**: the old game never picked by number key during a fight; the Kotlin game screen picks any
+- **A question from U2b**: the Kotlin game screen picks any
   decision's choices by number. U9 decides whether the digits keep picking a fight's actions beside the board's keys
   ("U2 in detail").
 - **Scope**: the battle map or bare grid, tokens with initials or pictures, lit squares and risky squares, walls and
@@ -2716,10 +2682,10 @@ either.
 - **Before**: `19` to `26`, `44` to `46b`.
 - **Owner's question**: none beyond decision 13; the die is decided.
 - **Split** (2026-12-12): U9 is XL, so it is built in four sub-slices. Each is merged on its own and sends its own
-  pictures, desktop and phone. Every one is drawn against view data recorded from the old game (`testing/dnd-views`).
+  pictures, desktop and phone. Every one is drawn against recorded view data (`testing/dnd-views`).
   Wiring the real D&D game is U10's.
-  - **U9a. The board, read-only.** The seam (`shown.Combat`, `Session.combat`, `SystemView.combat`), the fight
-    recorded from the old game, and the board drawn in place of the painting. It draws:
+  - **U9a. The board, read-only.** The seam (`shown.Combat`, `Session.combat`, `SystemView.combat`), the recorded
+    fight, and the board drawn in place of the painting. It draws:
     - the battle map or a bare grid, with walls;
     - the ground: difficult, cover, water, dim, dark and lit squares;
     - the squares that give a foe an Opportunity Attack;
@@ -2751,7 +2717,7 @@ either.
       beside it.
 
     It adds the squares and foes that answer which option (4.1's "which squares answer which option") to
-    `Combat`. It also draws what the old board showed while the player picks a target: the player's reach and a
+    `Combat`. It also draws, while the player picks a target, the player's reach and a
     foe's cover against them (the shield). The board's keys are decided, below.
   - **U9c. The die.** Our own Compose d20 (decision 9), drawn in 3D on a canvas in shared code, rolled for the
     player's rolls and still where the system asks for less motion. Built ("U9c in detail").
@@ -2760,19 +2726,17 @@ either.
     board showed of how the fight stands, which U9a left out: health rings, the condition badges, the legend, lasting
     areas other than light (clouds, auras, wall spells, a dim light's faint glow), and the light everywhere else (a dim
     or dark map shaded all over). Rings, badges, the others' rolls and blows and the first sight built ("U9d in
-    detail"); the cues' sounds, the board held before the answer, the old board's other moments and the cues of an
+    detail"); the cues' sounds, the board held before the answer, the board's other moments and the cues of an
     answer that ends the fight built in U9d-2 ("U9d-2 in detail"); the screen reader's gaps, the cues kept across a
     change of layout, the turn's head held with the board, the lunge and caption, a blow's dice, the walk and the dying
     ring built in U9d-3 ("U9d-3 in detail"); the rest is U9d-4 there.
 - **The board's keys: B, decided by the owner, 2026-12-12.** `[` zooms out, `]` zooms in and `F` fits the map. The
   old `0`, `−` and `=` keep picking the tenth to twelfth choice, and Ctrl or ⌘ with them keeps setting the text size.
   Built with U9b's keyboard cursor: U9a's zoom is the board composable's own state, and keys read whether or not the
-  board has the keyboard go through the game screen's key handling, which U9b reworks for the cursor. The question as
-  it was put: The old board zoomed with `+`, `=`, `-` and `0` while it had the
-  keyboard. Since decision 18, `0`, `−` and `=` pick the tenth to twelfth choice everywhere a seal shows. Ctrl or ⌘
-  with `=`, `-` and `0` set the text size. So the old zoom keys clash with both. U9a zooms only by its buttons
+  board has the keyboard go through the game screen's key handling, which U9b reworks for the cursor. Since decision 18, `0`, `−` and `=` pick the tenth to twelfth choice everywhere a seal shows. Ctrl or ⌘
+  with `=`, `-` and `0` set the text size. So zoom keys `+`, `−` and `0` clash with both. U9a zooms only by its buttons
   (reachable by Tab), a pinch and a drag. The options:
-  - **A. The old keys while the board has the keyboard.** Once Tab or a click puts the keyboard on the board, `+` and
+  - **A. Zoom keys while the board has the keyboard.** Once Tab or a click puts the keyboard on the board, `+` and
     `−` zoom and `0` fits it. There, `0`, `−` and `=` no longer pick the tenth to twelfth action; the number keys 1
     to 9 still do.
   - **B. Keys that clash with nothing.** `[` and `]` zoom out and in, and `F` fits the board, whether or not the board
@@ -2796,10 +2760,10 @@ Built on `claude/kotlin-board`.
   - **`SystemView.combat(state)`** answers none unless a system draws fights. **`Session.combat`** is the view's, while
     a decision is waited on: none once the story has ended. `BoundSession` gives it. The d6 showcase view in the use
     cases' tests draws a duel to check that it reaches the session.
-- **The recorded fight**: the old game played headless, as U8a's recordings were. Recording twice gave the same
+- **The recorded fight**: played headless, as U8a's recordings were. Recording twice gave the same
   bytes.
   - **How it was played**:
-    - Node 26, `app/cli/headless-game.ts`'s `openHeadless`, with `plugins` as the only root.
+    - `plugins` as the only root.
     - The shipped `goblin-ambush` from seed `u8a` at normal difficulty.
     - Inputs: `srd52:pregen/wizard`, `0`, `done`, `0`.
     - Then the fight, answered as U8a's was: the first choice in the `Attacks` group, else `pass`, else the first that
@@ -2815,7 +2779,7 @@ Built on `claude/kotlin-board`.
     - The map from the view's `board.map`, its image under the adventure's root.
     - The ground from `board.terrain`.
     - A light area as `Lit` squares and a dim one as `Dim`: every square within the area's reach of its centre, as far
-      as the board goes, as the old board drew it. The recorder refuses any other area, and a light everywhere else
+      as the board goes. The recorder refuses any other area, and a light everywhere else
       that is not bright.
     - The risky squares: the view's `board.moves` with `provokes` above 0.
     - The decision's option groups as `choices`, mapped as U8a's were.
@@ -2835,7 +2799,7 @@ Built on `claude/kotlin-board`.
     - the risky squares hatched red;
     - the grid over it all;
     - each fighter on the board as a `Token`: its picture or its initials (the first letters of its name's first two
-      words, in capitals, as the old board's were), ringed in its side's colour, with gilt for its turn. Tokens and the
+      words, in capitals), ringed in its side's colour, with gilt for its turn. Tokens and the
       turn order's entries are keyed by the fighter's id.
   - **Zoom**: pinch zooms and drag pans (`detectTransformGestures`). Zoom in, Zoom out and Fit the map are 48dp
     buttons in its corner, each faded and doing nothing where it would change nothing. The arithmetic is `Framing`, a
@@ -2852,15 +2816,12 @@ Built on `claude/kotlin-board`.
   - **`PlayHolder`** reads the battle map and the tokens' pictures through its `PictureCache` as each session is shown,
     before the page, as it does the painting, into `PlayScreen.pieces`. A picture the source lacks is left out, and its
     token shows its initials. `Page.combat` is the session's.
-- **Differences from the old board, on purpose**:
-  - **A bare grid fills its walls in** (decided by the owner, 2026-12-12). The old board's plain mat drew no wall squares: a fight's walls showed only in
-    its battle map's picture, and a fight with no map showed none. The Kotlin board fills them in on a bare grid so the
+- **On purpose**:
+  - **A bare grid fills its walls in** (decided by the owner, 2026-12-12), so the
     player can see where no one can go before U9b lets them move. A battle map's walls are still not drawn over it.
-  - **A lit square is a flat warm wash** where the old board drew a light's area as one radial glow over its squares.
-    The squares are the same (the square of the light's reach around its centre, clipped to the board); only the
-    shading differs, since the board draws ground square by square.
-  - **A dim light's area** would be read by the recorder as `Dim` squares, which the board shades; the old board drew
-    such an area as a faint warm glow. Neither shipped fight has one. U9d draws lasting areas as areas, and then a dim
+  - **A lit square is a flat warm wash**, since the board draws ground square by square: the square of the light's
+    reach around its centre, clipped to the board.
+  - **A dim light's area** would be read by the recorder as `Dim` squares, which the board shades. Neither shipped fight has one. U9d draws lasting areas as areas, and then a dim
     light's glow apart from dim ground.
 - **Left out on purpose**, each owed by the sub-slice named:
   - **The light everywhere else** (a dim or dark map): U9d. Neither shipped fight has one, and the recorder refuses
@@ -2886,19 +2847,18 @@ Built on `claude/kotlin-board`.
   - **The battle map's picture and crop are not kept for the view.** `grid.battlemap.Picture` holds an id made of the
     image and the cell size, for fog, not the image's path and crop the board draws.
   - **Risky squares need a view rule.** The player's walkable squares (`Terrain.reachable` or `walksFrom`), each with
-    the Opportunity Attacks it would provoke (`OpportunityAttacks`), counted as the old view's `provokers` did, foes
+    the Opportunity Attacks it would provoke (`OpportunityAttacks`), foes
     unseen left out.
-  - **Lit squares need lasting light areas.** The Kotlin state has no lasting areas of light (the old `areas` of kind
+  - **Lit squares need lasting light areas.** The Kotlin state has no lasting areas of light (areas of kind
     `light`, `sunlight` and `dim`), so a Light spell gives no lit squares yet.
   - **Water has no terrain.** `Terrain` has no water squares.
   - **The fighters' words**: HP for allies and a wound word for foes, temp HP, status, conditions, riding,
-    Legendary Resistance and concentration, as the old view's `details` gave them.
-  - **Tokens' pictures**: the old game found each creature's token through the art indexes (`looks`, `tokenArt`).
-    Nothing in Kotlin gives a creature's token path yet.
-  - **Foes the party cannot see** are left out of the old view's order and board. The Kotlin view must do the same.
-- **Validation** (2026-12-12): the two recordings played again from the old game (seed `u8a`, the same inputs and
+    Legendary Resistance and concentration, as the recorded `details` give them.
+  - **Tokens' pictures**: nothing in Kotlin gives a creature's token path yet.
+  - **Foes the party cannot see** are left out of the recorded order and board. The Kotlin view must do the same.
+- **Validation** (2026-12-12): the two recordings played again (seed `u8a`, the same inputs and
   answers) gave the same fighters, squares, pictures, walls, ground, lit squares and risky squares. The validator
-  ported the old tokens' initials, keyed the tokens by fighter, and added `TokenTest` (the initials),
+  added the tokens' initials, keyed the tokens by fighter, and added `TokenTest` (the initials),
   `FightTest`'s battle map drawn cropped (the recorded crop is the whole road map, so no picture could catch a crop
   ignored) and `CombatTest`'s wall and ground off the board. Mutations caught: the acting fighter unmarked (turn order
   by `FightTest`, the gilt ring and the phone's opening square by the pictures), a square off the board, a crop
@@ -2917,7 +2877,7 @@ squares that answer, reach and the cover shield, and the owner's zoom keys. The 
     square, so one click does it; while Move asks where to, the square answers itself alone. Every square and route
     square lies on the board, and a spot answers something.
   - **`Combat.Fighter.aimedAt`**: the options aimed at that fighter, and for the player's own token those aimed at no
-    one in particular, as the old board's token menu chose them. Read now only to show the shield; U9b-2's menu reads it.
+    one in particular. Read now only to show the shield; U9b-2's menu reads it.
   - **`Combat.Fighter.reach`**, in squares, none where there is none to show, and **`Combat.Fighter.cover`**, its mark
     ("+2") and the system's words, none where it has no cover against the player.
 - **The recordings** (the U9a recorder, extended; the same seed, inputs and answers): `combat-first-turn` and
@@ -2925,8 +2885,8 @@ squares that answer, reach and the cover shield, and the owner's zoom keys. The 
   same to the first turn, that answers `move`, so its decision asks where to. The spots of the turn are the view's
   `board.moves` (answers `move` and `x,y`, said "N ft" or "N ft, gives an Opportunity Attack", the cost "N ft", the
   route its `path`); while Move asks, the decision's own square options (the label said, the cost the label's feet).
-  `aimedAt` is the old board's token menu's filter, `reach` the view's `reach` over 5, `cover` the view's `cover` with
-  the old shield's words. `RecordedViewTest` reads them, and checks that every square's first answer and every option
+  `reach` is the view's `reach` over 5, `cover` the view's `cover` with
+  the shield's words. `RecordedViewTest` reads them, and checks that every square's first answer and every option
   aimed at a fighter is an option of its decision.
 - **Acting** (`ui.board`):
   - `FightBoard` washes the spots faintly. A mouse resting on one, or a first tap where the board is played by touch,
@@ -2949,17 +2909,14 @@ squares that answer, reach and the cover shield, and the owner's zoom keys. The 
   only the zoom buttons and `F`, since a held Alt is never the board's. `0`, `−` and `=` still pick the tenth to twelfth
   choice. `ZoomKeyHint` tells them under the board on a desktop, so it hides none of its squares, read out as one
   sentence; a phone played by touch shows none. `BoardKeysTest` holds all of it.
-- **Differences from the old board, on purpose**:
-  - **The cost shows for a square of the question of where to as well.** The old board showed the cost slip only with a
-    route, so while Move asked, the cost was only in the square's hover title, which a finger never sees.
-  - **The first tap previews by touch**, as decision 13 sets it out; the old board took a square at the first click
-    everywhere. A mouse still takes it at the first click.
+- **On purpose**:
+  - **The cost shows for a square of the question of where to as well**, not only in the square's hover title, which a
+    finger never sees.
+  - **The first tap previews by touch**, as decision 13 sets it out. A mouse still takes it at the first click.
   - **The shield and the reach show on a tap** as well as on hover, since a phone has no hover.
-  - **The shield shows for what the token's menu would hold.** The old board showed it while any option named the
-    fighter, Study among them; the Kotlin board while `aimedAt` holds one, and `aimedAt` leaves Study out, as the old
-    menu did. Cover changes nothing Study does, so a shield beside it only told what no choice used. The recorded fight
-    and three more seeds played through the old game never showed the two apart.
-  - **The shield's words are read out** as it shows; the old board gave them only as a hover title.
+  - **The shield shows for what the token's menu would hold.** The board shows it while `aimedAt` holds one, and `aimedAt` leaves Study out. Cover
+    changes nothing Study does, so a shield beside it would only tell what no choice uses.
+  - **The shield's words are read out** as it shows, not only as a hover title.
 - **Pictures** (`FightPicturesTest`): the route to the pines pointed at (`fight-route-desktop`), a route that gives the
   chief an Opportunity Attack (`fight-risky-route-desktop`), a square tapped once on a phone (`fight-route-phone`), the
   chief pointed at and tapped, with its reach and shield (`fight-chief-desktop`, `fight-chief-phone`), and the squares
@@ -2968,28 +2925,26 @@ squares that answer, reach and the cover shield, and the owner's zoom keys. The 
 - **Typed findings: what `DndView.combat` needs besides U9a's.** Held for the D&D track (the other Mac) and U10; no D&D
   rules code was changed.
   - **The squares the player can walk to, with their routes and costs.** The Kotlin state has `Terrain.reachable` and
-    `walksFrom`; a view rule must give each square its path and its feet, difficult ground counted double, as the old
-    view's `moves` did, and on the turn answer Move and then the square.
-  - **Move as a question of where to.** The old turn offered `move` and then asked for a square (`dnd5.5e:moveTo`);
-    the Kotlin D&D decisions must offer the same two steps, or one square option each on the turn, for a square to
+    `walksFrom`; a view rule must give each square its path and its feet, difficult ground counted double, and on the turn answer Move and then the square.
+  - **Move as a question of where to.** The Kotlin D&D decisions must offer `move` and then a square
+    (`dnd5.5e:moveTo`), or one square option each on the turn, for a square to
     answer them.
-  - **What is aimed at each fighter.** The old board read each option's target out of its id. `DndView` must say it
+  - **What is aimed at each fighter.** `DndView` must say it
     per fighter, since the UI never parses an option.
-  - **Melee reach** per creature (`meleeReachOf`), and **cover against the player** per creature (`coverFor` from the
+  - **Melee reach** per creature, and **cover against the player** per creature (from the
     player's square, as +2 or +5 with the words for each).
 - **U9b-2, the rest of U9b**, not built here:
   - **The token's menu.** Its look is not in the mocks (`a-fight-target` picks a target in the panel beside the map,
     and a token's menu is not drawn), so it waits on the owner's question below. `aimedAt` is in place for it, and so
-    is "out of reach" and "no attack left", which the old menu said.
+    is "out of reach" and "no attack left".
   - **Acting on a foe** while picking targets or aiming an area: the pick bar (its count, Cast and Back), the area's
-    outline and who it catches (it needs the old `shapes`), Esc as Back.
+    outline and who it catches (it needs the shapes), Esc as Back.
   - **The keyboard cursor** (decision 8): arrows over the squares, Enter, Tab through the tokens, the square said.
   - **The mocks' layout**: the map wide with the actions in a panel beside it (`a-fight`, `a-fight-target`), and the
     phone's sheet of actions pulled up below the map (`a-fight-phone`), with Confirm for a square tapped once.
   - **Ctrl or ⌘ with the wheel** to zoom.
-- **The owner's question for U9b-2: what a tap on a foe does.** The old board opened a small menu beside the token
-  with what could be done to it; the mocks pick a target in the panel beside the map instead and draw no menu.
-  - **A. A menu beside the token**, as the old board: its options as rows on a slip of vellum by the token, the first
+- **The owner's question for U9b-2: what a tap on a foe does.** The mocks pick a target in the panel beside the map instead and draw no menu.
+  - **A. A menu beside the token**: its options as rows on a slip of vellum by the token, the first
     taken by a click or a second tap.
   - **B. The panel answers the tap.** A tap on a foe narrows the actions in the panel (or the phone's sheet) to those
     aimed at it, each still numbered; the board draws no menu.
@@ -3010,11 +2965,11 @@ phone's pull-up sheet with Confirm), and the keyboard cursor. The rest is U9b-3,
 - **The seam**: **`Combat.Fighter.whyNot`**, optional, the system's words for why nothing can be aimed at a fighter
   now, none where it has none to say.
 - **The recordings** (the U9b recorder, extended; the same seed, inputs and answers; recorded twice, the same bytes):
-  `combat-first-turn`, `combat-lit` and `combat-moving` gain `whyNot` only, every old field the same. It is the old
-  token menu's note: for a foe (a fighter on the other side from the player) with nothing aimed at it while the player
+  `combat-first-turn`, `combat-lit` and `combat-moving` gain `whyNot` only, every earlier field the same. It is the
+  note for a foe (a fighter on the other side from the player) with nothing aimed at it while the player
   is asked something, "<name> is out of reach. Move closer first." where an option aims at a fighter of that foe's
-  side, and else "You have no attack left this turn." On the first turn the goblin warrior is out of reach (it is down,
-  and the old menu said so of it as well); once the wizard has cast Light, and while Move asks where to, both goblins
+  side, and else "You have no attack left this turn." On the first turn the goblin warrior is out of reach (it is down);
+  once the wizard has cast Light, and while Move asks where to, both goblins
   have no attack left. `RecordedViewTest` reads them, and checks that every option aimed at a fighter is a choice
   drawn, so a narrowed list loses none.
 - **The pick** (`table`): `PlayScreen.picked`, the fighter picked, put away as each new page is shown.
@@ -3053,20 +3008,16 @@ phone's pull-up sheet with Confirm), and the keyboard cursor. The rest is U9b-3,
   (`BoardPickingTest`). A desktop's buttons stay a column.
 - **Ctrl or ⌘ with the wheel** (`board.FightBoard`): a notch away zooms in about the pointer by one step, a notch
   towards out; the wheel alone is left to scroll.
-- **Differences from the old board, on purpose**:
+- **On purpose**:
   - **No menu on the board** (the owner's decision B). A tap narrows the panel instead.
-  - **A click on a foe with one thing to do no longer does it at once.** The old board attacked at the first click on
-    a foe with a single option that was not a tactic; the Kotlin board narrows the panel to it, and the player takes it
+  - **A click on a foe with one thing to do does not do it at once.** The board narrows the panel to it, and the player takes it
     from there, as every other action is taken.
   - **"Out of reach" and "no attack left" are said in the panel**, as the heading of what is aimed at the foe, not on a
     slip beside its token, since the board draws no menu. The words are the view's (`whyNot`), not reckoned by the UI.
   - **Allies and the player's own token are picked as foes are** where something is aimed at them (Oren's Help and
-    Mage Armor; the wizard's own Dash, Dodge and End your turn), as the old menu opened for any token with options.
-    The words for why not are only for foes, as the old menu's were.
-  - **Enter on a square two creatures share** picks the first fighter there; the old board's Enter went on to the next
-    creature's menu at each press. Neither shipped fight has two on a square (U9b-3).
-  - **The cursor says what is there, not the square's name.** The old board named the cursor's square ("C4") from its
-    column and row; the Kotlin cursor says only what stands or answers there (a square's own words name it where the
+    Mage Armor; the wizard's own Dash, Dodge and End your turn). The words for why not are only for foes.
+  - **Enter on a square two creatures share** picks the first fighter there. Neither shipped fight has two on a square (U9b-3).
+  - **The cursor says what is there, not the square's name.** The cursor says only what stands or answers there (a square's own words name it where the
     view does, as while Move asks where to).
   - **A desktop's fight is laid out as the mocks draw it**, the board wide and the actions in a panel, and the party's
     row under the painting is not drawn then; the hero's vitals are in the bar.
@@ -3090,8 +3041,7 @@ phone's pull-up sheet with Confirm), and the keyboard cursor. The rest is U9b-3,
     movement left as a bar, the legend, the chance to hit beside each target and a target's armour class, the panel's
     "<name>'s turn" heading, End turn pinned at the sheet's foot (which would need the UI to know `pass` by its id), and
     the phone's Map tab.
-  - **A narrowed action's area or target shown on the board** while it is pointed at, as the old menu showed an area
-    while its row was hovered.
+  - **A narrowed action's area or target shown on the board** while it is pointed at.
 
 ### U9b-3 in detail
 
@@ -3110,7 +3060,7 @@ and on a shared square, and the touch zoom row clear of tokens. The rest is U9b-
   there: `combat-picking` answers `spell:srd52:spell/magic-missile|pick` and `+rearguard:chief-1` (one dart of three,
   no Cast, since darts repeat), `combat-picked` two more `+rearguard:chief-1` (three of three, Cast), and
   `combat-aiming` answers `spell:srd52:spell/sleep|aim`. The mapping: a `dnd5.5e:targets:` decision's count and the
-  creatures chosen are read from its id as the old pick bar read them (`said` "N of T chosen"; `cast` where the
+  creatures chosen are read from its id (`said` "N of T chosen"; `cast` where the
   decision offers `cast`; `back`); a `dnd5.5e:aim:` decision says "Choose where it lands" with `back`. Its square options
   are spots as the question of where to move's were (the label said, no cost), each with `area` every square the old
   `covers` gives from the player's square for the view's `board.shapes` of the action aimed. `chosen` counts each
@@ -3135,25 +3085,23 @@ and on a shared square, and the touch zoom row clear of tokens. The rest is U9b-
 - **The touch zoom row** (`zoomRowAt`): it stands in the first corner of bottom right, top right, bottom left and top
   left that covers no token's square, nor the square tapped once and the square above it, where its slip shows, and only where every corner covers one by U9b-2's rule (at the foot, or at the
   head while the fighter picked is in the lower half). `fight-zoomed-phone`'s "+" no longer covers Bram.
-- **Differences from the old board, on purpose**:
-  - **A tap on a fighter while picking targets narrows the panel** (decision B) to its add and take-back options; the
-    old board added or took back at the first click on a token with one such option. The owner may want the old way
+- **On purpose**:
+  - **A tap on a fighter while picking targets narrows the panel** (decision B) to its add and take-back options. The owner may want a tap to add at once
     for this case (below).
   - **A self-centred area (a cone, a line, a cube from the caster) is aimed only at the eight squares beside the
-    player.** The old board turned a point anywhere into the nearest of the eight ways; that is reckoning over squares
-    the view does not give, so the Kotlin board only answers the squares that answer. Neither recorded fight's aims
+    player.** Turning a point anywhere into the nearest of the eight ways would be reckoning over squares
+    the view does not give, so the board only answers the squares that answer. Neither recorded fight's aims
     are self-centred (Sleep is aimed at a square in range).
-  - **No ring on the creatures an area would catch.** The old board rang every creature standing in the outline, by
-    its own geometry, which could disagree with the rules' own list (Sleep at J7 rang Tobin while the option said it
-    catches only the goblin chief). The Kotlin board shows the outline and the system's words for who it catches.
+  - **No ring on the creatures an area would catch**, since the board's own geometry could disagree with the rules'
+    own list. The board shows the outline and the system's words for who it catches.
   - **The pick bar heads the actions**, in the panel or the sheet, as `a-fight-target`'s header does, not over the
     board's top; so it covers no square and the touch zoom row keeps its corners.
-  - **The hero's token is not dragged while aiming**; the old board let it be dropped on an aim square, which cast.
-  - **Esc goes back wherever the page has the keyboard**, not only while the board has it, as the old board read it; with
-    a fighter picked it puts the pick away first, as the old token menu's Esc closed the menu first.
+  - **The hero's token is not dragged while aiming**.
+  - **Esc goes back wherever the page has the keyboard**, not only while the board has it; with
+    a fighter picked it puts the pick away first.
 - **The owner's question: a tap on a foe while picking targets.**
   - **A. As on the turn** (built): the panel narrows to "One at <name>" and "Take one back", and the player presses one.
-  - **B. As the old board**: a tap adds a target at once where adding is all there is to do to it (a second tap on a
+  - **B. A tap adds**: a tap adds a target at once where adding is all there is to do to it (a second tap on a
     chosen one taking it back where the pick is full), the panel unchanged.
   - **Recommended: B.** Picking darts is the one moment a tap's meaning is obvious, and A costs two presses a dart.
 - **Typed findings: what `DndView.combat` needs besides U9a's, U9b's and U9b-2's.** Held for the D&D track (the other
@@ -3168,7 +3116,7 @@ and on a shared square, and the touch zoom row clear of tokens. The rest is U9b-
   (`fight-picked-desktop`, `fight-picked-phone`), Sleep aimed at the chief pointed at (`fight-aiming-desktop`) and
   tapped once with Confirm (`fight-aiming-phone`), and the cursor moved past the edge of a zoomed phone board
   (`fight-cursor-zoomed-phone`). Phone pictures whose zoom row covered a token change (`fight-zoomed-phone`).
-- **U9b-4, the rest of U9b**, not built here, each needing view data and a recording the old game may not give:
+- **U9b-4, the rest of U9b**, not built here, each needing view data and a recording not yet made:
   - the turn's Action, Bonus action and Reaction marks, and the movement left as a bar;
   - the legend;
   - the chance to hit beside each target, and a target's armour class;
@@ -3177,8 +3125,7 @@ and on a shared square, and the touch zoom row clear of tokens. The rest is U9b-
   - the phone's Map tab;
   - the touch zoom row kept clear of a slip shown below the square tapped once, as it is where that square stands at
     the frame's top; `zoomRowAt` keeps clear only the square above it;
-  - a narrowed action's area or target shown on the board while its row is pointed at or focused (the old menu showed
-    an emanation around the player while its row was hovered).
+  - a narrowed action's area or target shown on the board while its row is pointed at or focused.
 
 ### U9b-4 in detail
 
@@ -3195,19 +3142,18 @@ U9b-5, below.
   - **`Combat.Fighter.armour`**: for a foe, the system's words for how hard it is to hit, its armour class with the
     cover it has against the player.
 - **The recordings** (the U9d recorder, extended; the same seeds, inputs and answers; recorded twice, the same bytes):
-  every `combat-*` state gains the new fields only, every old field the same (checked by stripping the new keys and
-  comparing). The recorder reads the fight with the content the old view itself reads it with (`playing` over the
-  access the view's `combat` is called with): `marks` are Action, Bonus action and Reaction from the player's
-  `budget`, spent where it is false; `movement` is `speedOf` less the feet `moved`, "L of W ft left", none where the
-  speed is 0; `endTurn` is `pass` where the decision offers it; `armour` is "Armor Class N" from `deriveStats`, plus the
-  cover bonus the view's own shield reads (`coverBonus(coverFor(…))`), ", with half cover" or ", with three-quarters
+  every `combat-*` state gains the new fields only, every earlier field the same (checked by stripping the new keys and
+  comparing): `marks` are Action, Bonus action and Reaction from the player's
+  budget, spent where it is false; `movement` is the speed less the feet moved, "L of W ft left", none where the
+  speed is 0; `endTurn` is `pass` where the decision offers it; `armour` is "Armor Class N", plus the
+  cover bonus the shield reads, ", with half cover" or ", with three-quarters
   cover" after it, for each fighter on the other side from the player. One new state, `combat-walked`, from **seed
   u8a**, normal, goblin ambush: the first turn's Move and the first square 10 ft away, so 20 of 30 ft are left.
   `RecordedViewTest` reads them and checks `endTurn` is an option of the decision.
   U9d-2's states, recorded alongside, gained the same fields on merging, from the validator's own oracle over the
   same run (seed u8a, each decision matched by its id and options): `combat-begun` has no `turn` and no `endTurn`, the
   initiative's question coming before the player's turn; `combat-first-round`, `combat-struck` (the action spent) and
-  `combat-round-two` have both; every old field the same.
+  `combat-round-two` have both; every earlier field the same.
 - **The head of the actions** (`table.TurnHead`), in the panel or the sheet under the pick bar, so Back stays in view on a lowered sheet, and over the choices: "<name>'s
   turn" for the fighter whose turn it is, the marks each a dot, filled while not spent and hollow once spent (read out
   "Action, spent"), and the movement left as a bar with its words.
@@ -3231,17 +3177,17 @@ U9b-5, below.
   over it the frame's top would cut it off, or where over it it would cover a token and under it covers none and fits.
   The touch zoom row (`zoomRowAt`) keeps clear of the slip where it stands, over or under, in place of the square above.
   `fight-aiming-desktop`'s slip at K8 no longer half covers Tobin.
-- **Differences from the old board, on purpose**:
-  - **The mocks' turn head, End turn and armour class are new**: the old board drew none of them. Their words are the
+- **On purpose**:
+  - **The mocks' turn head, End turn and armour class are new**. Their words are the
     system's (marks, movement, armour), and only "'s turn" is the UI's, as "Aimed at" is.
   - **End turn keeps a seal and its number key**, as the mocks draw it on a desktop; the phone's mock draws a plain
     button, but one card on both keeps the keys alike.
   - **Confirm takes End turn's place on the sheet** while a square is tapped once, so the sheet's foot holds one step.
   - **The legend is on the panel**, as the mocks draw it, not under the zoom buttons; it is left off a phone's sheet,
-    as the phone's mock leaves it, and lists no lit squares, as the old legend did not; water comes before dim light
+    as the phone's mock leaves it, and lists no lit squares; water comes before dim light
     and darkness, as the ground's kinds are listed. It names no reach or cover of a named thing ("Ash can reach", "Dead
     horses: half cover"), which the view does not give.
-  - **A square's slip goes under it where over it would cover a token**; the old board's always stood over it.
+  - **A square's slip goes under it where over it would cover a token**.
   - **The movement bar shows what is left**, not also the cost of the route pointed at as the mocks' hatched part does.
 - **Typed findings: what `DndView.combat` needs besides U9a's to U9b-3's and U9d's.** Held for the D&D track (the other
   Mac) and U10; no D&D rules code was changed.
@@ -3251,8 +3197,7 @@ U9b-5, below.
   - **The turn's end** (`endTurn`): the decision's `pass` option.
   - **A foe's armour class** (`Fighter.armour`): its AC with the cover it has against the player, in the sheet's words.
 - **The chance to hit: A, decided by the owner, 2026-12-13.** The question as it was put: The mocks draw "40% to hit" beside each target and "To hit: 13 or higher on the
-  d20". The old game never showed a chance, and its only reckoning of one is inside the tactics' judge, not offered to
-  a view, and leaves cover out, so the recorder would have to reckon it itself, which is rules logic, not recording.
+  d20". No view offers a chance, and reckoning one is rules logic, not recording.
   - **A.** The D&D track adds a chance per option aimed at a foe to `DndView` (cover and advantage counted), and U9b-5
     draws it beside each target.
   - **B.** Show what the player needs on the d20 ("13 or higher"), from the AC and the attack's bonus, given the same way.
@@ -3305,14 +3250,14 @@ striped on the movement bar. The rest of U9b-5's list waits on data no shipped f
   as the board washes them, with "<name> can reach". The name is the system's; " can reach" is the UI's words.
 - **The seam** (`shown.Combat`, optional and defaulted): **`Combat.Board.Spot.spends`**, the share of the turn's whole
   movement walking there spends, from 0 to 1, none where the system shows none.
-- **The recordings** (a new recorder over the old game; the U9b-4 and U9d-3 recorders were not kept): seed **u8a**,
+- **The recordings** (recorded again; the U9b-4 and U9d-3 recorders were not kept): seed **u8a**,
   normal, goblin ambush, the plugins root, the wizard's ready hero. It plays to each state again (`combat-first-turn`
   and `combat-first-round` after the initiative's `decline`, `combat-moving` after `move`, `combat-walked` after `move`
-  and `7,4`), checks the old game's decision id and that every square's walk costs what the recording says
-  (`moves[].feet`), and adds `spends` (the walk's `feet` over `speedOf` the player) after each spot's `cost` line. No
+  and `7,4`), checks the decision id and that every square's walk costs what the recording says
+  (`moves[].feet`), and adds `spends` (the walk's `feet` over the player's speed) after each spot's `cost` line. No
   other line changes: stripping the new lines gives the committed bytes back, and recording twice gives the same bytes.
   The other states keep no `spends`; the reader takes it as none (`RecordedView`).
-- **Differences from the old board and the mocks, on purpose**:
+- **Differences from the mocks, on purpose**:
   - **The phone's mock draws Map selected with the sheet of actions up**; the owner's decision shows the board alone.
   - **"Can reach" is the walk's squares**, the board's wash, as the art direction's "reachable squares" read; the old
     board's legend had no such entry and named no melee reach either.
@@ -3320,14 +3265,14 @@ striped on the movement bar. The rest of U9b-5's list waits on data no shipped f
 - **Typed findings: what U9b-5 leaves, and what `DndView.combat` needs.** Held for the D&D track (the other Mac) and U10;
   no D&D rules code was changed.
   - **The walk's share of the movement** (`Spot.spends`): the feet of the walk over the turn's whole speed with its dashes.
-  - **An action's area round the player**, shown while its row is pointed at or focused (the old board's emanation
-    outline): not built. No shipped fight offers one: the old game swept with each ready hero (fighter, rogue, cleric,
+  - **An action's area round the player**, shown while its row is pointed at or focused (an emanation
+    outline): not built. No shipped fight offers one: a sweep with each ready hero (fighter, rogue, cleric,
     wizard), seeds u8a and bot-0 to bot-4, normal, every player decision through goblin ambush (385 fight views), offered
     no emanation (the emanation spells are level 3 and up, Turn Undead needs Channel Divinity and undead, and the level
     up comes after the last fight). With nothing to record, no port field is added (rule 5); it waits for content that
     offers one, with its recording.
   - **Named cover** ("Dead horses: half cover"): not built. The content names no cover (a battle map's `h` squares carry
-    no name; the names are only a comment in the encounter's file), and the old view gave none, so there is nothing to
+    no name; the names are only a comment in the encounter's file), so there is nothing to
     record. It needs the content format to name a map's marks first.
   - **The chance to hit** (decided by the owner, 2026-12-13: A): not built, and no port field added, since nothing could
     read or fill it yet (rule 5). The D&D view works out a chance per option aimed at a foe, cover, advantage and
@@ -3371,23 +3316,20 @@ Built on `claude/kotlin-board-die`: our own Compose d20 (decision 9), thrown on 
 - **Less motion** (`LocalStill`): the dice are at rest from their first frame and put away after 600ms.
 - **Read out**: the dice are a polite live region, read as the journal reads each roll ("Corin Vale · Throw Dagger →
   Goblin Chief · 13 + 6 = 19 vs AC 17, hit").
-- **Heard**: `Sting.Dice`, Kenney's CC0 "dice-throw-1" from Casino Audio, already Ogg Opus in the old game, plays as the
+- **Heard**: `Sting.Dice`, Kenney's CC0 "dice-throw-1" from Casino Audio, already Ogg Opus, plays as the
   player's dice are thrown, after the ending's and the defeat's sounds and before the page's; credited in About and
   `credits.json`.
-- **Differences from the old game, on purpose**:
-  - **No throw by hand.** The old player's die waited, beckoning, for a click or Enter before it rolled. The mocks'
+- **Differences, on purpose**:
+  - **No throw by hand.** The mocks'
     motion table (`ui-mocks/ART-DIRECTION.md`, 7) has the die tumble and settle in 900ms or less, skippable on any
     input, so it rolls at once and never holds the game up.
-  - **800ms, not 1100ms**, for the same reason, and 1.4s at rest, about as long as the old attack held its die after it
-    landed; 600ms under less motion, as the old game capped every wait.
-  - **Two dice for Advantage or Disadvantage.** The old game showed only the die that counted; its event kept no other.
-    The Kotlin die shows the one set aside beside it where the view gives it (`setAside`).
+  - **800ms, not 1100ms**, for the same reason, and 1.4s at rest; 600ms under less motion.
+  - **Two dice for Advantage or Disadvantage.** The die shows the one set aside beside it where the view gives it (`setAside`).
   - **In the middle of the board**, not between the attacker and its target: `Roll` names no fighter. Where on the
     board a roll lands is U9d's, with the cues.
-  - **Only the player's rolls.** The old board threw a smaller die for every fighter's attack and save; those are U9d's
-    cues.
+  - **Only the player's rolls.** Every other fighter's attack and save is U9d's cues.
   - **One clatter, not one of three**: a `Sting` is one sound.
-  - **No dice skins.** The old game's six skins, chosen in a dice panel (`14-dice-panel`), are left out; the die wears
+  - **No dice skins.** Skins chosen in a dice panel (`14-dice-panel`) are left out; the die wears
     the book's wax and gilt.
 - **Typed findings: what `DndView` needs for the die.** Held for the D&D track (the other Mac); no D&D code was
   changed.
@@ -3395,13 +3337,13 @@ Built on `claude/kotlin-board-die`: our own Compose d20 (decision 9), thrown on 
     the player). Until it is given, the live game throws no die.
   - **`Roll.setAside`**: the d20 rolled and set aside with Advantage or Disadvantage. D&D's `RollReported` keeps only
     the natural roll that counted, so the event would need the other die as an outcome (a new optional field).
-- **Recordings**: none new. The old game's `rollReported` holds neither field, so the pictures' rolls are named
+- **Recordings**: none new. The recorded `rollReported` holds neither field, so the pictures' rolls are named
   fixtures (`Throws.kt`); the plain throw is the wizard's dagger at the chief as `rolls.json` recorded it (13 + 6 = 19
   vs AC 17, a hit).
 - **Pictures** (`DicePicturesTest`, desktop and phone over the recorded fight on the road): `dice-thrown`, the dagger
   at rest on 13; `dice-highest`, on 20, gilt; `dice-lowest`, on 1, dark; `dice-advantage`, 17 kept and 5 set aside;
   `dice-still`, at rest from the first frames with less motion. `drawer-desktop`, the Menu's About, changes with the new credit.
-- **Left for later**: damage dice (the old handful thrown where a blow lands), the dice of others and a die landing by
+- **Left for later**: damage dice (a handful thrown where a blow lands), the dice of others and a die landing by
   the fighters, both with U9d's cues; the in-game motion setting (owed since U5).
 
 ### U9d in detail
@@ -3435,61 +3377,58 @@ The first, coherent part of U9d; the rest is U9d-2, below.
 - **The first sight of a foe** (`ui.board.FirstSight`): the kinds of foe an answer brings the party its first sight
   of in the run stand on a plate over the page: up to three pictures, "A foe appears" or "Foes appear", their names in
   a sentence, and Continue (Esc). Read out as it shows; a press on the plate, Continue or Esc puts it away
-  (`PlayIntents.putAwayTheSight`), and a press on the plate takes nothing hidden under it, as the old plate swallowed
-  its own click; any other press or key puts it away too and still does what it does. `PlayHolder` remembers the kinds seen, the screen's alone: a run begun or taken up
+  (`PlayIntents.putAwayTheSight`), and a press on the plate takes nothing hidden under it; any other press or key puts it away too and still does what it does. `PlayHolder` remembers the kinds seen, the screen's alone: a run begun or taken up
   has seen its own already, and a kind seen is not shown again after Undo.
 - **The legend** stays with U9b-4, as that list has it (built there).
 - **Typed findings: what `DndView` needs for the cues.** Held for the D&D track (the other Mac); no D&D code changed.
   - **`Fighter.health`**: a combatant's hit points over its maximum, clamped at 0.
-  - **`Fighter.conditions`**: each condition the combatant is under, its two-letter mark and its name, but those the
-    old board drew on the token itself (Dodging, Hidden), which are badges here too.
+  - **`Fighter.conditions`**: each condition the combatant is under, its two-letter mark and its name; Dodging and Hidden
+    are badges here too.
   - **`Fighter.kind`**: the monster's name and its art, for a foe with art of its own.
   - **`DndView.cue`**: an attack roll, a check or a death save as `Rolled` (the roller, an attack's target, the roll as
     the journal words it, with `mine`); damage taken as `Hurt` with the journal's line; a condition gained as `Gained`,
     "resists …" left out; nothing for a foe the party cannot see, but its attack on the party.
 - **Recordings**: the recorder of U9b-3 adds `health`, `conditions`, `kind` to every fighter and `cues` to each state,
-  the cues since the input before, mapped from the old game's cues and its journal rows. Every old field is unchanged.
+  the cues since the input before, mapped from the recorded cues and journal rows. Every earlier field is unchanged.
   One new state, `combat-gained`, from **seed u8d** (the same inputs as the rest, normal, goblin ambush): fought to the
   first time the player is asked after a fighter gains a condition, the warrior shooting and missing, the chief
   fumbling, the warrior falling prone and incapacitated and the chief taking 5 psychic damage. u8a gives none soon.
-- **Differences from the old board, on purpose**:
-  - **One colour of ring**, `hp` on `hp-track` as the mocks set it, where the old ring went green, amber and red by
-    how much was left (parchment for a foe at full health).
-  - **Every condition a badge.** The old board drew Dodging and Hidden on the token itself and badged the rest.
-  - **A down token** is faint and grey; the old one also turned its disc on its side.
+- **On purpose**:
+  - **One colour of ring**, `hp` on `hp-track` as the mocks set it.
+  - **Every condition a badge**, Dodging and Hidden among them.
+  - **A down token** is faint and grey.
   - **The others' dice land between the two**, smaller than the player's (U9c threw them in the middle).
-  - **No sound with a cue, for now**, where the old board played one for each (its CC0 hits, misses and the rest); the
+  - **No sound with a cue, for now**; the
     dice's clatter is the player's own. Not settled by the mocks, whose principle 6 keeps sound for damage, a
     condition, a turn and a roll, and whose Settings have an Effects switch: an owner question, below.
   - **The board shows how the fight stands after the answer as soon as the page shows**: the rings drain, a fighter
-    falls faint and its badges appear before the cues that tell why have played, where the old board changed each
-    token as its cue played. U9d-2.
+    falls faint and its badges appear before the cues that tell why have played. U9d-2.
   - **The plate** stands over the page, not filling it.
 - **Pictures** (`CuesPicturesTest`, desktop and phone over the recorded fight): `fight-gained`, the rings and the
   warrior's badges; `cue-shot`, the warrior's die landed between it and the wizard with its miss over him;
   `cue-hurt-desktop`, the chief's −5 rising; `first-sight`, the goblins' plate. Every fight picture changes with the
   rings, and those where the warrior is down (the first turn) with it faint.
 - **U9d-2, the rest of U9d**, not built here:
-  - a walk played along its path (the mocks' token move), and the old board's lunge and caption of who does what;
-  - the cues of an answer that ends the fight, held before the next scene as the old game held it;
+  - a walk played along its path (the mocks' token move), and a lunge and caption of who does what;
+  - the cues of an answer that ends the fight, held before the next scene;
   - lasting areas (clouds, auras, wall spells, a dim light's glow) and the light everywhere else (a dim or dark map),
     which no shipped fight has and the recorder refuses;
   - the fog over what the party has not seen;
   - damage dice thrown where a blow lands, and the dying ring (dashed, with the Dying badge);
   - the board held as it stood before the answer while the cues play, each token changing as its cue plays;
-  - the old board's other moments, which no `Cue` carries yet: a heal's +N rising, "Down!" over a fighter down, the
+  - the board's other moments, which no `Cue` carries yet: a heal's +N rising, "Down!" over a fighter down, the
     fight's start ("Roll for initiative!", and who is surprised) and end (Victory, Defeat or the fight is over), a
     spell's glow as it is cast, the turn passing, a legendary action, Legendary Resistance with how many are left, a
     lair action, and a save resisted ("resists …"); `actorDowned` and `actorDefeated` are shared events
     (`Occurrence.Told`), which `BoundTable.cues` passes over, so a fighter down needs its own way to the board;
   - Esc while both the plate and the cues show puts the plate away only, the cues playing on.
 - **Typed findings for the D&D track** (validation): `Fighter.health` clamped to 1 as well as 0, since the port refuses
-  more (temporary hit points are not health); the old list of conditions on a token also held "riding …" and
-  "Legendary Resistance (N left)", which are not conditions; `SystemView.cue` reads only the state before the event,
-  where the old board hid a foe unseen both before and after it.
-- **Owner question (validation): sound with the cues.** Answered B, decided by the owner, 2026-12-13; built in U9d-2. The old board played a short sound for each cue but the
-  player's own roll: a hit, a miss, a blow, a heal, a condition. U9d plays none. A: stay silent, the dice's clatter the
-  only sound of a fight. B (recommended): in U9d-2, port the old CC0 cue sounds and play them on the Effects bus, so the
+  more (temporary hit points are not health); "riding …" and
+  "Legendary Resistance (N left)" are not conditions; `SystemView.cue` reads only the state before the event, where a
+  foe unseen both before and after it would be hidden.
+- **Owner question (validation): sound with the cues.** Answered B, decided by the owner, 2026-12-13; built in U9d-2. U9d plays no sound for a cue (a hit,
+  a miss, a blow, a heal, a condition). A: stay silent, the dice's clatter the
+  only sound of a fight. B (recommended): in U9d-2, add CC0 cue sounds and play them on the Effects bus, so the
   Effects switch turns them off. C: a sound only for a blow landing on the party. Silence is safe until answered, and
   adding sound later changes nothing else.
 
@@ -3497,26 +3436,25 @@ The first, coherent part of U9d; the rest is U9d-2, below.
 
 Built on `claude/kotlin-board-cues-2`: the rest of U9d's first list but what is left for U9d-3, below.
 
-- **Sound with the cues: B, decided by the owner, 2026-12-13.** The board's cues make sounds: the old game's CC0 cue
-  sounds, ported and played on the **Effects** bus, so the Settings Effects switch turns them off. The player's own
-  roll keeps the dice's clatter from U9c and makes no other. The mapping is the old board's:
+- **Sound with the cues: B, decided by the owner, 2026-12-13.** The board's cues make sounds: CC0 cue
+  sounds, played on the **Effects** bus, so the Settings Effects switch turns them off. The player's own
+  roll keeps the dice's clatter from U9c and makes no other. The mapping:
   - another fighter's roll, an attack, a check or a death save: the dice (`Sting.Dice`, the clatter U9c ported);
   - a blow: `hit`; a critical hit: `hit` with `critical` over it;
   - a condition gained, and a save resisted ("resists …", the old `status` kind): `status`;
   - a fighter down: `down`; the fight begun: `fight-start`; the fight over, however it ended: `fight-won`;
   - the turn passing: `turn`; a step: `step`;
-  - a legendary action: `legendary`; Legendary Resistance (the old `resist` kind): `resist`; a lair action: `lair`;
-  - a heal, a spell cast and a miss: none. The old game made those three in code, with no recording, so there is no
-    file to port.
+  - a legendary action: `legendary`; Legendary Resistance: `resist`; a lair action: `lair`;
+  - a heal, a spell cast and a miss: none, since there is no file for them.
   `Sting.of` maps each cue to its sounds; the board tells the screen each cue as it begins (`PlayIntents.hear`), the
   holder tells `Accompanist.cue`, and `Accompaniment` plays it as the Effects setting allows. A cue skipped is not heard.
-- **Licences**: every file is Kenney's (kenney.nl), CC0 1.0, as the old game's `credits.json` gives it, copied
-  as the old game shipped them (peak-normalised, mono Ogg Opus): `hit.ogg` (impactPunch_heavy_000), `critical.ogg` (impactPlate_heavy_000),
+- **Licences**: every file is Kenney's (kenney.nl), CC0 1.0, as `credits.json` gives it, copied
+  peak-normalised, mono Ogg Opus: `hit.ogg` (impactPunch_heavy_000), `critical.ogg` (impactPlate_heavy_000),
   `resist.ogg` (impactMetal_heavy_000), `legendary.ogg` (impactBell_heavy_000), `lair.ogg` (impactMining_000) from
   Impact Sounds; `down.ogg` (dropLeather), `step.ogg` (footstep00), `fight-start.ogg` (drawKnife1) from RPG Audio;
   `turn.ogg` (tick_002), `status.ogg` (glass_002) from Interface Sounds; `fight-won.ogg` (jingles_PIZZI10) from Music
   Jingles. Credited in the UI's `credits.json`, in About (Impact Sounds and Interface Sounds added) and in
-  `THIRD_PARTY_NOTICES.md` (written by `npm run notices`).
+  `THIRD_PARTY_NOTICES.md` (written by `./gradlew :reroll-tools:notices:notices`).
 - **The seam** (`Cue`), every new field optional or defaulted:
   - `Hurt.critical` and `Hurt.health`, the share of its hit points the blow left, none where the system shows none.
   - New cues: `Healed` (how much, the line, the health left), `Down` (the line), `Began` (who is `Surprised`, the
@@ -3524,7 +3462,7 @@ Built on `claude/kotlin-board-cues-2`: the rest of U9d's first list but what is 
     square stepped to), `Legendary` (the action, the line), `LegendaryResistance` (the uses left, the line), `Lair` (the
     action, the line) and `Resisted` (what was resisted, the line). The banner's words ("Roll for initiative!",
     "Surprised!", "You catch them by surprise!", "Victory!", "Defeat", "The fight is over", "Lair action: …") and the
-    words over a token ("Down!", "Resists …", "Legendary Resistance (N left)") are the board's, as the old board's were.
+    words over a token ("Down!", "Resists …", "Legendary Resistance (N left)") are the board's.
   - `SystemView.cue` reads an `Occurrence`, the system's own events and those every system shares alike, as `line`
     does, so `actorDowned` and `actorDefeated` reach the board through the view, which alone knows whether the party
     sees the fighter (`BoundTable.cues`; `SessionCuesTest` through the d6 showcase's foes driven off).
@@ -3539,12 +3477,12 @@ Built on `claude/kotlin-board-cues-2`: the rest of U9d's first list but what is 
   condition's or a save resisted's word; a legendary action's name in gold with a gold glow round its token; Legendary
   Resistance with the uses left; a spell's violet glow; a banner across the board's middle for the start ("Roll for
   initiative!", then who is surprised), the end and a lair action, the lair's red shadow closing in round the board.
-  The turn passing and a step show on the tokens themselves. Paces, as the old board's: start 1100ms (2200 with a
+  The turn passing and a step show on the tokens themselves. Paces: start 1100ms (2200 with a
   surprise), end 1300, turn 250, heal 650, down 700, cast and step 450, legendary and Legendary Resistance 900, lair
   1100, a save resisted 550. Each is read out in the system's words where it gives them, a banner in its own.
 - **An answer that ends the fight**: the page drawn is the next one, but the fight held stays in the book's place
   (the board with the page's words and choices beside it, or in the sheet below on a phone) until its cues have
-  played or are put away, as the old game held the next scene until they played. A press or key still skips them and
+  played or are put away. A press or key still skips them and
   does its own job.
 - **Esc with the plate and the cues both showing** puts away the plate only; the cues play on (it already did: the
   plate's Esc is read first and taken; `FightEndingCuesTest` holds it).
@@ -3552,23 +3490,20 @@ Built on `claude/kotlin-board-cues-2`: the rest of U9d's first list but what is 
   each turn the first attack offered, else pass: Decline, Throw Dagger, Reroll, pass, Shortbow, which ends the fight).
   The recorder of U9d maps the new cues too and keeps the U9d mapping of the old ones, with a blow's `critical` and
   `health` (its hit points after over its most before), a fighter down's line from the journal, and the end's outcome
-  worded as the old board worded it (every foe it showed down, or the whole party, or else neither). Five new states:
+  (every foe it showed down, or the whole party, or else neither). Five new states:
   `combat-begun` (the opening's last choice), `combat-first-round` (Decline; its fight is `combat-first-turn`'s,
   field for field), `combat-struck` (Reroll), `combat-round-two` (pass) and `combat-won` (Shortbow; no fight, the
   next page's choices and the cues). Every old fixture is unchanged. No heal, save resisted, defeat, surprise,
   legendary or lair moment comes in this fight; those are named fixtures in the tests.
-- **Differences from the old board, on purpose**:
-  - **One recording, not one of three**, for another fighter's dice, a blow and a step, as U9c's clatter; one step
-    where the old board played two.
-  - **The levels**: every cue's sound plays at the stings' level, where the old board set some quieter (a step, the
-    turn, a condition at 0.6, the fight's end at 0.5); and a critical's ring with its blow, not 30ms after.
+- **On purpose**:
+  - **One recording, not one of three**, for another fighter's dice, a blow and a step, as U9c's clatter; one step.
+  - **The levels**: every cue's sound plays at the stings' level; and a critical's ring with its blow, not 30ms after.
   - **No sound for a heal, a spell cast or a miss** (above).
   - **A step jumps** to its square as it plays; the walk along its path is U9d-3 (built there).
   - **A fight begun** shows the board as the answer left it, since there was no fight before it to hold; the old
     board laid out every fighter as the fight began.
   - **The page and Victory sound as the answer is shown**, before the cues of a fight it ended have played.
-  - **The fight's end's banner** is worded by its `Outcome`, which the system gives; the old board counted its tokens'
-    hit points.
+  - **The fight's end's banner** is worded by its `Outcome`, which the system gives.
   - **The words under each fighter in the turn order** (its `details`, "Bloodied", "Down · dead") are the held fight's
     until a blow, heal, fall or condition of that fighter plays, then the answer's, so the chief reads Bloodied only
     as the battleaxe lands. A fighter down where the fight after does not show it down, as the chief felled by the
@@ -3578,9 +3513,8 @@ Built on `claude/kotlin-board-cues-2`: the rest of U9d's first list but what is 
   - **A press skips the dice, the cues and the plate as it is let go**, not as it lands, so a press on Carry on beside
     the fight held still carries on when putting the cues away takes the fight off the page (the validator's fix: the
     page changed under the press and the release was lost). A key still skips as it goes down.
-  - **The actions beside the held board are the new page's**, since a press while the cues play still does its job;
-    the old game held the next scene back until its cues had played.
-  - **The fight's end sounds `fight-won` however it ended**, as the old board's did.
+  - **The actions beside the held board are the new page's**, since a press while the cues play still does its job.
+  - **The fight's end sounds `fight-won` however it ended**.
 - **Typed findings: what `DndView` needs.** Held for the D&D track (the other Mac); no D&D code changed.
   - **`DndView.cue`** now reads an `Occurrence`: `actorDowned` and `actorDefeated` as `Down`, with the journal's line,
     nothing for a foe the party cannot see.
@@ -3602,12 +3536,12 @@ Built on `claude/kotlin-board-cues-2`: the rest of U9d's first list but what is 
 - **U9d-3, the rest of U9d**, not built here:
   - a walk played along its path (the mocks' token move, a square each 60ms, at most 600ms; jump with the path drawn
     for 400ms under less motion), once `Moved` carries the route;
-  - the old board's lunge toward the target and its caption of who does what;
+  - a lunge toward the target and a caption of who does what;
   - lasting areas (clouds, auras, wall spells, a dim light's glow) and the light everywhere else (a dim or dark map),
     which no shipped fight has and the recorder refuses;
   - the fog over what the party has not seen;
   - damage dice thrown where a blow lands, and the dying ring (dashed, with the Dying badge);
-  - the sounds the old game made in code (a heal, a spell, a miss), if the owner wants them made.
+  - sounds made in code for a heal, a spell and a miss, if the owner wants them made.
 
 ### U9d-3 in detail
 
@@ -3650,18 +3584,16 @@ Built on `claude/kotlin-board-cues-3`, from main at e77316c.
   normal): the five states of seed **u8a** recorded again gain `attack` on each roll, `dice` on each blow of an attack
   that hit, `said` on each cast (the journal's line for the spell slot spent), `route` on each step (the walk the rules
   planned from where the walker stood just before the event; none for a step no walk reaches, as the chief's in the
-  second round) and `dying` on each fighter; every old line of those files is unchanged, the new keys only added. One
+  second round) and `dying` on each fighter; every earlier line of those files is unchanged, the new keys only added. One
   new state, `combat-dying`, from **seed bot-6** with the same inputs: fought to the first time the player is asked while
   a fighter of the party is dying (Lys). The older fixtures, recorded before, have none of the new fields, which the
   test reader takes as none.
-- **Differences from the old board, on purpose**:
-  - **The cue cut off by a change of layout plays again from its start**, though it is not heard again; the old board
-    had no second layout.
-  - **A blow's dice are told, not thrown**: "1d8+3 = 9" on a slip, the old board's own way where it could not draw 3D
-    dice. The old board made up faces to fit the total, which the UI may not reckon, and no event carries the faces.
-  - **Only a melee attack moves the token** (the lunge); the old board's arrow and spell bolt flying to the target are
+- **On purpose**:
+  - **The cue cut off by a change of layout plays again from its start**, though it is not heard again.
+  - **A blow's dice are told, not thrown**: "1d8+3 = 9" on a slip. Faces made up to fit the total would be reckoning the UI may not do, and no event carries the faces.
+  - **Only a melee attack moves the token** (the lunge); an arrow and spell bolt flying to the target are
     U9d-4.
-  - **The dying ring is the mocks'**; the old board wrote "dying" under the fighter only.
+  - **The dying ring is the mocks'**.
   - **A fighter downed and then healed within one answer**, as the wizard from bot-6, shows no dying ring between the two,
     since the fight after the answer has it dying no more.
 - **Typed findings: what `DndView` needs.** Held for the D&D track (the other Mac); no D&D code changed.
@@ -3678,15 +3610,15 @@ Built on `claude/kotlin-board-cues-3`, from main at e77316c.
   under less motion; `cue-surprised-still-desktop`, both lines of the surprise; `fight-dying-desktop` and
   `fight-dying-phone`, Lys dying.
 - **U9d-4, the rest of U9d**, not built here:
-  - **the fog over what the party has not seen**: the goblin ambush has it (the old board's `fog`, the squares revealed
+  - **the fog over what the party has not seen**: the goblin ambush has it (`fog`, the squares revealed
     and those seen now), so it is recorded, not deferred for want of data; left out of this slice for its size: a new
     board field, every fight fixture recorded again by one recorder (the U9b-4 states as well as U9d-2's), the squares
     in the fog left unwashed, and every fight picture changed;
   - lasting areas (clouds, auras, wall spells, a dim light's glow) and the light everywhere else (a dim or dark map):
     neither shipped adventure's battle maps set a light, and no recorded input brings a lasting area about (the light
     the wizard casts is recorded as lit ground, U9b); the recorder still refuses both;
-  - the old board's arrow and spell bolt flying from attacker to target;
-  - the sounds the old game made in code (a heal, a spell, a miss), if the owner wants them made.
+  - an arrow and spell bolt flying from attacker to target;
+  - sounds made in code for a heal, a spell and a miss, if the owner wants them made.
 
 ### U9d-4 in detail
 
@@ -3696,42 +3628,41 @@ Built on `claude/kotlin-board-fog`, from main at 4149c7c. The first item of U9d-
   those it sees now, `seen`; none where the whole board shows, as on a bare grid or in a recording made before). Every
   square it names is on the board. Each square of a board shows one of three ways (`ui.board.Sight`): as it is where the
   party sees it now or the board has no fog, as it was where it saw it once and does not see it now, and not at all
-  where it has never seen it. A square seen now but never revealed shows as it is, as the old board's did.
-- **How it is drawn**, the old board's way: one pixel a square, stretched over the board with smoothing, so its edge
+  where it has never seen it. A square seen now but never revealed shows as it is.
+- **How it is drawn**: one pixel a square, stretched over the board with smoothing, so its edge
   fades across a square (`ui.board.fogPicture`, made once for each board). A square never seen is under old parchment,
-  mottled a little square by square, the same every time (`Battle.unseen`, the old board's colour and mottle); one
-  remembered under a sepia shade (`Battle.remembered`, the old board's). The fog lies over the map, the walls, the ground
-  (cover, difficult, water and light alike) and the grid, so a square never seen shows no grid line, as the old board's
-  grid lay under its fog; the risky hatching, the squares that answer, the route, a reach, an area aimed, the cursor and
+  mottled a little square by square, the same every time (`Battle.unseen`); one
+  remembered under a sepia shade (`Battle.remembered`). The fog lies over the map, the walls, the ground
+  (cover, difficult, water and light alike) and the grid, so a square never seen shows no grid line; the risky hatching, the squares that answer, the route, a reach, an area aimed, the cursor and
   the tokens lie over it.
-- **What the fog leaves out of the board** (`ui.board.everSeen`: not among the squares revealed, as the old board's cells kept it, even where the party sees it now): a square never seen that answers what is asked is neither washed nor taken by
-  a click, a tap, a drag dropped on it or Enter, as the old board left it out of its cells; the list of choices still
+- **What the fog leaves out of the board** (`ui.board.everSeen`: not among the squares revealed, even where the party sees it now): a square never seen that answers what is asked is neither washed nor taken by
+  a click, a tap, a drag dropped on it or Enter; the list of choices still
   offers it. As recorded this is Sleep aimed: the six corners among the trees answer, and the board leaves them out. A
   square never seen is not hatched as risky. A remembered square is still washed and taken. A reach or an area aimed is
-  drawn over the fog as it falls, as the old board drew both. The legend is as before: the old one listed the ground
-  however much of it lay in the fog. Tokens are not hidden by the board: the view leaves out a foe the party does not
-  see (the old view's `unseenFoe`), so every fighter given stands where the party can see it.
-- **Recordings** (a new recorder, `record.ts` in the slice's scratchpad, plugins root, goblin ambush, normal): every fight
-  state is played to again from the old game, seed **u8a** (the opening, then each state's own inputs, or U8a's answers
+  drawn over the fog as it falls. The legend is as before: it lists the ground
+  however much of it lies in the fog. Tokens are not hidden by the board: the view leaves out a foe the party does not
+  see (`unseenFoe`), so every fighter given stands where the party can see it.
+- **Recordings** (a new recorder in the slice's scratchpad, plugins root, goblin ambush, normal): every fight
+  state is played to again, seed **u8a** (the opening, then each state's own inputs, or U8a's answers
   until the state's decision, its options and every fighter's square and details match), **u8d** for `combat-gained`
-  and **bot-6** for `combat-dying`, and gains a `fog` as the board's first key, the old view's `board.fog`, its squares
-  in rows. Every old line is unchanged: `git diff --numstat` shows 0 lines deleted in each of the 13 files (`combat-won`
+  and **bot-6** for `combat-dying`, and gains a `fog` as the board's first key, `board.fog`, its squares
+  in rows. Every earlier line is unchanged: `git diff --numstat` shows 0 lines deleted in each of the 13 files (`combat-won`
   has no board). In each, the party sees all but the six corners among the trees, or seven in the three states before
   the wizard's first turn (the top row's tenth square besides), and sees now all it has seen: no state of u8a, u8d or
   bot-6 has a remembered square. So the remembered shade and a fog that hides a part of the road are drawn from a
   test-made fog (`theRoadInAFog`): Move asking where to, the party having seen the road up to ten squares across and
   seeing now only within three of the wizard, the goblins, in the part never seen, left out as the view would.
-- **Differences from the old board**: none on purpose. As in the old board, while the cues of an answer play the fog
-  already shows what the party sees once they end, rather than clearing in step with each walk (the old board's own
-  shortcut), and the risky hatching lies over the fog, as the old board's cells did.
+- **On purpose**: while the cues of an answer play the fog
+  already shows what the party sees once they end, rather than clearing in step with each walk, and the risky hatching
+  lies over the fog.
 - **Typed findings: what `DndView.combat` needs to supply the fog.** Held for the D&D track (the other Mac); no D&D code
   changed.
   - **The squares revealed, on the fight's grid**: `DndState.revealed[combat.picture.id]` holds them in the picture's
-    cells; each less `combat.picture.corner`, and only those on the board, as the old `revealedSquares`. None where
+    cells; each less `combat.picture.corner`, and only those on the board. None where
     `combat.picture` is none (`fogged`).
   - **The squares seen now**: `partySight(senses).squares`, which, with `PartySight` and `fogged`, is `internal` to
     `reroll-plugins/dnd`, so `dnd-view` cannot read it; the rules must offer it (or the fog whole) to the view.
-  - **What the fog keeps from the view's other fields**, as the old view did: a foe the party does not see left out of
+  - **What the fog keeps from the view's other fields**: a foe the party does not see left out of
     the fighters and the turn order (`unseenFoe`, public already), and from the squares the player may walk to, from
     the risky squares, and from the foes counted as giving an Opportunity Attack; and no square walked to that the party
     has not seen. The board leaves out only what answers a decision in the fog.
@@ -3739,14 +3670,13 @@ Built on `claude/kotlin-board-fog`, from main at 4149c7c. The first item of U9d-
   the test-made fog; every fight picture on the road map gains its fogged corners, `fight-aiming-desktop` and
   `fight-aiming-phone` without the corners' wash.
 - **Still to come, the rest of U9d**, as U9d-3 left them: lasting areas (clouds, auras, wall spells, a dim light's glow)
-  and the light everywhere else (a dim or dark map), which neither shipped adventure's recordings bring about; the old
-  board's arrow and spell bolt flying from attacker to target (lasting areas lie under the fog, over the ground, as
-  the old board's did); and the sounds the old game made in code (a heal, a
-  spell, a miss), if the owner wants them made.
+  and the light everywhere else (a dim or dark map), which neither shipped adventure's recordings bring about; an
+  arrow and spell bolt flying from attacker to target (lasting areas lie under the fog, over the ground); and sounds
+  made in code for a heal, a spell and a miss, if the owner wants them made.
 
-- **Validation** (an independent oracle playing the old game to each fight state and working out the squares
-  revealed from its state): every fixture's fog matched, its old lines byte for byte. Fixed: an answer square or a risky
-  square seen now but never revealed was taken and hatched, where the old board left it out (`everSeen`); the colours'
+- **Validation** (an independent oracle playing to each fight state and working out the squares
+  revealed from its state): every fixture's fog matched, its earlier lines byte for byte. Fixed: an answer square or a risky
+  square seen now but never revealed was taken and hatched; it is left out now (`everSeen`); the colours'
   KDoc reworded. Tests added for the fog's colours, Enter, hover and the drag on a square never seen, no risky hatching
   in the fog, and the fog laid over the map and the grid.
 
@@ -3757,9 +3687,8 @@ Built on `claude/ui-u9d-rest`, from main at 3c37367. The rest of U9d but what wa
 - **A missile in flight** (`CuesPlaying.flightOf`, drawn by `ui.board.Cues`): a roll for a shot or a throw
   (`Cue.Rolled.attack`'s `Style.Ranged`) flies an arrow, and one for a spell attack (`Style.Spell`) a spell's bolt, from
   the attacker's middle to its target's once the die has landed (55% into the roll), speeding up as it goes (ease-in):
-  the arrow in the old board's 300ms, the bolt to the roll's end, 405ms where the old board took 420. They are drawn as the
-  old board's were: the arrow a wooden shaft with a steel head, pointing along its way, 34dp long; the bolt a white heart
-  in a violet rim with a violet glow, 22dp across. The bolt is matched to the old CSS: its gradient's stops (white to 25%,
+  the arrow in 300ms, the bolt to the roll's end, 405ms. They are drawn so: the arrow a wooden shaft with a steel head, pointing along its way, 34dp long; the bolt a white heart
+  in a violet rim with a violet glow, 22dp across. The bolt's gradient's stops (white to 25%,
   violet at 45%, clear at 70%) were measured against the corner of its 22px box, 15.6px out, so the heart reaches 3.9px
   and the rim 7px of its 11px radius (0.35 and 0.64 here), fading to clear violet at its edge; its glow, a box-shadow of
   18px blur and 8px spread at 0.6, stays near 0.6 out to about 10px, is half that at the spread's edge (19px) and gone by
@@ -3771,21 +3700,19 @@ Built on `claude/ui-u9d-rest`, from main at 3c37367. The rest of U9d but what wa
   `cue/Cues.kt` (a spell's action a spell, a throw or a reach beyond melee ranged, else melee); `CuesTest` holds the
   shortbow, scimitar, thrown dagger and Fire Bolt, and the headless `RecordedCuesTest` the live goblin ambush (u8a), the
   wizard's dagger thrown ranged, Bram's Guiding Bolt a spell and Tobin's battleaxe melee.
-- **The made sounds** (`audio`'s `Made`): the old game's sounds made in code for a heal, a spell cast and a miss, ported
-  with the old numbers, on the Effects bus, so the Effects switch and the volume rule them, and nothing plays once the run
+- **The made sounds** (`audio`'s `Made`): sounds made in code for a heal, a spell cast and a miss,
+  on the Effects bus, so the Effects switch and the volume rule them, and nothing plays once the run
   is left. A heal: three sine notes, 1047, 1319 and 1568 Hz, 80ms apart, 400ms each, at 0.35. A spell: four, 1319, 1760,
   2093 and 2637 Hz sliding up 1%, 50ms apart, 300ms each, at 0.2, over 450ms of white noise through a high-pass filter
   sweeping from 3 to 7 kHz, at 0.15. A miss: 220ms of noise through a band-pass sweeping from 500 Hz to 3.5 kHz, at 0.5,
-  380ms into the roll. Each note rises over 10ms and each burst over 5ms from a whisper and falls back by its end, as the
-  old exponential ramps did; the filters' Q is the old 1.5. They play at a third of the stings' level, as the old game
-  played its recordings three times as loud as its made sounds. Each plays once as its cue begins (`Accompanist.cue`),
+  380ms into the roll. Each note rises over 10ms and each burst over 5ms from a whisper and falls back by its end, on
+  exponential ramps; the filters' Q is 1.5. They play at a third of the stings' level. Each plays once as its cue begins (`Accompanist.cue`),
   so a cue skipped or played again after a change of layout is not heard twice. A miss sounds only for another fighter's
-  attack, as the old board made no sound for the player's own roll.
-- **Differences from the old board, on purpose**:
-  - **The roll's word shows as the die lands**, while the missile flies, as U9d had it; the old board showed HIT or MISS
-    once the missile arrived, after a roll longer than the mocks' 900ms.
-  - **The bolt flies 405ms**, not 420, to land within the roll.
-  - **A miss's whoosh comes 380ms in**, the old board's time for its die landing; this board's die lands at 495ms.
+  attack, never for the player's own roll.
+- **On purpose**:
+  - **The roll's word shows as the die lands**, while the missile flies, as U9d had it.
+  - **The bolt flies 405ms**, to land within the roll.
+  - **A miss's whoosh comes 380ms in**; this board's die lands at 495ms.
 - **Pictures** (`BoardMotionPicturesTest`, recorded by CI): `cue-missile-desktop` and `cue-missile-phone`, the wizard's
   dagger halfway to the chief; `cue-bolt-desktop`, Bram's Guiding Bolt halfway, 700ms into the roll, clear of Bram and the
   die (the validator's fix: at 800ms it sat on the die).
@@ -3823,7 +3750,7 @@ and R-c.
   `plugins/` as content, `goblin-ambush` and `haunted-house` played end to end in the window; every recorded fixture
   of U8 and U9 checked against the live view data; the `dnd` black-box cases' `shown` compared. The ending's tally
   owed by U2b (foes defeated, levels gained, counted by the rule system's view).
-- **Owner gets**: **a build at parity with today's app** for the shipped adventures. The window reads the
+- **Owner gets**: **a build at parity with the reference set** for the shipped adventures. The window reads the
   plugins it bundles (`shippedAdventures`, the `plugins` folder of its resources) and, since the content roots, a
   `books` folder beside them; `./gradlew :reroll-app:desktop:run` reads the checkout in place, so its `books/` is
   listed there. The owner's book adventures are listed but do not play yet: every one is refused as it opens, since
@@ -3885,7 +3812,7 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   `PackageGraphEdgesTest`), and `ShipsNoTestsTest` refuses d6's system or the harness on the desktop's classpath, which
   a line in its build file alone would bring in (the validator planted that line and nothing failed before).
 - **Bundling.** The installers bundle `plugins/adventures` and `plugins/rules/srd52`, each under its own path, and
-  `THIRD_PARTY_NOTICES.md`; no d6 pack and never `plugins/systems` (the old game's code). `BundledContentTest` checks
+  `THIRD_PARTY_NOTICES.md`; no d6 pack. `BundledContentTest` checks
   the bundle holds exactly those, its manifests are the two adventures and the rules, and every file is byte-identical
   to the repository's. Checked once in a real build (then a DMG, now `createDistributable` makes the same `.app`): the app holds 119 files
   (4.5 MB) under `Contents/app/resources`, identical to the repository's, no `systems`, no d6.
@@ -3897,16 +3824,14 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
 - **The ending's tally** (owed by U2b). `SystemView.tally(said)` takes everything the system said since the run began,
   each with the state before it, and answers none unless the system counts; `Session.tally` (also none by default, so no
   fake changes) and `BoundSession` hand it the whole log's tellings, so a loaded run counts from its start again. d6
-  answers nothing, though its foes fall. D&D's count is the old ending's: each foe of the party defeated (a creature not
+  answers nothing, though its foes fall. D&D's count: each foe of the party defeated (a creature not
   on the party's side, or one the run no longer holds) and each level the hero gained, "N foe(s) defeated" and "N
   level(s) gained", foes first, a count of none left out. **Where it lives**: `DndView` (`ending/Tally` in
   `dnd-view`), moved there by U10a from `CompletedDndView` in `reroll-app/installed`, which wrapped `DndView` while
   `dnd-view` was U10a's; the wrapper is gone. The goblin ambushes the smart bot plays from `bot-0` at story and hard end with "4
-  foes defeated", "1 level gained", as the recorded game counted them: the expected values in `DndTallyTest` come from
-  the old game's ending tally run over the recorded cases (the oracle, `u10b/oracle-tally.ts` in the session's
-  scratch folder), which gave the same for smart-normal-bot-0's ending and "3 foes defeated", "1 level gained" for
-  random-normal-bot-2's, none for random-normal-bot-21's defeat. D&D tells the party by its side, where the old game
-  counted by the party's ids: they agree while the party's side holds the hero and the companions alone and no
+  foes defeated", "1 level gained"; `DndTallyTest` expects the same for smart-normal-bot-0's ending and "3 foes defeated", "1 level gained" for
+  random-normal-bot-2's, none for random-normal-bot-21's defeat. D&D tells the party by its side, not by the party's
+  ids: the two agree while the party's side holds the hero and the companions alone and no
   creature changes sides, and a comment in `Tally` says when they would stop agreeing. **Drawing it** was owed to the restyle of
   `ui-compose`, and R1 draws it ("R1 in detail").
 - **Clues found are told** (found by the fix round's per-part comparison). The recorded D&D log tells a clue the party
@@ -3969,8 +3894,7 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   - **Light and Ready, and Shove** (D32 and D31, the D&D track's): the recorded first turn offers Light and holding an
     attack, and a fighter's turn a shove, which are not offered here.
   - **A feature's text** (D29d's deliberate difference, a fixed bug, kept by U10a): the recorded small print of a
-    feature such as Rage or Second Wind is "No roll needed.", since the old lookup never found the feature's text,
-    where here its rules text follows.
+    feature such as Rage or Second Wind is "No roll needed."; here its rules text follows.
   - **A healing spell's higher slot** (D29d's deliberate difference, a fixed bug, kept by U10a): "adds 2d8 damage"
     recorded, "adds 2d8 healing" here.
   - **Bardic Inspiration** (the D&D track's): not played here, so not offered; its recorded "No roll needed." goes
@@ -4041,14 +3965,14 @@ the rules PRs #406 and #409), and S7, the parity sign-off, on `claude/ui-284-s7`
   `combat-first-turn`, recorded before `dying` was), once the dagger struck (`combat-struck`) and on the second turn
   (`combat-round-two`), and none once the fight is won (`combat-won`); and over the whole run, `mine` exactly for the
   rolls `rolls.json` gives to Corin Vale but damage taken. Set aside by name (`AsideInAFight`): the fields left
-  empty above, and the Armor Class of a foe recorded with cover, which the old game counted in ("Armor Class 17, with
+  empty above, and the Armor Class of a foe recorded with cover counted in ("Armor Class 17, with
   half cover" for the chief's 15).
 - **Waiting, as ignored tests naming the cause** (`RecordedFightAwaitedTest`): the decision's fields (S0, S3), reach, cover,
   Armor Class and risky squares (R1), and the map (R2), each comparing only what it waits on; since S6a they compare in
   `RecordedFightTest`, and those two awaited tests are gone.
 - **Not tried yet**: `combat-gained` (seed u8d) and `combat-dying` (bot-6) come with S4's cues; `combat-lit` waits on
   Light (D32).
-- **Tests**: `ThrownTest` (8), `FightsTest` (19, each condition's mark checked against the old board's letters) and
+- **Tests**: `ThrownTest` (8), `FightsTest` (19, each condition's mark checked against the recorded letters) and
   `GroundsTest` (7) in `dnd-view`, over fights set up by hand
   (`board/Boards.kt`) and the roadside; `RollsTest` reads each roll as the journal's row alone, `mine` being `Thrown`'s.
 - **Mutation pass** (35 planted defects, with a control, counted by the slice's own `dnd-view` tests): every roll
@@ -4067,23 +3991,22 @@ the rules PRs #406 and #409), and S7, the parity sign-off, on `claude/ui-284-s7`
   in a fight, from the event and the run before and after it. An attack rolled at its target, named by what it is made
   with and styled as a spell, a shot or throw, or a melee blow by the action's reach; a check and a Death Saving Throw
   rolled at no one; each with the journal's roll. A save made is `Resisted`, told by the ability saved with, since the
-  event does not name the spell; a save failed plays nothing, as on the old board. Damage taken is `Hurt` and Hit
+  event does not name the spell; a save failed plays nothing. Damage taken is `Hurt` and Hit
   Points regained `Healed`, each with the journal's line and the share of Hit Points left after it, a critical hit
   marked. A condition gained is `Gained`; tactics and effects told by their source are not. A fighter downed or
   defeated is `Down`, and the fight's start (`Began`, with the side the story caught unaware) and end (`Ended`: won,
   lost, or run from as over) play too. A spell slot spent is `Cast` with its line. The turn passing is `Turned`, to
   the one whose turn it is after it, and a step is `Moved`. Nothing plays out of a fight. Nothing plays of a foe the
-  party sees neither before nor after, but its attack on the party, as the old board had it.
+  party sees neither before nor after, but its attack on the party.
 - **Left empty, each with a `shortcut:` comment**: legendary and lair actions and Legendary Resistance (not modelled,
   Q2); a step's `route` (R4, `Moved.path`), so a token jumped, filled since R4; a blow's `dice`, which no event carries; and a foe arriving or leaving the fight (#348), for which no
   `Cue` kind exists, so the board shows it once the moment's cues have played.
-- **Differences from the old board, on purpose**: a tactic taken (such as dodging) and Help, Sap and Vex, which the
-  old board floated as a status, play nothing, as U9d's recorder mapped only conditions to `Gained`. A creature that
-  hides plays nothing either, as on the old board, not the Invisible its hiding gives.
+- **On purpose**: a tactic taken (such as dodging) and Help, Sap and Vex play nothing, as U9d's recorder mapped only
+  conditions to `Gained`. A creature that hides plays nothing either, not the Invisible its hiding gives.
 - **Compared live** (`RecordedCuesTest` in `reroll-app/headless`): the cues of `combat-begun`, `combat-first-round`,
   `combat-struck`, `combat-round-two` and `combat-won` from seed u8a, whole; `combat-gained` from seed u8d, of the kinds
   first recorded (rolls, blows and conditions); `combat-dying` from seed bot-6 up to Tobin's first cast, where bot-6
-  leaves the old recording on purpose (D30l2, Command as built: the old game's Tobin cast Command, whose save drew a
+  leaves the recording on purpose (D30l2, Command as built: the recorded Tobin cast Command, whose save drew a
   die, and this one casts Bless, which draws none, so every later draw moves back one), the whole awaited in
   `RecordedFightAwaitedTest`. Set aside by name in `AsideInAFight`: `route` and `dice`, and in the older recordings the
   fields recorded only later.
@@ -4105,7 +4028,7 @@ the rules PRs #406 and #409), and S7, the parity sign-off, on `claude/ui-284-s7`
   (a spell or feature at one creature on it, at many or an area on the one asked, Help and Grapple on whom they name);
   those aimed at no one in particular are on the hero's own token. Walking is answered on the board's squares, casting
   or turning back from picking targets or aiming in the picking bar, so neither is on a token,
-  and Study stays in the list, as on the old board. A foe with nothing aimed at it says why (`whyNot`): out of reach
+  and Study stays in the list. A foe with nothing aimed at it says why (`whyNot`): out of reach
   while the turn can strike at or study another foe, else "You have no attack left this turn."; a party member and a
   fight with nothing asked say nothing. `endTurn` is the turn's Pass. While asked where to walk, each square is a spot
   answering it, said as the list says it, costing its feet. While aiming an area the board has no spots, so a click on
@@ -4155,7 +4078,7 @@ member changes; `ui-compose` is untouched, as it already draws every field. `Dnd
 
 - **Walking from the turn** (`board/Walking.kt`, `Spots.kt`): while the turn offers Move, each square the rules say the
   hero can walk to (`squaresToMove`) is a spot answering Move and then that square, the square's option taken from the
-  rules' own `MoveTo`, in reading order as the old board listed them: said "N ft", or "N ft, gives an Opportunity
+  rules' own `MoveTo`, in reading order: said "N ft", or "N ft, gives an Opportunity
   Attack", costing "N ft", with the route the rules walk it (`Reach.path`). So one click, a second tap or the hero's
   token dropped walks there.
 - **Movement** (`TurnHead.kt`): the turn's head shows the feet left (`feetLeft`) of the turn's whole movement, what is
@@ -4165,17 +4088,17 @@ member changes; `ui-compose` is untouched, as it already draws every field. `Dnd
   squares the rules say the area covers there (`areaSquares`). Since the board takes a square with an area as aimed
   even where a fighter stands on it, a click on the chief's square aims Sleep there and picks nobody.
 - **Opportunity Attacks**: on the hero's own turn, the squares whose walk gives a foe the party sees an Opportunity
-  Attack (`provokedBy`, foes unseen left out as the old board left them) are `risky`, and the turn's spot says so.
+  Attack (`provokedBy`, foes unseen left out) are `risky`, and the turn's spot says so.
   `meleeReach` is shown only as each standing fighter's `reach`, in squares, never as a danger ring.
 - **Cover** (`board/Covers.kt`): each fighter but the hero has the cover the rules give it against the hero
-  (`coverAgainst`), +2 or +5 with the old shield's words, and a foe's Armor Class counts it in ("Armor Class 17, with
+  (`coverAgainst`), +2 or +5 with the shield's words, and a foe's Armor Class counts it in ("Armor Class 17, with
   half cover").
 - **Fog**: `fog.seen` is what the party sees now (`seenNow`), no longer every square ever seen.
 - **The map** (`Grounds.kt`): `Board.map` is the fight's `Picture.image` found under the adventure's folder, through a
   new `ContentWords.picture(image)` that `LibraryWords` fills from content-yaml's new `Content.Read.roots` (each plugin's
   folder by its id), with the picture's crop. `PlayHolder` already reads `board.map.picture` into `PlayScreen.pieces`.
-- **Differences from the old board, on purpose**: the hero's reach. The old game read a melee weapon that can be thrown,
-  Corin Vale's dagger, by its thrown range, so it gave Corin no melee reach; the rules here reach 5 feet with it. It is
+- **On purpose**: the hero's reach. The recordings read a melee weapon that can be thrown,
+  Corin Vale's dagger, by its thrown range, so they give Corin no melee reach; the rules here reach 5 feet with it. It is
   the one field `RecordedFightTest` leaves out of the recordings.
 - **Compared live** (`RecordedFightTest`): the ten recorded boards of seed u8a are compared whole, R1's and R2's fields
   among them, and `AsideInAFight`'s R1 and R2 set-asides (`RULES_READS`, `MAP` as awaited, `withoutWalksAwaited`, the
@@ -4365,9 +4288,9 @@ not touched. What it now has, and what it owes:
   the story's choices alone. Every fake `Session` compiles unchanged (both default to empty). Each is answered as any
   option, through `AnswerDecision`.
 - ~~**The bar's Rest button and the Make camp dialog** (`ui-mocks/screens/a-rest.webp`): the button opens the dialog
-  only while `Session.rests` holds something, dimmed otherwise, as the old campfire was; each rest a numbered card with
+  only while `Session.rests` holds something, dimmed otherwise; each rest a numbered card with
   its label and small print, and Not now (Esc).~~ Built with R3a ("R3a in detail"); dimmed, Rest still opens a letter
-  that says why there is no rest now, as the old campfire did. The short rest's own questions ("You rest with 14 of 20 HP and 2 Hit
+  that says why there is no rest now. The short rest's own questions ("You rest with 14 of 20 HP and 2 Hit
   Dice left.", spend a die, change gear, finish) are ordinary decisions the game screen draws as it does today.
 - **Owed by the seam, not drawable from it yet** (a `Session`/`SystemView` change with the UI slice that draws the
   dialog): the hours apart from the name (the mock's "1 hour" at the card's right; the UI must not cut the label), each
@@ -4393,7 +4316,7 @@ had, and what it owed:
   u8b wizard); `prefix`, `"name:"`; and `text`, a `TextAnswer` with the field's `label` ("Name") and `maxLength` (40).
   Every fake compiles unchanged (`Creation`'s factory defaults `name` to null). The hero card's title and the review's
   Name already carry the name, and the ready heroes' labels theirs, so the screens show them with no change.
-- **The Name field** (the old creation sheet's): a one-line text field under the intro, filled with `value`, labelled
+- **The Name field**: a one-line text field under the intro, filled with `value`, labelled
   with `text.label` for the screen reader, taking at most `text.maxLength` characters. Its answer is `prefix` and the
   text trimmed, given through `AnswerDecision` as any option's id. Nothing to check in the UI: `TextAnswer.takes` is
   the domain's (trimmed, 1 to 40 characters, no control or format character), and the D&D sheet asks again unchanged
@@ -4401,7 +4324,7 @@ had, and what it owed:
   An empty field leaves the hero under its suggested name.
 - **The keyboard**: Enter in the field gives the name; Tab moves on to Next. The number keys must not pick a choice
   while the field holds focus (`holdsTheKeyboard`), and Esc leaves the field without giving it.
-- **Next with a name typed and not yet given** gives the name first and then Next, as the old sheet did, so a name is
+- **Next with a name typed and not yet given** gives the name first and then Next, so a name is
   never lost by pressing Next.
 - **On a phone**: the soft keyboard's action is Done, giving the name; the field stays in view above the keyboard
   (the step scrolls), capitalises words, and turns autocorrect and suggestions off, since names are rarely words.
@@ -4409,26 +4332,23 @@ had, and what it owed:
 
 ### Content roots (gaps I1, T4, E-U1)
 
-- **Scope**: the D&D bot and the desktop read the roots the old game read, not the bundled `plugins` alone. Through
+- **Scope**: the D&D bot and the desktop read every content root, not the bundled `plugins` alone. Through
   the existing seam: `dndAdventures(storage, roots)` and `YamlContentSource`'s relative roots; no new port, no path in
   the domain. `reroll-app/installed`'s `ContentRoots.kt`: `BOOKS`, `CONTENT_ROOTS` (`plugins`, then `books`) and
   `contentRoots(written)`.
-- **The old behaviour matched**: the command line's roots were `RE_ROLL_ROOTS` split on commas (no trimming), in the
+- **The roots**: the command line's roots are `RE_ROLL_ROOTS` split on commas (no trimming), in the
   order written, **in place of** the default `plugins,books`, never added to it; the unit tests set it to `plugins`
   to leave the books out. A root that is no folder lists nothing, with no notice, so a missing `books` needs no check
   of its own (the Kotlin scan already treats a missing root so). A root that would read outside the folder (`""`,
-  `../x`, `/tmp`) threw there; here `YamlContentSource` refuses it as it is built, and `DndBot`'s `main` says so on the
-  error stream and exits 2 as for refused arguments. The old desktop always read `plugins` and `books` and never the
-  variable: in development the checkout's two folders, built the bundled plugins and the player's content folder as
-  its `books` root.
+  `../x`, `/tmp`): `YamlContentSource` refuses it as it is built, and `DndBot`'s `main` says so on the
+  error stream and exits 2 as for refused arguments.
 - **Decisions**: the variable is read at the command line's edge only (`DndBot`'s `main`); the desktop reads
-  `CONTENT_ROOTS` and not the variable, as the old desktop did. `./gradlew :reroll-app:desktop:run` hands `main` the
-  checkout (`reroll.content`) in place of the resources folder, as the old development window read the checkout,
+  `CONTENT_ROOTS` and not the variable. `./gradlew :reroll-app:desktop:run` hands `main` the
+  checkout (`reroll.content`) in place of the resources folder,
   so a checkout's `books/` reaches the window; an installed game reads its resources folder, which holds no `books`,
   until U11 points that root at the player's content folder. The d6 bot keeps its d6 packs alone.
 - **Differences, recorded**: a refused adventure is told on the error stream and the bot plays the rest, exiting 1
-  (as for any refused adventure here), each refusal after the adventure's id; the old bot stopped at the first load
-  that threw. A root that is a link to a folder outside the storage (a worktree's `books` linked to the main
+  (as for any refused adventure here), each refusal after the adventure's id. A root that is a link to a folder outside the storage (a worktree's `books` linked to the main
   checkout's) lists nothing, since the scan reads no file whose real path leaves the storage; `rootsOutside`
   (`reroll-adapters/output/content-yaml`, moved there from `reroll-app/installed` so the content source can answer
   `ContentSource.rootsOutside`) finds such a root, and `DndBot` tells it on the error stream ("books is a link outside this
@@ -4438,8 +4358,7 @@ had, and what it owed:
   notice for each such folder ("Your books folder is a link to a folder elsewhere, so its adventures aren't read. Copy
   the folder in instead of linking it."), worded for every platform since only a Mac copies with `cp -c -R`; the
   desktop's `main` no longer writes it to its error stream, which a player never sees (`ShelfHolderTest`,
-  `SourceRootsTest`, `ListAdventuresTest`, pictures `shelf-books-linked-desktop` and `-phone`). A missing root stays silent. The old bot and check-pack threw on such a link ("path escapes storage root");
-  only the old text game's play storage followed it.
+  `SourceRootsTest`, `ListAdventuresTest`, pictures `shelf-books-linked-desktop` and `-phone`). A missing root stays silent.
 - **Tests**: `ContentRootsTest` (`reroll-app/headless`, 4, over temp folders holding the d6 packs): no roots written
   reads the books beside the plugins; no books lists the plugins alone; the roots written replace both (`plugins`
   with books present leaves them out); every root written read in its order, a missing one in the middle holding
@@ -4452,9 +4371,6 @@ had, and what it owed:
   passing (1), a missing root told (1), the roots written ignored (1). `CommandLineReportTest`'s refusal case now
   expects each issue after the adventure's id, one issue of another plugin among them. `BooksOnTheShelfTest` (`reroll-app/desktop`, 1): `shippedAdventures` lists a made-up adventure under
   `books` after one under `plugins`; planted, the desktop's roots back to `plugins` alone, it fails.
-- **Oracle**: `<scratchpad>/oracle/roots.ts` (`roots.out`), the old `scanPlugins` over `createNodeStorage` of the same
-  four temp layouts with the old command line's roots (`RE_ROLL_ROOTS?.split(",") ?? ["plugins","books"]`), the
-  adventures in scan order: `ContentRootsTest`'s four expected lists, each the same.
 - **Measured** (a local run against a clone of the owner's books, counts only): `dndBot` 1 run lists 14 adventures,
   the 2 shipped ones each played with no failure, the other 12 refused as they open, all 12 for the one kind of
   finding, a required plugin missing (39 findings in all: rules books each requiring a world plugin); exit 1.
@@ -4471,8 +4387,7 @@ had, and what it owed:
   Later list model, so their exact scope is fixed when U10 lands. Folders, zips and printing are desktop forms; their
   phone forms (a file picker or share sheet, the phone's keychain, its print sheet) wait for the port (4.4), so these
   sit behind ports the phones can answer differently.
-- **Before**: none captured (they need `books/` or the desktop shell); the slice captures today's from the main
-  checkout first, without committing any book text.
+- **Before**: none captured (they need `books/`).
 
 ### U11a in detail
 
@@ -4480,14 +4395,14 @@ The content folder, U11's first part (the owner, 2026-12-18): the player's conte
 `books` root, the shelf shows it in the system's file manager, and a zip is installed in it. The library and glossary,
 the Store and printing are U11's remainder.
 
-- **Where the folder is.** Where the old game kept it, so a player's books are found again: the system's folder for
+- **Where the folder is.** The system's folder for
   an app's data, then `app.re-roll.desktop/plugins` (`reroll-app/desktop`'s `playersFolder`). That is
   `~/Library/Application Support` on a Mac, `%APPDATA%` on Windows (`~/AppData/Roaming` when it is not set), and
   `$XDG_DATA_HOME` on Linux (`~/.local/share` when it is not set or not absolute); the saves' folder is worked out the
   same way (`appData`, shared with `savesFolder`). It is made at launch if missing, with `adventures`, `rules`,
   `worlds`, `assets` and `library` in it (`madeWithItsFolders`); a folder that cannot be made is read as it is (holding
   nothing) and an install in it is told as something gone wrong, with the system's reason under Details. A run from the checkout (`reroll.content`) reads the
-  checkout's `books`, as before, and offers both buttons on it, as the old development window did.
+  checkout's `books`, as before, and offers both buttons on it.
 - **The seam.** The scan, the content source, the pictures, the sounds and the check read one storage folder with
   roots relative to it; an installed game's books are not under it. `yaml.plugin`'s `Folders` is that storage: a base,
   and roots placed in folders of their own (`Folders(resources, mapOf("books" to contentFolder))`). Every reader goes
@@ -4503,22 +4418,21 @@ the Store and printing are U11's remainder.
   no file, path or AWT type: `ContentCases` holds the two use cases, handed in by the composition root, none where the
   game has no content folder.
 - **Opening the folder** (`DesktopFolder.open`): `open` on a Mac, `explorer` on Windows, `xdg-open` elsewhere, started
-  and not waited on, as the old game did. One that cannot start is told under the buttons: "The content folder
+  and not waited on. One that cannot start is told under the buttons: "The content folder
   couldn't be opened.", the error under Details.
-- **Installing a zip, matched message for message** (`planInstall`, ported from the old planner and checked against it
+- **Installing a zip, matched message for message** (`planInstall`, checked
   over 31 zips). A zip is one plugin (its `plugin.yaml` at the top or in one folder, its kind's folder and its id the
   plugin's own) or a book laid out as the content folder (`adventures`, `rules`, `worlds`, `assets`, `library`, wrapped
   in one top folder or not). Names written with `\` are read with `/`; `__MACOSX` and hidden names are passed over.
-  Refused in the old words: no zip, an empty zip, a path that climbs out or is absolute, a kind's folder holding a
+  Refused: no zip, an empty zip, a path that climbs out or is absolute, a kind's folder holding a
   file of the wrong type, a book's part with no manifest, a manifest that cannot be read or does not match its folder,
   a plugin id that is already another kind's, a shipped plugin, two plugins of one id, a file outside the layout, and
-  the rest of the old table (`PlanInstallTest`'s refusals, 21 rows from the old planner). What came of it is told as
-  the old game told it: "Installed tale, realm." names the plugins, or every part when it held only pictures and text.
+  the rest of the table (`PlanInstallTest`'s refusals, 21 rows). What came of it is told: "Installed tale, realm." names the plugins, or every part when it held only pictures and text.
 - **Unpacking, zip-slip safe** (`unpack`). Each file's path is checked again as it is written, apart from the plan: a
   plain piece, never `.`, `..`, a hidden name, or one holding `:`, `\`, a NUL or a line break, and the normalized
-  path inside its part's folder; one that fails refuses the whole zip with the old message ("adventures/tale/c:evil.yaml
+  path inside its part's folder; one that fails refuses the whole zip with the message ("adventures/tale/c:evil.yaml
   isn't a file adventures/ may hold"), and nothing is placed. The glossary is one file, so nothing may be written under its name
-  ("library/glossary.json/x.json isn't a file library/ may hold"), as the old game refused. Everything is unpacked under `.installing` at the
+  ("library/glossary.json/x.json isn't a file library/ may hold"), refused. Everything is unpacked under `.installing` at the
   folder's top first, then each part is put in place, the copy it replaces moved aside and put back if the move fails;
   `.installing` is removed before and after, whatever happens. A replaced plugin keeps no stale file.
 - **The shelf.** Under the shelf's adventures, at the foot of a desktop's left page (after Continue and Load a game
@@ -4532,24 +4446,21 @@ the Store and printing are U11's remainder.
   a content folder says "There are no adventures here yet. Install one from a zip, or open the content folder and put
   one there."
 - **Differences, recorded.**
-  - The old game reloaded the page after replacing a plugin or installing assets or a library ("Installed tale.
-    Reloading…"). Here the content source forgets what it read and the shelf lists again; the told line is always
+  - After replacing a plugin or installing assets or a library, the content source forgets what it read and the shelf lists again; the told line is always
     "Installed …". A cover replaced may stay as it was until the game is started again (the UI's `PictureCache`).
   - A manifest that cannot be read is told with Kotlin's own flaw words (`ManifestRead`), joined by "; ", after the
     same lead-in.
   - A plugin's name is checked as the scan checks ids (`PluginId.parse`), which also refuses a device name and a
-    trailing dot that the old pattern let through.
+    trailing dot.
   - Worlds are not in the scan yet, so a world plugin whose id clashes is not told as "already have"; it is still
     placed under `worlds/`.
   - The unpacked size is counted as the zip is read, not taken from what its entries declare, and refused past 4 GB
-    before anything else is looked at; the old game trusted the declared sizes.
-  - The old game staged beside each part (`.<name>.installing`); here one `.installing` at the folder's top, since the
-    scan reads every folder inside a kind's.
-  - The old tooltips are the buttons' spoken descriptions (no hover here, decision 2's touch rule).
-  - Listing again when the window regains focus is new: the old page had no shelf that stayed open over a change.
+    before anything else is looked at.
+  - One `.installing` at the folder's top, not one beside each part, since the scan reads every folder inside a kind's.
+  - The tooltips are the buttons' spoken descriptions (no hover here, decision 2's touch rule).
+  - The shelf lists again when the window regains focus.
 - **Tests.** `PlanInstallTest` (content-yaml, 9: the 22 refusals, a plugin at the top and in its folder, a book and its
-  glossary, a wrapped book, backslashes, replacing in place, a world, a manifest's flaws), every expected value from the
-  old planner (`<scratchpad>/oracle/zips.ts`, `zips.out`). `ZipInstallerTest` (13: installed and told, found by the next
+  glossary, a wrapped book, backslashes, replacing in place, a world, a manifest's flaws). `ZipInstallerTest` (13: installed and told, found by the next
   scan, a replaced file gone, a book's adventure told alone, pictures and text alone told by their parts, the glossary
   as one file, no zip, a shipped plugin, `c:evil.yaml` refused as written with nothing placed, a file under the glossary's name refused, a climbing or hidden path refused by the unpacking itself, a staging folder left by a crash never put in place, past the size limit).
   `FoldersTest` (4: a placed root listed, read, a path climbing out of it refused, not told as a link).
@@ -4568,13 +4479,13 @@ the Store and printing are U11's remainder.
   in the file system kept for it alone; review holds it.
 - **Validated** by an oracle of its own over 48 zips built apart from the implementer's (`../`, absolute, a drive,
   symlink entries, duplicate names, a 4.25 GB bomb, empty, garbage, a wrong manifest, clashes, a replace, case and
-  device names), the old planner and `main.rs`'s write checks beside `ZipInstaller`: the same outcome and words for
+  device names) beside `ZipInstaller`: the same outcome and words for
   all but the recorded differences (manifest flaw words, `PluginId.parse`) and one gap, now closed: a file under the
-  glossary's name was written as the glossary, where the old game refused it. Of 23 mutations planted, four lived at
+  glossary's name was written as the glossary. Of 23 mutations planted, four lived at
   first and were killed by tests added (a hidden name and a stale staging folder at write time, a line break in the
   plan); two still live: the write-time `startsWith` check, which the plain-name check before it makes unreachable,
   and the old copy not moved back, above. A replaced copy whose move back also fails is deleted with the staging
-  folder, where the old game left it under a hidden name; that needs two failing moves in a row.
+  folder; that needs two failing moves in a row.
 - **Owed.** The phone forms (4.4): a file picker or the share sheet for a zip, and no folder to show on iOS. A cover
   kept by the picture cache after its plugin is replaced. A zip is read whole into memory, so one over 2 GB is refused as
   it is picked (told as something gone wrong, "The zip is more than 2 GB, which is too big.") before the 4 GB check;
@@ -4584,8 +4495,7 @@ the Store and printing are U11's remainder.
 ### U11 Store in detail
 
 The Store, U11's second part (the owner's decisions C1a, C2a and C6a). A store is a GitHub repository whose release
-tagged `store` holds a `store.json` (format 1: each package's title, size and parts) and the packages' zips, as in the
-old game.
+tagged `store` holds a `store.json` (format 1: each package's title, size and parts) and the packages' zips.
 
 - **Built.** The shelf's Store button, on a row of its own above Open content folder and Install from a zip (C1a; the
   Book library beside it is the library's lane). The Store (`ui.store`): the stores added, numbered rows with what each
@@ -4604,9 +4514,8 @@ old game.
   macOS's Keychain and Windows' Credential Manager (through JNA) and the Secret Service on Linux (GNOME Keyring,
   KWallet, KeePassXC, through dbus-java), so the desktop game needs no native code of its own on any of the three. It is
   on Maven Central, pure JVM with JNA's own prebuilt natives, and permissively licensed (its dependencies MIT, BSD,
-  Apache-2.0, and JNA's dual LGPL-2.1 or Apache-2.0); the old game's Rust `keyring` crate used the same three stores,
-  and each token is kept under the same service name (`app.re-roll.desktop.store`) and account (the repository); that a
-  token the old game kept is found has not been tried. Considered and not taken:
+  Apache-2.0, and JNA's dual LGPL-2.1 or Apache-2.0);
+  each token is kept under the service name (`app.re-roll.desktop.store`) and account (the repository). Considered and not taken:
   `microsoft/credential-secure-storage-for-java` (no Linux Secret Service without libsecret's native library), and
   calling each system's tool (`security`, `cmdkey`, `secret-tool`), which puts the token on a command line.
 - **No keychain (C6a).** Where the keychain refuses a token (a Linux with no Secret Service, a locked one), the token
@@ -4616,14 +4525,13 @@ old game.
   this computer's keychain if it has one the game can use, or else until the game closes; never in a save." A keychain
   whose native library can't be loaded (JNA's `UnsatisfiedLinkError`) counts as none. The desktop's runtime carries
   `jdk.security.auth`, which dbus-java needs to reach the Secret Service.
-- **Differences from the mocks and the old game, on purpose.** Sizes to a tenth below 10 MB ("1.2 MB"), whole from
+- **Differences from the mocks, on purpose.** Sizes to a tenth below 10 MB ("1.2 MB"), whole from
   there; "repository" in the player's words; "device" on a phone where a desktop says "computer"; the remove letter
   names the token only when one is kept. As in the mocks: a store's row puts the lock before "Token kept", after its
   packages; a store that couldn't be read says why in a tinted panel with a red edge; on a phone Forget its token and
   Remove store stand one over the other and Use this token runs across the page. The built screens are in
   `ui-mocks/screens/built/` beside a note.
-- **A store's list, read strictly.** `store.json` is read as the old game's `StoreIndexSchema` (tag `ts-final`) has
-  it: each package's id, title, zip, size, SHA-256, parts and plugins (with their kind, version, distribution and
+- **A store's list, read strictly.** In `store.json`, each package's id, title, zip, size, SHA-256, parts and plugins (with their kind, version, distribution and
   requires) are all required, each part is a content folder and one plain name in it (so never `adventures/../x`),
   and anything else is a list the game can't read.
 - **Installing (built; the design is [store-install-design.md](store-install-design.md), from PR #367).** Each
@@ -4713,27 +4621,26 @@ official form-fillable sheet where the player keeps it. Built on `claude/cloud-u
 ### U12. Parity sweep and the gate
 
 - **Scope**: every reference screen mapped to its Kotlin screen in a table in this file; the black-box gate's `shown`
-  comparison green; what is left for deleting the old app (#240) listed.
+  comparison green; what is left listed (#240).
 - **Owner gets**: the whole before and after set in one page.
 
 ### U12a: the parity table
 
-Every screen and state of the old game (the pictures in `ui-reference/`, the states only its code or `tests/ui` show,
-and what the old game's code does that no picture holds) beside the Kotlin screen that takes its place, from main at
+Every reference screen and state (the pictures in `ui-reference/`, and the states no picture holds) beside the Kotlin screen that takes its place, from main at
 b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` ending, under
 `reroll-adapters/input/ui-compose/src/jvmTest/screenshots/`. A status is one of:
 
 - **at parity**: built and fed by the live game, or a generic screen every system uses; a difference recorded on purpose
-  is named. "Dropped by decision" is at parity: the old thing is gone on purpose, and the row says where that was decided.
+  is named. "Dropped by decision" is at parity: the thing is left out on purpose, and the row says where that was decided.
 - **waits on U10's live data**: built against the recordings in `testing/dnd-views`, but `DndView` does not give it yet,
   so the window does not show it. `DndView` gives `card`, `shop`, `creation`, `party`, `rest`, `roll`, `round`, `icon`,
   `clue` and `tally`; since #284 also `combat`, `cue`, `Roll.mine` and `Roll.setAside`, so no row waits on it now (S7).
 - **owed**: planned, and the slice or track that owns it named.
-- **missing**: in the old game, and no open slice holds it. Each was checked in the old code and the Kotlin code.
+- **missing**: a reference screen or state no open slice holds. Each was checked in the Kotlin code.
 
 **Menu and setup**
 
-| Old screen | Kotlin | Slice | Pictures | Status |
+| Reference screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
 | `01-menu`, the shelf | `ShelfScreen`, `Shelf`, `ShelfHolder` | U0, U1, R1, R3b | `shelf`, `shelf-tablet`, `shelf-phone-largest-text`, `shelf-plate-phone-largest-text`, `shelf-empty`, `shelf-dark` | at parity; one list by title, no "Shipped" heading (U1) |
 | `02-menu-filter-empty` | `Shelf`'s filter | U1 | `shelf-filter`, `shelf-filter-empty` | at parity; the filter shows past five adventures (U1) |
@@ -4742,12 +4649,12 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | `03-setup`, `52-setup-haunted-house` | `SetupScreen`, `Setup`, `SetupHolder` | U1, R2 | `setup`, `setup-tablet`, `setup-plain`, `setup-dark`, `setup-failed` | at parity, but an option shows its label only (next row) |
 | `04-setup-variant-rules`, and each option's words | `Setup` | none yet | none | owed: the variant rules (basic-rules-2014:variant-rule/encumbrance, basic-rules-2014:variant-rule/skills-with-different-abilities) are D45's on the D&D track, and an option's words wait for 4.2's `detail` on `SettingsFor`; `DndSystem` offers Difficulty alone |
 | Text size, A− and A+ | `TextSize`, the Menu's slider | U0, R4 | `type-sheet`, `sound` | at parity; kept across launches (U5) |
-| The dark scheme (`a11y.e2e.ts`) | `Scheme` | U5, R1 | `shelf-dark`, `setup-dark`, `play-road-dark`, `saves-dark` | at parity |
+| The dark scheme | `Scheme` | U5, R1 | `shelf-dark`, `setup-dark`, `play-road-dark`, `saves-dark` | at parity |
 | The busy overlay, "One moment…" (code only) | `Waiting` | R3a, R3b | `play-busy` | at parity |
 
 **Making a hero** (live since U10a: `RecordedHeroBuiltTest` compares the seven u8b steps)
 
-| Old screen | Kotlin | Slice | Pictures | Status |
+| Reference screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
 | `05-creation-ways-in` | `WaysIn`, `CreationStep` | U8c, R5 | `creation-ways-in` | at parity |
 | `06-creation-question` | `WaysIn` | U8c, R5 | `creation-question`, `creation-answered` | at parity |
@@ -4758,7 +4665,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 
 **The game screen**
 
-| Old screen | Kotlin | Slice | Pictures | Status |
+| Reference screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
 | `09-game-scene`, `48-haunted-house` | `PlayScreen`, `Play`, `Page`, `Painting`, `StoryLines`, `ChoiceList`, `PlayHolder` | U2, R1, R3a | `play-road`, `play-road-tablet`, `play-road-phone-largest-text`, `play-road-dark`, `play-plate` | at parity; the haunted house is played to its ending in the window (`PlayedOnTheDesktopTest`) |
 | The decision's prompt over its choices ("Choose a skill.", "You rest with 20 of 20 HP…", seen in `40`, `43`, `51`) | `Page.prompt`, `PlayScreen.prompt`, `table`'s `Prompt` | U12b | `level-up-skill`, `level-up-spell`, `short-rest`, `fight-*` | at parity (U12b); "Make your hero." not drawn over the build steps, the step standing in for it ("U12b in detail") |
@@ -4776,12 +4683,12 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | The treasure and spoils cards (code only) | `MomentCard` | U8d | `moment-treasure`, `moment-spoils` | at parity (live) |
 | `42-loaded-save-warning` | the changed save told once on the page | O17 (`engine-slices.md`, "Plugins a save was played with (O17)") | `play-plugin-changed`, `play-plugin-missing` | at parity |
 | An adventure or save that cannot be opened, a save or autosave that failed | `NoticeLine` | U4, R3a, R3b | `play-refused`, `play-refused-details`, `play-failed`, `play-autosave-failed`, `play-unloaded` | at parity; the notice is the screen's own, not dismissed by a click (U4) |
-| Number keys and shortcuts, non-Latin layouts, Ctrl off a Mac (`a11y.e2e.ts`) | `NumberKeys`, `barKeys`, `Shortcuts` | U2, R2, R3a | none (key tests) | at parity |
-| A shortcut named beside its control, as Ctrl off a Mac and ⌘ on one: the Journal button's "Journal (Ctrl+J)", ⌘S beside Save game (`a11y.e2e.ts`) | `KeyNames`, `BookButton`, `KeyTip` | #292 | none (`ShortcutLabelsTest`) | at parity on desktop; none on Android |
+| Number keys and shortcuts, non-Latin layouts, Ctrl off a Mac | `NumberKeys`, `barKeys`, `Shortcuts` | U2, R2, R3a | none (key tests) | at parity |
+| A shortcut named beside its control, as Ctrl off a Mac and ⌘ on one: the Journal button's "Journal (Ctrl+J)", ⌘S beside Save game | `KeyNames`, `BookButton`, `KeyTip` | #292 | none (`ShortcutLabelsTest`) | at parity on desktop; none on Android |
 
 **Drawers and panels**
 
-| Old screen | Kotlin | Slice | Pictures | Status |
+| Reference screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
 | `11-character-sheet` | `SheetDrawer`, `SheetSection`, `ListedRow` | U8b, R4, seam shields | `sheet-camp`, `sheet-fight`, `sheet-gear`, `seam-sheet`, `seam-shields`, `play-party` | at parity (live); Hit Points first, decided (seam shields); rows not played yet wait on D43 |
 | The sheet's Print or save as PDF, Fill official sheet | none | U11 | `print-desktop`, `print-phone`, `print-official-desktop`, `print-official-phone`, `print-failed-desktop`, `print-page-1`, `print-page-2` | built, differences recorded in "U11 printing in detail" |
@@ -4798,7 +4705,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 
 **Fights on the board** (live since #284: `DndView` gives `combat`, `cue` and the die's fields; signed off in its S7)
 
-| Old screen | Kotlin | Slice | Pictures | Status |
+| Reference screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
 | `19-art-plate` | `FirstSight` | U9d | `first-sight` | at parity (live, #284 S5 at 2c628375: each foe's picture and kind as recorded, `RecordedFightAwaitedTest`'s first-turn tokens) |
 | `20-before-fight`: Alert's swap beside the map | the board with the page's choices | U9a, U9b | `fight-map` | at parity (live, #284 S2 at 2c628375, the map since S6a at b4a069d1: `RecordedFightTest`'s `combat-begun`); Alert's swap is offered before the first turn (`RecordedCuesTest`'s `combat-begun` waits on it), its rows on the sheets wait on D43 (`RecordedMomentsAwaitedTest`) |
@@ -4817,10 +4724,10 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 
 **Saves and endings**
 
-| Old screen | Kotlin | Slice | Pictures | Status |
+| Reference screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
 | `28-load-screen`, the damaged save, the Current mark | `SavesScreen`, `Saves`, `SavesHolder` | U3, R2, R3b | `saves`, `saves-delete`, `saves-empty`, `saves-current`, `saves-earlier-autosave`, `saves-failed`, `saves-dark` | at parity |
-| `39-load-screen-golden`, a TypeScript save | none | none | none | at parity: dropped by decision (saves are a clean break) |
+| `39-load-screen-golden`, a golden save | none | none | none | at parity: dropped by decision (saves are a clean break) |
 | `33-ending` and its tally | `Closing`, the tally | U2, R1, U10b | `play-ending`, `ending-tally` | at parity |
 | A defeat (not captured) | `Closing` | U2 | `play-death` | at parity |
 | A dead end (not captured) | `Closing` | U2 | none | at parity; no shipped scene dead-ends |
@@ -4828,24 +4735,22 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 
 **Books and content**
 
-| Old screen | Kotlin | Slice | Pictures | Status |
+| Reference screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
-| The book library, a book's search and its sections (`library.e2e.ts`) | none | U11 | none | owed: U11 |
-| The rulings beside a section (`library.e2e.ts`) | `Rulings`, `RulingsDrawer`, `FolderRulingsSource` (built, not placed or wired) | U11 | none | drawer built; placed by U11 |
-| A term explained in the text and in a fight, opening its section (`glossary.e2e.ts`) | none | U11 | none | owed: U11 |
-| The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | `Store` (U11 Store) | U11 | `store-*` | built; installing a package owed ("U11 Store in detail") |
+| The book library, a book's search and its sections | none | U11 | none | owed: U11 |
+| The rulings beside a section | `Rulings`, `RulingsDrawer`, `FolderRulingsSource` (built, not placed or wired) | U11 | none | drawer built; placed by U11 |
+| A term explained in the text and in a fight, opening its section | none | U11 | none | owed: U11 |
+| The Store: stores added, listed, removed, a token kept | `Store` (U11 Store) | U11 | `store-*` | built; installing a package owed ("U11 Store in detail") |
 | Open content folder, Install from a zip | none | U11a | `shelf-folder`, `shelf-folder-empty`, `shelf-folder-installed`, `shelf-folder-refused`, `shelf-folder-saves` | at parity, differences recorded in "U11a in detail" |
 | A book adventure played | listed and refused as it opens | Content roots | `shelf-books-linked` | owed: the `worlds` kind and the D&D effects behind it (the D&D track, "U10. D&D in the window") |
 
-Not screens, and not ported: the app's CSP (`csp.e2e.ts`) and its load budget (`budget.e2e.ts`) are the web page's;
-moving old saves out of localStorage (`saves.e2e.ts`) has nothing to move. The old page's choices matching headless play
-(`agree.e2e.ts`) is the black-box gate's `shown` comparison, U12's other half. New in Kotlin, with no old screen: the
+The black-box gate's `shown` comparison is U12's other half. New in Kotlin, with no reference screen: the
 update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-books-linked`).
 
 **Counts.** 71 rows: 58 at parity (7 of them with something dropped by decision; #284 S7 flipped the 12 that waited
 on U10's live data), 11 owed, 2 missing (U11a brought the content folder to parity, U12b the decision's prompt and the content's credits).
 
-**What is left before #240 deletes the old app:**
+**What is left:**
 
 - ~~`DndView.combat`, `cue`, and `Roll.mine` and `setAside`, so the 12 fight rows reach the window; then each fight
   row checked live~~: built by #284, signed off in its S7 ("U10c in detail").
@@ -4860,16 +4765,16 @@ on U10's live data), 11 owed, 2 missing (U11a brought the content folder to pari
 - The D&D track: `DndView` passing on each `Rested`, so the camp tells what a rest brought back; and "Level up!" set
   apart, with who reached which level and its sound (R5's ledger).
 - A chapter's title page and a shortcut named beside its control are built.
-- ~~A Kotlin narration tool writing Ogg Opus (decision 11), since `npm run narrate` goes with the old app~~: built (below).
+- ~~A Kotlin narration tool writing Ogg Opus (decision 11)~~: built (below).
 
 ### The narration tool in detail
 
 `./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=af_heart|bm_george|bf_emma] [--root=<folder>] [--out=<folder>]"` (`reroll-tools/cli`,
-package `tools.narration`) replaces `npm run narrate` (decision 11, #240). It reads each text a scene can show, its own
+package `tools.narration`; decision 11, #240). It reads each text a scene can show, its own
 and each variant's, once, and writes it as Ogg Opus to `narration/<voice>/<hash of the text>.ogg` in the adventure's
 folder, the name the game looks a reading up by (`yaml.adventure`'s `presentationOf`), listing it in
-`narration/index.yaml` with its scene, voice and length. A text met again is skipped, a changed one read again and its
-old clip removed, other voices' clips and the `.mp3`s `npm run narrate` keeps writing until #240 left alone. It finds
+`narration/index.yaml` with its scene, voice, length and the model that read it (#321). A text met again is skipped, a changed one read again and its
+old clip removed, other voices' clips and the shipped `.mp3`s left alone. It finds
 the adventure under `plugins/adventures` or `books/adventures`, so a book's run from the main checkout.
 
 - **Where it reads and writes** (#393): Gradle runs the tool in the repository root, so by default it reads that
@@ -4880,11 +4785,11 @@ the adventure under `plugins/adventures` or `books/adventures`, so a book's run 
   texts and index as a run in place, with every file outside the out folder unchanged.
 
 - **The voice port** (`SpeechSynthesizer`): one piece of text in one voice, as mono samples at 24,000 a second.
-  `KokoroSynthesizer` is Kokoro-82M's ONNX build on the CPU through ONNX Runtime, from the same pinned revision and
-  hashes as `engine/shell/kokoro-files.ts`, downloaded once into `~/.cache/re-roll/kokoro` and checked against its
+  `KokoroSynthesizer` is Kokoro-82M's ONNX build on the CPU through ONNX Runtime, from a pinned revision and
+  hashes, downloaded once into `~/.cache/re-roll/kokoro` and checked against its
   hash before each use; espeak-ng turns the words into phonemes; ffmpeg's libopus encodes. All three run on macOS,
   Windows and Linux; no system voice is used.
-- **Read as the TypeScript narrator read** (`engine/shell/read-aloud.ts`, ported in `ReadAloud.kt`): game shorthand
+- **How it reads** (`ReadAloud.kt`): game shorthand
   said as words ("2d6", "DC", "30 ft."), a paragraph at a time, short sentences read together, the first piece kept
   under 100 characters, each piece trimmed of the voice's own silence and faded at the cuts, then paused 0.35 s
   after a sentence and 0.7 s after a paragraph. kokoro-js's own sentence splitter and its text normalisation
@@ -4895,49 +4800,13 @@ the adventure under `plugins/adventures` or `books/adventures`, so a book's run 
   listed with no `.ogg` beside it is read like any new text, and once a text changes, the unlisted `.ogg` made of
   its old words is removed with the other stale clips while the `.mp3` stays (`NarrationTest`).
 
-Checked against the TypeScript tool (2026-12-23, kokoro-js 1.2.1 run beside it): every text of the two shipped
-adventures, in `af_heart` and `bf_emma`, is cut into the same 17 pieces and handed the model the same phonemes and the
-same token ids (espeak-ng 1.51 against kokoro-js's own WebAssembly build). That check found espeak-ng dropping the last
-letter of what it reads from stdin with no line end ("roses" read as "rose"), which the tool's first version did;
-`espeak` now ends its input with one. A real reading of a short trial text came out 16.07 s long against kokoro-js's
-16.14 s, each piece's length within a few milliseconds. The samples themselves differ because the ONNX Runtime does:
-the same model and inputs give different audio under 1.21.0, kokoro-js's, and 1.32.0, ours, while ours matches 1.32.0
-run from Python to the Opus round trip's own 0.985.
+espeak-ng drops the last letter of what it reads from stdin with no line end ("roses" read as "rose"), so `espeak`
+ends its input with one.
 
-The clip lengths, measured (#393, 2026-12-24). The shipped goblin ambush in `af_heart`, its six clips made by the
-TypeScript tool's current code (its `.mp3`s, recorded after `read-aloud.ts` last changed, and U5's `.ogg`s of them),
-against the Kotlin tool's run with `--out` into a scratch folder, each decoded by ffmpeg to 24,000 samples a second:
-
-| Clip | TypeScript samples | Kotlin samples | Kotlin minus TypeScript |
-|---|---|---|---|
-| `bbabfafd9dc0d` | 84,486 | 84,418 | −68 (−0.003 s) |
-| `1b43481aedafb7` | 82,991 | 82,383 | −608 (−0.025 s) |
-| `e7d1206a96ff4` | 134,979 | 136,180 | +1,201 (+0.050 s) |
-| `1d1166ccf3d52f` | 75,587 | 75,061 | −526 (−0.022 s) |
-| `c412f108e893e` | 148,299 | 149,529 | +1,230 (+0.051 s) |
-| `1e616eb988b700` | 40,133 | 41,278 | +1,145 (+0.048 s) |
-
-- **Not the codecs.** Each `.mp3` and its `.ogg` decode to the same sample count: ffmpeg drops the MP3's encoder delay
-  (0.046 s, from its LAME header) and padding, and the Opus pre-skip and end trim, so neither container adds length.
-- **Not the pauses or the pieces.** Both cut each clip into the same number of pieces (1 to 3), the quiet between
-  them is the same to a few milliseconds, the leading silence is under 4 ms in both, and the trailing silence is the
-  0.06 s tail (1,440 samples, ±0.008 s) in both.
-- **The synthesis.** What differs is how long the model reads each piece, by whole steps of 600 samples (25 ms, one
-  unit of Kokoro's predicted durations), longer on some pieces and shorter on others. The same model file, voice and
-  token ids, run once under ONNX Runtime 1.21.0 (kokoro-js's, from `node_modules`) and once under 1.32.0 (ours),
-  give seven pieces of 101,400, 99,600, 148,800, 90,600, 103,200, 69,000 and 54,600 samples against 102,000, 99,000,
-  150,000, 91,200, 102,600, 68,400 and 55,200: each a step or two apart, either way. So the gap is the runtime's
-  version, the difference already named below. A clip of more pieces gathers more steps, which is how a book's
-  clips came out up to 0.19 s apart; and the index rounds each length to 0.1 s, which can add 0.1 s to a gap of a
-  few milliseconds (3.43 s and 3.46 s are listed as 3.4 and 3.5).
-- A fresh TypeScript run wasn't made: kokoro-js would fetch `config.json` and `tokenizer_config.json`, which neither
-  model cache holds. The shipped `.mp3`s stand in, made by the same code.
-
-Deliberate differences: a piece longer than Kokoro's 510 tokens is read in parts where kokoro-js cut it off; espeak-ng
-is the system's program where kokoro-js ran its own WebAssembly build, so a word can differ where their versions do;
-and a clip made again sounds like, but is not sample for sample, the one `npm run narrate` made, nor quite as long:
-each piece's length differs by whole 25 ms steps, up to about 0.2 s a clip, because the ONNX Runtime's version does
-(1.21.0 against 1.32.0, measured above).
+Deliberate differences: a piece longer than Kokoro's 510 tokens is read in parts; espeak-ng is the system's program,
+so a word can differ where its versions do; and a clip made again sounds like, but is not sample for sample, the
+shipped one, nor quite as long: each piece's length differs by whole 25 ms steps, up to about 0.2 s a clip, because
+the ONNX Runtime's version does.
 
 Owed: nothing for #240. espeak-ng and ffmpeg are programs the person installs (`brew`, `apt`, `winget`); bundling
 them, or phonemes and Opus in Kotlin, would spare that.
@@ -4957,15 +4826,15 @@ to be given, in About. The owner approved it on 2026-12-18.
   screen reader reads, directly over the choices: above a level's picks, above the story's choices, and in
   a fight above the actions, under the pick bar, the turn's head and the legend, on a desktop's panel and a phone's
   sheet alike.
-- **The old behaviour matched** (oracle: the old game's `createGame` over the shipped goblin ambush, plugins root,
-  normal). The old page drew the prompt unless it was the scene's text or a card or a stall was shown, and hid it with
-  the choices while the board settled. Over the recorded moments it drew "Choose your character.", "Make your hero.",
+- **Where the prompt is drawn** (the shipped goblin ambush, plugins root, normal). The page draws the prompt unless
+  it is the scene's text or a card or a stall is shown, and hides it with the choices while the board settles. Over
+  the recorded moments it draws "Choose your character.", "Make your hero.",
   "Round 1: Corin Vale's turn (8 HP).", "Where does Corin Vale move?", "Where does Corin Vale aim Sleep?", "Magic
   Missile: choose where each of 3 goes (1 of 3).", "Alert: swap Initiative with an ally?", "Choose a skill.", "Choose a
   spell.", "You rest with 14 of 14 HP and 2 Hit Dice left." and "Change your gear. You are attuned to 0 of 3 items.";
-  a scene's decision, a find and Tam's stall drew none.
+  a scene's decision, a find and Tam's stall draw none.
 - **The recordings.** Each file of `testing/dnd-views/goblin-ambush` gains the decision's `prompt`, one line after its
-  `actor`, every other line as it was. A recorder over the old game played each moment again from the seed and inputs
+  `actor`, every other line as it was. A recorder played each moment again from the seed and inputs
   its slice recorded it with, took the first view whose decision id and options are
   the recorded ones, and wrote its prompt. `RecordedView.decision.prompt` reads it, and the test walks ask it: the
   fight's turn, the move's question, a level's choice, the short rest, a find and the stall. A walk's stop asks the
@@ -4973,33 +4842,28 @@ to be given, in About. The owner approved it on 2026-12-18.
 - **The credits.** `ManifestReader` keeps a manifest's `attribution` (`ManifestRead.Written`, `Catalog.Plugin`). The
   reader of a plugin's `assets/credits.json` moves from `yaml.check` to `yaml.art` (`Credits`, one reader for the check
   and the run) and keeps each credit (`Credits.Credit`, its licence a `Credits.Licence`, each with the words About uses).
-  It reads the file as the old schema did: a list of credits, each a bare file name, a title, an author, a source
+  It reads the file as a list of credits, each a bare file name, a title, an author, a source
   address and a licence (CC0-1.0, CC-BY-3.0, CC-BY-4.0 or PD), and the changes, if any; nothing else. `creditsOf`
   (`yaml.content`) gives, plugin by plugin in the order the run loads them, the attribution, then a line for each
   credit, `“title” by author (CC BY 3.0), source; changes`, the licence's dashes as spaces and PD as "public domain".
   `Content.Read.credits` carries them, worked out the first time they are asked for; `installed` hands them to the
   `BoundTable` (a new optional `credits`), and `Session.credits` (defaulted to none) gives them. The play screen puts
   them on its `Page` and on the bar (`GameBar.credits`), and the Menu's About draws them under "Adventure and rules",
-  after the game's own line and before the fonts, as the old journal put them after its own line. Off a run About
-  gives none, as the old journal, which only a run had, gave none. The shipped goblin ambush gives the SRD's
-  attribution, then its nine pictures' credits, line for line as the old game's About gave them
-  (`ShippedCreditsTest`).
+  after the game's own line and before the fonts. Off a run About
+  gives none. The shipped goblin ambush gives the SRD's
+  attribution, then its nine pictures' credits (`ShippedCreditsTest`).
 - **Deliberate differences**:
-  - **No "Make your hero." over the build steps.** The old page drew it over each step of building a hero; here the
+  - **No "Make your hero." over the build steps.** The
     step stands in place of the headings and the lines (R5), with its own heading and the steps along the bar. The ways
     in still draw their own prompt, "Choose your character.", as before.
-  - **The prompt and the turn's head both name whose turn it is** on the board. The old page had no turn's head, so its
-    prompt did that work; the prompt is drawn as it was, since "Where does … move?", "… is dying." and the Heroic
+  - **The prompt and the turn's head both name whose turn it is** on the board. The prompt is drawn, since "Where does … move?", "… is dying." and the Heroic
     Inspiration question say what the turn's head does not. Owner question 1.
   - **The fight's prompts name the hero by id** ("Round 1: player's turn (8 HP)."), since the engine has not yet named
     the hero in its prompts (`dnd-slices.md`, "Prompts naming the hero"). In the window a fight is still the page's
     plain choices, so this shows there now.
-  - **Credits that cannot be read lose only their own plugin's lines.** The old game parsed each file as JSON first,
-    and a file that was no JSON at all lost every plugin's credits; one that broke the schema lost its own, as here.
-  - **About is in the Menu**, so it is reached off a run too, and gives no content's credit there; the old About was
-    in a run's journal only.
-  - The old About's line "Re-roll. Compatible with fifth edition.", the rule system's own words, is not carried: About
-    keeps the game's own sentence.
+  - **Credits that cannot be read lose only their own plugin's lines.**
+  - **About is in the Menu**, so it is reached off a run too, and gives no content's credit there.
+  - About keeps the game's own sentence, not the rule system's words.
 - **Tests.** Unit: `PagePromptTest` (a system's decision asked; a scene's, a find's and a stall's not; a fight's turn
   held while the cues play and asked after), `ManifestKeptTest` (an attribution kept, none where none is written, an
   edition still let go), `PluginCreditsTest` (attributions then credits in load order, each licence's words and the
@@ -5022,41 +4886,38 @@ to be given, in About. The owner approved it on 2026-12-18.
      prompt says what the head does not when the hero moves, is dying or may reroll), or draw no prompt for a turn
      whose head is shown.
   2. While a hero is built step by step: no "Make your hero." (built, recommended: the step's heading and the bar's
-     steps say it), or the line over each step, as the old page drew it.
-  3. The heading over the content's credit in About: "Adventure and rules" (built), or none, as the old About had.
+     steps say it), or the line over each step.
+  3. The heading over the content's credit in About: "Adventure and rules" (built), or none.
 
 ### U12c in detail
 
 Built on `claude/kotlin-moment-sounds`: the moments' sounds U5 left owed, and a fight's music.
 
-- **When each sound plays** (`Sting.between`, now a list, since the old game sounded a stall with its page):
+- **When each sound plays** (`Sting.between`, now a list, since a stall sounds with its page):
   - **The page, the ending, the defeat and the dice** as before, one of them at most.
   - **A rest** (`rest`, Kenney's jingles_PIZZI13): an answer given since the session before is one of the rests the
     scene offered.
   - **A stall opened** (`shop`, handleCoins2): the session after shows a stall and the one before did not. On a new
     page it sounds beside the page.
-  - **Coins** (`coins`, handleCoins): a card come above the choices that was not there before, any card, as the old game
-    rang it for any; or an answer since the session before that trades one of the stall's wares. Leaving the stall
+  - **Coins** (`coins`, handleCoins): a card come above the choices that was not there before, any card; or an answer since the session before that trades one of the stall's wares. Leaving the stall
     rings nothing. Both at once ring once.
   - None for a run just begun, started again or taken up from a save, as before.
 - **The fight's music** (`Mood.Combat`, Kevin MacLeod's "Five Armies"): `Mood.of(ambience, fighting, ended)`, none once
   the story has ended, else the fight's while `Session.combat` is there, over any place's mood, else the place's. It
   crossfades over the same 2 s as the others, on the Music bus at its 0.3, ducked under a reading, and starts from its
-  beginning each fight, as the old game's did.
-- **Buses and levels, as the old game's**: the stings on the Effects bus at 0.5; the coins on the Effects bus at 0.315
-  (the old board's level, 0.15 by 3 by 0.7), so they are softer than a page. `Sting.gain` holds each. The Effects
+  beginning each fight.
+- **Buses and levels**: the stings on the Effects bus at 0.5; the coins on the Effects bus at 0.315
+  (0.15 by 3 by 0.7), so they are softer than a page. `Sting.gain` holds each. The Effects
   switch keeps every sting unasked, the Music switch the fight's music; neither changes the game, a save or input.
-- **Files and licences**, copied as the old game shipped them (already Ogg Opus, so nothing re-encoded): `rest.ogg`
+- **Files and licences** (already Ogg Opus, so nothing re-encoded): `rest.ogg`
   (jingles_PIZZI13 from Music Jingles), `shop.ogg` (handleCoins2) and `coins.ogg` (handleCoins) from RPG Audio, all
   Kenney's, CC0 1.0; `music-combat.ogg`, "Five Armies" by Kevin MacLeod (incompetech.com), CC BY 4.0, the first 100
   seconds, loudness-normalised and faded in and out. Credited in the UI's `credits.json`, in About (a line for "Five
-  Armies"; Music Jingles and RPG Audio were credited already) and in `THIRD_PARTY_NOTICES.md` (`npm run notices`).
-- **Differences from the old game, on purpose**:
-  - **A rest sounds as it is taken**, not once its own questions (a short rest's Hit Dice) are answered: the old camp
-    waited behind a "Resting" letter for those, and the Kotlin camp closes as the rest is taken, the rest's questions
-    on the page.
-  - **The coins of a card ring as the answer is shown**, where the old game held a card back until the board's cues
-    had played; as U9d-2's page and Victory.
+  Armies"; Music Jingles and RPG Audio were credited already) and in `THIRD_PARTY_NOTICES.md`.
+- **On purpose**:
+  - **A rest sounds as it is taken**, not once its own questions (a short rest's Hit Dice) are answered: the camp
+    closes as the rest is taken, the rest's questions on the page.
+  - **The coins of a card ring as the answer is shown**, as U9d-2's page and Victory do.
   - **A trade's coins ring as the answer is shown**, not as the button is pressed, read from the session's answers so
     a key and a press ring alike.
 - **Typed findings**:
@@ -5163,7 +5024,7 @@ gap C1).
   in Display, the buttons under it, the lines scrolling above the choices, which stay in view. `a-play-phone-scrolled`
   is the same page: §6.4's one scroll waits on the owner (the questions above).
 - **The ending** (`a-ending`). The ending's title takes the page's Display, then the line under it where there is one,
-  then the tally, the session's counts joined with " · " (the old game's separator), on any end, an ending, a defeat
+  then the tally, the session's counts joined with " · ", on any end, an ending, a defeat
   or a dead end, and none when nothing was counted; then Play again (filled) and Back to the menu. `Closing` carries
   the joined tally; `Page.of` hands it `Session.tally`.
 - **What the seam does not give**, drawn as the seam gives it: the bar's hit-point bar (the sheet gives "9 of 12" as
@@ -5389,8 +5250,8 @@ run's earlier autosave, and stops taking it up from losing the run's own. The pl
   try that fails again is announced again. On a desktop the shelf's failure stands on the right page. The shelf failed
   (`ShelfScreen.Failed`) when listing the adventures or the saves throws: "The menu couldn't be opened", "The game
   couldn't read its adventures or saves. Try again, or restart the game.", Try again listing both afresh. The setup
-  failed (`SetupScreen.Offer.Failed`) when asking for the settings throws: "This adventure couldn't be opened.", the
-  old game's words for an act of opening that failed, Try again opening it again; an adventure refused for its files is still
+  failed (`SetupScreen.Offer.Failed`) when asking for the settings throws: "This adventure couldn't be opened.", Try again
+  opening it again; an adventure refused for its files is still
   `Refused`, with no Try again, since trying again would read the same files. The saved games failed
   (`SavesScreen.Failed`) when listing them throws: "That didn't work. Try again; Details says what went wrong.";
   deleting one that throws is told on the screen as "… couldn't be deleted." with what was thrown.
@@ -5399,16 +5260,10 @@ run's earlier autosave, and stops taking it up from losing the run's own. The pl
   are not pressable, Return on a row loads nothing, and no other delete is asked about. Begin and Load this game pressed twice begin or load the
   run once with no guard of their own (`OnePressTest`; `ui-decisions.md`, "Calls made building R3b"); that a run is
   being opened is for the play page to say (R3a).
-- **What the old game showed.** Its menu read the adventures and the saves together and, failing, showed the words
-  above with Details and Try again; its acts (opening, loading, deleting) made the page inert, showed a busy overlay
-  after 300 ms ("Opening the book…" for opening and loading, "One moment…" otherwise) and on a failure the act's own
-  words or "That didn't work. Try again; Details says what went wrong." with Details. Its saved games showed blank
-  cards while they were listed. It had no earlier autosave: a save was labelled "Autosave" or "Saved".
-  **Departures (rule 7):** the words show at once rather than after 300 ms (`ui-decisions.md`, "Calls made building
-  R3b"); a failure is told on the screen it happened on, which Kotlin has already navigated to, rather than over the
-  one before; the saved games say "One moment…" rather than drawing blank cards; a delete that throws says which
-  save "couldn't be deleted." rather than "That didn't work."; and a run's earlier autosave is labelled "Earlier
-  autosave"; Try again stands before Details, not after it.
+- **Departures (rule 7):** the words show at once (`ui-decisions.md`, "Calls made building
+  R3b"); a failure is told on the screen it happened on, which Kotlin has already navigated to; the saved games say
+  "One moment…" while they are listed; a delete that throws says which save "couldn't be deleted."; a run's earlier
+  autosave is labelled "Earlier autosave"; Try again stands before Details.
 - **For R3a.** `NoticeLine(notice, modifier, onRetry)`, `told(failed, work)` and `Waiting(words, modifier)` keep their
   signatures; `NoticeLine` now draws Try again before Details and Details as a text button, which changed the
   update's refusal, the play page's notes and the saves' refusal as drawn. A screen that pins Try again on a phone
@@ -5460,8 +5315,7 @@ run's earlier autosave, and stops taking it up from losing the run's own. The pl
   holder's attempt not counted, the cancel told, the clamp dropped, the gap dropped, the words measured at the whole
   card's width: each caught, the last only by the new blurb.
 - **Left to R3a** (the play page, `PlayHolder`): starting or loading a run that throws in `begin()`, an answer, a
-  save, a restart or an autosave that throws, and `Run.Opening`, which draws nothing where the old game said
-  "Opening the book…".
+  save, a restart or an autosave that throws, and `Run.Opening`, which draws nothing yet.
 
 ### R3a in detail
 
@@ -5490,14 +5344,11 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
   stops to rest.", each of `Session.rests` a numbered card with its label and small print, taken by press or number
   key (`PlayHolder.takeRest`, only while the camp is open and only a rest the page offers, given as its option through
   `AnswerDecision`), and Not now, which holds the keyboard, as Esc does. Where the scene offers none Rest is faded, read
-  out as "Rest, none now", and still pressed: the letter is titled No rest now and says why. The old game's camp: a
-  campfire in the top bar, dimmed and still pressable with no rest, "Make camp" and "The party stops to rest." over the
-  rests and Not now; with none, "No rest now" and its reason.
+  out as "Rest, none now", and still pressed: the letter is titled No rest now and says why.
 - **Undo** (`PlayHolder.undo`, over `UndoAnswer` and `UndoAnswerService`). The Menu's Undo last choice, unavailable where
   `Session.undoable` is false, and Ctrl+Z. The session given back is shown and autosaved, and "Your last choice is
   undone." told politely (`PlayScreen.Note.Undone`), or the autosave's failure; a refusal is told in the session's
-  words. Pressed in the Menu or More, it puts them away; a drawer open over the page stays. The old game's undo: the
-  game menu's "Undo last choice ⌘Z", hidden where it could not be, and "Your last choice is undone." after.
+  words. Pressed in the Menu or More, it puts them away; a drawer open over the page stays.
 - **The phone's bottom bar** (`BottomBar`). Leather, 56 tall above the system's navigation, with Story, Party, Journal
   and More, the one in view gold under a gold rule, each read by its name as a tab, selected or not; a place with
   nothing to show is faded and unavailable. Story puts away what is open. More holds Rest and Save. Map waits on U9.
@@ -5521,8 +5372,7 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
   adventure couldn't be opened, or This save couldn't be opened, with what it threw under Details), with Try again
   (`playAgain`, which begins the run again as it was meant to) and Back to the menu; an answer that throws says "That
   didn't work. Try again; Details says what went wrong." and leaves the page as it was. A cancelled screen's job is never caught.
-  After 300ms of work (`BUSY_AFTER`) the page says "Opening the book…" or "One moment…", politely; the old game's
-  overlay said the same after the same wait.
+  After 300ms of work (`BUSY_AFTER`) the page says "Opening the book…" or "One moment…", politely.
 - **A screen holding the keyboard lets it go only when the focus leaves it** (`holdsTheKeyboard`). With the shelf listed
   as it opened, the frame's hold was asked for while a word that it was unfocused was still on its way, which let the
   hold go before it was answered, so nothing held the keys and Ctrl with plus did nothing (`TextSizeKeysTest`, the
@@ -5531,8 +5381,7 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
   the oldest go, so a dead thread can no longer grow it without bound. Since audit T7 the desktop's speakers come back
   by themselves: a line that fails (a headset unplugged, the device changed) is let go, and the same thread asks Java
   for the system's line again each second while the speakers are open, feeding the same mixer, so the run's
-  `Accompaniment` and what the holders hold of it stay as they were. The old game played through the browser's audio,
-  which follows the system to its new device by itself; this is the nearest the desktop's own line comes to that.
+  `Accompaniment` and what the holders hold of it stay as they were, following the system to its new device.
   Tests: `LineSpeakerTest`'s "a line that fails is let go and a new one is fed in its place", "while no line answers
   one is asked for again after each rest" and "speakers closed while they rest open no other line".
 - **Drawers under the bar.** With the page's buttons gone, a drawer on a tablet or desktop opens at the top of the
@@ -5657,7 +5506,7 @@ blocked on rules work the other Mac owns, or left out by a decision, as the ledg
 - **The abilities as shields, Hit Points first** (`a-sheet`). `DndView` lays the abilities out as `Shields`: six
   heater shields side by side, each its label, its modifier large and its score under it, read out as one (`Shield` in
   `look`). The combat section starts with Hit Points, then Armor Class. **Deliberate difference** (the owner's answer
-  to R4's question, as `a-sheet` draws it): the old sheet put Armor Class first; the recorded views in
+  to R4's question, as `a-sheet` draws it): the recorded views in
   `testing/dnd-views` are changed to match.
 - **The shields moved up** (the owner, 2026-12-12: "Yes, move them up"). The abilities stand right under the combat
   section, as `a-sheet` draws them, no longer after the equipment; a desktop's columns now pair equipment with saving
@@ -5825,9 +5674,9 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   Compose's keyboard options turn off correction and not the suggestions, and no `KeyboardType` turns them off but the
   password ones, so on Android the field asks for none itself (`WithoutSuggestions`, the platform's
   `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, set over Compose's flags; a desktop has none to turn off; not checked on a device).
-  The field keeps a name to `TextAnswer`'s 40 UTF-16 units, the length the domain counts as the old game did, never
+  The field keeps a name to `TextAnswer`'s 40 UTF-16 units, the length the domain counts, never
   cutting a character in two (`TextAnswer.cut`), so an emoji counts two and one straddling the limit is left out whole;
-  counting by characters would be a change to the kernel and a difference from the old game, and a sequence joined by a
+  counting by characters would be a change to the kernel, and a sequence joined by a
   zero-width joiner is never a name, the joiner being a format character. The CI job `kotlin` may run 45 minutes. Tests:
   `PhoneBackWhileMakingTest` and `NameLengthTest`, new; `StepTrackTest`, `BarTest`, `NamingHolderTest`,
   `StepControlsTest`, `StepKeysOnThePageTest` and `PlayRouteTest` changed. 22 mutants planted; three lived and each has
@@ -5848,7 +5697,7 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
 
 The owner's answer to R5's question 4 (2026-12-13, "Later slice"): the tiles of making a hero wear small pictures, as
 `a-ways-in`, `a-question`, `a-ready-heroes`, `a-species`, `a-class` and `a-class-phone` draw them. Presentation only: no
-rule changes, and no oracle, since the old game drew none; the mocks' `icons.svg` is the source of every drawing.
+rule changes; the mocks' `icons.svg` is the source of every drawing.
 
 - **The seam.** `Icon` gains 30 pictures, each named for what it shows, never for what a rule system means by it:
   `Figures`, `Quill`, `Anvil`; `SwordAndShield`, `Bullseye`, `Wand`, `Mask`, `HeartInHand`; `Axe`, `Lute`, `Sun`,
@@ -6020,10 +5869,20 @@ From #321 and the owner's ruling of 2026-12-25 (a real `licence` field, an SPDX 
   adventure that names no `licence` is an issue; a `distribution: private` adventure is exempt, and its About shows no
   licence line while it names none. Done: the book adventures are private, so checkPack over the books stays at 0.
 - **Notices** (`reroll-tools/notices`, `Narration.kt`). `THIRD_PARTY_NOTICES.md` lists every narration clip the shipped
-  adventures carry, with its voice, Kokoro-82M, Apache-2.0 and its source; `checkNotices` keeps it current and the
+  adventures carry, with its voice, its model (Kokoro-82M), the model's licence (Apache-2.0) and source; `checkNotices` keeps it current and the
   desktop's `BundledNoticesTest` holds it to the clips the installers carry.
 - Tests: `ManifestKeptTest` (2), `ManifestShapeTest` (2 more, and 2 shapes), `ShippedPluginsTest`, `PluginCreditsTest`
   (1), `LicenceCheckTest` (2), `ShippedCreditsTest`, the notices tests and `BundledNoticesTest`.
+- **Edge cases** (the five lines left on #321). A blank `attribution` (`""`, `"   "`) is a flaw ("must not be blank")
+  for every kind of plugin, so About never shows an empty credit. A `licence` is kept trimmed. `Spdx.kt` takes `WITH`
+  only after a licence's id, never after a closing parenthesis, and then exactly one exception id (no parenthesis, no
+  second `WITH`, no `+`); and it accepts `DocumentRef-<id>:LicenseRef-<id>`, a licence another SPDX document defines,
+  while a `DocumentRef-` naming anything but a `LicenseRef-` is a flaw. Each clip's entry in `narration/index.yaml`
+  records its `model`, which the narration tool writes for each clip it reads (`NARRATION_MODEL`) and an Ogg clip
+  listed beside an mp3 takes from it; the notices credit each clip to its own model, by the licence and source they
+  hold for that model, and refuse a clip its index does not list with a model, or one read by a model they do not
+  credit. The shipped indexes record Kokoro-82M for every clip. Tests: `ManifestCreditTest` (6), `NarrationNoticesTest`
+  (3), `NarrationTest` (2 more), `NarrationFilesTest` (1 more).
 
 ## 7. Ownership and parallel work
 
@@ -6055,7 +5914,7 @@ proposal as it was:
 > - Colours, fonts, sizes and shapes come from the theme in `look`, never as literals in a screen.
 > - Every screen has a phone layout as well as a desktop one, chosen by the width class.
 > - The UI's code is shared (`commonMain`): no desktop window, AWT, Java sound, `java.io.File` or `java.util.prefs`
->   in it. Sound, files and preferences go through ports or `expect`/`actual`; only `app/desktop` holds desktop code.
+>   in it. Sound, files and preferences go through ports or `expect`/`actual`; only `reroll-app/desktop` holds desktop code.
 > - kotlinx-serialization appears in `adapters/input/ui-compose` only if the navigation library's typed routes need
 >   it, as the adapter's own choice; the architecture check allows it there and nowhere else in the UI.
 > - Every control is reachable by touch (a target of at least 48dp, nothing only on hover or right-click) and by
@@ -6072,9 +5931,8 @@ proposal as it was:
 To paste over the issue's body:
 
 ```markdown
-Tracks the player-facing half of the Kotlin rewrite: a Compose Multiplatform app that replaces the Vite UI and the
-Tauri shell, desktop first and mobile compatible from the start (shared code, a phone layout, touch first-class), so
-an Android and iOS port can follow the desktop release. Plan: `kotlin/docs/ui-slices.md`; owner decisions: `kotlin/docs/ui-decisions.md`; today's
+Tracks the player-facing half of the Kotlin game: a Compose Multiplatform app, desktop first and mobile compatible from the start (shared code, a phone layout, touch first-class), so
+an Android and iOS port can follow the desktop release. Plan: `kotlin/docs/ui-slices.md`; owner decisions: `kotlin/docs/ui-decisions.md`; the reference
 screens with a critique: `kotlin/docs/ui-reference/`.
 
 - [x] Plan the UI slices against the application layer's use cases
@@ -6089,21 +5947,21 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [x] U7 The shown seam: `SystemView`, log lines, grouped choices, sheets (after 31); the drawing landed with U2
 - [ ] U8 D&D's screens against recorded data: sheets, creation, card, shop, camp, level-up, rolls
 - [ ] U9 The board against recorded data: map, tokens, move by click, tap or drag, actions, die (our own Compose die), keyboard
-- [ ] U10 D&D in the window — parity with today's app (needs D13–D30, D29's file adapter, `DndRecords`, `dnd-view`, the D&D root)
+- [ ] U10 D&D in the window — parity with the reference set (needs D13–D30, D29's file adapter, `DndRecords`, `dnd-view`, the D&D root)
 - [ ] U11 Library, store, content folder, printing
 - [ ] U12 Parity sweep and the black-box gate
 - [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1, R2, R3a, R3b, R4 and R5 built ("R1 in detail" to "R5 in detail"), with what R4 left out for want of the seam built after it ("Seam shields in detail")
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes
-`DndRecords`, `adapters/output/dnd-view` and the D&D composition root; the Kotlin narration tool #240 waited on is built
+`DndRecords`, `adapters/output/dnd-view` and the D&D composition root; the Kotlin narration tool is built
 (`./gradlew :reroll-tools:cli:narrate`).
 
-Constraints carried over from the current app: it must not depend on any one OS (Android and iOS included, for the
+Constraints: it must not depend on any one OS (Android and iOS included, for the
 port); the look stays a Player's Handbook
-page (parchment, the Solbera fonts, a leather top bar), improved where today's screens are weak; every player action
+page (parchment, the Solbera fonts, a leather top bar), improved where the reference screens are weak; every player action
 goes through decisions and events, never hidden UI state. Each UI slice ships with screenshots of the screens it
-builds or changes, beside today's.
+builds or changes, beside the reference screens.
 ```
 
 ### #416 Character art: the books' art indexes, people's portraits on medallions and tokens

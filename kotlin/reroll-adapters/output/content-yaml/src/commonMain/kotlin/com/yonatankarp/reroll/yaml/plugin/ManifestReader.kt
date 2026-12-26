@@ -16,8 +16,8 @@ private val DISTRIBUTIONS = Distribution.entries.map { it.word }
 /**
  * Reads one manifest, keeping every flaw. The kind is read first, since it says which keys a manifest may have;
  * then each key in a fixed order, then the keys no manifest has. `distribution` is kept. `edition` is checked and not
- * kept: nothing reads it yet. `attribution`, the credit a plugin asks for, is kept, for
- * About, and null when it is not written. An adventure's `licence`, an SPDX licence expression, is kept, for About, and
+ * kept: nothing reads it yet. `attribution`, the credit a plugin asks for, is kept, for About, and null when it is not
+ * written; a blank one is a flaw. An adventure's `licence`, an SPDX licence expression, is kept trimmed, for About, and
  * null when it is not written. `precedence` is kept as written, in order and with any plugin named twice, and null when
  * it is not written.
  */
@@ -38,7 +38,7 @@ internal class ManifestReader {
             flaws += Flaw("distribution", Problem.NotOneOf(DISTRIBUTIONS))
         }
         map["edition"]?.let { text("edition", it) }
-        val attribution = map["attribution"]?.let { text("attribution", it) }
+        val attribution = map["attribution"]?.let(::attribution)
         return when (kind) {
             Kind.World -> {
                 unknownKeys("", map, SHARED_KEYS)
@@ -66,8 +66,13 @@ internal class ManifestReader {
             parsed("precedence.$place", plugin, PluginId::parse, Problem.NotPluginId)
         }.orEmpty()
 
+    // Kept trimmed, as About prints it.
     private fun licence(value: Yaml): String? =
-        parsed("licence", value, { it.takeIf(::isSpdxExpression) }, Problem.NotSpdxExpression)
+        parsed("licence", value, { it.trim().takeIf(::isSpdxExpression) }, Problem.NotSpdxExpression)
+
+    // A credit of nothing but spaces would give About an empty line.
+    private fun attribution(value: Yaml): String? =
+        parsed("attribution", value, { it.takeIf(String::isNotBlank) }, Problem.Blank)
 
     private fun refused() = ManifestRead.Refused(flaws.toList())
 

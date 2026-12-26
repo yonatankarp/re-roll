@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.sight.seesCreature
+import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -21,6 +22,7 @@ import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // Spells cast without an attack roll: offering them, choosing whom they strike, casting them, and their darts.
@@ -30,10 +32,10 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * ([freeCastChoices]), then each in the order known, a spell attack as offered among the [attacks] and its beams spread
  * as [spreadChoices] offers them, and a spell cast without an attack roll as [castChoices] offers it, then the moves of
  * its mark ([markMoves]). None is cast without its costly components ([hasMaterialFor]), nor with its hands too full
- * ([handsTooFullFor]).
+ * ([handsTooFullFor]), nor one cast only between fights ([spellsInAFight]).
  */
 internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, rulebook: Rulebook): List<TurnChoice> {
-    val known = spells(rulebook)
+    val known = spellsInAFight(rulebook)
     fun castable(spell: Spell) = state.hasMaterialFor(this, spell, rulebook) && !handsTooFullFor(spell, rulebook)
     return known.filter(::castable).flatMap { freeCastChoices(it, state, rulebook) } + known.flatMap { spell ->
         when {
@@ -128,14 +130,26 @@ internal fun Spell.targetsAbove(levelsAbove: Int): Spell.Targets = when (val res
 }
 
 /**
- * The creatures [caster]'s [spell] can strike on [side], within its range ([inReach]): of one of its creature types,
- * where it names any ([creatureType]; a stat block that prints none is of none), and for a spell that strikes only
- * creatures its caster can see, those it sees itself ([seesCreature]), whatever its allies see.
+ * The creatures [caster]'s [spell] can strike on [side], within its range at the caster's cantrip tier ([inReach]): of
+ * one of its creature types, where it names any ([creatureType]; a stat block that prints none is of none), for a spell
+ * that strikes only creatures its caster can see, those it sees itself ([seesCreature]), whatever its allies see, and
+ * for one that makes the dying Stable, only those dying and not Stable yet.
  */
-internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> =
-    (spell.revival?.let { revivable(caster, spell.range, it) } ?: inReach(caster, spell.range, side, rulebook))
+internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> {
+    val feet = spell.rangeAt(caster.build?.let { CantripTier.at(it.level) } ?: CantripTier.BelowFive)
+    return (spell.revival?.let { revivable(caster, feet, it) } ?: inReach(caster, feet, side, rulebook))
         .filter { spell.creatureTypes.isEmpty() || it.creatureType(rulebook) in spell.creatureTypes }
         .filter(choosableBy(caster, spell, rulebook))
+        .filter { !spell.stabilizes || it.canBeStabilized }
+}
+
+/** Whether [this] spell makes the dying Stable. */
+internal val Spell.stabilizes: Boolean
+    get() = (resolves as? Automatic.Gives)?.gift == Automatic.Stabilize
+
+/** Whether [this] creature is a dying party member, neither dead nor Stable yet. */
+internal val Actor.canBeStabilized: Boolean
+    get() = side == Actor.Side.Party && isDown && !isDead && !isStable
 
 /** What [this] spell gives those it strikes when it brings the dead back: null for any other spell. */
 internal val Spell.revival: Automatic.Revival?
@@ -348,6 +362,7 @@ internal fun DndState.cast(
                 is Automatic.Bonuses -> blessed(casting, known, gift, chosenTargets())
                 is Automatic.Revival -> chosenTargets().flatMap { revivedBy(gift, it) }
                 is Automatic.Glows -> glowed(casting, known, source, gift, slot ?: known.level)
+                Automatic.Stabilize -> chosenTargets().filter { actors.getValue(it).canBeStabilized }.map(DndEvent::Stabilized)
             }
             val hindering = (resolves.gift as? Automatic.Mark)?.hinders.orEmpty()
             val asked = if (hindering.isEmpty()) emptyList() else chosenTargets().map { hindranceToChoose(caster, source, it, hindering) }
@@ -390,33 +405,37 @@ private fun conditionToChoose(
 
 /**
  * What [frame]'s condition leaves on its target, which failed its save against the caster's spell: the condition picked,
- * held and ended as the spell's option for it says ([given]), unless the target is immune to it.
+ * held and ended as the spell's option for it says ([given]), unless the target is immune to it. Refused for a condition
+ * the spell does not give, as only a damaged save asks for one.
  */
 internal fun DndState.conditionGiven(frame: DndFrame.GiveCondition, rulebook: Rulebook): List<Occurrence<DndEvent>> {
     val caster = actors.getValue(frame.caster)
-    val known = caster.pickedSpell(frame.spell)
-    val afflicts = checkNotNull(known.picked.of(frame.condition)) { "${frame.spell} gives no ${frame.condition}" }
+    val known = caster.pickedSpell(frame.spell, rulebook)
+    val afflicts = known.picked.of(frame.condition) ?: throw Refusal("${frame.spell} gives no ${frame.condition}")
+    // shortcut: a spell an item holds saves at its caster's DC, not the item's; upgrade once an item casts a save spell (scrollsToRead reads only darts).
     val dc = Dc.of(caster.spellSaveDc(frame.spell, rulebook))
     val runsOut = afflictionRunsOut(caster, known.spell, afflicts)
     return given(caster, actors.getValue(frame.target), ActiveEffect.Source.ofSpell(frame.spell), known.ability, dc, afflicts, runsOut, rulebook)
 }
 
-/** A spell a creature knows whose failed save gives a condition [picked] from several: the [spell], and the [ability] saved with. */
+/** A spell a creature casts whose failed save gives a condition [picked] from several: the [spell], and the [ability] saved with. */
 internal class PickedSpell(val spell: Spell, val ability: Ability, val picked: Spell.Resolution.Save.OnFail.Picked)
 
-/** The spell [this] creature knows by [id] whose failed save gives a condition picked. */
-internal fun Actor.pickedSpell(id: Spell.Id): PickedSpell {
-    val spell = checkNotNull(spellOf(KnownAction.Id.Cast(id))) { "${this.id.value} knows no spell $id" }
-    val save = when (val resolves = spell.resolves) {
-        is Spell.Resolution.Save -> resolves
-        is Spell.Resolution.Attack, is Automatic -> error("$id is saved against by no one")
-    }
-    val picked = when (val failed = save.onFail) {
-        is Spell.Resolution.Save.OnFail.Picked -> failed
-        is Spell.Resolution.Save.OnFail.Damages, is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded,
-        is Spell.Resolution.Save.OnFail.Modifies,
-        -> error("$id gives no condition picked")
-    }
+/**
+ * The spell [this] creature casts by [id], from what it knows or else from an item of the content that holds it, as a
+ * Spell Scroll's, or null when neither has it.
+ */
+// shortcut: the item is any of the content's, not one [this] creature holds, as a scroll read is used up before its darts strike; check what it holds once an item casts a save spell.
+internal fun Actor.castingSpell(id: Spell.Id, rulebook: Rulebook): Spell? = spellOf(KnownAction.Id.Cast(id)) ?: rulebook.scrollSpell(id)
+
+/**
+ * The spell [this] creature casts by [id] ([castingSpell]) whose failed save gives a condition picked. Refused when it casts
+ * no such spell, as only a damaged save names one.
+ */
+internal fun Actor.pickedSpell(id: Spell.Id, rulebook: Rulebook): PickedSpell {
+    val spell = castingSpell(id, rulebook) ?: throw Refusal("${this.id.value} casts no spell $id")
+    val save = spell.resolves as? Spell.Resolution.Save ?: throw Refusal("$id is saved against by no one")
+    val picked = save.onFail as? Spell.Resolution.Save.OnFail.Picked ?: throw Refusal("$id gives no condition picked")
     return PickedSpell(spell, save.ability, picked)
 }
 
@@ -598,7 +617,7 @@ internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice:
     val target = when (val aimed = frame.aimed) {
         is DndFrame.Dart.Aimed.At -> actors.getValue(aimed.target).takeUnless { it.isDown }
     } ?: return emptyList()
-    val spell = caster.spellOf(KnownAction.Id.Cast(frame.spell)) ?: rulebook.scrollSpell(frame.spell)
+    val spell = caster.castingSpell(frame.spell, rulebook)
     val damage = checkNotNull(spell?.resolves as? Automatic.Darts) { "${frame.spell} makes no darts" }.damage
     val rolled = damage.amount.roll(caster.numbers(rulebook), dice, times = 1)
     return dealt(target.id, mapOf(damage.type to rolled), critical = false, rulebook, dice)

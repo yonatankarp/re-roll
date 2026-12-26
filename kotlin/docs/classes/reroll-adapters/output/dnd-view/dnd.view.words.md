@@ -13,6 +13,7 @@ classDiagram
         +name(entry: ContentId)* String?
         +picture(image: String)* PicturePath?
         +portrait(person: ContentId)* PicturePath?
+        +sections(entry: ContentId)* List#lt;String#gt;
         +size(entry: ContentId)* String?
         +text(entry: ContentId)* String?
         +token(monster: ContentId)* PicturePath?

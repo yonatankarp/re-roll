@@ -35,7 +35,7 @@ private val SIZE = Values.oneOf(Words.sizeOf).toldFor(Words.unplayedSizes)
  * fielded with nothing to do but move and take the actions any creature takes, so it is told whole besides.
  */
 internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val armorClass = required("ac", Values.whole())
     val hp = required("hp", Values.whole(least = 1))
@@ -93,7 +93,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             magicResistance = defences.magicResistance,
             challenge = challenge,
         )
-        MonsterEntry(id, replaces, name, monster, printed.withIndex().filter { it.value.unmarked }.map { it.index }.toSet())
+        MonsterEntry(id, replaces, library, name, monster, printed.withIndex().filter { it.value.unmarked }.map { it.index }.toSet())
     } else {
         null
     }
