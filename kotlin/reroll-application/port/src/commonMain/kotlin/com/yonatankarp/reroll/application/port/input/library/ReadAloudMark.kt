@@ -27,3 +27,17 @@ fun readAloudBoxes(markdown: String): List<List<String>> {
     }
     return quotes.filter { it.first() == READ_ALOUD_MARK }
 }
+
+/**
+ * [boxes] as read aloud, or none where every one is already in [shown], the scene's own text, word for word once runs of
+ * spaces and curly or straight quote marks are set alike: a drawer that only repeats what the page shows adds nothing.
+ */
+fun readAloudBeyond(boxes: List<String>, shown: String?): List<String> {
+    val page = shown?.let(::plain) ?: return boxes
+    return if (boxes.all { plain(it) in page }) emptyList() else boxes
+}
+
+private val QUOTES = mapOf('‘' to '\'', '’' to '\'', '“' to '"', '”' to '"')
+
+// The words of [text] one space apart, its quote marks straight.
+private fun plain(text: String): String = text.map { QUOTES[it] ?: it }.joinToString("").split(Regex("\\s+")).filter(String::isNotEmpty).joinToString(" ")
