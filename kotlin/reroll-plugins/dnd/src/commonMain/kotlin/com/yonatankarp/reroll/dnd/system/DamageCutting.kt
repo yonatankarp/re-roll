@@ -17,6 +17,9 @@ import com.yonatankarp.reroll.kernel.dice.Dice
  * creature with no stat block, as a hero, nor while it has no Reaction or is Incapacitated.
  */
 internal fun Actor.damageCutAgainst(attack: Attack, parts: List<Map<DamageType, Int>>, rulebook: Rulebook): Map.Entry<Int, Monster.DamageCut>? {
+    // shortcut: a melee attack reaching past 10 feet counts as ranged (`Attack.Range.isMelee`), so a ranged-only
+    // cut would answer it, stronger than printed; no heroes'-side attack does so with a cut's damage today
+    // (Spiritual Weapon and Bigby's Hand deal Force). Upgrade: give attacks a melee or ranged kind first.
     if (!budget.reaction || isIncapacitated) return null
     val statBlock = monster?.let(rulebook::monster) ?: return null
     val dealt = parts.flatMap { hits -> hits.filterValues { it > 0 }.keys }.toSet()
