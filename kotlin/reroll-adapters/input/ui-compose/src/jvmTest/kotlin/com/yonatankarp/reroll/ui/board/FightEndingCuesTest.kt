@@ -32,7 +32,7 @@ import com.yonatankarp.reroll.ui.table.PlayScreen
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The fight on the road fought from u8a with the first attack each turn offers, as the old game recorded it: the
+// The fight on the road fought from u8a with the first attack each turn offers, as recorded: the
 // wizard's shortbow fells the chief, the last goblin standing, ending the fight, and the page after it is drawn with the
 // fight held as it stood before the shot while the shot's cues play; and the fight's start, as the party walks into it.
 @OptIn(ExperimentalTestApi::class)

@@ -35,7 +35,7 @@ import com.yonatankarp.reroll.ui.fixtures.window
 import kotlin.test.Test
 
 /**
- * The wizard's dagger thrown at the goblin chief in the fight on the road as the old game recorded it, its d20 come to
+ * The wizard's dagger thrown at the goblin chief in the fight on the road as recorded, its d20 come to
  * rest on the board with its note under it, as pictures at a desktop's 1280 by 800 and a phone's 400 by 860: landing on
  * 13, a hit; on 20, gilt; on 1, dark; thrown with Advantage, the die set aside faint beside the one kept; and where the
  * system asks for less motion, at rest from its first frames; and a Hit Die, a d8 come to rest on 5 with what was

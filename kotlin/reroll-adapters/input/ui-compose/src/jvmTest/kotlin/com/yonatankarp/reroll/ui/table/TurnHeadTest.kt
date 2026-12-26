@@ -24,7 +24,7 @@ import com.yonatankarp.reroll.ui.look.Battle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The wizard Corin Vale's turns in the fight on the road as the old game recorded them: whose turn it is heading the
+// The wizard Corin Vale's turns in the fight on the road as recorded: whose turn it is heading the
 // actions, what the turn has left, and how hard a foe picked is to hit.
 @OptIn(ExperimentalTestApi::class)
 class TurnHeadTest {
