@@ -63,7 +63,8 @@ import kotlin.coroutines.CoroutineContext
  * leads to the Store, the player's stores kept beside the saves and their tokens in the system's keychain. A sheet
  * of the party is put on paper as a PDF shown in the system's [viewer], and D&D's own sheet, where the player keeps its
  * form in their content folder, filled and shown there too.
- * The book library reads the shipped rules' libraries and the player's books under the same roots, with the rulings of each.
+ * The book library reads the shipped rules' libraries and the player's books under the same roots, with the rulings of each,
+ * and a run reads there what the books its scenes link mark to be read aloud.
  */
 @Composable
 fun Desktop(
@@ -86,7 +87,8 @@ fun Desktop(
     val folders = remember(storage, apart) { Folders(storage, apart) }
     val content = remember(storage, apart) { shippedAdventures(storage, apart) }
     val store = remember(saves) { FileSaveStore(saves) }
-    val runs = remember(storage, content, seeds, store) {
+    val library = remember(folders) { FolderLibrary(folders, CONTENT_ROOTS) }
+    val runs = remember(storage, content, seeds, store, library) {
         val starts = StartRunService(content, seeds, autosave = null)
         // One autosave for every answer and every one taken back, so its pruning and its one write at a time cover both.
         val autosave = AutosaveService(store)
@@ -100,6 +102,7 @@ fun Desktop(
             readSound = ReadSoundService(FileSoundSource(folders)),
             undoAnswer = UndoAnswerService(autosave),
             chapters = ChapterOpeningService(SeenChaptersFile(saves.resolveSibling("seen-chapters"))),
+            readSection = ReadSectionService(library),
         )
     }
     // Only here are keys named: a desktop has them, each written as its system writes them.
@@ -132,8 +135,7 @@ fun Desktop(
                 val form = OfficialForm(books?.resolve(DND_FORM), viewer, ::dndFormFields)
                 PrintCases(PrintSheetService(PdfPrinter(viewer, ::dndPrintout)), FindOfficialSheetService(form), FillOfficialSheetService(form), PaperWay.PrintOrSave)
             },
-            library = remember(folders) {
-                val library = FolderLibrary(folders, CONTENT_ROOTS)
+            library = remember(library) {
                 LibraryCases(ListBooksService(library), ReadSectionService(library), RulingsService(FolderRulingsSource(library::folders)))
             },
             backTakesSteps = false,

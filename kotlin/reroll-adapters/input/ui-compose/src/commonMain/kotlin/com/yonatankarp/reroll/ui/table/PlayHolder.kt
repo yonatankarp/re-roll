@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.content.Started
+import com.yonatankarp.reroll.application.port.input.library.BookSection
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Loaded
@@ -64,7 +65,8 @@ import kotlin.time.Clock
  * the ways in, and a pick's details, are kept until the next session is shown. The last answer is taken back as the
  * session allows, and the run kept under its autosave after it, as after an answer; a rest the camp offers is taken as
  * a choice is. One drawer, the bar's Menu, the phone's More or the camp is open at a time. Work that runs long shows
- * the screen busy, and what a use case throws is told rather than left to end the game. It is a ViewModel, kept by its navigation entry, and its
+ * the screen busy, and what a use case throws is told rather than left to end the game. What the books a scene links
+ * mark to be read aloud is read once for its sections, as the scene is first shown. It is a ViewModel, kept by its navigation entry, and its
  * fields beside the screen are only read and changed on the thread [scope] works on, as the screen is.
  */
 class PlayHolder(
@@ -88,6 +90,10 @@ class PlayHolder(
             Work.Other, Work.Answer, is Work.AnswerThen -> true
         }
     private var painted: PicturePath? = null
+
+    // What each scene's sections mark to be read aloud, read once for those sections, so an answer that stays in the
+    // scene reads nothing again.
+    private val readAloud = mutableMapOf<List<BookSection>, List<String>>()
 
     // The kinds of foe the party has seen in the run shown: the screen's alone, never the run's or a save's.
     private var seen: Set<Combat.Fighter.Kind> = emptySet()
@@ -182,6 +188,8 @@ class PlayHolder(
     override fun toggleParty() = toggle(PlayScreen.Open.Party, shown.value.page?.party?.isNotEmpty() == true)
 
     override fun toggleJournal() = toggle(PlayScreen.Open.Journal, shown.value.page != null)
+
+    override fun toggleFromTheBook() = toggle(PlayScreen.Open.FromTheBook, shown.value.fromTheBook.isNotEmpty())
 
     override fun camp() = toggle(PlayScreen.Open.Camp, shown.value.page != null)
 
@@ -448,6 +456,7 @@ class PlayHolder(
         // The fight held while its cues play keeps its pieces, though the answer ended it.
         val pieces = (listOfNotNull(chapter?.picture) + listOfNotNull(next.combat, held).flatMap { fight -> listOfNotNull(fight.board?.map?.picture) + fight.fighters.flatMap { listOfNotNull(it.picture, it.kind?.picture) } })
             .distinct().mapNotNull { piece -> withContext(worker) { pictures.bitmap(piece) }?.let { piece to it } }.toMap()
+        val fromTheBook = readAloud.getOrPut(next.sections) { withContext(worker) { readAloudOf(next.sections) } }
         accompanist?.follow(next, begun)
         // The run is taken up only once its page is ready, so a page that could not be read leaves the next press
         // (and Try again) on the run the player sees.
@@ -463,7 +472,9 @@ class PlayHolder(
         shown.update { screen ->
             screen.copy(
                 run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null, thrown = thrown, cues = cues, held = held, playing = null, sighted = sighted, chapter = chapter,
-                open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details },
+                fromTheBook = fromTheBook,
+                // What the books said of the scene before is put away with it where this one has nothing of theirs.
+                open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details || it == PlayScreen.Open.FromTheBook && fromTheBook.isEmpty() },
                 mapped = screen.mapped && page.combat != null,
                 making = Making.AllWaysIn,
                 typed = null,
@@ -472,6 +483,10 @@ class PlayHolder(
             )
         }
     }
+
+    // Only the read-aloud part of each section, never its whole text, the DM's.
+    private suspend fun readAloudOf(sections: List<BookSection>): List<String> =
+        cases.readSection?.let { reading -> sections.flatMap { reading.readAloud(it.book, it.file, it.anchor) } }.orEmpty()
 
     // Only an answer is waited for, a later press taking the place of an earlier one: a press while anything else is
     // worked on, such as a second Save while the first is written, is not taken, so it is done once.

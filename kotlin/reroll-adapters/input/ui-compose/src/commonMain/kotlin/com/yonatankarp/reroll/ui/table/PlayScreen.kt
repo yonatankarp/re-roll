@@ -40,7 +40,9 @@ import com.yonatankarp.reroll.ui.moment.ShopTab
  * and none is heard twice; and the [sighted], the kinds of
  * foe the answer brought the party its first sight of in the run, stand on a plate over the page until it is put away.
  * While a fight goes on, its board may be shown alone ([mapped]), as the phone's Map shows it, until the page is shown
- * again, a fighter is picked on it or the fight ends.
+ * again, a fighter is picked on it or the fight ends. What the books the scene links mark to be read aloud to the
+ * players is [fromTheBook], each box in the order the scene links its sections, read once for the scene; the sections'
+ * headings, the DM's, are never kept here.
  */
 data class PlayScreen(
     val adventure: AdventureCard,
@@ -66,6 +68,7 @@ data class PlayScreen(
     val sighted: List<Combat.Fighter.Kind> = emptyList(),
     val chapter: ChapterOpening? = null,
     val mapped: Boolean = false,
+    val fromTheBook: List<String> = emptyList(),
 ) {
     /** The fighter picked on the board, while the fight on the page has it. */
     val pickedFighter: Combat.Fighter? get() = picked?.let { id -> page?.combat?.fighters?.firstOrNull { it.id == id } }
@@ -133,7 +136,7 @@ data class PlayScreen(
     /** Whether a question is put to the player over the page, as against a drawer, the camp or nothing being open. */
     val asking: Boolean
         get() = when (open) {
-            null, Open.Party, Open.Journal, Open.Camp, Open.Menu, Open.More, is Open.Details -> false
+            null, Open.Party, Open.Journal, Open.FromTheBook, Open.Camp, Open.Menu, Open.More, is Open.Details -> false
             Open.Leaving, Open.Restarting, is Open.EndingEarly -> true
         }
 
@@ -144,7 +147,7 @@ data class PlayScreen(
     fun takes(option: Option.Id): Boolean = when (val open = open) {
         null -> true
         is Open.Details -> open.choice.option == option
-        Open.Party, Open.Journal, Open.Camp, Open.Menu, Open.More, Open.Leaving, Open.Restarting, is Open.EndingEarly -> false
+        Open.Party, Open.Journal, Open.FromTheBook, Open.Camp, Open.Menu, Open.More, Open.Leaving, Open.Restarting, is Open.EndingEarly -> false
     }
 
     /** Whether the journal has a clue to mark as new: one found since its leads were last looked at. */
@@ -175,6 +178,9 @@ data class PlayScreen(
 
         /** The journal, in its drawer, at the screen's [tab]. */
         data object Journal : Open
+
+        /** What the scene's books mark to be read aloud ([fromTheBook]), in its drawer. */
+        data object FromTheBook : Open
 
         /** The camp, the bar's Rest pressed: the rests the scene offers, or why it offers none. */
         data object Camp : Open
