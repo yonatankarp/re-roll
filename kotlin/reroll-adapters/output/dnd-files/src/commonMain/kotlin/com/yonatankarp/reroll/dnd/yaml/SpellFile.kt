@@ -43,8 +43,9 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     val components = required("components", Values.words)
     val named = components?.let(::componentsOf).orEmpty()
     val material = optional("material", MATERIAL)
-    // A component with a cost plays only with what it is worth written beside it, so no spell is cast without paying for it.
-    val unpaid = material == null && components != null && COSTLY.containsMatchIn(components)
+    // A component with a cost plays only with what it is worth written beside it, so no spell is cast without paying for it;
+    // so does one the spell consumes, which no Component Pouch or focus stands in for.
+    val unpaid = material == null && components != null && (COSTLY.containsMatchIn(components) || CONSUMED.containsMatchIn(components))
     if (unpaid && !has("material")) tellAt("components", "material")
     val lasts = required("duration", LASTS)
     val text = required("text", Values.words)
@@ -95,6 +96,9 @@ private fun componentsOf(components: String): Set<String> =
 
 // A price in a spell's components, as "worth 25+ GP", "1+ CP" or "25 gp".
 private val COSTLY = Regex("""\d[\d,]*\+?\s*(GP|SP|CP|PP|EP)\b""", RegexOption.IGNORE_CASE)
+
+// A component the spell consumes, as "which the spell consumes".
+private val CONSUMED = Regex("""\bconsume""", RegexOption.IGNORE_CASE)
 
 /**
  * A spell's costly Material components: all they are worth in gold pieces (`costGp`), which its caster must have, and
