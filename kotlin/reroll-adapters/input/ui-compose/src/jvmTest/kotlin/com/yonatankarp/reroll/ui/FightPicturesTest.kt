@@ -41,6 +41,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.performScrollTo
+import com.yonatankarp.reroll.ui.table.MORE_ABOUT
 import kotlin.test.Test
 
 /**
@@ -54,7 +56,7 @@ import kotlin.test.Test
  * warrior out of reach, and the goblins once no attack is left; the keyboard's cursor on the chief; and the phone's sheet
  * of actions pulled up; and Move asking where to in a fog, the road behind remembered and the goblins' end never seen;
  * a lost attack asked where it goes, the foes it may go to washed, one pointed at or tapped once; and a lost attack's
- * line on the phone's sheet. Each is compared with its committed picture when CI verifies.
+ * line on the phone's sheet; and a row's detail opened on its disclosure. Each is compared with its committed picture when CI verifies.
  */
 @OptIn(ExperimentalTestApi::class)
 class FightPicturesTest {
@@ -165,6 +167,23 @@ class FightPicturesTest {
     @Test
     fun `the sheet of actions pulled up on a phone`() = onAPhone {
         pictured("fight-sheet-raised-phone", aWalkInTheFight()) { press(RAISE_ACTIONS) }
+    }
+
+    @Test
+    fun `the actions as figured rows on a desktop, one row's detail opened`() = inADesktopWindow {
+        pictured("fight-figures-desktop", aWalkInTheFight()) {
+            onNodeWithContentDescription("$MORE_ABOUT Fire Bolt").performClick()
+            waitForIdle()
+        }
+    }
+
+    @Test
+    fun `the actions as figured rows on a phone, one row's detail opened`() = onAPhone {
+        pictured("fight-figures-phone", aWalkInTheFight()) {
+            press(RAISE_ACTIONS)
+            onNodeWithContentDescription("$MORE_ABOUT Fire Bolt").performScrollTo().performClick()
+            waitForIdle()
+        }
     }
 
     @Test
