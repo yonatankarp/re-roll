@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
@@ -86,7 +87,17 @@ internal data class Visit(val lands: Lands, override val seed: Seed, val at: Str
 
     override val party: List<Sheet> get() = lands.party
 
-    override val card: Card? get() = null
+    override val card: Card?
+        get() = when (val ground = lands.at(at)) {
+            is Ground.Crossing -> ground.card
+            is Ground.End -> null
+        }
+
+    override val combat: Combat?
+        get() = when (val ground = lands.at(at)) {
+            is Ground.Crossing -> ground.fight
+            is Ground.End -> null
+        }
 
     override val shop: Shop? get() = null
 

@@ -29,6 +29,8 @@ fun Screen.json(): JsonObject = JsonObject(
                 "details" to JsonObject(details.entries.associate { (choice, detail) -> choice.value to detail.json() }),
                 // The choices that end the adventure early, in the order they are numbered.
                 "endsEarly" to JsonArray(choices.map { it.id }.filter { it in endsEarly }.map { it.value.json() }),
+                "card" to (card?.let { JsonObject(linkedMapOf("title" to it.title.json(), "lines" to JsonArray(it.lines.map { line -> line.json() }), "footer" to it.footer.json())) } ?: JsonNull),
+                "combat" to (combat?.let { fight -> JsonObject(linkedMapOf("title" to fight.title.json(), "combatants" to JsonArray(fight.combatants.map { it.json() }))) } ?: JsonNull),
                 "party" to JsonArray(
                     party.map { sheet ->
                         JsonObject(
@@ -45,6 +47,17 @@ fun Screen.json(): JsonObject = JsonObject(
                 "playerDied" to JsonPrimitive(playerDied),
             ),
         ),
+    ),
+)
+
+/** One in a fight as the turn order writes it: its side by the side's name, its status by the contract's word. */
+private fun Screen.Combatant.json(): JsonObject = JsonObject(
+    linkedMapOf(
+        "name" to name.json(),
+        "side" to side.name.json(),
+        "active" to JsonPrimitive(active),
+        "details" to JsonArray(details.map { it.json() }),
+        "status" to status?.word.json(),
     ),
 )
 
@@ -67,6 +80,14 @@ internal val EndReason.word: String
         EndReason.Ending -> "ending"
         EndReason.DeadEnd -> "deadEnd"
         EndReason.Defeat -> "defeat"
+    }
+
+/** How one down in a fight stands, in the contract's word. */
+private val Screen.Status.word: String
+    get() = when (this) {
+        Screen.Status.Dying -> "dying"
+        Screen.Status.Stable -> "stable"
+        Screen.Status.Dead -> "dead"
     }
 
 private val Line.Kind.word: String

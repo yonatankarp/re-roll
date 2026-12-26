@@ -176,6 +176,13 @@
       "visible": "yes",
       "tolerate": "The harness leaves a scene's options whose ids start cast: or ritual: out of a written screen, and a sheet row's answer of such an option out of the sheets, before comparing them with the recordings.",
       "plan": "dnd-slices.md (#312 D43a: casting between fights)"
+    },
+    {
+      "id": "combatant-status",
+      "what": "A combatant's status in the turn order is dying, stable or dead in the old game's recordings, apart from its details. The Kotlin game's fight tells only whether a fighter is dying apart from its words, and tells dying, stable and dead among the fighter's details, after its hit points, so a recording made by the Kotlin game writes the status dying or null, and the word among the details.",
+      "visible": "yes",
+      "tolerate": "Nothing to tolerate: no runner compares a D&D case's combat, and the cases the Kotlin game records afresh hold its own words.",
+      "plan": "blackbox.md#4-recording"
     }
   ]
 }

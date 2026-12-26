@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.blackbox.fixtures
 
+import com.yonatankarp.reroll.application.port.input.shown.Card
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.blackbox.Screen
@@ -24,8 +26,17 @@ internal data class Way(
 internal sealed interface Ground {
     val text: String
 
-    /** A decision, asking [prompt], between its [ways] in the order offered. */
-    data class Crossing(override val text: String, val prompt: String, val ways: List<Way>) : Ground
+    /**
+     * A decision, asking [prompt], between its [ways] in the order offered, with the moment shown above them ([card])
+     * and the fight going on ([fight]), none unless given.
+     */
+    data class Crossing(
+        override val text: String,
+        val prompt: String,
+        val ways: List<Way>,
+        val card: Card? = null,
+        val fight: Combat? = null,
+    ) : Ground
 
     /** The story ends here for [reason], with the player's hero dead or not ([playerDied]). */
     data class End(override val text: String, val reason: EndReason, val playerDied: Boolean = false) : Ground
@@ -47,9 +58,9 @@ internal class Lands(val places: Map<String, Ground>, val party: List<Sheet> = e
             is Ground.Crossing -> Screen(
                 ground.text, told, "scene:$name", ActorId.PLAYER, ground.prompt,
                 ground.ways.map { Option(Option.Id(it.id), it.label) }, null,
-                log, ground.ways.mapNotNull { way -> way.detail?.let { Option.Id(way.id) to it } }.toMap(), party, false, emptySet(), null,
+                log, ground.ways.mapNotNull { way -> way.detail?.let { Option.Id(way.id) to it } }.toMap(), party, false, emptySet(), null, null, null,
             )
-            is Ground.End -> Screen(ground.text, told, null, null, null, emptyList(), ground.reason, log, emptyMap(), party, ground.playerDied, emptySet(), null)
+            is Ground.End -> Screen(ground.text, told, null, null, null, emptyList(), ground.reason, log, emptyMap(), party, ground.playerDied, emptySet(), null, null, null)
         }
     }
 }
@@ -175,3 +186,29 @@ internal fun theDuel(): Lands = Lands(
         "inn" to Ground.End(INN, EndReason.Ending),
     ),
 )
+
+/**
+ * A skirmish under way: a treasure card above its one way on, and a fight of three in turn order, the hero Wren on her
+ * turn, a goblin bloodied and Hollis down and dying, each with the rule system's words for how it stands.
+ */
+internal fun theSkirmish(): Lands = Lands(
+    linkedMapOf(
+        "skirmish" to Ground.Crossing(
+            "Goblins spill from the ditch.", "Your move?", listOf(way("on", "Press on", "inn", INN)),
+            card = Card("Found", null, listOf("12 gp", "A rope"), "Purse: 12 gp"),
+            fight = Combat(
+                "Initiative, round 2",
+                listOf(
+                    fighter("wren", "Wren", Combat.Side.Ally, acting = true, listOf("HP 9 of 12")),
+                    fighter("goblin", "Goblin", Combat.Side.Enemy, acting = false, listOf("Bloodied", "prone")),
+                    fighter("hollis", "Hollis", Combat.Side.Ally, acting = false, listOf("HP 0 of 10", "dying"), dying = true),
+                ),
+                board = null,
+            ),
+        ),
+        "inn" to Ground.End(INN, EndReason.Ending),
+    ),
+)
+
+private fun fighter(id: String, name: String, side: Combat.Side, acting: Boolean, details: List<String>, dying: Boolean = false) =
+    Combat.Fighter(ActorId(id), name, side, acting, details, square = null, picture = null, health = if (dying) 0f else null, dying = dying)
