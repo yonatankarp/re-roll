@@ -119,7 +119,8 @@ class JournalRulesTest {
         val WIDTHS = listOf(WidthClass.Desktop, WidthClass.Phone)
 
         /** The book's own text size, and the largest a player can set (175%). */
-        val TEXT_SIZES = listOf(1f, 1.75f)
+        // Small text too: its rule is shorter than a die's picture, which must not push the die's face off the rule.
+        val TEXT_SIZES = listOf(0.85f, 1f, 1.75f)
 
         const val HALF_PIXEL = 0.5f
         const val SAID = 40
