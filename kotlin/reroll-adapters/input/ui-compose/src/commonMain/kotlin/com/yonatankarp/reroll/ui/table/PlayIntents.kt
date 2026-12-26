@@ -37,6 +37,9 @@ interface PlayIntents : CreationIntents, BarIntents {
     /** Closes a chapter's title page. */
     fun putAwayTheChapter() = Unit
 
+    /** Opens what the scene's books mark to be read aloud, in its drawer, or puts it away when it is open. */
+    fun toggleFromTheBook() = Unit
+
     /** Takes the choice asked about, ending the adventure there. */
     fun endHere()
 

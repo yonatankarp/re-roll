@@ -418,6 +418,7 @@ flowchart BT
             package_ui_table --> package_ui_creation
             package_ui_table --> package_ui_dice
             package_ui_table --> package_ui_frame
+            package_ui_table --> package_ui_library
             package_ui_table --> package_ui_look
             package_ui_table --> package_ui_moment
             package_ui_table --> package_ui_print
@@ -1855,10 +1856,10 @@ ui.sheet -> application.port.input.shown, kernel.actor, ui.dice, ui.frame, ui.lo
 ui.shelf -> application.port.input.content, application.port.input.save, kernel.content, kernel.decision, kernel.plugin,
             kernel.system, ui.frame, ui.look, ui.saves
 ui.store -> application.port.input.store, ui.creation, ui.frame, ui.look
-ui.table -> application.port.input.content, application.port.input.picture, application.port.input.play,
-            application.port.input.save, application.port.input.shown, application.port.input.sound, kernel.actor,
-            kernel.content, kernel.decision, kernel.system, story.state, ui.audio, ui.board, ui.creation, ui.dice,
-            ui.frame, ui.look, ui.moment, ui.print, ui.sheet
+ui.table -> application.port.input.content, application.port.input.library, application.port.input.picture,
+            application.port.input.play, application.port.input.save, application.port.input.shown,
+            application.port.input.sound, kernel.actor, kernel.content, kernel.decision, kernel.system, story.state,
+            ui.audio, ui.board, ui.creation, ui.dice, ui.frame, ui.library, ui.look, ui.moment, ui.print, ui.sheet
 ui.update -> application.port.input.update, ui.frame, ui.look
 yaml.adventure -> application.port.input.content, application.port.input.picture, application.port.input.sound,
                   application.port.output, kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.system,

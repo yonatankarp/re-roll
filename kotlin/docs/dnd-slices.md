@@ -15730,6 +15730,50 @@ shape, kernel, engine, content-yaml, dnd-files or dnd-view change; srd52 data un
   12 mutants and a control, each confirmed compiled by its class hash: 11 killed at once; one (the policy picking the
   first option for a caster not knowing the spell) after the item policy test was changed to a goblin immune to Blinded.
 
+
+## #285 Monster action targeting and range
+
+What already played on `main`: a stat block's attack reaches only foes within its printed reach or range (with
+Disadvantage past a normal range) and not behind Total Cover (`foesInReach`, `aimOf`), and a save action only a foe
+within its printed feet, not behind Total Cover and one the monster sees (`foesSaving`), at one foe. Rules text: SRD
+5.2.1's stat blocks ("one creature the monster can see within 60 feet").
+
+- **Read** (`ReachFile`, `MonsterActionFile`, `MonsterSaveActionFile`). `seen: true` on a stat block's attack is no
+  longer told: it is read into `Monster.Action.seen` (false unless printed). A stat block's attack or save at up to a
+  count of foes above one (`creatures: N`, `side: enemy`) is no longer told whole by its `creatures`: the attack's
+  reach (`ATTACK_REACH`) and the save's (`SAVE_REACH`, new) read it as one foe within the same feet. A count above one
+  of allies, and every feature's and spell's reach, are told as before.
+- **Played** (`Attacking.seesToAim`). An attack printed with `seen` is offered, and made, only at a creature its
+  monster sees itself (`seesCreature`): `foesInReach` leaves out one it doesn't see, and `aimOf` makes none at one it
+  no longer sees (`AttackAim.Unmade`, no event).
+- **Shortcut** (in `ReachFile.kt`, weaker than printed): an attack or save at up to N foes plays at one of them. Each
+  foe saving in turn needs a step of its own after each save (a Luck Point asked, a strike-back), as
+  `DndFrame.SavesAgainst` does for a spell: a new frame, asked on #285 as a coordinator question.
+- **Not changed.** No event, frame, save record or view. A save action still checks sight whether or not it prints
+  `seen` (weaker where it doesn't). `within` (Chain Lightning's chain) stays told.
+- **srd52.** No stat block prints `seen` on an attack. The five at up to N foes (the lich's Chain Lightning, the oni's
+  Charm Person, the red dragons' Command, the spirit naga's Hold Person) each lose their `creatures` line and stay left
+  out by another piece (`within`, `creatureTypes`, Command's options), so no shipped fight plays differently.
+- **Tests.** `WatcherSeenTest` (3, `WatcherFixture`: offered at a foe it sees, not at an Invisible one beside the
+  other attack, and not made at one it no longer sees). `FeatureSeenReachReadTest` (seen on an attack plays; false or
+  none is any creature). `MonsterActionsTest` (an attack at up to two foes plays at one; at two allies is told).
+  `MonsterSaveActionReadTest` (a save at up to two foes plays at one; at two allies is told).
+- **Mutation pass**: 9 mutants, each alone after a fresh compile (`--no-watch-fs`), each confirmed in the compiled
+  class: 9 killed (sight check always true, inverted, dropped from `foesInReach`, dropped from `aimOf`; `seen` not
+  read; up-to read for allies; the attack's and the save's up-to reading dropped; up-to for every reader).
+- **Checks.** Full `check --continue` on the merge with main d3bd5dfb: 14811 tests, 1 failed, 7 skipped. The failure
+  is `BookSectionsTest`'s unreadable record, which fails the same on unchanged main on this cloud machine, where tests
+  run as root and root reads a file set unreadable. `checkPack` over the shipped plugins (`RE_ROLL_ROOTS=plugins`):
+  exit 0, 0 issues, 3025 not played yet (3030 before, the five `creatures` lines). The books checkPack is to run locally.
+- **Validation (val436, Mac).** Rules checked against the SRD: playing up to N foes as one is weaker than printed and
+  is reached only by a stat block's attack (`ATTACK_REACH`) and save (`SAVE_REACH`). Spread across one foe, Scorching
+  Ray's rays and Magic Missile's darts stay inside what the spells allow. `seen` is read from `targeting.seen`, and every
+  `AttackRoll` passes through `aimOf`. 11 own mutants and 2 controls, each confirmed compiled, all killed. One
+  (`REACH` reading up to N, which a strike-back reads) survived until `FeatureStrikeBackTest` got the told case for up to
+  two foes. Full `check --rerun-tasks --continue` on the merge with main 5d760d95: 15342 tests, 0 failed, 5 skipped
+  (`BookSectionsTest` 8/8 on the Mac). checkPack with books 3758449c: exit 0, 0 issues. `dndBot 300 --check`: goblin
+  0.0/0.0/3.0, haunted 0/0/0 (main's bands).
+
 ## Lane 99 (#287): a trait not usable yet is marked on the sheet
 
 Since `fromLevel` (PR #433), a feature that starts at a later character level is had only from that level, but the
@@ -15915,3 +15959,44 @@ missing library first, then filtered that entry out, so the book was in no list,
   fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest`
   5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6
   bands ok (goblin-ambush 0.0/0.0/3.0%, haunted-house 0.0/0.0/0.0%).
+
+## #285 Up-to-N save actions and `within`
+
+Approved on #285 (option 1): a new frame, `DndFrame.SavesAgainstAction(actor, place, rolled, targets, released, luck)`,
+resumed as `SavesAgainst` is for a spell. The monster picks its own foes, so there is no new wording. Rules text: SRD
+5.2.1's stat blocks ("up to N creatures it can see within 60 feet"; the lich's Chain Lightning, each other one within 30
+feet of the first).
+
+- **Read** (`ReachFile`, `MonsterSaveActionFile`). A save action's `creatures: N` on foes is read into
+  `Monster.SaveAction.count`, and `within` into `Monster.SaveAction.within`. `within` is read only by `SAVE_REACH`;
+  any other reader still reports it.
+- **Played** (`MonsterSaves.savedFrom`, `othersSaving`, `DndState.savesAgainstAction`). The damage is rolled once.
+  The foe the action is aimed at saves first, then up to `count - 1` others among those `foesSaving` allows (within
+  the printed feet, seen, not behind Total Cover), each within `within` feet of the first where printed. Others are
+  taken nearest the monster first, ties in Initiative order. Each save is one step of the frame: a Luck Point asked,
+  a strike-back offered or a Concentration save resumes the frame with the foes still to save, and the frames it
+  released come last.
+- **Shortcut** (in `LegendaryMoment.kt`, weaker than printed): a save forced after a Legendary walk takes its one foe
+  alone. Another shortcut, in `ReachFile.kt`: an attack at up to N foes still plays at one.
+- **Saved.** A new frame record `savesAgainstAction`, with luck (golden `every-dnd-kind.json`).
+- **srd52.** The lich's Chain Lightning now plays (up to 4 within 150 feet, the others within 30 feet of the first,
+  Dexterity DC 20, half), so `checkPack` loses its `within` line.
+- **Tests.** `ChainedSaveActionTest` (6, `ChainerFixture`): a Bolt at up to two takes the foe nearest the chainer
+  second, with the damage rolled once. A Chain takes only the foe within 10 feet of the first. A foe the chainer
+  can't see is passed over. A lucky wizard caught second is asked with a frame holding only it. A concentrating
+  fighter caught first keeps its Concentration before the rest save, held in a frame. A frame taken up
+  again saves the foes it holds, then lets go of what it released. `MonsterSaveActionReadTest` (count and within
+  read). `MonsterActionsTest` (`within` on an attack is reported). `MonstersTest` (the lich's Chain Lightning).
+  Save records in `EveryFrame` and `EveryResume`.
+- **Validation (val440, Mac).** Rules checked against the SRD's Chain Lightning, Hold Person and Charm Person. Each bolt
+  leaps from the first target, so the other targets also need a clear path from that target: `othersSaving` now leaves
+  out a foe behind Total Cover from the first target where `within` is printed (`ChainLeapCoverTest`). The other
+  targets also have to be in the monster's range and sight, which is weaker than printed. 10 own mutants and a control,
+  each confirmed compiled. 9 killed, two of them (the first foe's Luck choice applied to every foe, and `within` read by
+  a feature's reach) only after the tests added in `ChainedSaveActionTest` and `FeatureStrikeBackTest`. One is
+  equivalent: the Legendary walk's `others` switch is never false, since a save option never walks
+  (`LegendaryMoment.kt`, the `option.moves && save == null` filter). `every-dnd-kind.json`: 78 lines added, none
+  changed. `every-dnd-kind-as-first-saved.json`: byte-identical. Full `check --rerun-tasks --continue` on the merge with
+  main 3981efe0: 15456 tests, 0 failed, 39 skipped. ui-compose was re-run alone after a JDK 21.0.0 C1 crash (SIGABRT,
+  not a test failure). checkPack with books 3758449c: exit 0, 0 issues, 17807 not played yet (17812 before).
+  `dndBot 300 --check`: goblin 0.0/0.0/3.0, haunted 0/0/0.

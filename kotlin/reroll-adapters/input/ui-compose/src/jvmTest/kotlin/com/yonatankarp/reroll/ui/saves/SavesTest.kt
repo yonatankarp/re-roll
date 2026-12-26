@@ -25,6 +25,7 @@ import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
+import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -221,6 +222,47 @@ class SavesTest {
 
         // When
         val actual = onNodeWithText(LOAD_THIS_GAME).getUnclippedBoundsInRoot().top >= onNodeWithText(torn.label, substring = true).getUnclippedBoundsInRoot().bottom
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a desktop each save carries its number key's seal`() = inADesktopWindow {
+        // Given
+        setContent { theSaves(both) }
+        val expected = listOf(1, 1)
+
+        // When
+        val actual = listOf("1", "2").map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone no save carries a seal`() = onAPhone {
+        // Given
+        setContent { theSaves(both, WidthClass.Phone) }
+        val expected = listOf(0, 0)
+
+        // When
+        val actual = listOf("1", "2").map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone a save's words start where its padding does, with no room kept for a seal`() = onAPhone {
+        // Given
+        setContent { theSaves(both, WidthClass.Phone) }
+        val expected = Sizes.apart
+
+        // When
+        val card = onNodeWithText(torn.label, substring = true).getUnclippedBoundsInRoot()
+        val words = onNodeWithText("Damaged save", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val actual = words.left - card.left
 
         // Then
         assertEquals(expected, actual)

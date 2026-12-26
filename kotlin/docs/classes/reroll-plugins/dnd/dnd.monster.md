@@ -53,6 +53,7 @@ classDiagram
         +name: String
         +occasional: Monster.Action.Occasional?
         +projectiles: Int
+        +seen: Boolean
         +sparesItsGrappled: Boolean
         +spell: Boolean
         +stabilizes: Boolean
@@ -175,11 +176,13 @@ classDiagram
         +immunity: Monster.Immunity?
     }
     class `Monster.SaveAction` {
+        +count: Int
         +feet: Int
         +name: String
         +save: Monster.Save
         +spell: Boolean
         +uses: Monster.Action.Uses?
+        +within: Int?
     }
     class `Monster.Told` {
         +attackWithTheAction: Boolean

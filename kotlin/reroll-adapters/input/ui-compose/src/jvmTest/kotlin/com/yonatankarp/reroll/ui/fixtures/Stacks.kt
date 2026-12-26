@@ -9,7 +9,9 @@ import kotlinx.coroutines.CompletableDeferred
 /**
  * A library's stacks: the [books] it lists, after throwing for the first [failing] listings, and the [sections] it
  * reads, by `<book>/<file>`, any other unreadable; a section named in [torn] throws. It counts its listings and the
- * sections read, in turn. A section named in [held] is read only once its gate is opened.
+ * sections read, in turn. A section named in [held] is read only once its gate is opened. What a section marks to be
+ * read aloud is [aloud]'s, by `<book>/<file>` or `<book>/<file>#<anchor>`, none for any other, each asked for counted
+ * in [readAloud]; where the stacks are [aloudOnly], reading a section whole throws, as only the DM may.
  */
 class Stacks(
     private val books: List<ShelvedBook> = listOf(ShelvedBook.Opened(theSrd()), ShelvedBook.Opened(aHomebrewBook())),
@@ -17,10 +19,13 @@ class Stacks(
     private var failing: Int = 0,
     private val torn: Set<String> = emptySet(),
     private val held: Map<String, CompletableDeferred<Unit>> = emptyMap(),
+    private val aloud: Map<String, List<String>> = emptyMap(),
+    private val aloudOnly: Boolean = false,
 ) : ListBooks, ReadSection {
     var listings = 0
         private set
     val read = mutableListOf<String>()
+    val readAloud = mutableListOf<String>()
 
     override fun list(): List<ShelvedBook> {
         listings++
@@ -34,11 +39,15 @@ class Stacks(
     override suspend fun read(book: String, file: String, anchor: String?): SectionText {
         val at = "$book/$file"
         read += at
+        check(!aloudOnly) { "A player's screen read the DM's text of $at" }
         held[at]?.await()
         if (at in torn) error("The page tore")
         return sections[at]?.let(SectionText::Readable) ?: SectionText.Unreadable
     }
 
-    // No screen reads a section's read-aloud part yet.
-    override suspend fun readAloud(book: String, file: String, anchor: String?): List<String> = emptyList()
+    override suspend fun readAloud(book: String, file: String, anchor: String?): List<String> {
+        val at = "$book/$file" + anchor?.let { "#$it" }.orEmpty()
+        readAloud += at
+        return aloud[at].orEmpty()
+    }
 }
