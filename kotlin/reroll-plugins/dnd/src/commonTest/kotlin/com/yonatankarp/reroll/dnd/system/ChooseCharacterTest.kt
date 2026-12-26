@@ -88,8 +88,8 @@ class ChooseCharacterTest {
             is DndFrame.CharacterChosen -> frame.pregen
             is DndFrame.TakeAction, is DndFrame.Move, is DndFrame.Stay, is DndFrame.AttackRoll, is DndFrame.ApplyHit, is DndFrame.Leap,
             is DndFrame.Reroll,
-            is DndFrame.KeepTheMiss, is DndFrame.SwapInitiative, DndFrame.KeepPlace, is DndFrame.React, is DndFrame.LetPass, is DndFrame.OfferReaction, is DndFrame.SavesAgainst, is DndFrame.AfterAction, is DndFrame.FinishMove, is DndFrame.Escape,
-            is DndFrame.ThrowWeapon, is DndFrame.MasteryHit, is DndFrame.MasteryMiss, is DndFrame.ApplyMiss,
+            is DndFrame.KeepTheMiss, is DndFrame.SwapInitiative, DndFrame.KeepPlace, is DndFrame.React, is DndFrame.LetPass, is DndFrame.OfferReaction, is DndFrame.SavesAgainst, is DndFrame.Burst, is DndFrame.AfterAction, is DndFrame.FinishMove, is DndFrame.Escape,
+            is DndFrame.ThrowWeapon, is DndFrame.TakeForm, is DndFrame.MasteryHit, is DndFrame.MasteryMiss, is DndFrame.ApplyMiss,
             DndFrame.EndTurn, is DndFrame.TurnEndDamage, DndFrame.FinishTurn, is DndFrame.LegendaryMoment, DndFrame.PassTurn,
             DndFrame.CheckCombatEnd, is DndFrame.GearStep, is DndFrame.Equip, DndFrame.CarryOn, is DndFrame.ShopStep,
             is DndFrame.Buy, is DndFrame.Sell, DndFrame.LeaveShop, is DndFrame.GearAtRest, is DndFrame.Stow, is DndFrame.Attune,

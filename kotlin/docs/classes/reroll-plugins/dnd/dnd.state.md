@@ -121,6 +121,7 @@ classDiagram
         +diseases: List#lt;Actor.Infection#gt;
         +effects: List#lt;ActiveEffect#gt;
         +exhaustion: Actor.Exhaustion
+        +fuelKept: Map#lt;ContentId, Int#gt;
         +granted: List#lt;ContentId#gt;
         +has(condition: Condition) Boolean
         +heroicInspiration: Boolean
@@ -425,6 +426,12 @@ classDiagram
         <<data>>
         +actor: ActorId
         +levels: Int
+    }
+    class `DndEvent.FuelKept` {
+        <<data>>
+        +actor: ActorId
+        +hours: Int?
+        +item: ContentId
     }
     class `DndEvent.GearChanged` {
         +actor: ActorId
@@ -818,6 +825,14 @@ classDiagram
         +summary: ModifierSummary
         +type: DamageType
     }
+    class `Modifier.Form` {
+        +keeps: Set#lt;Kept#gt;
+        +monster: Monster.Id
+        +summary: ModifierSummary
+        +tempHpVanish: Boolean
+        +untilIncapacitated: Boolean
+        +untilNoTempHp: Boolean
+    }
     class `Modifier.Halted` {
         <<data object>>
         +summary: ModifierSummary
@@ -982,6 +997,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.EffectRanOut`
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustedToDeath`
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustionChanged`
+    `DndEvent.ToActor` <|.. `DndEvent.FuelKept`
     `DndEvent.ToActor` <|.. `DndEvent.GearChanged`
     `DndEvent.ToActor` <|.. `DndEvent.HaltEnded`
     `DndEvent.ToActor` <|.. `DndEvent.Healed`
@@ -1045,6 +1061,7 @@ classDiagram
     `Modifier` <|.. `Modifier.DisadvantageOnChecksWith`
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.Favored`
+    `Modifier` <|.. `Modifier.Form`
     `Modifier` <|.. `Modifier.Halted`
     `Modifier` <|.. `Modifier.ImmuneAfterSave`
     `Modifier` <|.. `Modifier.Lit`
@@ -1132,6 +1149,7 @@ classDiagram
     `Modifier.DisadvantageOnChecksWith` --> `ModifierSummary` : summary
     `Modifier.DisadvantageOnItsNextAttack` --> `ModifierSummary` : summary
     `Modifier.Favored` --> `ModifierSummary` : summary
+    `Modifier.Form` --> `ModifierSummary` : summary
     `Modifier.Halted` --> `ModifierSummary` : summary
     `Modifier.ImmuneAfterSave` *-- `Modifier.ImmuneAfterSave.Of` : of
     `Modifier.ImmuneAfterSave` --> `ModifierSummary` : summary

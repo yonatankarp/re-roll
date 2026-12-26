@@ -8,14 +8,16 @@ import com.yonatankarp.reroll.yaml.library.headingsOf
 import java.io.File
 
 /**
- * Writes [library] as plugin [plugin]'s library in [folder], replacing what the folder held: each section's file,
- * `index.json` with the plugin, the title and every entry, and the record of its section ids, each id the folder held
- * that no heading has now aliased to the heading it became. Gives that record with what it could not alias.
+ * Writes [library] as plugin [plugin]'s library in [folder], replacing the section files and index the folder held: each
+ * section's file, `index.json` with the plugin, the title and every entry, and the record of its section ids, each id the
+ * folder held that no heading has now aliased to the heading it became. The files other steps write there (the world
+ * step's `kinds.json`, `links.json` and `rulings.json`) are kept. Gives that record with what it could not alias.
  */
 fun writeLibrary(folder: File, plugin: String, library: Library): SectionRecord {
     val before = headingsIn(folder, plugin)
     val earlier = recordIn(folder)
-    folder.deleteRecursively()
+    // Only what this step writes goes: a re-save must not drop the world step's indexes (#276).
+    folder.listFiles { file -> file.isFile && (file.name.endsWith(".md") || file.name == "index.json") }.orEmpty().forEach { it.delete() }
     folder.mkdirs()
     library.files.forEach { (name, text) -> folder.resolve(name).writeText(text) }
     val entries = library.entries.map { entry ->

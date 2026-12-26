@@ -1,4 +1,4 @@
-# Report: Instructions from: Kotlin tools left from the TypeScript CLI: bot --avoid-ending
+# Report: Instructions from: Kotlin tools: bot --avoid-ending
 
 As of 2026-12-22 11:08:51 UTC (in progress)
 

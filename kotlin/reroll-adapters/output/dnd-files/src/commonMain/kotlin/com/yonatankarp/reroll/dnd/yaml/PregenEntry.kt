@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 class PregenEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
+    override val library: List<String>,
     val name: String,
     val hero: String?,
     val base: AbilityScores,
