@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // Moving a mark, as Hunter's Mark and Hex let their caster: once no creature still standing bears it, the caster moves
@@ -35,7 +36,7 @@ internal fun Actor.markMoves(spell: Spell, state: DndState, rulebook: Rulebook):
  * minutes from now; a mark that hinders an ability asks which, as casting it does.
  */
 internal fun DndState.markMoved(mover: Actor, move: TurnChoice.MoveMark, rulebook: Rulebook): SystemResult<DndEvent, DndFrame, DndResume> {
-    val spell = checkNotNull(mover.spells(rulebook).find { it.id == move.spell }) { "${mover.id.value} knows no spell ${move.spell}" }
+    val spell = mover.spells(rulebook).find { it.id == move.spell } ?: throw Refusal("${mover.id.value} knows no spell ${move.spell}")
     val mark = checkNotNull(spell.mark) { "${move.spell} leaves no mark" }
     val source = checkNotNull(mover.concentratingOn) { "${mover.id.value} keeps no mark up" }
     val moved = DndEvent.EffectAdded(move.target, markOf(mover.id, source, mark, runsOutAfter(mover, spell)))
