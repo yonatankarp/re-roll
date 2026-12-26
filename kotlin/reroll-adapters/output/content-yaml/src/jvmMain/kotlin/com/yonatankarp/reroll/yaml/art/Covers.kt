@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.sequence
 import com.yonatankarp.reroll.yaml.plugin.text
+import com.yonatankarp.reroll.yaml.plugin.trueOrFalse
 import com.yonatankarp.reroll.yaml.plugin.yamlAt
 import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
@@ -59,17 +60,36 @@ internal fun people(storage: Folders, plugins: List<Catalog.Plugin>): Map<Conten
 // The picture of each id that [named] reads off an entry, from the art indexes of [plugins], the last first, and then
 // from the books' indexes under the plugins' roots; the first to name an id keeps it.
 private fun drawn(storage: Folders, plugins: List<Catalog.Plugin>, named: (Yaml.Mapping) -> List<String>): Map<ContentId, PicturePath> {
-    val indexes = plugins.filter { ART_INDEX in it.files }.asReversed().map { "${it.root}/$ART_INDEX" } +
-        bookIndexes(storage, plugins.map { it.root.substringBefore('/') }.distinct())
     val found = linkedMapOf<ContentId, PicturePath>()
-    for (index in indexes) {
-        val folder = index.substringBeforeLast('/')
-        for (entry in entriesOf(yamlAt(storage, index)).orEmpty()) {
-            val picture = entry["file"]?.text()?.let { PicturePath.parse("$folder/$it") } ?: continue
-            for (id in named(entry)) ContentId.parse(id)?.let { found.putIfAbsent(it, picture) }
-        }
+    for ((picture, entry) in pictured(storage, plugins)) {
+        for (id in named(entry)) ContentId.parse(id)?.let { found.putIfAbsent(it, picture) }
     }
     return found
+}
+
+// The pictures the art indexes of [plugins] show heroes of a class by, as [drawn] reads the indexes: each entry that
+// names a class, with the classes and species it names and whether it is its class's own (`primary: true`).
+internal fun classPictures(storage: Folders, plugins: List<Catalog.Plugin>): ClassPictures =
+    ClassPictures(
+        pictured(storage, plugins).mapNotNull { (picture, entry) ->
+            val classes = idsIn(entry["classes"]).takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            ClassPictures.Picture(picture, classes, idsIn(entry["species"]), entry["primary"]?.trueOrFalse() == true)
+        },
+    )
+
+private fun idsIn(names: Yaml?): Set<ContentId> = names?.sequence().orEmpty().mapNotNull { it.text()?.let(ContentId::parse) }.toSet()
+
+// Each entry of the art indexes of [plugins], the last first, then of the books' indexes under the plugins' roots, in
+// the order written, with its picture.
+private fun pictured(storage: Folders, plugins: List<Catalog.Plugin>): List<Pair<PicturePath, Yaml.Mapping>> {
+    val indexes = plugins.filter { ART_INDEX in it.files }.asReversed().map { "${it.root}/$ART_INDEX" } +
+        bookIndexes(storage, plugins.map { it.root.substringBefore('/') }.distinct())
+    return indexes.flatMap { index ->
+        val folder = index.substringBeforeLast('/')
+        entriesOf(yamlAt(storage, index)).orEmpty().mapNotNull { entry ->
+            entry["file"]?.text()?.let { PicturePath.parse("$folder/$it") }?.let { it to entry }
+        }
+    }
 }
 
 /**

@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.SRD_FIGHTER
 import com.yonatankarp.reroll.dnd.system.THE_RULEBOOK_WITH_COMPANIONS
 import com.yonatankarp.reroll.dnd.system.aNewRun
+import com.yonatankarp.reroll.dnd.system.recommendedSpecies
 import com.yonatankarp.reroll.dnd.view.DndView
 import com.yonatankarp.reroll.dnd.view.SHIPPED_NAMES
 import com.yonatankarp.reroll.dnd.view.WordsOf
@@ -63,6 +64,37 @@ class ReadyHeroPortraitTest {
 
         // When
         val actual = view.creation(asked, aNewRun())?.choices.orEmpty().map { it.picture }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pregen with no portrait, and a ready hero of a class, are pictured as the content shows a hero of their class and species`() {
+        // Given
+        val fighter = SRD_FIGHTER.build
+        val pregen = fighter.levels.first().characterClass.id.content.toString() to fighter.species.id.toString()
+        val cleric = CLERIC.id.content.toString() to THE_RULEBOOK_WITH_COMPANIONS.recommendedSpecies(CLERIC).id.toString()
+        val view = DndView(THE_RULEBOOK_WITH_COMPANIONS, WordsOf(SHIPPED_NAMES, classPictures = mapOf(pregen to "fighter.webp", cleric to "cleric.webp")))
+        val expected = listOf(PicturePath.of("fighter.webp"), PicturePath.of("cleric.webp"))
+
+        // When
+        val actual = requireNotNull(view.creation(asked, aNewRun())).doors.first().choices.map { it.picture }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pregen's own portrait is shown over the picture of its class`() {
+        // Given
+        val fighter = SRD_FIGHTER.build
+        val pregen = fighter.levels.first().characterClass.id.content.toString() to fighter.species.id.toString()
+        val words = WordsOf(SHIPPED_NAMES, portraits = mapOf("srd52:pregen/fighter" to FIGHTER_PORTRAIT), classPictures = mapOf(pregen to "fighter.webp"))
+        val expected = PicturePath.of(FIGHTER_PORTRAIT)
+
+        // When
+        val actual = requireNotNull(DndView(THE_RULEBOOK_WITH_COMPANIONS, words).creation(asked, aNewRun())).doors.first().choices.first().picture
 
         // Then
         assertEquals(expected, actual)

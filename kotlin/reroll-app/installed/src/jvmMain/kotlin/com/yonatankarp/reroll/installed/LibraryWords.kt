@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.dnd.yaml.text
 import com.yonatankarp.reroll.dnd.yaml.weight
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.library.Library
+import com.yonatankarp.reroll.yaml.art.ClassPictures
 import com.yonatankarp.reroll.yaml.library.BookSections
 
 /**
@@ -21,7 +22,7 @@ import com.yonatankarp.reroll.yaml.library.BookSections
  * of each monster's token its art indexes draw ([tokens]), by the monster's id; the picture of each person, a pregen or
  * an npc, by their id ([portraits]); and the pictures the adventure played
  * names, under its folder [root] in the content's storage; and each entry's library headings where the books' [sections]
- * hold them now.
+ * hold them now; and the picture a hero of a class and species is shown by, from the art indexes' [classPictures].
  */
 internal class LibraryWords(
     private val library: Library<DndEntry>,
@@ -29,6 +30,7 @@ internal class LibraryWords(
     private val portraits: Map<ContentId, PicturePath>,
     private val root: String,
     private val sections: BookSections,
+    private val classPictures: ClassPictures,
 ) : ContentWords {
     override fun name(entry: ContentId): String? = library.entry(entry)?.name
 
@@ -66,6 +68,8 @@ internal class LibraryWords(
     override fun token(monster: ContentId): PicturePath? = tokens[monster]
 
     override fun portrait(person: ContentId): PicturePath? = portraits[person]
+
+    override fun classPicture(characterClass: ContentId, species: ContentId?): PicturePath? = classPictures.of(characterClass, species)
 
     override fun picture(image: String): PicturePath? = PicturePath.parse("$root/$image")
 

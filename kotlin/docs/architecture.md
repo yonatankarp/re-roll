@@ -1796,8 +1796,8 @@ installed -> application.port.input.library, application.port.input.picture, app
              application.usecase, dnd.ability, dnd.check, dnd.condition, dnd.creature.type, dnd.encounter, dnd.equipment,
              dnd.rulebook, dnd.save, dnd.state, dnd.system, dnd.view, dnd.view.words, dnd.yaml, json.save, kernel.check,
              kernel.content, kernel.decision, kernel.encounter, kernel.event, kernel.frame, kernel.library,
-             kernel.plugin, kernel.system, save.system, story.adventure, story.scene, yaml.adventure, yaml.check,
-             yaml.content, yaml.library, yaml.plugin, yaml.run
+             kernel.plugin, kernel.system, save.system, story.adventure, story.scene, yaml.adventure, yaml.art,
+             yaml.check, yaml.content, yaml.library, yaml.plugin, yaml.run
 json.save -> application.port.input.play, application.port.output, kernel.decision, kernel.event, kernel.frame,
              kernel.system, run.log, save.record, save.run, save.system
 json.store -> application.port.input.picture, application.port.input.play, application.port.input.save,

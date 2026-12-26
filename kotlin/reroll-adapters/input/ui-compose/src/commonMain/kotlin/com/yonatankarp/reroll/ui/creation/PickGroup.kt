@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.ui.creation
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -26,11 +26,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.frame.WidthClass
@@ -47,7 +49,7 @@ import com.yonatankarp.reroll.ui.look.focusRing
  * A tile's seal is its key's, as [keys] numbers it. A folded group shows only a button with its title, which unfolds it
  * and folds it again; it starts unfolded when the character has one of its picks. Whether it is unfolded is the
  * group's own, like a scroll. Pressing a pick gives its answer ([onPick]), but a chip the character has already is not
- * given again; a pick's details open by [onDetails].
+ * given again; a pick's details open by [onDetails]. A pick with a picture read in [pictures] shows it on its tile.
  */
 @Composable
 internal fun PickGroup(
@@ -57,6 +59,7 @@ internal fun PickGroup(
     next: Creation.Next?,
     onPick: (Option.Id) -> Unit,
     onDetails: (Creation.Choice) -> Unit,
+    pictures: Map<PicturePath, ImageBitmap> = emptyMap(),
 ) {
     var unfolded by rememberSaveable(group.title) { mutableStateOf(group.choices.any { it.selected }) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
@@ -76,11 +79,11 @@ internal fun PickGroup(
                         inserted = { it == opened },
                         insert = { column -> opened?.let { DetailsInsert(it, column, width.tileColumns, width, next) { next?.let { onPick(it.answer) } } } },
                     ) { choice, room ->
-                        PickCard(choice, { onPick(choice.option) }, null, room, number = keys.numberOf(choice.option), bare = true)
+                        PickCard(choice, { onPick(choice.option) }, null, room, number = keys.numberOf(choice.option), bare = true, portrait = choice.picture?.let(pictures::get))
                     }
                 }
                 Creation.Group.Layout.Chips -> Grid(group.choices, width.tileColumns) { choice, room ->
-                    PickCard(choice, { if (!choice.selected) onPick(choice.option) }, { onDetails(choice) }, room, number = keys.numberOf(choice.option))
+                    PickCard(choice, { if (!choice.selected) onPick(choice.option) }, { onDetails(choice) }, room, number = keys.numberOf(choice.option), portrait = choice.picture?.let(pictures::get))
                 }
             }
         }

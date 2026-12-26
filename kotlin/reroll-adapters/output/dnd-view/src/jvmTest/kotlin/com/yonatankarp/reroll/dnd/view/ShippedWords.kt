@@ -8,7 +8,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 /**
  * Content that names its entries by [names] and gives its entries' rules [texts], how much of each feature is in play
  * ([inPlay]), each species' [sizes], how each spell is cast ([castings]), each item's [weights] and the picture of each
- * monster's token ([tokens]), each by the entry's id, and its pictures under the adventure's folder [root], none without one.
+ * monster's token ([tokens]), each by the entry's id, and its pictures under the adventure's folder [root], none without one;
+ * the picture of a hero of a class and species, by both ids, the species null where none is asked ([classPictures]).
  */
 class WordsOf(
     private val names: Map<String, String>,
@@ -20,6 +21,7 @@ class WordsOf(
     private val tokens: Map<String, String> = emptyMap(),
     private val portraits: Map<String, String> = emptyMap(),
     private val root: String? = null,
+    private val classPictures: Map<Pair<String, String?>, String> = emptyMap(),
 ) : ContentWords {
     override fun name(entry: ContentId): String? = names[entry.toString()]
 
@@ -38,6 +40,9 @@ class WordsOf(
     override fun token(monster: ContentId): PicturePath? = tokens[monster.toString()]?.let(PicturePath::of)
 
     override fun portrait(person: ContentId): PicturePath? = portraits[person.toString()]?.let(PicturePath::of)
+
+    override fun classPicture(characterClass: ContentId, species: ContentId?): PicturePath? =
+        classPictures[characterClass.toString() to species?.toString()]?.let(PicturePath::of)
 
     override fun picture(image: String): PicturePath? = root?.let { PicturePath.parse("$it/$image") }
 }

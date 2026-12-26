@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.yaml.content
 import com.yonatankarp.reroll.application.port.output.PluginStamp
 import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.yaml.art.ClassPictures
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.content.ContentEntry
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -54,6 +55,8 @@ sealed interface Content<
      *
      * [links] holds what each scene of each adventure links of the books, by the adventure's id, then the scene's.
      *
+     * [classPictures] holds the pictures the art indexes, in the order [tokens] reads them, show heroes of a class by.
+     *
      * [headingsIn] gives the library headings of each entry of a rules plugin's folder the system leaves unread, by
      * id, as its file writes them, plugin by plugin as they load: read the first time each folder is asked for, as only
      * what a run links of its books needs them, and none for a folder no plugin holds.
@@ -77,6 +80,7 @@ sealed interface Content<
         stamps: () -> List<PluginStamp>,
         credits: () -> List<String>,
         links: Map<PluginId, Map<Scene.Id, SceneLinks<C>>> = emptyMap(),
+        val classPictures: ClassPictures = ClassPictures.NONE,
         private val unreadHeadings: (String) -> Map<ContentId, List<String>> = { emptyMap() },
     ) : Content<T, E, P, C, N> {
         private val headings = mutableMapOf<String, Map<ContentId, List<String>>>()

@@ -16,7 +16,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 /**
  * The party's sheets: the player's first, then each other member who plays a character, in the order they joined;
  * none until the player has a character. Each says who it is, what it is, its Hit Points and Armor Class, how it
- * stands, its sections, and the portrait of the pregen it plays as, where the content has one.
+ * stands, its sections, and the portrait of the pregen it plays as, where the content has one, else the picture the
+ * content shows a hero of its first class and its species by.
  */
 internal class Sheets(private val rulebook: Rulebook, private val names: Names, private val words: ContentWords) {
     private val sections = Sections(rulebook, names, words)
@@ -49,7 +50,7 @@ internal class Sheets(private val rulebook: Rulebook, private val names: Names, 
         )
         return Sheet(
             actor.id, names.of(actor.id, state), subtitle, summary, tags(actor), sections.of(actor, build, state), nextFight(actor, state),
-            actor.pregen?.let { words.portrait(it.content) },
+            actor.pregen?.let { words.portrait(it.content) } ?: build.levels.firstOrNull()?.let { words.classPicture(it.characterClass.id.content, build.species.id) },
         )
     }
 

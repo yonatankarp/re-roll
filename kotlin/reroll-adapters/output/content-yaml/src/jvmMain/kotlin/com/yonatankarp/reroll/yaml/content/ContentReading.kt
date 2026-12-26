@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.yaml.adventure.StoryRead
 import com.yonatankarp.reroll.yaml.adventure.presentationOf
 import com.yonatankarp.reroll.yaml.adventure.readAdventure
 import com.yonatankarp.reroll.yaml.art.chapters
+import com.yonatankarp.reroll.yaml.art.classPictures
 import com.yonatankarp.reroll.yaml.art.people
 import com.yonatankarp.reroll.yaml.art.tokens
 import com.yonatankarp.reroll.yaml.library.WORLD_KINDS
@@ -128,6 +129,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
                 { stampsOf(storage, catalog, selected.order) },
                 { creditsOf(storage, catalog, selected.order) },
                 links,
+                classPictures(storage, run),
             ) { folder -> unreadHeadings(storage, selected.order.mapNotNull { catalog.plugin(it.id) }, files, folder) }
         }
         is Library.Result.Refused -> Content.Refused(precedence.issues + issuesOf(told, library.findings))

@@ -20,7 +20,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
 
 /**
  * The ways into a run before a hero is chosen, the sheet's parts along the top, none entered yet: every option as a plain card, and three doors, a ready hero (the
- * pregens, each by its portrait where the content has one, and a hero of each class, each pictured by its class), a question of how the player likes to play that
+ * pregens, each by its portrait where the content has one, and a hero of each class, each pictured by its class and,
+ * where the content has a picture of a hero of its class and species, by that, as a pregen with no portrait), a question of how the player likes to play that
  * suggests one, each answer pictured, and building one;
  * where no hero can be built, only the pregens' cards.
  */
@@ -64,18 +65,24 @@ internal class WaysIn(private val rulebook: Rulebook, private val names: Names, 
         val scores = Ability.entries.joinToString(" · ") { "${it.short} ${build.base[it].value}" }
         val gear = "Gear: ${pregen.equipment.joinToString(", ") { names.nameOf(it) }}"
         val picture = build.levels.firstOrNull()?.let { classPicture(it.characterClass.id.content.name) }
-        return card(option, pregen.name, summary.joinToString(" · "), "$scores\n\n$gear", picture, words.portrait(pregen.id.content))
+        val portrait = words.portrait(pregen.id.content)
+            ?: build.levels.firstOrNull()?.let { words.classPicture(it.characterClass.id.content, build.species.id) }
+        return card(option, pregen.name, summary.joinToString(" · "), "$scores\n\n$gear", picture, portrait)
     }
 
     /**
      * A ready hero of [characterClass], by the name its class suggests, else by its species and class, of the species
-     * suggested for it, with a line on how the class plays.
+     * suggested for it, with a line on how the class plays, pictured as the content shows a hero of that class and species.
      */
     private fun ready(option: Option.Id, characterClass: CharacterClass): Creation.Choice {
-        val species = names.nameOf(rulebook.recommendedSpecies(characterClass).id)
+        val suggested = rulebook.recommendedSpecies(characterClass).id
+        val species = names.nameOf(suggested)
         val className = names.nameOf(characterClass.id.content)
         val label = characterClass.heroName ?: "$species $className"
-        return card(option, label, "$species $className. ${pitchOf(characterClass)}", null, classPicture(characterClass.id.content.name))
+        return card(
+            option, label, "$species $className. ${pitchOf(characterClass)}", null, classPicture(characterClass.id.content.name),
+            words.classPicture(characterClass.id.content, suggested),
+        )
     }
 
     private fun card(option: Option.Id, label: String, summary: String?, detail: String?, icon: Icon? = null, portrait: PicturePath? = null) =

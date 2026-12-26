@@ -42,7 +42,8 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * on, unless the pick chosen carries it under its row. The tiles carry the seals of the keys that pick them, as
  * [Creation.keyed] numbers them. Every press that answers gives the answer it shows ([onPick]); a name typed is given
  * by [onName], with the answer to give after it, if any, each change to it, [typed] after, sent by [onType]; looking among the ways in goes to [onLook], a pick's details
- * open by [onDetails] and Undo takes back the last step ([onUndo]). A ready hero's portrait is drawn from [pictures], where it is read.
+ * open by [onDetails] and Undo takes back the last step ([onUndo]). The pictures of the hero and of its picks, such as a
+ * ready hero's portrait, are drawn from [pictures], where they are read.
  */
 @Composable
 fun CreationStep(
@@ -68,7 +69,7 @@ fun CreationStep(
         creation.hero?.let { hero ->
             when (width) {
                 WidthClass.Desktop -> Unit
-                WidthClass.Tablet, WidthClass.Phone -> HeroCard(hero, foldable = true)
+                WidthClass.Tablet, WidthClass.Phone -> HeroCard(hero, foldable = true, picture = hero.picture?.let(pictures::get))
             }
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -87,9 +88,9 @@ fun CreationStep(
             }
         }
         // The steppers, such as the scores, follow the first group, such as how they are set.
-        creation.groups.take(1).forEach { PickGroup(it, width, keys, creation.next, onPick, onDetails) }
+        creation.groups.take(1).forEach { PickGroup(it, width, keys, creation.next, onPick, onDetails, pictures) }
         creation.steppers?.let { StepperRows(it, onPick) }
-        creation.groups.drop(1).forEach { PickGroup(it, width, keys, creation.next, onPick, onDetails) }
+        creation.groups.drop(1).forEach { PickGroup(it, width, keys, creation.next, onPick, onDetails, pictures) }
         creation.summary.forEach { Entry(it.label, it.value) }
         creation.review.forEach { row -> Entry(row.label, row.value, row.change?.let { change -> { onPick(change) } }) }
         if (creation.review.isNotEmpty() || creation.summary.isNotEmpty()) HorizontalDivider(thickness = Sizes.line, color = Palette.edge)

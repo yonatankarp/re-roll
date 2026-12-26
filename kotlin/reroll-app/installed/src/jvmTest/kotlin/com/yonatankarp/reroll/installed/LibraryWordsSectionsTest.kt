@@ -35,7 +35,7 @@ import kotlin.test.assertEquals
 /**
  * The SRD 5.2 as it ships beside the adventure a, whose condition Dazed names its book b's headings 0002-dazed#lasting,
  * 0001-dazed, which a re-save moved to 0002-dazed, and 0009-gone, which no heading has; and b's library, with its record
- * of section ids.
+ * of section ids; and b's art index, whose one picture is the fighter class's own.
  */
 @OptIn(ExperimentalPathApi::class)
 private fun aShelfWithItsBook(): Path {
@@ -52,6 +52,7 @@ private fun aShelfWithItsBook(): Path {
         "plugins/adventures/a/conditions/c.yaml" to
             "- { id: 'a:condition/dazed', name: Dazed, source: Here, text: Dazed., library: ['b/0002-dazed#lasting', 'b/0001-dazed', 'b/0009-gone'] }\n",
         "plugins/library/b/0002-dazed.md" to "## Dazed\n### Lasting\n",
+        "plugins/assets/b/index.json" to """[{"file": "fighter.webp", "classes": ["srd52:class/fighter"], "primary": true}]""",
         "plugins/library/b/ids.json" to """{"ids": ["0002-dazed", "0002-dazed#lasting"], "aliases": {"0001-dazed": "0002-dazed"}}""",
     )
     for ((name, text) in files) {
@@ -73,7 +74,7 @@ class LibraryWordsSectionsTest {
             is Selection.Refused -> error("Refused: ${selection.findings}")
         }
         return when (content) {
-            is Content.Read -> LibraryWords(content.library, content.tokens, content.portraits, content.roots.getValue(PluginId.of("a")), BookSections.under(Folders(storage), listOf("plugins")))
+            is Content.Read -> LibraryWords(content.library, content.tokens, content.portraits, content.roots.getValue(PluginId.of("a")), BookSections.under(Folders(storage), listOf("plugins")), content.classPictures)
             is Content.Refused -> error("Refused: ${content.issues}")
         }
     }
@@ -124,6 +125,19 @@ class LibraryWordsSectionsTest {
             is Opened.Refused -> opened.issues
             is Opened.Ready -> emptyList()
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hero of a class is shown by the class's own picture in the books' art, and of a class it has none of by none`() {
+        // Given
+        val words = wordsOfTheShelf()
+        val expected = listOf("plugins/assets/b/fighter.webp", null)
+
+        // When
+        val actual = listOf("srd52:class/fighter", "srd52:class/wizard").map { words.classPicture(requireNotNull(ContentId.parse(it)), null)?.value }
 
         // Then
         assertEquals(expected, actual)

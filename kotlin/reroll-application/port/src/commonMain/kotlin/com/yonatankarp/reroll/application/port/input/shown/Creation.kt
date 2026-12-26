@@ -139,7 +139,8 @@ data class Creation private constructor(
 
     /**
      * The hero as it stands, kept in view while it changes: its [title] and [subtitle], its main [numbers], its
-     * [abilities], and what it is good at, a few words each ([strengths]). Its lists are copied.
+     * [abilities], what it is good at, a few words each ([strengths]), and the picture the content shows it by, where
+     * it has one ([picture]). Its lists are copied.
      */
     @ConsistentCopyVisibility
     data class Hero private constructor(
@@ -148,10 +149,17 @@ data class Creation private constructor(
         val numbers: List<Sheet.Row>,
         val abilities: List<Sheet.Row>,
         val strengths: List<String>,
+        val picture: PicturePath?,
     ) {
         companion object {
-            operator fun invoke(title: String, subtitle: String, numbers: List<Sheet.Row>, abilities: List<Sheet.Row>, strengths: List<String>): Hero =
-                Hero(title, subtitle, numbers.toList(), abilities.toList(), strengths.toList())
+            operator fun invoke(
+                title: String,
+                subtitle: String,
+                numbers: List<Sheet.Row>,
+                abilities: List<Sheet.Row>,
+                strengths: List<String>,
+                picture: PicturePath? = null,
+            ): Hero = Hero(title, subtitle, numbers.toList(), abilities.toList(), strengths.toList(), picture)
         }
     }
 

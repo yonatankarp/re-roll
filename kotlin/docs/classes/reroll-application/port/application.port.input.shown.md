@@ -266,8 +266,9 @@ classDiagram
     class `Creation.Hero` {
         <<data>>
         +abilities: List#lt;Sheet.Row#gt;
-        +invoke(title: String, subtitle: String, numbers: List#lt;Sheet.Row#gt;, abilities: List#lt;Sheet.Row#gt;, strengths: List#lt;String#gt;)$ Creation.Hero
+        +invoke(title: String, subtitle: String, numbers: List#lt;Sheet.Row#gt;, abilities: List#lt;Sheet.Row#gt;, strengths: List#lt;String#gt;, picture: PicturePath?)$ Creation.Hero
         +numbers: List#lt;Sheet.Row#gt;
+        +picture: PicturePath?
         +strengths: List#lt;String#gt;
         +subtitle: String
         +title: String

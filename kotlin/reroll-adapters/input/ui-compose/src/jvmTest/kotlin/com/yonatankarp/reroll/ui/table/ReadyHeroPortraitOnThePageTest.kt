@@ -13,12 +13,14 @@ import com.yonatankarp.reroll.ui.fixtures.WARRIOR_TOKEN
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.theClassStepPictured
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theWaysInWithAPortrait
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The game page hands the pieces read to the ready heroes, so a ready hero's portrait, read, shows on the page.
+// The game page hands the pieces read to the ready heroes and to the hero being made, so their pictures, read, show
+// on the page.
 @OptIn(ExperimentalTestApi::class)
 class ReadyHeroPortraitOnThePageTest {
     // Made inside the window, once Compose's graphics are there.
@@ -58,6 +60,26 @@ class ReadyHeroPortraitOnThePageTest {
 
         // When
         val actual = redShown(read = false)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the desktop the hero being made shows its picture, read, on its own page`() {
+        // Given
+        var actual = false
+        val expected = true
+
+        // When
+        inADesktopWindow {
+            val step = theClassStepPictured(hero = WARRIOR_TOKEN)
+            val screen = theOldRoadOn(Page.of(aWalkOnTheOldRoad(party = emptyList()).copy(creation = step))).copy(pieces = mapOf(WARRIOR_TOKEN to red()))
+            setContent { aPlay(screen) }
+            waitForIdle()
+            val drawn = onRoot().captureToImage().toPixelMap()
+            actual = (0 until drawn.height).any { y -> (0 until drawn.width).any { x -> drawn[x, y] == Color.Red } }
+        }
 
         // Then
         assertEquals(expected, actual)

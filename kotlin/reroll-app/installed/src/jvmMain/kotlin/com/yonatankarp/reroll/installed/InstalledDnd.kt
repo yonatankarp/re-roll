@@ -41,7 +41,7 @@ object InstalledDnd : InstalledSystem<DndState, DndCheck, DndEncounter, DndFrame
     ): Bound<DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume> =
         when (val assembled = assembled(content.entries, adventure, content.derived)) {
             is Assembled.Built -> assembled.rulebook.let { rulebook ->
-                val words = LibraryWords(content.library, content.tokens, content.portraits, content.roots.getValue(id), sections)
+                val words = LibraryWords(content.library, content.tokens, content.portraits, content.roots.getValue(id), sections, content.classPictures)
                 Bound.Ready(DndSystem(rulebook), DndRecords(rulebook), DndView(rulebook, words), DndLinks(content, words)::of)
             }
             is Assembled.Refused -> Bound.Refused(assembled.issues(id))

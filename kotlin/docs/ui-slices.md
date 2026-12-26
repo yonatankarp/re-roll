@@ -6108,9 +6108,22 @@ Owner decision 2026-12-25 (book adventures show the book's own character art, to
   class carries none. The holder reads the cards' pictures with the page's pieces, and the tile draws a read portrait in
   a medallion in place of its class's picture, which stays where there is none or it cannot be read; the tile is read
   out by its name, as before.
-- **Left out.** The moment cards' members (`Card.Member`) and the hero being made (`Creation.Hero`) carry no picture,
-  so their medallions keep the initial; giving them one needs a port member of its own. The hero being made is never a
-  pregen, so no content portrait exists for it: the owner keeps its initial, and a portrait picker is a later slice. Item pictures are read and
+- **Class art** (owner decision 2026-12-26; port member `Creation.Hero.picture`, coordinator-approved). An art index
+  entry may name `classes` and `species` (content ids, a class or species by each of its ids, as `phb:` and `srd52:`)
+  and `primary: true`, the one picture that is its class's own. Content-yaml reads them, in the order tokens read the
+  indexes, as `ClassPictures` (`Content.Read.classPictures`); `ContentWords.classPicture(class, species)` gives a
+  picture of both, the primary among several, else the first; else the class's primary; else none. A species alone
+  gives nothing, and no book names a book: a run with no such index, as the shipped SRD game, is unchanged.
+  - A party member's `Sheet.picture` is their pregen's portrait, else the picture of their first class and species.
+  - A ready hero's card: a pregen's portrait, else its class and species'; a ready hero of a class, its class and
+    suggested species'. A class's card on the sheet: the class's primary (no species asked).
+  - The hero being made: from the class's part on, the picture of its class and species in its medallion; on the
+    species' part before it, its initial, since the class there is only the one suggested.
+  - The UI reads the hero's and its picks' pictures with the page's pieces; a card's read picture stands in a
+    medallion where its glyph was, and the hero's in its medallion where its initial was.
+- **Left out.** The moment cards' members (`Card.Member`) carry no picture, so their medallions keep the initial;
+  giving them one needs a port member of its own. Board tokens keep their order (a pregen's portrait, then a monster's
+  token): a hero's class picture is not drawn as a token. A portrait picker for the hero being made is a later slice. Item pictures are read and
   checked only.
 - **The check** (content-yaml `yaml.check`, `BookArtCheck`, and `ArtCheck` for plugin indexes). Each book's index is a
   list of pictures (`BookIndexNotAList`), each a file beside it (`BookIndexPictureMissing`, `BookIndexNotAPicture`);

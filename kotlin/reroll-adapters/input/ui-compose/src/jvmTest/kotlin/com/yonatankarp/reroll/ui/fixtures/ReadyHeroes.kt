@@ -14,3 +14,20 @@ fun theWaysInWithAPortrait(portrait: PicturePath): Creation {
         recorded.groups, recorded.steppers, recorded.hero, recorded.review, recorded.next, recorded.name,
     )
 }
+
+/**
+ * The class's part of making a hero, as the goblin ambush recorded it, its first class card pictured by [card] and the
+ * hero by [hero], each where given.
+ */
+fun theClassStepPictured(card: PicturePath? = null, hero: PicturePath? = null): Creation {
+    val recorded = RecordedView.of("creation-class").creation
+    val groups = recorded.groups.mapIndexed { at, group ->
+        val choices = if (at == 0) listOf(group.choices[0].copy(picture = card)) + group.choices.drop(1) else group.choices
+        Creation.Group(group.title, group.note, group.layout, choices, group.folded)
+    }
+    val made = recorded.hero?.let { Creation.Hero(it.title, it.subtitle, it.numbers, it.abilities, it.strengths, hero) }
+    return Creation(
+        recorded.steps, recorded.heading, recorded.intro, recorded.choices, recorded.summary, recorded.doors, groups,
+        recorded.steppers, made, recorded.review, recorded.next, recorded.name,
+    )
+}

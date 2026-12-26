@@ -240,7 +240,7 @@ fun Play(
                                 else -> MomentCard(levelling, Modifier.padding(top = Sizes.wide))
                             }
                         }
-                        else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { HeroCard(hero) }
+                        else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { HeroCard(hero, picture = hero.picture?.let(screen.pieces::get)) }
                     }
                 },
                 right = { Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent) },

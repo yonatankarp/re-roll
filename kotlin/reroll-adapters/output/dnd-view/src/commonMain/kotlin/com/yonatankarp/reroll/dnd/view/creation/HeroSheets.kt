@@ -27,9 +27,10 @@ import com.yonatankarp.reroll.kernel.decision.Option
  * The hero sheet as a step of making a hero: its parts along the top, each but the one looked at a way back to it; the
  * part looked at, with its choices; the hero as the sheet makes them; the review of every choice on the last part; and
  * the way on, to the next part or into the adventure; and on the name's part, the name to type. A hero goes by the
- * name typed, else the one its class suggests, else its species and class.
+ * name typed, else the one its class suggests, else its species and class; from the class's part on, it is pictured as
+ * the content shows a hero of its class and species, its initial standing in before.
  */
-internal class HeroSheets(private val rulebook: Rulebook, private val names: Names, words: ContentWords) {
+internal class HeroSheets(private val rulebook: Rulebook, private val names: Names, private val words: ContentWords) {
     private val origins = OriginGroups(rulebook, names, words)
     private val picks = PickGroups(rulebook, names, words)
 
@@ -89,7 +90,9 @@ internal class HeroSheets(private val rulebook: Rulebook, private val names: Nam
             gear.takeIf { it.isNotEmpty() }?.let { "Carries ${it.joinToString(", ")}" },
         )
         val subtitle = "Level 1 $looks · ${names.nameOf(sheet.background.id)}"
-        return Creation.Hero(nameOf(sheet), subtitle, numbers, abilities, strengths)
+        // The class is the sheet's own from its part on; on the species' part before it, it is only the one suggested.
+        val picture = if (sheet.at >= Sheet.Section.Class) words.classPicture(sheet.characterClass.id.content, sheet.species.id) else null
+        return Creation.Hero(nameOf(sheet), subtitle, numbers, abilities, strengths, picture)
     }
 
     /** Every choice on the sheet, each with the part to change it on. */

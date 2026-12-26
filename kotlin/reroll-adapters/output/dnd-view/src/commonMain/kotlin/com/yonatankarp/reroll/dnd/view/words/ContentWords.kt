@@ -30,6 +30,12 @@ interface ContentWords {
     fun portrait(person: ContentId): PicturePath?
 
     /**
+     * The picture the content shows a hero of [characterClass] and [species] by, where they have none of their own:
+     * one of both, else the class's own; null when it has neither. A [species] alone, or none, shows nothing of it.
+     */
+    fun classPicture(characterClass: ContentId, species: ContentId?): PicturePath?
+
+    /**
      * The library sections [entry] describes, each `<book>/<section id>` where it is now, in the order its content names
      * them: none a book of the run's does not hold. Empty when the content has no such entry or it names none.
      */

@@ -43,4 +43,20 @@ class SheetPictureTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a hero with no portrait is shown as the content shows a hero of their first class and species, and their own portrait over it`() {
+        // Given
+        val build = requireNotNull(HOLLIS_CHOSEN.actors.getValue(ActorId.PLAYER).build)
+        val hero = build.levels.first().characterClass.id.content.toString() to build.species.id.toString()
+        val expected = listOf(PicturePath.of("fighter.webp"), PicturePath.of(SHEET_PORTRAIT))
+
+        // When
+        val actual = listOf(emptyMap(), mapOf(pregen to SHEET_PORTRAIT)).map { portraits ->
+            DndView(SRD_RULEBOOK, WordsOf(SHIPPED_NAMES, portraits = portraits, classPictures = mapOf(hero to "fighter.webp"))).party(HOLLIS_CHOSEN).single().picture
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
