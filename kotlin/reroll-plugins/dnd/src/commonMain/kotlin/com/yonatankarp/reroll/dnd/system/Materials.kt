@@ -26,17 +26,17 @@ internal fun DndState.hasMaterialFor(caster: Actor, spell: Spell, rulebook: Rule
 }
 
 /**
- * Whether [this] creature has what [spell]'s Material components that have no cost ask, when it has a Material component
- * and none with a cost (those [hasMaterialFor] weighs): a character of the party casts it only with a Component Pouch at
- * hand, or a Spellcasting Focus at hand of the kind one of its classes casts with whose spell list holds the spell, though
- * not for a spell its species or lineage gives. Any other creature's spells, a monster's as its stat block casts them,
- * need none.
+ * Whether [this] creature has what a Component Pouch or a Spellcasting Focus gives of [spell]'s Material components,
+ * when it has one (one with a cost [hasMaterialFor] weighs in its place): a character casts it only with a pouch at
+ * hand, or a Spellcasting Focus at hand of the kind one of its classes casts with whose spell list holds the spell,
+ * though not for a spell its species or lineage gives. A creature that is no character, a monster casting as its stat
+ * block does, needs none.
  */
 // shortcut: a spell a subclass or a feature keeps prepared off its class's spell list is fetched from a Component Pouch
 // alone (weaker: a focus would serve for one that counts as the class's).
 internal fun Actor.hasFreeMaterialFor(spell: Spell, rulebook: Rulebook): Boolean {
     val build = build
-    if (side != Actor.Side.Party || build == null || !spell.materialComponent || spell.material != null) return true
+    if (build == null || !spell.materialComponent) return true
     val focuses = build.classes.filter { characterClass -> characterClass.spellList.any { it.id == spell.id } }
         .mapNotNull { it.focus }.takeIf { spell.id !in build.originSpells }.orEmpty()
     return atHand().mapNotNull(rulebook::item).any { item -> item.componentPouch || item.focus in focuses }

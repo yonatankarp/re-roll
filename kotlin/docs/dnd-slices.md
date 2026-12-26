@@ -15253,12 +15253,12 @@ out on purpose. Every other field the constructor takes was already in all three
 A spell's `components` were kept and told for every spell (`notPlayed("components")`). They now play, and are no longer
 told.
 
-- **Material, no cost.** `Spell.materialComponent` is read from an `M` among a spell's components. A character of the
-  party casts such a spell, one with no costly components (#343's `material`), only with a Component Pouch at hand
+- **Material, no cost.** `Spell.materialComponent` is read from an `M` among a spell's components. A character casts
+  such a spell, one with no costly components (#343's `material`), only with a Component Pouch at hand
   (`Item.componentPouch`, gear's `componentPouch: true`) or a Spellcasting Focus at hand of the kind one of its classes
   casts with, the class's spell list holding the spell (`Item.focus`, gear's or a tool's `focus: arcane|druidic|holy|instrument`;
   `CharacterClass.focus`, a class's `spellcasting.focus`). A spell its species or lineage gives is fetched from a pouch
-  alone. A monster, as its stat block casts, and a party member with no character build need none (`hasFreeMaterialFor`,
+  alone. A creature with no character build, a monster as its stat block casts, needs none (`hasFreeMaterialFor`,
   checked by `hasMaterialFor` for a turn's casting, the judge and casting between fights, by the Shield ward and by the
   strike-back on taking damage). srd52's Holy Symbol, Amulet, Emblem and Reliquary are `holy`; its Arcane Focus,
   Crystal, Orb, Rod, Staff and Wand `arcane`; its Druidic Focus, Sprig of Mistletoe, Wooden Staff and Yew Wand
@@ -15283,3 +15283,7 @@ told.
   runs of the goblin ambush on story (46, 92, 97, 137, 150, 166), and five each on normal and hard, no longer play as
   recorded and are left out of `SmartPlayParityTest`'s seeds. bot-92 and bot-166 play the same decisions, options and
   dice once those ids are taken alike; bot-46's ready cleric sells differently.
+  The old game's recorded views (`testing/dnd-views`) and this game's own after the reroll are compared with each
+  caster's focus added where the rules here put it (`StartingFocus.kt` in the harness's tests), so the recordings, and
+  the UI's screenshots drawn from them, stay as they were; the gear and found questions after the kit are numbered one
+  later.

@@ -100,8 +100,8 @@ class DndPrintoutTest {
 
     @Test
     fun `how much is carried closes the equipment and is not listed as gear`() {
-        // Given
-        val expected = listOf("Dagger", "Light Crossbow", "Calligrapher’s Supplies", "6 of 120 lb carried")
+        // Given: the ready wizard sets out with its Arcane Focus between its gear and its tools (#238)
+        val expected = listOf("Dagger", "Light Crossbow", "Arcane Focus", "Calligrapher’s Supplies", "8 of 120 lb carried")
 
         // When
         val actual = dndPrintout(aReadyWizardsSheet()).rest.filterIsInstance<Block.Section>()

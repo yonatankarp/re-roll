@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.HELLISH_REBUKE
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
@@ -21,10 +22,10 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A spell's Material components that have no cost: a character of the party fetches them from a Component Pouch at hand,
-// or casts the spell with a Spellcasting Focus at hand of the kind its class casts with, the class's list holding the
-// spell; the Cleric with a Holy Symbol, the Wizard with an Arcane Focus. A spell its species gives is fetched from a
-// pouch alone. Cure Wounds, Magic Missile and Shield stand in, given a Material component with no cost. The cleric
+// A spell's Material components that have no cost: a character fetches them from a Component Pouch at hand, or casts
+// the spell with a Spellcasting Focus at hand of the kind its class casts with, the class's list holding the spell; the
+// Cleric with a Holy Symbol, the Wizard with an Arcane Focus. A spell its species gives is fetched from a pouch alone.
+// Cure Wounds, Magic Missile, Shield and Hellish Rebuke stand in, given a Material component with no cost. The cleric
 // stands on 5,5, its ally of 4 Hit Points on 6,5, a goblin warrior on 5,4.
 
 private val POUCH = requireNotNull(ContentId.parse("test:item/pouch"))
@@ -94,12 +95,13 @@ class FreeMaterialComponentTest {
     fun `the cleric with neither a pouch nor a focus is not offered the spell`() {
         // Given
         val fight = theClericKnowing(CURING, listOf(ROPE))
+        val expected = emptyList<Option.Id>()
 
         // When
         val actual = fight.spellOffered(CURE_WOUNDS_KEY)
 
         // Then
-        assertEquals(emptyList(), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -160,25 +162,13 @@ class FreeMaterialComponentTest {
         // Given
         val fight = theClericKnowing(CURING, emptyList())
         val goblin = fight.actors.getValue(GOBLIN)
+        val expected = true
 
         // When
         val actual = fight.hasMaterialFor(goblin, CURING, RULEBOOK)
 
         // Then
-        assertEquals(true, actual)
-    }
-
-    @Test
-    fun `a member of the party with no build of a character needs no pouch or focus`() {
-        // Given
-        val fight = theClericKnowing(CURING, emptyList())
-        val buildless = fight.actors.getValue(ActorId.PLAYER).copy(build = null)
-
-        // When
-        val actual = buildless.hasFreeMaterialFor(CURING, RULEBOOK)
-
-        // Then
-        assertEquals(true, actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -191,6 +181,23 @@ class FreeMaterialComponentTest {
         // When
         val actual = listOf(listOf(ROPE), listOf(POUCH)).map { carried ->
             wizard.carrying(carried).wardFor(14, 12, critical = false, RULEBOOK)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `without its pouch the wizard casts no rebuke at the goblin that hurt it`() {
+        // Given: the goblin on 5,8 beside the wizard on 5,9, within the rebuke's reach
+        val rebuke = HELLISH_REBUKE.withAMaterialComponent()
+        val wizard = aWizardOnlyKnowing(rebuke, 1, 20)
+        val expected = listOf(null, Reaction.Cast(HELLISH_REBUKE.id, Spell.Level.of(1)))
+
+        // When
+        val actual = listOf(listOf(ROPE), listOf(POUCH)).map { carried ->
+            val fight = anArena(wizard.carrying(carried) to Square(5, 9), aGoblin() to Square(5, 8))
+            fight.strikeBackFor(fight.actors.getValue(ActorId.PLAYER), GOBLIN, RULEBOOK)
         }
 
         // Then
