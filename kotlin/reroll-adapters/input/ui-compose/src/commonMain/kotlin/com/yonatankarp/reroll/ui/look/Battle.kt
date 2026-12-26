@@ -5,6 +5,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 
 /**
  * How a fight's board is drawn: the least a square may be on a screen a finger plays on, the share of a square a token
@@ -35,6 +37,13 @@ object Battle {
 
     /** How much of the disc inside a token's rings, across and down, its initials are fitted to. */
     const val INITIAL_SHARE = 0.65f
+
+    /** A token's initials' line, as tall as they are. */
+    val initialLine = 1.em
+
+    /** The least and the most a token's initials are set at, fitted between them to the token: a token its rings all but fill keeps them, a speck. */
+    val leastInitial = 0.1.sp
+    val mostInitial = 120.sp
 
     /** The most room one fighter takes in the turn order, its name and how it stands wrapping under its token. */
     val orderEntry = 120.dp

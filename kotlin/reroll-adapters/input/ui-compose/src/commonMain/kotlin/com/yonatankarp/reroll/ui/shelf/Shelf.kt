@@ -624,8 +624,7 @@ internal fun Cover(title: String, cover: ImageBitmap?) {
             val measurer = rememberTextMeasurer()
             // The plate stands in for a cover's picture, so its lettering is sized to the plate, as at the book's own
             // text size, not to the player's.
-            val label = MaterialTheme.typography.labelMedium
-            val lettering = with(LocalDensity.current) { label.copy(fontSize = label.fontSize.value.dp.toSp(), lineHeight = label.lineHeight.value.dp.toSp()) }
+            val lettering = MaterialTheme.typography.labelMedium.atTheBooksSize(LocalDensity.current)
             val style = measurer.fitting(title, lettering, constraints.maxWidth, constraints.maxHeight)
             // A plate too small for its title even at its smallest is left bare: the card's own title names the adventure.
             if (measurer.fits(title, style, constraints.maxWidth, constraints.maxHeight)) {
