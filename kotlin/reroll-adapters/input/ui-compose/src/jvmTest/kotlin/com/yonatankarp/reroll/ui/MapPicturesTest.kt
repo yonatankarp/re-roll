@@ -34,7 +34,7 @@ import com.yonatankarp.reroll.ui.look.Battle
 import kotlin.test.Test
 
 /**
- * The goblin ambush's fight on the road as the old game recorded it, begun from the shelf so the game is drawn whole,
+ * The goblin ambush's fight on the road as recorded, begun from the shelf so the game is drawn whole,
  * as pictures at a desktop's 1280 by 800 and a phone's 400 by 860: the phone's Map showing the board alone, and a square
  * tapped there bringing the sheet back with Confirm; and, once ten feet are walked, a square ten feet on pointed at on a
  * desktop, the movement it would spend striped on the bar. Each is compared with its committed picture when CI verifies.

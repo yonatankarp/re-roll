@@ -94,6 +94,7 @@ classDiagram
         +folders() Map#lt;String, Path#gt;
         +section(book: String, file: String, anchor: String?) String?
         +shippedFaults() List#lt;LibraryFault#gt;
+        ~text(book: String, file: String, anchor: String?) String?
     }
     class `FolderLibrary.Index.Read` {
         +fields: Yaml.Mapping?

@@ -22,7 +22,7 @@ import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The wizard Corin Vale's first turn in the fight on the road as the old game recorded it: a fighter picked on the board
+// The wizard Corin Vale's first turn in the fight on the road as recorded: a fighter picked on the board
 // by a click or a tap, and the pick put away by the same again or by the board anywhere else.
 @OptIn(ExperimentalTestApi::class)
 class BoardPickingTest {

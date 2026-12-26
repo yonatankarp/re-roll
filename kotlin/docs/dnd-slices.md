@@ -15190,6 +15190,46 @@ is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52
   played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
   back's pool unspent) after added tests.
 
+## #416 Hit Points at level up: a new-game setting
+Lane91 built this.
+
+**The setting.** It sits beside Difficulty and is titled "Hit Points at level up". Its options are "Average"
+(the default), "Roll" and "Ask each time". The run keeps the choice as `DndState.levelUpHp` (`LevelUpHp`).
+
+**The rule (SRD 5.2.1, Gaining a Level, step 2).** Each level after the first adds the Hit Die face rolled, or the
+class's fixed value, plus the Constitution modifier. A level adds at least 1. By the owner's ruling the floor also covers
+the fixed value: before this slice, a Constitution of 3 or less on a d6 class could add less than 1 HP per level.
+- **Faces, not totals.** The build keeps each rolled level's face as `LevelEntry.hitDie`. A later Constitution change
+  still moves every level, rolled or fixed.
+- **Roll.** The player and companions roll the class Hit Die at each level.
+- **Ask each time.** Once the level's picks are answered, the player gets `HitPointsChoice`, with the prompt "Hit Points
+  at level up.". Its options are "Take the average (N)", where N is the level's fixed value with Constitution, and
+  "Roll the Hit Die". The answer comes back as `BuildStep(..., hitPoints = Average | Roll)`. Companions, and the
+  policy (and so the bot), take the average.
+- **Average.** It draws no dice, so seeded runs and parity seeds stay as they were.
+- **The die.** A rolled level reports `DieRolled(actor, HitDie, sides, face, bonus, total)` before its
+  `CharacterAdvanced`, in the order a rest uses (lane90's event). The bonus is the Constitution modifier the level ends
+  with. Average throws no die.
+
+**Saves.** The coordinator approved these shapes on #416.
+- The state's `levelUpHp` is saved by enum name (`Roll`, `Ask`), and only when it isn't Average. A missing key reads as
+  Average.
+- A level entry's `hitDie` is written only on a rolled level.
+- `buildStep` gains `hitPoints`, written only when set.
+- There is a new resume, `hitPointsChoice {actor, answered}`.
+- **Refused.** An unknown way or pick is Malformed. So is a face on a first level, or one outside 1 to the die's sides
+  (`Finding.HitDieFace`).
+- **Refused as Damaged (Refusal).** A `hitPoints` pick run in a run that doesn't ask. Also a rolled level applied in a
+  run that takes the fixed value.
+- **Why Damaged and not Malformed.** Frame records are read without the run's state, and in the log a pushed frame is
+  only history.
+- **Goldens.** every-dnd-kind-as-first-saved.json is byte-identical. every-dnd-kind.json gains a `levelUpHp`, a
+  `hitDie`, a `buildStep` frame with `hitPoints`, and a `hitPointsChoice` decision.
+
+**Owed.**
+- The bot command line has no flag for the setting, so bot runs play Average.
+- Pictures (the setting row, the Ask choice, a thrown Hit Die) are taken jointly with the UI track.
+
 ## #308 R10 and R7a: small leaf effects and the companion's Lay On Hands
 
 The owner's design on #308 (2026-12-22): R10b, R10c, R10f, R7a and R10a, with A2 (the small print "No roll needed."
@@ -15473,6 +15513,189 @@ out on purpose. Every other field the constructor takes was already in all three
   test and 3 of the sameness tests failed before the fix.
 - **Saves and screen.** Unchanged: `ActorRecords` already wrote and read `attuned`, and goldens are untouched.
 
+## #416 no-slop slice 5: a Hit Die spent on a Short Rest is reported as a die roll (lane90)
+
+- **Rule.** SRD 5.2 rules glossary, Short Rest, Spend Hit Point Dice: roll the die and add the Constitution modifier;
+  regain that total, at least 1 Hit Point. The roll and the healing are unchanged; the die, its face, the bonus and the
+  total, lost until now, are kept as an event the view can throw.
+- **Event** (save shape approved by the coordinator on #416): `DndEvent.DieRolled(actor, what, sides, face, bonus,
+  total)`, `what` a typed `DieRolled.What` (`HitDie`), `total = face + bonus` before the 1-HP floor, a disease's
+  halving and the cap at maximum HP. It changes nothing in the state. Each Hit Die spent on a Short Rest, by the player
+  or a companion, comes as `ResourceSpent(HitDice, 1)`, `DieRolled`, `Healed(amount)`. A level-up Hit Point roll
+  (lane91) can reuse `HitDie`.
+- **Save.** `{"kind":"dnd5.5e:dieRolled","actor":…,"what":"hitDie","sides":…,"face":…,"bonus":…,"total":…}`. Refused
+  as Malformed: an unknown `what`, a missing field, `sides` under 2, a face outside 1 to `sides`, and a total other
+  than face plus bonus. `every-dnd-kind.json`: one record added; `every-dnd-kind-as-first-saved.json` unchanged.
+- **View.** dnd-view maps the new kind to nothing (no roll, cue or line yet; the `Healed` line still tells the HP).
+  Showing the thrown die is the UI track's work, on top of this branch.
+- **Outcomes.** One die is still rolled per Hit Die, in the same order, so no seed moves; the replay log leaves the
+  event out.
+- **Tests.** `HitDieTest`, `CompanionsSpendTest` and `HalvedHitDiceTest` pin the die, face, bonus and total beside
+  the healing (a frail fighter's total of -2 still heals 1). `DieRolledSavedTest` (dnd-files): read back, written
+  form, each refusal at its field.
+
+## #416: the way to a square provokes the fewest Opportunity Attacks
+
+From #416's rules-track line (found on the fight-dying golden): a few squares were marked as giving an Opportunity
+Attack only because the walk to them took the cheapest way, though a way that gives none fit in the same movement.
+Rules: `sources/srd52/text/01-playing-the-game.txt` (Opportunity Attacks: leaving a reach provokes; Movement and
+Position) and `08-rules-glossary.txt`. Common practice: the mover picks its own path, and staying inside a reach or
+going round it provokes nothing; only the step out of a reach does
+([Artifice](https://artificerpg.com/blog/opportunity-attacks-5e/),
+[Terraintale](https://terraintale.com/blog/opportunity-attacks-on-a-grid),
+[5eref](https://5eref.com/opportunity-attacks-5e/)). Choosing the way that provokes the fewest is a choice any player
+may make, so it plays no stronger than printed: every way is a legal walk, and the attacks are still counted on the way
+walked, so a square that every way within the movement reaches by leaving a reach still provokes.
+
+- **Before.** `Terrain.reachable` kept one way to each square, the cheapest in feet; `provokedByWalking` judged that
+  way. The old engine's own shortcut said the same ("the walk is the cheapest one, not the one that provokes fewest").
+- **Rule as built.** `Terrain.reachable(..., toll)` takes a step's toll and keeps, for each square, every way that no
+  other beats on both toll and feet (a way that costs more feet can still go farther for less toll), searched cheapest
+  feet first as before; each square ends with its least toll, then its cheapest. With no toll (the default) it finds
+  exactly what it found before. `DndState.provocations(mover, rulebook, spared)` is the toll: how many foes a step
+  leaves the reach of, among those that would attack (`threats`, the eligibility `provoked` used, now shared: Disengage
+  on its own turn, hidden, no Reaction, down, Incapacitated, unseen, barred, charmed, no square), with each action it
+  would attack with. `squaresToMove` tolls the plain search by it, and the dragging search sparing those it drags; the
+  walked and climbed ways merge by toll, then feet. The player's move, the companions' and monsters' moves (`whereTo`),
+  a flight from Dissonant Whispers and the board (`FightReads.squaresToMove`, `provokedBy`) all read `squaresToMove`.
+- **Deliberate difference from the old game's recordings (u8a).** On the hero's first turn K10 (10,9) was 25 feet on the
+  diagonal past the goblin chief, marked risky; it is now 30 feet round his reach, not risky (11,9 and 11,10 stay
+  risky). `testing/dnd-views` and every UI golden are untouched: headless's `comparableFights` leaves K10's spot and
+  risky mark out of both sides (`withoutTheWalkToK10`), `RecordedFightTest` pins the live K10 walk (30 ft, its route)
+  and the risky set as {11,9, 11,10}; this game's own recording `kotlin-after-359/goblin-ambush/combat-struck.json`
+  holds the new K10 spot.
+- **Seeds.** SmartPlayParityTest normal gains bot-60 (114 to 115): before, the companion Ivy's walk to the goblin
+  warrior left the chief's reach and drew his Scimitar (a miss); now it goes round, so that d20 is not drawn, every
+  later die moves, and the run is lost in the first round as the old recording has it. Story and hard unchanged.
+- **Bands** (`dndBot --args="200 --check"`, shipped plugins, untuned), before and after alike: goblin-ambush 0.0% /
+  1.0% / 4.5%, haunted-house 0.0% / 0.0% / 0.0% (story / normal / hard), each within its band.
+- **Saves.** None changed.
+- **Screen.** No new words; the risky marks and a square's cost and route follow the way walked. Pictures through the
+  desktop's real wiring (`PlayedOnTheDesktopTest`'s u8a run to the hero's first turn, `-Preroll.shots`, cursor on K10):
+  before, K10 hatched at 25 ft on the diagonal; after, plain at 30 ft round the chief.
+- **Tests.** `SafestRouteTest` (dnd, 8): round the reach for 5 feet more; with 20 feet left the walk past still
+  provokes; a square only a provoking way reaches is still offered; two goblins, only the one every way leaves; the
+  cheaper of two equal ways; Disengaged and a goblin with no Reaction leave the cheapest way; a climber's way round
+  wins over a cheaper walk. Tests that pinned a way through a reach now force it (walls or movement left):
+  `AttackReachTest`, `OpportunityAttackPushTest` (3); terrain and ordering tests pinned from the old game have the
+  player Disengaged so they keep pinning terrain (`MoveSquaresTest`, `SecondStoryWorkTest`, `MovingTurnTest`).
+- shortcut: the toll counts each reach left, so a way leaving one reach twice tolls 2 against a way leaving two reaches
+  once, and the cheaper of those may be taken though it provokes more; upgrade by tolling each foe once along a way
+  (a search over the set of foes left) if a seed or a picture shows it.
+- **Mutation** (lane85): 10 mutants and a control, each run with `--rerun --no-watch-fs`, the compiled classes checked
+  to differ from the control's: 8 killed. Two are equivalent: picking the dearest of the least-tolled ways (the kept
+  ways never share a toll, one would beat the other) and tolling the step into a reach instead of out (along any way
+  from one square to another the entries and leavings of a reach differ by a number fixed by its two ends, so the
+  order of ways is the same).
+
+## #416 (b): the player may take the shorter way that provokes
+
+The owner's decision on #416 (option b, 2026-12-25): the safest way stays the default for the player and the only way
+for every creature the rules move, and the player may also walk the shorter way that gives more Opportunity Attacks,
+shown on the board as a second, marked route with its cost. Shape, wording and save approved by the coordinator and the
+owner on #416. Rules as lane85's entry above (`sources/srd52/text/01-playing-the-game.txt`, Opportunity Attacks): the
+mover picks its own path, so either way is a legal walk, and the attacks are counted on the way walked.
+
+- **Rule as built.** `Terrain.reachable` already keeps, for each square, every way no other beats on both toll and feet;
+  its cheapest in feet (then least toll) is now kept as `Reach.shorter` where it costs fewer feet than the least-tolled
+  way. `squaresToMove` carries it as `Walk.shorter` (walked and climbed ways merged by feet, then toll; a dragging walk's
+  shorter way drags as its own does). `MoveTo` offers it as a second answer right after the square's own, id
+  `"x,y,shorter"`, answered as `DndFrame.Move(actor, to, shorter = true)`; `moveStarted` walks that way, so
+  `provokedByWalking`, `FinishMove.path` and `Moved.path` are the way walked. The creatures the rules move answer with
+  `toward`, the safe id, so they never take it.
+- **Hidden foes (approved).** The toll counts only the foes the mover's side knows of (`knownFoeOf`, as `foeOf`), so
+  neither way gives away a foe the party can't see in fog; the attacks made still count every foe. Weaker or equal,
+  never stronger than printed.
+- **Revealing.** A walk reveals what was seen from each square of its `Moved.path` (the way walked), falling back to
+  the rules' way only for a move with no path.
+- **Save (approved).** The `move` frame has `"shorter": true`, written only when true; `false` or anything else is
+  Malformed. `every-dnd-kind.json` gains one `move` frame with it (additions only); `every-dnd-kind-as-first-saved.json`
+  byte-identical. No event changes.
+- **Port.** `Combat.Board.Spot.shorter: Way?` with `Way(answers, said, cost, route, spends, provokes)`, built like `Spot`
+  (private constructor, lists copied); `Way` requires answers, a route, `provokes >= 1`, `spends` in 0..1, and the spot
+  requires the way's answers to differ from its own and its route to end on its square. The board's off-board check
+  covers `shorter.route`. `Board.risky` still means the default way provokes.
+- **Words (approved).** Only squares with two ways change. List: "K10 (30 ft, the safer way)" (", gives an Opportunity
+  Attack" or ", gives 2 Opportunity Attacks" when it also provokes a foe the party sees) and "K10 (25 ft, the shorter
+  way, gives an Opportunity Attack)". Board: "30 ft, the safer way" and "25 ft, the shorter way, gives an Opportunity
+  Attack". A shorter way that gives no seen foe an attack has no `Way` on the board (the list still offers it).
+- **Recordings.** `kotlin-after-359/goblin-ambush/combat-struck.json` (this game's own): K10's spot is said "30 ft, the
+  safer way" and gains its shorter way. `RecordedFight`'s board record writes `shorter` only where there is one.
+  `RecordedFightTest`: K10 is said "30 ft, the safer way", its shorter way is 25 ft giving the chief one attack, and the
+  squares' answers include the shorter way's. Old-game recordings (`testing/dnd-views`, `testing/blackbox`): unchanged.
+- **Seeds.** None moved by this slice: the creatures the rules move answer with the safe id, so SmartPlayParityTest,
+  DndBlackBoxPartsTest and the blackbox cases are unchanged (lane85's bot-60 stays).
+- **Bands** (`dndBot --args="300 --check"`, shipped plugins, untuned): goblin-ambush 0.0% / 0.7% / 4.0%, haunted-house
+  0.0% / 0.0% / 0.0% (story / normal / hard), each within its band.
+- **From val85** (lane85's validation): `comparableFights` drops only K10's walk spot (one with a cost) and its risky
+  mark, so Sleep's aim at K10 on combat-aiming is still compared (cherry-picked d2780d48). `SafestRouteTest` gains the
+  tests for its three survivors: a step out of a glaive's 10 feet, and one out of a dagger's 5 feet still inside the
+  glaive's, are each tolled (V4 `any`→`all`, V5 only the first action's reach); a climber beside a goblin climbs the
+  brambles in its reach (5,4, 6,4, 6,5, 6,6, goblin on 5,5) for the 15-foot way to 7,5, not the 20-foot walk round them
+  that leaves the reach at once (V7, the climb's toll dropping the first step; a first layout survived it, as the
+  walk long-jumped the brambles). `MASTERY_RULEBOOK` is now its own fixture value. The router may spend up to twice the feet
+  to dodge one Opportunity Attack; the words show both costs, so the player sees the price of the safer way.
+- **Tests.** `ShorterWayTest` (dnd, 9): the safe and shorter ways round the goblin's reach, offered in that order and
+  answered, the shorter way walked and its attack made, a dragging walk's shorter way, the AI's safe answer, a goblin
+  unseen in the dark bending no way, no shorter way where the safe one is the shortest. `RevealTest` (+1): a walk
+  reveals from the way it went. `ShorterMoveSavedTest` (dnd-files, 5). `CombatTest` (usecase, +8): the way's checks
+  and the off-board shorter route. `ShorterWaysTest` (dnd-view, 6): the board's two ways and their words, the list's
+  order and words. `SafestRouteTest` (+3, above). `RecordedFightTest` (headless, +1 and 2 changed).
+- **Mutation.** 12 mutants and a control (`mut.py`, each with `--rerun --no-watch-fs`, the mutated classes' hashes
+  checked to differ from the control's), 12 killed: the search keeping no shorter way, the merge dropping it, the move
+  ignoring the flag, the answer dropping it, the safe offering left out, the toll counting unseen foes, Revealing
+  ignoring the path, the save writing or reading `false`, the off-board check skipping the shorter route, a way
+  allowed to provoke none, the list's "the safer way" dropped. Through `coord/mutant.sh` (tag `mut2`), each compiled: val85's V4 and V5 killed;
+  V7 survived the first climber layout (the walk long-jumped the brambles) and is killed by the second; V10 timed out
+  over the wide filter, survived the routing tests (equal ways only change which of them is kept) and is killed by
+  `RecordedFightTest`'s pinned routes; the integrator (val85b) added a `SafestRouteTest` of two equal ways (3,5 to 5,6 by
+  4,5 or 4,6) pinning the first found, which kills V10b (the routing filter only) too. The board fix's two mutants (the route dropped again, the shorter way's route
+  as the spot's) are killed by `ShorterWaysTest`.
+- **Gate.** `check --rerun-tasks --continue` on 34deea47 (this entry's only change since): 14697 tests, 0 failed, 5
+  skipped (fresh result files only).
+  `checkPack` with books 8b880df5a: exit 0, 0 issues, 33 books, 19594 headings, 0 missing.
+- **Board fix (found by the UI orchestrator).** Asked where to move (`MoveTo`), each square's spot now carries its safe
+  way's route, as on the turn; before, it had none, so only the shorter way's line was drawn. The other spot kinds
+  (an area's aim, a lost attack's square) are aims, not walks, and draw no route. `ShorterWaysTest` pins the route as
+  the turn's and unlike the shorter way's. `RecordedFightTest`'s asked-where-to-move board leaves routes out on both
+  sides (`withoutRoutes`), as the old game drew none there.
+
+## Lane 95 (#238): attunement ends at death
+
+The rule (srd52 equipment, "Ending Attunement"): attunement ends if you die. Before, only `Revived` cleared `attuned`,
+so a dead hero kept counting its attuned ring in the Armor Class and saves shown, and kept it in the save if never
+revived.
+
+- **Fixed** (`DndState.apply`). After every event, any creature `isDead` is attuned to nothing. Death has no single
+  event (a third failed death save, massive damage, a hit on the dying, `ExhaustedToDeath`), and `isDead` is the one
+  predicate they share, so one step after the fold covers every path, heroes and companions alike, with no new event.
+  `Revived` no longer clears `attuned` itself: the dead already hold none. No revival spell restores attunement, so
+  the revived re-attune at a rest.
+- **Saves** (shape approved by the coordinator, on #238). No new event, field or key: a dead hero's `attuned` is
+  empty, so `ActorRecords` leaves the key out. The reader refuses a dead actor that still lists `attuned` as
+  Malformed (`attunedOnlyAlive`). No golden, recording, SmartPlayParity or black-box seed moved.
+- **Tests.** `AttunementEndsAtDeathTest` (7): death by a third failed death save (attuned to nothing, Armor Class and
+  every save 1 lower), by massive damage, by a hit while dying, by exhaustion; a dying hero at two failures stays
+  attuned with the bonus; a revived hero is attuned to nothing; a companion's death ends its attunement, not the
+  hero's beside it. `DamagedAttunementSaveTest` (2): a dead hero still attuned is malformed where it stands; dead and
+  attuned to nothing reads back as it was.
+- **The sheet** (`EquipmentRows`, coordinator's direction, owner approval pending): a dead hero is offered no gear
+  answer (no Attune, End attunement, Equip, Stow or Drink); its rows still show their state. A dying hero is offered
+  what it was standing. Before, the player's sheet offered gear answers dead or alive; companions' sheets offer none.
+  `DeadHeroGearTest` (2). The moment is not reachable with shipped content: the ring is the rearguard's loot,
+  attunement waits for the camp after it, and the player's death ends the run.
+- **Mutants** (coord/mutant.sh, each compiled): 12 and two controls, all 12 killed. The fold: the clear dropped,
+  the living cleared too, its guard inverted, the player only, the downed for the dead, enemies only. The reader: its
+  check dropped, the living attuned refused, every dead refused. The sheet: the dead offered gear, nothing offered,
+  the downed for the dead.
+- **Validation** (val95): the SRD's four ends of attunement (prerequisites no longer met, 100 feet away for 24 hours,
+  death, another creature attuning) checked; only death is new here, and Revivify says nothing of attunement, so
+  the revived stay unattuned. 8 more mutants and a control: 3 killed at once (the clear only on a death save, the reader passing a
+  dead hero attuned to one item, a dead hero offered Drink); 5 survived and got tests, then killed: the clear taking only the first
+  item (two items attuned), only at 0 Hit Points (a sixth level of Exhaustion applied alone), the reader refusing only
+  three failures (a hero dead of Exhaustion) or only the party (a slain goblin), and main's douse answer offered to
+  the dead (`LightRowTest`; merged so the dead are offered no gear answer at all).
+
 ## #307: a condition picked from a spell the caster doesn't know is refused, never thrown
 
 From the #307 body line: `GiveCondition` and the policy's `conditionPolicy` found their spell with `pickedSpell` among
@@ -15542,6 +15765,46 @@ within its printed feet, not behind Total Cover and one the monster sees (`foesS
   run as root and root reads a file set unreadable. `checkPack` over the shipped plugins (`RE_ROLL_ROOTS=plugins`):
   exit 0, 0 issues, 3025 not played yet (3030 before, the five `creatures` lines). The books checkPack is to run locally.
 
+## Lane 99 (#287): a trait not usable yet is marked on the sheet
+
+Since `fromLevel` (PR #433), a feature that starts at a later character level is had only from that level, but the
+sheet still lists it, as a level 1 goliath's Large Form and a level 1 dragonborn's Draconic Flight. The owner's
+wording (2026-12-25): until then its name is followed by "(from level N)", "Large Form (from level 5)".
+
+- **Built** (dnd-view only). `Feature.nameOn(build)` (`view/words/FeatureNames.kt`) compares the feature's `starts`
+  with the character level, never its class level. The sheet's Features rows and its Attacks and actions rows (a use's
+  labelled name included, "Name (label) (from level N)") and the level-up card's list of what a level gave use it.
+  The row is kept, and an actions row answers nothing, as before. No rule, save or port changed.
+- **Shipped content.** Only Large Form and Draconic Flight start later, at 5. Neither has a use the rules read, so on
+  the shipped heroes only the Features row changes; the actions rows change only for a later feature with a use.
+- **Tests.** `LaterFeatureRowsTest` (8) and `LaterFeatureCardTest` (2) in dnd-view; `LaterTraitsOnTheDesktopTest`
+  (4) plays the goblin ambush's ready goliath barbarian and dragonborn monk through the desktop's real wiring and
+  opens the party's drawer, at 1280 by 800 and 400 by 860, keeping pictures with `-Preroll.shots=<folder>`.
+- **Recorded views.** `testing/dnd-views/goblin-ambush` camp, camp-after-the-rest, sheet-changing-gear and
+  sheet-in-a-fight: Oren, a goliath ranger of level 1 or 2, has the Features row "Large Form (from level 5)" where it
+  was "Large Form"; so too in the headless tests' `kotlin-after-359/goblin-ambush` camp, camp-after-the-rest and
+  sheet-changing-gear. No screenshot golden shows Oren's Features, so none changes.
+
+## #310 follow-up (lane97): a save spell's targets keep Concentration in turn
+
+`savedInTurn` (`SavesInTurn.kt`) ran every Concentration save a save spell's damage called for once all its targets
+had saved (they went into `released`). So when the damage broke a Hold, a target later in the list was still
+Paralyzed when it saved and failed its Dexterity save without a roll: stronger than printed, whichever side held. The
+fix follows #278 S2's burst (`burstGoesOff`, ed26620e).
+
+- **Rule as built.** Each target in turn: its Luck offer, its save, its damage, its strike-back offer, then its own
+  Concentration save, before the next target saves. When a target's damage calls for a Concentration save, the step
+  stops there: next is the offer (if any), then the `ConcentrationSave`, then `SavesAgainst` with the targets left, so
+  they save in the state the Concentration save left. Flights a failure leaves (Dissonant Whispers) stay in `released`
+  and come after the last target, as before (the flight design: each creature flees once every one before it has).
+- **Saves.** Unchanged: `SavesAgainst` keeps its shape; its `released` now holds flights and what an earlier step
+  released, never a Concentration save. Goldens untouched. Nothing new on screen.
+- **Tests.** `SavesKeepConcentrationTest` (6): a foe's Hold on a hero broken by the hero's Fireball, the freed hero
+  later in the list rolling its save; a hero's Hold on a foe broken the same way, the freed foe rolling; a creature's
+  Concentration save right after its own damage and before the next creature's save; a concentrating target that may
+  strike back gets the offer, then its Concentration save, then the rest save; a flight a failure forces (two Dissonant Whispers targets given
+  directly) kept past that creature's Concentration save, for after the last target, and the last target's own flight after its Concentration save (val97).
+
 ## #307: a Refusal while an answer's frames settle is refused, never thrown (lane98)
 
 The engine change the owner approved on #307 (2026-12-25): a damaged save whose waiting question names something the
@@ -15588,3 +15851,102 @@ crashed.
   killed: each site back to `checkNotNull`/`error` is killed by its own test alone, and `Stepping`'s refusal turned into
   `NotOffered` or cut words is killed by all nine. No unknown scene is reachable in play: every scene an adventure
   names (start, `goto`, beats, clues, encounter ends) is checked when it is built, so only a save names one.
+
+## #307: a Refusal while the tactics weigh a suggestion is no suggestion, never thrown (lane100)
+
+lane98's follow-up, under the same owner approval on #307 (2026-12-26): `Session.suggested` asks the rule system's
+tactics (`DndSystem.tactical`, the party policy) outside any step, so a damaged save waiting on a player decision that
+names a spell its actor doesn't know threw the rules' `Refusal` out of `suggested`, and out of the bot through
+`SuggestAnswer`.
+
+- Fix (`reroll-application/usecase` `BoundSession.suggested`, the one place a session asks the system's tactics): a
+  `Refusal` there is no suggestion (`null`), the outcome the port already has for "the tactics suggest none". No new
+  outcome, port or API. Only a `Refusal` is caught: a plain `require`, `check` or any other throwable still escapes.
+- The bot is unchanged: given no suggestion it answers at random as before, and that answer is refused as a damaged
+  save's answer is (`Answered.Refused`, lane98), which ends its run as `Broke`. Desktop and ui-compose never call
+  `suggested`, so nothing on screen changes.
+- The sites reached, each already a `Refusal` since lane98: `castWorth` and `moveWorth` (through the judge in
+  `partyTurn`), `areaSpell` (through `aimedForNothing` in `partyTurn`, and `aimPolicy`), `picked` (through
+  `pickPolicy`'s `nextPick`), and `pickedSpell` (through `conditionPolicy`). `areaWorth`'s `areaSpell` is reached only
+  after `castWorth` has found the spell, so never for an unknown one.
+- `spends` (PartyPolicy.kt) has no guard of its own (val100, the coordinator's ruling): `weighedBest`, its one caller,
+  asks the judge's `castWorth` first, which refuses an unknown spell already. `castWorth`, `moveWorth`, `castingCost`
+  and `spends` now find a cast spell through one refusing lookup, `Actor.knownSpell` (SpellSlotsLeft.kt), with the
+  same words.
+- Tests: `SuggestAnswerTest` (usecase) +3, with the salle's tactics made to throw: a `Refusal` suggests nothing, an
+  `IllegalStateException` and a plain `IllegalArgumentException` (the type `Refusal` extends) escape.
+  `DamagedDndAnswerTest` (headless) +8, each a damaged save loaded through the real `FileSaveStore` and
+  `LoadRunService` and asked through `SuggestAnswerService` as the bot asks: the fighter's condition asked for
+  Blindness/Deafness, its turn offering Magic Missile at a goblin, a Hunter's Mark moved, Thunderwave at an area, its
+  aiming of Thunderwave, and its picking of Magic Missile's targets each get no suggestion (each threw a `Refusal`
+  before); a condition asked for a goblin the fight doesn't hold still throws its `NoSuchElementException`; and the undamaged fight's turn still gets one.
+- Mutation: 12 mutants and a control through `coord/mutant.sh`, each compiled. Killed: in `suggested`, the catch
+  removed (by the headless tests and, separately, the usecase tests), widened to `Throwable`, widened to
+  `IllegalArgumentException`, and the refusal turned into a normal suggestion (the first option); each site back to an
+  `IllegalStateException` (`castWorth`, `moveWorth`, `picked`, `areaSpell`, `pickedSpell`). Survived: `spends` back to `error`, and `spends`'
+  words changed, since `castWorth` refuses an unknown spell first; val100 removed that unreachable guard.
+- Checks on the merge with main bec3d834: full `check --rerun-tasks --continue` 15133 tests, 0 failed, 5 skipped
+  (2061 fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and
+  `DndBlackBoxPartsTest` 5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues;
+  `dndBot 300 --check`: 6 of 6 bands ok, unchanged (goblin-ambush 0.0/0.0/3.3%, haunted-house 0.0/0.0/0.0%).
+  Goldens unchanged.
+- Validation (val100): `null` is the port's existing "no suggestion"; no screen calls `suggested`; no bot test relied
+  on the throw. 8 mutants and a control through `coord/mutant.sh`, each compiled: 6 killed at once (the catch giving
+  the first option, the catch on `IllegalArgumentException`, `knownSpell` throwing `IllegalStateException`, its words
+  without the actor, `spends` taking a Bonus Action cast as an action, `castingCost` always an action); 2 survived and
+  got tests, then killed: `spends` taking a Reaction cast as an action (`PartyReactionSpellTest`, a Hellish Rebuke
+  offered on the wizard's turn is passed over) and `castWorth` weighing an unknown spell as nothing
+  (`UnknownSpellWeighedTest`, the judge refuses Magic Missile the wizard doesn't know).
+  Checks on the merge with main 28678021: full `check --rerun-tasks --continue` 15224 tests, 0 failed, 5 skipped (2073
+  fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest`
+  5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6
+  bands ok (goblin-ambush 0.0/0.0/3.0%, haunted-house 0.0/0.0/0.0%).
+
+## #276 B7 follow-up: a book of a rules plugin's name, and checkPack opens every story link
+
+Found by the UI track's drawer on the books: a book in `<root>/library/<id>/` vanished when a rules plugin of the same
+id sat in `<root>/rules/<id>/` with no `library/` folder. `FolderLibrary.kept()` claimed the id for the plugin's
+missing library first, then filtered that entry out, so the book was in no list, `section(...)` was null and
+`readAloud` returned nothing, while checkPack said 0 issues.
+
+- **Fix.** A rules plugin's library is kept only where its `library/` folder exists, so a plugin that ships none hides
+  no book of its name; the filter that dropped the missing entry is gone. Otherwise unchanged: in each root a rules
+  plugin's library comes before the player's book of its name, and the first root that holds a name keeps it.
+- **BookSections** reads only `<root>/library/<id>`, so it never had this bug. Its root precedence (the last root's
+  record and headings) still differs from `FolderLibrary`'s (the first root's): the open B7 follow-up line on #276.
+- **checkPack** now opens every heading a scene links for its DM (its own, its NPCs' and its encounters', as
+  `SceneLinks.written`) through the game's own lookup: `BookSections.resolve`, then `BookSections.heading`, then
+  `FolderLibrary`'s section read (the one `LibrarySource.section` is), with the section's file and anchor from
+  `BookSection`. A link that fails is the broken finding `LinkToNoSection`, which names the scene, the link as written
+  and which step failed (no record leads it, its file prints no such heading, or the library cannot read it). It is
+  counted in checkPack's issues, so the task exits 1.
+- **Callers.** `FolderLibrary` is built by the desktop game (`CONTENT_ROOTS`) and checkPack; `folders()`, `books()`,
+  `section()` and `shippedFaults()` all read `kept()`, so each now sees the book.
+- **Screen.** None changes on main: the drawer is not on main. The book library screen (`books()`) now lists such a
+  book where it listed none before.
+- **Tests.** `FolderLibraryTest` (+4): a book of a rules plugin's name with no library is kept, listed and read; a
+  first root's plugin with no library hides no later root's book; a plugin that ships a library still wins in its
+  root; of a book under two roots the first root's copy is kept. `BookLinkCheckTest` (content-yaml, 5): a link that
+  opens is not told; a link no record leads and one whose heading the file doesn't print are told; a book of a rules
+  plugin's name opens its links; a heading the library can't read (an earlier root's copy of the book) is told; NPCs'
+  and encounters' links are held too. `SameNameBookTest` (installed, 1): read aloud through `ReadSectionService` over
+  `CONTENT_ROOTS`, the marked box is returned.
+- **Mutants** (lane102-mut, mutant.sh, content-yaml tests): 10 and a control, each compiled; 9 killed: the old order
+  and filter back, a missing rules library preferred, the first root lost (by `put`, and by reversed roots), the check
+  skipped, the check without the library's read, with another root order's library, without the heading step, and
+  holding only a scene's first link. 1 equivalent: the old filter put back on the new order, which drops nothing now
+  that every kept rules library exists.
+- Validation (val102): precedence unchanged (first root wins; a rules library before the player's book in its root);
+  the old filter is equivalent, since every kept rules library is a folder when it is kept. checkPack reads the roots
+  the game does (`contentRoots`, `CONTENT_ROOTS` unset). An NPC's or encounter's `library` is read only through
+  `SceneLinks`, so one never met or started opens nowhere. Not covered: the links D&D adds to a scene (`DndLinks`: the
+  stat blocks fought, skill and dungeon-feature headings), a follow-up line on #276. 8 mutants and a control through
+  `coord/mutant.sh` (content-yaml tests), each compiled: 5 killed (the player's book first in a root, the last root's
+  book kept, the two reasons swapped, the library read over reversed roots, one finding per scene); 2 survived and got
+  `BookLinkCheckTest` tests, then killed (the anchor dropped from the library read, a link not followed through its
+  book's aliases); 1 equivalent (`distinct()` dropped: findings are kept by issue, so a twice-written link is told
+  once; its test stays).
+- Checks on the merge with main e428a317: full `check --rerun-tasks --continue` 15286 tests, 0 failed, 5 skipped (2080
+  fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest`
+  5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6
+  bands ok (goblin-ambush 0.0/0.0/3.0%, haunted-house 0.0/0.0/0.0%).
