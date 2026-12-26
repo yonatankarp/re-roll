@@ -217,7 +217,8 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.FuelKept(PLAYER, srdItem("lamp"), null),
 ) + DndEvent.AttackLost.Why.entries.map { why -> DndEvent.AttackLost(PLAYER, KnownAction.Id.Thrown(srdItem("dagger")), THE_GOBLIN, why) } +
     DndEvent.Retreated(THE_REARGUARD, THE_RETREAT) +
-    DndEvent.SearchedBlind(PLAYER)
+    DndEvent.SearchedBlind(PLAYER) +
+    DndEvent.DieRolled(PLAYER, DndEvent.DieRolled.What.HitDie, 10, 7, 2, 9)
 
 /** Bane's d4 taken off a goblin's attack rolls, the dice of a bonus that subtracts. */
 val EVERY_EVENT_SUBTRACTING: List<DndEvent> = listOf(
