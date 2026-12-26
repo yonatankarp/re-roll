@@ -73,7 +73,7 @@ classDiagram
         +risky: Color
         +riskyRoute: Color
         +route: Color
-        +routeHalo: Color
+        +routeHalo: Color?
         +routeLine: Dp
         +safe: Color
         +safeDot: Dp

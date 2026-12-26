@@ -68,7 +68,8 @@ class ShorterRouteDrawnTest {
 
         // When
         val dots = dotsAlong(pixels, Scheme.Light.riskyRoute)
-        val round = dots.none { (centre, _) -> pixels.near(centre + width * 0.42f, middle(pixels) + width * 0.42f, Scheme.Light.riskyRoute) }
+        // A round dot fills less of the square round it than a square one, which fills it whole.
+        val round = dots.all { (centre, _) -> filled(pixels, centre, width, Scheme.Light.riskyRoute) < width * width * ROUND }
         val actual = Triple(
             dots.size >= MIN_DOTS && dots.all { (_, length) -> length in width * 0.5f..width * 1.5f },
             dots.zipWithNext().all { (a, b) -> b.first - a.first in width * 2.5f..width * 3.5f },
@@ -167,6 +168,14 @@ class ShorterRouteDrawnTest {
         return runs
     }
 
+    /** How many pixels of [colour] the square [width] across round the dot at [centre] on the middle row holds, and a little round it. */
+    private fun filled(pixels: PixelMap, centre: Float, width: Float, colour: Color): Int {
+        val reach = width.roundToInt()
+        val y = middle(pixels)
+        val x = centre.roundToInt()
+        return (x - reach..x + reach).sumOf { across -> (y - reach..y + reach).count { down -> pixels.near(across.toFloat(), down.toFloat(), colour) } }
+    }
+
     private fun PixelMap.near(x: Float, y: Float, other: Color): Boolean {
         val pixel = this[x.roundToInt().coerceIn(0, width - 1), y.roundToInt().coerceIn(0, height - 1)]
         return abs(pixel.red - other.red) < CLOSE && abs(pixel.green - other.green) < CLOSE && abs(pixel.blue - other.blue) < CLOSE
@@ -178,6 +187,9 @@ class ShorterRouteDrawnTest {
         const val DENSITY = 2f
         const val CLOSE = 0.1f
         const val DARK = 0.1f
+
+        /** The most of a square round a dot a round one fills: a circle fills about 0.79 of the square it fits in. */
+        const val ROUND = 0.85f
 
         /** The fewest dots the middle row between the two ways holds: six squares of 80 pixels, a dot every 18. */
         const val MIN_DOTS = 20
