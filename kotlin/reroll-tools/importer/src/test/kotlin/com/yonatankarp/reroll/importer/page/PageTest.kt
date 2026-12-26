@@ -201,4 +201,21 @@ class PageTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // Closing an element ends every box left open inside it, so a sidebar missing its end tag stops at its container.
+    @Test
+    fun `an unclosed box ends with the element around it`() {
+        // Given
+        val page = """<div><aside class="sidebar">Note.</div>Outside."""
+        val expected = listOf(
+            Block.Paragraph("Note.", quote = true),
+            Block.Paragraph("Outside.", quote = false),
+        )
+
+        // When
+        val actual = blocksOf(page).blocks
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
