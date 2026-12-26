@@ -10,6 +10,9 @@ class KeyNames(private val mac: Boolean?) {
 
     /** [letter] held with the platform's modifier, where that is known. */
     fun command(letter: String): String? = mac?.let { if (it) "⌘$letter" else "Ctrl+$letter" }
+
+    /** The key that puts away what is open over the page, as every keyboard prints it. */
+    val escape: String get() = "Esc"
 }
 
 /** The names before the desktop app gives its own: a bare key alone is printed. Null on phones and tablets. */
