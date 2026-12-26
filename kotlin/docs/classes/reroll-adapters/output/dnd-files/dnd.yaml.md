@@ -603,9 +603,11 @@ classDiagram
         +uses: Monster.Action.Uses.PerDay
     }
     class `ReadSave` {
+        +count: Int
         +feet: Int
         +pool: Pool?
         +save: Monster.Save
+        +within: Int?
     }
     class `Resolved` {
         <<sealed interface>>
@@ -637,6 +639,11 @@ classDiagram
     class `RulesRead.Unchosen` {
         +findings: List#lt;Selection.Finding#gt;
         +issues: List#lt;Issue#gt;
+    }
+    class `SaveReach` {
+        +count: Int
+        +reach: Feature.Activation.Reach
+        +within: Int?
     }
     class `Shapes` {
         <<sealed interface>>

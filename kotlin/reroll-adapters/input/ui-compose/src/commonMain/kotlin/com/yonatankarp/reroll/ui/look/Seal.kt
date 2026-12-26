@@ -23,9 +23,11 @@ import androidx.compose.ui.unit.Dp
  * A seal of ink with the number-row key that picks the [number]th of what it stands beside struck into it in the page's colour: 1 to 9, then
  * 0, − and = for the tenth to the twelfth. Past the twelfth, or with no number, the seal's place is kept empty so a
  * list's words stay in line. A [small] seal sits on a tile's corner. The disc grows round its key as the text does.
+ * Where no key is named ([LocalKeyNames] null, as on a phone), no seal is drawn and its place is left to the words.
  */
 @Composable
 fun Seal(number: Int?, modifier: Modifier = Modifier, small: Boolean = false) {
+    if (LocalKeyNames.current == null) return
     val size = if (small) Sizes.tileSeal else Sizes.seal
     val key = number?.let(::keyOf)
     if (key == null) {

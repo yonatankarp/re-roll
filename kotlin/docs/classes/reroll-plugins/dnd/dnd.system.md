@@ -706,6 +706,15 @@ classDiagram
         +spell: Spell.Id
         +targets: List#lt;ActorId#gt;
     }
+    class `DndFrame.SavesAgainstAction` {
+        +actor: ActorId
+        +luck: Luck?
+        +lucked(luck: Luck) DndFrame.SavesAgainstAction
+        +place: Int
+        +released: List#lt;DndFrame#gt;
+        +rolled: Map#lt;DamageType, Int#gt;
+        +targets: List#lt;ActorId#gt;
+    }
     class `DndFrame.Sell` {
         <<data>>
         +item: ContentId
@@ -1962,6 +1971,7 @@ classDiagram
     `DndFrame.Lucked` <|.. `DndFrame.Burst`
     `DndFrame.Lucked` <|.. `DndFrame.ConcentrationSave`
     `DndFrame.Lucked` <|.. `DndFrame.LegendaryMoment`
+    `DndFrame.Lucked` <|.. `DndFrame.SavesAgainstAction`
     `DndFrame.Lucked` <|.. `DndFrame.SavesAgainst`
     `DndFrame.Lucked` <|.. `DndFrame.TakeAction`
     `DndFrame` <|.. `DndFrame.AdvanceParty`
@@ -2222,6 +2232,8 @@ classDiagram
     `DndFrame.React` --> `Reaction` : reaction
     `DndFrame.React` --> `Trigger` : trigger
     `DndFrame.Reroll` --> `Luck` : luck
+    `DndFrame.SavesAgainstAction` --> `DndFrame` : released
+    `DndFrame.SavesAgainstAction` --> `Luck` : luck
     `DndFrame.SavesAgainst` --> `DndFrame` : released
     `DndFrame.SavesAgainst` --> `Luck` : luck
     `DndFrame.Sell` --> `DndFrame.ShopStep` : step

@@ -37,6 +37,9 @@ internal val Ability.short: String
         Ability.Charisma -> "CHA"
     }
 
+/** An ability by its three letters as a save's odds give it: "Dex". */
+internal val Ability.brief: String get() = short.lowercase().replaceFirstChar(Char::uppercaseChar)
+
 /** An ability by its name, as a check of it is told: "Strength". */
 internal val Ability.words: String
     get() = when (this) {

@@ -85,6 +85,7 @@ classDiagram
         +startAgain() Unit
         +takeRest(rest: ChoiceGroup.Choice) Unit
         +toTheSaves() Session?
+        +toggleFromTheBook() Unit
         +toggleJournal() Unit
         +toggleMenu() Unit
         +toggleMore() Unit
@@ -122,6 +123,7 @@ classDiagram
         +showWares(tab: ShopTab)* Unit
         +startAgain()* Unit
         +takeRest(rest: ChoiceGroup.Choice)* Unit
+        +toggleFromTheBook() Unit
         +walk(spot: Combat.Board.Spot)* Unit
     }
     class `PlayScreen` {
@@ -135,6 +137,7 @@ classDiagram
         +cues: List#lt;Cue#gt;
         +endTurn: ChoiceGroup.Choice?
         +endTurnKey: Int?
+        +fromTheBook: List#lt;String#gt;
         +held: Combat?
         +isNew(clue: Lead.Clue) Boolean
         +kept: Boolean
@@ -216,6 +219,9 @@ classDiagram
         <<data>>
         +choice: ChoiceGroup.Choice
     }
+    class `PlayScreen.Open.FromTheBook` {
+        <<data object>>
+    }
     class `PlayScreen.Open.Journal` {
         <<data object>>
     }
@@ -254,6 +260,7 @@ classDiagram
         +chapters: ChapterOpenings?
         +loadRun: LoadRun
         +readPicture: ReadPicture
+        +readSection: ReadSection?
         +readSound: ReadSound
         +restartRun: RestartRun
         +saveRun: SaveRun
@@ -279,6 +286,7 @@ classDiagram
     `PlayScreen.Open` <|.. `PlayScreen.Open.Camp`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Details`
     `PlayScreen.Open` <|.. `PlayScreen.Open.EndingEarly`
+    `PlayScreen.Open` <|.. `PlayScreen.Open.FromTheBook`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Journal`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Leaving`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Menu`

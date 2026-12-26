@@ -149,6 +149,12 @@ internal class FrameRecords(
             "targets" to objects(frame.targets) { it.stored }, "released" to objects(frame.released, ::nested),
             "luck" to frame.luck?.name?.stored,
         )
+        is DndFrame.SavesAgainstAction -> kinded(
+            "savesAgainstAction", "actor" to frame.actor.stored, "place" to frame.place.stored,
+            "rolled" to Stored.Record(frame.rolled.map { (type, amount) -> type.name to amount.stored }.toMap()),
+            "targets" to objects(frame.targets) { it.stored }, "released" to objects(frame.released, ::nested),
+            "luck" to frame.luck?.name?.stored,
+        )
         is DndFrame.Burst -> kinded(
             "burst", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
             "rolled" to Stored.Record(frame.rolled.map { (type, amount) -> type.name to amount.stored }.toMap()),
@@ -320,6 +326,7 @@ internal class FrameRecords(
         "letPass" to { fields -> DndFrame.LetPass(fields.actor("reactor"), fields.record("trigger") { it.trigger() }) },
         "offerReaction" to { fields -> DndFrame.OfferReaction(fields.record("trigger") { it.oneOf(DAMAGED) }) },
         "savesAgainst" to { fields -> fields.savesAgainst() },
+        "savesAgainstAction" to { fields -> fields.savesAgainstAction() },
         "burst" to { fields -> fields.burst() },
         "turnEndDamage" to { fields ->
             DndFrame.TurnEndDamage(fields.actor("actor"), fields.value("source", ::storedSource))
@@ -395,6 +402,13 @@ internal class FrameRecords(
         list("targets", Item.value(::storedActorId)), list("released", Item.record { it.nested() }), luck(),
     )
 
+    // A save action is printed at a place of 0 or more and forced on someone, its damage rolled never less than none.
+    private fun Fields.savesAgainstAction() = DndFrame.SavesAgainstAction(
+        actor("actor"), whole("place"),
+        map("rolled", { named(DamageType.entries, it) }, Item.whole),
+        list("targets", Item.value(::storedActorId)), list("released", Item.record { it.nested() }), luck(),
+    )
+
     // A burst catches someone, and its damage rolled is never less than none.
     private fun Fields.burst() = DndFrame.Burst(
         actor("attacker"), record("action") { it.knownAction() }, actor("target"),
@@ -441,6 +455,7 @@ internal class FrameRecords(
         "takeAction" to { fields -> DndFrame.TakeAction(fields.actor("actor"), fields.record("choice", choices::read), fields.luck()) },
         "concentrationSave" to { fields -> DndFrame.ConcentrationSave(fields.actor("actor"), fields.dc("dc"), fields.luck()) },
         "savesAgainst" to { fields -> fields.savesAgainst() },
+        "savesAgainstAction" to { fields -> fields.savesAgainstAction() },
         "burst" to { fields -> fields.burst() },
         "attackRoll" to { fields -> fields.attackRoll() },
         "legendaryMoment" to { fields -> DndFrame.LegendaryMoment(fields.actor("after"), fields.luck()) },
