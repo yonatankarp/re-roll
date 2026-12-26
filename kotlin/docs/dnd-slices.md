@@ -15562,6 +15562,12 @@ told.
 - **Checks.** `./gradlew check`: 0 failed but `BookSectionsTest`'s unreadable record, which fails on main alike in a
   container run as root (root reads the file the test makes unreadable). `PlayedOnTheDesktopTest` timed out once under
   load and passed alone.
+- **Validation (val439).** A Material component the spell consumes may not be fetched from a Component Pouch or a
+  focus, priced or not: one with no worth written beside it (`material`) is now told at `components` and its spell not
+  made, as one naming a price is; srd52's Gentle Repose writes its 2 CP as its material. The parity seeds left out
+  were traced against main: bot-92, -97, -137, -150 and -166 differ only in the found and gear questions' numbers, one
+  later for the item more; bot-46's ready cleric carries its Amulet, which Tam's stall then lists to sell, so the
+  bot's draws among the stall's options move from there.
 
 ## #307: a Refusal while an answer's frames settle is refused, never thrown (lane98)
 
