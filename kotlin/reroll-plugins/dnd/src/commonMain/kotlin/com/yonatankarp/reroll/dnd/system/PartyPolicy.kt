@@ -7,7 +7,6 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.decision.Option
-import com.yonatankarp.reroll.kernel.system.Refusal
 
 // How the rules play a party member's turn: as a sensible player would, every choice weighed by the party's judge.
 
@@ -167,9 +166,7 @@ private fun DndState.holdingConcentration(actor: Actor): Boolean {
 /** What [choice] spends of [actor]'s turn, for one of its attacks, spells, potions, scrolls or features; null for any other. */
 private fun spends(actor: Actor, choice: TurnChoice, rulebook: Rulebook): Spends? = when (choice) {
     is TurnChoice.Use -> Spends.Action
-    is TurnChoice.Cast -> when (
-        (actor.spellOf(KnownAction.Id.Cast(choice.spell)) ?: throw Refusal("${actor.id.value} knows no spell ${choice.spell}")).castingTime
-    ) {
+    is TurnChoice.Cast -> when (actor.knownSpell(choice.spell).castingTime) {
         Spell.CastingTime.Action -> Spends.Action
         Spell.CastingTime.BonusAction -> Spends.BonusAction
         Spell.CastingTime.Reaction -> null
