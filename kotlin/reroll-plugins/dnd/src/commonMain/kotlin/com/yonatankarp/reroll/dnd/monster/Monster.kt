@@ -427,7 +427,8 @@ class Monster(
      * from spells makes it, and how many [projectiles] its spell attack throws, each its own attack roll, as Scorching
      * Ray's rays are (1 for one attack), the [burst] a spell attack's shard goes off in, hit or miss, where it prints
      * one (null for none), and the damage a hit deals in place of the attack's on an [occasional] moment its stat block
-     * prints (null for one that prints none). An attack that grapples may deal no damage, its hit grappling in place of it.
+     * prints (null for one that prints none), and whether it is made only at a creature the monster can see ([seen]). An
+     * attack that grapples may deal no damage, its hit grappling in place of it.
      */
     class Action(
         override val name: String,
@@ -441,6 +442,7 @@ class Monster(
         val projectiles: Int = 1,
         val burst: Burst? = null,
         val occasional: Occasional? = null,
+        val seen: Boolean = false,
     ) : Printed {
         val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
 

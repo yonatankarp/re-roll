@@ -53,6 +53,7 @@ classDiagram
         +name: String
         +occasional: Monster.Action.Occasional?
         +projectiles: Int
+        +seen: Boolean
         +sparesItsGrappled: Boolean
         +spell: Boolean
         +stabilizes: Boolean

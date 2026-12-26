@@ -16,8 +16,8 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * A stat block's action that forces a saving throw, as the rules play it: it costs the action (and a use of one pool
- * besides, where it is of limited use), at one foe within a number of feet or on every creature in an area as
- * [SAVE_AREA] reads it, a save of one ability against the DC printed
+ * besides, where it is of limited use), at one foe within a number of feet (one of up to a count there, [SAVE_REACH]) or
+ * on every creature in an area as [SAVE_AREA] reads it, a save of one ability against the DC printed
  * (`dc.base`, with nothing added), damage on a failure, rolled once, and on a success half of it (`onSuccessDamage:
  * half`) or none, and the conditions a failure gives besides (`onFail`, each `applyCondition` as [AFFLICTED] reads
  * it), and the immunity a success leaves (`onSuccess`, an `areaImmunity` as [IMMUNITY] reads it). Whatever else a
@@ -28,10 +28,10 @@ import com.yonatankarp.reroll.yaml.system.Values
  */
 internal val SAVE_ACTIVATION: Reads<ReadSave> = Keys.map {
     val cost = required("cost", Values.list(COST_PART))
-    // An area is read as a save action's own ([SAVE_AREA]); any other targeting as one foe's.
+    // An area is read as a save action's own ([SAVE_AREA]); any other targeting as one foe's ([SAVE_REACH]).
     val filled = (written("targeting") as? Yaml.Mapping)?.get("area") != null
     val area = if (filled) required("targeting", SAVE_AREA) else null
-    val reach = if (filled) null else required("targeting", REACH)
+    val reach = if (filled) null else required("targeting", SAVE_REACH)
     val save = required("resolution", SAVE)
     notPlayed(*KnownKeys.activation)
     val pools = cost?.mapNotNull { it.pool }.orEmpty()
