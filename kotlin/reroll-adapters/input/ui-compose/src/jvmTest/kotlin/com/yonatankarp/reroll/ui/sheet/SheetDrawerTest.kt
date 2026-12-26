@@ -40,7 +40,7 @@ import com.yonatankarp.reroll.ui.table.PlayScreen
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The party's sheets in their drawer over the old road, as the old game showed Corin Vale's party in the goblin
+// The party's sheets in their drawer over the old road, as recorded of Corin Vale's party in the goblin
 // ambush's first fight and as it changed gear after it.
 @OptIn(ExperimentalTestApi::class)
 class SheetDrawerTest {

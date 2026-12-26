@@ -23,7 +23,7 @@ class ReadAloudTextTest {
     }
 
     @Test
-    fun `a paragraph is trimmed of a byte order mark and keeps a file separator as the TypeScript filler did`() {
+    fun `a paragraph is trimmed of a byte order mark and keeps a file separator, which is not whitespace to it`() {
         // Given
         val page = """<h2 id="A">A</h2><aside class="text--quote-box"><p>&#xFEFF;Trailing &#28;</p></aside>"""
         val expected = "Trailing \u001C"

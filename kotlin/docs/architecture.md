@@ -1864,8 +1864,9 @@ yaml.adventure -> application.port.input.content, application.port.input.picture
                   application.port.output, kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.system,
                   story.adventure, story.finding, story.party, story.scene, yaml.plugin
 yaml.art -> application.port.input.picture, application.port.output, kernel.content, yaml.plugin
-yaml.check -> kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.selection, kernel.system,
-              story.adventure, yaml.adventure, yaml.art, yaml.content, yaml.library, yaml.plugin, yaml.run, yaml.system
+yaml.check -> application.port.input.library, kernel.check, kernel.content, kernel.encounter, kernel.plugin,
+              kernel.selection, kernel.system, story.adventure, story.scene, yaml.adventure, yaml.art, yaml.content,
+              yaml.library, yaml.plugin, yaml.run, yaml.system
 yaml.content -> application.port.input.picture, application.port.output, kernel.check, kernel.content, kernel.encounter,
                 kernel.library, kernel.plugin, kernel.selection, kernel.system, story.adventure, story.scene,
                 yaml.adventure, yaml.art, yaml.library, yaml.plugin

@@ -38,7 +38,7 @@ private const val CONTRACT = "blackbox/1"
 internal data class Listed(val pack: String, val adventure: String, val name: String, val milestone: String)
 
 /**
- * A black-box case recorded from the old game: what it is, [listed] as its own file names it, and each step: the
+ * A recorded black-box case: what it is, [listed] as its own file names it, and each step: the
  * command given and what it showed, its core screen, its refusal and, for a listing, the saves. The first step is the
  * start.
  */
