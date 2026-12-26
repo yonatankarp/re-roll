@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
@@ -95,6 +96,34 @@ class MonsterInvisibilityTest {
         // When
         val events = theVeilerFacing(theVeiler(listOf(FADED))).answering(CLAW, 15, 3, 2)
         val actual = events.filter { it is DndEvent.RollReported || it is DndEvent.EffectRanOut }.map { it::class }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a claw an invisible veiler misses with still ends its invisibility`() {
+        // Given
+        val expected = listOf(AttackOutcome.Miss, true)
+
+        // When
+        val events = theVeilerFacing(theVeiler(listOf(FADED))).answering(CLAW, 3, 2)
+        val outcome = (events.filterIsInstance<DndEvent.RollReported>().first().against as? DndEvent.RollReported.Against.Attack)?.outcome
+        val actual = listOf(outcome, DndEvent.EffectRanOut(VEILER, FADED) in events)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the claw ends every effect on the veiler that an attack roll ends`() {
+        // Given
+        val other = endedOnlyBy(Deed.AttackRoll)
+        val expected = listOf(true, true)
+
+        // When
+        val events = theVeilerFacing(theVeiler(listOf(FADED, other))).answering(CLAW, 15, 3, 2)
+        val actual = listOf(DndEvent.EffectRanOut(VEILER, FADED) in events, DndEvent.EffectRanOut(VEILER, other) in events)
 
         // Then
         assertEquals(expected, actual)
