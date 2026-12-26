@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.yonatankarp.reroll.application.port.input.library.RulingRef
 import com.yonatankarp.reroll.application.port.input.library.RulingText
+import com.yonatankarp.reroll.application.port.input.library.withoutReadAloudMarks
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.ButtonLook
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -46,10 +47,10 @@ private fun Ruling(ref: RulingRef, text: RulingText?, read: suspend (RulingRef) 
     }
 }
 
-/** A book's Markdown as its paragraphs and headings. */
+/** A book's Markdown as its paragraphs and headings, without the library's read-aloud marks. */
 @Composable
 private fun BookText(markdown: String) {
-    markdown.replace(HEADING_LINE) { "\n${it.value}\n" }.split(BLANK).map { it.trim() }.filter { it.isNotEmpty() }.forEach { block ->
+    withoutReadAloudMarks(markdown).replace(HEADING_LINE) { "\n${it.value}\n" }.split(BLANK).map { it.trim() }.filter { it.isNotEmpty() }.forEach { block ->
         val heading = block.startsWith("#")
         Text(
             (if (heading) block.trimStart('#').trim() else block).withoutEmphasis(),

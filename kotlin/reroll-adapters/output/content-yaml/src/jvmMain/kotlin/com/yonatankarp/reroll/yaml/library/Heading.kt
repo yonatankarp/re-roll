@@ -1,8 +1,10 @@
 package com.yonatankarp.reroll.yaml.library
 
+import com.yonatankarp.reroll.application.port.input.library.READ_ALOUD_MARK
+
 /**
  * A heading of a [book]'s library, in its [file], at its [level], with its [text] and what the book prints under it up
- * to the next heading ([body]): [id] is `<book>/<file stem>` for a file's first heading, else `…#<slug>`, numbered from
+ * to the next heading ([body], without the library's read-aloud marks): [id] is `<book>/<file stem>` for a file's first heading, else `…#<slug>`, numbered from
  * 2 where the file repeats one.
  */
 data class Heading(val id: String, val book: String, val file: String, val level: Int, val text: String, val body: String)
@@ -24,7 +26,7 @@ fun headingsOf(book: String, file: String, markdown: String): List<Heading> {
         val match = HEADING.find(line)
         val text = match?.groupValues?.get(2)?.replace(EMPHASIS, "")?.trim().orEmpty()
         if (match == null || text.isEmpty()) {
-            bodies.lastOrNull()?.add(line)
+            if (line != READ_ALOUD_MARK) bodies.lastOrNull()?.add(line)
             continue
         }
         bodies += mutableListOf<String>()

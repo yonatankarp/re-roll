@@ -172,7 +172,8 @@ library, under `kotlin/testing/importer/library/`. The coverage reader in `conte
 file's first heading, else `…#<anchor>` (`headingsOf`), so a save that puts a section in front renumbers every file
 after it. `writeLibrary` therefore also writes `ids.json`, the record of section ids: `ids`, every heading's id in
 reading order without the book, and `aliases`, each id an earlier save had that no heading has now, to the heading it
-became (`sectionIds` in `importer.library`). It reads the old files and the old record before it replaces the folder,
+became (`sectionIds` in `importer.library`). It reads the old files and the old record before it replaces the section files and `index.json` (the world step's
+`kinds.json`, `links.json` and `rulings.json` beside them are kept, #276),
 and matches old headings to new ones by the longest run kept in order with the same name, anchor and text, then by
 name and anchor (the same text, then the nearest number), by text, and by the words of the name. A heading matched to
 none gets no alias, so a link to it is refused, and the save names it on stderr; so it does an old id that a heading
@@ -187,6 +188,17 @@ lacks, a recorded id no heading has and no alias leads from, and an alias leadin
 **Checked over the books.** A local run (not committed) wrote the library of each of the 32 saved pages with the
 Kotlin command into an empty folder: the libraries committed under `books/library/` differ from what it writes in 30
 books, so they come from older runs of the importer or later edits; running `library` again over a book would change them.
+
+**The read-aloud mark (#276 B7 groundwork, a Kotlin addition the oracle never had).** A scene's linked sections are
+the model's DM context, and a player may see only their read-aloud text, so the library tells the boxes apart. Each
+blockquote whose innermost box is a read-aloud box (a class naming `quote-box` or `read-aloud`, so `text--quote-box`
+and `read-aloud-text`) opens with the line `> [!read-aloud]` (`READ_ALOUD_MARK` in the port's `input.library`); a
+sidebar's, an aside's or another box's blockquote has none. It is the GitHub and Obsidian callout form: a Markdown
+reader that knows callouts shows a box, one that does not shows a quote, and the line adds no word of the book. Every
+quote of a box carries it, since the library writes each paragraph of a box as a blockquote of its own. The words of
+a section and its kind are read without the marks, so `index.json` stays as it was; `headingsOf` leaves the marks out
+of a heading's body, so the record of section ids matches as before; the page made again (`libraryHtml`) and the
+rulings drawer print none (`withoutReadAloudMarks`). The fixtures' libraries gained their marks by hand, nothing else.
 
 ## Slice 4: drafts (in part)
 
