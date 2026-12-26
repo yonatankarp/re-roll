@@ -15553,3 +15553,32 @@ crashed.
   killed: each site back to `checkNotNull`/`error` is killed by its own test alone, and `Stepping`'s refusal turned into
   `NotOffered` or cut words is killed by all nine. No unknown scene is reachable in play: every scene an adventure
   names (start, `goto`, beats, clues, encounter ends) is checked when it is built, so only a save names one.
+
+## #416: a fight row's figures, the rules half (lane101)
+
+- Shape approved by the owner on #416 (comment 8086793383, answers 2026-12-26), with the `ChoiceGroup.note` addendum
+  (comment 8086812850).
+- Port (`shown.ChoiceGroup`): `Choice.figures: Figures? = null`, `Figures(name, reach, odds, effect)`, `Odds.Bonus(value)`
+  and `Odds.Save(dc, ability)`; `ChoiceGroup.note: String? = null`. Rule-system neutral: words and numbers only.
+- dnd-view `choice/Figures.kt` (`FightFigures`) works each fight row's columns out of typed data only:
+  - an attack: its name, its reach (`5 ft`, a thrown or ranged weapon's `normal/long ft`), `+N` and its damage; a routine
+    of one attack repeated is named `Scimitar ×2`, a mixed one `Multiattack ×N`, with the mixed routine's attacks put
+    ahead of the detail (`Multiattack: Bite, Claw, Claw and Claw.`);
+  - an off-hand attack leaves the ability modifier out of its damage unless the attacker has Two-Weapon Fighting;
+  - a spell: reach (`Touch`, `N ft`, and its area: `, R-ft sphere`, `, S-ft cube`, `Self, S-ft cube`), its attack bonus
+    or its save DC and ability (`Dex`), and its effect at the slot it spends (the one chosen, else the lowest left that
+    will do): damage (`, half on a save` when halved), the worst condition a save inflicts, darts (`N × 1d4+1 force`),
+    healing with its bonus; an upcast's name carries `, level N`, a free cast's ` (free)` and its own level;
+  - a feature: Self or its reach, its healing, its save damage, its unarmed strike;
+  - tactics, Smash, Drink and other rows keep `figures = null`.
+- A foe's rows hide the odds (`odds = null`), so its to-hit and save DC show nowhere; its detail carries none either.
+- `detail` loses the numbers sentence wherever `figures` is set; the sheet's own lines (`summary`) are unchanged.
+- The spell group's note: the slots left at the lowest level any listed spell can use, `1 slot` or `N slots`; every
+  other group's note is null. `BoundSession` now keeps a group's note when it filters the rests out.
+- dnd plugin: public `Actor.attacksOf(action, rulebook, slot)`, `slotToSpend`, `slotHealing` and `offHandLeftOut`, so the
+  view reads the engine's own rules. `Ability.brief` (`Dex`) in dnd-view.
+- shortcut: the odds read the caster's one spell save DC and attack bonus, not a lineage spell's own ability; upgrade
+  when a lineage spell's DC differs in play.
+- Recorded views: `combat-dying`, `-first-round`, `-first-turn`, `-gained`, `-round-two`, `-walked` (goblin ambush) and
+  `combat-legendary` (unicorn glade) carry each fight row's figures and the spell group's note, from the live view;
+  their labels and every other field are as recorded. Saves and goldens unchanged.
