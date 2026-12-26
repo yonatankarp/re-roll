@@ -15676,3 +15676,7 @@ Option A of the Coordinator question on #285, approved with its policy.
   the shipped plugins: 2832 not played yet before (with #437), 2820 after.
 - **Tests.** `MonsterInvisibilityReadTest` (5), `MonsterInvisibilityTest` (8), one in `MagicMissileCastTest`, and the
   golden save's new event.
+- **Mutants.** 14 of 14 killed, each run alone after a fresh compile: an attack roll, a slotted cast, a save's damage
+  and a sure spell each ending nothing; any deed ending any ending; minutes left as rounds; no Concentration begun; the
+  touch reach 5 feet longer; the policy giving to one that has it, giving while concentrating, and fading after the
+  attack; `endsOn: attack` read as a spell's; `self` read as 5 feet; `endedBy` not saved.
