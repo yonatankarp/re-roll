@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.character
 
 import com.yonatankarp.reroll.dnd.ability.Ability.Constitution
+import com.yonatankarp.reroll.dnd.character.CharacterBuild.LevelEntry
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -31,9 +32,9 @@ class CharacterBuildHitPointsTest {
     }
 
     @Test
-    fun `a negative constitution modifier counts at every level`() {
-        // Given
-        val expected = 2
+    fun `a negative constitution modifier counts at every level, each level adding at least one`() {
+        // Given: Constitution 3 (-4) on a d6: 6 - 4 at level 1, then 4 - 4 at levels 2 and 3, raised to 1 each
+        val expected = 4
 
         // When
         val actual = anAcolyte(levels(WIZARD, 3), constitution = 3).built().maxHp
@@ -43,9 +44,9 @@ class CharacterBuildHitPointsTest {
     }
 
     @Test
-    fun `a constitution of 1 can bring hit points below one`() {
-        // Given
-        val expected = -1
+    fun `a level adds at least one hit point, however low the constitution`() {
+        // Given: a d6 wizard with a Constitution of 1, whose fixed 4 less 5 would be -1 at levels 2 and 3
+        val expected = 3
 
         // When
         val actual = anAcolyte(levels(WIZARD, 3), constitution = 1).built().maxHp
@@ -104,6 +105,71 @@ class CharacterBuildHitPointsTest {
 
         // When
         val actual = table.map { (levels, _) -> anAcolyte(levels).built().maxHp }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rolled level adds the face of its hit die in place of the fixed value`() {
+        // Given: a cleric's d8, a 7 and a 2 rolled at levels 2 and 3, Constitution +2 at each
+        val levels = listOf(level(CLERIC), LevelEntry(CLERIC, emptyList(), hitDie = 7), LevelEntry(CLERIC, emptyList(), hitDie = 2))
+        val expected = 10 + 9 + 4
+
+        // When
+        val actual = anAcolyte(levels).built().maxHp
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rolled level adds at least one hit point`() {
+        // Given: a 1 on a wizard's d6 with a Constitution of 8 (-1) gives 0, which becomes 1
+        val levels = listOf(level(WIZARD), LevelEntry(WIZARD, emptyList(), hitDie = 1))
+        val expected = 5 + 1
+
+        // When
+        val actual = anAcolyte(levels, constitution = 8).built().maxHp
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rolled face counts its constitution as the constitution goes up later`() {
+        // Given: a 3 rolled at level 2, then Constitution raised from 14 to 16 at level 3
+        val levels = listOf(level(FIGHTER), LevelEntry(FIGHTER, emptyList(), hitDie = 3), level(FIGHTER, increase(Constitution to 2)))
+        val expected = (10 + 3) + (3 + 3) + (6 + 3)
+
+        // When
+        val actual = anAcolyte(levels).built().maxHp
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a face on the first level, or one the die can't show, is refused`() {
+        // Given
+        val table = listOf(
+            listOf(LevelEntry(FIGHTER, emptyList(), hitDie = 10)) to listOf(CharacterBuild.Finding.HitDieFace(0, 10)),
+            listOf(level(FIGHTER), LevelEntry(FIGHTER, emptyList(), hitDie = 11)) to listOf(CharacterBuild.Finding.HitDieFace(1, 11)),
+            listOf(level(FIGHTER), LevelEntry(FIGHTER, emptyList(), hitDie = 0)) to listOf(CharacterBuild.Finding.HitDieFace(1, 0)),
+            listOf(level(WIZARD), LevelEntry(WIZARD, emptyList(), hitDie = 7)) to listOf(CharacterBuild.Finding.HitDieFace(1, 7)),
+            listOf(level(WIZARD), LevelEntry(WIZARD, emptyList(), hitDie = 6)) to emptyList(),
+            // each level's face is held to its own class's die, not the first class's
+            listOf(level(FIGHTER), LevelEntry(WIZARD, emptyList(), hitDie = 7)) to listOf(CharacterBuild.Finding.HitDieFace(1, 7)),
+        )
+        val expected = table.map { it.second }
+
+        // When
+        val actual = table.map { (levels, _) ->
+            when (val result = anAcolyte(levels)) {
+                is CharacterBuild.Result.Built -> emptyList()
+                is CharacterBuild.Result.Refused -> result.findings
+            }
+        }
 
         // Then
         assertEquals(expected, actual)
