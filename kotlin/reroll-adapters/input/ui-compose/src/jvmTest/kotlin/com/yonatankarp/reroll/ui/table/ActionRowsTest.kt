@@ -23,7 +23,9 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.toSize
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
@@ -201,7 +203,13 @@ class ActionRowsTest {
             texts.drop(at + 1).filter { other -> one.boundsInRoot.overlaps(other.boundsInRoot) }
                 .map { other -> "overlap: ${one.config[SemanticsProperties.Text].joinToString { it.text }} / ${other.config[SemanticsProperties.Text].joinToString { it.text }}" }
         }
-        val actual = overflowing + overlapping
+        val root = onAllNodes(isRoot()).onFirst().fetchSemanticsNode().boundsInRoot
+        val outside = texts.filter { node ->
+            val row = generateSequence(node.parent) { it.parent }.first { it.config.getOrNull(SemanticsProperties.TestTag) == CHOICE_ROW }
+            val box = node.unclippedBoundsInRoot()
+            !row.unclippedBoundsInRoot().contains(box) || box.left < root.left || box.right > root.right + HALF_PIXEL
+        }.map { "outside its row or the window: ${it.config[SemanticsProperties.Text].joinToString { it.text }}" }
+        val actual = overflowing + overlapping + outside
 
         // Then
         assertEquals(expected, actual, "${texts.size} texts at $width, $size")
@@ -232,6 +240,13 @@ class ActionRowsTest {
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * size.percent / PERCENT)) { content() }
     }
+
+    /** Where [this] is drawn, whatever clips it: its place in the root and its own size. */
+    private fun SemanticsNode.unclippedBoundsInRoot(): Rect = Rect(positionInRoot, size.toSize())
+
+    /** Whether [inner] lies inside this, give or take half a pixel. */
+    private fun Rect.contains(inner: Rect): Boolean = inner.left >= left - HALF_PIXEL && inner.top >= top - HALF_PIXEL &&
+        inner.right <= right + HALF_PIXEL && inner.bottom <= bottom + HALF_PIXEL
 
     private fun ComposeUiTest.firstRow() = onAllNodesWithTag(CHOICE_ROW).onFirst().fetchSemanticsNode()
 
