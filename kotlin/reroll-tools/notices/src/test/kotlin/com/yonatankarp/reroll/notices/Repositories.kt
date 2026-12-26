@@ -7,15 +7,20 @@ import kotlin.io.path.writeText
 
 private const val FONTS = "kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts"
 private const val CONCENTUS = "kotlin/third-party/concentus"
+private const val APACHE = "kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/licences/apache-2.0.txt"
+
+/** The opening of the Apache License 2.0's text, which a repository's copy of it starts with unless it is replaced. */
+const val APACHE_TEXT = "                                 Apache License\n                           Version 2.0, January 2004\n"
 
 /** A repository in a folder of its own, its files written by [files]. */
 fun aRepository(files: Repository.() -> Unit): Path = Repository(Files.createTempDirectory("notices")).apply(files).folder
 
-/** A repository being written: the fonts' and Concentus' folders, and files anywhere. */
+/** A repository being written: the fonts' and Concentus' folders, the Apache License 2.0's text, and files anywhere. */
 class Repository(val folder: Path) {
     init {
         folder.resolve(FONTS).createDirectories()
         folder.resolve(CONCENTUS).createDirectories()
+        apacheText("\n$APACHE_TEXT")
     }
 
     fun file(path: String, text: String) {
@@ -26,6 +31,8 @@ class Repository(val folder: Path) {
     fun fontsFile(name: String, text: String) = file("$FONTS/$name", text)
 
     fun concentusFile(name: String, text: String) = file("$CONCENTUS/$name", text)
+
+    fun apacheText(text: String) = file(APACHE, text)
 }
 
 /**

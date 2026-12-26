@@ -12,7 +12,7 @@ class NoticesCommandLineTest {
         // Given
         val repository = aRepositoryWithASharedLicence()
         val told = StringBuilder()
-        val expected = Triple(0, noticesOf("a-shared-licence.md"), "notices: 1 licence texts\n")
+        val expected = Triple(0, noticesOf("a-shared-licence.md"), "notices: 2 licence texts\n")
 
         // When
         val code = NoticesCommandLine(repository, told, StringBuilder()).run(emptyList())
