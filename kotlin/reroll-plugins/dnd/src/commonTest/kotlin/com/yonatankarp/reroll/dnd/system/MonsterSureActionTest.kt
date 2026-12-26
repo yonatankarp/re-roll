@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.marked
+import com.yonatankarp.reroll.dnd.grid.terrainOf
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -268,6 +270,42 @@ class MonsterSureActionTest {
         val actual = listOf(emptyList(), listOf(given(Condition.Blinded, MENDER))).map { blinded ->
             val offered = theMenderFacing(mender = theMender(effects = blinded), others = arrayOf(aFriend(hp = 10) to Square(6, 1))).offered()
             listOf(MEND_FRIEND.value in offered, "monster:2|mender" in offered)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a haul stops before a wall or a creature in the way`() {
+        // Given
+        val expected = listOf(Square(5, 4), Square(5, 4))
+        val held = thePlayer(SRD_FIGHTER, effects = listOf(heldAt(3)))
+        val walled = terrainOf(List(30) { ".".repeat(30) }.marked('#', Square(5, 3)))
+
+        // When
+        val fights = listOf(
+            anArena(theMender() to Square(5, 1), held to Square(5, 5), terrain = walled),
+            theMenderFacing(fighter = held, others = arrayOf(aFriend(hp = 30) to Square(5, 3))),
+        )
+        val actual = fights.map { fight ->
+            fight.answering(HAUL).filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.Moved>().single().to
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a haul that would slip between two walls meeting at a corner is not offered`() {
+        // Given
+        val expected = listOf(true, false)
+        val held = thePlayer(SRD_FIGHTER, effects = listOf(heldAt(3)))
+        val corner = terrainOf(List(30) { ".".repeat(30) }.marked('#', Square(6, 3), Square(7, 2)))
+
+        // When
+        val actual = listOf(openGround(30, 30), corner).map {
+            HAUL.value in anArena(theMender() to Square(5, 1), held to Square(7, 3), terrain = it).offered()
         }
 
         // Then
