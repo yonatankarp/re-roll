@@ -15730,6 +15730,26 @@ shape, kernel, engine, content-yaml, dnd-files or dnd-view change; srd52 data un
   12 mutants and a control, each confirmed compiled by its class hash: 11 killed at once; one (the policy picking the
   first option for a caster not knowing the spell) after the item policy test was changed to a goblin immune to Blinded.
 
+## Lane 99 (#287): a trait not usable yet is marked on the sheet
+
+Since `fromLevel` (PR #433), a feature that starts at a later character level is had only from that level, but the
+sheet still lists it, as a level 1 goliath's Large Form and a level 1 dragonborn's Draconic Flight. The owner's
+wording (2026-12-25): until then its name is followed by "(from level N)", "Large Form (from level 5)".
+
+- **Built** (dnd-view only). `Feature.nameOn(build)` (`view/words/FeatureNames.kt`) compares the feature's `starts`
+  with the character level, never its class level. The sheet's Features rows and its Attacks and actions rows (a use's
+  labelled name included, "Name (label) (from level N)") and the level-up card's list of what a level gave use it.
+  The row is kept, and an actions row answers nothing, as before. No rule, save or port changed.
+- **Shipped content.** Only Large Form and Draconic Flight start later, at 5. Neither has a use the rules read, so on
+  the shipped heroes only the Features row changes; the actions rows change only for a later feature with a use.
+- **Tests.** `LaterFeatureRowsTest` (8) and `LaterFeatureCardTest` (2) in dnd-view; `LaterTraitsOnTheDesktopTest`
+  (4) plays the goblin ambush's ready goliath barbarian and dragonborn monk through the desktop's real wiring and
+  opens the party's drawer, at 1280 by 800 and 400 by 860, keeping pictures with `-Preroll.shots=<folder>`.
+- **Recorded views.** `testing/dnd-views/goblin-ambush` camp, camp-after-the-rest, sheet-changing-gear and
+  sheet-in-a-fight: Oren, a goliath ranger of level 1 or 2, has the Features row "Large Form (from level 5)" where it
+  was "Large Form"; so too in the headless tests' `kotlin-after-359/goblin-ambush` camp, camp-after-the-rest and
+  sheet-changing-gear. No screenshot golden shows Oren's Features, so none changes.
+
 ## #310 follow-up (lane97): a save spell's targets keep Concentration in turn
 
 `savedInTurn` (`SavesInTurn.kt`) ran every Concentration save a save spell's damage called for once all its targets
