@@ -10441,6 +10441,30 @@
                     "total": 9
                 },
                 {
+                    "kind": "dnd5.5e:effectAdded",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "effect": {
+                        "source": "printed@1",
+                        "caster": "rearguard:goblin-warrior-1",
+                        "what": {
+                            "is": "has",
+                            "condition": "Invisible"
+                        },
+                        "lasts": "WhileConcentrating",
+                        "runsOut": {
+                            "actor": "rearguard:goblin-warrior-1",
+                            "round": 601
+                        },
+                        "endsOnDamage": false,
+                        "shaken": false,
+                        "endedBy": [
+                            "AttackRoll",
+                            "DamageDealt",
+                            "SpellCast"
+                        ]
+                    }
+                },
+                {
                     "kind": "dnd5.5e:rollReported",
                     "actor": "player",
                     "natural": 10,

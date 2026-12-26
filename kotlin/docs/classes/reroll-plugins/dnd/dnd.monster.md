@@ -212,12 +212,17 @@ classDiagram
     }
     class `Monster.SureAction.Does` {
         <<sealed interface>>
-        +feet: Int
     }
     class `Monster.SureAction.Does.Deals` {
         +damage: List#lt;Damage#gt;
         +feet: Int
         +projectiles: Int
+    }
+    class `Monster.SureAction.Does.Gives` {
+        +condition: Condition
+        +endedBy: Set#lt;Deed#gt;
+        +feet: Int?
+        +minutes: Int
     }
     class `Monster.SureAction.Does.Heal` {
         +amount: Amount
@@ -254,6 +259,7 @@ classDiagram
     `Monster.Printed` <|.. `Monster.SureAction`
     `Monster.Printed` <|.. `Monster.Told`
     `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Deals`
+    `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Gives`
     `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Heal`
     `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Pull`
     `Monster.Action.Occasional` *-- `Monster.Action.Occasional.On` : on

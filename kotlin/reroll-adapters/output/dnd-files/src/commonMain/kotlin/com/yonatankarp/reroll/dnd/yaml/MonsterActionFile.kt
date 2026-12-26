@@ -112,6 +112,7 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
             PrintedRead(
                 plays?.let { Monster.SureAction(name, it.does, it.bonusAction, uses, spell = spell == true) } ?: Monster.Told(name, attackWithTheAction = false),
                 rampage = null,
+                unmarked = plays != null && spell == null,
             )
         }
     }
@@ -143,7 +144,7 @@ private fun Keys.usesOf(pool: Pool?, recharge: Int?, perDay: Int?): Monster.Acti
 
 /**
  * A printed action as read: what it plays as at its place, the [rampage] it is where it is one that plays, and whether
- * it is a save action that plays with no `spell` key written ([unmarked]), which may yet be a spell it casts.
+ * it is a save or sure action that plays with no `spell` key written ([unmarked]), which may yet be a spell it casts.
  */
 internal class PrintedRead(val printed: Monster.Printed, val rampage: ReadRampage?, val unmarked: Boolean = false)
 

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -20,7 +21,7 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // A stat block's actions that land with no attack roll and no saving throw: damage at a foe, as a night hag's Magic
 // Missile; Hit Points given back to one of its side, as a priest's Healing Word; a foe its own action holds pulled to
-// it, as an ettercap's Reel.
+// it, as an ettercap's Reel; a condition given to itself or one of its side, as an imp's Invisibility.
 
 /**
  * The sure actions [this] monster can take on its turn: each of its stat block's it can afford with the part of the turn
@@ -43,7 +44,8 @@ internal fun Actor.sureActions(state: DndState, rulebook: Rulebook): List<TurnCh
  * The creatures [actor]'s sure action that [does] so reaches, in the Initiative order, each within its feet and not
  * behind Total Cover: for damage, each foe it sees; for a heal, each of its side that is not dead and
  * that it sees, itself too unless it may not; for a pull, each foe it sees that the action it names holds Restrained and
- * that would move.
+ * that would move; for a condition, itself alone or each of its side within its feet, itself too, but none immune to
+ * the condition.
  */
 internal fun DndState.reachedBy(actor: Actor, does: Monster.SureAction.Does, rulebook: Rulebook): List<Actor> = when (does) {
     // shortcut: Shield's "no damage from Magic Missile" is told, so a hero who knows Shield is offered no Reaction and
@@ -55,6 +57,8 @@ internal fun DndState.reachedBy(actor: Actor, does: Monster.SureAction.Does, rul
     is Monster.SureAction.Does.Pull -> foesOf(actor, rulebook)
         .filter { within(actor, it, does.feet) && seesCreature(actor, it, rulebook) }
         .filter { it.heldBy(actor, does.heldBy, rulebook) && pulledAlong(squareOf(actor), it, does.pulls) != null }
+    is Monster.SureAction.Does.Gives -> (if (does.feet == null) listOf(actor) else alliesReached(actor, does.feet))
+        .filterNot { it.immuneTo(does.condition, rulebook) }
 }
 
 private fun DndState.within(actor: Actor, target: Actor, feet: Int): Boolean =
@@ -73,24 +77,33 @@ internal fun Actor.sureActionOf(action: KnownAction.Id, rulebook: Rulebook): Mon
 }
 
 /**
- * [actor]'s sure action [choice] at its one creature: a use spent first where it is of limited use, then what it does
- * ([sureDone]), then what follows its action. Null where [choice] is no sure action.
+ * [actor]'s sure action [choice] at its one creature: a use spent first where it is of limited use, and what the deed
+ * ends on the actor (one that is a spell is a spell cast, and its damage damage dealt: ended as the action is taken),
+ * then what it does ([sureDone]), then what follows its action. Null where [choice] is no sure action.
  */
 internal fun DndState.sureActed(actor: ActorId, choice: TurnChoice.Use, rulebook: Rulebook, dice: Dice): Stepped? {
     val monster = actors.getValue(actor)
     val action = monster.sureActionOf(choice.action, rulebook) ?: return null
-    val paid = monster.useSpentOn(choice.action, rulebook).map { Occurrence.Own(it) }
-    return SystemResult<DndEvent, DndFrame, DndResume>(events = paid + sureDone(monster, action.does, choice.target, rulebook, dice))
+    val place = when (val id = choice.action) {
+        is KnownAction.Id.Printed -> id.index
+        is KnownAction.Id.Wielded, is KnownAction.Id.Thrown, KnownAction.Id.UnarmedStrike, is KnownAction.Id.Cast -> return null
+    }
+    // shortcut: damage dealt ends it as the action is taken, even where the target takes none, upgrade when damage keeps
+    // who dealt it.
+    val deeds = listOfNotNull(Deed.SpellCast.takeIf { action.spell }, Deed.DamageDealt.takeIf { action.does is Monster.SureAction.Does.Deals })
+    val paid = (monster.useSpentOn(choice.action, rulebook) + monster.endedByItsDeeds(*deeds.toTypedArray())).map { Occurrence.Own(it) }
+    return SystemResult<DndEvent, DndFrame, DndResume>(events = paid + afterOwn(paid).sureDone(monster, place, action.does, choice.target, rulebook, dice))
         .thenDoneActing(actor)
 }
 
 /**
- * What [actor]'s sure action that [does] so does to [target]: each projectile's damage rolled, part by part in the order
- * printed, and dealt in turn, those after the target drops lost; the heal rolled and given, no more than the Hit Points
- * the target has room for and never below 0, nothing for one that can't regain Hit Points; the target pulled straight
- * toward the actor as far as it goes.
+ * What [actor]'s sure action printed at [place] that [does] so does to [target]: each projectile's damage rolled, part by
+ * part in the order printed, and dealt in turn, those after the target drops lost; the heal rolled and given, no more
+ * than the Hit Points the target has room for and never below 0, nothing for one that can't regain Hit Points; the
+ * target pulled straight toward the actor as far as it goes; the condition given, the actor's Concentration begun on it
+ * (ending any it held), running out ten rounds on for each of its minutes and ended by the target's deeds it names.
  */
-private fun DndState.sureDone(actor: Actor, does: Monster.SureAction.Does, target: ActorId, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+private fun DndState.sureDone(actor: Actor, place: Int, does: Monster.SureAction.Does, target: ActorId, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val numbers = actor.numbers(rulebook)
     return when (does) {
         is Monster.SureAction.Does.Deals -> {
@@ -113,6 +126,15 @@ private fun DndState.sureDone(actor: Actor, does: Monster.SureAction.Does, targe
         }
         is Monster.SureAction.Does.Pull ->
             listOfNotNull(pulledAlong(squareOf(actor), actors.getValue(target), does.pulls)?.let { Occurrence.Own(DndEvent.Moved(target, it.last(), 0, it)) })
+        is Monster.SureAction.Does.Gives -> {
+            val source = ActiveEffect.Source.ofPrinted(place)
+            val round = checkNotNull(combat) { "A stat block takes its action in a fight" }.round
+            val given = ActiveEffect(
+                source, actor.id, ActiveEffect.What.Has(does.condition), ActiveEffect.Lasts.WhileConcentrating,
+                ActiveEffect.RunsOut(actor.id, round + ROUNDS_A_MINUTE * does.minutes), endedBy = does.endedBy,
+            )
+            (concentrationBegun(actor, source) + DndEvent.EffectAdded(target, given)).map { Occurrence.Own(it) }
+        }
     }
 }
 

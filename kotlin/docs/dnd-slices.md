@@ -16271,3 +16271,50 @@ book shows its shape.
   taking more than the damage, killed once the two-type test was added; the cut's and the Parry's Reaction spent on no
   place; a throw back keeping the cut from playing; halving read as a cut; every cut read as against any attack; the
   line not told; the place left out of the save).
+
+## #285: a stat block's Invisibility, ended by its bearer's own deeds
+
+Option A of the Coordinator question on #285, approved with its policy.
+
+- **Saved.** `ActiveEffect.endedBy`, the deeds of the bearer's own that end an effect right after it does one: an
+  attack roll, damage dealt, a spell cast (`Deed`). A save writes it as `endedBy`, the deeds by name, only where there
+  are any, so a save from before reads as it was. No new event, frame or wording: `EffectAdded` and `EffectRanOut`
+  already have their lines.
+- **Ended.** After an attack roll, in the same places Hide's Invisible is given away (`AttackRoll.kt`,
+  `ObjectAttacks.kt`); after a spell cast, with or without a slot (`Casting.kt`); and as a stat block's save or sure
+  action is taken, a spell one ending what a spell cast ends and one that deals damage what damage dealt ends. The roll
+  is made first, so an Invisible attacker's roll still has Advantage.
+- **Read.** A sure action's `applyCondition` of `invisible`, held with Concentration for whole minutes, at the monster
+  itself (`self`) or one creature of its side within a number of feet or touch, itself too. `endsOn: spell` is an attack
+  roll, damage dealt or a spell cast, as the Invisibility spell; `endsOn: attack` an attack roll; none, no deed. Any
+  other condition, time, `endsOn: action` and every other piece is told by its key.
+- **Played.** The condition on the target with the monster's Concentration begun (ending any it held), running out ten
+  rounds on for each minute, ended by the target's deeds as above or when the Concentration ends.
+- **Policy.** A Bonus Action one (oni, planetar, will-o'-wisp) before it attacks or moves in; one that takes the action
+  only where nothing of the monster's reaches a foe this turn. Itself first, then another of its side in the Initiative
+  order; never one that has the condition, nor while the monster holds Concentration it would end.
+- **Weaker than printed, never stronger.**
+  - `shortcut: damage dealt ends it as the action is taken, even where the target takes none` (`MonsterSaves.kt`,
+    `MonsterSureActions.kt`): damage keeps no dealer yet.
+  - The Invisibility ending leaves the giver concentrating on it until something else ends that Concentration.
+  - The will-o'-wisp's Vanish also ends when it uses Consume Life; Consume Life is told (`downed`, `slay`), so it never
+    happens yet. It must end Vanish once it plays.
+- **srd52.** 15 sure actions give Invisibility and play: Invisibility of the adult and ancient blue dragon, djinni,
+  efreeti, green hag, imp, lich, mage, archmage, oni, planetar, quasit, rakshasa and sprite, and the will-o'-wisp's
+  Vanish. Power Word Stun stays told, now by its keys (`condition`, `duration`, `endSave`, `hpAtMost`). checkPack over
+  the shipped plugins: 2832 not played yet before (with #437), 2820 after.
+- **Tests.** `MonsterInvisibilityReadTest` (5), `MonsterInvisibilityTest` (8), one in `MagicMissileCastTest`, and the
+  golden save's new event.
+- **Mutants.** 14 of 14 killed, each run alone after a fresh compile: an attack roll, a slotted cast, a save's damage
+  and a sure spell each ending nothing; any deed ending any ending; minutes left as rounds; no Concentration begun; the
+  touch reach 5 feet longer; the policy giving to one that has it, giving while concentrating, and fading after the
+  attack; `endsOn: attack` read as a spell's; `self` read as 5 feet; `endedBy` not saved.
+- **Validator fixes (#445 review).** The PR played stronger than printed; now as printed:
+  - The 14 srd52 Invisibility sure actions are spells their stat blocks cast, but carried no `spell: true`, so a monster
+    barred from spells still cast it, and casting it was no spell cast. They now carry it, as #437's eight sure spells
+    do; `MonsterSureActionReadTest` pins every shipped sure action and which are spells (the Vanish and the Reel not).
+  - Assembly's guard (`playedBeside`) now covers sure actions too: one that plays with no `spell` key written and is
+    named as a spell the content holds is left out, told, and counted in checkPack's `Left out at assembly` line, as an
+    unmarked spell-named save action already was. A book's unmarked Invisibility is told, never played as no spell.
+  - Tests: `MonsterInvisibilityTest` +2 (a veiler barred from spells is offered no Cloak; casting it ends what a spell
+    cast ends on the veiler) on the fixture's new spell-marked Cloak; `MonsterInvisibilityReadTest` +1 (the guard).
