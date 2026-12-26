@@ -6,6 +6,8 @@ import com.yonatankarp.reroll.dnd.yaml.GLOSSARY_TERMS
 import com.yonatankarp.reroll.dnd.yaml.RulesRead
 import com.yonatankarp.reroll.importer.approve.ApproveRequest
 import com.yonatankarp.reroll.importer.approve.approveImport
+import com.yonatankarp.reroll.importer.dnd.srd.SrdChapter
+import com.yonatankarp.reroll.importer.dnd.srd.srdLibrary
 import com.yonatankarp.reroll.importer.draft.SourceRequest
 import com.yonatankarp.reroll.importer.draft.importParsed
 import com.yonatankarp.reroll.importer.draft.importSource
@@ -19,8 +21,6 @@ import com.yonatankarp.reroll.importer.library.buildLibrary
 import com.yonatankarp.reroll.importer.library.libraryHtml
 import com.yonatankarp.reroll.importer.library.recordLibrary
 import com.yonatankarp.reroll.importer.library.writeLibrary
-import com.yonatankarp.reroll.importer.dnd.srd.SrdChapter
-import com.yonatankarp.reroll.importer.dnd.srd.srdLibrary
 import com.yonatankarp.reroll.importer.model.LlamaClient
 import com.yonatankarp.reroll.importer.model.ModelClient
 import com.yonatankarp.reroll.importer.model.ModelFailure

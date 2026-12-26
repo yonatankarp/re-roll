@@ -3,9 +3,13 @@ package com.yonatankarp.reroll.dnd.view.choice
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
-import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_1
-import com.yonatankarp.reroll.dnd.grid.ground.Glow
 import com.yonatankarp.reroll.dnd.equipment.Item
+import com.yonatankarp.reroll.dnd.grid.ground.Glow
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_1
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.SRD_ARMOUR
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
@@ -16,16 +20,12 @@ import com.yonatankarp.reroll.dnd.system.SRD_SHIELDS
 import com.yonatankarp.reroll.dnd.system.SRD_WEAPONS
 import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
 import com.yonatankarp.reroll.dnd.system.SrdItems
-import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.dnd.system.TurnChoice
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.dnd.view.DndView
 import com.yonatankarp.reroll.dnd.view.ShippedWords
 import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
 import com.yonatankarp.reroll.dnd.view.withHollis
-import com.yonatankarp.reroll.dnd.state.ActiveEffect
-import com.yonatankarp.reroll.dnd.state.Actor
-import com.yonatankarp.reroll.dnd.state.DndEvent
-import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -54,7 +54,7 @@ private val A_VIEW_WITH_A_LAMP: DndView = DndView(
                 A_CANDLE to Item("Candle", Coins.of(1), null, sheds = CANDLELIGHT, burnsFor = 1),
             ),
         ) as? Rulebook.Result.Built
-    )?.rulebook ?: error("The rules with a lamp are refused"),
+        )?.rulebook ?: error("The rules with a lamp are refused"),
     ShippedWords,
 )
 

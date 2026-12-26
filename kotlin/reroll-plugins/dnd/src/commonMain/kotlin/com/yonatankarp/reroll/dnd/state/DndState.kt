@@ -574,6 +574,7 @@ private fun Actor.rested(event: DndEvent.Rested): Actor = when (event.rest) {
 
 // Bought, it is carried, in the pack when it goes there; sold, one copy goes, from the pack before from what is at
 // hand.
+
 /** It, keeping fuel apart only for the lights it still carries: the oil left in the last lamp it sold or used up goes with it. */
 private fun Actor.fuelKeptOnlyCarried(): Actor = copy(fuelKept = fuelKept.filterKeys { it in inventory.items })
 

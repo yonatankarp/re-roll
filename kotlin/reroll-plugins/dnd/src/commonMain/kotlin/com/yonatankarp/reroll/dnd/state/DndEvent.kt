@@ -594,7 +594,7 @@ sealed interface DndEvent : SystemEvent {
         }
 
         /** What a die was rolled as: a creature's Hit Die. */
-        enum class What { HitDie }
+        enum class What { HitDie, }
     }
 
     /**

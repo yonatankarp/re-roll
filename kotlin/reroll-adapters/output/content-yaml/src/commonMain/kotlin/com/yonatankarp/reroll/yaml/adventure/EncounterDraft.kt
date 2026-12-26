@@ -13,7 +13,6 @@ import com.yonatankarp.reroll.yaml.plugin.mapping
 private val OUTCOMES = listOf("onVictory", "onDefeat", "onFlee")
 private const val LIBRARY = "library"
 
-
 /**
  * An encounter as the rule system read it, and what the story does when it ends each way, as written; [notPlayed]
  * holds each piece of it the system does not play yet, at its place in the file; and the library headings it names for

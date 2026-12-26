@@ -41,6 +41,7 @@ private fun laterTrait(name: String, label: String, use: String? = null) = Featu
 )
 
 private val GOLIATH = Species(srdSpecies("goliath"), 35, listOf(laterTrait("goliath-large-form", "Large Form")))
+
 /** A dragonborn whose later trait names the way it is used, so its action reads "Draconic Flight (Wings)". */
 private val WINGED = Species(srdSpecies("dragonborn"), 30, listOf(laterTrait("dragonborn-draconic-flight", "Draconic Flight", use = "Wings")))
 private val DRAGONBORN = Species(srdSpecies("dragonborn"), 30, listOf(laterTrait("dragonborn-draconic-flight", "Draconic Flight")))

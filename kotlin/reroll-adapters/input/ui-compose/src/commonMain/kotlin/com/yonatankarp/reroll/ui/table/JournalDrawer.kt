@@ -31,9 +31,9 @@ import com.yonatankarp.reroll.ui.frame.Drawer
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Ribbons
+import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.onRule
 import com.yonatankarp.reroll.ui.look.ruled
-import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.sheet.RollList
 import com.yonatankarp.reroll.ui.sheet.RoundHead
 import com.yonatankarp.reroll.ui.sheet.glyph

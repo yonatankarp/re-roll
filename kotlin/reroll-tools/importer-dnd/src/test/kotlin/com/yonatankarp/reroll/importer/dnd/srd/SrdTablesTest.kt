@@ -8,8 +8,10 @@ class SrdTablesTest {
     @Test
     fun `a table of rolls to 00 reads its last range as ending on the hundredth face`() {
         // Given
-        val lines = ("1d100\n\nResult\n\n01–60\n\nNothing happens.\n\n61–00\n\nA cloud of smoke appears, and the\n" +
-            "smoke lasts a minute.\n\nRings").split("\n")
+        val lines = (
+            "1d100\n\nResult\n\n01–60\n\nNothing happens.\n\n61–00\n\nA cloud of smoke appears, and the\n" +
+                "smoke lasts a minute.\n\nRings"
+            ).split("\n")
         val expected = listOf(
             "| 1d100 | Result |\n|---|---|\n| 01–60 | Nothing happens. |\n| 61–00 | A cloud of smoke appears, and the smoke lasts a minute. |",
         )
@@ -24,8 +26,10 @@ class SrdTablesTest {
     @Test
     fun `a die set on one line with its column's label reads as the die over that column`() {
         // Given
-        val lines = ("1d4 Ray\n\n1\n\nRed. The target takes Fire damage, and the\nray ends.\n\n2\n\nOrange\n\n3\n\nYellow\n\n4\n\n" +
-            "Green\n\nRings").split("\n")
+        val lines = (
+            "1d4 Ray\n\n1\n\nRed. The target takes Fire damage, and the\nray ends.\n\n2\n\nOrange\n\n3\n\nYellow\n\n4\n\n" +
+                "Green\n\nRings"
+            ).split("\n")
         val expected = listOf(
             "| 1d4 | Ray |\n|---|---|\n| 1 | Red. The target takes Fire damage, and the ray ends. |\n| 2 | Orange |\n| 3 | Yellow |\n" +
                 "| 4 | Green |",
@@ -67,8 +71,10 @@ class SrdTablesTest {
     @Test
     fun `a class's labels run together are split into its columns`() {
         // Given
-        val cells = listOf("Proficiency Level Bonus Class Features", "Sorcery Points", "1", "+2", "Spellcasting", "—",
-            "2", "+2", "Font of Magic", "2", "3", "+2", "Sorcerer Subclass", "3")
+        val cells = listOf(
+            "Proficiency Level Bonus Class Features", "Sorcery Points", "1", "+2", "Spellcasting", "—",
+            "2", "+2", "Font of Magic", "2", "3", "+2", "Sorcerer Subclass", "3",
+        )
         val expected = listOf(
             listOf("Level", "Proficiency Bonus", "Class Features", "Sorcery Points"),
             listOf("1", "+2", "Spellcasting", "—"),
@@ -86,10 +92,12 @@ class SrdTablesTest {
     @Test
     fun `a label run on into a row's cell goes back to the empty header cell over its column`() {
         // Given
-        val features = listOf("Spellcasting, Favored Enemy, Weapon Mastery", "Deft Explorer, Fighting Style", "Ranger Subclass",
+        val features = listOf(
+            "Spellcasting, Favored Enemy, Weapon Mastery", "Deft Explorer, Fighting Style", "Ranger Subclass",
             "Ability Score Improvement", "Extra Attack", "Roving", "Subclass feature", "Ability Score Improvement", "Expertise",
             "Tireless", "Subclass feature", "Ability Score Improvement", "Relentless Hunter", "Nature’s Veil", "Subclass feature",
-            "Ability Score Improvement", "Precise Hunter", "Feral Senses", "Epic Boon", "Foe Slayer")
+            "Ability Score Improvement", "Precise Hunter", "Feral Senses", "Epic Boon", "Foe Slayer",
+        )
         val rows = features.mapIndexed { at, feature -> listOf("${at + 1}", "+${2 + at / 4}", feature) }
         val cells = listOf("Level", "Proficiency Bonus") + rows.flatMapIndexed { at, row ->
             if (at == 15) row.dropLast(1) + "${row.last()} Class Features" else row
@@ -106,8 +114,10 @@ class SrdTablesTest {
     @Test
     fun `a left half's labels set on one line before the labels themselves are read once`() {
         // Given
-        val cells = listOf("AC Substance", "AC", "Substance", "11", "Cloth, paper, rope", "19", "Iron, steel", "13",
-            "Crystal, glass, ice", "21", "Mithral", "15", "Wood")
+        val cells = listOf(
+            "AC Substance", "AC", "Substance", "11", "Cloth, paper, rope", "19", "Iron, steel", "13",
+            "Crystal, glass, ice", "21", "Mithral", "15", "Wood",
+        )
         val expected = listOf(
             listOf("AC", "Substance"),
             listOf("11", "Cloth, paper, rope"),
@@ -127,8 +137,10 @@ class SrdTablesTest {
     @Test
     fun `whole rows before the first count are rows under the header`() {
         // Given
-        val cells = listOf("Spell Level", "Time", "Cost", "Cantrip", "1 day", "15 GP", "1", "1 day", "25 GP", "2", "3 days",
-            "100 GP", "3", "5 days", "150 GP")
+        val cells = listOf(
+            "Spell Level", "Time", "Cost", "Cantrip", "1 day", "15 GP", "1", "1 day", "25 GP", "2", "3 days",
+            "100 GP", "3", "5 days", "150 GP",
+        )
         val expected = listOf(
             listOf("Spell Level", "Time", "Cost"),
             listOf("Cantrip", "1 day", "15 GP"),
@@ -163,8 +175,10 @@ class SrdTablesTest {
     @Test
     fun `a ruled label over some columns run on into the first is a line over the table`() {
         // Given
-        val cells = listOf("Party’s Level", "——— Encounter Difficulty ——— Low", "Moderate", "High", "1", "50", "75", "100",
-            "2", "100", "150", "200", "3", "150", "225", "400")
+        val cells = listOf(
+            "Party’s Level", "——— Encounter Difficulty ——— Low", "Moderate", "High", "1", "50", "75", "100",
+            "2", "100", "150", "200", "3", "150", "225", "400",
+        )
         val expected = listOf(
             "Encounter Difficulty",
             "| Party’s Level | Low | Moderate | High |\n|---|---|---|---|\n| 1 | 50 | 75 | 100 |\n| 2 | 100 | 150 | 200 |\n" +
@@ -182,8 +196,10 @@ class SrdTablesTest {
     fun `a two-label table said again over its rows reads each name with its sentence`() {
         // Given
         val names = listOf("Attack", "Dash", "Disengage", "Dodge")
-        val sentences = listOf("Attack with a weapon or an Unarmed Strike.", "For the rest of the turn, give yourself extra movement.",
-            "Your movement doesn’t provoke Opportunity Attacks.", "Until the start of your next turn, attack rolls against you have Disadvantage.")
+        val sentences = listOf(
+            "Attack with a weapon or an Unarmed Strike.", "For the rest of the turn, give yourself extra movement.",
+            "Your movement doesn’t provoke Opportunity Attacks.", "Until the start of your next turn, attack rolls against you have Disadvantage.",
+        )
         val rows = names.zip(sentences).flatMap { (name, sentence) -> listOf("", name, "", sentence) }
         val lines = listOf("Actions", "Action", "", "Summary") + rows.take(8) + listOf("", "Action", "", "Summary") + rows.drop(8) +
             listOf("", "Some prose follows here, a sentence long and done.")
@@ -233,8 +249,10 @@ class SrdTablesTest {
     fun `a line of more than three words is no name of a two-label table`() {
         // Given
         val names = listOf("Attack With A Weapon", "Dash", "Disengage", "Dodge")
-        val sentences = listOf("Attack with a weapon or an Unarmed Strike.", "For the rest of the turn, give yourself extra movement.",
-            "Your movement doesn’t provoke Opportunity Attacks.", "Until the start of your next turn, attack rolls against you have Disadvantage.")
+        val sentences = listOf(
+            "Attack with a weapon or an Unarmed Strike.", "For the rest of the turn, give yourself extra movement.",
+            "Your movement doesn’t provoke Opportunity Attacks.", "Until the start of your next turn, attack rolls against you have Disadvantage.",
+        )
         val rows = names.zip(sentences).flatMap { (name, sentence) -> listOf("", name, "", sentence) }
         val lines = listOf("Actions", "Action", "", "Summary") + rows + listOf("", "Action", "", "Summary", "", "Some prose follows here, a sentence long and done.")
 
@@ -249,8 +267,10 @@ class SrdTablesTest {
     fun `a name of two or three words is still a name of a two-label table`() {
         // Given
         val names = listOf("Iron Wall", "Falling Leaf Step", "Quiet Moon", "Red Kite Turn")
-        val sentences = listOf("Plant your feet and let the blows land on your shield.", "Drop low and slip past the one in front of you.",
-            "Stand so still that a watcher looks past you.", "Wheel about and face whoever came up behind you.")
+        val sentences = listOf(
+            "Plant your feet and let the blows land on your shield.", "Drop low and slip past the one in front of you.",
+            "Stand so still that a watcher looks past you.", "Wheel about and face whoever came up behind you.",
+        )
         val rows = names.zip(sentences).flatMap { (name, sentence) -> listOf("", name, "", sentence) }
         val lines = listOf("Stances", "Stance", "", "Effect") + rows.take(8) + listOf("", "Stance", "", "Effect") + rows.drop(8) +
             listOf("", "Some prose follows here, a sentence long and done.")
@@ -280,12 +300,14 @@ class SrdTablesTest {
     @Test
     fun `a part's heading after a table takes the paragraph set wide before it off the table`() {
         // Given
-        val lines = listOf("Ability", "", "Attack Type", "", "Strength", "", "Melee attack with a weapon", "", "Dexterity", "",
+        val lines = listOf(
+            "Ability", "", "Attack Type", "", "Strength", "", "Melee attack with a weapon", "", "Dexterity", "",
             "Ranged attack with a weapon", "", "Varies", "", "Spell attack", "",
             "Some features let you use different ability modifiers", "from those listed. For example, the Finesse property",
             "(see “Equipment”) lets you use Strength or Dexterity with a weapon that has that property.", "", "Proficiency Bonus", "",
             "You add your Proficiency Bonus to your attack roll", "when you attack using a weapon you have proficiency with, as well as when you attack with a spell.",
-            "See “Proficiency” later in “Playing the Game” for", "more information about weapon proficiencies.")
+            "See “Proficiency” later in “Playing the Game” for", "more information about weapon proficiencies.",
+        )
         val expected = listOf(0..14)
 
         // When

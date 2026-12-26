@@ -226,7 +226,10 @@ class Terrain(
             val tolls = at.tolls + toll(at.square, square)
             val known = ways.getOrPut(square) { mutableListOf() }
             if (known.any { it.tolls <= tolls && it.feet <= total }) return
-            known.filter { it.tolls >= tolls && it.feet >= total }.forEach { it.beaten = true; known.remove(it) }
+            known.filter { it.tolls >= tolls && it.feet >= total }.forEach {
+                it.beaten = true
+                known.remove(it)
+            }
             val way = Way(square, tolls, total, at)
             known += way
             while (buckets.size <= total / SQUARE_FEET) buckets += mutableListOf<Way>()

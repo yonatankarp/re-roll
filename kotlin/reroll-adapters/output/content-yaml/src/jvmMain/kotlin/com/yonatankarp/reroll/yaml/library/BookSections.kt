@@ -60,15 +60,17 @@ private fun markdownAt(storage: Folders, path: String): String? = when (val read
  */
 internal fun sectionRecords(storage: Folders, roots: List<String>, damaged: (book: String, path: String) -> Unit = { _, _ -> }): Map<String, SectionIds> {
     val records = mutableMapOf<String, SectionIds>()
-    for (root in roots) for ((book, _) in libraryOf(storage, root)) {
-        val path = "$root/library/$book/${SectionIds.FILE}"
-        if (!storage.locate(path).file.isRegularFile()) continue
-        val record = try {
-            SectionIds.of(textAt(storage, path))
-        } catch (_: IOException) {
-            null
+    for (root in roots) {
+        for ((book, _) in libraryOf(storage, root)) {
+            val path = "$root/library/$book/${SectionIds.FILE}"
+            if (!storage.locate(path).file.isRegularFile()) continue
+            val record = try {
+                SectionIds.of(textAt(storage, path))
+            } catch (_: IOException) {
+                null
+            }
+            if (record == null) damaged(book, path) else records[book] = record
         }
-        if (record == null) damaged(book, path) else records[book] = record
     }
     return records
 }

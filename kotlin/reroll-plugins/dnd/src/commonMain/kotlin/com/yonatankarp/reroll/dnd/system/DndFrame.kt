@@ -378,6 +378,7 @@ sealed interface DndFrame : SystemFrame {
 
     /** [caster]'s [spell] gives [target], which failed its save, the [condition] picked. */
     data class GiveCondition(val caster: ActorId, val spell: Spell.Id, val target: ActorId, val condition: Condition) : DndFrame
+
     /** [chooser] gives [target], which failed its save against what [source] does, the [form] picked. */
     data class TakeForm(val chooser: ActorId, val source: ActiveEffect.Source, val target: ActorId, val form: Monster.Id) : DndFrame
 

@@ -13,6 +13,8 @@ import com.yonatankarp.reroll.kernel.system.SystemDefinition
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.yaml.adventure.SceneLinks
 import com.yonatankarp.reroll.yaml.adventure.StoryFile
 import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.adventure.StoryRead
@@ -21,8 +23,6 @@ import com.yonatankarp.reroll.yaml.adventure.readAdventure
 import com.yonatankarp.reroll.yaml.art.chapters
 import com.yonatankarp.reroll.yaml.art.tokens
 import com.yonatankarp.reroll.yaml.library.WORLD_KINDS
-import com.yonatankarp.reroll.story.scene.Scene
-import com.yonatankarp.reroll.yaml.adventure.SceneLinks
 import com.yonatankarp.reroll.yaml.plugin.Catalog
 import com.yonatankarp.reroll.yaml.plugin.FileText
 import com.yonatankarp.reroll.yaml.plugin.Folders

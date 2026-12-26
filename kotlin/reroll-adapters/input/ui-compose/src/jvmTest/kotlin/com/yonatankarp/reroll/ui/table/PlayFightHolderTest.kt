@@ -22,9 +22,9 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkToASquare
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.playHolder
+import com.yonatankarp.reroll.ui.fixtures.theFightWithTwoWays
 import com.yonatankarp.reroll.ui.fixtures.theGallery
 import com.yonatankarp.reroll.ui.fixtures.theRuns
-import com.yonatankarp.reroll.ui.fixtures.theFightWithTwoWays
 import com.yonatankarp.reroll.ui.fixtures.theSquareByThePines
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope

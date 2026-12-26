@@ -75,6 +75,7 @@ fun DndState.castsBetweenFights(rulebook: Rulebook): List<CastBetweenFights> {
 
 // shortcut: a spell cast only between fights is offered only where the scene leaves time to rest, whatever its casting
 // time, as a ritual is; offer one of a shorter casting time wherever the party is out of a fight once the clock counts minutes.
+
 /**
  * What the party can cast between a scene's choices, as the answers to take from a sheet: a ritual, or a spell cast only
  * between fights, only where the scene leaves time to rest.

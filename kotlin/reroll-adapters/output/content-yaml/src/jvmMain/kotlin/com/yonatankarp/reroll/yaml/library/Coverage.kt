@@ -64,6 +64,7 @@ class CoverageReport(books: List<Book>, entities: List<Entity>, issues: List<Iss
     fun lines(): List<String> {
         val all = books.flatMap { it.verdicts }
         val byId = entities.associateBy { it.id }
+
         // Linked to an entity of another edition, or to an older one reprinted there: reference text, not played.
         fun reprinted(verdicts: List<Verdict>, edition: String): String {
             val n = verdicts.filterIsInstance<Verdict.Linked>().count { verdict ->
