@@ -26,7 +26,7 @@ class RulingsTextTest {
     fun `a read-aloud box shows its words without the library's mark`() = inADesktopWindow {
         val ref = RulingRef("sage", "a.md", "Is Hush loud?")
         setContent { BookTheme { RulingsDrawer(listOf(ref), { RulingText.Readable("> [!read-aloud]\n> The bell tolls twice.") }) } }
-        onNodeWithContentDescription("Rulings (1)").performClick()
+        onNodeWithContentDescription("$RULINGS (1)").performClick()
         onNodeWithContentDescription(ref.heading).performClick()
         onNodeWithText("> The bell tolls twice.").assertExists()
         onNodeWithText("[!read-aloud]", substring = true).assertDoesNotExist()

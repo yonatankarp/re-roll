@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.ui.library
 
+import com.yonatankarp.reroll.application.port.input.library.withoutReadAloudMarks
+
 /** A piece of a book's page as the library sets it: a heading, a paragraph, an item of a list, or a table. */
 internal sealed interface PageBlock {
     /** A heading inside the section, its words as printed. */
@@ -23,11 +25,11 @@ internal sealed interface PageBlock {
 
 /**
  * The page a section's [markdown] sets: its paragraphs, list items, tables and headings in order, each paragraph's words with
- * the emphasis its marks give them, the marks themselves not printed; a heading opening the section that says its own
+ * the emphasis its marks give them, the marks themselves and the library's read-aloud marks not printed; a heading opening the section that says its own
  * [heading] is left out, since the page heads it already.
  */
 internal fun pageOf(markdown: String, heading: String): List<PageBlock> {
-    val blocks = markdown.replace(HEADING_LINE) { "\n${it.value}\n" }.split(BLANK).map { it.trim() }.filter { it.isNotEmpty() }
+    val blocks = withoutReadAloudMarks(markdown).replace(HEADING_LINE) { "\n${it.value}\n" }.split(BLANK).map { it.trim() }.filter { it.isNotEmpty() }
     val page = blocks.flatMap { block ->
         val lines = block.lines()
         when {

@@ -168,4 +168,17 @@ class PageBlockTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a read-aloud box is set without the library's mark`() {
+        // Given
+        val marked = "### Hush\n\n> [!read-aloud]\n> The bell tolls twice.\n\nA quiet word."
+        val expected = pageOf("### Hush\n\n> The bell tolls twice.\n\nA quiet word.", "Hush")
+
+        // When
+        val actual = pageOf(marked, "Hush")
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
