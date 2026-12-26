@@ -189,6 +189,10 @@ internal fun Actor.routineOf(action: KnownAction.Id, rulebook: Rulebook, slot: S
     return made(routine, action, rulebook).filterNot { barredFrom(it, rulebook) }
 }
 
+/** The attacks one choice of [action] makes, with a [slot] where one is spent, for what the player is shown of it. */
+fun Actor.attacksOf(action: KnownAction.Id, rulebook: Rulebook, slot: Spell.Level? = null): List<KnownAction.Id> =
+    routineOf(action, rulebook, slot)
+
 // shortcut: a stat block's spell attack that throws projectiles throws them all only when it is made alone, each at the
 // one target; as one step of a Multiattack beside others it throws one, weaker than printed; upgrade when a routine's
 // step makes a whole action.

@@ -16000,3 +16000,56 @@ feet of the first).
   main 3981efe0: 15456 tests, 0 failed, 39 skipped. ui-compose was re-run alone after a JDK 21.0.0 C1 crash (SIGABRT,
   not a test failure). checkPack with books 3758449c: exit 0, 0 issues, 17807 not played yet (17812 before).
   `dndBot 300 --check`: goblin 0.0/0.0/3.0, haunted 0/0/0.
+
+## #416: a fight row's figures, the rules half (lane101)
+
+- Shape approved by the owner on #416 (comment 8086793383, answers 2026-12-26), with the `ChoiceGroup.note` addendum
+  (comment 8086812850).
+- Port (`shown.ChoiceGroup`): `Choice.figures: Figures? = null`, `Figures(name, reach, odds, effect)`, `Odds.Bonus(value)`
+  and `Odds.Save(dc, ability)`; `ChoiceGroup.note: String? = null`. Rule-system neutral: words and numbers only.
+- dnd-view `choice/Figures.kt` (`FightFigures`) works each fight row's columns out of typed data only:
+  - an attack: its name, its reach (`5 ft`, a thrown or ranged weapon's `normal/long ft`), `+N` and its damage; a routine
+    of one attack repeated is named `Scimitar ×2`, a mixed one `Multiattack ×N`, with the mixed routine's attacks put
+    ahead of the detail (`Multiattack: Bite, Claw, Claw and Claw.`);
+  - an off-hand attack leaves the ability modifier out of its damage unless the attacker has Two-Weapon Fighting;
+  - a spell: reach (`Touch`, `N ft`, and its area: `, R-ft sphere`, `, S-ft cube`, `Self, S-ft cube`), its attack bonus
+    or its save DC and ability (`Dex`), and its effect at the slot it spends (the one chosen, else the lowest left that
+    will do): damage (`, half on a save` when halved), the worst condition a save inflicts, darts (`N × 1d4+1 force`),
+    healing with its bonus; an upcast's name carries `, level N`, a free cast's ` (free)` and its own level;
+  - a feature: Self or its reach, its healing, its save damage, its unarmed strike;
+  - tactics, Smash, Drink and other rows keep `figures = null`.
+- A foe's rows hide the odds (`odds = null`), so its to-hit and save DC show nowhere; its detail carries none either.
+- `detail` loses the numbers sentence wherever `figures` is set; the sheet's own lines (`summary`) are unchanged.
+- The spell group's note: the slots left at the lowest level any listed spell can use, `1 slot` or `N slots`; every
+  other group's note is null. `BoundSession` now keeps a group's note when it filters the rests out.
+- dnd plugin: public `Actor.attacksOf(action, rulebook, slot)`, `slotToSpend`, `slotHealing` and `offHandLeftOut`, so the
+  view reads the engine's own rules. `Ability.brief` (`Dex`) in dnd-view.
+- val101: every figure is the one play rolls, through the rules' own functions: a spell's save DC is
+  `Actor.spellSaveDc` (a lineage's spell with the ability chosen for it, and what effects such as Innate Sorcery add;
+  the sheet's spell line and small print too), the bonus to hit `attackBonus` (Exhaustion's penalty), a weapon's damage
+  adds `damageBonus` (Rage), and a spell attack reaches as far as its attack does (riders such as Eldritch Spear).
+  Tests: `FightFiguresAsPlayedTest`.
+- `Figures.aim: String? = null` (owner-approved): where another row of the turn has the same name, whom or how the row
+  is aimed in the words its label already gives after the name (`TurnWords.aimOf`, which the labels are built from):
+  "Goblin Warrior 1 (unhurt)", "choose where 3 go", "lowest HP first"; null on a row its name tells apart. Tests:
+  `FightRowAimTest`.
+- Recorded views: `combat-dying`, `-first-round`, `-first-turn`, `-gained`, `-round-two`, `-walked` (goblin ambush) and
+  `combat-legendary` (unicorn glade) carry each fight row's figures and the spell group's note, from the live view;
+  their labels and every other field are as recorded. Saves and goldens unchanged.
+
+## #276 lane103: library links name read-aloud boxes
+
+- **Read** (`FolderLibrary.text`). A `library:` link may end in `#box=N` or `#box=N-M`, after a heading
+  (`file#heading#box=2`) or after the file alone (`file#box=1-2`). It reads only those read-aloud boxes of its part,
+  counted from 1 and inclusive, each with its mark and nothing beside it, so the DM's notes and sidebars never show.
+  A malformed fragment (`0`, a leading zero, `2-1`, empty, not a number), or one past the part's last box, reads
+  nothing. The fragment travels inside the anchor string: no port or use-case signature changed.
+- **One count of boxes** (`readAloudBoxes` in the port's `ReadAloudMark.kt`). `FolderLibrary` and
+  `ReadSectionService.readAloud` both call it, so a link's box number and the boxes the drawer reads aloud agree.
+- **Checked.** `BookSections.resolve` keeps the fragment through a moved heading's alias, and `heading` matches the heading
+  before it. checkPack tells a box past the last one, or a malformed fragment, as `LinkToNoSection`. Coverage matches a
+  link by its heading without the fragment. Shortcut: Coverage doesn't count a rules entity's box numbers. Scene, NPC
+  and encounter links are counted by `linksToNoSection`.
+- **Tests.** `FolderLibraryTest` (a box, a range, a whole file's boxes, no fragment as before, six malformed or out of
+  range), `BookSectionsTest` (fragment kept through an alias), `BookLinkCheckTest` (valid links not told, three told),
+  `CoverageReportTest` (a scene's and an NPC's box links link their headings), `ReadAloudBoxesTest` (the shared count).

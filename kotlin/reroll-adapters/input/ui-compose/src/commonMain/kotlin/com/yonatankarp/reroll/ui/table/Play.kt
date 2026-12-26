@@ -293,6 +293,7 @@ fun Play(
             SheetDrawer(page.party, screen.sheet, width, intents::showSheet, intents::giveAnswer, intents::close, paper)
         }
         PlayScreen.Open.Journal -> if (page != null) JournalDrawer(screen, page, width, intents)
+        PlayScreen.Open.FromTheBook -> FromTheBookDrawer(screen.fromTheBook, page?.title, width, intents::close)
         PlayScreen.Open.Leaving -> Confirmation(
             "Leave this adventure?",
             "Where it stands isn't saved, so it can't be taken up again from here.",
@@ -482,7 +483,11 @@ private fun ColumnScope.Leaf(
                     (if (phone) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge).lineHeight * LEAST_LINES,
                     story = {
                         val scroll = rememberScrollState()
-                        StoryLines(page.lines, phone, Modifier.testTag(STORY).fadedWhereMore(scroll).verticalScroll(scroll))
+                        // What the scene's books mark to be read aloud is offered under its lines, which scroll above it.
+                        Column(verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+                            StoryLines(page.lines, phone, Modifier.weight(1f, fill = false).testTag(STORY).fadedWhereMore(scroll).verticalScroll(scroll))
+                            FromTheBookButton(screen.fromTheBook, intents::toggleFromTheBook)
+                        }
                     },
                     refusal = refusal,
                     choices = { listing(false) },
@@ -628,14 +633,14 @@ private val PlayScreen.Open?.details: Creation.Choice?
     get() = when (this) {
         is PlayScreen.Open.Details -> choice
         null, PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.EndingEarly,
-        PlayScreen.Open.Camp, PlayScreen.Open.Menu, PlayScreen.Open.More,
+        PlayScreen.Open.Camp, PlayScreen.Open.Menu, PlayScreen.Open.More, PlayScreen.Open.FromTheBook,
         -> null
     }
 
 /** Whether this is a drawer, which may take the keyboard and gives it back to the page as it is put away. */
 private val PlayScreen.Open?.drawsADrawer: Boolean
     get() = when (this) {
-        PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.Menu, PlayScreen.Open.More, PlayScreen.Open.Camp -> true
+        PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.FromTheBook, PlayScreen.Open.Menu, PlayScreen.Open.More, PlayScreen.Open.Camp -> true
         null, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.Details, is PlayScreen.Open.EndingEarly -> false
     }
 
