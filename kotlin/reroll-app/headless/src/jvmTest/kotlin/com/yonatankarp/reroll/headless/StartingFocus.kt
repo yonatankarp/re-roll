@@ -8,7 +8,7 @@ package com.yonatankarp.reroll.headless
 /** The focus a caster of each class sets out with, as its sheet's Equipment row, and its weight in pounds. */
 private val FOCI = mapOf(
     "Wizard" to arcaneFocus(), "Sorcerer" to arcaneFocus(), "Warlock" to arcaneFocus(),
-    "Cleric" to amulet(), "Paladin" to amulet(),
+    "Cleric" to holySymbol(), "Paladin" to holySymbol(),
     "Druid" to druidicFocus(), "Ranger" to druidicFocus(),
     "Bard" to musicalInstrument(),
 )
@@ -19,7 +19,12 @@ private fun arcaneFocus() = focusRow(
         "magic. A Sorcerer, Warlock, or Wizard can use such an item as a Spellcasting Focus.",
 ) to 2.0
 
-private fun amulet() = focusRow("Amulet (worn or held)", null) to 1.0
+private fun holySymbol() = focusRow(
+    "Holy Symbol",
+    "A Holy Symbol takes one of the forms in the Holy Symbol table and is bejeweled or painted to channel divine magic. " +
+        "A Cleric or Paladin can use a Holy Symbol as a Spellcasting Focus. The table indicates whether a Holy Symbol " +
+        "needs to be held, worn, or borne on fabric (such as a tabard or banner) or a Shield.",
+) to 1.0
 
 private fun druidicFocus() = focusRow(
     "Druidic Focus",

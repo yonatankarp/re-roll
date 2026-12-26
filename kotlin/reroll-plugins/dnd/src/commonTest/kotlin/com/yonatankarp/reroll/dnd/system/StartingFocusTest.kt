@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 
 // A new character of a casting class sets out with a Spellcasting Focus of the kind its class casts with: the first such
 // item the content lists. The content here lists a rope, an orb (an Arcane Focus) left out of its lists, then two Holy
-// Symbols, the painted one first.
+// Symbols, the painted one first. A kind's own entry, as a class names it, goes before the forms its table lists.
 
 private val ROPE = requireNotNull(ContentId.parse("test:item/rope"))
 private val ORB = requireNotNull(ContentId.parse("test:item/orb"))
@@ -35,7 +35,28 @@ private val RULEBOOK: Rulebook = when (
     is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
 }
 
+private val AMULET = requireNotNull(ContentId.parse("test:item/amulet"))
+private val HOLY_SYMBOL = requireNotNull(ContentId.parse("test:item/holy-symbol"))
+
 class StartingFocusTest {
+    @Test
+    fun `a cleric starts with the holy symbol the class names, not the amulet its table lists first`() {
+        // Given
+        val items = mapOf(
+            AMULET to Item("Amulet (worn or held)", Coins.of(500), null, category = Item.Category.Focus, focus = Item.Focus.Holy),
+            HOLY_SYMBOL to Item("Holy Symbol", Coins.of(500), null, category = Item.Category.Adventuring, focus = Item.Focus.Holy),
+        )
+        val rulebook = Rulebook.of(listOf(SRD_CLERIC), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS, items = items)
+            .let { (it as Rulebook.Result.Built).rulebook }
+        val expected = HOLY_SYMBOL
+
+        // When
+        val actual = rulebook.startingFocus(CLERIC)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a cleric starts with the first holy symbol the content lists`() {
         // Given
