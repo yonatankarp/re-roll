@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -37,6 +38,7 @@ import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.frame.ESC
 import com.yonatankarp.reroll.ui.look.KeyNames
 import com.yonatankarp.reroll.ui.look.LocalKeyNames
+import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.shelf.ContentCases
 import com.yonatankarp.reroll.ui.shelf.STORE
 import kotlin.test.Test
@@ -297,6 +299,50 @@ class StoreTest {
         onNodeWithContentDescription("Update Old Road Rules").performClick()
         waitFor("Old Road Rules installed.")
         val actual = room.installed to onAllNodesWithContentDescription("Update Old Road Rules").fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each store carries its number key's seal where keys are named`() = inADesktopWindow {
+        // Given
+        theShelf()
+        theStore()
+        val expected = listOf(1, 1)
+
+        // When
+        val actual = listOf("1", "2").map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no store carries a seal where no key is named`() = inADesktopWindow {
+        // Given
+        theShelf(names = null)
+        theStore()
+        val expected = listOf(0, 0)
+
+        // When
+        val actual = listOf("1", "2").map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `where no key is named a store's words start where its padding does, with no room kept for a seal`() = inADesktopWindow {
+        // Given
+        theShelf(names = null)
+        theStore()
+        val expected = Sizes.apart
+
+        // When
+        val card = onAllNodesWithText(TALES.value, substring = true).onFirst().getUnclippedBoundsInRoot()
+        val words = onAllNodesWithText(TALES.value, useUnmergedTree = true).onFirst().getUnclippedBoundsInRoot()
+        val actual = words.left - card.left
 
         // Then
         assertEquals(expected, actual)

@@ -6,8 +6,8 @@ import com.yonatankarp.reroll.yaml.plugin.mapping
 import com.yonatankarp.reroll.yaml.plugin.sequence
 import com.yonatankarp.reroll.yaml.plugin.text
 
-/** What an entry of an art index may name a list of: other names, the plugins it covers, chapters, items, treasure. */
-private val NAMES = listOf("subjects", "cover", "chapter", "items", "treasure")
+/** What an entry of an art index may name a list of: other names, the plugins it covers, chapters, items, treasure, people. */
+private val NAMES = listOf("subjects", "cover", "chapter", "items", "treasure", "people")
 
 /** Where a face is in a picture, each a number. */
 private val FACE = listOf("x", "y", "size")

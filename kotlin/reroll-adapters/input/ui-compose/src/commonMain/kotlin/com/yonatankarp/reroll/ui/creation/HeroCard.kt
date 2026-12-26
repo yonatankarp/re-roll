@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
@@ -45,16 +46,18 @@ import com.yonatankarp.reroll.ui.look.focusRing
  * The hero as it stands, kept in view while it is made: its medallion beside its title and the line under it, its
  * main numbers in cartouches, its abilities on heater shields, six across or, [narrow], three, and what it brings, a
  * line each on hairlines. A [foldable] hero, above the step on one page, shows its medallion, title and line with a
- * chevron that unfolds the rest and folds it again; whether it is unfolded is the hero's own, like a scroll.
+ * chevron that unfolds the rest and folds it again; whether it is unfolded is the hero's own, like a scroll. Its
+ * medallion shows its [picture], where it has one read, and its initial otherwise.
  */
 @Composable
-fun HeroCard(hero: Creation.Hero, modifier: Modifier = Modifier, foldable: Boolean = false, narrow: Boolean = foldable) {
+fun HeroCard(hero: Creation.Hero, modifier: Modifier = Modifier, foldable: Boolean = false, narrow: Boolean = foldable, picture: ImageBitmap? = null) {
     var unfolded by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxWidth().semantics { paneTitle = YOUR_HERO }, verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
         Row(horizontalArrangement = Arrangement.spacedBy(Sizes.margin), verticalAlignment = Alignment.CenterVertically) {
             Medallion(
                 hero.title, if (foldable) Sizes.foldedMedallion else Sizes.heroMedallion,
                 letter = if (foldable) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineLarge,
+                picture = picture,
             )
             Column(Modifier.weight(1f)) {
                 Text(hero.title, style = if (foldable) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineMedium)

@@ -317,7 +317,7 @@ the driving ports and the kernel types they name.
 | `reroll-app/headless` | built (slice 31): `headless`, the harness. `InstalledD6` is d6's `InstalledSystem`, which `d6Adventures` installs through `reroll-app/installed`'s `installed` with the same three for every run, `blackBox` and `botCommandLine` hand the use cases to the drivers, `main` runs the bot's command line over the d6 packs (`./gradlew :reroll-app:headless:bot`) and `DndBot`'s over the D&D adventures (`dndBot`), and `CheckPack`'s `checkPack` over `reroll-app/installed`'s `dndCheck` (`./gradlew :reroll-app:headless:checkPack`, T22), and `soak` (`./gradlew :reroll-app:headless:soak`, T34, outside `check`), the bot's runs of every adventure each saved, taken up again and replayed through `ReloadedAndReplayed` (`headless.replay`, its one package that opts into `PlaysTheRun`), of the content roots or those `RE_ROLL_ROOTS` names, read there and nowhere below. Its jvmTest is the black-box runner, over the d6 cases and the D&D ones. It wires d6, a test rule system, so it is a harness that never ships | [31][p31], [U10b in detail][u10b] |
 | `reroll-adapters/output/dnd-files` | built in part, the D&D track's: `DndRecords` built (D29c, package `dnd.save`), `DndFiles` built (D29b1a to D29b1d and D29b3, package `dnd.yaml`, read with the YAML adapter's reader kit `yaml.system`: classes, subclasses, backgrounds, equipment, features, feats, species, spells, monsters and pregens read into `DndEntry`s, each piece the rules do not play told through `Decoded.Read`, conditions and companions held to their shapes and kept by id, told whole as not played; an adventure's effects, predicates, checks and encounters read into D&D's own, a piece the rules do not play told where leaving it off changes nothing the rules work out, and refused at its place where it would, as a part they cannot play at all is); the `Rulebook` put together from a run's entries (D29b2a, package `dnd.rulebook`: `assembled`, giving `Assembled.Built` or `Assembled.Refused` with typed findings, and their `issues` for the table callback D30 wires); D&D's file and save adapter, `DndFiles` (D&D's `SystemFiles` and `StoryFiles`, D29) and `DndRecords` (D&D's `SystemRecords`) beside it, as d6's `D6Files` and `D6Records` sit in `reroll-fixtures/system-d6-files`. For tools that write D&D content (the importer, RQ4a), it makes public `DndWords`, the words of six closed sets exactly as the readers read them, and `DndFiles.folderKinds`, each folder read with its entries' id kind. It depends on `reroll-plugins/dnd`, `reroll-adapters/output/content-yaml` and `reroll-adapters/output/save`, never on `save-json`; no module under `reroll-plugins/` depends on an adapter, so `reroll-plugins/dnd` stays on the kernel alone ([32][p32]) | [D&D 5.2][dyaml], [32][p32] |
 | `reroll-adapters/output/dnd-view` | built in part (D29d1), the D&D track's: `dnd.view`, `DndView`, D&D's `SystemView`, made for a run from its `Rulebook` and the `ContentWords` (`dnd.view.words`) its content names entries and pregens' heroes in, since the rules name nothing: `dnd.view.line`, the line for each shared and D&D event, from the state before it, a foe the party does not see left out; `dnd.view.choice`, each decision's options in words from the typed choices it offers, a full turn in a fight grouped under headings; `dnd.view.sheet`, the party's sheets and each one's sections, with each row's answer and its hint; `dnd.view.card`, the treasure found; `dnd.view.shop`, a merchant's stall; `dnd.view.roll`, the rolls the journal lists; `dnd.view.creation`, the ways into a run, the hero sheet as a step of making a hero and a level's picks (U10a); `dnd.view.ending`, what the ending counts, and a clue found told as it reads (U10b's, moved in by U10a); and whether the hero died. The small print of each option, and the words of the decisions not yet worded, are owed (D29d2). It depends on `reroll-plugins/dnd` and `reroll-application/port` only; the composition root (D30) builds it beside the `Rulebook` for each run | [D&D plan][dnd] |
-| `reroll-adapters/input/ui-compose` | built in part (U0): `ui.look`, the book's theme over Material 3 (`Palette`, `Sizes`, `Faces` with the Solbera fonts as Compose resources, `bookType`, `BookTheme` with the ripple off, `BookButton` and its `ButtonLook`, `Heading`, `Subheading`, `paper`, and with R2 `Keycap`, `KeyHint` and the phone's `Pinned` strip); `ui.frame`, `Frame` with the leather `TopBar` and its `TextSize`, the screens' `Route`s for the navigation library, the `WidthClass` read from `material3-adaptive`, `Drawer`, `Confirmation` and `About`, `PictureCache`, the pictures decoded once for every screen, the 32 most recently asked for kept, made once by `ReRoll` and handed to the shelf's, the setup's, the saves' and the game screen's holders, and with R2 the `Letter` over the book, `NumberKeys` (moved from `ui.table`, 1 to 12) and the arrows' `movedByArrows`; `ui.shelf`, the menu's shelf and the setup of a run (U1: `ShelfScreen`, `ShelfHolder`, `Shelf`, `ShelfRoute`, `SetupScreen`, `SetupHolder`, `Setup`, `SetupRoute`); `ui.table`, the game screen (U2: `PlayScreen`, `PlayHolder`, `Play`, `PlayRoute`, `Page`, `Closing`, `Painting`, `ChoiceList`; U3: Save, the autosave after each answer and what came of it, Restart, a run loaded through `Opening.Load`); `ui.saves`, the saved games (U3: `SavesScreen`, `SavesHolder`, `Saves`, `SavesRoute`, `SaveEntry`), and Continue on the shelf (`ShelfScreen.Continuing`); `ui.audio`, the game's own sound (U5: `readOggOpus`, the Ogg demuxer, with `OpusHead`, `OggFlaw` and `OggOpus`; `OpusSource`, a sound decoded packet by packet through an `OpusDecoder`; the `Mixer` of its `Bus`es, with `Fade` and `Glide`; `toPcm16`; the `Speaker`; `Accompaniment`, what a run sounds like, told of each session through `Accompanist` and opened by `accompanied`: the place's `Soundscape` made as it plays from `Layer`s, `Biquad` filters, `Sway`s, `Swell`s and an `Echo`, the `Mood`'s music, each moment's `Sting`, the recorded reading through `ReadSound`, as the `SoundSettings` allow, and `gameSound`, the game's own sounds); `ui.preferences`, the player's `Preferences` as text (U5); `ui.look`'s `Scheme`, the day's and the night's, and `ui.frame`'s `SoundPanel` (U5); `ui.update`, an update offered over the shelf (U6: `UpdateCases`, `UpdateScreen`, `UpdateHolder`, `UpdateOffer`, `UpdateRoute`); `ui.sheet`, the party's sheets and the journal's rolls (U8b: `SheetDrawer`, `SheetSection`, `ListedRow`, `RollList`), and the player's figures in `ui.frame`'s `TopBar`; `ui.creation`, a step of making a character drawn in place of the game screen's choices (U8c: `CreationStep`, with the ways in, the question and the ready heroes, the steps along the top, the picks as cards and chips, the steppers, the review and the way on; `Making`, where the player looks among the ways in; `CreationIntents`, answered by `PlayHolder`; `HeroCard`; `ChoiceDetails`); `ui.moment`, a rule system's moments on the game screen (U8d: `MomentCard`, the treasure card above the choices, with its `Coin`; `Stall`, a merchant's stall in their place, and its `ShopTab`; `LevelUp`, a level's choice, a step that makes no hero, on `ui.creation`'s pick cards, and `PickDetails`), drawn by `ui.table`, which it never names; `ui.board`, a fight drawn from `Session.combat`, read-only, in the painting's place (U9a: `Fight`, `TurnOrder`, `FightBoard` drawing its `Squares` and each `Token`, its `ZoomButton`s and `Framing`, the zoom's arithmetic), drawn by `ui.table`, which it never names, and `ui.look`'s `Battle`; `ui.dice`, the player's own d20s thrown on the table for an answer (U9c: `ThrownDice`, each a `D20` drawn as a solid from `D20Shape`, turned by `Turn` in `Vector`s, `thrownBetween`, which rolls are thrown, and `skipsTheDice`, any press or key putting them away, and `Mark`, how a roll came out, which the journal's rows share), drawn by `ui.table` and heard as `ui.audio`'s `Sting.Dice`, and `ui.look`'s `Dice`; `ui`, `ReRoll`, following the system's dark mode. All of it in `commonMain`, for the JVM and, compiled as a check, Android, but for the `actual`s each platform answers for itself: the desktop's `Speaker` (javax.sound's `SourceDataLine`) and `OpusDecoder` (Concentus) in `jvmMain`, and Android's, not written yet and plainly unimplemented, in `androidMain`. `api` on `reroll-application/port`; Compose, the navigation library and kotlinx-serialization (its routes, in `ui.frame` alone) are its own, and `third-party/concentus` its desktop code's | [UI plan][ui], [U0][u0] |
+| `reroll-adapters/input/ui-compose` | built in part (U0): `ui.look`, the book's theme over Material 3 (`Palette`, `Sizes`, `Faces` with the Solbera fonts as Compose resources, `bookType`, `BookTheme` with the ripple off, `BookButton` and its `ButtonLook`, `Heading`, `Subheading`, `paper`, and with R2 `Keycap`, `KeyHint` and the phone's `Pinned` strip); `ui.frame`, `Frame` with the leather `TopBar` and its `TextSize`, the screens' `Route`s for the navigation library, the `WidthClass` read from `material3-adaptive`, `Drawer`, `Confirmation` and `About`, `PictureCache`, the pictures decoded once for every screen, the 32 most recently asked for kept, made once by `ReRoll` and handed to the shelf's, the setup's, the saves' and the game screen's holders, and with R2 the `Letter` over the book, `NumberKeys` (moved from `ui.table`, 1 to 12) and the arrows' `movedByArrows`; `ui.shelf`, the menu's shelf and the setup of a run (U1: `ShelfScreen`, `ShelfHolder`, `Shelf`, `ShelfRoute`, `SetupScreen`, `SetupHolder`, `Setup`, `SetupRoute`); `ui.table`, the game screen (U2: `PlayScreen`, `PlayHolder`, `Play`, `PlayRoute`, `Page`, `Closing`, `Painting`, `ChoiceList`; U3: Save, the autosave after each answer and what came of it, Restart, a run loaded through `Opening.Load`); `ui.saves`, the saved games (U3: `SavesScreen`, `SavesHolder`, `Saves`, `SavesRoute`, `SaveEntry`), and Continue on the shelf (`ShelfScreen.Continuing`); `ui.audio`, the game's own sound (U5: `readOggOpus`, the Ogg demuxer, with `OpusHead`, `OggFlaw` and `OggOpus`; `OpusSource`, a sound decoded packet by packet through an `OpusDecoder`; the `Mixer` of its `Bus`es, with `Fade` and `Glide`; `toPcm16`; the `Speaker`; `Accompaniment`, what a run sounds like, told of each session through `Accompanist` and opened by `accompanied`: the place's `Soundscape` made as it plays from `Layer`s, `Biquad` filters, `Sway`s, `Swell`s and an `Echo`, the `Mood`'s music, each moment's `Sting`, the recorded reading through `ReadSound`, as the `SoundSettings` allow, and `gameSound`, the game's own sounds); `ui.preferences`, the player's `Preferences` as text (U5); `ui.look`'s `Scheme`, the day's and the night's, and `ui.frame`'s `SoundPanel` (U5); `ui.update`, an update offered over the shelf (U6: `UpdateCases`, `UpdateScreen`, `UpdateHolder`, `UpdateOffer`, `UpdateRoute`); `ui.sheet`, the party's sheets and the journal's rolls (U8b: `SheetDrawer`, `SheetSection`, `ListedRow`, `RollList`), and the player's figures in `ui.frame`'s `TopBar`; `ui.creation`, a step of making a character drawn in place of the game screen's choices (U8c: `CreationStep`, with the ways in, the question and the ready heroes, the steps along the top, the picks as cards and chips, the steppers, the review and the way on; `Making`, where the player looks among the ways in; `CreationIntents`, answered by `PlayHolder`; `HeroCard`; `ChoiceDetails`); `ui.moment`, a rule system's moments on the game screen (U8d: `MomentCard`, the treasure card above the choices, with its `Coin`; `Stall`, a merchant's stall in their place, and its `ShopTab`; `LevelUp`, a level's choice, a step that makes no hero, on `ui.creation`'s pick cards, and `PickDetails`), drawn by `ui.table`, which it never names; `ui.board`, a fight drawn from `Session.combat`, read-only, in the painting's place (U9a: `Fight`, `TurnOrder`, `FightBoard` drawing its `Squares` and each `Token`, its `ZoomButton`s and `Framing`, the zoom's arithmetic), drawn by `ui.table`, which it never names, and `ui.look`'s `Battle`; `ui.dice`, the player's own d20s thrown on the table for an answer (U9c: `ThrownDice`, each a `Die` drawn as a solid from its `DieShape` (d6, d8, d10, d12 or d20), turned by `Turn` in `Vector`s, `thrownBetween`, which rolls are thrown, and `skipsTheDice`, any press or key putting them away, and `Mark`, how a roll came out, which the journal's rows share), drawn by `ui.table` and heard as `ui.audio`'s `Sting.Dice`, and `ui.look`'s `Dice`; `ui`, `ReRoll`, following the system's dark mode. All of it in `commonMain`, for the JVM and, compiled as a check, Android, but for the `actual`s each platform answers for itself: the desktop's `Speaker` (javax.sound's `SourceDataLine`) and `OpusDecoder` (Concentus) in `jvmMain`, and Android's, not written yet and plainly unimplemented, in `androidMain`. `api` on `reroll-application/port`; Compose, the navigation library and kotlinx-serialization (its routes, in `ui.frame` alone) are its own, and `third-party/concentus` its desktop code's | [UI plan][ui], [U0][u0] |
 | `reroll-tools/importer` | built in part (#282, slice 0, `docs/importer-slices.md`): the importer, which turns a book the owner bought into rules files and names no rule system. `importer.page`, `JsRegex`, a pattern in the flavour the book's parsers are written in, compiled to match what it matches there (its spaces, line ends, letters under `i`, braces and empty classes) and replacing the first match or every one as its `g` flag says, and (slice 2) `blocksOf`, a saved page read into its title and `Block`s by its tags alone, with `decodeEntities`, `tableMarkdown` and `render`; `importer.library` (slice 3), the page cut into its library (`buildLibrary`, `kindOf`, `wordCount`, `slugOf`, `writeLibrary`) and a page made again from a library (`libraryHtml`); `importer.draft` (slice 4), a draft's file, the `ImportSystem` seam a rule system fills, and `importParsed`, and (slice 24) `runJob`, a `ModelJob` asked of a model in up to three attempts, each answer checked and its `JobReview` asked; `importer.model` (slice 24), the `ModelClient` port, its `ModelRequest`, `ModelResponse` and `ModelFailure`, and `LlamaClient`, a llama-server on this machine (`isLoopbackUrl`) asked through its chat completions; `importer.approve` (slice 5), the three-way merge (`mergeEntry`, `same`) and (slice 6) `approveImport`, drafts and rules files read back through `importer.yaml`'s `readYamlValue` (snakeyaml-engine-kmp) and a merged entry written in place by `rewriteEntry`; `importer.picture` (slice 12), the pictures converted to WebP and battle maps cropped (`convertBooks`), its encoder behind `PictureCodec` (`CwebpCodec`); `importer.rulings` (slice 8), what each ruling names and rules on and the index of rulings beside the sections they rule on (`mentions`, `subjectsOf`, `rulingIndex`, `rulingsJson`), over `reroll-adapters/output/content-yaml`'s library coverage, which it depends on; `importer.world` (slice 11), the world entities a book's headings should have, drafted from coverage's verdicts (`draftWorld`, `WorldDraft`, `WorldEntry`, `isLore`); `importer.value`, `Value`, what a file holds, a mapping's names in the order its writers list them, and `numberText`; `importer.json`, `jsonText`, the JSON a library's index and the glossary are written as, `jsonLine`, a value on one line as a model's request sends it, and `jsonValue`, a model's answer read as strict JSON (kotlinx-serialization-json); `importer.yaml` (slice 1), `yamlText`, a value printed as the drafts and rules files are, with its `YamlContext`, the string styles and the folding. A tool: it never ships, and no other layer may depend on it. It may name a serialization library (the drafts it reads back, a model's replies) | [importer plan][importer] |
 | `reroll-tools/importer-dnd` | built in part (#282, slice 0): `importer.dnd`, the importer's command line over D&D (`ImportCommandLine`, its `ImportCommand`s, its options and `--books`; `library` ported with D&D's `libraryKindOf`, `srd` (the SRD 5.2.1's book library from its text, `importer.dnd.srd`), `approve` (ending with `reroll-app/installed`'s `dndCheck`), `webp`, `extract` (D&D's `spellTextFromHtml`) and `split` (D&D's `splitSpells` and `parseDuration`), D&D's entry check `DndImportSystem` (`DndFiles.entry` over `content-yaml`'s `readYaml`), and (slice 11) `world`, the world step (`writeWorld` over `reroll-app/installed`'s D&D library coverage and `importer.world`'s `draftWorld`, D&D's text kinds `WORLD_TEXT_KINDS`); `./gradlew -q :reroll-tools:importer-dnd:import --args="<command> …"`). Depends on `reroll-tools/importer` | [importer plan][importer] |
 | `reroll-tools/fidelity` | built in part: `fidelity`, the books' fidelity tools over `reroll-app/installed`'s D&D library coverage: `headingsJson`, every library heading with its body, its verdict and its entity, and every entity's library headings, as one line of JSON for the text check (`HeadingsCommandLine`, `./gradlew -q :reroll-tools:fidelity:headings --args="<out.json>"`); `fidelity.readaloud`, a book's read-aloud boxes copied into an adventure's `scenes.yaml` in place (`readAloudText`, `fillScenes`, `ReadAloudCommandLine`, `./gradlew -q :reroll-tools:fidelity:readAloud --args="<book.html> <scenes.yaml> <map.json>"`). Depends on `reroll-app/installed` and `reroll-tools/importer` | #240 |
@@ -418,6 +418,7 @@ flowchart BT
             package_ui_table --> package_ui_creation
             package_ui_table --> package_ui_dice
             package_ui_table --> package_ui_frame
+            package_ui_table --> package_ui_library
             package_ui_table --> package_ui_look
             package_ui_table --> package_ui_moment
             package_ui_table --> package_ui_print
@@ -777,6 +778,7 @@ flowchart BT
             package_dnd_monster --> package_dnd_damage
             package_dnd_monster --> package_dnd_dice
             package_dnd_monster --> package_dnd_feature
+            package_dnd_monster --> package_dnd_formula
             package_dnd_monster --> package_dnd_grid_ground
             package_dnd_monster --> package_dnd_health
             package_dnd_shop --> package_dnd_equipment
@@ -1695,7 +1697,7 @@ dnd.grid.battlemap -> dnd.ability, dnd.check, dnd.damage, dnd.dice, dnd.grid, dn
 dnd.grid.ground -> dnd.grid
 dnd.health -> dnd.dice
 dnd.monster -> dnd.ability, dnd.action, dnd.check, dnd.condition, dnd.creature, dnd.creature.size, dnd.creature.type,
-               dnd.damage, dnd.dice, dnd.feature, dnd.grid.ground, dnd.health, kernel.content
+               dnd.damage, dnd.dice, dnd.feature, dnd.formula, dnd.grid.ground, dnd.health, kernel.content
 dnd.rest -> kernel.actor
 dnd.rulebook -> dnd.ability, dnd.character, dnd.check, dnd.disease, dnd.encounter, dnd.environment, dnd.equipment,
                 dnd.feature, dnd.formula, dnd.monster, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml,
@@ -1728,12 +1730,13 @@ dnd.view.board -> application.port.input.picture, application.port.input.shown, 
                   dnd.view.sheet, dnd.view.words, kernel.actor, kernel.decision, run.turn
 dnd.view.card -> application.port.input.shown, dnd.character, dnd.rest, dnd.state, dnd.system, dnd.treasure,
                  dnd.view.creation, dnd.view.words, kernel.actor, kernel.event, run.log, run.turn
-dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.damage, dnd.dice,
-                   dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.health, dnd.spellcasting, dnd.state,
-                   dnd.system, dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
-dnd.view.creation -> application.port.input.shown, dnd.ability, dnd.character, dnd.equipment, dnd.feature,
-                     dnd.progression, dnd.spellcasting, dnd.state, dnd.system, dnd.view.choice, dnd.view.sheet,
-                     dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
+dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.damage,
+                   dnd.dice, dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.health, dnd.spellcasting,
+                   dnd.state, dnd.system, dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
+dnd.view.creation -> application.port.input.picture, application.port.input.shown, dnd.ability, dnd.character,
+                     dnd.equipment, dnd.feature, dnd.progression, dnd.spellcasting, dnd.state, dnd.system,
+                     dnd.view.choice, dnd.view.sheet, dnd.view.words, kernel.actor, kernel.content, kernel.decision,
+                     run.turn
 dnd.view.cue -> application.port.input.shown, dnd.action, dnd.state, dnd.system, dnd.view.line, dnd.view.words,
                 kernel.actor, kernel.encounter, kernel.event
 dnd.view.ending -> dnd.state, kernel.actor, kernel.event, run.log
@@ -1795,8 +1798,8 @@ installed -> application.port.input.library, application.port.input.picture, app
              application.usecase, dnd.ability, dnd.check, dnd.condition, dnd.creature.type, dnd.encounter, dnd.equipment,
              dnd.rulebook, dnd.save, dnd.state, dnd.system, dnd.view, dnd.view.words, dnd.yaml, json.save, kernel.check,
              kernel.content, kernel.decision, kernel.encounter, kernel.event, kernel.frame, kernel.library,
-             kernel.plugin, kernel.system, save.system, story.adventure, story.scene, yaml.adventure, yaml.check,
-             yaml.content, yaml.library, yaml.plugin, yaml.run
+             kernel.plugin, kernel.system, save.system, story.adventure, story.scene, yaml.adventure, yaml.art,
+             yaml.check, yaml.content, yaml.library, yaml.plugin, yaml.run
 json.save -> application.port.input.play, application.port.output, kernel.decision, kernel.event, kernel.frame,
              kernel.system, run.log, save.record, save.run, save.system
 json.store -> application.port.input.picture, application.port.input.play, application.port.input.save,
@@ -1841,7 +1844,8 @@ ui -> application.port.input.content, application.port.input.play, application.p
 ui.audio -> application.port.input.play, application.port.input.shown, application.port.input.sound, run.turn,
             story.state, ui.dice, ui.look
 ui.board -> application.port.input.picture, application.port.input.shown, kernel.actor, ui.dice, ui.look
-ui.creation -> application.port.input.shown, kernel.decision, ui.frame, ui.look, ui.sheet
+ui.creation -> application.port.input.picture, application.port.input.shown, kernel.decision, ui.frame, ui.look,
+               ui.sheet
 ui.dice -> application.port.input.play, application.port.input.shown, ui.look
 ui.frame -> application.port.input.content, application.port.input.picture, application.port.input.save,
             application.port.input.shown, kernel.decision, kernel.plugin, kernel.system, ui.audio, ui.look
@@ -1855,10 +1859,10 @@ ui.sheet -> application.port.input.shown, kernel.actor, ui.dice, ui.frame, ui.lo
 ui.shelf -> application.port.input.content, application.port.input.save, kernel.content, kernel.decision, kernel.plugin,
             kernel.system, ui.frame, ui.look, ui.saves
 ui.store -> application.port.input.store, ui.creation, ui.frame, ui.look
-ui.table -> application.port.input.content, application.port.input.picture, application.port.input.play,
-            application.port.input.save, application.port.input.shown, application.port.input.sound, kernel.actor,
-            kernel.content, kernel.decision, kernel.system, story.state, ui.audio, ui.board, ui.creation, ui.dice,
-            ui.frame, ui.look, ui.moment, ui.print, ui.sheet
+ui.table -> application.port.input.content, application.port.input.library, application.port.input.picture,
+            application.port.input.play, application.port.input.save, application.port.input.shown,
+            application.port.input.sound, kernel.actor, kernel.content, kernel.decision, kernel.system, story.state,
+            ui.audio, ui.board, ui.creation, ui.dice, ui.frame, ui.library, ui.look, ui.moment, ui.print, ui.sheet
 ui.update -> application.port.input.update, ui.frame, ui.look
 yaml.adventure -> application.port.input.content, application.port.input.picture, application.port.input.sound,
                   application.port.output, kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.system,
@@ -2206,6 +2210,7 @@ classDiagram
         +runFrame(frame: OwnFrame, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +sceneActions(state: State) List#lt;SceneAction#lt;Effect#gt;#gt;
         +sceneEntered(state: State) List#lt;OwnEvent#gt;
+        +stands(frame: OwnFrame, state: State) Boolean
         +startEncounter(encounter: AnyEncounter, options: Encounter.Options, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +tactical(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice) Option.Id?
     }
@@ -2902,14 +2907,36 @@ classDiagram
     class `ChoiceGroup` {
         <<data>>
         +choices: List#lt;ChoiceGroup.Choice#gt;
-        +invoke(title: String?, choices: List#lt;ChoiceGroup.Choice#gt;)$ ChoiceGroup
+        +invoke(title: String?, choices: List#lt;ChoiceGroup.Choice#gt;, note: String?)$ ChoiceGroup
+        +note: String?
         +title: String?
     }
     class `ChoiceGroup.Choice` {
         <<data>>
         +detail: String?
+        +figures: ChoiceGroup.Choice.Figures?
         +label: String
         +option: Option.Id
+    }
+    class `ChoiceGroup.Choice.Figures` {
+        <<data>>
+        +aim: String?
+        +effect: String?
+        +name: String
+        +odds: ChoiceGroup.Choice.Odds?
+        +reach: String?
+    }
+    class `ChoiceGroup.Choice.Odds` {
+        <<sealed interface>>
+    }
+    class `ChoiceGroup.Choice.Odds.Bonus` {
+        <<data>>
+        +value: Int
+    }
+    class `ChoiceGroup.Choice.Odds.Save` {
+        <<data>>
+        +ability: String
+        +dc: Int
     }
     class `ContentSource` {
         <<interface>>
@@ -3185,8 +3212,9 @@ classDiagram
     class `Sheet` {
         <<data>>
         +actor: ActorId
-        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;, nextFight: List#lt;String#gt;)$ Sheet
+        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;, nextFight: List#lt;String#gt;, picture: PicturePath?)$ Sheet
         +nextFight: List#lt;String#gt;
+        +picture: PicturePath?
         +sections: List#lt;Sheet.Section#gt;
         +subtitle: String?
         +summary: List#lt;Sheet.Row#gt;
@@ -3271,6 +3299,8 @@ classDiagram
     `AnswerDecision` <|.. `AnswerDecisionService`
     `Answered` <|.. `Answered.Next`
     `Answered` <|.. `Answered.Refused`
+    `ChoiceGroup.Choice.Odds` <|.. `ChoiceGroup.Choice.Odds.Bonus`
+    `ChoiceGroup.Choice.Odds` <|.. `ChoiceGroup.Choice.Odds.Save`
     `ListAdventures` <|.. `ListAdventuresService`
     `LoadRun` <|.. `LoadRunService`
     `Loaded.Finding` <|.. `Loaded.Finding.AnotherAdventure`
@@ -3311,6 +3341,8 @@ classDiagram
     `BoundTable` --> `Presentation` : presentation
     `BoundTable` --> `SaveFormat` : saves
     `BoundTable` --> `SystemView` : view
+    `ChoiceGroup.Choice.Figures` --> `ChoiceGroup.Choice.Odds` : odds
+    `ChoiceGroup.Choice` *-- `ChoiceGroup.Choice.Figures` : figures
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
     `Line` *-- `Line.Kind` : kind
     `ListAdventuresService` --> `ContentSource` : content

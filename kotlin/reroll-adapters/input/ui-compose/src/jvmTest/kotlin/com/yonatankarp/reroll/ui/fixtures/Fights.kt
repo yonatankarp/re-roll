@@ -303,3 +303,6 @@ fun aWalkAsRecorded(view: RecordedView, seed: String): Walk {
         unforgiving = view.unforgiving,
     )
 }
+
+/** The words a choice's row is found by on screen: its figures' name and aim where it has figures, else its label. */
+val ChoiceGroup.Choice.shownAs: String get() = figures?.let { listOfNotNull(it.name, it.aim).joinToString(" ") } ?: label

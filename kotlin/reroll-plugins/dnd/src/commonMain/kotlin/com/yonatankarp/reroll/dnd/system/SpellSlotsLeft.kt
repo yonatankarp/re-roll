@@ -27,12 +27,14 @@ internal fun Actor.canAfford(action: KnownAction, rulebook: Rulebook): Boolean =
 // (one its Multiattack makes, which common practice reads as no spell) is barred and makes no Opportunity Attack too,
 // weaker than printed; upgrade when the data marks which spell attacks a Spellcasting casts.
 /**
- * Whether [action] is [this] creature's stat block's spell attack, or a save action its Spellcasting casts, either of
+ * Whether [action] is [this] creature's stat block's spell attack, or a save or sure action its Spellcasting casts, any of
  * which casts a spell, as its Spellcasting does.
  */
 internal fun Actor.castsAPrintedSpell(action: KnownAction.Id, rulebook: Rulebook): Boolean =
     action is KnownAction.Id.Printed && build == null &&
-        statBlock(rulebook).let { it.action(action.index)?.spell == true || it.saveAction(action.index)?.spell == true }
+        statBlock(rulebook).let {
+            it.action(action.index)?.spell == true || it.saveAction(action.index)?.spell == true || it.sureAction(action.index)?.spell == true
+        }
 
 /** Whether [action] is a stat block's spell attack ([castsAPrintedSpell]) while an effect bars [this] creature from spells. */
 internal fun Actor.barredFrom(action: KnownAction.Id, rulebook: Rulebook): Boolean =
@@ -87,7 +89,7 @@ internal fun Actor.knownSpell(spell: Spell.Id): Spell =
     spellOf(KnownAction.Id.Cast(spell)) ?: throw Refusal("${id.value} knows no spell $spell")
 
 /** The slot casting [spell] spends unless a higher one is chosen: the lowest left of its level or higher. */
-internal fun Actor.slotToSpend(spell: Spell): Spell.Level? = slotsLeft().firstOrNull { it >= spell.level }
+fun Actor.slotToSpend(spell: Spell): Spell.Level? = slotsLeft().firstOrNull { it >= spell.level }
 
 /** The higher slots worth offering for [spell]: those left above the one it would spend, if a higher slot adds to it. */
 internal fun Actor.upcastSlots(spell: Spell): List<Spell.Level> {

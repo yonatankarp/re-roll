@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.fixtures.Bookcase
 import com.yonatankarp.reroll.application.port.input.library.SectionText
+import com.yonatankarp.reroll.application.port.input.library.readAloudBoxes
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
@@ -93,6 +94,27 @@ class ReadAloudTest {
 
         // When
         val actual = ReadSectionService(library).read("adv", "0002-keep.md", "hall")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}
+
+// The one count of read-aloud boxes, which a link's box number and the boxes read aloud share.
+class ReadAloudBoxesTest {
+    @Test
+    fun `each quote opening with the mark is a box, its lines as written with their ends trimmed, and no other quote`() {
+        // Given
+        val markdown = "## Gate\n\n> [!read-aloud]   \n> A door.  \n> It creaks.\nNotes.\n> [!read-aloud]\n> A hall.\n\n" +
+            "> A sidebar.\n> [!read-aloud]\n> Still the sidebar.\n\n>[!read-aloud]\n> Unspaced, no box.\n\n> [!read-aloud]\n"
+        val expected = listOf(
+            listOf("> [!read-aloud]", "> A door.", "> It creaks."),
+            listOf("> [!read-aloud]", "> A hall."),
+            listOf("> [!read-aloud]"),
+        )
+
+        // When
+        val actual = readAloudBoxes(markdown)
 
         // Then
         assertEquals(expected, actual)

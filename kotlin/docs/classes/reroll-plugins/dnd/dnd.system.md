@@ -706,6 +706,15 @@ classDiagram
         +spell: Spell.Id
         +targets: List#lt;ActorId#gt;
     }
+    class `DndFrame.SavesAgainstAction` {
+        +actor: ActorId
+        +luck: Luck?
+        +lucked(luck: Luck) DndFrame.SavesAgainstAction
+        +place: Int
+        +released: List#lt;DndFrame#gt;
+        +rolled: Map#lt;DamageType, Int#gt;
+        +targets: List#lt;ActorId#gt;
+    }
     class `DndFrame.Sell` {
         <<data>>
         +item: ContentId
@@ -810,6 +819,7 @@ classDiagram
         +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +sceneActions(state: DndState) List#lt;SceneAction#lt;DndEffect#gt;#gt;
         +sceneEntered(state: DndState) List#lt;DndEvent#gt;
+        +stands(frame: DndFrame, state: DndState) Boolean
         +startEncounter(encounter: DndEncounter, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +tactical(decision: Decision#lt;DndFrame, DndResume#gt;, state: DndState, dice: Dice) Option.Id?
     }
@@ -1962,6 +1972,7 @@ classDiagram
     `DndFrame.Lucked` <|.. `DndFrame.Burst`
     `DndFrame.Lucked` <|.. `DndFrame.ConcentrationSave`
     `DndFrame.Lucked` <|.. `DndFrame.LegendaryMoment`
+    `DndFrame.Lucked` <|.. `DndFrame.SavesAgainstAction`
     `DndFrame.Lucked` <|.. `DndFrame.SavesAgainst`
     `DndFrame.Lucked` <|.. `DndFrame.TakeAction`
     `DndFrame` <|.. `DndFrame.AdvanceParty`
@@ -2222,6 +2233,8 @@ classDiagram
     `DndFrame.React` --> `Reaction` : reaction
     `DndFrame.React` --> `Trigger` : trigger
     `DndFrame.Reroll` --> `Luck` : luck
+    `DndFrame.SavesAgainstAction` --> `DndFrame` : released
+    `DndFrame.SavesAgainstAction` --> `Luck` : luck
     `DndFrame.SavesAgainst` --> `DndFrame` : released
     `DndFrame.SavesAgainst` --> `Luck` : luck
     `DndFrame.Sell` --> `DndFrame.ShopStep` : step

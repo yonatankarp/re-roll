@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup.Choice.Figures
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup.Choice.Odds
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_2
@@ -12,29 +14,30 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The numbers under an attack, worked out for the one making it: Hollis Brand's and Corin Vale's at the roadside.
+// The numbers of an attack's row, worked out for the one making it, and what sits behind the tap: Hollis Brand's
+// and Corin Vale's at the roadside.
 
 class AttackSmallPrintTest {
     @Test
-    fun `a weapon attack gives its bonus to hit and its damage dice bonus and type`() {
+    fun `a weapon attacks columns give its name reach bonus to hit and damage dice bonus and type`() {
         // Given
         val choice = TurnChoice.Use(KnownAction.Id.Wielded(srdItem("longsword")), ROADSIDE_GOBLIN_2, UNHURT_GOBLIN)
-        val expected = "+5 to hit, 1d8+3 slashing damage on a hit."
+        val expected = Figures("Longsword", "5 ft", Odds.Bonus(5), "1d8+3 slashing")
 
         // When
-        val actual = smallPrintOf(choice)
+        val actual = figuresOf(choice)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a weapon with rules text of its own shows it under its numbers`() {
+    fun `a weapon with rules text of its own shows only that behind the tap`() {
         // Given
         val choice = TurnChoice.Use(KnownAction.Id.Wielded(srdItem("longsword")), ROADSIDE_GOBLIN_2, UNHURT_GOBLIN)
         val text = "A blade that sings."
         val view = DndView(SRD_RULEBOOK, WordsOf(SHIPPED_NAMES, mapOf("srd52:item/longsword" to text)))
-        val expected = "+5 to hit, 1d8+3 slashing damage on a hit.\n\n$text"
+        val expected = text
 
         // When
         val actual = smallPrintOf(choice, view = view)
@@ -47,10 +50,10 @@ class AttackSmallPrintTest {
     fun `an unarmed strike deals only its bonus`() {
         // Given
         val choice = TurnChoice.Use(KnownAction.Id.UnarmedStrike, ROADSIDE_GOBLIN_2, UNHURT_GOBLIN)
-        val expected = "+5 to hit, 4 bludgeoning damage on a hit."
+        val expected = Figures("Unarmed Strike", "5 ft", Odds.Bonus(5), "4 bludgeoning")
 
         // When
-        val actual = smallPrintOf(choice)
+        val actual = figuresOf(choice)
 
         // Then
         assertEquals(expected, actual)
@@ -60,23 +63,23 @@ class AttackSmallPrintTest {
     fun `the wizards unarmed strike deals 0`() {
         // Given
         val choice = TurnChoice.Use(KnownAction.Id.UnarmedStrike, ROADSIDE_GOBLIN_2, UNHURT_GOBLIN)
-        val expected = "+1 to hit, 0 bludgeoning damage on a hit."
+        val expected = Figures("Unarmed Strike", "5 ft", Odds.Bonus(1), "0 bludgeoning")
 
         // When
-        val actual = smallPrintOf(choice, corinAtTheRoadside())
+        val actual = figuresOf(choice, corinAtTheRoadside())
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a thrown dagger hits with the wizards dexterity`() {
+    fun `a thrown dagger hits with the wizards dexterity out to its short and long range`() {
         // Given
         val choice = TurnChoice.Use(KnownAction.Id.Thrown(srdItem("dagger")), ROADSIDE_GOBLIN_2, UNHURT_GOBLIN)
-        val expected = "+4 to hit, 1d4+2 piercing damage on a hit."
+        val expected = Figures("Throw Dagger", "20/60 ft", Odds.Bonus(4), "1d4+2 piercing")
 
         // When
-        val actual = smallPrintOf(choice, corinAtTheRoadside())
+        val actual = figuresOf(choice, corinAtTheRoadside())
 
         // Then
         assertEquals(expected, actual)
