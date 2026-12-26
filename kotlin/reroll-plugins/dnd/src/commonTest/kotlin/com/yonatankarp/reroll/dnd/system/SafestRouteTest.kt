@@ -97,6 +97,19 @@ class SafestRouteTest {
     }
 
     @Test
+    fun `of two ways as cheap that provoke the same, the walk keeps the one found first, so the board's route holds still`() {
+        // Given: 5,6 is 10 feet from 3,5 by 4,5 or by 4,6, the goblin far off; the search goes through 4,5 first
+        val fight = anArena(thePlayer(SRD_FIGHTER) to Square(3, 5), aGoblin() to Square(20, 20))
+        val expected = listOf(Square(4, 5), Square(5, 6))
+
+        // When
+        val actual = READS.squaresToMove(fight, fight.actors.getValue(PLAYER)).single { it.reach.square == Square(5, 6) }.reach.path
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `having Disengaged, the fighter walks the cheapest way, through the goblin's reach`() {
         // Given
         val fight = theFighterNearAGoblin()
