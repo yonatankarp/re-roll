@@ -15838,9 +15838,13 @@ mover picks its own path, so either way is a legal walk, and the attacks are cou
   checked to differ from the control's), 12 killed: the search keeping no shorter way, the merge dropping it, the move
   ignoring the flag, the answer dropping it, the safe offering left out, the toll counting unseen foes, Revealing
   ignoring the path, the save writing or reading `false`, the off-board check skipping the shorter route, a way
-  allowed to provoke none, the list's "the safer way" dropped. val85's V4, V5, V7 and V10 (and a control) are queued
-  through `coord/mutant.sh` (tag `mut2`); their rows land in that run's `mutants.tsv`, not yet run when this was written.
-- **Gate.** `check --rerun-tasks --continue` on e4ba8b4f (this entry's only change since): 14696 tests, 0 failed, 5 skipped (fresh result files only).
+  allowed to provoke none, the list's "the safer way" dropped. Through `coord/mutant.sh` (tag `mut2`), each compiled: val85's V4 and V5 killed;
+  V7 survived the first climber layout (the walk long-jumped the brambles) and is killed by the second; V10 timed out
+  over the wide filter, survived the routing tests (equal ways only change which of them is kept) and is killed by
+  `RecordedFightTest`'s pinned routes. The board fix's two mutants (the route dropped again, the shorter way's route
+  as the spot's) are killed by `ShorterWaysTest`.
+- **Gate.** `check --rerun-tasks --continue` on 34deea47 (this entry's only change since): 14697 tests, 0 failed, 5
+  skipped (fresh result files only).
   `checkPack` with books 8b880df5a: exit 0, 0 issues, 33 books, 19594 headings, 0 missing.
 - **Board fix (found by the UI orchestrator).** Asked where to move (`MoveTo`), each square's spot now carries its safe
   way's route, as on the turn; before, it had none, so only the shorter way's line was drawn. The other spot kinds
