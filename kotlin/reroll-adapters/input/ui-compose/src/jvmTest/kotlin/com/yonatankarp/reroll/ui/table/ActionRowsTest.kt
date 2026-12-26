@@ -48,7 +48,7 @@ class ActionRowsTest {
     fun `a row shows the actions words and small print as the view gives them`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
-        val expected = listOf(dagger.label, requireNotNull(dagger.detail))
+        val expected = listOfNotNull(dagger.label, dagger.detail)
 
         // When
         val actual = rowTextsOf(firstRow())
@@ -94,7 +94,7 @@ class ActionRowsTest {
     fun `on a desktop each row names the number key that picks it`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
-        val expected = listOf("1", dagger.label, requireNotNull(dagger.detail))
+        val expected = listOfNotNull("1", dagger.label, dagger.detail)
 
         // When
         val actual = rowTextsOf(firstRow(), seals = true)
