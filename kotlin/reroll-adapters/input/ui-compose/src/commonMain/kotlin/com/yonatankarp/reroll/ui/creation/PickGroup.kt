@@ -83,7 +83,7 @@ internal fun PickGroup(
                     }
                 }
                 Creation.Group.Layout.Chips -> Grid(group.choices, width.tileColumns) { choice, room ->
-                    PickCard(choice, { if (!choice.selected) onPick(choice.option) }, { onDetails(choice) }, room, number = keys.numberOf(choice.option), portrait = choice.picture?.let(pictures::get))
+                    PickCard(choice, { if (!choice.selected) onPick(choice.option) }, { onDetails(choice) }, room, number = keys.numberOf(choice.option))
                 }
             }
         }
