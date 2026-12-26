@@ -41,7 +41,8 @@ private const val LOWEST_RECHARGE = 2
  * ([RAMPAGE_ACTIVATION]) and keeps its place as an action left out of the attacks; one set off by a kill
  * (`trigger.afterKill`) is told by it and left out at its place, whatever else it writes. Any other action, and one with any other piece the rules do not play, is
  * left out, and each piece told. An action that forces a saving throw is read as [SAVE_ACTIVATION] says, its uses as an
- * attack's; `spell: true` beside it says it casts a spell, and `spell` beside any other action is told and leaves it out. Its name, and the name of each shape it is printed for, may be anything but empty.
+ * attack's, and one that lands with no roll and no save as [SURE_ACTIVATION] says, its uses as an attack's too;
+ * `spell: true` beside either says it casts a spell, and `spell` beside any other action is told and leaves it out. Its name, and the name of each shape it is printed for, may be anything but empty.
  */
 internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     val toldBefore = told
@@ -74,6 +75,17 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
                 plays?.let { Monster.SaveAction(name, it.feet, it.save, uses, spell = spell == true) } ?: Monster.Told(name, attackWithTheAction = false),
                 rampage = null,
                 unmarked = plays != null && spell == null,
+            )
+        }
+    }
+    if (resolvesWithoutARoll(written("activation"))) {
+        val sure = required("activation", SURE_ACTIVATION)
+        val uses = usesOf(sure?.pool, recharge, perDay)
+        val plays = sure?.takeIf { told == toldBefore }
+        return@map name?.let {
+            PrintedRead(
+                plays?.let { Monster.SureAction(name, it.does, it.bonusAction, uses, spell = spell == true) } ?: Monster.Told(name, attackWithTheAction = false),
+                rampage = null,
             )
         }
     }

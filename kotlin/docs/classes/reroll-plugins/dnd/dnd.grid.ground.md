@@ -81,6 +81,7 @@ classDiagram
         ~lineOfSight(from: Square) Set#lt;Square#gt;
         +litBy(sources: List#lt;LightSource#gt;, dimOnly: Boolean) Terrain
         +opening(party: List#lt;Square#gt;, foes: List#lt;Square#gt;) Terrain
+        +pulled(toward: Square, start: Square, feet: Int, blocked: Set#lt;Square#gt;) List#lt;Square#gt;?
         +pushed(from: Square, start: Square, feet: Int, blocked: Set#lt;Square#gt;) List#lt;Square#gt;?
         +reachable(start: Square, feet: Int, blocked: Set#lt;Square#gt;, occupied: Set#lt;Square#gt;, squeeze: Boolean, jump: LongJump?, swim: Int?) List#lt;Terrain.Reach#gt;
         +shallow: Set#lt;Square#gt;

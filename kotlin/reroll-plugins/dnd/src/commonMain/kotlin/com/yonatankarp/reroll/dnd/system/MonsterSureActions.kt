@@ -1,0 +1,124 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.ground.Cover
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.sight.coverAgainst
+import com.yonatankarp.reroll.dnd.sight.feetBetween
+import com.yonatankarp.reroll.dnd.sight.seesCreature
+import com.yonatankarp.reroll.dnd.sight.squareOf
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.SystemResult
+
+// A stat block's actions that land with no attack roll and no saving throw: damage at a foe, as a night hag's Magic
+// Missile; Hit Points given back to one of its side, as a priest's Healing Word; a foe its own action holds pulled to
+// it, as an ettercap's Reel.
+
+/**
+ * The sure actions [this] monster can take on its turn: each of its stat block's it can afford with the part of the turn
+ * it takes (and of one of limited use, a use left; of a spell, while nothing bars it from spells), at each creature it
+ * reaches ([reachedBy]), in the Initiative order; action by action in the order printed.
+ */
+internal fun Actor.sureActions(state: DndState, rulebook: Rulebook): List<TurnChoice.Use> {
+    // shortcut: only a monster of the enemies takes a sure action, as only one forces a printed save; a party-side stat
+    // block plays its attacks alone, upgrade when the party's judge weighs a sure action.
+    if (build != null || side != Actor.Side.Enemy) return emptyList()
+    return statBlock(rulebook).sureActions.flatMap { (place, action) ->
+        val id = KnownAction.Id.Printed(place)
+        val affords = if (action.bonusAction) budget.bonusAction else budget.action
+        if (!affords || !hasUseOf(id, rulebook) || barredFrom(id, rulebook)) return@flatMap emptyList()
+        state.reachedBy(this, action.does, rulebook).map { TurnChoice.Use(id, it.id, it.looks(rulebook)) }
+    }
+}
+
+/**
+ * The creatures [actor]'s sure action that [does] so reaches, in the Initiative order, each within its feet and not
+ * behind Total Cover: for damage, each foe it sees; for a heal, each of its side that is not dead, itself too unless it
+ * may not; for a pull, each foe it sees that the action it names holds Restrained and that would move.
+ */
+internal fun DndState.reachedBy(actor: Actor, does: Monster.SureAction.Does, rulebook: Rulebook): List<Actor> = when (does) {
+    is Monster.SureAction.Does.Deals -> foesOf(actor, rulebook).filter { within(actor, it, does.feet) && seesCreature(actor, it, rulebook) }
+    is Monster.SureAction.Does.Heal -> alliesReached(actor, does.feet, does.notSelf)
+    is Monster.SureAction.Does.Pull -> foesOf(actor, rulebook)
+        .filter { within(actor, it, does.feet) && seesCreature(actor, it, rulebook) }
+        .filter { it.heldBy(actor, does.heldBy, rulebook) && pulledAlong(squareOf(actor), it, does.pulls) != null }
+}
+
+private fun DndState.within(actor: Actor, target: Actor, feet: Int): Boolean =
+    feetBetween(actor, target) <= feet && coverAgainst(actor, target) != Cover.Total
+
+/** Whether [this] creature is Restrained by [holder]'s action printed as [name]. */
+private fun Actor.heldBy(holder: Actor, name: String, rulebook: Rulebook): Boolean {
+    val place = holder.statBlock(rulebook).placeOf(name) ?: return false
+    return effects.any { it.caster == holder.id && it.what == ActiveEffect.What.Has(Condition.Restrained) && it.source == ActiveEffect.Source.ofPrinted(place) }
+}
+
+/** [this] creature's sure action that [action] names, where it is one; null for any other action. */
+internal fun Actor.sureActionOf(action: KnownAction.Id, rulebook: Rulebook): Monster.SureAction? = when (action) {
+    is KnownAction.Id.Printed -> if (build == null) statBlock(rulebook).sureAction(action.index) else null
+    is KnownAction.Id.Wielded, is KnownAction.Id.Thrown, KnownAction.Id.UnarmedStrike, is KnownAction.Id.Cast -> null
+}
+
+/**
+ * [actor]'s sure action [choice] at its one creature: a use spent first where it is of limited use, then what it does
+ * ([sureDone]), then what follows its action. Null where [choice] is no sure action.
+ */
+internal fun DndState.sureActed(actor: ActorId, choice: TurnChoice.Use, rulebook: Rulebook, dice: Dice): Stepped? {
+    val monster = actors.getValue(actor)
+    val action = monster.sureActionOf(choice.action, rulebook) ?: return null
+    val paid = monster.useSpentOn(choice.action, rulebook).map { Occurrence.Own(it) }
+    return SystemResult<DndEvent, DndFrame, DndResume>(events = paid + sureDone(monster, action.does, choice.target, rulebook, dice))
+        .thenDoneActing(actor)
+}
+
+/**
+ * What [actor]'s sure action that [does] so does to [target]: each projectile's damage rolled, part by part in the order
+ * printed, and dealt in turn, those after the target drops lost; the heal rolled and given, no more than the Hit Points
+ * the target has room for and never below 0, nothing for one that can't regain Hit Points; the target pulled straight
+ * toward the actor as far as it goes.
+ */
+private fun DndState.sureDone(actor: Actor, does: Monster.SureAction.Does, target: ActorId, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+    val numbers = actor.numbers(rulebook)
+    return when (does) {
+        is Monster.SureAction.Does.Deals -> {
+            var state = this
+            val events = mutableListOf<Occurrence<DndEvent>>()
+            repeat(does.projectiles) {
+                if (state.actors.getValue(target).isDown) return events
+                val rolled = does.damage.groupBy { it.type }.mapValues { (_, parts) -> parts.sumOf { it.amount.roll(numbers, dice, times = 1) } }
+                val dealt = state.dealt(target, rolled, critical = false, rulebook, dice)
+                events += dealt
+                state = state.afterOwn(dealt)
+            }
+            events
+        }
+        is Monster.SureAction.Does.Heal -> {
+            val healed = actors.getValue(target)
+            if (healed.cannotHeal) return emptyList()
+            val room = maxOf(0, healed.maxHp(rulebook) - maxOf(healed.hp, 0))
+            listOf(Occurrence.Own(DndEvent.Healed(target, minOf(maxOf(0, does.amount.roll(numbers, dice, times = 1)), room))))
+        }
+        is Monster.SureAction.Does.Pull ->
+            listOfNotNull(pulledAlong(squareOf(actor), actors.getValue(target), does.pulls)?.let { Occurrence.Own(DndEvent.Moved(target, it.last(), 0, it)) })
+    }
+}
+
+/**
+ * The squares [target] is pulled through up to [feet] straight toward [toward], from its own to where it ends up: null
+ * when it can't move, or either has no square.
+ */
+private fun DndState.pulledAlong(toward: Square?, target: Actor, feet: Int): List<Square>? {
+    val combat = combat ?: return null
+    val start = combat.placement.positions[target.id] ?: return null
+    if (toward == null) return null
+    val blocked = actors.values.filter { it.id != target.id && !it.isDead }.mapNotNull { combat.placement.positions[it.id] }
+    return combat.terrain.pulled(toward, start, feet, blocked.toSet())
+}

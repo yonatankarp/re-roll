@@ -1,0 +1,220 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.feature.Pool
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// A stat block's action that lands with no attack roll and no save (`kind: automatic`) plays where it costs the action
+// or the Bonus Action and does one thing at one creature: damage alone at a foe, a heal of one of its side, or a pull
+// toward it of a foe its own action holds Restrained. The made-up Bolt, Mend and Haul below, after a Claw at place 0.
+
+private fun aBolt(
+    targeting: String = "{ creatures: 1, range: 90, side: enemy }",
+    cost: String = "[action]",
+    effects: String = "[]",
+    keys: String = "",
+) = "{ name: Bolt, activation: { cost: $cost, $keys targeting: $targeting, resolution: { kind: automatic, " +
+    "damage: [{ amount: { dice: 1d6, bonus: { base: 1 } }, type: force }], effects: $effects } } }"
+
+private fun aMend(
+    targeting: String = "{ creatures: 1, range: touch, side: ally }",
+    cost: String = "[bonusAction, { resource: 'day:mending' }]",
+    heal: String = "{ kind: heal, amount: { dice: 2d8, bonus: { base: 3 } } }",
+    keys: String = "perDay: 2,",
+) = "{ name: Mend, $keys activation: { cost: $cost, targeting: $targeting, resolution: { kind: automatic, damage: [], effects: [$heal] } } }"
+
+private fun aHaul(
+    targeting: String = "{ creatures: 1, range: 30, side: enemy, targetConditions: [restrained], afflicted: Snare }",
+    direction: String = "toward",
+) = "{ name: Haul, activation: { cost: [bonusAction], targeting: $targeting, resolution: { kind: automatic, damage: [], " +
+    "effects: [{ kind: forcedMove, feet: 20, direction: $direction }] } } }"
+
+private fun readWith(action: String) = aMonsterWith("actions: [$A_CLAW, $action]")
+
+private fun sureOf(action: String) = readWith(action).monster.sureAction(1)
+
+private fun at(key: String) = "actions.1.activation.$key"
+
+class MonsterSureActionReadTest {
+    @Test
+    fun `damage alone at one foe plays at its place with its feet, projectiles and damage, told of nothing`() {
+        // Given
+        val expected = listOf(90, 3, listOf(DamageType.Force), false, emptyList<NotPlayedYet>())
+
+        // When
+        val read = readWith(aBolt(keys = "projectiles: 3,"))
+        val bolt = read.monster.sureAction(1)
+        val deals = bolt?.does as? Monster.SureAction.Does.Deals
+        val actual = listOf(deals?.feet, deals?.projectiles, deals?.damage?.map { it.type }, bolt?.bonusAction, read.notPlayed)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `damage with no projectiles written is one`() {
+        // Given
+        val expected = 1
+
+        // When
+        val actual = (sureOf(aBolt())?.does as? Monster.SureAction.Does.Deals)?.projectiles
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a heal by touch reaches 5 feet with the bonus action and spends a use of its pool`() {
+        // Given
+        val expected = listOf(5, false, true, Monster.Action.Uses.PerDay(Pool.of("day:mending"), 2))
+
+        // When
+        val mend = sureOf(aMend())
+        val heal = mend?.does as? Monster.SureAction.Does.Heal
+        val actual = listOf(heal?.feet, heal?.notSelf, mend?.bonusAction, mend?.uses)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a heal of another creature keeps its user out`() {
+        // Given
+        val expected = true
+
+        // When
+        val mend = sureOf(aMend(targeting = "{ creatures: 1, range: touch, side: ally, notSelf: true }"))
+        val actual = (mend?.does as? Monster.SureAction.Does.Heal)?.notSelf
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pull toward it of a foe its own action holds plays with the range, the feet and that action's name`() {
+        // Given
+        val expected = Monster.SureAction.Does.Pull(30, 20, "Snare") to emptyList<NotPlayedYet>()
+
+        // When
+        val read = readWith(aHaul())
+        val actual = read.monster.sureAction(1)?.does to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a push away is told and left out`() {
+        // Given
+        val expected = true to null
+
+        // When
+        val read = readWith(aHaul(direction = "away"))
+        val actual = (NotPlayedYet(at("resolution.effects.0.direction"), "away") in read.notPlayed) to read.monster.sureAction(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pull of a foe held by no named action is told and left out`() {
+        // Given
+        val expected = listOf(NotPlayedYet(at("targeting"), "targeting")) to null
+
+        // When
+        val read = readWith(aHaul(targeting = "{ creatures: 1, range: 30, side: enemy }"))
+        val actual = read.notPlayed to read.monster.sureAction(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `damage beside an effect is told whole and left out`() {
+        // Given
+        val expected = listOf(NotPlayedYet(at("resolution"), "automatic")) to null
+
+        // When
+        val read = readWith(aBolt(effects = "[{ kind: heal, amount: { dice: 1d4 } }]"))
+        val actual = read.notPlayed to read.monster.sureAction(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an effect the rules do not play is told by its kind and the action keeps its place left out`() {
+        // Given
+        val expected = listOf(NotPlayedYet(at("resolution.effects.0"), "shapeShift")) to listOf("Claw", "Bolt")
+
+        // When
+        val read = readWith(
+            "{ name: Bolt, activation: { cost: [bonusAction], targeting: { self: true }, resolution: { kind: automatic, damage: [], " +
+                "effects: [{ kind: shapeShift, shape: 'true' }] } } }",
+        )
+        val actual = read.notPlayed to listOf(read.monster.action(0)?.name, read.monster.sureAction(1)?.name ?: "Bolt")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `damage at one of its own side is told at its targeting`() {
+        // Given
+        val expected = listOf(NotPlayedYet(at("targeting"), "targeting")) to null
+
+        // When
+        val read = readWith(aBolt(targeting = "{ creatures: 1, range: 90, side: ally }"))
+        val actual = read.notPlayed to read.monster.sureAction(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sure action that costs a reaction is told at its cost`() {
+        // Given
+        val expected = null
+
+        // When
+        val actual = sureOf(aBolt(cost = "[reaction]"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sure action marked a spell casts one`() {
+        // Given
+        val expected = true
+
+        // When
+        val bolt = "{ name: Bolt, spell: true, activation: { cost: [action], targeting: { creatures: 1, range: 90, side: enemy }, " +
+            "resolution: { kind: automatic, damage: [{ amount: { dice: 1d6 }, type: force }], effects: [] } } }"
+        val actual = sureOf(bolt)?.spell
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the srd's stat blocks play one damage, seven heals and one pull with no roll or save`() {
+        // Given
+        val expected = listOf(1, 7, 1)
+
+        // When
+        val read = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()).monster }
+        val does = read.flatMap { it.sureActions.values }.map { it.does }
+        val actual = listOf(
+            does.count { it is Monster.SureAction.Does.Deals },
+            does.count { it is Monster.SureAction.Does.Heal },
+            does.count { it is Monster.SureAction.Does.Pull },
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

@@ -374,6 +374,24 @@ class Terrain(
         }
         return path.takeIf { it.size > 1 }
     }
+
+    /**
+     * The squares a creature on [start] is pulled through, up to [feet] toward [toward], 5 feet at a step, each step
+     * straight or diagonal toward it, from [start] to where it ends up, stopping before [toward] itself and as [pushed]
+     * stops; null when it can't move at all.
+     */
+    fun pulled(toward: Square, start: Square, feet: Int, blocked: Set<Square>): List<Square>? {
+        val path = mutableListOf(start)
+        repeat(feet / SQUARE_FEET) {
+            val at = path.last()
+            val next = at.step((toward.x - at.x).sign, (toward.y - at.y).sign) ?: return path.takeIf { it.size > 1 }
+            if (next == toward || next !in grid || next in walls.squares || next in blocked || walls.cutsCorner(at, next)) {
+                return path.takeIf { it.size > 1 }
+            }
+            path += next
+        }
+        return path.takeIf { it.size > 1 }
+    }
 }
 
 /** The four points where a square meets its neighbours. */
