@@ -139,6 +139,21 @@ class FireballAreaTest {
     }
 
     @Test
+    fun `a foe walled off from the corner a fireball bursts at is not caught`() {
+        // Given: the burst's point is the corner south-east of 15,5; the wall on 15,6 stands between that corner and
+        // every corner of the goblin's square on 14,7, though not between 15,5's north-west corner and the goblin
+        val walls = List(30) { ".".repeat(30) }.marked('#', Square(15, 6))
+        val fight = theWizardAmong(aGoblin() to Square(14, 7), terrain = walls)
+        val expected = emptyList<ActorId>()
+
+        // When
+        val actual = fight.burnedBy(Square(15, 5))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the aims catching the most foes for the fewest friends come first`() {
         // Given: on 18,5 both goblins and not the friend; on 20,5 all three, scoring less than one goblin alone on 16,5
         val fight = theWizardAmong(aGoblin() to Square(20, 5), aGoblin(GOBLIN_2) to Square(21, 5), anAlly() to Square(24, 5))

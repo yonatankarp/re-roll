@@ -37,6 +37,23 @@ class AreaSphereTest {
         assertEquals(expected, actual)
     }
 
+    // A 60-foot sphere round the corner at 20.5, 20.5 (in squares): the square 11 west and 3 north of the one aimed at
+    // lies about 47% inside the circle (the circle's area over the square, integrated), so it is left out, never drawn
+    // a hair larger than printed.
+    @Test
+    fun `a square a little under half inside a sphere is left out`() {
+        // Given
+        val aim = Square(20, 20)
+        val underHalf = Square(9, 17)
+        val expected = false
+
+        // When
+        val actual = underHalf in Area.aimedAt(Sphere(60), aim, aim)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // 10 feet across: each of the four squares round its corner is over three quarters covered.
     @Test
     fun `a 5-foot sphere covers the square aimed at and the three south and east of it`() {
