@@ -187,6 +187,7 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
         }
         is SpellResolved.SaveCommand -> if (oneFoe && !darted) Save(resolved.ability, resolved.commanded, moreTargets = steps.upcastTargets(level)) else misaimed(darted)
         is SpellResolved.SavePick -> if (oneFoe && !darted) Save(resolved.ability, resolved.picked, moreTargets = steps.upcastTargets(level)) else misaimed(darted)
+        is SpellResolved.SaveForm -> if (oneFoe && !darted) Save(resolved.ability, resolved.polymorphs) else misaimed(darted)
         is SpellResolved.Automatic -> automaticOf(resolved.gives, cast, oneFoe, level, steps)
     }
 }
@@ -285,8 +286,8 @@ private fun chosenTargets(chosen: Pair<Int, Save.Together?>?, level: Spell.Level
 private fun Keys.misaimed(byDarts: Boolean): Nothing? =
     if (byDarts) tellAt("activation.projectiles", "projectiles") else tellAt("activation.targeting", "targeting")
 
-// Whether what a spell leaves on the creatures it strikes lasts: a condition or dice off rolls from a failed save,
-// bonuses, or a ward held.
+// Whether what a spell leaves on the creatures it strikes lasts: a condition, dice off rolls or a form from a failed
+// save, bonuses, or a ward held.
 private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
     is Spell.Resolution.Attack -> false
     is Save -> when (val failed = resolves.onFail) {
@@ -294,6 +295,7 @@ private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
         is Save.OnFail.Afflicts -> failed.minutes == null
         is Save.OnFail.Picked -> failed.options.first().minutes == null
         is Save.OnFail.Modifies -> true
+        is Save.OnFail.Polymorphs -> true
         is Save.OnFail.Damages, is Save.OnFail.Commanded -> false
     }
     is Automatic -> resolves.lingers

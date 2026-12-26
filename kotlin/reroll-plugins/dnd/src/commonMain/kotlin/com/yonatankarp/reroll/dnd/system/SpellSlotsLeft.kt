@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -110,4 +111,6 @@ private val SLOT_SPENT = Actor.TurnMark.of("slotSpent")
 private fun Actor.slotsLeft(): List<Spell.Level> =
     build?.spellSlots?.levelsLeft { spent[spellSlot(it)] }.orEmpty()
 
-internal val Actor.barredFromSpells: Boolean get() = effects.any { it.modifier == Modifier.NoSpells }
+/** Barred from casting: by an effect that bars spells, or in a form that does not keep its spells. */
+internal val Actor.barredFromSpells: Boolean get() =
+    effects.any { it.modifier == Modifier.NoSpells } || form?.let { Kept.Spells !in it.keeps } == true

@@ -7,7 +7,6 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
-import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
@@ -90,7 +89,7 @@ internal fun DndState.strikeBackFor(bearer: Actor, source: ActorId, rulebook: Ru
     val striker = actors[source] ?: return null
     val ownTurn = combat?.current == bearer.id
     if (bearer.isDown || bearer.isIncapacitated || !bearer.budget.reaction) return null
-    if (bearer.effects.any { it.modifier == Modifier.NoSpells } || (ownTurn && bearer.spentASlotThisTurn)) return null
+    if (bearer.barredFromSpells || (ownTurn && bearer.spentASlotThisTurn)) return null
     return bearer.spells(rulebook)
         .filter { it.trigger?.on == Spell.Trigger.On.Damaged && it.resolves !is Spell.Resolution.Attack }
         .filter { !bearer.handsTooFullFor(it, rulebook) && hasMaterialFor(bearer, it, rulebook) }
