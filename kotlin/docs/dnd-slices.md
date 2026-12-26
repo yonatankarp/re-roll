@@ -15609,3 +15609,33 @@ crashed.
   killed: each site back to `checkNotNull`/`error` is killed by its own test alone, and `Stepping`'s refusal turned into
   `NotOffered` or cut words is killed by all nine. No unknown scene is reachable in play: every scene an adventure
   names (start, `goto`, beats, clues, encounter ends) is checked when it is built, so only a save names one.
+
+## #276 B7 follow-up: a book of a rules plugin's name, and checkPack opens every story link
+
+Found by the UI track's drawer on the books: a book in `<root>/library/<id>/` vanished when a rules plugin of the same
+id sat in `<root>/rules/<id>/` with no `library/` folder. `FolderLibrary.kept()` claimed the id for the plugin's
+missing library first, then filtered that entry out, so the book was in no list, `section(...)` was null and
+`readAloud` returned nothing, while checkPack said 0 issues.
+
+- **Fix.** A rules plugin's library is kept only where its `library/` folder exists, so a plugin that ships none hides
+  no book of its name; the filter that dropped the missing entry is gone. Otherwise unchanged: in each root a rules
+  plugin's library comes before the player's book of its name, and the first root that holds a name keeps it.
+- **BookSections** reads only `<root>/library/<id>`, so it never had this bug. Its root precedence (the last root's
+  record and headings) still differs from `FolderLibrary`'s (the first root's): the open B7 follow-up line on #276.
+- **checkPack** now opens every heading a scene links for its DM (its own, its NPCs' and its encounters', as
+  `SceneLinks.written`) through the game's own lookup: `BookSections.resolve`, then `BookSections.heading`, then
+  `FolderLibrary`'s section read (the one `LibrarySource.section` is), with the section's file and anchor from
+  `BookSection`. A link that fails is the broken finding `LinkToNoSection`, which names the scene, the link as written
+  and which step failed (no record leads it, its file prints no such heading, or the library cannot read it). It is
+  counted in checkPack's issues, so the task exits 1.
+- **Callers.** `FolderLibrary` is built by the desktop game (`CONTENT_ROOTS`) and checkPack; `folders()`, `books()`,
+  `section()` and `shippedFaults()` all read `kept()`, so each now sees the book.
+- **Screen.** None changes on main: the drawer is not on main. The book library screen (`books()`) now lists such a
+  book where it listed none before.
+- **Tests.** `FolderLibraryTest` (+4): a book of a rules plugin's name with no library is kept, listed and read; a
+  first root's plugin with no library hides no later root's book; a plugin that ships a library still wins in its
+  root; of a book under two roots the first root's copy is kept. `BookLinkCheckTest` (content-yaml, 5): a link that
+  opens is not told; a link no record leads and one whose heading the file doesn't print are told; a book of a rules
+  plugin's name opens its links; a heading the library can't read (an earlier root's copy of the book) is told; NPCs'
+  and encounters' links are held too. `SameNameBookTest` (installed, 1): read aloud through `ReadSectionService` over
+  `CONTENT_ROOTS`, the marked box is returned.
