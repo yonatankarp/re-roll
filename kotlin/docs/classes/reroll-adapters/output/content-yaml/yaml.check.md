@@ -95,6 +95,11 @@ classDiagram
         +issue: Issue
         +plugin: PluginId
     }
+    class `PackFinding.LibraryBroken` {
+        <<data>>
+        +fault: LibraryFault
+        +issue: Issue
+    }
     class `PackFinding.Lint` {
         <<data>>
         +entry: String
@@ -225,6 +230,7 @@ classDiagram
     `PackFinding.Broken` <|.. `PackFinding.CreditsMalformed`
     `PackFinding.Broken` <|.. `PackFinding.EncounterPictureMissing`
     `PackFinding.Broken` <|.. `PackFinding.IndexNotAList`
+    `PackFinding.Broken` <|.. `PackFinding.LibraryBroken`
     `PackFinding.Broken` <|.. `PackFinding.Lint`
     `PackFinding.Broken` <|.. `PackFinding.Misshapen`
     `PackFinding.Broken` <|.. `PackFinding.NoLicence`

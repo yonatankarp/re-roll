@@ -725,6 +725,10 @@ classDiagram
         +halved: Boolean
         +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
     }
+    class `SpellResolved.SaveForm` {
+        +ability: Ability
+        +polymorphs: Spell.Resolution.Save.OnFail.Polymorphs
+    }
     class `SpellResolved.SaveModifier` {
         +ability: Ability
         +modifies: Spell.Resolution.Save.OnFail.Modifies
@@ -940,6 +944,7 @@ classDiagram
     `SpellResolved` <|.. `SpellResolved.SaveAffliction`
     `SpellResolved` <|.. `SpellResolved.SaveCommand`
     `SpellResolved` <|.. `SpellResolved.SaveDamage`
+    `SpellResolved` <|.. `SpellResolved.SaveForm`
     `SpellResolved` <|.. `SpellResolved.SaveModifier`
     `SpellResolved` <|.. `SpellResolved.SavePick`
     `Step` <|.. `Step.AddBonus`

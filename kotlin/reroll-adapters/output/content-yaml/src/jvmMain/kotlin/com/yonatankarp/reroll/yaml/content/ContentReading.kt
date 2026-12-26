@@ -41,6 +41,9 @@ private const val MANIFEST = "plugin.yaml"
 // An adventure's pictures, and the clips that read its scenes aloud, are not content.
 private val NOT_CONTENT_OF_AN_ADVENTURE = setOf("assets", "narration")
 
+// A rules plugin's book library, the text its rules are read in, is not content.
+private const val LIBRARY = "library"
+
 /**
  * The content of the run [selected], chosen from [catalog]'s plugins, in [storage]: the entries in the files of each
  * plugin's content folders, read through [files] and put together by the library, and each adventure plugin's
@@ -187,6 +190,7 @@ private fun <T : ContentEntry> told(
             found
         }
         adventure && folder in NOT_CONTENT_OF_AN_ADVENTURE -> emptyList()
+        kind == null && plugin.folder == KindFolder.Rules && folder == LIBRARY -> emptyList()
         plugin.folder == KindFolder.Worlds ->
             if (folder in WORLD_KINDS) emptyList() else listOf(Told.UnknownFolder(id, path, folder, system.id))
         plugin.folder == KindFolder.Rules && folder in files.leftUnread -> emptyList()
