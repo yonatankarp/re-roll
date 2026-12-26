@@ -15312,10 +15312,13 @@ to be read aloud. The drawer that shows them is the UI track's, and no screen ch
   - `FolderLibraryTest` (+1): a section at an anchor keeps its subsections and stops at the next heading of its level.
   - `ReadAloudTest` (usecase, 3): marked boxes are read aloud without their mark, an unmarked quote never; a section
     with no mark, or unreadable, has none; a section at an anchor is read whole for the DM.
-  - `UnreadHeadingsTest` (dnd-files, 2), and `EveryKindKeepsLibraryTest` (dnd-files, 2), which pins every entry
+  - `UnreadHeadingsTest` (dnd-files, 3; an id written again keeps its first), and `EveryKindKeepsLibraryTest` (dnd-files, 2), which pins every entry
     kind's `library` (R1's survivors).
   - `SceneSectionsTest` (installed, 2): end to end through `installed(...)`, a scene's own, its fight's, its
     monster's and its check's skill's sections, each once and where it is now, read from a later root.
+- **Mutants** (lane94-mut, mutant.sh): 19 compiled, 19 killed, plus a control. R1's survivors are all killed now: the
+  view's sections, an I/O error thrown, a later root's record, a monster's library, and the order of an entry's headings.
+  `dndCheck`'s roots can't be killed: checkPack resolves no heading through them (a finding on #276).
 
 ## #310 follow-up: Luck before a Legendary Action's save
 
