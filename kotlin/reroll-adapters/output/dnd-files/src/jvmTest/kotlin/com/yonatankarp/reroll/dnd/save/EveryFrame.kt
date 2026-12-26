@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.character.CLERIC
 import com.yonatankarp.reroll.dnd.character.ELF
 import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.character.srdMonster
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -263,6 +264,7 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.ChangeSheet(A_HERO_NAMED.sheet, SheetChange.Name("Bram the Bold")),
     ) + EVERY_FRAME_OF_EVERY_NAME + DndFrame.ChangeSheet(A_HERO_BEING_MADE.sheet, SheetChange.ChooseOriginPicks("origin", EVERY_ORIGIN_PICK)) +
         Spell.Resolution.Save.OnFail.Commanded.Command.entries.map { DndFrame.GiveCommand(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, it) } +
+        DndFrame.TakeForm(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/polymorph"), THE_GOBLIN, srdMonster("frog")) +
         DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
         DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS +
@@ -274,6 +276,9 @@ val EVERY_FRAME: List<DndFrame> =
         MARKED_REROLLS + BURSTS +
         DndFrame.CastBetween(PLAYER, CURE_WOUNDS.id, ritual = false, THE_ROGUE) + DndFrame.CastBetween(THE_ROGUE, MAGE_ARMOR.id, ritual = true, PLAYER) +
         LEGENDARY_MOMENTS +
-        DndFrame.GiveCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Condition.Deafened)
+        DndFrame.GiveCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Condition.Deafened) +
+        DndFrame.BuildStep(PLAYER, listOf(skills(Skill.Insight)), DndFrame.BuildStep.HitPointsPick.Roll) +
+        // A move by the shorter way the player chose, since #416.
+        DndFrame.Move(PLAYER, Square(3, 6), shorter = true)
 
 

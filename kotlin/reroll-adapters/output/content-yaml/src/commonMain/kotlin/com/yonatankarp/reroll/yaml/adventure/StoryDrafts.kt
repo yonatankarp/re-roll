@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.yaml.adventure
 
 import com.yonatankarp.reroll.kernel.encounter.Encounter
-import com.yonatankarp.reroll.story.scene.Npc
 import com.yonatankarp.reroll.story.scene.Secret
 import com.yonatankarp.reroll.yaml.adventure.StoryRead.Finding
 import com.yonatankarp.reroll.yaml.plugin.Decoded
@@ -18,7 +17,7 @@ import com.yonatankarp.reroll.yaml.plugin.text
 internal class StoryDrafts<out N : Encounter>(
     val info: Info?,
     val scenes: List<SceneDraft>,
-    val npcs: List<Npc>,
+    val npcs: List<NpcDraft>,
     val factions: List<FactionDraft>,
     val secrets: List<Secret>,
     val variants: List<VariantDraft>,

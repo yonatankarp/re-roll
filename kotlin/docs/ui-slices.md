@@ -4251,6 +4251,52 @@ owner's A2a, A3a, L2 A, "Yes, add the Done/Choosing step", and L3 A, recorded on
   only the player is ever asked (companions pick by policy, A3a).
 - **Pictures**: `level-up-pick-desktop` and `level-up-pick-phone`, a spell picked at level 2 with the party gone up.
 
+### No-slop slice 5a in detail: Hit Points at level up (#416)
+
+The UI side of the rules' new-game setting "Hit Points at level up" (Average, Roll, Ask each time; `claude/dnd-lane91`).
+
+- **The setting row**: the setup screen already lists every `SystemSetting` the rules offer, under its name, its
+  options as tiles numbered across the settings, by keyboard and touch, with nothing that needs hover; so nothing is
+  added. `SetupTest` and `SetupKeysTest` prove it with D&D's two settings (tiles 1 to 3 the difficulty, 4 to 6 the
+  Hit Points, Ask each time chosen and begun with), and the headless `LevelUpHitPointsOnDndTest` that the live rules
+  offer those words, the average the default. The choice goes to `StartRun` with the difficulty, so it is the run's
+  own and is saved with it (the engine's `LevelUpHpSavedTest`).
+- **The Ask choice** (`dnd-view` `creation/Creations.kt`, `card/Moments.kt`): a `HitPointsChoice` is drawn as the
+  level's tiles, as a `LevelChoice` is: "Level 2" over the system's own prompt, "Hit Points at level up." (owner's
+  wording), and a tile for each option under the system's label, "Take the average (6)" and "Roll the Hit Die", with
+  the class's name and its Hit Die under them in words the view gives ("Wizard · the same every time", "Wizard · d6 +
+  Constitution", short enough for one line on a tile). The UI reckons nothing and names no rule system: the tiles are `LevelUp`'s, with their
+  number keys, focus order and touch. While it is asked the "Level up!" card has the player's row "choosing Hit
+  Points", the companions done, as for any pick.
+- **Sting**: the card is a fanfare only on the answer that awarded the level, so `Sting.LevelUp` is still heard once
+  a level, whichever way the Hit Points are taken (`HitPointsMomentsTest`, and `LevelUpHitPointsOnDndTest` over two
+  live runs of u8a asked each time, one taking the average and one rolling).
+- **Dice** (`ui/dice/DieShape.kt`, `Die.kt`): the game's own die solid, once the d20 alone, is now any of the d6
+  (cube), d8 (octahedron), d10 (pentagonal trapezohedron, kites kept flat), d12 (dodecahedron) and d20, each found
+  from its corners as the flat sides they bound, numbered so opposite faces make one more than its sides, drawn and
+  turned by each face's own outward direction. `Die` draws any of them, a d20 unless told. Nothing throws the new
+  ones yet (the thrown Hit Die is 5b, after lane90's `DieRolled`); `DieShapesPicturesTest` shows them at rest.
+- **Recorded view**: `testing/dnd-views/goblin-ambush/level-up-hit-points.json` is the live view at the Hit Points
+  asked, recorded from this game (not the old one), checked against the live session by `LevelUpHitPointsOnDndTest`.
+- **Pictures**: `setup-hit-points-desktop`, `setup-hit-points-phone` (scrolled to the row), `level-up-hit-points-desktop`,
+  `level-up-hit-points-phone`, `dice-shapes-desktop`, `dice-shapes-phone`.
+
+### No-slop slice 5b in detail: the thrown Hit Die (#416)
+
+- **The roll** (`dnd-view` `roll/Rolls.kt`, `roll/Thrown.kt`): the engine's `DieRolled` of a Hit Die, on a Short Rest
+  (after its `ResourceSpent`, before its `Healed`) or on a rolled level (before its `CharacterAdvanced`), is a journal
+  row "Hit Die" with its die of its sides leading it and the sum of die and Constitution ("5 + 2 = 7", "4 − 1 = 3", the
+  die alone when nothing is added); the hero's own is thrown, a companion's only listed (`HitDieRollsTest`).
+- **The throw** (`ui/dice/Thrown.kt`, `ThrownDice.kt`): the table throws the player's own roll whose die it has a shape
+  for, a d6 to a d20 (5a's `DieShape`), and draws each in its shape; a d4 or a d100 is not thrown (`ThrownTest`).
+- **Live**: `HitDieThrownOnDndTest` plays s10f's hurt wizard spending its two d6 in the camp's short rest, each thrown
+  as the hero's, the companions' listed only, and u8a's wizard rolling its level's Hit Points, the d6 thrown with the
+  sum the Hit Points it added. `LevelUpHitPointsOnTheDesktopTest` sees both throws in the real window.
+- **Pictures**: `dice-hit-die-desktop`, `dice-hit-die-phone`.
+- **Drawn in its shape**: `ThrownShapeDrawnTest` throws the same roll on a d6 to a d20 and finds five different
+  drawings, so `ThrownDice` drawing every thrown die as a d20 (U9) fails a local test, not only CI's `dice-hit-die`
+  goldens.
+
 ### #376 S3 in detail: a condition that waits for the next fight
 
 The view of the story condition S1 and S2 play (`DndState.pending`, `DndEvent.ConditionPending`), approved by the
@@ -4618,6 +4664,91 @@ official form-fillable sheet where the player keeps it. Built on `claude/cloud-u
   `print-failed-desktop`, and the printed pages `print-page-1` and `print-page-2` (Corin Vale at camp), copied with a
   sample PDF's first page to `docs/ui-mocks/screens/built/`.
 
+### U11b in detail
+
+The book library, U11's second part (the owner's B1a, B2a and B3a): a library of the SRD 5.2.1 shipped with the game,
+the player's books beside it, the library its own two-page screen, and the rulings other books make on a section
+placed beside it. Glossary links in story text (U11c), the Store (#365) and printing are U11's remainder.
+
+- **The shipped library.** `plugins/rules/srd52/library`: an `index.json` (`plugin`, `title`, `licence`, `entries`,
+  each with its `path` of headings and its `file`) and one Markdown file a heading, `### Heading` first, the layout the
+  importer's `writeLibrary` writes for a book. The importer's `srd` command writes it from `sources/srd52/text`, the
+  SRD 5.2.1's text as `pdftotext` gave it (`importer.dnd.srd`'s `srdLibrary`): each chapter cut at its headings
+  (spells, magic items, monsters and feats by the line that follows an entry's name, a class's sections under the
+  class and a subclass's under both), run-in headings marked `***Name.***`, a spell's labels bold, a stat block's
+  parts under `####` with its abilities one table from Str to Cha, a table's runs of cells set as a Markdown table
+  (a table of rolls by its ranges, else its rows cut where its first column counts up, or where its cells' kinds line
+  up; a header the text set at a paragraph's end taken in, and one said again over a page left out), and a paragraph a heading or a
+  box cut in two made whole. 1,809 sections. The text is the SRD's, nothing added; a cell the extract clipped stays
+  clipped, since the PDF's layout is not read. A check fails on each shape badly read text takes (`LibraryShape`:
+  a table as runs of words, a paragraph cut off, a run-in left unmarked, a monster's abilities read across its
+  columns, a path two sections share) and on any difference between the shipped library and what the command makes
+  of the text (`ShippedSrdLibraryTest`); the library first shipped had 202, 9, 47, 330 and 105 (27 paths). The
+  converter's damage and entry fixes (owner's L1 = B, #370 held for them) add five more shapes, each 0 now, with the
+  library at 9a8f045c's count first: an action run on into the damage line before it, its name ending in its use
+  ("Acid Spray (Recharge 6).", "Legendary Resistance (3/Day, or 4/Day in Lair).") left unmarked, 44 sections; a damage
+  roll cut from its type by a page ("10 (3d6)" / "Thunder damage"), 1; a magic item whose kind line wraps at its list
+  of weapons run into the item before it, 8 sections holding 13 items (Dancing Sword, Vorpal Sword, Mithral Armor and
+  others, now sections of their own); a spell's labelled line the page wrapped, its end a paragraph of its own, or a
+  `Component:` label left plain, 31; and bullets the text set on lines of their own, list items with no words, 5.
+  Tables: a count that stands after a name (the giant strength belts and potions, the fear table) keeps each row's
+  name in it, and a class's starting equipment is the last cell of its core traits, not a paragraph after them (8
+  classes), and a heading with the sentence under it, run on after a table, starts its own section again (Equipment
+  Proficiencies, Gaining a Level, Weapons, which no longer sits under Vex, Armor and Combat Encounters). Tables are
+  also read line by line where a cell runs over lines and pages (`LineTables`): a table of rolls, its die alone on a
+  line and its ranges counting up to the die's last face (Bag of Beans, Wand of Wonder, Potion Miscibility), and a
+  class's core traits, a row for each label the SRD prints. Column labels run into one cell are split (the Standard
+  Array), a header said again over a page is left out and one a cell short split (Spell Scroll), and a class's columns
+  by level printed apart from its table are rows under their header, their spell slot levels taken from either side
+  of the numbers (Bard, Cleric, Druid, Wizard, Barbarian, Fighter, Monk, Warlock); a class's feature heading run on from a table's last cell starts its own section again. `ScrambledTable` counts the tables
+  still left short or with labels run together: 45 before, 30 after, each listed in `ShippedSrdLibraryTest` as past
+  what the text can rebuild. Re-validation found some of the 30 readable, and others broken that the check missed. The
+  check now also fails on a header cell that is empty, cut at its start ("antrips"), run together ("Proficiency Level
+  Bonus Class Features"), holding a row's values or a sentence; on a header said again in a row; on one column of
+  numbers under a label; and on a class's features table set as a paragraph. It finds 7 sections
+  now, each listed with the reason it is past reading: cells clipped at a column's edge (Saving Throw
+  Proficiencies, Wood Elf, Vex, Apparatus of the Crab) or two tables' cells set in turn (Adventuring Gear, Lifestyle
+  Expenses, Special Movement). A trap's name over its kind line ("Deadly Trap (Levels 1–4)") heads a section of its
+  own and ends the table before it (Collapsing Roof, Falling Net, Hidden Pit), and a heading run on into the sentence
+  after a table ("Rules Definitions") ends it, so the glossary's Ability Check is a section again. New readers: a table of two labels
+  said again (Actions), a class's spell list level by level, a die line naming its column ("1d8 Ray"), a page number
+  kept where it counts a table's rows (Trinkets), labels after the rows (Bard), labels of a left half on one line
+  (Object Armor Class), whole rows before the first count (Spell Scroll Costs), slot labels unruled (Multiclass) or
+  with a cell before them (Paladin, Ranger), a ruled label over columns (XP Budget), a label run on into a row's cell
+  (Ranger), a cell table after a line table (Druid Features). Where the text holds a table's words in an order no rule
+  puts back, a mend (`TableMends`) stands for it only when it holds the same letters and digits as the table read
+  from the text, so it moves the text's words and adds none: Cover, Influence, Travel Pace, Potions of Healing,
+  Experience Points, Horn of Valhalla, Manual of Golems, Food Needs, Tack, Teleportation Outcome, Prayer Beads,
+  Mental Stress, Mysterious Deck, Holy Symbols and the glossary's abbreviations. The page
+  sets a table as the handbook does (`PageTable`): its header bold over a rule, every other row on the band, its
+  columns sharing the room down to their longest word and scrolling sideways past that. Its credit
+  is in About (a Book library heading) and `THIRD_PARTY_NOTICES.md`. A rules plugin's `library` folder is not read for
+  content (`yaml.content`), so a run passes it over, and `checkPack` reads it as a library instead (`FolderLibrary.shippedFaults`: a book that will not open, an entry with no heading or file, a file that cannot be read); library coverage reads only a root's own
+  `library`, so the SRD is not held to it.
+- **Reading the books.** `FolderLibrary` (`yaml.library`), the application's `LibrarySource`: for each root, every
+  rules plugin's `library` folder, shipped, its licence told, then every `library/<book>` folder, the player's, whose
+  `licence` is not believed; the names sorted, the first of an id kept. A book whose `index.json` is missing, cannot
+  be read, or has no title or entries is told unopened with why; an entry whose path is not all words or whose file is
+  not a plain name in its folder is left out. A title written as a folder name (`Project_Lamordia`, `fixture tome`)
+  is set as words (`bookTitle`). `ListBooksService` lists the shipped books first, then the player's by title, then
+  those that cannot be opened; `ReadSectionService` reads a section, unreadable where it is not there. The rulings are
+  `FolderRulingsSource` over the same folders (`FolderLibrary.folders`).
+- **The screen.** `Route.Library`, opened by the shelf's Book library, on a row of its own above the content folder's
+  two (the Store's goes beside it on that row), Back returning to the shelf. On a desktop the open book: the books on
+  the left page, each a folding row with its subtitle ("Rules, CC BY 4.0" or "Your book"), the open one's headings
+  under a search of them, grouped by chapter, the match underlined and the count above; the section on the right page,
+  its book and chapter in small caps, its heading in the display face, its text with its run-ins bold italic, and the
+  rulings drawer below, "Rulings on this section (n)", "From your other books", each ruling a row that unfolds its
+  text, read when first opened. Back sits at the right page's foot with its Esc keycap, named only through
+  `LocalKeyNames`. On a tablet or a phone two steps: the books and headings, then the section, Headings and the
+  platform's back going back to them, Back pinned at the foot leaving the library. Esc in the search puts it down
+  first. The first 300 headings are listed, with how to find the rest, so the SRD's 1,785 do not all compose at once.
+- **Differences from the old game, recorded.** The shipped books come before the player's (the old listed by title
+  alone), as the mock draws. The way out reads Back, not Back to the game, since only the shelf opens the library
+  until U11c's term marks do. The search is of headings, as the mock counts them.
+- **Owed.** U11c's term marks in story text and the glossary, which open a section from a run (the Back then returns to
+  the run). The library's phone forms are drawn, but a phone has no `books` root yet (4.4).
+
 ### U12. Parity sweep and the gate
 
 - **Scope**: every reference screen mapped to its Kotlin screen in a table in this file; the black-box gate's `shown`
@@ -4737,10 +4868,10 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 
 | Reference screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
-| The book library, a book's search and its sections | none | U11 | none | owed: U11 |
-| The rulings beside a section | `Rulings`, `RulingsDrawer`, `FolderRulingsSource` (built, not placed or wired) | U11 | none | drawer built; placed by U11 |
-| A term explained in the text and in a fight, opening its section | none | U11 | none | owed: U11 |
-| The Store: stores added, listed, removed, a token kept | `Store` (U11 Store) | U11 | `store-*` | built; installing a package owed ("U11 Store in detail") |
+| The book library, a book's search and its sections (`library.e2e.ts`) | `Library`, `Headings`, `FolderLibrary`, the SRD 5.2.1's library shipped | U11b | `library-desktop`, `library-phone`, `library-section-phone`, `library-table-phone`, `library-failed-desktop`, `library-failed-phone`, `shelf-library-desktop`, `shelf-library-phone` | at parity, with the differences in "U11b in detail" |
+| The rulings beside a section (`library.e2e.ts`) | `Rulings`, `RulingsDrawer`, `FolderRulingsSource`, under the section | U11b | `library-desktop`, `rulings-drawer-desktop`, `rulings-drawer-phone` | at parity |
+| A term explained in the text and in a fight, opening its section (`glossary.e2e.ts`) | none | U11 | none | owed: U11 |
+| The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | `Store` (U11 Store) | U11 | `store-*` | built; installing a package owed ("U11 Store in detail") |
 | Open content folder, Install from a zip | none | U11a | `shelf-folder`, `shelf-folder-empty`, `shelf-folder-installed`, `shelf-folder-refused`, `shelf-folder-saves` | at parity, differences recorded in "U11a in detail" |
 | A book adventure played | listed and refused as it opens | Content roots | `shelf-books-linked` | owed: the `worlds` kind and the D&D effects behind it (the D&D track, "U10. D&D in the window") |
 
@@ -5884,6 +6015,35 @@ From #321 and the owner's ruling of 2026-12-25 (a real `licence` field, an SPDX 
   credit. The shipped indexes record Kokoro-82M for every clip. Tests: `ManifestCreditTest` (6), `NarrationNoticesTest`
   (3), `NarrationTest` (2 more), `NarrationFilesTest` (1 more).
 
+### #416 (b) safer routes on the board: the shorter way that provokes
+
+On lane85b's port (`Combat.Board.Spot.shorter: Way?`), owner-approved shape; no port, engine or rules change.
+
+- **Default.** A click on a square, a second tap on touch, Enter on the board's cursor and Confirm on the sheet take the
+  safe way (`Spot.answers`), as before.
+- **The shorter way's button** (`board/ShorterWay.kt`). Where the square pointed at, tapped once or under the cursor has
+  a shorter way, a button stands beside it: `Way.cost`, the hatch a square giving an Opportunity Attack is marked with,
+  and `×N` when it gives more than one. A fingertip at least either way, read out as `Way.said`, it sends `Way.answers`
+  (as `Spot.shorterWay`, which `PlayHolder.walk` takes beside the board's own spots). It stands after the square, or
+  before it where that runs off the board, past the cost's slip where the slip reaches beside the square (small phone
+  squares), always inside the board's frame, so on a phone never under the sheet. A touch board's zoom row keeps clear
+  of it as of the slip (`zoomRowAt`'s `shown`). It is not shown while the hero's token is dragged. It stays while the mouse leaves the square for it, and goes as another square is pointed at or a tap lands elsewhere.
+- **Drag.** The hero's token dragged across a square only `shorter.route` crosses, not the safe route, takes the shorter
+  way; any other drag the safe way.
+- **Drawing** (`Pointing.kt` `drawRoute`). The shorter route is dotted in `riskyRoute`, under the safe route's dashes
+  (red where it provokes), so the two read apart without colour. Tapping a line chooses nothing: a tap goes to its square.
+  By candlelight, where the red is pale, each dot is ringed dark (`Scheme.routeHalo`) so it stands out at 3:1 from the
+  light map; by day there is no ring, the dark red itself standing out at 3:1 or more.
+- **Keyboard and phone list.** Unchanged: lane85b lists `K10 (25 ft, the shorter way, gives an Opportunity Attack)` right
+  after the safe option. The Legend gains "Shorter way, gives a foe an Opportunity Attack" (a dotted line) only where a
+  spot has a shorter way.
+- Tests: `ShorterWayTest` (click, second tap, the button on desktop and phone, its name, size and place, no button on a
+  one-way square, drags along each way, no button while dragging, the legend line both ways, `shorterWayAt` with and
+  without the slip, `×N` only past one), `ShorterRouteDrawnTest` (pixels: round dots three widths apart in the risky red,
+  the dark ring in the dark and none by day, the legend's dotted sample), `ZoomRowPlaceTest` (the row clear of the
+  button), `ContrastTest` (the dots at 3:1 beside them by day and in the dark), and `PlayFightHolderTest`'s walk of the
+  shorter way.
+
 ## 7. Ownership and parallel work
 
 - **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26
@@ -5951,6 +6111,9 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [ ] U11 Library, store, content folder, printing
 - [ ] U12 Parity sweep and the black-box gate
 - [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1, R2, R3a, R3b, R4 and R5 built ("R1 in detail" to "R5 in detail"), with what R4 left out for want of the seam built after it ("Seam shields in detail")
+- [x] N0 No-slop slice 0 (text must fit): the fit check slice 2's `ActionRowsTest` had is lifted to `fixtures/Fit.kt` (`textsThatDoNotFit`), which reads every placed text and tells it cut short with an ellipsis, cut off past its lines or below, a line wider than its box, cut off by a clip other than a scrolling surface's or the board's frame, out of the window where nothing scrolls it, or over another text of its own pane (a drawer lies over the page by design; the hero card, a pane for the screen reader only, sits beside the page and is no layer); `FitCheckTest` proves each check can fail. The stress fixture is `longer()` and `LONG_NAMES` (the mocks' `fit/check.js` list) and `RecordedView.of(name, stressed = true)`; `FitTest` draws every screen (shelf, setup, ways in, ready heroes, species, hero card, story, fight and spells, board slip, reaction prompt, the journal's three tabs, sheet, saves, store, stall, library, Menu, About, camp, level up) on a desktop and a phone at 100% and 175% text. The screens that clip today are `@Ignore`d with their reason, each a line on #416. Its one survivor, a line wider than its box, no input reaches: Compose breaks a too-long word, and a text that may not wrap is read back through the semantics laid out wrapped, so it is told cut off below instead; the check stays for a Compose that reads it back unwrapped. Validation found the pane rule hid a hero card drawn over the page (mutant Q3, survived); the rule now leaves the hero card out, and `FitCheckTest` tells a text over it
+- [x] N1 No-slop slice 1 (decisions D1 and D3 of the no-slop plan): reading surfaces flat and straight (the folio casts no shadow, the story's choices are flat lines on hairlines, the moment over them lies flat, the leads are lines, not cards), and the ruled page (`look/Ruled.kt`: `ruled()`, `onRule()`, `ruled(style)`), whose rules are a reading line apart and carry every baseline of the journal's story, rolls and leads, at every size of type and text size; `OwnLookTest` refuses a tilt, a shadow, an elevation, a lifted slip or an overlap on a reading surface. The story's event row and a roll's die (`Kept`) keep `onRule` though no test can tell it gone: their words are exactly one rule tall and start on a rule already (the die's face is set as large as the roll's words, and its 20 dp picture is shorter than a rule down to text at 0.77 of its size, below any phone's or computer's smallest setting), so each guards only a row a later change makes taller
+- [x] N2 No-slop slice 2 (decision D1): a fight's actions are flat numbered rows on the DM's screen, the one row (`Choice`, `CHOICE_ROW`) the reaction prompt, the spells and the story's choices share; a row shows the choice's label and small print as the view gives them, and the seal of its number key only where keys are named (`LocalKeyNames`), so a phone names none and gives the words the room; the seal is flat ink, the desktop's panel and the phone's sheet lie flat beside the board under a hairline, and the turn's end at the sheet's foot lies flat on it (no `Pinned` lift); `OwnLookTest` guards `Battlefield.kt`, `AimedAt.kt`, `PickBar.kt` and `Seal.kt` and refuses `Pinned` on a reading surface; `ActionRowsTest` proves the rows fit, words neither overflowing nor overlapping, with the no-slop stress names at desktop and phone size and at 100% and 175% text. The view carries no reach or range for an option, and its damage and bonus only inside the small print's words, so the rows show no column of their own for them. `DmScreenHairlinesTest` reads the hairlines under the sheet and beside the panel, and the foot's hairline and padding, from the pixels on every machine (it kills the validator's v05, v06, v09 and v16, which the CI goldens alone had caught)
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes

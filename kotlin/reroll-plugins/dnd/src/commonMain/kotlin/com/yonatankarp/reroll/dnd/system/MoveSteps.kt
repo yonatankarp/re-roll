@@ -36,14 +36,15 @@ internal fun whereTo(state: DndState, actor: ActorId, rulebook: Rulebook): Decis
 }
 
 /**
- * [frame]'s creature sets out for the square it chose: the Opportunity Attacks come before the move, so one that drops
- * the mover stops it where it stood.
+ * [frame]'s creature sets out for the square it chose, by the way it chose there: the Opportunity Attacks come before
+ * the move, so one that drops the mover stops it where it stood.
  */
 internal fun moveStarted(frame: DndFrame.Move, state: DndState, rulebook: Rulebook): Stepped {
     val mover = state.actors.getValue(frame.actor)
-    val walk = checkNotNull(mover.squaresToMove(state, rulebook).find { it.reach.square == frame.to }) {
+    val safest = checkNotNull(mover.squaresToMove(state, rulebook).find { it.reach.square == frame.to }) {
         "${frame.actor.value} can't reach ${frame.to}"
     }
+    val walk = if (frame.shorter) checkNotNull(safest.shorter) { "${frame.actor.value} has no shorter way to ${frame.to}" } else safest
     return state.walked(mover, walk, walk.reach.feet, rulebook)
 }
 

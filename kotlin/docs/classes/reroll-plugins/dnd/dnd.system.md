@@ -150,6 +150,15 @@ classDiagram
         +spell: Spell.Id
         +target: ActorId
     }
+    class `ChooseForm` {
+        +answered(answer: Option.Id) DndFrame
+        +chooser: ActorId
+        +forms: List#lt;Monster.Id#gt;
+        +offered: List#lt;Offering#lt;Monster.Id#gt;#gt;
+        +options: List#lt;Option#gt;
+        +source: ActiveEffect.Source
+        +target: ActorId
+    }
     class `ChooseHindrance` {
         +abilities: List#lt;Ability#gt;
         +answered(answer: Option.Id) DndFrame
@@ -406,6 +415,12 @@ classDiagram
     class `DndFrame.BuildStep` {
         +actor: ActorId
         +answered: List#lt;CharacterBuild.Answer#gt;
+        +hitPoints: DndFrame.BuildStep.HitPointsPick?
+    }
+    class `DndFrame.BuildStep.HitPointsPick` {
+        <<enum>>
+        Average
+        Roll
     }
     class `DndFrame.Burst` {
         +action: KnownAction.Id
@@ -624,6 +639,7 @@ classDiagram
     class `DndFrame.Move` {
         <<data>>
         +actor: ActorId
+        +shorter: Boolean
         +to: Square
     }
     class `DndFrame.OfferReaction` {
@@ -732,6 +748,13 @@ classDiagram
         +choice: TurnChoice
         +luck: Luck?
         +lucked(luck: Luck) DndFrame.TakeAction
+    }
+    class `DndFrame.TakeForm` {
+        <<data>>
+        +chooser: ActorId
+        +form: Monster.Id
+        +source: ActiveEffect.Source
+        +target: ActorId
     }
     class `DndFrame.ThrowWeapon` {
         <<data>>
@@ -974,6 +997,14 @@ classDiagram
         +option: Option
         +takesARest: Boolean
     }
+    class `HitPointsChoice` {
+        +AVERAGE: Option.Id$
+        +ROLL: Option$
+        +actor: ActorId
+        +answered(answer: Option.Id) DndFrame
+        +answered: List#lt;CharacterBuild.Answer#gt;
+        +options(average: Int)$ List#lt;Option#gt;
+    }
     class `InitiativeSwap` {
         +KEEP: Option$
         +actor: ActorId
@@ -1113,6 +1144,7 @@ classDiagram
     }
     class `MoveTo.Step.Walking` {
         <<data>>
+        +shorter: Boolean
         +walk: Walk
     }
     class `Offering`~out T~ {
@@ -1323,6 +1355,7 @@ classDiagram
         ~shields: Map#lt;ContentId, Shield#gt;
         +species(id: ContentId) Species?
         +species: List#lt;Species#gt;
+        +statBlocks: Map#lt;Monster.Id, Monster#gt;
         ~toolFor(check: DndCheck) ContentId?
         +weapon(item: ContentId) Weapon?
         ~weapons: Map#lt;ContentId, Weapon#gt;
@@ -1874,6 +1907,7 @@ classDiagram
         +dragged: List#lt;Walk.Dragged#gt;
         +pathFrom(start: Square) List#lt;Square#gt;
         +reach: Terrain.Reach
+        +shorter: Walk?
     }
     class `Walk.Dragged` {
         <<data>>
@@ -1988,6 +2022,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.Stay`
     `DndFrame` <|.. `DndFrame.Stow`
     `DndFrame` <|.. `DndFrame.SwapInitiative`
+    `DndFrame` <|.. `DndFrame.TakeForm`
     `DndFrame` <|.. `DndFrame.ThrowWeapon`
     `DndFrame` <|.. `DndFrame.TurnEndDamage`
     `DndFrame` <|.. `DndFrame.Unattune`
@@ -2000,11 +2035,13 @@ classDiagram
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `ChooseCommand`
     `DndResume` <|.. `ChooseCondition`
+    `DndResume` <|.. `ChooseForm`
     `DndResume` <|.. `ChooseHindrance`
     `DndResume` <|.. `ChooseLeap`
     `DndResume` <|.. `ChooseOrbType`
     `DndResume` <|.. `ChooseRetarget`
     `DndResume` <|.. `GearChoice`
+    `DndResume` <|.. `HitPointsChoice`
     `DndResume` <|.. `InitiativeSwap`
     `DndResume` <|.. `LevelChoice`
     `DndResume` <|.. `LuckOffer`
@@ -2153,6 +2190,7 @@ classDiagram
     `ChooseCharacter` --> `Offering` : offered
     `ChooseCommand` --> `Offering` : offered
     `ChooseCondition` --> `Offering` : offered
+    `ChooseForm` --> `Offering` : offered
     `ChooseHindrance` --> `Offering` : offered
     `ChooseLeap` --> `Offering` : offered
     `ChooseOrbType` --> `Offering` : offered
@@ -2165,6 +2203,7 @@ classDiagram
     `DndEffect.StoryCondition` --> `DndEffect.Contagion.Who` : who
     `DndFrame.AttackRoll` --> `Luck` : luck
     `DndFrame.Attune` --> `DndFrame.ChoosingGear` : step
+    `DndFrame.BuildStep` *-- `DndFrame.BuildStep.HitPointsPick` : hitPoints
     `DndFrame.Burst` --> `DndFrame` : released
     `DndFrame.Burst` --> `Luck` : luck
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step

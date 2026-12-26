@@ -27,6 +27,7 @@ private val BOLT = KnownAction.Id.Printed(1)
 private val BALL = KnownAction.Id.Printed(2)
 private val BOX = KnownAction.Id.Printed(3)
 private val GAZE = KnownAction.Id.Printed(4)
+private val STING = KnownAction.Id.Printed(5)
 
 private fun theBreather(statBlock: ContentId) = fighter(BREATHER, Actor.Side.Enemy, hp = 40, statBlock = statBlock)
 
@@ -48,6 +49,10 @@ private fun DndState.caughtBy(action: KnownAction.Id.Printed, foe: ActorId): Lis
 /** The breather's [action] aimed at [foe], played through on dice showing [faces]. */
 private fun DndState.breathed(action: KnownAction.Id, foe: ActorId, vararg faces: Int): Played =
     played(DndFrame.TakeAction(BREATHER, TurnChoice.Use(action, foe, TurnChoice.Use.Looks.HitPoints(12))), *faces)
+
+/** Whether [creature] has [condition] from the breather, after [this] play. */
+private fun Played.gave(creature: ActorId, condition: Condition): Boolean =
+    state.actors.getValue(creature).effects.any { it.what == ActiveEffect.What.Has(condition) && it.caster == BREATHER }
 
 private fun Played.damaged(): List<DndEvent.Damaged> = events.mapNotNull { (it as? Occurrence.Own)?.event as? DndEvent.Damaged }
 
@@ -290,6 +295,36 @@ class MonsterAreaSaveTest {
 
         // When
         val actual = fight.breathed(BOLT, PLAYER, 3, 4, 1).damaged()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature caught that fails by the margin gets the condition given only so, and one that fails by less does not`() {
+        // Given: the sting aimed at the fighter, a goblin at the cone's far edge, a second beside its start; the 1d4
+        // shows 2, the fighter's save 20, the goblin's 1 (short of DC 12 by 11), the second goblin's 9 (short by 3)
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin() to Square(4, 1), aGoblin(GOBLIN_2) to Square(2, 4))
+        val expected = listOf(true to true, true to false)
+
+        // When
+        val after = fight.breathed(STING, PLAYER, 2, 20, 1, 9)
+        val actual = listOf(GOBLIN, GOBLIN_2).map { after.gave(it, Condition.Poisoned) to after.gave(it, Condition.Unconscious) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature caught that is immune to the condition another is tied to gets neither`() {
+        // Given: the sting aimed at the fighter, a goblin immune to Poisoned at the cone's far edge; the 1d4 shows 2,
+        // the fighter's save 20, the goblin's 1, short by 11
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin(statBlock = immuneTo(Condition.Poisoned)) to Square(4, 1))
+        val expected = false to false
+
+        // When
+        val after = fight.breathed(STING, PLAYER, 2, 20, 1)
+        val actual = after.gave(GOBLIN, Condition.Poisoned) to after.gave(GOBLIN, Condition.Unconscious)
 
         // Then
         assertEquals(expected, actual)

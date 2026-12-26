@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.ui.ReRoll
 import com.yonatankarp.reroll.ui.frame.PictureCache
+import com.yonatankarp.reroll.ui.library.LibraryCases
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.shelf.ContentCases
 import com.yonatankarp.reroll.ui.store.StoreCases
@@ -39,6 +40,23 @@ val OMENS = SystemSetting(
     SystemSetting.Id("omens"), "Omens",
     listOf(Option(Option.Id("none"), "None"), Option(Option.Id("some"), "Some")),
     Option.Id("none"),
+)
+
+/**
+ * D&D's Difficulty as its rules offer it, Normal unless chosen; the headless LevelUpHitPointsOnDndTest checks the live
+ * rules offer these words.
+ */
+val DND_DIFFICULTY = SystemSetting(
+    SystemSetting.Id("difficulty"), "Difficulty",
+    listOf(Option(Option.Id("story"), "Story"), Option(Option.Id("normal"), "Normal"), Option(Option.Id("hard"), "Hard")),
+    Option.Id("normal"),
+)
+
+/** D&D's Hit Points at level up as its rules offer it, the average unless chosen, as [DND_DIFFICULTY] is checked. */
+val DND_LEVEL_UP_HP = SystemSetting(
+    SystemSetting.Id("levelUpHp"), "Hit Points at level up",
+    listOf(Option(Option.Id("average"), "Average"), Option(Option.Id("roll"), "Roll"), Option(Option.Id("ask"), "Ask each time")),
+    Option.Id("average"),
 )
 
 /** The game's own settings for the adventures on a bookcase whose rule system asks for [settings], the cards aside. */
@@ -76,7 +94,7 @@ fun theRuns(
  * through [restarts], at an hour past noon in UTC, the window's title sent to [onTitle], and whether closing it would
  * lose a run to [onUnkept]; the player's [preferences] to start from, each change sent to [onPreferences]; an update
  * looked for and installed through [updates], none unless given; a
- * content folder offered through [content], none unless given; the
+ * content folder offered through [content], none unless given; a book library offered through [library], none unless given; the
  * screens' work done on [worker], on the thread that draws unless given, so the test's own waits for the screen to
  * settle cover it, whatever the machine's load; drawn by day unless [dark], whatever the system's scheme; moving
  * unless the system asks for less motion ([still]); the platform's back taking a step of making a hero back as a
@@ -98,6 +116,7 @@ fun TheGame(
     updates: UpdateCases? = null,
     content: ContentCases? = null,
     store: StoreCases? = null,
+    library: LibraryCases? = null,
     worker: CoroutineContext = EmptyCoroutineContext,
     dark: Boolean = false,
     still: Boolean = false,
@@ -106,7 +125,7 @@ fun TheGame(
     ReRoll(
         listing, settings, chest, chest.deleteSave, theRuns(starts, answers, chest, restarts, pictures), StoppedClock(), TimeZone.UTC,
         onTitle, onUnkept, worker, preferences = preferences, onPreferences = onPreferences, updates = updates,
-        content = content, store = store, dark = dark, still = still, backTakesSteps = backTakesSteps,
+        content = content, store = store, library = library, dark = dark, still = still, backTakesSteps = backTakesSteps,
     )
 }
 

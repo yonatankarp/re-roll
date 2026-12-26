@@ -37,7 +37,7 @@ class MoveSquaresTest {
         val expected = FROM_BY_THE_BRAMBLES
 
         // When
-        val actual = aRoadsideFight().standing(PLAYER, Square(10, 2)).reachesOf()
+        val actual = aRoadsideFight().standing(PLAYER, Square(10, 2)).disengaged().reachesOf()
 
         // Then
         assertEquals(expected, actual)

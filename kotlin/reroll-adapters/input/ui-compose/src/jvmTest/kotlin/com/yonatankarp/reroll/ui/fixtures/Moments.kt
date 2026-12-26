@@ -21,7 +21,7 @@ const val THE_CAMP_READS = "The fire burns low under the pines. A peddler's mule
 const val THE_FIGHT_READS = "The goblins come over the rocks, and the old road rings with steel."
 const val THE_REST_READS = "The party sits by the fire a while, binding cuts and catching its breath."
 
-/** What the old game labelled the one option of a find's decision, `done`, which the recordings of a find do not hold. */
+/** The label of the one option of a find's decision, `done`, which the recordings of a find do not hold. */
 const val CARRY_ON = "Carry on"
 
 /** The one choice of a find, going on from it. */
@@ -190,7 +190,7 @@ fun aWalkAtTheLevelPicked(card: Card = theLevelBeingPicked(), recorded: String =
 
 /** A walk at the camp after [THE_SHORT_REST_WITH_ONE_DOWN], its party showing Tobin at 0 Hit Points as the card does. */
 fun aWalkAtTheCampWithTobinDown(): Walk = aWalkAtTheCampAfter(THE_SHORT_REST_WITH_ONE_DOWN).let { walk ->
-    walk.copy(party = walk.party.map { if (it.title == "Tobin") it.down() else it })
+    walk.copy(sheets = walk.sheets.map { if (it.title == "Tobin") it.down() else it })
 }
 
 /** This sheet with its first figure, its Hit Points, at 0 of its maximum. */

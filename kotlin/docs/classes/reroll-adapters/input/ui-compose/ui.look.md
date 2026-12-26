@@ -73,6 +73,7 @@ classDiagram
         +risky: Color
         +riskyRoute: Color
         +route: Color
+        +routeHalo: Color?
         +routeLine: Dp
         +safe: Color
         +safeDot: Dp
@@ -180,6 +181,8 @@ classDiagram
         Story
         Map
         Close
+        Search
+        Page
         Quiet
         Loud
         Ambience
@@ -269,6 +272,11 @@ classDiagram
         +subtitle: TextStyle
         +tags: TextStyle
         +text: TextStyle
+    }
+    class `Ruled` {
+        <<object>>
+        ~ruleIn(top: Int, spacing: Int) Int
+        +rulePx() Int
     }
     class `Scheme` {
         +Dark: Scheme$
@@ -374,6 +382,7 @@ classDiagram
         +stitch: Dp
         +stitchGap: Dp
         +tabRule: Dp
+        +tableColumn: Dp
         +thumbWidth: Dp
         +tie: Dp
         +tile: Dp
