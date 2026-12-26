@@ -402,4 +402,31 @@ class FightFiguresTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an off hand dagger leaves the ability modifier out of its damage`() {
+        // Given
+        val choice = TurnChoice.OffHand(KnownAction.Id.Wielded(srdItem("dagger")), ROADSIDE_GOBLIN_2, UNHURT_GOBLIN, nick = false)
+        val stab = TurnChoice.Use(KnownAction.Id.Wielded(srdItem("dagger")), ROADSIDE_GOBLIN_2, UNHURT_GOBLIN)
+        val expected = Figures("Off-hand Dagger", "5 ft", Odds.Bonus(4), "1d4 piercing")
+
+        // When: offered beside the attack it follows, as a turn offers it
+        val actual = drawn(stab, choice, state = corinAtTheRoadside()).flatMap { it.choices }.single { it.option == choice.option.id }.figures
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a free cast spends no slot and is cast at the spell's own level`() {
+        // Given
+        val choice = TurnChoice.Cast(spellId("magic-missile"), TurnChoice.Cast.Aim.LowestHitPoints, free = true)
+        val expected = Figures("Magic Missile (free)", "120 ft", null, "3 × 1d4+1 force")
+
+        // When
+        val actual = figuresOf(choice, corinAtTheRoadside(level = 3).spending(1, 4))
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
