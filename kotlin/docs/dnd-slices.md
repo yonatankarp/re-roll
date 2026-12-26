@@ -15473,6 +15473,132 @@ out on purpose. Every other field the constructor takes was already in all three
   test and 3 of the sameness tests failed before the fix.
 - **Saves and screen.** Unchanged: `ActorRecords` already wrote and read `attuned`, and goldens are untouched.
 
+## #416: the way to a square provokes the fewest Opportunity Attacks
+
+From #416's rules-track line (found on the fight-dying golden): a few squares were marked as giving an Opportunity
+Attack only because the walk to them took the cheapest way, though a way that gives none fit in the same movement.
+Rules: `sources/srd52/text/01-playing-the-game.txt` (Opportunity Attacks: leaving a reach provokes; Movement and
+Position) and `08-rules-glossary.txt`. Common practice: the mover picks its own path, and staying inside a reach or
+going round it provokes nothing; only the step out of a reach does
+([Artifice](https://artificerpg.com/blog/opportunity-attacks-5e/),
+[Terraintale](https://terraintale.com/blog/opportunity-attacks-on-a-grid),
+[5eref](https://5eref.com/opportunity-attacks-5e/)). Choosing the way that provokes the fewest is a choice any player
+may make, so it plays no stronger than printed: every way is a legal walk, and the attacks are still counted on the way
+walked, so a square that every way within the movement reaches by leaving a reach still provokes.
+
+- **Before.** `Terrain.reachable` kept one way to each square, the cheapest in feet; `provokedByWalking` judged that
+  way. The old engine's own shortcut said the same ("the walk is the cheapest one, not the one that provokes fewest").
+- **Rule as built.** `Terrain.reachable(..., toll)` takes a step's toll and keeps, for each square, every way that no
+  other beats on both toll and feet (a way that costs more feet can still go farther for less toll), searched cheapest
+  feet first as before; each square ends with its least toll, then its cheapest. With no toll (the default) it finds
+  exactly what it found before. `DndState.provocations(mover, rulebook, spared)` is the toll: how many foes a step
+  leaves the reach of, among those that would attack (`threats`, the eligibility `provoked` used, now shared: Disengage
+  on its own turn, hidden, no Reaction, down, Incapacitated, unseen, barred, charmed, no square), with each action it
+  would attack with. `squaresToMove` tolls the plain search by it, and the dragging search sparing those it drags; the
+  walked and climbed ways merge by toll, then feet. The player's move, the companions' and monsters' moves (`whereTo`),
+  a flight from Dissonant Whispers and the board (`FightReads.squaresToMove`, `provokedBy`) all read `squaresToMove`.
+- **Deliberate difference from the old game's recordings (u8a).** On the hero's first turn K10 (10,9) was 25 feet on the
+  diagonal past the goblin chief, marked risky; it is now 30 feet round his reach, not risky (11,9 and 11,10 stay
+  risky). `testing/dnd-views` and every UI golden are untouched: headless's `comparableFights` leaves K10's spot and
+  risky mark out of both sides (`withoutTheWalkToK10`), `RecordedFightTest` pins the live K10 walk (30 ft, its route)
+  and the risky set as {11,9, 11,10}; this game's own recording `kotlin-after-359/goblin-ambush/combat-struck.json`
+  holds the new K10 spot.
+- **Seeds.** SmartPlayParityTest normal gains bot-60 (114 to 115): before, the companion Ivy's walk to the goblin
+  warrior left the chief's reach and drew his Scimitar (a miss); now it goes round, so that d20 is not drawn, every
+  later die moves, and the run is lost in the first round as the old recording has it. Story and hard unchanged.
+- **Bands** (`dndBot --args="200 --check"`, shipped plugins, untuned), before and after alike: goblin-ambush 0.0% /
+  1.0% / 4.5%, haunted-house 0.0% / 0.0% / 0.0% (story / normal / hard), each within its band.
+- **Saves.** None changed.
+- **Screen.** No new words; the risky marks and a square's cost and route follow the way walked. Pictures through the
+  desktop's real wiring (`PlayedOnTheDesktopTest`'s u8a run to the hero's first turn, `-Preroll.shots`, cursor on K10):
+  before, K10 hatched at 25 ft on the diagonal; after, plain at 30 ft round the chief.
+- **Tests.** `SafestRouteTest` (dnd, 8): round the reach for 5 feet more; with 20 feet left the walk past still
+  provokes; a square only a provoking way reaches is still offered; two goblins, only the one every way leaves; the
+  cheaper of two equal ways; Disengaged and a goblin with no Reaction leave the cheapest way; a climber's way round
+  wins over a cheaper walk. Tests that pinned a way through a reach now force it (walls or movement left):
+  `AttackReachTest`, `OpportunityAttackPushTest` (3); terrain and ordering tests pinned from the old game have the
+  player Disengaged so they keep pinning terrain (`MoveSquaresTest`, `SecondStoryWorkTest`, `MovingTurnTest`).
+- shortcut: the toll counts each reach left, so a way leaving one reach twice tolls 2 against a way leaving two reaches
+  once, and the cheaper of those may be taken though it provokes more; upgrade by tolling each foe once along a way
+  (a search over the set of foes left) if a seed or a picture shows it.
+- **Mutation** (lane85): 10 mutants and a control, each run with `--rerun --no-watch-fs`, the compiled classes checked
+  to differ from the control's: 8 killed. Two are equivalent: picking the dearest of the least-tolled ways (the kept
+  ways never share a toll, one would beat the other) and tolling the step into a reach instead of out (along any way
+  from one square to another the entries and leavings of a reach differ by a number fixed by its two ends, so the
+  order of ways is the same).
+
+## #416 (b): the player may take the shorter way that provokes
+
+The owner's decision on #416 (option b, 2026-12-25): the safest way stays the default for the player and the only way
+for every creature the rules move, and the player may also walk the shorter way that gives more Opportunity Attacks,
+shown on the board as a second, marked route with its cost. Shape, wording and save approved by the coordinator and the
+owner on #416. Rules as lane85's entry above (`sources/srd52/text/01-playing-the-game.txt`, Opportunity Attacks): the
+mover picks its own path, so either way is a legal walk, and the attacks are counted on the way walked.
+
+- **Rule as built.** `Terrain.reachable` already keeps, for each square, every way no other beats on both toll and feet;
+  its cheapest in feet (then least toll) is now kept as `Reach.shorter` where it costs fewer feet than the least-tolled
+  way. `squaresToMove` carries it as `Walk.shorter` (walked and climbed ways merged by feet, then toll; a dragging walk's
+  shorter way drags as its own does). `MoveTo` offers it as a second answer right after the square's own, id
+  `"x,y,shorter"`, answered as `DndFrame.Move(actor, to, shorter = true)`; `moveStarted` walks that way, so
+  `provokedByWalking`, `FinishMove.path` and `Moved.path` are the way walked. The creatures the rules move answer with
+  `toward`, the safe id, so they never take it.
+- **Hidden foes (approved).** The toll counts only the foes the mover's side knows of (`knownFoeOf`, as `foeOf`), so
+  neither way gives away a foe the party can't see in fog; the attacks made still count every foe. Weaker or equal,
+  never stronger than printed.
+- **Revealing.** A walk reveals what was seen from each square of its `Moved.path` (the way walked), falling back to
+  the rules' way only for a move with no path.
+- **Save (approved).** The `move` frame has `"shorter": true`, written only when true; `false` or anything else is
+  Malformed. `every-dnd-kind.json` gains one `move` frame with it (additions only); `every-dnd-kind-as-first-saved.json`
+  byte-identical. No event changes.
+- **Port.** `Combat.Board.Spot.shorter: Way?` with `Way(answers, said, cost, route, spends, provokes)`, built like `Spot`
+  (private constructor, lists copied); `Way` requires answers, a route, `provokes >= 1`, `spends` in 0..1, and the spot
+  requires the way's answers to differ from its own and its route to end on its square. The board's off-board check
+  covers `shorter.route`. `Board.risky` still means the default way provokes.
+- **Words (approved).** Only squares with two ways change. List: "K10 (30 ft, the safer way)" (", gives an Opportunity
+  Attack" or ", gives 2 Opportunity Attacks" when it also provokes a foe the party sees) and "K10 (25 ft, the shorter
+  way, gives an Opportunity Attack)". Board: "30 ft, the safer way" and "25 ft, the shorter way, gives an Opportunity
+  Attack". A shorter way that gives no seen foe an attack has no `Way` on the board (the list still offers it).
+- **Recordings.** `kotlin-after-359/goblin-ambush/combat-struck.json` (this game's own): K10's spot is said "30 ft, the
+  safer way" and gains its shorter way. `RecordedFight`'s board record writes `shorter` only where there is one.
+  `RecordedFightTest`: K10 is said "30 ft, the safer way", its shorter way is 25 ft giving the chief one attack, and the
+  squares' answers include the shorter way's. Old-game recordings (`testing/dnd-views`, `testing/blackbox`): unchanged.
+- **Seeds.** None moved by this slice: the creatures the rules move answer with the safe id, so SmartPlayParityTest,
+  DndBlackBoxPartsTest and the blackbox cases are unchanged (lane85's bot-60 stays).
+- **Bands** (`dndBot --args="300 --check"`, shipped plugins, untuned): goblin-ambush 0.0% / 0.7% / 4.0%, haunted-house
+  0.0% / 0.0% / 0.0% (story / normal / hard), each within its band.
+- **From val85** (lane85's validation): `comparableFights` drops only K10's walk spot (one with a cost) and its risky
+  mark, so Sleep's aim at K10 on combat-aiming is still compared (cherry-picked d2780d48). `SafestRouteTest` gains the
+  tests for its three survivors: a step out of a glaive's 10 feet, and one out of a dagger's 5 feet still inside the
+  glaive's, are each tolled (V4 `any`→`all`, V5 only the first action's reach); a climber beside a goblin climbs the
+  brambles in its reach (5,4, 6,4, 6,5, 6,6, goblin on 5,5) for the 15-foot way to 7,5, not the 20-foot walk round them
+  that leaves the reach at once (V7, the climb's toll dropping the first step; a first layout survived it, as the
+  walk long-jumped the brambles). `MASTERY_RULEBOOK` is now its own fixture value. The router may spend up to twice the feet
+  to dodge one Opportunity Attack; the words show both costs, so the player sees the price of the safer way.
+- **Tests.** `ShorterWayTest` (dnd, 9): the safe and shorter ways round the goblin's reach, offered in that order and
+  answered, the shorter way walked and its attack made, a dragging walk's shorter way, the AI's safe answer, a goblin
+  unseen in the dark bending no way, no shorter way where the safe one is the shortest. `RevealTest` (+1): a walk
+  reveals from the way it went. `ShorterMoveSavedTest` (dnd-files, 5). `CombatTest` (usecase, +8): the way's checks
+  and the off-board shorter route. `ShorterWaysTest` (dnd-view, 6): the board's two ways and their words, the list's
+  order and words. `SafestRouteTest` (+3, above). `RecordedFightTest` (headless, +1 and 2 changed).
+- **Mutation.** 12 mutants and a control (`mut.py`, each with `--rerun --no-watch-fs`, the mutated classes' hashes
+  checked to differ from the control's), 12 killed: the search keeping no shorter way, the merge dropping it, the move
+  ignoring the flag, the answer dropping it, the safe offering left out, the toll counting unseen foes, Revealing
+  ignoring the path, the save writing or reading `false`, the off-board check skipping the shorter route, a way
+  allowed to provoke none, the list's "the safer way" dropped. Through `coord/mutant.sh` (tag `mut2`), each compiled: val85's V4 and V5 killed;
+  V7 survived the first climber layout (the walk long-jumped the brambles) and is killed by the second; V10 timed out
+  over the wide filter, survived the routing tests (equal ways only change which of them is kept) and is killed by
+  `RecordedFightTest`'s pinned routes; the integrator (val85b) added a `SafestRouteTest` of two equal ways (3,5 to 5,6 by
+  4,5 or 4,6) pinning the first found, which kills V10b (the routing filter only) too. The board fix's two mutants (the route dropped again, the shorter way's route
+  as the spot's) are killed by `ShorterWaysTest`.
+- **Gate.** `check --rerun-tasks --continue` on 34deea47 (this entry's only change since): 14697 tests, 0 failed, 5
+  skipped (fresh result files only).
+  `checkPack` with books 8b880df5a: exit 0, 0 issues, 33 books, 19594 headings, 0 missing.
+- **Board fix (found by the UI orchestrator).** Asked where to move (`MoveTo`), each square's spot now carries its safe
+  way's route, as on the turn; before, it had none, so only the shorter way's line was drawn. The other spot kinds
+  (an area's aim, a lost attack's square) are aims, not walks, and draw no route. `ShorterWaysTest` pins the route as
+  the turn's and unlike the shorter way's. `RecordedFightTest`'s asked-where-to-move board leaves routes out on both
+  sides (`withoutRoutes`), as the old game drew none there.
+
 ## Lane 95 (#238): attunement ends at death
 
 The rule (srd52 equipment, "Ending Attunement"): attunement ends if you die. Before, only `Revived` cleared `attuned`,
