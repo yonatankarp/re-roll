@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.creation
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.dnd.ability.Ability
@@ -12,17 +13,18 @@ import com.yonatankarp.reroll.dnd.system.Sheet
 import com.yonatankarp.reroll.dnd.system.heroName
 import com.yonatankarp.reroll.dnd.system.recommendedSpecies
 import com.yonatankarp.reroll.dnd.view.choice.AskedWords
+import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.short
 import com.yonatankarp.reroll.kernel.decision.Option
 
 /**
  * The ways into a run before a hero is chosen, the sheet's parts along the top, none entered yet: every option as a plain card, and three doors, a ready hero (the
- * pregens and a hero of each class, each pictured by its class), a question of how the player likes to play that
+ * pregens, each by its portrait where the content has one, and a hero of each class, each pictured by its class), a question of how the player likes to play that
  * suggests one, each answer pictured, and building one;
  * where no hero can be built, only the pregens' cards.
  */
-internal class WaysIn(private val rulebook: Rulebook, private val names: Names) {
+internal class WaysIn(private val rulebook: Rulebook, private val names: Names, private val words: ContentWords) {
     fun of(choice: ChooseCharacter, state: DndState): Creation {
         val pregens = choice.offered.mapNotNull { (way, option) ->
             (way as? ChooseCharacter.Way.OfPregen)?.let { pregen(option.id, it.pregen) }
@@ -55,14 +57,14 @@ internal class WaysIn(private val rulebook: Rulebook, private val names: Names) 
         return creation("Who will you play?", plain, doors)
     }
 
-    /** A pregen by its name, its hero, level and background, then its scores and the gear it carries. */
+    /** A pregen by its name and portrait, its hero, level and background, then its scores and the gear it carries. */
     private fun pregen(option: Option.Id, pregen: Pregen): Creation.Choice {
         val build = pregen.build
         val summary = listOf(pregen.hero ?: pregen.name, "Level ${build.levels.size}", names.nameOf(build.background.id))
         val scores = Ability.entries.joinToString(" · ") { "${it.short} ${build.base[it].value}" }
         val gear = "Gear: ${pregen.equipment.joinToString(", ") { names.nameOf(it) }}"
         val picture = build.levels.firstOrNull()?.let { classPicture(it.characterClass.id.content.name) }
-        return card(option, pregen.name, summary.joinToString(" · "), "$scores\n\n$gear", picture)
+        return card(option, pregen.name, summary.joinToString(" · "), "$scores\n\n$gear", picture, words.portrait(pregen.id.content))
     }
 
     /**
@@ -76,8 +78,8 @@ internal class WaysIn(private val rulebook: Rulebook, private val names: Names) 
         return card(option, label, "$species $className. ${pitchOf(characterClass)}", null, classPicture(characterClass.id.content.name))
     }
 
-    private fun card(option: Option.Id, label: String, summary: String?, detail: String?, icon: Icon? = null) =
-        Creation.Choice(option, label, summary, detail, selected = false, recommended = false, icon = icon)
+    private fun card(option: Option.Id, label: String, summary: String?, detail: String?, icon: Icon? = null, portrait: PicturePath? = null) =
+        Creation.Choice(option, label, summary, detail, selected = false, recommended = false, icon = icon, picture = portrait)
 
     // Where a hero can be built, the sheet's parts stand along the top before any is entered: none current, none to go to.
     private fun creation(heading: String, choices: List<Creation.Choice>, doors: List<Creation.Door>) = Creation(

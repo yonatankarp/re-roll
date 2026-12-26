@@ -222,6 +222,7 @@ classDiagram
         +icon: Icon?
         +label: String
         +option: Option.Id
+        +picture: PicturePath?
         +recommended: Boolean
         +selected: Boolean
         +summary: String?

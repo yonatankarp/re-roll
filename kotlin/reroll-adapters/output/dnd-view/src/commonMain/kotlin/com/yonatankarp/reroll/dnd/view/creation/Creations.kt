@@ -39,7 +39,7 @@ import com.yonatankarp.reroll.run.turn.Pending
  */
 internal class Creations(rulebook: Rulebook, private val names: Names, words: ContentWords) {
     private val cards = PickCards(names, words)
-    private val waysIn = WaysIn(rulebook, names)
+    private val waysIn = WaysIn(rulebook, names, words)
     private val heroSheets = HeroSheets(rulebook, names, words)
 
     fun of(pending: Pending<DndFrame, DndResume>, state: DndState): Creation? = when (pending) {

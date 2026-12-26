@@ -15,11 +15,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.frame.WidthClass
@@ -40,7 +42,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * on, unless the pick chosen carries it under its row. The tiles carry the seals of the keys that pick them, as
  * [Creation.keyed] numbers them. Every press that answers gives the answer it shows ([onPick]); a name typed is given
  * by [onName], with the answer to give after it, if any, each change to it, [typed] after, sent by [onType]; looking among the ways in goes to [onLook], a pick's details
- * open by [onDetails] and Undo takes back the last step ([onUndo]).
+ * open by [onDetails] and Undo takes back the last step ([onUndo]). A ready hero's portrait is drawn from [pictures], where it is read.
  */
 @Composable
 fun CreationStep(
@@ -55,11 +57,12 @@ fun CreationStep(
     onLook: (Making) -> Unit,
     onDetails: (Creation.Choice) -> Unit,
     onUndo: () -> Unit,
+    pictures: Map<PicturePath, ImageBitmap> = emptyMap(),
 ) {
     val keys = creation.keyed(making)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
         if (creation.doors.isNotEmpty()) {
-            WaysIn(creation.heading, creation.doors, making, keys, width, onPick, onLook, onDetails)
+            WaysIn(creation.heading, creation.doors, making, keys, width, onPick, onLook, onDetails, pictures)
             return@Column
         }
         creation.hero?.let { hero ->

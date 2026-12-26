@@ -1730,9 +1730,10 @@ dnd.view.card -> application.port.input.shown, dnd.character, dnd.rest, dnd.stat
 dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.damage, dnd.dice,
                    dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.health, dnd.spellcasting, dnd.state,
                    dnd.system, dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
-dnd.view.creation -> application.port.input.shown, dnd.ability, dnd.character, dnd.equipment, dnd.feature,
-                     dnd.progression, dnd.spellcasting, dnd.state, dnd.system, dnd.view.choice, dnd.view.sheet,
-                     dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
+dnd.view.creation -> application.port.input.picture, application.port.input.shown, dnd.ability, dnd.character,
+                     dnd.equipment, dnd.feature, dnd.progression, dnd.spellcasting, dnd.state, dnd.system,
+                     dnd.view.choice, dnd.view.sheet, dnd.view.words, kernel.actor, kernel.content, kernel.decision,
+                     run.turn
 dnd.view.cue -> application.port.input.shown, dnd.action, dnd.state, dnd.system, dnd.view.line, dnd.view.words,
                 kernel.actor, kernel.encounter, kernel.event
 dnd.view.ending -> dnd.state, kernel.actor, kernel.event, run.log
@@ -1839,7 +1840,8 @@ ui -> application.port.input.content, application.port.input.play, application.p
 ui.audio -> application.port.input.play, application.port.input.shown, application.port.input.sound, run.turn,
             story.state, ui.dice, ui.look
 ui.board -> application.port.input.picture, application.port.input.shown, kernel.actor, ui.dice, ui.look
-ui.creation -> application.port.input.shown, kernel.decision, ui.frame, ui.look, ui.sheet
+ui.creation -> application.port.input.picture, application.port.input.shown, kernel.decision, ui.frame, ui.look,
+               ui.sheet
 ui.dice -> application.port.input.play, application.port.input.shown, ui.look
 ui.frame -> application.port.input.content, application.port.input.picture, application.port.input.save,
             application.port.input.shown, kernel.decision, kernel.plugin, kernel.system, ui.audio, ui.look

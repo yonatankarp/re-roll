@@ -6073,8 +6073,14 @@ Owner decision 2026-12-25 (book adventures show the book's own character art, to
   the page's pieces; the party row under the plate and the bar's medallion (`GameBar.portrait`) show the picture inside
   the brass rim, clipped to the disc, and the initial, unchanged, where there is none or it cannot be read. No npc has a
   medallion on any screen yet, so the npc steps of the order reach no screen.
+- **The ready heroes** (owner-approved 2026-12-26, port member `Creation.Choice.picture`). Behind "Pick a ready hero",
+  a pregen's card carries its portrait (`WaysIn`, the same `ContentWords.portrait` as `Sheet.picture`); a hero of a
+  class carries none. The holder reads the cards' pictures with the page's pieces, and the tile draws a read portrait in
+  a medallion in place of its class's picture, which stays where there is none or it cannot be read; the tile is read
+  out by its name, as before.
 - **Left out.** The moment cards' members (`Card.Member`) and the hero being made (`Creation.Hero`) carry no picture,
-  so their medallions keep the initial; giving them one needs a port member of its own. Item pictures are read and
+  so their medallions keep the initial; giving them one needs a port member of its own. The hero being made is never a
+  pregen, so no content portrait exists for it: the owner keeps its initial, and a portrait picker is a later slice. Item pictures are read and
   checked only.
 - **The check** (content-yaml `yaml.check`, `BookArtCheck`, and `ArtCheck` for plugin indexes). Each book's index is a
   list of pictures (`BookIndexNotAList`), each a file beside it (`BookIndexPictureMissing`, `BookIndexNotAPicture`);

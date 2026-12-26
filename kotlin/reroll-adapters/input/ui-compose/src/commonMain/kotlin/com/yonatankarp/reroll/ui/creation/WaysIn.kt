@@ -5,6 +5,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -20,7 +22,7 @@ import com.yonatankarp.reroll.ui.sheet.glyph
  * giving its answer ([onPick]) and any other opening ([onLook]); a door opened, its picks as tiles, or the question it
  * asks with its answers as tiles, the answer chosen on a gold tint and edge and the heroes it leads to under it, the one that
  * suits it best starred. The bar's Back goes back to every way in. A pick gives its answer, and its details open by
- * [onDetails].
+ * [onDetails]. A ready hero with a portrait read in [pictures] is drawn by it.
  */
 @Composable
 internal fun WaysIn(
@@ -32,10 +34,11 @@ internal fun WaysIn(
     onPick: (Option.Id) -> Unit,
     onLook: (Making) -> Unit,
     onDetails: (Creation.Choice) -> Unit,
+    pictures: Map<PicturePath, ImageBitmap> = emptyMap(),
 ) {
     val picks: @Composable (List<Creation.Choice>, Int) -> Unit = { choices, columns ->
         Grid(choices, columns) { choice, room ->
-            PickCard(choice, { onPick(choice.option) }, { onDetails(choice) }, room, toggles = false, number = keys.numberOf(choice.option))
+            PickCard(choice, { onPick(choice.option) }, { onDetails(choice) }, room, toggles = false, number = keys.numberOf(choice.option), portrait = choice.picture?.let(pictures::get))
         }
     }
     when (making) {

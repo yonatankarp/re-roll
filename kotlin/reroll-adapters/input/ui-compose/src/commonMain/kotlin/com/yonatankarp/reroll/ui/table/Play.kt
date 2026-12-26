@@ -404,7 +404,7 @@ private fun ColumnScope.Leaf(
                 screen.refusal?.let {
                     Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleSmall)
                 }
-                CreationStep(making, screen.making, width, page.undoable, screen.typed, onPick, onName, intents::type, intents::lookAt, intents::showDetails, intents::undo)
+                CreationStep(making, screen.making, width, page.undoable, screen.typed, onPick, onName, intents::type, intents::lookAt, intents::showDetails, intents::undo, screen.pieces)
             }
         } else if (page != null) {
             val refusal: @Composable () -> Unit = {
