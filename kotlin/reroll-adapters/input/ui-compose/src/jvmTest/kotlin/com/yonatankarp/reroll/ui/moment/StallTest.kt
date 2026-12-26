@@ -451,10 +451,6 @@ class StallTest {
         assertEquals(expected, actual)
     }
 
-    private companion object {
-        const val BOUGHT_A_DAGGER = "Corin Vale buys Dagger for 2 gp."
-    }
-
     @Test
     fun `on a phone no ware carries a seal`() = onAPhone {
         // Given
@@ -466,5 +462,22 @@ class StallTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone a ware's name starts where the stall's heading does, with no room kept for a seal`() = onAPhone {
+        // Given
+        aStall()
+        val expected = onNodeWithText("Tam the Peddler").getUnclippedBoundsInRoot().left
+
+        // When
+        val actual = onNodeWithText("Dagger").getUnclippedBoundsInRoot().left
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private companion object {
+        const val BOUGHT_A_DAGGER = "Corin Vale buys Dagger for 2 gp."
     }
 }

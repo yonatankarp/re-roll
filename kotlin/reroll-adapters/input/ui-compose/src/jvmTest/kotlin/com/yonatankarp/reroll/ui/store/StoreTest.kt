@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -37,6 +38,7 @@ import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.frame.ESC
 import com.yonatankarp.reroll.ui.look.KeyNames
 import com.yonatankarp.reroll.ui.look.LocalKeyNames
+import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.shelf.ContentCases
 import com.yonatankarp.reroll.ui.shelf.STORE
 import kotlin.test.Test
@@ -325,6 +327,22 @@ class StoreTest {
 
         // When
         val actual = listOf("1", "2").map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `where no key is named a store's words start where its padding does, with no room kept for a seal`() = inADesktopWindow {
+        // Given
+        theShelf(names = null)
+        theStore()
+        val expected = Sizes.apart
+
+        // When
+        val card = onAllNodesWithText(TALES.value, substring = true).onFirst().getUnclippedBoundsInRoot()
+        val words = onAllNodesWithText(TALES.value, useUnmergedTree = true).onFirst().getUnclippedBoundsInRoot()
+        val actual = words.left - card.left
 
         // Then
         assertEquals(expected, actual)
