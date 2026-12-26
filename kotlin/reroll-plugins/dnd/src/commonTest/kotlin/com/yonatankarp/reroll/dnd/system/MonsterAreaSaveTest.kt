@@ -173,6 +173,21 @@ class MonsterAreaSaveTest {
     }
 
     @Test
+    fun `a cube spreads from the foe aimed at, so a wall between the breather and a creature beside that foe spares nothing`() {
+        // Given: a wall along row 4 up to the fighter's square, between the breather and a goblin in the cube's square
+        // south of the fighter, with nothing between the fighter and the goblin
+        val walled = groundWith(walls = (3..9).map { Square(it, 4) }.toSet())
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(10, 4), aGoblin() to Square(10, 5), terrain = walled)
+        val expected = listOf(PLAYER, GOBLIN)
+
+        // When
+        val actual = fight.caughtBy(BOX, PLAYER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an area is not offered at a foe within its feet that it would not catch`() {
         // Given: the fighter 15 feet off on a diagonal, past the cone's length that way, but within the line's
         val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(4, 6))
