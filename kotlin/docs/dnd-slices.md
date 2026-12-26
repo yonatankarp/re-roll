@@ -15239,6 +15239,11 @@ than printed). Rules text: SRD 5.2.1 equipment, Oil (six hours in a Lamp or Lant
   going on left out of it, the scene's hour or the fight's end not touching the flag, the quench or the douse told no
   fight, `copy` dropping the flag, `equals` ignoring it. 12 killed at once; `equals` lived until the test that a run
   with the flag is not the run without, then killed. 13 of 13 killed.
+- **Validation (val96):** 10 more mutants and a control, on the same tests plus the underwater, stand-off and fight-end
+  tests: or for and, the floor held at 1, the quench read after the fight starts, the scene's hour toggling the flag,
+  the hour taken only with no fight, a 0 kept, a torch kept as fuel, `equals` inverted, the fight's end keeping the
+  flag as it was, round 1 of a fight free. 9 killed at once; the toggle lived until the flag test went on a second
+  scene's hour, then killed. 10 of 10 killed.
 - **Checks.** On this branch merged with main at 1258ca66: `check --rerun-tasks --continue` 14733 tests, 0 failed, 5
   skipped (`ui-compose:jvmTest`'s test JVM aborted once, SIGABRT, and passed run again alone); checkPack with books
   8b880df5a, exit 0, 0 issues. No shipped adventure carries a light, so no bot seed moves and nothing new shows.
