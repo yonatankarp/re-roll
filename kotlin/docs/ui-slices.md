@@ -4251,6 +4251,52 @@ owner's A2a, A3a, L2 A, "Yes, add the Done/Choosing step", and L3 A, recorded on
   only the player is ever asked (companions pick by policy, A3a).
 - **Pictures**: `level-up-pick-desktop` and `level-up-pick-phone`, a spell picked at level 2 with the party gone up.
 
+### No-slop slice 5a in detail: Hit Points at level up (#416)
+
+The UI side of the rules' new-game setting "Hit Points at level up" (Average, Roll, Ask each time; `claude/dnd-lane91`).
+
+- **The setting row**: the setup screen already lists every `SystemSetting` the rules offer, under its name, its
+  options as tiles numbered across the settings, by keyboard and touch, with nothing that needs hover; so nothing is
+  added. `SetupTest` and `SetupKeysTest` prove it with D&D's two settings (tiles 1 to 3 the difficulty, 4 to 6 the
+  Hit Points, Ask each time chosen and begun with), and the headless `LevelUpHitPointsOnDndTest` that the live rules
+  offer those words, the average the default. The choice goes to `StartRun` with the difficulty, so it is the run's
+  own and is saved with it (the engine's `LevelUpHpSavedTest`).
+- **The Ask choice** (`dnd-view` `creation/Creations.kt`, `card/Moments.kt`): a `HitPointsChoice` is drawn as the
+  level's tiles, as a `LevelChoice` is: "Level 2" over the system's own prompt, "Hit Points at level up." (owner's
+  wording), and a tile for each option under the system's label, "Take the average (6)" and "Roll the Hit Die", with
+  the class's name and its Hit Die under them in words the view gives ("Wizard · the same every time", "Wizard · d6 +
+  Constitution", short enough for one line on a tile). The UI reckons nothing and names no rule system: the tiles are `LevelUp`'s, with their
+  number keys, focus order and touch. While it is asked the "Level up!" card has the player's row "choosing Hit
+  Points", the companions done, as for any pick.
+- **Sting**: the card is a fanfare only on the answer that awarded the level, so `Sting.LevelUp` is still heard once
+  a level, whichever way the Hit Points are taken (`HitPointsMomentsTest`, and `LevelUpHitPointsOnDndTest` over two
+  live runs of u8a asked each time, one taking the average and one rolling).
+- **Dice** (`ui/dice/DieShape.kt`, `Die.kt`): the game's own die solid, once the d20 alone, is now any of the d6
+  (cube), d8 (octahedron), d10 (pentagonal trapezohedron, kites kept flat), d12 (dodecahedron) and d20, each found
+  from its corners as the flat sides they bound, numbered so opposite faces make one more than its sides, drawn and
+  turned by each face's own outward direction. `Die` draws any of them, a d20 unless told. Nothing throws the new
+  ones yet (the thrown Hit Die is 5b, after lane90's `DieRolled`); `DieShapesPicturesTest` shows them at rest.
+- **Recorded view**: `testing/dnd-views/goblin-ambush/level-up-hit-points.json` is the live view at the Hit Points
+  asked, recorded from this game (not the old one), checked against the live session by `LevelUpHitPointsOnDndTest`.
+- **Pictures**: `setup-hit-points-desktop`, `setup-hit-points-phone` (scrolled to the row), `level-up-hit-points-desktop`,
+  `level-up-hit-points-phone`, `dice-shapes-desktop`, `dice-shapes-phone`.
+
+### No-slop slice 5b in detail: the thrown Hit Die (#416)
+
+- **The roll** (`dnd-view` `roll/Rolls.kt`, `roll/Thrown.kt`): the engine's `DieRolled` of a Hit Die, on a Short Rest
+  (after its `ResourceSpent`, before its `Healed`) or on a rolled level (before its `CharacterAdvanced`), is a journal
+  row "Hit Die" with its die of its sides leading it and the sum of die and Constitution ("5 + 2 = 7", "4 − 1 = 3", the
+  die alone when nothing is added); the hero's own is thrown, a companion's only listed (`HitDieRollsTest`).
+- **The throw** (`ui/dice/Thrown.kt`, `ThrownDice.kt`): the table throws the player's own roll whose die it has a shape
+  for, a d6 to a d20 (5a's `DieShape`), and draws each in its shape; a d4 or a d100 is not thrown (`ThrownTest`).
+- **Live**: `HitDieThrownOnDndTest` plays s10f's hurt wizard spending its two d6 in the camp's short rest, each thrown
+  as the hero's, the companions' listed only, and u8a's wizard rolling its level's Hit Points, the d6 thrown with the
+  sum the Hit Points it added. `LevelUpHitPointsOnTheDesktopTest` sees both throws in the real window.
+- **Pictures**: `dice-hit-die-desktop`, `dice-hit-die-phone`.
+- **Drawn in its shape**: `ThrownShapeDrawnTest` throws the same roll on a d6 to a d20 and finds five different
+  drawings, so `ThrownDice` drawing every thrown die as a d20 (U9) fails a local test, not only CI's `dice-hit-die`
+  goldens.
+
 ### #376 S3 in detail: a condition that waits for the next fight
 
 The view of the story condition S1 and S2 play (`DndState.pending`, `DndEvent.ConditionPending`), approved by the
@@ -6065,8 +6111,10 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [ ] U11 Library, store, content folder, printing
 - [ ] U12 Parity sweep and the black-box gate
 - [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1, R2, R3a, R3b, R4 and R5 built ("R1 in detail" to "R5 in detail"), with what R4 left out for want of the seam built after it ("Seam shields in detail")
+- [x] N0 No-slop slice 0 (text must fit): the fit check slice 2's `ActionRowsTest` had is lifted to `fixtures/Fit.kt` (`textsThatDoNotFit`), which reads every placed text and tells it cut short with an ellipsis, cut off past its lines or below, a line wider than its box, cut off by a clip other than a scrolling surface's or the board's frame, out of the window where nothing scrolls it, or over another text of its own pane (a drawer lies over the page by design; the hero card, a pane for the screen reader only, sits beside the page and is no layer); `FitCheckTest` proves each check can fail. The stress fixture is `longer()` and `LONG_NAMES` (the mocks' `fit/check.js` list) and `RecordedView.of(name, stressed = true)`; `FitTest` draws every screen (shelf, setup, ways in, ready heroes, species, hero card, story, fight and spells, board slip, reaction prompt, the journal's three tabs, sheet, saves, store, stall, library, Menu, About, camp, level up) on a desktop and a phone at 100% and 175% text. The screens that clip today are `@Ignore`d with their reason, each a line on #416. Its one survivor, a line wider than its box, no input reaches: Compose breaks a too-long word, and a text that may not wrap is read back through the semantics laid out wrapped, so it is told cut off below instead; the check stays for a Compose that reads it back unwrapped. Validation found the pane rule hid a hero card drawn over the page (mutant Q3, survived); the rule now leaves the hero card out, and `FitCheckTest` tells a text over it
 - [x] N1 No-slop slice 1 (decisions D1 and D3 of the no-slop plan): reading surfaces flat and straight (the folio casts no shadow, the story's choices are flat lines on hairlines, the moment over them lies flat, the leads are lines, not cards), and the ruled page (`look/Ruled.kt`: `ruled()`, `onRule()`, `ruled(style)`), whose rules are a reading line apart and carry every baseline of the journal's story, rolls and leads, at every size of type and text size; `OwnLookTest` refuses a tilt, a shadow, an elevation, a lifted slip or an overlap on a reading surface. The story's event row and a roll's die (`Kept`) keep `onRule` though no test can tell it gone: their words are exactly one rule tall and start on a rule already (the die's face is set as large as the roll's words, and its 20 dp picture is shorter than a rule down to text at 0.77 of its size, below any phone's or computer's smallest setting), so each guards only a row a later change makes taller
 - [x] N2 No-slop slice 2 (decision D1): a fight's actions are flat numbered rows on the DM's screen, the one row (`Choice`, `CHOICE_ROW`) the reaction prompt, the spells and the story's choices share; a row shows the choice's label and small print as the view gives them, and the seal of its number key only where keys are named (`LocalKeyNames`), so a phone names none and gives the words the room; the seal is flat ink, the desktop's panel and the phone's sheet lie flat beside the board under a hairline, and the turn's end at the sheet's foot lies flat on it (no `Pinned` lift); `OwnLookTest` guards `Battlefield.kt`, `AimedAt.kt`, `PickBar.kt` and `Seal.kt` and refuses `Pinned` on a reading surface; `ActionRowsTest` proves the rows fit, words neither overflowing nor overlapping, with the no-slop stress names at desktop and phone size and at 100% and 175% text. The view carries no reach or range for an option, and its damage and bonus only inside the small print's words, so the rows show no column of their own for them. `DmScreenHairlinesTest` reads the hairlines under the sheet and beside the panel, and the foot's hairline and padding, from the pixels on every machine (it kills the validator's v05, v06, v09 and v16, which the CI goldens alone had caught)
+- [x] N2b Phones name no key on any screen: `Seal` itself draws nothing where no key is named (`LocalKeyNames` null), so the saves, Tam's stall, the Store's list and every numbered `BookCard` (ways in, camp, shelf, setup, picks) give the seal's room to the words on a phone, as the DM screen's rows already did; the number keys still pick on a desktop. `SavesTest`, `StallTest`, `StoreTest` and `BookCardSealTest` show a seal with key names and none without; `SealOnAPhoneTest` proves a phone's seal takes no room at all (no placeholder, the 11th and 12th keys too) and leaves no ring on a card's corner, from its size and its pixels, and the saves', stall's and Store's words start where a phone gives them, with no room kept for a seal
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes
