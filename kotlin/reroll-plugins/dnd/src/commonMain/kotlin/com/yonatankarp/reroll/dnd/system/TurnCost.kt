@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -8,7 +7,6 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
-import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
 /**
@@ -84,7 +82,7 @@ internal fun TurnChoice.cost(taker: Actor, rulebook: Rulebook): TurnCost = when 
 
 /** What [caster] pays of its turn to cast [spell]: the part its casting time spends. */
 internal fun Actor.castingCost(spell: Spell.Id): TurnCost =
-    TurnCost.Part((spellOf(KnownAction.Id.Cast(spell)) ?: throw Refusal("${id.value} knows no spell $spell")).castingTime.part)
+    TurnCost.Part(knownSpell(spell).castingTime.part)
 
 /** What using a feature in a way that costs [this] pays of the turn. */
 internal val Feature.Activation.Cost.turnCost: TurnCost

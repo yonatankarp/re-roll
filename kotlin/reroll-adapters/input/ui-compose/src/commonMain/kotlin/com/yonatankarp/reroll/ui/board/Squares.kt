@@ -92,7 +92,7 @@ internal fun Framing.View.corner(square: Combat.Square) = Offset(offset.x + squa
 private val Framing.View.square: Size get() = Size(side, side)
 
 /** A square from [corner], [side] across, hatched with lines running up to the right in [colour]. */
-private fun DrawScope.hatch(corner: Offset, side: Float, colour: Color) {
+internal fun DrawScope.hatch(corner: Offset, side: Float, colour: Color) {
     val gap = Battle.hatch.toPx()
     val line = Battle.markLine.toPx()
     clipRect(corner.x, corner.y, corner.x + side, corner.y + side) {

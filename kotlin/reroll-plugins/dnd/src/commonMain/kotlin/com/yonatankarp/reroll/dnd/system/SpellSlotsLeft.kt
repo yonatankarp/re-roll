@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.kernel.system.Refusal
 
 // Which spell slots a caster has left to cast a levelled spell with.
 
@@ -80,6 +81,10 @@ internal fun Actor.spellOf(action: KnownAction.Id): Spell? = when (action) {
     is KnownAction.Id.Cast -> build?.spellsWith(prepared)?.find { it.id == action.spell }
     is KnownAction.Id.Printed, is KnownAction.Id.Wielded, is KnownAction.Id.Thrown, KnownAction.Id.UnarmedStrike -> null
 }
+
+/** The spell [spell] that [this] creature's character knows; refused as a damaged save's when it knows no such spell. */
+internal fun Actor.knownSpell(spell: Spell.Id): Spell =
+    spellOf(KnownAction.Id.Cast(spell)) ?: throw Refusal("${id.value} knows no spell $spell")
 
 /** The slot casting [spell] spends unless a higher one is chosen: the lowest left of its level or higher. */
 fun Actor.slotToSpend(spell: Spell): Spell.Level? = slotsLeft().firstOrNull { it >= spell.level }

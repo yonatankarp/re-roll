@@ -13,7 +13,6 @@ import com.yonatankarp.reroll.dnd.system.Judge.Companion.MOST_ROUNDS
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.QUARTER
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.decision.Option
-import com.yonatankarp.reroll.kernel.system.Refusal
 import kotlin.math.ceil
 
 // What a spell is worth to the party as [Judge] weighs it: a spell attack's rider, a save's damage and what a failure
@@ -63,7 +62,7 @@ internal fun Judge.riderWorth(actor: Actor, action: KnownAction, target: Actor, 
  * ([nextPick]), and for a spell attack's beams spread.
  */
 internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
-    val spell = actor.spellOf(KnownAction.Id.Cast(cast.spell)) ?: throw Refusal("${actor.id.value} knows no spell ${cast.spell}")
+    val spell = actor.knownSpell(cast.spell)
     val level = if (cast.free) null else actor.slotFor(KnownAction.Id.Cast(cast.spell), cast.slot)
     val levels = level?.let(spell::levelsAbove) ?: 0
     val gained = when (val resolves = spell.resolves) {
@@ -179,7 +178,7 @@ internal fun Judge.readWorth(actor: Actor, read: TurnChoice.Read): Double? {
 
 /** What moving [actor]'s mark as [move] says is worth: what the mark is worth on its new bearer ([worthOn]), as it spends no slot. */
 internal fun Judge.moveWorth(actor: Actor, move: TurnChoice.MoveMark): Double {
-    val spell = actor.spellOf(KnownAction.Id.Cast(move.spell)) ?: throw Refusal("${actor.id.value} knows no spell ${move.spell}")
+    val spell = actor.knownSpell(move.spell)
     val automatic = spell.resolves as? Spell.Resolution.Automatic ?: error("${move.spell} leaves no mark")
     return worthOn(actor, state.actors.getValue(move.target), move.spell, automatic, 1, 0)
 }

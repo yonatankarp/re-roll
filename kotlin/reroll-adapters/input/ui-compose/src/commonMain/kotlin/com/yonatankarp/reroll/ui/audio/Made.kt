@@ -8,9 +8,9 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * A short sound of a fight's cue made in code from no file, as the old game made it: a heal's chime, a spell's shimmer
- * and a miss's whoosh, each of notes sliding in pitch and bursts of noise through a sweeping filter, every number the
- * old game's. Each is over within two thirds of a second.
+ * A short sound of a fight's cue made in code from no file: a heal's chime, a spell's shimmer and a miss's whoosh,
+ * each of notes sliding in pitch and bursts of noise through a sweeping filter. Each is over within two thirds of a
+ * second.
  */
 enum class Made(private val parts: List<Part>) {
     /** Three notes rising, a heal's chime. */
@@ -116,7 +116,7 @@ private const val HISS_ATTACK = 0.005f
 private const val HISS_Q = 1.5f
 
 /**
- * The made sounds' level against the recorded stings': the old game played its recordings three times as loud as its
- * made sounds, and the stings play at half the volume here.
+ * The made sounds' level against the recorded stings': a recording plays three times as loud as a made sound, and
+ * the stings play at half the volume here.
  */
 private const val LEVEL = 0.5f / 3f

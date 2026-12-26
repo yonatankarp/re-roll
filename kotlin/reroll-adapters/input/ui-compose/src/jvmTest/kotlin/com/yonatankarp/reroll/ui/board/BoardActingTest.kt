@@ -23,7 +23,7 @@ import androidx.compose.ui.test.click
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The wizard Corin Vale's first turn in the fight on the road as the old game recorded it, acted on the board: walking
+// The wizard Corin Vale's first turn in the fight on the road as recorded, acted on the board: walking
 // by a click on a desktop, by two taps on a phone, and by the hero's token dragged.
 @OptIn(ExperimentalTestApi::class)
 class BoardActingTest {
