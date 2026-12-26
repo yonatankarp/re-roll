@@ -15481,3 +15481,11 @@ crashed.
   (2031 fresh result files, none stale), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest` 5/5 among them;
   `checkPack` on a `cp -c -R` books copy at 3b503d20: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6 bands ok.
   Goldens unchanged.
+- Validation (val98): `DamagedDndAnswerTest` +6, one per site, each a damaged save loaded through `LoadRunService` and
+  answered through `Session`: the fighter's own turn offering a spell or mark it doesn't know (targets picked, an area
+  aimed, a cast at a goblin, a mark moved), and a companion's turn stacked under the fighter's aiming, weighed by the
+  policy as the run settles (a cast, and a mark moved by the third companion, since the first holds its own Hunter's
+  Mark and weighs moving none). 8 mutants and a control through `coord/mutant.sh` on that class, each compiled, all
+  killed: each site back to `checkNotNull`/`error` is killed by its own test alone, and `Stepping`'s refusal turned into
+  `NotOffered` or cut words is killed by all nine. No unknown scene is reachable in play: every scene an adventure
+  names (start, `goto`, beats, clues, encounter ends) is checked when it is built, so only a save names one.
