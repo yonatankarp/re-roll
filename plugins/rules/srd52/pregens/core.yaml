@@ -150,4 +150,4 @@
             { kind: skills, values: [perception] }, # Skillful
             { kind: feats, values: ["srd52:feat/alert"] }, # Versatile
           ]
-  equipment: ["srd52:item/dagger", "srd52:item/shortbow"]
+  equipment: ["srd52:item/dagger", "srd52:item/shortbow", "srd52:item/arcane-focus"]

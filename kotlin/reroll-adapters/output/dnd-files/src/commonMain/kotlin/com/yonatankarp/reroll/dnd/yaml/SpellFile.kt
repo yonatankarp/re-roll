@@ -24,9 +24,10 @@ private val LEVEL: Reads<Spell.Level> = { value, at, found ->
  * Its school, casting time, range and components are kept to be read. Moving its mark once it is cast ([MARK_MOVE]) is read
  * where it says it moves what the spell left. Its Ritual tag goes with the spell the rules cast, which may then be cast
  * between fights without a slot.
- * Whether its components take a hand, a Somatic or a Material one, is read; the rest of what they ask (a voice among
- * it) plays nothing yet and is told, as is every other thing a spell may do (any other action while it lasts, its use
- * between fights for a scene's checks, a companion it gives, and more). A spell whose casting time is longer than a
+ * Its components play: a Somatic or a Material one takes a hand, a Material one is fetched from a Component Pouch or
+ * a Spellcasting Focus unless it has a cost, and a Verbal one needs a voice, which nothing that lets its caster act
+ * takes away, as Silence's area is told where its spell is read. Every other thing a spell may do is told (any other
+ * action while it lasts, its use between fights for a scene's checks, a companion it gives, and more). A spell whose casting time is longer than a
  * fight leaves (`outOfCombat: castingTime`), or whose activation is kept for outside one, is cast only between fights,
  * and plays only where it does something then. A spell that does nothing the rules play in a fight is read with no spell, and what it does told.
  */
@@ -40,7 +41,7 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     val ritual = optional("ritual", Values.trueOrFalse) == true
     val range = required("range", Values.words)
     val components = required("components", Values.words)
-    notPlayed("components")
+    val named = components?.let(::componentsOf).orEmpty()
     val material = optional("material", MATERIAL)
     // A component with a cost plays only with what it is worth written beside it, so no spell is cast without paying for it.
     val unpaid = material == null && components != null && COSTLY.containsMatchIn(components)
@@ -63,7 +64,8 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     val steps = Steps(upcast, cantrip)
     val made = if (id != null && level != null && lasts != null && cast != null && !other && !unpaid) {
         val between = longCast || cast.betweenFights
-        spellOf(Spell.Id(id), level, lasts, cast, steps, moved, material, components?.let(::takesAHand) == true, ritual, between)
+        val takesAHand = SOMATIC in named || MATERIAL_COMPONENT in named
+        spellOf(Spell.Id(id), level, lasts, cast, steps, moved, material, takesAHand, MATERIAL_COMPONENT in named, ritual, between)
     } else {
         null
     }
@@ -84,9 +86,12 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     }
 }
 
-/** Whether [components], as "V, S, M (a feather)", name a Somatic or a Material one, either taking a hand. */
-private fun takesAHand(components: String): Boolean =
-    components.substringBefore('(').split(',').map { it.trim() }.any { it == "S" || it == "M" }
+private const val SOMATIC = "S"
+private const val MATERIAL_COMPONENT = "M"
+
+/** The components [components] name, as "V, S, M (a feather)" names V, S and M. */
+private fun componentsOf(components: String): Set<String> =
+    components.substringBefore('(').split(',').map { it.trim() }.toSet()
 
 // A price in a spell's components, as "worth 25+ GP", "1+ CP" or "25 gp".
 private val COSTLY = Regex("""\d[\d,]*\+?\s*(GP|SP|CP|PP|EP)\b""", RegexOption.IGNORE_CASE)

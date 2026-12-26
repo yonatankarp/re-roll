@@ -33,7 +33,7 @@ class AttunementTest {
     fun `at rest a magic item that needs attunement can be attuned to after the gear, and the count is told`() {
         // Given
         val expected = Question(
-            "dnd5.5e:gear:3:0", PLAYER, "Change your gear. You are attuned to 0 of 3 items.",
+            "dnd5.5e:gear:4:0", PLAYER, "Change your gear. You are attuned to 0 of 3 items.",
             listOf(
                 Option(Option.Id("stow:${SrdItems.dagger}"), "Stow Dagger"), Option(Option.Id("stow:${SrdItems.shortbow}"), "Stow Shortbow"),
                 Option(Option.Id("attune:$RING"), "Attune to Ring of Protection"), DONE,

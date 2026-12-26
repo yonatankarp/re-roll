@@ -52,7 +52,9 @@ classDiagram
         +burnHours: Int?
         +burnsFor: Int?
         +category: Item.Category?
+        +componentPouch: Boolean
         +cost: Coins?
+        +focus: Item.Focus?
         +fuel: Item.Fuel?
         +healing: Amount?
         +holding(spell: Spell) Item
@@ -102,6 +104,13 @@ classDiagram
         Wand
         Weapon
         WondrousItem
+    }
+    class `Item.Focus` {
+        <<enum>>
+        Arcane
+        Druidic
+        Holy
+        Instrument
     }
     class `Item.Fuel` {
         <<data>>
@@ -206,6 +215,7 @@ classDiagram
     `Item` *-- `Item.AttunedBy` : attunedBy
     `Item` *-- `Item.Bonus` : bonuses
     `Item` *-- `Item.Category` : category
+    `Item` *-- `Item.Focus` : focus
     `Item` *-- `Item.Fuel` : fuel
     `Item` *-- `Item.Rarity` : rarity
     `WeaponTraining` --> `Weapon.Category` : categories

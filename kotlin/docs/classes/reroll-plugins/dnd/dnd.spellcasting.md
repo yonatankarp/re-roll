@@ -37,6 +37,7 @@ classDiagram
         +level: Spell.Level
         +levelsAbove(slot: Spell.Level) Int
         +material: Spell.Material?
+        +materialComponent: Boolean
         +onlyBetweenFights: Boolean
         +range: Int
         +rangeAt(tier: CantripTier) Int

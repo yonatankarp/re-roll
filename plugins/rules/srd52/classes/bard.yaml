@@ -12,6 +12,7 @@
     - light
   spellcasting:
     ability: cha
+    focus: instrument
   swaps:
     cantrips: levelUp
     spells: levelUp

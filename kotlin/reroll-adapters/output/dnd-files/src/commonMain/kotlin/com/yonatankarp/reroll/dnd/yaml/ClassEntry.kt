@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.equipment.ArmorTraining
+import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.progression.Level
@@ -12,7 +13,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 /**
  * A class as its file holds it: its [name], which a class of a book of higher precedence may print again, its hit die,
  * the abilities it relies on most and the saving throws it gives, each in the order written, its weapon and armour
- * training, the ability it casts with, if any, the tools it gives, by id, whether its slots are Pact Magic's (a level
+ * training, the ability it casts with, if any, and the kind of Spellcasting Focus its spells may be cast with
+ * ([focus]), if it names one, the tools it gives, by id, whether its slots are Pact Magic's (a level
  * grants a feature named for it), and what each level it has data for gives, in the order written.
  */
 class ClassEntry(
@@ -28,6 +30,7 @@ class ClassEntry(
     val spellcastingAbility: Ability?,
     tools: List<ContentId>,
     levels: List<AtLevel>,
+    val focus: Item.Focus? = null,
 ) : DndEntry {
     val primaryAbilities: List<Ability> = primaryAbilities.toList()
 

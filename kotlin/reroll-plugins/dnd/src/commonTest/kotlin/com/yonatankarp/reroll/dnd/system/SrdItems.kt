@@ -12,7 +12,8 @@ import com.yonatankarp.reroll.dnd.treasure.Coins
 /**
  * The items the pregens carry and the shipped shop, treasure and loot name, by their ids, as
  * plugins/rules/srd52/equipment lists them, and [catalogue], each one's name, its cost in copper, the potion's
- * healing, and the ring's attunement and bonuses.
+ * healing, the ring's attunement and bonuses, and the kind of Spellcasting Focus the Holy Symbol and the Arcane
+ * Focus are.
  */
 object SrdItems {
     val longsword = srdItem("longsword")
@@ -24,6 +25,7 @@ object SrdItems {
     val chainMail = srdItem("chain-mail")
     val scaleMail = srdItem("scale-mail")
     val holySymbol = srdItem("holy-symbol")
+    val arcaneFocus = srdItem("arcane-focus")
     val leatherArmor = srdItem("leather-armor")
     val thievesTools = srdItem("thieves-tools")
     val potionOfHealing = srdItem("potion-of-healing")
@@ -47,7 +49,8 @@ object SrdItems {
         shield to Item("Shield", Coins.of(1000), null),
         chainMail to Item("Chain Mail", Coins.of(7500), null),
         scaleMail to Item("Scale Mail", Coins.of(5000), null),
-        holySymbol to Item("Holy Symbol", Coins.of(500), null),
+        holySymbol to Item("Holy Symbol", Coins.of(500), null, focus = Item.Focus.Holy),
+        arcaneFocus to Item("Arcane Focus", Coins.of(500), null, focus = Item.Focus.Arcane),
         leatherArmor to Item("Leather Armor", Coins.of(1000), null),
         thievesTools to Item("Thieves' Tools", Coins.of(2500), null),
         potionOfHealing to Item("Potion of Healing", Coins.of(5000), potionHealing),

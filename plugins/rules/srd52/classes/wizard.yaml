@@ -11,6 +11,7 @@
   armor: []
   spellcasting:
     ability: int
+    focus: arcane
   swaps:
     cantrips: longRest
     # shortcut: the book holds only the spells its levels write in it; copying a spell from a scroll or another book

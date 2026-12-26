@@ -15,8 +15,8 @@ fun toldOfASpellWith(keys: String): List<String> = toldOf("spells/s.yaml", "{ $A
 /** A level 1 spell lasting no time, whose activation is [activation], written as a map's keys. */
 fun aSpellCast(activation: String): SpellEntry = aSpellWith("level: 1, duration: instantaneous, activation: { $activation }")
 
-/** The pieces not played of a level 1 spell lasting no time, whose activation is [activation], beside its components. */
-fun toldOfASpellCast(activation: String): List<NotPlayedYet> = aSpellCast(activation).notPlayed.drop(1)
+/** The pieces not played of a level 1 spell lasting no time, whose activation is [activation]. */
+fun toldOfASpellCast(activation: String): List<NotPlayedYet> = aSpellCast(activation).notPlayed
 
 /** A fire bolt's resolution: a spell attack of 1d10 Fire. */
 const val A_SPELL_ATTACK = "resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] }"

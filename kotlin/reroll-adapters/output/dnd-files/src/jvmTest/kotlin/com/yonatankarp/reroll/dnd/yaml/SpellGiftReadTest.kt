@@ -46,7 +46,7 @@ class SpellGiftReadTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.eachRead { row -> aSpellWith(row.first).let { it.notPlayed.drop(1) to it.spell } }
+        val actual = rows.eachRead { row -> aSpellWith(row.first).let { it.notPlayed to it.spell } }
 
         // Then
         assertRows(expected, actual)
@@ -72,7 +72,7 @@ class SpellGiftReadTest {
         // When
         val actual = aSpellWith(
             "level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: ally }, resolution: { kind: automatic, effects: [{ kind: modifier, modifier: { kind: acFormula, formula: { base: 13, add: [{ kind: abilityMod, ability: dex }] }, unarmored: true }, duration: { concentration: true, minutes: 1 } }] } }",
-        ).let { it.notPlayed.drop(1) to it.spell }
+        ).let { it.notPlayed to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -86,7 +86,7 @@ class SpellGiftReadTest {
         // When
         val actual = aSpellWith(
             "level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: ally }, resolution: { kind: automatic, effects: [{ kind: modifier, modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 } }, duration: { concentration: true, minutes: 1 } }, { kind: modifier, modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 } }, duration: { minutes: 1 } }, { kind: modifier, modifier: { kind: bonus, to: saves, amount: { dice: 1d4 } }, duration: { concentration: true, minutes: 1 } }] } }",
-        ).let { it.notPlayed.drop(1) to it.spell }
+        ).let { it.notPlayed to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -100,7 +100,7 @@ class SpellGiftReadTest {
         // When
         val actual = aSpellWith(
             "level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: ally }, resolution: { kind: automatic, effects: [{ kind: modifier, modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 } }, duration: { concentration: true, minutes: 1 } }, { kind: modifier, modifier: { kind: bonus, to: ac, amount: { bonus: { base: 2 } } }, duration: { concentration: true, minutes: 1 } }, { kind: modifier, modifier: { kind: bonus, to: saves, amount: { dice: 1d4 } }, duration: { concentration: true, minutes: 1 } }] } }",
-        ).let { it.notPlayed.drop(1) to it.spell }
+        ).let { it.notPlayed to it.spell }
 
         // Then
         assertEquals(expected, actual)

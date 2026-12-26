@@ -36,7 +36,7 @@ class CharacterChosenFrameTest {
     @Test
     fun `choosing the wizard starts it at its full 8 hit points`() {
         // Given
-        val gear = listOf("dagger", "shortbow").map(::srdItem)
+        val gear = listOf("dagger", "shortbow", "arcane-focus").map(::srdItem)
         val chosen = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_WIZARD.build, gear, 8, SRD_WIZARD.id, "Corin Vale")
         val expected = Ran(listOf(Occurrence.Own(chosen)), emptyList())
 

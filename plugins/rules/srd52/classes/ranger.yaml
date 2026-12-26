@@ -16,6 +16,7 @@
     - shield
   spellcasting:
     ability: wis
+    focus: druidic
   swaps:
     spells: longRest
     weaponMastery: prepare

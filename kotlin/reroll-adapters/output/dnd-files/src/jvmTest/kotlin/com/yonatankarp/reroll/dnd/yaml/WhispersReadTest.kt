@@ -28,7 +28,7 @@ class WhispersReadTest {
         val expected = emptyList<NotPlayedYet>() to true
 
         // When
-        val actual = whispers().let { it.notPlayed.drop(1) to it.damages()?.halved }
+        val actual = whispers().let { it.notPlayed to it.damages()?.halved }
 
         // Then
         assertEquals(expected, actual)
@@ -40,7 +40,7 @@ class WhispersReadTest {
         val expected = emptyList<NotPlayedYet>() to Rider.FleesWithItsReaction
 
         // When
-        val actual = whispers("{ kind: reactionMove, away: true }").let { it.notPlayed.drop(1) to it.damages()?.rider }
+        val actual = whispers("{ kind: reactionMove, away: true }").let { it.notPlayed to it.damages()?.rider }
 
         // Then
         assertEquals(expected, actual)
@@ -61,7 +61,7 @@ class WhispersReadTest {
 
         // When
         val actual = rows.eachRead { row ->
-            whispers(row.first).let { Triple(it.notPlayed.drop(1), it.damages() != null, it.damages()?.rider) }
+            whispers(row.first).let { Triple(it.notPlayed, it.damages() != null, it.damages()?.rider) }
         }
 
         // Then

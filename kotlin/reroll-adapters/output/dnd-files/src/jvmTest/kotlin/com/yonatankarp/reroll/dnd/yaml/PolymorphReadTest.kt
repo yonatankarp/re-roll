@@ -27,7 +27,7 @@ private const val THE_FORM = "activation.resolution.onFail.0"
 
 /** What the spell reads as: its form, and what is told of it beside its components. */
 private fun read(entry: SpellEntry): Pair<Any?, List<NotPlayedYet>> =
-    (entry.spell?.resolves as? Spell.Resolution.Save)?.onFail to entry.notPlayed.drop(1)
+    (entry.spell?.resolves as? Spell.Resolution.Save)?.onFail to entry.notPlayed
 
 class PolymorphReadTest {
     @Test
