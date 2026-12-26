@@ -14636,6 +14636,46 @@ which "doesn't need to be consecutive"), Torch.
   its oil (stronger by about a minute a fight; the shortcut now says so, filed on #396). The sheet's douse row in a
   fight lived as a mutant; `LightRowTest` now pins it. 14 mutants and a control: 14 of 14 killed.
 
+## #396 A lamp put out after a fight keeps an hour less (lane96)
+
+The validator's finding on #396 and the coordinator's decision there (2026-12-25): a lamp lit only for fights and put
+out after each kept the whole hours it was lit with, as a fight's minutes spend none, so it never ran down (stronger
+than printed). Rules text: SRD 5.2.1 equipment, Oil (six hours in a Lamp or Lantern, not needing to be consecutive).
+
+- **Play.** A light burning fuel that burned in a fight since the last scene gone on to keeps one hour less as it is
+  put out (the Utilize action in a fight, between a scene's choices after one, or quenched as a fight underwater starts
+  after another), and none at all once that is none: its last hour so put out keeps nothing (no `FuelKept`), so the
+  next lighting takes a flask. Put out with no fight since the last scene gone on to, it keeps every hour it had left,
+  as before. A torch or a candle is unchanged (used up).
+- **How it is known.** `DndState.foughtSinceSceneStep`: set as a fight ends (`CombatEnded`, which every end, flight
+  included, logs), cleared as a scene's hour passes (`TimePassed`); while a fight goes on, `combat` says it. It is the
+  fold's own and never written: a save is its log played again, so a run saved after a fight and loaded knows it as the
+  run never saved does, and a state saved mid-fight reads back equal. A light is lit only in a fight, so one burning
+  now with a fight since the last scene gone on to burned through it (`lightsBurnedInAFight`).
+- **Shortcut** (CarriedLight.kt, weaker): up to about an hour of Oil lost per lamp put out after a fight, as a fight is
+  ten rounds or so; upgrade when burn time is kept in minutes.
+- **Save.** No change: no field, no event. `every-dnd-kind.json` and `every-dnd-kind-as-first-saved.json` unchanged.
+- **Tests.** `LampFuelKeptTest` (+7, one changed: put out in a fight keeps an hour less): a fight-only lamp over seven
+  fights keeps 5, 4, 3, 2, 1, then nothing, and is not lit again; the control (a scene gone on to after the fight keeps
+  every hour left); the last hour after a fight keeps nothing, with no fight it keeps it; a torch is used up either
+  way; an underwater fight after another keeps an hour less; the flag's set and clear; a run with it is not the run
+  alike without. `LampFoughtSavedTest` (new, 2): a run saved after a fight and loaded puts its lamp out an hour less,
+  as unsaved; the state writes nothing of it. `FightEndFoldTest` (2) and `StandOffTest` (1) expect the run after a
+  fight to be marked fought.
+- **Mutation pass:** 13 planted defects and a control (`mutant.sh`, `LampFuelKeptTest`, `LightFuelTest`,
+  `CarriedLightTest`): the fight check never or always, two hours off, the floor at 0 or 2, the run's flag or the fight
+  going on left out of it, the scene's hour or the fight's end not touching the flag, the quench or the douse told no
+  fight, `copy` dropping the flag, `equals` ignoring it. 12 killed at once; `equals` lived until the test that a run
+  with the flag is not the run without, then killed. 13 of 13 killed.
+- **Validation (val96):** 10 more mutants and a control, on the same tests plus the underwater, stand-off and fight-end
+  tests: or for and, the floor held at 1, the quench read after the fight starts, the scene's hour toggling the flag,
+  the hour taken only with no fight, a 0 kept, a torch kept as fuel, `equals` inverted, the fight's end keeping the
+  flag as it was, round 1 of a fight free. 9 killed at once; the toggle lived until the flag test went on a second
+  scene's hour, then killed. 10 of 10 killed.
+- **Checks.** On this branch merged with main at 1258ca66: `check --rerun-tasks --continue` 14733 tests, 0 failed, 5
+  skipped (`ui-compose:jvmTest`'s test JVM aborted once, SIGABRT, and passed run again alone); checkPack with books
+  8b880df5a, exit 0, 0 issues. No shipped adventure carries a light, so no bot seed moves and nothing new shows.
+
 ## #362 S2: Legendary Actions that make a printed attack
 
 The design is the #362 comment's S2 section with sections 6 to 8, the review of 2026-12-23 and the owner's decision
@@ -15466,3 +15506,50 @@ shape, kernel, engine, content-yaml, dnd-files or dnd-view change; srd52 data un
   frames it stacks settle (Desktop's `told` shows it as a failure). The remainder needs a run change (#307 line).
   12 mutants and a control, each confirmed compiled by its class hash: 11 killed at once; one (the policy picking the
   first option for a caster not knowing the spell) after the item policy test was changed to a goblin immune to Blinded.
+
+## #307: a Refusal while an answer's frames settle is refused, never thrown (lane98)
+
+The engine change the owner approved on #307 (2026-12-25): a damaged save whose waiting question names something the
+rules refuse, as a `chooseCondition` for a spell its caster doesn't cast, loads as playing (folding asks the rules
+nothing), and answering it threw the rules' `Refusal` out of `Session.answer`, since `Stepping` caught one only while
+the answer was handled, not while the frames it stacks settle. Desktop showed it as a failed press, and headless
+crashed.
+
+- Fix (`reroll-domain/run` `Stepping.kt`): the `try` now holds the settle too, so a `Refusal` raised there is refused as
+  `Step.Refused.Unplayable` in the rules' words, the outcome a damaged save's answer already had. No new outcome, port
+  or API: `Session.answer` and `AnswerDecisionService` hand it on as `Answered.Refused`, as before. Only a `Refusal` is
+  caught: a plain `require`, `check` or any other throwable still escapes.
+- Also changed by it: a scene the adventure doesn't have, entered while settling (the adventure's `Refusal`), is now
+  refused the same way instead of thrown. `StepUnplayableTest`'s "fault escapes" case moved to the croupier's chalk
+  snapping (a plain `require` folding a mark).
+- Six more "knows no spell" sites in the dnd plugin, `checkNotNull` before, now refuse (`Refusal`) in the same words:
+  `picked` (targets to pick, Casting.kt), `areaSpell` (an area to aim and its cast, Casting.kt), `markMoved`
+  (MarkMoving.kt), `castWorth` and `moveWorth` (SpellWorth.kt), `castingCost` (TurnCost.kt). The frames that reach them
+  (`ChooseTargets`, `AimingArea`, `CastAt`, `CastInArea`, `TakeAction`) and the policy for an actor the player doesn't
+  control all run while the run settles, so a damaged save's answer is refused there. Not caught: the same policies
+  asked for a suggestion (`DndSystem.tactical`, through `Session.suggested`), which runs outside a step; a damaged save
+  waiting on such a decision throws the `Refusal` there still (follow-up on #307).
+- A stacked `giveCondition` for a spell the caster doesn't cast never takes this path: load refuses it as `Unsettled`.
+- Screen: the words are the rules' own (`player casts no spell <id>`, approved on #307); Desktop now shows them on the
+  refusal line above the choices, as for any damaged save's answer, where before it showed the failed-press note.
+- Tests: `UnknownSpellRefusedTest` (dnd, new, 6): each converted site refuses the fighter's unknown spell, through
+  `runFrame` for the frames and the judge for the two worths (each threw `IllegalStateException` before). `StepUnplayableTest` +2 (a frame the answer stacks refused while settling; an unknown scene entered while
+  settling), 1 changed (the fault case); `DamagedDndAnswerTest` (headless, new, 3): the damaged save loaded through the
+  real `LoadRunService` and answered through `Session` and through `AnswerDecisionService` is refused in the rules'
+  words (both threw a `Refusal` before the fix), and the stacked `giveCondition` is refused as `Unsettled` at load.
+- Mutation: 14 mutants and a control through `coord/mutant.sh`, each compiled, all killed. In `Stepping`: the catch
+  removed, widened to `Throwable`, widened to `IllegalArgumentException` (which `Refusal` extends), the refusal turned
+  into a normal end (`Step.Taken`), into empty words, into `NothingWaiting`, into other words, and the settle moved
+  back out of the `try`. In the dnd plugin: each of the six sites back to an `IllegalStateException` (`error`).
+- Checks on the merge with main 4c255f84: full `check --rerun-tasks --continue` 14875 tests, 0 failed, 5 skipped
+  (2031 fresh result files, none stale), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest` 5/5 among them;
+  `checkPack` on a `cp -c -R` books copy at 3b503d20: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6 bands ok.
+  Goldens unchanged.
+- Validation (val98): `DamagedDndAnswerTest` +6, one per site, each a damaged save loaded through `LoadRunService` and
+  answered through `Session`: the fighter's own turn offering a spell or mark it doesn't know (targets picked, an area
+  aimed, a cast at a goblin, a mark moved), and a companion's turn stacked under the fighter's aiming, weighed by the
+  policy as the run settles (a cast, and a mark moved by the third companion, since the first holds its own Hunter's
+  Mark and weighs moving none). 8 mutants and a control through `coord/mutant.sh` on that class, each compiled, all
+  killed: each site back to `checkNotNull`/`error` is killed by its own test alone, and `Stepping`'s refusal turned into
+  `NotOffered` or cut words is killed by all nine. No unknown scene is reachable in play: every scene an adventure
+  names (start, `goto`, beats, clues, encounter ends) is checked when it is built, so only a save names one.

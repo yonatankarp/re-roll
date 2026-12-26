@@ -74,6 +74,19 @@ class ReadAloudTest {
     }
 
     @Test
+    fun `a quote that opens unmarked is never read aloud, even where a mark follows inside it`() = now {
+        // Given
+        val sidebar = Bookcase(sections = mapOf("adv/0003-yard.md" to "## Yard\n\n> A sidebar, unmarked.\n> [!read-aloud]\n> Still the sidebar."))
+        val expected = emptyList<String>()
+
+        // When
+        val actual = ReadSectionService(sidebar).readAloud("adv", "0003-yard.md")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a section at an anchor is read whole for the DM, notes and all`() = now {
         // Given
         val expected = SectionText.Readable("### Hall\n\nThe DM knows it is empty.\n\n> A sidebar, unmarked.")
