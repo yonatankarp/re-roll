@@ -1309,6 +1309,7 @@ classDiagram
         +everyBackground: List#lt;Background#gt;
         +everyClass: List#lt;CharacterClass#gt;
         +everySpecies: List#lt;Species#gt;
+        ~firstFocus(kind: Item.Focus) ContentId?
         +isGear(item: ContentId) Boolean
         +item(item: ContentId) Item?
         ~listed(item: ContentId) Boolean

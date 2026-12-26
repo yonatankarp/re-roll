@@ -27,8 +27,8 @@ private fun plants(targeting: String = THE_CUBE, onFail: String = "$HELD, $THE_Z
         (if (ground.isEmpty()) "" else ", $ground") + " }",
 )
 
-/** What is told of the spell read beside its components, and whether it plays. */
-private fun SpellEntry.toldAndPlayed(): Pair<List<NotPlayedYet>, Boolean> = notPlayed.drop(1) to (spell != null)
+/** What is told of the spell read, and whether it plays. */
+private fun SpellEntry.toldAndPlayed(): Pair<List<NotPlayedYet>, Boolean> = notPlayed to (spell != null)
 
 class EntangleReadTest {
     @Test
@@ -46,7 +46,7 @@ class EntangleReadTest {
         // When
         val actual = plants().let { read ->
             val save = read.spell?.resolves as? Spell.Resolution.Save
-            read.notPlayed.drop(1) to listOf(listOf(save?.ability, save?.onFail, save?.area), listOf(read.spell?.range, read.spell?.concentration))
+            read.notPlayed to listOf(listOf(save?.ability, save?.onFail, save?.area), listOf(read.spell?.range, read.spell?.concentration))
         }
 
         // Then

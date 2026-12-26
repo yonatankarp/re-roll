@@ -208,6 +208,7 @@ classDiagram
         value Id(id: ContentId)
         +armorTraining: ArmorTraining
         +choicesAt(level: Level) List#lt;CharacterClass.Choice#gt;
+        +focus: Item.Focus?
         +grantsAt(level: Level) List#lt;Feature#gt;
         +hitDie: CharacterClass.HitDie
         +id: CharacterClass.Id

@@ -63,7 +63,8 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
  * no spell is made. A step nothing takes is left for its reader to tell. A mark [moved] with the Bonus Action, at no
  * slot, to whom the spell reaches, leaving the same mark, moves; any other move is told, and the spell plays without it.
  * Creatures it aims at are ones its caster must see where its targeting says so (`seen`). Its costly [material]
- * components go with it, and whether it is cast [onlyBetweenFights].
+ * components go with it, whether it [takesAHand] and has a [materialComponent], and whether it is cast
+ * [onlyBetweenFights].
  */
 internal fun Keys.spellOf(
     id: Spell.Id,
@@ -74,6 +75,7 @@ internal fun Keys.spellOf(
     moved: Cast? = null,
     material: Spell.Material? = null,
     takesAHand: Boolean = false,
+    materialComponent: Boolean = false,
     ritual: Boolean = false,
     onlyBetweenFights: Boolean = false,
 ): Spell? {
@@ -112,7 +114,7 @@ internal fun Keys.spellOf(
     return if (resolves != null && fits && slotted && typed) {
         Spell(
             id, level, feet, resolves, cast.time, held, types, seen, material, cast.trigger, takesAHand, ritual, onlyBetweenFights,
-            doublesRange = doubles,
+            doublesRange = doubles, materialComponent = materialComponent,
         )
     } else {
         null

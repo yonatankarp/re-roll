@@ -33,7 +33,7 @@ class SpellUpcastReadTest {
             "level: 1, duration: instantaneous, upcast: { perSlotLevel: { addTargets: 1 } }, activation: { cost: [action, slot], " +
                 "targeting: { area: { shape: sphere, radius: 10 }, range: 60, side: enemy, choice: true }, " +
                 "resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 2d8 }, type: fire }] } }",
-        ).let { it.notPlayed.drop(1) to (it.spell != null) }
+        ).let { it.notPlayed to (it.spell != null) }
 
         // Then
         assertEquals(expected, actual)
@@ -82,7 +82,7 @@ class SpellUpcastReadTest {
                 "targeting: { creatures: 3, range: 30, side: ally }, resolution: { kind: automatic, effects: [" +
                 "{ kind: modifier, modifier: { kind: bonus, to: maxHp, amount: { bonus: { base: 5 } } }, duration: { minutes: 480 } }, " +
                 "{ kind: heal, amount: { bonus: { base: 5 } } }] } }",
-        ).let { it.notPlayed.drop(1) to it.spell?.let { spell -> seen(spell).resolves[3] } }
+        ).let { it.notPlayed to it.spell?.let { spell -> seen(spell).resolves[3] } }
 
         // Then
         assertEquals(expected, actual)

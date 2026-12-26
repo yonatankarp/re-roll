@@ -78,7 +78,7 @@ class LoweredRollsReadTest {
         val expected = rows.mapValues { (_, row) -> row.second to null }
 
         // When
-        val actual = rows.mapValues { (_, row) -> row.first.notPlayed.drop(1) to row.first.spell }
+        val actual = rows.mapValues { (_, row) -> row.first.notPlayed to row.first.spell }
 
         // Then
         assertEquals(expected, actual)

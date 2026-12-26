@@ -22,7 +22,7 @@ class CreatureTypeTargetingReadTest {
 
         // When
         val actual = aHoldAimedBy("creatures: 1, range: 60, side: enemy, creatureTypes: [humanoid, beast]")
-            .let { it.notPlayed.drop(1) to it.spell?.creatureTypes }
+            .let { it.notPlayed to it.spell?.creatureTypes }
 
         // Then
         assertEquals(expected, actual)
@@ -47,7 +47,7 @@ class CreatureTypeTargetingReadTest {
 
         // When
         val actual = aHoldAimedBy("area: { shape: sphere, radius: 10 }, range: 60, side: enemy, choice: true, creatureTypes: [humanoid]")
-            .let { it.notPlayed.drop(1) to it.spell }
+            .let { it.notPlayed to it.spell }
 
         // Then
         assertEquals(expected, actual)

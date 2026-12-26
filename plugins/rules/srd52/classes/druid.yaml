@@ -13,6 +13,7 @@
     - shield
   spellcasting:
     ability: wis
+    focus: druidic
   swaps:
     cantrips: levelUp
     spells: prepare

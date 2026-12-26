@@ -92,6 +92,7 @@ classDiagram
     }
     class `ClassEntry` {
         +armorTraining: ArmorTraining
+        +focus: Item.Focus?
         +hitDie: CharacterClass.HitDie
         +id: ContentId
         +levels: List#lt;ClassEntry.AtLevel#gt;

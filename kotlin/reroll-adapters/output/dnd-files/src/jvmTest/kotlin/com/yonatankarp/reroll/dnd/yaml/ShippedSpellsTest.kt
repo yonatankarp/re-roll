@@ -188,7 +188,7 @@ class ShippedSpellsTest {
         )
 
         // When
-        val actual = shipped<SpellEntry>("srd52:spell/command").notPlayed.drop(1)
+        val actual = shipped<SpellEntry>("srd52:spell/command").notPlayed
 
         // Then
         assertEquals(expected, actual)
@@ -213,24 +213,24 @@ class ShippedSpellsTest {
     }
 
     @Test
-    fun `eldritch blast tells nothing but its components`() {
+    fun `eldritch blast tells nothing`() {
         // Given
         val expected = emptyList<NotPlayedYet>()
 
         // When
-        val actual = shipped<SpellEntry>("srd52:spell/eldritch-blast").notPlayed.drop(1)
+        val actual = shipped<SpellEntry>("srd52:spell/eldritch-blast").notPlayed
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `chill touch and shocking grasp tell nothing but their components`() {
+    fun `chill touch and shocking grasp tell nothing`() {
         // Given
         val expected = listOf(emptyList<NotPlayedYet>(), emptyList())
 
         // When
-        val actual = listOf("chill-touch", "shocking-grasp").map { shipped<SpellEntry>("srd52:spell/$it").notPlayed.drop(1) }
+        val actual = listOf("chill-touch", "shocking-grasp").map { shipped<SpellEntry>("srd52:spell/$it").notPlayed }
 
         // Then
         assertEquals(expected, actual)

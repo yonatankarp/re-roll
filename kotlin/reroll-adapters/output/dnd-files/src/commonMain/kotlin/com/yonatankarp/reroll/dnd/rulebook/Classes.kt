@@ -61,6 +61,7 @@ internal class Classes(private val shelf: Shelf, private val feats: Feats) {
                     level.level to CharacterClass.Spellbook(size, level.scaling[PREPARED_SPELLS] ?: 0)
                 }
             }.toMap(),
+            entry.focus,
         )
     }
 }

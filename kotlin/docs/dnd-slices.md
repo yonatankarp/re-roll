@@ -10054,7 +10054,7 @@ or data change, nothing plays the values.
 - Kept and still told (unplayed content stays a typed finding): a spell's `components` as written
   (`SpellEntry.components`). No caster needs a voice or a free hand yet, so a caster in Silence or with both hands full
   casts as if it had them, stronger than printed; told until verbal and somatic components play. `material` (costly
-  components) is #343's.
+  components) is #343's. (Since #238's spell components, they play and are no longer told.)
 - Left told: `outOfCombat: castingTime` (79). It is the record that the spell's use between fights does not play, and
   such a spell is read with no spell, so it is not cast in a fight either. `castingTime` itself was already kept.
 - Probe (`:reroll-app:headless:checkPack` with books at 78c63783 copied in, on main 8a6995c5): pieces told 20716
@@ -15247,3 +15247,39 @@ out on purpose. Every other field the constructor takes was already in all three
   a ring reads back as it was, and it does not read back as the same run with the hero attuned to nothing. That last
   test and 3 of the sameness tests failed before the fix.
 - **Saves and screen.** Unchanged: `ActorRecords` already wrote and read `attuned`, and goldens are untouched.
+
+## #238 spell components: Verbal, Somatic and Material components play
+
+A spell's `components` were kept and told for every spell (`notPlayed("components")`). They now play, and are no longer
+told.
+
+- **Material, no cost.** `Spell.materialComponent` is read from an `M` among a spell's components. A character of the
+  party casts such a spell, one with no costly components (#343's `material`), only with a Component Pouch at hand
+  (`Item.componentPouch`, gear's `componentPouch: true`) or a Spellcasting Focus at hand of the kind one of its classes
+  casts with, the class's spell list holding the spell (`Item.focus`, gear's or a tool's `focus: arcane|druidic|holy|instrument`;
+  `CharacterClass.focus`, a class's `spellcasting.focus`). A spell its species or lineage gives is fetched from a pouch
+  alone. A monster, as its stat block casts, and a party member with no character build need none (`hasFreeMaterialFor`,
+  checked by `hasMaterialFor` for a turn's casting, the judge and casting between fights, by the Shield ward and by the
+  strike-back on taking damage). srd52's Holy Symbol, Amulet, Emblem and Reliquary are `holy`; its Arcane Focus,
+  Crystal, Orb, Rod, Staff and Wand `arcane`; its Druidic Focus, Sprig of Mistletoe, Wooden Staff and Yew Wand
+  `druidic`; its Musical Instrument `instrument`; its Component Pouch a pouch. The Bard casts with an instrument, the
+  Cleric and the Paladin with a holy symbol, the Druid and the Ranger with a druidic focus, the Sorcerer, the Warlock and
+  the Wizard with an arcane focus.
+- **Starting kit.** A new character of a class that names a focus sets out with the first item the content lists of
+  that kind (`startingFocus`), between its gear and its tools, as each casting class's starting equipment holds one. The
+  srd52 wizard pregen carries an Arcane Focus.
+- **Somatic.** Unchanged: a Somatic or a Material component takes a hand (`takesAHand`), and hands are counted only as
+  far as the carried light counts them (`handsTooFullFor`, a light and a weapon leave none); the pouch or focus is taken
+  to be in the hand the spell takes, so it asks no other.
+- **Verbal.** Plays as far as anything takes a caster's voice: every state that leaves a creature speechless
+  (Incapacitated, and the conditions that include it) already bars all its casting. Silence's sphere, where a spell
+  with a Verbal component cannot be cast, is told with its area (`ROUGH_GROUND` tells an area with no ground whole), so
+  no Silence is ever cast to bar one; filed on #238 for when Silence plays (with Deafened, #307).
+- **Shortcuts.** A spell a subclass or a feature keeps prepared that is off its class's spell list is fetched from a
+  pouch alone (weaker). A class whose file names no `focus`, as a book's class may until its data says one, casts its
+  Material spells with a pouch alone, and starts with none (weaker); filed on #238 for the books.
+- **Recorded runs.** A starting kit one item longer moves the numbers in the ids of the gear and found questions that
+  follow it, and puts one more item on the shop's sell list, so the bot's random picks there differ. Six recorded smart
+  runs of the goblin ambush on story (46, 92, 97, 137, 150, 166), and five each on normal and hard, no longer play as
+  recorded and are left out of `SmartPlayParityTest`'s seeds. bot-92 and bot-166 play the same decisions, options and
+  dice once those ids are taken alike; bot-46's ready cleric sells differently.

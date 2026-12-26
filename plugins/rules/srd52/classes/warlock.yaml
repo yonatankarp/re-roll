@@ -12,6 +12,7 @@
     - light
   spellcasting:
     ability: cha
+    focus: arcane
   swaps:
     cantrips: levelUp
     spells: levelUp
