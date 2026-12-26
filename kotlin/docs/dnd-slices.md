@@ -15247,3 +15247,56 @@ out on purpose. Every other field the constructor takes was already in all three
   a ring reads back as it was, and it does not read back as the same run with the hero attuned to nothing. That last
   test and 3 of the sameness tests failed before the fix.
 - **Saves and screen.** Unchanged: `ActorRecords` already wrote and read `attuned`, and goldens are untouched.
+
+## #285: a stat block's sure actions, with no attack roll and no save
+
+A stat block action whose resolution is `kind: automatic` (no attack roll, no saving throw) now plays where it does one
+thing at one creature: damage alone at a foe, a heal of one of its side, or a pull toward it of a foe its own action
+holds. Plugin `monster/Monster.kt` (`SureAction` and its `Does`: `Deals`, `Heal`, `Pull`; `sureActions`, `sureAction`,
+`placeOf`), `system/MonsterSureActions.kt` (new: the offers and the take), `grid/ground/Terrain.kt` (`pulled`),
+`MonsterPolicy.kt`, `TurnCost.kt` (a sure action printed with the Bonus Action takes it), `TurnChoiceTaken.kt` and
+`TurnSteps.kt` (one line each), `SpellSlotsLeft.kt` (a sure action marked a spell casts one); dnd-files
+`MonsterSureActionFile.kt` (new), `MonsterActionFile.kt` (the sure branch in `printedAction`) and
+`MonsterLegendaryFile.kt` (a legendary option making a sure action stays told). No engine, kernel, content-yaml, view,
+save-record, importer or data change: the choice is the `TurnChoice.Use` save actions already use, and the events are
+`Damaged`, `Healed`, `Moved`, `BudgetSpent` and `ResourceSpent`, each with its line already.
+- **Read.** A printed action whose `resolution.kind` is `automatic` is read apart from attacks and saves. It plays when it
+  costs the action or the Bonus Action (and one pool besides, on its `recharge` or `perDay` as an attack's uses) and is
+  one of: `damage` alone with no effect, at `creatures: 1` of `side: enemy` within a number of feet, each of its
+  `projectiles` dealing all of it (the night hag's Magic Missile); one `heal` of an `amount` and no damage, at one
+  creature of `side: ally` within a number of feet or `touch` (5 feet), `notSelf` kept (the priests' Healing Word, the
+  angels', the guardian naga's and the unicorn's Cure Wounds); or one `forcedMove` of `feet` with `direction: toward`,
+  at one foe within a number of feet that `targetConditions: [restrained]` and `afflicted: <its action's name>` say its
+  own action holds (the ettercap's Reel). Anything else is told and leaves the action out (`Monster.Told`): damage beside
+  an effect (`automatic`), each other effect by its kind (`shapeShift`, `applyCondition`, `zone`, `teleport`, `cure`,
+  `slay`, ...), a push away, a pull held by nothing named, a reach of the wrong side, one it must see beside a heal or
+  damage (`seen`), and any other cost. Before this, such an action fell to the attack reader and was told as
+  `automatic` with its targeting, cost and range, so the not-played report now names the effect left out instead.
+- **Played.** `Actor.sureActions` offers each sure action a monster of the enemies can afford (the action or the Bonus
+  Action it prints, a use left, not barred from spells where it is a spell) at each creature it reaches, within its
+  feet and not behind Total Cover: for damage, each foe it sees; for a heal, each creature of its side not dead, itself
+  too unless `notSelf`; for a pull, each foe it sees that its named action holds Restrained (an effect of that action's
+  printed place, from this monster) and that would move. Taken, a use is spent first where it is of limited use; then
+  each projectile's damage is rolled and dealt in turn, those after the target drops lost; a heal gives what it rolls,
+  no more than the target's room and nothing to one that can't regain Hit Points; a pull moves the target straight
+  toward the monster, 5 feet a step, as far as it reaches and stopping beside it or at a wall or creature (`Moved`
+  with its path, 0 feet of its own movement spent).
+- **Policy.** The monster heals the Bloodied creature of its side with the fewest Hit Points where a heal reaches one,
+  then pulls in a foe its action holds, then attacks as before, a sure action's damage counting as one attack, as a
+  save does. A heal is never spent on a creature that is not Bloodied.
+- **Weaker than printed, never stronger.**
+  - `shortcut: only a monster of the enemies takes a sure action, as only one forces a printed save` (`MonsterSureActions.kt`).
+  - `shortcut: a legendary option that makes a sure action is told` (`MonsterLegendaryFile.kt`).
+  - Magic Missile's darts all go to the one creature, as the data writes `creatures: 1`; a sure action only reaches a
+    foe it sees, whether or not it prints so.
+  - The ettercap's Reel plays, but its Web Strand is told (`escape` on its save), so no srd52 foe is held by it yet.
+- **srd52.** 9 sure actions play: night-hag Magic Missile; deva, guardian-naga, planetar, solar and unicorn Cure
+  Wounds; priest-acolyte and priest Healing Word; ettercap Reel. checkPack over the shipped plugins: 3030 not played
+  yet before, 2848 after.
+- **Tests.** `MonsterSureActionReadTest` (13) and `MonsterSureActionTest` (14).
+- **Changed tests.** A healing of a creature other than its monster (`MonsterSparesTheGrappledReadTest`) now plays,
+  where it was told; the raising action of `MonsterNotDiedOfReadTest` writes a heal amount the reader accepts, since a
+  sure action's heal is now read, where its amount went unchecked before.
+- **Mutants.** 10 of 10 killed, each run alone after a fresh compile: the reach's boundary, the darts lost once the
+  target drops, the heal's cap at the room, a Bonus Action's cost, the pull's holding action, the policy's Bloodied
+  check, a spell barred, the pull's length, the reader's `notSelf` and its one projectile by default.
