@@ -15639,3 +15639,8 @@ missing library first, then filtered that entry out, so the book was in no list,
   plugin's name opens its links; a heading the library can't read (an earlier root's copy of the book) is told; NPCs'
   and encounters' links are held too. `SameNameBookTest` (installed, 1): read aloud through `ReadSectionService` over
   `CONTENT_ROOTS`, the marked box is returned.
+- **Mutants** (lane102-mut, mutant.sh, content-yaml tests): 10 and a control, each compiled; 9 killed: the old order
+  and filter back, a missing rules library preferred, the first root lost (by `put`, and by reversed roots), the check
+  skipped, the check without the library's read, with another root order's library, without the heading step, and
+  holding only a scene's first link. 1 equivalent: the old filter put back on the new order, which drops nothing now
+  that every kept rules library exists.
