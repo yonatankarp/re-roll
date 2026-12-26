@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import com.yonatankarp.reroll.ui.frame.Drawer
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.holdsTheKeyboard
@@ -58,12 +59,17 @@ internal fun FromTheBookDrawer(pieces: List<String>, title: String?, width: Widt
 
 /** A box of read-aloud text, as the book sets it apart from the DM's: vellum, a gold rule down its leading side. */
 @Composable
-private fun ReadAloud(piece: String) {
+internal fun ReadAloud(piece: String, modifier: Modifier = Modifier) {
     val rule = Palette.edge
-    Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small, color = Palette.vellum) {
+    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small, color = Palette.vellum) {
         PageText(
             pageOf(piece, heading = ""),
-            Modifier.drawBehind { drawLine(rule, Offset.Zero, Offset(0f, size.height), Sizes.rule.toPx() * 2) }
+            Modifier.drawBehind {
+                // Inset by half its stroke, so the whole rule shows on the side the words start from.
+                val stroke = Sizes.rule.toPx() * 2
+                val x = if (layoutDirection == LayoutDirection.Ltr) stroke / 2 else size.width - stroke / 2
+                drawLine(rule, Offset(x, 0f), Offset(x, size.height), stroke)
+            }
                 .padding(start = Sizes.margin + Sizes.near, top = Sizes.apart, end = Sizes.apart, bottom = Sizes.apart),
         )
     }

@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.library.BookSection
+import com.yonatankarp.reroll.application.port.input.library.ReadSection
+import com.yonatankarp.reroll.application.port.input.library.SectionText
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Session
@@ -40,8 +42,11 @@ import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
+import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -63,8 +68,8 @@ class FromTheBookTest {
         aloudOnly = true,
     )
 
-    // A run on the old road whose scenes link the sections [links] gives by their titles, read through [stacks].
-    private fun aRun(stacks: Stacks, links: Map<String, List<BookSection>>): PlayHolder {
+    // A run on the old road whose scenes link the sections [links] gives by their titles, read through [stacks] on [worker].
+    private fun aRun(stacks: ReadSection?, links: Map<String, List<BookSection>>, worker: CoroutineContext = EmptyCoroutineContext): PlayHolder {
         val linked = { session: Session -> object : Session by session { override val sections = links[session.sceneTitle].orEmpty() } }
         val starts = object : StartRun {
             override fun invoke(adventure: PluginId, settings: Map<SystemSetting.Id, Option.Id>): Started =
@@ -82,7 +87,7 @@ class FromTheBookTest {
         val cases = theRuns(starts = starts, answers = answers).let {
             RunCases(it.startRun, it.loadRun, it.answerDecision, it.saveRun, it.restartRun, it.readPicture, it.readSound, it.undoAnswer, readSection = stacks)
         }
-        return playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), cases, CoroutineScope(Dispatchers.Unconfined), EmptyCoroutineContext)
+        return playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), cases, CoroutineScope(Dispatchers.Unconfined), worker)
     }
 
     private val back = PlatformBack()
@@ -314,5 +319,54 @@ class FromTheBookTest {
 
         // Then
         assertEquals(0 to true, named to (tall >= 48.dp))
+    }
+
+    @Test
+    fun `a game with no books reads nothing aloud though its scene links a section`() {
+        // Given
+        val holder = aRun(stacks = null, mapOf(THE_ROAD_TITLE to listOf(hall)))
+
+        // When
+        val actual = holder.screen.value.fromTheBook
+
+        // Then
+        assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `Back on a phone puts the drawer away`() = onAPhone {
+        // Given
+        val holder = aRun(theStacks(), mapOf(THE_ROAD_TITLE to listOf(hall)))
+        played(holder, WidthClass.Phone)
+        opened()
+        val expected = listOf<PlayScreen.Open?>(PlayScreen.Open.FromTheBook, null)
+
+        // When
+        val open = holder.screen.value.open
+        with(back) { pressBack() }
+        val actual = listOf(open, holder.screen.value.open)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a scene's sections are read aloud on the worker, not on the screen's thread`() {
+        // Given
+        val on = mutableListOf<String?>()
+        val reader = object : ReadSection {
+            override suspend fun read(book: String, file: String, anchor: String?): SectionText = error("Only the DM reads a section whole")
+
+            override suspend fun readAloud(book: String, file: String, anchor: String?): List<String> {
+                on += currentCoroutineContext()[CoroutineName]?.name
+                return emptyList()
+            }
+        }
+
+        // When
+        aRun(reader, mapOf(THE_ROAD_TITLE to listOf(hall)), CoroutineName("worker"))
+
+        // Then
+        assertEquals(listOf<String?>("worker"), on)
     }
 }
