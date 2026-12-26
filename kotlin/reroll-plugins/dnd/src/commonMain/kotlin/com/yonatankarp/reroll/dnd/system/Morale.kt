@@ -35,7 +35,7 @@ private fun DndState.meets(actor: Actor, at: Break?, rulebook: Rulebook): Boolea
 }
 
 private fun DndState.met(actor: Actor, at: Break, rulebook: Rulebook): Boolean = when (at) {
-    is Break.Bloodied -> actor.hp * 2 <= actor.maxHp(rulebook)
+    is Break.Bloodied -> actor.isBloodied(rulebook)
     is Break.AtHp -> actor.hp <= at.hp
     is Break.Falls -> at.monsters.all { monster -> actors.values.count { it.monster?.content == monster && it.isDown } >= at.count }
     is Break.Destroyed -> combat?.objects.orEmpty().count { it.of.id in at.objects && it.destroyed } >= at.count

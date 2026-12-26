@@ -825,6 +825,14 @@ classDiagram
         +summary: ModifierSummary
         +type: DamageType
     }
+    class `Modifier.Form` {
+        +keeps: Set#lt;Kept#gt;
+        +monster: Monster.Id
+        +summary: ModifierSummary
+        +tempHpVanish: Boolean
+        +untilIncapacitated: Boolean
+        +untilNoTempHp: Boolean
+    }
     class `Modifier.Halted` {
         <<data object>>
         +summary: ModifierSummary
@@ -1053,6 +1061,7 @@ classDiagram
     `Modifier` <|.. `Modifier.DisadvantageOnChecksWith`
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.Favored`
+    `Modifier` <|.. `Modifier.Form`
     `Modifier` <|.. `Modifier.Halted`
     `Modifier` <|.. `Modifier.ImmuneAfterSave`
     `Modifier` <|.. `Modifier.Lit`
@@ -1140,6 +1149,7 @@ classDiagram
     `Modifier.DisadvantageOnChecksWith` --> `ModifierSummary` : summary
     `Modifier.DisadvantageOnItsNextAttack` --> `ModifierSummary` : summary
     `Modifier.Favored` --> `ModifierSummary` : summary
+    `Modifier.Form` --> `ModifierSummary` : summary
     `Modifier.Halted` --> `ModifierSummary` : summary
     `Modifier.ImmuneAfterSave` *-- `Modifier.ImmuneAfterSave.Of` : of
     `Modifier.ImmuneAfterSave` --> `ModifierSummary` : summary

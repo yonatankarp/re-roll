@@ -13,12 +13,14 @@ import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.formula.Numbers
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
+import com.yonatankarp.reroll.dnd.health.bloodiedAt
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.system.Refusal
 
 // A creature's numbers in play: a character's from its build and the gear at hand, a monster's from its stat block.
 
@@ -64,15 +66,27 @@ internal fun Actor.attackAbility(action: KnownAction.Id, rulebook: Rulebook): Ab
 /** The ability [this] character's Grapple and Shove use ([Character.unarmedAbility]); null for a monster. */
 internal fun Actor.unarmedAbility(rulebook: Rulebook): Ability? = character(rulebook)?.unarmedAbility
 
-/** Its stat block: it has no character, so it is a monster. */
+/**
+ * Its stat block: it has no character, so it is a monster, in the form it has taken, if any. A form the content holds
+ * no stat block for is refused.
+ */
 internal fun Actor.statBlock(rulebook: Rulebook): Monster {
+    val form = form ?: return ownStatBlock(rulebook)
+    return rulebook.monster(form.monster) ?: throw Refusal("No stat block for ${id.value}'s form ${form.monster}")
+}
+
+/** Its own stat block, whatever form it has taken: it has no character, so it is a monster. */
+internal fun Actor.ownStatBlock(rulebook: Rulebook): Monster {
     val statBlock = checkNotNull(monster) { "${id.value} is neither a character nor a monster" }
     return checkNotNull(rulebook.monster(statBlock)) { "No stat block for $statBlock" }
 }
 
 /** The actions it knows: its character's with its gear at hand, or its stat block's at its Hit Points now. */
 fun Actor.knownActions(rulebook: Rulebook): List<KnownAction> =
-    character(rulebook)?.actions ?: statBlock(rulebook).actionsAt(hp)
+    character(rulebook)?.actions ?: statBlock(rulebook).actionsAt(hp, maxHp(rulebook))
+
+/** Whether it is Bloodied: at half its Hit Point maximum or fewer. */
+internal fun Actor.isBloodied(rulebook: Rulebook): Boolean = bloodiedAt(hp, maxHp(rulebook))
 
 /**
  * Its Armor Class: its character's in its gear at hand, or its stat block's; for a character wearing no armour, the
@@ -126,11 +140,11 @@ internal fun Actor.trainedInItsArmour(rulebook: Rulebook): Boolean = character(r
 fun Actor.spellAbility(rulebook: Rulebook): Ability? = character(rulebook)?.spellAbility
 
 /**
- * Its maximum Hit Points: its character's, or its stat block's, raised by what its effects add, once for each source
- * however many such effects that source leaves.
+ * Its maximum Hit Points: its character's, or its own stat block's whatever form it has taken, raised by what its
+ * effects add, once for each source however many such effects that source leaves.
  */
 fun Actor.maxHp(rulebook: Rulebook): Int {
-    val own = build?.maxHp ?: statBlock(rulebook).stats().maxHp
+    val own = build?.maxHp ?: ownStatBlock(rulebook).stats().maxHp
     val raised = effects.filter { it.modifier?.summary?.maxHpBonus != null }.distinctBy { it.source }
         .sumOf { it.modifier?.summary?.maxHpBonus ?: 0 }
     return own + raised

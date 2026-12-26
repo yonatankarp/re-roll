@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.importer.page
 
+import com.yonatankarp.reroll.application.port.input.library.READ_ALOUD_MARK
+
 /**
  * [rows] as a Markdown table: the first row its head, every row as wide as the widest (at least one cell), the
  * cells a row lacks left empty.
@@ -11,9 +13,15 @@ fun tableMarkdown(rows: List<List<String>>): String {
     return (listOf(line(head), "|" + " --- |".repeat(width)) + rows.drop(1).map(::line)).joinToString("\n")
 }
 
-/** [block] as Markdown: a heading with its #s, a table under its caption in bold, and each line of a quote after `> `. */
+/**
+ * [block] as Markdown: a heading with its #s, a table under its caption in bold, and each line of a quote after `> `,
+ * a read-aloud box's quote opened by [READ_ALOUD_MARK].
+ */
 fun render(block: Block): String {
-    fun quoted(text: String): String = text.split("\n").joinToString("\n") { "> $it" }
+    fun quoted(text: String, quote: Boolean, readAloud: Boolean): String = when {
+        !quote -> text
+        else -> (if (readAloud) "$READ_ALOUD_MARK\n" else "") + text.split("\n").joinToString("\n") { "> $it" }
+    }
     return when (block) {
         is Block.Heading -> "#".repeat(block.level) + " " + block.text
         is Block.Table -> {
@@ -21,9 +29,9 @@ fun render(block: Block): String {
                 if (block.caption.isNotEmpty()) "**${block.caption}**" else "",
                 if (block.rows.isNotEmpty()) tableMarkdown(block.rows) else "",
             ).filter { it.isNotEmpty() }.joinToString("\n\n")
-            if (block.quote) quoted(body) else body
+            quoted(body, block.quote, block.readAloud)
         }
-        is Block.Paragraph -> if (block.quote) quoted(block.text) else block.text
-        is Block.ListItem -> if (block.quote) quoted(block.text) else block.text
+        is Block.Paragraph -> quoted(block.text, block.quote, block.readAloud)
+        is Block.ListItem -> quoted(block.text, block.quote, block.readAloud)
     }
 }
