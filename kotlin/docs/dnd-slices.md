@@ -15670,3 +15670,7 @@ revived.
   what it was standing. Before, the player's sheet offered gear answers dead or alive; companions' sheets offer none.
   `DeadHeroGearTest` (2). The moment is not reachable with shipped content: the ring is the rearguard's loot,
   attunement waits for the camp after it, and the player's death ends the run.
+- **Mutants** (coord/mutant.sh, each compiled): 12 and two controls, all 12 killed. The fold: the clear dropped,
+  the living cleared too, its guard inverted, the player only, the downed for the dead, enemies only. The reader: its
+  check dropped, the living attuned refused, every dead refused. The sheet: the dead offered gear, nothing offered,
+  the downed for the dead.
