@@ -56,7 +56,8 @@
             "odds": {
               "bonus": 4
             },
-            "effect": "1d6+2 piercing"
+            "effect": "1d6+2 piercing",
+            "aim": "Goblin Chief (unhurt)"
           }
         },
         {
@@ -69,7 +70,8 @@
             "odds": {
               "bonus": 4
             },
-            "effect": "1d6+2 piercing"
+            "effect": "1d6+2 piercing",
+            "aim": "Goblin Warrior (unhurt)"
           }
         },
         {
@@ -100,7 +102,8 @@
             "odds": {
               "bonus": 5
             },
-            "effect": "1d10 fire"
+            "effect": "1d10 fire",
+            "aim": "Goblin Chief (unhurt)"
           }
         },
         {
@@ -113,7 +116,8 @@
             "odds": {
               "bonus": 5
             },
-            "effect": "1d10 fire"
+            "effect": "1d10 fire",
+            "aim": "Goblin Warrior (unhurt)"
           }
         },
         {
@@ -126,7 +130,8 @@
             "odds": {
               "bonus": 5
             },
-            "effect": "1d8 cold"
+            "effect": "1d8 cold",
+            "aim": "Goblin Chief (unhurt)"
           }
         },
         {
@@ -139,7 +144,8 @@
             "odds": {
               "bonus": 5
             },
-            "effect": "1d8 cold"
+            "effect": "1d8 cold",
+            "aim": "Goblin Warrior (unhurt)"
           }
         },
         {
@@ -228,7 +234,8 @@
           "figures": {
             "name": "Read Spell Scroll (Magic Missile)",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "Goblin Chief (unhurt)"
           }
         },
         {
@@ -238,7 +245,8 @@
           "figures": {
             "name": "Read Spell Scroll (Magic Missile)",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "Goblin Warrior (unhurt)"
           }
         },
         {
@@ -248,7 +256,8 @@
           "figures": {
             "name": "Read Spell Scroll (Magic Missile)",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "choose where 3 go"
           }
         },
         {
@@ -258,7 +267,8 @@
           "figures": {
             "name": "Read Spell Scroll (Magic Missile)",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "lowest HP first"
           }
         }
       ]
@@ -274,7 +284,8 @@
           "figures": {
             "name": "Magic Missile",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "Goblin Chief (unhurt)"
           }
         },
         {
@@ -284,7 +295,8 @@
           "figures": {
             "name": "Magic Missile",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "Goblin Warrior (unhurt)"
           }
         },
         {
@@ -294,7 +306,8 @@
           "figures": {
             "name": "Magic Missile",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "choose where 3 go"
           }
         },
         {
@@ -304,7 +317,8 @@
           "figures": {
             "name": "Magic Missile",
             "reach": "120 ft",
-            "effect": "3 × 1d4+1 force"
+            "effect": "3 × 1d4+1 force",
+            "aim": "lowest HP first"
           }
         },
         {
@@ -327,7 +341,8 @@
           "detail": "You touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor.",
           "figures": {
             "name": "Mage Armor",
-            "reach": "Touch"
+            "reach": "Touch",
+            "aim": "Corin Vale (7 HP)"
           }
         },
         {
@@ -336,7 +351,8 @@
           "detail": "You touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor.",
           "figures": {
             "name": "Mage Armor",
-            "reach": "Touch"
+            "reach": "Touch",
+            "aim": "Tobin (11 HP)"
           }
         },
         {
@@ -345,7 +361,8 @@
           "detail": "You touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor.",
           "figures": {
             "name": "Mage Armor",
-            "reach": "Touch"
+            "reach": "Touch",
+            "aim": "Lys (0 HP)"
           }
         }
       ]

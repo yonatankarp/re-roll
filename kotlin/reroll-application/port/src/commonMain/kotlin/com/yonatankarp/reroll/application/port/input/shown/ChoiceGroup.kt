@@ -17,9 +17,17 @@ data class ChoiceGroup private constructor(val title: String?, val choices: List
     data class Choice(val option: Option.Id, val label: String, val detail: String?, val figures: Figures? = null) {
         /**
          * The columns of a fight row: the action's [name] without its target, how far it [reach]es, how it lands
-         * ([odds]), and what it does ([effect]), each in the rule system's own words, or null where it has none.
+         * ([odds]), and what it does ([effect]), each in the rule system's own words, or null where it has none; and
+         * whom or how it is aimed ([aim]), "Goblin Chief (unhurt)" or "lowest HP first", where another row of the turn
+         * has the same name, else null.
          */
-        data class Figures(val name: String, val reach: String? = null, val odds: Odds? = null, val effect: String? = null)
+        data class Figures(
+            val name: String,
+            val reach: String? = null,
+            val odds: Odds? = null,
+            val effect: String? = null,
+            val aim: String? = null,
+        )
 
         /** How an action lands, which the UI writes out: "+4", or "DC 13 Dex". */
         sealed interface Odds {
