@@ -50,13 +50,14 @@ class FolderLibrary(private val storage: Folders, private val roots: List<String
         }
     }
 
-    override suspend fun section(book: String, file: String): String? {
+    override suspend fun section(book: String, file: String, anchor: String?): String? {
         val kept = kept()[book] ?: return null
         if (!PLAIN_NAME.matches(file)) return null
-        return when (val read = fileText(storage, "${kept.at}/$file")) {
+        val text = when (val read = fileText(storage, "${kept.at}/$file")) {
             is FileText.Read -> read.text
-            FileText.Missing, is FileText.Failed -> null
+            FileText.Missing, is FileText.Failed -> return null
         }
+        return if (anchor == null) text else partOf(book, file, anchor, text)
     }
 
     // A book's folder, a path of the storage, and whether a rules plugin ships it.
@@ -121,8 +122,21 @@ class FolderLibrary(private val storage: Folders, private val roots: List<String
     }
 }
 
+// The heading of [book]'s [file], whose Markdown is [markdown], at [anchor], and what follows it up to the next heading of
+// its level or a higher one, so its own subsections are kept; or null where the file has no heading of that anchor.
+// It is cut from the lines as written, so the library's read-aloud marks, which a heading's body leaves out, are kept.
+private fun partOf(book: String, file: String, anchor: String, markdown: String): String? {
+    val headings = headingsOf(book, file, markdown)
+    val at = headings.indexOfFirst { it.id == "$book/${file.removeSuffix(".md")}#$anchor" }.takeIf { it >= 0 } ?: return null
+    val end = (at + 1 until headings.size).firstOrNull { headings[it].level <= headings[at].level }
+    val lines = markdown.split("\n")
+    // The line each heading is written on, in order: a line that alone reads as a heading.
+    val written = lines.indices.filter { headingsOf(book, file, lines[it]).isNotEmpty() }
+    return lines.subList(written[at], end?.let(written::get) ?: lines.size).joinToString("\n").trimEnd()
+}
+
 /** The file a book's library is listed in. */
 private const val INDEX = "index.json"
 
 // A file's name alone, in the book's own folder: no folder in it, not hidden, and nothing a file system reads apart.
-private val PLAIN_NAME = Regex("""[^/\\:\u0000.][^/\\:\u0000]*""")
+internal val PLAIN_NAME = Regex("""[^/\\:\u0000.][^/\\:\u0000]*""")
