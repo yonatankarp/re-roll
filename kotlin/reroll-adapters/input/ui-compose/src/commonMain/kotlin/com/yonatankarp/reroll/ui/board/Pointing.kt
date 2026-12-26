@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.board
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -17,6 +18,7 @@ import com.yonatankarp.reroll.ui.look.Battle.reach
 import com.yonatankarp.reroll.ui.look.Battle.reachEdge
 import com.yonatankarp.reroll.ui.look.Battle.riskyRoute
 import com.yonatankarp.reroll.ui.look.Battle.route
+import com.yonatankarp.reroll.ui.look.Battle.routeHalo
 import com.yonatankarp.reroll.ui.look.Battle.spot
 import com.yonatankarp.reroll.ui.look.Battle.spotEdge
 import com.yonatankarp.reroll.ui.look.Scheme
@@ -25,7 +27,8 @@ import com.yonatankarp.reroll.ui.look.Sizes
 /**
  * What the board shows of what the player could do, as [view] places it, in [scheme]'s colours: each of [board]'s
  * squares that answers what is asked washed faintly, unless the party has never seen it, the one [pointed] at stronger with the route walked there from
- * where the player stands ([from]) dashed over it, red where it gives a foe an Opportunity Attack, or the squares an
+ * where the player stands ([from]) dashed over it, red where it gives a foe an Opportunity Attack, and the shorter way
+ * there that gives one, where there is one, dotted in red beside it; or the squares an
  * area aimed there lands on, washed and edged; and the squares the melee of the fighter [looked] at reaches, edged in
  * dashes.
  */
@@ -51,18 +54,12 @@ internal fun DrawScope.drawPointing(
         drawRect(scheme.area, corner, square)
         drawRect(scheme.areaEdge, corner, square, style = edge)
     }
-    if (walked != null && from != null && walked.route.isNotEmpty()) {
-        val line = Path().apply {
-            (listOf(from) + walked.route).forEachIndexed { at, step ->
-                val middle = view.middleOf(step)
-                if (at == 0) moveTo(middle.x, middle.y) else lineTo(middle.x, middle.y)
-            }
+    if (walked != null && from != null) {
+        // The shorter way first, so the default one is drawn over it where they share squares.
+        walked.shorter?.let { way -> drawRoute((listOf(from) + way.route).map(view::middleOf), scheme.riskyRoute, shorter = true, halo = scheme.routeHalo) }
+        if (walked.route.isNotEmpty()) {
+            drawRoute((listOf(from) + walked.route).map(view::middleOf), if (walked.square in board.risky) scheme.riskyRoute else scheme.route, shorter = false)
         }
-        val dash = Battle.dash.toPx()
-        drawPath(
-            line, if (walked.square in board.risky) scheme.riskyRoute else scheme.route,
-            style = Stroke(Battle.routeLine.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))),
-        )
     }
     val reached = looked?.square ?: return
     val squares = looked.reach ?: return
@@ -98,6 +95,29 @@ internal fun DrawScope.drawCursor(view: Framing.View, square: Combat.Square, sch
     val ring = Sizes.ring.toPx()
     drawRect(scheme.focus, view.corner(square) + Offset(ring / 2, ring / 2), Size(view.side - ring, view.side - ring), style = Stroke(ring))
 }
+
+/**
+ * A route through [points] in [colour]: dashed, or, for the [shorter] way that gives a foe an Opportunity Attack, dotted,
+ * so the two read apart without their colours, each dot ringed in [halo] where there is one.
+ */
+internal fun DrawScope.drawRoute(points: List<Offset>, colour: Color, shorter: Boolean, halo: Color? = null) {
+    val line = Path().apply {
+        points.forEachIndexed { at, middle -> if (at == 0) moveTo(middle.x, middle.y) else lineTo(middle.x, middle.y) }
+    }
+    val width = Battle.routeLine.toPx()
+    val dash = Battle.dash.toPx()
+    // A dot is a dash of no length, which the round cap draws as wide as the line.
+    val gap = width * DOT_GAP
+    if (shorter && halo != null) {
+        drawPath(line, halo, style = Stroke(width * HALO, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0f, gap))))
+    }
+    val intervals = if (shorter) floatArrayOf(0f, gap) else floatArrayOf(dash, dash)
+    drawPath(line, colour, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(intervals)))
+}
+
+/** How far apart a shorter way's dots stand, in lines' widths, and how wide the ring round each is. */
+private const val DOT_GAP = 3f
+private const val HALO = 2f
 
 /** Where [square]'s middle is drawn. */
 private fun Framing.View.middleOf(square: Combat.Square) = Offset(offset.x + (square.x + 0.5f) * side, offset.y + (square.y + 0.5f) * side)

@@ -582,6 +582,22 @@ sealed interface DndEvent : SystemEvent {
     }
 
     /**
+     * The [actor] rolled one die that isn't a d20, for the log: a [sides]-sided die that showed [face], plus [bonus], for
+     * [total], rolled as [what]. What the roll does is its own event after it (Healed, for a Hit Die spent on a Short
+     * Rest). It changes nothing.
+     */
+    data class DieRolled(val actor: ActorId, val what: What, val sides: Int, val face: Int, val bonus: Int, val total: Int) : DndEvent {
+        init {
+            require(sides >= 2) { "A die has at least 2 sides, not $sides" }
+            require(face in 1..sides) { "A d$sides can't show $face" }
+            require(total == face + bonus) { "A d$sides showing $face plus $bonus totals ${face + bonus}, not $total" }
+        }
+
+        /** What a die was rolled as: a creature's Hit Die. */
+        enum class What { HitDie }
+    }
+
+    /**
      * The [actor] rolled a d20 for the log: [natural] is the die that counted, [total] that with its bonus, [against]
      * what it was rolled against, and [setAside] the other d20 of a roll with Advantage or Disadvantage, null for one die
      * and in a save from before rolls kept it. It changes nothing.
