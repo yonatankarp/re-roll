@@ -16053,3 +16053,17 @@ feet of the first).
 - **Tests.** `FolderLibraryTest` (a box, a range, a whole file's boxes, no fragment as before, six malformed or out of
   range), `BookSectionsTest` (fragment kept through an alias), `BookLinkCheckTest` (valid links not told, three told),
   `CoverageReportTest` (a scene's and an NPC's box links link their headings), `ReadAloudBoxesTest` (the shared count).
+
+## #313: a creature dropped while it walks on its own turn ends its turn
+
+- **The fault.** A walk whose Opportunity Attack dropped the walker stopped where it stood (`moveFinished`), but
+  nothing ended the walker's turn. The next decision went to whoever's turn it still was, a creature at 0 Hit Points,
+  so it was asked for a Death Saving Throw: a dying party member rolled one in the middle of its turn, and a monster,
+  dead at 0, was asked one too. The monsters' policy has no death save to give, so it ended its turn ("pass"), which
+  that decision does not offer, and the policy check stopped the run. The bot met it only where a monster walks out of
+  a foe's reach while another monster fights on.
+- **The change.** A walker dropped on its own turn ends that turn (`DndFrame.EndTurn` after the stopped walk), as a run
+  from the fight already did. Its Death Saving Throws come at the start of its turns, as the rules make them; it
+  rolls none in the turn it fell. A walker dropped on another's turn, moved by a spell or dragged, changes nothing.
+- **Tests.** `OpportunityAttackPlayedTest`: the cleric drops a goblin walking away while another fights on, and the
+  turn passes; the fighter dropped walking away falls where it stood and its turn ends.

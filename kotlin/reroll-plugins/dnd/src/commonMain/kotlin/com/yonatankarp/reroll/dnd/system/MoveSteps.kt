@@ -64,14 +64,16 @@ internal fun DndState.walked(mover: Actor, walk: Walk, feet: Int, rulebook: Rule
 
 /**
  * [frame]'s walk ends on its square along its path, with whoever it drags along, unless the fight ended, the walker
- * went down or died, or it has no movement left for a walk that costs some.
+ * went down or died, or it has no movement left for a walk that costs some. A walker dropped on its own turn, as an
+ * Opportunity Attack drops it, can do no more with it, so its turn ends, as a run's does.
  */
 internal fun moveFinished(frame: DndFrame.FinishMove, state: DndState, rulebook: Rulebook): Stepped {
     val walker = state.actors[frame.actor]
     val stopped = state.combat == null || walker == null || walker.isDown || walker.isDead ||
         (frame.feet > 0 && walker.feetLeft(state, rulebook) <= 0)
+    val droppedOnItsTurn = walker != null && walker.isDown && state.combat?.current == walker.id
     return if (stopped) {
-        SystemResult()
+        if (droppedOnItsTurn) SystemResult(next = listOf(Next.Run(DndFrame.EndTurn))) else SystemResult()
     } else {
         val moves = listOf(DndEvent.Moved(frame.actor, frame.to, frame.feet, frame.path)) + state.draggedAlong(frame.dragged, frame.actor)
         SystemResult(events = moves.map { Occurrence.Own(it) })

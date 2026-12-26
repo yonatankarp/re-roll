@@ -112,7 +112,7 @@ class OpportunityAttackPlayedTest {
     }
 
     @Test
-    fun `the goblin drops the fighter walking away, which falls where it stood`() {
+    fun `the goblin drops the fighter walking away, which falls where it stood and its turn ends`() {
         // Given
         val fight = anArena(
             thePlayer(SRD_FIGHTER, hp = 1) to Square(5, 5), anAlly() to Square(20, 20), aGoblin() to Square(5, 4),
@@ -130,6 +130,7 @@ class OpportunityAttackPlayedTest {
             ),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
             FrameRun(DndFrame.FinishMove(PLAYER, Square(5, 7), 10, path = through("5,5 4,6 5,7")), NOTHING),
+            ran(DndFrame.EndTurn, DndEvent.TurnAdvanced),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
         ) to null
 
@@ -208,6 +209,36 @@ class OpportunityAttackPlayedTest {
                 ),
             ),
             FrameRun(DndFrame.FinishMove(GOBLIN, Square(5, 2), 10, path = through("5,4 4,3 5,2")), NOTHING),
+            FrameRun(DndFrame.CheckCombatEnd, NOTHING),
+        ) to null
+
+        // When
+        val actual = fight.playedOut(walk, 15, 3)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the cleric drops a goblin walking away while another fights on, which ends the fallen goblins turn`() {
+        // Given
+        val fight = anArena(
+            aGoblin(hp = 1) to Square(5, 4), thePlayer(SRD_CLERIC) to Square(5, 5), aGoblin(GOBLIN_2) to Square(20, 20),
+        )
+        val walk = DndFrame.Move(GOBLIN, Square(5, 2))
+        val expected = listOf(
+            ran(walk),
+            FrameRun(DndFrame.AttackRoll(PLAYER, MACE, GOBLIN, opportunity = true, provokedFrom = Square(5, 4)), listOf(Occurrence.Own(reaction(PLAYER)), reported(PLAYER, MACE, 15, 18, GOBLIN, 15, A_HIT))),
+            FrameRun(
+                DndFrame.ApplyHit(PLAYER, MACE, GOBLIN, critical = false, edge = Edge.None),
+                listOf(
+                    Occurrence.Own(DndEvent.Damaged(GOBLIN, 4, critical = false, massive = false, type = DamageType.Bludgeoning)),
+                    Occurrence.Told(NarrativeEvent.ActorDefeated(GOBLIN)),
+                ),
+            ),
+            FrameRun(DndFrame.CheckCombatEnd, NOTHING),
+            FrameRun(DndFrame.FinishMove(GOBLIN, Square(5, 2), 10, path = through("5,4 4,3 5,2")), NOTHING),
+            ran(DndFrame.EndTurn, DndEvent.TurnAdvanced),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
         ) to null
 
