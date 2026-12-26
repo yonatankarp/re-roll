@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.marked
 import com.yonatankarp.reroll.dnd.grid.terrainOf
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -49,6 +50,13 @@ private fun heldAt(place: Int) = ActiveEffect(
 
 // Something that bars the mender from spells, as Rage does.
 private val BARRED = ActiveEffect(ActiveEffect.Source.of("test:rage"), MENDER, ActiveEffect.What.Changes(Modifier.NoSpells), ActiveEffect.Lasts.UntilEnded)
+
+// A mender on [side] with no character build, as a companion's or a summon's stat block would be.
+private fun aMenderOn(side: Actor.Side, id: ActorId, hp: Int) = Actor(
+    id, side, hp, 0, Actor.DeathSaves(0, 0), emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+    emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()),
+    build = null, heroicInspiration = false, monster = Monster.Id(A_MENDER),
+)
 
 private fun DndState.answering(answer: Option.Id, vararg faces: Int): List<Occurrence<DndEvent>> =
     played(requireNotNull(ARENA_RULES.nextDecision(this)).answered(answer), *faces).events
@@ -368,9 +376,8 @@ class MonsterSureActionTest {
 
         // When
         val actual = listOf(Actor.Side.Enemy, Actor.Side.Party).map { side ->
-            // A stat block on [side], with no character build, as a companion's or a summon's would be.
-            val mender = theMender().copy(side = side)
-            val fight = anArena(mender to Square(5, 1), aFriend(hp = 10).copy(side = side) to Square(6, 1))
+            val mender = aMenderOn(side, MENDER, hp = 30)
+            val fight = anArena(mender to Square(5, 1), aMenderOn(side, FRIEND, hp = 10) to Square(6, 1))
             mender.sureActions(fight, ARENA_RULEBOOK).any { it.target == FRIEND }
         }
 
