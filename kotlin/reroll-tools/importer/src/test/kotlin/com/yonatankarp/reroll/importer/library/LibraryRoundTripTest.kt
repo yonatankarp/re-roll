@@ -78,4 +78,22 @@ class LibraryRoundTripTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // The mark is no word of the book: a read-aloud box counts the words and tells the kind a sidebar of the same words
+    // does, and the page made again from the library prints no mark.
+    @Test
+    fun `a read-aloud mark counts as no word, tells no kind and leaves the page made again`() {
+        // Given
+        fun page(box: String) = """<html><head><title>T</title></head><body><h2 id="a">Ash</h2><aside class="$box"><p>Grey dust falls.</p></aside></body></html>"""
+        val boxed = buildLibrary(page("text--quote-box"))
+        val sidebar = buildLibrary(page("text--rules-sidebar"))
+        val expected = sidebar.entries.map { it.words to it.kind } to false
+
+        // When
+        val again = libraryHtml(boxed.title, boxed.entries.map { LibrarySection(boxed.files[it.file].orEmpty(), it.anchor) })
+        val actual = boxed.entries.map { it.words to it.kind } to ("read-aloud" in again)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.form.Kept
+import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
@@ -173,6 +175,37 @@ class ShippedSpellsTest {
 
         // When
         val actual = seen(shipped<SpellEntry>("srd52:spell/command"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `polymorph is a wisdom save at a foe whose failure gives it a beast's form of its challenge rating or lower, held with concentration`() {
+        // Given
+        val expected = seen(
+            Spell(
+                spellId("polymorph"), Spell.Level.of(4), 60,
+                Spell.Resolution.Save(Ability.Wisdom, Spell.Resolution.Save.OnFail.Polymorphs(setOf(CreatureType.Beast), setOf(Kept.Type))),
+                seen = true,
+                concentration = 60,
+            ),
+        )
+
+        // When
+        val actual = seen(shipped<SpellEntry>("srd52:spell/polymorph"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `true polymorph, whose forms are any, does not play`() {
+        // Given
+        val expected = null
+
+        // When
+        val actual = shipped<SpellEntry>("srd52:spell/true-polymorph").spell
 
         // Then
         assertEquals(expected, actual)

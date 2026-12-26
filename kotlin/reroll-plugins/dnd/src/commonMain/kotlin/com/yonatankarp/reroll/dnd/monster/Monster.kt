@@ -335,6 +335,12 @@ class Monster(
         init {
             require(this.damage.isNotEmpty() || this.afflicts.isNotEmpty()) { "A save action deals damage or gives a condition" }
             require(this.afflicts.map { it.condition }.distinct().size == this.afflicts.size) { "A failed save gives each condition once" }
+            require(
+                this.afflicts.all { tied ->
+                    val root = tied.endsWith?.let { root -> this.afflicts.find { it.condition == root } }
+                    tied.endsWith == null || root != null && root.condition != tied.condition && (root.failedBy ?: 0) <= (tied.failedBy ?: 0)
+                },
+            ) { "A condition a failed save gives ends only with another it gives on every such failure" }
         }
     }
 
@@ -351,9 +357,23 @@ class Monster(
     /**
      * A condition a failed save gives: [condition], for as long as it [lasts], saved against again at the end of each of
      * the target's turns where it [repeats], a success ending it, and ended by any damage the target takes where it
-     * [endsOnDamage].
+     * [endsOnDamage], by another creature's action where it can be [shaken] off, and with the other condition of the
+     * same save it [endsWith], where tied; given only on a failure by [failedBy] or more, where that is set, as the
+     * pseudodragon's Unconscious on a failure by 5 or more.
      */
-    data class Afflict(val condition: Condition, val lasts: Lasting, val repeats: Boolean = false, val endsOnDamage: Boolean = false)
+    data class Afflict(
+        val condition: Condition,
+        val lasts: Lasting,
+        val repeats: Boolean = false,
+        val endsOnDamage: Boolean = false,
+        val shaken: Boolean = false,
+        val endsWith: Condition? = null,
+        val failedBy: Int? = null,
+    ) {
+        init {
+            require(failedBy == null || failedBy >= 1) { "A failure by a margin is by 1 or more, not $failedBy" }
+        }
+    }
 
     /** How long a condition a stat block's failed save gives lasts. */
     sealed interface Lasting {

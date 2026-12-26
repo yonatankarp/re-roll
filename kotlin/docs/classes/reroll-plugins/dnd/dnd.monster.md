@@ -101,8 +101,11 @@ classDiagram
         <<data>>
         +condition: Condition
         +endsOnDamage: Boolean
+        +endsWith: Condition?
+        +failedBy: Int?
         +lasts: Monster.Lasting
         +repeats: Boolean
+        +shaken: Boolean
     }
     class `Monster.Immunity` {
         <<data>>

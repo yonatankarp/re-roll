@@ -104,6 +104,9 @@ class Rulebook private constructor(
     /** The stat block of [monster], or null when the content has none under that id. */
     fun monster(monster: Monster.Id): Monster? = monsters[monster]
 
+    /** Every stat block the content holds, by its id. */
+    val statBlocks: Map<Monster.Id, Monster> get() = monsters
+
     /** What [item] is as a merchant and a pack see it, or null when the content has no item under that id. */
     fun item(item: ContentId): Item? = items[item]
 
