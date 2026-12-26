@@ -126,7 +126,10 @@ fun checkCoverage(storage: Folders, roots: List<String>, system: CoverageSystem)
     // Each book's record of its section ids, through whose aliases an id an earlier save had still leads to its heading.
     val records = sectionRecords(storage, roots) { book, path -> issues += Issue(book, path, "${SectionIds.FILE} is no record of section ids") }
     val sections = BookSections { records }
-    fun resolved(id: String): String = sections.resolve(id) ?: id
+    // A link's box fragment names boxes, not a heading, so it is matched by the heading before it.
+    // shortcut: a rules entity's box numbers are not counted here (scene, NPC and encounter links' are, by the pack
+    // check's linksToNoSection); count them here once a rules entity's link opens its boxes.
+    fun resolved(id: String): String = boxesApart(id).first.let { sections.resolve(it) ?: it }
     val linkedBy = mutableMapOf<String, String>()
     for (entity in entities) for (id in entity.library) linkedBy[resolved(id)] = entity.id
 

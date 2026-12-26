@@ -260,6 +260,26 @@ class CoverageReportTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a link naming a heading's read-aloud boxes links that heading, through its alias too, and is not told`() {
+        // Given
+        val storage = aStorage {
+            aBookSavedAgain(RECORD)
+            file("books/adventures/adv/plugin.yaml", "id: adv\nkind: adventure\nversion: 1.0.0\nsdk: ^1\nsystem: sys@^1\ndistribution: private\n")
+            file("books/adventures/adv/scenes.yaml", "- { id: gate, text: T, library: ['hb/0003-dusk#box=1'] }\n")
+            file("books/adventures/adv/npcs.yaml", "- { id: sage, name: S, library: ['hb/0001-gloom#night-words#box=1-2'] }\n")
+        }
+        val expected = emptyList<String>() to mapOf("hb/0002-gloom#night-words" to "adv:npc/sage", "hb/0003-dusk" to "adv:scene/gate")
+
+        // When
+        val covered = storage.covered()
+        val linked = covered.books.single().verdicts.filterIsInstance<Verdict.Linked>().filter { it.entity.id.startsWith("adv:") }
+        val actual = covered.issues.map { it.message }.filter { it.startsWith("adv:") } to linked.associate { it.heading.id to it.entity.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // A handbook whose Gloom section moved from file 0001 to 0002, its spell and coverage still naming the old ids, and
     // the [record] of its section ids.
     private fun Storage.aBookSavedAgain(record: String) {

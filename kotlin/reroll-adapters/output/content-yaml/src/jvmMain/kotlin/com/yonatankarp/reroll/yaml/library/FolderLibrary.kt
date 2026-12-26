@@ -1,8 +1,8 @@
 package com.yonatankarp.reroll.yaml.library
 
 import com.yonatankarp.reroll.application.port.input.library.LibraryBook
-import com.yonatankarp.reroll.application.port.input.library.READ_ALOUD_MARK
 import com.yonatankarp.reroll.application.port.input.library.ShelvedBook
+import com.yonatankarp.reroll.application.port.input.library.readAloudBoxes
 import com.yonatankarp.reroll.application.port.output.LibrarySource
 import com.yonatankarp.reroll.yaml.plugin.FileText
 import com.yonatankarp.reroll.yaml.plugin.Folders
@@ -65,7 +65,7 @@ class FolderLibrary(private val storage: Folders, private val roots: List<String
         val part = whole(book, file, heading) ?: return null
         if (fragment == null) return part
         val boxes = boxesOf(fragment) ?: return null
-        return readAloudBoxes(part).takeIf { boxes.last <= it.size }?.subList(boxes.first - 1, boxes.last)?.joinToString("\n\n")
+        return readAloudBoxes(part).map { it.joinToString("\n") }.takeIf { boxes.last <= it.size }?.subList(boxes.first - 1, boxes.last)?.joinToString("\n\n")
     }
 
     /**
@@ -182,19 +182,6 @@ private fun boxesOf(fragment: String): IntRange? {
     val first = match.groupValues[1].toIntOrNull() ?: return null
     val last = match.groupValues[2].ifEmpty { match.groupValues[1] }.toIntOrNull() ?: return null
     return (first..last).takeIf { first <= last }
-}
-
-// Each blockquote of [markdown] whose first line is the read-aloud mark, its lines as written, the mark's among them.
-private fun readAloudBoxes(markdown: String): List<String> {
-    val quotes = mutableListOf<MutableList<String>>()
-    var quoting = false
-    for (line in markdown.split("\n").map(String::trimEnd)) {
-        val quoted = line.startsWith(">")
-        if (quoted && !quoting) quotes += mutableListOf<String>()
-        if (quoted) quotes.last() += line
-        quoting = quoted
-    }
-    return quotes.filter { it.first() == READ_ALOUD_MARK }.map { it.joinToString("\n") }
 }
 
 /** What starts a link's box fragment. */
