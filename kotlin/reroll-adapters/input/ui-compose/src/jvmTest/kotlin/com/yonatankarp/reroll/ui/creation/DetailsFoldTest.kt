@@ -1,5 +1,9 @@
 package com.yonatankarp.reroll.ui.creation
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -107,7 +111,12 @@ class DetailsFoldTest {
         // Given
         val creation = RecordedView.of("creation-skills").creation
         val choice = (creation.choices + creation.groups.flatMap { it.choices }).first { it.label.startsWith("Find Familiar") }
-        setContent { AtTextSize(TextSize.Largest) { BookTheme { DetailsInsert(choice.copy(selected = true), 0, 2, WidthClass.Phone, null) {} } } }
+        // Drawn in a scroll, as the hero's making scrolls its picks.
+        setContent {
+            AtTextSize(TextSize.Largest) {
+                BookTheme { Column(Modifier.verticalScroll(rememberScrollState())) { DetailsInsert(choice.copy(selected = true), 0, 2, WidthClass.Phone, null) {} } }
+            }
+        }
         waitForIdle()
         val expected = emptyList<String>()
 

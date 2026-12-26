@@ -5,6 +5,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
@@ -208,6 +210,11 @@ class FitTest {
     @Test fun `a level up fits on a phone`() = fits(At.Phone, LEVEL_UP) { making(it, "level-up-spell") }
     @Test fun `a level up fits on a phone at the largest text`() = fits(At.PhoneLargest, LEVEL_UP) { making(it, "level-up-spell") }
 
+    // The level's picks scroll under the story, which the fit check cannot see into: their heading must start their first view whole.
+    @Test fun `a level's heading is whole in its picks' first view on a desktop`() = headingWhole(At.Desktop)
+    @Test fun `a level's heading is whole in its picks' first view on a desktop at the largest text`() = headingWhole(At.DesktopLargest)
+    @Test fun `a level's heading is whole in its picks' first view on a phone at the largest text`() = headingWhole(At.PhoneLargest)
+
     /** A window of a desktop or a phone, its text at one of the game's sizes. */
     enum class At(val width: WidthClass, val size: TextSize) {
         Desktop(WidthClass.Desktop, TextSize.Regular),
@@ -230,6 +237,25 @@ class FitTest {
 
             // Then
             assertEquals(expected, actual, "at $at")
+        }
+        if (at.width == WidthClass.Phone) onAPhone(test) else inADesktopWindow(test)
+    }
+
+    /** The level up drawn [at] and settled, nothing scrolled: the level's heading lies whole inside what scrolls it. */
+    private fun headingWhole(at: At) {
+        val test: ComposeUiTest.() -> Unit = {
+            // Given
+            making(at, "level-up-spell")
+            settled()
+            val heading = onNode(isHeading() and hasText(LEVEL_UP, substring = true)).fetchSemanticsNode()
+            val scroll = generateSequence(heading.parent) { it.parent }.first { SemanticsProperties.VerticalScrollAxisRange in it.config }
+            val expected = true
+
+            // When
+            val actual = heading.boundsInRoot.top >= scroll.boundsInRoot.top && heading.boundsInRoot.bottom <= scroll.boundsInRoot.bottom
+
+            // Then
+            assertEquals(expected, actual, "at $at, the heading at ${heading.boundsInRoot} in the scroll at ${scroll.boundsInRoot}")
         }
         if (at.width == WidthClass.Phone) onAPhone(test) else inADesktopWindow(test)
     }
