@@ -166,6 +166,23 @@ class FolderLibraryTest {
     }
 
     @Test
+    fun `a section at an anchor is its heading and what follows, its subsections kept, up to the next heading of its level`() = now {
+        // Given
+        val storage = aStorage {
+            book("books/library/homebrew", "Homebrew")
+            file("books/library/homebrew/0002-keep.md", "## Keep\n\nWalls.\n\n### Gate\n\nA door.\n\n#### Bars\n\nIron.\n\n### Hall\n\nLong.\n")
+        }
+        val expected = listOf("### Gate\n\nA door.\n\n#### Bars\n\nIron.", "### Hall\n\nLong.", null)
+
+        // When
+        val library = FolderLibrary(Folders(storage.folder), listOf("books"))
+        val actual = listOf("gate", "hall", "cellar").map { library.section("homebrew", "0002-keep.md", it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the players books are read from the folder their root is placed in`() {
         // Given
         val shipped = aStorage { book("plugins/rules/srd52/library", "System Reference Document 5.2.1", licence = "CC BY 4.0") }
