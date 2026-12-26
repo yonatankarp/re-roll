@@ -37,7 +37,7 @@ class StandOffTest {
     fun `with no way out a stand-off is won, without the loot, as round 11 begins`() {
         // Given
         val ending = listOf(PASSED, wonEnding(), ENDED)
-        val expected = List(19) { listOf(PASSED) } + listOf(ending) to DndState(listOf(fighter(PLAYER)))
+        val expected = List(19) { listOf(PASSED) } + listOf(ending) to DndState(listOf(fighter(PLAYER)), foughtSinceSceneStep = true)
 
         // When
         val actual = playedOut(aStandOff(canFlee = false, standOffWins = false))

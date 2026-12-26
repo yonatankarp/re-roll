@@ -190,7 +190,7 @@ fun aWalkAtTheLevelPicked(card: Card = theLevelBeingPicked(), recorded: String =
 
 /** A walk at the camp after [THE_SHORT_REST_WITH_ONE_DOWN], its party showing Tobin at 0 Hit Points as the card does. */
 fun aWalkAtTheCampWithTobinDown(): Walk = aWalkAtTheCampAfter(THE_SHORT_REST_WITH_ONE_DOWN).let { walk ->
-    walk.copy(party = walk.party.map { if (it.title == "Tobin") it.down() else it })
+    walk.copy(sheets = walk.sheets.map { if (it.title == "Tobin") it.down() else it })
 }
 
 /** This sheet with its first figure, its Hit Points, at 0 of its maximum. */

@@ -35,9 +35,11 @@ fun <S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffec
     val sections = BookSections.under(storage, roots)
     return YamlContentSource(storage, roots, system.definition, system.files, system.story) { id, adventure, content ->
         when (val played = system.bound(id, adventure, content, sections)) {
-            is Bound.Ready -> Opened.Ready(
-                BoundTable(id, played.system, adventure, JsonSaveFormat(played.records), played.view, content.presentations.getValue(id), content.plugins, content.credits),
-            )
+            is Bound.Ready -> {
+                val links = content.links[id].orEmpty()
+                val presentation = content.presentations.getValue(id).linking(scenesLinking(sections) { scene -> links[scene]?.let(played.linked).orEmpty() })
+                Opened.Ready(BoundTable(id, played.system, adventure, JsonSaveFormat(played.records), played.view, presentation, content.plugins, content.credits))
+            }
             is Bound.Refused -> Opened.Refused(played.issues)
         }
     }

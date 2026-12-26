@@ -1,0 +1,231 @@
+package com.yonatankarp.reroll.yaml.library
+
+import com.yonatankarp.reroll.application.port.input.library.LibraryBook
+import com.yonatankarp.reroll.application.port.input.library.ShelvedBook
+import com.yonatankarp.reroll.yaml.plugin.Folders
+import com.yonatankarp.reroll.yaml.plugin.Storage
+import com.yonatankarp.reroll.yaml.plugin.aStorage
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.coroutines.startCoroutine
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The books of the library: a rules plugin's own, shipped with the game, and the player's, each an index and its
+// sections, read only inside the folder its root is placed in.
+class FolderLibraryTest {
+    @Test
+    fun `a rules plugins library is a book shipped under its licence before the players own`() {
+        // Given
+        val storage = aStorage {
+            book("plugins/rules/srd52/library", "System Reference Document 5.2.1", licence = "CC BY 4.0")
+            book("plugins/library/handbook", "Player’s Handbook")
+        }
+        val expected = listOf(
+            ShelvedBook.Opened(LibraryBook("srd52", "System Reference Document 5.2.1", "CC BY 4.0", listOf(PRONE))),
+            ShelvedBook.Opened(LibraryBook("handbook", "Player’s Handbook", null, listOf(PRONE))),
+        )
+
+        // When
+        val actual = FolderLibrary(Folders(storage.folder), listOf("plugins")).books()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a licence the players own book names is not taken for a shipped one`() {
+        // Given
+        val storage = aStorage { book("books/library/homebrew", "Homebrew", licence = "CC BY 4.0") }
+        val expected = listOf(ShelvedBook.Opened(LibraryBook("homebrew", "Homebrew", null, listOf(PRONE))))
+
+        // When
+        val actual = FolderLibrary(Folders(storage.folder), listOf("books")).books()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rules plugin with no library ships no book`() {
+        // Given
+        val storage = aStorage { plugin("plugins/rules/core") }
+        val expected = emptyList<ShelvedBook>()
+
+        // When
+        val actual = FolderLibrary(Folders(storage.folder), listOf("plugins")).books()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book of a name already met is left out`() {
+        // Given
+        val storage = aStorage {
+            book("plugins/rules/srd52/library", "System Reference Document 5.2.1", licence = "CC BY 4.0")
+            book("books/library/srd52", "A copy")
+        }
+        val expected = listOf("System Reference Document 5.2.1")
+
+        // When
+        val actual = FolderLibrary(Folders(storage.folder), listOf("plugins", "books")).books()
+            .filterIsInstance<ShelvedBook.Opened>().map { it.book.title }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book with no index cannot be opened`() {
+        // Given
+        val storage = aStorage { file("books/library/homebrew/0001-intro.md", "### Intro") }
+        val expected = listOf(ShelvedBook.Unopened("homebrew", "It has no index.json."))
+
+        // When
+        val actual = FolderLibrary(Folders(storage.folder), listOf("books")).books()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book whose index has no entries cannot be opened`() {
+        // Given
+        val storage = aStorage { file("books/library/homebrew/index.json", """{ "title": "Homebrew" }""") }
+        val expected = listOf(ShelvedBook.Unopened("homebrew", "Its index.json has no title or no entries."))
+
+        // When
+        val actual = FolderLibrary(Folders(storage.folder), listOf("books")).books()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an index that is not json is told with the readers own words`() {
+        // Given
+        val storage = aStorage { file("books/library/torn-tome/index.json", "{ not json") }
+        val expected = true
+
+        // When
+        val told = FolderLibrary(Folders(storage.folder), listOf("books")).books().single()
+        val actual = (told as? ShelvedBook.Unopened)?.why?.startsWith("Its index.json can't be read: ")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an entry with no heading or a file outside the book is no section`() {
+        // Given
+        val entries = """[
+            { "path": [], "file": "0001-none.md" },
+            { "path": ["Up"], "file": "../0002-up.md" },
+            { "path": ["Hidden"], "file": ".hidden.md" },
+            { "path": ["Prone"], "file": "0003-prone.md" }
+        ]"""
+        val storage = aStorage { file("books/library/homebrew/index.json", """{ "title": "Homebrew", "entries": $entries }""") }
+        val expected = listOf(LibraryBook.Section(listOf("Prone"), "0003-prone.md"))
+
+        // When
+        val actual = (FolderLibrary(Folders(storage.folder), listOf("books")).books().single() as? ShelvedBook.Opened)?.book?.sections
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a section is read from its books own folder`() = now {
+        // Given
+        val storage = aStorage { book("books/library/homebrew", "Homebrew") }
+        val expected = "### Prone\n\nOn the ground."
+
+        // When
+        val actual = FolderLibrary(Folders(storage.folder), listOf("books")).section("homebrew", PRONE.file)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a section named out of its books folder is not read`() = now {
+        // Given
+        val storage = aStorage {
+            book("books/library/homebrew", "Homebrew")
+            file("books/library/secret.md", "not a section")
+        }
+        val expected = listOf<String?>(null, null, null)
+
+        // When
+        val library = FolderLibrary(Folders(storage.folder), listOf("books"))
+        val actual = listOf(library.section("homebrew", "../secret.md"), library.section("homebrew", "sub/x.md"), library.section("gone", PRONE.file))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a section at an anchor is its heading and what follows, its subsections kept, up to the next heading of its level`() = now {
+        // Given
+        val storage = aStorage {
+            book("books/library/homebrew", "Homebrew")
+            file("books/library/homebrew/0002-keep.md", "## Keep\n\nWalls.\n\n### Gate\n\nA door.\n\n#### Bars\n\nIron.\n\n### Hall\n\nLong.\n")
+        }
+        val expected = listOf("### Gate\n\nA door.\n\n#### Bars\n\nIron.", "### Hall\n\nLong.", null)
+
+        // When
+        val library = FolderLibrary(Folders(storage.folder), listOf("books"))
+        val actual = listOf("gate", "hall", "cellar").map { library.section("homebrew", "0002-keep.md", it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a section at an anchor keeps its read-aloud marks as written`() = now {
+        // Given
+        val storage = aStorage {
+            book("books/library/homebrew", "Homebrew")
+            file("books/library/homebrew/0002-keep.md", "## Keep\n\n> [!read-aloud]\n> Walls.\n\n### Gate\n\n> [!read-aloud]\n> A *door*.\n\n> Bars.\n\n## Yard\n")
+        }
+        val expected = "### Gate\n\n> [!read-aloud]\n> A *door*.\n\n> Bars."
+
+        // When
+        val actual = FolderLibrary(Folders(storage.folder), listOf("books")).section("homebrew", "0002-keep.md", "gate")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the players books are read from the folder their root is placed in`() {
+        // Given
+        val shipped = aStorage { book("plugins/rules/srd52/library", "System Reference Document 5.2.1", licence = "CC BY 4.0") }
+        val player = aStorage { book("library/handbook", "Player’s Handbook") }
+        val expected = mapOf("srd52" to shipped.folder.resolve("plugins/rules/srd52/library"), "handbook" to player.folder.resolve("library/handbook"))
+
+        // When
+        val actual = FolderLibrary(Folders(shipped.folder, mapOf("books" to player.folder)), listOf("plugins", "books")).folders()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}
+
+/** The one section every made-up book holds. */
+private val PRONE = LibraryBook.Section(listOf("Rules Glossary", "Prone"), "0001-prone.md")
+
+/** A book of the library in [at], titled [title], given under [licence] where its index names one, holding [PRONE]. */
+private fun Storage.book(at: String, title: String, licence: String? = null) {
+    val named = licence?.let { """"licence": "$it", """ }.orEmpty()
+    file("$at/index.json", """{ "title": "$title", $named"entries": [{ "path": ["Rules Glossary", "Prone"], "file": "${PRONE.file}" }] }""")
+    file("$at/${PRONE.file}", "### Prone\n\nOn the ground.")
+}
+
+// Runs a block that never waits to its end.
+private fun now(block: suspend () -> Unit) {
+    var ended: Result<Unit>? = null
+    block.startCoroutine(Continuation(EmptyCoroutineContext) { ended = it })
+    checkNotNull(ended).getOrThrow()
+}

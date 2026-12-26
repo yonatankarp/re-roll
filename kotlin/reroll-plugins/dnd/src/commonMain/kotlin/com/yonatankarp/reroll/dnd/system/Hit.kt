@@ -52,7 +52,7 @@ internal fun DndState.hit(
     val faces = mutableListOf<Int>()
     val numbers = hitting.numbers(rulebook)
     val times = if (critical) CRITICAL else 1
-    val advantageDamage = hitting.monster?.let { statBlock -> rulebook.monster(statBlock)?.advantageDamage }
+    val advantageDamage = hitting.statBlockId?.let { statBlock -> rulebook.monster(statBlock)?.advantageDamage }
     val sneak = sneakAttack(hitting, action, actors.getValue(target), edge, rulebook)
     val extra = (advantageDamage?.takeIf { edge == Edge.Advantage }?.roll(dice, times) ?: 0) +
         (sneak?.dice?.roll(numbers, dice, times) ?: 0)
@@ -105,7 +105,7 @@ private fun DndState.stabilized(
     dealt: List<Occurrence<DndEvent>>,
     rulebook: Rulebook,
 ): List<Occurrence<DndEvent>> {
-    val printed = (action as? KnownAction.Id.Printed)?.let { place -> hitting.monster?.let { rulebook.monster(it) }?.action(place.index) }
+    val printed = (action as? KnownAction.Id.Printed)?.let { place -> hitting.statBlockId?.let { rulebook.monster(it) }?.action(place.index) }
     val after = afterOwn(dealt).actors.getValue(target)
     val drops = actors.getValue(target).hp > 0 && after.isDown && !after.isDead
     return if (printed?.stabilizes == true && drops) listOf(Occurrence.Own(DndEvent.Stabilized(target))) else emptyList()
@@ -216,7 +216,7 @@ private fun DndEvent.damageTo(target: ActorId): Int = when (this) {
     is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent, is DndEvent.ResourceRestored,
     is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen, is DndEvent.InspirationGranted, is DndEvent.SpellsPrepared,
     is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.Moved, is DndEvent.SquaresSeen,
-    is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.SearchedBlind, is DndEvent.ItemPickedUp, is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed, is DndEvent.Traded, is DndEvent.ItemUsed, is DndEvent.FuelKept, is DndEvent.Rested,
+    is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.DieRolled, is DndEvent.SearchedBlind, is DndEvent.ItemPickedUp, is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed, is DndEvent.Traded, is DndEvent.ItemUsed, is DndEvent.FuelKept, is DndEvent.Rested,
     is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet, is DndEvent.ConditionPending, is DndEvent.ConcentrationStarted,
     is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded, is DndEvent.EnvironmentEntered,
     is DndEvent.OptionGranted, is DndEvent.ToolMissing, is DndEvent.DiseaseCaught, is DndEvent.DiseaseChanged, is DndEvent.DiseaseCured,
