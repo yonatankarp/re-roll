@@ -15764,6 +15764,14 @@ within its printed feet, not behind Total Cover and one the monster sees (`foesS
   is `BookSectionsTest`'s unreadable record, which fails the same on unchanged main on this cloud machine, where tests
   run as root and root reads a file set unreadable. `checkPack` over the shipped plugins (`RE_ROLL_ROOTS=plugins`):
   exit 0, 0 issues, 3025 not played yet (3030 before, the five `creatures` lines). The books checkPack is to run locally.
+- **Validation (val436, Mac).** Rules checked against the SRD: playing up to N foes as one is weaker than printed and
+  is reached only by a stat block's attack (`ATTACK_REACH`) and save (`SAVE_REACH`). Spread across one foe, Scorching
+  Ray's rays and Magic Missile's darts stay inside what the spells allow. `seen` is read from `targeting.seen`, and every
+  `AttackRoll` passes through `aimOf`. 11 own mutants and 2 controls, each confirmed compiled, all killed. One
+  (`REACH` reading up to N, which a strike-back reads) survived until `FeatureStrikeBackTest` got the told case for up to
+  two foes. Full `check --rerun-tasks --continue` on the merge with main 5d760d95: 15342 tests, 0 failed, 5 skipped
+  (`BookSectionsTest` 8/8 on the Mac). checkPack with books 3758449c: exit 0, 0 issues. `dndBot 300 --check`: goblin
+  0.0/0.0/3.0, haunted 0/0/0 (main's bands).
 
 ## Lane 99 (#287): a trait not usable yet is marked on the sheet
 
