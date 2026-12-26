@@ -15820,7 +15820,8 @@ told.
 - **Validation (val439).** A Material component the spell consumes may not be fetched from a Component Pouch or a
   focus, priced or not: one with no worth written beside it (`material`) is now told at `components` and its spell not
   made, as one naming a price is; srd52's Gentle Repose writes its 2 CP as its material. The parity seeds left out
-  were traced against main: bot-92, -97, -137, -150 and -166 differ only in the found and gear questions' numbers, one
+  were traced against main: bot-92, -97, -137, -150 and -166, and on normal bot-60 (which played as recorded since
+  #416), differ only in the found and gear questions' numbers, one
   later for the item more; bot-46's ready cleric carries its Holy Symbol, which Tam's stall then lists to sell, so the
   bot's draws among the stall's options move from there.
 
