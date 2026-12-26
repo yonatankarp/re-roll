@@ -15442,3 +15442,19 @@ told.
   caster's focus added where the rules here put it (`StartingFocus.kt` in the harness's tests), so the recordings, and
   the UI's screenshots drawn from them, stay as they were; the gear and found questions after the kit are numbered one
   later.
+- **Tests.** `FreeMaterialComponentTest` (a pouch or a holy symbol serves; neither, an orb for a cleric, or one stowed
+  does not; a spell off the class's list needs the pouch; a monster needs none; Shield's ward and Hellish Rebuke's strike
+  back need the pouch; a tiefling's legacy spell needs the pouch), `StartingFocusTest` (the first listed focus of the
+  class's kind; none for a fighter or where none is listed; the cleric's kit in order), `FocusReadTest` and
+  `SpellHandsReadTest` (srd52's foci, pouch, classes and `M` read; no spell tells `components`).
+- **checkPack** (`RE_ROLL_ROOTS=plugins`, on main 2e029be1 and merged): not played yet 3012 → 2673 (−339, the
+  `components` tell of every spell); 0 issues both. Books checkPack to run locally.
+- **Mutation.** 14 of 14 killed on the final code, each run alone after a fresh compile with `--no-watch-fs`, each
+  recompiled class's checksum changed: the Material flag, the pouch, the focus, the origin spells, the class's spell
+  list, at hand rather than carried, `listed` in `firstFocus`, the kit's focus, the ward's check, the strike-back's
+  check, the `M` reader, the pouch and focus readers, the class's focus reader. Two earlier survivors were conditions
+  no path needed (a party side guard, which a creature with no build already covers, and a costly-material guard that
+  `hasMaterialFor` already routes around); both were removed.
+- **Checks.** `./gradlew check`: 0 failed but `BookSectionsTest`'s unreadable record, which fails on main alike in a
+  container run as root (root reads the file the test makes unreadable). `PlayedOnTheDesktopTest` timed out once under
+  load and passed alone.
