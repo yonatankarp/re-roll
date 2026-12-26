@@ -33,7 +33,9 @@ classDiagram
     class `Walking` {
         +left(state: DndState, mover: Actor) Int
         +of(state: DndState, mover: Actor) List#lt;Offering#lt;Walk#gt;#gt;
+        +provokes(state: DndState, mover: Actor, walk: Walk) Int
         +risky(state: DndState, mover: Actor, walk: Walk) Boolean
+        +shorter(state: DndState, mover: Actor) Map#lt;Square, Offering#lt;Walk#gt;#gt;
         +whole(state: DndState, mover: Actor) Int
     }
     `Fights` --> `Walking` : walking
