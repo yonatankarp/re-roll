@@ -32,10 +32,10 @@ import com.yonatankarp.reroll.kernel.system.SceneAction
 // shortcut: a light that burns itself, as a torch or a candle, keeps no burn time while it is out, so one put out, or
 // put out as a fight underwater starts, is used up whatever it had left (the Torch prints no relighting); fuel is kept
 // apart by the item's id, so of two lamps alike only one keeps its oil and the other is filled again from a flask; a
-// fight's minutes spend none, and each scene gone on to spends an hour (weaker: more burnt), but a lamp lit only for
-// fights and put out between them keeps the whole hours it was lit with, so the minutes those fights burn are never
-// taken off (stronger by about a minute of Oil a fight, as a fight is ten rounds or so; filed on #396); upgrade when
-// burn time is kept in minutes and items one by one.
+// fight's minutes spend none, and each scene gone on to spends an hour (weaker: more burnt), and a lamp put out after
+// it burned in a fight since the last scene gone on to keeps an hour less than it had left, for that fight's minutes
+// (weaker: up to about an hour of Oil lost a fight, as a fight is ten rounds or so), so a lamp lit only for fights runs
+// down; upgrade when burn time is kept in minutes and items one by one.
 // shortcut: between a scene's choices only the player puts out its light, so a companion's burns on through rests
 // (weaker: more fuel burnt); upgrade once a companion's sheet offers it.
 
@@ -105,17 +105,24 @@ internal fun DndState.lightsLitBy(party: List<Actor>, rulebook: Rulebook): List<
     light?.takeIf { lights }?.let { lit(hero, it.item, it.glow, rulebook) }.orEmpty()
 }
 
-/** The lights the [party] hold burning that go out as a fight underwater starts, where no flame burns. */
-internal fun quenched(party: List<Actor>, rulebook: Rulebook): List<DndEvent> =
-    party.filter { it.holdsALight }.flatMap { goneOut(it, rulebook) }
+/**
+ * Whether a light burning now burned in a fight since the last scene gone on to: one is going on, or one ended since.
+ * A light is lit only in a fight, so one burning since the last scene gone on to burned through any fight since.
+ */
+private val DndState.lightsBurnedInAFight: Boolean get() = combat != null || foughtSinceSceneStep
+
+/** The lights the [party] hold burning that go out as a fight underwater starts in this run, where no flame burns. */
+internal fun DndState.quenched(party: List<Actor>, rulebook: Rulebook): List<DndEvent> =
+    party.filter { it.holdsALight }.flatMap { goneOut(it, rulebook, lightsBurnedInAFight) }
 
 /**
  * The light [bearer] holds going out: the item burning itself in it used up with it, as a torch, and the fuel left in
- * one that burns fuel, as a lamp, kept in it.
+ * one that burns fuel, as a lamp, kept in it, an hour less when it [burnedInAFight], and none kept once that is none.
  */
-private fun goneOut(bearer: Actor, rulebook: Rulebook): List<DndEvent> {
+private fun goneOut(bearer: Actor, rulebook: Rulebook, burnedInAFight: Boolean): List<DndEvent> {
     val lamp = bearer.lightHeld(rulebook) { it.fuel != null }
-    val left = bearer.effects.firstOrNull { it.source == CARRIED_LIGHT }?.burning?.fuelLeft
+    val burnt = if (burnedInAFight) 1 else 0
+    val left = bearer.effects.firstOrNull { it.source == CARRIED_LIGHT }?.burning?.fuelLeft?.minus(burnt)?.takeIf { it >= 1 }
     return listOf(DndEvent.EffectEnded(bearer.id, CARRIED_LIGHT, bearer.id)) + listOfNotNull(
         bearer.burningItself(rulebook)?.let { DndEvent.ItemUsed(bearer.id, it) },
         lamp?.let { item -> left?.let { DndEvent.FuelKept(bearer.id, item, it) } },
@@ -167,8 +174,12 @@ internal val Actor.dousingOffered: TurnChoice.Douse? get() = TurnChoice.Douse.ta
 internal fun lightingUp(bearer: Actor, light: ContentId, glow: Glow.Shining, rulebook: Rulebook): List<Occurrence<DndEvent>> =
     lit(bearer, light, glow, rulebook).map { Occurrence.Own(it) }
 
-/** [bearer] puts out the light it holds: one burning itself, as a torch, is used up with it, and a lamp keeps its fuel. */
-internal fun dousing(bearer: Actor, rulebook: Rulebook): List<Occurrence<DndEvent>> = goneOut(bearer, rulebook).map { Occurrence.Own(it) }
+/**
+ * [bearer] puts out the light it holds: one burning itself, as a torch, is used up with it, and a lamp keeps its fuel,
+ * an hour less after a fight.
+ */
+internal fun DndState.dousing(bearer: Actor, rulebook: Rulebook): List<Occurrence<DndEvent>> =
+    goneOut(bearer, rulebook, lightsBurnedInAFight).map { Occurrence.Own(it) }
 
 /** The answer, between a scene's choices, that has [bearer] put out the light it holds. */
 fun dousingBetween(bearer: ActorId): Option.Id = Option.Id("douse:${bearer.value}")
