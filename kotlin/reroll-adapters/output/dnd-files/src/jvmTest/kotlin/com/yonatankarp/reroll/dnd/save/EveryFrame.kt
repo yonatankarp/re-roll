@@ -277,6 +277,8 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.CastBetween(PLAYER, CURE_WOUNDS.id, ritual = false, THE_ROGUE) + DndFrame.CastBetween(THE_ROGUE, MAGE_ARMOR.id, ritual = true, PLAYER) +
         LEGENDARY_MOMENTS +
         DndFrame.GiveCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Condition.Deafened) +
-        DndFrame.BuildStep(PLAYER, listOf(skills(Skill.Insight)), DndFrame.BuildStep.HitPointsPick.Roll)
+        DndFrame.BuildStep(PLAYER, listOf(skills(Skill.Insight)), DndFrame.BuildStep.HitPointsPick.Roll) +
+        // A move by the shorter way the player chose, since #416.
+        DndFrame.Move(PLAYER, Square(3, 6), shorter = true)
 
 

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.usecase
 
+import com.yonatankarp.reroll.application.port.input.library.BookSection
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.ChapterArt
@@ -213,6 +214,8 @@ internal data class BoundSession<
         get() = state.story.scene?.let { scene -> table.presentation.chapterPicture(scene)?.let { ChapterArt("$adventure:$scene", it) } }
 
     override val sceneTitle: String? get() = state.story.scene?.let(table.presentation::title)
+
+    override val sections: List<BookSection> get() = state.story.scene?.let(table.presentation::sections).orEmpty()
 
     override val ambience: Ambience get() = standsIn?.let { table.presentation.ambience(it, scene.orEmpty()) } ?: Ambience.None
 

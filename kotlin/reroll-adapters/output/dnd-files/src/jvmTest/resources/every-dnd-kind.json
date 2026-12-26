@@ -4323,6 +4323,18 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:move",
+                        "actor": "player",
+                        "to": {
+                            "x": 3,
+                            "y": 6
+                        },
+                        "shorter": true
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
