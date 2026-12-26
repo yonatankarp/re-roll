@@ -10301,6 +10301,15 @@
                     "searcher": "player"
                 },
                 {
+                    "kind": "dnd5.5e:dieRolled",
+                    "actor": "player",
+                    "what": "hitDie",
+                    "sides": 10,
+                    "face": 7,
+                    "bonus": 2,
+                    "total": 9
+                },
+                {
                     "kind": "dnd5.5e:rollReported",
                     "actor": "player",
                     "natural": 10,
