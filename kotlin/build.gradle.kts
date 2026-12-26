@@ -12,6 +12,7 @@ plugins {
 
 // ktlint over every Kotlin file and build script, by the rules .editorconfig sets (#256). Run as its own command line,
 // so the build needs no plugin for it: ktlintCheck tells what is out of format, ktlintFormat fixes what it can.
+// ktlint-baseline.xml holds what was already there when a rule was turned on, so only new code must keep to it.
 val ktlint: Configuration = configurations.create("ktlint")
 dependencies {
     ktlint(libs.ktlint.cli) {
@@ -19,6 +20,7 @@ dependencies {
     }
 }
 val ktlintPatterns = listOf("**/*.kt", "**/*.kts", "!**/build/**", "!**/.gradle/**", "!**/.kotlin/**")
+val ktlintBaseline = layout.projectDirectory.file("ktlint-baseline.xml")
 val ktlintSources = fileTree(layout.projectDirectory) {
     include("**/*.kt", "**/*.kts")
     exclude("**/build/**", "**/.gradle/**", "**/.kotlin/**")
@@ -30,9 +32,10 @@ val ktlintCheck = tasks.register<JavaExec>("ktlintCheck") {
     classpath = ktlint
     mainClass = "com.pinterest.ktlint.Main"
     workingDir = layout.projectDirectory.asFile
-    args(ktlintPatterns + "--relative")
+    args(ktlintPatterns + listOf("--relative", "--baseline=ktlint-baseline.xml"))
     inputs.files(ktlintSources).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file(layout.projectDirectory.file(".editorconfig")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file(ktlintBaseline).withPathSensitivity(PathSensitivity.RELATIVE)
     val done = layout.buildDirectory.file("ktlint/checked")
     outputs.file(done)
     outputs.cacheIf { true }
@@ -45,7 +48,7 @@ tasks.register<JavaExec>("ktlintFormat") {
     classpath = ktlint
     mainClass = "com.pinterest.ktlint.Main"
     workingDir = layout.projectDirectory.asFile
-    args(ktlintPatterns + listOf("--relative", "--format"))
+    args(ktlintPatterns + listOf("--relative", "--format", "--baseline=ktlint-baseline.xml"))
 }
 
 tasks.named("check") { dependsOn(ktlintCheck) }

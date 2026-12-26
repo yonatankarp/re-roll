@@ -27,9 +27,6 @@ ktlint_standard_property-wrapping = disabled
 ktlint_standard_function-literal = disabled
 ktlint_standard_blank-line-between-when-conditions = disabled
 ktlint_standard_multiline-if-else = disabled
-# Off because what they ask for is a rename or a rewrite, not a format: a file named for its one class, constant-style
-# property names, parentheses around mixed `&&`/`||`, a KDoc on nothing.
-ktlint_standard_filename = disabled
-ktlint_standard_property-naming = disabled
-ktlint_standard_mixed-condition-operators = disabled
-ktlint_standard_kdoc = disabled
+# On, though ktlintFormat can't fix them, since the fix is a rename or a rewrite: a file named for its one class,
+# constant-style property names, parentheses around mixed `&&`/`||`, a KDoc on nothing. What was already there is in
+# ktlint-baseline.xml, to be fixed a file at a time (#256); new code must keep to them.
