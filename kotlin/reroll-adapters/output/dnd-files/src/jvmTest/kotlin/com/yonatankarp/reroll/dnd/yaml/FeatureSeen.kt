@@ -64,15 +64,23 @@ private fun seen(uses: Feature.Uses): Any = Triple(uses.pool, uses.most(ACreatur
 data class ActivationSeen(val cost: Any, val spends: Any?, val label: String?, val reaches: Any, val effect: Any, val magic: Boolean)
 
 private fun seen(activation: Feature.Activation): ActivationSeen = ActivationSeen(
-    activation.cost, activation.spends, activation.label, activation.reaches, seen(activation.effect), activation.magic,
+    activation.cost, seen(activation.spends), activation.label, activation.reaches, seen(activation.effect), activation.magic,
 )
+
+// What an activation spends: nothing, the pool it spends one use of, or each pool and count where it spends more.
+private fun seen(spends: List<Feature.Activation.Spend>): Any? =
+    spends.singleOrNull()?.takeIf { it.count == 1 }?.pool ?: spends.ifEmpty { null }
 
 private fun seen(effect: Feature.Activation.Effect): Any = when (effect) {
     is Feature.Activation.Effect.Heal -> "heal" to effect.amount.doubledAverage(ACreature)
     is Feature.Activation.Effect.SharedHeal -> "shared heal" to effect.amount.doubledAverage(ACreature)
     is Feature.Activation.Effect.SaveDamage ->
         listOf(effect.ability, effect.damage.amount.doubledAverage(ACreature), effect.damage.type)
-    Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, Feature.Activation.Effect.UnarmedStrike -> effect
+    Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, Feature.Activation.Effect.UnarmedStrike,
+    is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.Regain,
+    -> effect
+    is Feature.Activation.Effect.EndConditions -> "end" to effect.conditions
+    is Feature.Activation.Effect.Tactics -> "tactics" to effect.tactics
     is Feature.Activation.Effect.Lasting ->
         listOf(effect.minutes, effect.endsConcentration, effect.extended, effect.changes.map(::seen))
 }

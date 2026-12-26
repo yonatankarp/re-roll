@@ -94,9 +94,6 @@
   name: Sorcery Incarnate
   text: If you have no uses of Innate Sorcery left, you can use it if you spend 2 Sorcery Points when you take the Bonus Action to activate it. In addition, while your Innate Sorcery feature is active, you can use up to two of your Metamagic options on each spell you cast.
   automation: partial
-  # shortcut: the Sorcery Points can pay for Innate Sorcery even with uses of it left, so the Innate Sorcery they buy
-  # gives only its Advantage, not the +1 spell save DC, which would stack with a free use's.
-  # shortcut: sorcerer-spells-only: that Advantage is left out too, since no field keeps it to Sorcerer spells (weaker).
   passives:
     - kind: doubleMetamagic
       while:
@@ -107,6 +104,7 @@
         - bonusAction
         - resource: sorcery-points
           count: 2
+      insteadOf: innate-sorcery
       targeting:
         self: true
       resolution:
@@ -114,7 +112,18 @@
         effects:
           - kind: modifier
             modifier:
-              kind: mark
+              kind: advantage
+              on: attacks
+              spellAttacks: true
+            duration:
+              minutes: 1
+          - kind: modifier
+            modifier:
+              kind: bonus
+              to: spellDc
+              amount:
+                bonus:
+                  base: 1
             duration:
               minutes: 1
 - id: srd52:feature/arcane-apotheosis

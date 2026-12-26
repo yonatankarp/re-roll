@@ -166,11 +166,14 @@ fun initiativeRolledAsTheFightStarts(hero: Actor, passage: DndEncounter, vararg 
 fun lightsLitAsTheFightStarts(hero: Actor, passage: DndEncounter, rules: DndSystem = TORCH_RULES): List<DndEvent.EffectAdded> =
     lightingAsTheFightStarts(hero, passage, rules).filterIsInstance<DndEvent.EffectAdded>()
 
-/** What [hero] does with its lights as it starts a fight in [passage], under [rules]: the flasks it pours, the lights lit and put out. */
+/**
+ * What [hero] does with its lights as it starts a fight in [passage], under [rules]: the flasks it pours, the lights lit
+ * and put out, and the fuel kept in them.
+ */
 fun lightingAsTheFightStarts(hero: Actor, passage: DndEncounter, rules: DndSystem = TORCH_RULES): List<DndEvent> =
     rules.startEncounter(passage, NO_WAY_OUT, DndState(listOf(hero)), seeded("passage")).events
         .mapNotNull { (it as? Occurrence.Own)?.event }
         .filter { event ->
             (event as? DndEvent.EffectAdded)?.effect?.source == burning().source ||
-                (event as? DndEvent.EffectEnded)?.source == burning().source || event is DndEvent.ItemUsed
+                (event as? DndEvent.EffectEnded)?.source == burning().source || event is DndEvent.ItemUsed || event is DndEvent.FuelKept
         }

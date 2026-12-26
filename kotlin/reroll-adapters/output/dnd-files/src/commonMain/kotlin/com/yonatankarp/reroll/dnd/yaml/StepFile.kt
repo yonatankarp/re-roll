@@ -24,10 +24,15 @@ internal sealed interface Step {
     class AddBonus(val bonus: Int) : Step {
         override val word: String get() = "addBonus"
     }
+
+    /** Its range doubled, as Spare the Dying's. */
+    data object DoubleRange : Step {
+        override val word: String get() = "doubleRange"
+    }
 }
 
 /**
- * A step: dice added, targets added, or a flat bonus added alone. Dice or a bonus added only every so many levels, up
+ * A step: dice added, targets added, a flat bonus added alone, or the range doubled. Dice or a bonus added only every so many levels, up
  * to a most, or with anything else, and every other step (a wider area, a slot alone, longer durations), are told.
  */
 internal val STEP: Reads<Step> = Keys.map {
@@ -37,6 +42,15 @@ internal val STEP: Reads<Step> = Keys.map {
             val dice = required("addDice", DICE)
             val other = tells { notPlayed("every", "max", "addBonus", "at", "initial", "hitDice") }
             dice?.takeIf { !other }?.let(Step::AddDice)
+        }
+        has("doubleRange") -> {
+            val doubles = required("doubleRange", Values.trueOrFalse)
+            val other = tells { notPlayed("every", "max", "at", "initial", "hitDice") }
+            when {
+                doubles == null || other -> null
+                doubles -> Step.DoubleRange
+                else -> tellAt("doubleRange", "doubleRange")
+            }
         }
         has("addBonus") -> {
             val bonus = required("addBonus", Values.whole(least = 1))

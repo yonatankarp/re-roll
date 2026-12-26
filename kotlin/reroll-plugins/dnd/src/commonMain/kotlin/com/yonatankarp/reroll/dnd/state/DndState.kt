@@ -433,10 +433,13 @@ class DndState(
             )
             is DndEvent.GearChanged ->
                 actor.copy(inventory = Actor.Inventory(actor.inventory.items, event.stowed), attuned = event.attuned)
-            is DndEvent.Traded -> actor.copy(inventory = actor.inventory.traded(event))
+            is DndEvent.Traded -> actor.copy(inventory = actor.inventory.traded(event)).fuelKeptOnlyCarried()
             is DndEvent.Rested -> actor.rested(event)
             is DndEvent.ItemUsed -> actor.copy(
                 inventory = Actor.Inventory(actor.inventory.items.lessOne(event.item), actor.inventory.stowed),
+            ).fuelKeptOnlyCarried()
+            is DndEvent.FuelKept -> actor.copy(
+                fuelKept = event.hours?.let { actor.fuelKept + (event.item to it) } ?: (actor.fuelKept - event.item),
             )
             is DndEvent.CharacterChosen -> {
                 if (actor.monster != null) throw Refusal("${actor.id.value} is a monster, not a character to choose")
@@ -546,6 +549,9 @@ private fun Actor.rested(event: DndEvent.Rested): Actor = when (event.rest) {
 
 // Bought, it is carried, in the pack when it goes there; sold, one copy goes, from the pack before from what is at
 // hand.
+/** It, keeping fuel apart only for the lights it still carries: the oil left in the last lamp it sold or used up goes with it. */
+private fun Actor.fuelKeptOnlyCarried(): Actor = copy(fuelKept = fuelKept.filterKeys { it in inventory.items })
+
 private fun Actor.Inventory.traded(event: DndEvent.Traded): Actor.Inventory = if (event.bought) {
     Actor.Inventory(items + event.item, if (event.stowed) stowed + event.item else stowed)
 } else {

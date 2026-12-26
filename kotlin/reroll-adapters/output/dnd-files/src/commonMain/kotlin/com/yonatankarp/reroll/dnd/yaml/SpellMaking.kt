@@ -17,19 +17,25 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
     /** The targets each level of a higher slot adds, taken, for a levelled spell; none when it adds none. */
     fun upcastTargets(level: Spell.Level): Int = when (val step = upcast.takeUnless { level.isCantrip }) {
         is Step.AddTargets -> step.count.also { taken += step }
-        is Step.AddDice, is Step.AddBonus, null -> 0
+        is Step.AddDice, is Step.AddBonus, Step.DoubleRange, null -> 0
     }
 
     /** The flat bonus each level of a higher slot adds, taken, for a levelled spell; none when it adds none. */
     fun upcastBonus(level: Spell.Level): Int = when (val step = upcast.takeUnless { level.isCantrip }) {
         is Step.AddBonus -> step.bonus.also { taken += step }
-        is Step.AddDice, is Step.AddTargets, null -> 0
+        is Step.AddDice, is Step.AddTargets, Step.DoubleRange, null -> 0
     }
 
     /** The beams a cantrip's spell attack adds each time it grows, taken; none when it adds none. */
     fun cantripTargets(level: Spell.Level): Int = when (val step = cantrip.takeIf { level.isCantrip }) {
         is Step.AddTargets -> step.count.also { taken += step }
-        is Step.AddDice, is Step.AddBonus, null -> 0
+        is Step.AddDice, is Step.AddBonus, Step.DoubleRange, null -> 0
+    }
+
+    /** Whether a cantrip's range doubles each time it grows, taken where it does. */
+    fun cantripDoublesRange(level: Spell.Level): Boolean = when (val step = cantrip.takeIf { level.isCantrip }) {
+        Step.DoubleRange -> true.also { taken += step }
+        is Step.AddDice, is Step.AddTargets, is Step.AddBonus, null -> false
     }
 
     /** The dice a cantrip adds each time it grows, taken. */
@@ -43,7 +49,7 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
 
     private fun dice(step: Step?): DiceExpression? = when (step) {
         is Step.AddDice -> step.dice.also { taken += step }
-        is Step.AddTargets, is Step.AddBonus, null -> null
+        is Step.AddTargets, is Step.AddBonus, Step.DoubleRange, null -> null
     }
 }
 
@@ -101,8 +107,13 @@ internal fun Keys.spellOf(
     }
     // shortcut: a spell attack that consumes its components is told, as an attack spends no gold; upgrade when one plays.
     if (resolves is Spell.Resolution.Attack && material != null && material.consumes > Coins.None) return tellAt("material.consumedGp", "consumedGp")
+    // A range that doubles plays where the creatures it reaches are found by it: a gift's.
+    val doubles = resolves is Automatic.Gives && cast.aim is Aim.Creatures && steps.cantripDoublesRange(level)
     return if (resolves != null && fits && slotted && typed) {
-        Spell(id, level, feet, resolves, cast.time, held, types, seen, material, cast.trigger, takesAHand, ritual, onlyBetweenFights)
+        Spell(
+            id, level, feet, resolves, cast.time, held, types, seen, material, cast.trigger, takesAHand, ritual, onlyBetweenFights,
+            doublesRange = doubles,
+        )
     } else {
         null
     }
@@ -195,6 +206,12 @@ private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spe
         // A flat number of Hit Points plays only as a return to life, and the dead are reached only for one.
         is Gift.Revives -> revivalOf(gift, cast.aim, reaches, darts)
         is Gift.Glows -> glowsOf(gift.glows, cast.aim, darts)
+        // The dying it makes Stable are its caster's own side.
+        Gift.Stabilizes -> if (reaches?.first == Spell.Side.Allies && (cast.aim as? Aim.Creatures)?.diedWithinRounds == null && darts == null) {
+            given(gift, reaches.first, Spell.Targets.Creatures(reaches.second), level, steps)
+        } else {
+            tellAt("activation.targeting", "targeting")
+        }
         is Gift.Bonuses, is Gift.Heals, is Gift.Wards, is Gift.Toughens, is Gift.Cures, is Gift.Marks, is Gift.Favors -> if ((cast.aim as? Aim.Creatures)?.diedWithinRounds != null) {
             tellAt("activation.targeting.dead", "dead")
         } else if (reaches != null && darts == null) {
@@ -228,6 +245,7 @@ private fun Keys.given(gift: Gift, side: Spell.Side, targets: Spell.Targets.Crea
         is Gift.Cures -> gift.cure
         is Gift.Marks -> gift.mark
         is Gift.Favors -> gift.favor
+        Gift.Stabilizes -> Automatic.Stabilize
         is Gift.Darts, is Gift.Revives, is Gift.Glows -> return null
     }
     return Automatic.Gives(side, targets, given, steps.upcastTargets(level))

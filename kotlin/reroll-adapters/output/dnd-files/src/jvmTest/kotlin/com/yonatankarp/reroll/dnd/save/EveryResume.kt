@@ -284,6 +284,7 @@ val EVERY_RESUME: List<DndResume> =
         CastOn(PLAYER, CURE_WOUNDS.id, ritual = false, listOf(PLAYER, THE_ROGUE)) + CastOn(THE_ROGUE, MAGE_ARMOR.id, ritual = true, listOf(PLAYER)) +
         ChooseCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, listOf(Condition.Blinded, Condition.Deafened)) +
         LuckOffer(PLAYER, Passive.Lucky.Test.Save, LEGENDARY_LUCKY, 3) +
+        LuckOffer(PLAYER, Passive.Lucky.Test.Save, BURST_LUCKY, 2) +
         // Last, so no question before it is numbered anew.
         ChooseForm(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/polymorph"), THE_GOBLIN, listOf("frog", "rat").map(::srdMonster))
 
@@ -326,6 +327,7 @@ val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + lis
     ),
     DndEffect.CastBetween(PLAYER, CURE_WOUNDS.id, ritual = false),
     DndEffect.CastBetween(THE_ROGUE, MAGE_ARMOR.id, ritual = true),
+    DndEffect.Douse(PLAYER),
 )
 
 /** Every question as the first golden save held them, when an area's squares kept only words for whom they caught. */

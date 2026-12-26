@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.formula.Numbers
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
+import com.yonatankarp.reroll.dnd.health.bloodiedAt
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -82,7 +83,10 @@ internal fun Actor.ownStatBlock(rulebook: Rulebook): Monster {
 
 /** The actions it knows: its character's with its gear at hand, or its stat block's at its Hit Points now. */
 fun Actor.knownActions(rulebook: Rulebook): List<KnownAction> =
-    character(rulebook)?.actions ?: statBlock(rulebook).actionsAt(hp)
+    character(rulebook)?.actions ?: statBlock(rulebook).actionsAt(hp, maxHp(rulebook))
+
+/** Whether it is Bloodied: at half its Hit Point maximum or fewer. */
+internal fun Actor.isBloodied(rulebook: Rulebook): Boolean = bloodiedAt(hp, maxHp(rulebook))
 
 /**
  * Its Armor Class: its character's in its gear at hand, or its stat block's; for a character wearing no armour, the
