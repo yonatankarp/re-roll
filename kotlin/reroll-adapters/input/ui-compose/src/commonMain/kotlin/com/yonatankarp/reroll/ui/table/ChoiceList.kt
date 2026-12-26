@@ -22,6 +22,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.focusRing
 import androidx.compose.foundation.layout.Column
@@ -72,7 +75,8 @@ fun ChoiceList(
  * One [choice], a flat line of the page to press: a story's choice, a fight's action, a spell or a reaction alike. It
  * shows the choice's words as the view gives them, its label and its small print, and the seal of the [number] key that
  * picks it where there is one and keys are named; a phone, naming none, gives the words the seal's room. A fight action
- * with figures shows them as columns instead: its name, its reach · effect under it, and its odds at the trailing edge,
+ * with figures shows them as columns instead: its name, and its aim after it in quieter type where the rule system gives
+ * one, its reach · effect under it, and its seal and odds on the name's line, the odds at the trailing edge,
  * written out ([written]). Its detail then shows only while the row is hovered or focused, or while its own disclosure,
  * a fingertip's target beside the row's press and apart from it, is opened; opening it chooses nothing. Every figured
  * row keeps the disclosure's room, so the odds line up whether a row has a detail or not.
@@ -84,18 +88,20 @@ internal fun Choice(number: Int?, choice: ChoiceGroup.Choice, ends: Boolean, onC
     val presses = remember { MutableInteractionSource() }
     val hovered by presses.collectIsHoveredAsState()
     val focused by presses.collectIsFocusedAsState()
-    var opened by remember(detail) { mutableStateOf(false) }
+    // Keyed by the option, so an opened detail never stays open for another action drawn in the same place.
+    var opened by remember(choice.option) { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         val row = Modifier.weight(1f).testTag(CHOICE_ROW).semantics { contentDescription = spoken(choice.label, figures) }
         LineToPress(onClick, row, presses) {
             Row(
                 Modifier.heightIn(min = Sizes.choice).padding(start = Sizes.near, top = Sizes.near, end = Sizes.near, bottom = Sizes.near),
                 horizontalArrangement = Arrangement.spacedBy(Sizes.margin),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Top,
             ) {
+                // The seal tops the row and the odds share the name's baseline, however tall an opened detail makes the row.
                 if (LocalKeyNames.current != null) Seal(number)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
-                    Text(figures.name, style = MaterialTheme.typography.bodyLarge)
+                Column(Modifier.weight(1f).alignByBaseline(), verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
+                    Text(named(figures), style = MaterialTheme.typography.bodyLarge)
                     listOfNotNull(figures.reach, figures.effect).takeIf { it.isNotEmpty() }
                         ?.let { Text(it.joinToString(" · "), style = MaterialTheme.typography.bodyMedium) }
                     if (detail != null && (opened || hovered || focused)) {
@@ -103,7 +109,7 @@ internal fun Choice(number: Int?, choice: ChoiceGroup.Choice, ends: Boolean, onC
                     }
                     if (ends) Text(ENDS_HERE, style = MaterialTheme.typography.bodyMedium, color = Palette.danger)
                 }
-                figures.odds?.let { Text(written(it), style = MaterialTheme.typography.titleMedium) }
+                figures.odds?.let { Text(written(it), Modifier.alignByBaseline(), style = MaterialTheme.typography.titleMedium) }
             }
         }
         // The disclosure's cell carries on the row's hairline under it; the disclosure stays by the name however tall the detail makes the row.
@@ -142,7 +148,6 @@ private fun Disclosure(name: String, opened: Boolean, onToggle: () -> Unit) {
     val focused by presses.collectIsFocusedAsState()
     Box(
         Modifier.size(Sizes.fingertip)
-            .focusRing(focused, CircleShape, Palette.focus)
             .clickable(presses, indication = null, role = Role.Button, onClick = onToggle)
             .semantics {
                 contentDescription = "$MORE_ABOUT $name"
@@ -150,7 +155,19 @@ private fun Disclosure(name: String, opened: Boolean, onToggle: () -> Unit) {
             },
         contentAlignment = Alignment.Center,
     ) {
+        // The ring is drawn inside the fingertip's target, so no panel's or sheet's edge cuts it.
+        Box(Modifier.matchParentSize().padding(Sizes.ringGap + Sizes.ring).focusRing(focused, CircleShape, Palette.focus))
         Icon((if (opened) Glyph.Unfold else Glyph.Onward).vector, null, Modifier.size(Sizes.icon))
+    }
+}
+
+/** A fight row's name, then its aim, where the rule system gives one, in quieter type, wrapping after the name if need be. */
+@Composable
+private fun named(figures: ChoiceGroup.Choice.Figures): AnnotatedString = buildAnnotatedString {
+    append(figures.name)
+    figures.aim?.let { aim ->
+        append(" ")
+        withStyle(MaterialTheme.typography.bodyMedium.toSpanStyle()) { append(aim) }
     }
 }
 

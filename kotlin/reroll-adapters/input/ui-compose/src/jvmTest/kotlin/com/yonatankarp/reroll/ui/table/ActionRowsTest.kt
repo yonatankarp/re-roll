@@ -43,6 +43,7 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkWhileShieldIsAsked
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.shownAs
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.frame.TextSize
 import com.yonatankarp.reroll.ui.frame.WidthClass
@@ -141,7 +142,7 @@ class ActionRowsTest {
         // Given
         val asked = Page.of(aWalkWhileShieldIsAsked())
         setContent { aPlay(theOldRoadOn(asked)) }
-        val expected = asked.choices.flatMap { it.choices }.map { it.figures?.name ?: it.label }
+        val expected = asked.choices.flatMap { it.choices }.map { it.shownAs }
 
         // When
         val actual = rowLabels()
@@ -154,7 +155,7 @@ class ActionRowsTest {
     fun `the spells are drawn with the actions row`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
-        val spells = theFight.listed.filter { it.title in SPELL_GROUPS }.flatMap { it.choices }.map { it.figures?.name ?: it.label }
+        val spells = theFight.listed.filter { it.title in SPELL_GROUPS }.flatMap { it.choices }.map { it.shownAs }
         val expected = spells
 
         // When
@@ -347,6 +348,93 @@ class ActionRowsTest {
     }
 
     @Test
+    fun `a rows aim is drawn after its name`() = inADesktopWindow {
+        // Given
+        val missile = ChoiceGroup.Choice(
+            Option.Id("spell:srd52:spell/magic-missile|all"), "Magic Missile: lowest HP first", null,
+            Figures("Magic Missile", "120 ft", null, "3 × 1d4+1 force", aim = "lowest HP first"),
+        )
+        setContent { aPlay(theOldRoadOn(theTurn.copy(choices = listOf(ChoiceGroup(ATTACKS, listOf(missile)))))) }
+        val expected = listOf("Magic Missile lowest HP first", "120 ft · 3 × 1d4+1 force")
+
+        // When
+        val actual = rowTextsOf(firstRow())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rows aim is set smaller than its name`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val layouts = mutableListOf<TextLayoutResult>()
+        val missile = onAllNodes(hasText("Magic Missile lowest HP first"), useUnmergedTree = true).onFirst().fetchSemanticsNode()
+        val _ = missile.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val input = layouts.single().layoutInput
+        val aimStarts = "Magic Missile ".length
+
+        // When
+        val aim = input.text.spanStyles.single { it.start == aimStarts }.item.fontSize
+        val actual = aim < input.style.fontSize
+
+        // Then
+        assertEquals(true, actual)
+    }
+
+    @Test
+    fun `a row without an aim shows its name alone`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = "Throw Dagger"
+
+        // When
+        val actual = rowTextsOf(firstRow()).first()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the three magic missile rows read apart`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val missiles = theTurn.choices.flatMap { it.choices }.filter { it.figures?.name == "Magic Missile" }
+        val expected = 3
+
+        // When
+        val actual = missiles.map { rowTextsOf(rowOf(it)).first() }.toSet().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `opening a rows detail keeps its odds level with its name`() = onAPhone {
+        // Given
+        setContent { aPlay(theFight, WidthClass.Phone) }
+        onNodeWithContentDescription("$MORE_ABOUT Fire Bolt").performScrollTo()
+        waitForIdle()
+        val expected = oddsBelowName()
+
+        // When
+        onNodeWithContentDescription("$MORE_ABOUT Fire Bolt").performClick()
+        waitForIdle()
+        onNodeWithContentDescription("$MORE_ABOUT Fire Bolt").performScrollTo()
+        waitForIdle()
+        val actual = oddsBelowName()
+
+        // Then
+        assertEquals(expected, actual, 1f)
+    }
+
+    /** How far Fire Bolt's odds sit below its name's top. */
+    private fun ComposeUiTest.oddsBelowName(): Float {
+        val texts = textNodesOf(rowOf(fireBolt))
+        return texts.first { wordsOf(it) == "+5" }.boundsInRoot.top - texts.first().boundsInRoot.top
+    }
+
+    @Test
     fun `a groups heading carries its note`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
@@ -408,7 +496,9 @@ class ActionRowsTest {
                         it.copy(
                             label = longer(it.label),
                             detail = it.detail?.let(::longer),
-                            figures = it.figures?.let { f -> f.copy(name = longer(f.name), reach = f.reach?.let(::longer), effect = f.effect?.let(::longer)) },
+                            figures = it.figures?.let { f ->
+                                f.copy(name = longer(f.name), reach = f.reach?.let(::longer), effect = f.effect?.let(::longer), aim = f.aim?.let(::longer))
+                            },
                         )
                     },
                     group.note,
@@ -435,6 +525,10 @@ class ActionRowsTest {
     /** The words of the details shown, in order. */
     private fun ComposeUiTest.detailsShown(): List<String> =
         onAllNodesWithTag(CHOICE_DETAIL, useUnmergedTree = true).fetchSemanticsNodes().map(::wordsOf)
+
+    /** The row of [choice], found by its full label as it is read out. */
+    private fun ComposeUiTest.rowOf(choice: ChoiceGroup.Choice): SemanticsNode = onAllNodesWithTag(CHOICE_ROW).fetchSemanticsNodes()
+        .first { row -> row.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.startsWith(choice.label + ",") } }
 
     /** The row whose words include [label]. */
     private fun ComposeUiTest.rowOf(label: String): SemanticsNode = onAllNodesWithTag(CHOICE_ROW).fetchSemanticsNodes()

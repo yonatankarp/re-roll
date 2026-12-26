@@ -33,6 +33,8 @@ import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theSquareByThePines
 import com.yonatankarp.reroll.ui.frame.WidthClass
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasContentDescription
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -65,7 +67,9 @@ class PlayAimedTest {
         val expected = listOf(1, 0)
 
         // When
-        val actual = listOf(FIRE_BOLT_AT_THE_CHIEF, DASH).map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+        // Fire Bolt's row is drawn by its name; that it is aimed at the chief is read out with its full label.
+        val fireBolt = onAllNodes(hasText(FIRE_BOLT_AT_THE_CHIEF) and hasContentDescription(GOBLIN_CHIEF, substring = true))
+        val actual = listOf(fireBolt.fetchSemanticsNodes().size, onAllNodesWithText(DASH).fetchSemanticsNodes().size)
 
         // Then
         assertEquals(expected, actual)
@@ -277,6 +281,7 @@ class PlayAimedTest {
         val THE_WARRIOR = ActorId("rearguard:goblin-warrior-1")
         /** Fire Bolt's row, aimed at the chief, by the name it is drawn with. */
         const val FIRE_BOLT_AT_THE_CHIEF = "Fire Bolt"
+        const val GOBLIN_CHIEF = "Goblin Chief"
         const val DASH = "Dash (30 ft more this turn)"
         const val NO_ATTACK_LEFT = "You have no attack left this turn."
         const val OUT_OF_REACH = "Goblin Warrior is out of reach. Move closer first."
