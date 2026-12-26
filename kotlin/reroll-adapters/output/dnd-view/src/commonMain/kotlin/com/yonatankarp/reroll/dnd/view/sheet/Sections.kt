@@ -29,6 +29,7 @@ import com.yonatankarp.reroll.dnd.system.spellAbility
 import com.yonatankarp.reroll.dnd.system.spellModifier
 import com.yonatankarp.reroll.dnd.system.spells
 import com.yonatankarp.reroll.dnd.system.walkingSpeed
+import com.yonatankarp.reroll.dnd.view.choice.FightFigures
 import com.yonatankarp.reroll.dnd.view.choice.SmallPrint
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
@@ -48,6 +49,7 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
 
     fun of(actor: Actor, build: CharacterBuild, state: DndState): List<Sheet.Section> {
         val print = SmallPrint(rulebook, words, actor)
+        val figures = FightFigures(rulebook, actor, names, state)
         val cast = actor.spells(rulebook)
         // Every spell learned and prepared, in the order learned, those for the story only too, then those its features
         // keep prepared.
@@ -68,11 +70,11 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
             Sheet.Section("Saving throws", Sheet.Section.Layout.Marks, PROFICIENT, saves(actor, build)),
             Sheet.Section("Skills", Sheet.Section.Layout.Marks, PROFICIENT, skills(actor, build)),
             list("Senses", listOf(Sheet.Row("Passive Perception", "${PASSIVE + actor.checkBonus(Ability.Wisdom, Skill.Perception, rulebook)}"))),
-            list("Attacks and actions", actions(actor, build, print, state)),
+            list("Attacks and actions", actions(actor, build, print, figures, state)),
             list("Spellcasting", casting(actor, build)),
-            list("Cantrips", spells.filter { it.level.isCantrip }.map { spell -> spellRow(spell, print) { castAnswer(actor, it, ritual = false, state) } }),
-            list("Spells", spells.filterNot { it.level.isCantrip }.map { spell -> levelledRow(spell, print) { castAnswer(actor, it, ritual = false, state) } }),
-        ) + spellbook(build, unprepared, print) + listOf(
+            list("Cantrips", spells.filter { it.level.isCantrip }.map { spell -> spellRow(spell, print, figures) { castAnswer(actor, it, ritual = false, state) } }),
+            list("Spells", spells.filterNot { it.level.isCantrip }.map { spell -> levelledRow(spell, print, figures) { castAnswer(actor, it, ritual = false, state) } }),
+        ) + spellbook(build, unprepared, print, figures) + listOf(
             list("Features", build.granted.map { feature ->
                 val entry = feature.id.content
                 Sheet.Row(feature.name, words.inPlay(entry)?.words.orEmpty(), words.text(entry))
@@ -118,27 +120,27 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
     }
 
     /** A spell with its level after its name: "Shield (1)". */
-    private fun levelledRow(spell: ListedSpell, print: SmallPrint, answer: (Spell) -> Sheet.Answer?): Sheet.Row =
-        spellRow(spell, print, answer).let { it.copy(label = "${it.label} (${spell.level.value})") }
+    private fun levelledRow(spell: ListedSpell, print: SmallPrint, figures: FightFigures, answer: (Spell) -> Sheet.Answer?): Sheet.Row =
+        spellRow(spell, print, figures, answer).let { it.copy(label = "${it.label} (${spell.level.value})") }
 
     /**
      * The spells its spellbook holds that it has not prepared, [unprepared], in the order learned, each with its level;
      * no section for a character whose classes keep no spellbook. None is ready, so none is cast between fights.
      */
-    private fun spellbook(build: CharacterBuild, unprepared: Set<Spell.Id>, print: SmallPrint): List<Sheet.Section> =
+    private fun spellbook(build: CharacterBuild, unprepared: Set<Spell.Id>, print: SmallPrint, figures: FightFigures): List<Sheet.Section> =
         if (build.classes.none { it.spellbook.isNotEmpty() }) {
             emptyList()
         } else {
-            listOf(list("Spellbook", build.learnedSpells.filter { it.id in unprepared }.map { levelledRow(it, print) { null } }))
+            listOf(list("Spellbook", build.learnedSpells.filter { it.id in unprepared }.map { levelledRow(it, print, figures) { null } }))
         }
 
     /**
      * A spell by its name, with what it does in a line and its details; one learned for the story only rolls nothing. On
      * the player's sheet, one ready that does something between fights answers by casting it then ([answer]).
      */
-    private fun spellRow(spell: ListedSpell, print: SmallPrint, answer: (Spell) -> Sheet.Answer?): Sheet.Row = when (spell) {
+    private fun spellRow(spell: ListedSpell, print: SmallPrint, figures: FightFigures, answer: (Spell) -> Sheet.Answer?): Sheet.Row = when (spell) {
         is Spell -> Sheet.Row(
-            names.nameOf(spell.id.content), print.summary(spell), print.spell(spell),
+            names.nameOf(spell.id.content), figures.summary(spell), print.spell(spell),
             answer = answer(spell),
         )
         is StorySpell -> Sheet.Row(names.nameOf(spell.id.content), "", print.story(spell.id.content))
@@ -181,11 +183,11 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
      * What it can do on a turn but cast a spell: its weapons, drinking each potion at hand, its features' uses, each by the
      * way it is used where a feature has a name for it, "Channel Divinity (Divine Spark, Radiant)", then an Unarmed Strike.
      */
-    private fun actions(actor: Actor, build: CharacterBuild, print: SmallPrint, state: DndState): List<Sheet.Row> {
+    private fun actions(actor: Actor, build: CharacterBuild, print: SmallPrint, figures: FightFigures, state: DndState): List<Sheet.Row> {
         val (unarmed, attacks) = actor.knownActions(rulebook).filterNot { it.id.isSpell }
             .partition { it.id == KnownAction.Id.UnarmedStrike }
         val row = { known: KnownAction ->
-            Sheet.Row(names.actionOf(actor.id, known.id, state), print.summary(known.id), print.action(known.id))
+            Sheet.Row(names.actionOf(actor.id, known.id, state), figures.summary(known.id), print.action(known.id))
         }
         val uses = build.granted.flatMap { feature ->
             feature.activations.map { use ->
@@ -195,7 +197,7 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
                 if (barred != null) {
                     Sheet.Row(name, "", barred = barred)
                 } else {
-                    Sheet.Row(name, print.summary(use.effect), print.numbers(use.effect))
+                    Sheet.Row(name, figures.summary(use.effect), print.numbers(use.effect))
                 }
             }
         }

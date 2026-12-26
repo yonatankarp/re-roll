@@ -48,6 +48,7 @@ internal object Chronicle : SystemView<D6State, D6Frame, ChooseCost, LuckChanged
                 pending.decision.options.map {
                     if (it.id == Cost.SpendLuck.option) plain(it, "You have ${state.luckOf(ActorId.PLAYER)} luck") else plain(it)
                 },
+                "Once a scene",
             ),
         )
     }

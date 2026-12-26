@@ -47,6 +47,19 @@ internal class Heading private constructor(val title: String, private val rank: 
             -> OTHER
         }
 
+        /** The spell [choice] casts, which puts it under its level's heading; null for a choice that casts none. */
+        fun spellOf(choice: TurnChoice): Spell.Id? = when (choice) {
+            is TurnChoice.Use -> (choice.action as? KnownAction.Id.Cast)?.spell
+            is TurnChoice.Cast -> choice.spell
+            is TurnChoice.MoveMark -> choice.spell
+            is TurnChoice.OffHand, is TurnChoice.Smash, is TurnChoice.Drink, is TurnChoice.Read, is TurnChoice.StandUp, is TurnChoice.Dash,
+            is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse,
+            is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
+            is TurnChoice.Stabilise, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.UseFeature,
+            is TurnChoice.Extend, TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.PickUp, is TurnChoice.Flee,
+            -> null
+        }
+
         /** Whether [choice] is one of the creature's own actions, which a turn is grouped by. */
         fun isAction(choice: TurnChoice): Boolean = when (choice) {
             is TurnChoice.Use, is TurnChoice.Cast, is TurnChoice.MoveMark, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.Drink,

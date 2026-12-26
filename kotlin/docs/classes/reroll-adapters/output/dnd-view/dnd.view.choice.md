@@ -38,10 +38,18 @@ classDiagram
     class `Choices` {
         +of(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) List#lt;ChoiceGroup#gt;
     }
+    class `FightFigures` {
+        +of(choice: TurnChoice) ChoiceGroup.Choice.Figures?
+        +routine(use: TurnChoice.Use) String?
+        +summary(effect: Feature.Activation.Effect) String
+        +summary(id: KnownAction.Id) String
+        +summary(spell: Spell) String
+    }
     class `Heading` {
         +compareTo(other: Heading) Int
         +isAction(choice: TurnChoice)$ Boolean
         +of(choice: TurnChoice, level: Function1#lt;Spell.Id, Spell.Level#gt;)$ Heading
+        +spellOf(choice: TurnChoice)$ Spell.Id?
         +title: String
     }
     class `SmallPrint` {
@@ -51,9 +59,6 @@ classDiagram
         +of(choice: TurnChoice) String?
         +spell(spell: Spell) String
         +story(spell: ContentId) String
-        +summary(effect: Feature.Activation.Effect) String
-        +summary(id: KnownAction.Id) String
-        +summary(spell: Spell) String
     }
     class `TurnWords` {
         +of(choice: TurnChoice) String

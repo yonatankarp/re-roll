@@ -49,14 +49,35 @@ classDiagram
     class `ChoiceGroup` {
         <<data>>
         +choices: List#lt;ChoiceGroup.Choice#gt;
-        +invoke(title: String?, choices: List#lt;ChoiceGroup.Choice#gt;)$ ChoiceGroup
+        +invoke(title: String?, choices: List#lt;ChoiceGroup.Choice#gt;, note: String?)$ ChoiceGroup
+        +note: String?
         +title: String?
     }
     class `ChoiceGroup.Choice` {
         <<data>>
         +detail: String?
+        +figures: ChoiceGroup.Choice.Figures?
         +label: String
         +option: Option.Id
+    }
+    class `ChoiceGroup.Choice.Figures` {
+        <<data>>
+        +effect: String?
+        +name: String
+        +odds: ChoiceGroup.Choice.Odds?
+        +reach: String?
+    }
+    class `ChoiceGroup.Choice.Odds` {
+        <<sealed interface>>
+    }
+    class `ChoiceGroup.Choice.Odds.Bonus` {
+        <<data>>
+        +value: Int
+    }
+    class `ChoiceGroup.Choice.Odds.Save` {
+        <<data>>
+        +ability: String
+        +dc: Int
     }
     class `Combat` {
         <<data>>
@@ -594,6 +615,8 @@ classDiagram
         +price: String
         +summary: String
     }
+    `ChoiceGroup.Choice.Odds` <|.. `ChoiceGroup.Choice.Odds.Bonus`
+    `ChoiceGroup.Choice.Odds` <|.. `ChoiceGroup.Choice.Odds.Save`
     `Cue` <|.. `Cue.Began`
     `Cue` <|.. `Cue.Cast`
     `Cue` <|.. `Cue.Down`
@@ -614,6 +637,8 @@ classDiagram
     `Card.Member` --> `Icon` : mark
     `Card` *-- `Card.Icon` : icon
     `Card` *-- `Card.Member` : members
+    `ChoiceGroup.Choice.Figures` --> `ChoiceGroup.Choice.Odds` : odds
+    `ChoiceGroup.Choice` *-- `ChoiceGroup.Choice.Figures` : figures
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
     `Combat.Board.BattleMap` *-- `Combat.Board.BattleMap.Crop` : crop
     `Combat.Board.Fog` --> `Combat.Square` : revealed, seen

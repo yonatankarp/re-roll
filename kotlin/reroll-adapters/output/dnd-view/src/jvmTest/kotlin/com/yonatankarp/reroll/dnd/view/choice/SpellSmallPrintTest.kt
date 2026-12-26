@@ -14,8 +14,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A spell's small print, worked out for its caster at the roadside: its numbers at the spell's own level, what each
-// higher slot adds, and the spell's own text. Dara Wynn and Corin Vale at their first and fifth levels.
+// A spell's small print on a turn's row, its numbers being the row's columns: what each higher slot adds, and the
+// spell's own text. Dara Wynn and Corin Vale at their first and fifth levels.
 
 private val DARA = TurnChoice.Cast.Aim.At(ActorId.PLAYER, TurnChoice.Use.Looks.HitPoints(10))
 
@@ -31,10 +31,10 @@ private fun castAtTheGoblin(spell: String, slot: Int? = null) =
 
 class SpellSmallPrintTest {
     @Test
-    fun `a save cantrip at the fifth level gives the higher dc and the dice of its next tier`() {
+    fun `a save cantrips row keeps only its text behind the tap`() {
         // Given
         val choice = TurnChoice.Cast(spellId("sacred-flame"), TurnChoice.Cast.Aim.At(ROADSIDE_GOBLIN_2, UNHURT_GOBLIN))
-        val expected = "DC 14 DEX save, 2d8 radiant damage on a failure.\n\n${textOf("srd52:spell/sacred-flame")}"
+        val expected = textOf("srd52:spell/sacred-flame")
 
         // When
         val actual = smallPrintOf(choice, daraAtTheRoadside(level = 5))
@@ -44,9 +44,9 @@ class SpellSmallPrintTest {
     }
 
     @Test
-    fun `an attack cantrip at the fifth level hits harder with the dice of its next tier`() {
+    fun `an attack cantrips row keeps only its text behind the tap`() {
         // Given
-        val expected = "+6 to hit, 2d10 fire damage on a hit.\n\n${textOf("srd52:spell/fire-bolt")}"
+        val expected = textOf("srd52:spell/fire-bolt")
 
         // When
         val actual = smallPrintOf(castAtTheGoblin("fire-bolt"), corinAtTheRoadside(level = 5))
@@ -56,9 +56,9 @@ class SpellSmallPrintTest {
     }
 
     @Test
-    fun `a levelled spell attack says what each slot above its own level adds`() {
+    fun `a levelled spell attack says what each slot above its own level adds and leaves its numbers to the columns`() {
         // Given
-        val expected = "+6 to hit, 4d4 acid damage on a hit.\n\nEach slot level above 2 adds 1d4 damage.\n\n" +
+        val expected = "Each slot level above 2 adds 1d4 damage.\n\n" +
             textOf("srd52:spell/acid-arrow")
 
         // When
@@ -69,9 +69,9 @@ class SpellSmallPrintTest {
     }
 
     @Test
-    fun `a spell attack cast with a higher slot shows the numbers of the spells own level`() {
+    fun `a spell attack cast with a higher slot still says what each slot adds`() {
         // Given
-        val expected = "+5 to hit, 4d6 radiant damage on a hit.\n\nEach slot level above 1 adds 1d6 damage.\n\n" +
+        val expected = "Each slot level above 1 adds 1d6 damage.\n\n" +
             textOf("srd52:spell/guiding-bolt")
 
         // When
@@ -82,10 +82,10 @@ class SpellSmallPrintTest {
     }
 
     @Test
-    fun `a spell that afflicts on a failed save gives only its dc`() {
+    fun `a spell that afflicts on a failed save keeps only its text behind the tap`() {
         // Given
         val choice = TurnChoice.Cast(spellId("sleep"), TurnChoice.Cast.Aim.Area)
-        val expected = "DC 13 WIS save.\n\n${textOf("srd52:spell/sleep")}"
+        val expected = textOf("srd52:spell/sleep")
 
         // When
         val actual = smallPrintOf(choice, corinAtTheRoadside())
@@ -99,7 +99,7 @@ class SpellSmallPrintTest {
         // Given
         val choice = TurnChoice.Cast(spellId("bane"), TurnChoice.Cast.Aim.Choose(Spell.Targets.Creatures(3)))
         val state = daraAtTheRoadside().withBuild(clericPregen(1, levelled = listOf(BLESS, BANE)).built())
-        val expected = "DC 13 CHA save.\n\nEach slot level above 1 adds 1 target.\n\n${textOf("srd52:spell/bane")}"
+        val expected = "Each slot level above 1 adds 1 target.\n\n${textOf("srd52:spell/bane")}"
 
         // When
         val actual = smallPrintOf(choice, state)
@@ -109,10 +109,10 @@ class SpellSmallPrintTest {
     }
 
     @Test
-    fun `magic missile deals its darts damage with no roll and adds a target for each higher slot`() {
+    fun `magic missile says it adds a target for each higher slot`() {
         // Given
         val choice = TurnChoice.Cast(spellId("magic-missile"), TurnChoice.Cast.Aim.LowestHitPoints)
-        val expected = "1d4+1 force damage, no roll.\n\nEach slot level above 1 adds 1 target.\n\n" +
+        val expected = "Each slot level above 1 adds 1 target.\n\n" +
             textOf("srd52:spell/magic-missile")
 
         // When
@@ -123,10 +123,10 @@ class SpellSmallPrintTest {
     }
 
     @Test
-    fun `a spell with no roll and nothing more from a higher slot says so before its text`() {
+    fun `a spell with nothing more from a higher slot keeps only its text`() {
         // Given
         val choice = TurnChoice.Cast(spellId("mage-armor"), TurnChoice.Cast.Aim.At(ActorId.PLAYER, TurnChoice.Use.Looks.HitPoints(8)))
-        val expected = "No roll needed.\n\n${textOf("srd52:spell/mage-armor")}"
+        val expected = textOf("srd52:spell/mage-armor")
 
         // When
         val actual = smallPrintOf(choice, corinAtTheRoadside())
@@ -136,10 +136,10 @@ class SpellSmallPrintTest {
     }
 
     @Test
-    fun `a healing spell cast with a higher slot says each slot level above adds healing`() {
+    fun `a healing spell says each slot level above adds healing`() {
         // Given
         val choice = TurnChoice.Cast(spellId("healing-word"), DARA, Spell.Level.of(2))
-        val expected = "No roll needed.\n\nEach slot level above 1 adds 2d4 healing.\n\n${textOf("srd52:spell/healing-word")}"
+        val expected = "Each slot level above 1 adds 2d4 healing.\n\n${textOf("srd52:spell/healing-word")}"
 
         // When
         val actual = smallPrintOf(choice, daraAtTheRoadside(level = 3))
@@ -153,7 +153,7 @@ class SpellSmallPrintTest {
         // Given
         val choice = TurnChoice.Cast(spellId("aid"), TurnChoice.Cast.Aim.Choose(Spell.Targets.Creatures(3)))
         val state = daraAtTheRoadside().withBuild(clericPregen(3, domain = LIFE_DOMAIN).built())
-        val expected = "No roll needed.\n\n${textOf("srd52:spell/aid")}"
+        val expected = textOf("srd52:spell/aid")
 
         // When
         val actual = smallPrintOf(choice, state)
@@ -167,7 +167,7 @@ class SpellSmallPrintTest {
         // Given
         val choice = TurnChoice.Cast(spellId("bane"), TurnChoice.Cast.Aim.Choose(Spell.Targets.Creatures(3)))
         val state = daraAtTheRoadside().withBuild(clericPregen(3, levelled = listOf(BLESS, baneAsIf(level = 2, more = 1))).built())
-        val expected = "DC 13 CHA save.\n\nEach slot level above 2 adds 1 target.\n\n${textOf("srd52:spell/bane")}"
+        val expected = "Each slot level above 2 adds 1 target.\n\n${textOf("srd52:spell/bane")}"
 
         // When
         val actual = smallPrintOf(choice, state)
@@ -181,7 +181,7 @@ class SpellSmallPrintTest {
         // Given
         val choice = TurnChoice.Cast(spellId("bane"), TurnChoice.Cast.Aim.Choose(Spell.Targets.Creatures(3)))
         val state = daraAtTheRoadside().withBuild(clericPregen(1, levelled = listOf(BLESS, baneAsIf(level = 1, more = 2))).built())
-        val expected = "DC 13 CHA save.\n\nEach slot level above 1 adds 2 targets.\n\n${textOf("srd52:spell/bane")}"
+        val expected = "Each slot level above 1 adds 2 targets.\n\n${textOf("srd52:spell/bane")}"
 
         // When
         val actual = smallPrintOf(choice, state)

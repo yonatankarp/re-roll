@@ -28,17 +28,41 @@
         {
           "option": "weapon:srd52:item/longsword|glade:unicorn-1",
           "label": "Longsword: Unicorn (unhurt)",
-          "detail": "+5 to hit, 1d8+3 slashing damage on a hit."
+          "detail": null,
+          "figures": {
+            "name": "Longsword",
+            "reach": "5 ft",
+            "odds": {
+              "bonus": 5
+            },
+            "effect": "1d8+3 slashing"
+          }
         },
         {
           "option": "weapon:srd52:item/shortbow|glade:unicorn-1",
           "label": "Shortbow: Unicorn (unhurt)",
-          "detail": "+3 to hit, 1d6+1 piercing damage on a hit."
+          "detail": null,
+          "figures": {
+            "name": "Shortbow",
+            "reach": "80/320 ft",
+            "odds": {
+              "bonus": 3
+            },
+            "effect": "1d6+1 piercing"
+          }
         },
         {
           "option": "unarmed-strike|glade:unicorn-1",
           "label": "Unarmed Strike: Unicorn (unhurt)",
-          "detail": "+5 to hit, 4 bludgeoning damage on a hit."
+          "detail": null,
+          "figures": {
+            "name": "Unarmed Strike",
+            "reach": "5 ft",
+            "odds": {
+              "bonus": 5
+            },
+            "effect": "4 bludgeoning"
+          }
         }
       ]
     },
@@ -88,7 +112,12 @@
         {
           "option": "feature:srd52:feature/second-wind:0|player",
           "label": "Second Wind",
-          "detail": "No roll needed.\n\nAs a Bonus Action, regain Hit Points equal to 1d10 plus your Fighter level. You regain one use on a Short Rest, and all on a Long Rest."
+          "detail": "As a Bonus Action, regain Hit Points equal to 1d10 plus your Fighter level. You regain one use on a Short Rest, and all on a Long Rest.",
+          "figures": {
+            "name": "Second Wind",
+            "reach": "Self",
+            "effect": "1d10+1 healing"
+          }
         },
         {
           "option": "move",

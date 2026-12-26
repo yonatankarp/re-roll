@@ -49,17 +49,41 @@
         {
           "option": "weapon:srd52:item/shortbow|rearguard:chief-1",
           "label": "Shortbow: Goblin Chief (unhurt)",
-          "detail": "+4 to hit, 1d6+2 piercing damage on a hit."
+          "detail": null,
+          "figures": {
+            "name": "Shortbow",
+            "reach": "80/320 ft",
+            "odds": {
+              "bonus": 4
+            },
+            "effect": "1d6+2 piercing"
+          }
         },
         {
           "option": "weapon:srd52:item/shortbow|rearguard:goblin-warrior-1",
           "label": "Shortbow: Goblin Warrior (unhurt)",
-          "detail": "+4 to hit, 1d6+2 piercing damage on a hit."
+          "detail": null,
+          "figures": {
+            "name": "Shortbow",
+            "reach": "80/320 ft",
+            "odds": {
+              "bonus": 4
+            },
+            "effect": "1d6+2 piercing"
+          }
         },
         {
           "option": "unarmed-strike|rearguard:chief-1",
           "label": "Unarmed Strike: Goblin Chief (unhurt)",
-          "detail": "+1 to hit, 0 bludgeoning damage on a hit."
+          "detail": null,
+          "figures": {
+            "name": "Unarmed Strike",
+            "reach": "5 ft",
+            "odds": {
+              "bonus": 1
+            },
+            "effect": "0 bludgeoning"
+          }
         }
       ]
     },
@@ -69,27 +93,63 @@
         {
           "option": "spell:srd52:spell/fire-bolt|rearguard:chief-1",
           "label": "Fire Bolt: Goblin Chief (unhurt)",
-          "detail": "+5 to hit, 1d10 fire damage on a hit.\n\nYou hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn’t being worn or carried. Cantrip Upgrade. The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10)."
+          "detail": "You hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn’t being worn or carried. Cantrip Upgrade. The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10).",
+          "figures": {
+            "name": "Fire Bolt",
+            "reach": "120 ft",
+            "odds": {
+              "bonus": 5
+            },
+            "effect": "1d10 fire"
+          }
         },
         {
           "option": "spell:srd52:spell/fire-bolt|rearguard:goblin-warrior-1",
           "label": "Fire Bolt: Goblin Warrior (unhurt)",
-          "detail": "+5 to hit, 1d10 fire damage on a hit.\n\nYou hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn’t being worn or carried. Cantrip Upgrade. The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10)."
+          "detail": "You hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn’t being worn or carried. Cantrip Upgrade. The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10).",
+          "figures": {
+            "name": "Fire Bolt",
+            "reach": "120 ft",
+            "odds": {
+              "bonus": 5
+            },
+            "effect": "1d10 fire"
+          }
         },
         {
           "option": "spell:srd52:spell/ray-of-frost|rearguard:chief-1",
           "label": "Ray of Frost: Goblin Chief (unhurt)",
-          "detail": "+5 to hit, 1d8 cold damage on a hit.\n\nA frigid beam of blue-white light streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, it takes 1d8 Cold damage, and its Speed is reduced by 10 feet until the start of your next turn. Cantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8)."
+          "detail": "A frigid beam of blue-white light streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, it takes 1d8 Cold damage, and its Speed is reduced by 10 feet until the start of your next turn. Cantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8).",
+          "figures": {
+            "name": "Ray of Frost",
+            "reach": "60 ft",
+            "odds": {
+              "bonus": 5
+            },
+            "effect": "1d8 cold"
+          }
         },
         {
           "option": "spell:srd52:spell/ray-of-frost|rearguard:goblin-warrior-1",
           "label": "Ray of Frost: Goblin Warrior (unhurt)",
-          "detail": "+5 to hit, 1d8 cold damage on a hit.\n\nA frigid beam of blue-white light streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, it takes 1d8 Cold damage, and its Speed is reduced by 10 feet until the start of your next turn. Cantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8)."
+          "detail": "A frigid beam of blue-white light streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, it takes 1d8 Cold damage, and its Speed is reduced by 10 feet until the start of your next turn. Cantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8).",
+          "figures": {
+            "name": "Ray of Frost",
+            "reach": "60 ft",
+            "odds": {
+              "bonus": 5
+            },
+            "effect": "1d8 cold"
+          }
         },
         {
           "option": "spell:srd52:spell/light|player",
           "label": "Light",
-          "detail": "No roll needed.\n\nYou touch one Large or smaller object that isn’t being worn or carried by someone else. Until the spell ends, the object sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. The light can be colored as you like. Covering the object with something opaque blocks the light. The spell ends if you cast it again."
+          "detail": "You touch one Large or smaller object that isn’t being worn or carried by someone else. Until the spell ends, the object sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. The light can be colored as you like. Covering the object with something opaque blocks the light. The spell ends if you cast it again.",
+          "figures": {
+            "name": "Light",
+            "reach": "Touch"
+          }
         }
       ]
     },
@@ -164,67 +224,129 @@
         {
           "option": "item:srd52:item/spell-scroll-magic-missile|rearguard:chief-1",
           "label": "Read Spell Scroll (Magic Missile): Goblin Chief (unhurt)",
-          "detail": "1d4+1 force damage, no roll.\n\nReading it casts Magic Missile without a spell slot, and the scroll crumbles to dust."
+          "detail": "Reading it casts Magic Missile without a spell slot, and the scroll crumbles to dust.",
+          "figures": {
+            "name": "Read Spell Scroll (Magic Missile)",
+            "reach": "120 ft",
+            "effect": "3 × 1d4+1 force"
+          }
         },
         {
           "option": "item:srd52:item/spell-scroll-magic-missile|rearguard:goblin-warrior-1",
           "label": "Read Spell Scroll (Magic Missile): Goblin Warrior (unhurt)",
-          "detail": "1d4+1 force damage, no roll.\n\nReading it casts Magic Missile without a spell slot, and the scroll crumbles to dust."
+          "detail": "Reading it casts Magic Missile without a spell slot, and the scroll crumbles to dust.",
+          "figures": {
+            "name": "Read Spell Scroll (Magic Missile)",
+            "reach": "120 ft",
+            "effect": "3 × 1d4+1 force"
+          }
         },
         {
           "option": "item:srd52:item/spell-scroll-magic-missile|pick",
           "label": "Read Spell Scroll (Magic Missile): choose where 3 go",
-          "detail": "1d4+1 force damage, no roll.\n\nReading it casts Magic Missile without a spell slot, and the scroll crumbles to dust."
+          "detail": "Reading it casts Magic Missile without a spell slot, and the scroll crumbles to dust.",
+          "figures": {
+            "name": "Read Spell Scroll (Magic Missile)",
+            "reach": "120 ft",
+            "effect": "3 × 1d4+1 force"
+          }
         },
         {
           "option": "item:srd52:item/spell-scroll-magic-missile|all",
           "label": "Read Spell Scroll (Magic Missile): lowest HP first",
-          "detail": "1d4+1 force damage, no roll.\n\nReading it casts Magic Missile without a spell slot, and the scroll crumbles to dust."
+          "detail": "Reading it casts Magic Missile without a spell slot, and the scroll crumbles to dust.",
+          "figures": {
+            "name": "Read Spell Scroll (Magic Missile)",
+            "reach": "120 ft",
+            "effect": "3 × 1d4+1 force"
+          }
         }
       ]
     },
     {
       "title": "Level 1 spells",
+      "note": "2 slots",
       "choices": [
         {
           "option": "spell:srd52:spell/magic-missile|rearguard:chief-1",
           "label": "Magic Missile: Goblin Chief (unhurt)",
-          "detail": "1d4+1 force damage, no roll.\n\nEach slot level above 1 adds 1 target.\n\nYou create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several. Using a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1."
+          "detail": "Each slot level above 1 adds 1 target.\n\nYou create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several. Using a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1.",
+          "figures": {
+            "name": "Magic Missile",
+            "reach": "120 ft",
+            "effect": "3 × 1d4+1 force"
+          }
         },
         {
           "option": "spell:srd52:spell/magic-missile|rearguard:goblin-warrior-1",
           "label": "Magic Missile: Goblin Warrior (unhurt)",
-          "detail": "1d4+1 force damage, no roll.\n\nEach slot level above 1 adds 1 target.\n\nYou create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several. Using a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1."
+          "detail": "Each slot level above 1 adds 1 target.\n\nYou create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several. Using a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1.",
+          "figures": {
+            "name": "Magic Missile",
+            "reach": "120 ft",
+            "effect": "3 × 1d4+1 force"
+          }
         },
         {
           "option": "spell:srd52:spell/magic-missile|pick",
           "label": "Magic Missile: choose where 3 go",
-          "detail": "1d4+1 force damage, no roll.\n\nEach slot level above 1 adds 1 target.\n\nYou create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several. Using a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1."
+          "detail": "Each slot level above 1 adds 1 target.\n\nYou create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several. Using a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1.",
+          "figures": {
+            "name": "Magic Missile",
+            "reach": "120 ft",
+            "effect": "3 × 1d4+1 force"
+          }
         },
         {
           "option": "spell:srd52:spell/magic-missile|all",
           "label": "Magic Missile: lowest HP first",
-          "detail": "1d4+1 force damage, no roll.\n\nEach slot level above 1 adds 1 target.\n\nYou create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several. Using a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1."
+          "detail": "Each slot level above 1 adds 1 target.\n\nYou create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several. Using a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1.",
+          "figures": {
+            "name": "Magic Missile",
+            "reach": "120 ft",
+            "effect": "3 × 1d4+1 force"
+          }
         },
         {
           "option": "spell:srd52:spell/sleep|aim",
           "label": "Sleep: aim it",
-          "detail": "DC 13 WIS save.\n\nEach creature of your choice in a 5-foot-radius Sphere centered on a point within range must succeed on a Wisdom saving throw or have the Incapacitated condition until the end of its next turn, at which point it must repeat the save. If the target fails the second save, the target has the Unconscious condition for the duration. The spell ends on a target if it takes damage or someone within 5 feet of it takes an action to shake it out of the spell’s effect. Creatures that don’t sleep, such as elves, or that have Immunity to the Exhaustion condition automatically succeed on saves against this spell."
+          "detail": "Each creature of your choice in a 5-foot-radius Sphere centered on a point within range must succeed on a Wisdom saving throw or have the Incapacitated condition until the end of its next turn, at which point it must repeat the save. If the target fails the second save, the target has the Unconscious condition for the duration. The spell ends on a target if it takes damage or someone within 5 feet of it takes an action to shake it out of the spell’s effect. Creatures that don’t sleep, such as elves, or that have Immunity to the Exhaustion condition automatically succeed on saves against this spell.",
+          "figures": {
+            "name": "Sleep",
+            "reach": "60 ft, 5-ft sphere",
+            "odds": {
+              "dc": 13,
+              "ability": "Wis"
+            },
+            "effect": "Incapacitated"
+          }
         },
         {
           "option": "spell:srd52:spell/mage-armor|player",
           "label": "Mage Armor: Corin Vale (7 HP)",
-          "detail": "No roll needed.\n\nYou touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor."
+          "detail": "You touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor.",
+          "figures": {
+            "name": "Mage Armor",
+            "reach": "Touch"
+          }
         },
         {
           "option": "spell:srd52:spell/mage-armor|companion-1",
           "label": "Mage Armor: Tobin (11 HP)",
-          "detail": "No roll needed.\n\nYou touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor."
+          "detail": "You touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor.",
+          "figures": {
+            "name": "Mage Armor",
+            "reach": "Touch"
+          }
         },
         {
           "option": "spell:srd52:spell/mage-armor|companion-3",
           "label": "Mage Armor: Lys (0 HP)",
-          "detail": "No roll needed.\n\nYou touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor."
+          "detail": "You touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor.",
+          "figures": {
+            "name": "Mage Armor",
+            "reach": "Touch"
+          }
         }
       ]
     },

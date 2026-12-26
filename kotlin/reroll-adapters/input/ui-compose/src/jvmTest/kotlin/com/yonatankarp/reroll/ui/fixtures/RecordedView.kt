@@ -89,7 +89,7 @@ class RecordedView private constructor(private val json: JsonObject) {
     /** The rests offered apart from the choices, each as the option it is. */
     val rests: List<ChoiceGroup.Choice> get() = json.list("rests", ::choice)
 
-    val choices: List<ChoiceGroup> get() = json.list("choices") { ChoiceGroup(it.text("title"), it.list("choices", ::choice)) }
+    val choices: List<ChoiceGroup> get() = json.list("choices") { ChoiceGroup(it.text("title"), it.list("choices", ::choice), it["note"]?.jsonPrimitive?.content) }
 
     /** The rolls since the run began, a list for each input. */
     val rolls: List<List<Roll>> get() = json.getValue("rolls").jsonArray.map { step -> step.jsonArray.map { roll(it.jsonObject) } }
@@ -235,7 +235,16 @@ private fun square(json: JsonObject) = Combat.Square(json.number("x"), json.numb
 
 private fun line(json: JsonObject) = Line(Line.Kind.valueOf(json.string("kind")), json.string("text"))
 
-private fun choice(json: JsonObject) = ChoiceGroup.Choice(json.option("option"), json.string("label"), json.text("detail"))
+// A fight row's figures, its group's note and each figure are written only where there are some.
+private fun choice(json: JsonObject) =
+    ChoiceGroup.Choice(json.option("option"), json.string("label"), json.text("detail"), json["figures"]?.jsonObject?.let(::figures))
+
+private fun figures(json: JsonObject) = ChoiceGroup.Choice.Figures(
+    json.string("name"), json["reach"]?.jsonPrimitive?.content, json["odds"]?.jsonObject?.let(::odds), json["effect"]?.jsonPrimitive?.content,
+)
+
+private fun odds(json: JsonObject): ChoiceGroup.Choice.Odds =
+    json["bonus"]?.jsonPrimitive?.int?.let(ChoiceGroup.Choice.Odds::Bonus) ?: ChoiceGroup.Choice.Odds.Save(json.number("dc"), json.string("ability"))
 
 private fun roll(json: JsonObject) = Roll(json.string("actor"), json.string("label"), json.string("math"), Roll.Outcome.valueOf(json.string("outcome")))
 

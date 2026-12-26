@@ -1,20 +1,24 @@
 package com.yonatankarp.reroll.dnd.view
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup.Choice.Figures
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup.Choice.Odds
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The choices drawn on the way through the shipped fights played by the script.
 
-private fun choice(id: String, label: String, detail: String? = null) = ChoiceGroup.Choice(Option.Id(id), label, detail)
+private fun choice(id: String, label: String, detail: String? = null, figures: Figures? = null) =
+    ChoiceGroup.Choice(Option.Id(id), label, detail, figures)
 
 private fun text(entry: String) = SHIPPED_TEXTS.getValue(entry)
 
-private const val SHORTBOW = "+2 to hit, 1d6 piercing damage on a hit."
-private val SACRED_FLAME = "DC 13 DEX save, 1d8 radiant damage on a failure.\n\n${text("srd52:spell/sacred-flame")}"
-private val GUIDING_BOLT = "+5 to hit, 4d6 radiant damage on a hit.\n\nEach slot level above 1 adds 1d6 damage.\n\n" +
-    text("srd52:spell/guiding-bolt")
+private val SHORTBOW = Figures("Shortbow", "80/320 ft", Odds.Bonus(2), "1d6 piercing")
+private val SACRED_FLAME = text("srd52:spell/sacred-flame")
+private val SACRED_FLAMES = Figures("Sacred Flame", "60 ft", Odds.Save(13, "Dex"), "1d8 radiant")
+private val GUIDING_BOLT = "Each slot level above 1 adds 1d6 damage.\n\n${text("srd52:spell/guiding-bolt")}"
+private val GUIDING_BOLTS = Figures("Guiding Bolt", "120 ft", Odds.Bonus(5), "4d6 radiant")
 private const val DASH = "Gain extra movement equal to your Speed for the rest of this turn."
 private const val DODGE =
     "Until your next turn, attacks against you have Disadvantage and you have Advantage on Dexterity saving throws."
@@ -54,8 +58,8 @@ class ShownFightChoicesTest {
             ChoiceGroup(
                 "Attacks",
                 listOf(
-                    choice("weapon:srd52:item/shortbow|roadside:goblin-warrior-1", "Shortbow: Goblin Warrior 1 (unhurt)", SHORTBOW),
-                    choice("weapon:srd52:item/shortbow|roadside:goblin-warrior-2", "Shortbow: Goblin Warrior 2 (unhurt)", SHORTBOW),
+                    choice("weapon:srd52:item/shortbow|roadside:goblin-warrior-1", "Shortbow: Goblin Warrior 1 (unhurt)", figures = SHORTBOW),
+                    choice("weapon:srd52:item/shortbow|roadside:goblin-warrior-2", "Shortbow: Goblin Warrior 2 (unhurt)", figures = SHORTBOW),
                 ),
             ),
             ChoiceGroup(
@@ -65,11 +69,13 @@ class ShownFightChoicesTest {
                         "spell:srd52:spell/sacred-flame|roadside:goblin-warrior-1",
                         "Sacred Flame: Goblin Warrior 1 (unhurt)",
                         SACRED_FLAME,
+                        SACRED_FLAMES,
                     ),
                     choice(
                         "spell:srd52:spell/sacred-flame|roadside:goblin-warrior-2",
                         "Sacred Flame: Goblin Warrior 2 (unhurt)",
                         SACRED_FLAME,
+                        SACRED_FLAMES,
                     ),
                 ),
             ),
@@ -89,29 +95,35 @@ class ShownFightChoicesTest {
                     choice(
                         "spell:srd52:spell/bless|pick",
                         "Bless: choose up to 3 targets",
-                        "No roll needed.\n\nEach slot level above 1 adds 1 target.\n\n${text("srd52:spell/bless")}",
+                        "Each slot level above 1 adds 1 target.\n\n${text("srd52:spell/bless")}",
+                        Figures("Bless", "30 ft"),
                     ),
                     choice(
                         "spell:srd52:spell/cure-wounds|player",
                         "Cure Wounds: Dara Wynn (10 HP)",
-                        "No roll needed.\n\nEach slot level above 1 adds 2d8 healing.\n\n${text("srd52:spell/cure-wounds")}",
+                        "Each slot level above 1 adds 2d8 healing.\n\n${text("srd52:spell/cure-wounds")}",
+                        Figures("Cure Wounds", "Touch", null, "2d8+3 healing"),
                     ),
                     choice(
                         "spell:srd52:spell/healing-word|player",
                         "Healing Word: Dara Wynn (10 HP)",
-                        "No roll needed.\n\nEach slot level above 1 adds 2d4 healing.\n\n${text("srd52:spell/healing-word")}",
+                        "Each slot level above 1 adds 2d4 healing.\n\n${text("srd52:spell/healing-word")}",
+                        Figures("Healing Word", "60 ft", null, "2d4+3 healing"),
                     ),
                     choice(
                         "spell:srd52:spell/guiding-bolt|roadside:goblin-warrior-1",
                         "Guiding Bolt: Goblin Warrior 1 (unhurt)",
                         GUIDING_BOLT,
+                        GUIDING_BOLTS,
                     ),
                     choice(
                         "spell:srd52:spell/guiding-bolt|roadside:goblin-warrior-2",
                         "Guiding Bolt: Goblin Warrior 2 (unhurt)",
                         GUIDING_BOLT,
+                        GUIDING_BOLTS,
                     ),
                 ),
+                "2 slots",
             ),
             ChoiceGroup("Other", listOf(choice("move", "Move (30 ft left)"), choice("pass", "End your turn"))),
         )
@@ -124,12 +136,12 @@ class ShownFightChoicesTest {
     }
 
     @Test
-    fun `a goblins turn names the cleric it can shoot and how hard its shortbow hits`() {
+    fun `a goblins turn names the cleric it can shoot and how hard its shortbow hits but not its bonus to hit`() {
         // Given
         val expected = listOf(
             ChoiceGroup(
                 "Attacks",
-                listOf(choice("monster:1|player", "Shortbow: Dara Wynn (10 HP)", "+4 to hit, 1d6+2 piercing damage on a hit.")),
+                listOf(choice("monster:1|player", "Shortbow: Dara Wynn (10 HP)", figures = Figures("Shortbow", "80/320 ft", null, "1d6+2 piercing"))),
             ),
             ChoiceGroup(
                 "Actions",

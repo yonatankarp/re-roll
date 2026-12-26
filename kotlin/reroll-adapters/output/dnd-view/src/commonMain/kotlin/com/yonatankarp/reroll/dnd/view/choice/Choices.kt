@@ -2,6 +2,8 @@ package com.yonatankarp.reroll.dnd.view.choice
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.dnd.character.Pick
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.CastBetweenFights
@@ -30,6 +32,7 @@ import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.Trigger
+import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.castsBetweenFights
 import com.yonatankarp.reroll.dnd.system.restsBetweenChoices
@@ -150,10 +153,26 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
         val levels = actor.spells(rulebook).associate { it.id to it.level }
         val headings = turn.choices.associate { it.option.id to Heading.of(it, levels::getValue) }
         val print = SmallPrint(rulebook, words, actor, state.combat)
-        val details = turn.choices.associate { it.option.id to print.of(it) }
-        return options.groupBy { (id, _) -> headings.getValue(id) }.entries.sortedBy { it.key }.map { (heading, chosen) ->
-            ChoiceGroup(heading.title, chosen.map { (id, label) -> ChoiceGroup.Choice(id, label, details.getValue(id)) })
+        val figures = FightFigures(rulebook, actor, names, state)
+        val shown = turn.choices.associate { choice ->
+            val routine = (choice as? TurnChoice.Use)?.let(figures::routine)
+            choice.option.id to ChoiceGroup.Choice(
+                choice.option.id, "", listOfNotNull(routine, print.of(choice)).joinToString("\n\n").ifEmpty { null }, figures.of(choice),
+            )
         }
+        val spellLevels = turn.choices.associate { it.option.id to Heading.spellOf(it)?.let(levels::getValue) }
+        return options.groupBy { (id, _) -> headings.getValue(id) }.entries.sortedBy { it.key }.map { (heading, chosen) ->
+            val note = chosen.mapNotNull { (id, _) -> spellLevels.getValue(id) }.filterNot { it.isCantrip }.minOrNull()?.let { slotsLeft(actor, it) }
+            ChoiceGroup(heading.title, chosen.map { (id, label) -> shown.getValue(id).copy(label = label) }, note)
+        }
+    }
+
+    /** The slots [actor] has left at the lowest level a spell of [level] can be cast with, "2 slots"; null with none left. */
+    private fun slotsLeft(actor: Actor, level: Spell.Level): String? {
+        val slots = actor.build?.spellSlots ?: return null
+        val lowest = slots.levelsLeft { actor.spent[Actor.Resource.SpellSlot(it.value)] }.firstOrNull { it >= level } ?: return null
+        val left = slots.counts[lowest.value - 1] - actor.spent[Actor.Resource.SpellSlot(lowest.value)]
+        return if (left == 1) "1 slot" else "$left slots"
     }
 
     /**

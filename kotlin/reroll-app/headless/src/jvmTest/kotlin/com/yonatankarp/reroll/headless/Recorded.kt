@@ -38,8 +38,19 @@ private fun Sheet.Row.recorded() = mapOf(
     "answer" to answer?.takeUnless { it.option.value.isCastBetweenFights() }?.let { mapOf("option" to it.option.value, "label" to it.label, "hint" to it.hint, "offered" to it.offered) },
 )
 
+// A group's note and a choice's figures are kept only where there are some, and a figure only where it has a value.
 internal fun List<ChoiceGroup>.recordedGroups(): Any? = map { group ->
-    mapOf("title" to group.title, "choices" to group.choices.map { mapOf("option" to it.option.value, "label" to it.label, "detail" to it.detail) })
+    mapOf("title" to group.title) + listOfNotNull(group.note?.let { "note" to it }) +
+        mapOf("choices" to group.choices.map { choice -> mapOf("option" to choice.option.value, "label" to choice.label, "detail" to choice.detail) + listOfNotNull(choice.figures?.let { "figures" to it.recorded() }) })
+}
+
+private fun ChoiceGroup.Choice.Figures.recorded(): Map<String, Any> = listOfNotNull(
+    "name" to name, reach?.let { "reach" to it }, odds?.let { "odds" to it.recorded() }, effect?.let { "effect" to it },
+).toMap()
+
+private fun ChoiceGroup.Choice.Odds.recorded(): Map<String, Any> = when (this) {
+    is ChoiceGroup.Choice.Odds.Bonus -> mapOf("bonus" to value)
+    is ChoiceGroup.Choice.Odds.Save -> mapOf("dc" to dc, "ability" to ability)
 }
 
 internal fun List<List<Roll>>.recordedRolls(): Any? =
