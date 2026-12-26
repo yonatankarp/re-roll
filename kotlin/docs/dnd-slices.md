@@ -15457,7 +15457,8 @@ fix follows #278 S2's burst (`burstGoesOff`, ed26620e).
   and come after the last target, as before (the flight design: each creature flees once every one before it has).
 - **Saves.** Unchanged: `SavesAgainst` keeps its shape; its `released` now holds flights and what an earlier step
   released, never a Concentration save. Goldens untouched. Nothing new on screen.
-- **Tests.** `SavesKeepConcentrationTest` (4): a foe's Hold on a hero broken by the hero's Fireball, the freed hero
+- **Tests.** `SavesKeepConcentrationTest` (5): a foe's Hold on a hero broken by the hero's Fireball, the freed hero
   later in the list rolling its save; a hero's Hold on a foe broken the same way, the freed foe rolling; a creature's
   Concentration save right after its own damage and before the next creature's save; a concentrating target that may
-  strike back gets the offer, then its Concentration save, then the rest save.
+  strike back gets the offer, then its Concentration save, then the rest save; a flight a failure forces (two Dissonant Whispers targets given
+  directly) kept past that creature's Concentration save, for after the last target (val97).

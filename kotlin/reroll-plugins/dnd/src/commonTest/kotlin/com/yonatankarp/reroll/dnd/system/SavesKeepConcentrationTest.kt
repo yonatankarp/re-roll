@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.spellcasting.DISSONANT_WHISPERS
 import com.yonatankarp.reroll.dnd.spellcasting.FIREBALL
 import com.yonatankarp.reroll.dnd.spellcasting.HELLISH_REBUKE
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -120,6 +121,21 @@ class SavesKeepConcentrationTest {
 
         // When
         val actual = fight.savedInTurn(PLAYER, FIREBALL.id, SEVEN_FIRE, listOf(RIVAL, GOBLIN), ARENA_RULEBOOK, ScriptedDice(listOf(1))).next
+
+        // Then
+        assertEquals(expected, actual)
+    }
+    @Test
+    fun `a flight a failure forces is kept past that creature's concentration save, for after the last target`() {
+        // Given: Dissonant Whispers' 7 Psychic at two goblins, the first concentrating; it fails its Wisdom save on a 1
+        val fight = anArena(aWizardOnlyKnowing(DISSONANT_WHISPERS, 5, 30) to Square(5, 5), aGoblin(hp = 200).copy(concentratingOn = HOLD) to Square(5, 2), aGoblin(GOBLIN_2, hp = 200) to Square(5, 3))
+        val expected: List<Next<DndFrame, DndResume>> = listOf(
+            Next.Run(DndFrame.ConcentrationSave(GOBLIN, Dc.of(10))),
+            Next.Run(DndFrame.SavesAgainst(PLAYER, DISSONANT_WHISPERS.id, mapOf(DamageType.Psychic to 7), listOf(GOBLIN_2), listOf(DndFrame.FleeFrom(GOBLIN, PLAYER)))),
+        )
+
+        // When
+        val actual = fight.savedInTurn(PLAYER, DISSONANT_WHISPERS.id, mapOf(DamageType.Psychic to 7), listOf(GOBLIN, GOBLIN_2), ARENA_RULEBOOK, ScriptedDice(listOf(1))).next
 
         // Then
         assertEquals(expected, actual)
