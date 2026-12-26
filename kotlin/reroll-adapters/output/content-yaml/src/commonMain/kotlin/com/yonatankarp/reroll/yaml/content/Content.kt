@@ -46,6 +46,10 @@ sealed interface Content<
      * [plugins] stamps each plugin of the run, in the order they load, worked out the first time it is asked for, as
      * only a run that is played records them, and [credits] the credit they ask to be given, plugin by plugin as they
      * load, worked out the first time it is asked for, as only a run that is played shows it.
+     *
+     * [headingsIn] gives the library headings of each entry of a rules plugin's folder the system leaves unread, by
+     * id, as its file writes them, plugin by plugin as they load: read the first time each folder is asked for, as only
+     * what a run links of its books needs them, and none for a folder no plugin holds.
      */
     class Read<
         out T : ContentEntry,
@@ -64,7 +68,13 @@ sealed interface Content<
         notPlayed: List<NotPlayed>,
         stamps: () -> List<PluginStamp>,
         credits: () -> List<String>,
+        private val unreadHeadings: (String) -> Map<ContentId, List<String>> = { emptyMap() },
     ) : Content<T, E, P, C, N> {
+        private val headings = mutableMapOf<String, Map<ContentId, List<String>>>()
+
+        /** The library headings of each entry in the unread [folder] of the run's rules plugins, by id. */
+        fun headingsIn(folder: String): Map<ContentId, List<String>> = synchronized(headings) { headings.getOrPut(folder) { unreadHeadings(folder) } }
+
         val plugins: List<PluginStamp> by lazy(stamps)
         val credits: List<String> by lazy(credits)
         val adventures: Map<PluginId, Adventure<E, P, C, N>> = adventures.toMap()

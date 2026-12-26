@@ -32,6 +32,7 @@ import com.yonatankarp.reroll.yaml.plugin.fileText
 import com.yonatankarp.reroll.yaml.plugin.mapping
 import com.yonatankarp.reroll.yaml.plugin.sequence
 import com.yonatankarp.reroll.yaml.plugin.text
+import com.yonatankarp.reroll.yaml.plugin.yamlAt
 
 private const val YAML = ".yaml"
 private const val MANIFEST = "plugin.yaml"
@@ -115,10 +116,30 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
                 entriesOf(library.library, handed.filterNot { it in derivedTold }, precedence),
                 entriesOf(library.library, handed.filter { it in derivedTold }, precedence), notPlayed,
                 { stampsOf(storage, catalog, selected.order) },
-            ) { creditsOf(storage, catalog, selected.order) }
+                { creditsOf(storage, catalog, selected.order) },
+            ) { folder -> unreadHeadings(storage, selected.order.mapNotNull { catalog.plugin(it.id) }, files, folder) }
         }
         is Library.Result.Refused -> Content.Refused(precedence.issues + issuesOf(told, library.findings))
     }
+}
+
+// The library headings of each entry, by id, in the [folder] of the [plugins] that are rules plugins, when the system
+// leaves that folder unread: as each file writes them, the plugins in the order they load, an id met again keeping its
+// first. An item with no id, or a file that is no YAML, gives none: the scan and the shelf's check tell those.
+private fun unreadHeadings(storage: Folders, plugins: List<Catalog.Plugin>, files: SystemFiles<*>, folder: String): Map<ContentId, List<String>> {
+    if (folder !in files.leftUnread) return emptyMap()
+    val found = linkedMapOf<ContentId, List<String>>()
+    for (plugin in plugins.filter { it.folder == KindFolder.Rules }) {
+        for (file in plugin.files.filter { it.startsWith("$folder/") && it.endsWith(YAML) }) {
+            val written = yamlAt(storage, "${plugin.root}/$file") ?: continue
+            for (item in written.sequence() ?: listOf(written)) {
+                val entry = item.mapping() ?: continue
+                val id = entry["id"]?.text()?.let(ContentId::parse) ?: continue
+                found.putIfAbsent(id, entry["library"]?.sequence().orEmpty().mapNotNull { it.text() })
+            }
+        }
+    }
+    return found
 }
 
 // Each piece not played yet of the entries [told] hands over, in their order, each in its own file.
