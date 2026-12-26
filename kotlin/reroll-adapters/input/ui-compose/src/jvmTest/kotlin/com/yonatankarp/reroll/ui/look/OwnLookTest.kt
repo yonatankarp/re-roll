@@ -162,17 +162,23 @@ class OwnLookTest {
 
         /**
          * The reading surfaces, flat and straight (D1): the story page's words and choices, the folios and what they
-         * hold (the journal, the sheet, the menu, the rulings), the moment over the choices, and the ruled page itself.
+         * hold (the journal, the sheet, the menu, the rulings), the moment over the choices, and the ruled page itself;
+         * and a fight's actions, a list on the DM's screen (the desktop's panel and the phone's sheet, the actions aimed
+         * at a fighter, the pick bar) with the seal of each row's key.
          */
         val READING = listOf(
             "frame/Drawer.kt", "frame/About.kt", "frame/SoundPanel.kt", "table/JournalDrawer.kt", "table/ChoiceList.kt",
             "table/StoryLines.kt", "table/Prompt.kt", "table/TurnHead.kt", "sheet", "library/RulingsDrawer.kt",
             "moment/MomentCard.kt", "look/Ruled.kt", "look/LineToPress.kt",
+            "table/Battlefield.kt", "table/AimedAt.kt", "table/PickBar.kt", "look/Seal.kt",
         )
 
-        /** A tilt, a lift off the page (a shadow, an elevation, a lifted slip) or a stack (one thing laid over another). */
+        /**
+         * A tilt, a lift off the page (a shadow, an elevation, a lifted slip or the lifted strip pinned at a page's foot)
+         * or a stack (one thing laid over another).
+         */
         val TILTED_LIFTED_OR_STACKED = Regex(
-            """\brotat(e|ion[XYZ]?)\b|\bshadow\(|\b(shadow|tonal)Elevation\b|\bBookCard\(|\bSizes\.(lift|cardLift|float)\b|\.offset\(|\bzIndex\(""",
+            """\brotat(e|ion[XYZ]?)\b|\bshadow\(|\b(shadow|tonal)Elevation\b|\bBookCard\(|\bSizes\.(lift|cardLift|float)\b|\.offset\(|\bzIndex\(|\bPinned\b""",
         )
 
         /** Where type is sized to what it is drawn on: a token's letters, a die's numbers, a title shrunk to fit its cover. */

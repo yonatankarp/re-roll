@@ -15,20 +15,28 @@ import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
 import com.yonatankarp.reroll.application.usecase.LoadRunService
 import com.yonatankarp.reroll.application.usecase.StartRunService
+import com.yonatankarp.reroll.application.usecase.SuggestAnswerService
 import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.dice.RngState
+import com.yonatankarp.reroll.kernel.dice.SeededDice
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.log.Resumption
 import com.yonatankarp.reroll.run.turn.Step
 import java.nio.file.Files
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.time.Instant
 
 // A D&D goblin ambush saved in its first fight, its log then changed to stack a question the fighter could never be
 // asked: which condition a spell the fighter doesn't cast leaves on a goblin, or a turn offering a spell the fighter (or
 // a companion) doesn't know. Folding it asks the rules nothing, so it is taken up as playing; answering it is refused as
-// a damaged save's answer is, in the rules' words, never thrown while the frames settle.
+// a damaged save's answer is, in the rules' words, never thrown while the frames settle. Asked for a suggestion, as the
+// bot asks, the rules' tactics refuse to weigh it, so they suggest nothing rather than throw; any other fault escapes.
 
 private val GOBLIN_AMBUSH = PluginId.of("goblin-ambush")
 
@@ -117,6 +125,19 @@ private val A_COMPANION_MOVING_A_MARK = aTurnOf(
         """{"is":"moveMark","spell":"srd52:spell/wish","target":$THE_GOBLIN,"looks":$UNHURT}""",
     "pass" to """{"is":"pass"}""",
 ) + AIMING_TO_TURN_BACK
+
+/** The fighter picking the creatures Magic Missile, which the fighter doesn't know, strikes, with only a way back. */
+private const val MISSILES_BEING_PICKED =
+    """{"kind":"framePushed","frame":{"kind":"waiting","decision":{"id":"pick-999","actor":"player","prompt":"Whom?",""" +
+        """"options":[{"id":"back","label":"Choose something else"}],"resume":{"kind":"dnd5.5e:pickTargets","actor":"player",""" +
+        """"picking":{"is":"ofSpell","spell":"srd52:spell/magic-missile"},"candidates":[{"id":"roadside:goblin-warrior-1","hp":7}],""" +
+        """"count":3,"darts":true,"picked":[]}}}},"""
+
+/** The fighter asked which condition Blindness/Deafness leaves on a goblin the fight doesn't hold. */
+private val A_CONDITION_FOR_NO_ONE = THE_CONDITION_ASKED.replace("roadside:goblin-warrior-1", "roadside:goblin-warrior-99")
+
+/** What the rules' tactics suggest, asked as the bot asks, for the fight taken up waiting on [stacked]. */
+private fun suggestedFor(stacked: String): Option.Id? = SuggestAnswerService(theFightWaitingOn(stacked), SeededDice(RngState.fromSeed("bot-0:bot")))
 
 /** The goblin ambush with the fighter pregen, in the roadside fight, the fighter swapped with the first companion. */
 private fun aFighterInTheRoadsideFight(): Session {
@@ -250,5 +271,77 @@ class DamagedDndAnswerTest {
 
         // Then
         assertEquals(Step.Refused.Unplayable("companion-3 knows no spell srd52:spell/wish"), actual)
+    }
+
+    @Test
+    fun `the fighter's own turn in the fight, undamaged, gets a suggestion`() {
+        // When
+        val actual = SuggestAnswerService(aFighterInTheRoadsideFight(), SeededDice(RngState.fromSeed("bot-0:bot")))
+
+        // Then
+        assertNotNull(actual)
+    }
+
+    @Test
+    fun `a condition asked for a spell the fighter doesn't cast gets no suggestion`() {
+        // When
+        val actual = suggestedFor(THE_CONDITION_ASKED)
+
+        // Then
+        assertNull(actual)
+    }
+
+    @Test
+    fun `a turn offering magic missile the fighter doesn't know, at a goblin, gets no suggestion`() {
+        // When
+        val actual = suggestedFor(MISSILES_AT_THE_GOBLIN)
+
+        // Then
+        assertNull(actual)
+    }
+
+    @Test
+    fun `a turn offering to move a hunter's mark the fighter doesn't know gets no suggestion`() {
+        // When
+        val actual = suggestedFor(HUNTERS_MARK_MOVED)
+
+        // Then
+        assertNull(actual)
+    }
+
+    @Test
+    fun `a turn offering thunderwave the fighter doesn't know, at an area, gets no suggestion`() {
+        // When
+        val actual = suggestedFor(THUNDERWAVE_AIMED)
+
+        // Then
+        assertNull(actual)
+    }
+
+    @Test
+    fun `aiming thunderwave the fighter doesn't know gets no suggestion`() {
+        // When
+        val actual = suggestedFor(AIMING_TO_TURN_BACK)
+
+        // Then
+        assertNull(actual)
+    }
+
+    @Test
+    fun `picking whom magic missile the fighter doesn't know strikes gets no suggestion`() {
+        // When
+        val actual = suggestedFor(MISSILES_BEING_PICKED)
+
+        // Then
+        assertNull(actual)
+    }
+
+    @Test
+    fun `a condition asked for a goblin the fight doesn't hold is a fault, and escapes the suggestion`() {
+        // When
+        val actual = assertFailsWith<NoSuchElementException> { suggestedFor(A_CONDITION_FOR_NO_ONE) }.message.orEmpty()
+
+        // Then
+        assertContains(actual, "roadside:goblin-warrior-99")
     }
 }
