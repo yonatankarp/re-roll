@@ -47,6 +47,7 @@ classDiagram
         +scene: String?
         +sceneTitle: String?
         +scenes: List#lt;Scene.Id#gt;
+        +sections: List#lt;BookSection#gt;
         +seed: Seed
         +shop: Shop?
         +standsIn: Scene.Id?
@@ -147,7 +148,8 @@ classDiagram
         +invoke(path: PicturePath) Picture
     }
     class `ReadSectionService` {
-        +read(book: String, file: String) SectionText
+        +read(book: String, file: String, anchor: String?) SectionText
+        +readAloud(book: String, file: String, anchor: String?) List#lt;String#gt;
     }
     class `ReadSoundService` {
         +invoke(path: SoundPath) Sound

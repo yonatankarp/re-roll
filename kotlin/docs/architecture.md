@@ -418,6 +418,7 @@ flowchart BT
             package_ui_table --> package_ui_creation
             package_ui_table --> package_ui_dice
             package_ui_table --> package_ui_frame
+            package_ui_table --> package_ui_library
             package_ui_table --> package_ui_look
             package_ui_table --> package_ui_moment
             package_ui_table --> package_ui_print
@@ -558,6 +559,7 @@ flowchart BT
             package_application_port_output["port.output"]
             package_application_port_input_content --> package_application_port_input_picture
             package_application_port_input_content --> package_application_port_input_play
+            package_application_port_input_play --> package_application_port_input_library
             package_application_port_input_play --> package_application_port_input_picture
             package_application_port_input_play --> package_application_port_input_shown
             package_application_port_input_play --> package_application_port_input_sound
@@ -1644,9 +1646,9 @@ module: reroll-tools/importer-dnd -> reroll-tools/importer
 module: reroll-tools/notices -> reroll-adapters/output/content-yaml
 application.port.input.content -> application.port.input.picture, application.port.input.play, kernel.content,
                                   kernel.decision, kernel.plugin, kernel.system
-application.port.input.play -> application.port.input.picture, application.port.input.shown,
-                               application.port.input.sound, kernel.decision, kernel.dice, kernel.plugin, kernel.system,
-                               run.log, run.start, run.turn, story.scene, story.state
+application.port.input.play -> application.port.input.library, application.port.input.picture,
+                               application.port.input.shown, application.port.input.sound, kernel.decision, kernel.dice,
+                               kernel.plugin, kernel.system, run.log, run.start, run.turn, story.scene, story.state
 application.port.input.print -> application.port.input.shown
 application.port.input.save -> application.port.input.content, application.port.input.picture,
                                application.port.input.play, kernel.content, kernel.plugin
@@ -1790,11 +1792,12 @@ importer.picture -> importer.page, importer.value, importer.yaml
 importer.rulings -> application.port.input.library, importer.json, importer.page, importer.value, yaml.library
 importer.world -> importer.page, importer.value, yaml.library
 importer.yaml -> importer.json, importer.page, importer.value
-installed -> application.port.input.picture, application.port.output, application.usecase, dnd.ability, dnd.check,
-             dnd.condition, dnd.creature.type, dnd.encounter, dnd.equipment, dnd.rulebook, dnd.save, dnd.state,
-             dnd.system, dnd.view, dnd.view.words, dnd.yaml, json.save, kernel.check, kernel.content, kernel.decision,
-             kernel.encounter, kernel.event, kernel.frame, kernel.library, kernel.plugin, kernel.system, save.system,
-             story.adventure, yaml.adventure, yaml.check, yaml.content, yaml.library, yaml.plugin, yaml.run
+installed -> application.port.input.library, application.port.input.picture, application.port.output,
+             application.usecase, dnd.ability, dnd.check, dnd.condition, dnd.creature.type, dnd.encounter, dnd.equipment,
+             dnd.rulebook, dnd.save, dnd.state, dnd.system, dnd.view, dnd.view.words, dnd.yaml, json.save, kernel.check,
+             kernel.content, kernel.decision, kernel.encounter, kernel.event, kernel.frame, kernel.library,
+             kernel.plugin, kernel.system, save.system, story.adventure, story.scene, yaml.adventure, yaml.check,
+             yaml.content, yaml.library, yaml.plugin, yaml.run
 json.save -> application.port.input.play, application.port.output, kernel.decision, kernel.event, kernel.frame,
              kernel.system, run.log, save.record, save.run, save.system
 json.store -> application.port.input.picture, application.port.input.play, application.port.input.save,
@@ -1853,10 +1856,10 @@ ui.sheet -> application.port.input.shown, kernel.actor, ui.dice, ui.frame, ui.lo
 ui.shelf -> application.port.input.content, application.port.input.save, kernel.content, kernel.decision, kernel.plugin,
             kernel.system, ui.frame, ui.look, ui.saves
 ui.store -> application.port.input.store, ui.creation, ui.frame, ui.look
-ui.table -> application.port.input.content, application.port.input.picture, application.port.input.play,
-            application.port.input.save, application.port.input.shown, application.port.input.sound, kernel.actor,
-            kernel.content, kernel.decision, kernel.system, story.state, ui.audio, ui.board, ui.creation, ui.dice,
-            ui.frame, ui.look, ui.moment, ui.print, ui.sheet
+ui.table -> application.port.input.content, application.port.input.library, application.port.input.picture,
+            application.port.input.play, application.port.input.save, application.port.input.shown,
+            application.port.input.sound, kernel.actor, kernel.content, kernel.decision, kernel.system, story.state,
+            ui.audio, ui.board, ui.creation, ui.dice, ui.frame, ui.library, ui.look, ui.moment, ui.print, ui.sheet
 ui.update -> application.port.input.update, ui.frame, ui.look
 yaml.adventure -> application.port.input.content, application.port.input.picture, application.port.input.sound,
                   application.port.output, kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.system,
@@ -1865,8 +1868,8 @@ yaml.art -> application.port.input.picture, application.port.output, kernel.cont
 yaml.check -> kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.selection, kernel.system,
               story.adventure, yaml.adventure, yaml.art, yaml.content, yaml.library, yaml.plugin, yaml.run, yaml.system
 yaml.content -> application.port.input.picture, application.port.output, kernel.check, kernel.content, kernel.encounter,
-                kernel.library, kernel.plugin, kernel.selection, kernel.system, story.adventure, yaml.adventure,
-                yaml.art, yaml.library, yaml.plugin
+                kernel.library, kernel.plugin, kernel.selection, kernel.system, story.adventure, story.scene,
+                yaml.adventure, yaml.art, yaml.library, yaml.plugin
 yaml.install -> application.port.input.content, application.port.output, kernel.plugin, yaml.plugin
 yaml.library -> application.port.input.library, application.port.output, kernel.content, yaml.plugin, yaml.system
 yaml.plugin -> kernel.content, kernel.plugin, kernel.version
@@ -2996,8 +2999,10 @@ classDiagram
     class `Presentation` {
         +ambience(scene: Scene.Id, text: String) Ambience
         +chapterPicture(scene: Scene.Id) PicturePath?
+        +linking(sections: Function1#lt;Scene.Id, List#lt;BookSection#gt;#gt;) Presentation
         +picture(scene: Scene.Id) PicturePath?
         +reading(text: String) SoundPath?
+        +sections(scene: Scene.Id) List#lt;BookSection#gt;
         +title(scene: Scene.Id) String
     }
     class `RandomSeeds` {
@@ -3163,6 +3168,7 @@ classDiagram
         +scene: String?
         +sceneTitle: String?
         +scenes: List#lt;Scene.Id#gt;
+        +sections: List#lt;BookSection#gt;
         +seed: Seed
         +shop: Shop?
         +standsIn: Scene.Id?
@@ -3748,6 +3754,7 @@ classDiagram
         +scene: String?
         +sceneTitle: String?
         +scenes: List#lt;Scene.Id#gt;
+        +sections: List#lt;BookSection#gt;
         +seed: Seed
         +shop: Shop?
         +standsIn: Scene.Id?
@@ -3947,6 +3954,7 @@ classDiagram
         +scene: String?
         +sceneTitle: String?
         +scenes: List#lt;Scene.Id#gt;
+        +sections: List#lt;BookSection#gt;
         +seed: Seed
         +shop: Shop?
         +standsIn: Scene.Id?

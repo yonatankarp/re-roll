@@ -171,6 +171,7 @@ classDiagram
         +scene: String?
         +sceneTitle: String?
         +scenes: List#lt;Scene.Id#gt;
+        +sections: List#lt;BookSection#gt;
         +seed: Seed
         +shop: Shop?
         +standsIn: Scene.Id?
