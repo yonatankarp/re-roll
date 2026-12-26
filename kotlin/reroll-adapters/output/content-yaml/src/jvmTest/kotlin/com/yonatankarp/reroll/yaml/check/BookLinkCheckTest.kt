@@ -105,13 +105,62 @@ class BookLinkCheckTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a link written twice in a scene is told once`() {
+        // Given
+        val storage = aStorage {
+            tale(scenes = "- { id: start, text: S, library: ['lore/0009-gone', 'lore/0009-gone'] }\n")
+            lore("main/library/lore")
+        }
+        val expected = listOf(ofTale("start", "lore/0009-gone", "no book's record of section ids leads it to a heading"))
+
+        // When
+        val actual = storage.linkIssues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a link an earlier save named is opened where its book's record leads it now`() {
+        // Given
+        val storage = aStorage {
+            tale(scenes = "- { id: start, text: S, library: ['lore/0000-old', 'lore/0000-old#face-down'] }\n")
+            lore("main/library/lore", aliases = """{"0000-old": "0001-prone"}""")
+        }
+        val expected = emptyList<Issue>()
+
+        // When
+        val actual = storage.linkIssues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a link to a heading the library's copy of its file does not print is told`() {
+        // Given
+        val storage = aStorage {
+            tale(scenes = "- { id: start, text: S, library: ['lore/0001-prone#face-down'] }\n")
+            file("early/library/lore/0001-prone.md", "## Prone\n\nOn the ground.\n")
+            lore("main/library/lore")
+        }
+        val expected = listOf(ofTale("start", "lore/0001-prone#face-down", "its book's library cannot read its section"))
+
+        // When
+        val actual = storage.checked("early", "main").findings.filterIsInstance<PackFinding.LinkToNoSection>().map { it.issue }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private fun Storage.linkIssues(): List<Issue> = checked().findings.filterIsInstance<PackFinding.LinkToNoSection>().map { it.issue }
 
-    // A made-up book in [at] whose record holds [ids], its one file printing Prone and, under it, Face Down.
-    private fun Storage.lore(at: String, ids: String = """["0001-prone", "0001-prone#face-down"]""") {
+    // A made-up book in [at] whose record holds [ids] and [aliases], its one file printing Prone and, under it, Face Down.
+    private fun Storage.lore(at: String, ids: String = """["0001-prone", "0001-prone#face-down"]""", aliases: String = "{}") {
         file("$at/index.json", """{ "title": "Lore", "entries": [{ "path": ["Prone"], "file": "0001-prone.md" }] }""")
         file("$at/0001-prone.md", "## Prone\n\nOn the ground.\n\n### Face Down\n\n> [!read-aloud]\n> Dust.\n")
-        file("$at/ids.json", """{"ids": $ids, "aliases": {}}""")
+        file("$at/ids.json", """{"ids": $ids, "aliases": $aliases}""")
     }
 
     private fun ofTale(scene: String, link: String, why: String) = Issue("tale", TALE, "scene $scene links \"$link\": $why")
