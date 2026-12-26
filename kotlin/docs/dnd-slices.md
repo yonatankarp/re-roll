@@ -15866,3 +15866,52 @@ names a spell its actor doesn't know threw the rules' `Refusal` out of `suggeste
   fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest`
   5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6
   bands ok (goblin-ambush 0.0/0.0/3.0%, haunted-house 0.0/0.0/0.0%).
+
+## #276 B7 follow-up: a book of a rules plugin's name, and checkPack opens every story link
+
+Found by the UI track's drawer on the books: a book in `<root>/library/<id>/` vanished when a rules plugin of the same
+id sat in `<root>/rules/<id>/` with no `library/` folder. `FolderLibrary.kept()` claimed the id for the plugin's
+missing library first, then filtered that entry out, so the book was in no list, `section(...)` was null and
+`readAloud` returned nothing, while checkPack said 0 issues.
+
+- **Fix.** A rules plugin's library is kept only where its `library/` folder exists, so a plugin that ships none hides
+  no book of its name; the filter that dropped the missing entry is gone. Otherwise unchanged: in each root a rules
+  plugin's library comes before the player's book of its name, and the first root that holds a name keeps it.
+- **BookSections** reads only `<root>/library/<id>`, so it never had this bug. Its root precedence (the last root's
+  record and headings) still differs from `FolderLibrary`'s (the first root's): the open B7 follow-up line on #276.
+- **checkPack** now opens every heading a scene links for its DM (its own, its NPCs' and its encounters', as
+  `SceneLinks.written`) through the game's own lookup: `BookSections.resolve`, then `BookSections.heading`, then
+  `FolderLibrary`'s section read (the one `LibrarySource.section` is), with the section's file and anchor from
+  `BookSection`. A link that fails is the broken finding `LinkToNoSection`, which names the scene, the link as written
+  and which step failed (no record leads it, its file prints no such heading, or the library cannot read it). It is
+  counted in checkPack's issues, so the task exits 1.
+- **Callers.** `FolderLibrary` is built by the desktop game (`CONTENT_ROOTS`) and checkPack; `folders()`, `books()`,
+  `section()` and `shippedFaults()` all read `kept()`, so each now sees the book.
+- **Screen.** None changes on main: the drawer is not on main. The book library screen (`books()`) now lists such a
+  book where it listed none before.
+- **Tests.** `FolderLibraryTest` (+4): a book of a rules plugin's name with no library is kept, listed and read; a
+  first root's plugin with no library hides no later root's book; a plugin that ships a library still wins in its
+  root; of a book under two roots the first root's copy is kept. `BookLinkCheckTest` (content-yaml, 5): a link that
+  opens is not told; a link no record leads and one whose heading the file doesn't print are told; a book of a rules
+  plugin's name opens its links; a heading the library can't read (an earlier root's copy of the book) is told; NPCs'
+  and encounters' links are held too. `SameNameBookTest` (installed, 1): read aloud through `ReadSectionService` over
+  `CONTENT_ROOTS`, the marked box is returned.
+- **Mutants** (lane102-mut, mutant.sh, content-yaml tests): 10 and a control, each compiled; 9 killed: the old order
+  and filter back, a missing rules library preferred, the first root lost (by `put`, and by reversed roots), the check
+  skipped, the check without the library's read, with another root order's library, without the heading step, and
+  holding only a scene's first link. 1 equivalent: the old filter put back on the new order, which drops nothing now
+  that every kept rules library exists.
+- Validation (val102): precedence unchanged (first root wins; a rules library before the player's book in its root);
+  the old filter is equivalent, since every kept rules library is a folder when it is kept. checkPack reads the roots
+  the game does (`contentRoots`, `CONTENT_ROOTS` unset). An NPC's or encounter's `library` is read only through
+  `SceneLinks`, so one never met or started opens nowhere. Not covered: the links D&D adds to a scene (`DndLinks`: the
+  stat blocks fought, skill and dungeon-feature headings), a follow-up line on #276. 8 mutants and a control through
+  `coord/mutant.sh` (content-yaml tests), each compiled: 5 killed (the player's book first in a root, the last root's
+  book kept, the two reasons swapped, the library read over reversed roots, one finding per scene); 2 survived and got
+  `BookLinkCheckTest` tests, then killed (the anchor dropped from the library read, a link not followed through its
+  book's aliases); 1 equivalent (`distinct()` dropped: findings are kept by issue, so a twice-written link is told
+  once; its test stays).
+- Checks on the merge with main e428a317: full `check --rerun-tasks --continue` 15286 tests, 0 failed, 5 skipped (2080
+  fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest`
+  5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6
+  bands ok (goblin-ambush 0.0/0.0/3.0%, haunted-house 0.0/0.0/0.0%).
