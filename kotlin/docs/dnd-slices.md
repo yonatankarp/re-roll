@@ -15397,6 +15397,13 @@ revived.
   the living cleared too, its guard inverted, the player only, the downed for the dead, enemies only. The reader: its
   check dropped, the living attuned refused, every dead refused. The sheet: the dead offered gear, nothing offered,
   the downed for the dead.
+- **Validation** (val95): the SRD's four ends of attunement (prerequisites no longer met, 100 feet away for 24 hours,
+  death, another creature attuning) checked; only death is new here, and Revivify says nothing of attunement, so
+  the revived stay unattuned. 8 more mutants and a control: 3 killed at once (the clear only on a death save, the reader passing a
+  dead hero attuned to one item, a dead hero offered Drink); 5 survived and got tests, then killed: the clear taking only the first
+  item (two items attuned), only at 0 Hit Points (a sixth level of Exhaustion applied alone), the reader refusing only
+  three failures (a hero dead of Exhaustion) or only the party (a slain goblin), and main's douse answer offered to
+  the dead (`LightRowTest`; merged so the dead are offered no gear answer at all).
 
 ## #307: a condition picked from a spell the caster doesn't know is refused, never thrown
 
