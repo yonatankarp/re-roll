@@ -91,6 +91,25 @@ class DieShapeTest {
     }
 
     @Test
+    fun `each regular die's edges are all one length, and the d10's zigzag lies all one way from its middle`() {
+        // Given
+        val expected = listOf(true, true, true, true, true)
+
+        // When
+        val regular = listOf(DieShape.D6, DieShape.D8, DieShape.D12, DieShape.D20).map { shape ->
+            val edges = shape.faces.flatMap { face ->
+                face.corners.zip(face.corners.drop(1) + face.corners.first()).map { (a, b) -> (shape.corners[a] + shape.corners[b] * -1f).length }
+            }
+            edges.max() - edges.min() < SAME
+        }
+        val zigzag = DieShape.D10.corners.drop(2).map { it.length }
+        val actual = regular + (zigzag.max() - zigzag.min() < SAME)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the die of each number of sides is found by it, none for a die with no shape`() {
         // Given
         val expected = shapes + listOf(null, null)
@@ -102,3 +121,6 @@ class DieShapeTest {
         assertEquals(expected, actual)
     }
 }
+
+/** How near two lengths are to count as one. */
+private const val SAME = 1e-4f

@@ -4293,6 +4293,8 @@ The UI side of the rules' new-game setting "Hit Points at level up" (Average, Ro
   as the hero's, the companions' listed only, and u8a's wizard rolling its level's Hit Points, the d6 thrown with the
   sum the Hit Points it added. `LevelUpHitPointsOnTheDesktopTest` sees both throws in the real window.
 - **Pictures**: `dice-hit-die-desktop`, `dice-hit-die-phone`.
+- **Caught by the picture alone**: `ThrownDice` drawing every thrown die as a d20, whatever its sides, changes no
+  value a test reads; only CI's comparison with the `dice-hit-die` goldens sees it.
 
 ### #376 S3 in detail: a condition that waits for the next fight
 
