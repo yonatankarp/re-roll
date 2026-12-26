@@ -53,6 +53,8 @@ private fun Played.damaged(): List<DndEvent.Damaged> = events.mapNotNull { (it a
 
 private fun fire(creature: ActorId, amount: Int) = DndEvent.Damaged(creature, amount, critical = false, massive = false, type = DamageType.Fire)
 
+private fun lightning(creature: ActorId, amount: Int) = DndEvent.Damaged(creature, amount, critical = false, massive = false, type = DamageType.Lightning)
+
 // The breather's choices, by their answers.
 private fun DndState.offered(): List<String> =
     requireNotNull(ARENA_RULES.nextDecision(this)).options.map { it.id.value }.filter { it.startsWith("monster:") }
@@ -233,6 +235,46 @@ class MonsterAreaSaveTest {
 
         // When
         val actual = fight.breathed(BREATH, PLAYER, 3, 4, 1, 5, 18).savesOf(GOBLIN)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature caught that succeeds on a save whose stat block prints no half damage takes none`() {
+        // Given: the bolt aimed east at the fighter, a goblin farther along it; the 2d6 shows 3 and 4, the fighter's
+        // save 1, the goblin's 20
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin() to Square(7, 3))
+        val expected = listOf(lightning(PLAYER, 7))
+
+        // When
+        val actual = fight.breathed(BOLT, PLAYER, 3, 4, 1, 20).damaged()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature that succeeds on an area's save that leaves an immunity is not caught by that area again`() {
+        // Given: the gaze aimed at the fighter, whose save shows 1, and the ally's 20, the ally then immune to it
+        val fight = theBreatherAmong(anAlly() to Square(2, 4), thePlayer(SRD_FIGHTER) to Square(3, 3))
+        val expected = listOf(PLAYER)
+
+        // When
+        val actual = fight.breathed(GAZE, PLAYER, 1, 20).state.caughtBy(GAZE, PLAYER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an area that catches only the foe aimed at still goes off on it`() {
+        // Given: the bolt aimed east at the fighter, nobody else on the map; the 2d6 shows 3 and 4, the fighter's save 1
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(3, 3))
+        val expected = listOf(lightning(PLAYER, 7))
+
+        // When
+        val actual = fight.breathed(BOLT, PLAYER, 3, 4, 1).damaged()
 
         // Then
         assertEquals(expected, actual)

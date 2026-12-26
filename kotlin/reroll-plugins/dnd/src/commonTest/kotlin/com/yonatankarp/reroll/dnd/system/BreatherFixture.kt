@@ -17,7 +17,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // Fire, half on a success), a Bolt at monster:1 (Dexterity DC 13, a 30-foot Line 5 feet wide, 2d6 Lightning, none on a
 // success), a Ball at monster:2 (Dexterity DC 13, a 10-foot Sphere round a point within 60 feet, 2d6 Fire, half on a
 // success), a Box at monster:3 (Constitution DC 12, a 10-foot Cube round a point within 30 feet, 1d6 Cold, none on a
-// success) and a Gaze at monster:4 (Wisdom DC 13, a 15-foot Cone, Frightened until the end of its next turn).
+// success) and a Gaze at monster:4 (Wisdom DC 13, a 15-foot Cone, Frightened until the end of its next turn, and a
+// success leaving the creature immune to the breather's Gaze for a minute).
 // The spell breather is the same with its Breath a spell its Spellcasting casts. Nothing here reads the other fixture
 // files.
 
@@ -56,7 +57,7 @@ private fun aBreather(breathIsASpell: Boolean) = Monster(
             "Gaze", 15,
             Monster.Save(
                 Ability.Wisdom, Dc.of(13), emptyList(), halved = false,
-                listOf(Monster.Afflict(Condition.Frightened, Monster.Lasting.UntilItsNextTurnEnds)),
+                listOf(Monster.Afflict(Condition.Frightened, Monster.Lasting.UntilItsNextTurnEnds)), Monster.Immunity(1),
             ),
             area = Monster.SaveAction.Area.Cone(15),
         ),
