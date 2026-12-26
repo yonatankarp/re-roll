@@ -180,6 +180,8 @@ classDiagram
         Story
         Map
         Close
+        Search
+        Page
         Quiet
         Loud
         Ambience
@@ -374,6 +376,7 @@ classDiagram
         +stitch: Dp
         +stitchGap: Dp
         +tabRule: Dp
+        +tableColumn: Dp
         +thumbWidth: Dp
         +tie: Dp
         +tile: Dp

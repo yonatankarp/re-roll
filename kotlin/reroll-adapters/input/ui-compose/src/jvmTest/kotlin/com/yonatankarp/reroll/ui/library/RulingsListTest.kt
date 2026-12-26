@@ -21,8 +21,8 @@ class RulingsListTest {
                 RulingsDrawer(listOf(one, one.copy(book = "errata")), { RulingText.Unreadable })
             } }
         }
-        onNodeWithContentDescription("Rulings (1)").performClick()
+        onNodeWithContentDescription("$RULINGS (1)").performClick()
         onNodeWithContentDescription(one.heading).assertExists()
-        onNodeWithContentDescription("Rulings (2)").assertExists()
+        onNodeWithContentDescription("$RULINGS (2)").assertExists()
     }
 }

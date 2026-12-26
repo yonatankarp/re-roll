@@ -70,6 +70,9 @@ classDiagram
     class `Route` {
         <<sealed interface>>
     }
+    class `Route.Library` {
+        <<data object>>
+    }
     class `Route.Load` {
         <<data>>
         +adventure: String
@@ -157,6 +160,7 @@ classDiagram
         +current()$ WidthClass
         +of(window: WindowSizeClass)$ WidthClass
     }
+    `Route` <|.. `Route.Library`
     `Route` <|.. `Route.Load`
     `Route` <|.. `Route.Play`
     `Route` <|.. `Route.Saves`
