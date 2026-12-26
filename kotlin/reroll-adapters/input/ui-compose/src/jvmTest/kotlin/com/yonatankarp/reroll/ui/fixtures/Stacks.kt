@@ -31,11 +31,14 @@ class Stacks(
         return books
     }
 
-    override suspend fun read(book: String, file: String): SectionText {
+    override suspend fun read(book: String, file: String, anchor: String?): SectionText {
         val at = "$book/$file"
         read += at
         held[at]?.await()
         if (at in torn) error("The page tore")
         return sections[at]?.let(SectionText::Readable) ?: SectionText.Unreadable
     }
+
+    // No screen reads a section's read-aloud part yet.
+    override suspend fun readAloud(book: String, file: String, anchor: String?): List<String> = emptyList()
 }
