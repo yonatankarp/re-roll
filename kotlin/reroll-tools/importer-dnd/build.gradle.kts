@@ -26,4 +26,4 @@ dependencies {
 }
 
 // The pages written for the importer's tests, and what reading them gives.
-testsReadRepository("kotlin/testing/importer", "plugins/rules/srd52")
+testsReadRepository("kotlin/testing/importer", "plugins/rules/srd52", "sources/srd52/text")

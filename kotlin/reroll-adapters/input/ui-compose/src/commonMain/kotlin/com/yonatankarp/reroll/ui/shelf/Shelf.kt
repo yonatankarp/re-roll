@@ -98,7 +98,7 @@ const val COVER = "cover"
  * so; where they or the saves cannot be read, it says that, with Try again ([onRetry]). Where the game has a content
  * folder, the shelf offers to show it ([onOpenFolder]) and to install a zip in it ([onInstallZip]), with what came of
  * the last press above them: under the adventures on a phone, and at the foot of a desktop's left page. Where the game
- * has a Store, its button ([onStore]) stands on a row of its own above them.
+ * has a Store or a book library, their buttons ([onStore], [onLibrary]) stand on a row of their own above them.
  */
 @Composable
 fun Shelf(
@@ -112,12 +112,13 @@ fun Shelf(
     onOpenFolder: () -> Unit = {},
     onInstallZip: () -> Unit = {},
     onStore: (() -> Unit)? = null,
+    onLibrary: (() -> Unit)? = null,
 ) {
     val folder = @Composable { modifier: Modifier ->
         val install = (screen as? ShelfScreen.Listed)?.install
-        if (screen is ShelfScreen.Listed && (install != null || onStore != null)) {
+        if (screen is ShelfScreen.Listed && (install != null || onStore != null || onLibrary != null)) {
             Column(modifier, verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-                onStore?.let { StoreRow(it) }
+                if (onStore != null || onLibrary != null) BooksRow(onStore, onLibrary)
                 if (install != null) ContentFolder(install, onOpenFolder, onInstallZip, Modifier)
             }
         }
@@ -375,16 +376,20 @@ private fun ContentFolder(install: ShelfScreen.Install, onOpen: () -> Unit, onIn
     }
 }
 
-/** The shelf's row of the ways to more books: the Store ([onStore]). */
+/** The shelf's row of the ways to more books and to reading them: the Store ([onStore]) and the book library ([onLibrary]). */
 @Composable
-private fun StoreRow(onStore: () -> Unit) {
+private fun BooksRow(onStore: (() -> Unit)?, onLibrary: (() -> Unit)?) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-        BookButton(STORE, onStore, description = "$STORE: add books and adventures from a GitHub repository")
+        onStore?.let { BookButton(STORE, it, description = "$STORE: add books and adventures from a GitHub repository") }
+        onLibrary?.let { BookButton(BOOK_LIBRARY, it, description = "$BOOK_LIBRARY: read the rules and your books") }
     }
 }
 
 /** What the Store's button on the shelf says. */
 internal const val STORE = "Store"
+
+/** What the book library's button on the shelf says. */
+internal const val BOOK_LIBRARY = "Book library"
 
 /** What the content folder's buttons say. */
 internal const val OPEN_FOLDER = "Open content folder"

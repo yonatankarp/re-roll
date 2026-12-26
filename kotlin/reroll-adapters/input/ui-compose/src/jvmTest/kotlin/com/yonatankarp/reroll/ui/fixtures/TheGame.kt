@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.ui.ReRoll
 import com.yonatankarp.reroll.ui.frame.PictureCache
+import com.yonatankarp.reroll.ui.library.LibraryCases
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.shelf.ContentCases
 import com.yonatankarp.reroll.ui.store.StoreCases
@@ -76,7 +77,7 @@ fun theRuns(
  * through [restarts], at an hour past noon in UTC, the window's title sent to [onTitle], and whether closing it would
  * lose a run to [onUnkept]; the player's [preferences] to start from, each change sent to [onPreferences]; an update
  * looked for and installed through [updates], none unless given; a
- * content folder offered through [content], none unless given; the
+ * content folder offered through [content], none unless given; a book library offered through [library], none unless given; the
  * screens' work done on [worker], on the thread that draws unless given, so the test's own waits for the screen to
  * settle cover it, whatever the machine's load; drawn by day unless [dark], whatever the system's scheme; moving
  * unless the system asks for less motion ([still]); the platform's back taking a step of making a hero back as a
@@ -98,6 +99,7 @@ fun TheGame(
     updates: UpdateCases? = null,
     content: ContentCases? = null,
     store: StoreCases? = null,
+    library: LibraryCases? = null,
     worker: CoroutineContext = EmptyCoroutineContext,
     dark: Boolean = false,
     still: Boolean = false,
@@ -106,7 +108,7 @@ fun TheGame(
     ReRoll(
         listing, settings, chest, chest.deleteSave, theRuns(starts, answers, chest, restarts, pictures), StoppedClock(), TimeZone.UTC,
         onTitle, onUnkept, worker, preferences = preferences, onPreferences = onPreferences, updates = updates,
-        content = content, store = store, dark = dark, still = still, backTakesSteps = backTakesSteps,
+        content = content, store = store, library = library, dark = dark, still = still, backTakesSteps = backTakesSteps,
     )
 }
 

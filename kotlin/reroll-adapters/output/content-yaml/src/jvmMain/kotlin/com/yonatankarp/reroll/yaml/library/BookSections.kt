@@ -1,14 +1,17 @@
 package com.yonatankarp.reroll.yaml.library
 
+import com.yonatankarp.reroll.yaml.plugin.FileText
 import com.yonatankarp.reroll.yaml.plugin.Folders
+import com.yonatankarp.reroll.yaml.plugin.fileText
 import java.io.IOException
 import kotlin.io.path.isRegularFile
 
 /**
  * The sections of the books whose records of section ids [read] gives, by book, read the first time a heading is
- * asked for: where each heading an entry names is now, so a section a re-save moved still opens.
+ * asked for: where each heading an entry names is now, so a section a re-save moved still opens; and what each one's
+ * heading is, from the Markdown of its book's file that [markdown] gives, or none.
  */
-class BookSections(read: () -> Map<String, SectionIds>) {
+class BookSections(private val markdown: (book: String, file: String) -> String? = { _, _ -> null }, read: () -> Map<String, SectionIds>) {
     private val records by lazy(read)
 
     /**
@@ -20,10 +23,35 @@ class BookSections(read: () -> Map<String, SectionIds>) {
         return records[book]?.resolve(id.substringAfter('/'))?.let { "$book/$it" }
     }
 
-    companion object {
-        /** The sections of every book's library under the [roots] of [storage]. */
-        fun under(storage: Folders, roots: List<String>): BookSections = BookSections { sectionRecords(storage, roots) }
+    /**
+     * The heading of the section [at], `<book>/<section id>` where it is now, as its book's file prints it; or null where
+     * the file cannot be read or holds no heading of that id.
+     */
+    fun heading(at: String): String? {
+        val book = at.substringBefore('/')
+        // Only a book with a record is one of the library's folders, so a name that is no folder of it is never read.
+        if (book !in records) return null
+        val file = "${at.substringAfter('/').substringBefore('#')}.md"
+        val text = markdown(book, file) ?: return null
+        return headingsOf(book, file, text).firstOrNull { it.id == at }?.text
     }
+
+    companion object {
+        /**
+         * The sections of every book's library under the [roots] of [storage], each book's files read in the library
+         * whose record leads them: the last root's that holds one.
+         */
+        fun under(storage: Folders, roots: List<String>): BookSections = BookSections({ book, file ->
+            val root = roots.lastOrNull { storage.locate("$it/library/$book/${SectionIds.FILE}").file.isRegularFile() }
+            root?.takeIf { PLAIN_NAME.matches(file) }?.let { markdownAt(storage, "$it/library/$book/$file") }
+        }) { sectionRecords(storage, roots) }
+    }
+}
+
+// The text at [path] of [storage], or null where it cannot be read.
+private fun markdownAt(storage: Folders, path: String): String? = when (val read = fileText(storage, path)) {
+    is FileText.Read -> read.text
+    FileText.Missing, is FileText.Failed -> null
 }
 
 /**

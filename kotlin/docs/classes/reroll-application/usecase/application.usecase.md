@@ -47,6 +47,7 @@ classDiagram
         +scene: String?
         +sceneTitle: String?
         +scenes: List#lt;Scene.Id#gt;
+        +sections: List#lt;BookSection#gt;
         +seed: Seed
         +shop: Shop?
         +standsIn: Scene.Id?
@@ -125,6 +126,9 @@ classDiagram
         +invoke() List#lt;AdventureCard#gt;
         +rootsOutside() List#lt;String#gt;
     }
+    class `ListBooksService` {
+        +list() List#lt;ShelvedBook#gt;
+    }
     class `ListSavesService` {
         +invoke(playing: Session?) List#lt;ListedSave#gt;
     }
@@ -142,6 +146,10 @@ classDiagram
     }
     class `ReadPictureService` {
         +invoke(path: PicturePath) Picture
+    }
+    class `ReadSectionService` {
+        +read(book: String, file: String, anchor: String?) SectionText
+        +readAloud(book: String, file: String, anchor: String?) List#lt;String#gt;
     }
     class `ReadSoundService` {
         +invoke(path: SoundPath) Sound
@@ -195,12 +203,14 @@ classDiagram
     `InstallUpdate` <|.. `InstallUpdateService`
     `InstallZip` <|.. `InstallZipService`
     `ListAdventures` <|.. `ListAdventuresService`
+    `ListBooks` <|.. `ListBooksService`
     `ListSaves` <|.. `ListSavesService`
     `ListStores` <|.. `ListStoresService`
     `LoadRun` <|.. `LoadRunService`
     `OpenContentFolder` <|.. `OpenContentFolderService`
     `PrintSheet` <|.. `PrintSheetService`
     `ReadPicture` <|.. `ReadPictureService`
+    `ReadSection` <|.. `ReadSectionService`
     `ReadSound` <|.. `ReadSoundService`
     `RemoveStore` <|.. `RemoveStoreService`
     `ReplayRun` <|.. `ReplayRunService`

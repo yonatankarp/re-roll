@@ -10,12 +10,16 @@ classDiagram
         <<sealed interface>>
     }
     class `Bound.Ready`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
+        +linked: Function1#lt;SceneLinks#lt;C#gt;, List#lt;String#gt;#gt;
         +records: SystemRecords#lt;S, F, R, E, V#gt;
         +system: GameSystem#lt;S, C, N, F, E, P, V, R#gt;
         +view: SystemView#lt;S, F, R, V#gt;
     }
     class `Bound.Refused`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         +issues: List#lt;Issue#gt;
+    }
+    class `DndLinks` {
+        +of(links: SceneLinks#lt;DndCheck#gt;) List#lt;String#gt;
     }
     class `InstalledDnd` {
         <<object>>

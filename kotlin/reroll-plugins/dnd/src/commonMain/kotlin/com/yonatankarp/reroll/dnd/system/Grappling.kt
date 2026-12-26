@@ -37,7 +37,7 @@ internal fun Actor.grapples(): List<ActiveEffect> =
  * monster grapples, at one it grapples.
  */
 internal fun Actor.spares(action: KnownAction.Id, target: Actor, rulebook: Rulebook): Boolean {
-    val printed = (action as? KnownAction.Id.Printed)?.let { place -> monster?.let { rulebook.monster(it) }?.action(place.index) }
+    val printed = (action as? KnownAction.Id.Printed)?.let { place -> statBlockId?.let { rulebook.monster(it) }?.action(place.index) }
     return printed?.sparesItsGrappled == true && target.grapples().any { it.caster == id }
 }
 
@@ -52,7 +52,7 @@ internal fun DndState.escapeDc(grapple: ActiveEffect, rulebook: Rulebook): Dc {
 
 /** The stat block action of [this] grappler whose hit left [grapple]; null for a grapple no printed action made. */
 private fun Actor.printedGrapple(grapple: ActiveEffect, rulebook: Rulebook): Monster.Action? =
-    grapple.source.printedPlace?.let { place -> monster?.let { rulebook.monster(it) }?.action(place) }
+    grapple.source.printedPlace?.let { place -> statBlockId?.let { rulebook.monster(it) }?.action(place) }
 
 /**
  * [hitting]'s hit on [target] with [action], a stat block action printed to grapple, once its damage is [dealt]: Grappled
@@ -68,7 +68,7 @@ internal fun DndState.grappledOnAHit(
     rulebook: Rulebook,
 ): List<Occurrence<DndEvent>> {
     val place = (action as? KnownAction.Id.Printed)?.index ?: return emptyList()
-    val grapple = hitting.monster?.let { rulebook.monster(it) }?.action(place)?.grapple ?: return emptyList()
+    val grapple = hitting.statBlockId?.let { rulebook.monster(it) }?.action(place)?.grapple ?: return emptyList()
     val source = ActiveEffect.Source.ofPrintedGrapple(place)
     val held = afterOwn(dealt).actors.getValue(target)
     val holds = !held.isDead && !held.immuneTo(Condition.Grappled, rulebook) &&
@@ -214,7 +214,7 @@ private fun Actor.betterSave(rulebook: Rulebook): Ability =
     if (saveBonus(Ability.Dexterity, rulebook) > saveBonus(Ability.Strength, rulebook)) Ability.Dexterity else Ability.Strength
 
 /** Its size: its species' for a character, its stat block's for a monster; null where neither is written. */
-internal fun Actor.size(rulebook: Rulebook): Size? = build?.species?.size ?: monster?.let { rulebook.monster(it) }?.size
+internal fun Actor.size(rulebook: Rulebook): Size? = build?.species?.size ?: statBlockId?.let { rulebook.monster(it) }?.size
 
 /**
  * Whether [this] creature is no larger than [largest]: never where its size is unknown, so a size limit never moves or
