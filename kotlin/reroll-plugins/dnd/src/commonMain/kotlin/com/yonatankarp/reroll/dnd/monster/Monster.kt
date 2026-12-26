@@ -39,7 +39,7 @@ import kotlin.jvm.JvmInline
  * ([SaveAction]), so an action is known by its printed place whatever is left out before it. Its [legendaryResistance],
  * where it prints one, turns a save it fails into a success, and its [legendary] actions, where it prints some that play,
  * are taken right after other creatures' turns. With [magicResistance] it has Advantage on saves against
- * spells. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
+ * spells. Its [parries] raise its Armor Class with its Reaction against an attack that hits it. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
  */
 class Monster(
     private val armorClass: Int,
@@ -81,6 +81,9 @@ class Monster(
     val saveActions: Map<Int, SaveAction> =
         this.printed.withIndex().mapNotNull { (place, it) -> (it as? SaveAction)?.let { place to it } }.toMap()
 
+    /** The Reactions it raises its Armor Class with against a hit, as a Parry, in the order printed. */
+    val parries: List<Parry> = this.printed.filterIsInstance<Parry>()
+
     /** How often each of its actions that recharges can be used, attack or save, in the order printed. */
     val recharges: List<Action.Uses.Recharge> = this.printed.mapNotNull { usesOf(it) as? Action.Uses.Recharge }
 
@@ -120,7 +123,7 @@ class Monster(
             val routine = when (action) {
                 is Action -> action.uses == null
                 is Told -> action.attackWithTheAction
-                is SaveAction -> false
+                is SaveAction, is Parry -> false
             }
             (KnownAction.Id.Printed(place) to action.name).takeIf { routine }
         }
@@ -297,6 +300,18 @@ class Monster(
         init {
             require(name.isNotEmpty()) { "An action has a name" }
             require(feet >= 1) { "A save action reaches at least 1 foot, not $feet" }
+        }
+    }
+
+    /**
+     * One of its printed Reactions that plays, as a Parry: when an attack roll hits it, it adds [bonus] to its Armor
+     * Class against that attack, possibly causing it to miss; only against a melee attack where it is [melee]. What it
+     * is called is [name].
+     */
+    data class Parry(override val name: String, val bonus: Int, val melee: Boolean) : Printed {
+        init {
+            require(name.isNotEmpty()) { "A Reaction has a name" }
+            require(bonus >= 1) { "A Parry adds 1 or more to Armor Class, not $bonus" }
         }
     }
 
@@ -489,7 +504,7 @@ private const val UNARMORED = 10
 private fun usesOf(printed: Monster.Printed): Monster.Action.Uses? = when (printed) {
     is Monster.Action -> printed.uses
     is Monster.SaveAction -> printed.uses
-    is Monster.Told -> null
+    is Monster.Told, is Monster.Parry -> null
 }
 
 private const val LOWEST_RECHARGE = 2

@@ -16,6 +16,18 @@ internal object KnownKeys {
         "shapes", "table",
     )
 
+    /** The keys of a Reaction's trigger. */
+    val trigger = arrayOf(
+        "hitByAttack", "damaged", "seen", "targetedBySpell",
+        "melee", "spellTargets", "spellCast", "teleports", "afterHit", "forgo", "alsoCompanion", "forgoAdvantage",
+        "gainsAdvantage", "fixedRoll", "sneakAttack", "following", "ownTurn", "charge", "dealing", "withFeature", "near",
+        "sameRoll", "marked", "replacesHit", "hitOnly", "critical", "onCritical", "allyAttacked", "allyHit", "holding",
+        "attacked", "noAdvantage", "damagedBy", "before", "bloodied", "ranged", "within", "rolled", "struck",
+        "missed", "foeHitsOther", "otherDamaged", "entersReach", "endsMove", "turnStart", "frightened", "ownSave",
+        "allySave", "conditions", "endured", "dueledDamages", "turnEnds", "foeAttacks", "bySpell", "concentrationSave",
+        "studied", "falls", "inspirationSpent", "hitDamages", "initiative", "commanded",
+    )
+
     /** The keys of an amount that say how its dice are rolled. */
     val rolled = arrayOf("dice", "diceCount", "dieSize", "dieAtLeast", "reroll", "rerollOnes", "halfDice", "highest", "explode", "times")
 
