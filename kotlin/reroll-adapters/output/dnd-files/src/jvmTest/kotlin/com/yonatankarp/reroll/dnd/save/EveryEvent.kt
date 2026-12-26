@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.TAKING_ELDRITCH_MIND
@@ -163,7 +164,8 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
  * a supernatural gift granted, a tool missing, three hours passing, a disease caught, fought and cured, a Long
  * Rest a disease hampered, the thief's ordeal eased to 3 and the thief revived with 2 Hit Points, a fight begun under
  * a plan keeping monsters out, a fight begun among objects, attacks on them, one damaged and destroyed, a fear left for the
- * next fight, the party running from the rearguard, two spells prepared, and a blind Search.
+ * next fight, the party running from the rearguard, two spells prepared, a blind Search, and a goblin turned Invisible
+ * until a deed of its own ends it.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
@@ -217,7 +219,14 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.FuelKept(PLAYER, srdItem("lamp"), null),
 ) + DndEvent.AttackLost.Why.entries.map { why -> DndEvent.AttackLost(PLAYER, KnownAction.Id.Thrown(srdItem("dagger")), THE_GOBLIN, why) } +
     DndEvent.Retreated(THE_REARGUARD, THE_RETREAT) +
-    DndEvent.SearchedBlind(PLAYER)
+    DndEvent.SearchedBlind(PLAYER) +
+    DndEvent.EffectAdded(
+        THE_GOBLIN,
+        ActiveEffect(
+            ActiveEffect.Source.ofPrinted(1), THE_GOBLIN, ActiveEffect.What.Has(Condition.Invisible), ActiveEffect.Lasts.WhileConcentrating,
+            ActiveEffect.RunsOut(THE_GOBLIN, 601), endedBy = Deed.entries.toSet(),
+        ),
+    )
 
 /** Bane's d4 taken off a goblin's attack rolls, the dice of a bonus that subtracts. */
 val EVERY_EVENT_SUBTRACTING: List<DndEvent> = listOf(

@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.monster
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.AbilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
+import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
@@ -328,15 +329,14 @@ class Monster(
             require(name.isNotEmpty()) { "An action has a name" }
         }
 
-        /** What a sure action does, and to whom: each reaches a creature within its [feet]. */
+        /** What a sure action does, and to whom. */
         sealed interface Does {
-            val feet: Int
 
             /**
              * One foe it sees takes the [damage], rolled for each of its [projectiles] in turn, as Magic Missile's darts
              * all strike the one creature.
              */
-            class Deals(override val feet: Int, damage: List<Damage>, val projectiles: Int = 1) : Does {
+            class Deals(val feet: Int, damage: List<Damage>, val projectiles: Int = 1) : Does {
                 val damage: List<Damage> = damage.toList()
 
                 init {
@@ -347,7 +347,7 @@ class Monster(
             }
 
             /** One creature of its side regains the [amount] in Hit Points, itself included unless [notSelf]. */
-            class Heal(override val feet: Int, val amount: Amount, val notSelf: Boolean = false) : Does {
+            class Heal(val feet: Int, val amount: Amount, val notSelf: Boolean = false) : Does {
                 init {
                     require(feet >= 1) { "A sure action reaches at least 1 foot, not $feet" }
                 }
@@ -357,11 +357,25 @@ class Monster(
              * One foe Restrained by the action it prints as [heldBy] is pulled up to [pulls] feet straight toward it, as an
              * ettercap reels in the one its Web Strand holds.
              */
-            data class Pull(override val feet: Int, val pulls: Int, val heldBy: String) : Does {
+            data class Pull(val feet: Int, val pulls: Int, val heldBy: String) : Does {
                 init {
                     require(feet >= 1) { "A sure action reaches at least 1 foot, not $feet" }
                     require(pulls >= 1) { "A pull moves a creature at least 1 foot, not $pulls" }
                     require(heldBy.isNotEmpty()) { "A pull names the action that holds its target" }
+                }
+            }
+
+            /**
+             * The monster itself, where [feet] is null, or else one creature of its side within [feet], itself too, gains
+             * [condition] for [minutes] while the monster keeps Concentration on it, ended early right after the one who
+             * has it does any of the deeds it is [endedBy], as an imp's Invisibility.
+             */
+            class Gives(val feet: Int?, val condition: Condition, val minutes: Int, endedBy: Set<Deed>) : Does {
+                val endedBy: Set<Deed> = endedBy.toSet()
+
+                init {
+                    require(feet == null || feet >= 1) { "A sure action reaches at least 1 foot, not $feet" }
+                    require(minutes >= 1) { "A condition lasts at least a minute, not $minutes" }
                 }
             }
         }

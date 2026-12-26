@@ -14,6 +14,9 @@ import com.yonatankarp.reroll.dnd.state.DndState
  * - Prone, it stands up first.
  * - It heals the Bloodied creature of its side with the fewest Hit Points where a sure action of its reaches one, then
  *   pulls in a foe its action holds where a sure action of its can.
+ * - A condition a sure action of its gives with the Bonus Action (Invisibility) it gives before it attacks or moves in;
+ *   one that takes its action, only where nothing of its reaches a foe to attack this turn. Each goes to itself first,
+ *   then to another of its side, never to one that has the condition already, nor while it holds Concentration.
  * - It attacks when it can: the foe not behind three-quarters cover before one that is, then the one with the fewest
  *   Hit Points, then with the attack whose Multiattack makes the most attacks, the first offered among equals. A save its
  *   stat block forces, or a sure action's damage, counts as one attack, but one of limited use that reaches a foe comes before any attack, its foe
@@ -31,6 +34,12 @@ internal fun DndState.monsterTurn(turn: TurnOf, rulebook: Rulebook): TurnChoice 
         .filter { actors.getValue(it.target).isBloodied(rulebook) }
         .minByOrNull { actors.getValue(it.target).hp }
     val pull = helps.firstOrNull { actor.sureActionOf(it.action, rulebook)?.does is Monster.SureAction.Does.Pull }
+    // A condition goes to the monster itself first, then the others in the Initiative order, to one that has it from
+    // nothing yet and only while the monster holds no Concentration it would end.
+    val (bonusGive, actionGive) = helps
+        .filter { choice -> actor.gives(choice, rulebook)?.let { !actors.getValue(choice.target).has(it.condition) } == true && actor.concentratingOn == null }
+        .sortedBy { it.target != actor.id }
+        .partition { actor.sureActionOf(it.action, rulebook)?.bonusAction == true }
     // shortcut: an attack of limited use still ranks by its routine, below a Multiattack, though the same SRD rule puts it
     // first. Upgrade with a policy slice that measures the change.
     val limitedSaves = uses.filter { (actor.saveActionOf(it.action, rulebook)?.uses ?: actor.sureActionOf(it.action, rulebook)?.uses) != null }
@@ -43,7 +52,7 @@ internal fun DndState.monsterTurn(turn: TurnOf, rulebook: Rulebook): TurnChoice 
         .firstOrNull()
     val move = choices.firstOrNull { it.kind == ChoiceKind.Move }
     val moving = move?.takeIf { actor.budget.action && stepToward(actor, rulebook) != null }
-    return finishedTurn(actor, choices, heal ?: pull ?: attack ?: moving ?: TurnChoice.Pass, rulebook)
+    return finishedTurn(actor, choices, heal ?: pull ?: bonusGive.firstOrNull() ?: attack ?: actionGive.firstOrNull() ?: moving ?: TurnChoice.Pass, rulebook)
 }
 
 /** Where the monster [asked] where to move steps: nearer the foes it can hurt, or nowhere. */
@@ -54,12 +63,16 @@ internal fun DndState.monsterMove(asked: MoveTo, rulebook: Rulebook) =
 private fun Actor.routinesOnce(action: KnownAction.Id, rulebook: Rulebook): Boolean =
     saveActionOf(action, rulebook) != null || sureActionOf(action, rulebook) != null
 
-/** Whether [this] sure action helps rather than harms: a heal or a pull, never its damage. */
+/** Whether [this] sure action helps rather than harms: a heal, a pull or a condition given, never its damage. */
 private val Monster.SureAction.helps: Boolean
     get() = when (does) {
-        is Monster.SureAction.Does.Heal, is Monster.SureAction.Does.Pull -> true
+        is Monster.SureAction.Does.Heal, is Monster.SureAction.Does.Pull, is Monster.SureAction.Does.Gives -> true
         is Monster.SureAction.Does.Deals -> false
     }
+
+/** The condition [this] monster's sure action [choice] gives; null where it gives none. */
+private fun Actor.gives(choice: TurnChoice.Use, rulebook: Rulebook): Monster.SureAction.Does.Gives? =
+    sureActionOf(choice.action, rulebook)?.does as? Monster.SureAction.Does.Gives
 
 /** This choice when it is an attack with one of the creature's actions; null for any other. */
 private val TurnChoice.attack: TurnChoice.Use?

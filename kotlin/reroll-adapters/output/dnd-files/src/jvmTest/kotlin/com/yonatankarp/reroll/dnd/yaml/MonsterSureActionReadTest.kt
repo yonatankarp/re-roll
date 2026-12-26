@@ -201,9 +201,9 @@ class MonsterSureActionReadTest {
     }
 
     @Test
-    fun `the srd's stat blocks play one damage, seven heals and one pull with no roll or save`() {
+    fun `the srd's stat blocks play one damage, seven heals, one pull and fifteen invisibilities with no roll or save`() {
         // Given
-        val expected = listOf(1, 7, 1)
+        val expected = listOf(1, 7, 1, 15)
 
         // When
         val read = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()).monster }
@@ -212,6 +212,7 @@ class MonsterSureActionReadTest {
             does.count { it is Monster.SureAction.Does.Deals },
             does.count { it is Monster.SureAction.Does.Heal },
             does.count { it is Monster.SureAction.Does.Pull },
+            does.count { it is Monster.SureAction.Does.Gives },
         )
 
         // Then

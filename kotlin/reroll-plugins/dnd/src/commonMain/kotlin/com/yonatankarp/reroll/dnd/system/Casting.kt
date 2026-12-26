@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
@@ -373,11 +374,11 @@ internal fun DndState.cast(
 
 /**
  * What [caster] pays to cast [spell] without a slot besides the part of its turn, which is its choice's cost
- * ([castingCost]): a use of the feature that lets it, and its hiding given away.
+ * ([castingCost]): a use of the feature that lets it, its hiding given away, and what a spell cast ends on it.
  */
 private fun paidFreely(caster: Actor, spell: Spell, rulebook: Rulebook): List<Occurrence<DndEvent>> {
     val pool = checkNotNull(caster.freeCastPool(spell.id)) { "${caster.id.value} casts ${spell.id} with a slot" }
-    return (listOf(DndEvent.ResourceSpent(caster.id, Actor.Resource.of(pool.name), 1)) + caster.materialSpent(spell, rulebook) + caster.givenAway())
+    return (listOf(DndEvent.ResourceSpent(caster.id, Actor.Resource.of(pool.name), 1)) + caster.materialSpent(spell, rulebook) + caster.givenAway() + caster.endedByItsDeeds(Deed.SpellCast))
         .map { Occurrence.Own(it) }
 }
 
@@ -485,10 +486,10 @@ internal fun DndState.commanded(frame: DndFrame.GiveCommand, rulebook: Rulebook)
 
 /**
  * What [caster] pays to cast [spell] besides the part of its turn, which is its choice's cost ([castingCost]): the
- * [slot], the components it consumes ([materialSpent]), and its hiding given away.
+ * [slot], the components it consumes ([materialSpent]), its hiding given away, and what a spell cast ends on it.
  */
 private fun DndState.paidFor(caster: Actor, slot: Spell.Level?, spell: Spell, rulebook: Rulebook): List<Occurrence<DndEvent>> =
-    (slot?.let { caster.slotSpent(it, this) }.orEmpty() + caster.materialSpent(spell, rulebook) + caster.givenAway()).map { Occurrence.Own(it) }
+    (slot?.let { caster.slotSpent(it, this) }.orEmpty() + caster.materialSpent(spell, rulebook) + caster.givenAway() + caster.endedByItsDeeds(Deed.SpellCast)).map { Occurrence.Own(it) }
 
 /**
  * [caster] begins to concentrate on its [spell], ending any Concentration it had, and gives each of the [targets] each
