@@ -26,7 +26,7 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
  * the attack went to, unless the target takes a Reaction to it: warding itself, when it misses after all, or making the
  * attacker roll again ([rollAgainFor]). The player is asked whether to ([ReactionOffer]), anyone else takes the first
  * unasked. The player missing with Heroic Inspiration is asked whether to spend it on a reroll. A roll made [again],
- * the reroll itself, is asked nothing. A thrown weapon lands by whoever the attack went to once the hit or the miss is
+ * the reroll itself, is asked nothing. A hit its target's stat block parries ([parried]) is a miss before any of this. A thrown weapon lands by whoever the attack went to once the hit or the miss is
  * dealt, after any Reaction to it; a roll again throws it from the roll made again.
  *
  * Before the d20 is drawn, at whoever the attack goes to, a Luck Point may be asked about ([luckBefore]): the answer
@@ -63,7 +63,10 @@ internal fun attackRolled(
     }
     val luck = state.luckOn(frame.luck, frame.attacker, target, rerolled = again != null, rulebook)
     val rolled = state.attackRoll(frame.attacker, frame.action, target, rulebook, dice, again, luck)
-    val report = rolled.report
+    // A stat block's Parry turns the hit into a miss before anything else answers it.
+    val attack = state.attackAimed(frame.attacker, frame.action, rolled.target, rulebook).known.attack
+    val parry = parried(rolled.report, attack, state.actors.getValue(rolled.target), rulebook)
+    val report = parry?.report ?: rolled.report
     val attacker = state.actors.getValue(frame.attacker)
     val reaction = listOfNotNull(
         DndEvent.BudgetSpent(frame.attacker, Actor.Budget.Part.Reaction).takeIf { frame.opportunity && attacker.budget.reaction },
@@ -74,7 +77,8 @@ internal fun attackRolled(
     val marked = if (light) attacker.lightAttackMarks(frame.action, rulebook) else emptyList()
     val lucky = if (again == null) state.luckSpentOn(luck, frame.attacker, rolled.target, rulebook) else emptyList()
     // An attack roll against a foe extends what the attacker keeps up turn by turn.
-    val reported = lucky + (reaction + marked + report + state.extendedBy(frame.attacker, rolled.target)).map { Occurrence.Own(it) }
+    val parrying = listOfNotNull(parry?.spent)
+    val reported = lucky + (reaction + marked + report + parrying + state.extendedBy(frame.attacker, rolled.target)).map { Occurrence.Own(it) }
     val against = when (val against = report.against) {
         is DndEvent.RollReported.Against.Attack -> against
         is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save, is DndEvent.RollReported.Against.Object ->
@@ -113,7 +117,9 @@ internal fun attackRolled(
         }
         AttackOutcome.Miss -> Unit
     }
-    if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration || again != null) {
+    // shortcut: a miss the target parried is not offered a Heroic Inspiration reroll, which would roll against the Armor
+    // Class the Parry no longer raises; weaker than printed for the player. Upgrade with the Parry kept for the reroll.
+    if (attacker.id != ActorId.PLAYER || !attacker.heroicInspiration || again != null || parry != null) {
         val burst = state.afterOwn(spent).burstAfter(frame.attacker, frame.action, rolled.target, rulebook, dice)
         return SystemResult(events = spent, next = missFollowUps(attacker, frame.action, rolled.target, frame.slot, frame.type, rulebook) + burst + thrown)
     }

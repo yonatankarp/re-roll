@@ -185,7 +185,7 @@ val ARENA_RULEBOOK: Rulebook =
                 (Monster.Id(AVATAR_OF_DEATH) to SrdMonsters.avatarOfDeath) + MADE_UP_GOBLINS + CONDITION_IMMUNE_GOBLINS + LIMITED_USE_GOBLINS + SWARMS + OCCASIONAL_BITERS + CROCODILES + SAVERS +
                 (Monster.Id(XORN) to SrdMonsters.xorn) + (Monster.Id(GUARD_CAPTAIN) to SrdMonsters.guardCaptain) +
                 (Monster.Id(APPARATUS) to SrdMonsters.apparatusOfTheCrab) + (Monster.Id(GIANT_FLY) to SrdMonsters.giantFly) + SIZED_MONSTERS +
-                (Monster.Id(SRD_ROC) to SrdMonsters.roc) + SPELL_ATTACKERS + RAY_CASTERS + LEGENDARY_GOBLINS + MAGIC_RESISTANT_GOBLINS,
+                (Monster.Id(SRD_ROC) to SrdMonsters.roc) + SPELL_ATTACKERS + RAY_CASTERS + LEGENDARY_GOBLINS + MAGIC_RESISTANT_GOBLINS + PARRYING_GOBLINS,
             items = emptyMap(),
         )
     ) {

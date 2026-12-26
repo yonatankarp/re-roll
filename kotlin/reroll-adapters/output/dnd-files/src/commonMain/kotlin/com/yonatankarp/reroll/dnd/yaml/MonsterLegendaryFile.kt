@@ -49,7 +49,7 @@ private fun legendaryOption(printed: List<PrintedRead>): Reads<Monster.Legendary
             when (val action = read.printed) {
                 is Monster.Action -> action.name == named && action.uses == null
                 is Monster.SaveAction -> action.name == named && action.uses == null
-                is Monster.Told -> false
+                is Monster.Told, is Monster.Parry -> false
             }
         }.takeIf { it >= 0 } ?: tellAt("makes", "makes")
     }

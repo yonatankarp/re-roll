@@ -52,8 +52,9 @@ class MonstersTest {
         // Given: an action left out keeps its place, so the actions after it play at theirs; an attack plays without its
         // riders on a hit or a miss; a spell attack plays, its burst left off, so each stat block with one gains it; the
         // damage-only save actions at one foe play, so the satyr and the horned devil play all their actions; a
-        // shape-changer plays the actions of the shape it starts in
-        val expected = mapOf("all" to 178, "some" to 154)
+        // shape-changer plays the actions of the shape it starts in; a Parry plays, so the four whose only action left
+        // out was their Parry play all
+        val expected = mapOf("all" to 182, "some" to 150)
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }

@@ -15281,3 +15281,47 @@ shape, kernel, engine, content-yaml, dnd-files or dnd-view change; srd52 data un
   frames it stacks settle (Desktop's `told` shows it as a failure). The remainder needs a run change (#307 line).
   12 mutants and a control, each confirmed compiled by its class hash: 11 killed at once; one (the policy picking the
   first option for a caster not knowing the spell) after the item policy test was changed to a goblin immune to Blinded.
+
+## #285 Monster reactions, part 1: a stat block's Parry
+
+A stat block's Reaction that adds to its Armor Class against an attack roll that hits it (`acAgainstHit`), as the
+Parry seven srd52 stat blocks print (bandit captain, erinyes, gladiator, knight, marilith, noble, warrior veteran).
+Checked against `main` first: Opportunity Attacks already played for monsters (`OpportunityAttacks.kt`), so nothing
+changed there.
+
+- **Read** (`MonsterParryFile`, `MonsterActionFile`). An action costing the Reaction alone with an `acAgainstHit` effect
+  (`parries`) is read as a `Monster.Parry(name, bonus, melee)`: set off by `hitByAttack`, against melee attacks only
+  where it writes `melee: true`, targeting the monster itself, its one effect the bonus. Anything else beside it is
+  told and the action left out at its place: another trigger piece (`allyHit`, `within`, `ranged`, ...), a second
+  effect (a Riposte's `strike`, Whirlwind of Sand's `teleport`), a target other than itself (told as `targeting`), a
+  `recharge`, `perDay` or `spell`. The trigger's known keys moved to `KnownKeys.trigger`, shared with the spell
+  trigger reader. `Monster.Parry` is a third kind of `Monster.Printed`, so it keeps its place and the attacks after it
+  keep theirs; it is no Multiattack step and has no uses.
+- **Played** (`Parrying.kt`, `AttackSteps.attackRolled`). As an attack roll hits a creature with a stat block, its
+  first Parry that turns the hit into a miss is taken at once, never asked (`parryAgainst`): only where the total falls
+  short of the Armor Class (its cover counted) plus the bonus, against a melee attack where it is melee-only, not on a
+  Critical Hit, nor while it has no Reaction or is Incapacitated. The roll is then reported as a miss at the raised
+  Armor Class, the Reaction spent (`BudgetSpent`), and the attack goes on as any miss does. A Parry comes before a
+  ward or a roll again, since the hit is gone.
+- **Shortcut** (in `AttackSteps.kt`, weaker than printed for the player): a parried miss is not offered a Heroic
+  Inspiration reroll, which would roll against the Armor Class the Parry no longer raises.
+- **Not changed.** No new event, frame, saved field or wording: the log shows the miss at the raised Armor Class, and
+  nothing names the Parry yet (the coordinator question on #285 asks about a line). The tactics don't weigh a foe's
+  Parry.
+- **Owed** (the coordinator question on #285): a line naming the Parry; damage cut by a Reaction (Deflect Missile,
+  `reduceDamage`); a creature entering reach or ending its move nearby (`entersReach`, `endsMove`), which needs a walk
+  played step by step (#332); an ally dropping to 0 Hit Points, which has no trigger key yet. Riposte's attack back
+  and Whirlwind of Sand's teleport stay told.
+- **Tests.** `ParryTest` (8: a hit short of the raised Armor Class parried and gone on as a miss, a hit reaching it
+  kept with the Reaction, a Critical Hit never parried, none with the Reaction spent or Incapacitated, a melee-only
+  Parry against a shortbow and an any-hit one answering it, no Heroic Inspiration reroll on a parried miss).
+  `MonsterParryReadTest` (9: read with its bonus, any-hit, its place kept, a Riposte, a teleport, an ally's hit, no
+  hit, a recharge, the srd52 census of 7 with their bonuses).
+- **Checks.** `checkPack` over the shipped plugins (`RE_ROLL_ROOTS=plugins`): exit 0, 0 issues, 2998 not played yet
+  (3030 before): each of the 7 Parries loses its 4 lines, the Riposte goes from 3 lines to 2 (`strike`, `targeting`)
+  and Whirlwind of Sand from 4 to 1 (`teleport`). The books checkPack is to run locally.
+- **Mutants**, each run alone after a fresh compile (`--no-watch-fs`), its compiled classes compared with the
+  control's: 11 of 11 killed (a Critical Hit parried; parried with no Reaction left; parried while Incapacitated; a
+  melee-only Parry against any attack; parried at the raised Armor Class itself; a parried miss offered a reroll; the
+  miss reported at the unraised Armor Class; every Parry read as melee-only; a trigger of no hit not told; a recharge
+  beside a Parry not told; any target read as the monster itself).

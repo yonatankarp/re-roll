@@ -343,6 +343,7 @@ classDiagram
         +passiveModifier: Array#lt;String#gt;
         +passiveModifierWhenTrue: Array#lt;String#gt;
         +rolled: Array#lt;String#gt;
+        +trigger: Array#lt;String#gt;
     }
     class `KnownKinds` {
         <<object>>
@@ -515,6 +516,10 @@ classDiagram
     class `OriginQuestion.OriginFeat` {
         +id: String
         +references: List#lt;ContentId#gt;
+    }
+    class `ParryActivation` {
+        +bonus: Int
+        +melee: Boolean
     }
     class `Part` {
         <<sealed interface>>
