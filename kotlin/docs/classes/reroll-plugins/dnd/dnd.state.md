@@ -728,6 +728,7 @@ classDiagram
         +diedOnlyTheDead: Boolean
         +difficulty: Difficulty
         +fightsOnlyCharactersAndMonsters: Boolean
+        +foughtSinceSceneStep: Boolean
         +gold: Coins
         +levelUpHp: LevelUpHp
         +ordersEveryoneInItsFight: Boolean
