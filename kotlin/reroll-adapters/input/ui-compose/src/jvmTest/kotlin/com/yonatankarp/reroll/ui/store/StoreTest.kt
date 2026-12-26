@@ -301,4 +301,32 @@ class StoreTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `each store carries its number key's seal where keys are named`() = inADesktopWindow {
+        // Given
+        theShelf()
+        theStore()
+        val expected = listOf(1, 1)
+
+        // When
+        val actual = listOf("1", "2").map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no store carries a seal where no key is named`() = inADesktopWindow {
+        // Given
+        theShelf(names = null)
+        theStore()
+        val expected = listOf(0, 0)
+
+        // When
+        val actual = listOf("1", "2").map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

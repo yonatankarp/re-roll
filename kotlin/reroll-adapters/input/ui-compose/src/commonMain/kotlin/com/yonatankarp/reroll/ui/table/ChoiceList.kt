@@ -15,7 +15,6 @@ import androidx.compose.ui.platform.testTag
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.look.LineToPress
-import com.yonatankarp.reroll.ui.look.LocalKeyNames
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Seal
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -58,7 +57,7 @@ internal fun Choice(number: Int?, choice: ChoiceGroup.Choice, ends: Boolean, onC
             horizontalArrangement = Arrangement.spacedBy(Sizes.margin),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (LocalKeyNames.current != null) Seal(number)
+            Seal(number)
             Column(verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
                 Text(choice.label, style = MaterialTheme.typography.bodyLarge)
                 choice.detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }

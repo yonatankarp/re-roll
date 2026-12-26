@@ -34,6 +34,7 @@ import com.yonatankarp.reroll.ui.frame.CLOSE
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.look.Sizes
+import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -452,5 +453,18 @@ class StallTest {
 
     private companion object {
         const val BOUGHT_A_DAGGER = "Corin Vale buys Dagger for 2 gp."
+    }
+
+    @Test
+    fun `on a phone no ware carries a seal`() = onAPhone {
+        // Given
+        aStall()
+        val expected = (1..6).map { 0 }
+
+        // When
+        val actual = (1..6).map { onAllNodesWithText("$it").fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

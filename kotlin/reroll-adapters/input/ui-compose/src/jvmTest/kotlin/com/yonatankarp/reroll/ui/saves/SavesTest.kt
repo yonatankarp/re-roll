@@ -225,4 +225,30 @@ class SavesTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `on a desktop each save carries its number key's seal`() = inADesktopWindow {
+        // Given
+        setContent { theSaves(both) }
+        val expected = listOf(1, 1)
+
+        // When
+        val actual = listOf("1", "2").map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone no save carries a seal`() = onAPhone {
+        // Given
+        setContent { theSaves(both, WidthClass.Phone) }
+        val expected = listOf(0, 0)
+
+        // When
+        val actual = listOf("1", "2").map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
