@@ -264,6 +264,65 @@ class FolderLibraryTest {
     }
 
     @Test
+    fun `a box fragment reads only that read-aloud box of its section, none of the DM text beside it`() = now {
+        // Given
+        val storage = aStorage { book("books/library/homebrew", "Homebrew"); file("books/library/homebrew/0002-keep.md", KEEP) }
+        val expected = "> [!read-aloud]\n> The bell tolls."
+
+        // When
+        val actual = FolderLibrary(Folders(storage.folder), listOf("books")).section("homebrew", "0002-keep.md", "gate#box=2")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a box range reads its boxes from first to last, inclusive, and a whole file's boxes count from its top`() = now {
+        // Given
+        val storage = aStorage { book("books/library/homebrew", "Homebrew"); file("books/library/homebrew/0002-keep.md", KEEP) }
+        val expected = listOf(
+            "> [!read-aloud]\n> The lantern gutters.\n\n> [!read-aloud]\n> The bell tolls.",
+            "> [!read-aloud]\n> Walls loom.\n\n> [!read-aloud]\n> The lantern gutters.",
+        )
+
+        // When
+        val library = FolderLibrary(Folders(storage.folder), listOf("books"))
+        val actual = listOf(library.section("homebrew", "0002-keep.md", "gate#box=1-2"), library.section("homebrew", "0002-keep.md", "box=1-2"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a section with no box fragment is read as before, its DM text and all`() = now {
+        // Given
+        val storage = aStorage { book("books/library/homebrew", "Homebrew"); file("books/library/homebrew/0002-keep.md", KEEP) }
+        val expected = "### Gate\n\nThe DM knows the gate is rusted.\n\n> [!read-aloud]\n> The lantern gutters.\n\n> A sidebar.\n\n" +
+            "Rolls go here.\n\n> [!read-aloud]\n> The bell tolls."
+
+        // When
+        val actual = FolderLibrary(Folders(storage.folder), listOf("books")).section("homebrew", "0002-keep.md", "gate")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a malformed box fragment, or one past the sections last box, reads nothing`() = now {
+        // Given
+        val storage = aStorage { book("books/library/homebrew", "Homebrew"); file("books/library/homebrew/0002-keep.md", KEEP) }
+        val expected = listOf<String?>(null, null, null, null, null, null)
+
+        // When
+        val library = FolderLibrary(Folders(storage.folder), listOf("books"))
+        val actual = listOf("gate#box=0", "gate#box=2-1", "gate#box=x", "gate#box=", "gate#box=3", "gate#box=2-3")
+            .map { library.section("homebrew", "0002-keep.md", it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the players books are read from the folder their root is placed in`() {
         // Given
         val shipped = aStorage { book("plugins/rules/srd52/library", "System Reference Document 5.2.1", licence = "CC BY 4.0") }
@@ -277,6 +336,10 @@ class FolderLibraryTest {
         assertEquals(expected, actual)
     }
 }
+
+/** A made-up file: a box above Gate, then under it DM text, two read-aloud boxes, a sidebar between them and a rule. */
+private const val KEEP = "## Keep\n\n> [!read-aloud]\n> Walls loom.\n\n### Gate\n\nThe DM knows the gate is rusted.\n\n" +
+    "> [!read-aloud]\n> The lantern gutters.\n\n> A sidebar.\n\nRolls go here.\n\n> [!read-aloud]\n> The bell tolls.\n\n## Yard\n\n> [!read-aloud]\n> Grass.\n"
 
 /** The one section every made-up book holds. */
 private val PRONE = LibraryBook.Section(listOf("Rules Glossary", "Prone"), "0001-prone.md")

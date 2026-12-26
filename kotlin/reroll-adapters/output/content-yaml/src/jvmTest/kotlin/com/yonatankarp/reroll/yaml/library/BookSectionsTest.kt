@@ -140,6 +140,23 @@ class BookSectionsTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a box fragment at a links end is kept where the heading leads, and its heading is the one before the fragment`() {
+        // Given
+        val sections = aStorage { aHandbookSavedAgain() }.sections()
+        val asked = listOf("hb/0001-gloom#night-words#box=2", "hb/0001-gloom#box=1-3")
+        val expected = listOf(
+            listOf("hb/0002-gloom#night-words#box=2", "Night Words"),
+            listOf("hb/0002-gloom#box=1-3", "Gloom"),
+        )
+
+        // When
+        val actual = asked.map { link -> sections.resolve(link).let { listOf(it, it?.let(sections::heading)) } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private fun Storage.sections(): BookSections = BookSections.under(Folders(folder), listOf("plugins", "books"))
 
     // A handbook whose Gloom section moved from file 0001 to 0002, with its record of section ids saying so.
