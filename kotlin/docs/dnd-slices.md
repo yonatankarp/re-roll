@@ -15473,6 +15473,42 @@ out on purpose. Every other field the constructor takes was already in all three
   test and 3 of the sameness tests failed before the fix.
 - **Saves and screen.** Unchanged: `ActorRecords` already wrote and read `attuned`, and goldens are untouched.
 
+## Lane 95 (#238): attunement ends at death
+
+The rule (srd52 equipment, "Ending Attunement"): attunement ends if you die. Before, only `Revived` cleared `attuned`,
+so a dead hero kept counting its attuned ring in the Armor Class and saves shown, and kept it in the save if never
+revived.
+
+- **Fixed** (`DndState.apply`). After every event, any creature `isDead` is attuned to nothing. Death has no single
+  event (a third failed death save, massive damage, a hit on the dying, `ExhaustedToDeath`), and `isDead` is the one
+  predicate they share, so one step after the fold covers every path, heroes and companions alike, with no new event.
+  `Revived` no longer clears `attuned` itself: the dead already hold none. No revival spell restores attunement, so
+  the revived re-attune at a rest.
+- **Saves** (shape approved by the coordinator, on #238). No new event, field or key: a dead hero's `attuned` is
+  empty, so `ActorRecords` leaves the key out. The reader refuses a dead actor that still lists `attuned` as
+  Malformed (`attunedOnlyAlive`). No golden, recording, SmartPlayParity or black-box seed moved.
+- **Tests.** `AttunementEndsAtDeathTest` (7): death by a third failed death save (attuned to nothing, Armor Class and
+  every save 1 lower), by massive damage, by a hit while dying, by exhaustion; a dying hero at two failures stays
+  attuned with the bonus; a revived hero is attuned to nothing; a companion's death ends its attunement, not the
+  hero's beside it. `DamagedAttunementSaveTest` (2): a dead hero still attuned is malformed where it stands; dead and
+  attuned to nothing reads back as it was.
+- **The sheet** (`EquipmentRows`, coordinator's direction, owner approval pending): a dead hero is offered no gear
+  answer (no Attune, End attunement, Equip, Stow or Drink); its rows still show their state. A dying hero is offered
+  what it was standing. Before, the player's sheet offered gear answers dead or alive; companions' sheets offer none.
+  `DeadHeroGearTest` (2). The moment is not reachable with shipped content: the ring is the rearguard's loot,
+  attunement waits for the camp after it, and the player's death ends the run.
+- **Mutants** (coord/mutant.sh, each compiled): 12 and two controls, all 12 killed. The fold: the clear dropped,
+  the living cleared too, its guard inverted, the player only, the downed for the dead, enemies only. The reader: its
+  check dropped, the living attuned refused, every dead refused. The sheet: the dead offered gear, nothing offered,
+  the downed for the dead.
+- **Validation** (val95): the SRD's four ends of attunement (prerequisites no longer met, 100 feet away for 24 hours,
+  death, another creature attuning) checked; only death is new here, and Revivify says nothing of attunement, so
+  the revived stay unattuned. 8 more mutants and a control: 3 killed at once (the clear only on a death save, the reader passing a
+  dead hero attuned to one item, a dead hero offered Drink); 5 survived and got tests, then killed: the clear taking only the first
+  item (two items attuned), only at 0 Hit Points (a sixth level of Exhaustion applied alone), the reader refusing only
+  three failures (a hero dead of Exhaustion) or only the party (a slain goblin), and main's douse answer offered to
+  the dead (`LightRowTest`; merged so the dead are offered no gear answer at all).
+
 ## #307: a condition picked from a spell the caster doesn't know is refused, never thrown
 
 From the #307 body line: `GiveCondition` and the policy's `conditionPolicy` found their spell with `pickedSpell` among
