@@ -250,18 +250,6 @@ class MonsterSureActionTest {
     }
 
     @Test
-    fun `a bolt reaches no foe who knows shield, as shield turning magic missile aside is not played`() {
-        // Given
-        val expected = listOf(true, false)
-
-        // When
-        val actual = listOf(SRD_FIGHTER, SRD_WIZARD).map { BOLT.value in theMenderFacing(fighter = thePlayer(it)).offered() }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a mend reaches no friend the monster cannot see, itself still`() {
         // Given
         val expected = listOf(listOf(true, true), listOf(false, true))

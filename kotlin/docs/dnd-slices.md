@@ -15559,13 +15559,14 @@ save-record, importer or data change: the choice is the `TurnChoice.Use` save ac
 - **Mutants.** 10 of 10 killed, each run alone after a fresh compile: the reach's boundary, the darts lost once the
   target drops, the heal's cap at the room, a Bonus Action's cost, the pull's holding action, the policy's Bloodied
   check, a spell barred, the pull's length, the reader's `notSelf` and its one projectile by default.
-- **Validator fixes (val437).** Three ways the PR played stronger than printed, each fixed weaker or as printed:
+- **Validator fixes (val437).** Two ways the PR played stronger than printed, fixed weaker or as printed, and one left told:
   - The eight srd52 sure actions that the SRD prints as cast spells (Magic Missile, Cure Wounds, Healing Word) carried no
     `spell: true`, so nothing that bars spells (Befuddlement, Antimagic Field, Gaseous Form) stopped them. They now carry
     it; `MonsterSureActionReadTest` pins the nine shipped sure actions and which are spells.
-  - `shortcut: Shield's "no damage from Magic Missile" is not played`: a sure action's damage never reaches a foe who
-    knows a spell cast with the Reaction to a hit, as Shield is. An earlier slice left the clause out because no foe
-    cast Magic Missile; the night hag now does. A Brooch of Shielding's immunity to Magic Missile isn't in the srd52 data.
+  - `shortcut: Shield's "no damage from Magic Missile" is told` (coordinator, 2026-12-26: option (b)): a hero who knows
+    Shield is offered no Reaction against the night hag's Magic Missile and takes its damage. Offering it needs a new
+    Reaction trigger in the saved frames, so it waits; a `- [ ]` line on #285. An earlier slice left the clause out
+    because no foe cast Magic Missile; the night hag now does.
   - `shortcut: a heal reaches only one of its side it sees`: Healing Word prints "that you can see", and the data has no
     `seen` key, since the reader tells one. Cure Wounds' touch needs no sight, so it plays weaker.
 
