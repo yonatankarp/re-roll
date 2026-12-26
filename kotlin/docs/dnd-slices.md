@@ -15637,3 +15637,13 @@ names a spell its actor doesn't know threw the rules' `Refusal` out of `suggeste
   aiming of Thunderwave, and its picking of Magic Missile's targets each get no suggestion (each threw a `Refusal`
   before); the first companion aiming Hunter's Mark, which it knows but which aims at no area, still throws its
   `IllegalStateException`; and the undamaged fight's turn still gets one.
+- Mutation: 12 mutants and a control through `coord/mutant.sh`, each compiled. Killed: in `suggested`, the catch
+  removed (by the headless tests and, separately, the usecase tests), widened to `Throwable`, widened to
+  `IllegalArgumentException`, and the refusal turned into a normal suggestion (the first option); each site back to an
+  `IllegalStateException` (`castWorth`, `moveWorth`, `picked`, `areaSpell`, `pickedSpell`). Survived, and no test can
+  reach them: `spends` back to `error`, and `spends`' words changed, since `castWorth` refuses an unknown spell first.
+- Checks on the merge with main bec3d834: full `check --rerun-tasks --continue` 15133 tests, 0 failed, 5 skipped
+  (2061 fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and
+  `DndBlackBoxPartsTest` 5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues;
+  `dndBot 300 --check`: 6 of 6 bands ok, unchanged (goblin-ambush 0.0/0.0/3.3%, haunted-house 0.0/0.0/0.0%).
+  Goldens unchanged.
