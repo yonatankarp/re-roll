@@ -15190,6 +15190,46 @@ is held to the damage's source (#347). Rules text from SRD 5.2.1 (`sources/srd52
   played, the foe's strike back in turn and its Concentration save dropped, a downed bearer striking, a melee strike
   back's pool unspent) after added tests.
 
+## #416 Hit Points at level up: a new-game setting
+Lane91 built this.
+
+**The setting.** It sits beside Difficulty and is titled "Hit Points at level up". Its options are "Average"
+(the default), "Roll" and "Ask each time". The run keeps the choice as `DndState.levelUpHp` (`LevelUpHp`).
+
+**The rule (SRD 5.2.1, Gaining a Level, step 2).** Each level after the first adds the Hit Die face rolled, or the
+class's fixed value, plus the Constitution modifier. A level adds at least 1. By the owner's ruling the floor also covers
+the fixed value: before this slice, a Constitution of 3 or less on a d6 class could add less than 1 HP per level.
+- **Faces, not totals.** The build keeps each rolled level's face as `LevelEntry.hitDie`. A later Constitution change
+  still moves every level, rolled or fixed.
+- **Roll.** The player and companions roll the class Hit Die at each level.
+- **Ask each time.** Once the level's picks are answered, the player gets `HitPointsChoice`, with the prompt "Hit Points
+  at level up.". Its options are "Take the average (N)", where N is the level's fixed value with Constitution, and
+  "Roll the Hit Die". The answer comes back as `BuildStep(..., hitPoints = Average | Roll)`. Companions, and the
+  policy (and so the bot), take the average.
+- **Average.** It draws no dice, so seeded runs and parity seeds stay as they were.
+- **The die.** A rolled level reports `DieRolled(actor, HitDie, sides, face, bonus, total)` before its
+  `CharacterAdvanced`, in the order a rest uses (lane90's event). The bonus is the Constitution modifier the level ends
+  with. Average throws no die.
+
+**Saves.** The coordinator approved these shapes on #416.
+- The state's `levelUpHp` is saved by enum name (`Roll`, `Ask`), and only when it isn't Average. A missing key reads as
+  Average.
+- A level entry's `hitDie` is written only on a rolled level.
+- `buildStep` gains `hitPoints`, written only when set.
+- There is a new resume, `hitPointsChoice {actor, answered}`.
+- **Refused.** An unknown way or pick is Malformed. So is a face on a first level, or one outside 1 to the die's sides
+  (`Finding.HitDieFace`).
+- **Refused as Damaged (Refusal).** A `hitPoints` pick run in a run that doesn't ask. Also a rolled level applied in a
+  run that takes the fixed value.
+- **Why Damaged and not Malformed.** Frame records are read without the run's state, and in the log a pushed frame is
+  only history.
+- **Goldens.** every-dnd-kind-as-first-saved.json is byte-identical. every-dnd-kind.json gains a `levelUpHp`, a
+  `hitDie`, a `buildStep` frame with `hitPoints`, and a `hitPointsChoice` decision.
+
+**Owed.**
+- The bot command line has no flag for the setting, so bot runs play Average.
+- Pictures (the setting row, the Ask choice, a thrown Hit Die) are taken jointly with the UI track.
+
 ## #308 R10 and R7a: small leaf effects and the companion's Lay On Hands
 
 The owner's design on #308 (2026-12-22): R10b, R10c, R10f, R7a and R10a, with A2 (the small print "No roll needed."
@@ -15473,6 +15513,27 @@ out on purpose. Every other field the constructor takes was already in all three
   test and 3 of the sameness tests failed before the fix.
 - **Saves and screen.** Unchanged: `ActorRecords` already wrote and read `attuned`, and goldens are untouched.
 
+## #416 no-slop slice 5: a Hit Die spent on a Short Rest is reported as a die roll (lane90)
+
+- **Rule.** SRD 5.2 rules glossary, Short Rest, Spend Hit Point Dice: roll the die and add the Constitution modifier;
+  regain that total, at least 1 Hit Point. The roll and the healing are unchanged; the die, its face, the bonus and the
+  total, lost until now, are kept as an event the view can throw.
+- **Event** (save shape approved by the coordinator on #416): `DndEvent.DieRolled(actor, what, sides, face, bonus,
+  total)`, `what` a typed `DieRolled.What` (`HitDie`), `total = face + bonus` before the 1-HP floor, a disease's
+  halving and the cap at maximum HP. It changes nothing in the state. Each Hit Die spent on a Short Rest, by the player
+  or a companion, comes as `ResourceSpent(HitDice, 1)`, `DieRolled`, `Healed(amount)`. A level-up Hit Point roll
+  (lane91) can reuse `HitDie`.
+- **Save.** `{"kind":"dnd5.5e:dieRolled","actor":…,"what":"hitDie","sides":…,"face":…,"bonus":…,"total":…}`. Refused
+  as Malformed: an unknown `what`, a missing field, `sides` under 2, a face outside 1 to `sides`, and a total other
+  than face plus bonus. `every-dnd-kind.json`: one record added; `every-dnd-kind-as-first-saved.json` unchanged.
+- **View.** dnd-view maps the new kind to nothing (no roll, cue or line yet; the `Healed` line still tells the HP).
+  Showing the thrown die is the UI track's work, on top of this branch.
+- **Outcomes.** One die is still rolled per Hit Die, in the same order, so no seed moves; the replay log leaves the
+  event out.
+- **Tests.** `HitDieTest`, `CompanionsSpendTest` and `HalvedHitDiceTest` pin the die, face, bonus and total beside
+  the healing (a frail fighter's total of -2 still heals 1). `DieRolledSavedTest` (dnd-files): read back, written
+  form, each refusal at its field.
+
 ## #416: the way to a square provokes the fewest Opportunity Attacks
 
 From #416's rules-track line (found on the fight-dying golden): a few squares were marked as giving an Opportunity
@@ -15668,6 +15729,26 @@ shape, kernel, engine, content-yaml, dnd-files or dnd-view change; srd52 data un
   frames it stacks settle (Desktop's `told` shows it as a failure). The remainder needs a run change (#307 line).
   12 mutants and a control, each confirmed compiled by its class hash: 11 killed at once; one (the policy picking the
   first option for a caster not knowing the spell) after the item policy test was changed to a goblin immune to Blinded.
+
+## Lane 99 (#287): a trait not usable yet is marked on the sheet
+
+Since `fromLevel` (PR #433), a feature that starts at a later character level is had only from that level, but the
+sheet still lists it, as a level 1 goliath's Large Form and a level 1 dragonborn's Draconic Flight. The owner's
+wording (2026-12-25): until then its name is followed by "(from level N)", "Large Form (from level 5)".
+
+- **Built** (dnd-view only). `Feature.nameOn(build)` (`view/words/FeatureNames.kt`) compares the feature's `starts`
+  with the character level, never its class level. The sheet's Features rows and its Attacks and actions rows (a use's
+  labelled name included, "Name (label) (from level N)") and the level-up card's list of what a level gave use it.
+  The row is kept, and an actions row answers nothing, as before. No rule, save or port changed.
+- **Shipped content.** Only Large Form and Draconic Flight start later, at 5. Neither has a use the rules read, so on
+  the shipped heroes only the Features row changes; the actions rows change only for a later feature with a use.
+- **Tests.** `LaterFeatureRowsTest` (8) and `LaterFeatureCardTest` (2) in dnd-view; `LaterTraitsOnTheDesktopTest`
+  (4) plays the goblin ambush's ready goliath barbarian and dragonborn monk through the desktop's real wiring and
+  opens the party's drawer, at 1280 by 800 and 400 by 860, keeping pictures with `-Preroll.shots=<folder>`.
+- **Recorded views.** `testing/dnd-views/goblin-ambush` camp, camp-after-the-rest, sheet-changing-gear and
+  sheet-in-a-fight: Oren, a goliath ranger of level 1 or 2, has the Features row "Large Form (from level 5)" where it
+  was "Large Form"; so too in the headless tests' `kotlin-after-359/goblin-ambush` camp, camp-after-the-rest and
+  sheet-changing-gear. No screenshot golden shows Oren's Features, so none changes.
 
 ## #310 follow-up (lane97): a save spell's targets keep Concentration in turn
 
