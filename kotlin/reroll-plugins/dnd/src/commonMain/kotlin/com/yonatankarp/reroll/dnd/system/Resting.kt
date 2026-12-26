@@ -50,8 +50,8 @@ internal fun hitDieSpent(start: RestStart, state: DndState, rulebook: Rulebook, 
     val player = state.actors.getValue(ActorId.PLAYER)
     val build = checkNotNull(player.build) { "The player has no character" }
     if (player.id !in start.members) return SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep(start))))
-    val healed = player.healedByHitDie(build, player.spent[Actor.Resource.HitDice], player.hp, rulebook, dice)
-    return SystemResult(events = player.spentHitDie(healed), next = listOf(Next.Run(DndFrame.ShortRestStep(start))))
+    val (rolled, healed) = player.healedByHitDie(build, player.spent[Actor.Resource.HitDice], player.hp, rulebook, dice)
+    return SystemResult(events = player.spentHitDie(rolled, healed), next = listOf(Next.Run(DndFrame.ShortRestStep(start))))
 }
 
 /**
@@ -137,8 +137,8 @@ private fun Actor.spentUntilHealed(build: CharacterBuild, rulebook: Rulebook, di
     var hp = hp
     var spent = spent[Actor.Resource.HitDice]
     while (spent < build.hitDice.size && hp < maxHp(rulebook)) {
-        val healed = healedByHitDie(build, spent, hp, rulebook, dice)
-        events += spentHitDie(healed)
+        val (rolled, healed) = healedByHitDie(build, spent, hp, rulebook, dice)
+        events += spentHitDie(rolled, healed)
         hp += healed
         spent += 1
     }
@@ -146,18 +146,22 @@ private fun Actor.spentUntilHealed(build: CharacterBuild, rulebook: Rulebook, di
 }
 
 /**
- * What the Hit Die of its level after [spent] heals this creature at [hp]: the die and its Constitution modifier, at
- * least 1, halved, rounded down, while a disease halves it, and no more than it has room for.
+ * The Hit Die of its level after [spent], rolled, and what it heals this creature at [hp]: the die and its Constitution
+ * modifier, at least 1, halved, rounded down, while a disease halves it, and no more than it has room for.
  */
-private fun Actor.healedByHitDie(build: CharacterBuild, spent: Int, hp: Int, rulebook: Rulebook, dice: Dice): Int {
+private fun Actor.healedByHitDie(build: CharacterBuild, spent: Int, hp: Int, rulebook: Rulebook, dice: Dice): Pair<DndEvent.DieRolled, Int> {
     val die = checkNotNull(build.hitDice.getOrNull(spent)) { "${id.value} has no Hit Die left" }
-    val rolled = dice.roll(die.die.sides) + build.abilities[Ability.Constitution].modifier
-    val healed = maxOf(1, rolled).let { if (halvesHitDice(rulebook)) it / 2 else it }
-    return minOf(healed, maxHp(rulebook) - hp)
+    val sides = die.die.sides
+    val face = dice.roll(sides)
+    val bonus = build.abilities[Ability.Constitution].modifier
+    val rolled = DndEvent.DieRolled(id, DndEvent.DieRolled.What.HitDie, sides, face, bonus, face + bonus)
+    val healed = maxOf(1, rolled.total).let { if (halvesHitDice(rulebook)) it / 2 else it }
+    return rolled to minOf(healed, maxHp(rulebook) - hp)
 }
 
-private fun Actor.spentHitDie(healed: Int): List<Occurrence<DndEvent>> = listOf(
+private fun Actor.spentHitDie(rolled: DndEvent.DieRolled, healed: Int): List<Occurrence<DndEvent>> = listOf(
     Occurrence.Own(DndEvent.ResourceSpent(id, Actor.Resource.HitDice, 1)),
+    Occurrence.Own(rolled),
     Occurrence.Own(DndEvent.Healed(id, healed)),
 )
 

@@ -608,9 +608,16 @@ classDiagram
         +uses: Monster.Action.Uses.PerDay
     }
     class `ReadSave` {
+        +count: Int
         +feet: Int
         +pool: Pool?
         +save: Monster.Save
+        +within: Int?
+    }
+    class `ReadSure` {
+        +bonusAction: Boolean
+        +does: Monster.SureAction.Does
+        +pool: Pool?
     }
     class `Resolved` {
         <<sealed interface>>
@@ -642,6 +649,11 @@ classDiagram
     class `RulesRead.Unchosen` {
         +findings: List#lt;Selection.Finding#gt;
         +issues: List#lt;Issue#gt;
+    }
+    class `SaveReach` {
+        +count: Int
+        +reach: Feature.Activation.Reach
+        +within: Int?
     }
     class `Shapes` {
         <<sealed interface>>
@@ -786,6 +798,15 @@ classDiagram
         +library: List#lt;String#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
+    }
+    class `SureDoes.Deals` {
+        +damage: List#lt;Damage#gt;
+    }
+    class `SureDoes.Heal` {
+        +amount: Amount
+    }
+    class `SureDoes.Pull` {
+        +feet: Int
     }
     class `UnplayedEntry` {
         +id: ContentId
@@ -957,6 +978,9 @@ classDiagram
     `Step` <|.. `Step.AddTargets`
     `Step` <|.. `Step.DoubleRange`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
+    `SureDoes` <|.. `SureDoes.Deals`
+    `SureDoes` <|.. `SureDoes.Heal`
+    `SureDoes` <|.. `SureDoes.Pull`
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
     `UsedFeature` <|.. `UsedFeature.ActionStrike`
     `UsedFeature` <|.. `UsedFeature.Lucky`

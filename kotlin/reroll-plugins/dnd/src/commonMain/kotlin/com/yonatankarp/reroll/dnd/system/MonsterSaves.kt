@@ -68,16 +68,25 @@ internal fun DndState.forcedSave(actor: ActorId, choice: TurnChoice.Use, ruleboo
 
 /**
  * [actor]'s save action [action] forced on [target], as [forcedSave] says, the target spending a Luck Point on it where
- * its [luck] says, then striking back at [actor] right after its damage where it may ([strikeBackOffer]), with nothing
- * else after it; null where [action] is no save action. A Legendary Action that makes one forces it so, off its turn.
+ * its [luck] says, and on as many of its [othersSaving] as it prints besides where [others] allows, all against the
+ * same damage, one after another ([savesAgainstAction]); null where [action] is no save action. A Legendary Action that
+ * makes one forces it so, off its turn.
  */
-internal fun DndState.savedFrom(actor: ActorId, action: KnownAction.Id, target: ActorId, rulebook: Rulebook, dice: Dice, luck: Luck? = null): Stepped? {
+internal fun DndState.savedFrom(
+    actor: ActorId,
+    action: KnownAction.Id,
+    target: ActorId,
+    rulebook: Rulebook,
+    dice: Dice,
+    luck: Luck? = null,
+    others: Boolean = true,
+): Stepped? {
     val monster = actors.getValue(actor)
-    val save = monster.saveActionOf(action, rulebook)?.save ?: return null
+    val saveAction = monster.saveActionOf(action, rulebook) ?: return null
+    val save = saveAction.save
     val paid = monster.useSpentOn(action, rulebook).map { Occurrence.Own(it) }
     val numbers = monster.numbers(rulebook)
     val rolled = save.damage.groupBy { it.type }.mapValues { (_, parts) -> parts.sumOf { it.amount.roll(numbers, dice, times = 1) } }
-    val onSuccess = if (save.halved) SavedDamage.Half else SavedDamage.None
     // A save action plays the damage its data writes and nothing else:
     // shortcut: Slaying Bow without its kill at 100 HP or fewer (srd52 writes its damage alone), upgrade when the data
     // writes the kill and #277 S4 plays it.
@@ -92,21 +101,78 @@ internal fun DndState.savedFrom(actor: ActorId, action: KnownAction.Id, target: 
     }
     val source = ActiveEffect.Source.ofPrinted(place)
     val begun = if (save.afflicts.map { it.lasts }.filterIsInstance<Monster.Lasting.Minutes>().any { it.concentration }) concentrationBegun(monster, source) else emptyList()
-    val saving = actors.getValue(target)
-    // A condition tied to another is not given to a creature immune to that other, which it would end with at once.
-    val given = save.afflicts.filterNot { saving.immuneTo(it.condition, rulebook) || it.endsWith?.let { root -> saving.immuneTo(root, rulebook) } == true }
-        .groupBy({ it.failedBy }, { DndEvent.EffectAdded(target, afflictionOf(monster, source, save, it, target)) })
-    val lucked = saving.luckSpent(luck, Passive.Lucky.Test.Save, rulebook)
-    val struck = afterOwn(begun.map { Occurrence.Own(it) } + lucked)
-        .savedAgainst(
-            monster, save.ability, rolled, onSuccess, target, rulebook, dice, dc = save.dc,
-            advantage = saving.spendsLuck(luck, Passive.Lucky.Test.Save, rulebook), onAFailure = given[null].orEmpty(),
-            onASuccess = listOfNotNull(save.immunity?.let { DndEvent.EffectAdded(target, immunityOf(monster, place, it)) }),
+    val targets = listOf(target) + if (others) monster.othersSaving(saveAction, place, target, this, rulebook) else emptyList()
+    val saves = afterOwn(begun.map { Occurrence.Own(it) })
+        .savesAgainstAction(DndFrame.SavesAgainstAction(actor, place, rolled, targets, released = emptyList(), luck), rulebook, dice)
+    return SystemResult(events = paid + begun.map { Occurrence.Own(it) } + saves.events, next = saves.next)
+}
+
+/**
+ * The foes besides [first] that [this] monster's [action], printed at [place], forces its save on, up to as many as it
+ * prints: of those it may force it on ([foesSaving]), each within the action's `within` feet of [first] and not behind
+ * Total Cover from it where it prints that, the nearest to the monster first, then in the Initiative order.
+ */
+internal fun Actor.othersSaving(action: Monster.SaveAction, place: Int, first: ActorId, state: DndState, rulebook: Rulebook): List<ActorId> {
+    val firstFoe = state.actors.getValue(first)
+    return foesSaving(action, place, state, rulebook)
+        .filter { it.id != first }
+        .filter { foe -> action.within?.let { state.feetBetween(firstFoe, foe) <= it } ?: true }
+        // A leap goes from the first target, so it needs a clear path from there too, not only from the monster.
+        .filter { foe -> action.within == null || state.coverAgainst(firstFoe, foe) != Cover.Total }
+        .sortedBy { state.feetBetween(this, it) }
+        .take(action.count - 1)
+        .map { it.id }
+}
+
+/**
+ * [frame]'s save action forced on each of its targets in turn: the target's save against the printed DC
+ * ([savedAgainst]), a failure taking all the damage rolled and the conditions the save gives (each it isn't immune to),
+ * a success half of it, rounded down, or none, and the immunity the save leaves. Each saves in the state those before
+ * it left; one gone by then makes none. One that may spend a Luck Point on its save is asked before it (the first's
+ * [DndFrame.SavesAgainstAction.luck] already chosen); one that may strike back at the monster is offered it right after
+ * its own damage, then makes its save to keep Concentration through that damage, before the next saves: the saves go on
+ * from the next in a [DndFrame.SavesAgainstAction]. What an older step [DndFrame.SavesAgainstAction.released] runs last.
+ * Nothing where the monster is gone or prints no save action at that place.
+ */
+internal fun DndState.savesAgainstAction(frame: DndFrame.SavesAgainstAction, rulebook: Rulebook, dice: Dice): Stepped {
+    val letPass = SystemResult<DndEvent, DndFrame, DndResume>(next = frame.released.map { Next.Run(it) })
+    val monster = actors[frame.actor] ?: return letPass
+    val save = monster.saveActionOf(KnownAction.Id.Printed(frame.place), rulebook)?.save ?: return letPass
+    val source = ActiveEffect.Source.ofPrinted(frame.place)
+    val onSuccess = if (save.halved) SavedDamage.Half else SavedDamage.None
+    val events = mutableListOf<Occurrence<DndEvent>>()
+    val left = frame.released
+    var now = this
+    frame.targets.forEachIndexed { index, target ->
+        val saving = now.actors[target] ?: return@forEachIndexed
+        val chosen = if (index == 0) frame.luck else null
+        val lucked = DndFrame.SavesAgainstAction(frame.actor, frame.place, frame.rolled, frame.targets.drop(index), left, chosen)
+        now.luckBeforeSaving(lucked, save.ability, target, rulebook)?.let { return SystemResult(events = events, next = listOf(it)) }
+        // A condition tied to another is not given to a creature immune to that other, which it would end with at once.
+        val given = save.afflicts.filterNot { saving.immuneTo(it.condition, rulebook) || it.endsWith?.let { root -> saving.immuneTo(root, rulebook) } == true }
+            .groupBy({ it.failedBy }, { DndEvent.EffectAdded(target, now.afflictionOf(monster, source, save, it, target)) })
+        val spent = saving.luckSpent(chosen, Passive.Lucky.Test.Save, rulebook)
+        events += spent
+        val struck = now.afterOwn(spent).savedAgainst(
+            monster, save.ability, frame.rolled, onSuccess, target, rulebook, dice, dc = save.dc,
+            advantage = saving.spendsLuck(chosen, Passive.Lucky.Test.Save, rulebook), onAFailure = given[null].orEmpty(),
+            onASuccess = listOfNotNull(save.immunity?.let { DndEvent.EffectAdded(target, now.immunityOf(monster, frame.place, it)) }),
             onAFailureBy = given.mapNotNull { (by, events) -> by?.let { it to events } }.toMap(),
         )
-    // Striking back at the monster comes right after the damage, before Concentration, as after a save spell's.
-    val struckBack = strikeBackOffer(target, actor, struck.events.damageTo(target), rulebook)
-    return SystemResult(events = paid + begun.map { Occurrence.Own(it) } + lucked + struck.events, next = listOfNotNull(struckBack).map { Next.Run(it) } + struck.next)
+        events += struck.events
+        now = now.afterOwn(spent + struck.events)
+        // Striking back at the monster comes right after the damage, before Concentration, as after a save spell's.
+        val offer = now.strikeBackOffer(target, frame.actor, struck.events.damageTo(target), rulebook)
+        if (offer == null && struck.next.isEmpty()) return@forEachIndexed
+        val rest = frame.targets.drop(index + 1)
+        val after = if (rest.isEmpty()) {
+            left.map { Next.Run(it) }
+        } else {
+            listOf(Next.Run(DndFrame.SavesAgainstAction(frame.actor, frame.place, frame.rolled, rest, left)))
+        }
+        return SystemResult(events = events, next = listOfNotNull(offer).map { Next.Run(it) } + struck.next + after)
+    }
+    return SystemResult(events = events, next = left.map { Next.Run(it) })
 }
 
 /**

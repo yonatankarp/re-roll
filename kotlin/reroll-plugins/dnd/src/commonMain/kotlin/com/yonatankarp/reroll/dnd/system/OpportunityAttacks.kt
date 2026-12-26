@@ -53,19 +53,27 @@ internal fun DndState.provokedByFleeing(mover: Actor, rulebook: Rulebook): List<
 }
 
 /**
- * The Opportunity Attacks [mover] provokes from each foe it [leaves] the reach of: none on its own turn once it took
- * the Disengage, which lasts the rest of that turn only, nor while it is hidden. A foe makes one with its Reaction, and
- * only on a mover it sees: not while the foe is Blinded beyond its Blindsight, the mover is Invisible to it or stands
- * where it is too dark for it; nor while the foe is down or Incapacitated, nor while an effect bars it from them, nor
- * while the mover has it Charmed, nor when it has no square. It attacks with the first action it knows that is not a
- * spell, a stat block's spell attack among them, and reaches 10 feet or less, of those whose reach the mover leaves; not with a bare Unarmed Strike when it keeps
- * its Reaction for a spell, as Shield.
+ * The Opportunity Attacks [mover] provokes from each foe it [leaves] the reach of, among those it would [threaten]
+ * it, with the first action it knows, of those whose reach the mover leaves.
  */
 private fun DndState.provoked(
     mover: Actor,
     rulebook: Rulebook,
     leaves: (reach: Int, foe: Square) -> Boolean,
-): List<OpportunityAttack> {
+): List<OpportunityAttack> = threats(mover, rulebook).mapNotNull { (foe, at) ->
+    foe.opportunityActions(rulebook).firstOrNull { leaves(it.attack.range.feet, at) }?.let { OpportunityAttack(foe, it.id) }
+}
+
+/**
+ * The foes, with their squares, that would make an Opportunity Attack on [mover] leaving their reach, in the
+ * Initiative order: none on its own turn once it took the Disengage, which lasts the rest of that turn only, nor while
+ * it is hidden. A foe makes one with its Reaction, and only on a mover it sees: not while the foe is Blinded beyond its
+ * Blindsight, the mover is Invisible to it or stands where it is too dark for it; nor while the foe is down or
+ * Incapacitated, nor while an effect bars it from them, nor while the mover has it Charmed, nor when it has no square.
+ * It attacks with an action it knows that is not a spell, a stat block's spell attack among them, and reaches 10 feet
+ * or less; not with a bare Unarmed Strike when it keeps its Reaction for a spell, as Shield.
+ */
+private fun DndState.threats(mover: Actor, rulebook: Rulebook): List<Pair<Actor, Square>> {
     val combat = combat ?: return emptyList()
     if ((mover.took(Tactic.Disengage) > 0 && combat.current == mover.id) || mover.hiddenAt != null) return emptyList()
     return combat.order.map(actors::getValue).filter { it.side != mover.side }.mapNotNull { foe ->
@@ -76,10 +84,26 @@ private fun DndState.provoked(
         if (at == null || !foe.budget.reaction || foe.isDown || foe.isIncapacitated || unseen || barred ||
             foe.charmedBy(mover)
         ) {
-            return@mapNotNull null
+            null
+        } else {
+            foe to at
         }
-        foe.opportunityActions(rulebook).firstOrNull { leaves(it.attack.range.feet, at) }?.let { OpportunityAttack(foe, it.id) }
     }
+}
+
+// shortcut: each reach a way leaves is tolled, so a way leaving one foe's reach twice tolls as much as a way leaving two
+// foes' once, and the cheaper of the two may be walked though it provokes more. Upgrade by tolling each foe once along a
+// way, a search over the foes left, if a seed or a picture shows it.
+/**
+ * How many foes a step of [mover]'s from one square to the next provokes an Opportunity Attack from, by leaving the
+ * reach of an action it would make one with, as [provokedByWalking] finds them; not those it drags along ([spared]), nor
+ * those its side doesn't know of, so the way it picks gives away no foe hidden from it.
+ */
+internal fun DndState.provocations(mover: Actor, rulebook: Rulebook, spared: Set<ActorId> = emptySet()): (Square, Square) -> Int {
+    val known = knownFoeOf(mover.side, rulebook)
+    val reaches = threats(mover, rulebook).filter { (foe, _) -> foe.id !in spared && known(foe) }
+        .map { (foe, at) -> at to foe.opportunityActions(rulebook).map { it.attack.range.feet } }
+    return { from, to -> reaches.count { (at, feet) -> feet.any { from.feetTo(at) <= it && to.feetTo(at) > it } } }
 }
 
 /**

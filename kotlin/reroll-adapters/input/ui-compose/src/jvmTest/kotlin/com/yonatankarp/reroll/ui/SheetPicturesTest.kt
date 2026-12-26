@@ -46,7 +46,7 @@ import kotlin.test.Test
 
 /**
  * The party's sheets and the journal's rolls as pictures, at a desktop's 1280 by 800 and a phone's 400 by 860, drawn
- * from what the old game showed in the goblin ambush: Corin Vale's sheet in the first fight; the party changing gear,
+ * from what was recorded of the goblin ambush: Corin Vale's sheet in the first fight; the party changing gear,
  * reached through the game's own routes with the hero's figures in the top bar, the shortbow's Stow offered and the
  * potion's Drink not, with its hint; Tobin's sheet at the goblins' camp; Corin's at the camp with a fear waiting for the next fight on him and Tobin; Corin's Mage Armor answering Cast between choices; and the rolls from the start to the merchant.
  * Each is compared with its committed picture when CI verifies.

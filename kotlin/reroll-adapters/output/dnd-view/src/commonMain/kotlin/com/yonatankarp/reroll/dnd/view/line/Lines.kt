@@ -66,6 +66,7 @@ internal class Lines(private val rulebook: Rulebook, private val names: Names) {
             is DndEvent.ItemPickedUp -> About(event.actor)
             is DndEvent.AttackLost -> About(event.attacker, event.target)
             is DndEvent.SearchedBlind -> About(event.searcher)
+            is DndEvent.DieRolled -> About(event.actor)
             is DndEvent.ObjectDamaged -> About(event.by)
             is DndEvent.LeftFight -> About(event.actor)
             is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet, is DndEvent.GoldSpent, is DndEvent.XpAwarded,

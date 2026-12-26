@@ -201,8 +201,9 @@ class AttackReachTest {
 
     @Test
     fun `the fighter walking through the goblin's reach from 10 feet off is still attacked as it leaves, though it set out out of reach`() {
-        // Given: the fighter on 3,5, 10 feet from the goblin, walking to 7,4 past it
-        val fight = anArena(thePlayer(SRD_FIGHTER) to Square(3, 5), aGoblin() to Square(5, 4))
+        // Given: the fighter on 3,5, 10 feet from the goblin, walking to 7,4 past it with the 20 feet it has left, too few
+        // to go round its reach
+        val fight = anArena(thePlayer(SRD_FIGHTER) to Square(3, 5), aGoblin() to Square(5, 4)).standing(PLAYER, Square(3, 5), moved = 10)
         val expected = listOf(PLAYER)
 
         // When: the goblin's Opportunity Attack a 2, a miss

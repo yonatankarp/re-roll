@@ -34,6 +34,7 @@ classDiagram
         +lightSensitivity: LightSensitivity?
         +magicResistance: Boolean
         +parries: List#lt;Monster.Parry#gt;
+        +placeOf(name: String) Int?
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
         +saveAction(place: Int) Monster.SaveAction?
@@ -44,6 +45,8 @@ classDiagram
         +speed: Int
         +speeds: Map#lt;Monster.Movement, Int#gt;
         +stats() Stats
+        +sureAction(place: Int) Monster.SureAction?
+        +sureActions: Map#lt;Int, Monster.SureAction#gt;
         +usesAt(place: Int) Monster.Action.Uses?
         +waterSusceptible: Boolean
     }
@@ -54,6 +57,7 @@ classDiagram
         +name: String
         +occasional: Monster.Action.Occasional?
         +projectiles: Int
+        +seen: Boolean
         +sparesItsGrappled: Boolean
         +spell: Boolean
         +stabilizes: Boolean
@@ -182,11 +186,40 @@ classDiagram
         +immunity: Monster.Immunity?
     }
     class `Monster.SaveAction` {
+        +count: Int
         +feet: Int
         +name: String
         +save: Monster.Save
         +spell: Boolean
         +uses: Monster.Action.Uses?
+        +within: Int?
+    }
+    class `Monster.SureAction` {
+        +bonusAction: Boolean
+        +does: Monster.SureAction.Does
+        +name: String
+        +spell: Boolean
+        +uses: Monster.Action.Uses?
+    }
+    class `Monster.SureAction.Does` {
+        <<sealed interface>>
+        +feet: Int
+    }
+    class `Monster.SureAction.Does.Deals` {
+        +damage: List#lt;Damage#gt;
+        +feet: Int
+        +projectiles: Int
+    }
+    class `Monster.SureAction.Does.Heal` {
+        +amount: Amount
+        +feet: Int
+        +notSelf: Boolean
+    }
+    class `Monster.SureAction.Does.Pull` {
+        <<data>>
+        +feet: Int
+        +heldBy: String
+        +pulls: Int
     }
     class `Monster.Told` {
         +attackWithTheAction: Boolean
@@ -208,7 +241,11 @@ classDiagram
     `Monster.Printed` <|.. `Monster.Action`
     `Monster.Printed` <|.. `Monster.Parry`
     `Monster.Printed` <|.. `Monster.SaveAction`
+    `Monster.Printed` <|.. `Monster.SureAction`
     `Monster.Printed` <|.. `Monster.Told`
+    `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Deals`
+    `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Heal`
+    `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Pull`
     `Monster.Action.Occasional` *-- `Monster.Action.Occasional.On` : on
     `Monster.Action` *-- `Monster.Action.Burst` : burst
     `Monster.Action` *-- `Monster.Action.Grapple` : grapple
@@ -221,6 +258,8 @@ classDiagram
     `Monster.SaveAction` --> `Monster.Save` : save
     `Monster.Save` --> `Monster.Afflict` : afflicts
     `Monster.Save` --> `Monster.Immunity` : immunity
+    `Monster.SureAction` *-- `Monster.SureAction.Does` : does
+    `Monster.SureAction` --> `Monster.Action.Uses` : uses
     `Monster` *-- `Monster.Action.Uses.Recharge` : recharges
     `Monster` *-- `Monster.Action` : actions
     `Monster` *-- `Monster.LegendaryResistance` : legendaryResistance
@@ -229,6 +268,7 @@ classDiagram
     `Monster` *-- `Monster.Parry` : parries
     `Monster` *-- `Monster.Printed` : printed
     `Monster` *-- `Monster.SaveAction` : saveActions
+    `Monster` *-- `Monster.SureAction` : sureActions
     `Monster` --> `Challenge` : challenge
     `Monster` --> `Rampage` : rampage
     `Rampage` --> `Monster.Action.Uses.PerDay` : uses
