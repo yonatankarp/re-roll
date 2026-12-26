@@ -70,13 +70,13 @@ internal fun DndState.caughtBy(caster: Actor, spell: Spell, area: Spell.Resoluti
 }
 
 /**
- * The squares of the fight's map [caster]'s [area] aimed at [square] spans, whoever stands there: a sphere's within its
- * radius of the square, a cube of rough ground's centred on it, and a cube from the caster's just past the caster
- * toward its neighbour [square].
+ * The squares of the fight's map [caster]'s [area] aimed at [square] spans, whoever stands there: a sphere's at least
+ * half within its radius of the corner south-east of the square ([Area.Shape.Sphere]), a cube of rough ground's
+ * centred on it, and a cube from the caster's just past the caster toward its neighbour [square].
  */
 internal fun DndState.areaSquares(caster: Actor, area: Spell.Resolution.Save.Area, square: Square): Set<Square> {
     val within: (Square) -> Boolean = when (area) {
-        is Spell.Resolution.Save.Sphere -> { at -> square.feetTo(at) <= area.radius }
+        is Spell.Resolution.Save.Sphere -> Area.aimedAt(Area.Shape.Sphere(area.radius), square, square)::contains
         is Spell.Resolution.Save.RoughCube -> Area.aimedAt(Area.Shape.Cube(area.side), square, square)::contains
         is Spell.Resolution.Save.Cube -> {
             val origin = checkNotNull(squareOf(caster)) { "${caster.id.value} aims from no square" }

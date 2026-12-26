@@ -10,7 +10,8 @@ import kotlin.test.assertEquals
 
 // Each field is drawn with # on the squares the area covers and @ on its caster where the area leaves the caster out.
 class AreaConeTest {
-    // Burning hands.
+    // Burning hands: 5 feet wide 5 feet out, so one square at first, and three where it is 15 feet wide. Its second
+    // square's neighbours are a quarter covered, so left out.
     @Test
     fun `a cone from its caster widens as it goes`() {
         // Given
@@ -18,11 +19,11 @@ class AreaConeTest {
         val caster = Square(1, 3)
         val expected = listOf(
             "......",
+            "......",
             "....#.",
-            "..###.",
             ".@###.",
-            "..###.",
             "....#.",
+            "......",
             "......",
         )
 
@@ -41,9 +42,9 @@ class AreaConeTest {
         val table = listOf(
             Direction.North to listOf(
                 ".........",
-                "..#####..",
                 "...###...",
-                "...###...",
+                "....#....",
+                "....#....",
                 "....@....",
                 ".........",
                 ".........",
@@ -52,10 +53,10 @@ class AreaConeTest {
             ),
             Direction.NorthEast to listOf(
                 ".........",
-                ".....#...",
+                "......#..",
+                ".....###.",
                 ".....##..",
-                "....####.",
-                "....@#...",
+                "....@....",
                 ".........",
                 ".........",
                 ".........",
@@ -64,11 +65,11 @@ class AreaConeTest {
             Direction.East to listOf(
                 ".........",
                 ".........",
+                ".........",
                 ".......#.",
-                ".....###.",
                 "....@###.",
-                ".....###.",
                 ".......#.",
+                ".........",
                 ".........",
                 ".........",
             ),
@@ -77,10 +78,10 @@ class AreaConeTest {
                 ".........",
                 ".........",
                 ".........",
-                "....@#...",
-                "....####.",
+                "....@....",
                 ".....##..",
-                ".....#...",
+                ".....###.",
+                "......#..",
                 ".........",
             ),
             Direction.South to listOf(
@@ -89,9 +90,9 @@ class AreaConeTest {
                 ".........",
                 ".........",
                 "....@....",
+                "....#....",
+                "....#....",
                 "...###...",
-                "...###...",
-                "..#####..",
                 ".........",
             ),
             Direction.SouthWest to listOf(
@@ -99,29 +100,29 @@ class AreaConeTest {
                 ".........",
                 ".........",
                 ".........",
-                "...#@....",
-                ".####....",
+                "....@....",
                 "..##.....",
-                "...#.....",
+                ".###.....",
+                "..#......",
                 ".........",
             ),
             Direction.West to listOf(
                 ".........",
                 ".........",
+                ".........",
                 ".#.......",
-                ".###.....",
                 ".###@....",
-                ".###.....",
                 ".#.......",
+                ".........",
                 ".........",
                 ".........",
             ),
             Direction.NorthWest to listOf(
                 ".........",
-                "...#.....",
+                "..#......",
+                ".###.....",
                 "..##.....",
-                ".####....",
-                "...#@....",
+                "....@....",
                 ".........",
                 ".........",
                 ".........",
@@ -137,16 +138,17 @@ class AreaConeTest {
         assertEquals(expected, actual)
     }
 
+    // The square before its caster is exactly half covered, which is enough.
     @Test
-    fun `a 5-foot cone covers the square before its caster and the one to each side of it`() {
+    fun `a 5-foot cone covers only the square before its caster`() {
         // Given
         val field = GridSize(5, 5)
         val caster = Square(2, 2)
         val expected = listOf(
             ".....",
-            "...#.",
+            ".....",
             "..@#.",
-            "...#.",
+            ".....",
             ".....",
         )
 
@@ -164,12 +166,12 @@ class AreaConeTest {
         val caster = Square(4, 0)
         val expected = listOf(
             "....@....",
+            "....#....",
+            "....#....",
             "...###...",
             "...###...",
             "..#####..",
             "..#####..",
-            ".#######.",
-            ".#######.",
             ".........",
         )
 
@@ -180,6 +182,7 @@ class AreaConeTest {
         assertEquals(expected, actual)
     }
 
+    // The square before its caster is only about a third covered this way, so left out.
     @Test
     fun `a cone aimed at a far square points at it`() {
         // Given
@@ -189,13 +192,13 @@ class AreaConeTest {
         val expected = listOf(
             ".........",
             ".........",
-            ".....####",
-            ".@######.",
-            "..######.",
+            ".........",
+            ".@.#####.",
             "...#####.",
-            "....###..",
+            "....####.",
             ".....##..",
             "......#..",
+            ".........",
         )
 
         // When
@@ -214,10 +217,10 @@ class AreaConeTest {
         val expected = listOf(
             ".......",
             ".......",
+            "...##..",
+            "...##..",
             "....#..",
-            "..####.",
-            "..####.",
-            "....#@.",
+            ".....@.",
             ".......",
         )
 

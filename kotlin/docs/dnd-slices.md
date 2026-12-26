@@ -15915,3 +15915,53 @@ missing library first, then filtered that entry out, so the book was in no list,
   fresh result files, none stale; `compileAndroidMain` included), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest`
   5/5 among them; `checkPack` on a `cp -c -R` books copy at 3527a0f0d: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6
   bands ok (goblin-ambush 0.0/0.0/3.0%, haunted-house 0.0/0.0/0.0%).
+
+## #285 Areas on the grid: at least half a square
+
+The owner's ruling (2026-12-26, through the coordinator): a grid square is in an area only when at least half of it
+lies within the area's printed shape. This is the common "at least half a square" grid reading. Rules text,
+`sources/srd52/text/08-rules-glossary.txt`: a Cone is as wide at any point as it is far from its point of origin, which
+it leaves out; a Line has a length and a width and leaves out its origin; a Sphere's radius runs every way from its
+origin, which it includes; a Cube's origin is on a face; an Emanation extends every way from its creature; a Cylinder
+is a circle on the grid, so a sphere's footprint.
+
+- **Built** (`Area.contains`). Each shape is a convex outline in squares. It is clipped to the square (each side a
+  straight cut) and its area is measured, and the square is in when that area is half or more (an exact half counts).
+  - A cone's or line's point is where the way to the aim leaves the origin's square: the middle of a side, or a corner
+    on a diagonal. A cone is the triangle as wide as it is far; a line is a rectangle centred on that way. A line an
+    even number of squares wide runs half a square to its right, so it covers its printed width. Without that shift, a
+    10-foot line would half cover a row each side and catch three rows. Either shape leaves its origin square out.
+  - A sphere is round the corner south-east of the square aimed at, where an even cube is centred. It always covers
+    that square, and it spans its diameter in whole squares: a 5-foot sphere is 2 by 2, and a 20-foot one is 8 by 8
+    less the corners it covers under half of (52 squares). Centring it on the square's middle instead would leave Sleep
+    one square and a fireball 7 wide.
+  - An emanation covers every point within its distance of its creature's square, that square included, as before.
+  - A cube is whole squares and was already exact. A ring or a wall keeps its own whole squares: a wall thinner than
+    half a square would catch nothing.
+- **Shortcut** (in `Area.kt`): a round shape is a 64-sided polygon inside the circle, so it is a hair smaller than
+  printed (weaker). Upgrade it to an exact circle-square overlap if a square ever sits that close to half.
+- **What it changes.** A 15-foot cone ahead is 1, 1 and 3 squares wide (5 squares, 9 before). A 5-foot cone is the
+  square ahead, which it covers exactly half. A 5-foot line on a diagonal is the diagonal alone; the square beside it,
+  an eighth covered, used to be caught. Hero spheres (`Areas.areaSquares`, which used every square within the radius
+  by grid distance) now go through `Area.Shape.Sphere`. So Sleep is 2 by 2 (3 by 3 before), and a fireball is 52
+  squares (81 before). Cones, lines and emanations play for no hero or monster on main yet; spheres and cubes do.
+- **Tests.** Area tests redrawn for the new rule: `AreaConeTest`, `AreaLineTest`, `AreaSphereTest` and
+  `AreaEmanationTest`. `AreaLineTest` +2: the diagonal line leaves out (1, 0) and (0, 1); and of one line, a square
+  about 52% covered is caught and one about 47% covered is not. The fixtures that relied on a 3-by-3 Sleep or a 9-by-9
+  fireball were moved: `PartySleepTest` (three goblins bunched in a 2-by-2 block, not in a row; the worths are
+  unchanged), `SleepAimTest`, `SleepCastTest`, `FightReadsTest`, `FightReadsAreaTest`, `SeenTargetsTest` and
+  `FireballAreaTest`.
+- **Recorded runs and views.** The four smart goblin-ambush cases now leave their recording at the first Sleep, at
+  step 5 (bot-0 at story, normal and hard: the hero's Sleep) or step 4 (bot-1 at normal: companion Bram's). There the
+  old 3-by-3 sphere caught a goblin this one does not. `DndBlackBoxPartsTest` pins them there (log and party).
+  `DndTallyTest` now reads bot-1's ending tally, which is still 4 foes defeated and 1 level gained. Bot-0 at story no
+  longer reaches its ending. `RecordedSmallPrintTest` no longer reaches a skill pick as recorded, and its guard is
+  pinned to false until a recorded run reaches one again. `RecordedFightTest` keeps from the recorded aim board each
+  area's squares the new sphere covers (`withHalfSquareSpheres`). It compares the squares both sides say catch nobody,
+  and a new test names the four that catch the chief. In dnd-view, `SpotsTest` and `AreaChoicesTest` follow the
+  2-by-2 Sleep. The every-dnd-kind goldens are unchanged.
+- **The player sees** a Sleep aim on the board light 4 squares, not 9. A fireball lights 52, not 81. Fewer squares say
+  "catches …": on the ambush road no square catches both goblin warriors any more, and 4 squares catch the chief, not 9.
+- **Checks.** Full `check --rerun-tasks --continue`: exit 0, 15438 tests, 0 failed, 39 skipped (2090 fresh result
+  files). `dndBot 300 --check` (`RE_ROLL_ROOTS=plugins`, not tuned): 6 of 6 bands ok and no rate moved. Goblin-ambush
+  is 0.0/0.0/3.0% and haunted-house 0.0/0.0/0.0%, as on main.

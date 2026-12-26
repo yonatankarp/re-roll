@@ -64,25 +64,19 @@ private fun theWizardBesideAFriend(build: CharacterBuild): DndState {
 }
 
 class AreaChoicesTest {
+    // Sleep's 2-by-2 sphere cannot hold both goblins, two squares apart on 9,4 and 9,6 (#285, half a square).
     @Test
-    fun `each square names the goblins it catches, both of them, one, the other, then nobody`() {
+    fun `each square names the goblin it catches, the one, the other, then nobody`() {
         // Given
         val expected = listOf(
-            "8,5" to "I6: catches Goblin Warrior 1 and Goblin Warrior 2",
-            "9,5" to "J6: catches Goblin Warrior 1 and Goblin Warrior 2",
-            "10,5" to "K6: catches Goblin Warrior 1 and Goblin Warrior 2",
             "8,3" to "I4: catches Goblin Warrior 1",
             "9,3" to "J4: catches Goblin Warrior 1",
-            "10,3" to "K4: catches Goblin Warrior 1",
             "8,4" to "I5: catches Goblin Warrior 1",
             "9,4" to "J5: catches Goblin Warrior 1",
-            "10,4" to "K5: catches Goblin Warrior 1",
+            "8,5" to "I6: catches Goblin Warrior 2",
+            "9,5" to "J6: catches Goblin Warrior 2",
             "8,6" to "I7: catches Goblin Warrior 2",
             "9,6" to "J7: catches Goblin Warrior 2",
-            "10,6" to "K7: catches Goblin Warrior 2",
-            "8,7" to "I8: catches Goblin Warrior 2",
-            "9,7" to "J8: catches Goblin Warrior 2",
-            "10,7" to "K8: catches Goblin Warrior 2",
             "0,0" to "A1: catches nobody",
         )
 

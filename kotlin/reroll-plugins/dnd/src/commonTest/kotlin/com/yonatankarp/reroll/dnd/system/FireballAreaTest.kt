@@ -31,9 +31,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// Fireball in the hands of a level 5 wizard on 5,5 of open ground 30 by 30: a sphere of 20 feet (4 squares every way)
-// round any square within 150 feet, catching every creature in it, the wizard and its friends too. Aiming it, each foe
-// caught counts 1 and each of the wizard's side 2 against; the rules aim only where that scores.
+// Fireball in the hands of a level 5 wizard on 5,5 of open ground 30 by 30: a sphere of 20 feet round the corner
+// south-east of any square within 150 feet (every square at least half inside it), catching every creature in it, the
+// wizard and its friends too. Aiming it, each foe caught counts 1 and each of the wizard's side 2 against; the rules aim
+// only where that scores.
 
 /** The wizard pregen's build at level 5, knowing Fireball from its fifth level. */
 private val fireballingBuild = buildOf(
@@ -139,9 +140,9 @@ class FireballAreaTest {
 
     @Test
     fun `the aims catching the most foes for the fewest friends come first`() {
-        // Given: on 17,1 both goblins and not the friend; on 20,5 all three, scoring less than one goblin alone on 16,1
+        // Given: on 18,5 both goblins and not the friend; on 20,5 all three, scoring less than one goblin alone on 16,5
         val fight = theWizardAmong(aGoblin() to Square(20, 5), aGoblin(GOBLIN_2) to Square(21, 5), anAlly() to Square(24, 5))
-        val expected = listOf(AimArea.Aim(Square(17, 1), listOf(GOBLIN, GOBLIN_2)), AimArea.Aim(Square(16, 1), listOf(GOBLIN)), AimArea.Aim(Square(20, 5), listOf(GOBLIN, GOBLIN_2, ALLY)))
+        val expected = listOf(AimArea.Aim(Square(18, 5), listOf(GOBLIN, GOBLIN_2)), AimArea.Aim(Square(16, 5), listOf(GOBLIN)), AimArea.Aim(Square(20, 5), listOf(GOBLIN, GOBLIN_2, ALLY)))
 
         // When
         val actual = fight.aimsOffered().filter { it in expected }
@@ -196,7 +197,7 @@ class FireballAreaTest {
     fun `the rules aim it away from the wizard itself`() {
         // Given
         val fight = theCompanionWizardAmong(aGoblin() to Square(6, 5))
-        val expected = Option.Id("10,1")
+        val expected = Option.Id("7,1")
 
         // When
         val actual = fight.aimedByTheRules()

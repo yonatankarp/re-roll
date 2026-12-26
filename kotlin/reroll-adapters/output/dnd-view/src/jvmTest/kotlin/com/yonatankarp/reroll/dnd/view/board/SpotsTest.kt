@@ -88,9 +88,9 @@ class SpotsTest {
     }
 
     @Test
-    fun `aiming sleep at a square in the open, it lands on that square and the eight round it, costing nothing`() {
+    fun `aiming sleep at a square in the open, it lands on that square and the three south and east of it, costing nothing`() {
         // Given
-        val expected = (5..7).flatMap { y -> (5..7).map { x -> Combat.Square(x, y) } }.toSet() to null
+        val expected = setOf(Combat.Square(6, 6), Combat.Square(7, 6), Combat.Square(6, 7), Combat.Square(7, 7)) to null
 
         // When
         val actual = theBoardAfter(SLEEP).first?.board?.spots.orEmpty().first { it.square == Combat.Square(6, 6) }.let { it.area to it.cost }

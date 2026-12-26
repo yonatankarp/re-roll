@@ -105,6 +105,8 @@ class RecordedFightTest {
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
     }
 
+    // Only the squares where both catch nobody are compared: since #285 four squares catch the chief, not nine (the
+    // next test names them), so the five others catch nobody here.
     @Test
     fun `the board as the hero aims sleep is shown as first recorded, each square to aim at with the squares it lands on`() {
         // Given
@@ -112,18 +114,37 @@ class RecordedFightTest {
 
         // When
         val shown = withoutFighters(firstTurn.given(SLEEP).combat.recorded(), setOf(DYING))
-        val (expected, actual) = comparableFights(recorded, shown)
+        val (expected, actual) = comparableFights(recorded, shown).let { (expected, actual) ->
+            val both = nobodyCaughtAt(expected) intersect nobodyCaughtAt(actual)
+            catchingNobody(expected, both) to catchingNobody(actual, both)
+        }
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
     }
 
     @Test
+    fun `as the hero aims sleep, the four squares whose sphere covers the chief's square say they catch it`() {
+        // Given: the chief on 10,7, and Sleep's 2-by-2 sphere round the corner south-east of the square aimed at (#285)
+        val expected = listOf(
+            "9,6" to "J7: catches Goblin Chief", "10,6" to "K7: catches Goblin Chief",
+            "9,7" to "J8: catches Goblin Chief", "10,7" to "K8: catches Goblin Chief",
+        )
+
+        // When
+        val actual = firstTurn.given(SLEEP).combat?.board?.spots.orEmpty().filterNot { it.said.endsWith("catches nobody") }
+            .map { it.answers.single().value to it.said }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `as the hero aims sleep, the chief's square aims it there over the squares round it, and picks no chief`() {
-        // Given
+        // Given: of the recorded 3 by 3, the 2 by 2 Sleep's sphere covers since #285 (half a square)
         val aiming = firstTurn.given(SLEEP)
         val recorded = recordedView("combat-aiming").at("combat").at("board").at("spots").items()
-            .first { it.at("answers").items() == listOf(CHIEFS_SQUARE) }.at("area").items()
+            .first { it.at("answers").items() == listOf(CHIEFS_SQUARE) }.let { sphereOf(it.at("square"), it.at("area")) }
         val expected = Triple(listOf(CHIEFS_SQUARE), recorded.map { Combat.Square(it.at("x").toString().toInt(), it.at("y").toString().toInt()) }.toSet(), emptyList<String>())
 
         // When
@@ -274,4 +295,13 @@ class RecordedFightTest {
         const val HERO = "Corin Vale"
         const val DAMAGE_TAKEN = "Damage taken"
     }
+}
+
+/** The squares of [fight]'s board whose aim catches nobody, by their answer. */
+private fun nobodyCaughtAt(fight: Any?): Set<Any?> = fight.at("board").at("spots").items()
+    .filter { it.at("said").toString().endsWith("catches nobody") }.mapTo(mutableSetOf()) { it.at("answers") }
+
+/** [fight] with only the spots on its board answered by [answers]. */
+private fun catchingNobody(fight: Any?, answers: Set<Any?>): Any? = relabelled(fight, "board") { board ->
+    if (board !is Map<*, *>) board else board.mapValues { (part, value) -> if (part == "spots") value.items().filter { it.at("answers") in answers } else value }
 }

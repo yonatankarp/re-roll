@@ -40,7 +40,7 @@ private fun DndState.spellAttacksAt(spell: Spell): List<ActorId> =
 /** Sleep made up to catch only the foes its caster sees in its sphere, as a volley at those you can see in an area. */
 private val SEEN_SLEEP = Spell(testSpellId("seen-sleep"), SLEEP.level, SLEEP.range, SLEEP.resolves, concentration = 1, seen = true)
 
-/** Whom the cleric's [spell], a sphere, catches aimed at 5,2. */
+/** Whom the cleric's [spell], a sphere, catches aimed at 5,2: 5,2, 6,2, 5,3 and 6,3. */
 private fun DndState.caughtAt(spell: Spell): List<ActorId> =
     caughtBy(actors.getValue(PLAYER), spell, checkNotNull((spell.resolves as? Spell.Resolution.Save)?.area), Square(5, 2), ARENA_RULEBOOK)
         .map { it.id }
@@ -165,7 +165,7 @@ class SeenTargetsTest {
     @Test
     fun `a sphere of the foes its caster sees catches no goblin that hid`() {
         // Given
-        val fight = theClericBefore(aGoblin(effects = hiding(GOBLIN)) to Square(5, 1), aGoblin(GOBLIN_2) to Square(5, 2))
+        val fight = theClericBefore(aGoblin(effects = hiding(GOBLIN)) to Square(6, 2), aGoblin(GOBLIN_2) to Square(5, 2))
         val expected = listOf(GOBLIN_2)
 
         // When
@@ -178,7 +178,7 @@ class SeenTargetsTest {
     @Test
     fun `a sphere that asks for no sight still catches the goblin that hid`() {
         // Given
-        val fight = theClericBefore(aGoblin(effects = hiding(GOBLIN)) to Square(5, 1), aGoblin(GOBLIN_2) to Square(5, 2))
+        val fight = theClericBefore(aGoblin(effects = hiding(GOBLIN)) to Square(6, 2), aGoblin(GOBLIN_2) to Square(5, 2))
         val expected = listOf(GOBLIN, GOBLIN_2)
 
         // When

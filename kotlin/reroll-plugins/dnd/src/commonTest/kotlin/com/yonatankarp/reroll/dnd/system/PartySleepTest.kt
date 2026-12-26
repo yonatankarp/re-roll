@@ -15,7 +15,8 @@ import kotlin.test.assertEquals
 
 // A wizard companion weighing Sleep: aimed where it catches the most standing foes it knows of, each worth the chance its
 // Wisdom save fails times most of a round of what it deals, over the fight's likely rounds, less the slot's price. The
-// wizard pregen on 5,5, goblin warriors 20 feet north, the fighter player far off on 20,20.
+// wizard pregen on 5,5, goblin warriors 20 feet north, the fighter player far off on 20,20. Sleep's 10-foot sphere spans
+// the four squares round a corner, so three goblins bunched together on 5,1, 6,1 and 5,2 fit in it.
 
 private val SLEEP_AIMED = TurnChoice.Cast(SLEEP.id, TurnChoice.Cast.Aim.Area)
 
@@ -39,21 +40,21 @@ private fun theWizardsSleep(condition: Condition) = ActiveEffect(
 private fun aWizardKnowingOnlySleep(holding: Boolean = false) = aCompanion(pregen = SRD_WIZARD, build = wizardPregen(1, listOf(SLEEP)).built())
     .let { if (holding) it.copy(concentratingOn = SLEEPING) else it }
 
-/** Three goblins in a row before [wizard], and a fourth far off on 20,1 with [farOff] on it. */
-private fun threeGoblinsInARowBefore(wizard: Actor, farOff: ActiveEffect? = null): DndState = theCompanionAmong(
+/** Three goblins bunched together before [wizard], and a fourth far off on 20,1 with [farOff] on it. */
+private fun threeGoblinsBunchedBefore(wizard: Actor, farOff: ActiveEffect? = null): DndState = theCompanionAmong(
     wizard,
-    aGoblin(goblinNumbered(1)) to Square(4, 1), aGoblin(goblinNumbered(2)) to Square(5, 1), aGoblin(goblinNumbered(3)) to Square(6, 1),
+    aGoblin(goblinNumbered(1)) to Square(5, 1), aGoblin(goblinNumbered(2)) to Square(6, 1), aGoblin(goblinNumbered(3)) to Square(5, 2),
     aGoblin(goblinNumbered(4), effects = listOfNotNull(farOff)) to Square(20, 1),
 )
 
 class PartySleepTest {
     @Test
-    fun `a wizard knowing no magic missile puts three goblins in a row to sleep`() {
+    fun `a wizard knowing no magic missile puts three goblins bunched together to sleep`() {
         // Given
         val fight = theCompanionAmong(
             aWizardKnowingOnlySleep(),
-            aGoblin(goblinNumbered(1)) to Square(4, 1), aGoblin(goblinNumbered(2)) to Square(5, 1),
-            aGoblin(goblinNumbered(3)) to Square(6, 1),
+            aGoblin(goblinNumbered(1)) to Square(5, 1), aGoblin(goblinNumbered(2)) to Square(6, 1),
+            aGoblin(goblinNumbered(3)) to Square(5, 2),
         )
         val expected = Option.Id("$SLEEP_KEY|aim")
 
@@ -67,7 +68,7 @@ class PartySleepTest {
     @Test
     fun `a wizard whose sleep still holds a goblin casts fire bolt rather than sleep again`() {
         // Given
-        val fight = threeGoblinsInARowBefore(aWizardKnowingOnlySleep(holding = true), farOff = theWizardsSleep(Condition.Incapacitated))
+        val fight = threeGoblinsBunchedBefore(aWizardKnowingOnlySleep(holding = true), farOff = theWizardsSleep(Condition.Incapacitated))
         val expected = Option.Id("spell:srd52:spell/fire-bolt|g1")
 
         // When
@@ -80,7 +81,7 @@ class PartySleepTest {
     @Test
     fun `a wizard whose sleep holds no one any more casts it again`() {
         // Given
-        val fight = threeGoblinsInARowBefore(aWizardKnowingOnlySleep(holding = true))
+        val fight = threeGoblinsBunchedBefore(aWizardKnowingOnlySleep(holding = true))
         val expected = Option.Id("$SLEEP_KEY|aim")
 
         // When
@@ -104,9 +105,9 @@ class PartySleepTest {
     }
 
     @Test
-    fun `sleep on three goblins in a row is worth all three`() {
+    fun `sleep on three goblins bunched together is worth all three`() {
         // Given
-        val fight = theWizardBefore(Square(4, 1), Square(5, 1), Square(6, 1))
+        val fight = theWizardBefore(Square(5, 1), Square(6, 1), Square(5, 2))
         val expected = 2.321772183115367
 
         // When
@@ -184,9 +185,9 @@ class PartySleepTest {
     }
 
     @Test
-    fun `the middle of three goblins already incapacitated by sleep adds nothing`() {
+    fun `one of three goblins already incapacitated by sleep adds nothing`() {
         // Given
-        val fight = theWizardBefore(Square(4, 1), Square(5, 1), Square(6, 1), effects = mapOf(2 to theWizardsSleep(Condition.Incapacitated)))
+        val fight = theWizardBefore(Square(5, 1), Square(6, 1), Square(5, 2), effects = mapOf(2 to theWizardsSleep(Condition.Incapacitated)))
         val expected = 1.4878902572852886
 
         // When
@@ -199,7 +200,7 @@ class PartySleepTest {
     @Test
     fun `an unconscious goblin still counts, as it is not incapacitated by name`() {
         // Given
-        val fight = theWizardBefore(Square(4, 1), Square(5, 1), Square(6, 1), effects = mapOf(1 to theWizardsSleep(Condition.Unconscious)))
+        val fight = theWizardBefore(Square(5, 1), Square(6, 1), Square(5, 2), effects = mapOf(1 to theWizardsSleep(Condition.Unconscious)))
         val expected = 2.5629341070502125
 
         // When
@@ -210,9 +211,9 @@ class PartySleepTest {
     }
 
     @Test
-    fun `before three goblins in a row the wizard still sends magic missile at the first`() {
+    fun `before three goblins bunched together the wizard still sends magic missile at the first`() {
         // Given
-        val fight = theWizardBefore(Square(4, 1), Square(5, 1), Square(6, 1))
+        val fight = theWizardBefore(Square(5, 1), Square(6, 1), Square(5, 2))
         val expected = Option.Id("$MAGIC_MISSILE_KEY|g1")
 
         // When

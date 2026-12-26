@@ -53,13 +53,13 @@ class SleepCastTest {
     }
 
     @Test
-    fun `aimed beside the second goblin it catches only that one`() {
+    fun `aimed north of the second goblin it catches only that one`() {
         // Given
         val fight = theWizardFacingTheSleepyGoblins()
         val expected = SLEEP_PAID + CONCENTRATING_ON_SLEEP + aGoblinSavingAgainstSleep(GOBLIN_2, 3, 2) + fallingAsleep(GOBLIN_2)
 
         // When
-        val actual = fight.played(sleepAimedAt(Square(7, 1)), 3).events
+        val actual = fight.played(sleepAimedAt(Square(6, 0)), 3).events
 
         // Then
         assertEquals(expected, actual)
@@ -112,11 +112,10 @@ class SleepCastTest {
         // Given
         val walls = terrainOf(List(30) { ".".repeat(30) }.marked('#', Square(6, 2), Square(7, 2), Square(8, 2)))
         val fight = theWizardFacingTheSleepyGoblins(other = aGoblin(GOBLIN_2) to Square(7, 1), terrain = walls)
-        val expected = SLEEP_PAID + CONCENTRATING_ON_SLEEP + aGoblinSavingAgainstSleep(GOBLIN, 3, 2) + fallingAsleep(GOBLIN) +
-            aGoblinSavingAgainstSleep(GOBLIN_2, 4, 3) + fallingAsleep(GOBLIN_2)
+        val expected = SLEEP_PAID + CONCENTRATING_ON_SLEEP + aGoblinSavingAgainstSleep(GOBLIN_2, 4, 3) + fallingAsleep(GOBLIN_2)
 
         // When
-        val actual = fight.played(sleepAimedAt(Square(6, 1)), 3, 4).events
+        val actual = fight.played(sleepAimedAt(Square(6, 0)), 4).events
 
         // Then
         assertEquals(expected, actual)

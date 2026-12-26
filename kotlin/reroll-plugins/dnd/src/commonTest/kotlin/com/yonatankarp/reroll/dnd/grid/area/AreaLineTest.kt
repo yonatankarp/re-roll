@@ -28,6 +28,8 @@ class AreaLineTest {
         assertEquals(expected, actual)
     }
 
+    // 15 feet along a diagonal is a little over two squares' diagonals, and the squares beside it are only an eighth
+    // covered.
     @Test
     fun `a line from its caster points the way the caster aims it`() {
         // Given
@@ -48,9 +50,9 @@ class AreaLineTest {
             Direction.NorthEast to listOf(
                 ".........",
                 ".........",
-                ".....##..",
-                "....###..",
-                "....@#...",
+                "......#..",
+                ".....#...",
+                "....@....",
                 ".........",
                 ".........",
                 ".........",
@@ -72,9 +74,9 @@ class AreaLineTest {
                 ".........",
                 ".........",
                 ".........",
-                "....@#...",
-                "....###..",
-                ".....##..",
+                "....@....",
+                ".....#...",
+                "......#..",
                 ".........",
                 ".........",
             ),
@@ -94,9 +96,9 @@ class AreaLineTest {
                 ".........",
                 ".........",
                 ".........",
-                "...#@....",
-                "..###....",
-                "..##.....",
+                "....@....",
+                "...#.....",
+                "..#......",
                 ".........",
                 ".........",
             ),
@@ -114,9 +116,9 @@ class AreaLineTest {
             Direction.NorthWest to listOf(
                 ".........",
                 ".........",
-                "..##.....",
-                "..###....",
-                "...#@....",
+                "..#......",
+                "...#.....",
+                "....@....",
                 ".........",
                 ".........",
                 ".........",
@@ -152,6 +154,7 @@ class AreaLineTest {
         assertEquals(expected, actual)
     }
 
+    // An even number of squares wide, a line runs half a square to its right (south here), so it covers its width.
     @Test
     fun `a wider line covers more squares to each side`() {
         // Given: the caster stands on the west edge and aims east
@@ -179,7 +182,7 @@ class AreaLineTest {
                 "........",
                 "........",
                 "........",
-                ".######.",
+                "........",
                 "@######.",
                 ".######.",
                 "........",
@@ -193,7 +196,7 @@ class AreaLineTest {
                 "........",
                 "........",
                 "........",
-                ".######.",
+                "........",
                 ".######.",
                 "@######.",
                 ".######.",
@@ -205,7 +208,7 @@ class AreaLineTest {
             ),
             Line(30, 50) to listOf(
                 "........",
-                ".######.",
+                "........",
                 ".######.",
                 ".######.",
                 ".######.",
@@ -228,6 +231,7 @@ class AreaLineTest {
         assertEquals(expected, actual)
     }
 
+    // Two squares wide, it runs half a square to its right, south-west here.
     @Test
     fun `a wide line aimed along a diagonal covers the squares to each side of it`() {
         // Given
@@ -235,12 +239,12 @@ class AreaLineTest {
         val caster = Square(1, 1)
         val expected = listOf(
             ".........",
-            ".@#......",
+            ".@.......",
+            ".##......",
             ".###.....",
             "..###....",
             "...###...",
-            "....###..",
-            ".....#...",
+            "....##...",
             ".........",
             ".........",
         )
@@ -260,9 +264,9 @@ class AreaLineTest {
         val aim = Square(4, 2)
         val expected = listOf(
             ".........",
-            ".@##.....",
-            "..#####..",
-            ".....###.",
+            ".@#......",
+            "...###...",
+            "......##.",
             ".........",
         )
 
@@ -282,11 +286,11 @@ class AreaLineTest {
         val expected = listOf(
             ".......",
             ".......",
-            ".##....",
+            ".#.....",
             "..#....",
-            "..##...",
+            "...#...",
             "...##..",
-            "....##.",
+            "....#..",
             ".....@.",
         )
 
@@ -305,13 +309,13 @@ class AreaLineTest {
         val aim = Square(4, 4)
         val expected = listOf(
             ".........",
-            "....#....",
+            ".........",
             "....###..",
             "...####..",
-            "..#####..",
+            "...###...",
             "..####...",
-            ".####....",
-            "..@##....",
+            "..###....",
+            "..@......",
             ".........",
         )
 
@@ -337,6 +341,35 @@ class AreaLineTest {
 
         // When
         val actual = Area.aimedAt(Line(30, 5), caster, caster).drawnOn(field, caster)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The DMG's grid reading the owner ruled on (2026-12-26): a 5-foot line aimed from (0, 0) at (3, 3) used to catch
+    // (1, 0), of which only an eighth lies in the line.
+    @Test
+    fun `a diagonal line leaves out the squares beside it that it barely touches`() {
+        // Given
+        val line = Area.aimedAt(Line(15, 5), Square(0, 0), Square(3, 3))
+        val expected = listOf(false, false, true, true)
+
+        // When
+        val actual = listOf(Square(1, 0), Square(0, 1), Square(1, 1), Square(2, 2)).map { it in line }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A 30-foot line from (0, 0) aimed at (4, 1) covers about 52% of (2, 0) and about 47% of (6, 1).
+    @Test
+    fun `a square at least half in the line is caught and one a little less is not`() {
+        // Given
+        val line = Area.aimedAt(Line(30, 5), Square(0, 0), Square(4, 1))
+        val expected = listOf(true, false)
+
+        // When
+        val actual = listOf(Square(2, 0), Square(6, 1)).map { it in line }
 
         // Then
         assertEquals(expected, actual)

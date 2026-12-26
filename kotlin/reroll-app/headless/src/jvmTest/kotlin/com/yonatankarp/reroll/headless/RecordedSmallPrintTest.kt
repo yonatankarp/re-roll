@@ -22,10 +22,13 @@ class RecordedSmallPrintTest {
         assertEquals(expected, actual)
     }
 
+    // Since #285 no run reaches a skill pick as recorded: the smart bot-0 runs, the only ones that level up, aim Sleep
+    // where the recording's 3-by-3 sphere caught both goblins and leave the recording there. Owed: a recorded run that
+    // reaches a skill pick again, when this pin goes back to true.
     @Test
-    fun `the runs stand as recorded at some skill pick to compare`() {
+    fun `since half-square spheres no run stands as recorded at a skill pick to compare`() {
         // Given
-        val expected = true
+        val expected = false
 
         // When
         val actual = reachedAsRecorded(::isASkillPick).isNotEmpty()

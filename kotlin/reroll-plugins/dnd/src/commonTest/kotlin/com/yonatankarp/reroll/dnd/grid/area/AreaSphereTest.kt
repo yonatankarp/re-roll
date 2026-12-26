@@ -10,23 +10,24 @@ import kotlin.test.assertEquals
 
 // Each field is drawn with # on the squares the area covers and @ on its caster where the area leaves the caster out.
 class AreaSphereTest {
-    // A fireball.
+    // A fireball: 40 feet across, round the corner south-east of the square aimed at, so 8 squares each way less the
+    // corners it covers under half of.
     @Test
-    fun `a sphere covers every square within its radius of the square aimed at`() {
+    fun `a sphere covers every square at least half within its radius of the corner it is centred on`() {
         // Given
         val field = GridSize(13, 9)
         val caster = Square(1, 4)
         val aim = Square(8, 4)
         val expected = listOf(
-            "....#########",
-            "....#########",
-            "....#########",
-            "....#########",
-            ".@..#########",
-            "....#########",
-            "....#########",
-            "....#########",
-            "....#########",
+            ".............",
+            ".......####..",
+            "......######.",
+            ".....########",
+            ".@...########",
+            ".....########",
+            ".....########",
+            "......######.",
+            ".......####..",
         )
 
         // When
@@ -36,17 +37,18 @@ class AreaSphereTest {
         assertEquals(expected, actual)
     }
 
+    // 10 feet across: each of the four squares round its corner is over three quarters covered.
     @Test
-    fun `a 5-foot sphere covers the square aimed at and the eight around it`() {
+    fun `a 5-foot sphere covers the square aimed at and the three south and east of it`() {
         // Given
         val field = GridSize(7, 5)
         val caster = Square(1, 2)
         val aim = Square(4, 2)
         val expected = listOf(
             ".......",
-            "...###.",
-            ".@.###.",
-            "...###.",
+            ".......",
+            ".@..##.",
+            "....##.",
             ".......",
         )
 
@@ -58,17 +60,17 @@ class AreaSphereTest {
     }
 
     @Test
-    fun `a sphere aimed at its casters own square is centred on the caster`() {
+    fun `a sphere aimed at its casters own square is centred on the casters south-east corner`() {
         // Given
         val field = GridSize(7, 7)
         val caster = Square(3, 3)
         val expected = listOf(
             ".......",
-            ".#####.",
-            ".#####.",
-            ".#####.",
-            ".#####.",
-            ".#####.",
+            ".......",
+            "...##..",
+            "..####.",
+            "..####.",
+            "...##..",
             ".......",
         )
 
@@ -80,17 +82,17 @@ class AreaSphereTest {
     }
 
     @Test
-    fun `a sphere from its caster is centred on the square beside the caster`() {
+    fun `a sphere from its caster is centred on the corner south-east of the square beside it, leaving the caster out`() {
         // Given
         val field = GridSize(7, 7)
         val caster = Square(2, 2)
         val expected = listOf(
             ".......",
-            ".#####.",
-            ".#####.",
-            ".#####.",
-            ".#####.",
-            ".#####.",
+            ".......",
+            "..@##..",
+            "..####.",
+            "..####.",
+            "...##..",
             ".......",
         )
 

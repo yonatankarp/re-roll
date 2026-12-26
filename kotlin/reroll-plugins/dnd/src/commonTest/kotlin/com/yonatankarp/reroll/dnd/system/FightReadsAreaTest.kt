@@ -17,13 +17,13 @@ private val THE_WIZARD = aWizard(1)
 
 class FightReadsAreaTest {
     @Test
-    fun `sleep aimed at the map's last corner spans only the squares on the map`() {
+    fun `sleep aimed at the map's east edge spans only the squares on the map`() {
         // Given
         val fight = anArena(THE_WIZARD to Square(29, 20))
-        val expected = setOf(Square(28, 28), Square(29, 28), Square(28, 29), Square(29, 29))
+        val expected = setOf(Square(29, 28), Square(29, 29))
 
         // When
-        val actual = READS.areaSquares(fight, THE_WIZARD, SLEEP.id, Square(29, 29))
+        val actual = READS.areaSquares(fight, THE_WIZARD, SLEEP.id, Square(29, 28))
 
         // Then
         assertEquals(expected, actual)
