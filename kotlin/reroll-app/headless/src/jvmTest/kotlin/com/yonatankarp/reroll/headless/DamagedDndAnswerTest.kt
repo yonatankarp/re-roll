@@ -26,8 +26,9 @@ import kotlin.test.assertEquals
 import kotlin.time.Instant
 
 // A D&D goblin ambush saved in its first fight, its log then changed to stack a question the fighter could never be
-// asked: which condition a spell the fighter doesn't cast leaves on a goblin. Folding it asks the rules nothing, so it
-// is taken up as playing; answering it is refused as a damaged save's answer is, never thrown while the frames settle.
+// asked: which condition a spell the fighter doesn't cast leaves on a goblin, or a turn offering a spell the fighter (or
+// a companion) doesn't know. Folding it asks the rules nothing, so it is taken up as playing; answering it is refused as
+// a damaged save's answer is, in the rules' words, never thrown while the frames settle.
 
 private val GOBLIN_AMBUSH = PluginId.of("goblin-ambush")
 
@@ -47,8 +48,75 @@ private const val THE_CONDITION_GIVEN =
     """{"kind":"framePushed","frame":{"kind":"dnd5.5e:giveCondition","caster":"player","spell":"srd52:spell/blindness-deafness",""" +
         """"target":"roadside:goblin-warrior-1","condition":"Blinded"}},"""
 
+/** What answering [option] on the fight taken up waiting on [stacked] comes to: the refusal, or the session it carried on to. */
+private fun answering(stacked: String, option: String): Any = when (val answered = theFightWaitingOn(stacked).answer(Option.Id(option))) {
+    is Answered.Refused -> answered.reason
+    is Answered.Next -> answered.session
+}
+
 /** The rules' refusal of the condition given from a spell the fighter doesn't cast. */
 private val THE_REFUSAL: Step.Refused = Step.Refused.Unplayable("player casts no spell srd52:spell/blindness-deafness")
+
+/** The first goblin as the fighter sees it, unhurt. */
+private const val THE_GOBLIN = """"roadside:goblin-warrior-1""""
+private const val UNHURT = """{"is":"hurt","wounds":"Unhurt"}"""
+
+/** [actor]'s turn waiting to be chosen, offering each of [choices] under its option's id. */
+private fun aTurnOf(actor: String, vararg choices: Pair<String, String>): String =
+    """{"kind":"framePushed","frame":{"kind":"waiting","decision":{"id":"turn-999-$actor","actor":"$actor","prompt":"What now?",""" +
+        """"options":[${choices.joinToString(",") { (id, _) -> """{"id":"$id","label":"$id"}""" }}],""" +
+        """"resume":{"kind":"dnd5.5e:turnOf","actor":"$actor","choices":[${choices.joinToString(",") { it.second }}]}}}},"""
+
+/** The fighter's turn offering to cast Magic Missile, which the fighter doesn't know, at creatures picked next. */
+private val MISSILES_AT_CREATURES_PICKED = aTurnOf(
+    "player",
+    "spell:srd52:spell/magic-missile|pick" to """{"is":"cast","spell":"srd52:spell/magic-missile","aim":{"is":"creatures","count":2}}""",
+)
+
+/** The fighter's turn offering to cast Thunderwave, which the fighter doesn't know, at an area aimed next. */
+private val THUNDERWAVE_AIMED = aTurnOf(
+    "player",
+    "spell:srd52:spell/thunderwave|aim" to """{"is":"cast","spell":"srd52:spell/thunderwave","aim":{"is":"area"}}""",
+)
+
+/** The fighter's turn offering to cast Magic Missile, which the fighter doesn't know, at the first goblin. */
+private val MISSILES_AT_THE_GOBLIN = aTurnOf(
+    "player",
+    "spell:srd52:spell/magic-missile|roadside:goblin-warrior-1" to
+        """{"is":"cast","spell":"srd52:spell/magic-missile","aim":{"is":"at","target":$THE_GOBLIN,"looks":$UNHURT}}""",
+)
+
+/** The fighter's turn offering to move the mark of Hunter's Mark, which the fighter doesn't know, to the first goblin. */
+private val HUNTERS_MARK_MOVED = aTurnOf(
+    "player",
+    "lasting:srd52:spell/hunter-s-mark|roadside:goblin-warrior-1" to
+        """{"is":"moveMark","spell":"srd52:spell/hunter-s-mark","target":$THE_GOBLIN,"looks":$UNHURT}""",
+)
+
+/** The fighter aiming Thunderwave, which the fighter doesn't know, with nowhere to aim it but back. */
+private const val AIMING_TO_TURN_BACK =
+    """{"kind":"framePushed","frame":{"kind":"waiting","decision":{"id":"aim-999","actor":"player","prompt":"Where?",""" +
+        """"options":[{"id":"back","label":"Choose something else"}],""" +
+        """"resume":{"kind":"dnd5.5e:aimArea","actor":"player","spell":"srd52:spell/thunderwave","squares":[]}}}},"""
+
+/** The first companion's turn, under the fighter's aiming, offering Wish, which it doesn't know, at the first goblin, or nothing. */
+private val A_COMPANION_WISHING = aTurnOf(
+    "companion-1",
+    "spell:srd52:spell/wish|roadside:goblin-warrior-1" to
+        """{"is":"cast","spell":"srd52:spell/wish","aim":{"is":"at","target":$THE_GOBLIN,"looks":$UNHURT}}""",
+    "pass" to """{"is":"pass"}""",
+) + AIMING_TO_TURN_BACK
+
+/**
+ * The third companion's turn, under the fighter's aiming, offering to move the mark of Wish, which it doesn't know, to
+ * the first goblin, or nothing. Not the first companion's: it holds its own Hunter's Mark, so it weighs moving no mark.
+ */
+private val A_COMPANION_MOVING_A_MARK = aTurnOf(
+    "companion-3",
+    "lasting:srd52:spell/wish|roadside:goblin-warrior-1" to
+        """{"is":"moveMark","spell":"srd52:spell/wish","target":$THE_GOBLIN,"looks":$UNHURT}""",
+    "pass" to """{"is":"pass"}""",
+) + AIMING_TO_TURN_BACK
 
 /** The goblin ambush with the fighter pregen, in the roadside fight, the fighter swapped with the first companion. */
 private fun aFighterInTheRoadsideFight(): Session {
@@ -76,7 +144,10 @@ private fun theFightLoadedWith(stacked: String): Restored {
 }
 
 /** The fight taken up waiting on the condition the fighter is asked for. */
-private fun theConditionAsked(): Session = when (val restored = theFightLoadedWith(THE_CONDITION_ASKED)) {
+private fun theConditionAsked(): Session = theFightWaitingOn(THE_CONDITION_ASKED)
+
+/** The fight taken up waiting on the decision [stacked] pushes last. */
+private fun theFightWaitingOn(stacked: String): Session = when (val restored = theFightLoadedWith(stacked)) {
     is Restored.Playing -> restored.session
     Restored.NoSuchSave, is Restored.NotRead, is Restored.Unplayable, is Restored.Refused -> error("Not taken up: $restored")
 }
@@ -125,5 +196,59 @@ class DamagedDndAnswerTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `magic missile the fighter doesn't know, cast at creatures it picks, is refused as their picking is asked`() {
+        // When
+        val actual = answering(MISSILES_AT_CREATURES_PICKED, "spell:srd52:spell/magic-missile|pick")
+
+        // Then
+        assertEquals(Step.Refused.Unplayable("player knows no spell srd52:spell/magic-missile"), actual)
+    }
+
+    @Test
+    fun `thunderwave the fighter doesn't know, cast at an area, is refused as its aiming is asked`() {
+        // When
+        val actual = answering(THUNDERWAVE_AIMED, "spell:srd52:spell/thunderwave|aim")
+
+        // Then
+        assertEquals(Step.Refused.Unplayable("player knows no spell srd52:spell/thunderwave"), actual)
+    }
+
+    @Test
+    fun `magic missile the fighter doesn't know, cast at a goblin, is refused for what it costs`() {
+        // When
+        val actual = answering(MISSILES_AT_THE_GOBLIN, "spell:srd52:spell/magic-missile|roadside:goblin-warrior-1")
+
+        // Then
+        assertEquals(Step.Refused.Unplayable("player knows no spell srd52:spell/magic-missile"), actual)
+    }
+
+    @Test
+    fun `a hunter's mark the fighter doesn't know, moved to a goblin, is refused`() {
+        // When
+        val actual = answering(HUNTERS_MARK_MOVED, "lasting:srd52:spell/hunter-s-mark|roadside:goblin-warrior-1")
+
+        // Then
+        assertEquals(Step.Refused.Unplayable("player knows no spell srd52:spell/hunter-s-mark"), actual)
+    }
+
+    @Test
+    fun `a companion's turn offering a wish it doesn't know is refused as the policy weighs it`() {
+        // When
+        val actual = answering(A_COMPANION_WISHING, "back")
+
+        // Then
+        assertEquals(Step.Refused.Unplayable("companion-1 knows no spell srd52:spell/wish"), actual)
+    }
+
+    @Test
+    fun `a companion's turn offering to move a mark it doesn't know is refused as the policy weighs it`() {
+        // When
+        val actual = answering(A_COMPANION_MOVING_A_MARK, "back")
+
+        // Then
+        assertEquals(Step.Refused.Unplayable("companion-3 knows no spell srd52:spell/wish"), actual)
     }
 }
