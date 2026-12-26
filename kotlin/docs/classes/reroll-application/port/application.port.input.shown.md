@@ -62,6 +62,7 @@ classDiagram
     }
     class `ChoiceGroup.Choice.Figures` {
         <<data>>
+        +aim: String?
         +effect: String?
         +name: String
         +odds: ChoiceGroup.Choice.Odds?

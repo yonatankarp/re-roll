@@ -61,6 +61,7 @@ classDiagram
         +story(spell: ContentId) String
     }
     class `TurnWords` {
+        +aimOf(choice: TurnChoice) String?
         +of(choice: TurnChoice) String
     }
     `AskedWords` --> `BuildWords` : build
