@@ -63,7 +63,7 @@ internal object Spots {
                     when (val step = offering.what) {
                         is MoveTo.Step.Walking -> step.walk.reach.takeUnless { step.shorter }?.let { reach ->
                             val way = shorter[reach.square]?.let { way(it, listOf(it.option.id), listed(it.option.id), mover, state, walking, whole) }
-                            spot(reach.square, listOf(offering.option.id), listed(offering.option.id), "${reach.feet} ft", spends = share(reach.feet, whole), shorter = way)
+                            spot(reach.square, listOf(offering.option.id), listed(offering.option.id), "${reach.feet} ft", reach.path, spends = share(reach.feet, whole), shorter = way)
                         }
                         MoveTo.Step.Stay -> null
                     }

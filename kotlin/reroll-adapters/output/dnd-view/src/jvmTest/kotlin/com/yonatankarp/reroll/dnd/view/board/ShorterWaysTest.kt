@@ -124,4 +124,19 @@ class ShorterWaysTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `asked where to walk, a square is drawn along its own safe way, as on the turn, not along its shorter way`() {
+        // Given
+        val asked = whereTo(THE_GOBLINS_REACH)
+        val onTheTurn = theSpotAt(7, 4, ON_THE_TURN, ON_THE_TURN.choices.map { it.option })
+        val expected = onTheTurn.route to true
+
+        // When
+        val spot = theSpotAt(7, 4, asked, asked.options)
+        val actual = spot.route to (spot.route != spot.shorter?.route)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

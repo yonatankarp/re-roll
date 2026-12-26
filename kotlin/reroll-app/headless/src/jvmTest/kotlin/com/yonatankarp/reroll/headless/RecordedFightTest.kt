@@ -51,13 +51,13 @@ class RecordedFightTest {
     }
 
     @Test
-    fun `the board as the hero is asked where to move is shown as first recorded, each square to walk to answering it`() {
+    fun `the board as the hero is asked where to move is shown as first recorded, each square to walk to answering it, but for the routes the old game drew none of`() {
         // Given
         val recorded = recordedView("combat-moving").at("combat")
 
         // When
         val shown = withoutFighters(firstTurn.given(MOVE).combat.recorded(), setOf(DYING))
-        val (expected, actual) = comparableFights(recorded, shown)
+        val (expected, actual) = comparableFights(recorded, shown).let { (expected, actual) -> withoutRoutes(expected) to withoutRoutes(actual) }
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))

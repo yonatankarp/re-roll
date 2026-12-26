@@ -58,6 +58,14 @@ private fun withoutTheWalkToK10(fight: Any?): Any? = relabelled(fight, "board") 
     }
 }
 
+/**
+ * [fight] with no route to any square on its board: asked where to move, the old game drew none, and the board here
+ * draws each square's safe way as on the turn (#416 b).
+ */
+internal fun withoutRoutes(fight: Any?): Any? = relabelled(fight, "board") { board ->
+    if (board !is Map<*, *>) board else board.mapValues { (part, spots) -> if (part == "spots") spots.items().map { replaced(it, "route", null) } else spots }
+}
+
 /** The square K10, where the hero's walk on the first turn differs from the old game's. */
 private val K10 = 10 to 9
 
