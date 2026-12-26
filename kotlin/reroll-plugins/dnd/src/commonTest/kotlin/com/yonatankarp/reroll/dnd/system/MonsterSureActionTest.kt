@@ -369,9 +369,8 @@ class MonsterSureActionTest {
         // When
         val actual = listOf(Actor.Side.Enemy, Actor.Side.Party).map { side ->
             val mender = fighter(MENDER, side, hp = 30, statBlock = A_MENDER)
-            val foe = if (side == Actor.Side.Enemy) thePlayer(SRD_FIGHTER) else aGoblin()
-            val fight = anArena(mender to Square(5, 1), foe to Square(5, 5))
-            mender.sureActions(fight, ARENA_RULEBOOK).any { it.target == foe.id }
+            val fight = anArena(mender to Square(5, 1), fighter(FRIEND, side, hp = 10, statBlock = A_MENDER) to Square(6, 1))
+            mender.sureActions(fight, ARENA_RULEBOOK).any { it.target == FRIEND }
         }
 
         // Then
