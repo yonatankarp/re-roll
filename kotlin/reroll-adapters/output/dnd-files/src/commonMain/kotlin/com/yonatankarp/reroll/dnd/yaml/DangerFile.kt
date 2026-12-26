@@ -13,7 +13,7 @@ import com.yonatankarp.reroll.yaml.system.Values
  * its id.
  */
 internal fun readDanger(item: Yaml): Decoded<UnplayedEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     optional("severity", Values.oneOf(SEVERITIES))
     optional("levels", Values.list(LEVELS, atLeastOne = true))
@@ -22,7 +22,7 @@ internal fun readDanger(item: Yaml): Decoded<UnplayedEntry> = Keys.entry(item) {
     optional("scaling", Values.list(DANGER_SCALING))
     val dcs = required("dcs", Values.list(Values.whole()))
     val text = required("text", Values.words)
-    if (id != null && name != null && dcs != null && text != null) UnplayedEntry(id, replaces) else null
+    if (id != null && name != null && dcs != null && text != null) UnplayedEntry(id, replaces, library) else null
 }
 
 // A 2024 trap's severity, a 2014 trap's threat in its place.

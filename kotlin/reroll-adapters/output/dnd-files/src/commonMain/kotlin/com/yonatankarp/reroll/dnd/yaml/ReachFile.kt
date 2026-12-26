@@ -18,14 +18,20 @@ private enum class Side { Ally, Foe }
  * user sees where it says `seen`. An area, a range of 0 feet
  * or of a word, and every other way of picking creatures, is told as not played.
  */
-internal val REACH: Reads<Feature.Activation.Reach> = { value, at, found ->
+internal val REACH: Reads<Feature.Activation.Reach> = reach { CREATURES }
+
+/** Whom a feature's way of being used reaches, as [REACH] reads it, a range of `touch` reaching 5 feet. */
+internal val FEATURE_REACH: Reads<Feature.Activation.Reach> = reach { TOUCHED }
+
+// The creatures form is looked up as each value is read, as it is declared after the readers made of it.
+private fun reach(creatures: () -> Reads<Feature.Activation.Reach>): Reads<Feature.Activation.Reach> = { value, at, found ->
     val form = when (value) {
         is Yaml.Mapping -> when {
             value["self"] != null -> SELF
             value["area"] != null -> AREA
-            else -> CREATURES
+            else -> creatures()
         }
-        null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> CREATURES
+        null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> creatures()
     }
     form(value, at, found)
 }
@@ -61,16 +67,18 @@ private val AREA: Reads<Feature.Activation.Reach> = Keys.map {
 
 private val CREATURES: Reads<Feature.Activation.Reach> = Keys.map { creatures() }
 
+private val TOUCHED: Reads<Feature.Activation.Reach> = Keys.map { creatures(touch = true) }
+
 private val SPARING: Reads<AttackReach> = Keys.map {
     val spares = optional("notGrappledByUser", Values.trueOrFalse) == true
-    creatures("notGrappledByUser")?.let { AttackReach(it, spares) }
+    creatures(read = arrayOf("notGrappledByUser"))?.let { AttackReach(it, spares) }
 }
 
-// Creatures of a side within a range, each option in [read] read already.
-private fun Keys.creatures(vararg read: String): Feature.Activation.Reach? {
+// Creatures of a side within a range, each option in [read] read already; with [touch], a range of `touch` is 5 feet.
+private fun Keys.creatures(touch: Boolean = false, read: Array<String> = emptyArray()): Feature.Activation.Reach? {
     val count = required("creatures", Values.whole(least = 1))
     val feet = when (val range = written("range")) {
-        is Yaml.Text -> null.also { notPlayed("range") }
+        is Yaml.Text -> if (touch && range.text == TOUCH_RANGE) TOUCH_FEET.also { required("range", Values.text) } else null.also { notPlayed("range") }
         // A range of 0 feet reaches no farther than the user's own space.
         is Yaml.Number -> if (range.value == 0.0) null.also { notPlayed("range") } else required("range", ANY_RANGE)
         null, is Yaml.Mapping, is Yaml.Sequence, is Yaml.TrueOrFalse, Yaml.Nothing -> required("range", ANY_RANGE)
@@ -91,6 +99,11 @@ private fun Keys.creatures(vararg read: String): Feature.Activation.Reach? {
 }
 
 private val ANY_RANGE = Values.whole(least = 1)
+
+private const val TOUCH_RANGE = "touch"
+
+// A touch reaches a creature beside the one touching.
+private const val TOUCH_FEET = 5
 
 private fun reachOf(count: Int, feet: Int, side: Side, bloodied: Boolean, notSelf: Boolean, seen: Boolean): Feature.Activation.Reach? = when {
     bloodied -> Feature.Activation.Reach.BloodiedAllies(feet, count, notSelf, seen).takeIf { side == Side.Ally }

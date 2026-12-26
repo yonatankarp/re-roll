@@ -249,6 +249,16 @@ sealed interface DndEvent : SystemEvent {
     data class ItemUsed(override val actor: ActorId, val item: ContentId) : ToActor
 
     /**
+     * The [actor]'s [item], a light that burns fuel, as a lamp burns Oil, keeps [hours] of it while it is out, or, with
+     * null, keeps none apart, as it is lit again and burns it.
+     */
+    data class FuelKept(override val actor: ActorId, val item: ContentId, val hours: Int?) : ToActor {
+        init {
+            require(hours == null || hours >= 1) { "A light kept out keeps some fuel" }
+        }
+    }
+
+    /**
      * The [actor] took a [rest], after which it has [spent] what is still spent. A Long Rest also heals it to its [maxHp],
      * unless a disease has it [keepHp], and takes away its Temporary Hit Points, its Death Saving Throws and a level of
      * Exhaustion, unless a disease has it [keepExhaustion]. Over the whole rest it [healed] Hit Points and spent

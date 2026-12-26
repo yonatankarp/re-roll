@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 class SpellEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
+    override val library: List<String>,
     val name: String,
     val level: Spell.Level,
     classes: List<ContentId>,

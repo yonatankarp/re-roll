@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
+import com.yonatankarp.reroll.yaml.library.BookSections
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.run.YamlContentSource
 
@@ -30,11 +31,14 @@ fun <S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffec
     storage: Folders,
     roots: List<String>,
     system: InstalledSystem<S, C, N, F, E, P, V, R, T>,
-): ContentSource = YamlContentSource(storage, roots, system.definition, system.files, system.story) { id, adventure, content ->
-    when (val played = system.bound(id, adventure, content)) {
-        is Bound.Ready -> Opened.Ready(
-            BoundTable(id, played.system, adventure, JsonSaveFormat(played.records), played.view, content.presentations.getValue(id), content.plugins, content.credits),
-        )
-        is Bound.Refused -> Opened.Refused(played.issues)
+): ContentSource {
+    val sections = BookSections.under(storage, roots)
+    return YamlContentSource(storage, roots, system.definition, system.files, system.story) { id, adventure, content ->
+        when (val played = system.bound(id, adventure, content, sections)) {
+            is Bound.Ready -> Opened.Ready(
+                BoundTable(id, played.system, adventure, JsonSaveFormat(played.records), played.view, content.presentations.getValue(id), content.plugins, content.credits),
+            )
+            is Bound.Refused -> Opened.Refused(played.issues)
+        }
     }
 }

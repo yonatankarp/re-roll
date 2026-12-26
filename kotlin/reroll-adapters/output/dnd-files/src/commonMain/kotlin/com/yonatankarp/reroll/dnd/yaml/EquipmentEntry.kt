@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 class EquipmentEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
+    override val library: List<String>,
     val item: Item,
     val gear: Gear?,
     val tool: Boolean,
