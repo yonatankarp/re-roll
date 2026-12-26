@@ -19,6 +19,7 @@ classDiagram
     }
     class `Content.Read`~out T : ContentEntry, out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter~ {
         +adventures: Map#lt;PluginId, Adventure#lt;E, P, C, N#gt;#gt;
+        +classPictures: ClassPictures
         +credits: List#lt;String#gt;
         +derived: List#lt;T#gt;
         +entries: List#lt;T#gt;
@@ -27,6 +28,7 @@ classDiagram
         +links: Map#lt;PluginId, Map#lt;Scene.Id, SceneLinks#lt;C#gt;#gt;#gt;
         +notPlayed: List#lt;Content.NotPlayed#gt;
         +plugins: List#lt;PluginStamp#gt;
+        +portraits: Map#lt;ContentId, PicturePath#gt;
         +presentations: Map#lt;PluginId, Presentation#gt;
         +roots: Map#lt;PluginId, String#gt;
         +tokens: Map#lt;ContentId, PicturePath#gt;
