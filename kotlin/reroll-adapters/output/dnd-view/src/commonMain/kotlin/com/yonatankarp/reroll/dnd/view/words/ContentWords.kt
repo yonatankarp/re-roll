@@ -28,7 +28,8 @@ interface ContentWords {
 
     /**
      * The library sections [entry] describes, each `<book>/<section id>` where it is now, in the order its content names
-     * them: none a book of the run's does not hold. Empty when the content has no such entry or it names none.
+     * them: one no book of the run's leads anywhere as its content writes it, so checking the content can tell it. Empty
+     * when the content has no such entry or it names none.
      */
     fun sections(entry: ContentId): List<String>
 

@@ -20,7 +20,7 @@ import com.yonatankarp.reroll.yaml.library.BookSections
  * The words of a run's content, read from its [library]: each entry by the entry playing under its id; and the picture
  * of each monster's token its art indexes draw ([tokens]), by the monster's id; and the pictures the adventure played
  * names, under its folder [root] in the content's storage; and each entry's library headings where the books' [sections]
- * hold them now.
+ * hold them now, one they do not lead anywhere as written.
  */
 internal class LibraryWords(
     private val library: Library<DndEntry>,
@@ -59,7 +59,7 @@ internal class LibraryWords(
 
     override fun weight(entry: ContentId): Double? = library.entry(entry)?.weight
 
-    override fun sections(entry: ContentId): List<String> = library.entry(entry)?.library.orEmpty().mapNotNull(sections::resolve)
+    override fun sections(entry: ContentId): List<String> = library.entry(entry)?.library.orEmpty().map { sections.resolve(it) ?: it }
 
     override fun token(monster: ContentId): PicturePath? = tokens[monster]
 

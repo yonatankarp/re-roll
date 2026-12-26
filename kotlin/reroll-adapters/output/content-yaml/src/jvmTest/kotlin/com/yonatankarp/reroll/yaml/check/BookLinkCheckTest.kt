@@ -106,6 +106,23 @@ class BookLinkCheckTest {
     }
 
     @Test
+    fun `a heading the rule system adds to a scene's links is held like the written ones`() {
+        // Given
+        val storage = aStorage {
+            tale(scenes = "- { id: start, text: S, library: ['lore/0001-prone'] }\n")
+            lore("main/library/lore")
+        }
+        val expected = listOf(ofTale("start", "lore/0009-gone", "no book's record of section ids leads it to a heading"))
+
+        // When
+        val actual = storage.checked(linked = { it.written + "lore/0009-gone" }).findings
+            .filterIsInstance<PackFinding.LinkToNoSection>().map { it.issue }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a link written twice in a scene is told once`() {
         // Given
         val storage = aStorage {

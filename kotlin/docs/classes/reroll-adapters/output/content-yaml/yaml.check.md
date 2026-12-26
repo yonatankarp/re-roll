@@ -165,6 +165,15 @@ classDiagram
         +findings: List#lt;PackFinding#gt;
         +manifests: ManifestReport?
     }
+    class `RunBound`~in C : Check~ {
+        <<sealed interface>>
+    }
+    class `RunBound.Linking`~in C : Check~ {
+        +linked: Function1#lt;SceneLinks#lt;C#gt;, List#lt;String#gt;#gt;
+    }
+    class `RunBound.Refused` {
+        +issues: List#lt;Issue#gt;
+    }
     class `UnreadFiles` {
         +files: List#lt;String#gt;
         +plugin: PluginId
@@ -204,6 +213,8 @@ classDiagram
     `PackFinding.NotPlayedYet` <|.. `PackFinding.UnplayedFolder`
     `PackFinding` <|.. `PackFinding.Broken`
     `PackFinding` <|.. `PackFinding.NotPlayedYet`
+    `RunBound` <|.. `RunBound.Linking` : RunBound#lt;C#gt;
+    `RunBound` <|.. `RunBound.Refused` : RunBound#lt;Check#gt;
     `Written` <|.. `Written.Read`
     `Written` <|.. `Written.Unreadable`
     `PackReport` --> `PackFinding` : findings

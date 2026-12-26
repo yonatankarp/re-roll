@@ -45,7 +45,8 @@ private const val WORLD_KIND = "world"
 /**
  * Checks every plugin under the [roots] of [storage] for a rule [system] whose content is read through [files] and
  * whose parts of an adventure through [story]: what the scan finds, then each plugin but a world plugin, by id, read
- * with everything it requires, world plugins among them, as a run of it would be, an adventure also handed to [bound] for what the system refuses in its content.
+ * with everything it requires, world plugins among them, as a run of it would be, an adventure also handed to [bound] for what the system refuses in its content
+ * and, where it is bound, the headings each scene links, the system's own among them.
  * A shipped adventure that names no licence is told.
  * The files in a content folder of a kind the system knows of and does not read yet, one of [unread] or of a world
  * plugin's kinds, are told as not played yet, and read by each run as the game's run reads them: left out where
@@ -68,7 +69,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     system: SystemDefinition,
     files: SystemFiles<T>,
     story: StoryFiles<E, P, C, N>,
-    bound: (PluginId, Adventure<E, P, C, N>, Content.Read<T, E, P, C, N>) -> List<Issue>,
+    bound: (PluginId, Adventure<E, P, C, N>, Content.Read<T, E, P, C, N>) -> RunBound<C>,
     unread: Map<String, UnreadKind>,
     references: List<UnreadReference>,
     lint: (Yaml) -> List<String>,
@@ -129,10 +130,14 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         if (scanned.isNotEmpty()) continue
         val adventure = content.adventures[id]
         if (plugin.folder == KindFolder.Adventures && adventure != null) {
-            val refused = bound(id, adventure, content)
-            refused.forEach { tell(PackFinding.Refused(it)) }
-            if (refused.isNotEmpty()) continue
-            linksToNoSection(id, plugin.root, content.links[id].orEmpty(), sections, library).forEach(::tell)
+            val linked = when (val run = bound(id, adventure, content)) {
+                is RunBound.Refused -> {
+                    run.issues.forEach { tell(PackFinding.Refused(it)) }
+                    continue
+                }
+                is RunBound.Linking -> run.linked
+            }
+            linksToNoSection(id, plugin.root, content.links[id].orEmpty(), linked, sections, library).forEach(::tell)
         }
         artOf(storage, plugin, content, ids).forEach(::tell)
         val heldUnread = selected.order.flatMap { unreadIds[it.id].orEmpty() }.toSet()
@@ -146,12 +151,19 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     return PackReport(checked.map { it.manifest.id }, found.values.toList(), covered, manifests)
 }
 
-// Each heading a scene of the adventure [id] at [root] links for its DM, its NPCs' and encounters' among them, that the
-// game cannot open: led nowhere by its book's record, printed by no heading of its file, a box fragment naming no
-// read-aloud box of it, or with no text to read.
-private fun linksToNoSection(id: PluginId, root: String, links: Map<Scene.Id, SceneLinks<*>>, sections: BookSections, library: FolderLibrary): List<PackFinding> =
-    links.flatMap { (scene, linked) ->
-        linked.written.distinct().mapNotNull { link ->
+// Each heading a scene of the adventure [id] at [root] links for its DM, as the rule system's [linked] gives them, its
+// NPCs', encounters' and the system's own among them, that the game cannot open: led nowhere by its book's record,
+// printed by no heading of its file, a box fragment naming no read-aloud box of it, or with no text to read.
+private fun <C : Check> linksToNoSection(
+    id: PluginId,
+    root: String,
+    links: Map<Scene.Id, SceneLinks<C>>,
+    linked: (SceneLinks<C>) -> List<String>,
+    sections: BookSections,
+    library: FolderLibrary,
+): List<PackFinding> =
+    links.flatMap { (scene, links) ->
+        linked(links).distinct().mapNotNull { link ->
             val at = sections.resolve(link)
             val heading = at?.let(sections::heading)
             val section = heading?.let { BookSection(at.substringBefore('/'), at.substringAfter('/'), it) }
