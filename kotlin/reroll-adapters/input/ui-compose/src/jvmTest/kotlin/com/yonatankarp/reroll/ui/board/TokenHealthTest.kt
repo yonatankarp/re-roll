@@ -4,10 +4,12 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.table.CHOICE_ROW
 import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -55,7 +57,8 @@ class TokenHealthTest {
 
         // When
         // Its place in the turn order, not its token on the board, which says whether it is picked.
-        val actual = onNode(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected) and hasContentDescription(WARRIOR, substring = true))
+        // A fight row aimed at it, read out with its full label, is not its place either.
+        val actual = onNode(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected) and hasContentDescription(WARRIOR, substring = true) and !hasTestTag(CHOICE_ROW))
             .fetchSemanticsNode().config[SemanticsProperties.ContentDescription].first()
 
         // Then
