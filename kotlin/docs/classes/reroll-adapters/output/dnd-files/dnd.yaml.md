@@ -120,6 +120,13 @@ classDiagram
         +pool: Pool?
         +turn: Feature.Activation.Cost?
     }
+    class `DamageCutActivation` {
+        +against: Set#lt;DamageType#gt;
+        +amount: Amount
+        +leftOff: Int
+        +pool: Pool?
+        +ranged: Boolean
+    }
     class `DiceDamage` {
         +dice: DiceExpression
         +type: DamageType
@@ -148,6 +155,7 @@ classDiagram
         +leftUnread: Set#lt;String#gt;
         +predicate(name: String, args: Yaml) Decoded#lt;DndPredicate#gt;?
         +rank(plugin: PluginId) Int
+        +weighed(encounter: DndEncounter, entry: Function1#lt;ContentId, ContentEntry?#gt;) List#lt;NotPlayedYet#gt;
     }
     class `DndWords` {
         <<object>>
@@ -343,6 +351,7 @@ classDiagram
         +passiveModifier: Array#lt;String#gt;
         +passiveModifierWhenTrue: Array#lt;String#gt;
         +rolled: Array#lt;String#gt;
+        +trigger: Array#lt;String#gt;
     }
     class `KnownKinds` {
         <<object>>
@@ -515,6 +524,10 @@ classDiagram
     class `OriginQuestion.OriginFeat` {
         +id: String
         +references: List#lt;ContentId#gt;
+    }
+    class `ParryActivation` {
+        +bonus: Int
+        +melee: Boolean
     }
     class `Part` {
         <<sealed interface>>

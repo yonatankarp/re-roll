@@ -14930,6 +14930,37 @@ on #362 (comment 8052316669). Rules text: `sources/srd52/text/11-monsters-and-an
   (`allTests --rerun-tasks`, exit 0), so it is flaky, not this slice's. `checkPack` over the books (a `cp -c -R` copy
   at books a5ec7d1e): 48 plugins, 0 issues.
 
+
+## #362: a lair of more than one legend, told
+
+The last open box on #362 (from S4): `lair: true` with more than one legendary creature fielded plays outside the lair,
+and nothing told it, as the encounter reader sees no stat blocks. Not made to play.
+
+- **Weighed** (`ContentReading.kt`). Once the entries that play are known by precedence, the content reader hands each
+  adventure's encounters, in their file's order, to `StoryFiles.weighed` with a lookup of those entries by id. What it
+  gives is told after everything else, at the encounter's place in `encounters.yaml` (`StoryRead.Built.encounters`).
+  The hook tells nothing unless a system says so; no kernel, engine or port change.
+- **Told** (`DndFiles.weighed`). `DndEncounter.lairOfMoreThanOneLegend` (`FightStart.kt`): `lair: true`, and more than
+  one legendary creature of the lines as written, each count counted, those still to arrive among them, and only stat
+  blocks the encounter fields (`fields`, the sunlight burn and water harm shortcuts the fight start already applies,
+  now one function). The piece is `<place>.lair: lair: true with more than one legendary creature is not played yet`.
+  `lair: <monster id>` and no lair are never told; a monster with no stat block counts as none.
+- **Played.** Unchanged: such a fight is still in no one's lair (base counts, weaker); `lairOf`'s `shortcut:` now says
+  where it is told. A one-legend lair plays as S4 left it.
+- **Not changed.** No saved field, no player-facing wording, no screen, no golden.
+- **Tests.** `LairOfMoreThanOneLegendTest` (7: two of one legend on a line; one beside goblin warriors; a lair named by
+  its monster; no lair; underwater a water-shy legend left out and kept; no stat block). `DndCheckLairTest` (6, an
+  adventure of our own over the srd52 unicorn and vampire through `dndCheck`: two unicorns on a line told at the
+  second encounter's place; a unicorn and an arriving vampire told at the third's; one unicorn beside goblin warriors,
+  a lair named as the unicorn's, two unicorns in no lair, and a sunlit fight that leaves the vampire out, each telling
+  nothing). `LairCountsTest` still passes through the `fields` refactor.
+- **Mutation pass**: 11 mutants and a control, each run alone after a fresh compile with `--no-watch-fs`, its class
+  confirmed changed (md5 of `FightStartKt`, `ContentReadingKt` or `DndFiles`), counted by `LairOfMoreThanOneLegendTest`,
+  `LairCountsTest` and `DndCheckLairTest`. The control passed; all 11 were killed: more than two, the legendary check
+  dropped, the fielded check dropped, each line counting one, any lair weighed, the underwater and the sunlight clause
+  dropped, the weighed pieces not told, the place left off, only versions weighed against, and D&D telling nothing.
+- **checkPack** over the shipped plugins: 3012 not played yet before and after, the same findings, 0 issues (no shipped
+  adventure fields a legendary creature). The books' checkPack is to run locally.
 ## Tools
 
 - `./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--smart] [--rests] [--avoid-endings]"`: needs nothing else.
@@ -16154,6 +16185,92 @@ feet of the first).
 - **Tests.** `FolderLibraryTest` (a box, a range, a whole file's boxes, no fragment as before, six malformed or out of
   range), `BookSectionsTest` (fragment kept through an alias), `BookLinkCheckTest` (valid links not told, three told),
   `CoverageReportTest` (a scene's and an NPC's box links link their headings), `ReadAloudBoxesTest` (the shared count).
+
+## #285 Monster reactions, part 1: a stat block's Parry
+
+A stat block's Reaction that adds to its Armor Class against an attack roll that hits it (`acAgainstHit`), as the
+Parry seven srd52 stat blocks print (bandit captain, erinyes, gladiator, knight, marilith, noble, warrior veteran).
+Checked against `main` first: Opportunity Attacks already played for monsters (`OpportunityAttacks.kt`), so nothing
+changed there.
+
+- **Read** (`MonsterParryFile`, `MonsterActionFile`). An action costing the Reaction alone with an `acAgainstHit` effect
+  (`parries`) is read as a `Monster.Parry(name, bonus, melee)`: set off by `hitByAttack`, against melee attacks only
+  where it writes `melee: true`, targeting the monster itself, its one effect the bonus. Anything else beside it is
+  told and the action left out at its place: another trigger piece (`allyHit`, `within`, `ranged`, ...), a second
+  effect (a Riposte's `strike`, Whirlwind of Sand's `teleport`), a target other than itself (told as `targeting`), a
+  `recharge`, `perDay` or `spell`. The trigger's known keys moved to `KnownKeys.trigger`, shared with the spell
+  trigger reader. `Monster.Parry` is a third kind of `Monster.Printed`, so it keeps its place and the attacks after it
+  keep theirs; it is no Multiattack step and has no uses.
+- **Played** (`Parrying.kt`, `AttackSteps.attackRolled`). As an attack roll hits a creature with a stat block, its
+  first Parry that turns the hit into a miss is taken at once, never asked (`parryAgainst`): only where the total falls
+  short of the Armor Class (its cover counted) plus the bonus, against a melee attack where it is melee-only, not on a
+  Critical Hit, nor while it has no Reaction or is Incapacitated. The roll is then reported as a miss at the raised
+  Armor Class, the Reaction spent (`BudgetSpent`), and the attack goes on as any miss does. A Parry comes before a
+  ward or a roll again, since the hit is gone.
+- **Shortcut** (in `AttackSteps.kt`, weaker than printed for the player): a parried miss is not offered a Heroic
+  Inspiration reroll, which would roll against the Armor Class the Parry no longer raises.
+- **Not changed.** No new event, frame, saved field or wording: the log shows the miss at the raised Armor Class, and
+  nothing names the Parry yet (the coordinator question on #285 asks about a line). The tactics don't weigh a foe's
+  Parry.
+- **Owed** (the coordinator question on #285): a line naming the Parry; damage cut by a Reaction (Deflect Missile,
+  `reduceDamage`); a creature entering reach or ending its move nearby (`entersReach`, `endsMove`), which needs a walk
+  played step by step (#332); an ally dropping to 0 Hit Points, which has no trigger key yet. Riposte's attack back
+  and Whirlwind of Sand's teleport stay told.
+- **Tests.** `ParryTest` (8: a hit short of the raised Armor Class parried and gone on as a miss, a hit reaching it
+  kept with the Reaction, a Critical Hit never parried, none with the Reaction spent or Incapacitated, a melee-only
+  Parry against a shortbow and an any-hit one answering it, no Heroic Inspiration reroll on a parried miss).
+  `MonsterParryReadTest` (9: read with its bonus, any-hit, its place kept, a Riposte, a teleport, an ally's hit, no
+  hit, a recharge, the srd52 census of 7 with their bonuses).
+- **Checks.** `checkPack` over the shipped plugins (`RE_ROLL_ROOTS=plugins`): exit 0, 0 issues, 2980 not played yet
+  (3012 on `main`): each of the 7 Parries loses its 4 lines, the Riposte goes from 3 lines to 2 (`strike`, `targeting`)
+  and Whirlwind of Sand from 4 to 1 (`teleport`). The books checkPack is to run locally.
+- **Mutants**, each run alone after a fresh compile (`--no-watch-fs`), its compiled classes compared with the
+  control's: 11 of 11 killed (a Critical Hit parried; parried with no Reaction left; parried while Incapacitated; a
+  melee-only Parry against any attack; parried at the raised Armor Class itself; a parried miss offered a reroll; the
+  miss reported at the unraised Armor Class; every Parry read as melee-only; a trigger of no hit not told; a recharge
+  beside a Parry not told; any target read as the monster itself).
+
+## #285 Monster reactions, part 2: the Parry told, and a stat block's damage cut
+
+The coordinator's answers on #285: Q1 (b), an optional place on `BudgetSpent`, with the owner's line "<monster> uses
+Parry."; Q2 (a), the damage cut played with that line; Q3 waits for #332's step-by-step walks; Q4 is dropped until a
+book shows its shape.
+
+- **Saved** (Q1). `DndEvent.BudgetSpent` keeps the printed place of the stat-block action its Reaction was spent on
+  (`place`, saved as `place`; null for any other part spent, and in a save from before it was kept). A Parry and a
+  damage cut spend it so.
+- **Told** (Q1). A Reaction spent on a printed action says which: "<monster> uses <the action printed there>.", as
+  "Knight uses Parry." (`OwnLines`, `Names.printedOf`, `Monster.nameAt`). One spent at a place its stat block prints
+  nothing at is not told.
+- **Read** (Q2, `MonsterDamageCutFile`, `MonsterActionFile`). An action costing the Reaction (and at most one use of a
+  pool) with a `reduceDamage` effect (`cutsDamage`) is read as a `Monster.DamageCut(name, amount, ranged, against,
+  uses)`: set off by `hitByAttack`, against ranged attacks only where it writes `ranged: true`, against the damage types
+  `damagedBy` lists where it lists any, targeting the monster itself, cutting by the effect's `amount`, its uses read as
+  an attack's (`recharge`, `perDay`). Its throw back (`deflect`) is told while the cut plays. Anything else beside it is
+  told and the action left out at its place: halving in place of cutting (`halve: true`), another trigger piece, a
+  second effect, another target, a recharge with no pool, two pools. One srd52 stat block prints one: the stone giant's
+  Deflect Missile (1d10 + 6, ranged, Bludgeoning, Piercing or Slashing, recharge 5).
+- **Played** (Q2, `DamageCutting.kt`, `Hit.hit`). As a hit's damage is rolled, the attack's own, then its favors and
+  marks, a creature with a stat block takes its first damage cut that holds against the attack and has a use left, at
+  once, never asked: not while it has no Reaction or is Incapacitated, nor against a hit that deals no damage. The cut is
+  rolled after the hit's dice, on the cutter's numbers, and taken off the damage in the order it is dealt, each type in
+  turn, none below 0; the Reaction is spent on the cut's place and a use of it where its uses are limited, and it
+  recharges as a monster's other actions do as its turn starts.
+- **Shortcut** (in `MonsterDamageCutFile.kt`, weaker than printed): the missile thrown back once the damage is cut to
+  nothing (`deflect`) is told and never thrown; upgrade when a Reaction's attack back plays.
+- **Not changed.** No new frame or event; the tactics don't weigh a foe's damage cut.
+- **Tests.** `DamageCutTest` (10: a shot cut after its own roll with the Reaction and the use spent, a cut larger than
+  the hit leaving nothing, a cut larger than the first type of damage taking the rest off the next, a melee hit not cut by a ranged-only cut, none with the Reaction spent, Incapacitated or the
+  use spent, one against any attack cutting a melee hit and spending no use, one against Slashing alone leaving a
+  Piercing shot whole, the use back on a 5 as the turn starts). `MonsterDamageCutReadTest` (9). `RolledLinesTest` (2: the
+  line naming the action at the place, none past its actions). `ParryTest` and `MonsterParryReadTest` now hold the
+  Parry's place. The save's every-event list holds a `BudgetSpent` with a place.
+- **Mutants**, each run alone after a fresh compile (`--no-watch-fs`), its compiled classes compared with the
+  control's: 15 of 15 killed (a cut taken with no Reaction left, while Incapacitated, with its use spent; a ranged-only
+  cut against a melee hit; the damage types turned about; no use spent; the cut's dice rolled twice over; the cut
+  taking more than the damage, killed once the two-type test was added; the cut's and the Parry's Reaction spent on no
+  place; a throw back keeping the cut from playing; halving read as a cut; every cut read as against any attack; the
+  line not told; the place left out of the save).
 
 ## #285: a stat block's Invisibility, ended by its bearer's own deeds
 
