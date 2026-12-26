@@ -15438,8 +15438,8 @@ changed there.
   Parry against a shortbow and an any-hit one answering it, no Heroic Inspiration reroll on a parried miss).
   `MonsterParryReadTest` (9: read with its bonus, any-hit, its place kept, a Riposte, a teleport, an ally's hit, no
   hit, a recharge, the srd52 census of 7 with their bonuses).
-- **Checks.** `checkPack` over the shipped plugins (`RE_ROLL_ROOTS=plugins`): exit 0, 0 issues, 2998 not played yet
-  (3030 before): each of the 7 Parries loses its 4 lines, the Riposte goes from 3 lines to 2 (`strike`, `targeting`)
+- **Checks.** `checkPack` over the shipped plugins (`RE_ROLL_ROOTS=plugins`): exit 0, 0 issues, 2980 not played yet
+  (3012 on `main`): each of the 7 Parries loses its 4 lines, the Riposte goes from 3 lines to 2 (`strike`, `targeting`)
   and Whirlwind of Sand from 4 to 1 (`teleport`). The books checkPack is to run locally.
 - **Mutants**, each run alone after a fresh compile (`--no-watch-fs`), its compiled classes compared with the
   control's: 11 of 11 killed (a Critical Hit parried; parried with no Reaction left; parried while Incapacitated; a
