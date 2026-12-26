@@ -21,6 +21,8 @@ import com.yonatankarp.reroll.yaml.adventure.readAdventure
 import com.yonatankarp.reroll.yaml.art.chapters
 import com.yonatankarp.reroll.yaml.art.tokens
 import com.yonatankarp.reroll.yaml.library.WORLD_KINDS
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.yaml.adventure.SceneLinks
 import com.yonatankarp.reroll.yaml.plugin.Catalog
 import com.yonatankarp.reroll.yaml.plugin.FileText
 import com.yonatankarp.reroll.yaml.plugin.Folders
@@ -69,6 +71,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     val named = linkedMapOf<PluginId, List<ContentId>>()
     val adventures = linkedMapOf<PluginId, Adventure<E, P, C, N>>()
     val presentations = linkedMapOf<PluginId, Presentation>()
+    val links = linkedMapOf<PluginId, Map<Scene.Id, SceneLinks<C>>>()
     val notPlayed = mutableListOf<Content.NotPlayed>()
     val chapters = chapters(storage, catalog.plugins)
     for (manifest in selected.order) {
@@ -78,12 +81,13 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         told += own
         notPlayed += notPlayedOf(own)
         if (plugin.folder != KindFolder.Adventures) continue
-        val read = readAdventure(documents, plugin.files.toSet(), selected.system, story)
+        val read = readAdventure(documents, plugin.files.toSet(), selected.system, story, manifest.id.value)
         named[manifest.id] = read.references
         when (read) {
             is StoryRead.Built -> {
                 adventures[manifest.id] = read.adventure
                 presentations[manifest.id] = presentationOf(plugin.root, read.scenes, chapters, manifest.id.value)
+                links[manifest.id] = read.links
                 notPlayed += read.notPlayed.map {
                     Content.NotPlayed.of(manifest.id, "${plugin.root}/${it.file.fileName}", it.piece)
                 }
@@ -117,6 +121,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
                 entriesOf(library.library, handed.filter { it in derivedTold }, precedence), notPlayed,
                 { stampsOf(storage, catalog, selected.order) },
                 { creditsOf(storage, catalog, selected.order) },
+                links,
             ) { folder -> unreadHeadings(storage, selected.order.mapNotNull { catalog.plugin(it.id) }, files, folder) }
         }
         is Library.Result.Refused -> Content.Refused(precedence.issues + issuesOf(told, library.findings))

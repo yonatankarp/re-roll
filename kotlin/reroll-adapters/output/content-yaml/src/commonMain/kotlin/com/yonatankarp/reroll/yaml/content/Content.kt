@@ -13,6 +13,8 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.adventure.Adventure
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.yaml.adventure.SceneLinks
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 
 /** What comes of reading the content of a run's plugins: its library and its adventures, or everything in the way. */
@@ -47,6 +49,8 @@ sealed interface Content<
      * only a run that is played records them, and [credits] the credit they ask to be given, plugin by plugin as they
      * load, worked out the first time it is asked for, as only a run that is played shows it.
      *
+     * [links] holds what each scene of each adventure links of the books, by the adventure's id, then the scene's.
+     *
      * [headingsIn] gives the library headings of each entry of a rules plugin's folder the system leaves unread, by
      * id, as its file writes them, plugin by plugin as they load: read the first time each folder is asked for, as only
      * what a run links of its books needs them, and none for a folder no plugin holds.
@@ -68,6 +72,7 @@ sealed interface Content<
         notPlayed: List<NotPlayed>,
         stamps: () -> List<PluginStamp>,
         credits: () -> List<String>,
+        links: Map<PluginId, Map<Scene.Id, SceneLinks<C>>> = emptyMap(),
         private val unreadHeadings: (String) -> Map<ContentId, List<String>> = { emptyMap() },
     ) : Content<T, E, P, C, N> {
         private val headings = mutableMapOf<String, Map<ContentId, List<String>>>()
@@ -79,6 +84,7 @@ sealed interface Content<
         val credits: List<String> by lazy(credits)
         val adventures: Map<PluginId, Adventure<E, P, C, N>> = adventures.toMap()
         val presentations: Map<PluginId, Presentation> = presentations.toMap()
+        val links: Map<PluginId, Map<Scene.Id, SceneLinks<C>>> = links.mapValues { it.value.toMap() }
         val tokens: Map<ContentId, PicturePath> = tokens.toMap()
         val roots: Map<PluginId, String> = roots.toMap()
         val entries: List<T> = entries.toList()
