@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -31,5 +32,9 @@ internal fun Actor.sparedBy(afflicts: Spell.Resolution.Save.OnFail.Afflicts, rul
         // shortcut: a character is immune to Exhaustion by nothing the rules play, upgrade when a species or feature gives it.
         afflicts.sparesExhaustionImmune && build == null && statBlock(rulebook).immuneToExhaustion
 
-/** The creature type [this] creature is: its character's species', or its stat block's, null where that prints none. */
-internal fun Actor.creatureType(rulebook: Rulebook): CreatureType? = build?.species?.creatureType ?: statBlock(rulebook).creatureType
+/**
+ * The creature type [this] creature is: its character's species', or its stat block's, its own where a form it has taken keeps
+ * it, null where that prints none.
+ */
+internal fun Actor.creatureType(rulebook: Rulebook): CreatureType? =
+    build?.species?.creatureType ?: (if (form?.keeps?.contains(Kept.Type) != false) ownStatBlock(rulebook) else statBlock(rulebook)).creatureType

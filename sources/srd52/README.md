@@ -1,8 +1,10 @@
 # SRD 5.2.1 source text
 
 The text of the System Reference Document 5.2.1, kept so a checker can compare `plugins/rules/srd52` with the
-rules it encodes. It lives here rather than inside `plugins/rules/` because that folder ships in the desktop
-installer and its loader rejects `.txt` files and folders without a `plugin.yaml`. Nothing in the game reads it.
+rules it encodes, and so the importer can write the book library the game ships from it
+(`./gradlew -q :reroll-tools:importer-dnd:import --args="srd"` in `kotlin/` writes `plugins/rules/srd52/library`).
+It lives here rather than inside `plugins/rules/` because that folder ships in the desktop installer and its loader
+rejects `.txt` files and folders without a `plugin.yaml`. Nothing in the game reads it.
 
 ## Source
 

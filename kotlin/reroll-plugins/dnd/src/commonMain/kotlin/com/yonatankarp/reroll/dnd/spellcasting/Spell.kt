@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.spellcasting
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
@@ -54,6 +55,7 @@ class Spell(
                 is Resolution.Save.OnFail.Damages -> failed.upgrade != null
                 is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Commanded, is Resolution.Save.OnFail.Modifies,
                 is Resolution.Save.OnFail.Picked,
+                is Resolution.Save.OnFail.Polymorphs,
                 -> false
             }
             is Resolution.Automatic -> false
@@ -80,6 +82,7 @@ class Spell(
                 is Resolution.Save.OnFail.Afflicts -> failed.minutes == null
                 is Resolution.Save.OnFail.Picked -> failed.options.first().minutes == null
                 is Resolution.Save.OnFail.Modifies -> true
+                is Resolution.Save.OnFail.Polymorphs -> true
                 is Resolution.Save.OnFail.Damages, is Resolution.Save.OnFail.Commanded -> false
             }
             is Resolution.Automatic -> resolves.lingers
@@ -499,6 +502,26 @@ class Spell(
                      * moving, or to grovel, falling Prone and then doing the same.
                      */
                     enum class Command { Halt, Grovel }
+                }
+
+                /**
+                 * The creature takes the form of a stat block of one of the [types], of a challenge rating no higher
+                 * than its own, which its caster picks, keeping of its own what it [keeps], for as long as the caster
+                 * keeps Concentration: it gains Temporary Hit Points of the form's Hit Points, the form ends once none
+                 * are left, and those left vanish as it ends.
+                 */
+                class Polymorphs(types: Set<CreatureType>, keeps: Set<Kept>) : OnFail {
+                    val types: Set<CreatureType> = types.toSet()
+
+                    val keeps: Set<Kept> = keeps.toSet()
+
+                    init {
+                        require(this.types.isNotEmpty()) { "A form is a stat block of at least one creature type" }
+                    }
+
+                    override fun equals(other: Any?): Boolean = other is Polymorphs && other.types == types && other.keeps == keeps
+
+                    override fun hashCode(): Int = listOf(types, keeps).hashCode()
                 }
             }
 

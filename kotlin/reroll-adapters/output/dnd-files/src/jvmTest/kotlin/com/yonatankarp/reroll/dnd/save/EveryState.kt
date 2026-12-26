@@ -25,6 +25,7 @@ import com.yonatankarp.reroll.dnd.character.weaponMastery
 import com.yonatankarp.reroll.dnd.character.WOOD_ELF
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -206,6 +207,12 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.of("light"), THE_ROGUE,
     ActiveEffect.What.Changes(Modifier.Lit(Glow.Shining(15, 30), null, null, fuelLeft = 6)), ActiveEffect.Lasts.UntilEnded,
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/polymorph"), ActorId.PLAYER,
+    ActiveEffect.What.Changes(
+        Modifier.Form(Monster.Id(requireNotNull(ContentId.parse("srd52:monster/frog"))), setOf(Kept.Type), untilNoTempHp = true, tempHpVanish = true),
+    ),
+    ActiveEffect.Lasts.WhileConcentrating,
 ) + listOf(
     Modifier.ImmuneAfterSave.Of.Giver(0),
     Modifier.ImmuneAfterSave.Of.Kin(Monster.Id(requireNotNull(ContentId.parse("srd52:monster/mummy"))), 0),

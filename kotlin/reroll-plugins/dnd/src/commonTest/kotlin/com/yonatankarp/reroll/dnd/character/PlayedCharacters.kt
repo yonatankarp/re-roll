@@ -27,6 +27,7 @@ import com.yonatankarp.reroll.dnd.feature.OriginChoice
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.formula.FakeNumbers
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -51,6 +52,8 @@ val HUMAN = Species(
 )
 
 fun srdItem(name: String) = requireNotNull(ContentId.parse("srd52:item/$name"))
+
+fun srdMonster(name: String) = Monster.Id(requireNotNull(ContentId.parse("srd52:monster/$name")))
 
 fun srdSpecies(name: String) = requireNotNull(ContentId.parse("srd52:species/$name"))
 

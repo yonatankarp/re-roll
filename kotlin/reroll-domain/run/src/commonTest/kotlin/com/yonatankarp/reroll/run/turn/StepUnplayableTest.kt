@@ -6,8 +6,10 @@ import com.yonatankarp.reroll.fixtures.d6.GainLuck
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.RngState
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.run.fixtures.Call
 import com.yonatankarp.reroll.run.fixtures.Croupier
+import com.yonatankarp.reroll.run.fixtures.Marked
 import com.yonatankarp.reroll.run.fixtures.CroupierFrame
 import com.yonatankarp.reroll.run.fixtures.Raise
 import com.yonatankarp.reroll.run.fixtures.Tally
@@ -25,8 +27,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 // A run taken up from a damaged save may wait on a decision that offers what its rules cannot play. The answer is
-// refused in the rules' words, and nothing happens, rather than the rules' refusal escaping to whoever answered. Only
-// the answering is the rules' refusal: what breaks once the answer is taken is a fault.
+// refused in the rules' words, and nothing happens, rather than the rules' refusal escaping to whoever answered, whether
+// they refuse the answering or a frame it stacks as the run settles. Only a Refusal is theirs: anything else is a fault.
 class StepUnplayableTest {
     private val goblins = Game(D6System, goblinAmbush)
 
@@ -86,17 +88,46 @@ class StepUnplayableTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a frame the answer stacks that the rules refuse as the run settles is refused in their words`() {
+        // Given
+        val refusing = Game(Croupier(refusesDeals = "No such table"), casino)
+        val cashingIn = croupierOnTheFloor(Stacked.Waiting(cashIn(Call())))
+        val expected = Step.Refused.Unplayable("No such table")
+
+        // When
+        val actual = refusing.step(cashingIn, Input.Answer("croupier:cash-in", Option.Id("cash-in")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The cash-in is taken off and the deal makes no call, so the run goes on into a scene the casino does not have.
     @Test
-    fun `a rule broken while the run settles after an answer is a fault and escapes`() {
+    fun `a scene the adventure refuses as the run settles after an answer is refused in its words`() {
         // Given
         val croupier = Game(Croupier(), casino)
         val toNowhere = croupierOnTheFloor(enterScene("nowhere"), Stacked.Waiting(cashIn(Call())))
-        val expected = "Unknown scene nowhere"
+        val expected = Step.Refused.Unplayable("Unknown scene nowhere")
+
+        // When
+        val actual = croupier.step(toNowhere, Input.Answer("croupier:cash-in", Option.Id("cash-in")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The deal tells a mark, and folding it breaks a plain `require` of the croupier's: a fault, never its refusal.
+    @Test
+    fun `a rule broken while the run settles after an answer is a fault and escapes`() {
+        // Given
+        val snapping = Game(Croupier(chalkSnaps = true), casino)
+        val marking = croupierOnTheFloor(Stacked.Waiting(cashIn(Call(listOf(Occurrence.Own(Marked))))))
+        val expected = "The croupier's chalk snaps"
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
-            croupier.step(toNowhere, Input.Answer("croupier:cash-in", Option.Id("cash-in")))
+            snapping.step(marking, Input.Answer("croupier:cash-in", Option.Id("cash-in")))
         }.message
 
         // Then

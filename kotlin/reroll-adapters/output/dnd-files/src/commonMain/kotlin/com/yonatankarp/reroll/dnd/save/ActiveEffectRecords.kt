@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
@@ -14,6 +15,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Fields
+import com.yonatankarp.reroll.save.record.Fields.Item
 import com.yonatankarp.reroll.save.record.Stored
 
 // An effect on a creature as a save holds it: what gave it, who did, what it does, how long it lasts and what ends it;
@@ -61,11 +63,14 @@ internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
 ).also(::heldWhole)
 
 /**
- * Refuses [effect] where no run could have left it: a breath held that never runs out, or a light or darkness from no
- * spell of the content that holds no light in hand (one with no spell level).
+ * Refuses [effect] where no run could have left it: a breath held that never runs out, a form that lasts other than
+ * until ended or while its caster concentrates, or a light or darkness from no spell of the content that holds no light
+ * in hand (one with no spell level).
  */
 private fun heldWhole(effect: ActiveEffect) {
     require(effect.what != ActiveEffect.What.HoldingBreath || effect.runsOut != null) { "A breath held runs out" }
+    val formed = (effect.what as? ActiveEffect.What.Changes)?.modifier is Modifier.Form
+    require(!formed || effect.lasts in FORM_LASTS) { "A form lasts until it is ended or while its caster concentrates" }
     val lit = (effect.what as? ActiveEffect.What.Changes)?.modifier as? Modifier.Lit ?: return
     val known = when (lit.level) {
         null -> effect.source == CARRIED_LIGHT
@@ -73,6 +78,8 @@ private fun heldWhole(effect: ActiveEffect) {
     }
     require(known) { "A light comes from a spell or from a light held in hand" }
 }
+
+private val FORM_LASTS = setOf(ActiveEffect.Lasts.UntilEnded, ActiveEffect.Lasts.WhileConcentrating)
 
 /** Where a light held in hand reads in effects. */
 internal val CARRIED_LIGHT = ActiveEffect.Source.of("light")
@@ -142,6 +149,13 @@ private val Modifier.stored: Stored.Record
         is Modifier.SpellSaveDcBonusFor ->
             tagged("spellSaveDcBonusFor", "class" to characterClass.toString().stored, "bonus" to bonus.stored)
         is Modifier.ImmuneAfterSave -> tagged("immuneAfterSave", "of" to of.stored)
+        is Modifier.Form -> tagged(
+            "form", "monster" to monster.toString().stored,
+            "keeps" to keeps.takeIf { it.isNotEmpty() }?.let { kept -> texts(Kept.entries.filter { it in kept }.map { it.word }) },
+            "untilIncapacitated" to untilIncapacitated.takeIf { it }?.stored,
+            "untilNoTempHp" to untilNoTempHp.takeIf { it }?.stored,
+            "tempHpVanish" to tempHpVanish.takeIf { it }?.stored,
+        )
     }
 
 private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
@@ -194,7 +208,27 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "advantageOnSpellAttacksOf" to { fields -> Modifier.AdvantageOnSpellAttacksOf(fields.value("class", ::classId)) },
     "spellSaveDcBonusFor" to { fields -> Modifier.SpellSaveDcBonusFor(fields.value("class", ::classId), fields.whole("bonus")) },
     "immuneAfterSave" to { fields -> Modifier.ImmuneAfterSave(fields.record("of") { it.oneOf(IMMUNE_OF) }) },
+    "form" to { fields -> fields.form() },
 )
+
+// A form as a save holds it: what it keeps of the creature's own, each word once and the list left out when it keeps
+// nothing, and what ends it, each left out when it does not.
+private fun Fields.form(): Modifier.Form {
+    val keeps = listOrNull("keeps", Item.value(::kept))
+    require(keeps == null || keeps.isNotEmpty()) { "A form that keeps nothing writes no keeps" }
+    require(keeps == null || keeps.distinct() == keeps) { "A form keeps each thing once" }
+    return Modifier.Form(
+        value("monster", ::monsterId),
+        keeps.orEmpty().toSet(),
+        untilIncapacitated = truthOrNull("untilIncapacitated") ?: false,
+        untilNoTempHp = truthOrNull("untilNoTempHp") ?: false,
+        tempHpVanish = truthOrNull("tempHpVanish") ?: false,
+    )
+}
+
+private val Kept.word: String get() = name.lowercase()
+
+private fun kept(word: String): Kept? = Kept.entries.find { it.word == word }
 
 // A spell's light as a save holds it: Bright and Dim Light by their feet, or Darkness by its radius.
 private val Glow.stored: Stored.Record

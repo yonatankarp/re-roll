@@ -272,6 +272,10 @@ classDiagram
         +of(condition: Condition) Spell.Resolution.Save.OnFail.Afflicts?
         +options: List#lt;Spell.Resolution.Save.OnFail.Afflicts#gt;
     }
+    class `Spell.Resolution.Save.OnFail.Polymorphs` {
+        +keeps: Set#lt;Kept#gt;
+        +types: Set#lt;CreatureType#gt;
+    }
     class `Spell.Resolution.Save.Sphere` {
         <<data>>
         +chosen: Boolean
@@ -373,6 +377,7 @@ classDiagram
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Modifies`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Picked`
+    `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Polymorphs`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.InACube`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.NearTheFirst`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.WithinEachOther`

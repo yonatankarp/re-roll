@@ -17,6 +17,8 @@ import com.yonatankarp.reroll.application.port.input.save.DeleteSave
 import com.yonatankarp.reroll.application.port.input.save.ListSaves
 import com.yonatankarp.reroll.ui.audio.Speaker
 import com.yonatankarp.reroll.ui.audio.accompanied
+import com.yonatankarp.reroll.ui.library.LibraryCases
+import com.yonatankarp.reroll.ui.library.LibraryRoute
 import com.yonatankarp.reroll.ui.frame.Frame
 import com.yonatankarp.reroll.ui.frame.GameBar
 import com.yonatankarp.reroll.ui.frame.PictureCache
@@ -53,7 +55,8 @@ import kotlin.time.Clock
  * where a run stands ([onUnkept]); the top bar is the game's while a run is played. An installed game is offered a newer release over the shelf, never during a run,
  * through [updates], and opens its download page only when the player says so.
  * A game with a content folder offers it on the shelf through [content]: shown, and a zip installed in it. A game with
- * a Store offers it from the shelf through [store], its Back leading to the shelf. A game that puts sheets on paper
+ * a Store offers it from the shelf through [store], its Back leading to the shelf. A game with a book library offers it
+ * on the shelf through [library], opened as its own screen whose Back returns there. A game that puts sheets on paper
  * offers it in a run's party drawer through [printing]. Each screen works on [worker], off the thread that draws. The player's [preferences] are kept as they change, each
  * change sent up ([onPreferences]): the text size the frame scales the text by, and what is heard, on the speakers
  * [speakers] opens, of the runs played. The book is drawn in its [dark] scheme while the system is in its own, and by
@@ -79,6 +82,7 @@ fun ReRoll(
     content: ContentCases? = null,
     store: StoreCases? = null,
     printing: PrintCases? = null,
+    library: LibraryCases? = null,
     dark: Boolean = isSystemInDarkTheme(),
     still: Boolean = false,
     backTakesSteps: Boolean = true,
@@ -123,6 +127,7 @@ fun ReRoll(
                     content = content,
                     onStore = store?.let { { navigation.navigate(Route.Store) { launchSingleTop = true } } },
                     storeLeft = storeLeft,
+                    onLibrary = library?.let { { navigation.navigate(Route.Library) { launchSingleTop = true } } },
                 )
                 updates?.let { UpdateRoute(it, worker) }
             }
@@ -141,6 +146,7 @@ fun ReRoll(
                     fromARun = fromARun,
                 )
             }
+            library?.let { cases -> composable<Route.Library> { LibraryRoute(cases, worker, onBack = { navigation.navigateUp() }) } }
             composable<Route.Setup> { entry ->
                 val setup = entry.toRoute<Route.Setup>()
                 SetupRoute(
