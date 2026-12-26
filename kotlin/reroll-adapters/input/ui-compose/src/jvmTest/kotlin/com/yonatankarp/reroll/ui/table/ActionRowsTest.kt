@@ -1,9 +1,6 @@
 package com.yonatankarp.reroll.ui.table
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -22,16 +19,15 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.toSize
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.ui.fixtures.AtTextSize
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkWhileShieldIsAsked
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.longer
+import com.yonatankarp.reroll.ui.fixtures.textsThatDoNotFit
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.frame.TextSize
 import com.yonatankarp.reroll.ui.frame.WidthClass
@@ -164,7 +160,7 @@ class ActionRowsTest {
     @Test
     fun `on a phone at the largest text the turns end stays in reach and every row can be scrolled to`() = onAPhone {
         // Given
-        setContent { atTextSize(TextSize.Largest) { aPlay(stressed(), WidthClass.Phone) } }
+        setContent { AtTextSize(TextSize.Largest) { aPlay(stressed(), WidthClass.Phone) } }
         val end = requireNotNull(theFight.endTurn)
         val last = stressed().listed.last().choices.last()
         val expected = listOf(true, true, true)
@@ -188,41 +184,16 @@ class ActionRowsTest {
     /** The stressed fight drawn at [width] and [size]: no word of any row overflows its box or lies over another's. */
     private fun ComposeUiTest.assertTheRowsFit(width: WidthClass, size: TextSize) {
         // Given
-        setContent { atTextSize(size) { aPlay(stressed(), width) } }
+        setContent { AtTextSize(size) { aPlay(stressed(), width) } }
         waitForIdle()
         val expected = emptyList<String>()
 
         // When
-        val texts = onAllNodes(hasAnyAncestor(hasTestTag(CHOICE_ROW)) and HAS_LAYOUT, useUnmergedTree = true).fetchSemanticsNodes()
-        val overflowing = texts.filter { node ->
-            val layouts = mutableListOf<TextLayoutResult>()
-            val _ = node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-            layouts.any(::overflows)
-        }.map { "overflows: ${it.config[SemanticsProperties.Text].joinToString { it.text }}" }
-        val overlapping = texts.flatMapIndexed { at, one ->
-            texts.drop(at + 1).filter { other -> one.boundsInRoot.overlaps(other.boundsInRoot) }
-                .map { other -> "overlap: ${one.config[SemanticsProperties.Text].joinToString { it.text }} / ${other.config[SemanticsProperties.Text].joinToString { it.text }}" }
-        }
-        val root = onAllNodes(isRoot()).onFirst().fetchSemanticsNode().boundsInRoot
-        val outside = texts.filter { node ->
-            val row = generateSequence(node.parent) { it.parent }.first { it.config.getOrNull(SemanticsProperties.TestTag) == CHOICE_ROW }
-            val box = node.unclippedBoundsInRoot()
-            !row.unclippedBoundsInRoot().contains(box) || box.left < root.left || box.right > root.right + HALF_PIXEL
-        }.map { "outside its row or the window: ${it.config[SemanticsProperties.Text].joinToString { it.text }}" }
-        val actual = overflowing + overlapping + outside
+        val actual = textsThatDoNotFit(inside = CHOICE_ROW)
 
         // Then
-        assertEquals(expected, actual, "${texts.size} texts at $width, $size")
+        assertEquals(expected, actual, "at $width, $size")
     }
-
-    /**
-     * Whether [layout]'s words run past its box: cut off below, cut short with an ellipsis, or a line wider than the box.
-     * Its paragraph's own width is not compared, as a layout read back through the semantics is laid out as wide as it
-     * was offered whatever its words take.
-     */
-    private fun overflows(layout: TextLayoutResult): Boolean = layout.didOverflowHeight ||
-        layout.isLineEllipsized(layout.lineCount - 1) ||
-        (0 until layout.lineCount).any { layout.getLineRight(it) > layout.size.width + HALF_PIXEL }
 
     /** The fight with every row's words made as long as the mocks' stress list makes them. */
     private fun stressed(): PlayScreen = theOldRoadOn(
@@ -232,21 +203,6 @@ class ActionRowsTest {
             },
         ),
     )
-
-    private fun longer(words: String): String = LONG.entries.fold(words) { said, (short, long) -> said.replace(short, long) }
-
-    @Composable
-    private fun atTextSize(size: TextSize, content: @Composable () -> Unit) {
-        val density = LocalDensity.current
-        CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * size.percent / PERCENT)) { content() }
-    }
-
-    /** Where [this] is drawn, whatever clips it: its place in the root and its own size. */
-    private fun SemanticsNode.unclippedBoundsInRoot(): Rect = Rect(positionInRoot, size.toSize())
-
-    /** Whether [inner] lies inside this, give or take half a pixel. */
-    private fun Rect.contains(inner: Rect): Boolean = inner.left >= left - HALF_PIXEL && inner.top >= top - HALF_PIXEL &&
-        inner.right <= right + HALF_PIXEL && inner.bottom <= bottom + HALF_PIXEL
 
     private fun ComposeUiTest.firstRow() = onAllNodesWithTag(CHOICE_ROW).onFirst().fetchSemanticsNode()
 
@@ -263,18 +219,9 @@ class ActionRowsTest {
 
     private companion object {
         const val ATTACKS = "Attacks"
-        const val PERCENT = 100f
-        const val HALF_PIXEL = 0.5f
 
         /** The groups of a fight's spells, as the recorded turn heads them. */
         val SPELL_GROUPS = setOf("Cantrips", "Level 1 spells")
-
-        /** The mocks' stress list (no-slop `fit/check.js`): each short name swapped for a long one. */
-        val LONG = linkedMapOf(
-            "Corin" to "Corisande Ashvale", "Tobin" to "Tobias Brightwater", "Bram" to "Bramwell Underbough", "Oren" to "Orenthal Greymantle",
-            "Throw Dagger" to "Throw the Dagger of Returning", "Fire Bolt" to "Fire Bolt (cast at 2nd level)", "Shortbow" to "Shortbow of the Northern Wood",
-            "Goblin Chief" to "Goblin Chief Grubnak the Unkind", "Thunderwave" to "Thunderwave (upcast)",
-        )
 
         val HAS_LAYOUT = SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
 
