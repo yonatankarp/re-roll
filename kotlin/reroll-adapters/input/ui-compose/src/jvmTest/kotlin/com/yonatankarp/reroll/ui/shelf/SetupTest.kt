@@ -1,9 +1,13 @@
 package com.yonatankarp.reroll.ui.shelf
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.SemanticsProperties
+import com.yonatankarp.reroll.ui.fixtures.OPENING_THE_BOOK
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -17,10 +21,11 @@ import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.ui.fixtures.BACK
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
+import com.yonatankarp.reroll.ui.fixtures.DND_DIFFICULTY
+import com.yonatankarp.reroll.ui.fixtures.DND_LEVEL_UP_HP
 import com.yonatankarp.reroll.ui.fixtures.NO_ATTIC
 import com.yonatankarp.reroll.ui.fixtures.OLD_ROAD_PAINTING
 import com.yonatankarp.reroll.ui.fixtures.OMENS
-import com.yonatankarp.reroll.ui.fixtures.OPENING_THE_BOOK
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -206,6 +211,43 @@ class SetupTest {
 
         // When
         val actual = onNodeWithText(OPENING_THE_BOOK).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the rules' hit points at level up are listed under their name after the difficulty, numbered on from it`() = inADesktopWindow {
+        // Given
+        val offer = SetupScreen.Offer.Settings(listOf(DND_DIFFICULTY, DND_LEVEL_UP_HP), mapOf(DND_DIFFICULTY.id to DND_DIFFICULTY.default, DND_LEVEL_UP_HP.id to DND_LEVEL_UP_HP.default))
+        setContent { aSetup(SetupScreen(cardOf(THE_OLD_ROAD), offer = offer)) }
+        val expected = listOf(
+            "Story, 1" to false, "Normal, 2" to true, "Hard, 3" to false, "Average, 4" to true, "Roll, 5" to false, "Ask each time, 6" to false,
+        )
+
+        // When
+        val actual = onAllNodes(isSelectable()).fetchSemanticsNodes().map {
+            it.config[SemanticsProperties.Text].joinToString { said -> said.text } to it.config[SemanticsProperties.Selected]
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `asking each time is chosen by its tile and begun with`() = inADesktopWindow {
+        // Given
+        val begun = mutableListOf<Map<SystemSetting.Id, Option.Id>>()
+        var offer by mutableStateOf(SetupScreen.Offer.Settings(listOf(DND_DIFFICULTY, DND_LEVEL_UP_HP), mapOf(DND_DIFFICULTY.id to DND_DIFFICULTY.default, DND_LEVEL_UP_HP.id to DND_LEVEL_UP_HP.default)))
+        setContent {
+            aSetup(SetupScreen(cardOf(THE_OLD_ROAD), offer = offer), onChoose = { setting, option -> offer = offer.copy(chosen = offer.chosen + (setting to option)) }, onBegin = { begun += it })
+        }
+        val expected = listOf(mapOf(DND_DIFFICULTY.id to Option.Id("normal"), DND_LEVEL_UP_HP.id to Option.Id("ask")))
+
+        // When
+        onNodeWithText("Ask each time").performClick()
+        onNodeWithText(BEGIN).performClick()
+        val actual = begun
 
         // Then
         assertEquals(expected, actual)

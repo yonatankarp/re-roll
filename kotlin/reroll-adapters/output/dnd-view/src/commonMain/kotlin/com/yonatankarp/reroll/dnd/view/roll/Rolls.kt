@@ -14,7 +14,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
  * The rolls of the dice the journal lists, each told against the run before it, and whether a foe of the party rolled
  * it (for damage, took it): a check, an attack, a saving throw and a Death Saving Throw with the d20 that counted, what
  * was added and what it had to reach, an attack, on a creature or an object on the map, as a hit or a miss; damage taken,
- * by a creature with its amount and type, by an object with its amount; nothing for any other event.
+ * by a creature with its amount and type, by an object with its amount; a Hit Die rolled, its die and what was added;
+ * nothing for any other event.
  */
 internal class Rolls(private val names: Names) {
     fun of(event: DndEvent, before: DndState): Roll? = when (event) {
@@ -33,6 +34,10 @@ internal class Rolls(private val names: Names) {
                 if (event.critical) ", critical hit" else "",
             Roll.Outcome.None, foe = foe(event.actor, before),
         )
+        is DndEvent.DieRolled -> Roll(
+            names.of(event.actor, before), "Hit Die", sum(event.face, event.total), Roll.Outcome.None,
+            Roll.Kept(event.sides, event.face), foe(event.actor, before),
+        )
         is DndEvent.CharacterChosen, is DndEvent.XpAwarded, is DndEvent.Rested, is DndEvent.ResourceSpent,
         is DndEvent.Healed, is DndEvent.TempHpGained, is DndEvent.EffectAdded, is DndEvent.EffectEnded, is DndEvent.HaltEnded,
         is DndEvent.EffectExtended, is DndEvent.ExhaustionChanged, is DndEvent.ExhaustedToDeath, is DndEvent.OrdealChanged, is DndEvent.Revived,
@@ -42,7 +47,7 @@ internal class Rolls(private val names: Names) {
         is DndEvent.BudgetSpent, is DndEvent.ActionRegained, is DndEvent.ReactionRegained,
         is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet, is DndEvent.ConditionPending,
         is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.SquaresSeen,
-        is DndEvent.DamageShareLowered, is DndEvent.Moved, is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.DieRolled, is DndEvent.SearchedBlind, is DndEvent.ItemPickedUp,
+        is DndEvent.DamageShareLowered, is DndEvent.Moved, is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.SearchedBlind, is DndEvent.ItemPickedUp,
         DndEvent.CombatEnded, is DndEvent.Retreated, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,
         is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.LeftFight, is DndEvent.MonstersArrived,
         is DndEvent.ToolMissing, is DndEvent.DiseaseCaught, is DndEvent.DiseaseChanged, is DndEvent.DiseaseCured,
@@ -111,6 +116,13 @@ internal val DndEvent.DeathSaveRolled.saved: Boolean
         D20Face.ONE -> false
         else -> total >= DEATH_SAVE_DC
     }
+
+/** "5 + 2 = 7": the die and what was added to it, unless nothing was. */
+private fun sum(face: Int, total: Int): String = when {
+    total == face -> "$face"
+    total > face -> "$face + ${total - face} = $total"
+    else -> "$face − ${face - total} = $total"
+}
 
 /** "14 + 5 = 19 vs AC 15": the die, what was added to it, unless nothing was, and what it had to reach. */
 private fun math(natural: D20Face, total: Int, against: String): String {

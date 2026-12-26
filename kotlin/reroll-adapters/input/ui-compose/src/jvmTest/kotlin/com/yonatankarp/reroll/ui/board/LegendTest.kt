@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The key to the marks on the road's board as the old game recorded it: the squares the wizard can walk to, difficult
+// The key to the marks on the road's board as recorded: the squares the wizard can walk to, difficult
 // ground, half cover and the squares that give a foe an Opportunity Attack, and once the wizard has cast Light, lit
 // squares too.
 @OptIn(ExperimentalTestApi::class)

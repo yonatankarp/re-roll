@@ -39,7 +39,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The wizard Corin Vale's first turn in the fight on the road as the old game recorded it: each action a row of the
+// The wizard Corin Vale's first turn in the fight on the road as recorded: each action a row of the
 // list on the DM's screen, the reaction prompt and the spells drawn with the same row, and every row's words fitting
 // with names as long as the mocks' stress list gives, on a desktop and a phone, at the regular and the largest text.
 @OptIn(ExperimentalTestApi::class)

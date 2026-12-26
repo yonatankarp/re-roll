@@ -16,6 +16,10 @@ import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.content.UnreadKind
 import com.yonatankarp.reroll.yaml.content.readContent
+import com.yonatankarp.reroll.application.port.input.library.BookSection
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.yaml.adventure.SceneLinks
+import com.yonatankarp.reroll.yaml.library.BookSections
 import com.yonatankarp.reroll.yaml.library.CoverageSystem
 import com.yonatankarp.reroll.yaml.library.FolderLibrary
 import com.yonatankarp.reroll.yaml.library.checkCoverage
@@ -70,6 +74,9 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     coverage: CoverageSystem,
 ): PackReport {
     val met = scanPlugins(storage, roots)
+    // The books as the game opens them: where a link leads now, its heading, then its text (#276).
+    val sections = BookSections.under(storage, roots)
+    val library = FolderLibrary(storage, roots)
     val unreadKinds = (unread + WORLD_UNREAD).filterKeys { it !in system.contentKinds }
     fun isUnplayed(file: String) = file.substringBefore('/', "") in unreadKinds
     // Each run reads every file, as the game's does: a folder its system's files neither read nor leave out refuses it.
@@ -124,6 +131,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             val refused = bound(id, adventure, content)
             refused.forEach { tell(PackFinding.Refused(it)) }
             if (refused.isNotEmpty()) continue
+            linksToNoSection(id, plugin.root, content.links[id].orEmpty(), sections, library).forEach(::tell)
         }
         artOf(storage, plugin, content, ids).forEach(::tell)
         val heldUnread = selected.order.flatMap { unreadIds[it.id].orEmpty() }.toSet()
@@ -131,11 +139,29 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         shippedReferencesOf(storage, plugin, content, system.contentKinds.keys).forEach(::tell)
         lintOf(storage, plugin, system, lint).forEach(::tell)
     }
-    FolderLibrary(storage, roots).shippedFaults().forEach { tell(PackFinding.LibraryBroken(it)) }
+    library.shippedFaults().forEach { tell(PackFinding.LibraryBroken(it)) }
     val covered = checkCoverage(storage, roots, coverage)
     val manifests = if (covered.books.isEmpty()) null else checkManifests(storage, roots, covered)
     return PackReport(checked.map { it.manifest.id }, found.values.toList(), covered, manifests)
 }
+
+// Each heading a scene of the adventure [id] at [root] links for its DM, its NPCs' and encounters' among them, that the
+// game cannot open: led nowhere by its book's record, printed by no heading of its file, or with no text to read.
+private fun linksToNoSection(id: PluginId, root: String, links: Map<Scene.Id, SceneLinks<*>>, sections: BookSections, library: FolderLibrary): List<PackFinding> =
+    links.flatMap { (scene, linked) ->
+        linked.written.distinct().mapNotNull { link ->
+            val at = sections.resolve(link)
+            val heading = at?.let(sections::heading)
+            val section = heading?.let { BookSection(at.substringBefore('/'), at.substringAfter('/'), it) }
+            val why = when {
+                at == null -> "no book's record of section ids leads it to a heading"
+                section == null -> "its book's file prints no heading of it"
+                library.text(section.book, section.file, section.anchor) == null -> "its book's library cannot read its section"
+                else -> return@mapNotNull null
+            }
+            PackFinding.LinkToNoSection(id, root, "$scene", link, why)
+        }
+    }
 
 // What the system finds would play wrong in each of [plugin]'s own entries, file by file, item by item.
 private fun lintOf(storage: Folders, plugin: Catalog.Plugin, system: SystemDefinition, lint: (Yaml) -> List<String>): List<PackFinding> {

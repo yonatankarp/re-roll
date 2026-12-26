@@ -41,10 +41,10 @@ import com.yonatankarp.reroll.ui.fixtures.window
 import kotlin.test.Test
 
 /**
- * The goblin ambush's moments as the old game recorded them, each begun from the shelf so the game is drawn whole, its
+ * The goblin ambush's moments as recorded, each begun from the shelf so the game is drawn whole, its
  * leather bar and the player's figures above the page, as pictures at a desktop's 1280 by 800 and a phone's 400 by
  * 860: the treasure cards of the first find and of the spoils, Tam's stall before the dagger is bought and its Sell tab
- * after, a skill and a spell gained at level 2 and the spell's details, the short rest, the camp, the camp after a short
+ * after, a skill and a spell gained at level 2 and the spell's details, the level's Hit Points asked, the short rest, the camp, the camp after a short
  * rest, after one that found a member down and after a long one, the party gone up a level, and an ending with
  * what its run counted. Each is compared with its committed picture when CI verifies.
  */
@@ -141,6 +141,14 @@ class MomentPicturesTest {
     @Test
     fun `a level's spell picked with the party gone up on a phone`() =
         onAPhone { pictured("level-up-pick-phone", aWalkAtTheLevelPicked(theLevelBeingPicked("a spell"), "level-up-spell")) }
+
+    @Test
+    fun `the level's hit points asked with the party gone up on a desktop`() =
+        inADesktopWindow { pictured("level-up-hit-points-desktop", aWalkAtTheLevelPicked(theLevelBeingPicked("Hit Points", nth = 3), "level-up-hit-points")) }
+
+    @Test
+    fun `the level's hit points asked with the party gone up on a phone`() =
+        onAPhone { pictured("level-up-hit-points-phone", aWalkAtTheLevelPicked(theLevelBeingPicked("Hit Points", nth = 3), "level-up-hit-points")) }
 
     @Test
     fun `the camp on a desktop`() = inADesktopWindow { pictured("camp-desktop", aWalkAtTheCamp()) }

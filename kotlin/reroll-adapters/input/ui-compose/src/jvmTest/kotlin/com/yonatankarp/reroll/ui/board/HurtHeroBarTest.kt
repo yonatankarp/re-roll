@@ -19,7 +19,7 @@ import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The fight on the road as the old game recorded it from seed bot-6, Lys down and the wizard Corin Vale hurt on his
+// The fight on the road as recorded from seed bot-6, Lys down and the wizard Corin Vale hurt on his
 // turn: the bar tells his hit points as the turn order does; and walked up to the fight from the road, the bar names
 // the hero whose turn the turn order shows.
 @OptIn(ExperimentalTestApi::class)

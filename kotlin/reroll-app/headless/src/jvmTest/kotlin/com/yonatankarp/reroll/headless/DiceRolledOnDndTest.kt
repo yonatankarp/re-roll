@@ -113,7 +113,7 @@ class DiceRolledOnDndTest {
     fun `the camp's rest asks what was recorded, answer by answer, in the words recorded, and offers what was recorded`() {
         // Given: the recording also kept the Potion of Healing's Drink among the camp's options, hidden at full health,
         // which is never offered here (dnd-slices.md, U10's settled "Drink at full health"); and Corin's Mage Armor cast
-        // between the camp's choices, which the old game never offered (dnd-slices.md, #312 D43a)
+        // between the camp's choices, which the recording never offers (dnd-slices.md, #312 D43a)
         val camp = "With the goblins scattered, you make camp in the pines and tend your wounds. A peddler's mule is tethered by the fire."
         val resting = "You rest with 14 of 14 HP and 2 Hit Dice left."
         val expected = listOf(

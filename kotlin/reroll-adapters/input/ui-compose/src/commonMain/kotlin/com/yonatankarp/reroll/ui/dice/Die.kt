@@ -14,24 +14,24 @@ import com.yonatankarp.reroll.ui.look.Dice
 import kotlin.math.pow
 
 /**
- * A d20 drawn as a solid on a canvas, [thrown] of the way from its throw (0) to rest (1), where it shows [face]: its
+ * A die of [shape], a d20 unless another is given, drawn as a solid on a canvas, [thrown] of the way from its throw (0) to rest (1), where it shows [face]: its
  * faces turned towards the eye drawn back to front, each lit by how squarely it meets the light, the numbers on those
  * turned well towards the eye written upright on them, larger and stronger the more squarely they face it. Coloured as [body] says.
  */
 @Composable
-internal fun D20(face: Int, thrown: Float, body: Dice.Body, modifier: Modifier = Modifier) {
+internal fun Die(face: Int, thrown: Float, body: Dice.Body, modifier: Modifier = Modifier, shape: DieShape = DieShape.D20) {
     val measurer = rememberTextMeasurer()
     val type = MaterialTheme.typography.titleLarge
     Canvas(modifier) {
-        val turn = D20Shape.tumbling(face, thrown)
-        val scale = size.minDimension / 2 / D20Shape.RADIUS
+        val turn = shape.tumbling(face, thrown)
+        val scale = size.minDimension / 2 / shape.radius
         val middle = center
 
         // Drawn upright on the screen: the die's up is the screen's up.
         fun onScreen(point: Vector) = Offset(middle.x + point.x * scale, middle.y - point.y * scale)
-        val seen = D20Shape.faces.map { it to turn.of(it.middle).unit }.filter { (_, facing) -> facing.z > 0f }.sortedBy { (_, facing) -> facing.z }
+        val seen = shape.faces.map { it to turn.of(it.normal) }.filter { (_, facing) -> facing.z > 0f }.sortedBy { (_, facing) -> facing.z }
         seen.forEach { (shown, facing) ->
-            val corners = shown.corners.map { onScreen(turn.of(D20Shape.corners[it])) }
+            val corners = shown.corners.map { onScreen(turn.of(shape.corners[it])) }
             val outline = Path().apply {
                 moveTo(corners[0].x, corners[0].y)
                 corners.drop(1).forEach { lineTo(it.x, it.y) }

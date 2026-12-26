@@ -40,7 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.kernel.actor.ActorId
-import com.yonatankarp.reroll.ui.dice.D20
+import com.yonatankarp.reroll.ui.dice.Die
 import com.yonatankarp.reroll.ui.dice.bodyOf
 import com.yonatankarp.reroll.ui.dice.mark
 import com.yonatankarp.reroll.ui.dice.said
@@ -105,7 +105,7 @@ internal fun Cues(play: CuesPlaying, fighters: List<Combat.Fighter>, view: Frami
             val landed = shown.value >= TUMBLE_SHARE
             if (!cue.roll.mine && kept != null && from != null) {
                 val at = landingOf(from, middleOf(cue.at), side)
-                D20(kept.face, (shown.value / TUMBLE_SHARE).coerceAtMost(1f), bodyOf(kept), Modifier.placedAt(at).size(Battle.cueDie))
+                Die(kept.face, (shown.value / TUMBLE_SHARE).coerceAtMost(1f), bodyOf(kept), Modifier.placedAt(at).size(Battle.cueDie))
             }
             play.flightOf(fighters, view, still)?.let { Missile(it) }
             Read(cue.roll.said)

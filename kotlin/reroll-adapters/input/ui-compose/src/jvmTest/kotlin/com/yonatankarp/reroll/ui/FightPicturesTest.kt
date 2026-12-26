@@ -44,7 +44,7 @@ import com.yonatankarp.reroll.ui.look.Battle
 import kotlin.test.Test
 
 /**
- * The goblin ambush's fight on the road as the old game recorded it, begun from the shelf so the game is drawn whole,
+ * The goblin ambush's fight on the road as recorded, begun from the shelf so the game is drawn whole,
  * as pictures at a desktop's 1280 by 800 and a phone's 400 by 860: the board on the road's battle map with the squares
  * that give the chief an Opportunity Attack, the same fight on a bare grid with its walls, the wizard's Light making its
  * squares lit, a warband making the turn order longer than the page, and the board zoomed in two notches and, on a

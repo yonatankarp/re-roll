@@ -51,7 +51,7 @@ class RecordedFightTest {
     }
 
     @Test
-    fun `the board as the hero is asked where to move is shown as first recorded, each square to walk to answering it, but for the routes the old game drew none of`() {
+    fun `the board as the hero is asked where to move is shown as first recorded, each square to walk to answering it, but for the routes the recording drew none of`() {
         // Given
         val recorded = recordedView("combat-moving").at("combat")
 
@@ -181,7 +181,7 @@ class RecordedFightTest {
 
     @Test
     fun `on the hero's first turn K10 is walked round the goblin chief's reach for all 30 feet, giving no opportunity attack`() {
-        // Given: the old game walked the cheapest way, 25 feet on the diagonal from 6,5, giving the chief one
+        // Given: the recording walked the cheapest way, 25 feet on the diagonal from 6,5, giving the chief one
         val expected = Triple("30 ft, the safer way", "30 ft", listOf(5 to 5, 6 to 6, 7 to 7, 8 to 8, 9 to 9, 10 to 9))
 
         // When
@@ -193,7 +193,7 @@ class RecordedFightTest {
     }
 
     @Test
-    fun `on the hero's first turn K10's shorter way is the old game's, 25 feet past the goblin chief, giving him an opportunity attack`() {
+    fun `on the hero's first turn K10's shorter way is the recorded one, 25 feet past the goblin chief, giving him an opportunity attack`() {
         // Given
         val expected = Triple("25 ft, the shorter way, gives an Opportunity Attack", "25 ft", 1)
 

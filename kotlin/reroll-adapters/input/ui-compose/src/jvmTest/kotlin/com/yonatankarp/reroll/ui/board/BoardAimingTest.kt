@@ -28,7 +28,7 @@ import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The wizard Corin Vale aiming Sleep on the road as the old game recorded it: every square in range answers, the goblin
+// The wizard Corin Vale aiming Sleep on the road as recorded: every square in range answers, the goblin
 // chief's among them, so a click, a tap or Enter on the chief's square aims there rather than picking the chief.
 @OptIn(ExperimentalTestApi::class)
 class BoardAimingTest {

@@ -32,7 +32,7 @@ import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The fight on the road as the old game recorded it, the wizard Corin Vale's first turn, drawn on the game's page.
+// The fight on the road as recorded, the wizard Corin Vale's first turn, drawn on the game's page.
 @OptIn(ExperimentalTestApi::class)
 class FightTest {
     private val theFight = theOldRoadOn(Page.of(aWalkInTheFight()))

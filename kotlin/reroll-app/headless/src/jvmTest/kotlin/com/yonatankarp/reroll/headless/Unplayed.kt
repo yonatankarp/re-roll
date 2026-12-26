@@ -1,7 +1,7 @@
 package com.yonatankarp.reroll.headless
 
 /**
- * A row of a recorded sheet that the rules here do not play as the old game did, so it is left out of the comparison
+ * A row of a recorded sheet that the rules here do not play as recorded, so it is left out of the comparison
  * on both sides: on the sheet titled [sheet], or on every sheet when null, the row [label] of [section], or its tag
  * [label] when [section] is null, and on the sheet shown the row [shown] in its place where the rules here give another.
  * It names [rows] recorded rows, more than one only where the old sheet repeats a row word for word.
@@ -32,10 +32,10 @@ internal fun comparable(recorded: Any?, shown: Any?, unplayed: List<Unplayed>): 
 }
 
 /**
- * The [shown] sheets without the "Spellbook" section, the spells a wizard's book holds unprepared, which the old game
- * never showed (#312 W2), once [recorded] is checked to show none, so it hides nothing the old game showed.
+ * The [shown] sheets without the "Spellbook" section, the spells a wizard's book holds unprepared, which the recording
+ * never shows (#312 W2), once [recorded] is checked to show none, so it hides nothing the recording shows.
  */
-// shortcut: the old game's recording, which this game cannot re-record, never showed a spellbook, so its sheets are
+// shortcut: the first recording, which this game cannot re-record, never showed a spellbook, so its sheets are
 // compared without the section; this game's own recording after the reroll (kotlin-after-359) holds it.
 internal fun withoutTheSpellbook(recorded: Any?, shown: Any?): Any? {
     check(recorded.items().none { sheet -> sheet.at("sections").items().any { it.at("title").text() == SPELLBOOK } }) {
@@ -50,7 +50,7 @@ private const val SPELLBOOK = "Spellbook"
 
 /**
  * The [shown] sheets with each row of [sheet]'s [section] labelled [label] labelled [recordedAs] instead, once the
- * [recorded] sheets are checked to show no row so labelled, so a row the old game named otherwise is compared whole.
+ * [recorded] sheets are checked to show no row so labelled, so a row the recording names otherwise is compared whole.
  */
 internal fun namedAsRecorded(recorded: Any?, shown: Any?, sheet: String, section: String, label: String, recordedAs: String): Any? {
     check(rowsOf(recorded).none { (title, heading, row) -> title == sheet && heading == section && row == label }) {
@@ -110,7 +110,7 @@ private fun replaced(map: Any?, key: String, change: (Any?) -> Any?): Any? = whe
 
 /**
  * The spells on the [shown] sheets that the rules here learn for the story only, so roll nothing and say nothing of a
- * higher slot, where the old game showed them otherwise: each by its sheet, its section and its label, to leave out.
+ * higher slot, where the recording shows them otherwise: each by its sheet, its section and its label, to leave out.
  */
 internal fun storyOnly(recorded: Any?, shown: Any?): List<Unplayed> = shown.items().flatMap { sheet ->
     val title = sheet.at("title").text()

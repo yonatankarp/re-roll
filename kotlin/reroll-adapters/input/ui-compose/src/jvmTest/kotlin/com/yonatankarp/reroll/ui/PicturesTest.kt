@@ -12,6 +12,8 @@ import androidx.compose.ui.test.requestFocus
 import com.yonatankarp.reroll.ui.fixtures.APACHE_LICENCE
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
+import com.yonatankarp.reroll.ui.fixtures.DND_DIFFICULTY
+import com.yonatankarp.reroll.ui.fixtures.DND_LEVEL_UP_HP
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
@@ -329,6 +331,35 @@ class PicturesTest {
 
         // When
         openTheSetupOf(THE_OLD_ROAD)
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the setup with d&d's difficulty and hit points at level up on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(DND_DIFFICULTY, DND_LEVEL_UP_HP)) }
+        val expected = "setup-hit-points-desktop"
+
+        // When
+        openTheSetupOf(THE_OLD_ROAD)
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the setup with d&d's hit points at level up scrolled to on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(DND_DIFFICULTY, DND_LEVEL_UP_HP)) }
+        val expected = "setup-hit-points-phone"
+
+        // When
+        openTheSetupOf(THE_OLD_ROAD)
+        onNodeWithText("Ask each time").performScrollTo()
         val actual = window()
 
         // Then
