@@ -232,6 +232,19 @@ class LampFuelKeptTest {
     }
 
     @Test
+    fun `a run fought since the last scene is not the run alike that was not, as the log played again tells them apart`() {
+        // Given
+        val run = DndState(listOf(theRogueCarrying(LAMP, OIL)))
+        val expected = false
+
+        // When
+        val actual = run == DndState(listOf(theRogueCarrying(LAMP, OIL)), foughtSinceSceneStep = true)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `putting a light out between choices once it is out already does nothing`() {
         // Given
         val run = DndState(listOf(aRogueKeeping(4, LAMP)))
