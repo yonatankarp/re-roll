@@ -29,18 +29,20 @@ import kotlin.test.assertEquals
 // nothing. Hollis played as a goliath or a dragonborn fighter, of the levels each test gives.
 
 /** A trait that starts at character level 5 and is used with the Bonus Action, as a goliath's Large Form. */
-private fun laterTrait(name: String, label: String) = Feature(
+private fun laterTrait(name: String, label: String, use: String? = null) = Feature(
     featureId(name), label, emptyList(), null,
     listOf(
         Feature.Activation(
             Feature.Activation.Cost.BonusAction, emptyList(),
-            Feature.Activation.Effect.Heal(Amount(Amount.Rolled(DiceExpression.of("1d4"), null), null)), null, Feature.Activation.Reach.Itself,
+            Feature.Activation.Effect.Heal(Amount(Amount.Rolled(DiceExpression.of("1d4"), null), null)), use, Feature.Activation.Reach.Itself,
         ),
     ),
     starts = Level.of(5),
 )
 
 private val GOLIATH = Species(srdSpecies("goliath"), 35, listOf(laterTrait("goliath-large-form", "Large Form")))
+/** A dragonborn whose later trait names the way it is used, so its action reads "Draconic Flight (Wings)". */
+private val WINGED = Species(srdSpecies("dragonborn"), 30, listOf(laterTrait("dragonborn-draconic-flight", "Draconic Flight", use = "Wings")))
 private val DRAGONBORN = Species(srdSpecies("dragonborn"), 30, listOf(laterTrait("dragonborn-draconic-flight", "Draconic Flight")))
 
 /** Hollis as a fighter of [species], Strength 15 and Dexterity 13, enough for rogue levels too, taking [levels]. */
@@ -149,6 +151,18 @@ class LaterFeatureRowsTest {
 
         // When
         val actual = actionsOf(DRAGONBORN, levels(FIGHTER, 5)).map { it.label }.filter { it.startsWith("Draconic Flight") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a later trait's named use keeps its name before the mark at level 1, and is as it is at level 5`() {
+        // Given
+        val expected = listOf(listOf("Draconic Flight (Wings) (from level 5)"), listOf("Draconic Flight (Wings)"))
+
+        // When
+        val actual = listOf(1, 5).map { level -> actionsOf(WINGED, levels(FIGHTER, level)).map { it.label }.filter { it.startsWith("Draconic Flight") } }
 
         // Then
         assertEquals(expected, actual)
