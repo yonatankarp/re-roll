@@ -16000,3 +16000,20 @@ feet of the first).
   main 3981efe0: 15456 tests, 0 failed, 39 skipped. ui-compose was re-run alone after a JDK 21.0.0 C1 crash (SIGABRT,
   not a test failure). checkPack with books 3758449c: exit 0, 0 issues, 17807 not played yet (17812 before).
   `dndBot 300 --check`: goblin 0.0/0.0/3.0, haunted 0/0/0.
+
+## #276 lane103: library links name read-aloud boxes
+
+- **Read** (`FolderLibrary.text`). A `library:` link may end in `#box=N` or `#box=N-M`, after a heading
+  (`file#heading#box=2`) or after the file alone (`file#box=1-2`). It reads only those read-aloud boxes of its part,
+  counted from 1 and inclusive, each with its mark and nothing beside it, so the DM's notes and sidebars never show.
+  A malformed fragment (`0`, a leading zero, `2-1`, empty, not a number), or one past the part's last box, reads
+  nothing. The fragment travels inside the anchor string: no port or use-case signature changed.
+- **One count of boxes** (`readAloudBoxes` in the port's `ReadAloudMark.kt`). `FolderLibrary` and
+  `ReadSectionService.readAloud` both call it, so a link's box number and the boxes the drawer reads aloud agree.
+- **Checked.** `BookSections.resolve` keeps the fragment through a moved heading's alias, and `heading` matches the heading
+  before it. checkPack tells a box past the last one, or a malformed fragment, as `LinkToNoSection`. Coverage matches a
+  link by its heading without the fragment. Shortcut: Coverage doesn't count a rules entity's box numbers. Scene, NPC
+  and encounter links are counted by `linksToNoSection`.
+- **Tests.** `FolderLibraryTest` (a box, a range, a whole file's boxes, no fragment as before, six malformed or out of
+  range), `BookSectionsTest` (fragment kept through an alias), `BookLinkCheckTest` (valid links not told, three told),
+  `CoverageReportTest` (a scene's and an NPC's box links link their headings), `ReadAloudBoxesTest` (the shared count).
