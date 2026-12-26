@@ -68,6 +68,18 @@ class ParryTest {
     }
 
     @Test
+    fun `a longsword miss is not parried and the goblin keeps its reaction`() {
+        // Given
+        val expected = listOf(reported(PLAYER, LONGSWORD, 5, 10, GOBLIN, 15, A_MISS))
+
+        // When
+        val actual = aFight().swing(5).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a critical hit is never parried, though its total falls short of the parried armor class`() {
         // Given: five levels of Exhaustion take 10 from the roll
         val expected = listOf(reported(PLAYER, LONGSWORD, 20, 15, GOBLIN, 15, A_CRITICAL_HIT))
