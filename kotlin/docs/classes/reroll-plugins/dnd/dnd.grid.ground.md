@@ -83,7 +83,7 @@ classDiagram
         +opening(party: List#lt;Square#gt;, foes: List#lt;Square#gt;) Terrain
         +pulled(toward: Square, start: Square, feet: Int, blocked: Set#lt;Square#gt;) List#lt;Square#gt;?
         +pushed(from: Square, start: Square, feet: Int, blocked: Set#lt;Square#gt;) List#lt;Square#gt;?
-        +reachable(start: Square, feet: Int, blocked: Set#lt;Square#gt;, occupied: Set#lt;Square#gt;, squeeze: Boolean, jump: LongJump?, swim: Int?) List#lt;Terrain.Reach#gt;
+        +reachable(start: Square, feet: Int, blocked: Set#lt;Square#gt;, occupied: Set#lt;Square#gt;, squeeze: Boolean, jump: LongJump?, swim: Int?, toll: Function2#lt;Square, Square, Int#gt;) List#lt;Terrain.Reach#gt;
         +shallow: Set#lt;Square#gt;
         +sunlit: Boolean
         +threeQuarters: Set#lt;Square#gt;
@@ -98,6 +98,7 @@ classDiagram
         +feet: Int
         +parse(square: Square, feet: Int, path: List#lt;Square#gt;)$ Terrain.Reach?
         +path: List#lt;Square#gt;
+        +shorter: Terrain.Reach?
         +square: Square
     }
     class `Walls` {

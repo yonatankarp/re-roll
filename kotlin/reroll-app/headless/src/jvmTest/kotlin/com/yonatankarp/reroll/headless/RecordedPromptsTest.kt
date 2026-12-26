@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 
 // The goblin ambush played from seed u8a, as its views were recorded: what the decision waited on asks at each of the
 // rule system's moments the page draws its prompt for, and the scene's own decision, which asks the scene's words. The
-// level's spell is the first of the two the wizard's book learns at level 2 here, where the old game asked one, and is
+// level's spell is the first of the two the wizard's book learns at level 2 here, where the recording asked one, and is
 // asked so (#312 W1).
 class RecordedPromptsTest {
     @Test

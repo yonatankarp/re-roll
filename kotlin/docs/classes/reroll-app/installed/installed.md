@@ -37,9 +37,11 @@ classDiagram
     }
     class `LibraryWords` {
         +casting(entry: ContentId) ContentWords.Casting?
+        +classPicture(characterClass: ContentId, species: ContentId?) PicturePath?
         +inPlay(entry: ContentId) InPlay?
         +name(entry: ContentId) String?
         +picture(image: String) PicturePath?
+        +portrait(person: ContentId) PicturePath?
         +sections(entry: ContentId) List#lt;String#gt;
         +size(entry: ContentId) String?
         +text(entry: ContentId) String?

@@ -65,7 +65,7 @@ class RecordedViewTest {
             "camp", "camp-after-the-rest", "card-spoils", "card-treasure", "combat-aiming", "combat-begun", "combat-dying", "combat-first-round", "combat-first-turn", "combat-gained", "combat-lit", "combat-moving", "combat-picked",
             "combat-picking", "combat-round-two", "combat-struck", "combat-walked", "combat-won", "creation-abilities", "creation-background",
             "creation-class", "creation-name", "creation-review", "creation-skills", "creation-species", "creation-ways-in",
-            "level-up-skill", "level-up-spell", "rolls", "sheet-changing-gear", "sheet-in-a-fight", "shop", "shop-after-buying",
+            "level-up-hit-points", "level-up-skill", "level-up-spell", "rolls", "sheet-changing-gear", "sheet-in-a-fight", "shop", "shop-after-buying",
             "short-rest",
         )
 

@@ -17,7 +17,7 @@ import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The wizard Corin Vale's darts of Magic Missile aimed at the goblin chief, as the old game recorded them, with the chief
+// The wizard Corin Vale's darts of Magic Missile aimed at the goblin chief, as recorded, with the chief
 // chosen more or fewer times: the board rings a fighter chosen and marks how many times where it is more than once.
 @OptIn(ExperimentalTestApi::class)
 class BoardChosenTest {

@@ -20,7 +20,7 @@ import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 
 /**
- * The fight on the road as the old game recorded it, with one of its cues played over the board partway, as pictures at
+ * The fight on the road as recorded, with one of its cues played over the board partway, as pictures at
  * a desktop's 1280 by 800 and a phone's 400 by 860: the wizard's dagger and Bram's Guiding Bolt in flight, Tobin lunging at the chief with the attack told across the board,
  * the dice of his blow under the chief, Tobin's walk up beside the road drawn where the system asks for less motion,
  * and the party surprised under less motion; and Lys down and dying, from bot-6. Each is compared with its committed

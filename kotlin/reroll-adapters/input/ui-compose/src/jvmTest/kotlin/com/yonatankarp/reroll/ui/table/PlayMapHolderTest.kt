@@ -19,7 +19,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The game screen's holder with the phone's Map in the fight on the road as the old game recorded it: the board shown
+// The game screen's holder with the phone's Map in the fight on the road as recorded: the board shown
 // alone, and what brings the page back.
 class PlayMapHolderTest {
     private val table = TestScope()

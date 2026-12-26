@@ -4251,6 +4251,52 @@ owner's A2a, A3a, L2 A, "Yes, add the Done/Choosing step", and L3 A, recorded on
   only the player is ever asked (companions pick by policy, A3a).
 - **Pictures**: `level-up-pick-desktop` and `level-up-pick-phone`, a spell picked at level 2 with the party gone up.
 
+### No-slop slice 5a in detail: Hit Points at level up (#416)
+
+The UI side of the rules' new-game setting "Hit Points at level up" (Average, Roll, Ask each time; `claude/dnd-lane91`).
+
+- **The setting row**: the setup screen already lists every `SystemSetting` the rules offer, under its name, its
+  options as tiles numbered across the settings, by keyboard and touch, with nothing that needs hover; so nothing is
+  added. `SetupTest` and `SetupKeysTest` prove it with D&D's two settings (tiles 1 to 3 the difficulty, 4 to 6 the
+  Hit Points, Ask each time chosen and begun with), and the headless `LevelUpHitPointsOnDndTest` that the live rules
+  offer those words, the average the default. The choice goes to `StartRun` with the difficulty, so it is the run's
+  own and is saved with it (the engine's `LevelUpHpSavedTest`).
+- **The Ask choice** (`dnd-view` `creation/Creations.kt`, `card/Moments.kt`): a `HitPointsChoice` is drawn as the
+  level's tiles, as a `LevelChoice` is: "Level 2" over the system's own prompt, "Hit Points at level up." (owner's
+  wording), and a tile for each option under the system's label, "Take the average (6)" and "Roll the Hit Die", with
+  the class's name and its Hit Die under them in words the view gives ("Wizard · the same every time", "Wizard · d6 +
+  Constitution", short enough for one line on a tile). The UI reckons nothing and names no rule system: the tiles are `LevelUp`'s, with their
+  number keys, focus order and touch. While it is asked the "Level up!" card has the player's row "choosing Hit
+  Points", the companions done, as for any pick.
+- **Sting**: the card is a fanfare only on the answer that awarded the level, so `Sting.LevelUp` is still heard once
+  a level, whichever way the Hit Points are taken (`HitPointsMomentsTest`, and `LevelUpHitPointsOnDndTest` over two
+  live runs of u8a asked each time, one taking the average and one rolling).
+- **Dice** (`ui/dice/DieShape.kt`, `Die.kt`): the game's own die solid, once the d20 alone, is now any of the d6
+  (cube), d8 (octahedron), d10 (pentagonal trapezohedron, kites kept flat), d12 (dodecahedron) and d20, each found
+  from its corners as the flat sides they bound, numbered so opposite faces make one more than its sides, drawn and
+  turned by each face's own outward direction. `Die` draws any of them, a d20 unless told. Nothing throws the new
+  ones yet (the thrown Hit Die is 5b, after lane90's `DieRolled`); `DieShapesPicturesTest` shows them at rest.
+- **Recorded view**: `testing/dnd-views/goblin-ambush/level-up-hit-points.json` is the live view at the Hit Points
+  asked, recorded from this game (not the old one), checked against the live session by `LevelUpHitPointsOnDndTest`.
+- **Pictures**: `setup-hit-points-desktop`, `setup-hit-points-phone` (scrolled to the row), `level-up-hit-points-desktop`,
+  `level-up-hit-points-phone`, `dice-shapes-desktop`, `dice-shapes-phone`.
+
+### No-slop slice 5b in detail: the thrown Hit Die (#416)
+
+- **The roll** (`dnd-view` `roll/Rolls.kt`, `roll/Thrown.kt`): the engine's `DieRolled` of a Hit Die, on a Short Rest
+  (after its `ResourceSpent`, before its `Healed`) or on a rolled level (before its `CharacterAdvanced`), is a journal
+  row "Hit Die" with its die of its sides leading it and the sum of die and Constitution ("5 + 2 = 7", "4 − 1 = 3", the
+  die alone when nothing is added); the hero's own is thrown, a companion's only listed (`HitDieRollsTest`).
+- **The throw** (`ui/dice/Thrown.kt`, `ThrownDice.kt`): the table throws the player's own roll whose die it has a shape
+  for, a d6 to a d20 (5a's `DieShape`), and draws each in its shape; a d4 or a d100 is not thrown (`ThrownTest`).
+- **Live**: `HitDieThrownOnDndTest` plays s10f's hurt wizard spending its two d6 in the camp's short rest, each thrown
+  as the hero's, the companions' listed only, and u8a's wizard rolling its level's Hit Points, the d6 thrown with the
+  sum the Hit Points it added. `LevelUpHitPointsOnTheDesktopTest` sees both throws in the real window.
+- **Pictures**: `dice-hit-die-desktop`, `dice-hit-die-phone`.
+- **Drawn in its shape**: `ThrownShapeDrawnTest` throws the same roll on a d6 to a d20 and finds five different
+  drawings, so `ThrownDice` drawing every thrown die as a d20 (U9) fails a local test, not only CI's `dice-hit-die`
+  goldens.
+
 ### #376 S3 in detail: a condition that waits for the next fight
 
 The view of the story condition S1 and S2 play (`DndState.pending`, `DndEvent.ConditionPending`), approved by the
@@ -4824,6 +4870,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 |---|---|---|---|---|
 | The book library, a book's search and its sections (`library.e2e.ts`) | `Library`, `Headings`, `FolderLibrary`, the SRD 5.2.1's library shipped | U11b | `library-desktop`, `library-phone`, `library-section-phone`, `library-table-phone`, `library-failed-desktop`, `library-failed-phone`, `shelf-library-desktop`, `shelf-library-phone` | at parity, with the differences in "U11b in detail" |
 | The rulings beside a section (`library.e2e.ts`) | `Rulings`, `RulingsDrawer`, `FolderRulingsSource`, under the section | U11b | `library-desktop`, `rulings-drawer-desktop`, `rulings-drawer-phone` | at parity |
+| The scene's read-aloud boxes from the books it links (#276 B7) | `FromTheBookButton`, `FromTheBookDrawer`, `PlayHolder` reading `ReadSection.readAloud` once per scene's `Session.sections`, never `read` nor a section's heading | B7 | `from-the-book-button-desktop`, `from-the-book-button-phone`, `from-the-book-desktop`, `from-the-book-phone` | new: a quiet From the book button under the scene's lines, only where a box is marked; the drawer heads one box by the scene's name and several by number, Esc closes it |
 | A term explained in the text and in a fight, opening its section (`glossary.e2e.ts`) | none | U11 | none | owed: U11 |
 | The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | `Store` (U11 Store) | U11 | `store-*` | built; installing a package owed ("U11 Store in detail") |
 | Open content folder, Install from a zip | none | U11a | `shelf-folder`, `shelf-folder-empty`, `shelf-folder-installed`, `shelf-folder-refused`, `shelf-folder-saves` | at parity, differences recorded in "U11a in detail" |
@@ -5969,6 +6016,35 @@ From #321 and the owner's ruling of 2026-12-25 (a real `licence` field, an SPDX 
   credit. The shipped indexes record Kokoro-82M for every clip. Tests: `ManifestCreditTest` (6), `NarrationNoticesTest`
   (3), `NarrationTest` (2 more), `NarrationFilesTest` (1 more).
 
+### #416 (b) safer routes on the board: the shorter way that provokes
+
+On lane85b's port (`Combat.Board.Spot.shorter: Way?`), owner-approved shape; no port, engine or rules change.
+
+- **Default.** A click on a square, a second tap on touch, Enter on the board's cursor and Confirm on the sheet take the
+  safe way (`Spot.answers`), as before.
+- **The shorter way's button** (`board/ShorterWay.kt`). Where the square pointed at, tapped once or under the cursor has
+  a shorter way, a button stands beside it: `Way.cost`, the hatch a square giving an Opportunity Attack is marked with,
+  and `×N` when it gives more than one. A fingertip at least either way, read out as `Way.said`, it sends `Way.answers`
+  (as `Spot.shorterWay`, which `PlayHolder.walk` takes beside the board's own spots). It stands after the square, or
+  before it where that runs off the board, past the cost's slip where the slip reaches beside the square (small phone
+  squares), always inside the board's frame, so on a phone never under the sheet. A touch board's zoom row keeps clear
+  of it as of the slip (`zoomRowAt`'s `shown`). It is not shown while the hero's token is dragged. It stays while the mouse leaves the square for it, and goes as another square is pointed at or a tap lands elsewhere.
+- **Drag.** The hero's token dragged across a square only `shorter.route` crosses, not the safe route, takes the shorter
+  way; any other drag the safe way.
+- **Drawing** (`Pointing.kt` `drawRoute`). The shorter route is dotted in `riskyRoute`, under the safe route's dashes
+  (red where it provokes), so the two read apart without colour. Tapping a line chooses nothing: a tap goes to its square.
+  By candlelight, where the red is pale, each dot is ringed dark (`Scheme.routeHalo`) so it stands out at 3:1 from the
+  light map; by day there is no ring, the dark red itself standing out at 3:1 or more.
+- **Keyboard and phone list.** Unchanged: lane85b lists `K10 (25 ft, the shorter way, gives an Opportunity Attack)` right
+  after the safe option. The Legend gains "Shorter way, gives a foe an Opportunity Attack" (a dotted line) only where a
+  spot has a shorter way.
+- Tests: `ShorterWayTest` (click, second tap, the button on desktop and phone, its name, size and place, no button on a
+  one-way square, drags along each way, no button while dragging, the legend line both ways, `shorterWayAt` with and
+  without the slip, `×N` only past one), `ShorterRouteDrawnTest` (pixels: round dots three widths apart in the risky red,
+  the dark ring in the dark and none by day, the legend's dotted sample), `ZoomRowPlaceTest` (the row clear of the
+  button), `ContrastTest` (the dots at 3:1 beside them by day and in the dark), and `PlayFightHolderTest`'s walk of the
+  shorter way.
+
 ## 7. Ownership and parallel work
 
 - **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26
@@ -6036,7 +6112,11 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [ ] U11 Library, store, content folder, printing
 - [ ] U12 Parity sweep and the black-box gate
 - [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1, R2, R3a, R3b, R4 and R5 built ("R1 in detail" to "R5 in detail"), with what R4 left out for want of the seam built after it ("Seam shields in detail")
+- [x] N0 No-slop slice 0 (text must fit): the fit check slice 2's `ActionRowsTest` had is lifted to `fixtures/Fit.kt` (`textsThatDoNotFit`), which reads every placed text and tells it cut short with an ellipsis, cut off past its lines or below, a line wider than its box, cut off by a clip other than a scrolling surface's or the board's frame, out of the window where nothing scrolls it, or over another text of its own pane (a drawer lies over the page by design; the hero card, a pane for the screen reader only, sits beside the page and is no layer); `FitCheckTest` proves each check can fail. The stress fixture is `longer()` and `LONG_NAMES` (the mocks' `fit/check.js` list) and `RecordedView.of(name, stressed = true)`; `FitTest` draws every screen (shelf, setup, ways in, ready heroes, species, hero card, story, fight and spells, board slip, reaction prompt, the journal's three tabs, sheet, saves, store, stall, library, Menu, About, camp, level up) on a desktop and a phone at 100% and 175% text. The screens that clip today are `@Ignore`d with their reason, each a line on #416. Its one survivor, a line wider than its box, no input reaches: Compose breaks a too-long word, and a text that may not wrap is read back through the semantics laid out wrapped, so it is told cut off below instead; the check stays for a Compose that reads it back unwrapped. Validation found the pane rule hid a hero card drawn over the page (mutant Q3, survived); the rule now leaves the hero card out, and `FitCheckTest` tells a text over it
 - [x] N1 No-slop slice 1 (decisions D1 and D3 of the no-slop plan): reading surfaces flat and straight (the folio casts no shadow, the story's choices are flat lines on hairlines, the moment over them lies flat, the leads are lines, not cards), and the ruled page (`look/Ruled.kt`: `ruled()`, `onRule()`, `ruled(style)`), whose rules are a reading line apart and carry every baseline of the journal's story, rolls and leads, at every size of type and text size; `OwnLookTest` refuses a tilt, a shadow, an elevation, a lifted slip or an overlap on a reading surface. The story's event row and a roll's die (`Kept`) keep `onRule` though no test can tell it gone: their words are exactly one rule tall and start on a rule already (the die's face is set as large as the roll's words, and its 20 dp picture is shorter than a rule down to text at 0.77 of its size, below any phone's or computer's smallest setting), so each guards only a row a later change makes taller
+- [x] N2 No-slop slice 2 (decision D1): a fight's actions are flat numbered rows on the DM's screen, the one row (`Choice`, `CHOICE_ROW`) the reaction prompt, the spells and the story's choices share; a row shows the choice's label and small print as the view gives them, and the seal of its number key only where keys are named (`LocalKeyNames`), so a phone names none and gives the words the room; the seal is flat ink, the desktop's panel and the phone's sheet lie flat beside the board under a hairline, and the turn's end at the sheet's foot lies flat on it (no `Pinned` lift); `OwnLookTest` guards `Battlefield.kt`, `AimedAt.kt`, `PickBar.kt` and `Seal.kt` and refuses `Pinned` on a reading surface; `ActionRowsTest` proves the rows fit, words neither overflowing nor overlapping, with the no-slop stress names at desktop and phone size and at 100% and 175% text. The view carries no reach or range for an option, and its damage and bonus only inside the small print's words, so the rows show no column of their own for them. `DmScreenHairlinesTest` reads the hairlines under the sheet and beside the panel, and the foot's hairline and padding, from the pixels on every machine (it kills the validator's v05, v06, v09 and v16, which the CI goldens alone had caught)
+- [x] N2b Phones name no key on any screen: `Seal` itself draws nothing where no key is named (`LocalKeyNames` null), so the saves, Tam's stall, the Store's list and every numbered `BookCard` (ways in, camp, shelf, setup, picks) give the seal's room to the words on a phone, as the DM screen's rows already did; the number keys still pick on a desktop. `SavesTest`, `StallTest`, `StoreTest` and `BookCardSealTest` show a seal with key names and none without; `SealOnAPhoneTest` proves a phone's seal takes no room at all (no placeholder, the 11th and 12th keys too) and leaves no ring on a card's corner, from its size and its pixels, and the saves', stall's and Store's words start where a phone gives them, with no room kept for a seal
+- [x] N3 Fight rows' columns (#416, UI half; the port's `Choice.figures` and `ChoiceGroup.note` come from the D&D track): a choice with `figures` is drawn as a fight row, the number seal where keys are named, the action's name, its reach · effect under it, and its odds at the trailing edge, written by `written` as "+4", "−1" or "DC 13 Dex" (no other sums, no parsing, no hit-chance word); a foe's row, its odds null, leaves that column empty; a choice without figures (a tactic, a story's choice, a reaction) is drawn exactly as N2 draws it. The row's `detail`, now only what sits behind the tap, shows while the row is hovered or focused, or while its own disclosure is opened: a fingertip's target apart from the row's press (`MORE_ABOUT` and the name, read as `DETAIL_HIDDEN` or `DETAIL_SHOWN`), whose press chooses nothing. A screen reader reads the row's full label, then its figures. A group's heading carries its note ("Level 1 spells · 2 slots"), kept when `PlayScreen` narrows the groups to a picked fighter. `ActionRowsTest` checks the odds' writing, the columns, the unchanged row, the hidden detail and its disclosure, the foe's row, the note, no key named on a phone, and the fit with the stress names at desktop and phone size and 100% and 175% text; the recorded fight views carry the D&D track's figures, so the tests and the fight goldens draw real rows; tests that found a fight row by its label find it by the name it is drawn with (`shownAs`), and those that counted a board's words or a token's read-out leave the rows out. Goldens `fight-figures-desktop` and `fight-figures-phone` (a row's detail opened). Where two rows of a turn share a name, the D&D track gives each its `aim` (the label's own words after the name, such as "lowest HP first" or "Corin Vale (8 HP)"), drawn after the name in smaller type and wrapping after it if need be, so the three Magic Missile rows and the two Mage Armor rows read apart; a row without an aim shows its name alone. The row's open detail is kept by its option, so another action drawn in its place starts closed; the seal tops the row and the odds share the name's baseline however tall the opened detail makes it; the disclosure's focus ring is drawn inside its target. `ActionRowsMoreTest` (the validator's) checks a name-only row, a row with no detail has no disclosure, the disclosure's role and turning mark, the note on its own group only, a figured row that ends the adventure, the hidden detail left out of the read-out, and a replaced row starting closed.
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes
@@ -6049,3 +6129,54 @@ page (parchment, the Solbera fonts, a leather top bar), improved where the refer
 goes through decisions and events, never hidden UI state. Each UI slice ships with screenshots of the screens it
 builds or changes, beside the reference screens.
 ```
+
+### #416 Character art: the books' art indexes, people's portraits on medallions and tokens
+
+Owner decision 2026-12-25 (book adventures show the book's own character art, today's fallback kept); the port member
+`Sheet.picture` owner-approved 2026-12-25.
+
+- **The art index format.** An art index is a JSON (or YAML) list of entries, each a map of a `file`, a picture beside
+  the index, and, any of them or none: a `kind` (`portrait`, `scene`, `map`, …, read by no game code), a `monster` (one
+  content id: the monster's token), a `face` (`x`, `y`, `size`, numbers), and lists of names: `subjects`, `cover`
+  (plugin ids), `chapter` (`<adventure>:<scene>`), `items` (content ids), `treasure`, and `people`, the persons the
+  picture portrays, each `<adventure>:npc/<id>` or `<book>:pregen/<id>`. An entry that is a `portrait` may still name a
+  `monster`: tokens never read `kind`. One id belongs in one entry; one picture may carry several ids. An index damaged
+  in any entry gives nothing.
+- **Where indexes are read** (content-yaml `yaml.art`). A plugin's own `assets/index.json`, and now the books' own,
+  `<root>/assets/<book>/index.json` under every root that holds a plugin of the run (`bookIndexes`). Tokens and people
+  come from the run's plugins first, the last to load first, then the books' indexes in name order; the first to name an
+  id keeps it. Covers and chapter plates still come from plugin indexes alone.
+- **Portraits** (`Content.Read.portraits`). Each person's picture: their `people` picture; else, for an npc whose
+  `statsId` is a monster, that monster's token; else none. `ContentWords.portrait` hands it to dnd-view.
+- **What shows it.** dnd-view fills `Sheet.picture` with the portrait of the pregen a party member plays as, and draws a
+  pregen's token by its portrait before any monster token (`board/Tokens.kt`). The UI reads the party's pictures with
+  the page's pieces; the party row under the plate and the bar's medallion (`GameBar.portrait`) show the picture inside
+  the brass rim, clipped to the disc, and the initial, unchanged, where there is none or it cannot be read. No npc has a
+  medallion on any screen yet, so the npc steps of the order reach no screen.
+- **The ready heroes** (owner-approved 2026-12-26, port member `Creation.Choice.picture`). Behind "Pick a ready hero",
+  a pregen's card carries its portrait (`WaysIn`, the same `ContentWords.portrait` as `Sheet.picture`); a hero of a
+  class carries none. The holder reads the cards' pictures with the page's pieces, and the tile draws a read portrait in
+  a medallion in place of its class's picture, which stays where there is none or it cannot be read; the tile is read
+  out by its name, as before.
+- **Class art** (owner decision 2026-12-26; port member `Creation.Hero.picture`, coordinator-approved). An art index
+  entry may name `classes` and `species` (content ids, a class or species by each of its ids, as `phb:` and `srd52:`)
+  and `primary: true`, the one picture that is its class's own. Content-yaml reads them, in the order tokens read the
+  indexes, as `ClassPictures` (`Content.Read.classPictures`); `ContentWords.classPicture(class, species)` gives a
+  picture of both, the primary among several, else the first; else the class's primary; else none. A species alone
+  gives nothing, and no book names a book: a run with no such index, as the shipped SRD game, is unchanged.
+  - A party member's `Sheet.picture` is their pregen's portrait, else the picture of their first class and species.
+  - A ready hero's card: a pregen's portrait, else its class and species'; a ready hero of a class, its class and
+    suggested species'. A class's card on the sheet: the class's primary (no species asked).
+  - The hero being made: from the class's part on, the picture of its class and species in its medallion; on the
+    species' part before it, its initial, since the class there is only the one suggested.
+  - The UI reads the hero's and its picks' pictures with the page's pieces; a card's read picture stands in a
+    medallion where its glyph was, and the hero's in its medallion where its initial was.
+- **Left out.** The moment cards' members (`Card.Member`) carry no picture, so their medallions keep the initial;
+  giving them one needs a port member of its own. Board tokens keep their order (a pregen's portrait, then a monster's
+  token): a hero's class picture is not drawn as a token. A portrait picker for the hero being made is a later slice. Item pictures are read and
+  checked only.
+- **The check** (content-yaml `yaml.check`, `BookArtCheck`, and `ArtCheck` for plugin indexes). Each book's index is a
+  list of pictures (`BookIndexNotAList`), each a file beside it (`BookIndexPictureMissing`, `BookIndexNotAPicture`);
+  its monsters, items and pregens are content some run loads (`BookIndexNotLoaded`), its npcs some adventure's
+  (`NoSuchNpc`, read as ManifestCheck reads them); and no id is in two of its entries (`ShownTwice`). A plugin's own
+  index is held to the same people and two-entry rules.

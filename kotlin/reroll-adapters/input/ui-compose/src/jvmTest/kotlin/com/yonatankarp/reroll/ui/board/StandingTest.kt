@@ -7,7 +7,7 @@ import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The fight on the road fought from u8a with the first attack each turn offers, as the old game recorded it: its start,
+// The fight on the road fought from u8a with the first attack each turn offers, as recorded: its start,
 // the first round, in which Bram's Guiding Bolt fells the goblin warrior and Tobin steps up beside the road, and the
 // second, in which Tobin's battleaxe leaves the chief on 2 of his 15 hit points.
 class StandingTest {

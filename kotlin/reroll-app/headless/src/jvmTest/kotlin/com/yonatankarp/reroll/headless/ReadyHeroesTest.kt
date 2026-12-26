@@ -3,10 +3,10 @@ package com.yonatankarp.reroll.headless
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The ready hero of each of the twelve classes as the old game reviewed it: its species, class, background, and its
+// The ready hero of each of the twelve classes as its recorded review shows it: its species, class, background, and its
 // spells and picks, each in the order recommended. Its name and scores are set aside, and so is its skills row, which
-// here leaves out the spell ability, the variants and a repeated Expertise the old game listed among them (D29e). The
-// wizard's spellbook holds six level 1 spells here, where the old game learned four, so its two more follow, the next the
+// here leaves out the spell ability, the variants and a repeated Expertise the recording listed among them (D29e). The
+// wizard's spellbook holds six level 1 spells here, where the recording learned four, so its two more follow, the next the
 // newcomer's order recommends (#312 W1).
 class ReadyHeroesTest {
     private fun reviewOf(characterClass: String): List<String> =
@@ -14,7 +14,7 @@ class ReadyHeroesTest {
             .filterNot { it.label in SET_ASIDE }.map { "${it.label}=${it.value}" }
 
     @Test
-    fun `each class's ready hero is reviewed with the species, background, spells and picks the old game recommended but for the paladin's crossbow`() {
+    fun `each class's ready hero is reviewed with the species, background, spells and picks recorded but for the paladin's crossbow`() {
         // Given
         val expected = OLD_GAME + REGEARED
 
@@ -39,7 +39,7 @@ class ReadyHeroesTest {
     }
 
     @Test
-    fun `a ready goliath barbarian's card shows its species' speed of 35 feet among the old game's numbers`() {
+    fun `a ready goliath barbarian's card shows its species' speed of 35 feet among the recorded numbers`() {
         // Given
         val expected = listOf("HP=14", "AC=17", "Speed=35 ft", "Initiative=+1")
 
@@ -56,7 +56,7 @@ class ReadyHeroesTest {
         const val PICKS = "Spells & picks="
 
         /**
-         * The ready paladin's review here: its Dexterity is under 13, so it passes over the Heavy crossbow the old game
+         * The ready paladin's review here: its Dexterity is under 13, so it passes over the Heavy crossbow the recording
          * gave it, which it would shoot at Disadvantage, and its mastery follows the light crossbow it takes instead.
          */
         val REGEARED = mapOf(
@@ -65,7 +65,7 @@ class ReadyHeroesTest {
             ),
         )
 
-        /** The old game's review of each class's ready hero, but for the rows set aside. */
+        /** The recorded review of each class's ready hero, but for the rows set aside. */
         val OLD_GAME = mapOf(
             "barbarian" to listOf("Species=Goliath", "Class=Barbarian", "Background=Soldier", "${PICKS}Battleaxe, Club, Cloud’s Jaunt"),
             "bard" to listOf(

@@ -1,10 +1,13 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.progression.LevelUpHp
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.DndFrame.BuildStep.HitPointsPick
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
@@ -12,6 +15,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // Levelling up: the player's Experience Points, and the party going up a level together, which keeps companions at
@@ -54,24 +58,39 @@ internal fun DndState.partyAdvanced(rulebook: Rulebook, dice: Dice): Levelled {
             next += Next.Run(DndFrame.BuildStep(actor.id, emptyList()))
         } else {
             val answered = rulebook.picksByPolicy(build.lastClass, build.nextLevel(), dice, build::goingUpWith)
-            events += actor.advanced(build, answered)
+            // A companion rolls only when the run rolls; asked each time, it takes the fixed value.
+            events += actor.advanced(build, answered, if (levelUpHp == LevelUpHp.Roll) HitPointsPick.Roll else HitPointsPick.Average, dice)
         }
     }
     return SystemResult(events = events, next = next)
 }
 
 /**
- * The player is asked the level's next pick, or takes the level once it has answered them all, and is then asked what
- * more its spellbook prepares.
+ * The player is asked the level's next pick, or once it has answered them all, how it takes the level's Hit Points
+ * when the run asks each time; it then takes the level and is asked what more its spellbook prepares.
  */
-internal fun DndState.buildStepped(step: DndFrame.BuildStep, rulebook: Rulebook): Levelled {
+internal fun DndState.buildStepped(step: DndFrame.BuildStep, rulebook: Rulebook, dice: Dice): Levelled {
     val actor = actors.getValue(step.actor)
     val build = checkNotNull(actor.build) { "${actor.id.value} has no character to advance" }
+    if (step.hitPoints != null && levelUpHp != LevelUpHp.Ask) throw Refusal("Only a run that asks picks how Hit Points go up")
     val next = rulebook.pickAhead(build, step.answered)
-        ?: return SystemResult(
-            events = actor.preparedBeforeLevel(build, build.lastClass) + actor.advanced(build, step.answered),
+    if (next == null) {
+        val pick = step.hitPoints ?: when (levelUpHp) {
+            LevelUpHp.Average -> HitPointsPick.Average
+            LevelUpHp.Roll -> HitPointsPick.Roll
+            LevelUpHp.Ask -> {
+                val after = build.goingUpWith(step.answered)
+                val asked = HitPointsChoice(actor.id, step.answered)
+                val key = "dnd5.5e:build:${actor.id.value}:${build.nextLevel().value}:hitPoints"
+                val options = HitPointsChoice.options(after.hitPointsAt(after.levels.lastIndex))
+                return SystemResult(next = listOf(Next.Ask(Decision(key, actor.id, "Hit Points at level up.", options, asked))))
+            }
+        }
+        return SystemResult(
+            events = actor.preparedBeforeLevel(build, build.lastClass) + actor.advanced(build, step.answered, pick, dice),
             next = listOf(Next.Run(DndFrame.PrepareStep(actor.id, DndFrame.PrepareStep.Reason.Levelled))),
         )
+    }
     val asked = LevelChoice(actor.id, step.answered, next.level, next.choice, next.picks, next.nth)
     return SystemResult(next = listOf(Next.Ask(Decision(asked.key, actor.id, asked.prompt, asked.options, asked))))
 }
@@ -102,14 +121,32 @@ private fun CharacterBuild.goingUpWith(answered: List<CharacterBuild.Answer>): C
 private fun Rulebook.pickAhead(build: CharacterBuild, answered: List<CharacterBuild.Answer>): PickAhead? =
     nextPick(build.lastClass, build.nextLevel(), answered, build::goingUpWith)
 
-/** The level taken with [answered], with the Hit Points it adds, a raised Constitution's for every level counted. */
-private fun Actor.advanced(build: CharacterBuild, answered: List<CharacterBuild.Answer>): List<Occurrence<DndEvent>> {
-    val entry = CharacterBuild.LevelEntry(build.lastClass, answered)
+/**
+ * The level taken with [answered], its Hit Points by [pick]: the fixed value, or the Hit Die rolled. It comes with the
+ * Hit Points it adds, a raised Constitution's for every level counted.
+ */
+private fun Actor.advanced(
+    build: CharacterBuild,
+    answered: List<CharacterBuild.Answer>,
+    pick: HitPointsPick,
+    dice: Dice,
+): List<Occurrence<DndEvent>> {
+    val face = when (pick) {
+        HitPointsPick.Average -> null
+        HitPointsPick.Roll -> dice.roll(build.lastClass.hitDie.die.sides)
+    }
+    val entry = CharacterBuild.LevelEntry(build.lastClass, answered, face)
     val after = when (val result = build.then(entry)) {
         is CharacterBuild.Result.Built -> result.build
         is CharacterBuild.Result.Refused -> error("${id.value} can't take $entry: ${result.findings}")
     }
-    return listOf(
+    // A rolled level's die goes first, as a rest's does, its bonus the Constitution modifier the level ends with.
+    val rolled = face?.let {
+        val bonus = after.abilities[Ability.Constitution].modifier
+        Occurrence.Own(DndEvent.DieRolled(id, DndEvent.DieRolled.What.HitDie, build.lastClass.hitDie.die.sides, it, bonus, it + bonus))
+    }
+    return listOfNotNull(
+        rolled,
         Occurrence.Own(DndEvent.CharacterAdvanced(id, entry, hp + after.maxHp - build.maxHp)),
         Occurrence.Told(NarrativeEvent.LevelGained(id)),
     )

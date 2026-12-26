@@ -146,6 +146,32 @@ class MonsterSureActionReadTest {
     }
 
     @Test
+    fun `a heal beside another effect, its amount written in no shape a heal reads, is told whole and not refused`() {
+        // Given
+        val expected = listOf(NotPlayedYet(at("resolution"), "automatic")) to null
+
+        // When
+        val read = readWith(aMend(heal = "{ kind: heal, amount: {}, full: true }, { kind: ordeal, penalty: 4 }"))
+        val actual = read.notPlayed to read.monster.sureAction(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a full heal is told at its full and its amount left unread`() {
+        // Given
+        val expected = listOf(NotPlayedYet(at("resolution.effects.0.full"), "full")) to null
+
+        // When
+        val read = readWith(aMend(heal = "{ kind: heal, amount: {}, full: true }"))
+        val actual = read.notPlayed to read.monster.sureAction(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an effect the rules do not play is told by its kind and the action keeps its place left out`() {
         // Given
         val expected = listOf(NotPlayedYet(at("resolution.effects.0"), "shapeShift")) to listOf("Claw", "Bolt")
@@ -214,6 +240,24 @@ class MonsterSureActionReadTest {
             does.count { it is Monster.SureAction.Does.Pull },
             does.count { it is Monster.SureAction.Does.Gives },
         )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the shipped sure actions are the SRD ones, each a spell where its stat block casts one`() {
+        // Given
+        val expected = listOf(
+            "deva" to "Cure Wounds", "ettercap" to "Reel", "guardian-naga" to "Cure Wounds", "night-hag" to "Magic Missile",
+            "planetar" to "Cure Wounds", "priest-acolyte" to "Healing Word", "priest" to "Healing Word", "solar" to "Cure Wounds",
+            "unicorn" to "Cure Wounds",
+        ).map { (monster, action) -> Triple(monster, action, action != "Reel") }.toSet()
+
+        // When
+        val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }.flatMap { entry ->
+            entry.monster.sureActions.values.map { Triple(entry.id.toString().substringAfterLast('/'), it.name, it.spell) }
+        }.toSet()
 
         // Then
         assertEquals(expected, actual)

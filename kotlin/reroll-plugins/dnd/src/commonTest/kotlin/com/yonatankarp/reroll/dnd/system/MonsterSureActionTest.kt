@@ -3,6 +3,9 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.marked
+import com.yonatankarp.reroll.dnd.grid.terrainOf
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -47,6 +50,13 @@ private fun heldAt(place: Int) = ActiveEffect(
 
 // Something that bars the mender from spells, as Rage does.
 private val BARRED = ActiveEffect(ActiveEffect.Source.of("test:rage"), MENDER, ActiveEffect.What.Changes(Modifier.NoSpells), ActiveEffect.Lasts.UntilEnded)
+
+// A mender on [side] with no character build, as a companion's or a summon's stat block would be.
+private fun aMenderOn(side: Actor.Side, id: ActorId, hp: Int) = Actor(
+    id, side, hp, 0, Actor.DeathSaves(0, 0), emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+    emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()),
+    build = null, heroicInspiration = false, monster = Monster.Id(A_MENDER),
+)
 
 private fun DndState.answering(answer: Option.Id, vararg faces: Int): List<Occurrence<DndEvent>> =
     played(requireNotNull(ARENA_RULES.nextDecision(this)).answered(answer), *faces).events
@@ -242,6 +252,134 @@ class MonsterSureActionTest {
 
         // When
         val actual = theMenderFacing(at = Square(5, 8)).chosen()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a mend reaches no friend the monster cannot see, itself still`() {
+        // Given
+        val expected = listOf(listOf(true, true), listOf(false, true))
+
+        // When
+        val actual = listOf(emptyList(), listOf(given(Condition.Blinded, MENDER))).map { blinded ->
+            val offered = theMenderFacing(mender = theMender(effects = blinded), others = arrayOf(aFriend(hp = 10) to Square(6, 1))).offered()
+            listOf(MEND_FRIEND.value in offered, "monster:2|mender" in offered)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a haul stops before a wall or a creature in the way`() {
+        // Given
+        val expected = listOf(Square(5, 4), Square(5, 4))
+        val held = thePlayer(SRD_FIGHTER, effects = listOf(heldAt(3)))
+        val walled = terrainOf(List(30) { ".".repeat(30) }.marked('#', Square(5, 3)))
+
+        // When
+        val fights = listOf(
+            anArena(theMender() to Square(5, 1), held to Square(5, 5), terrain = walled),
+            theMenderFacing(fighter = held, others = arrayOf(aFriend(hp = 30) to Square(5, 3))),
+        )
+        val actual = fights.map { fight ->
+            fight.answering(HAUL).filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.Moved>().single().to
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a haul that would slip between two walls meeting at a corner is not offered`() {
+        // Given
+        val expected = listOf(true, false)
+        val held = thePlayer(SRD_FIGHTER, effects = listOf(heldAt(3)))
+        val corner = terrainOf(List(30) { ".".repeat(30) }.marked('#', Square(6, 3), Square(7, 2)))
+
+        // When
+        val actual = listOf(openGround(30, 30), corner).map {
+            HAUL.value in anArena(theMender() to Square(5, 1), held to Square(7, 3), terrain = it).offered()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a haul reaches no foe held by another monster's snare`() {
+        // Given
+        val expected = listOf(true, false)
+        val byTheFriend = ActiveEffect(
+            ActiveEffect.Source.ofPrinted(3), FRIEND, ActiveEffect.What.Has(Condition.Restrained), ActiveEffect.Lasts.UntilEnded,
+        )
+
+        // When
+        val actual = listOf(heldAt(3), byTheFriend).map {
+            HAUL.value in theMenderFacing(fighter = thePlayer(SRD_FIGHTER, effects = listOf(it)), others = arrayOf(aFriend(hp = 30) to Square(9, 1))).offered()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a bolt reaches no foe the monster cannot see`() {
+        // Given
+        val expected = listOf(true, false)
+
+        // When
+        val actual = listOf(emptyList(), listOf(given(Condition.Blinded, MENDER))).map {
+            BOLT.value in theMenderFacing(mender = theMender(effects = it)).offered()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a bolt reaches no foe behind total cover`() {
+        // Given
+        val expected = listOf(true, false)
+        val wall = terrainOf(List(30) { ".".repeat(30) }.marked('#', *Array(30) { Square(it, 3) }))
+
+        // When
+        val actual = listOf(openGround(30, 30), wall).map {
+            BOLT.value in anArena(theMender() to Square(5, 1), thePlayer(SRD_FIGHTER) to Square(5, 5), terrain = it).offered()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a mend gives nothing to a friend that cannot regain hit points`() {
+        // Given
+        val expected = emptyList<DndEvent.Healed>()
+        val rotting = ActiveEffect(ActiveEffect.Source.of("test:rot"), FRIEND, ActiveEffect.What.Changes(Modifier.NoHealing), ActiveEffect.Lasts.UntilEnded)
+        val friend = fighter(FRIEND, Actor.Side.Enemy, hp = 10, effects = listOf(rotting), statBlock = A_MENDER)
+
+        // When
+        val events = theMenderFacing(others = arrayOf(friend to Square(6, 1))).answering(MEND_FRIEND, 3, 4)
+        val actual = events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.Healed>()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block of the party takes no sure action`() {
+        // Given
+        val expected = listOf(true, false)
+
+        // When
+        val actual = listOf(Actor.Side.Enemy, Actor.Side.Party).map { side ->
+            val mender = aMenderOn(side, MENDER, hp = 30)
+            val fight = anArena(mender to Square(5, 1), aMenderOn(side, FRIEND, hp = 10) to Square(6, 1))
+            mender.sureActions(fight, ARENA_RULEBOOK).any { it.target == FRIEND }
+        }
 
         // Then
         assertEquals(expected, actual)

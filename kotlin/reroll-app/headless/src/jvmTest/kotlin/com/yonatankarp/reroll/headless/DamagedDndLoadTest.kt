@@ -60,6 +60,26 @@ private const val THE_MOST = Int.MAX_VALUE
 
 private val THE_DAMAGED_FINDING = listOf(Loaded.Finding.Unresumable(Resumption.Finding.Damaged))
 
+/** A creature no one in the roadside fight is. */
+private const val NOBODY = "nobody"
+
+/** The first goblin's attack roll with its first printed action at [target], as a log holds it pushed. */
+private fun theGoblinsAttackPushedAt(target: String) =
+    """{"kind":"framePushed","frame":{"kind":"dnd5.5e:attackRoll","attacker":"roadside:goblin-warrior-1",""" +
+        """"action":{"is":"printed","index":0},"target":"$target","withoutModifier":false}}"""
+
+/** The first goblin's burst of 7 cold round [target], catching the fighter, as a log holds it pushed. */
+private fun theGoblinsBurstPushedAt(target: String) =
+    """{"kind":"framePushed","frame":{"kind":"dnd5.5e:burst","attacker":"roadside:goblin-warrior-1",""" +
+        """"action":{"is":"printed","index":0},"target":"$target","rolled":{"Cold":7},"caught":["player"],"released":[]}}"""
+
+/** A frame taken off the stack, as a log holds it. */
+private const val POPPED = """{"kind":"framePopped"}"""
+
+/** The fighter's save with [pushed] stacked and taken off again just before the Initiative swap, in the fight. */
+private fun theFindingsWithPushedInTheFight(pushed: String): List<Loaded.Finding> =
+    theFindingsLoading { it.with("{$THE_SWAP", "$pushed,$POPPED,{$THE_SWAP") }
+
 /** The goblin ambush with the fighter pregen, in the roadside fight, the fighter swapped with the first companion. */
 private fun aFighterInTheRoadsideFight(): Session {
     val started = when (val opened = StartRunService(theDndAdventures(), NumberedSeeds("bot"), autosave = null)(GOBLIN_AMBUSH, emptyMap())) {
@@ -347,6 +367,54 @@ class DamagedDndLoadTest {
 
         // When
         val actual = theFindingsLoading { it.with(THE_SWAP, moved + THE_SWAP) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin's attack roll at the fighter stacked in the fight is taken up`() {
+        // Given
+        val expected = emptyList<Loaded.Finding>()
+
+        // When
+        val actual = theFindingsWithPushedInTheFight(theGoblinsAttackPushedAt("player"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin's attack roll at someone not in the fight is damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+
+        // When
+        val actual = theFindingsWithPushedInTheFight(theGoblinsAttackPushedAt(NOBODY))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin's burst round the fighter stacked in the fight is taken up`() {
+        // Given
+        val expected = emptyList<Loaded.Finding>()
+
+        // When
+        val actual = theFindingsWithPushedInTheFight(theGoblinsBurstPushedAt("player"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin's burst round someone not in the fight is damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+
+        // When
+        val actual = theFindingsWithPushedInTheFight(theGoblinsBurstPushedAt(NOBODY))
 
         // Then
         assertEquals(expected, actual)

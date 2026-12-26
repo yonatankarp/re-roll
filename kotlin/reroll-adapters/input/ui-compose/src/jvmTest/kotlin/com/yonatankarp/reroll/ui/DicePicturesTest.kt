@@ -35,11 +35,11 @@ import com.yonatankarp.reroll.ui.fixtures.window
 import kotlin.test.Test
 
 /**
- * The wizard's dagger thrown at the goblin chief in the fight on the road as the old game recorded it, its d20 come to
+ * The wizard's dagger thrown at the goblin chief in the fight on the road as recorded, its d20 come to
  * rest on the board with its note under it, as pictures at a desktop's 1280 by 800 and a phone's 400 by 860: landing on
  * 13, a hit; on 20, gilt; on 1, dark; thrown with Advantage, the die set aside faint beside the one kept; and where the
- * system asks for less motion, at rest from its first frames. Each is compared with its committed picture when CI
- * verifies.
+ * system asks for less motion, at rest from its first frames; and a Hit Die, a d8 come to rest on 5 with what was
+ * added. Each is compared with its committed picture when CI verifies.
  */
 @OptIn(ExperimentalTestApi::class)
 class DicePicturesTest {
@@ -73,6 +73,12 @@ class DicePicturesTest {
     @Test
     fun `a d20 thrown with less motion on a phone`() = onAPhone { pictured("dice-still-phone", THE_DAGGER_THROWN, still = true) }
 
+    @Test
+    fun `a hit die thrown on a desktop`() = inADesktopWindow { pictured("dice-hit-die-desktop", A_HIT_DIE) }
+
+    @Test
+    fun `a hit die thrown on a phone`() = onAPhone { pictured("dice-hit-die-phone", A_HIT_DIE) }
+
     private fun ComposeUiTest.pictured(expected: String, roll: Roll, still: Boolean = false) {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = remember { StartsAt(aThrowInTheFight(listOf(roll))) }, still = still) }
@@ -103,3 +109,6 @@ class DicePicturesTest {
         const val FIRST_FRAMES = 100L
     }
 }
+
+/** The hero's Hit Die rolled, a d8 on 5 with 2 added, thrown in the dagger's place. */
+private val A_HIT_DIE = THE_DAGGER_THROWN.copy(label = "Hit Die", math = "5 + 2 = 7", outcome = Roll.Outcome.None, kept = Roll.Kept(8, 5))

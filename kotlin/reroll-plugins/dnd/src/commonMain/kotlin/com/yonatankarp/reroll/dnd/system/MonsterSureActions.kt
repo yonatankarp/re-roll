@@ -42,13 +42,18 @@ internal fun Actor.sureActions(state: DndState, rulebook: Rulebook): List<TurnCh
 
 /**
  * The creatures [actor]'s sure action that [does] so reaches, in the Initiative order, each within its feet and not
- * behind Total Cover: for damage, each foe it sees; for a heal, each of its side that is not dead, itself too unless it
- * may not; for a pull, each foe it sees that the action it names holds Restrained and that would move; for a condition,
- * itself alone or each of its side within its feet, itself too, but none immune to the condition.
+ * behind Total Cover: for damage, each foe it sees; for a heal, each of its side that is not dead and
+ * that it sees, itself too unless it may not; for a pull, each foe it sees that the action it names holds Restrained and
+ * that would move; for a condition, itself alone or each of its side within its feet, itself too, but none immune to
+ * the condition.
  */
 internal fun DndState.reachedBy(actor: Actor, does: Monster.SureAction.Does, rulebook: Rulebook): List<Actor> = when (does) {
+    // shortcut: Shield's "no damage from Magic Missile" is told, so a hero who knows Shield is offered no Reaction and
+    // takes a sure action's damage (weaker for the party); upgrade when a Reaction offer can answer a sure action (#285).
     is Monster.SureAction.Does.Deals -> foesOf(actor, rulebook).filter { within(actor, it, does.feet) && seesCreature(actor, it, rulebook) }
-    is Monster.SureAction.Does.Heal -> alliesReached(actor, does.feet, does.notSelf)
+    // shortcut: a heal reaches only one of its side it sees, as Healing Word prints, though Cure Wounds' touch needs no
+    // sight (weaker); upgrade when the data marks which heals need sight.
+    is Monster.SureAction.Does.Heal -> alliesReached(actor, does.feet, does.notSelf).filter { it.id == actor.id || seesCreature(actor, it, rulebook) }
     is Monster.SureAction.Does.Pull -> foesOf(actor, rulebook)
         .filter { within(actor, it, does.feet) && seesCreature(actor, it, rulebook) }
         .filter { it.heldBy(actor, does.heldBy, rulebook) && pulledAlong(squareOf(actor), it, does.pulls) != null }

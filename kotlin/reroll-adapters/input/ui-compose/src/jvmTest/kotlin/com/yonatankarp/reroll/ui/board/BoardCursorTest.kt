@@ -25,7 +25,7 @@ import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The wizard Corin Vale's first turn in the fight on the road as the old game recorded it, played on the board by the
+// The wizard Corin Vale's first turn in the fight on the road as recorded, played on the board by the
 // keyboard: the cursor starts on the wizard's own square (F5), the arrows move it, and Enter takes what is under it.
 @OptIn(ExperimentalTestApi::class)
 class BoardCursorTest {

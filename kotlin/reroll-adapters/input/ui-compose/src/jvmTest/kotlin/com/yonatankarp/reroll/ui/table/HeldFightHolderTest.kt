@@ -22,7 +22,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The fight on the road fought from u8a with the first attack each turn offers, as the old game recorded it: the
+// The fight on the road fought from u8a with the first attack each turn offers, as recorded: the
 // wizard's dagger has struck the chief, and passing the turn plays the second round; in it the chief is left on 2 hit
 // points, and the wizard's shortbow then fells him, ending the fight. The holder keeps the fight as it stood before
 // each answer while the answer's cues play.
