@@ -15942,4 +15942,7 @@ The owner approved option A on #278 (2026-12-26): the check runs where the log i
 - **Checks.** Full `check --continue` on main 5d760d95: 15344 tests in 2090 fresh result files, 1 failed, 7 skipped. The
   failure is `BookSectionsTest`, which fails as root; run as a non-root user, it passes (8 tests). `checkPack` over the
   shipped plugins (`RE_ROLL_ROOTS=plugins`): exit 0, 0 issues, 3012 not played yet. The soak over the shipped plugins:
-  exit 0, 0 failures, every run saved, taken up again and replayed. The books checkPack is to run locally.
+  exit 0, 0 failures, every run saved, taken up again and replayed. After the merge with main d5b3c19f (UI tests
+  and `ui-slices.md` only), `check --continue` is green; `ui-compose` and the architecture tests ran fresh, the rest
+  from the build cache, `content-yaml` with `--rerun`: as root only `BookSectionsTest` fails, and as a non-root user
+  511 tests pass, 0 failed. The books checkPack is to run locally.
