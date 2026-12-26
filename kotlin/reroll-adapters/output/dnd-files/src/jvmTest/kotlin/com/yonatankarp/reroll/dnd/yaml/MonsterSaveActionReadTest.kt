@@ -14,7 +14,8 @@ import kotlin.test.assertEquals
 
 // A stat block's action that forces a save, as SRD 5.2.1 prints one ("Wisdom Saving Throw: DC 13, one creature the
 // monster can see within 60 feet. Failure: 7 (2d6) Psychic damage. Success: Half damage."), plays when it costs the
-// action, aims at one foe within a number of feet (one of up to a count of them there), and deals damage alone at the DC printed. Every other piece is told
+// action, aims at up to a count of foes within a number of feet (each other one within some feet of the first where it
+// prints so), and deals damage alone at the DC printed. Every other piece is told
 // and leaves it out. The made-up Lash below, after a Claw at place 0.
 
 private fun aLash(
@@ -50,13 +51,26 @@ class MonsterSaveActionReadTest {
     }
 
     @Test
-    fun `a save at up to two foes plays at one of them within its feet`() {
+    fun `a save at up to two foes plays at up to two of them within its feet`() {
         // Given
-        val expected = emptyList<NotPlayedYet>() to listOf(60)
+        val expected = emptyList<NotPlayedYet>() to listOf(Triple(60, 2, null))
 
         // When
         val read = readWith(aLash(targeting = "{ creatures: 2, range: 60, side: enemy }"))
-        val actual = read.notPlayed to read.monster.saveActions.values.map { it.feet }
+        val actual = read.notPlayed to read.monster.saveActions.values.map { Triple(it.feet, it.count, it.within) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save leaping from its first foe plays at up to its count of foes, the others within the feet of the first it prints`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to listOf(Triple(150, 4, 30))
+
+        // When
+        val read = readWith(aLash(targeting = "{ creatures: 4, range: 150, side: enemy, within: 30 }"))
+        val actual = read.notPlayed to read.monster.saveActions.values.map { Triple(it.feet, it.count, it.within) }
 
         // Then
         assertEquals(expected, actual)
