@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.dnd.system.burningItself
 import com.yonatankarp.reroll.dnd.system.knownActions
 import com.yonatankarp.reroll.dnd.system.numbers
 import com.yonatankarp.reroll.dnd.system.saveDamageOf
+import com.yonatankarp.reroll.dnd.system.spellSaveDc
 import com.yonatankarp.reroll.dnd.system.spells
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.short
@@ -111,17 +112,17 @@ internal class SmallPrint(
         is Spell.Resolution.Attack -> actions.find { it.id == KnownAction.Id.Cast(spell.id) }?.attack?.let(::attack)
         is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Damages ->
-                "${save(resolves)}, ${damage(listOf(actor.saveDamageOf(failed)), numbers)} damage on a failure."
+                "${save(spell, resolves)}, ${damage(listOf(actor.saveDamageOf(failed)), numbers)} damage on a failure."
             is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded, is Spell.Resolution.Save.OnFail.Modifies,
             is Spell.Resolution.Save.OnFail.Picked,
             is Spell.Resolution.Save.OnFail.Polymorphs,
-            -> "${save(resolves)}."
+            -> "${save(spell, resolves)}."
         }
         is Spell.Resolution.Automatic.Darts -> "${damage(listOf(resolves.damage), numbers)} damage, no roll."
         is Spell.Resolution.Automatic.Gives -> NO_ROLL
     }
 
-    private fun save(resolves: Spell.Resolution.Save) = "DC ${numbers.spellSaveDc} ${resolves.ability.short} save"
+    private fun save(spell: Spell, resolves: Spell.Resolution.Save) = "DC ${actor.spellSaveDc(spell.id, rulebook)} ${resolves.ability.short} save"
 
     /**
      * What each slot level above [spell]'s own adds: more dice of damage, more targets, or more healing. A spell whose

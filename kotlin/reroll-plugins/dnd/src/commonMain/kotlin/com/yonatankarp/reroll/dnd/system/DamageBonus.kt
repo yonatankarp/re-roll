@@ -11,7 +11,7 @@ import com.yonatankarp.reroll.dnd.state.Modifier
  * the ability the attack is made with. A spell adds none, and so does a stat block's printed attack, which names no
  * ability.
  */
-internal fun Actor.damageBonus(action: KnownAction.Id, rulebook: Rulebook): Int {
+fun Actor.damageBonus(action: KnownAction.Id, rulebook: Rulebook): Int {
     val ability = attackAbility(action, rulebook) ?: return 0
     return effects.filter { it.modifier is Modifier.DamageBonus }.distinctBy { it.source }
         .mapNotNull { it.modifier as? Modifier.DamageBonus }

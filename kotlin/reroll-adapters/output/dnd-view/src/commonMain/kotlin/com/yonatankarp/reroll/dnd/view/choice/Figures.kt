@@ -17,7 +17,9 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.TurnChoice
+import com.yonatankarp.reroll.dnd.system.attackBonus
 import com.yonatankarp.reroll.dnd.system.attacksOf
+import com.yonatankarp.reroll.dnd.system.damageBonus
 import com.yonatankarp.reroll.dnd.system.knownActions
 import com.yonatankarp.reroll.dnd.system.numbers
 import com.yonatankarp.reroll.dnd.system.offHandLeftOut
@@ -25,6 +27,7 @@ import com.yonatankarp.reroll.dnd.system.saveDamageOf
 import com.yonatankarp.reroll.dnd.system.slotHealing
 import com.yonatankarp.reroll.dnd.system.slotToSpend
 import com.yonatankarp.reroll.dnd.system.spellModifier
+import com.yonatankarp.reroll.dnd.system.spellSaveDc
 import com.yonatankarp.reroll.dnd.system.spells
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.brief
@@ -51,7 +54,7 @@ internal class FightFigures(
     fun of(choice: TurnChoice): Figures? = when (choice) {
         is TurnChoice.Use -> use(choice)
         is TurnChoice.OffHand -> actions.find { it.id == choice.action }?.let { known ->
-            attack("Off-hand ${names.actionOf(actor.id, choice.action, state)}", known.attack, actor.offHandLeftOut(choice.action, rulebook))
+            attack("Off-hand ${names.actionOf(actor.id, choice.action, state)}", known, known.attack, actor.offHandLeftOut(choice.action, rulebook))
         }
         is TurnChoice.Cast -> spells.find { it.id == choice.spell }?.let { spell ->
             val slot = if (choice.free) null else slotOf(spell, choice.slot)
@@ -83,7 +86,7 @@ internal class FightFigures(
             else -> "Multiattack ×${routine.size}"
         }
         val damage = if (spell != null && slot != null) spellAttackDamage(spell, slot) ?: known.attack.damage else known.attack.damage
-        return attack(name, known.attack.dealing(damage), 0, spell)
+        return attack(name, known, known.attack.dealing(damage), 0, spell)
     }
 
     /** [name], with the level of the [slot] [spell] is cast with when that is above the spell's own: "Magic Missile, level 2". */
@@ -102,12 +105,16 @@ internal class FightFigures(
     private fun spellAttackDamage(spell: Spell, slot: Spell.Level): List<Damage>? =
         (spell.resolves as? Spell.Resolution.Attack)?.let { listOf(it.damageWith(spell.levelsAbove(slot))) }
 
-    private fun attack(name: String, attack: Attack, leftOut: Int, spell: Spell? = null) = Figures(
+    // The bonus and damage play rolls: Exhaustion's penalty to hit, and what effects such as Rage add to a weapon's damage.
+    private fun attack(name: String, known: KnownAction, attack: Attack, leftOut: Int, spell: Spell? = null) = Figures(
         name,
         spell?.let(::reach) ?: reach(attack.range),
-        Odds.Bonus(attack.bonus).takeUnless { hidden },
-        damage(attack.damage, numbers, leftOut),
+        odds(attack),
+        damage(attack.damage, numbers, actor.damageBonus(known.id, rulebook) - leftOut),
     )
+
+    /** The bonus [attack]'s roll adds, as play rolls it ([attackBonus]); hidden for a foe. */
+    private fun odds(attack: Attack): Odds? = Odds.Bonus(actor.attackBonus(attack)).takeUnless { hidden }
 
     /** The slot casting [spell] spends: the one [chosen], or the lowest left that will do; none for a cantrip. */
     private fun slotOf(spell: Spell, chosen: Spell.Level?): Spell.Level? =
@@ -118,11 +125,11 @@ internal class FightFigures(
         return when (val resolves = spell.resolves) {
             is Spell.Resolution.Attack -> actions.find { it.id == KnownAction.Id.Cast(spell.id) }?.attack.let { known ->
                 Figures(
-                    name, reach(spell), known?.let { Odds.Bonus(it.bonus) }?.takeUnless { hidden },
+                    name, reach(spell), known?.let(::odds),
                     (slot?.let { spellAttackDamage(spell, it) } ?: known?.damage)?.let { damage(it, numbers) },
                 )
             }
-            is Spell.Resolution.Save -> Figures(name, reach(spell), save(resolves.ability), failed(resolves.onFail, above))
+            is Spell.Resolution.Save -> Figures(name, reach(spell), save(spell.id, resolves.ability), failed(resolves.onFail, above))
             is Spell.Resolution.Automatic.Darts ->
                 Figures(name, reach(spell), null, "${resolves.targetsAbove(above).count} × ${damage(listOf(resolves.damage), numbers)}")
             is Spell.Resolution.Automatic.Gives -> Figures(name, reach(spell), null, gift(resolves.gift, above, slot))
@@ -132,7 +139,8 @@ internal class FightFigures(
     // A Spell Scroll's spell, read at its own level with no slot.
     private fun spell(spell: Spell, name: String) = spell(name, spell, null)
 
-    private fun save(ability: Ability): Odds? = Odds.Save(numbers.spellSaveDc, ability.brief).takeUnless { hidden }
+    /** The save against [spell] (a feature's for none), at the DC play sets it ([spellSaveDc]); hidden for a foe. */
+    private fun save(spell: Spell.Id?, ability: Ability): Odds? = Odds.Save(actor.spellSaveDc(spell, rulebook), ability.brief).takeUnless { hidden }
 
     /** What a failed save against a spell cast [above] its level does: its damage, halved or not on a success, or its worst condition. */
     private fun failed(onFail: Spell.Resolution.Save.OnFail, above: Int): String? = when (onFail) {
@@ -166,10 +174,9 @@ internal class FightFigures(
             is Feature.Activation.Effect.Heal -> Figures(use.name, reach, null, "${amount(effect.amount)} healing")
             is Feature.Activation.Effect.SharedHeal -> Figures(use.name, reach, null, "${amount(effect.amount)} healing")
             is Feature.Activation.Effect.SaveDamage ->
-                Figures(use.name, reach, save(effect.ability), "${damage(listOf(effect.damage), numbers)}, half on a save")
-            Feature.Activation.Effect.UnarmedStrike -> actions.find { it.id == KnownAction.Id.UnarmedStrike }?.attack.let { known ->
-                Figures(use.name, reach, known?.let { Odds.Bonus(it.bonus) }?.takeUnless { hidden }, known?.let { damage(it.damage, numbers) })
-            }
+                Figures(use.name, reach, save(null, effect.ability), "${damage(listOf(effect.damage), numbers)}, half on a save")
+            Feature.Activation.Effect.UnarmedStrike -> actions.find { it.id == KnownAction.Id.UnarmedStrike }
+                ?.let { known -> attack(use.name, known, known.attack, 0).copy(reach = reach) } ?: Figures(use.name, reach)
             Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
             is Feature.Activation.Effect.PoolHeal, is Feature.Activation.Effect.EndConditions, is Feature.Activation.Effect.Tactics,
             is Feature.Activation.Effect.Regain,
@@ -177,9 +184,14 @@ internal class FightFigures(
         }
     }
 
-    /** How far [spell] reaches: by touch, or so many feet at the caster's tier, and the area it fills there. */
+    /**
+     * How far [spell] reaches: by touch, or so many feet, a spell attack's as far as its attack reaches (with what riders
+     * such as Potent Spellcasting add), any other's at the caster's tier; and the area it fills there.
+     */
     private fun reach(spell: Spell): String {
-        val range = if (spell.range == TOUCH) "Touch" else feet(actor.build?.let { spell.rangeAt(CantripTier.at(it.level)) } ?: spell.range)
+        val far = actions.find { it.id == KnownAction.Id.Cast(spell.id) }?.attack?.range?.feet
+            ?: actor.build?.let { spell.rangeAt(CantripTier.at(it.level)) } ?: spell.range
+        val range = if (spell.range == TOUCH) "Touch" else feet(far)
         return when (val area = (spell.resolves as? Spell.Resolution.Save)?.area) {
             is Spell.Resolution.Save.Sphere -> "$range, ${area.radius}-ft sphere"
             is Spell.Resolution.Save.RoughCube -> "$range, ${area.side}-ft cube"
@@ -209,7 +221,7 @@ internal class FightFigures(
     fun summary(spell: Spell): String = when (val resolves = spell.resolves) {
         is Spell.Resolution.Attack -> actions.find { it.id == KnownAction.Id.Cast(spell.id) }?.attack
             ?.let { "${signed(it.bonus)}, ${damage(it.damage, numbers)}" }.orEmpty()
-        is Spell.Resolution.Save -> "DC ${numbers.spellSaveDc} ${resolves.ability.short}"
+        is Spell.Resolution.Save -> "DC ${actor.spellSaveDc(spell.id, rulebook)} ${resolves.ability.short}"
         is Spell.Resolution.Automatic.Darts -> damage(listOf(resolves.damage), numbers)
         is Spell.Resolution.Automatic.Gives -> ""
     }
@@ -233,10 +245,10 @@ internal class FightFigures(
 
 /**
  * Each part of [damage], its dice and bonus for the creature whose [numbers] they are and its type, "1d6+2 piercing plus
- * 1d4 fire", the first part with [leftOut] taken off its bonus, as an off-hand attack leaves its modifier out.
+ * 1d4 fire", the first part with [added] on its bonus: what Rage adds, less the modifier an off-hand attack leaves out.
  */
-internal fun damage(damage: List<Damage>, numbers: Numbers, leftOut: Int = 0): String = damage.withIndex().joinToString(" plus ") { (index, part) ->
-    "${amount(part.amount.diceFor(numbers), part.amount.bonusFor(numbers) - if (index == 0) leftOut else 0)} ${part.type.words}"
+internal fun damage(damage: List<Damage>, numbers: Numbers, added: Int = 0): String = damage.withIndex().joinToString(" plus ") { (index, part) ->
+    "${amount(part.amount.diceFor(numbers), part.amount.bonusFor(numbers) + if (index == 0) added else 0)} ${part.type.words}"
 }
 
 /** Dice and a bonus, "1d6+2", or the dice alone with no bonus, "1d6", or the bonus alone with no dice, "4". */
