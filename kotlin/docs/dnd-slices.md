@@ -15027,6 +15027,10 @@ owner approved the question's words: "Which form?", each option a stat block.
   Points order, targets holding Temporary Hit Points, a form not ended at 0 Temporary Hit Points, Temporary Hit Points
   kept as a form ends, a form kept on the dead, any challenge-rating cap in the reader, repeated `keeps`, any
   duration for a form, and any source for a form question (the save mutants each fail one test).
+  The validation's own 13, through `coord/mutant.sh` with a passing control, all killed: the cap a rating higher,
+  no check of the form taken, Temporary Hit Points doubled, casting allowed in a form, no end at 0 Temporary Hit
+  Points, a form not held with Concentration, the save ignored, the DC one lower, the last form picked, the forms
+  sorted highest first, Temporary Hit Points kept as a form ends, the form's maximum Hit Points, and a Dexterity save.
 - **Gate.** `check --rerun-tasks --continue`: 1986 fresh result files, 14542 tests, 5 skipped, 0 failed. `checkPack`
   on books 83a81d19: 48 plugins, 0 issues.
 
