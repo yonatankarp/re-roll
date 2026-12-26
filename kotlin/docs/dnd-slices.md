@@ -15418,3 +15418,6 @@ wording (2026-12-25): until then its name is followed by "(from level N)", "Larg
 - **Tests.** `LaterFeatureRowsTest` (8) and `LaterFeatureCardTest` (2) in dnd-view; `LaterTraitsOnTheDesktopTest`
   (4) plays the goblin ambush's ready goliath barbarian and dragonborn monk through the desktop's real wiring and
   opens the party's drawer, at 1280 by 800 and 400 by 860, keeping pictures with `-Preroll.shots=<folder>`.
+- **Recorded views.** `testing/dnd-views/goblin-ambush` camp, camp-after-the-rest, sheet-changing-gear and
+  sheet-in-a-fight: Oren, a goliath ranger of level 1 or 2, has the Features row "Large Form (from level 5)" where it
+  was "Large Form". No screenshot golden shows Oren's Features, so none changes.
