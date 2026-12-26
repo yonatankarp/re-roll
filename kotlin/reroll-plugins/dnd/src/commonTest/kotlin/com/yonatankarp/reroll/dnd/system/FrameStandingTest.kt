@@ -17,6 +17,18 @@ private val THE_GOBLIN = ActorId("the-goblin")
 /** A creature no one in the fight is. */
 private val NOBODY = ActorId("nobody")
 
+/** Part of the goblin's id. */
+private val THE_GOBLINS_START = ActorId("the-gob")
+
+/** The goblin's id run on. */
+private val ANOTHER_GOBLIN = ActorId("the-goblin-2")
+
+/** The fighter's id in other letters. */
+private val THE_FIGHTER_IN_CAPITALS = ActorId("Player")
+
+/** The fighter's id with a space before it. */
+private val THE_FIGHTER_SPACED = ActorId(" player")
+
 /** The goblin's first printed action. */
 private val ITS_FIRST_ACTION = KnownAction.Id.Printed(0)
 
@@ -86,6 +98,54 @@ class FrameStandingTest {
 
         // When
         val actual = ARENA_RULES.stands(DndFrame.Stay(NOBODY), theFight())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack roll at part of the goblin's id does not stand`() {
+        // Given
+        val expected = false
+
+        // When
+        val actual = ARENA_RULES.stands(theGoblinsAttackAt(THE_GOBLINS_START), theFight())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack roll at an id that runs on from the goblin's does not stand`() {
+        // Given
+        val expected = false
+
+        // When
+        val actual = ARENA_RULES.stands(theGoblinsAttackAt(ANOTHER_GOBLIN), theFight())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a burst round the fighter's id in other letters does not stand`() {
+        // Given
+        val expected = false
+
+        // When
+        val actual = ARENA_RULES.stands(theGoblinsBurstAt(THE_FIGHTER_IN_CAPITALS), theFight())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a burst round the fighter's id with a space before it does not stand`() {
+        // Given
+        val expected = false
+
+        // When
+        val actual = ARENA_RULES.stands(theGoblinsBurstAt(THE_FIGHTER_SPACED), theFight())
 
         // Then
         assertEquals(expected, actual)
