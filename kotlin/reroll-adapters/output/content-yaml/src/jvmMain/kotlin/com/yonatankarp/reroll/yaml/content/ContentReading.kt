@@ -52,7 +52,9 @@ private const val LIBRARY = "library"
  * in the order they load, each one's files in the order the scan listed them, and each file's items in the order
  * written; an adventure is put together once its plugin's files are read, and the content it names is held to what
  * its plugin may name. An item that plays as another entry is read last, once every plugin is, as a [Twin], and after
- * it each entry the system makes for content named and declared nowhere, as a version of an item. What is wrong with
+ * it each entry the system makes for content named and declared nowhere, as a version of an item. Once the entries
+ * that play are known, each adventure's encounters are weighed against them through [story], and what of them is not
+ * played yet is told after everything else. What is wrong with
  * the precedence the plugins' manifests set is told before all that reading the files finds. A world plugin's lore,
  * and the folders of a rules plugin the system leaves unread ([SystemFiles.leftUnread]), are read by no rule system, so
  * they are not read here: only a folder of a world plugin that holds no world kind is told.
@@ -72,6 +74,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     val adventures = linkedMapOf<PluginId, Adventure<E, P, C, N>>()
     val presentations = linkedMapOf<PluginId, Presentation>()
     val links = linkedMapOf<PluginId, Map<Scene.Id, SceneLinks<C>>>()
+    val encounters = linkedMapOf<PluginId, Pair<String, List<N>>>()
     val notPlayed = mutableListOf<Content.NotPlayed>()
     val chapters = chapters(storage, catalog.plugins)
     for (manifest in selected.order) {
@@ -88,6 +91,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
                 adventures[manifest.id] = read.adventure
                 presentations[manifest.id] = presentationOf(plugin.root, read.scenes, chapters, manifest.id.value)
                 links[manifest.id] = read.links
+                encounters[manifest.id] = "${plugin.root}/${StoryFile.Encounters.fileName}" to read.encounters
                 notPlayed += read.notPlayed.map {
                     Content.NotPlayed.of(manifest.id, "${plugin.root}/${it.file.fileName}", it.piece)
                 }
@@ -112,13 +116,15 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     return when (val library = Library.of(selected, declared, named)) {
         is Library.Result.Built -> {
             val issues = precedence.issues + issuesOf(told, emptyList())
+            val entries = entriesOf(library.library, handed.filterNot { it in derivedTold }, precedence)
+            val derived = entriesOf(library.library, handed.filter { it in derivedTold }, precedence)
+            notPlayed += weighed(encounters, entries + derived, story)
             if (issues.isNotEmpty()) Content.Refused(issues)
             else Content.Read(
                 library.library, adventures, presentations,
                 tokens(storage, selected.order.mapNotNull { catalog.plugin(it.id) }),
                 selected.order.mapNotNull { catalog.plugin(it.id) }.associate { it.manifest.id to it.root },
-                entriesOf(library.library, handed.filterNot { it in derivedTold }, precedence),
-                entriesOf(library.library, handed.filter { it in derivedTold }, precedence), notPlayed,
+                entries, derived, notPlayed,
                 { stampsOf(storage, catalog, selected.order) },
                 { creditsOf(storage, catalog, selected.order) },
                 links,
@@ -145,6 +151,22 @@ private fun unreadHeadings(storage: Folders, plugins: List<Catalog.Plugin>, file
         }
     }
     return found
+}
+
+// Each piece not played yet of each adventure's [encounters], held in its file, once [story] weighs it against the
+// [entries] the run plays, at its place in the file.
+private fun <N : Encounter> weighed(
+    encounters: Map<PluginId, Pair<String, List<N>>>,
+    entries: List<ContentEntry>,
+    story: StoryFiles<*, *, *, N>,
+): List<Content.NotPlayed> {
+    val byId = entries.associateBy { it.id }
+    return encounters.flatMap { (plugin, held) ->
+        val (file, each) = held
+        each.flatMapIndexed { place, encounter ->
+            story.weighed(encounter, byId::get).map { Content.NotPlayed.of(plugin, file, it.within("$place")) }
+        }
+    }
 }
 
 // Each piece not played yet of the entries [told] hands over, in their order, each in its own file.

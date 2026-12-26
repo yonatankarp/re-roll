@@ -33,17 +33,20 @@ internal sealed interface StoryRead<out E : SystemEffect, out P : SystemPredicat
 
     /**
      * [notPlayed] holds each piece of the rule system's parts it does not play yet, in the order it was asked;
-     * [scenes] each scene as its file writes it, for its title and picture; [links] what each scene links of the books.
+     * [scenes] each scene as its file writes it, for its title and picture; [links] what each scene links of the books;
+     * [encounters] its encounters as the system read them, in the order their file writes them.
      */
     class Built<out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter>(
         val adventure: Adventure<E, P, C, N>,
         notPlayed: List<NotPlayed>,
         scenes: List<SceneDraft>,
         links: Map<Scene.Id, SceneLinks<C>> = emptyMap(),
+        encounters: List<N> = emptyList(),
     ) : StoryRead<E, P, C, N> {
         val notPlayed: List<NotPlayed> = notPlayed.toList()
         val scenes: List<SceneDraft> = scenes.toList()
         val links: Map<Scene.Id, SceneLinks<C>> = links.toMap()
+        val encounters: List<N> = encounters.toList()
         override val references: List<ContentId> get() = adventure.references
     }
 

@@ -50,12 +50,7 @@ internal fun startFight(
     val fielded = encounter.fielded.flatMap { line ->
         val id = Monster.Id(line.monster)
         val monster = checkNotNull(rulebook.monster(id)) { "No stat block for $id" }
-        // shortcut: a stat block whose sensitivity burns it in sunlight is not fielded in a sunlit fight, as without its
-        // burn it would play stronger than printed; field it when the burn at the start of its turn plays.
-        if (encounter.sunlight && monster.lightSensitivity?.burns == true) return@flatMap emptyList()
-        // shortcut: a stat block that water harms is not fielded underwater, as without the harm it would play stronger
-        // than printed; field it when the harm plays.
-        if (encounter.underwater && monster.waterSusceptible) return@flatMap emptyList()
+        if (!encounter.fields(monster)) return@flatMap emptyList()
         (1..line.count).mapNotNull { number ->
             val fresh = freshMonster(ActorId("${encounter.id}:${line.monster.name}-$number"), id, monster)
             fresh.asRetreatLeftIt(retreat, rulebook)
@@ -112,10 +107,30 @@ internal fun startFight(
         takingHold(state, party, monsters.map { it.actor }) + breath + lights.map { Occurrence.Own(it) }
 }
 
+// Whether [this] encounter fields creatures of [monster]'s stat block at all.
+// shortcut: a stat block whose sensitivity burns it in sunlight is not fielded in a sunlit fight, as without its burn it
+// would play stronger than printed; field it when the burn at the start of its turn plays.
+// shortcut: a stat block that water harms is not fielded underwater, as without the harm it would play stronger than
+// printed; field it when the harm plays.
+private fun DndEncounter.fields(monster: Monster): Boolean =
+    !(sunlight && monster.lightSensitivity?.burns == true) && !(underwater && monster.waterSusceptible)
+
+/**
+ * Whether [this] encounter, fought in the lair of the one legendary creature it fields (`lair: true`), would field more
+ * than one legendary creature by the stat blocks [statBlock] gives for its monsters' ids, counting each creature of each
+ * line as written, those still to arrive among them: then it is fought in no one's lair. A monster with no stat block
+ * counts as none.
+ */
+fun DndEncounter.lairOfMoreThanOneLegend(statBlock: (ContentId) -> Monster?): Boolean =
+    lair == DndEncounter.Lair.OfItsLegend && fielded.sumOf { line ->
+        statBlock(line.monster)?.takeIf { it.isLegendary && fields(it) }?.let { line.count } ?: 0
+    } > 1
+
 // The creature whose lair the fight is fought in: the first [fielded] of the monster the encounter names, or the one
 // legendary creature it fields; none where it fields none of them, or more than one legendary creature where it names
-// none. shortcut: `lair: true` with more than one legendary creature plays outside the lair untold, as the reader sees no
-// stat blocks to tell it by (weaker: the base counts); upgrade when encounters are weighed against stat blocks as read.
+// none. shortcut: `lair: true` with more than one legendary creature plays outside the lair (weaker: the base counts),
+// told where its encounter is weighed against the stat blocks ([lairOfMoreThanOneLegend]); `lair: <monster id>` says
+// whose lair it is.
 private fun lairOf(lair: DndEncounter.Lair?, fielded: List<Fielded>): ActorId? = when (lair) {
     null -> null
     is DndEncounter.Lair.Of -> fielded.firstOrNull { it.line.monster == lair.monster }?.actor?.id
