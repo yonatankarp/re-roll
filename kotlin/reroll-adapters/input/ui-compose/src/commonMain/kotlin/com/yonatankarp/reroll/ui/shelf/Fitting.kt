@@ -2,21 +2,26 @@ package com.yonatankarp.reroll.ui.shelf
 
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Constraints
 
 /**
  * [style], set smaller, a step at a time down to half its size, until the longest word of [title] fits across [room]
- * pixels, so a line breaks only between words; as it is where every word fits.
+ * pixels, so a line breaks only between words, and its lines fit down [tall] pixels; as it is where it fits so.
  */
-internal fun TextMeasurer.fitting(title: String, style: TextStyle, room: Int): TextStyle {
-    val widest = { set: TextStyle -> title.split(' ').maxOf { measure(it, set).size.width } }
+internal fun TextMeasurer.fitting(title: String, style: TextStyle, room: Int, tall: Int = Constraints.Infinity): TextStyle {
     val smallest = style.fontSize * SMALLEST
     var set = style
-    while (widest(set) > room && set.fontSize > smallest) {
+    while (!fits(title, set, room, tall) && set.fontSize > smallest) {
         val smaller = set.fontSize * SHRINK
         set = set.copy(fontSize = if (smaller < smallest) smallest else smaller)
     }
     return set
 }
+
+/** Whether [title], set in [style], fits across [room] pixels with no word broken, and down [tall]. */
+internal fun TextMeasurer.fits(title: String, style: TextStyle, room: Int, tall: Int): Boolean =
+    title.split(' ').maxOf { measure(it, style).size.width } <= room &&
+        measure(title, style, constraints = Constraints(maxWidth = room.coerceAtLeast(0))).size.height <= tall
 
 /** How much smaller each step sets a title, and the smallest it is set, of its size. */
 private const val SHRINK = 0.9f

@@ -606,8 +606,9 @@ private fun Words(adventure: AdventureCard, modifier: Modifier) {
 
 /**
  * An adventure's cover, filling its place, or where it has none or it is not read yet, a leather plate with its
- * [title] on it, set smaller where its longest word would not fit across the plate, so no word is broken. The title
- * beside it names the adventure, so neither is read out.
+ * [title] on it, set smaller where its longest word would not fit across the plate, so no word is broken, or where its
+ * lines would not fit down it, and left off a plate too small for it even so. The title beside it names the adventure,
+ * so neither is read out.
  */
 @Composable
 internal fun Cover(title: String, cover: ImageBitmap?) {
@@ -618,8 +619,12 @@ internal fun Cover(title: String, cover: ImageBitmap?) {
             Modifier.fillMaxSize().clearAndSetSemantics {}.background(Palette.leather).padding(Sizes.near),
             contentAlignment = Alignment.Center,
         ) {
-            val style = rememberTextMeasurer().fitting(title, MaterialTheme.typography.labelMedium, constraints.maxWidth)
-            Text(title, style = style, color = Palette.leatherInk, textAlign = TextAlign.Center)
+            val measurer = rememberTextMeasurer()
+            val style = measurer.fitting(title, MaterialTheme.typography.labelMedium, constraints.maxWidth, constraints.maxHeight)
+            // A plate too small for its title even at its smallest is left bare: the card's own title names the adventure.
+            if (measurer.fits(title, style, constraints.maxWidth, constraints.maxHeight)) {
+                Text(title, style = style, color = Palette.leatherInk, textAlign = TextAlign.Center)
+            }
         }
     }
 }

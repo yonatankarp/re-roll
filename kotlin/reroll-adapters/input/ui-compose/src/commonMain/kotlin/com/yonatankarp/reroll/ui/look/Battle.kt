@@ -33,8 +33,8 @@ object Battle {
     /** The bar drawn on the sheet's handle, a thumb's width across. */
     val handle = DpSize(40.dp, 4.dp)
 
-    /** How tall a token's initial is beside the token. */
-    const val INITIAL_SHARE = 0.4f
+    /** How much of the disc inside a token's rings, across and down, its initials are fitted to. */
+    const val INITIAL_SHARE = 0.65f
 
     /** The most room one fighter takes in the turn order, its name and how it stands wrapping under its token. */
     val orderEntry = 120.dp

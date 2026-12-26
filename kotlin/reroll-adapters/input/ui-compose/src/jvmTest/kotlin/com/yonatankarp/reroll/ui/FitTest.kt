@@ -89,7 +89,6 @@ import com.yonatankarp.reroll.ui.shelf.ContentCases
 import com.yonatankarp.reroll.ui.shelf.STORE
 import com.yonatankarp.reroll.ui.table.Page
 import com.yonatankarp.reroll.ui.table.PlayScreen
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -100,10 +99,8 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class FitTest {
     @Test fun `the shelf fits on a desktop`() = fits(At.Desktop, LONG_CARDS.first().title) { game(it) }
-    @Ignore("two cards' titles are laid out in no height on the desktop's paged shelf at 175% text (#416)")
     @Test fun `the shelf fits on a desktop at the largest text`() = fits(At.DesktopLargest, LONG_CARDS.first().title) { game(it) }
     @Test fun `the shelf fits on a phone`() = fits(At.Phone, LONG_CARDS.first().title) { game(it) }
-    @Ignore("the cards' titles are cut off below on a phone at 175% text (#416)")
     @Test fun `the shelf fits on a phone at the largest text`() = fits(At.PhoneLargest, LONG_CARDS.first().title) { game(it) }
 
     @Test fun `a new games setup fits on a desktop`() = fits(At.Desktop, BEGIN) { setup(it) }
@@ -116,81 +113,59 @@ class FitTest {
     @Test fun `the ways in fit on a phone`() = fits(At.Phone, WAYS_IN) { making(it, "creation-ways-in") }
     @Test fun `the ways in fit on a phone at the largest text`() = fits(At.PhoneLargest, WAYS_IN) { making(it, "creation-ways-in") }
 
-    @Ignore("a ready hero's name line and summary are cut short with an ellipsis on its card (#416)")
     @Test fun `the ready heroes cards fit on a desktop`() = fits(At.Desktop, READY_HERO) { readyHeroes(it) }
-    @Ignore("a ready hero's name line and summary are cut short with an ellipsis on its card (#416)")
     @Test fun `the ready heroes cards fit on a desktop at the largest text`() = fits(At.DesktopLargest, READY_HERO) { readyHeroes(it) }
-    @Ignore("a ready hero's name line and summary are cut short with an ellipsis on its card (#416)")
     @Test fun `the ready heroes cards fit on a phone`() = fits(At.Phone, READY_HERO) { readyHeroes(it) }
-    @Ignore("a ready hero's name line and summary are cut short with an ellipsis on its card (#416)")
     @Test fun `the ready heroes cards fit on a phone at the largest text`() = fits(At.PhoneLargest, READY_HERO) { readyHeroes(it) }
 
     @Test fun `the species pick cards fit on a desktop`() = fits(At.Desktop, SPECIES) { making(it, "creation-species") }
     @Test fun `the species pick cards fit on a desktop at the largest text`() = fits(At.DesktopLargest, SPECIES) { making(it, "creation-species") }
     @Test fun `the species pick cards fit on a phone`() = fits(At.Phone, SPECIES) { making(it, "creation-species") }
-    @Ignore("the hero card's medallion letter is cut off below, and a species' details are cut short, on a phone at 175% text (#416)")
     @Test fun `the species pick cards fit on a phone at the largest text`() = fits(At.PhoneLargest, SPECIES) { making(it, "creation-species") }
 
     @Test fun `the hero card fits on a desktop`() = fits(At.Desktop, REVIEW) { making(it, "creation-review") }
     @Test fun `the hero card fits on a desktop at the largest text`() = fits(At.DesktopLargest, REVIEW) { making(it, "creation-review") }
     @Test fun `the hero card fits on a phone`() = fits(At.Phone, REVIEW) { making(it, "creation-review") }
-    @Ignore("the hero card's medallion letter is cut off below on a phone at 175% text (#416)")
     @Test fun `the hero card fits on a phone at the largest text`() = fits(At.PhoneLargest, REVIEW) { making(it, "creation-review") }
 
     @Test fun `a story page with its choices fits on a desktop`() = fits(At.Desktop, LONG_TAIL.drop(2)) { play(it, theStory()) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `a story page with its choices fits on a desktop at the largest text`() = fits(At.DesktopLargest, LONG_TAIL.drop(2)) { play(it, theStory()) }
     @Test fun `a story page with its choices fits on a phone`() = fits(At.Phone, LONG_TAIL.drop(2)) { play(it, theStory()) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `a story page with its choices fits on a phone at the largest text`() = fits(At.PhoneLargest, LONG_TAIL.drop(2)) { play(it, theStory()) }
 
     @Test fun `the fights dm screen and spells fit on a desktop`() = fits(At.Desktop, THROW) { play(it, theFight()) }
-    @Ignore("tokens' initials outgrow their tokens, and the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `the fights dm screen and spells fit on a desktop at the largest text`() = fits(At.DesktopLargest, THROW) { play(it, theFight()) }
     @Test fun `the fights dm screen and spells fit on a phone`() = fits(At.Phone, THROW) { play(it, theFight()) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `the fights dm screen and spells fit on a phone at the largest text`() = fits(At.PhoneLargest, THROW) { play(it, theFight()) }
 
     @Test fun `a slip on the board fits on a desktop`() = fits(At.Desktop, FEET) { slip(it) }
-    @Ignore("tokens' initials outgrow their tokens, and the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `a slip on the board fits on a desktop at the largest text`() = fits(At.DesktopLargest, FEET) { slip(it) }
     @Test fun `a slip on the board fits on a phone`() = fits(At.Phone, FEET) { slip(it) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `a slip on the board fits on a phone at the largest text`() = fits(At.PhoneLargest, FEET) { slip(it) }
 
     @Test fun `the reaction prompt fits on a desktop`() = fits(At.Desktop, CAST_SHIELD) { play(it, theReaction()) }
-    @Ignore("tokens' initials outgrow their tokens, and the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `the reaction prompt fits on a desktop at the largest text`() = fits(At.DesktopLargest, CAST_SHIELD) { play(it, theReaction()) }
     @Test fun `the reaction prompt fits on a phone`() = fits(At.Phone, CAST_SHIELD) { play(it, theReaction()) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `the reaction prompt fits on a phone at the largest text`() = fits(At.PhoneLargest, CAST_SHIELD) { play(it, theReaction()) }
 
     @Test fun `the journals story fits on a desktop`() = fits(At.Desktop, GRUBNAK) { play(it, theJournal(PlayScreen.JournalTab.Story)) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `the journals story fits on a desktop at the largest text`() = fits(At.DesktopLargest, GRUBNAK) { play(it, theJournal(PlayScreen.JournalTab.Story)) }
     @Test fun `the journals story fits on a phone`() = fits(At.Phone, GRUBNAK) { play(it, theJournal(PlayScreen.JournalTab.Story)) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `the journals story fits on a phone at the largest text`() = fits(At.PhoneLargest, GRUBNAK) { play(it, theJournal(PlayScreen.JournalTab.Story)) }
 
     @Test fun `the journals rolls fit on a desktop`() = fits(At.Desktop, VERSUS) { play(it, theJournal(PlayScreen.JournalTab.Rolls)) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `the journals rolls fit on a desktop at the largest text`() = fits(At.DesktopLargest, VERSUS) { play(it, theJournal(PlayScreen.JournalTab.Rolls)) }
     @Test fun `the journals rolls fit on a phone`() = fits(At.Phone, VERSUS) { play(it, theJournal(PlayScreen.JournalTab.Rolls)) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `the journals rolls fit on a phone at the largest text`() = fits(At.PhoneLargest, VERSUS) { play(it, theJournal(PlayScreen.JournalTab.Rolls)) }
 
     @Test fun `the journals leads fit on a desktop`() = fits(At.Desktop, FLETCHED) { play(it, theJournal(PlayScreen.JournalTab.Leads)) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `the journals leads fit on a desktop at the largest text`() = fits(At.DesktopLargest, FLETCHED) { play(it, theJournal(PlayScreen.JournalTab.Leads)) }
     @Test fun `the journals leads fit on a phone`() = fits(At.Phone, FLETCHED) { play(it, theJournal(PlayScreen.JournalTab.Leads)) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `the journals leads fit on a phone at the largest text`() = fits(At.PhoneLargest, FLETCHED) { play(it, theJournal(PlayScreen.JournalTab.Leads)) }
 
     @Test fun `a heros sheet fits on a desktop`() = fits(At.Desktop, HIT_POINTS) { play(it, theSheet()) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `a heros sheet fits on a desktop at the largest text`() = fits(At.DesktopLargest, HIT_POINTS) { play(it, theSheet()) }
     @Test fun `a heros sheet fits on a phone`() = fits(At.Phone, HIT_POINTS) { play(it, theSheet()) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `a heros sheet fits on a phone at the largest text`() = fits(At.PhoneLargest, HIT_POINTS) { play(it, theSheet()) }
 
     @Test fun `the saves fit on a desktop`() = fits(At.Desktop, SAVED_HERO) { saves(it) }
@@ -204,10 +179,8 @@ class FitTest {
     @Test fun `the store fits on a phone at the largest text`() = fits(At.PhoneLargest, LONG_PACKAGE) { store(it) }
 
     @Test fun `a stall fits on a desktop`() = fits(At.Desktop, POTION) { play(it, theStall()) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `a stall fits on a desktop at the largest text`() = fits(At.DesktopLargest, POTION) { play(it, theStall()) }
     @Test fun `a stall fits on a phone`() = fits(At.Phone, POTION) { play(it, theStall()) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `a stall fits on a phone at the largest text`() = fits(At.PhoneLargest, POTION) { play(it, theStall()) }
 
     @Test fun `the library fits on a desktop`() = fits(At.Desktop, PRONE_SAID) { library(it) }
@@ -216,31 +189,23 @@ class FitTest {
     @Test fun `the library fits on a phone at the largest text`() = fits(At.PhoneLargest, PRONE_SAID) { library(it) }
 
     @Test fun `the menus drawer fits on a desktop`() = fits(At.Desktop, LOAD_A_GAME) { play(it, theStory().copy(open = PlayScreen.Open.Menu)) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `the menus drawer fits on a desktop at the largest text`() = fits(At.DesktopLargest, LOAD_A_GAME) { play(it, theStory().copy(open = PlayScreen.Open.Menu)) }
     @Test fun `the menus drawer fits on a phone`() = fits(At.Phone, LOAD_A_GAME) { play(it, theStory().copy(open = PlayScreen.Open.Menu)) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `the menus drawer fits on a phone at the largest text`() = fits(At.PhoneLargest, LOAD_A_GAME) { play(it, theStory().copy(open = PlayScreen.Open.Menu)) }
 
     @Test fun `about in its drawer fits on a desktop`() = fits(At.Desktop, APACHE_LICENCE) { about(it) }
     @Test fun `about in its drawer fits on a desktop at the largest text`() = fits(At.DesktopLargest, APACHE_LICENCE) { about(it) }
     @Test fun `about in its drawer fits on a phone`() = fits(At.Phone, APACHE_LICENCE) { about(it) }
-    @Ignore("the shelf under the settings sheet cuts a shipped card's title off below on a phone at 175% text (#416)")
     @Test fun `about in its drawer fits on a phone at the largest text`() = fits(At.PhoneLargest, APACHE_LICENCE) { about(it) }
 
     @Test fun `the camps rests fit on a desktop`() = fits(At.Desktop, SHORT_REST) { play(it, theCamp()) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `the camps rests fit on a desktop at the largest text`() = fits(At.DesktopLargest, SHORT_REST) { play(it, theCamp()) }
     @Test fun `the camps rests fit on a phone`() = fits(At.Phone, SHORT_REST) { play(it, theCamp()) }
-    @Ignore("the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `the camps rests fit on a phone at the largest text`() = fits(At.PhoneLargest, SHORT_REST) { play(it, theCamp()) }
 
-    @Ignore("a spell's small print is cut short with an ellipsis on its pick card (#416)")
     @Test fun `a level up fits on a desktop`() = fits(At.Desktop, LEVEL_UP) { making(it, "level-up-spell") }
-    @Ignore("a spell's small print is cut short with an ellipsis on its pick card, and the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `a level up fits on a desktop at the largest text`() = fits(At.DesktopLargest, LEVEL_UP) { making(it, "level-up-spell") }
     @Test fun `a level up fits on a phone`() = fits(At.Phone, LEVEL_UP) { making(it, "level-up-spell") }
-    @Ignore("a spell's small print is cut short with an ellipsis on its pick card, and the bar's hero medallion cuts its letter off below at 175% text (#416)")
     @Test fun `a level up fits on a phone at the largest text`() = fits(At.PhoneLargest, LEVEL_UP) { making(it, "level-up-spell") }
 
     /** A window of a desktop or a phone, its text at one of the game's sizes. */

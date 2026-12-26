@@ -34,6 +34,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
@@ -114,10 +117,13 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
             contentAlignment = Alignment.Center,
         ) {
             when (picture) {
-                null -> {
-                    // The initials grow with the token, so a zoomed board's stay in proportion.
-                    val letter = with(LocalDensity.current) { (size * Battle.INITIAL_SHARE).toSp() }
-                    Text(initials(fighter.name), style = MaterialTheme.typography.headlineMedium.copy(fontSize = letter, lineHeight = letter), color = scheme.parchment)
+                // The initials are fitted to a share of the disc the rings leave, not to the player's text size, so a
+                // zoomed board's stay in proportion and a small token's rings never crowd them out.
+                null -> Box(Modifier.fillMaxSize(Battle.INITIAL_SHARE), contentAlignment = Alignment.Center) {
+                    Text(
+                        initials(fighter.name), style = MaterialTheme.typography.headlineMedium.copy(lineHeight = 1.em), color = scheme.parchment,
+                        maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = LEAST_LETTER, maxFontSize = MOST_LETTER),
+                    )
                 }
                 else -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = if (down) GREY else null)
             }
@@ -192,6 +198,10 @@ private val GREY = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation
 
 /** How long a token's ring takes to drain as a blow lands, in milliseconds (the mocks' motion table). */
 private const val DRAIN_MILLIS = 400
+
+/** The least and the most a token's initials are set at, fitted between them to the token: a token its rings all but fill keeps them, a speck. */
+private val LEAST_LETTER = 0.1.sp
+private val MOST_LETTER = 120.sp
 
 /** What a fighter with no hit points left is read out as. */
 internal const val DOWN = "down"
