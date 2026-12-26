@@ -193,8 +193,9 @@ sealed interface DndFrame : SystemFrame {
     data class LetPass(val reactor: ActorId, val trigger: Trigger) : DndFrame
 
     /**
-     * The [targets] still to save against [caster]'s [spell], one after another, against damage already [rolled], then
-     * what the failures before them [released] (a flight), once a target before them was offered a Reaction.
+     * The [targets] still to save against [caster]'s [spell], one after another, against damage already [rolled], each
+     * keeping Concentration through its damage before the next saves, then what the failures before them [released] (a
+     * flight), once a target before them was offered a Reaction or made its Concentration save.
      */
     class SavesAgainst(
         val caster: ActorId,

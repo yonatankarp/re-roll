@@ -15296,6 +15296,70 @@ rules for a monster, a feature, a condition or a spell. This slice builds no scr
     resolves none), since nothing reads them before U-c; and the readers of the 14 entry kinds other than spells and
     conditions keeping `library`.
 
+## #276 B7: scenes, encounters and NPCs link the books for their DM
+
+The owner chose option A (#276). Scenes, encounters and NPCs in an adventure's story files may now name the books'
+sections a DM needs to run them, and the game hands those sections to the scene the story stands in. They are DM
+context, so the model that will run the table (#233) can read them. A player is shown only the boxes the library marks
+to be read aloud. The drawer that shows them is the UI track's, and no screen changes here.
+
+- **Content shape.** `library: [<book>/<section id>]` is optional on a scene (`scenes.yaml`), an encounter
+  (`encounters.yaml`) and an NPC (`npcs.yaml`). It uses R1's form, anchors included
+  (`<book>/<file stem>#<anchor>`). It is read by content-yaml's story readers, so d6 reads it too. An encounter's
+  `library` is the story's: it is never handed to the rule system's encounter reader. No domain, kernel or save type
+  changes. Ids only, never text.
+- **What a scene links** (`SceneLinks`, worked out once when the run is read), in order:
+  - the scene's own headings;
+  - the NPCs met there, in this order: each NPC an attitude condition of a text or a choice names, then each one an
+    attitude effect names (check results included), then each NPC whose stat block an encounter the scene starts
+    fights. The stat block counts only when it is the adventure's own and no other NPC has it, so a bandit shared
+    by several NPCs meets none of them;
+  - the encounters the scene starts, each one's own headings;
+  - then, for D&D (`DndLinks`): the stat block headings of each monster those encounters fight (R1's
+    `ContentWords.sections`, loot left out), and for each check, the headings of the `skill` entry in every rules
+    plugin of the run, in load order, or those of the dungeon feature it is made against. `shortcut:` no book has an
+    entry for an ability, only its table, so an ability check links none; link one when a book's importer makes them.
+  - A run leaves `skills/` unread, so `Content.Read.headingsIn(folder)` reads the `library:` of a folder the system
+    leaves unread, by id. It reads the files the first time that folder is asked for, and nothing else of them.
+- **Resolution.** Each heading is resolved through R1's `BookSections` (aliases included), then deduplicated (the
+  first place wins), then given its heading. `BookSections.heading` reads it from the book's file, through
+  `headingsOf`, the function B0's ids come from, in the library whose record leads it (the last root's). A heading no
+  record resolves, or that its file no longer prints, is left out. checkPack tells both.
+- **Ports** (owner-approved):
+  - `BookSection(book, section, heading)` in port.input.library. `section` is where it opens now. The heading is the
+    DM's, never shown to a player.
+  - `Presentation.sections(scene)`, which `installed(...)` sets through `linking(...)`, worked out lazily for each
+    scene and kept.
+  - `Session.sections`, the current scene's, empty before a scene.
+  - `ReadSection.read(book, file, anchor)` reads the whole file, or the anchor's heading and what follows up to the
+    next heading of its level or a higher one (`LibrarySource.section(book, file, anchor)`).
+  - `ReadSection.readAloud(book, file, anchor)` returns only the blockquotes whose first line is `> [!read-aloud]`,
+    without the mark. A plain blockquote, as a sidebar's, is never one. Until the books are re-saved with the mark,
+    every book returns none.
+  - `Bound.Ready.linked` is how a rule system adds its own links (d6 adds none).
+- **checkPack.** Coverage reads the story items that carry `library` as link-only entities
+  (`<adventure>:scene|encounter|npc/<slug>`). Their headings count as links, and an unknown or moved-without-alias
+  heading is the existing issue `… names library heading …, which no book has`.
+- **Saves.** None: everything here is derived from content. No golden or seed moved.
+- **Shipped content.** No shipped story file writes `library`, so nothing changes there.
+- **Tests.**
+  - `SceneLinksTest` (content-yaml, 6): the order of a scene's links; NPCs met by a text, a choice and a check result;
+    a stat block meets only its own NPC, and each NPC and encounter counts once; what the started encounters fight and
+    the checks asked; an encounter's `library` never handed to its system; misshapen headings told in place.
+  - `CoverageReportTest` (+1): story items link and their unknown headings are told.
+  - `BookSectionsTest` (+2): a later root's record leads; a heading is the file's, from the library whose record
+    leads it, and none for an id the file does not print.
+  - `FolderLibraryTest` (+1): a section at an anchor keeps its subsections and stops at the next heading of its level.
+  - `ReadAloudTest` (usecase, 3): marked boxes are read aloud without their mark, an unmarked quote never; a section
+    with no mark, or unreadable, has none; a section at an anchor is read whole for the DM.
+  - `UnreadHeadingsTest` (dnd-files, 3; an id written again keeps its first), and `EveryKindKeepsLibraryTest` (dnd-files, 2), which pins every entry
+    kind's `library` (R1's survivors).
+  - `SceneSectionsTest` (installed, 2): end to end through `installed(...)`, a scene's own, its fight's, its
+    monster's and its check's skill's sections, each once and where it is now, read from a later root.
+- **Mutants** (lane94-mut, mutant.sh): 19 compiled, 19 killed, plus a control. R1's survivors are all killed now: the
+  view's sections, an I/O error thrown, a later root's record, a monster's library, and the order of an entry's headings.
+  `dndCheck`'s roots can't be killed: checkPack resolves no heading through them (a finding on #276).
+
 ## #310 follow-up: Luck before a Legendary Action's save
 
 From lane81's stop point: a hero saving against the save a monster's Legendary Action forces was never asked about a
@@ -15535,6 +15599,42 @@ mover picks its own path, so either way is a legal walk, and the attacks are cou
   the turn's and unlike the shorter way's. `RecordedFightTest`'s asked-where-to-move board leaves routes out on both
   sides (`withoutRoutes`), as the old game drew none there.
 
+## Lane 95 (#238): attunement ends at death
+
+The rule (srd52 equipment, "Ending Attunement"): attunement ends if you die. Before, only `Revived` cleared `attuned`,
+so a dead hero kept counting its attuned ring in the Armor Class and saves shown, and kept it in the save if never
+revived.
+
+- **Fixed** (`DndState.apply`). After every event, any creature `isDead` is attuned to nothing. Death has no single
+  event (a third failed death save, massive damage, a hit on the dying, `ExhaustedToDeath`), and `isDead` is the one
+  predicate they share, so one step after the fold covers every path, heroes and companions alike, with no new event.
+  `Revived` no longer clears `attuned` itself: the dead already hold none. No revival spell restores attunement, so
+  the revived re-attune at a rest.
+- **Saves** (shape approved by the coordinator, on #238). No new event, field or key: a dead hero's `attuned` is
+  empty, so `ActorRecords` leaves the key out. The reader refuses a dead actor that still lists `attuned` as
+  Malformed (`attunedOnlyAlive`). No golden, recording, SmartPlayParity or black-box seed moved.
+- **Tests.** `AttunementEndsAtDeathTest` (7): death by a third failed death save (attuned to nothing, Armor Class and
+  every save 1 lower), by massive damage, by a hit while dying, by exhaustion; a dying hero at two failures stays
+  attuned with the bonus; a revived hero is attuned to nothing; a companion's death ends its attunement, not the
+  hero's beside it. `DamagedAttunementSaveTest` (2): a dead hero still attuned is malformed where it stands; dead and
+  attuned to nothing reads back as it was.
+- **The sheet** (`EquipmentRows`, coordinator's direction, owner approval pending): a dead hero is offered no gear
+  answer (no Attune, End attunement, Equip, Stow or Drink); its rows still show their state. A dying hero is offered
+  what it was standing. Before, the player's sheet offered gear answers dead or alive; companions' sheets offer none.
+  `DeadHeroGearTest` (2). The moment is not reachable with shipped content: the ring is the rearguard's loot,
+  attunement waits for the camp after it, and the player's death ends the run.
+- **Mutants** (coord/mutant.sh, each compiled): 12 and two controls, all 12 killed. The fold: the clear dropped,
+  the living cleared too, its guard inverted, the player only, the downed for the dead, enemies only. The reader: its
+  check dropped, the living attuned refused, every dead refused. The sheet: the dead offered gear, nothing offered,
+  the downed for the dead.
+- **Validation** (val95): the SRD's four ends of attunement (prerequisites no longer met, 100 feet away for 24 hours,
+  death, another creature attuning) checked; only death is new here, and Revivify says nothing of attunement, so
+  the revived stay unattuned. 8 more mutants and a control: 3 killed at once (the clear only on a death save, the reader passing a
+  dead hero attuned to one item, a dead hero offered Drink); 5 survived and got tests, then killed: the clear taking only the first
+  item (two items attuned), only at 0 Hit Points (a sixth level of Exhaustion applied alone), the reader refusing only
+  three failures (a hero dead of Exhaustion) or only the party (a slain goblin), and main's douse answer offered to
+  the dead (`LightRowTest`; merged so the dead are offered no gear answer at all).
+
 ## #307: a condition picked from a spell the caster doesn't know is refused, never thrown
 
 From the #307 body line: `GiveCondition` and the policy's `conditionPolicy` found their spell with `pickedSpell` among
@@ -15568,6 +15668,26 @@ shape, kernel, engine, content-yaml, dnd-files or dnd-view change; srd52 data un
   frames it stacks settle (Desktop's `told` shows it as a failure). The remainder needs a run change (#307 line).
   12 mutants and a control, each confirmed compiled by its class hash: 11 killed at once; one (the policy picking the
   first option for a caster not knowing the spell) after the item policy test was changed to a goblin immune to Blinded.
+
+## #310 follow-up (lane97): a save spell's targets keep Concentration in turn
+
+`savedInTurn` (`SavesInTurn.kt`) ran every Concentration save a save spell's damage called for once all its targets
+had saved (they went into `released`). So when the damage broke a Hold, a target later in the list was still
+Paralyzed when it saved and failed its Dexterity save without a roll: stronger than printed, whichever side held. The
+fix follows #278 S2's burst (`burstGoesOff`, ed26620e).
+
+- **Rule as built.** Each target in turn: its Luck offer, its save, its damage, its strike-back offer, then its own
+  Concentration save, before the next target saves. When a target's damage calls for a Concentration save, the step
+  stops there: next is the offer (if any), then the `ConcentrationSave`, then `SavesAgainst` with the targets left, so
+  they save in the state the Concentration save left. Flights a failure leaves (Dissonant Whispers) stay in `released`
+  and come after the last target, as before (the flight design: each creature flees once every one before it has).
+- **Saves.** Unchanged: `SavesAgainst` keeps its shape; its `released` now holds flights and what an earlier step
+  released, never a Concentration save. Goldens untouched. Nothing new on screen.
+- **Tests.** `SavesKeepConcentrationTest` (6): a foe's Hold on a hero broken by the hero's Fireball, the freed hero
+  later in the list rolling its save; a hero's Hold on a foe broken the same way, the freed foe rolling; a creature's
+  Concentration save right after its own damage and before the next creature's save; a concentrating target that may
+  strike back gets the offer, then its Concentration save, then the rest save; a flight a failure forces (two Dissonant Whispers targets given
+  directly) kept past that creature's Concentration save, for after the last target, and the last target's own flight after its Concentration save (val97).
 
 ## #307: a Refusal while an answer's frames settle is refused, never thrown (lane98)
 
