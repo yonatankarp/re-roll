@@ -25,7 +25,8 @@ private const val LOWEST_RECHARGE = 2
  * A stat block's action at its place: the action the rules play of it, or, where it is left out, its name and whether
  * it is an attack that costs the action alone, which a Multiattack may name. The rules play an attack that costs the
  * action, a weapon attack or a spell attack (`type: spell`, which casts a spell, each of its `projectiles` its own attack
- * roll), at one foe within a number of feet and with Disadvantage past its normal range where it prints one, with its
+ * roll), at one foe within a number of feet (one of up to a count there, and only one its monster sees where it
+ * prints `seen`) and with Disadvantage past its normal range where it prints one, with its
  * printed bonus to hit and its damage, and nothing else on a hit or a miss but a hit that leaves a creature it drops to 0
  * Hit Points Stable, where it prints that (`stabilize` on a hit), or a hit that grapples its target and nothing else,
  * at the escape DC written beside it (`escapeDc` on the hit's `applyCondition: grappled`), holding one creature at a time where it is
@@ -84,7 +85,7 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
     name?.let {
         PrintedRead(
-            plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled, it.grapple, it.spell, it.projectiles, it.burst, it.occasional) } ?: Monster.Told(name, withTheAction),
+            plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled, it.grapple, it.spell, it.projectiles, it.burst, it.occasional, it.seen) } ?: Monster.Told(name, withTheAction),
             rampage = null,
         )
     }
@@ -112,8 +113,8 @@ internal class PrintedRead(val printed: Monster.Printed, val rampage: ReadRampag
 // An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, the
 // damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, whether
 // it spares a creature its monster grapples, the grapple its hit leaves, if it grapples, whether it casts a spell, how
-// many projectiles it throws, the burst its spell goes off in, if it prints one that plays, and the damage it deals in
-// place of its own against a Bloodied target or with Advantage.
+// many projectiles it throws, the burst its spell goes off in, if it prints one that plays, the damage it deals in
+// place of its own against a Bloodied target or with Advantage, and whether it is made only at a creature its monster sees.
 private class ReadAttack(
     val attack: Attack,
     val ridersLeftOff: Int,
@@ -126,6 +127,7 @@ private class ReadAttack(
     val projectiles: Int,
     val burst: Monster.Action.Burst?,
     val occasional: Monster.Action.Occasional?,
+    val seen: Boolean,
 )
 
 // The name of a printed action or shape, which may be anything but empty.
@@ -155,8 +157,7 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
     // A cost of parts each read, other than the action alone, is told as a whole; a part told already says enough.
     if (cost != null && action == null && cost.size == partsOf(written("cost"))) tellAt("cost", "cost")
     val feet = when (reach) {
-        // A stat block's attack doesn't check sight, so one only at a creature its user sees is told.
-        is Feature.Activation.Reach.Foe -> if (reach.seen) tellAt("targeting.seen", "seen") else reach.feet
+        is Feature.Activation.Reach.Foe -> reach.feet
         null -> null
         Feature.Activation.Reach.Itself, is Feature.Activation.Reach.Ally, is Feature.Activation.Reach.BloodiedAllies ->
             tellAt("targeting", "targeting")
@@ -171,7 +172,7 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
         ReadAttack(
             attack.at(Attack.Range(feet, normal)), ridersLeftOff + if (ridersLeftOff > 0) oneTarget else 0, pools.singleOrNull(),
             attack.unbloodied, attack.stabilizes, targeting?.sparesItsGrappled == true,
-            attack.grapple, attack.spell, projectiles ?: 1, attack.burst, attack.occasional,
+            attack.grapple, attack.spell, projectiles ?: 1, attack.burst, attack.occasional, (reach as? Feature.Activation.Reach.Foe)?.seen == true,
         )
     } else {
         null
