@@ -15227,13 +15227,21 @@ than printed). Rules text: SRD 5.2.1 equipment, Oil (six hours in a Lamp or Lant
 - **Shortcut** (CarriedLight.kt, weaker): up to about an hour of Oil lost per lamp put out after a fight, as a fight is
   ten rounds or so; upgrade when burn time is kept in minutes.
 - **Save.** No change: no field, no event. `every-dnd-kind.json` and `every-dnd-kind-as-first-saved.json` unchanged.
-- **Tests.** `LampFuelKeptTest` (+6, one changed: put out in a fight keeps an hour less): a fight-only lamp over seven
+- **Tests.** `LampFuelKeptTest` (+7, one changed: put out in a fight keeps an hour less): a fight-only lamp over seven
   fights keeps 5, 4, 3, 2, 1, then nothing, and is not lit again; the control (a scene gone on to after the fight keeps
   every hour left); the last hour after a fight keeps nothing, with no fight it keeps it; a torch is used up either
-  way; an underwater fight after another keeps an hour less; the flag's set and clear. `LampFoughtSavedTest` (new, 2):
-  a run saved after a fight and loaded puts its lamp out an hour less, as unsaved; the state writes nothing of it.
-- **Mutation pass:** MUTANTS_HERE
-- **Checks.** CHECKS_HERE
+  way; an underwater fight after another keeps an hour less; the flag's set and clear; a run with it is not the run
+  alike without. `LampFoughtSavedTest` (new, 2): a run saved after a fight and loaded puts its lamp out an hour less,
+  as unsaved; the state writes nothing of it. `FightEndFoldTest` (2) and `StandOffTest` (1) expect the run after a
+  fight to be marked fought.
+- **Mutation pass:** 13 planted defects and a control (`mutant.sh`, `LampFuelKeptTest`, `LightFuelTest`,
+  `CarriedLightTest`): the fight check never or always, two hours off, the floor at 0 or 2, the run's flag or the fight
+  going on left out of it, the scene's hour or the fight's end not touching the flag, the quench or the douse told no
+  fight, `copy` dropping the flag, `equals` ignoring it. 12 killed at once; `equals` lived until the test that a run
+  with the flag is not the run without, then killed. 13 of 13 killed.
+- **Checks.** On this branch merged with main at 1258ca66: `check --rerun-tasks --continue` 14733 tests, 0 failed, 5
+  skipped (`ui-compose:jvmTest`'s test JVM aborted once, SIGABRT, and passed run again alone); checkPack with books
+  8b880df5a, exit 0, 0 issues. No shipped adventure carries a light, so no bot seed moves and nothing new shows.
 
 ## #362 S2: Legendary Actions that make a printed attack
 
