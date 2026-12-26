@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.creature.form.Kept
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
@@ -158,6 +159,36 @@ sealed interface Modifier {
     /** Its saving throws of [ability] have Advantage while the effect lasts. */
     data class AdvantageOnSavesWith(val ability: Ability) : Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
+    /**
+     * It is in the form of [monster]'s stat block while the effect lasts, keeping of its own what it [keeps]: one at a
+     * time. The form ends when the creature is Incapacitated where it ends [untilIncapacitated], and once it has no
+     * Temporary Hit Points left where it ends [untilNoTempHp]; any it has left vanish as the form ends where they
+     * [tempHpVanish], as every form that ends with none left does.
+     */
+    class Form(
+        val monster: Monster.Id,
+        keeps: Set<Kept>,
+        val untilIncapacitated: Boolean = false,
+        val untilNoTempHp: Boolean = false,
+        val tempHpVanish: Boolean = false,
+    ) : Modifier {
+        val keeps: Set<Kept> = keeps.toSet()
+
+        init {
+            require(!untilNoTempHp || tempHpVanish) { "A form that ends with no Temporary Hit Points left makes them vanish" }
+        }
+
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+
+        override fun equals(other: Any?): Boolean = other is Form && other.monster == monster && other.keeps == keeps &&
+            other.untilIncapacitated == untilIncapacitated && other.untilNoTempHp == untilNoTempHp && other.tempHpVanish == tempHpVanish
+
+        override fun hashCode(): Int = listOf(monster, keeps, untilIncapacitated, untilNoTempHp, tempHpVanish).hashCode()
+
+        override fun toString(): String =
+            "Form(monster=$monster, keeps=$keeps, untilIncapacitated=$untilIncapacitated, untilNoTempHp=$untilNoTempHp, tempHpVanish=$tempHpVanish)"
     }
 
     /** It can't cast spells while the effect lasts. */

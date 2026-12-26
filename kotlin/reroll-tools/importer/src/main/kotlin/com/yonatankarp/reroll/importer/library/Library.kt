@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.importer.library
 
+import com.yonatankarp.reroll.application.port.input.library.withoutReadAloudMarks
 import com.yonatankarp.reroll.importer.page.Block
 import com.yonatankarp.reroll.importer.page.blocksOf
 import com.yonatankarp.reroll.importer.page.render
@@ -30,10 +31,12 @@ fun buildLibrary(html: String, systemKind: (String) -> LibraryKind? = { null }):
     fun close() {
         val section = current ?: Section(listOf(page.title.ifEmpty { "Front matter" }), "", intro)
         val text = section.parts.joinToString("\n\n")
-        if (wordCount(headingLines.replace(text, "")) == 0) return
+        // The read-aloud marks are no words of the book: they count for neither its words nor its kind.
+        val printed = withoutReadAloudMarks(text)
+        if (wordCount(headingLines.replace(printed, "")) == 0) return
         val file = "${(entries.size + 1).toString().padStart(4, '0')}-${slugOf(section.path.lastOrNull().orEmpty())}.md"
         files[file] = "$text\n"
-        entries += LibraryEntry(section.path, section.anchor, file, wordCount(text), kindOf(section.path, text, systemKind))
+        entries += LibraryEntry(section.path, section.anchor, file, wordCount(printed), kindOf(section.path, printed, systemKind))
     }
 
     for (block in page.blocks) {

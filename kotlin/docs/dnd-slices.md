@@ -14294,6 +14294,74 @@ already read a stat block's `size` and `speeds`, so this slice adds the rating a
   stat block's `legendaryResistance`, so such a monster plays weaker. This slice leaves it alone (#362 S2 owns that
   field) and records it on #309.
 
+## #309 D38b1: Polymorph on a foe
+
+From #309's D38 design (`D38-shape.md` §2 to §5, approved: R1 A, R2, R3 A, R4, R5) and SRD 5.2.1's Polymorph. The
+owner approved the question's words: "Which form?", each option a stat block.
+
+- **Data.** srd52 Polymorph's `polymorph` gains `forms: {types: [beast], maxCr: target}`, `keep: [type]` and
+  `untilNoTempHp: true` (Kotlin-only keys, Q1), and its targeting is `side: enemy`, marked
+  `shortcut: polymorph-foes-only`. True Polymorph's `forms: {}` stays told: an empty or missing `forms` is never any form.
+- **Domain.** `Kept` (type, mind, features, proficiencies, spells; only `type` is ever made, the reader tells the rest),
+  `Spell.Resolution.Save.OnFail.Polymorphs(types, keeps)`, and `Modifier.Form(monster, keeps, untilIncapacitated,
+  untilNoTempHp, tempHpVanish)`.
+- **Play.**
+  - A monster in a form plays by the form's stat block (`statBlock`, and `statBlockId` where a stat block is looked up
+    by id: hits, grapples, sizes, threat, saves against a giver), but keeps its own maximum Hit Points (`maxHp` reads
+    `ownStatBlock`) and, with `keep: [type]`, its own creature type. It can't cast spells: `barredFromSpells` now also
+    holds in a form that does not keep `spells`, and every check that read `NoSpells` alone reads it. Its gear gives
+    nothing (R5): a monster's numbers are its stat block's already.
+  - On a failed save the caster is asked `chooseForm` ("Which form?") from the loaded stat blocks of the spell's types
+    rated at or under the target's own rating, lowest rating first, then fewest Hit Points, then id (R3 A: all of
+    them). The bot and every policy pick the first. A target that prints no rating, a character, one already in a form
+    or one holding Temporary Hit Points (`shortcut: polymorph-own-temp-hp`, R1 A) is no target.
+  - `takeForm` gains the form's Hit Points as Temporary Hit Points, then adds the form while the caster concentrates,
+    running out with the spell. A form the content holds no stat block for is a `Refusal` there, and so is a form the
+    spell does not offer its target (above its rating, or of another type), so a save never names a stronger one
+    (from the validation).
+  - The settle pass for forms (the first of the three decided above): after each of the system's own events,
+    `formsSettled` ends a form on a dead creature, an `untilNoTempHp` form at 0 Temporary Hit Points, and an
+    `untilIncapacitated` form on an Incapacitated creature, with `EffectEnded`. Ending a `tempHpVanish` form (by
+    `EffectEnded`, `EffectRanOut` or `ConcentrationEnded`) sets its creature's Temporary Hit Points to 0, and a foe
+    fleeing in a form keeps none.
+  - The target keeps its own Concentration (R2).
+  - Worth: a foe in a form counts as its threat times the chance it fails.
+- **Saves.** The `form` modifier, `dnd5.5e:chooseForm` and `dnd5.5e:takeForm`, with §3's refusals: a non-id monster or
+  form, `keeps` not a list, unknown, repeated or empty, `untilNoTempHp` without `tempHpVanish`, a form lasting other
+  than `UntilEnded` or `WhileConcentrating`, a creature in two forms, a question with no forms, a form twice, or a
+  source that is no spell's or feature's.
+- **Golden.** `every-dnd-kind.json` gains 56 lines and loses none; the first golden is unchanged. Deviations from §4:
+  one form sample, the Polymorph one, since every effect sample sits on the dying cleric and a creature in two forms
+  is refused; `FormSavedTest` reads back a form keeping every word and ending on incapacitation instead. The
+  `chooseForm` question is the last resume, as the questions are numbered by place. `EveryNameSavedTest` gains
+  nothing: the `keeps` words are written lowercase, not by enum name.
+- **Kept told, each marked `shortcut:`.** Polymorph on a hero or ally (`polymorph-foes-only`), a target already holding
+  Temporary Hit Points (`polymorph-own-temp-hp`), a form's limited-use pools sharing its creature's spent counts by
+  name (`form-pool-names`), True Polymorph, Shapechange, Animal Shapes and Wild Shape.
+- **Census (R1).** Two srd52 monster actions give other creatures Temporary Hit Points: the Frost Giant's War Cry and
+  the Unicorn's Shimmering Shield, both to allies. Neither plays (nothing emits `TempHpGained` in play yet). When they
+  do, they stay told against a foe in a form.
+- **Census (pool names).** srd52's 90 Beasts carry five pools (`recharge:rock`, `recharge:boulder-toss`,
+  `day:rampage`, `recharge:web`, `recharge:cacophony`). One name clashes: `day:rampage`, the Giant Hyena's (CR 1) and
+  the Gnoll Warrior's (CR 1/2). A gnoll is never offered the hyena, whose rating is higher, so the clash is unreachable.
+- **Real view.** Unreachable: the pregens start at level 1, goblin-ambush's one level-up reaches level 2 and
+  haunted-house has none, while Polymorph needs a 4th-level slot; no companion knows it, and the one srd52 stat block
+  that changes a shape (the Deva's Shapechange) stays told.
+- **Census (`SpellCensusTest`).** 41/15/283 to 42/15/282 on main after #308 R10 and R7a (Polymorph whole).
+- **Tests.** `PolymorphTest` (22, two from the validation), `FormSavedTest` (6), `PolymorphReadTest` (4), `ShippedSpellsTest` +2, and the
+  golden samples. Expected values are worked from the rule text.
+- **Mutants.** Each run used `--rerun`, and its class files were checked rebuilt after the change. Two controls pass
+  (plugin 20 tests, files 18). Killed, 11 of 11: the cap below rather than at the rating, any creature type, no Hit
+  Points order, targets holding Temporary Hit Points, a form not ended at 0 Temporary Hit Points, Temporary Hit Points
+  kept as a form ends, a form kept on the dead, any challenge-rating cap in the reader, repeated `keeps`, any
+  duration for a form, and any source for a form question (the save mutants each fail one test).
+  The validation's own 13, through `coord/mutant.sh` with a passing control, all killed: the cap a rating higher,
+  no check of the form taken, Temporary Hit Points doubled, casting allowed in a form, no end at 0 Temporary Hit
+  Points, a form not held with Concentration, the save ignored, the DC one lower, the last form picked, the forms
+  sorted highest first, Temporary Hit Points kept as a form ends, the form's maximum Hit Points, and a Dexterity save.
+- **Gate.** `check --rerun-tasks --continue`: 1986 fresh result files, 14542 tests, 5 skipped, 0 failed. `checkPack`
+  on books 83a81d19: 48 plugins, 0 issues.
+
 ## #354 part 1: a Draconic Sorcerer's always-prepared spells are Sorcerer spells
 
 From #354 (2026-12-24). SRD 5.2.1 (Draconic Spells: "When you reach a Sorcerer level specified in the Draconic Spells
@@ -14961,6 +15029,59 @@ change.
   held with Concentration lingers past no fight and 90 minutes lingers 1 hour (`MonsterSaveConditionTest`, the lingerer
   in `SaverFixture`), and a Legendary jolt spares a fighter its needle's immunity covers (`LegendarySpellsTest`). The
   three lane commits were squashed into one so each landed commit passes `:reroll-tools:architecture:test`.
+
+## #277: a stat block's save that gives more on a failure by 5 or more (the pseudodragon's Sting)
+
+From #277's finding line (lane77's validation): the srd52 pseudodragon's Sting played its Poisoned for 1 hour alone.
+Rules text, `sources/srd52/text/11-monsters-and-animals.txt` 8962-8968 (Sting: Poisoned for 1 hour on a failure; on a
+failure by 5 or more, Unconscious while so Poisoned, ended early by damage or by a creature within 5 feet taking an
+action to wake it). Plugin `monster/Monster.kt` (`Afflict.shaken`, `endsWith`, `failedBy`; `Save`'s tie invariant),
+`system/MonsterSaves.kt` (the conditions grouped by margin, the tie's immunity, no lingering for a shake),
+`system/SpellSave.kt` (`savedAgainst` takes `onAFailureBy`, defaulting to none, so its callers are unchanged); dnd-files
+`MonsterSaveActionFile.kt` (`AFFLICTED` reads `shake`, `endsWith` and the new `failBy`; `tiedWithin`); srd52
+`monsters/srd.yaml` (the pseudodragon's second `applyCondition`). No engine, kernel, content-yaml, view, save-record,
+importer, books or TypeScript change: the effect's `shaken` and `endsWith` are stored fields already (#361 slice 3).
+- **Key.** No spell reader has a fail-by margin (`secondFailure` is a second failed save, another rule), so a new key on
+  the condition: `failBy: N`, a whole number of at least 1 (0 or less refused, `must be at least 1`). A condition
+  with it is given only where the rolled total is N or more under the DC.
+- **Read.** A save action's `applyCondition` now also reads `shake: true` (another creature's action ends it, as Sleep's)
+  and `endsWith: <condition>` (it lasts only while the target has that condition from the same save). A tie to a
+  condition the save doesn't give, to itself, or to one given only on a wider margin than the tied one is told
+  `onFail`. No other srd52 save action starts to play: the chuul's, the green dragons' and the incubus's ties wait on
+  other told pieces, as before.
+- **Played.** A failure gives the conditions with no margin; a rolled failure by N or more gives those of N besides,
+  after them. A creature immune to the root condition gets neither. The tied effect carries `endsWith`, so a cure of
+  the Poisoned ends the Unconscious too (#361 slice 3); damage ends the Unconscious alone (`EffectRanOut`); an ally
+  within 5 feet can shake the target awake with its action (`TurnChoice.Shake`, as for Sleep).
+- **Weaker than printed, never stronger:**
+  - `shortcut: a failure with no roll fails by no margin` (`SpellSave.kt`): no ruling found either way on whether an
+    automatic failure counts as "by 5 or more" (general practice reads the margin as the total at least 5 under the DC;
+    https://www.rollfortwo.com/articles/poisoned-condition-5e/, https://rpgbot.net/dnd5/characters/status-conditions/),
+    and the Sting is a Constitution save, which no condition fails automatically anyway.
+  - `shortcut: a condition another creature can shake off ends with the fight`, upgrade when the time between fights
+    offers the shake (`MonsterSaves.kt`): the Unconscious does not linger, the Poisoned does, for its hour.
+  - `shortcut:` (in the data) a shake ends the Sting's Poisoned with its Unconscious, as a shake ends every effect of
+    its source; and only the target's own side is offered the shake.
+- **Census, srd52 (every "Failure by 5 or More").** Two stat blocks: the pseudodragon's Sting (a save action, now
+  played) and the homunculus's Bite (`onHitSave`, a hit's rider, not a save action: there the margin replaces the
+  Poisoned's time, 1 minute in place of the end of its next turn, with the Unconscious beside it; stays told by its
+  existing `shortcut:`, a new finding on #277). The gameplay toolbox's poisons (`09-gameplay-toolbox.txt` 823) are not
+  imported. `MonstersTest`'s census now shows each condition's shake, tie and margin.
+- **Tests.** `MonsterSaveMarginTest` (6: a failure by exactly 5 gives both, the Unconscious shaken, tied and not
+  lingering; by 4 the Poisoned alone; a success nothing; the order after the damage; damage wakes and the poison stays;
+  immune to Poisoned, neither), the stinger in `SaverFixture`; dnd-files `MonsterSaveConditionReadTest` (+2: the tie
+  on a margin read as written; `failBy: 0` refused; +3 told rows: a tie to a condition not given, to itself, to one on
+  a wider margin; the `shake` told row now `endsInLight`), `MonstersTest`'s census.
+- **Mutation** (`<scratchpad>/lane88/mut/mutants.py`, `mutants.log`; failing classes read from fresh result files):
+  13 planted, 13 killed, the control (a comment changed) passing; each run with `--no-watch-fs` and `--rerun`, each
+  mutant confirmed compiled (class files newer than the mutation). Killing classes: `MonsterSaveMarginTest` (the margin
+  `>` for `>=`, ignored, dropped or its sign flipped; the tie's immunity ignored; `shaken` or `endsWith` not set; a
+  shaken condition lingering), `MonsterSaveConditionReadTest` and `MonstersTest` (`failBy` dropped, the tie check
+  off, the margin order unchecked, `failBy: 0` accepted, a tie to itself).
+- **Parity and checks.** No shipped adventure fields a pseudodragon (no seed moves; `SmartPlayParityTest` and
+  `DndBlackBoxPartsTest` pass). Full `check --rerun-tasks --continue`: 1993 fresh result files, 14563 tests, 0 failed,
+  5 skipped. `checkPack` on a `cp -c -R` books copy at 691e0a44b: exit 0, 0 issues. `:reroll-tools:architecture:generate`
+  run, `dnd.monster.md` updated.
 
 ## #310: feature activations triggered by damage strike back
 
