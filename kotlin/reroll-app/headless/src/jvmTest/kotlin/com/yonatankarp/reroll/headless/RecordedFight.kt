@@ -47,7 +47,7 @@ private fun Combat.Board.recorded() = mapOf(
             "cost" to spot.cost, "spends" to spot.spends?.let(::share), "route" to spot.route.map { it.recorded() },
             "area" to spot.area.recorded(),
         ) + spot.shorter?.let { way ->
-            // Only where there is one, as the old game had none.
+            // Only where there is one, as the recording has none.
             mapOf(
                 "shorter" to mapOf(
                     "answers" to way.answers.map { it.value }, "said" to way.said, "cost" to way.cost,

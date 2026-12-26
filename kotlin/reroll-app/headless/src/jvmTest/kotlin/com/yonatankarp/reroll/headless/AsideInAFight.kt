@@ -38,8 +38,8 @@ internal fun comparableFights(recorded: Any?, shown: Any?): Pair<Any?, Any?> =
         withoutTheWalkToK10(withoutHerosReach(shown))
 
 /**
- * [fight] without the hero's walk to K10 (10,9) nor its mark as risky, which differ from the old game's on purpose
- * (#416): the old game walked the cheapest way, 25 feet through the goblin chief's reach, giving an Opportunity Attack;
+ * [fight] without the hero's walk to K10 (10,9) nor its mark as risky, which differ from the recording's on purpose
+ * (#416): the recording walked the cheapest way, 25 feet through the goblin chief's reach, giving an Opportunity Attack;
  * the rules here walk the way that gives the fewest, 30 feet round it, giving none.
  */
 private fun withoutTheWalkToK10(fight: Any?): Any? = relabelled(fight, "board") { board ->
@@ -59,14 +59,14 @@ private fun withoutTheWalkToK10(fight: Any?): Any? = relabelled(fight, "board") 
 }
 
 /**
- * [fight] with no route to any square on its board: asked where to move, the old game drew none, and the board here
+ * [fight] with no route to any square on its board: asked where to move, the recording drew none, and the board here
  * draws each square's safe way as on the turn (#416 b).
  */
 internal fun withoutRoutes(fight: Any?): Any? = relabelled(fight, "board") { board ->
     if (board !is Map<*, *>) board else board.mapValues { (part, spots) -> if (part == "spots") spots.items().map { replaced(it, "route", null) } else spots }
 }
 
-/** The square K10, where the hero's walk on the first turn differs from the old game's. */
+/** The square K10, where the hero's walk on the first turn differs from the recording's. */
 private val K10 = 10 to 9
 
 /** [fight] as recorded, a square aimed at recorded with no share of movement it spends holding none, as it spends none. */
