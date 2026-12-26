@@ -108,9 +108,10 @@ class RecordedView private constructor(private val json: JsonObject) {
 
         private val FOLDER: Path = VIEWS.resolve("goblin-ambush")
 
-        /** The moment recorded under [name] in the goblin ambush, or in the recorded [adventure]. */
-        fun of(name: String, adventure: String = "goblin-ambush"): RecordedView =
-            RecordedView(Json.parseToJsonElement(VIEWS.resolve(adventure).resolve("$name.json").readText()).jsonObject)
+        /** The moment recorded under [name] in the goblin ambush, or in the recorded [adventure], its names made long ([longer]) where [stressed]. */
+        fun of(name: String, adventure: String = "goblin-ambush", stressed: Boolean = false): RecordedView =
+            VIEWS.resolve(adventure).resolve("$name.json").readText().let { if (stressed) longer(it) else it }
+                .let { RecordedView(Json.parseToJsonElement(it).jsonObject) }
 
         /** The names of every moment recorded. */
         val names: List<String> get() = FOLDER.listDirectoryEntries("*.json").map { it.nameWithoutExtension }.sorted()

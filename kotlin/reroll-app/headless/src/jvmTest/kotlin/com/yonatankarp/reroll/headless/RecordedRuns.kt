@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.usecase.StartRunService
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.system.SystemSetting
 import it.krzeminski.snakeyaml.engine.kmp.api.Load
 import kotlin.io.path.readText
 
@@ -72,19 +73,22 @@ internal val u8d: RecordedRun by lazy { played("u8d", TO_THE_FIGHT) }
 /** The run from seed `bot-6`: the wizard pregen, the road, the find and the fight, answered as [u8a]'s. */
 internal val bot6: RecordedRun by lazy { played("bot-6", TO_THE_FIGHT) }
 
-private const val FIGHT = "the fight"
+internal const val FIGHT = "the fight"
 
 /** The second spell [u8a]'s wizard learns at level 2. */
-private const val SECOND_SPELL = "srd52:spell/charm-person"
+internal const val SECOND_SPELL = "srd52:spell/charm-person"
 
 /** The spell [u8a]'s wizard prepares at level 2, the first of the two it learned. */
-private const val PREPARED_SPELL = "srd52:spell/burning-hands"
+internal const val PREPARED_SPELL = "srd52:spell/burning-hands"
 
 private val TO_THE_FIGHT = listOf("srd52:pregen/wizard", "0", "done", "0", FIGHT)
 
-/** The goblin ambush started from [seed] and given each of [inputs] in turn, the fight answered as [u8a]'s is. */
-internal fun played(seed: String, inputs: List<String>): RecordedRun {
-    val start = when (val run = StartRunService(theDndAdventures(), OneSeed(seed), autosave = null)(PluginId.of("goblin-ambush"), emptyMap())) {
+/**
+ * The goblin ambush started from [seed] under [settings], none chosen by default, and given each of [inputs] in turn,
+ * the fight answered as [u8a]'s is.
+ */
+internal fun played(seed: String, inputs: List<String>, settings: Map<SystemSetting.Id, Option.Id> = emptyMap()): RecordedRun {
+    val start = when (val run = StartRunService(theDndAdventures(), OneSeed(seed), autosave = null)(PluginId.of("goblin-ambush"), settings)) {
         is Started.Playing -> run.session
         is Started.Refused -> error("Refused: ${run.issues}")
     }

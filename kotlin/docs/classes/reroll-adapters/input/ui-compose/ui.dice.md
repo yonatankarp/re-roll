@@ -6,18 +6,25 @@ The classes of `com.yonatankarp.reroll.ui.dice`, in `reroll-adapters/input/ui-co
 
 ```mermaid
 classDiagram
-    class `D20Shape` {
-        <<object>>
-        +RADIUS: Float
+    class `DieShape` {
+        +D10: DieShape$
+        +D12: DieShape$
+        +D20: DieShape$
+        +D6: DieShape$
+        +D8: DieShape$
         +corners: List#lt;Vector#gt;
-        +faces: List#lt;D20Shape.Face#gt;
+        +faces: List#lt;DieShape.Face#gt;
+        +of(sides: Int)$ DieShape?
+        +radius: Float
         +settledShowing(number: Int) Turn
         +showing(turn: Turn) Int
+        +sides: Int
         +tumbling(number: Int, thrown: Float) Turn
     }
-    class `D20Shape.Face` {
+    class `DieShape.Face` {
         +corners: List#lt;Int#gt;
         +middle: Vector
+        +normal: Vector
         +number: Int
     }
     class `Mark` {
@@ -50,9 +57,9 @@ classDiagram
         +y: Float
         +z: Float
     }
-    `D20Shape.Face` --> `Vector` : middle
-    `D20Shape` *-- `D20Shape.Face` : faces
-    `D20Shape` --> `Turn` : TIP
-    `D20Shape` --> `Vector` : corners
+    `DieShape.Face` --> `DieShape` : shape
+    `DieShape.Face` --> `Vector` : middle, normal
+    `DieShape` *-- `DieShape.Face` : faces
+    `DieShape` --> `Vector` : corners
     `Turn` --> `Vector` : right, towards, up
 ```

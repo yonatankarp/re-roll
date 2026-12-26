@@ -52,5 +52,5 @@ private val PlayScreen.Open?.opened: GameBar.Opened?
         PlayScreen.Open.Journal -> GameBar.Opened.Journal
         PlayScreen.Open.Menu -> GameBar.Opened.Menu
         PlayScreen.Open.More -> GameBar.Opened.More
-        null, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.Details, is PlayScreen.Open.EndingEarly -> null
+        null, PlayScreen.Open.FromTheBook, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.Details, is PlayScreen.Open.EndingEarly -> null
     }

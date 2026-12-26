@@ -28,7 +28,8 @@ import com.yonatankarp.reroll.kernel.dice.Dice
  * attacker's reach from outside is made. Any other attack off the attacker's turn (a reroll, Cleave) is made at its
  * standing target as it is, and lost once that is down. An attack that [leapt] on from a creature it hit goes where it
  * leapt, measured from that creature, not from the attacker. Nor is it made at one the action [spares], as a Tail is not
- * made at the creature its monster's Bite holds.
+ * made at the creature its monster's Bite holds, nor at one it doesn't see where it is printed only at one it can see
+ * ([seesToAim]).
  */
 // shortcut: the player's choice of a new target offers no "hold the attack", and nobody moves between a routine's attacks
 // before choosing (weaker than printed: each attack of Extra Attack may wait on a move). Upgrade when Extra Attack plays.
@@ -60,7 +61,7 @@ internal fun DndState.aimOf(
         if (attacker == ActorId.PLAYER && foes.size > 1) return AttackAim.Among(foes.map { it.id })
         foes.firstOrNull() ?: return AttackAim.Lost(why)
     }
-    return if (attacking.spares(action, goes, rulebook)) AttackAim.Unmade else AttackAim.At(goes.id)
+    return if (attacking.spares(action, goes, rulebook) || !attacking.seesToAim(action, goes, this, rulebook)) AttackAim.Unmade else AttackAim.At(goes.id)
 }
 
 /** Where an attack goes as it is made. */
