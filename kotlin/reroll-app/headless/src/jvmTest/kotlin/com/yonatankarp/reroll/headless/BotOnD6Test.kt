@@ -13,7 +13,7 @@ class BotOnD6Test {
     }
 
     @Test
-    fun `forty runs of each d6 adventure are told as the old bot told them`() {
+    fun `forty runs of each d6 adventure are told as recorded`() {
         // Given
         val expected = listOf(
             "goblin-ambush: 40 runs", "  Final scenes: {\"village\":24,\"safe-road\":16}", "  Party defeats: 0", "  Defeats by scene: {}",

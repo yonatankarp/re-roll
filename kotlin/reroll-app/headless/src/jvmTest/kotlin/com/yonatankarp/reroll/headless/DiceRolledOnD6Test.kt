@@ -36,7 +36,7 @@ private fun Session.diceRolled(): List<List<Any>> = Load().loadOne(saved().text)
 }
 
 // Every die a run of the d6 packs rolls, wired as the headless game wires them and seen in what the run would save, is
-// the die the old engine rolled for the same seed and answers, and leaves the dice where it left them.
+// the die recorded for the same seed and answers, and leaves the dice where the recording left them.
 class DiceRolledOnD6Test {
     private val content = theD6Packs()
 
@@ -55,7 +55,7 @@ class DiceRolledOnD6Test {
     }
 
     @Test
-    fun `every die the bots runs of the d6 packs roll is the one the old engine rolled`() {
+    fun `every die the bots runs of the d6 packs roll is the one recorded`() {
         // Given
         val expected = recorded.map { "${it.adventure} ${it.seed}" to it.dice }
 

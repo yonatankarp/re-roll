@@ -24,7 +24,7 @@ internal val salle: Adventure<Nothing, Nothing, Nothing, Nothing> = when (
 }
 
 /** The salle set out under fencing, with tactics or without. */
-internal fun theSalle(tactics: Boolean) = BoundTable(
-    PluginId.of("salle"), Fencing(tactics), salle, KeptSaves<Bout, Lunge, OnGuard, Nothing, Lunged>(),
+internal fun theSalle(tactics: Boolean, faulting: Throwable? = null) = BoundTable(
+    PluginId.of("salle"), Fencing(tactics, faulting), salle, KeptSaves<Bout, Lunge, OnGuard, Nothing, Lunged>(),
     ShowsNothing<Bout, Lunge, OnGuard, Lunged>(), NOTHING_SHOWN,
 )

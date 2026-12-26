@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The board of the fight on the road in its second round, as the old game recorded it from u8a, with one moment played
+// The board of the fight on the road in its second round, as recorded from u8a, with one moment played
 // over it that no shipped fight brings about: Tobin healed, the chief resisting being shoved, a dragon's legendary doings
 // standing in on the chief, a lair acting, the party surprised and the fight lost or broken off.
 @OptIn(ExperimentalTestApi::class)

@@ -14,7 +14,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
  * The rolls of the dice the journal lists, each told against the run before it, and whether a foe of the party rolled
  * it (for damage, took it): a check, an attack, a saving throw and a Death Saving Throw with the d20 that counted, what
  * was added and what it had to reach, an attack, on a creature or an object on the map, as a hit or a miss; damage taken,
- * by a creature with its amount and type, by an object with its amount; nothing for any other event.
+ * by a creature with its amount and type, by an object with its amount; a Hit Die rolled, its die and what was added;
+ * nothing for any other event.
  */
 internal class Rolls(private val names: Names) {
     fun of(event: DndEvent, before: DndState): Roll? = when (event) {
@@ -32,6 +33,10 @@ internal class Rolls(private val names: Names) {
             listOfNotNull("${event.amount}", event.type?.words).joinToString(" ") +
                 if (event.critical) ", critical hit" else "",
             Roll.Outcome.None, foe = foe(event.actor, before),
+        )
+        is DndEvent.DieRolled -> Roll(
+            names.of(event.actor, before), "Hit Die", sum(event.face, event.total), Roll.Outcome.None,
+            Roll.Kept(event.sides, event.face), foe(event.actor, before),
         )
         is DndEvent.CharacterChosen, is DndEvent.XpAwarded, is DndEvent.Rested, is DndEvent.ResourceSpent,
         is DndEvent.Healed, is DndEvent.TempHpGained, is DndEvent.EffectAdded, is DndEvent.EffectEnded, is DndEvent.HaltEnded,
@@ -111,6 +116,13 @@ internal val DndEvent.DeathSaveRolled.saved: Boolean
         D20Face.ONE -> false
         else -> total >= DEATH_SAVE_DC
     }
+
+/** "5 + 2 = 7": the die and what was added to it, unless nothing was. */
+private fun sum(face: Int, total: Int): String = when {
+    total == face -> "$face"
+    total > face -> "$face + ${total - face} = $total"
+    else -> "$face − ${face - total} = $total"
+}
 
 /** "14 + 5 = 19 vs AC 15": the die, what was added to it, unless nothing was, and what it had to reach. */
 private fun math(natural: D20Face, total: Int, against: String): String {

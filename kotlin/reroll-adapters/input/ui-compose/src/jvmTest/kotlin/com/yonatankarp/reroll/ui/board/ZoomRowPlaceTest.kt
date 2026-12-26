@@ -107,7 +107,7 @@ class ZoomRowPlaceTest {
         val expected = Alignment.BottomStart
 
         // When
-        val actual = zoomRowAt(frame, row, INSET, view, listOf(Combat.Square(6, 5)), picked = null, slip = underTheTopRow)
+        val actual = zoomRowAt(frame, row, INSET, view, listOf(Combat.Square(6, 5)), picked = null, shown = listOf(underTheTopRow))
 
         // Then
         assertEquals(expected, actual)
@@ -120,7 +120,21 @@ class ZoomRowPlaceTest {
         val expected = Alignment.TopEnd
 
         // When
-        val actual = zoomRowAt(frame, row, INSET, view, listOf(Combat.Square(6, 5)), picked = null, slip = onTheLeft)
+        val actual = zoomRowAt(frame, row, INSET, view, listOf(Combat.Square(6, 5)), picked = null, shown = listOf(onTheLeft))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the shorter way's button beside a square in the bottom right corner sends the row on to the top right`() {
+        // Given
+        val square = Combat.Square(7, 5)
+        val button = Size(80f, 48f).let { size -> Rect(shorterWayAt(view.corner(square), view.side, size, frame), size) }
+        val expected = Alignment.TopEnd
+
+        // When
+        val actual = zoomRowAt(frame, row, INSET, view, emptyList(), picked = null, shown = listOf(button))
 
         // Then
         assertEquals(expected, actual)

@@ -13,14 +13,17 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // The saves of a spell's targets against its damage, rolled once, made one target after another, so that a target may
-// strike back at the caster right after its own damage ([strikeBackOffer]) before the next one saves.
+// strike back at the caster ([strikeBackOffer]) and keep its Concentration right after its own damage, before the next
+// one saves.
 
 /**
  * [caster]'s [spell] dealing damage already [rolled] to each of [targets] in turn on a failed save, or what a success
- * leaves of it ([savedAgainst]); what each failure leaves to happen next (a flight) is [released] once the last has
- * saved, after any that saved earlier. Each target saves in the state the targets before it left. A target that may
+ * leaves of it ([savedAgainst]); what each failure leaves to happen next besides Concentration (a flight) is
+ * [released] once the last has saved, after any that saved earlier. Each target saves in the state the targets before it left. A target that may
  * strike back at the caster is offered it right after its own damage: the saves then stop there and the targets left
- * save in [DndFrame.SavesAgainst] once the offer is answered. A target that may spend a Luck Point on its save is asked
+ * save in [DndFrame.SavesAgainst] once the offer is answered. A target whose damage calls for a save to keep
+ * Concentration makes it right after its own damage and strike-back, the saves likewise going on from the next, so a
+ * spell its broken Concentration ends no longer holds those after it. A target that may spend a Luck Point on its save is asked
  * before it (the first target's [luck] already chosen), the saves going on from it once answered. With neither the saves
  * are made here alone, as one step. Saves that no longer fit the fight are let pass: a caster gone or the spell not one
  * of its damaging saves makes none, and a target gone makes none of its own.
@@ -58,17 +61,19 @@ internal fun DndState.savedInTurn(
             casting, save.ability, rolled, onSuccess, target, rulebook, dice, spell, damages.rider, advantage = saving.spendsLuck(chosen, Passive.Lucky.Test.Save, rulebook),
         )
         events += struck.events
-        left += struck.next.map { next ->
+        val (kept, ridden) = struck.next.map { next ->
             when (next) {
                 is Next.Run -> next.frame
                 is Next.Ask -> error("A failed save against $spell asks nothing")
             }
-        }
+        }.partition { it is DndFrame.ConcentrationSave }
+        left += ridden
         now = now.afterOwn(struck.events)
-        val offer = now.strikeBackOffer(target, caster, struck.events.damageTo(target), rulebook) ?: return@forEachIndexed
+        val offer = now.strikeBackOffer(target, caster, struck.events.damageTo(target), rulebook)
+        if (offer == null && kept.isEmpty()) return@forEachIndexed
         val rest = targets.drop(index + 1)
         val after = if (rest.isEmpty()) left.map { Next.Run(it) } else listOf(Next.Run(DndFrame.SavesAgainst(caster, spell, rolled, rest, left)))
-        return SystemResult(events = events, next = listOf(Next.Run(offer)) + after)
+        return SystemResult(events = events, next = (listOfNotNull(offer) + kept).map { Next.Run(it) } + after)
     }
     return SystemResult(events = events, next = left.map { Next.Run(it) })
 }

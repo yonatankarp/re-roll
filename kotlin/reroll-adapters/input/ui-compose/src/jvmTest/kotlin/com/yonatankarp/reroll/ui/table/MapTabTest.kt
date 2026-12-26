@@ -41,7 +41,7 @@ import com.yonatankarp.reroll.ui.look.Battle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The phone's Map in the fight on the road as the old game recorded it, decided by the owner: the board shown alone,
+// The phone's Map in the fight on the road as recorded, decided by the owner: the board shown alone,
 // with no sheet, so the player can look about the map, and a tap there bringing the page back.
 @OptIn(ExperimentalTestApi::class)
 class MapTabTest {

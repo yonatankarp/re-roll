@@ -42,6 +42,23 @@ val OMENS = SystemSetting(
     Option.Id("none"),
 )
 
+/**
+ * D&D's Difficulty as its rules offer it, Normal unless chosen; the headless LevelUpHitPointsOnDndTest checks the live
+ * rules offer these words.
+ */
+val DND_DIFFICULTY = SystemSetting(
+    SystemSetting.Id("difficulty"), "Difficulty",
+    listOf(Option(Option.Id("story"), "Story"), Option(Option.Id("normal"), "Normal"), Option(Option.Id("hard"), "Hard")),
+    Option.Id("normal"),
+)
+
+/** D&D's Hit Points at level up as its rules offer it, the average unless chosen, as [DND_DIFFICULTY] is checked. */
+val DND_LEVEL_UP_HP = SystemSetting(
+    SystemSetting.Id("levelUpHp"), "Hit Points at level up",
+    listOf(Option(Option.Id("average"), "Average"), Option(Option.Id("roll"), "Roll"), Option(Option.Id("ask"), "Ask each time")),
+    Option.Id("average"),
+)
+
 /** The game's own settings for the adventures on a bookcase whose rule system asks for [settings], the cards aside. */
 fun theSettings(vararg settings: SystemSetting): SettingsFor = SettingsForService(Bookcase(emptyList(), settings.toList()))
 

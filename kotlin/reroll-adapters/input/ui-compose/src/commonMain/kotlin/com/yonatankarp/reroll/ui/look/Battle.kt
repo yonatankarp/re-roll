@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.look
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
@@ -148,6 +149,15 @@ object Battle {
 
     /** The ring round a fighter chosen as a target. */
     val chosenRing = 3.dp
+
+    /**
+     * The dark ring round each dot of a shorter way's route where the scheme's red is pale, as by candlelight, so the
+     * dots stand out at 3:1 from a light map; none by day, where the red itself is dark enough and a ring would hide it.
+     */
+    val Scheme.routeHalo: Color? get() = Color(0xFF1E1711).copy(alpha = 0.85f).takeIf { danger.luminance() > PALE }
+
+    /** How light a red is before its dots need a dark ring to stand out from a light map. */
+    private const val PALE = 0.18f
 
     /** The route's line. */
     val routeLine = 3.dp

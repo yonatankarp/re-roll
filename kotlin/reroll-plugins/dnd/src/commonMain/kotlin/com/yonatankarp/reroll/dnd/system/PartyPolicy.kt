@@ -166,7 +166,7 @@ private fun DndState.holdingConcentration(actor: Actor): Boolean {
 /** What [choice] spends of [actor]'s turn, for one of its attacks, spells, potions, scrolls or features; null for any other. */
 private fun spends(actor: Actor, choice: TurnChoice, rulebook: Rulebook): Spends? = when (choice) {
     is TurnChoice.Use -> Spends.Action
-    is TurnChoice.Cast -> when (checkNotNull(actor.spellOf(KnownAction.Id.Cast(choice.spell))).castingTime) {
+    is TurnChoice.Cast -> when (actor.knownSpell(choice.spell).castingTime) {
         Spell.CastingTime.Action -> Spends.Action
         Spell.CastingTime.BonusAction -> Spends.BonusAction
         Spell.CastingTime.Reaction -> null

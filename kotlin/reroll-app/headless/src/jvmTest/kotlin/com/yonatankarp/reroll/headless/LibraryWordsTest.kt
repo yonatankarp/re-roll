@@ -74,10 +74,10 @@ class LibraryWordsTest {
         choices.flatMap { it.choices }.first { it.option.value.startsWith("$action|") }.detail
 
     @Test
-    fun `a spell's small print ends in the spell's own text`() {
+    fun `a spell's small print is the spell's own text, its numbers shown apart`() {
         // Given
         val cleric = firstTurnOf("cleric")
-        val expected = "DC 13 DEX save, 1d8 radiant damage on a failure.\n\nFlame-like radiance descends on a creature " +
+        val expected = "Flame-like radiance descends on a creature " +
             "that you can see within range. The target must succeed on a Dexterity saving throw or take 1d8 Radiant " +
             "damage. The target gains no benefit from Half Cover or Three-Quarters Cover for this save. Cantrip " +
             "Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8)."
@@ -90,10 +90,10 @@ class LibraryWordsTest {
     }
 
     @Test
-    fun `a feature's small print ends in the feature's own text`() {
+    fun `a feature's small print is the feature's own text, its numbers shown apart`() {
         // Given
         val fighter = firstTurnOf("fighter")
-        val expected = "No roll needed.\n\nAs a Bonus Action, regain Hit Points equal to 1d10 plus your Fighter level. " +
+        val expected = "As a Bonus Action, regain Hit Points equal to 1d10 plus your Fighter level. " +
             "You regain one use on a Short Rest, and all on a Long Rest."
 
         // When

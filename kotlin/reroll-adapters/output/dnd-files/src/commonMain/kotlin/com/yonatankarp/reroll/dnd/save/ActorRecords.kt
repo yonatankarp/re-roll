@@ -81,6 +81,12 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.listOrNull("prepared", Item.value(::spellId)),
         fields.mapOrNull("fuelKept", ::item, Item.whole).orEmpty(),
     ).also(::preparedAsItMay).also(::carriesItsLight).also(::keepsFuelItCarries).also(::knowsItsSpellsLight).also(::inOneForm)
+        .also(::attunedOnlyAlive)
+
+    /** Refuses [actor] dead and still attuned: attunement ends at death, so no run leaves one so. */
+    private fun attunedOnlyAlive(actor: Actor) {
+        require(!actor.isDead || actor.attuned.isEmpty()) { "${actor.id.value} is dead and still attuned" }
+    }
 
     /**
      * Refuses [actor] as no run could have left it, preparing what its spellbooks do not hold or more than their

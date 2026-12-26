@@ -43,12 +43,18 @@ internal class BuildRecords(private val rulebook: Rulebook) {
         }
     }
 
-    /** One level taken: its class and the answers given there. */
-    fun write(entry: CharacterBuild.LevelEntry): Stored.Record =
-        fieldsOf("class" to entry.characterClass.id.toString().stored, "answers" to objects(entry.answers, ::write))
+    /** One level taken: its class, the answers given there and, only when its Hit Points were rolled, the face rolled. */
+    fun write(entry: CharacterBuild.LevelEntry): Stored.Record = fieldsOf(
+        "class" to entry.characterClass.id.toString().stored,
+        "answers" to objects(entry.answers, ::write),
+        "hitDie" to entry.hitDie?.stored,
+    )
 
-    fun levelEntry(fields: Fields): CharacterBuild.LevelEntry =
-        CharacterBuild.LevelEntry(fields.value("class", ::characterClass), fields.list("answers", Item.record(::answer)))
+    fun levelEntry(fields: Fields): CharacterBuild.LevelEntry = CharacterBuild.LevelEntry(
+        fields.value("class", ::characterClass),
+        fields.list("answers", Item.record(::answer)),
+        fields.wholeOrNull("hitDie"),
+    )
 
     /** The class [text] names in the rulebook: none for one it does not hold. */
     fun characterClass(text: String): CharacterClass? =
