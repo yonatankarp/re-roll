@@ -115,6 +115,7 @@ classDiagram
         +stated: List#lt;String#gt;
     }
     class `CostPart` {
+        +count: Int
         +magic: Boolean
         +pool: Pool?
         +turn: Feature.Activation.Cost?
@@ -234,6 +235,7 @@ classDiagram
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +spells: Map#lt;Level, List#lt;ContentId#gt;#gt;
+        +starts: Level
         +tells: Boolean
         +text: String
         +uses: Feature.Uses?
@@ -272,6 +274,9 @@ classDiagram
     }
     class `Gift.Revives` {
         +hp: Int
+    }
+    class `Gift.Stabilizes` {
+        <<data object>>
     }
     class `Gift.Toughens` {
         +toughness: Spell.Resolution.Automatic.Toughness
@@ -374,6 +379,10 @@ classDiagram
     class `Leaf.EndConcentration` {
         <<data object>>
     }
+    class `Leaf.EndCondition` {
+        <<data>>
+        +condition: Condition
+    }
     class `Leaf.ExtraAction` {
         <<data object>>
     }
@@ -391,11 +400,19 @@ classDiagram
     class `Leaf.NoMoving` {
         <<data object>>
     }
+    class `Leaf.Regain` {
+        <<data>>
+        +regained: Feature.Activation.Effect.Regain.Regained
+    }
     class `Leaf.Reroll` {
         <<data object>>
     }
     class `Leaf.SwapInitiative` {
         <<data object>>
+    }
+    class `Leaf.Takes` {
+        <<data>>
+        +tactic: Tactic
     }
     class `Line.Fielded` {
         +at: String
@@ -518,6 +535,9 @@ classDiagram
         +lasts: Lasts
         +modifier: Given
         +option: String?
+    }
+    class `Part.Stabilize` {
+        <<data object>>
     }
     class `PregenEntry` {
         +background: ContentId
@@ -705,6 +725,10 @@ classDiagram
         +halved: Boolean
         +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
     }
+    class `SpellResolved.SaveForm` {
+        +ability: Ability
+        +polymorphs: Spell.Resolution.Save.OnFail.Polymorphs
+    }
     class `SpellResolved.SaveModifier` {
         +ability: Ability
         +modifies: Spell.Resolution.Save.OnFail.Modifies
@@ -729,8 +753,13 @@ classDiagram
         +count: Int
         +word: String
     }
+    class `Step.DoubleRange` {
+        <<data object>>
+        +word: String
+    }
     class `Steps` {
         +cantripDice(level: Spell.Level) DiceExpression?
+        +cantripDoublesRange(level: Spell.Level) Boolean
         +cantripTargets(level: Spell.Level) Int
         +tellUntaken(keys: Keys) Unit
         +upcastBonus(level: Spell.Level) Int
@@ -846,6 +875,7 @@ classDiagram
     `Gift` <|.. `Gift.Heals`
     `Gift` <|.. `Gift.Marks`
     `Gift` <|.. `Gift.Revives`
+    `Gift` <|.. `Gift.Stabilizes`
     `Gift` <|.. `Gift.Toughens`
     `Gift` <|.. `Gift.Wards`
     `Given` <|.. `Given.ArmorBonus`
@@ -861,13 +891,16 @@ classDiagram
     `Lasts` <|.. `Lasts.Minutes`
     `Lasts` <|.. `Lasts.Until`
     `Leaf` <|.. `Leaf.EndConcentration`
+    `Leaf` <|.. `Leaf.EndCondition`
     `Leaf` <|.. `Leaf.ExtraAction`
     `Leaf` <|.. `Leaf.Heal`
     `Leaf` <|.. `Leaf.Lasting`
     `Leaf` <|.. `Leaf.NextAttackAdvantage`
     `Leaf` <|.. `Leaf.NoMoving`
+    `Leaf` <|.. `Leaf.Regain`
     `Leaf` <|.. `Leaf.Reroll`
     `Leaf` <|.. `Leaf.SwapInitiative`
+    `Leaf` <|.. `Leaf.Takes`
     `Line` <|.. `Line.Fielded`
     `Line` <|.. `Line.LeftOut`
     `MapRows.Finding` <|.. `MapRows.Finding.UnknownCode`
@@ -891,6 +924,7 @@ classDiagram
     `Part` <|.. `Part.Glows`
     `Part` <|.. `Part.Heal`
     `Part` <|.. `Part.Lasting`
+    `Part` <|.. `Part.Stabilize`
     `PregenEntry.Answer` <|.. `PregenEntry.Answer.Expertise`
     `PregenEntry.Answer` <|.. `PregenEntry.Answer.Feats`
     `PregenEntry.Answer` <|.. `PregenEntry.Answer.Skills`
@@ -910,11 +944,13 @@ classDiagram
     `SpellResolved` <|.. `SpellResolved.SaveAffliction`
     `SpellResolved` <|.. `SpellResolved.SaveCommand`
     `SpellResolved` <|.. `SpellResolved.SaveDamage`
+    `SpellResolved` <|.. `SpellResolved.SaveForm`
     `SpellResolved` <|.. `SpellResolved.SaveModifier`
     `SpellResolved` <|.. `SpellResolved.SavePick`
     `Step` <|.. `Step.AddBonus`
     `Step` <|.. `Step.AddDice`
     `Step` <|.. `Step.AddTargets`
+    `Step` <|.. `Step.DoubleRange`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
     `UsedFeature` <|.. `UsedFeature.ActionStrike`

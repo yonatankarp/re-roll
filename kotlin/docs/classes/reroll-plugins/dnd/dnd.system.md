@@ -150,6 +150,15 @@ classDiagram
         +spell: Spell.Id
         +target: ActorId
     }
+    class `ChooseForm` {
+        +answered(answer: Option.Id) DndFrame
+        +chooser: ActorId
+        +forms: List#lt;Monster.Id#gt;
+        +offered: List#lt;Offering#lt;Monster.Id#gt;#gt;
+        +options: List#lt;Option#gt;
+        +source: ActiveEffect.Source
+        +target: ActorId
+    }
     class `ChooseHindrance` {
         +abilities: List#lt;Ability#gt;
         +answered(answer: Option.Id) DndFrame
@@ -241,6 +250,11 @@ classDiagram
         Companions
         Party
         +reaches(id: ActorId) Boolean
+    }
+    class `DndEffect.Douse` {
+        <<data>>
+        +bearer: ActorId
+        +references: List#lt;ContentId#gt;
     }
     class `DndEffect.Drink` {
         <<data>>
@@ -401,6 +415,16 @@ classDiagram
     class `DndFrame.BuildStep` {
         +actor: ActorId
         +answered: List#lt;CharacterBuild.Answer#gt;
+    }
+    class `DndFrame.Burst` {
+        +action: KnownAction.Id
+        +attacker: ActorId
+        +caught: List#lt;ActorId#gt;
+        +luck: Luck?
+        +lucked(luck: Luck) DndFrame.Burst
+        +released: List#lt;DndFrame#gt;
+        +rolled: Map#lt;DamageType, Int#gt;
+        +target: ActorId
     }
     class `DndFrame.Buy` {
         <<data>>
@@ -718,6 +742,13 @@ classDiagram
         +choice: TurnChoice
         +luck: Luck?
         +lucked(luck: Luck) DndFrame.TakeAction
+    }
+    class `DndFrame.TakeForm` {
+        <<data>>
+        +chooser: ActorId
+        +form: Monster.Id
+        +source: ActiveEffect.Source
+        +target: ActorId
     }
     class `DndFrame.ThrowWeapon` {
         <<data>>
@@ -1310,6 +1341,7 @@ classDiagram
         ~shields: Map#lt;ContentId, Shield#gt;
         +species(id: ContentId) Species?
         +species: List#lt;Species#gt;
+        +statBlocks: Map#lt;Monster.Id, Monster#gt;
         ~toolFor(check: DndCheck) ContentId?
         +weapon(item: ContentId) Weapon?
         ~weapons: Map#lt;ContentId, Weapon#gt;
@@ -1895,6 +1927,7 @@ classDiagram
     `DndEffect` <|.. `DndEffect.CastBetween`
     `DndEffect` <|.. `DndEffect.ChangeGear`
     `DndEffect` <|.. `DndEffect.Contagion`
+    `DndEffect` <|.. `DndEffect.Douse`
     `DndEffect` <|.. `DndEffect.Drink`
     `DndEffect` <|.. `DndEffect.Environment`
     `DndEffect` <|.. `DndEffect.GrantInspiration`
@@ -1912,6 +1945,7 @@ classDiagram
     `DndFrame.ChoosingGear` <|.. `DndFrame.GearStep`
     `DndFrame.Dart.Aimed` <|.. `DndFrame.Dart.Aimed.At`
     `DndFrame.Lucked` <|.. `DndFrame.AttackRoll`
+    `DndFrame.Lucked` <|.. `DndFrame.Burst`
     `DndFrame.Lucked` <|.. `DndFrame.ConcentrationSave`
     `DndFrame.Lucked` <|.. `DndFrame.LegendaryMoment`
     `DndFrame.Lucked` <|.. `DndFrame.SavesAgainst`
@@ -1974,6 +2008,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.Stay`
     `DndFrame` <|.. `DndFrame.Stow`
     `DndFrame` <|.. `DndFrame.SwapInitiative`
+    `DndFrame` <|.. `DndFrame.TakeForm`
     `DndFrame` <|.. `DndFrame.ThrowWeapon`
     `DndFrame` <|.. `DndFrame.TurnEndDamage`
     `DndFrame` <|.. `DndFrame.Unattune`
@@ -1986,6 +2021,7 @@ classDiagram
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `ChooseCommand`
     `DndResume` <|.. `ChooseCondition`
+    `DndResume` <|.. `ChooseForm`
     `DndResume` <|.. `ChooseHindrance`
     `DndResume` <|.. `ChooseLeap`
     `DndResume` <|.. `ChooseOrbType`
@@ -2139,6 +2175,7 @@ classDiagram
     `ChooseCharacter` --> `Offering` : offered
     `ChooseCommand` --> `Offering` : offered
     `ChooseCondition` --> `Offering` : offered
+    `ChooseForm` --> `Offering` : offered
     `ChooseHindrance` --> `Offering` : offered
     `ChooseLeap` --> `Offering` : offered
     `ChooseOrbType` --> `Offering` : offered
@@ -2151,6 +2188,8 @@ classDiagram
     `DndEffect.StoryCondition` --> `DndEffect.Contagion.Who` : who
     `DndFrame.AttackRoll` --> `Luck` : luck
     `DndFrame.Attune` --> `DndFrame.ChoosingGear` : step
+    `DndFrame.Burst` --> `DndFrame` : released
+    `DndFrame.Burst` --> `Luck` : luck
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
     `DndFrame.ChangeSheet` --> `SheetChange` : change
     `DndFrame.ChangeSheet` --> `Sheet` : sheet

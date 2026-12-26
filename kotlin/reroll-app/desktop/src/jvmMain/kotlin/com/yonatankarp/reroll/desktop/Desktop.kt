@@ -12,13 +12,16 @@ import com.yonatankarp.reroll.application.usecase.FillOfficialSheetService
 import com.yonatankarp.reroll.application.usecase.FindOfficialSheetService
 import com.yonatankarp.reroll.application.usecase.InstallZipService
 import com.yonatankarp.reroll.application.usecase.ListAdventuresService
+import com.yonatankarp.reroll.application.usecase.ListBooksService
 import com.yonatankarp.reroll.application.usecase.ListSavesService
 import com.yonatankarp.reroll.application.usecase.LoadRunService
 import com.yonatankarp.reroll.application.usecase.OpenContentFolderService
 import com.yonatankarp.reroll.application.usecase.PrintSheetService
 import com.yonatankarp.reroll.application.usecase.ReadPictureService
+import com.yonatankarp.reroll.application.usecase.ReadSectionService
 import com.yonatankarp.reroll.application.usecase.ReadSoundService
 import com.yonatankarp.reroll.application.usecase.RestartRunService
+import com.yonatankarp.reroll.application.usecase.RulingsService
 import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.SettingsForService
 import com.yonatankarp.reroll.application.usecase.StartRunService
@@ -29,6 +32,7 @@ import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.ui.ReRoll
 import com.yonatankarp.reroll.ui.audio.Speaker
 import com.yonatankarp.reroll.ui.audio.openSpeaker
+import com.yonatankarp.reroll.ui.library.LibraryCases
 import com.yonatankarp.reroll.ui.look.KeyNames
 import com.yonatankarp.reroll.ui.look.LocalKeyNames
 import com.yonatankarp.reroll.ui.preferences.Preferences
@@ -39,6 +43,8 @@ import com.yonatankarp.reroll.ui.table.RunCases
 import com.yonatankarp.reroll.ui.update.UpdateCases
 import com.yonatankarp.reroll.yaml.art.FilePictureSource
 import com.yonatankarp.reroll.yaml.install.ZipInstaller
+import com.yonatankarp.reroll.yaml.library.FolderLibrary
+import com.yonatankarp.reroll.yaml.library.FolderRulingsSource
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.sound.FileSoundSource
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +63,7 @@ import kotlin.coroutines.CoroutineContext
  * leads to the Store, the player's stores kept beside the saves and their tokens in the system's keychain. A sheet
  * of the party is put on paper as a PDF shown in the system's [viewer], and D&D's own sheet, where the player keeps its
  * form in their content folder, filled and shown there too.
+ * The book library reads the shipped rules' libraries and the player's books under the same roots, with the rulings of each.
  */
 @Composable
 fun Desktop(
@@ -124,6 +131,10 @@ fun Desktop(
             printing = remember(books, viewer) {
                 val form = OfficialForm(books?.resolve(DND_FORM), viewer, ::dndFormFields)
                 PrintCases(PrintSheetService(PdfPrinter(viewer, ::dndPrintout)), FindOfficialSheetService(form), FillOfficialSheetService(form), PaperWay.PrintOrSave)
+            },
+            library = remember(folders) {
+                val library = FolderLibrary(folders, CONTENT_ROOTS)
+                LibraryCases(ListBooksService(library), ReadSectionService(library), RulingsService(FolderRulingsSource(library::folders)))
             },
             backTakesSteps = false,
         )

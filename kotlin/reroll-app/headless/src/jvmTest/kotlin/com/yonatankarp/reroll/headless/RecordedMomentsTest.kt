@@ -60,7 +60,9 @@ class RecordedMomentsTest {
 
         // When
         val shown = u8a.waitingOn("dnd5.5e:turn:player").party.recorded()
-        val (expected, actual) = comparable(recorded, withoutTheSpellbook(recorded, shown), UNPLAYED_IN_A_FIGHT + REGEARED + storyOnly(recorded, shown))
+        // The old sheet names Lay On Hands's second way as its first; this one names it for the condition it ends.
+        val named = namedAsRecorded(recorded, withoutTheSpellbook(recorded, shown), "Tobin", "Attacks and actions", "Lay On Hands (Poisoned)", "Lay On Hands")
+        val (expected, actual) = comparable(recorded, named, UNPLAYED_IN_A_FIGHT + REGEARED + storyOnly(recorded, shown))
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
@@ -283,10 +285,10 @@ class RecordedMomentsTest {
             Unplayed("Corin Vale", "Attacks and actions", "Alert"),
             Unplayed("Bram", "Attacks and actions", "Alert"),
             Unplayed("Oren", "Attacks and actions", "Alert"),
-            // Lay On Hands's uses, among the first turn's class features still to come (D30j4); Giant Ancestry's Fire's
-            // Burn, a species trait (D44); the ranger's free Hunter's Mark (D30j4 part 3b).
-            // The old sheet lists Lay On Hands twice, word for word.
-            Unplayed("Tobin", "Attacks and actions", "Lay On Hands", rows = 2),
+            // Bram draws his cantrips among those that act, Spare the Dying among them now it plays (#308 R10a), so
+            // the draw that gave him Light gives him Sacred Flame.
+            Unplayed("Bram", "Cantrips", "Light", shown = "Sacred Flame"),
+            // Giant Ancestry's Fire's Burn, a species trait (D44); the ranger's free Hunter's Mark (D30j4 part 3b).
             Unplayed("Oren", "Attacks and actions", "Fire\u2019s Burn"),
             Unplayed("Oren", "Attacks and actions", "Hunter\u2019s Mark"),
             Unplayed("Oren", "Spells", "Hunter\u2019s Mark (free) (1)"),

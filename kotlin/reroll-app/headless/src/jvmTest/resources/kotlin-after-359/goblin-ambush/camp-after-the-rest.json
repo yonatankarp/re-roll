@@ -1173,6 +1173,22 @@
                             "answer": null
                         },
                         {
+                            "label": "Lay On Hands",
+                            "value": "",
+                            "detail": "No roll needed.",
+                            "note": null,
+                            "marked": false,
+                            "answer": null
+                        },
+                        {
+                            "label": "Lay On Hands (Poisoned)",
+                            "value": "",
+                            "detail": "No roll needed.",
+                            "note": null,
+                            "marked": false,
+                            "answer": null
+                        },
+                        {
                             "label": "Unarmed Strike",
                             "value": "+5, 4 bludgeoning",
                             "detail": "+5 to hit, 4 bludgeoning damage on a hit.",
@@ -1903,14 +1919,6 @@
                     "mark": null,
                     "rows": [
                         {
-                            "label": "Light",
-                            "value": "",
-                            "detail": "No roll needed.\n\nYou touch one Large or smaller object that isn’t being worn or carried by someone else. Until the spell ends, the object sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. The light can be colored as you like. Covering the object with something opaque blocks the light. The spell ends if you cast it again.",
-                            "note": null,
-                            "marked": false,
-                            "answer": null
-                        },
-                        {
                             "label": "Guidance",
                             "value": "",
                             "detail": "No roll needed.\n\nYou touch a willing creature and choose a skill. Until the spell ends, the creature adds 1d4 to any ability check using the chosen skill.",
@@ -1922,6 +1930,14 @@
                             "label": "Resistance",
                             "value": "",
                             "detail": "No roll needed.\n\nYou touch a willing creature and choose a damage type: Acid, Bludgeoning, Cold, Fire, Lightning, Necrotic, Piercing, Poison, Radiant, Slashing, or Thunder. When the creature takes damage of the chosen type before the spell ends, the creature reduces the total damage taken by 1d4. A creature can benefit from this spell only once per turn.",
+                            "note": null,
+                            "marked": false,
+                            "answer": null
+                        },
+                        {
+                            "label": "Sacred Flame",
+                            "value": "DC 12 DEX",
+                            "detail": "DC 12 DEX save, 1d8 radiant damage on a failure.\n\nFlame-like radiance descends on a creature that you can see within range. The target must succeed on a Dexterity saving throw or take 1d8 Radiant damage. The target gains no benefit from Half Cover or Three-Quarters Cover for this save. Cantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8).",
                             "note": null,
                             "marked": false,
                             "answer": null

@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.start.Seed
@@ -32,8 +33,16 @@ fun aWalkInTheFight(
         THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)) + told.map { Line(Line.Kind.Event, it) }, view.choices,
         picture = FIGHT_PAINTED, prompt = view.decision.prompt,
     )
-    return Walk(mapOf(FIGHTING to here), Seed("1"), FIGHTING, RecordedView.of("sheet-in-a-fight").party, fight = combat ?: view.combat)
+    val fight = combat ?: view.combat
+    return Walk(mapOf(FIGHTING to here), Seed("1"), FIGHTING, sheetsOf(fight), fight = fight)
 }
+
+/**
+ * The party's sheets as recorded in the first fight, of those [fight] names alike: a fight recorded from another seed,
+ * whose companions differ, shows only the sheets of its members that were recorded.
+ */
+private fun sheetsOf(fight: Combat): List<Sheet> =
+    RecordedView.of("sheet-in-a-fight").party.filter { sheet -> fight.fighters.any { it.id == sheet.actor && it.name == sheet.title } }
 
 /** The fight on the road as recorded first, fought on a bare grid: the same squares, walls and ground, with no map. */
 fun theFightOnABareGrid(): Combat {
@@ -208,12 +217,15 @@ fun aWalkThroughTheCues(recorded: String = "combat-gained"): Walk {
     return fight.copy(stops = mapOf(fight.at to turn.copy(ways = mapOf(first to THE_CUES_PLAYED)), THE_CUES_PLAYED to turn.copy(cues = RecordedView.of(recorded).cues)))
 }
 
-/** A walk on the old road whose hill path leads into the fight on the road as first recorded, the goblins seen there first. */
+/**
+ * A walk on the old road whose hill path leads into the fight on the road as first recorded, the goblins seen there
+ * first, with the party as their sheets were recorded in that fight.
+ */
 fun aWalkUpToTheFight(): Walk {
-    val road = aWalkOnTheOldRoad()
-    val turn = aWalkInTheFight().stops.values.single()
+    val fight = aWalkInTheFight()
+    val road = aWalkOnTheOldRoad(party = fight.sheets)
     val path = road.stops.getValue(road.at).copy(ways = mapOf(UP_THE_HILL to FIGHTING))
-    return road.copy(stops = mapOf(road.at to path, FIGHTING to turn.copy(combat = RecordedView.of("combat-first-turn").combat)))
+    return road.copy(stops = mapOf(road.at to path, FIGHTING to fight.stops.values.single().copy(combat = RecordedView.of("combat-first-turn").combat)))
 }
 
 /** The page the turn's first action comes to in [aWalkFrom]. */
