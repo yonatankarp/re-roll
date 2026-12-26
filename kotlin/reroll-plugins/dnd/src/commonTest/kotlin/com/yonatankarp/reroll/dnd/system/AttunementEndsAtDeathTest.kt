@@ -116,4 +116,30 @@ class AttunementEndsAtDeathTest {
         // Then
         assertEquals(emptyList<Any>() to listOf(RING), actual)
     }
+
+    @Test
+    fun `a hero attuned to two items dying of a third failed death save is attuned to neither and loses the ring's bonus`() {
+        // Given
+        val dying = theDyingWizardAttuned().withPlayer { it.copy(attuned = listOf(SrdItems.scrollOfMagicMissile, RING)) }
+        val expected = emptyList<Any>() to dying.shown().let { (ac, saves) -> (ac - 1) to saves.map { it - 1 } }
+
+        // When
+        val dead = dying.afterAll(DndEvent.DeathSaveRolled(PLAYER, face(5), 5))
+        val actual = dead.player.attuned to dead.shown()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hero whose sixth level of exhaustion kills it before it falls is attuned to nothing at once`() {
+        // Given
+        val run = aRunAs(SRD_WIZARD).withFound(listOf(RING)).withPlayer { it.copy(attuned = listOf(RING)) }
+
+        // When
+        val actual = run.afterAll(DndEvent.ExhaustionChanged(PLAYER, 6)).player.let { it.isDead to it.attuned }
+
+        // Then
+        assertEquals(true to emptyList(), actual)
+    }
 }

@@ -3,8 +3,10 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.GOBLIN_WARRIOR
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -42,6 +44,36 @@ class DamagedAttunementSaveTest {
 
         // When
         val actual = storedAndRead(save)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hero dead of a sixth level of exhaustion still attuned to a ring is malformed where it stands`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_CLERIC_SAVED))
+        val exhausted = theDyingCleric(pregen = null, attuned = A_RING, exhaustion = Actor.Exhaustion.of(6))
+
+        // When
+        val actual = dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = DndState(listOf(exhausted)))))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a slain goblin still attuned to a ring is malformed where it stands`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.0.state.system.actors.1"))
+        val slain = Actor(
+            THE_GOBLIN, Actor.Side.Enemy, 0, 0, Actor.DeathSaves.None, emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+            emptyList(), Actor.Spent.Nothing, Actor.Inventory(A_RING, emptyList()), null, false, Monster.Id(GOBLIN_WARRIOR),
+            attuned = A_RING,
+        )
+
+        // When
+        val actual = dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = DndState(listOf(theDeadCleric(emptyList()), slain)))))
 
         // Then
         assertEquals(expected, actual)
