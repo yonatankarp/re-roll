@@ -15824,8 +15824,9 @@ mover picks its own path, so either way is a legal walk, and the attacks are cou
   mark, so Sleep's aim at K10 on combat-aiming is still compared (cherry-picked d2780d48). `SafestRouteTest` gains the
   tests for its three survivors: a step out of a glaive's 10 feet, and one out of a dagger's 5 feet still inside the
   glaive's, are each tolled (V4 `any`→`all`, V5 only the first action's reach); a climber beside a goblin climbs the
-  brambles in its reach for the 15-foot way, not the 20-foot walk that leaves the reach at once (V7, the climb's toll
-  dropping the first step). `MASTERY_RULEBOOK` is now its own fixture value. The router may spend up to twice the feet
+  brambles in its reach (5,4, 6,4, 6,5, 6,6, goblin on 5,5) for the 15-foot way to 7,5, not the 20-foot walk round them
+  that leaves the reach at once (V7, the climb's toll dropping the first step; a first layout survived it, as the
+  walk long-jumped the brambles). `MASTERY_RULEBOOK` is now its own fixture value. The router may spend up to twice the feet
   to dodge one Opportunity Attack; the words show both costs, so the player sees the price of the safer way.
 - **Tests.** `ShorterWayTest` (dnd, 9): the safe and shorter ways round the goblin's reach, offered in that order and
   answered, the shorter way walked and its attack made, a dragging walk's shorter way, the AI's safe answer, a goblin
@@ -15841,3 +15842,8 @@ mover picks its own path, so either way is a legal walk, and the attacks are cou
   through `coord/mutant.sh` (tag `mut2`); their rows land in that run's `mutants.tsv`, not yet run when this was written.
 - **Gate.** `check --rerun-tasks --continue` on e4ba8b4f (this entry's only change since): 14696 tests, 0 failed, 5 skipped (fresh result files only).
   `checkPack` with books 8b880df5a: exit 0, 0 issues, 33 books, 19594 headings, 0 missing.
+- **Board fix (found by the UI orchestrator).** Asked where to move (`MoveTo`), each square's spot now carries its safe
+  way's route, as on the turn; before, it had none, so only the shorter way's line was drawn. The other spot kinds
+  (an area's aim, a lost attack's square) are aims, not walks, and draw no route. `ShorterWaysTest` pins the route as
+  the turn's and unlike the shorter way's. `RecordedFightTest`'s asked-where-to-move board leaves routes out on both
+  sides (`withoutRoutes`), as the old game drew none there.

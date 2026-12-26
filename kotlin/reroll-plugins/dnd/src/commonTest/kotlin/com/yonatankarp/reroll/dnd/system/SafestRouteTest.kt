@@ -167,16 +167,16 @@ class SafestRouteTest {
 
     @Test
     fun `a climber beside the goblin climbs the brambles in its reach for the shorter way, not the walk that leaves the reach at once`() {
-        // Given: brambles on 4,4, 5,3, 5,4 and 6,3, in and round the reach of the goblin on 5,5; walking, the cheapest
-        // way from 4,5 to 6,2 leaves the reach on its first step for 20 feet; climbing, the way through the brambles
-        // leaves it on its second for 15, and each gives the goblin one attack
-        val map = List(30) { ".".repeat(30) }.marked('~', Square(4, 4), Square(5, 3), Square(5, 4), Square(6, 3))
+        // Given: brambles on 5,4, 6,4, 6,5 and 6,6, in the reach of the goblin on 5,5; walking, the cheapest way from
+        // 4,4 to 7,5 leaves the reach on its first step, round the brambles, for 20 feet; climbing, the way through them
+        // leaves it on its last for 15, and each gives the goblin one attack
+        val map = List(30) { ".".repeat(30) }.marked('~', Square(5, 4), Square(6, 4), Square(6, 5), Square(6, 6))
         val climber = aSwimmingFighter(A_CLIMBING_SWIMMING_FIGHTER)
-        val fight = anArena(climber to Square(4, 5), aGoblin() to Square(5, 5), terrain = terrainOf(map))
+        val fight = anArena(climber to Square(4, 4), aGoblin() to Square(5, 5), terrain = terrainOf(map))
         val expected = 15 to listOf(GOBLIN)
 
         // When
-        val actual = fight.wayTo(Square(6, 2))
+        val actual = fight.wayTo(Square(7, 5))
 
         // Then
         assertEquals(expected, actual)
