@@ -68,9 +68,9 @@ internal fun DndState.forcedSave(actor: ActorId, choice: TurnChoice.Use, ruleboo
 
 /**
  * [actor]'s save action [action] forced on [target], as [forcedSave] says, the target spending a Luck Point on it where
- * its [luck] says, and on as many of its [othersSaving] as it prints besides where [others] allows, all against the
- * same damage, one after another ([savesAgainstAction]); null where [action] is no save action. A Legendary Action that
- * makes one forces it so, off its turn.
+ * its [luck] says, and on as many of its [othersSaving] as it prints besides, all against the same damage, one after
+ * another ([savesAgainstAction]); null where [action] is no save action. A Legendary Action that makes one forces it
+ * so, off its turn.
  */
 internal fun DndState.savedFrom(
     actor: ActorId,
@@ -79,7 +79,6 @@ internal fun DndState.savedFrom(
     rulebook: Rulebook,
     dice: Dice,
     luck: Luck? = null,
-    others: Boolean = true,
 ): Stepped? {
     val monster = actors.getValue(actor)
     val saveAction = monster.saveActionOf(action, rulebook) ?: return null
@@ -101,7 +100,7 @@ internal fun DndState.savedFrom(
     }
     val source = ActiveEffect.Source.ofPrinted(place)
     val begun = if (save.afflicts.map { it.lasts }.filterIsInstance<Monster.Lasting.Minutes>().any { it.concentration }) concentrationBegun(monster, source) else emptyList()
-    val targets = listOf(target) + if (others) monster.othersSaving(saveAction, place, target, this, rulebook) else emptyList()
+    val targets = listOf(target) + monster.othersSaving(saveAction, place, target, this, rulebook)
     val saves = afterOwn(begun.map { Occurrence.Own(it) })
         .savesAgainstAction(DndFrame.SavesAgainstAction(actor, place, rolled, targets, released = emptyList(), luck), rulebook, dice)
     return SystemResult(events = paid + begun.map { Occurrence.Own(it) } + saves.events, next = saves.next)

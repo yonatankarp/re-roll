@@ -75,13 +75,15 @@ class PlayedOnTheDesktopTest {
     // From u8a the wizard checks the treeline, carries on and drives the goblins off; in the fight, keeping its place,
     // a click on the goblin chief's token on the board narrows the turn to what is aimed at him, and the dagger thrown
     // from there, with Disadvantage, misses on the 8 kept, the 14 set aside; the miss is kept, not rerolled, and the
-    // turn's action is spent. The turn is then ended, so the others' turns play on the board.
+    // turn's action is spent. The turn is then ended, so the others' turns play on the board. It is played with less
+    // motion, as the system may ask for: each cue of the fight snaps and shows for less time instead of moving frame by
+    // frame, which is where nearly all of the test's time went, and the rolls and the turn are the same.
     // The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
     @Suppress("DEPRECATION")
     @Test
     fun `a dagger is thrown in the old road's fight from a click on the goblin chief on the board`() = runDesktopComposeUiTest(WIDTH, HEIGHT, testTimeout = PLAYED) {
         // Given
-        setContent { Desktop(bundled, OneSeed("u8a"), Files.createTempDirectory("saves"), worker = DRAWING, speakers = { null }) }
+        setContent { Desktop(bundled, OneSeed("u8a"), Files.createTempDirectory("saves"), worker = DRAWING, speakers = { null }, still = true) }
         begun("Ambush on the Old Road", "old-road")
         listOf(READY_WIZARD, CHECK_THE_TREELINE, CARRY_ON, DRIVE_THEM_OFF, KEEP_YOUR_PLACE).forEach { choice ->
             waitUntil(timeoutMillis = OPENING) { shows(choice) || shows(OLD_ROAD_PLATE, description = true) }
