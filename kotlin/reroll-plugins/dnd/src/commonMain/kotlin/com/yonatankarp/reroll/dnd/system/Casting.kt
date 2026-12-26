@@ -132,13 +132,15 @@ internal fun Spell.targetsAbove(levelsAbove: Int): Spell.Targets = when (val res
 /**
  * The creatures [caster]'s [spell] can strike on [side], within its range at the caster's cantrip tier ([inReach]): of
  * one of its creature types, where it names any ([creatureType]; a stat block that prints none is of none), for a spell
- * that strikes only creatures its caster can see, those it sees itself ([seesCreature]), whatever its allies see, and
- * for one that makes the dying Stable, only those dying and not Stable yet.
+ * that gives a form, those with a form to take ([takesAFormOf]), for one that strikes only creatures its caster can
+ * see, those it sees itself ([seesCreature]), whatever its allies see, and for one that makes the dying Stable, only
+ * those dying and not Stable yet.
  */
 internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, rulebook: Rulebook): List<Actor> {
     val feet = spell.rangeAt(caster.build?.let { CantripTier.at(it.level) } ?: CantripTier.BelowFive)
     return (spell.revival?.let { revivable(caster, feet, it) } ?: inReach(caster, feet, side, rulebook))
         .filter { spell.creatureTypes.isEmpty() || it.creatureType(rulebook) in spell.creatureTypes }
+        .filter { it.takesAFormOf(spell, rulebook) }
         .filter(choosableBy(caster, spell, rulebook))
         .filter { !spell.stabilizes || it.canBeStabilized }
 }
@@ -249,7 +251,7 @@ internal fun DndState.pickDecision(pick: PickTargets): Decision<DndFrame, DndRes
 /**
  * What casting a spell without an attack roll does: what happens now ([events]), then the [darts] still to strike, one by
  * one, and what its caster is then [asked] to pick for each creature it struck: the command a creature that failed its
- * save follows, or the ability a mark hinders.
+ * save follows, the form it takes, or the ability a mark hinders.
  */
 private fun spellCast(
     events: List<Occurrence<DndEvent>>,
@@ -265,7 +267,8 @@ private fun spellCast(
  * strike one at a time, after. A saving throw's damage is rolled once, first, then each target saves, one failing it left
  * the spell's rider after the damage; one whose failure
  * afflicts begins the caster's Concentration on it first, ending any it had, and each target saves as [afflicted] says;
- * one whose failure modifies rolls does the same, each target saving as [modified] says. Creatures it strikes are healed, given its
+ * one whose failure modifies rolls does the same, each target saving as [modified] says; one whose failure gives a form
+ * does the same, and its caster then picks the form of each target that failed ([formsFor]). Creatures it strikes are healed, given its
  * ward, or given its bonuses or its mark once the caster has begun to concentrate on it, ending any Concentration it had.
  */
 internal fun DndState.cast(
@@ -347,6 +350,20 @@ internal fun DndState.cast(
                 spellCast(
                     paid + thrown.flatMap { (_, it) -> it.events }.map { Occurrence.Own(it) },
                     asked = thrown.filterNot { (_, it) -> it.saved }.map { (target, _) -> commandToChoose(casting.id, spell, target, failed) },
+                )
+            }
+            is Spell.Resolution.Save.OnFail.Polymorphs -> {
+                val source = ActiveEffect.Source.ofSpell(spell)
+                val dc = Dc.of(casting.spellSaveDc(spell, rulebook))
+                val begun = concentrationBegun(casting, source).map { Occurrence.Own(it) }
+                val thrown = chosenTargets().map { target ->
+                    target to actors.getValue(target).rollSave(resolves.ability, dc, this, rulebook, dice, coverAgainst(casting, actors.getValue(target)), againstSpell = true)
+                }
+                val forms = thrown.filterNot { (_, it) -> it.saved }
+                    .map { (target, _) -> target to rulebook.formsFor(actors.getValue(target), failed) }.filter { (_, it) -> it.isNotEmpty() }
+                spellCast(
+                    paid + begun + thrown.flatMap { (_, it) -> it.events }.map { Occurrence.Own(it) },
+                    asked = forms.map { (target, offered) -> formToChoose(casting.id, source, target, offered) },
                 )
             }
         }
@@ -692,6 +709,7 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
         is Spell.Resolution.Save.OnFail.Commanded -> error("${frame.spell} commands one foe")
         is Spell.Resolution.Save.OnFail.Modifies -> error("${frame.spell} modifies the rolls of foes chosen")
         is Spell.Resolution.Save.OnFail.Picked -> error("${frame.spell} gives a condition picked to foes chosen")
+        is Spell.Resolution.Save.OnFail.Polymorphs -> error("${frame.spell} gives one foe a form")
     }
 }
 
