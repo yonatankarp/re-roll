@@ -299,4 +299,82 @@ class MonsterSureActionTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a haul reaches no foe held by another monster's snare`() {
+        // Given
+        val expected = listOf(true, false)
+        val byTheFriend = ActiveEffect(
+            ActiveEffect.Source.ofPrinted(3), FRIEND, ActiveEffect.What.Has(Condition.Restrained), ActiveEffect.Lasts.UntilEnded,
+        )
+
+        // When
+        val actual = listOf(heldAt(3), byTheFriend).map {
+            HAUL.value in theMenderFacing(fighter = thePlayer(SRD_FIGHTER, effects = listOf(it)), others = arrayOf(aFriend(hp = 30) to Square(9, 1))).offered()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a bolt reaches no foe the monster cannot see`() {
+        // Given
+        val expected = listOf(true, false)
+
+        // When
+        val actual = listOf(emptyList(), listOf(given(Condition.Blinded, MENDER))).map {
+            BOLT.value in theMenderFacing(mender = theMender(effects = it)).offered()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a bolt reaches no foe behind total cover`() {
+        // Given
+        val expected = listOf(true, false)
+        val wall = terrainOf(List(30) { ".".repeat(30) }.marked('#', *Array(30) { Square(it, 3) }))
+
+        // When
+        val actual = listOf(openGround(30, 30), wall).map {
+            BOLT.value in anArena(theMender() to Square(5, 1), thePlayer(SRD_FIGHTER) to Square(5, 5), terrain = it).offered()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a mend gives nothing to a friend that cannot regain hit points`() {
+        // Given
+        val expected = emptyList<DndEvent.Healed>()
+        val rotting = ActiveEffect(ActiveEffect.Source.of("test:rot"), FRIEND, ActiveEffect.What.Changes(Modifier.NoHealing), ActiveEffect.Lasts.UntilEnded)
+        val friend = fighter(FRIEND, Actor.Side.Enemy, hp = 10, effects = listOf(rotting), statBlock = A_MENDER)
+
+        // When
+        val events = theMenderFacing(others = arrayOf(friend to Square(6, 1))).answering(MEND_FRIEND, 3, 4)
+        val actual = events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.Healed>()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block of the party takes no sure action`() {
+        // Given
+        val expected = listOf(true, false)
+
+        // When
+        val actual = listOf(Actor.Side.Enemy, Actor.Side.Party).map { side ->
+            val mender = fighter(MENDER, side, hp = 30, statBlock = A_MENDER)
+            val foe = if (side == Actor.Side.Enemy) thePlayer(SRD_FIGHTER) else aGoblin()
+            val fight = anArena(mender to Square(5, 1), foe to Square(5, 5))
+            "monster:1|${foe.id.value}" in requireNotNull(ARENA_RULES.nextDecision(fight)).options.map { it.id.value }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
