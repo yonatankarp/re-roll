@@ -15433,3 +15433,11 @@ crashed.
   settling), 1 changed (the fault case); `DamagedDndAnswerTest` (headless, new, 3): the damaged save loaded through the
   real `LoadRunService` and answered through `Session` and through `AnswerDecisionService` is refused in the rules'
   words (both threw a `Refusal` before the fix), and the stacked `giveCondition` is refused as `Unsettled` at load.
+- Mutation: 14 mutants and a control through `coord/mutant.sh`, each compiled, all killed. In `Stepping`: the catch
+  removed, widened to `Throwable`, widened to `IllegalArgumentException` (which `Refusal` extends), the refusal turned
+  into a normal end (`Step.Taken`), into empty words, into `NothingWaiting`, into other words, and the settle moved
+  back out of the `try`. In the dnd plugin: each of the six sites back to an `IllegalStateException` (`error`).
+- Checks on the merge with main 4c255f84: full `check --rerun-tasks --continue` 14875 tests, 0 failed, 5 skipped
+  (2031 fresh result files, none stale), `SmartPlayParityTest` 3/3 and `DndBlackBoxPartsTest` 5/5 among them;
+  `checkPack` on a `cp -c -R` books copy at 3b503d20: exit 0, 0 issues; `dndBot 300 --check`: 6 of 6 bands ok.
+  Goldens unchanged.
