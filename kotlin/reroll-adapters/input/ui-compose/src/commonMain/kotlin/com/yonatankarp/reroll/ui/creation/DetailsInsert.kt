@@ -101,7 +101,9 @@ internal fun foldedAt(layout: TextLayoutResult, detail: String): String? {
     if (layout.lineCount <= FOLDED_LINES) return null
     val end = layout.getLineEnd(FOLDED_LINES - 1)
     val cut = detail.lastIndexOf(PARAGRAPH, end).takeIf { it > 0 } ?: detail.indexOf(PARAGRAPH)
-    return detail.take(cut).takeIf { cut > 0 }
+    // One long paragraph has nowhere to fold, so it shows whole.
+    if (cut <= 0) return null
+    return detail.take(cut)
 }
 
 /** What parts a pick's details' paragraphs. */

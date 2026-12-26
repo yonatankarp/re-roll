@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.AtTextSize
+import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.textsThatDoNotFit
 import com.yonatankarp.reroll.ui.frame.TextSize
@@ -75,6 +76,48 @@ class DetailsFoldTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a single paragraph longer than the folded lines shows whole with no More`() = onAPhone {
+        // Given
+        opened(LONG_FIRST)
+        val expected = listOf(listOf(LONG_FIRST), emptyList(), emptyList())
+
+        // When
+        val actual = listOf(detailsShown(), buttons(), textsThatDoNotFit())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fold keeps every whole paragraph that ends within its lines, and no more`() = onAPhone {
+        // Given
+        opened(THREE)
+        val expected = listOf(listOf("$TINY\n\n$TINY"), listOf(MORE), emptyList())
+
+        // When
+        val actual = listOf(detailsShown(), buttons(), textsThatDoNotFit())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a recorded spell's one long paragraph opens on a phone without failing`() = onAPhone {
+        // Given
+        val creation = RecordedView.of("creation-skills").creation
+        val choice = (creation.choices + creation.groups.flatMap { it.choices }).first { it.label.startsWith("Find Familiar") }
+        setContent { AtTextSize(TextSize.Largest) { BookTheme { DetailsInsert(choice.copy(selected = true), 0, 2, WidthClass.Phone, null) {} } } }
+        waitForIdle()
+        val expected = emptyList<String>()
+
+        // When
+        val actual = textsThatDoNotFit()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private fun ComposeUiTest.opened(detail: String) {
         val choice = Creation.Choice(Option.Id("lantern"), "Lantern Folk", "Keepers of the road's lamps.", detail, selected = true, recommended = false)
         setContent { AtTextSize(TextSize.Largest) { BookTheme { DetailsInsert(choice, 0, 2, WidthClass.Phone, null) {} } } }
@@ -97,6 +140,8 @@ class DetailsFoldTest {
         const val LONG_FIRST = "$FIRST Their lanterns are older than the road itself, and each keeper learns the names of every " +
             "stone between two towns before they are trusted with a flame of their own, walking it twice in every season."
         const val LONGEST = "$LONG_FIRST\n\n$SECOND"
+        const val TINY = "Lantern Folk walk at night."
+        const val THREE = "$TINY\n\n$TINY\n\n$FIRST"
         const val SHORT = "Lantern Folk keep the lamps."
     }
 }
