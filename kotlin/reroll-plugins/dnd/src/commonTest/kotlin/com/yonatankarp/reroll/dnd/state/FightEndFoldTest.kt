@@ -25,7 +25,7 @@ class FightEndFoldTest {
     fun `the monsters leave and the fight is over`() {
         // Given
         val fight = aFight(fighter(PLAYER), goblin(hp = 0))
-        val expected = DndState(listOf(fighter(PLAYER)))
+        val expected = DndState(listOf(fighter(PLAYER)), foughtSinceSceneStep = true)
 
         // When
         val actual = fight.ended()
@@ -94,7 +94,7 @@ class FightEndFoldTest {
         // Given
         val fight = aFight(fighter(PLAYER), goblin())
         val rich = DndState(fight.actors.values.toList(), Coins.of(500), Difficulty.Hard, fight.combat)
-        val expected = DndState(listOf(fighter(PLAYER)), Coins.of(500), Difficulty.Hard)
+        val expected = DndState(listOf(fighter(PLAYER)), Coins.of(500), Difficulty.Hard, foughtSinceSceneStep = true)
 
         // When
         val actual = rich.ended()

@@ -39,6 +39,11 @@ class DndState(
     ambient: List<ContentId> = emptyList(),
     pending: List<PendingCondition> = emptyList(),
     retreats: Map<Encounter.Id, Retreat> = emptyMap(),
+    /**
+     * Whether a fight has ended since the hour of the last scene gone on to passed ([DndEvent.TimePassed]): the log's
+     * own, worked out as it is folded and never saved, as a save is its log played again.
+     */
+    val foughtSinceSceneStep: Boolean = false,
 ) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
 
@@ -96,7 +101,13 @@ class DndState(
             actors.values.all { it.monster != null || (it.side == Actor.Side.Party && it.build != null) }
 
     /** The state after [event]. */
-    fun apply(event: DndEvent): DndState = applied(event).deathsKept(event, this)
+    fun apply(event: DndEvent): DndState = applied(event).deathsKept(event, this).attunementEndedByDeath()
+
+    // Attunement ends if you die (SRD "Ending Attunement"), by whatever way death came; coming back doesn't restore it,
+    // so Revived leaves it ended.
+    private fun attunementEndedByDeath(): DndState =
+        if (actors.values.none { it.isDead && it.attuned.isNotEmpty() }) this
+        else copy(actors = actors.values.map { if (it.isDead) it.copy(attuned = emptyList()) else it })
 
     // A member of the party who dies in a fight is kept with the round it died in, until it lives again.
     private fun deathsKept(event: DndEvent, before: DndState): DndState {
@@ -126,7 +137,8 @@ class DndState(
                 retreats = retreatsLingeredLess(event.hours),
             )
         }
-        is DndEvent.TimePassed -> copy(actors = lingeredLess(event.hours), retreats = retreatsLingeredLess(event.hours))
+        is DndEvent.TimePassed ->
+            copy(actors = lingeredLess(event.hours), retreats = retreatsLingeredLess(event.hours), foughtSinceSceneStep = false)
         is DndEvent.RollReported -> this
         is DndEvent.XpAwarded -> {
             if (event.amount > Int.MAX_VALUE - xp.value) throw Refusal("Experience Points can't go past ${Int.MAX_VALUE}")
@@ -249,6 +261,7 @@ class DndState(
         ambient: List<ContentId> = this.ambient,
         retreats: Map<Encounter.Id, Retreat> = this.retreats,
         pending: List<PendingCondition> = this.pending,
+        foughtSinceSceneStep: Boolean = this.foughtSinceSceneStep,
     ) = DndState(
         actors = actors,
         gold = gold,
@@ -262,6 +275,7 @@ class DndState(
         ambient = ambient,
         retreats = retreats,
         pending = pending,
+        foughtSinceSceneStep = foughtSinceSceneStep,
     )
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
@@ -342,6 +356,7 @@ class DndState(
             )
         },
         combat = null,
+        foughtSinceSceneStep = true,
     )
 
     // An effect that lingers for hours outlasts the fight when a creature of the other side left it, and one that
@@ -419,7 +434,7 @@ class DndState(
                 actor.copy(hp = event.hp)
             }
             is DndEvent.OrdealChanged -> actor.copy(ordeal = event.penalty)
-            is DndEvent.Revived -> actor.copy(hp = event.hp, deathSaves = Actor.DeathSaves.None, attuned = emptyList())
+            is DndEvent.Revived -> actor.copy(hp = event.hp, deathSaves = Actor.DeathSaves.None)
             is DndEvent.ExhaustedToDeath ->
                 actor.copy(hp = 0, tempHp = 0, deathSaves = Actor.DeathSaves(0, MOST))
             is DndEvent.BudgetSpent -> actor.copy(budget = actor.budget.without(event.part))
@@ -481,15 +496,16 @@ class DndState(
     override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold &&
         other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
         other.sinceLongRest == sinceLongRest && other.surprise == surprise && other.revealed == revealed &&
-        other.xp == xp && other.ambient == ambient && other.retreats == retreats && other.pending == pending
+        other.xp == xp && other.ambient == ambient && other.retreats == retreats && other.pending == pending &&
+        other.foughtSinceSceneStep == foughtSinceSceneStep
 
     override fun hashCode(): Int =
-        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending).hashCode()
+        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending, foughtSinceSceneStep).hashCode()
 
     override fun toString(): String =
         "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
             "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed, xp=$xp, ambient=$ambient, retreats=$retreats, " +
-            "pending=$pending)"
+            "pending=$pending, foughtSinceSceneStep=$foughtSinceSceneStep)"
 }
 
 // Each effect that lingers for hours has [hours] fewer, and each light burning fuel burns [hours] of it, each ending
