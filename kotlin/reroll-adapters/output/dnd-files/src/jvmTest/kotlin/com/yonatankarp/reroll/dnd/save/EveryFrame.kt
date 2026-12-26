@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.character.CLERIC
 import com.yonatankarp.reroll.dnd.character.ELF
 import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.character.srdMonster
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -212,6 +213,20 @@ private val LUCKED: List<DndFrame> = listOf(
     ESCAPING_LUCKY.lucked(Luck.Spent), CONCENTRATING_LUCKY.lucked(Luck.Declined), SAVING_LUCKY.lucked(Luck.Spent),
 )
 
+/** A spell attack's burst with creatures still to save, as asked about a Luck Point, since #278 S2. */
+internal val BURST_LUCKY = DndFrame.Burst(
+    THE_GOBLIN, KnownAction.Id.Printed(0), PLAYER, mapOf(DamageType.Cold to 7), listOf(PLAYER, THE_ROGUE), emptyList(),
+)
+
+/** The same burst once a creature before them held a Concentration save back and the first's point was spent. */
+private val BURSTS: List<DndFrame> = listOf(
+    BURST_LUCKY,
+    DndFrame.Burst(
+        THE_GOBLIN, KnownAction.Id.Printed(0), PLAYER, mapOf(DamageType.Cold to 7), listOf(THE_ROGUE),
+        listOf(DndFrame.ConcentrationSave(PLAYER, Dc.of(10))), Luck.Spent,
+    ),
+)
+
 /** An attack roll a Luck Point was spent on, by its attacker or against it by its target, or declined, since L1. */
 private val LUCKY_ATTACKS: List<DndFrame> = listOf(
     ATTACKING_LUCKY.lucked(Luck.Spent), ATTACKED_LUCKY.lucked(Luck.Imposed), ATTACKING_LUCKY.lucked(Luck.Declined),
@@ -249,6 +264,7 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.ChangeSheet(A_HERO_NAMED.sheet, SheetChange.Name("Bram the Bold")),
     ) + EVERY_FRAME_OF_EVERY_NAME + DndFrame.ChangeSheet(A_HERO_BEING_MADE.sheet, SheetChange.ChooseOriginPicks("origin", EVERY_ORIGIN_PICK)) +
         Spell.Resolution.Save.OnFail.Commanded.Command.entries.map { DndFrame.GiveCommand(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, it) } +
+        DndFrame.TakeForm(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/polymorph"), THE_GOBLIN, srdMonster("frog")) +
         DndFrame.Hinder(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.Charisma) +
         DndFrame.ChooseReadTargets(PLAYER, A_SCROLL, listOf(THE_GOBLIN)) + DndFrame.ReadAt(PLAYER, A_SCROLL, listOf(THE_GOBLIN, THE_GOBLIN)) +
         DndFrame.UsedUp(PLAYER, A_SCROLL) + DndFrame.FleeFrom(THE_GOBLIN, PLAYER) + LEAPING_FRAMES + TYPED_FRAMES + OPPORTUNITY_ATTACKS +
@@ -257,7 +273,7 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.PreparePick(PLAYER, DndFrame.PrepareStep.Reason.Levelled, MAGIC_MISSILE.id, null) +
         DndFrame.PreparePick(PLAYER, DndFrame.PrepareStep.Reason.LongRest, MAGIC_MISSILE.id, GUIDING_BOLT.id) +
         DndFrame.PrepareReplace(PLAYER, GUIDING_BOLT.id) +
-        MARKED_REROLLS +
+        MARKED_REROLLS + BURSTS +
         DndFrame.CastBetween(PLAYER, CURE_WOUNDS.id, ritual = false, THE_ROGUE) + DndFrame.CastBetween(THE_ROGUE, MAGE_ARMOR.id, ritual = true, PLAYER) +
         LEGENDARY_MOMENTS +
         DndFrame.GiveCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Condition.Deafened) +

@@ -65,7 +65,7 @@ AC10. Given the `kotlin` job runs on more than one OS, when one OS runs short an
 - Finding or fixing why the local run in #257 stopped early.
 - Checking local `./gradlew` runs. This is a CI check only.
 - Updating floors automatically, or failing when a count goes above its floor.
-- The TypeScript test suites (`npm test`, `npm run test:ui`) and the book-gated tests.
+- The book-gated tests.
 - A permanent self-test of the count check inside CI.
 
 ## Open questions

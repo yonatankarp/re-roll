@@ -31,6 +31,7 @@ classDiagram
         +castingTime: Spell.CastingTime
         +concentration: Int?
         +creatureTypes: Set#lt;CreatureType#gt;
+        +doublesRange: Boolean
         +id: Spell.Id
         +isCantrip: Boolean
         +level: Spell.Level
@@ -38,6 +39,7 @@ classDiagram
         +material: Spell.Material?
         +onlyBetweenFights: Boolean
         +range: Int
+        +rangeAt(tier: CantripTier) Int
         +resolves: Spell.Resolution
         +ritual: Boolean
         +seen: Boolean
@@ -170,6 +172,10 @@ classDiagram
         +lingers: Boolean
         +withinRounds: Int
     }
+    class `Spell.Resolution.Automatic.Stabilize` {
+        <<data object>>
+        +lingers: Boolean
+    }
     class `Spell.Resolution.Automatic.Toughness` {
         <<data>>
         +lingers: Boolean
@@ -266,6 +272,10 @@ classDiagram
         +of(condition: Condition) Spell.Resolution.Save.OnFail.Afflicts?
         +options: List#lt;Spell.Resolution.Save.OnFail.Afflicts#gt;
     }
+    class `Spell.Resolution.Save.OnFail.Polymorphs` {
+        +keeps: Set#lt;Kept#gt;
+        +types: Set#lt;CreatureType#gt;
+    }
     class `Spell.Resolution.Save.Sphere` {
         <<data>>
         +chosen: Boolean
@@ -350,6 +360,7 @@ classDiagram
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Healing`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Mark`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Revival`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Stabilize`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Toughness`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Ward`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.BaseArmorClass`
@@ -366,6 +377,7 @@ classDiagram
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Modifies`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Picked`
+    `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Polymorphs`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.InACube`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.NearTheFirst`
     `Spell.Resolution.Save.Together` <|.. `Spell.Resolution.Save.Together.WithinEachOther`

@@ -1,0 +1,5 @@
+### Level 7: Defensive Tactics
+
+You gain one of the following feature options of your choice. Whenever you finish a Short or Long Rest, you can replace the chosen option with the other Escape the Horde. Opportunity Attacks have Disadvantage against you.
+
+***Multiattack Defense.*** When a creature hits you with an attack roll, that creature has Disadvantage on all other attack rolls against you this turn.

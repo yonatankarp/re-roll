@@ -16,7 +16,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 /**
  * [attacker]'s hit with its [action] on [target], dealt: every damage die rolled twice over on a Critical Hit. A stat
- * block's dice for a roll with Advantage, or a rogue's Sneak Attack dice, are rolled first and added to the first
+ * block's attack that prints more damage against a Bloodied target or with Advantage deals it then ([occasionalDamage]).
+ * A stat block's dice for a roll with Advantage, or a rogue's Sneak Attack dice, are rolled first and added to the first
  * damage, and so is what the attacker's effects add to a weapon attack's ([damageBonus]), as Rage Damage, never doubled.
  * Once a turn, Savage Attacker rolls a weapon's first damage twice and keeps the higher. An attack
  * [withoutModifier] deals none of the weapon's ability modifier above 0 with its first damage. The damage of each type,
@@ -42,14 +43,16 @@ internal fun DndState.hit(
     dice: Dice,
 ): Struck {
     val hitting = actors.getValue(attacker)
-    val known = hitting.knownActions(rulebook).single { it.id == action }.attack.damage
+    // A stat block's attack that prints more damage for a Bloodied target, or with Advantage, deals it then.
+    val known = hitting.occasionalDamage(action, actors.getValue(target), edge, rulebook)
+        ?: hitting.knownActions(rulebook).single { it.id == action }.attack.damage
     // A levelled spell deals the damage of the slot it was cast with.
     val damages = hitting.typedAgainst(action, actors.getValue(target), slot?.let { listOf(hitting.spellAttackDamage(action, it)) } ?: known, rulebook, type)
     val leaping = hitting.spellAttackOf(action)?.leap != null
     val faces = mutableListOf<Int>()
     val numbers = hitting.numbers(rulebook)
     val times = if (critical) CRITICAL else 1
-    val advantageDamage = hitting.monster?.let { statBlock -> rulebook.monster(statBlock)?.advantageDamage }
+    val advantageDamage = hitting.statBlockId?.let { statBlock -> rulebook.monster(statBlock)?.advantageDamage }
     val sneak = sneakAttack(hitting, action, actors.getValue(target), edge, rulebook)
     val extra = (advantageDamage?.takeIf { edge == Edge.Advantage }?.roll(dice, times) ?: 0) +
         (sneak?.dice?.roll(numbers, dice, times) ?: 0)
@@ -102,7 +105,7 @@ private fun DndState.stabilized(
     dealt: List<Occurrence<DndEvent>>,
     rulebook: Rulebook,
 ): List<Occurrence<DndEvent>> {
-    val printed = (action as? KnownAction.Id.Printed)?.let { place -> hitting.monster?.let { rulebook.monster(it) }?.action(place.index) }
+    val printed = (action as? KnownAction.Id.Printed)?.let { place -> hitting.statBlockId?.let { rulebook.monster(it) }?.action(place.index) }
     val after = afterOwn(dealt).actors.getValue(target)
     val drops = actors.getValue(target).hp > 0 && after.isDown && !after.isDead
     return if (printed?.stabilizes == true && drops) listOf(Occurrence.Own(DndEvent.Stabilized(target))) else emptyList()
@@ -213,7 +216,7 @@ private fun DndEvent.damageTo(target: ActorId): Int = when (this) {
     is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent, is DndEvent.ResourceRestored,
     is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen, is DndEvent.InspirationGranted, is DndEvent.SpellsPrepared,
     is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.Moved, is DndEvent.SquaresSeen,
-    is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.SearchedBlind, is DndEvent.ItemPickedUp, is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed, is DndEvent.Traded, is DndEvent.ItemUsed, is DndEvent.Rested,
+    is DndEvent.WeaponThrown, is DndEvent.AttackLost, is DndEvent.SearchedBlind, is DndEvent.ItemPickedUp, is DndEvent.ObjectDamaged, is DndEvent.ObjectDestroyed, is DndEvent.Traded, is DndEvent.ItemUsed, is DndEvent.FuelKept, is DndEvent.Rested,
     is DndEvent.RestFinished, is DndEvent.TimePassed, is DndEvent.SurpriseSet, is DndEvent.ConditionPending, is DndEvent.ConcentrationStarted,
     is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded, is DndEvent.EnvironmentEntered,
     is DndEvent.OptionGranted, is DndEvent.ToolMissing, is DndEvent.DiseaseCaught, is DndEvent.DiseaseChanged, is DndEvent.DiseaseCured,

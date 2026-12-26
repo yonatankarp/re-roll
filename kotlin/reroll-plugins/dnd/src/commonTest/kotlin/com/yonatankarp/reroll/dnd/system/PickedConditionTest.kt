@@ -6,7 +6,9 @@ import com.yonatankarp.reroll.dnd.character.wizardPregen
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.spellId
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -14,11 +16,14 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.Refusal
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // A condition picked, as Blindness/Deafness's (SRD 5.2.1: a creature failing a Constitution save is Blinded or
 // Deafened, the caster's choice, for 1 minute with no Concentration, saving again at the end of each of its turns),
@@ -62,6 +67,26 @@ private fun theGoblinSaving(natural: Int, total: Int = natural, goblin: ActorId 
     Occurrence.Own(aSave(goblin, Ability.Constitution, 13, natural, total))
 
 private fun givenTo(condition: Condition) = DndFrame.GiveCondition(ActorId.PLAYER, A_BLINDING.id, GOBLIN, condition)
+
+/** The book of a run whose made-up item holds the picked spell, so the spell is found from the item for one who doesn't know it. */
+private val ITEM_RULEBOOK: Rulebook =
+    when (
+        val result = Rulebook.of(
+            listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS + CONDITION_IMMUNE_GOBLINS,
+            SrdItems.catalogue + mapOf(
+                requireNotNull(ContentId.parse("test:item/made-up-blinding-wand")) to Item("Made-up Blinding Wand", null, null, spell = A_BLINDING),
+            ),
+        )
+    ) {
+        is Rulebook.Result.Built -> result.rulebook
+        is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
+    }
+
+private val ITEM_RULES = DndSystem(ITEM_RULEBOOK)
+
+/** The wizard pregen at level 1, who doesn't know the picked spell, before the goblins ([goblin] first) on its turn. */
+private fun theWizardNotKnowingIt(goblin: Actor = aGoblin()): DndState =
+    anArena(thePlayer(SRD_WIZARD) to Square(5, 5), goblin to Square(5, 1), aGoblin(GOBLIN_2) to Square(9, 1)).atTurnOf(ActorId.PLAYER)
 
 private val CASTING = TurnChoice.Cast(A_BLINDING.id, TurnChoice.Cast.Aim.At(GOBLIN, TurnChoice.Use.Looks.HitPoints(0)))
 
@@ -215,5 +240,76 @@ class PickedConditionTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wizard not knowing the spell, which an item of the content holds, gives the goblin the condition picked`() {
+        // Given
+        val expected = listOf(Occurrence.Own(DndEvent.EffectAdded(GOBLIN, given(Condition.Blinded))))
+
+        // When
+        val actual = theWizardNotKnowingIt().played(givenTo(Condition.Blinded), rules = ITEM_RULES).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition given from a spell the wizard neither knows nor holds is refused`() {
+        // When
+        val actual = assertFailsWith<Refusal> { theWizardNotKnowingIt().played(givenTo(Condition.Blinded)) }
+
+        // Then
+        assertEquals("player casts no spell srd52:spell/made-up-blinding", actual.message)
+    }
+
+    @Test
+    fun `the policy's pick for a spell the wizard neither knows nor holds is refused`() {
+        // When
+        val actual = assertFailsWith<Refusal> { theWizardNotKnowingIt().conditionPolicy(PICKING, PARTY_RULEBOOK) }
+
+        // Then
+        assertEquals("player casts no spell srd52:spell/made-up-blinding", actual.message)
+    }
+
+    @Test
+    fun `the policy deafens a goblin immune to blinded for a spell an item holds, the wizard not knowing it`() {
+        // Given
+        val expected = Option.Id("Deafened")
+
+        // When
+        val actual = theWizardNotKnowingIt(aGoblin(statBlock = immuneTo(Condition.Blinded))).conditionPolicy(PICKING, ITEM_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition the spell doesn't give is refused`() {
+        // When
+        val actual = assertFailsWith<Refusal> { theWizardFacing().played(givenTo(Condition.Prone)) }
+
+        // Then
+        assertEquals("srd52:spell/made-up-blinding gives no Prone", actual.message)
+    }
+
+    @Test
+    fun `a condition given from a spell whose failed save gives no condition picked is refused`() {
+        // When
+        val actual = assertFailsWith<Refusal> { theWizardFacing(spell = A_BLINDING_ALONE).played(givenTo(Condition.Blinded)) }
+
+        // Then
+        assertEquals("srd52:spell/made-up-blinding gives no condition picked", actual.message)
+    }
+    @Test
+    fun `a condition given from a spell saved against by no one is refused`() {
+        // Given
+        val frame = DndFrame.GiveCondition(ActorId.PLAYER, MAGIC_MISSILE.id, GOBLIN, Condition.Blinded)
+
+        // When
+        val actual = assertFailsWith<Refusal> { theWizardFacing(spell = MAGIC_MISSILE).played(frame) }
+
+        // Then
+        assertEquals("${MAGIC_MISSILE.id} is saved against by no one", actual.message)
     }
 }
