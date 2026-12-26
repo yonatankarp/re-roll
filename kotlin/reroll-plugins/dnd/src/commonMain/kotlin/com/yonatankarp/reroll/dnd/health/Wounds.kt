@@ -13,8 +13,11 @@ enum class Wounds {
         fun of(hp: Int, maxHp: Int): Wounds = when {
             hp <= 0 -> Down
             hp >= maxHp -> Unhurt
-            hp * 2 > maxHp -> Wounded
+            !bloodiedAt(hp, maxHp) -> Wounded
             else -> Bloodied
         }
     }
 }
+
+/** Bloodied: at [hp] that is half of [maxHp] or fewer (the rules glossary), down creatures included. */
+fun bloodiedAt(hp: Int, maxHp: Int): Boolean = hp * 2 <= maxHp

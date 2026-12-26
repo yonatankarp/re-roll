@@ -73,7 +73,7 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
             list("Cantrips", spells.filter { it.level.isCantrip }.map { spell -> spellRow(spell, print) { castAnswer(actor, it, ritual = false, state) } }),
             list("Spells", spells.filterNot { it.level.isCantrip }.map { spell -> levelledRow(spell, print) { castAnswer(actor, it, ritual = false, state) } }),
         ) + spellbook(build, unprepared, print) + listOf(
-            list("Features", build.features.map { feature ->
+            list("Features", build.granted.map { feature ->
                 val entry = feature.id.content
                 Sheet.Row(feature.name, words.inPlay(entry)?.words.orEmpty(), words.text(entry))
             }),
@@ -187,7 +187,7 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
         val row = { known: KnownAction ->
             Sheet.Row(names.actionOf(actor.id, known.id, state), print.summary(known.id), print.action(known.id))
         }
-        val uses = build.features.flatMap { feature ->
+        val uses = build.granted.flatMap { feature ->
             feature.activations.map { use ->
                 val name = use.label?.let { "${feature.name} ($it)" } ?: feature.name
                 val barred = if (use.effect == Feature.Activation.Effect.UnarmedStrike) actor.martialArtsBar(rulebook)?.let(::whyBarred) else null

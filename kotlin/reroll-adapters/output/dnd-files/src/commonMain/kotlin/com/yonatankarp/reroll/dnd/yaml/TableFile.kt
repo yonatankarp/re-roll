@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.yaml.system.Values
  * for gains while it works (`passives`, one or more).
  */
 internal fun readTable(item: Yaml): Decoded<UnplayedEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val die = required("die", DIE)
     val columns = required("columns", Values.list(Values.text, atLeastOne = true))
@@ -24,7 +24,7 @@ internal fun readTable(item: Yaml): Decoded<UnplayedEntry> = Keys.entry(item) {
     val misfit = if (columns == null) -1 else rows.orEmpty().indexOfFirst { (min, max, cells) -> min > max || cells != columns.size }
     if (misfit >= 0) refuse("rows", Problem.RowMisfit(misfit + 1))
     if (id != null && name != null && die != null && columns != null && rows != null && source != null && misfit < 0) {
-        UnplayedEntry(id, replaces)
+        UnplayedEntry(id, replaces, library)
     } else {
         null
     }

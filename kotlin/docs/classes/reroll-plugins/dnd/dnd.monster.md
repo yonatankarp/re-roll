@@ -16,7 +16,7 @@ classDiagram
         value Id(id: ContentId)
         +action(place: Int) Monster.Action?
         +actions: List#lt;Monster.Action#gt;
-        +actionsAt(current: Int) List#lt;KnownAction#gt;
+        +actionsAt(current: Int, maximum: Int) List#lt;KnownAction#gt;
         +advantageDamage: DiceExpression?
         +bonusTactics: Set#lt;Tactic#gt;
         +breathesWater: Boolean
@@ -48,8 +48,10 @@ classDiagram
     }
     class `Monster.Action` {
         +attack: Attack
+        +burst: Monster.Action.Burst?
         +grapple: Monster.Action.Grapple?
         +name: String
+        +occasional: Monster.Action.Occasional?
         +projectiles: Int
         +sparesItsGrappled: Boolean
         +spell: Boolean
@@ -57,11 +59,26 @@ classDiagram
         +unbloodiedDamage: List#lt;Damage#gt;?
         +uses: Monster.Action.Uses?
     }
+    class `Monster.Action.Burst` {
+        +ability: Ability
+        +damage: List#lt;Damage#gt;
+        +dc: Dc
+        +radius: Int
+    }
     class `Monster.Action.Grapple` {
         <<data>>
         +escape: Dc
         +largest: Size?
         +whileHeld: Set#lt;Condition#gt;
+    }
+    class `Monster.Action.Occasional` {
+        +damage: List#lt;Damage#gt;
+        +on: Monster.Action.Occasional.On
+    }
+    class `Monster.Action.Occasional.On` {
+        <<enum>>
+        BloodiedTarget
+        Advantage
     }
     class `Monster.Action.Uses` {
         <<sealed interface>>
@@ -83,8 +100,11 @@ classDiagram
         <<data>>
         +condition: Condition
         +endsOnDamage: Boolean
+        +endsWith: Condition?
+        +failedBy: Int?
         +lasts: Monster.Lasting
         +repeats: Boolean
+        +shaken: Boolean
     }
     class `Monster.Immunity` {
         <<data>>
@@ -181,7 +201,10 @@ classDiagram
     `Monster.Printed` <|.. `Monster.Action`
     `Monster.Printed` <|.. `Monster.SaveAction`
     `Monster.Printed` <|.. `Monster.Told`
+    `Monster.Action.Occasional` *-- `Monster.Action.Occasional.On` : on
+    `Monster.Action` *-- `Monster.Action.Burst` : burst
     `Monster.Action` *-- `Monster.Action.Grapple` : grapple
+    `Monster.Action` *-- `Monster.Action.Occasional` : occasional
     `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster.Afflict` --> `Monster.Lasting` : lasts
     `Monster.Legendary` *-- `Monster.Legendary.Option.Makes` : played

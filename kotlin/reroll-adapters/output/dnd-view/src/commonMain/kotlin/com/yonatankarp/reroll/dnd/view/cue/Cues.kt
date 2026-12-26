@@ -107,7 +107,7 @@ internal class Cues(
             is DndEvent.EffectEnded, is DndEvent.HaltEnded, is DndEvent.EffectExtended, is DndEvent.ExhaustionChanged,
             is DndEvent.ExhaustedToDeath, is DndEvent.ConditionRemoved, is DndEvent.ConcentrationStarted,
             is DndEvent.ConcentrationEnded, is DndEvent.Stabilized, is DndEvent.InspirationGranted, is DndEvent.SpellsPrepared,
-            is DndEvent.TreasureFound, is DndEvent.ItemUsed, is DndEvent.GoldSpent, is DndEvent.Traded,
+            is DndEvent.TreasureFound, is DndEvent.ItemUsed, is DndEvent.FuelKept, is DndEvent.GoldSpent, is DndEvent.Traded,
             is DndEvent.GearChanged, is DndEvent.CharacterAdvanced, is DndEvent.BudgetSpent, is DndEvent.ActionRegained,
             is DndEvent.ReactionRegained, is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored,
             is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.ConditionPending, is DndEvent.InspirationSpent, is DndEvent.SquaresSeen,

@@ -4,7 +4,6 @@ import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
-import com.yonatankarp.reroll.dnd.state.Modifier
 
 // Spells cast without a slot, as Favored Enemy lets a ranger cast Hunter's Mark, each cast spending one of its uses.
 
@@ -24,5 +23,5 @@ internal fun Actor.canCastFreeNow(spell: Spell, rulebook: Rulebook): Boolean {
         Spell.CastingTime.BonusAction -> budget.bonusAction
         Spell.CastingTime.Reaction -> false
     }
-    return turnAllows && hasUseLeft(pool, rulebook) && effects.none { it.modifier == Modifier.NoSpells }
+    return turnAllows && hasUseLeft(pool, rulebook) && !barredFromSpells
 }

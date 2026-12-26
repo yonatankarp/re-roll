@@ -13,8 +13,9 @@ private val BREAKS = setOf(
     "caption", "h1", "h2", "h3", "h4", "h5", "h6",
 )
 
-// Read-aloud boxes and sidebars, which become quotes.
+// Read-aloud boxes and sidebars, which become quotes; of them, the boxed text read aloud to the players.
 private val quoteClass = JsRegex("quote-box|aside|sidebar|read-?aloud", "i")
+private val readAloudClass = JsRegex("quote-box|read-?aloud", "i")
 private val titleTag = JsRegex("""<title>([\s\S]*?)<\/title>""")
 private val anyTag = JsRegex("<[^>]*>", "g")
 private val token = JsRegex("""<(\/?)([a-z][a-z0-9]*)\b([^>]*)>|([^<]+)|<!--[\s\S]*?-->""", "gi")
@@ -26,14 +27,14 @@ private val star = JsRegex("""\*""", "g")
 
 /**
  * A saved page read by its tags alone, with no document model: the text of its headings, paragraphs, list items and
- * tables, in order, each paragraph, item and table marked where it stands in a read-aloud box or a sidebar. Bold and
+ * tables, in order, each paragraph, item and table marked where it stands in a read-aloud box or a sidebar, and which. Bold and
  * italics are kept as `**` and `*` (and taken out of headings); a heading inside a table only names the table; a cell
  * spanning columns is followed by empty ones; the head, scripts, styles, pictures, figures and navigation are left out.
  */
 fun blocksOf(html: String): Page = PageReader().read(html)
 
 private class PageReader {
-    private class Frame(val name: String, val quote: Boolean)
+    private class Frame(val name: String, val quote: Boolean, val readAloud: Boolean)
 
     private class TableBeingRead(var caption: String = "", val rows: MutableList<List<String>> = mutableListOf()) {
         var row: MutableList<String> = mutableListOf()
@@ -52,12 +53,15 @@ private class PageReader {
 
     private fun quote(): Boolean = stack.any { it.quote }
 
+    // Read aloud where the innermost box it stands in is a read-aloud box, so a sidebar inside one is not.
+    private fun readAloud(): Boolean = stack.lastOrNull { it.quote }?.readAloud == true
+
     private fun taken(): String = buffer.toString().also { buffer = StringBuilder() }
 
     private fun flush() {
         val text = tidy(taken())
         if (text.isEmpty() || table != null) return
-        blocks += Block.Paragraph(text, quote())
+        blocks += Block.Paragraph(text, quote(), readAloud())
     }
 
     fun read(html: String): Page {
@@ -99,7 +103,8 @@ private class PageReader {
         val isHeading = headingTag.test(name)
         // A heading inside a table caption only names that table.
         if (name in BREAKS && !(table != null && isHeading)) flush()
-        stack += Frame(name, quoteClass.test(attributes))
+        val quote = quoteClass.test(attributes)
+        stack += Frame(name, quote, quote && readAloudClass.test(attributes))
         val reading = table
         when {
             name == "table" -> table = TableBeingRead()
@@ -121,7 +126,6 @@ private class PageReader {
         if (skip != 0) return
         val at = stack.indexOfLast { it.name == name }
         val frame = stack.getOrNull(at)
-        if (at >= 0) stack.subList(at, stack.size).clear()
         when (name) {
             "strong", "b" -> buffer.append("**")
             "em", "i" -> buffer.append('*')
@@ -138,7 +142,7 @@ private class PageReader {
             reading != null && name == "tr" -> if (reading.row.isNotEmpty()) reading.rows += reading.row
             reading != null && name == "caption" -> reading.caption = tidy(taken())
             name == "table" && reading != null -> {
-                blocks += Block.Table(reading.caption, reading.rows.toList(), quote())
+                blocks += Block.Table(reading.caption, reading.rows.toList(), quote(), readAloud())
                 table = null
             }
             open != null && name == "h${open.level}" -> {
@@ -148,9 +152,12 @@ private class PageReader {
             }
             name == "li" -> {
                 val text = tidy(taken())
-                if (text.isNotEmpty()) blocks += Block.ListItem("${if (ordered) "1." else "-"} $text", frame?.quote ?: quote())
+                val marker = if (ordered) "1." else "-"
+                if (text.isNotEmpty()) blocks += Block.ListItem("$marker $text", frame?.quote ?: quote(), frame?.readAloud ?: readAloud())
             }
             name in BREAKS && !(reading != null && headingTag.test(name)) -> flush()
         }
+        // Popped only now, so text standing loose in a box, outside any <p>, is quoted like the box's paragraphs.
+        if (at >= 0) stack.subList(at, stack.size).clear()
     }
 }

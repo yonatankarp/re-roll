@@ -13,7 +13,7 @@ import com.yonatankarp.reroll.yaml.system.Values
  * passives, resources, picks and beasts are held to a feature's shapes all the same.
  */
 internal fun readSupernaturalGift(item: Yaml): Decoded<SupernaturalGiftEntry> = Keys.entry(item) {
-    val (id, replaces) = base()
+    val (id, replaces, library) = base()
     val name = required("name", Values.words)
     val source = required("source", Values.words)
     optional("page", Values.whole(least = 1))
@@ -29,5 +29,5 @@ internal fun readSupernaturalGift(item: Yaml): Decoded<SupernaturalGiftEntry> = 
         "passives", "activations", "resources", "spells", "freeCast", "castsOnly", "variants", "choices", "beasts",
         "underwater",
     )
-    if (id != null && name != null && source != null && text != null) SupernaturalGiftEntry(id, replaces) else null
+    if (id != null && name != null && source != null && text != null) SupernaturalGiftEntry(id, replaces, library) else null
 }

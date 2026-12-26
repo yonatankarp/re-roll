@@ -396,12 +396,8 @@ class DndState(
             is DndEvent.DeathSaveRolled -> actor.deathSaveRolled(DeathSave.of(event.counts, event.total))
             is DndEvent.Stabilized -> actor.copy(deathSaves = Actor.DeathSaves.Stable)
             is DndEvent.EffectAdded -> actor.copy(effects = actor.effects + event.effect)
-            is DndEvent.EffectEnded -> actor.copy(
-                effects = actor.effects.filterNot {
-                    it.source == event.source && (event.caster == null || it.caster == event.caster)
-                },
-            )
-            is DndEvent.EffectRanOut -> actor.copy(effects = actor.effects.filterNot { it == event.effect })
+            is DndEvent.EffectEnded -> actor.without { it.source == event.source && (event.caster == null || it.caster == event.caster) }
+            is DndEvent.EffectRanOut -> actor.without { it == event.effect }
             is DndEvent.EffectNarrowed -> actor.copy(
                 effects = actor.effects.map {
                     if (it == event.effect) it.copy(lasts = ActiveEffect.Lasts.UntilCastersTurnEnds) else it
@@ -441,10 +437,13 @@ class DndState(
             )
             is DndEvent.GearChanged ->
                 actor.copy(inventory = Actor.Inventory(actor.inventory.items, event.stowed), attuned = event.attuned)
-            is DndEvent.Traded -> actor.copy(inventory = actor.inventory.traded(event))
+            is DndEvent.Traded -> actor.copy(inventory = actor.inventory.traded(event)).fuelKeptOnlyCarried()
             is DndEvent.Rested -> actor.rested(event)
             is DndEvent.ItemUsed -> actor.copy(
                 inventory = Actor.Inventory(actor.inventory.items.lessOne(event.item), actor.inventory.stowed),
+            ).fuelKeptOnlyCarried()
+            is DndEvent.FuelKept -> actor.copy(
+                fuelKept = event.hours?.let { actor.fuelKept + (event.item to it) } ?: (actor.fuelKept - event.item),
             )
             is DndEvent.CharacterChosen -> {
                 if (actor.monster != null) throw Refusal("${actor.id.value} is a monster, not a character to choose")
@@ -521,10 +520,16 @@ private fun ActiveEffect.burnedFor(lit: Modifier.Lit, hours: Int): ActiveEffect?
     checkNotNull(lit.fuelLeft).takeIf { it > hours }?.let { copy(what = ActiveEffect.What.Changes(lit.copy(fuelLeft = it - hours))) }
 
 // The effects [caster] kept up with its Concentration end, and it concentrates on nothing.
-private fun Actor.concentrationEnded(caster: ActorId): Actor = copy(
-    effects = effects.filterNot { it.caster == caster && it.lasts == ActiveEffect.Lasts.WhileConcentrating },
-    concentratingOn = if (id == caster) null else concentratingOn,
-)
+private fun Actor.concentrationEnded(caster: ActorId): Actor =
+    without { it.caster == caster && it.lasts == ActiveEffect.Lasts.WhileConcentrating }
+        .copy(concentratingOn = if (id == caster) null else concentratingOn)
+
+// [this] creature without the effects [ended] picks out; the Temporary Hit Points a form among them makes vanish as it
+// ends vanish with it.
+private fun Actor.without(ended: (ActiveEffect) -> Boolean): Actor {
+    val vanish = effects.any { ended(it) && (it.modifier as? Modifier.Form)?.tempHpVanish == true }
+    return copy(effects = effects.filterNot(ended), tempHp = if (vanish) 0 else tempHp)
+}
 
 // Temporary Hit Points take the damage first, and the Death Saving Throws are what the damage left them; the effects
 // any damage ends are the rules' to log after it, never ended here.
@@ -552,6 +557,9 @@ private fun Actor.rested(event: DndEvent.Rested): Actor = when (event.rest) {
 
 // Bought, it is carried, in the pack when it goes there; sold, one copy goes, from the pack before from what is at
 // hand.
+/** It, keeping fuel apart only for the lights it still carries: the oil left in the last lamp it sold or used up goes with it. */
+private fun Actor.fuelKeptOnlyCarried(): Actor = copy(fuelKept = fuelKept.filterKeys { it in inventory.items })
+
 private fun Actor.Inventory.traded(event: DndEvent.Traded): Actor.Inventory = if (event.bought) {
     Actor.Inventory(items + event.item, if (event.stowed) stowed + event.item else stowed)
 } else {

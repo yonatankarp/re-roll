@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 class DungeonFeatureEntry(
     override val id: ContentId,
     override val replaces: ContentId?,
+    override val library: List<String>,
     val check: FeatureCheck?,
 ) : DndEntry {
     override val references: List<ContentId> get() = listOfNotNull(check?.tool)

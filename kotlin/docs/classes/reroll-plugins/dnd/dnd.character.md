@@ -74,6 +74,7 @@ classDiagram
         +expertise: Set#lt;Skill#gt;
         ~feats: List#lt;Feat#gt;
         +features: List#lt;Feature#gt;
+        +granted: List#lt;Feature#gt;
         +hitDice: List#lt;CharacterClass.HitDie#gt;
         ~hitPointsAt(index: Int) Int
         +initiative: Int

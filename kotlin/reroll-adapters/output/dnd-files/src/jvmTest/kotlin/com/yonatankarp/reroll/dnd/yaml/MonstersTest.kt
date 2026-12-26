@@ -198,7 +198,8 @@ class MonstersTest {
             "mummy#1" to "Wisdom DC 11, 60 feet, none, Frightened UntilItsNextTurnEnds, immune 1440 minutes",
             "mummy-lord#2" to "Wisdom DC 17, 60 feet, none, Paralyzed UntilItsNextTurnEnds",
             "pirate#2" to "Wisdom DC 12, 30 feet, none, Charmed UntilItsNextTurnStarts",
-            "pseudodragon#1" to "Constitution DC 12, 5 feet, none, Poisoned Minutes(minutes=60, concentration=false)",
+            "pseudodragon#1" to "Constitution DC 12, 5 feet, none, Poisoned Minutes(minutes=60, concentration=false), " +
+                "Unconscious Minutes(minutes=60, concentration=false) ends on damage shaken while Poisoned on a failure by 5",
             "quasit#2" to "Wisdom DC 10, 20 feet, none, 1 a day, Frightened Minutes(minutes=1, concentration=false) repeats",
             "satyr#1" to "Wisdom DC 12, 90 feet, none", "solar#2" to "Dexterity DC 21, 600 feet, none",
         )
@@ -210,7 +211,9 @@ class MonstersTest {
                     val save = action.save
                     val uses = (action.uses as? Monster.Action.Uses.PerDay)?.let { ", ${it.most} a day" }.orEmpty()
                     val afflicts = save.afflicts.joinToString("") {
-                        ", ${it.condition} ${it.lasts}${if (it.repeats) " repeats" else ""}${if (it.endsOnDamage) " ends on damage" else ""}"
+                        val ends = "${if (it.endsOnDamage) " ends on damage" else ""}${if (it.shaken) " shaken" else ""}"
+                        val tie = "${it.endsWith?.let { root -> " while $root" }.orEmpty()}${it.failedBy?.let { by -> " on a failure by $by" }.orEmpty()}"
+                        ", ${it.condition} ${it.lasts}${if (it.repeats) " repeats" else ""}$ends$tie"
                     }
                     val immunity = save.immunity?.let { ", immune ${it.minutes} minutes${if (it.kin) " of its kin" else ""}" }.orEmpty()
                     "${entry.id.toString().substringAfter("/")}#$place" to
