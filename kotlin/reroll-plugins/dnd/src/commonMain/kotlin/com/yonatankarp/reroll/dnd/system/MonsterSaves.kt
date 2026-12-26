@@ -109,14 +109,16 @@ internal fun DndState.savedFrom(
 
 /**
  * The foes besides [first] that [this] monster's [action], printed at [place], forces its save on, up to as many as it
- * prints: of those it may force it on ([foesSaving]), each within the action's `within` feet of [first] where it prints
- * that, the nearest to the monster first, then in the Initiative order.
+ * prints: of those it may force it on ([foesSaving]), each within the action's `within` feet of [first] and not behind
+ * Total Cover from it where it prints that, the nearest to the monster first, then in the Initiative order.
  */
 internal fun Actor.othersSaving(action: Monster.SaveAction, place: Int, first: ActorId, state: DndState, rulebook: Rulebook): List<ActorId> {
     val firstFoe = state.actors.getValue(first)
     return foesSaving(action, place, state, rulebook)
         .filter { it.id != first }
         .filter { foe -> action.within?.let { state.feetBetween(firstFoe, foe) <= it } ?: true }
+        // A leap goes from the first target, so it needs a clear path from there too, not only from the monster.
+        .filter { foe -> action.within == null || state.coverAgainst(firstFoe, foe) != Cover.Total }
         .sortedBy { state.feetBetween(this, it) }
         .take(action.count - 1)
         .map { it.id }
