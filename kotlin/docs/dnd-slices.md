@@ -15553,3 +15553,31 @@ crashed.
   killed: each site back to `checkNotNull`/`error` is killed by its own test alone, and `Stepping`'s refusal turned into
   `NotOffered` or cut words is killed by all nine. No unknown scene is reachable in play: every scene an adventure
   names (start, `goto`, beats, clues, encounter ends) is checked when it is built, so only a save names one.
+
+## #307: a Refusal while the tactics weigh a suggestion is no suggestion, never thrown (lane100)
+
+lane98's follow-up, under the same owner approval on #307 (2026-12-26): `Session.suggested` asks the rule system's
+tactics (`DndSystem.tactical`, the party policy) outside any step, so a damaged save waiting on a player decision that
+names a spell its actor doesn't know threw the rules' `Refusal` out of `suggested`, and out of the bot through
+`SuggestAnswer`.
+
+- Fix (`reroll-application/usecase` `BoundSession.suggested`, the one place a session asks the system's tactics): a
+  `Refusal` there is no suggestion (`null`), the outcome the port already has for "the tactics suggest none". No new
+  outcome, port or API. Only a `Refusal` is caught: a plain `require`, `check` or any other throwable still escapes.
+- The bot is unchanged: given no suggestion it answers at random as before, and that answer is refused as a damaged
+  save's answer is (`Answered.Refused`, lane98), which ends its run as `Broke`. Desktop and ui-compose never call
+  `suggested`, so nothing on screen changes.
+- The sites reached, each already a `Refusal` since lane98: `castWorth` and `moveWorth` (through the judge in
+  `partyTurn`), `areaSpell` (through `aimedForNothing` in `partyTurn`, and `aimPolicy`), `picked` (through
+  `pickPolicy`'s `nextPick`), and `pickedSpell` (through `conditionPolicy`). `areaWorth`'s `areaSpell` is reached only
+  after `castWorth` has found the spell, so never for an unknown one.
+- `spends` (PartyPolicy.kt) refuses with `Refusal("<actor> knows no spell <id>")` instead of `checkNotNull`. Nothing
+  reaches it with an unknown spell today: `weighedBest` asks the judge's `castWorth` first, which refuses already.
+- Tests: `SuggestAnswerTest` (usecase) +3, with the salle's tactics made to throw: a `Refusal` suggests nothing, an
+  `IllegalStateException` and a plain `IllegalArgumentException` (the type `Refusal` extends) escape.
+  `DamagedDndAnswerTest` (headless) +8, each a damaged save loaded through the real `FileSaveStore` and
+  `LoadRunService` and asked through `SuggestAnswerService` as the bot asks: the fighter's condition asked for
+  Blindness/Deafness, its turn offering Magic Missile at a goblin, a Hunter's Mark moved, Thunderwave at an area, its
+  aiming of Thunderwave, and its picking of Magic Missile's targets each get no suggestion (each threw a `Refusal`
+  before); the first companion aiming Hunter's Mark, which it knows but which aims at no area, still throws its
+  `IllegalStateException`; and the undamaged fight's turn still gets one.
