@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.LongJump
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.monster.Monster
@@ -68,32 +69,51 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stri
     val jump = longJump(rulebook)
     val climbs = build?.passives.orEmpty().contains(Passive.ClimbSpeed)
     val climbing = if (climbs) combat.terrain.withDifficultOnly(costly) else null
-    fun search(cost: Int): List<Terrain.Reach> {
+    val fears = fearSources(state).mapNotNull { combat.placement.positions[it] }
+    val held = heldIn(state)
+    fun search(cost: Int, toll: (Square, Square) -> Int): List<Terrain.Reach> {
         val feet = left.walk / cost / SQUARE * SQUARE
         val swim = left.swim?.let { it / cost / SQUARE * SQUARE }
         if (feet <= 0 && (swim ?: 0) <= 0) return emptyList()
-        val walked = ground.reachable(from, feet, blocked, occupied, squeeze = false, jump = jump, swim = swim)
-        val climbed = climbing?.reachable(from, feet, blocked, occupied, squeeze = false, jump = jump, swim = swim).orEmpty()
-        return cheaper(walked, climbed).map { if (cost == 1) it else Terrain.Reach(it.square, it.feet * cost, it.path) }
+        val walked = ground.reachable(from, feet, blocked, occupied, squeeze = false, jump = jump, swim = swim, toll = toll)
+        val climbed = climbing?.reachable(from, feet, blocked, occupied, squeeze = false, jump = jump, swim = swim, toll = toll)
+            .orEmpty()
+        val tolls = { reach: Terrain.Reach -> (listOf(from) + reach.path).zipWithNext().sumOf { (a, b) -> toll(a, b) } }
+        fun costing(reach: Terrain.Reach): Terrain.Reach =
+            if (cost == 1) reach else Terrain.Reach(reach.square, reach.feet * cost, reach.path, reach.shorter?.let(::costing))
+        return cheaper(walked, climbed, tolls).map(::costing)
     }
-    val fears = fearSources(state).mapNotNull { combat.placement.positions[it] }
-    val held = heldIn(state)
-    val plain = search(1 + crawl)
-    val dragged = if (held.isEmpty()) emptyMap() else search(DRAGGING + crawl).associateBy { it.square }
+    val plain = search(1 + crawl, state.provocations(this, rulebook))
+    val dragged = if (held.isEmpty()) {
+        emptyMap()
+    } else {
+        search(DRAGGING + crawl, state.provocations(this, rulebook, spared = held.map { it.id }.toSet())).associateBy { it.square }
+    }
     return plain
         .map { walk ->
             val near = held.all { walk.square.feetTo(checkNotNull(combat.placement.positions[it.id])) <= BESIDE }
             val drag = dragged[walk.square]
-            (if (near || drag == null) null else state.dragging(drag, from, held)) ?: Walk(walk, emptyList())
+            val dragging = if (near || drag == null) null else state.dragging(drag, from, held)
+            dragging?.let { Walk(it.reach, it.dragged, drag?.shorter?.let { way -> state.dragging(way, from, held) }) }
+                ?: Walk(walk, emptyList(), walk.shorter?.let { Walk(it, emptyList()) })
         }
         .filter { walk -> fears.none { walk.reach.square.feetTo(it) < from.feetTo(it) } }
 }
 
-/** Each square of [walked] and [climbed] the cheaper way, in the order walked, then the squares only climbed to. */
-private fun cheaper(walked: List<Terrain.Reach>, climbed: List<Terrain.Reach>): List<Terrain.Reach> {
+/**
+ * Each square of [walked] and [climbed] the way that pays fewer [tolls], then the cheaper, in the order walked, then the
+ * squares only climbed to; with the shortest way of either there, then the one paying fewer tolls, as its shorter way
+ * where it costs fewer feet.
+ */
+private fun cheaper(walked: List<Terrain.Reach>, climbed: List<Terrain.Reach>, tolls: (Terrain.Reach) -> Int): List<Terrain.Reach> {
     val best = walked.associateByTo(linkedMapOf()) { it.square }
-    climbed.forEach { reach -> if (reach.feet < (best[reach.square]?.feet ?: Int.MAX_VALUE)) best[reach.square] = reach }
-    return best.values.toList()
+    val ways = (walked + climbed).groupBy { it.square }.mapValues { (_, reaches) -> reaches.flatMap { listOfNotNull(it, it.shorter) } }
+    val better = compareBy<Terrain.Reach>(tolls, { it.feet })
+    climbed.forEach { reach -> if (best[reach.square].let { it == null || better.compare(reach, it) < 0 }) best[reach.square] = reach }
+    return best.values.map { reach ->
+        val shortest = ways.getValue(reach.square).minWith(compareBy<Terrain.Reach>({ it.feet }, tolls))
+        Terrain.Reach(reach.square, reach.feet, reach.path, shortest.takeIf { it.feet < reach.feet }?.let { Terrain.Reach(it.square, it.feet, it.path) })
+    }
 }
 
 /**
