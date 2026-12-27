@@ -134,7 +134,7 @@ internal class OriginGroups(private val rulebook: Rulebook, private val names: N
             "Abilities: ${if (any) "any" else abilities.joinToString(", ") { it.words }}",
             "Skills: ${background.skills.joinToString(", ") { it.words }}",
             background.tool?.let { "Tool: ${names.nameOf(it)}" },
-            feat?.let { inPlayLine(it.id.content) },
+            feat?.let { inPlayLine(it.id.content) } ?: "Feat: an Origin feat of your choice".takeIf { background.givesAFeat },
         )
         return Creation.Choice(
             SheetChange.ChooseBackground(background).option.id, names.nameOf(background.id), summary,

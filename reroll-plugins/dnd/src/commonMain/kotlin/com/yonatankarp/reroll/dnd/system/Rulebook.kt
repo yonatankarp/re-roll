@@ -215,9 +215,12 @@ class Rulebook private constructor(
     }
 }
 
-/** Whether a hero can be made from [classes], [species] and [backgrounds]: a class, a species and a background with a feat. */
+/**
+ * Whether a hero can be made from [classes], [species] and [backgrounds]: a class, a species and a background that gives
+ * a feat or asks for one.
+ */
 private fun makesHeroes(classes: List<CharacterClass>, species: List<Species>, backgrounds: List<Background>): Boolean =
-    classes.isNotEmpty() && species.isNotEmpty() && backgrounds.any { it.feat != null }
+    classes.isNotEmpty() && species.isNotEmpty() && backgrounds.any { it.givesAFeat }
 
 /** What [item] is: the content names every item a run's rules read. */
 internal fun Rulebook.itemNamed(item: ContentId): Item = checkNotNull(item(item)) { "No item $item in the content" }

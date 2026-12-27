@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A background is read as the rules are tested with it: its abilities, three or all six, skills and feat; its tool is kept by id, and one written as a name, as a kind to choose, is told.
+// A background is read as the rules are tested with it: its abilities, three or all six, skills, feat and what it asks; its tool is kept by id, and one written as a name, as a kind to choose, is told.
 class BackgroundsTest {
     private val file = "backgrounds/b.yaml"
 
@@ -85,15 +85,33 @@ class BackgroundsTest {
     }
 
     @Test
-    fun `the choices an older background asks and a feat of a category instead are not played yet`() {
+    fun `a background asking for an origin feat, and allowing any in place of its own, is read with both`() {
         // Given
-        val expected = listOf(NotPlayedYet("choices", "choices"), NotPlayedYet("featOr", "featOr"))
+        val expected = Pair(listOf("wanderer"), true)
 
         // When
-        val actual = readOf<BackgroundEntry>(
+        val background = readOf<BackgroundEntry>(
+            file, "a:background/x",
+            "{ featOr: origin, id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], " +
+                "choices: [{ kind: feat, id: wanderer, category: origin }] }",
+        )
+        val actual = Pair(background.questions.filterIsInstance<OriginQuestion.OriginFeat>().map { it.id }, background.anyOriginFeat)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a feat of another category in place of its own and a choice of tools are told`() {
+        // Given
+        val expected = Triple(listOf(NotPlayedYet("choices.0", "tools"), NotPlayedYet("featOr", "darkGift")), false, emptyList<OriginQuestion>())
+
+        // When
+        val background = readOf<BackgroundEntry>(
             file, "a:background/x",
             "{ featOr: darkGift, id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], choices: [{ kind: tools }] }",
-        ).notPlayed
+        )
+        val actual = Triple(background.notPlayed, background.anyOriginFeat, background.questions)
 
         // Then
         assertEquals(expected, actual)

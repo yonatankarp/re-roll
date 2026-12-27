@@ -9,17 +9,19 @@ import com.yonatankarp.reroll.kernel.dice.Dice
 // The picks a character's species and origin feats ask as it is made, after its class's, and how a companion makes them.
 
 /**
- * The next origin pick once [answered] are taken: the species' choices in the order it asks them, then those of its
- * background's feat, then those of each feat picked at the species' choices, each as many times as it counts, until one
- * offers nothing, which passes over what is left of it. None once every pick is answered. [answering] gives the
- * character with some of the origin's picks answered, its first level's other picks all taken.
+ * The next origin pick once [answered] are taken: the species' choices in the order it asks them, then the
+ * background's, then those of its background's feat, then those of each feat picked at the species' and the
+ * background's choices, each as many times as it counts, until one offers nothing, which passes over what is left of
+ * it. None once every pick is answered. [answering] gives the character with some of the origin's picks answered, its
+ * first level's other picks all taken.
  */
 internal fun nextOriginPick(
     answered: List<CharacterBuild.Answer>,
     answering: (List<CharacterBuild.Answer>) -> CharacterBuild,
 ): Walked.Ahead<OriginChoice, OriginPick>? {
     val origin = answering(emptyList())
-    val species = walk(origin.species.choices, { it.count }, answered, 0, answering, CharacterBuild::offered)
+    val asked = origin.species.choices + origin.background.choices
+    val species = walk(asked, { it.count }, answered, 0, answering, CharacterBuild::offered)
     val taken = when (species) {
         is Walked.Ahead -> return species
         is Walked.Through -> species.taken

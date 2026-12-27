@@ -22,7 +22,9 @@ classDiagram
     }
     class `Background` {
         +abilities: Set#lt;Ability#gt;
+        +choices: List#lt;OriginChoice#gt;
         +feat: Feat?
+        +givesAFeat: Boolean
         +id: ContentId
         +skills: Set#lt;Skill#gt;
         +tool: ContentId?

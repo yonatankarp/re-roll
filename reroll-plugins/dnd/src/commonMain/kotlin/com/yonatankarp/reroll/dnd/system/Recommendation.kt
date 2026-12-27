@@ -157,8 +157,8 @@ fun recommendedIncrease(characterClass: CharacterClass, background: Background):
 
 /**
  * The background that raises what [characterClass] needs most, the abilities weighed by the square of how high they
- * stand in its priority, and for a class that casts spells one whose feat teaches more, by 20. Only a background that
- * gives a feat is recommended; the first of equals; null when none does.
+ * stand in its priority, and for a class that casts spells one whose own feat teaches more, by 20. Only a background
+ * that gives a feat, or asks for one, is recommended; the first of equals; null when none does.
  */
 fun Rulebook.recommendedBackground(characterClass: CharacterClass): Background? {
     val priority = characterClass.priority
@@ -168,7 +168,7 @@ fun Rulebook.recommendedBackground(characterClass: CharacterClass): Background? 
         val raised = priority.filter { it in background.abilities }.take(RAISED)
         return spells + raised.sumOf { (Ability.entries.size - priority.indexOf(it)).let { it * it } }
     }
-    return backgrounds.filter { it.feat != null }.maxByOrNull(::worth)
+    return backgrounds.filter { it.givesAFeat }.maxByOrNull(::worth)
 }
 
 /**

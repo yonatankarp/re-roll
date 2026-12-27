@@ -11,11 +11,15 @@ private const val INCREASED = 3
 private const val ANY_ABILITY = 6
 private const val MOST_SKILLS = 2
 
+// The category of feat a background may give in place of its own: any origin feat; another is told, as feats of it do not play.
+private val FEAT_OR = Values.oneOf(mapOf("origin" to Unit), setOf("general", "fightingStyle", "epicBoon", "darkGift", "dragonmark", "racial"))
+
 /**
  * A background read from its file: three different abilities, or all six where an older book's increase goes to any;
- * at most two skills; the feat it gives and its tool's id, if any. A tool written as a name, as a kind to choose one
- * of, is told, and the background gives none. The choices an older book's background asks, and its feat of a category
- * instead of its own, are not played yet.
+ * at most two skills; the feat it gives and its tool's id, if any; what it asks as a character with it is made, as a
+ * species asks it; and an origin feat of the player's choice in place of its own (`featOr: origin`). A tool written as
+ * a name, as a kind to choose one of, is told, and the background gives none. A feat of another category in place of
+ * its own is told and not offered: the background gives its own.
  * shortcut: a background's tool written as a kind (Gaming Set) gives none; upgrade when the player can choose the kind.
  */
 internal fun readBackground(item: Yaml): Decoded<BackgroundEntry> = Keys.entry(item) {
@@ -32,9 +36,10 @@ internal fun readBackground(item: Yaml): Decoded<BackgroundEntry> = Keys.entry(i
     val skills = required("skills", Values.list(Values.oneOf(Words.skills)))
         ?.let { skills -> if (skills.size > MOST_SKILLS) refuse("skills", Problem.InvalidInput) else skills }
     val tool = optional("tool", Values.words)?.let { ContentId.parse(it) ?: tellAt("tool", "tool") }
-    notPlayed("choices", "featOr")
+    val questions = optional("choices", Values.list(ORIGIN_QUESTION)).orEmpty()
+    val anyOriginFeat = optional("featOr", FEAT_OR) != null
     if (id != null && name != null && abilities != null && skills != null) {
-        BackgroundEntry(id, replaces, library, name, abilities, skills, feat, tool)
+        BackgroundEntry(id, replaces, library, name, abilities, skills, feat, tool, questions, anyOriginFeat)
     } else {
         null
     }

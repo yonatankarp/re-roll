@@ -6,7 +6,9 @@ import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.Background
 import com.yonatankarp.reroll.dnd.character.FIGHTER
 import com.yonatankarp.reroll.dnd.character.srdBackground
+import com.yonatankarp.reroll.dnd.feature.OriginChoice
 import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
+import com.yonatankarp.reroll.dnd.feature.SKILLED
 import com.yonatankarp.reroll.dnd.system.DndSystem
 import com.yonatankarp.reroll.dnd.system.aNewRun
 import com.yonatankarp.reroll.dnd.system.aRulebookWithCompanions
@@ -17,13 +19,17 @@ import com.yonatankarp.reroll.run.turn.Pending
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// An older book's background on the sheet: its increase on any ability, chosen by its shape and then by the abilities.
+// An older book's background on the sheet: its increase on any ability, chosen by its shape and then by the abilities,
+// and the origin feat it asks, under the background's own name.
 class OlderBackgroundGroupsTest {
     /**
-     * A background whose increase goes to any ability, its six listed with Dexterity before Strength, so its threes
-     * are not in the order the fighter needs its abilities.
+     * A background whose increase goes to any ability and which asks for Savage Attacker or Skilled, its six listed
+     * with Dexterity before Strength, so its threes are not in the order the fighter needs its abilities.
      */
-    private val wanderer = Background(srdBackground("wanderer"), setOf(Ability.Dexterity) + Ability.entries, setOf(Skill.Survival), SAVAGE_ATTACKER)
+    private val wanderer = Background(
+        srdBackground("wanderer"), setOf(Ability.Dexterity) + Ability.entries, setOf(Skill.Survival), null,
+        choices = listOf(OriginChoice.Feat("feat", listOf(SAVAGE_ATTACKER, SKILLED))),
+    )
 
     private val rulebook = aRulebookWithCompanions(backgrounds = listOf(wanderer))
 
@@ -92,6 +98,20 @@ class OlderBackgroundGroupsTest {
         val (shown, _) = shownAfter("at:abilities", "increase:dex:1,str:1,con:1")
         val threes = shown.group("+1 to three")
         val actual = threes.choices.size to threes.selected()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `its feat is picked under its own name, skilled recommended`() {
+        // Given
+        val expected = 2 to listOf("Skilled")
+
+        // When
+        val (shown, _) = shownAfter("at:skills")
+        val feats = shown.group("$WANDERER: a feat")
+        val actual = feats.choices.size to feats.choices.filter { it.recommended }.map { it.label }
 
         // Then
         assertEquals(expected, actual)

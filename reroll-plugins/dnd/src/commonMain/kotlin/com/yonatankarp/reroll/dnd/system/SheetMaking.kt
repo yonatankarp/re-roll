@@ -122,13 +122,13 @@ internal fun Rulebook.completed(draft: Draft, method: ScoreMethod, at: Sheet.Sec
     while (true) {
         val ahead = nextOriginPick(answers.drop(classAnswers.size)) { answering(classAnswers + it) } ?: break
         val feats = listOfNotNull(background.feat) + originPicks.values.flatten().mapNotNull { it.feat }
-        val slot = originKey(ahead.choice, species, feats)
+        val slot = originKey(ahead.choice, species, background, feats)
         val taken = originPicks[slot].orEmpty()
         // An origin choice never offers what it took, so the first wanted on offer is one not taken yet.
         val pick = draft.originPicks[slot]?.firstOrNull { it in ahead.picks } ?: recommendedOrigin(ahead, characterClass)
         originPicks[slot] = taken + pick
         if (slot !in originOffers) originOffers[slot] = ahead.picks
-        if (slot !in originOwners) originOwners[slot] = originOwner(ahead.choice, species, feats)
+        if (slot !in originOwners) originOwners[slot] = originOwner(ahead.choice, species, background, feats)
         answers += pick.answer
     }
     return Sheet(

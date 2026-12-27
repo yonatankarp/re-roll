@@ -2,14 +2,21 @@ package com.yonatankarp.reroll.dnd.rulebook
 
 import com.yonatankarp.reroll.dnd.character.Background
 import com.yonatankarp.reroll.dnd.character.Species
+import com.yonatankarp.reroll.dnd.feature.Feat
+import com.yonatankarp.reroll.dnd.feature.OriginChoice
 import com.yonatankarp.reroll.dnd.yaml.BackgroundEntry
+import com.yonatankarp.reroll.dnd.yaml.FeatEntry
 import com.yonatankarp.reroll.dnd.yaml.SpeciesEntry
 import com.yonatankarp.reroll.dnd.yaml.Words
 import com.yonatankarp.reroll.kernel.content.ContentId
 
+// The key of the choice a background asks for an origin feat in place of its own.
+private const val FEAT = "feat"
+
 /**
  * The species and backgrounds the rules play, each made once, by id: a species with its traits and what it asks, a
- * background with its feat and the tool it names, when that is one of the content's tools.
+ * background with its feat, or the choice of any origin feat with its own offered first where it allows one in place
+ * of its own, what else it asks, and the tool it names, when that is one of the content's tools.
  */
 internal class Origins(private val shelf: Shelf, private val feats: Feats) {
     private val madeSpecies = Made<Species>()
@@ -47,7 +54,16 @@ internal class Origins(private val shelf: Shelf, private val feats: Feats) {
     }
 
     private fun backgroundOf(entry: BackgroundEntry): Background? {
-        val feat = entry.feat?.let { feats.feat(it, entry.id) ?: return null }
-        return Background(entry.id, entry.abilities.toSet(), entry.skills.toSet(), feat, entry.tool?.takeIf { shelf.equipment[it]?.tool == true })
+        val own = entry.feat?.let { feats.feat(it, entry.id) ?: return null }
+        val asked = originChoices(entry.questions, shelf, feats, entry.id) ?: return null
+        val instead = if (entry.anyOriginFeat) insteadOf(own) else null
+        val tool = entry.tool?.takeIf { shelf.equipment[it]?.tool == true }
+        return Background(entry.id, entry.abilities.toSet(), entry.skills.toSet(), own.takeIf { instead == null }, tool, listOfNotNull(instead) + asked)
+    }
+
+    /** The choice of an origin feat in place of [own], which it offers first; none when no feat would be offered. */
+    private fun insteadOf(own: Feat?): OriginChoice? {
+        val offered = (listOfNotNull(own) + feats.ofCategory(FeatEntry.Category.Origin)).distinctBy { it.id }
+        return offered.takeIf { it.isNotEmpty() }?.let { OriginChoice.Feat(FEAT, it) }
     }
 }

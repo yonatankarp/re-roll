@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.character.Background
 import com.yonatankarp.reroll.dnd.character.OriginPick
 import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.feature.Feat
@@ -19,16 +20,21 @@ internal val OriginPick.option: Option
     }
 
 /**
- * The key of [choice], asked of a character of [species] taking [feats]: the name of its owner, the species or the
- * feat whose choices hold it, and what it asks. Each species and feat asks at most one choice of each kind.
+ * The key of [choice], asked of a character of [species] and [background] taking [feats]: the name of its owner, the
+ * species, the background or the feat whose choices hold it, and what it asks. Each species, background and feat asks
+ * at most one choice of each kind.
  */
-internal fun originKey(choice: OriginChoice, species: Species, feats: List<Feat>): String =
-    "${originOwner(choice, species, feats).name}-${choice.kind}"
+internal fun originKey(choice: OriginChoice, species: Species, background: Background, feats: List<Feat>): String =
+    "${originOwner(choice, species, background, feats).name}-${choice.kind}"
 
-/** Who asks [choice] of a character of [species] taking [feats]: the species, or the feat whose choices hold it. */
-internal fun originOwner(choice: OriginChoice, species: Species, feats: List<Feat>): ContentId {
+/**
+ * Who asks [choice] of a character of [species] and [background] taking [feats]: the species, the background, or the
+ * feat whose choices hold it.
+ */
+internal fun originOwner(choice: OriginChoice, species: Species, background: Background, feats: List<Feat>): ContentId {
     if (choice in species.choices) return species.id
-    return checkNotNull(feats.firstOrNull { choice in it.choices }) { "No species or feat asks $choice" }.id.content
+    if (choice in background.choices) return background.id
+    return checkNotNull(feats.firstOrNull { choice in it.choices }) { "No species, background or feat asks $choice" }.id.content
 }
 
 /**
