@@ -45,10 +45,6 @@
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/AmountFile.kt">
         <error line="44" column="9" source="standard:mixed-condition-operators" />
     </file>
-    <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/MonsterActionFile.kt">
-        <error line="370" column="10" source="standard:mixed-condition-operators" />
-        <error line="390" column="10" source="standard:mixed-condition-operators" />
-    </file>
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/MonsterLegendaryFile.kt">
         <error line="38" column="9" source="standard:mixed-condition-operators" />
         <error line="38" column="9" source="standard:mixed-condition-operators" />

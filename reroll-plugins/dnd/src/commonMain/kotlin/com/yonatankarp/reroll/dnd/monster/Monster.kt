@@ -558,8 +558,9 @@ class Monster(
      * from spells makes it, and how many [projectiles] its spell attack throws, each its own attack roll, as Scorching
      * Ray's rays are (1 for one attack), the [burst] a spell attack's shard goes off in, hit or miss, where it prints
      * one (null for none), and the damage a hit deals in place of the attack's on an [occasional] moment its stat block
-     * prints (null for one that prints none), and whether it is made only at a creature the monster can see ([seen]). An
-     * attack that grapples may deal no damage, its hit grappling in place of it.
+     * prints (null for one that prints none), and whether it is made only at a creature the monster can see ([seen]), and
+     * what else a hit of it leaves on its target, after its damage, in the order its stat block prints ([onHit]; none for
+     * one that leaves nothing). An attack that grapples may deal no damage, its hit grappling in place of it.
      */
     class Action(
         override val name: String,
@@ -574,8 +575,11 @@ class Monster(
         val burst: Burst? = null,
         val occasional: Occasional? = null,
         val seen: Boolean = false,
+        onHit: List<OnHit> = emptyList(),
     ) : Printed {
         val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
+
+        val onHit: List<OnHit> = onHit.toList()
 
         init {
             require(name.isNotEmpty()) { "An action has a name" }
@@ -586,6 +590,16 @@ class Monster(
             require(projectiles >= 1) { "An attack throws at least one projectile, not $projectiles" }
             require(spell || projectiles == 1) { "Only a spell attack throws several projectiles" }
             require(spell || burst == null) { "Only a spell attack bursts" }
+            require(grapple == null || this.onHit.isEmpty()) { "A hit that grapples leaves nothing else but what the grapple holds" }
+        }
+
+        /**
+         * What a hit leaves on its target besides its damage, each given after the damage is dealt, in its printed order,
+         * and none of them to a creature immune to it.
+         */
+        sealed interface OnHit {
+            /** The target is knocked Prone, only where it is no larger than the [largest] size printed, if one is. */
+            data class KnockedProne(val largest: Size? = null) : OnHit
         }
 
         /**

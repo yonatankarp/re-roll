@@ -183,7 +183,7 @@ class MonsterStabilizeReadTest {
     fun `each rider effect that only adds is told with its rider and the attack plays without it`() {
         // Given
         val effects = mapOf(
-            "condition" to PRONE,
+            "condition" to "{ kind: applyCondition, condition: restrained, duration: { minutes: 1 } }",
             "push" to "{ kind: forcedMove, feet: 10, direction: away }",
             "area" to "{ kind: zone, zone: area, radius: 0, duration: { minutes: 1 } }",
             "one action" to "{ kind: modifier, modifier: { kind: actionLimit } }",

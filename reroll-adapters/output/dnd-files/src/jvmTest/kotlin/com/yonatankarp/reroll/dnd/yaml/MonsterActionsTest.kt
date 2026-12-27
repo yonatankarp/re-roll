@@ -287,7 +287,7 @@ class MonsterActionsTest {
     fun `keeping its riders on one creature at a time is left off with them`() {
         // Given
         val grab = "{ cost: [action], targeting: { creatures: 1, range: 5, side: enemy }, oneTarget: true, resolution: " +
-            TRIP_ATTACK_ALONE.dropLast(2) + ", onHit: [{ kind: applyCondition, condition: grappled, duration: { minutes: 1 } }] } }"
+            HAUL_ATTACK_ALONE.dropLast(2) + ", onHit: [{ kind: applyCondition, condition: grappled, duration: { minutes: 1 } }] } }"
         val expected = listOf(
             NotPlayedYet("actions.0.activation.resolution.onHit", "onHit"),
             NotPlayedYet("actions.0.activation.oneTarget", "oneTarget"),
@@ -304,7 +304,7 @@ class MonsterActionsTest {
     @Test
     fun `keeping an attack with no riders on one creature at a time leaves it out`() {
         // Given
-        val grab = "{ cost: [action], targeting: { creatures: 1, range: 5, side: enemy }, oneTarget: true, resolution: $TRIP_ATTACK_ALONE }"
+        val grab = "{ cost: [action], targeting: { creatures: 1, range: 5, side: enemy }, oneTarget: true, resolution: $HAUL_ATTACK_ALONE }"
 
         // When
         val actual = aMonsterWith("actions: [${anAttack("Pincer", grab)}]").playedPlaces()
@@ -330,13 +330,13 @@ class MonsterActionsTest {
     }
 
     @Test
-    fun `an attack whose hit knocks prone plays without it and is told the rider`() {
+    fun `an attack whose hit pulls its target plays without it and is told the rider`() {
         // Given
         val expected = listOf(NotPlayedYet("actions.1.activation.resolution.onHit", "onHit")) to
             listOf(KnownAction.Id.Printed(0), KnownAction.Id.Printed(1))
 
         // When
-        val read = aMonsterWith("actions: [$A_CLAW, ${anAttack("Trip", TRIP)}]")
+        val read = aMonsterWith("actions: [$A_CLAW, ${anAttack("Haul", HAUL)}]")
         val actual = read.notPlayed to read.playedPlaces()
 
         // Then
@@ -346,10 +346,10 @@ class MonsterActionsTest {
     @Test
     fun `an attack plays with a rider left off as it plays with none`() {
         // Given
-        val expected = aMonsterWith("actions: [${anAttack("Trip", clawResolvedBy(TRIP_ATTACK_ALONE))}]").monster.let(::seen)
+        val expected = aMonsterWith("actions: [${anAttack("Haul", clawResolvedBy(HAUL_ATTACK_ALONE))}]").monster.let(::seen)
 
         // When
-        val actual = aMonsterWith("actions: [${anAttack("Trip", TRIP)}]").monster.let(::seen)
+        val actual = aMonsterWith("actions: [${anAttack("Haul", HAUL)}]").monster.let(::seen)
 
         // Then
         assertEquals(expected, actual)
@@ -405,11 +405,11 @@ private const val CLAW_ATTACK =
     "{ kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6, bonus: { base: 2 } }, type: slashing }] }"
 
 // An attack's resolution, +4 to hit for 1d6 Piercing damage, with nothing on a hit.
-private const val TRIP_ATTACK_ALONE = "{ kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6 }, type: piercing }] }"
+private const val HAUL_ATTACK_ALONE = "{ kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6 }, type: piercing }] }"
 
-// An attack that costs the action, +4 to hit for 1d6 Piercing damage, that knocks the one it hits Prone.
-private val TRIP = clawResolvedBy(
-    TRIP_ATTACK_ALONE.dropLast(2) + ", onHit: [{ kind: applyCondition, condition: prone, duration: { minutes: 1 } }] }",
+// An attack that costs the action, +4 to hit for 1d6 Piercing damage, that pulls the one it hits 15 feet toward it.
+private val HAUL = clawResolvedBy(
+    HAUL_ATTACK_ALONE.dropLast(2) + ", onHit: [{ kind: forcedMove, feet: 15, direction: toward }] }",
 )
 
 // A spell attack that costs the action, its bonus worked out from Intelligence, for 1d10 Fire damage, which the rules
