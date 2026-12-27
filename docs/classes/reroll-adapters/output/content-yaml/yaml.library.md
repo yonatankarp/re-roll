@@ -208,9 +208,11 @@ classDiagram
     }
     class `Verdict.Linked` {
         <<data>>
+        +entities: List#lt;Entity#gt;
         +entity: Entity
         +heading: Heading
         +kind: String
+        +others: List#lt;Entity#gt;
     }
     class `Verdict.Missing` {
         <<data>>
@@ -262,7 +264,7 @@ classDiagram
     `ManifestReport` --> `ItemVerdict` : books
     `ManifestRules.Rule` --> `What` : what
     `ManifestRules` *-- `ManifestRules.Rule` : rules
-    `Verdict.Linked` --> `Entity` : entity
+    `Verdict.Linked` --> `Entity` : entities, entity, others
     `Verdict.Linked` --> `Heading` : heading
     `Verdict.Missing` --> `Heading` : heading
     `Verdict.Structural` --> `Heading` : heading

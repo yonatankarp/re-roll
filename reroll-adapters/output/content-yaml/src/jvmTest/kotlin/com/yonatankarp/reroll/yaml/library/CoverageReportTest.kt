@@ -186,6 +186,31 @@ class CoverageReportTest {
     }
 
     @Test
+    fun `a heading linked to several entities is counted once, and an id among them that no entity has is told`() {
+        // Given
+        val storage = aStorage {
+            aBookSavedAgain(RECORD)
+            file("books/rules/hb/spells/murk.yaml", "- id: hb:spell/murk\n  name: Murk\n  library: [hb/0002-gloom]\n")
+            file("books/rules/ob/plugin.yaml", "id: ob\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: sys@^1\nedition: old\ndistribution: private\n")
+            file("books/rules/ob/spells/dusk.yaml", "- id: ob:spell/dusk\n  name: Dusk\n")
+            file("books/coverage/hb.yaml", "rules:\n  - { is: structural }\nlinks:\n  hb/0001-gloom#night-words: [hb:spell/bane, hb:spell/none, ob:spell/dusk]\n")
+        }
+        val expected = Triple(
+            "  hb: 3 headings: 2 linked (1 to a reprint), 1 structural, 0 missing",
+            listOf("links hb/0002-gloom#night-words to hb:spell/none, which no entity has"),
+            listOf(listOf("hb:spell/murk", "hb:spell/gloom"), listOf("hb:spell/bane", "ob:spell/dusk")),
+        )
+
+        // When
+        val covered = storage.covered()
+        val linked = covered.books.single().verdicts.filterIsInstance<Verdict.Linked>().map { verdict -> verdict.entities.map { it.id } }
+        val actual = Triple(covered.lines()[1], covered.issues.map { it.message }, linked)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an id an earlier save had links through the book's record of section ids`() {
         // Given
         val storage = aStorage { aBookSavedAgain(RECORD) }
