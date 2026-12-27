@@ -11,9 +11,6 @@ import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
-import com.yonatankarp.reroll.dnd.feature.Feature
-import com.yonatankarp.reroll.dnd.feature.Passive
-import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.Passage
@@ -81,17 +78,12 @@ val MOVE_THROUGH_RULEBOOK: Rulebook =
         is Rulebook.Result.Refused -> error("Refused: ${result.findings}")
     }
 
-private val NIMBLENESS = Feature(
-    featureId("halfling-nimbleness"), "Halfling Nimbleness", listOf(Passive.MovesThrough(Passage(Passage.Creatures.Larger))), null, emptyList(),
-)
-
-/** The fighter pregen as a Small halfling with Halfling Nimbleness. */
-val A_NIMBLE_HALFLING: CharacterBuild =
-    fighterPregen(1, Species(srdSpecies("nimble-halfling"), 30, listOf(NIMBLENESS), size = Size.Small)).built()
+/** The fighter pregen as a halfling: Small, with Halfling Nimbleness. */
+val A_NIMBLE_HALFLING: CharacterBuild = fighterPregen(1, HALFLING).built()
 
 /** The fighter pregen as a halfling with Halfling Nimbleness made up with no size. */
 val A_NIMBLE_HALFLING_OF_NO_SIZE: CharacterBuild =
-    fighterPregen(1, Species(srdSpecies("sizeless-halfling"), 30, listOf(NIMBLENESS))).built()
+    fighterPregen(1, Species(srdSpecies("sizeless-halfling"), 30, listOf(HALFLING_NIMBLENESS))).built()
 
 /** The eight squares round the fighter's 4,7 on the field. */
 val ROUND_THE_FIGHTER = listOf(3 to 6, 4 to 6, 5 to 6, 3 to 7, 5 to 7, 3 to 8, 4 to 8, 5 to 8).map { (x, y) -> Square(x, y) }

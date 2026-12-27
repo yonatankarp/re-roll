@@ -114,7 +114,7 @@ class Monster(
         require(hp >= 1) { "A monster has at least 1 Hit Point, not $hp" }
         require(multiattack >= 1) { "A Multiattack makes at least 1 attack, not $multiattack" }
         require(holdBreath == null || holdBreath >= 1) { "A creature holds its breath a minute or more, not $holdBreath" }
-        require(rampage == null || action(rampage.attack)?.uses == null && action(rampage.attack) != null) {
+        require(rampage == null || (action(rampage.attack)?.uses == null && action(rampage.attack) != null)) {
             "A Rampage makes an attack the stat block plays every turn"
         }
         require(legendary == null || legendary.played.all { (_, it) -> (action(it.makes) ?: saveAction(it.makes)) != null && usesAt(it.makes) == null }) {
@@ -493,7 +493,7 @@ class Monster(
             require(
                 this.afflicts.all { tied ->
                     val root = tied.endsWith?.let { root -> this.afflicts.find { it.condition == root } }
-                    tied.endsWith == null || root != null && root.condition != tied.condition && (root.failedBy ?: 0) <= (tied.failedBy ?: 0)
+                    tied.endsWith == null || (root != null && root.condition != tied.condition && (root.failedBy ?: 0) <= (tied.failedBy ?: 0))
                 },
             ) { "A condition a failed save gives ends only with another it gives on every such failure" }
         }
