@@ -46,6 +46,8 @@ classDiagram
         +deepWater: Color
         +difficult: Color
         +dim: Color
+        +door: Color
+        +doorSlab: Dp
         +friendHealth: Color
         +grid(onMap: Boolean) Color
         +gridLine: Dp

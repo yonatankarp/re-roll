@@ -1704,6 +1704,19 @@ classDiagram
         +option: Option
         +spending: TurnChoice.Spending
     }
+    class `TurnChoice.Door` {
+        <<data>>
+        +how: TurnChoice.Door.How
+        +option: Option
+        +thing: MapObject.Id
+    }
+    class `TurnChoice.Door.How` {
+        <<enum>>
+        Open
+        Close
+        Force
+        +id: String
+    }
     class `TurnChoice.Douse` {
         <<data object>>
         +option: Option
@@ -2169,6 +2182,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.DeathSave`
     `TurnChoice` <|.. `TurnChoice.Disengage`
     `TurnChoice` <|.. `TurnChoice.Dodge`
+    `TurnChoice` <|.. `TurnChoice.Door`
     `TurnChoice` <|.. `TurnChoice.Douse`
     `TurnChoice` <|.. `TurnChoice.Drink`
     `TurnChoice` <|.. `TurnChoice.Escape`
@@ -2303,6 +2317,7 @@ classDiagram
     `TurnChoice.Dash` --> `TurnChoice.Spending` : spending
     `TurnChoice.Disengage` --> `TurnChoice.Spending` : spending
     `TurnChoice.Dodge` --> `TurnChoice.Spending` : spending
+    `TurnChoice.Door` *-- `TurnChoice.Door.How` : how
     `TurnChoice.Hide` --> `TurnChoice.Spending` : spending
     `TurnChoice.MoveMark` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.OffHand` --> `TurnChoice.Use.Looks` : looks

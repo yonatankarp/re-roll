@@ -94,12 +94,15 @@ classDiagram
         +at: Set#lt;Square#gt;
         +burst: MapObject.Burst?
         +defences: DamageResponse
+        +door: MapObject.Door?
         +fills: Boolean
+        +forceDc: Dc?
         +id: MapObject.Id
         +immune: Set#lt;DamageType#gt;
         +maxHp: Int
         +name: String?
         +resists: Set#lt;DamageType#gt;
+        ~standing(to: MapObject.Door) MapObject
         +threshold: Int?
         +vulnerable: Set#lt;DamageType#gt;
     }
@@ -111,6 +114,12 @@ classDiagram
         +radius: Int
         +save: Ability
         +type: DamageType
+    }
+    class `MapObject.Door` {
+        <<enum>>
+        Open
+        Closed
+        Locked
     }
     class `Picture` {
         value Id(name: String)
@@ -161,5 +170,6 @@ classDiagram
     `Battlemap` --> `MapObject` : objects
     `Battlemap` --> `Picture` : picture
     `MapObject` *-- `MapObject.Burst` : burst
+    `MapObject` *-- `MapObject.Door` : door
     `Picture` *-- `Picture.Crop` : crop
 ```
