@@ -34,15 +34,8 @@ internal fun recordedDndCase(adventure: String, name: String): JsonObject =
 /** Each step of this recorded case, as written. */
 internal val JsonObject.steps: List<JsonObject> get() = getValue("steps").jsonArray.map { it.jsonObject }
 
-/**
- * The screen a recorded step shows, but for the treasure card and the board's turn order, which the black box's screen
- * does not hold.
- */
-internal val JsonObject.recordedScreen: JsonElement
-    get() {
-        val screen = getValue("screen").jsonObject
-        return JsonObject(screen + ("shown" to JsonObject(screen.getValue("shown").jsonObject - "card" - "combat")))
-    }
+/** The screen a recorded step shows. */
+internal val JsonObject.recordedScreen: JsonElement get() = getValue("screen")
 
 /**
  * The screen a written line shows, but for the spells cast between a scene's choices, which the recordings never offer

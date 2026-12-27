@@ -29,6 +29,6 @@ fun blackBox(content: ContentSource, saves: Path): BlackBox {
 }
 
 /** The seed a case names, given for its run. */
-private class CaseSeed(private val seed: Seed) : SeedSource {
+internal class CaseSeed(private val seed: Seed) : SeedSource {
     override fun next(): Seed = seed
 }
