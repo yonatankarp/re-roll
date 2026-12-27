@@ -12,8 +12,24 @@ classDiagram
         +choices: List#lt;OriginChoice#gt;
         +grant: Feature?
         +id: Feat.Id
+        +prerequisite: Feat.Prerequisite
         +requires: List#lt;ContentId#gt;
         +teachesSpells: Boolean
+    }
+    class `Feat.Prerequisite` {
+        <<sealed interface>>
+        +NONE: Feat.Prerequisite$
+        +metBy(level: Level, abilities: AbilityScores, casts: Boolean)* Boolean
+    }
+    class `Feat.Prerequisite.Checked` {
+        +metBy(level: Level, abilities: AbilityScores, casts: Boolean) Boolean
+    }
+    class `Feat.Prerequisite.Minimum` {
+        +metBy(scores: AbilityScores) Boolean
+    }
+    class `Feat.Prerequisite.Unchecked` {
+        <<data object>>
+        +metBy(level: Level, abilities: AbilityScores, casts: Boolean) Boolean
     }
     class `Feature` {
         value Id(id: ContentId)
@@ -436,6 +452,8 @@ classDiagram
         +of(name: String)$ Pool
         +parse(name: String)$ Pool?
     }
+    `Feat.Prerequisite` <|.. `Feat.Prerequisite.Checked`
+    `Feat.Prerequisite` <|.. `Feat.Prerequisite.Unchecked`
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks`
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves`
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks`
@@ -506,6 +524,8 @@ classDiagram
     `Passive` <|.. `Passive.TwoWeaponFighting`
     `Passive` <|.. `Passive.UnarmoredDefense`
     `Passive` <|.. `Passive.WaterBreathing`
+    `Feat.Prerequisite.Checked` --> `Feat.Prerequisite.Minimum` : score
+    `Feat` *-- `Feat.Prerequisite` : prerequisite
     `Feat` --> `Feature` : grant
     `Feat` --> `OriginChoice` : choices
     `Feature.Activation.Effect.Lasting` *-- `Feature.Activation.Effect.Lasting.Change` : changes

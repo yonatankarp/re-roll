@@ -115,9 +115,9 @@ class FeatsTest {
     }
 
     @Test
-    fun `an ability score increase is kept and not told and a prerequisite is told`() {
+    fun `an ability score increase and a prerequisite are kept and not told`() {
         // Given
-        val expected = listOf(NotPlayedYet("prerequisite", "prerequisite"))
+        val expected = emptyList<NotPlayedYet>()
 
         // When
         val actual = shipped<FeatEntry>("srd52:feat/grappler").notPlayed

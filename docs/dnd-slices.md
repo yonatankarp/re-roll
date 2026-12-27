@@ -16570,3 +16570,36 @@ moves.
   NPC's presence would have shown whether or not the party had come to it. With the notes form the drawer has nothing
   to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
 - **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
+
+## #344 (#314 item I): a feat is offered only to a character who meets its prerequisite
+
+- **Read.** A feat's `prerequisite` is read into `Feat.Prerequisite` (`FeatFile`'s `PREREQUISITE`), no longer told:
+  `level` (a character level, 1 to 20), `abilities` with `min` (a score of at least `min` in any one of them, the two
+  written together or the feat refused), and `spellcasting: true` (Spellcasting or Pact Magic, the owner's ruling on
+  #344). `armor` and `campaign` are told as not played yet, and a prerequisite with either reads as
+  `Feat.Prerequisite.Unchecked`, which no character meets. Any other key refuses the feat, as an unknown key does
+  anywhere, so it is never offered and checkPack reports it. The nine SRD feats that print one carry it: Ability Score
+  Improvement and Grappler (level 4, Grappler also Strength or Dexterity 13) and the seven Epic Boons (level 19, Spell
+  Recall also Spellcasting). The data was already written; the reader now reads it.
+- **Played.** `CharacterBuild.mayTake(feat)`: the prerequisite met at the character level, with the ability scores as
+  they stand (the background's increase counted), casting where any class taken has a spellcasting ability (a
+  Warlock's Pact Magic too), and, where the feat writes `requires`, one of them had: the species, a feature (traits and
+  lineages among them) or a feat taken. Both places a feat is offered filter by it: a Fighting Style feat's choice
+  (`LevelChoices.offered`, at a class's level and in a variant's ask) and an origin feat's (`OriginOffers.offered`,
+  the Human's Versatile). The SRD's Fighting Style feats require the Fighting Style feature of the Fighter, Paladin or
+  Ranger, which the class asking the choice grants, so every shipped offer is as before.
+- **Why.** Before this, `Feat.requires` and the prerequisite were read by nothing, so a book's feat could be offered
+  to a character who could not take it (stronger than printed). General feats and Epic Boons are still offered by no
+  choice (D44); their filter is in place and tested through the rulebook's `Feats.ofCategory`.
+- **Grants.** A background's feat is granted, not chosen, so its prerequisite is not checked (the books' dragonmark and
+  dark-gift grants name only a `campaign`, which the background's own setting meets).
+- **Shortcuts** (`shortcut:` in `FeatFile`): armor training and a campaign are not checked, so a feat needing either is
+  never offered (weaker than printed); a subclass's spellcasting (an Eldritch Knight's) counts only through its class's
+  spellcasting ability, which no SRD class lacks; prerequisites the data cannot write yet (two abilities at once,
+  tool or weapon proficiency, "no other dragonmark feat") are not expressible and wait for keys of their own (#344).
+- **NotPlayedYet.** `prerequisite` is no longer told for any feat: checkPack over the shipped plugins
+  (`RE_ROLL_ROOTS=plugins`) tells 2317 pieces, from 2326, the nine shipped `prerequisite` keys; 0 issues before and
+  after. A book feat's `armor` and `campaign` are told in their place, at `prerequisite.armor` and
+  `prerequisite.campaign`.
+- **Tests.** `FeatPrerequisiteTest` (6), `FeatOffersTest` (7), `FeatPrerequisiteReadTest` (6),
+  `rulebook/ShippedFeatPrerequisitesTest` (3); `FeatsTest`'s tell of Grappler's prerequisite now finds none.
