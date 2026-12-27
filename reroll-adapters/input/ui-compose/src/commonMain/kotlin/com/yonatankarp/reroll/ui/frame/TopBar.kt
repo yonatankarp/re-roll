@@ -17,8 +17,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.style.TextOverflow
 import com.yonatankarp.reroll.ui.look.FrameShortcut
 import com.yonatankarp.reroll.ui.look.Glyph
@@ -26,8 +29,10 @@ import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
- * The leather bar across the top of every screen, stitched and edged in gilt, in one of three states, each button
- * named by a word as well as its glyph. Off a run, the game's name and Menu. While a hero is made during a [game], Back,
+ * The leather bar across the top of every screen, stitched and edged in gilt, in one of three states. Each button is
+ * named by a word as well as its glyph where the bar has room: beside the glyph where all it holds fits so, else under
+ * it where that fits, else the glyph alone, so the words never take the room of the vitals, the steps or the game's
+ * name ([WordPlace], tried in its order). Off a run, the game's name and Menu. While a hero is made during a [game], Back,
  * which takes back the last step or leaves, the steps of the making, and Menu. Through the rest of a run, the hero's
  * vitals, then Rest, Party, Journal and Save, and Menu; a phone's bar keeps the vitals and Menu, the rest being in its
  * bar at the foot. Menu opens the game's other things ([onMenu]), gilt while they are open ([menuOpen]). Each item
@@ -40,24 +45,37 @@ fun TopBar(width: WidthClass, game: GameBar?, menuOpen: Boolean, onMenu: () -> U
         Modifier.fillMaxWidth().heightIn(min = if (phone) Sizes.phoneBar else Sizes.bar).leather(stitched = !phone),
         contentAlignment = Alignment.Center,
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = if (width == WidthClass.Desktop) BAR_INSET else Sizes.margin, vertical = Sizes.near / 2),
-            horizontalArrangement = Arrangement.spacedBy(Sizes.near),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            when {
-                game == null -> Logo(Modifier.weight(1f))
-                game.making -> {
-                    BarButton(Glyph.Back, "Back", width, game::back)
-                    StepTrack(game.steps, width, game.onStep, Modifier.weight(1f))
-                }
-                else -> {
-                    Box(Modifier.weight(1f)) { game.player?.let { Vitals(it, game) } }
-                    if (!phone) GameButtons(game, width)
-                }
-            }
-            BarButton(Glyph.Menu, "Menu", width, onMenu, open = menuOpen)
+        val inset = Modifier.fillMaxWidth().padding(horizontal = if (width == WidthClass.Desktop) BAR_INSET else Sizes.margin, vertical = Sizes.near / 2)
+        SubcomposeLayout(inset) { constraints ->
+            // Each way of setting the words is tried on a copy that is measured whole and never placed, kept from
+            // screen readers, and the first that fits the bar's width is the one drawn.
+            val words = WordPlace.entries.firstOrNull { place ->
+                subcompose(place) { Items(width, game, menuOpen, onMenu, place, Modifier.clearAndSetSemantics {}) }
+                    .single().maxIntrinsicWidth(Constraints.Infinity) <= constraints.maxWidth
+            } ?: WordPlace.None
+            val bar = subcompose(BAR) { Items(width, game, menuOpen, onMenu, words, Modifier.fillMaxWidth()) }.single().measure(constraints)
+            layout(bar.width, bar.height) { bar.place(0, 0) }
         }
+    }
+}
+
+/** What the bar holds in its state, its buttons' words set as [words] says. */
+@Composable
+private fun Items(width: WidthClass, game: GameBar?, menuOpen: Boolean, onMenu: () -> Unit, words: WordPlace, modifier: Modifier) {
+    val phone = width == WidthClass.Phone
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
+        when {
+            game == null -> Logo(Modifier.weight(1f))
+            game.making -> {
+                BarButton(Glyph.Back, "Back", words, game::back)
+                StepTrack(game.steps, width, game.onStep, Modifier.weight(1f))
+            }
+            else -> {
+                Box(Modifier.weight(1f)) { game.player?.let { Vitals(it, game) } }
+                if (!phone) GameButtons(game, words)
+            }
+        }
+        BarButton(Glyph.Menu, "Menu", words, onMenu, open = menuOpen)
     }
 }
 
@@ -66,12 +84,12 @@ fun TopBar(width: WidthClass, game: GameBar?, menuOpen: Boolean, onMenu: () -> U
  * to be told why; Party, Journal and Save, each unavailable where it has nothing to do.
  */
 @Composable
-private fun GameButtons(game: GameBar, width: WidthClass) {
+private fun GameButtons(game: GameBar, words: WordPlace) {
     val open = game.open
-    BarButton(Glyph.Rest, "Rest", width, game.intents::camp, open = open == GameBar.Opened.Camp, enabled = game.shown, unoffered = NONE_NOW.takeUnless { game.rests })
-    BarButton(Glyph.Party, "Party", width, game.intents::toggleParty, open = open == GameBar.Opened.Party, enabled = game.party, command = FrameShortcut.Party)
-    BarButton(Glyph.Journal, "Journal", width, game.intents::toggleJournal, open = open == GameBar.Opened.Journal, enabled = game.shown, command = FrameShortcut.Journal)
-    BarButton(Glyph.Save, "Save", width, game.intents::save, description = "Save the game", enabled = game.underWay, command = FrameShortcut.Save)
+    BarButton(Glyph.Rest, "Rest", words, game.intents::camp, open = open == GameBar.Opened.Camp, enabled = game.shown, unoffered = NONE_NOW.takeUnless { game.rests })
+    BarButton(Glyph.Party, "Party", words, game.intents::toggleParty, open = open == GameBar.Opened.Party, enabled = game.party, command = FrameShortcut.Party)
+    BarButton(Glyph.Journal, "Journal", words, game.intents::toggleJournal, open = open == GameBar.Opened.Journal, enabled = game.shown, command = FrameShortcut.Journal)
+    BarButton(Glyph.Save, "Save", words, game.intents::save, description = "Save the game", enabled = game.underWay, command = FrameShortcut.Save)
 }
 
 /** The game's name, on one line, smaller where a narrow window and large text leave it too little room. */
@@ -111,6 +129,9 @@ private fun Modifier.leather(stitched: Boolean): Modifier {
 
 /** What Rest says of itself where the scene offers no rest. */
 internal const val NONE_NOW = "none now"
+
+/** The slot of the bar that is drawn, apart from those of each [WordPlace] only measured. */
+private const val BAR = "bar"
 
 /** How far in from the window's sides the bar's content stands on a desktop: in line with the pages' outer edges. */
 private val BAR_INSET = Sizes.bookSide + Sizes.cover

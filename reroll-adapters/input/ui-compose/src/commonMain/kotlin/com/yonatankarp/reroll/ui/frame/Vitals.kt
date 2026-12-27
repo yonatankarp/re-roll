@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -78,7 +79,9 @@ internal fun Vitals(player: Sheet, game: GameBar) {
             val loose = constraints.copy(minWidth = 0, minHeight = 0)
             val gap = Sizes.apart.roundToPx()
             val medallion = measurables[0].measure(loose)
-            val name = measurables[1].measure(loose.copy(maxWidth = (constraints.maxWidth - medallion.width - gap).coerceAtLeast(0)))
+            // Asked how wide it would be with all the room it wants (as the bar asks), the name has no bound either.
+            val nameRoom = if (constraints.hasBoundedWidth) (constraints.maxWidth - medallion.width - gap).coerceAtLeast(0) else Constraints.Infinity
+            val name = measurables[1].measure(loose.copy(maxWidth = nameRoom))
             val room = constraints.maxWidth - medallion.width - name.width - gap * 2
             val figures = measurables.drop(2).firstOrNull { figures.isNotEmpty() && it.maxIntrinsicWidth(constraints.maxHeight) <= room }?.measure(loose)
             val height = maxOf(medallion.height, name.height, figures?.height ?: 0, constraints.minHeight)

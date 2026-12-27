@@ -6099,20 +6099,27 @@ On lane85b's port (`Combat.Board.Spot.shorter: Way?`), owner-approved shape; no 
 From #416's high line (mock `docs/ui-mocks/polish-audit/01b-bar-button-labels.png`): the bar's buttons were glyphs only,
 named by a tooltip and a screen reader alone. No port change.
 
-- **Desktop.** Each bar button (`frame/BarButton.kt`) shows its word beside its glyph in a stadium, `labelMedium` on one
-  line in the button's own ink (the leather's ink, or the leather on the gilt of an open drawer, never gold words),
-  `Sizes.margin` at its sides and `Sizes.near` between glyph and word. It stays a fingertip tall at every text size.
-- **Tablet.** The word stands under the glyph, as on the phone's bar at the foot, since five words beside their glyphs
-  and the vitals do not fit 600dp at the largest text; the button grows taller with the text.
-- **Phone.** The top bar's Menu stays a glyph in a fingertip disc. The phone's bar at the foot already names its
-  buttons (Story, Party, Journal, More), and a word under Menu takes the room that keeps the vitals whole by their
-  labels at the largest text (`PlayerFiguresTest`), and with a long name cuts it (`FitTest`).
-- **Words.** Rest, Party, Journal, Save and Menu (and Back while a hero is made). Save shows "Save" and is still read
-  out as "Save the game"; every button is read out as before, the word not read twice.
-- Tests: `BarWordsTest` (the words shown, in order; a desktop's buttons a fingertip tall at the largest text and as wide
-  as their words; a tablet's growing to hold the word under the glyph; a phone's showing none, its Menu a fingertip
-  across at the largest text; nothing cut or under a fingertip on a tablet and the narrowest desktop at the largest
-  text). Every screen with the bar has its golden recorded again.
+- **Where the words go** (`frame/WordPlace.kt`, chosen by `TopBar`). The bar tries each way in turn on a copy it
+  measures and never places: every word beside its glyph, else under it, else the glyphs alone, and draws the first
+  whose whole row (the vitals, the steps of making a hero or the game's name, then the buttons) fits its width. So the
+  words never take the room of what stands beside them: the vitals keep their figures by their labels (`Vitals` asked
+  for its whole width with no bound), and the step being made stays in view. The same rule holds at every width: a
+  wide desktop sets them beside, a tablet under, and a phone's Menu, the only button on its top bar, beside where it
+  has room; at 175% the narrowest desktop and a phone fall back to the glyphs, as before.
+- **The button** (`frame/BarButton.kt`). Beside: `Sizes.margin` at the sides and `Sizes.near` between, a fingertip
+  tall. Under: `Sizes.margin` at the sides and `Sizes.near` above and below, so the word stays clear of the stadium's
+  curved ring. `labelMedium` on one line in the button's own ink (the leather's ink, or the leather on the gilt of an
+  open drawer, never gold words), faded with its glyph where the button is unavailable.
+- **Words.** Rest, Party, Journal, Save and Menu, and Back while a hero is made. Save shows "Save" and is still read
+  out as "Save the game"; each button is read out by its name as before, the word adding nothing a screen reader hears.
+- **Unlike the mock**, the words are in the theme's `labelMedium`, as the phone's bar at the foot names its buttons,
+  not letter-spaced small caps: `look` has no small-caps label (`BookType`'s `labelLarge` is a book button's words).
+- Tests: `BarWordsTest` (the words drawn, read from the word itself; beside a desktop's glyphs and a fingertip tall at
+  the largest text; Journal's the widest; under a tablet's glyphs; clear of the ring both ways; Save's faded once the
+  story has ended; the words giving way on the narrowest desktop and on a phone at the largest text, the vitals keeping
+  their labelled figures; a phone's Menu named where it has room; Back and Menu named while a hero is made and the
+  step being made in view at the largest text; Menu named off a run; nothing cut or under a fingertip). Every screen
+  whose bar changes has its golden recorded again.
 
 ## 7. Ownership and parallel work
 
