@@ -22,12 +22,12 @@
         <error line="67" column="17" source="standard:property-naming" />
     </file>
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/save/FrameRecords.kt">
-        <error line="384" column="17" source="standard:property-naming" />
-        <error line="441" column="17" source="standard:property-naming" />
-        <error line="450" column="17" source="standard:property-naming" />
-        <error line="458" column="17" source="standard:property-naming" />
-        <error line="462" column="17" source="standard:property-naming" />
-        <error line="500" column="17" source="standard:property-naming" />
+        <error line="391" column="17" source="standard:property-naming" />
+        <error line="455" column="17" source="standard:property-naming" />
+        <error line="465" column="17" source="standard:property-naming" />
+        <error line="473" column="17" source="standard:property-naming" />
+        <error line="477" column="17" source="standard:property-naming" />
+        <error line="515" column="17" source="standard:property-naming" />
     </file>
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/save/TurnChoiceRecords.kt">
         <error line="97" column="17" source="standard:property-naming" />
@@ -46,8 +46,8 @@
         <error line="44" column="9" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/MonsterActionFile.kt">
-        <error line="331" column="10" source="standard:mixed-condition-operators" />
-        <error line="351" column="10" source="standard:mixed-condition-operators" />
+        <error line="370" column="10" source="standard:mixed-condition-operators" />
+        <error line="390" column="10" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/MonsterLegendaryFile.kt">
         <error line="38" column="9" source="standard:mixed-condition-operators" />
@@ -56,8 +56,8 @@
         <error line="46" column="9" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/MonsterSaveActionFile.kt">
-        <error line="84" column="5" source="standard:mixed-condition-operators" />
-        <error line="84" column="5" source="standard:mixed-condition-operators" />
+        <error line="92" column="5" source="standard:mixed-condition-operators" />
+        <error line="92" column="5" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/SpellResolutionFile.kt">
         <error line="155" column="55" source="standard:mixed-condition-operators" />
@@ -78,21 +78,21 @@
         <error line="12" column="17" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/monster/Monster.kt">
-        <error line="97" column="17" source="standard:mixed-condition-operators" />
-        <error line="326" column="21" source="standard:mixed-condition-operators" />
-        <error line="326" column="21" source="standard:mixed-condition-operators" />
+        <error line="114" column="17" source="standard:mixed-condition-operators" />
+        <error line="493" column="21" source="standard:mixed-condition-operators" />
+        <error line="493" column="21" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/spellcasting/Spell.kt">
-        <error line="234" column="25" source="standard:mixed-condition-operators" />
-        <error line="234" column="25" source="standard:mixed-condition-operators" />
-        <error line="304" column="25" source="standard:mixed-condition-operators" />
-        <error line="421" column="33" source="standard:mixed-condition-operators" />
+        <error line="236" column="25" source="standard:mixed-condition-operators" />
+        <error line="236" column="25" source="standard:mixed-condition-operators" />
+        <error line="306" column="25" source="standard:mixed-condition-operators" />
+        <error line="423" column="33" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/Areas.kt">
-        <error line="65" column="41" source="standard:mixed-condition-operators" />
+        <error line="67" column="41" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/Casting.kt">
-        <error line="643" column="1" source="standard:kdoc" />
+        <error line="644" column="1" source="standard:kdoc" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/ConditionImmunity.kt">
         <error line="31" column="5" source="standard:mixed-condition-operators" />
