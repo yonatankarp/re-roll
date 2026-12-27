@@ -421,4 +421,24 @@ class MonsterAreaSaveTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a stat block's cube spreads from the point of its face that spares its own side, where both catch the same foes`() {
+        // Given: a 20-foot cube round the fighter on 10,3 spans columns 9 to 12 of rows 2 to 5, its west face toward the
+        // breather offering 9,3 and 9,4; walls on 8,3 and 9,3 stand in the way of every line from 9,4 to a goblin on
+        // 9,2, whom 9,3 sees, and both see the fighter
+        val walled = groundWith(walls = setOf(Square(8, 3), Square(9, 3)))
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(10, 3), aGoblin() to Square(9, 2), terrain = walled)
+        val cube = Monster.SaveAction(
+            "Big Box", 30, Monster.Save(Ability.Constitution, Dc.of(12), listOf(printed("1d6", null, DamageType.Cold)), halved = false),
+            area = Monster.SaveAction.Area.Cube(20),
+        )
+        val expected = listOf(PLAYER)
+
+        // When
+        val actual = fight.caughtAiming(fight.actors.getValue(BREATHER), cube, BOX.index, fight.actors.getValue(PLAYER)).map { it.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

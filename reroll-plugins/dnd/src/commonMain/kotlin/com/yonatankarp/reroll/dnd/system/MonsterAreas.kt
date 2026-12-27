@@ -42,8 +42,9 @@ internal fun DndState.areaAiming(monster: Actor, action: Monster.SaveAction, foe
 }
 
 /**
- * The square [monster]'s area save [action] aimed at [foe] spreads from, which cover is had against where the area has
- * no point of origin: the monster's for a cone or a line, the foe's for a sphere or a cube; null where it stands nowhere, or the action fills no area.
+ * The square lines from [monster]'s area save [action] aimed at [foe] are reckoned beside, with the walls between it,
+ * the area's point of origin and a creature looked at: the monster's for a cone or a line, the foe's for a sphere or a
+ * cube; null where it stands nowhere, or the action fills no area.
  */
 internal fun DndState.spreadsFrom(monster: Actor, action: Monster.SaveAction, foe: Actor): Square? {
     val filled = action.area ?: return null
