@@ -9,6 +9,9 @@ import com.yonatankarp.reroll.dnd.rulebook.leftOutAtAssembly
 import com.yonatankarp.reroll.dnd.rulebook.playedBeside
 import com.yonatankarp.reroll.dnd.rulebook.rulebookWith
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.plugin.readYaml
+import kotlin.io.path.readText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -229,7 +232,36 @@ private val A_LASH_SPELL: SpellEntry = readOf(
         "range: 60 feet, components: V, text: T, automation: full, level: 1, duration: instantaneous }",
 )
 
+// The Whirlwind spell, beside the srd52 air elemental's Whirlwind, a save action that is no cast in print.
+private val A_WHIRLWIND_SPELL: SpellEntry = readOf(
+    "spells/s.yaml", "a:spell/whirlwind",
+    "{ id: 'a:spell/whirlwind', name: Whirlwind, school: evocation, classes: ['srd52:class/wizard'], castingTime: Action, " +
+        "range: 300 feet, components: V, text: T, automation: full, level: 7, duration: instantaneous }",
+)
+
+// The `spell` key the shipped air elemental writes on its Whirlwind; null where it writes none.
+private fun shippedWhirlwindSpellKey(): Yaml? {
+    val monsters = readYaml(SRD52.resolve("monsters/srd.yaml").readText()) as Yaml.Sequence
+    val elemental = monsters.items.filterIsInstance<Yaml.Mapping>().single { it["id"] == Yaml.Text("srd52:monster/air-elemental") }
+    val actions = (elemental["actions"] as Yaml.Sequence).items.filterIsInstance<Yaml.Mapping>()
+    return actions.single { it["name"] == Yaml.Text("Whirlwind") }["spell"]
+}
+
 class MonsterSaveActionSpellReadTest {
+    @Test
+    fun `the air elemental's Whirlwind is marked no spell, so beside the Whirlwind spell it is kept where an unmarked one is left out`() {
+        // Given
+        val expected = listOf(Yaml.TrueOrFalse(false), null, false)
+
+        // When
+        val whirlwind = { keys: String -> aLash(keys = keys).replace("name: Lash,", "name: Whirlwind,") }
+        val kept = { keys: String -> readWith(whirlwind(keys)).playedBeside(listOf(A_WHIRLWIND_SPELL)).saveAction(1)?.spell }
+        val actual = listOf(shippedWhirlwindSpellKey(), kept(""), kept("spell: false,"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a save action marked spell true is a spell, and one marked false or not marked is none`() {
         // Given

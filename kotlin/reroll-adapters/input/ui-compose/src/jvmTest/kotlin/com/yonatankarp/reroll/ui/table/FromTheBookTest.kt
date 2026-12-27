@@ -30,6 +30,7 @@ import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.Stacks
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_TITLE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_TITLE
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.Walk
@@ -59,12 +60,18 @@ class FromTheBookTest {
     private val hall = BookSection("tome", "0001-keep#hall", "Hall heading for the DM")
     private val cellar = BookSection("tome", "0001-keep#cellar", "Cellar heading for the DM")
     private val gate = BookSection("tome", "0002-gate", "Gate heading for the DM")
-    private val headings = listOf(hall, cellar, gate).map { it.heading }
+    private val road = BookSection("tome", "0003-road", "Road heading for the DM")
+    private val headings = listOf(hall, cellar, gate, road).map { it.heading }
     private val wind = "Wind combs the long grass by the keep."
     private val rust = "A gate of rusted iron hangs open."
     private val crows = "Crows rise from the wall."
     private fun theStacks() = Stacks(
-        aloud = mapOf("tome/0001-keep.md#hall" to listOf(wind), "tome/0002-gate.md" to listOf(rust, crows)),
+        aloud = mapOf(
+            "tome/0001-keep.md#hall" to listOf(wind),
+            "tome/0002-gate.md" to listOf(rust, crows),
+            // The road scene's own words, in two boxes.
+            "tome/0003-road.md" to THE_ROAD_READS.split(" Somewhere").let { (first, rest) -> listOf(first, "Somewhere$rest") },
+        ),
         aloudOnly = true,
     )
 
@@ -140,6 +147,51 @@ class FromTheBookTest {
         val holder = aRun(theStacks(), mapOf(THE_ROAD_TITLE to listOf(cellar)))
         played(holder)
         val expected = listOf(0, 0)
+
+        // When
+        val before = onAllNodesWithText(FROM_THE_BOOK).fetchSemanticsNodes().size
+        holder.takeTheHillPath()
+        waitForIdle()
+        val actual = listOf(before, onAllNodesWithText(FROM_THE_BOOK).fetchSemanticsNodes().size)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `there is no button where the boxes only repeat the scene's own words`() = inADesktopWindow {
+        // Given
+        val holder = aRun(theStacks(), mapOf(THE_ROAD_TITLE to listOf(road)))
+        played(holder)
+        val expected = 0 to emptyList<String>()
+
+        // When
+        val actual = onAllNodesWithText(FROM_THE_BOOK).fetchSemanticsNodes().size to holder.screen.value.fromTheBook
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a box the scene's words lack keeps the button, with every box, the scene's own among them`() = inADesktopWindow {
+        // Given
+        val holder = aRun(theStacks(), mapOf(THE_ROAD_TITLE to listOf(road, hall)))
+        played(holder)
+        val expected = 1 to (THE_ROAD_READS.split(" Somewhere").let { (first, rest) -> listOf(first, "Somewhere$rest") } + wind)
+
+        // When
+        val actual = onAllNodesWithText(FROM_THE_BOOK).fetchSemanticsNodes().size to holder.screen.value.fromTheBook
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a section whose boxes repeat one scene's words still gives the button in a scene whose words lack them`() = inADesktopWindow {
+        // Given
+        val holder = aRun(theStacks(), mapOf(THE_ROAD_TITLE to listOf(road), THE_AMBUSH_TITLE to listOf(road)))
+        played(holder)
+        val expected = listOf(0, 1)
 
         // When
         val before = onAllNodesWithText(FROM_THE_BOOK).fetchSemanticsNodes().size
