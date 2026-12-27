@@ -156,11 +156,11 @@ class FightReadsTest {
     }
 
     @Test
-    fun `sleep aimed at a square spans it and every square beside it`() {
+    fun `sleep aimed at a square spans it and the three south and east of it`() {
         // Given
         val wizard = aWizard(1)
         val fight = anArena(wizard to Square(5, 16))
-        val expected = (3..5).flatMap { y -> (4..6).map { x -> Square(x, y) } }.toSet()
+        val expected = setOf(Square(5, 4), Square(6, 4), Square(5, 5), Square(6, 5))
 
         // When
         val actual = READS.areaSquares(fight, wizard, SLEEP.id, Square(5, 4))

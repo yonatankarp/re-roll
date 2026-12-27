@@ -75,8 +75,8 @@ class SleepAimTest {
         // Given
         val fight = theWizardFacingTheSleepyGoblins()
         val expected = listOf(
-            aimingAt("5,0", "F1: catches goblin and goblin-2"), aimingAt("6,0", "G1: catches goblin and goblin-2"),
-            aimingAt("5,1", "F2: catches goblin and goblin-2"),
+            aimingAt("5,0", "F1: catches goblin and goblin-2"), aimingAt("5,1", "F2: catches goblin and goblin-2"),
+            aimingAt("4,0", "E1: catches goblin"),
         ) + TURNING_BACK
 
         // When
@@ -105,7 +105,7 @@ class SleepAimTest {
         // Given
         val fight = aFoggedFight(aWizard(1) to Square(2, 0), aGoblin() to Square(2, 4), aGoblin(GOBLIN_2) to Square(2, 5), rows = THE_DARK_ROOM)
         val expected = listOf(
-            aimingAt("1,4", "B5: catches goblin"), aimingAt("2,4", "C5: catches goblin"), aimingAt("2,5", "C6: catches goblin"),
+            aimingAt("1,4", "B5: catches goblin"), aimingAt("2,4", "C5: catches goblin"), aimingAt("2,5", "C6: catches nobody"),
             aimingAt("2,6", "C7: catches nobody"),
         )
 

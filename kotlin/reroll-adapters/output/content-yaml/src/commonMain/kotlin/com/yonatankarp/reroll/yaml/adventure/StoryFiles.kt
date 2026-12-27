@@ -1,10 +1,13 @@
 package com.yonatankarp.reroll.yaml.adventure
 
 import com.yonatankarp.reroll.kernel.check.Check
+import com.yonatankarp.reroll.kernel.content.ContentEntry
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 
 /**
@@ -26,4 +29,11 @@ interface StoryFiles<out E : SystemEffect, out P : SystemPredicate, out C : Chec
 
     /** An encounter of an adventure: all that is written of it but what the story does when it ends. */
     fun encounter(encounter: Yaml.Mapping): Decoded<N>
+
+    /**
+     * Each piece of [encounter], as [encounter] read it, that the system does not play yet once it is weighed against
+     * the entries of the run, each found by its id through [entry] (null for none), at its place in the encounter:
+     * none unless the system says so.
+     */
+    fun weighed(encounter: @UnsafeVariance N, entry: (ContentId) -> ContentEntry?): List<NotPlayedYet> = emptyList()
 }

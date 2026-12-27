@@ -11,6 +11,7 @@ classDiagram
         value Source(name: String)
         +burning: Modifier.Lit?
         +caster: ActorId
+        +endedBy: Set#lt;Deed#gt;
         +endsOnDamage: Boolean
         +endsWith: Condition?
         +escape: ActiveEffect.Escape?
@@ -301,6 +302,7 @@ classDiagram
         <<data>>
         +actor: ActorId
         +part: Actor.Budget.Part
+        +place: Int?
         +spell: Spell.Id?
     }
     class `DndEvent.CharacterAdvanced` {

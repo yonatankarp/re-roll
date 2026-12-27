@@ -61,7 +61,7 @@ class SpellGlowReadTest {
         val expected = emptyList<NotPlayedYet>()
 
         // When
-        val actual = aShadeCast(A_HELD_DARKNESS, "targeting: { area: { shape: sphere, radius: 15 }, range: 60, side: enemy }").notPlayed.drop(1)
+        val actual = aShadeCast(A_HELD_DARKNESS, "targeting: { area: { shape: sphere, radius: 15 }, range: 60, side: enemy }").notPlayed
 
         // Then
         assertEquals(expected, actual)
@@ -98,7 +98,7 @@ class SpellGlowReadTest {
         val expected = rows.mapValues { (_, row) -> row.second to null }
 
         // When
-        val actual = rows.eachRead { row -> aShadeCast(row.first.first, row.first.second).let { it.notPlayed.drop(1) to it.shed() } }
+        val actual = rows.eachRead { row -> aShadeCast(row.first.first, row.first.second).let { it.notPlayed to it.shed() } }
 
         // Then
         assertRows(expected, actual)
@@ -112,7 +112,7 @@ class SpellGlowReadTest {
         // When
         val actual = aSpellWith(
             "level: 2, duration: instantaneous, activation: { cost: [action, slot], targeting: { self: true }, resolution: { kind: automatic, effects: [$A_HELD_DARKNESS] } }",
-        ).let { it.notPlayed.drop(1) to it.shed() }
+        ).let { it.notPlayed to it.shed() }
 
         // Then
         assertEquals(expected, actual)

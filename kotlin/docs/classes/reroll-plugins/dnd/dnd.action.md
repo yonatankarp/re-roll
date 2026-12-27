@@ -18,6 +18,12 @@ classDiagram
         +isMelee: Boolean
         +normal: Int?
     }
+    class `Deed` {
+        <<enum>>
+        AttackRoll
+        DamageDealt
+        SpellCast
+    }
     class `KnownAction` {
         +attack: Attack
         +cost: KnownAction.Cost

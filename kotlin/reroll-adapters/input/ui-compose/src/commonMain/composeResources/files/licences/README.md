@@ -15,7 +15,7 @@ them:
 | `libjpeg-turbo.txt` | libjpeg-turbo | https://chromium.googlesource.com/chromium/deps/libjpeg_turbo.git/+/e14cbfaa85529d47f9f55b0f104a579c1061f9ad/LICENSE.md |
 | `libwebp.txt` | libwebp | https://chromium.googlesource.com/webm/libwebp.git/+/845d5476a866141ba35ac133f856fa62f0b7445f/COPYING |
 | `expat.txt` | Expat | https://chromium.googlesource.com/external/github.com/libexpat/libexpat.git/+/6154446fccefbf3ca644894f598969113b0c7bcd/expat/COPYING |
-| `apache-2.0.txt` | Wuffs and Piex (the same text), and the Java libraries | https://skia.googlesource.com/external/github.com/google/wuffs-mirror-release-c.git/+/e3f919ccfe3ef542cfc983a82146070258fb57f8/LICENSE |
+| `apache-2.0.txt` | Wuffs and Piex (the same text), and the Java libraries; `THIRD_PARTY_NOTICES.md` prints it once for Kokoro-82M and the Java libraries | https://skia.googlesource.com/external/github.com/google/wuffs-mirror-release-c.git/+/e3f919ccfe3ef542cfc983a82146070258fb57f8/LICENSE |
 | `dng-sdk.txt` | the DNG SDK | https://android.googlesource.com/platform/external/dng_sdk.git/+/dbe0a676450d9b8c71bf00688bb306409b779e90/LICENSE |
 | `java-keyring.txt` | java-keyring 1.0.4 (the repository tags no 1.0.4, so its LICENSE as it stands; its copyright runs to 2023, the year 1.0.4 came out) | https://github.com/javakeyring/java-keyring/blob/master/LICENSE |
 | `jkeychain.txt` | jkeychain 1.1.0 | its jar's `META-INF/LICENSE.txt` |
