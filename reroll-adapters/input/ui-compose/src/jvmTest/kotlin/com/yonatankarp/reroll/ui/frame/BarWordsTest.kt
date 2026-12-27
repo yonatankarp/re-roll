@@ -332,8 +332,8 @@ class BarWordsTest {
         assertEquals(expected, actual)
     }
 
-    // The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
     /** A window just wide enough to be laid out as a desktop, 840 by 800. */
+    // The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
     @Suppress("DEPRECATION")
     private fun inTheNarrowestDesktopWindow(test: ComposeUiTest.() -> Unit) = runDesktopComposeUiTest(840, 800) { test() }
 
