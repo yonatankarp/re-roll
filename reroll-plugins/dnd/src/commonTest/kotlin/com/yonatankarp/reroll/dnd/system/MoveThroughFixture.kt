@@ -14,20 +14,25 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.feature.featureId
+import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.text
 import com.yonatankarp.reroll.dnd.grid.ground.Passage
+import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.action
 import com.yonatankarp.reroll.dnd.monster.printed
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // Creatures that move through others' spaces: a halfling with Halfling Nimbleness, a halfling made up with it and no
-// size, the SRD's ape (Medium) as a foe to pass, and a monster made up as a goblin warrior's 30-foot walk that may pass
-// any creature's space.
+// size, the SRD's ape (Medium) as a foe to pass, a monster made up as a goblin warrior's 30-foot walk that may pass
+// any creature's space, and one made up with a ghost's Incorporeal Movement, on a strip of squares one deep drawn as a
+// row of codes: # a wall, ~ difficult terrain, G a goblin standing, F the fighter standing and . open ground.
 
 /** The SRD's ape, a Medium foe. */
 val SRD_APE: ContentId = requireNotNull(ContentId.parse("srd52:monster/ape"))
@@ -42,12 +47,23 @@ private val PASSER_BLOCK = Monster(
     creatureType = CreatureType.Elemental, size = Size.Medium, passage = Passage(Passage.Creatures.Any),
 )
 
-/** The rulebook of a run with the SRD's fighter, gear and monsters, and the passer. */
+/** The id of the monster made up as a ghost's Incorporeal Movement, through creatures and walls as Difficult Terrain. */
+val AN_INCORPOREAL: ContentId = requireNotNull(ContentId.parse("test:monster/incorporeal"))
+
+private val INCORPOREAL_BLOCK = Monster(
+    11, 45, abilityScores(7, 13, 10, 10, 12, 17), 2, 1,
+    listOf(action("Withering Touch", 5, 5, printed("3d10", 3, DamageType.Necrotic))), null,
+    initiative = 1, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet(),
+    creatureType = CreatureType.Undead, size = Size.Medium,
+    passage = Passage(Passage.Creatures.Any, walls = true, costly = true),
+)
+
+/** The rulebook of a run with the SRD's fighter, gear and monsters, the passer and the incorporeal. */
 val MOVE_THROUGH_RULEBOOK: Rulebook =
     when (
         val result = Rulebook.of(
             listOf(SRD_FIGHTER), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
-            SRD_MONSTERS + (Monster.Id(A_PASSER) to PASSER_BLOCK),
+            SRD_MONSTERS + (Monster.Id(A_PASSER) to PASSER_BLOCK) + (Monster.Id(AN_INCORPOREAL) to INCORPOREAL_BLOCK),
             items = emptyMap(),
         )
     ) {
@@ -96,3 +112,29 @@ fun DndState.withThePasser(): DndState = DndState(
 /** Where [actor] can move in [state] by the rulebook with the passer, each square written as "x,y/feet/path". */
 fun DndState.passesOf(actor: ActorId = ActorId.PLAYER): List<String> =
     actors.getValue(actor).squaresToMove(this, MOVE_THROUGH_RULEBOOK).map { it.reach.text() }
+
+/** The incorporeal's id in these fights. */
+val INCORPOREAL = ActorId("incorporeal")
+
+/**
+ * A fight on the strip [codes] with the [mover] (the incorporeal unless given) on the square [at], having taken the
+ * Disengage so no way provokes.
+ */
+fun aWalledStrip(codes: String, at: Int = 0, mover: ContentId = AN_INCORPOREAL): DndState {
+    fun squares(code: Char) = codes.withIndex().filter { it.value == code }.map { Square(it.index, 0) }
+    val walker = fighter(INCORPOREAL, Actor.Side.Enemy, statBlock = mover, effects = listOf(tookThe(Tactic.Disengage, by = INCORPOREAL)))
+    val goblins = squares('G').mapIndexed { n, square -> goblin(ActorId("goblin-$n")) to square }
+    val fighters = squares('F').mapIndexed { n, square -> fighter(ActorId("fighter-$n")) to square }
+    val standing = listOf(walker to Square(at, 0)) + goblins + fighters
+    val terrain = Terrain(GridSize(codes.length, 1), Walls(squares('#').toSet(), emptySet()), squares('~').toSet(), emptySet(), emptySet())
+    val combat = Combat(
+        A_FIGHT, standing.map { it.first.id }, 0, 1, placed(codes.length, 1, *standing.map { (actor, square) -> actor.id to square }.toTypedArray()),
+        terrain, NO_WAY_OUT, null, 0, emptyMap(), null, emptyList(),
+    )
+    return DndState(standing.map { it.first }, combat = combat)
+}
+
+/** Where the incorporeal can move on a strip, each square as its column and the feet it costs, "x/feet", left to right. */
+fun DndState.stripPassesOf(): List<String> =
+    actors.getValue(INCORPOREAL).squaresToMove(this, MOVE_THROUGH_RULEBOOK).map { it.reach }.sortedBy { it.square.x }
+        .map { "${it.square.x}/${it.feet}" }

@@ -4,7 +4,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Moving through other creatures' spaces by a trait: a halfling's Halfling Nimbleness passes a creature of a larger size,
-// and a stat block's passage any creature, each foe passed Difficult Terrain and no space stopped in. The oracles are the
+// and a stat block's passage any creature, each foe passed Difficult Terrain and no space stopped in; an incorporeal one
+// passes walls too, each wall and each creature passed Difficult Terrain. The oracles are the
 // squares a creature reaches past foes every creature may pass (the Stunned ring, the dying party), worked out apart.
 
 class MoveThroughTest {
@@ -51,6 +52,42 @@ class MoveThroughTest {
 
         // When
         val actual = aField(*partyOn(ROUND_THE_FIRST_GOBLIN)).withThePasser().passesOf(ROADSIDE_GOBLIN_1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an incorporeal monster passes a wall as difficult terrain but does not stop in it`() {
+        // Given: 5 feet to 1, 10 into the wall on 2, then 5 a square
+        val expected = listOf("1/5", "3/20", "4/25", "5/30")
+
+        // When
+        val actual = aWalledStrip("..#...").stripPassesOf()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monster that passes creatures but not walls is stopped by a wall`() {
+        // Given
+        val expected = listOf("1/5")
+
+        // When
+        val actual = aWalledStrip("..#...", mover = A_PASSER).stripPassesOf()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an incorporeal monster passes an ally's space as difficult terrain`() {
+        // Given: 10 feet into the goblin's square on 1, then 5 a square
+        val expected = listOf("2/15", "3/20", "4/25", "5/30")
+
+        // When
+        val actual = aWalledStrip(".G....").stripPassesOf()
 
         // Then
         assertEquals(expected, actual)

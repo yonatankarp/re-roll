@@ -45,7 +45,8 @@ internal data class Stride(val walk: Int, val swim: Int?) {
 /**
  * Every square this creature can move to this turn, or with the feet it has [left] to move, each at its cheapest. Walls and the creatures it can't pass
  * through stop it, and it can't stop where another stands. It can pass an ally, a creature at 0 Hit Points or an
- * Incapacitated one, and those its [Passage] lets it, though a foe's square is difficult terrain, and so is the ground a spell roughened ([ground]), and
+ * Incapacitated one, and those its [Passage] lets it, though a foe's square is difficult terrain (every creature's and
+ * every wall it passes, where its passage is costly), and so is the ground a spell roughened ([ground]), and
  * it can Long Jump over difficult terrain. With a Climb Speed it also climbs, crossing the map's difficult terrain and
  * the roughened ground at no extra cost, and each square is reached the
  * cheaper way, walking where both cost the same. In deep water it swims, by its Swim Speed where it has one and at an
@@ -66,12 +67,19 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stri
         other.side == side || other.isDown || other.isIncapacitated || passage?.passes(size, other.size(rulebook)) == true
     }
     val walls = combat.terrain.walls.squares
-    val blocked = walls + others.filter { (other, _) -> !passable(other) }.map { it.second }
+    val throughWalls = passage?.walls == true
+    val blocked = (if (throughWalls) emptySet() else walls) + others.filter { (other, _) -> !passable(other) }.map { it.second }
+    // shortcut: a creature that passes walls never ends a move inside one, so it never takes the damage some print for
+    // ending a turn inside an object (weaker than printed); let it stop there when that damage is played.
     val occupied = walls + others.map { it.second }
-    val costly = others.filter { (other, _) -> other.side != side && passable(other) }.map { it.second }.toSet()
+    val allCostly = passage?.costly == true
+    val costly = others.filter { (other, _) -> passable(other) && (allCostly || other.side != side) }.map { it.second }.toSet() +
+        if (throughWalls && allCostly) walls else emptySet()
     val ground = if (costly.isEmpty()) state.ground else state.ground.withDifficult(costly)
     val crawl = if (has(Condition.Prone)) 1 else 0
-    val jump = longJump(rulebook)
+    // shortcut: one that passes walls makes no Long Jump, so it never leaps through a wall as over difficult terrain
+    // (weaker than printed); let it jump when a leap can tell a wall from rough ground.
+    val jump = if (throughWalls) null else longJump(rulebook)
     val climbs = build?.passives.orEmpty().contains(Passive.ClimbSpeed)
     val climbing = if (climbs) combat.terrain.withDifficultOnly(costly) else null
     val fears = fearSources(state).mapNotNull { combat.placement.positions[it] }
@@ -80,8 +88,8 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stri
         val feet = left.walk / cost / SQUARE * SQUARE
         val swim = left.swim?.let { it / cost / SQUARE * SQUARE }
         if (feet <= 0 && (swim ?: 0) <= 0) return emptyList()
-        val walked = ground.reachable(from, feet, blocked, occupied, squeeze = false, jump = jump, swim = swim, toll = toll)
-        val climbed = climbing?.reachable(from, feet, blocked, occupied, squeeze = false, jump = jump, swim = swim, toll = toll)
+        val walked = ground.reachable(from, feet, blocked, occupied, squeeze = throughWalls, jump = jump, swim = swim, toll = toll)
+        val climbed = climbing?.reachable(from, feet, blocked, occupied, squeeze = throughWalls, jump = jump, swim = swim, toll = toll)
             .orEmpty()
         val tolls = { reach: Terrain.Reach -> (listOf(from) + reach.path).zipWithNext().sumOf { (a, b) -> toll(a, b) } }
         fun costing(reach: Terrain.Reach): Terrain.Reach =
