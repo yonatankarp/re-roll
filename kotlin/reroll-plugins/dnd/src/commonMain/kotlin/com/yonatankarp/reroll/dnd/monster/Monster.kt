@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
+import com.yonatankarp.reroll.dnd.grid.area.Area.Shape as GridShape
 import com.yonatankarp.reroll.dnd.health.bloodiedAt
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
@@ -310,9 +311,9 @@ class Monster(
     /**
      * One of its printed actions that plays by forcing a saving throw on foes it sees within [feet], up to [count] of
      * them, each other one within [within] feet of the first where it prints that (null for none), as Chain
-     * Lightning's leaps: what it is called, the [save] it forces, how often it can be used where that is limited
-     * ([uses]; null for every turn), and whether it is a spell its Spellcasting casts ([spell]), so nothing barred from
-     * spells makes it.
+     * Lightning's leaps, or, with an [area], on every creature the area catches, aimed at a foe it sees within [feet]:
+     * what it is called, the [save] it forces, how often it can be used where that is limited ([uses]; null for every
+     * turn), and whether it is a spell its Spellcasting casts ([spell]), so nothing barred from spells makes it.
      */
     class SaveAction(
         override val name: String,
@@ -322,12 +323,46 @@ class Monster(
         val spell: Boolean = false,
         val count: Int = 1,
         val within: Int? = null,
+        val area: Area? = null,
     ) : Printed {
         init {
             require(name.isNotEmpty()) { "An action has a name" }
             require(feet >= 1) { "A save action reaches at least 1 foot, not $feet" }
             require(count >= 1) { "A save action reaches at least one foe, not $count" }
             require(within == null || within >= 1) { "Foes kept within some feet of the first are within 1 foot or more, not $within" }
+        }
+
+        /**
+         * The area a save action fills, as its [shape] lies on the grid: from its user toward the point aimed at
+         * ([fromItself]: a cone or a line), or round the point aimed at (a sphere or a cube).
+         */
+        sealed interface Area {
+            val shape: GridShape
+            val fromItself: Boolean
+
+            /** A cone [length] feet long from its user. */
+            data class Cone(val length: Int) : Area {
+                override val shape get() = GridShape.Cone(length)
+                override val fromItself get() = true
+            }
+
+            /** A line [length] feet long and [width] feet wide from its user. */
+            data class Line(val length: Int, val width: Int) : Area {
+                override val shape get() = GridShape.Line(length, width)
+                override val fromItself get() = true
+            }
+
+            /** A sphere of [radius] feet round the point aimed at. */
+            data class Sphere(val radius: Int) : Area {
+                override val shape get() = GridShape.Sphere(radius)
+                override val fromItself get() = false
+            }
+
+            /** A cube [side] feet across round the point aimed at. */
+            data class Cube(val side: Int) : Area {
+                override val shape get() = GridShape.Cube(side)
+                override val fromItself get() = false
+            }
         }
     }
 

@@ -16444,3 +16444,75 @@ Option A of the Coordinator question on #285, approved with its policy.
     unmarked spell-named save action already was. A book's unmarked Invisibility is told, never played as no spell.
   - Tests: `MonsterInvisibilityTest` +2 (a veiler barred from spells is offered no Cloak; casting it ends what a spell
     cast ends on the veiler) on the fixture's new spell-marked Cloak; `MonsterInvisibilityReadTest` +1 (the guard).
+
+## #285: a stat block's save action that fills an area (cones, lines, spheres, cubes)
+
+The task is #285's area save actions, a breath weapon among them: the save, the damage on a failure, and half on a
+success where the stat block prints it, on every creature the area catches. Rules text: the SRD 5.2's areas of effect
+(cone, line, sphere, cube) and the stat blocks' Breath Weapons and spell actions. No new frame, event or record field:
+the area goes off in `DndFrame.Burst`, #278 S2's approved frame, and the aim is `TurnChoice.Use`'s foe, so no option id
+moves.
+
+- **Read** (`MonsterAreaFile`, `MonsterSaveActionFile`). A save action whose `targeting` names an `area` is read into
+  `Monster.SaveAction.area` (`Cone`, `Line`, `Sphere`, `Cube`). A cone or a line starts at the monster (`range: self`,
+  its feet the area's size); a sphere or a cube is placed within its `range`. A line's width defaults to 5 feet. The
+  size and the width are whole squares. Still told: an emanation, a wall or a ring; a cone or line at a range; a sphere
+  or cube from `self`; a radius or side that is no whole square; a width on any shape but a line; `side` ally or any;
+  `choice`, `seen` and the creature filters; any other key of the targeting, which tells the whole `area`.
+- **Played** (`MonsterAreas`, `MonsterSaves`, `SpellBursts`). The monster is offered the area at each foe it sees within
+  the action's feet that the area would catch (`foesSaving`). Aimed at that foe, the area is laid with the hero spells'
+  geometry (`Area.aimedAt`): a cone or a line from the monster's square pointed at the foe, a sphere or a cube centred
+  on it. It catches every living creature in its squares, of either side, the monster's allies too, and the monster
+  itself where it stands within a sphere or a cube (a cone or a line leaves out the square it starts from), none behind Total Cover from where it spreads (the monster for a cone or a line, the foe's square for a cube, and for a sphere that square's corner south-east, as #285 lane104's `unwalled` counts it for a hero's
+  sphere), and none spared from it (`caughtAiming`). The foe aimed at saves first, the others in Initiative order. The
+  damage is rolled once. Each caught creature saves with the printed ability and DC, a Dexterity save with the cover it
+  has from where the area spreads, with Magic Resistance only where the action is marked a spell. A failure takes all
+  the damage and the conditions printed (skipping one it is immune to); a success takes half where the stat block
+  prints it, none otherwise, and the immunity printed (`leftBy`, shared with the one-foe save). An area that catches no
+  one queues no burst.
+- **Merged with #277's margins (lane435).** `leftBy` returns the conditions grouped by the margin they need, without a
+  condition tied to one the creature is immune to (#277's `endsWith`); the one-foe save and the burst both pass the
+  plain ones as `onAFailure` and the margin ones as `onAFailureBy` (`byMargin`), so an area gives a condition on a
+  failure by a margin as the one-foe save does, and never a tie the one-foe save withholds. Tests: the breather's Sting
+  cone (`MonsterAreaSaveTest`). Mutants, each through `mutant.sh`, compiled, `MonsterAreaSaveTest` and `MonsterSave*`:
+  control ok; the burst dropping `onAFailureBy` (the validator's M7), `leftBy` dropping the tie filter, the one-foe save
+  dropping `onAFailureBy`, the burst giving margin conditions on any failure, the burst always halving, leaving no
+  immunity, or needing two caught: 7 of 7 killed.
+- **Shortcut** (`shortcut:` on `caughtAiming`, weaker): an area is aimed only at a foe the monster sees, pointed at it
+  or centred on it, never at an empty square that would catch more. The shortcut already on `burstGoesOff` (its damage
+  sets off no Rampage) now covers areas too.
+- **Not changed.** The tactics don't weigh how many an area catches (the monster policy is a sibling lane's). No
+  kernel, view, port or save shape moved: `DamagedBurstSaveTest` reads an area that deals no damage, only conditions,
+  as the existing record does.
+- **Unlocked, srd52:** 71 area save actions play whole: 33 cones, 25 lines, 13 spheres (the dragons' Breath Weapons,
+  the mages' Fireball, Lightning Bolt, Cone of Cold and Ice Storm, Flame Strike, the mephits' breaths, and others). 23
+  stat blocks now play all their actions (201 all, 131 some). Books: left to the books check.
+- **Tests.** `MonsterAreaSaveTest` (13: a cone's catch, the foe first and none past it; the damage rolled once, half on
+  a success; a line along it and none beside it; a sphere within its radius; a sphere spreading from the foe past a
+  wall; Total Cover from a sphere's centre; a cube's squares; no offer at a foe it would not catch; none beyond a
+  sphere's range; a cone's cover from the breather, not the foe; conditions on a failure and none on a success; Magic
+  Resistance with Advantage against an area that is a spell, and without against one that is not).
+  `MonsterAreaSaveReadTest` (4: the shapes read with their feet; a played area told nothing; a one-foe save with no
+  area; each piece told). `MonsterSaveActionReadTest` (a sphere's `side: any` told by its key). `DamagedBurstSaveTest`
+  (an area burst with no damage read). `MonstersTest` (the srd52 counts: all or some, the one-foe census, and the areas
+  by shape).
+- **Mutation.** 16 mutants and a control, each run alone after compiling the original with `--no-watch-fs`, the class
+  checked changed: Total Cover let in, a sphere spreading from the monster, the foe not first, a cone laid from the foe,
+  an offer at a foe it misses, no half on a success, no conditions on a failure, the area played at one foe, every area
+  a spell, a cone's cover from the foe, a line 10 feet wide, a cube read as a sphere, the feet always the area's size,
+  the area's feet dropped, unknown keys read, and a cone at a range played. The control survived; all 16 were killed,
+  the cone's cover after its test was added.
+- **Checks.** Full `check --continue` on the merge with main 7cff816b: 10615 tests, 1 failed, 6 skipped. The failure
+  is `BookSectionsTest`'s unreadable book record, which fails on main alike on this cloud machine, whose tests run as
+  root and so can read a file made unreadable. `PlayedOnTheDesktopTest`, which timed out once under load, passed run
+  alone. `checkPack` over the shipped plugins (`RE_ROLL_ROOTS=plugins`): exit 0, 0 issues, 2919 not played yet (3030
+  on main a84be6fc). The books checkPack is to run locally.
+- **Merge with main 7755f003** (#440's Chain Lightning, lane104's half-square areas). An area reads `count` 1 and no
+  `within`, so it never takes #440's up-to-N reach; the one-foe save and the burst share `leftBy`. Under lane104 a
+  square is caught only when at least half of it is in the area, and a sphere bursts at the corner south-east of the
+  foe's square: its Total Cover (`unwalled`, `corner`) and a caught creature's save cover (`coverFrom`) are both
+  counted from that corner. Tests moved to lane104's rule: the cone tests' ally and goblins from beside the cone's
+  start or row 1 to its far edge (the 15-foot cone is now 5 squares), the sphere-radius test to a square more than
+  half in and one under a third in, and the sphere Total Cover test renamed for the corner. New: a creature caught in a
+  sphere saves with the cover it has from the burst corner (kills: the save cover from the foe's best corner).
+  srd52 stat blocks: 206 all, 126 some.
