@@ -16516,3 +16516,22 @@ moves.
   half in and one under a third in, and the sphere Total Cover test renamed for the corner. New: a creature caught in a
   sphere saves with the cover it has from the burst corner (kills: the save cover from the foe's best corner).
   srd52 stat blocks: 206 all, 126 some.
+
+## #313: a creature dropped while it walks on its own turn ends its turn
+
+- **The fault.** A walk whose Opportunity Attack dropped the walker stopped where it stood (`moveFinished`), but
+  nothing ended the walker's turn. The next decision went to whoever's turn it still was, a creature at 0 Hit Points,
+  so it was asked for a Death Saving Throw: a dying party member rolled one in the middle of its turn, and a monster,
+  dead at 0, was asked one too. The monsters' policy has no death save to give, so it ended its turn ("pass"), which
+  that decision does not offer, and the policy check stopped the run. The bot met it only where a monster walks out of
+  a foe's reach while another monster fights on.
+- **The change.** A walker dropped or killed on its own turn ends that turn (`DndFrame.EndTurn` after the stopped
+  walk, in `moveFinished`), as a run from the fight already did. Its Death Saving Throws come at the start of its
+  turns, as the rules make them; it rolls none in the turn it fell. A walker dropped on another's turn, moved by a
+  spell or dragged, changes nothing.
+- **Tests.** `DroppedWalkingTurnEndsTest`: a goblin dropped walking away from the cleric on its turn, while another
+  fights on, ends it, and the next decision is the cleric's turn, never its death save. `OpportunityAttackPlayedTest`:
+  the fighter dropped walking away falls where it stood and its turn ends.
+- **Measured.** The D&D bot's `--check` over the books' 36 bands, at cfa960318 (cloud run), played every band to its end;
+  the Mac rerun at ead543cd covered six of them (book bands 7, 8, 9, 25, 33, 36), each to its end. The bot loop at book
+  band 32 is still open on #313.
