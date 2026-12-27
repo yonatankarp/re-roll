@@ -16535,3 +16535,18 @@ moves.
 - **Measured.** The D&D bot's `--check` over the books' 36 bands, at cfa960318 (cloud run), played every band to its end;
   the Mac rerun at ead543cd covered six of them (book bands 7, 8, 9, 25, 33, 36), each to its end. The bot loop at book
   band 32 is still open on #313.
+
+## #276: library links name a part's notes
+
+- **Read.** A `library:` link of a scene, an encounter or an NPC may end in `#notes`, after a heading
+  (`file#heading#notes`) or after the file alone (`file#notes`), where `#box=N` may stand. It reads the same part without
+  its read-aloud boxes (`notesBesideBoxes`, beside `readAloudBoxes` in the port, one rule of what a box is); headings and
+  sidebars stay. A part that is left with only headings has no notes and reads nothing. Until now a scene that linked a
+  part's boxes lost the notes printed around them.
+- **Checked.** The fragment is kept through a moved heading's alias, coverage matches the link by its heading, and
+  checkPack tells a part with no notes, or a link that leads nowhere, as `LinkToNoSection`.
+- **Who sees it.** The DM's side only, through `ReadSection.read`, which nothing in the game calls for a scene's links
+  yet (#233). The one reader for the player, the "From the book" drawer, goes through `ReadSection.readAloud`, which
+  gives only marked boxes, and the notes hold none. No view, port signature or save changed.
+- **Shortcut.** A heading called "Notes" has the anchor `notes` too, so a link to it would read the notes around it. No
+  book has such a heading.

@@ -141,13 +141,15 @@ class BookSectionsTest {
     }
 
     @Test
-    fun `a box fragment at a links end is kept where the heading leads, and its heading is the one before the fragment`() {
+    fun `a box or notes fragment at a links end is kept where the heading leads, and its heading is the one before the fragment`() {
         // Given
         val sections = aStorage { aHandbookSavedAgain() }.sections()
-        val asked = listOf("hb/0001-gloom#night-words#box=2", "hb/0001-gloom#box=1-3")
+        val asked = listOf("hb/0001-gloom#night-words#box=2", "hb/0001-gloom#box=1-3", "hb/0001-gloom#night-words#notes", "hb/0001-gloom#notes")
         val expected = listOf(
             listOf("hb/0002-gloom#night-words#box=2", "Night Words"),
             listOf("hb/0002-gloom#box=1-3", "Gloom"),
+            listOf("hb/0002-gloom#night-words#notes", "Night Words"),
+            listOf("hb/0002-gloom#notes", "Gloom"),
         )
 
         // When

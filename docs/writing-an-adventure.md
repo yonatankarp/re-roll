@@ -54,6 +54,21 @@ A scene has an `id`, `text` and `choices`, and a scene with no choices is an end
 
 The story effects are `goto`, `setFlag`, `advanceClock`, `adjustAttitude`, `adjustResource`, `startEncounter` and `reveal`. The D&D system adds its own, such as `dnd5.5e:treasure`, `dnd5.5e:levelUp`, `dnd5.5e:shortRest` and `dnd5.5e:longRest`. A `when` condition hides a choice until it holds.
 
+### The book sections a DM needs
+
+A scene, an encounter or an NPC may link the sections of a book in the library that a DM runs it from, with `library`:
+
+```yaml
+- id: gate
+  text: The gate is shut and the guard is asleep.
+  library:
+    - my-book/0012-the-keep#gate          # the heading and all under it, for the DM; its read-aloud boxes are offered to the player
+    - my-book/0012-the-keep#hall#box=2    # only its second read-aloud box (#box=2-4 for a range)
+    - my-book/0012-the-keep#hall#notes    # only the DM's notes: the same part without its read-aloud boxes
+```
+
+Without a heading, `my-book/0012-the-keep#box=1` and `my-book/0012-the-keep#notes` read the whole file's boxes or notes. The player is only ever shown the boxes the library marks to be read aloud, so a `#notes` link shows the player nothing. `checkPack` reports a link that leads to no section, a box the section does not have, and the notes of a section that has none.
+
 ## Encounters and monsters
 
 An encounter lists monsters by id and count, and may branch on how it ends with `onVictory`, `onDefeat` and `onFlee`. Monsters come from the `srd52` rules plugin (`srd52:monster/goblin-warrior`), or from the adventure's own `monsters/` folder, with ids under its own name (`my-adventure:monster/chief`).

@@ -16,13 +16,13 @@ class BookSections(private val markdown: (book: String, file: String) -> String?
 
     /**
      * Where the heading [id], `<book>/<section id>`, is now, as `<book>/<section id>`: through its book's record, its
-     * aliases included, with the box fragment written at its end (`#box=N` or `#box=N-M`) kept; or null where its book
+     * aliases included, with the fragment written at its end (`#box=N`, `#box=N-M` or `#notes`) kept; or null where its book
      * has no record, or the record leads it to no heading.
      */
     fun resolve(id: String): String? {
         val book = id.substringBefore('/')
-        val (heading, boxes) = boxesApart(id.substringAfter('/'))
-        return records[book]?.resolve(heading)?.let { "$book/$it$boxes" }
+        val (heading, fragment) = boxesApart(id.substringAfter('/'))
+        return records[book]?.resolve(heading)?.let { "$book/$it$fragment" }
     }
 
     /**
@@ -49,12 +49,6 @@ class BookSections(private val markdown: (book: String, file: String) -> String?
             root?.takeIf { PLAIN_NAME.matches(file) }?.let { markdownAt(storage, "$it/library/$book/$file") }
         }) { sectionRecords(storage, roots) }
     }
-}
-
-// A section id [id] without the box fragment at its end, and that fragment, `#box=…`, or "" where it has none.
-internal fun boxesApart(id: String): Pair<String, String> {
-    val at = id.lastIndexOf(BOX)
-    return if (at < 0) id to "" else id.substring(0, at) to id.substring(at)
 }
 
 // The text at [path] of [storage], or null where it cannot be read.
