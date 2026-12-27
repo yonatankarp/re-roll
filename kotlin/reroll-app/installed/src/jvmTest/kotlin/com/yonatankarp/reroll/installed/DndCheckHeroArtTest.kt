@@ -13,6 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 private const val INDEX = "plugins/assets/tome/index.json"
+private const val ADVENTURE_INDEX = "plugins/adventures/a/assets/index.json"
 
 /**
  * The SRD 5.2 as it ships, beside the book tome's own art index, whose one picture, wizard.webp, shows heroes of the
@@ -62,10 +63,14 @@ class DndCheckHeroArtTest {
     }
 
     @Test
-    fun `a picture of heroes of a class or a species written in another case than its id is told`() {
+    fun `a picture of heroes of a class or a species written in another case than its id is told, by a book or an adventure`() {
         // Given
-        val storage = aTomeShowingHeroesOf(classes = """"srd52:class/Wizard"""", species = """"srd52:species/HUMAN"""")
+        val classes = """"srd52:class/Wizard""""
+        val species = """"srd52:species/HUMAN""""
+        val storage = aTomeShowingHeroesOf(classes, species).also { it.withAnAdventureShowingHeroesOf(classes, species) }
         val expected = listOf(
+            Issue("a", ADVENTURE_INDEX, "wizard.webp: \"srd52:class/Wizard\" names no class loaded"),
+            Issue("a", ADVENTURE_INDEX, "wizard.webp: \"srd52:species/HUMAN\" names no species loaded"),
             Issue("tome", INDEX, "wizard.webp: \"srd52:class/Wizard\" names no class loaded"),
             Issue("tome", INDEX, "wizard.webp: \"srd52:species/HUMAN\" names no species loaded"),
         )
@@ -75,6 +80,20 @@ class DndCheckHeroArtTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    // Beside the SRD, the adventure a of one scene, whose own art index's one picture, wizard.webp, shows heroes of the
+    // [classes] and [species] it lists.
+    private fun Path.withAnAdventureShowingHeroesOf(classes: String, species: String) {
+        val files = mapOf(
+            "plugins/adventures/a/plugin.yaml" to "id: a\nkind: adventure\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                "requires:\n  - { plugin: srd52, version: ^1 }\ndistribution: private\n",
+            "plugins/adventures/a/adventure.yaml" to "title: T\nstartScene: gate\n",
+            "plugins/adventures/a/scenes.yaml" to "- { id: gate, text: G }\n",
+            "plugins/adventures/a/assets/wizard.webp" to "",
+            ADVENTURE_INDEX to """[{ "file": "wizard.webp", "classes": [$classes], "species": [$species], "primary": true }]""",
+        )
+        for ((name, text) in files) resolve(name).createParentDirectories().writeText(text)
     }
 
     private fun heroIssuesOf(storage: Path): List<Issue> =
