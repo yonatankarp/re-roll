@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.key.Key
@@ -55,6 +56,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Combat
@@ -66,6 +69,7 @@ import com.yonatankarp.reroll.ui.look.LocalStill
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.focusRing
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /**
@@ -331,12 +335,17 @@ fun FightBoard(
         // The slip over the square pointed at, or under it where over it would be cut off or cover a fighter.
         val measurer = rememberTextMeasurer()
         val slipStyle = MaterialTheme.typography.titleSmall
+        val warningStyle = MaterialTheme.typography.bodySmall
         val slip = spotAt(pointed ?: offered)?.let { spot ->
-            val words = measurer.measure(spot.cost ?: spot.said, slipStyle).size
-            val size = with(density) { Size(words.width + (Sizes.near * 2).toPx(), words.height + (Sizes.near / 2).toPx()) }
-            val below = slipBelow(spot.square, view, framing.frame.height, size, fighters.mapNotNull { it.square })
-            Cost(spot, view, below)
-            slipAt(spot.square, view, size, below)
+            // The slip is at most the frame's width less a gap each side, its words that less its own padding.
+            val room = with(density) { Constraints(maxWidth = (framing.frame.width - (Sizes.near * 4).toPx()).roundToInt().coerceAtLeast(0)) }
+            val cost = measurer.measure(spot.cost ?: spot.said, slipStyle, constraints = room).size
+            val warning = spot.warning?.let { measurer.measure(it, warningStyle, constraints = room).size }
+            val size = with(density) {
+                Size(maxOf(cost.width, warning?.width ?: 0) + (Sizes.near * 2).toPx(), cost.height + (warning?.height ?: 0) + (Sizes.near / 2).toPx())
+            }
+            val below = slipBelow(spot.square, view, framing.frame, size, fighters.mapNotNull { it.square })
+            slipAt(spot.square, view, size, below, framing.frame.width).also { Cost(spot, it) }
         }
         // The shorter way's button, not while the hero's token is dragged, which takes a way of its own.
         val offeredSpot = spotAt(offered)?.takeIf { dragged == Offset.Zero }
@@ -370,30 +379,28 @@ fun FightBoard(
 }
 
 /**
- * What walking to [spot] costs, or else what it is, on a dark slip over the middle of its top edge as [view] places it,
- * or under its bottom edge where it stands [below]; read out as it shows.
+ * What walking to [spot] costs, or else what it is, on a dark slip standing [at] its place on the board, with the warning
+ * of the foes the walk lets strike under it where there is one; read out as it shows.
  */
 @Composable
-private fun Cost(spot: Combat.Board.Spot, view: Framing.View, below: Boolean) {
-    Text(
-        spot.cost ?: spot.said,
+private fun Cost(spot: Combat.Board.Spot, at: Rect) {
+    Column(
         Modifier
             .layout { measurable, constraints ->
-                val slip = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
-                val corner = view.corner(spot.square)
-                layout(slip.width, slip.height) {
-                    slip.place((corner.x + view.side / 2 - slip.width / 2f).roundToInt(), (if (below) corner.y + view.side else corner.y - slip.height).roundToInt())
-                }
+                val slip = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = ceil(at.width).toInt()))
+                layout(slip.width, slip.height) { slip.place(at.left.roundToInt(), at.top.roundToInt()) }
             }
             .background(Palette.slip, MaterialTheme.shapes.small)
             .padding(horizontal = Sizes.near, vertical = Sizes.near / 4)
-            .semantics {
-                contentDescription = spot.said
+            .semantics(mergeDescendants = true) {
+                contentDescription = listOfNotNull(spot.said, spot.warning).joinToString(". ")
                 liveRegion = LiveRegionMode.Polite
             },
-        style = MaterialTheme.typography.titleSmall,
-        color = Palette.parchment,
-    )
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(spot.cost ?: spot.said, style = MaterialTheme.typography.titleSmall, color = Palette.parchment, textAlign = TextAlign.Center)
+        spot.warning?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Palette.parchment, textAlign = TextAlign.Center) }
+    }
 }
 
 /**

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,7 +52,8 @@ import com.yonatankarp.reroll.ui.look.paper
  * The game screen while a fight goes on, as the mocks lay it out. On a desktop the [board] wide on the page and the
  * [actions] in a panel of page beside it. On a tablet or a phone the board above, and the actions in a sheet at the foot,
  * pulled up by its handle (a tap or a drag) to show more of them and let down again, and pulled up as a fighter is
- * [picked]; a square tapped once on the board ([tapped]) is offered there with Confirm, which takes it ([onConfirm]).
+ * [picked]; a square tapped once on the board ([tapped]) is offered there with Confirm, which takes it ([onConfirm]),
+ * under the warning of the foes walking there lets strike where there is one.
  * The choice that ends the turn ([endTurn]) is pinned at the foot of the panel or the sheet, where Confirm, the next step
  * once a square is tapped, takes its place on the sheet. On a phone the board may be shown alone ([mapped]), filling the
  * screen with no sheet, so the player can look about the map. The panel and the sheet are the DM's screen, a flat page
@@ -97,7 +99,13 @@ internal fun Battlefield(
                         content = actions,
                     )
                     when {
-                        tapped != null -> Foot { BookButton("$CONFIRM: ${tapped.said}", { onConfirm(tapped) }, Modifier.weight(1f), look = ButtonLook.Primary) }
+                        // The warning of the foes the walk lets strike stands over Confirm, so it is read before the walk is taken.
+                        tapped != null -> Foot {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+                                tapped.warning?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.ink) }
+                                BookButton("$CONFIRM: ${tapped.said}", { onConfirm(tapped) }, Modifier.fillMaxWidth(), look = ButtonLook.Primary)
+                            }
+                        }
                         endTurn != null -> Foot { Box(Modifier.weight(1f)) { endTurn() } }
                     }
                 }

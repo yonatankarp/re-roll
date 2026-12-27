@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.Offering
 import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
  * Walking in a fight as the rules read it ([reads]): the walks a creature can take now, each answered as the rules ask
@@ -37,8 +38,23 @@ internal class Walking(private val reads: FightReads, private val names: Names) 
     fun risky(state: DndState, mover: Actor, walk: Walk): Boolean = provokes(state, mover, walk) > 0
 
     /** How many foes the party sees taking [walk] gives an Opportunity Attack against [mover]. */
-    fun provokes(state: DndState, mover: Actor, walk: Walk): Int =
-        reads.provokedBy(state, mover, walk).count { !names.unseen(it, state) }
+    fun provokes(state: DndState, mover: Actor, walk: Walk): Int = provokers(state, mover, walk).size
+
+    /**
+     * The words warning that taking [walk] gives the foes the party sees an Opportunity Attack against [mover], naming
+     * them, such as "Leaving the reach of Goblin Warrior: it may strike you"; none where it gives none.
+     */
+    fun warning(state: DndState, mover: Actor, walk: Walk): String? {
+        val foes = provokers(state, mover, walk).map { names.of(it, state) }
+        return when (foes.size) {
+            0 -> null
+            1 -> "Leaving the reach of ${foes.single()}: it may strike you"
+            else -> "Leaving the reach of ${foes.dropLast(1).joinToString(", ")} and ${foes.last()}: they may strike you"
+        }
+    }
+
+    private fun provokers(state: DndState, mover: Actor, walk: Walk): List<ActorId> =
+        reads.provokedBy(state, mover, walk).filterNot { names.unseen(it, state) }
 
     /** The feet [mover] has left to move this turn. */
     fun left(state: DndState, mover: Actor): Int = reads.feetLeft(state, mover)

@@ -221,7 +221,8 @@ data class Combat private constructor(
          * where an area is aimed there, the squares it lands on ([area]), empty where it is not; the share of the
          * turn's whole movement walking there [spends], from 0 to 1, none where the system shows none; and where a
          * shorter way there gives more Opportunity Attacks than the one walked by default (the one [route] shows), that
-         * way ([shorter]), none where there is no other.
+         * way ([shorter]), none where there is no other; and the words warning that walking there by default gives the
+         * foes the party sees an Opportunity Attack, naming them ([warning]), none where it gives none.
          */
         @ConsistentCopyVisibility
         data class Spot private constructor(
@@ -233,6 +234,7 @@ data class Combat private constructor(
             val area: Set<Square>,
             val spends: Float?,
             val shorter: Way?,
+            val warning: String?,
         ) {
             init {
                 require(answers.isNotEmpty()) { "A square answers something, not nothing at $square" }
@@ -286,7 +288,8 @@ data class Combat private constructor(
                     area: Set<Square> = emptySet(),
                     spends: Float? = null,
                     shorter: Way? = null,
-                ): Spot = Spot(square, answers.toList(), said, cost, route.toList(), area.toSet(), spends, shorter)
+                    warning: String? = null,
+                ): Spot = Spot(square, answers.toList(), said, cost, route.toList(), area.toSet(), spends, shorter, warning)
             }
         }
 

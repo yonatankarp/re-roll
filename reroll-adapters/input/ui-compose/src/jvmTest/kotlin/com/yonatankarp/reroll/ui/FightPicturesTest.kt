@@ -25,6 +25,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.board.BOARD
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
+import com.yonatankarp.reroll.ui.fixtures.PAST_THE_CHIEF
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.StartsAt
 import com.yonatankarp.reroll.ui.fixtures.THE_ATTACK_IS_LOST
@@ -38,6 +39,7 @@ import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theFightOnABareGrid
 import com.yonatankarp.reroll.ui.fixtures.theFightWithAWarband
+import com.yonatankarp.reroll.ui.fixtures.theFightWithReachWarnings
 import com.yonatankarp.reroll.ui.fixtures.theRoadInAFog
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
@@ -51,7 +53,7 @@ import kotlin.test.Test
  * that give the chief an Opportunity Attack, the same fight on a bare grid with its walls, the wizard's Light making its
  * squares lit, a warband making the turn order longer than the page, and the board zoomed in two notches and, on a
  * phone, which opens zoomed, fitted whole; the route and its cost to a square pointed at or tapped once, red where it
- * gives the chief an Opportunity Attack; the chief pointed at or tapped, its reach and its cover shown; and the squares
+ * gives the chief an Opportunity Attack, and there the warning that he may strike, on the slip and over Confirm; the chief pointed at or tapped, its reach and its cover shown; and the squares
  * offered once Move asks where to; the chief clicked or tapped, the actions narrowed to those aimed at it; the goblin
  * warrior out of reach, and the goblins once no attack is left; the keyboard's cursor on the chief; and the phone's sheet
  * of actions pulled up; and Move asking where to in a fog, the road behind remembered and the goblins' end never seen;
@@ -107,6 +109,20 @@ class FightPicturesTest {
     @Test
     fun `a route that gives the chief an opportunity attack pointed at on a desktop`() = inADesktopWindow {
         pictured("fight-risky-route-desktop", aWalkInTheFight(), away = false) { pointAt(Combat.Square(11, 9)) }
+    }
+
+    @Test
+    fun `a walk out of the chief's reach pointed at on a desktop warns that he may strike`() = inADesktopWindow {
+        pictured("fight-reach-warning-desktop", aWalkInTheFight(combat = theFightWithReachWarnings()), away = false) { pointAt(PAST_THE_CHIEF) }
+    }
+
+    @Test
+    fun `a walk out of the chief's reach tapped once on a phone warns that he may strike`() = onAPhone {
+        pictured("fight-reach-warning-phone", aWalkInTheFight(combat = theFightWithReachWarnings())) {
+            press("Fit the map")
+            onNodeWithTag(BOARD).performTouchInput { click(fittedMiddleOf(PAST_THE_CHIEF)) }
+            waitForIdle()
+        }
     }
 
     @Test

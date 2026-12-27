@@ -6,8 +6,8 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A board 300 pixels tall, its squares 48 across from the top left, and a slip 150 by 24 over the middle of the
-// square K4 (10 across, 3 down): over it the slip covers squares 8 to 12 across in row 2, under it the same in row 4.
+// A board 600 pixels wide and 300 tall, its squares 48 across from the top left, and a slip 150 by 24 over the middle of
+// the square K4 (10 across, 3 down): over it the slip covers squares 8 to 12 across in row 2, under it the same in row 4.
 class SlipPlaceTest {
     private val view = Framing.View(48f, Offset.Zero)
     private val slip = Size(150f, 24f)
@@ -19,7 +19,7 @@ class SlipPlaceTest {
         val expected = false
 
         // When
-        val actual = slipBelow(k4, view, FRAME_HEIGHT, slip, taken = emptyList())
+        val actual = slipBelow(k4, view, FRAME, slip, taken = emptyList())
 
         // Then
         assertEquals(expected, actual)
@@ -31,7 +31,7 @@ class SlipPlaceTest {
         val expected = true
 
         // When
-        val actual = slipBelow(Combat.Square(4, 0), view, FRAME_HEIGHT, slip, taken = emptyList())
+        val actual = slipBelow(Combat.Square(4, 0), view, FRAME, slip, taken = emptyList())
 
         // Then
         assertEquals(expected, actual)
@@ -43,7 +43,7 @@ class SlipPlaceTest {
         val expected = true
 
         // When
-        val actual = slipBelow(k4, view, FRAME_HEIGHT, slip, taken = listOf(Combat.Square(9, 2)))
+        val actual = slipBelow(k4, view, FRAME, slip, taken = listOf(Combat.Square(9, 2)))
 
         // Then
         assertEquals(expected, actual)
@@ -55,7 +55,7 @@ class SlipPlaceTest {
         val expected = false
 
         // When
-        val actual = slipBelow(k4, view, FRAME_HEIGHT, slip, taken = listOf(Combat.Square(10, 1)))
+        val actual = slipBelow(k4, view, FRAME, slip, taken = listOf(Combat.Square(10, 1)))
 
         // Then
         assertEquals(expected, actual)
@@ -67,7 +67,7 @@ class SlipPlaceTest {
         val expected = false
 
         // When
-        val actual = slipBelow(k4, view, FRAME_HEIGHT, slip, taken = listOf(Combat.Square(7, 2)))
+        val actual = slipBelow(k4, view, FRAME, slip, taken = listOf(Combat.Square(7, 2)))
 
         // Then
         assertEquals(expected, actual)
@@ -79,7 +79,7 @@ class SlipPlaceTest {
         val expected = false
 
         // When
-        val actual = slipBelow(k4, view, FRAME_HEIGHT, slip, taken = listOf(Combat.Square(9, 2), Combat.Square(11, 4)))
+        val actual = slipBelow(k4, view, FRAME, slip, taken = listOf(Combat.Square(9, 2), Combat.Square(11, 4)))
 
         // Then
         assertEquals(expected, actual)
@@ -91,13 +91,62 @@ class SlipPlaceTest {
         val expected = false
 
         // When
-        val actual = slipBelow(Combat.Square(10, 5), view, FRAME_HEIGHT, slip, taken = listOf(Combat.Square(10, 4)))
+        val actual = slipBelow(Combat.Square(10, 5), view, FRAME, slip, taken = listOf(Combat.Square(10, 4)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a square in the leftmost column has its slip moved in to the frames left edge`() {
+        // Given
+        val expected = 0f
+
+        // When
+        val actual = slipAt(Combat.Square(0, 3), view, slip, below = false, FRAME.width).left
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a square at the frames right edge has its slip moved in to end at that edge`() {
+        // Given
+        val expected = FRAME.width
+
+        // When
+        val actual = slipAt(Combat.Square(12, 3), view, slip, below = false, FRAME.width).right
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a slip wider than the frame starts at its left edge`() {
+        // Given
+        val wide = Size(FRAME.width + 100f, 24f)
+        val expected = 0f
+
+        // When
+        val actual = slipAt(k4, view, wide, below = false, FRAME.width).left
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a token beside a square in the leftmost column under where its slip is moved in sends the slip under it`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = slipBelow(Combat.Square(0, 3), view, FRAME, slip, taken = listOf(Combat.Square(3, 2)))
 
         // Then
         assertEquals(expected, actual)
     }
 
     private companion object {
-        const val FRAME_HEIGHT = 300f
+        val FRAME = Size(600f, 300f)
     }
 }
