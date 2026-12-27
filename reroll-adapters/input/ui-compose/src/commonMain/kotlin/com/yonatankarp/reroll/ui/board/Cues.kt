@@ -43,7 +43,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.dice.Die
 import com.yonatankarp.reroll.ui.dice.bodyOf
 import com.yonatankarp.reroll.ui.dice.mark
-import com.yonatankarp.reroll.ui.dice.said
+import com.yonatankarp.reroll.ui.dice.readOut
 import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Battle.route
 import com.yonatankarp.reroll.ui.look.Battle.slip
@@ -108,7 +108,7 @@ internal fun Cues(play: CuesPlaying, fighters: List<Combat.Fighter>, view: Frami
                 Die(kept.face, (shown.value / TUMBLE_SHARE).coerceAtMost(1f), bodyOf(kept), Modifier.placedAt(at).size(Battle.cueDie))
             }
             play.flightOf(fighters, view, still)?.let { Missile(it) }
-            Read(cue.roll.said)
+            Read(cue.roll.readOut)
             cue.attack?.let { attack -> nameOf(cue.by)?.let { by -> Caption(listOfNotNull(by, ATTACKS, cue.at?.let(nameOf), WITH, attack.name).joinToString(" "), captionAt) } }
             if (landed) cue.roll.mark?.let { mark -> over(cue.at ?: cue.by)?.let { Slip(mark.word, it, Palette.parchment) } }
         }
