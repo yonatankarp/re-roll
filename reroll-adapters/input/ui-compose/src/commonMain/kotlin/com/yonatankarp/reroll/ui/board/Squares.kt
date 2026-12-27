@@ -17,8 +17,8 @@ import com.yonatankarp.reroll.ui.look.Battle.difficult
 import com.yonatankarp.reroll.ui.look.Battle.grid
 import com.yonatankarp.reroll.ui.look.Battle.ripple
 import com.yonatankarp.reroll.ui.look.Battle.risky
-import com.yonatankarp.reroll.ui.look.Battle.stippled
 import com.yonatankarp.reroll.ui.look.Battle.safe
+import com.yonatankarp.reroll.ui.look.Battle.stippled
 import com.yonatankarp.reroll.ui.look.Battle.wall
 import com.yonatankarp.reroll.ui.look.Scheme
 import kotlin.math.PI
