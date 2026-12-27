@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.headless
 
 import java.nio.file.Path
+import kotlin.io.path.deleteIfExists
 import kotlin.io.path.exists
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
@@ -47,6 +48,38 @@ class RecordBlackBoxProgramTest {
 
         // When
         val actual = folder.recorded("--check")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a check tells a stale recording of the same size as a fresh one and fails`() {
+        // Given
+        val folder = aCasesFolder("answer-by-label", "act").apply {
+            case(goblinAmbush("answer-by-label")).writeText(case(goblinAmbush("answer-by-label")).readText().replace("Arrows hiss out of the pines", "Arrows sing out of the pines"))
+        }
+        val expected = Ran(listOf("drift ${goblinAmbush("answer-by-label")}: differs from line 11", "2 cases, 5 screens, checked"), emptyList(), 1)
+
+        // When
+        val actual = folder.recorded("--check")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a case that cannot be recorded fails the recording when nothing else would change`() {
+        // Given
+        val folder = aCasesFolder("act").apply {
+            resolve("corpus.json").writeText(resolve("corpus.json").readText().replace("\"goblin-ambush\"", "\"lost-road\""))
+            case(goblinAmbush("act")).deleteIfExists()
+        }
+        val expected = 1 to 1
+
+        // When
+        val ran = folder.recorded()
+        val actual = ran.code to ran.err.count { it.startsWith("d6/lost-road/act.json: its start stopped") }
 
         // Then
         assertEquals(expected, actual)
