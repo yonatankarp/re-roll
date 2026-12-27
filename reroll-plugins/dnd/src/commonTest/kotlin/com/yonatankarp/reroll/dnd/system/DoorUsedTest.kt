@@ -42,6 +42,9 @@ private val DndState.beyondInReach: Boolean get() = walkTo(Square(5, 2)) != null
 /** Whether the fighter on 5,4 has a line of sight to the goblin on 5,1. */
 private val DndState.goblinInSight: Boolean get() = Square(5, 1) in requireNotNull(combat).terrain.lineOfSight(Square(5, 4))
 
+/** How the door stands on the fight's map now. */
+private val DndState.doorStanding: MapObject.Door? get() = requireNotNull(combat).thing(THE_DOOR)?.door
+
 class DoorUsedTest {
     @Test
     fun `opening a shut door marks the turn and opens it`() {
@@ -50,6 +53,18 @@ class DoorUsedTest {
 
         // When
         val actual = theFighterAtTheDoor(aDoor(MapObject.Door.Closed)).doorUsed(TurnChoice.Door.How.Open).done()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a door opened stands open on the fight's map`() {
+        // Given
+        val expected = MapObject.Door.Open
+
+        // When
+        val actual = theFighterAtTheDoor(aDoor(MapObject.Door.Closed)).doorUsed(TurnChoice.Door.How.Open).state.doorStanding
 
         // Then
         assertEquals(expected, actual)

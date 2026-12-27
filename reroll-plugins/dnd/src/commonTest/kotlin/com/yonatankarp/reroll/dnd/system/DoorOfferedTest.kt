@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -127,6 +128,20 @@ class DoorOfferedTest {
 
         // When
         val actual = theFighterAtTheDoor(aDoor(MapObject.Door.Closed), hp = 0).doorsOffered()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the player down at 0 hit points is offered nothing`() {
+        // Given
+        val down = thePlayer(SRD_FIGHTER).copy(hp = 0)
+        val fight = theFighterAtTheDoor(aDoor(MapObject.Door.Closed), fighter = down)
+        val expected = emptyList<TurnChoice.Door>()
+
+        // When
+        val actual = fight.actors.getValue(ActorId.PLAYER).doors(fight)
 
         // Then
         assertEquals(expected, actual)
