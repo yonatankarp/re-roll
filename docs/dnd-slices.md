@@ -16583,7 +16583,8 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
   A cube aimed away from its caster (a stat block's cube round the foe, a cube of rough ground) has no corner of the
   caster's square on it, so it takes the points of its face toward the caster nearest the caster's corners (the
   caster's corners moved onto the cube's outline): two where the caster's row or column runs into the face, the cube's
-  corner where the caster is off on a diagonal. A cube round its caster's own square takes its own four corners.
+  corner where the caster is off on a diagonal. A cube round its caster's own square takes that square's four corners,
+  so no point lies off the map.
 - **Picked once** (`fromTheBest`, in `Areas.kt`). Of the points, the one whose catch scores best for the caster is
   taken, scored as an aim is (each foe 1, each of its own side 2 against; a hero's on the creatures its side knows of),
   the first of equals first. The same picks it for a stat block's area (`caughtAiming`), where `areaAiming` now lays a

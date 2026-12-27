@@ -416,10 +416,10 @@ class AreaCubeTest {
     }
 
     @Test
-    fun `a cube round its caster's own square spreads from its own four corners`() {
-        // Given: a cube 20 feet across round 5,5 spans 4 to 8 across and down
+    fun `a cube round its caster's own square spreads from that square's four corners`() {
+        // Given: a cube 20 feet across round 5,5 spans 4 to 8 across and down, and the caster's square 5 to 6
         val caster = Square(5, 5)
-        val expected = listOf(4.0 to 4.0, 8.0 to 4.0, 4.0 to 8.0, 8.0 to 8.0)
+        val expected = listOf(5.0 to 5.0, 6.0 to 5.0, 5.0 to 6.0, 6.0 to 6.0)
 
         // When
         val actual = Area.aimedAt(Cube(20), caster, caster).pointsOfOrigin
