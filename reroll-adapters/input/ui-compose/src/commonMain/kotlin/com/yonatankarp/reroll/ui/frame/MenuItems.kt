@@ -2,6 +2,9 @@ package com.yonatankarp.reroll.ui.frame
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,15 +16,18 @@ import com.yonatankarp.reroll.ui.look.BookSlider
 import com.yonatankarp.reroll.ui.look.FrameShortcut
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.LocalKeyNames
+import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Ribbons
 import com.yonatankarp.reroll.ui.look.Sizes
+import com.yonatankarp.reroll.ui.look.SwitchRow
 import kotlin.math.roundToInt
 
 /**
  * What the bar's Menu holds. During a [game], at its top: the saved games, to load one or come back (Ctrl+L, ⌘L on a
  * Mac); Undo, which takes back the last choice (Ctrl+Z, ⌘Z on a Mac) and is unavailable where it cannot be; Restart,
- * while the story goes on; and the way back to the menu, asked first where the run would be lost. Then, always, two
- * ribbons: Sound & text, what the player hears ([sound], [onSound]) and the text size ([onTextSize]); and About, with the
+ * while the story goes on; and the way back to the menu, asked first where the run would be lost. Then, always, three
+ * ribbons: Sound & text, what the player hears ([sound], [onSound]) and the text size ([onTextSize]); At the table, the
+ * switch of the odds written in words beside the choices ([oddsInWords], [onOddsInWords]); and About, with the
  * credit the game's content asks to be given. Which
  * ribbon is open is the Menu's own, like a scroll: the game does not wait on it.
  */
@@ -32,6 +38,8 @@ internal fun MenuItems(
     onTextSize: (TextSize) -> Unit,
     sound: SoundSettings,
     onSound: (SoundSettings) -> Unit,
+    oddsInWords: Boolean = true,
+    onOddsInWords: (Boolean) -> Unit = {},
 ) {
     game?.let {
         Row {
@@ -55,6 +63,11 @@ internal fun MenuItems(
             SoundPanel(sound, onSound)
             TextSizeSlider(textSize, onTextSize)
         }
+        MenuTab.Table -> {
+            SwitchRow(ODDS_IN_WORDS, oddsInWords, Glyph.D20, onOddsInWords)
+            HorizontalDivider(thickness = Sizes.line, color = Palette.edge)
+            Text(ODDS_NOTE, color = Palette.muted, style = MaterialTheme.typography.bodyMedium)
+        }
         MenuTab.About -> About(game?.credits.orEmpty())
     }
 }
@@ -63,6 +76,9 @@ internal fun MenuItems(
 internal enum class MenuTab(val label: String) {
     /** What the player hears and how large the words are. */
     Sound("Sound & text"),
+
+    /** How the game talks at the table. */
+    Table("At the table"),
 
     /** What the game is made with. */
     About("About"),
@@ -90,6 +106,13 @@ private fun TextSizeSlider(textSize: TextSize, onTextSize: (TextSize) -> Unit) {
         steps = TextSize.entries.size - 2,
     )
 }
+
+/** The switch of the odds written in words beside the choices. */
+internal const val ODDS_IN_WORDS = "Odds in words"
+
+/** What the Menu says under the switch of the odds in words. */
+private const val ODDS_NOTE =
+    "\"Likely\", \"even odds\" or \"a long shot\" beside your choices. The DM never tells you a foe's armour or a target."
 
 /** The text size slider's name. */
 internal const val TEXT_SIZE = "Text size"

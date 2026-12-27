@@ -53,6 +53,6 @@ internal fun DndState.hidden(hider: Actor, rulebook: Rulebook, dice: Dice): List
 internal fun Actor.givenAway(): List<DndEvent> =
     if (hiddenAt != null) listOf(DndEvent.EffectEnded(id, HIDE_SOURCE, null)) else emptyList()
 
-private val HIDE_DC = Dc.of(15)
+internal val HIDE_DC = Dc.of(15)
 
 private val HIDING_COVER = setOf(Cover.ThreeQuarters, Cover.Total)

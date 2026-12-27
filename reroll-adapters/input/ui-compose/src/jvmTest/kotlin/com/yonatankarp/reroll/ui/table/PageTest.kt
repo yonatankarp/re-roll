@@ -125,8 +125,8 @@ class PageTest {
     @Test
     fun `a page keeps the newest hundred rolls for the journal, cutting the oldest answer's oldest rolls`() {
         // Given
-        val arrows = List(60) { Roll("Ash", "Shortbow $it", "12 + 4 = 16 vs AC 15", Roll.Outcome.Success) }
-        val blades = List(60) { Roll("Ash", "Scimitar $it", "9 + 4 = 13 vs AC 15", Roll.Outcome.Failure) }
+        val arrows = List(60) { Roll("Ash", "Shortbow $it", "12 + 4 = 16", Roll.Outcome.Success) }
+        val blades = List(60) { Roll("Ash", "Scimitar $it", "9 + 4 = 13", Roll.Outcome.Failure) }
         val walk = aWalkOnTheOldRoad(at = "fight").copy(rolls = listOf(arrows, blades))
         val expected = listOf(blades, arrows.drop(20))
 
@@ -140,8 +140,8 @@ class PageTest {
     @Test
     fun `a page keeps every roll of a run that made a hundred`() {
         // Given
-        val arrows = List(40) { Roll("Ash", "Shortbow $it", "12 + 4 = 16 vs AC 15", Roll.Outcome.Success) }
-        val blades = List(60) { Roll("Ash", "Scimitar $it", "9 + 4 = 13 vs AC 15", Roll.Outcome.Failure) }
+        val arrows = List(40) { Roll("Ash", "Shortbow $it", "12 + 4 = 16", Roll.Outcome.Success) }
+        val blades = List(60) { Roll("Ash", "Scimitar $it", "9 + 4 = 13", Roll.Outcome.Failure) }
         val walk = aWalkOnTheOldRoad(at = "fight").copy(rolls = listOf(arrows, blades))
         val expected = listOf(blades, arrows)
 
@@ -168,8 +168,8 @@ class PageTest {
     }
 
     private companion object {
-        val LOOKING_OUT = Roll("Ash", "Perception check", "11 + 3 = 14 vs DC 12", Roll.Outcome.Success)
-        val AN_ARROW_HITS = Roll("Ash", "Shortbow → Goblin", "15 + 4 = 19 vs AC 15", Roll.Outcome.Success)
+        val LOOKING_OUT = Roll("Ash", "Perception check", "11 + 3 = 14", Roll.Outcome.Success)
+        val AN_ARROW_HITS = Roll("Ash", "Shortbow → Goblin", "15 + 4 = 19", Roll.Outcome.Success)
         val THE_GOBLIN_HURT = Roll("Goblin", "Damage taken", "6 piercing", Roll.Outcome.None)
     }
 }

@@ -48,7 +48,7 @@ class RolledLinesTest {
     @Test
     fun `a weapon thrown is told as the throw`() {
         // Given
-        val expected = "Corin Vale uses Throw Dagger on Goblin Warrior 1: rolled 16, total 20 against AC 15, hit."
+        val expected = "Corin Vale uses Throw Dagger on Goblin Warrior 1: rolled 16, total 20, hit."
 
         // When
         val actual = told(corinsAttack(KnownAction.Id.Thrown(srdItem("dagger")), 16, 20, A_HIT), CORIN_AT_THE_ROADSIDE)
@@ -60,7 +60,7 @@ class RolledLinesTest {
     @Test
     fun `a spell's attack roll names the spell`() {
         // Given
-        val expected = "Corin Vale uses Fire Bolt on Goblin Warrior 1: rolled 17, total 22 against AC 15, hit."
+        val expected = "Corin Vale uses Fire Bolt on Goblin Warrior 1: rolled 17, total 22, hit."
 
         // When
         val actual = told(corinsAttack(KnownAction.Id.Cast(FIRE_BOLT.id), 17, 22, A_HIT), CORIN_AT_THE_ROADSIDE)
@@ -72,7 +72,7 @@ class RolledLinesTest {
     @Test
     fun `a bare hand is told as an unarmed strike`() {
         // Given
-        val expected = "Corin Vale uses Unarmed Strike on Goblin Warrior 1: rolled 8, total 9 against AC 15, miss."
+        val expected = "Corin Vale uses Unarmed Strike on Goblin Warrior 1: rolled 8, total 9, miss."
 
         // When
         val actual = told(corinsAttack(KnownAction.Id.UnarmedStrike, 8, 9, AttackOutcome.Miss), CORIN_AT_THE_ROADSIDE)
@@ -88,7 +88,7 @@ class RolledLinesTest {
             ActorId.PLAYER, D20Face.of(20), 23,
             DndEvent.RollReported.Against.Attack(ROADSIDE_GOBLIN_1, 15, A_HIT, KnownAction.Id.Wielded(srdItem("shortbow"))),
         )
-        val expected = "Hollis Brand uses Shortbow on Goblin Warrior 1: rolled 20, total 23 against AC 15, hit."
+        val expected = "Hollis Brand uses Shortbow on Goblin Warrior 1: rolled 20, total 23, hit."
 
         // When
         val actual = told(shot)
@@ -100,7 +100,7 @@ class RolledLinesTest {
     @Test
     fun `hiding is told as a stealth check`() {
         // Given
-        val expected = "Stealth check: rolled 12, total 15 against DC 15, success."
+        val expected = "Stealth check: rolled 12, total 15, success."
 
         // When
         val actual = told(aCheck(DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.Stealth), 12, 15, 15))
@@ -112,7 +112,7 @@ class RolledLinesTest {
     @Test
     fun `a skill of two words is told in words`() {
         // Given
-        val expected = "Sleight of Hand check: rolled 10, total 13 against DC 10, success."
+        val expected = "Sleight of Hand check: rolled 10, total 13, success."
 
         // When
         val actual = told(aCheck(DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.SleightOfHand), 10, 13, 10))
@@ -124,7 +124,7 @@ class RolledLinesTest {
     @Test
     fun `a check made with a tool is told by the tool's name`() {
         // Given
-        val expected = "Thieves' Tools check: rolled 6, total 8 against DC 10, failure."
+        val expected = "Thieves' Tools check: rolled 6, total 8, failure."
 
         // When
         val actual = told(aCheck(DndEvent.RollReported.Against.Check.Made.WithTool(srdItem("thieves-tools"), null), 6, 8, 10))
@@ -136,7 +136,7 @@ class RolledLinesTest {
     @Test
     fun `a check made with a tool beside a skill is told with the skill in brackets`() {
         // Given
-        val expected = "Thieves' Tools (Sleight of Hand) check: rolled 11, total 15 against DC 15, success."
+        val expected = "Thieves' Tools (Sleight of Hand) check: rolled 11, total 15, success."
 
         // When
         val made = DndEvent.RollReported.Against.Check.Made.WithTool(srdItem("thieves-tools"), Skill.SleightOfHand)
@@ -149,7 +149,7 @@ class RolledLinesTest {
     @Test
     fun `a plain ability check is told by the ability's name`() {
         // Given
-        val expected = "Strength check: rolled 10, total 9 against DC 10, failure."
+        val expected = "Strength check: rolled 10, total 9, failure."
 
         // When
         val actual = told(aCheck(DndEvent.RollReported.Against.Check.Made.OfAbility(Ability.Strength), 10, 9, 10))
@@ -161,7 +161,7 @@ class RolledLinesTest {
     @Test
     fun `escaping a grapple is told with the skill it was made with`() {
         // Given
-        val expected = "Escape (Acrobatics) check: rolled 15, total 17 against DC 13, success."
+        val expected = "Escape (Acrobatics) check: rolled 15, total 17, success."
 
         // When
         val actual = told(aCheck(DndEvent.RollReported.Against.Check.Made.ToEscape(Skill.Acrobatics), 15, 17, 13))
@@ -174,7 +174,7 @@ class RolledLinesTest {
     fun `studying a goblin that succeeds tells its armour class`() {
         // Given
         val studied = DndEvent.RollReported.Against.Check.Made.ToStudy(Skill.Arcana, ROADSIDE_GOBLIN_1)
-        val expected = "Arcana (Goblin Warrior 1: AC 15) check: rolled 20, total 19 against DC 15, success."
+        val expected = "Arcana (Goblin Warrior 1: AC 15) check: rolled 20, total 19, success."
 
         // When
         val actual = told(aCheck(studied, 20, 19, 15))
@@ -187,7 +187,7 @@ class RolledLinesTest {
     fun `studying a goblin that fails tells only the skill`() {
         // Given
         val studied = DndEvent.RollReported.Against.Check.Made.ToStudy(Skill.Arcana, ROADSIDE_GOBLIN_1)
-        val expected = "Arcana check: rolled 3, total 2 against DC 15, failure."
+        val expected = "Arcana check: rolled 3, total 2, failure."
 
         // When
         val actual = told(aCheck(studied, 3, 2, 15))

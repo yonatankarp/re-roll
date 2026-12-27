@@ -20,7 +20,7 @@
             "roll": {
                 "actor": "Bram",
                 "label": "Guiding Bolt → Goblin Chief",
-                "math": "10 + 6 = 16 vs AC 15",
+                "math": "10 + 6 = 16",
                 "outcome": "Hit",
                 "kept": {
                     "sides": 20,
@@ -54,7 +54,7 @@
             "roll": {
                 "actor": "Tobin",
                 "label": "Battleaxe → Goblin Chief",
-                "math": "17 + 7 = 24 vs AC 15",
+                "math": "17 + 7 = 24",
                 "outcome": "Hit",
                 "kept": {
                     "sides": 20,

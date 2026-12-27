@@ -136,10 +136,10 @@ class RecordedViewTest {
         // Given
         val firstVolley = 5
         val expected = listOf(
-            Roll("Bram", "Guiding Bolt → Goblin Warrior", "19 + 4 = 23 vs AC 17", Roll.Outcome.Hit),
+            Roll("Bram", "Guiding Bolt → Goblin Warrior", "19 + 4 = 23", Roll.Outcome.Hit),
             Roll("Goblin Warrior", "Damage taken", "13 radiant", Roll.Outcome.None),
-            Roll("Oren", "Heavy Crossbow → Goblin Chief", "5 + 5 = 10 vs AC 15", Roll.Outcome.Miss),
-            Roll("Goblin Chief", "Scimitar → Tobin", "12 + 4 = 16 vs AC 18", Roll.Outcome.Miss),
+            Roll("Oren", "Heavy Crossbow → Goblin Chief", "5 + 5 = 10", Roll.Outcome.Miss),
+            Roll("Goblin Chief", "Scimitar → Tobin", "12 + 4 = 16", Roll.Outcome.Miss),
         )
 
         // When
@@ -204,7 +204,6 @@ class RecordedViewTest {
                 ActorId("rearguard:goblin-warrior-1"), "Goblin Warrior", Combat.Side.Enemy, acting = false, listOf("Down", "dead"), Combat.Square(10, 2),
                 PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"), whyNot = "Goblin Warrior is out of reach. Move closer first.",
                 health = 0f, kind = Combat.Fighter.Kind("Goblin Warrior", PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-warrior.webp")),
-                armour = "Armor Class 15",
             ),
             Combat.Fighter(
                 ActorId("rearguard:chief-1"), "Goblin Chief", Combat.Side.Enemy, acting = false, listOf("Unhurt"), Combat.Square(10, 7),
@@ -216,7 +215,6 @@ class RecordedViewTest {
                 ),
                 reach = 1, cover = halfCover, health = 1f,
                 kind = Combat.Fighter.Kind("Goblin Chief", PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-chief.webp")),
-                armour = "Armor Class 17, with half cover",
             ),
             Combat.Fighter(
                 ActorId.PLAYER, "Corin Vale", Combat.Side.Ally, acting = true, listOf("HP 8 of 8"), Combat.Square(5, 4), null,
@@ -503,8 +501,8 @@ class RecordedViewTest {
         val warrior = ActorId("rearguard:goblin-warrior-1")
         val chief = ActorId("rearguard:chief-1")
         val expected = listOf(
-            Cue.Rolled(warrior, ActorId.PLAYER, Roll("Goblin Warrior", "Shortbow → Corin Vale", "3 + 4 = 7 vs AC 12", Roll.Outcome.Miss, Roll.Kept(20, 3), foe = true)),
-            Cue.Rolled(chief, ActorId.PLAYER, Roll("Goblin Chief", "Scimitar → Corin Vale", "1 + 4 = 5 vs AC 12, natural 1", Roll.Outcome.Miss, Roll.Kept(20, 1), foe = true)),
+            Cue.Rolled(warrior, ActorId.PLAYER, Roll("Goblin Warrior", "Shortbow → Corin Vale", "3 + 4 = 7", Roll.Outcome.Miss, Roll.Kept(20, 3), foe = true)),
+            Cue.Rolled(chief, ActorId.PLAYER, Roll("Goblin Chief", "Scimitar → Corin Vale", "1 + 4 = 5, natural 1", Roll.Outcome.Miss, Roll.Kept(20, 1), foe = true)),
             Cue.Gained(warrior, "Prone", "Goblin Warrior is prone."),
             Cue.Gained(warrior, "Incapacitated", "Goblin Warrior is incapacitated."),
             Cue.Hurt(chief, 5, "Goblin Chief takes 5 psychic damage."),

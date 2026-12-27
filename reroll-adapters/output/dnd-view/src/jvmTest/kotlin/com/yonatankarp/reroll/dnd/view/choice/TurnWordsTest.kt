@@ -78,7 +78,7 @@ class TurnWordsTest {
     fun `hiding names its check`() {
         // Given
         val choice = TurnChoice.Hide(TurnChoice.Spending.Action)
-        val expected = "Hide (Stealth, DC 15)"
+        val expected = "Hide (Stealth)"
 
         // When
         val actual = wordsFor(choice)
@@ -156,7 +156,7 @@ class TurnWordsTest {
     fun `breaking free names the ability, the skill and the dc`() {
         // Given
         val choice = TurnChoice.BreakFree(ROADSIDE_GOBLIN_1, ActiveEffect.Source.of("spell:srd52:spell/entangle"), Skill.Athletics, Dc.of(13))
-        val expected = "Break free (Strength (Athletics), DC 13)"
+        val expected = "Break free (Strength (Athletics))"
 
         // When
         val actual = wordsFor(choice)
@@ -182,7 +182,7 @@ class TurnWordsTest {
     fun `stabilizing names the dying ally and the check`() {
         // Given
         val choice = TurnChoice.Stabilise(ActorId.PLAYER)
-        val expected = "Stabilize Hollis Brand (Medicine, DC 10)"
+        val expected = "Stabilize Hollis Brand (Medicine)"
 
         // When
         val actual = wordsFor(choice)
@@ -247,7 +247,7 @@ class TurnWordsTest {
     fun `escaping a grappler still here names it`() {
         // Given
         val choice = TurnChoice.Escape(ROADSIDE_GOBLIN_1, ActiveEffect.Source.of("tactic:grapple"), Dc.of(12), present = true)
-        val expected = "Escape Goblin Warrior 1's grapple (Athletics or Acrobatics, DC 12)"
+        val expected = "Escape Goblin Warrior 1's grapple (Athletics or Acrobatics)"
 
         // When
         val actual = wordsFor(choice)
@@ -260,7 +260,7 @@ class TurnWordsTest {
     fun `escaping a grappler gone says the grapple`() {
         // Given
         val choice = TurnChoice.Escape(ROADSIDE_GOBLIN_1, ActiveEffect.Source.of("tactic:grapple"), Dc.of(12), present = false)
-        val expected = "Escape the grapple (Athletics or Acrobatics, DC 12)"
+        val expected = "Escape the grapple (Athletics or Acrobatics)"
 
         // When
         val actual = wordsFor(choice)

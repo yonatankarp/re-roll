@@ -45,7 +45,7 @@
             "roll": {
                 "actor": "Goblin Chief",
                 "label": "Scimitar → Corin Vale",
-                "math": "20 + 4 = 24 vs AC 12, natural 20",
+                "math": "20 + 4 = 24, natural 20",
                 "outcome": "Hit",
                 "kept": {
                     "sides": 20,
@@ -84,7 +84,7 @@
             "roll": {
                 "actor": "Goblin Warrior",
                 "label": "Shortbow → Lys",
-                "math": "16 + 4 = 20 vs AC 13",
+                "math": "16 + 4 = 20",
                 "outcome": "Hit",
                 "kept": {
                     "sides": 20,
@@ -135,7 +135,7 @@
             "roll": {
                 "actor": "Bram",
                 "label": "Light Crossbow → Goblin Warrior",
-                "math": "4 + 3 = 7 vs AC 17",
+                "math": "4 + 3 = 7",
                 "outcome": "Miss",
                 "kept": {
                     "sides": 20,
@@ -157,7 +157,7 @@
             "roll": {
                 "actor": "Lys",
                 "label": "Death save",
-                "math": "12 vs 10",
+                "math": "12",
                 "outcome": "Success",
                 "kept": {
                     "sides": 20,

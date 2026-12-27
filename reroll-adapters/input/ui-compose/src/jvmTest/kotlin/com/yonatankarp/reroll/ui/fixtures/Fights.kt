@@ -278,7 +278,7 @@ fun aRetargetOnTheRoad(): Walk {
     }
     val fighters = fight.fighters.map { fighter ->
         val aimed = choices.filter { it.option.value == fighter.id.value }.map { it.option }
-        with(fighter) { Combat.Fighter(id, name, side, acting, details, square, picture, aimed, reach, cover, whyNot, chosen, health, conditions, kind, armour, dying) }
+        with(fighter) { Combat.Fighter(id, name, side, acting, details, square, picture, aimed, reach, cover, whyNot, chosen, health, conditions, kind, dying) }
     }
     val asking = Combat(fight.title, fighters, Combat.Board(board.columns, board.rows, board.map, board.walls, board.ground, board.risky, spots))
     val here = Stop(

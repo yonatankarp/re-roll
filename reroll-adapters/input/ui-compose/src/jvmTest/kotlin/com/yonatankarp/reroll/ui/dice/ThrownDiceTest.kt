@@ -43,8 +43,8 @@ class ThrownDiceTest {
     fun `the dice are read out roll by roll in the journal's words`() = inADesktopWindow {
         // Given
         setContent { BookTheme { ThrownDice(listOf(THE_DAGGER_THROWN, A_DAGGER_WITH_ADVANTAGE), onDone = {}) } }
-        val expected = "Corin Vale · Throw Dagger → Goblin Chief · 13 + 6 = 19 vs AC 17, hit. " +
-            "Corin Vale · Throw Dagger → Goblin Chief · 17 + 6 = 23 vs AC 17, hit"
+        val expected = "Corin Vale · Throw Dagger → Goblin Chief · 13 + 6 = 19, hit. " +
+            "Corin Vale · Throw Dagger → Goblin Chief · 17 + 6 = 23, hit"
 
         // When
         val actual = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).fetchSemanticsNode()

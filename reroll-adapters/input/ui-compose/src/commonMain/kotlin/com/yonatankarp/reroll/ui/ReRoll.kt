@@ -108,6 +108,7 @@ fun ReRoll(
             kept.textSize, onTextSize = { change(kept.copy(textSize = it)) },
             kept.sound, onSound = { change(kept.copy(sound = it)) },
             game,
+            kept.oddsInWords, onOddsInWords = { change(kept.copy(oddsInWords = it)) },
         ) { navigation ->
             val toTheSaves = { run: Session? ->
                 fromARun = true

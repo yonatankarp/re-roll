@@ -69,7 +69,7 @@ class ThrownTest {
     @Test
     fun `nothing is thrown where there was no run before`() {
         // Given
-        val thrown = aThrowInTheFight(listOf(aDaggerThrown(13, "13 + 6 = 19 vs AC 17", Roll.Outcome.Hit))).walkedTo(THE_THROW_TAKEN)
+        val thrown = aThrowInTheFight(listOf(aDaggerThrown(13, "13 + 6 = 19", Roll.Outcome.Hit))).walkedTo(THE_THROW_TAKEN)
         val expected = emptyList<Roll>()
 
         // When

@@ -38,10 +38,10 @@ private fun Sheet.Row.recorded() = mapOf(
     "answer" to answer?.takeUnless { it.option.value.isCastBetweenFights() }?.let { mapOf("option" to it.option.value, "label" to it.label, "hint" to it.hint, "offered" to it.offered) },
 )
 
-// A group's note and a choice's figures are kept only where there are some, and a figure only where it has a value.
+// A group's note and a choice's figures and odds are kept only where there are some, and a figure only where it has a value.
 internal fun List<ChoiceGroup>.recordedGroups(): Any? = map { group ->
     mapOf("title" to group.title) + listOfNotNull(group.note?.let { "note" to it }) +
-        mapOf("choices" to group.choices.map { choice -> mapOf("option" to choice.option.value, "label" to choice.label, "detail" to choice.detail) + listOfNotNull(choice.figures?.let { "figures" to it.recorded() }) })
+        mapOf("choices" to group.choices.map { choice -> mapOf("option" to choice.option.value, "label" to choice.label, "detail" to choice.detail) + listOfNotNull(choice.figures?.let { "figures" to it.recorded() }, choice.band?.let { "band" to it.name }) })
 }
 
 private fun ChoiceGroup.Choice.Figures.recorded(): Map<String, Any> = listOfNotNull(

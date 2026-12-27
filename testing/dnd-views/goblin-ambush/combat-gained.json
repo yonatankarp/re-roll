@@ -225,27 +225,27 @@
         {
           "option": "tactic:study|rearguard:goblin-warrior-1",
           "label": "Study Goblin Warrior (Arcana)",
-          "detail": "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
+          "detail": "A check to recall what you know about a creature. On a success you learn its AC and what damage it resists."
         },
         {
           "option": "tactic:study|rearguard:chief-1",
           "label": "Study Goblin Chief (Arcana)",
-          "detail": "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
+          "detail": "A check to recall what you know about a creature. On a success you learn its AC and what damage it resists."
         },
         {
           "option": "tactic:help|rearguard:chief-1",
           "label": "Help an ally attack Goblin Chief",
-          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a Wisdom (Medicine) check makes them Stable."
         },
         {
           "option": "tactic:help|companion-3",
           "label": "Help Lys with a check",
-          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a Wisdom (Medicine) check makes them Stable."
         },
         {
           "option": "tactic:help|companion-1",
           "label": "Help Ivy with a check",
-          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a Wisdom (Medicine) check makes them Stable."
         },
         {
           "option": "tactic:grapple|rearguard:chief-1",
@@ -500,7 +500,6 @@
             "said": "Incapacitated"
           }
         ],
-        "armour": "Armor Class 17, with half cover",
         "kind": {
           "name": "Goblin Warrior",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
@@ -542,7 +541,6 @@
         "chosen": 0,
         "health": 0.6666666666666666,
         "conditions": [],
-        "armour": "Armor Class 15",
         "kind": {
           "name": "Goblin Chief",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp"
@@ -572,7 +570,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "cover": null
       },
@@ -598,7 +595,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "cover": null
       },
@@ -634,7 +630,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "cover": null
       },
@@ -657,7 +652,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "cover": {
           "mark": "+2",
@@ -5616,7 +5610,7 @@
       "roll": {
         "actor": "Goblin Warrior",
         "label": "Shortbow → Corin Vale",
-        "math": "3 + 4 = 7 vs AC 12",
+        "math": "3 + 4 = 7",
         "outcome": "Miss",
         "kept": {
           "sides": 20,
@@ -5633,7 +5627,7 @@
       "roll": {
         "actor": "Goblin Chief",
         "label": "Scimitar → Corin Vale",
-        "math": "1 + 4 = 5 vs AC 12, natural 1",
+        "math": "1 + 4 = 5, natural 1",
         "outcome": "Miss",
         "kept": {
           "sides": 20,

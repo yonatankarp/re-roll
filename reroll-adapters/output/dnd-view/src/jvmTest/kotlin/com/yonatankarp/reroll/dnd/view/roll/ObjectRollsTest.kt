@@ -50,7 +50,7 @@ class ObjectRollsTest {
     fun `an attack on an object is hollis's own attack roll against its name and armor class`() {
         // Given
         val road = theRoadsideWith(THE_CART)
-        val expected = Roll(HOLLIS, "Longsword → the supply cart", "12 + 5 = 17 vs AC 15", Roll.Outcome.Hit, Roll.Kept(D20, 12), mine = true)
+        val expected = Roll(HOLLIS, "Longsword → the supply cart", "12 + 5 = 17", Roll.Outcome.Hit, Roll.Kept(D20, 12), mine = true)
 
         // When
         val actual = THE_VIEW.roll(swungAt(road, D20Face.of(12), 17, hit = true), road)
@@ -63,7 +63,7 @@ class ObjectRollsTest {
     fun `an attack on an object on a natural 1 is a miss and says why`() {
         // Given
         val road = theRoadsideWith(THE_CART)
-        val expected = Roll(HOLLIS, "Longsword → the supply cart", "1 + 5 = 6 vs AC 15, natural 1", Roll.Outcome.Miss, Roll.Kept(D20, 1), mine = true)
+        val expected = Roll(HOLLIS, "Longsword → the supply cart", "1 + 5 = 6, natural 1", Roll.Outcome.Miss, Roll.Kept(D20, 1), mine = true)
 
         // When
         val actual = THE_VIEW.roll(swungAt(road, D20Face.ONE, 6, hit = false), road)
@@ -114,7 +114,7 @@ class ObjectRollsTest {
         // Given
         val road = theRoadsideWith(THE_CART)
         val expected = listOf(
-            Roll(HOLLIS, "Longsword → the supply cart", "12 + 5 = 17 vs AC 15", Roll.Outcome.Hit, Roll.Kept(D20, 12), mine = true),
+            Roll(HOLLIS, "Longsword → the supply cart", "12 + 5 = 17", Roll.Outcome.Hit, Roll.Kept(D20, 12), mine = true),
             Roll("The supply cart", "Damage taken", "7", Roll.Outcome.None),
         )
 

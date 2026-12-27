@@ -6,7 +6,7 @@
             {
                 "actor": "Corin Vale",
                 "label": "Perception check",
-                "math": "11 + 3 = 14 vs DC 12",
+                "math": "11 + 3 = 14",
                 "outcome": "Success"
             }
         ],
@@ -16,7 +16,7 @@
             {
                 "actor": "Bram",
                 "label": "Guiding Bolt → Goblin Warrior",
-                "math": "19 + 4 = 23 vs AC 17",
+                "math": "19 + 4 = 23",
                 "outcome": "Hit"
             },
             {
@@ -28,13 +28,13 @@
             {
                 "actor": "Oren",
                 "label": "Heavy Crossbow → Goblin Chief",
-                "math": "5 + 5 = 10 vs AC 15",
+                "math": "5 + 5 = 10",
                 "outcome": "Miss"
             },
             {
                 "actor": "Goblin Chief",
                 "label": "Scimitar → Tobin",
-                "math": "12 + 4 = 16 vs AC 18",
+                "math": "12 + 4 = 16",
                 "outcome": "Miss"
             }
         ],
@@ -42,7 +42,7 @@
             {
                 "actor": "Corin Vale",
                 "label": "Throw Dagger → Goblin Chief",
-                "math": "8 + 8 = 16 vs AC 17",
+                "math": "8 + 8 = 16",
                 "outcome": "Miss"
             }
         ],
@@ -50,7 +50,7 @@
             {
                 "actor": "Corin Vale",
                 "label": "Throw Dagger → Goblin Chief",
-                "math": "14 + 8 = 22 vs AC 17",
+                "math": "14 + 8 = 22",
                 "outcome": "Hit"
             },
             {
@@ -64,7 +64,7 @@
             {
                 "actor": "Bram",
                 "label": "Guiding Bolt → Goblin Chief",
-                "math": "10 + 6 = 16 vs AC 15",
+                "math": "10 + 6 = 16",
                 "outcome": "Hit"
             },
             {
@@ -76,7 +76,7 @@
             {
                 "actor": "Tobin",
                 "label": "Battleaxe → Goblin Chief",
-                "math": "17 + 7 = 24 vs AC 15",
+                "math": "17 + 7 = 24",
                 "outcome": "Hit"
             },
             {

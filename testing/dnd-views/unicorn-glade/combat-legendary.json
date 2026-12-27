@@ -87,7 +87,7 @@
         {
           "option": "tactic:study|glade:unicorn-1",
           "label": "Study Unicorn (Religion)",
-          "detail": "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
+          "detail": "A check to recall what you know about a creature. On a success you learn its AC and what damage it resists."
         },
         {
           "option": "tactic:help|glade:unicorn-1",
@@ -188,7 +188,6 @@
         "chosen": 0,
         "health": 1.0,
         "conditions": [],
-        "armour": "Armor Class 12",
         "kind": null,
         "cover": null,
         "dying": false
@@ -212,7 +211,6 @@
         "chosen": 0,
         "health": 1.0,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "cover": {
           "mark": "+2",
@@ -246,7 +244,6 @@
         "chosen": 0,
         "health": 0.0833,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "cover": null,
         "dying": false
@@ -270,7 +267,6 @@
         "chosen": 0,
         "health": 1.0,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "cover": null,
         "dying": false
@@ -294,7 +290,6 @@
         "chosen": 0,
         "health": 1.0,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "cover": {
           "mark": "+2",
@@ -2466,7 +2461,7 @@
       "roll": {
         "actor": "Unicorn",
         "label": "Hooves → Hollis Brand",
-        "math": "8 + 7 = 15 vs AC 19",
+        "math": "8 + 7 = 15",
         "outcome": "Miss",
         "kept": {
           "sides": 20,
@@ -2487,7 +2482,7 @@
       "roll": {
         "actor": "Unicorn",
         "label": "Radiant Horn → Hollis Brand",
-        "math": "1 + 7 = 8 vs AC 19, natural 1",
+        "math": "1 + 7 = 8, natural 1",
         "outcome": "Miss",
         "kept": {
           "sides": 20,
@@ -2524,7 +2519,7 @@
       "roll": {
         "actor": "Unicorn",
         "label": "Radiant Horn → Hollis Brand",
-        "math": "18 + 7 = 25 vs AC 19",
+        "math": "18 + 7 = 25",
         "outcome": "Hit",
         "kept": {
           "sides": 20,
@@ -2551,11 +2546,11 @@
   "lines": [
     {
       "kind": "Event",
-      "text": "Unicorn uses Hooves on Hollis Brand: rolled 8, total 15 against AC 19, miss."
+      "text": "Unicorn uses Hooves on Hollis Brand: rolled 8, total 15, miss."
     },
     {
       "kind": "Event",
-      "text": "Unicorn uses Radiant Horn on Hollis Brand: rolled 1, total 8 against AC 19, miss."
+      "text": "Unicorn uses Radiant Horn on Hollis Brand: rolled 1, total 8, miss."
     },
     {
       "kind": "Event",
@@ -2567,7 +2562,7 @@
     },
     {
       "kind": "Event",
-      "text": "Unicorn uses Radiant Horn on Hollis Brand: rolled 18, total 25 against AC 19, hit."
+      "text": "Unicorn uses Radiant Horn on Hollis Brand: rolled 18, total 25, hit."
     },
     {
       "kind": "Event",
@@ -2598,11 +2593,11 @@
     },
     {
       "kind": "Event",
-      "text": "Unicorn uses Hooves on Hollis Brand: rolled 8, total 15 against AC 19, miss."
+      "text": "Unicorn uses Hooves on Hollis Brand: rolled 8, total 15, miss."
     },
     {
       "kind": "Event",
-      "text": "Unicorn uses Radiant Horn on Hollis Brand: rolled 1, total 8 against AC 19, miss."
+      "text": "Unicorn uses Radiant Horn on Hollis Brand: rolled 1, total 8, miss."
     },
     {
       "kind": "Event",
@@ -2614,7 +2609,7 @@
     },
     {
       "kind": "Event",
-      "text": "Unicorn uses Radiant Horn on Hollis Brand: rolled 18, total 25 against AC 19, hit."
+      "text": "Unicorn uses Radiant Horn on Hollis Brand: rolled 18, total 25, hit."
     },
     {
       "kind": "Event",
@@ -5135,25 +5130,25 @@
       {
         "actor": "Unicorn",
         "label": "Hooves → Hollis Brand",
-        "math": "8 + 7 = 15 vs AC 19",
+        "math": "8 + 7 = 15",
         "outcome": "Miss"
       },
       {
         "actor": "Unicorn",
         "label": "Radiant Horn → Hollis Brand",
-        "math": "1 + 7 = 8 vs AC 19, natural 1",
+        "math": "1 + 7 = 8, natural 1",
         "outcome": "Miss"
       },
       {
         "actor": "Unicorn",
         "label": "Wisdom save",
-        "math": "16 + 3 = 19 vs DC 12",
+        "math": "16 + 3 = 19",
         "outcome": "Success"
       },
       {
         "actor": "Unicorn",
         "label": "Radiant Horn → Hollis Brand",
-        "math": "18 + 7 = 25 vs AC 19",
+        "math": "18 + 7 = 25",
         "outcome": "Hit"
       },
       {

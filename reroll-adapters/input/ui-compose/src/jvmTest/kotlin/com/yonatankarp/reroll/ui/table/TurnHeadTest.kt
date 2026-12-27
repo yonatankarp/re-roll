@@ -126,22 +126,9 @@ class TurnHeadTest {
     }
 
     @Test
-    fun `the chief picked tells its armour class with its cover`() = inADesktopWindow {
+    fun `the chief picked tells no armour class, which stays behind the DM's screen`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight())).copy(picked = THE_CHIEF)) }
-        val expected = 1
-
-        // When
-        val actual = onAllNodesWithText(THE_CHIEFS_ARMOUR).fetchSemanticsNodes().size
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `oren picked tells no armour class as the system gives none for an ally`() = inADesktopWindow {
-        // Given
-        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight())).copy(picked = OREN)) }
         val expected = 0
 
         // When
@@ -171,12 +158,10 @@ class TurnHeadTest {
 
     private companion object {
         val THE_CHIEF = ActorId("rearguard:chief-1")
-        val OREN = ActorId("companion-3")
         const val CORIN_VALES_TURN = "Corin Vale's turn"
         const val ACTION_SPENT = "Action, spent"
         const val BONUS_ACTION_SPENT = "Bonus action, spent"
         const val TWENTY_FEET_LEFT = "20 of 30 ft left"
-        const val THE_CHIEFS_ARMOUR = "Armor Class 17, with half cover"
         const val ARMOR_CLASS = "Armor Class"
         val BESIDE_THE_WIZARD = Combat.Square(8, 4)
     }

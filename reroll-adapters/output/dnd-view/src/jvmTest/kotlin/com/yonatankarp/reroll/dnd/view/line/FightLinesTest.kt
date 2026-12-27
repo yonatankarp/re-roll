@@ -127,13 +127,13 @@ class FightLinesTest {
     }
 
     @Test
-    fun `an attack saved before its weapon was kept is told as an attack, with the roll and the armour class`() {
+    fun `an attack saved before its weapon was kept is told as an attack, with the roll`() {
         // Given
         val hit = AttackOutcome.Hit(critical = false)
         val roll = DndEvent.RollReported(
             ActorId.PLAYER, D20Face.of(18), 21, DndEvent.RollReported.Against.Attack(ROADSIDE_GOBLIN_1, 15, hit),
         )
-        val expected = "Hollis Brand attacks Goblin Warrior 1: rolled 18, total 21 against AC 15, hit."
+        val expected = "Hollis Brand attacks Goblin Warrior 1: rolled 18, total 21, hit."
 
         // When
         val actual = told(roll)
@@ -149,7 +149,7 @@ class FightLinesTest {
             ROADSIDE_GOBLIN_2, D20Face.of(15), 19,
             DndEvent.RollReported.Against.Attack(ActorId.PLAYER, 21, AttackOutcome.Miss, GOBLIN_SHORTBOW),
         )
-        val expected = "Goblin Warrior 2 uses Shortbow on Hollis Brand: rolled 15, total 19 against AC 21, miss."
+        val expected = "Goblin Warrior 2 uses Shortbow on Hollis Brand: rolled 15, total 19, miss."
 
         // When
         val actual = told(roll)
@@ -164,7 +164,7 @@ class FightLinesTest {
         val roll = DndEvent.RollReported(
             ActorId.PLAYER, D20Face.of(14), 16, DndEvent.RollReported.Against.Check(Dc.of(12), withSkill(Skill.Perception)),
         )
-        val expected = "Perception check: rolled 14, total 16 against DC 12, success."
+        val expected = "Perception check: rolled 14, total 16, success."
 
         // When
         val actual = told(roll)
@@ -179,7 +179,7 @@ class FightLinesTest {
         val roll = DndEvent.RollReported(
             ActorId.PLAYER, D20Face.of(4), 9, DndEvent.RollReported.Against.Check(Dc.of(13), withSkill(Skill.Athletics)),
         )
-        val expected = "Athletics check: rolled 4, total 9 against DC 13, failure."
+        val expected = "Athletics check: rolled 4, total 9, failure."
 
         // When
         val actual = told(roll)
@@ -192,7 +192,7 @@ class FightLinesTest {
     fun `a check saved before its skill was kept is told as a check`() {
         // Given
         val roll = DndEvent.RollReported(ActorId.PLAYER, D20Face.of(14), 16, DndEvent.RollReported.Against.Check(Dc.of(12)))
-        val expected = "Check: rolled 14, total 16 against DC 12, success."
+        val expected = "Check: rolled 14, total 16, success."
 
         // When
         val actual = told(roll)

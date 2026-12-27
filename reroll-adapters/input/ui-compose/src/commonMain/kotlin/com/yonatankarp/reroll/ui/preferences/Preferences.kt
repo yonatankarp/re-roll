@@ -5,12 +5,14 @@ import com.yonatankarp.reroll.ui.frame.TextSize
 
 /**
  * What the player chose that is kept from one time the game is played to the next, and never enters a save: the
- * [textSize], the [sound], and the size of the game's [window], where it has one and it was ever made another size.
+ * [textSize], the [sound], the size of the game's [window], where it has one and it was ever made another size, and
+ * whether a choice's odds are written in words beside it ([oddsInWords]).
  */
 data class Preferences(
     val textSize: TextSize = TextSize.Regular,
     val sound: SoundSettings = SoundSettings(),
     val window: Window? = null,
+    val oddsInWords: Boolean = true,
 ) {
     /**
      * A window [width] by [height], in the screen's density-independent pixels: at least as narrow as a phone held
@@ -47,6 +49,7 @@ data class Preferences(
         appendLine("$EFFECTS=${sound.effects.word}")
         appendLine("$NARRATION=${sound.narration.word}")
         window?.let { appendLine("$WINDOW=${it.width}x${it.height}") }
+        appendLine("$ODDS_IN_WORDS=${oddsInWords.word}")
     }
 
     companion object {
@@ -57,6 +60,7 @@ data class Preferences(
         private const val EFFECTS = "effects"
         private const val NARRATION = "narration"
         private const val WINDOW = "window"
+        private const val ODDS_IN_WORDS = "odds-in-words"
         private const val ON = "on"
         private const val OFF = "off"
         private val SIZE = Regex("([0-9]{1,6})x([0-9]{1,6})")
@@ -84,6 +88,7 @@ data class Preferences(
                 kept[WINDOW]?.let(SIZE::matchEntire)?.destructured?.let { (width, height) ->
                     Window.within(width.toInt(), height.toInt())
                 },
+                kept[ODDS_IN_WORDS]?.truth ?: game.oddsInWords,
             )
         }
 

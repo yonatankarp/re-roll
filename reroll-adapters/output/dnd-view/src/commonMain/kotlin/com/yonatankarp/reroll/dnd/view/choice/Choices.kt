@@ -26,6 +26,7 @@ import com.yonatankarp.reroll.dnd.system.LuckOffer
 import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
+import com.yonatankarp.reroll.dnd.system.Odds
 import com.yonatankarp.reroll.dnd.system.PickTargets
 import com.yonatankarp.reroll.dnd.system.PrepareChoice
 import com.yonatankarp.reroll.dnd.system.ReactionOffer
@@ -36,6 +37,7 @@ import com.yonatankarp.reroll.dnd.system.Trigger
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.castsBetweenFights
+import com.yonatankarp.reroll.dnd.system.oddsOf
 import com.yonatankarp.reroll.dnd.system.restsBetweenChoices
 import com.yonatankarp.reroll.dnd.system.spells
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
@@ -49,7 +51,7 @@ import com.yonatankarp.reroll.run.turn.Pending
 
 /**
  * A decision's options as the player sees them: a full turn in a fight grouped under headings, each option with its
- * small print, a scene's rests with what each does in small print, anything else one plain list, each option in the words of what it does and naming who and what it is
+ * small print and, on the party's turn, the odds of it going their way, a scene's rests with what each does in small print, anything else one plain list, each option in the words of what it does and naming who and what it is
  * about.
  */
 internal class Choices(private val rulebook: Rulebook, private val names: Names, private val words: ContentWords) {
@@ -166,6 +168,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             val figured = columns.getValue(choice.option.id)?.let { if (it.name in alike) it.copy(aim = aims.aimOf(choice)) else it }
             choice.option.id to ChoiceGroup.Choice(
                 choice.option.id, "", listOfNotNull(routine, print.of(choice)).joinToString("\n\n").ifEmpty { null }, figured,
+                state.oddsOf(actor, choice, rulebook)?.band,
             )
         }
         val spellLevels = turn.choices.associate { it.option.id to Heading.spellOf(it)?.let(levels::getValue) }
@@ -215,6 +218,14 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
         const val SELL = "Sell"
     }
 }
+
+/** The odds as the player is told them. */
+private val Odds.band: ChoiceGroup.Choice.Band
+    get() = when (this) {
+        Odds.Likely -> ChoiceGroup.Choice.Band.Likely
+        Odds.EvenOdds -> ChoiceGroup.Choice.Band.EvenOdds
+        Odds.LongShot -> ChoiceGroup.Choice.Band.LongShot
+    }
 
 /** What a level's pick says in small print: the ability a skill's checks use; none for any other pick. */
 private val Pick.smallPrint: String?

@@ -15,13 +15,11 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.Glyph
-import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.Subheading
 
 /**
- * The actions narrowed to those aimed at [fighter], picked on the board: its name and how hard it is to hit, where the
- * system says, then the [aimed] choices in their
+ * The actions narrowed to those aimed at [fighter], picked on the board: its name, then the [aimed] choices in their
  * groups, numbered from 1 as the number keys pick them, or where there are none the system's words for why; the heading
  * and the words read out as they show. All actions ([onBack]) puts the pick away. A choice pressed goes to [onChoose];
  * those in [endsEarly] say they end the adventure.
@@ -39,7 +37,6 @@ fun AimedAt(
         BookButton(ALL_ACTIONS, onBack, glyph = Glyph.Back)
         Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
             Subheading("$AIMED_AT ${fighter.name}")
-            fighter.armour?.let { Text(it, color = Palette.ink, style = MaterialTheme.typography.bodyMedium) }
             if (aimed.isEmpty()) fighter.whyNot?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
         }
         ChoiceList(aimed, endsEarly, onChoose)

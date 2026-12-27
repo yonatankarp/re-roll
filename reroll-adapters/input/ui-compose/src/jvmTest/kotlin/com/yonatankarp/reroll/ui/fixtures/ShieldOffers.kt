@@ -38,7 +38,7 @@ fun theChiefsHitOn(target: ActorId?): Combat {
         with(fighter) {
             Combat.Fighter(
                 id, name, side, acting = id == THE_CHIEF, details, square, picture,
-                health = health, conditions = conditions, kind = kind, armour = armour, dying = dying, strike = strike,
+                health = health, conditions = conditions, kind = kind, dying = dying, strike = strike,
             )
         }
     }
@@ -71,7 +71,7 @@ fun theWizardChosenOnTheChiefsTurn(): Combat {
     val fight = theChiefsHitOn(null)
     val fighters = fight.fighters.map { fighter ->
         if (fighter.id != ActorId.PLAYER) fighter
-        else with(fighter) { Combat.Fighter(id, name, side, acting, details, square, picture, chosen = 1, health = health, conditions = conditions, kind = kind, armour = armour, dying = dying) }
+        else with(fighter) { Combat.Fighter(id, name, side, acting, details, square, picture, chosen = 1, health = health, conditions = conditions, kind = kind, dying = dying) }
     }
     return Combat(fight.title, fighters, fight.board)
 }

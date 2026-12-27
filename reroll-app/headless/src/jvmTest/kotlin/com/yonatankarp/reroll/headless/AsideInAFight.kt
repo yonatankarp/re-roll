@@ -24,7 +24,7 @@ internal val DECIDING = AsideInAFight(
 internal val TOKENS = AsideInAFight(fighter = setOf("picture", "kind"))
 
 /** Reach, cover and the walks that give Opportunity Attacks, read from the rules since #284 S6a (R1). */
-internal val RULES_READS = AsideInAFight(fighter = setOf("reach", "cover", "armour"), board = setOf("risky"))
+internal val RULES_READS = AsideInAFight(fighter = setOf("reach", "cover"), board = setOf("risky"))
 
 /** The battle map's picture and crop, kept by the rules since #284 R2 and drawn since S6a. */
 internal val MAP = AsideInAFight(board = setOf("map"))

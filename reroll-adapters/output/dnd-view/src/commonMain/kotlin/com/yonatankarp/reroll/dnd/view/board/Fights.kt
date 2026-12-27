@@ -14,7 +14,6 @@ import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.FightReads
 import com.yonatankarp.reroll.dnd.system.Rulebook
-import com.yonatankarp.reroll.dnd.system.armorClass
 import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.view.choice.Choices
 import com.yonatankarp.reroll.dnd.view.sheet.Sheets
@@ -136,7 +135,6 @@ internal class Fights(
             chosen = aimed.chosen,
             health = (actor.hp.toFloat() / maxHp).coerceIn(0f, 1f),
             conditions = actor.effects.mapNotNull { it.condition }.distinct().map { Combat.Condition(it.mark, it.name) },
-            armour = if (ally) null else cover.armour(actor.armorClass(rulebook)),
             kind = words.kindOf(actor),
             dying = actor.isDown && !actor.isDead && !actor.isStable,
             strike = aimed.strike,

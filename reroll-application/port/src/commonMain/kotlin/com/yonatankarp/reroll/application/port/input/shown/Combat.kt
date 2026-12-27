@@ -57,7 +57,6 @@ data class Combat private constructor(
         val health: Float?,
         val conditions: List<Condition>,
         val kind: Kind?,
-        val armour: String?,
         val dying: Boolean,
         val strike: Strike?,
     ) {
@@ -97,10 +96,9 @@ data class Combat private constructor(
                 health: Float? = null,
                 conditions: List<Condition> = emptyList(),
                 kind: Kind? = null,
-                armour: String? = null,
                 dying: Boolean = false,
                 strike: Strike? = null,
-            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind, armour, dying, strike)
+            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind, dying, strike)
         }
     }
 

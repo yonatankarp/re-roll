@@ -109,12 +109,12 @@
         {
           "option": "tactic:study|rearguard:chief-1",
           "label": "Study Goblin Chief (Arcana)",
-          "detail": "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
+          "detail": "A check to recall what you know about a creature. On a success you learn its AC and what damage it resists."
         },
         {
           "option": "tactic:help|companion-3",
           "label": "Help Oren with a check",
-          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a Wisdom (Medicine) check makes them Stable."
         },
         {
           "option": "tactic:ready|unarmed-strike",
@@ -299,7 +299,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "dying": false,
         "cover": null
@@ -324,7 +323,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "dying": false,
         "cover": {
@@ -355,7 +353,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "dying": false,
         "cover": null
@@ -380,7 +377,6 @@
         "chosen": 0,
         "health": 0,
         "conditions": [],
-        "armour": "Armor Class 15",
         "kind": {
           "name": "Goblin Warrior",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
@@ -413,7 +409,6 @@
         "chosen": 0,
         "health": 0.13333333333333333,
         "conditions": [],
-        "armour": "Armor Class 17, with half cover",
         "kind": {
           "name": "Goblin Chief",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp"
@@ -456,7 +451,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "dying": false,
         "cover": null
@@ -5120,7 +5114,7 @@
       "roll": {
         "actor": "Bram",
         "label": "Guiding Bolt → Goblin Chief",
-        "math": "1 + 5 = 6 vs AC 15, natural 1",
+        "math": "1 + 5 = 6, natural 1",
         "outcome": "Miss",
         "kept": {
           "sides": 20,
@@ -5145,7 +5139,7 @@
       "roll": {
         "actor": "Tobin",
         "label": "Battleaxe → Goblin Chief",
-        "math": "14 + 6 = 20 vs AC 15",
+        "math": "14 + 6 = 20",
         "outcome": "Hit",
         "kept": {
           "sides": 20,
@@ -5185,7 +5179,7 @@
       "roll": {
         "actor": "Oren",
         "label": "Heavy Crossbow → Goblin Chief",
-        "math": "4 + 5 = 9 vs AC 15",
+        "math": "4 + 5 = 9",
         "outcome": "Miss",
         "kept": {
           "sides": 20,
@@ -5219,7 +5213,7 @@
       "roll": {
         "actor": "Goblin Chief",
         "label": "Scimitar → Tobin",
-        "math": "4 + 4 = 8 vs AC 18",
+        "math": "4 + 4 = 8",
         "outcome": "Miss",
         "kept": {
           "sides": 20,

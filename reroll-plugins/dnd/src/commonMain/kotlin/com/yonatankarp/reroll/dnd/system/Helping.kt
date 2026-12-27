@@ -84,4 +84,4 @@ internal fun Actor.alliesOf(state: DndState): List<Actor> =
 
 private const val BESIDE = 5
 
-private val STABILISE_DC = Dc.of(10)
+internal val STABILISE_DC = Dc.of(10)

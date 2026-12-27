@@ -8,7 +8,10 @@ import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.words
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
-/** The words for what [actor] can do with its turn at [state], each naming creatures and gear as the player knows them. */
+/**
+ * The words for what [actor] can do with its turn at [state], each naming creatures and gear as the player knows them,
+ * and the DC only where it is the actor's own, as a Grapple's; a check's DC stays behind the DM's screen.
+ */
 internal class TurnWords(
     private val names: Names,
     private val actor: ActorId,
@@ -22,7 +25,7 @@ internal class TurnWords(
         is TurnChoice.Dash -> tactic(Tactic.Dash, choice.spending, "${choice.feet} ft more this turn")
         is TurnChoice.Disengage -> tactic(Tactic.Disengage, choice.spending, "no Opportunity Attacks this turn")
         is TurnChoice.Dodge -> tactic(Tactic.Dodge, choice.spending, "attacks against you have Disadvantage")
-        is TurnChoice.Hide -> tactic(Tactic.Hide, choice.spending, "Stealth, DC 15")
+        is TurnChoice.Hide -> tactic(Tactic.Hide, choice.spending, "Stealth")
         TurnChoice.Search -> "Search for hidden foes (Perception)"
         is TurnChoice.LightUp -> "Light your ${choice.name} (Bonus Action)"
         TurnChoice.Douse -> "Put out your light (Utilize)"
@@ -30,14 +33,13 @@ internal class TurnWords(
         is TurnChoice.HelpAttack -> "Help an ally attack ${name(choice.foe)}"
         is TurnChoice.HelpCheck -> "Help ${name(choice.ally)} with a check"
         is TurnChoice.Shake -> "Shake ${name(choice.ally)} out of it"
-        is TurnChoice.BreakFree -> "Break free (${choice.skill.ability.words} (${choice.skill.words}), DC ${choice.dc.value})"
-        is TurnChoice.Stabilise -> "Stabilize ${name(choice.ally)} (Medicine, DC 10)"
+        is TurnChoice.BreakFree -> "Break free (${choice.skill.ability.words} (${choice.skill.words}))"
+        is TurnChoice.Stabilise -> "Stabilize ${name(choice.ally)} (Medicine)"
         is TurnChoice.PickUp -> "Pick up ${names.nameOf(choice.item)}"
         is TurnChoice.Smash -> "Attack ${names.objectOf(choice.thing, state)} with ${action(choice.action)}"
         is TurnChoice.Grapple -> "Grapple ${name(choice.foe)} (DC ${choice.dc.value})"
         is TurnChoice.Shove -> "Shove ${name(choice.foe)} ${choice.how.words} (DC ${choice.dc.value})"
-        is TurnChoice.Escape -> "Escape ${if (choice.present) "${name(choice.grappler)}'s" else "the"} grapple " +
-            "(Athletics or Acrobatics, DC ${choice.dc.value})"
+        is TurnChoice.Escape -> "Escape ${if (choice.present) "${name(choice.grappler)}'s" else "the"} grapple (Athletics or Acrobatics)"
         is TurnChoice.OffHand -> "Off-hand ${action(choice.action)}: ${aimOf(choice)}" +
             if (choice.nick) ", with Nick" else ""
         is TurnChoice.Flee -> when (choice.attacks) {

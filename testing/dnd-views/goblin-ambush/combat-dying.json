@@ -174,8 +174,8 @@
         },
         {
           "option": "tactic:help|companion-3",
-          "label": "Stabilize Lys (Medicine, DC 10)",
-          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+          "label": "Stabilize Lys (Medicine)",
+          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a Wisdom (Medicine) check makes them Stable."
         },
         {
           "option": "tactic:disengage",
@@ -185,22 +185,22 @@
         {
           "option": "tactic:study|rearguard:chief-1",
           "label": "Study Goblin Chief (Arcana)",
-          "detail": "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
+          "detail": "A check to recall what you know about a creature. On a success you learn its AC and what damage it resists."
         },
         {
           "option": "tactic:study|rearguard:goblin-warrior-1",
           "label": "Study Goblin Warrior (Arcana)",
-          "detail": "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
+          "detail": "A check to recall what you know about a creature. On a success you learn its AC and what damage it resists."
         },
         {
           "option": "tactic:help|rearguard:chief-1",
           "label": "Help an ally attack Goblin Chief",
-          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a Wisdom (Medicine) check makes them Stable."
         },
         {
           "option": "tactic:help|companion-1",
           "label": "Help Tobin with a check",
-          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a Wisdom (Medicine) check makes them Stable."
         },
         {
           "option": "tactic:grapple|rearguard:chief-1",
@@ -445,7 +445,6 @@
         "chosen": 0,
         "health": 0.875,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "dying": false,
         "cover": null
@@ -480,7 +479,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": "Armor Class 15",
         "kind": {
           "name": "Goblin Chief",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp"
@@ -513,7 +511,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": "Armor Class 17, with half cover",
         "kind": {
           "name": "Goblin Warrior",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
@@ -543,7 +540,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "dying": false,
         "cover": {
@@ -573,7 +569,6 @@
         "chosen": 0,
         "health": 1,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "dying": false,
         "cover": null
@@ -601,7 +596,6 @@
         "chosen": 0,
         "health": 0,
         "conditions": [],
-        "armour": null,
         "kind": null,
         "dying": true,
         "cover": null
@@ -5596,7 +5590,7 @@
       "roll": {
         "actor": "Goblin Chief",
         "label": "Scimitar → Corin Vale",
-        "math": "19 + 4 = 23 vs AC 12",
+        "math": "19 + 4 = 23",
         "outcome": "Hit",
         "kept": {
           "sides": 20,
@@ -5635,7 +5629,7 @@
       "roll": {
         "actor": "Goblin Warrior",
         "label": "Shortbow → Lys",
-        "math": "16 + 4 = 20 vs AC 13",
+        "math": "16 + 4 = 20",
         "outcome": "Hit",
         "kept": {
           "sides": 20,
@@ -5686,7 +5680,7 @@
       "roll": {
         "actor": "Bram",
         "label": "Light Crossbow → Goblin Warrior",
-        "math": "4 + 3 = 7 vs AC 17",
+        "math": "4 + 3 = 7",
         "outcome": "Miss",
         "kept": {
           "sides": 20,
@@ -5717,7 +5711,7 @@
       "roll": {
         "actor": "Lys",
         "label": "Death save",
-        "math": "7 vs 10",
+        "math": "7",
         "outcome": "Failure",
         "kept": {
           "sides": 20,

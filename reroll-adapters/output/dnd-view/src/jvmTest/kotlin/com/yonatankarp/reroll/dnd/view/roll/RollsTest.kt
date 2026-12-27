@@ -36,7 +36,7 @@ class RollsTest {
     @Test
     fun `a skill check is named for its skill and reaches its dc`() {
         // Given
-        val expected = Roll(HOLLIS, "Perception check", "11 + 3 = 14 vs DC 12", Roll.Outcome.Success, Roll.Kept(D20, 11))
+        val expected = Roll(HOLLIS, "Perception check", "11 + 3 = 14", Roll.Outcome.Success, Roll.Kept(D20, 11))
 
         // When
         val actual = rolled(
@@ -50,7 +50,7 @@ class RollsTest {
     @Test
     fun `a check made with a tool is named for the tool and the skill beside it`() {
         // Given
-        val expected = Roll(HOLLIS, "Thieves' Tools (Sleight of Hand) check", "11 + 4 = 15 vs DC 15", Roll.Outcome.Success, Roll.Kept(D20, 11))
+        val expected = Roll(HOLLIS, "Thieves' Tools (Sleight of Hand) check", "11 + 4 = 15", Roll.Outcome.Success, Roll.Kept(D20, 11))
 
         // When
         val made = Against.Check.Made.WithTool(srdItem("thieves-tools"), Skill.SleightOfHand)
@@ -63,7 +63,7 @@ class RollsTest {
     @Test
     fun `a check made with a tool alone is named for the tool`() {
         // Given
-        val expected = Roll(HOLLIS, "Thieves' Tools check", "6 + 2 = 8 vs DC 10", Roll.Outcome.Failure, Roll.Kept(D20, 6))
+        val expected = Roll(HOLLIS, "Thieves' Tools check", "6 + 2 = 8", Roll.Outcome.Failure, Roll.Kept(D20, 6))
 
         // When
         val made = Against.Check.Made.WithTool(srdItem("thieves-tools"), null)
@@ -76,7 +76,7 @@ class RollsTest {
     @Test
     fun `a check made with nothing told is a plain check`() {
         // Given
-        val expected = Roll(HOLLIS, "Check", "9 vs DC 10", Roll.Outcome.Failure, Roll.Kept(D20, 9))
+        val expected = Roll(HOLLIS, "Check", "9", Roll.Outcome.Failure, Roll.Kept(D20, 9))
 
         // When
         val actual = rolled(DndEvent.RollReported(ActorId.PLAYER, face(9), 9, Against.Check(Dc.of(10))))
@@ -88,7 +88,7 @@ class RollsTest {
     @Test
     fun `a saving throw with a penalty shows what was taken away`() {
         // Given
-        val expected = Roll(GOBLIN, "Wisdom save", "12 − 1 = 11 vs DC 13", Roll.Outcome.Failure, Roll.Kept(D20, 12), foe = true)
+        val expected = Roll(GOBLIN, "Wisdom save", "12 − 1 = 11", Roll.Outcome.Failure, Roll.Kept(D20, 12), foe = true)
 
         // When
         val actual = rolled(DndEvent.RollReported(ROADSIDE_GOBLIN_1, face(12), 11, Against.Save(Ability.Wisdom, Dc.of(13))))
@@ -100,7 +100,7 @@ class RollsTest {
     @Test
     fun `an attack on a natural 20 is a hit and says so beside the armor class it beat`() {
         // Given
-        val expected = Roll(HOLLIS, "Attack → $GOBLIN", "20 + 5 = 25 vs AC 15, natural 20", Roll.Outcome.Hit, Roll.Kept(D20, 20))
+        val expected = Roll(HOLLIS, "Attack → $GOBLIN", "20 + 5 = 25, natural 20", Roll.Outcome.Hit, Roll.Kept(D20, 20))
 
         // When
         val actual = rolled(
@@ -114,7 +114,7 @@ class RollsTest {
     @Test
     fun `an attack on a natural 1 is a miss whatever its total`() {
         // Given
-        val expected = Roll(HOLLIS, "Attack → $GOBLIN", "1 + 5 = 6 vs AC 15, natural 1", Roll.Outcome.Miss, Roll.Kept(D20, 1))
+        val expected = Roll(HOLLIS, "Attack → $GOBLIN", "1 + 5 = 6, natural 1", Roll.Outcome.Miss, Roll.Kept(D20, 1))
 
         // When
         val actual = rolled(
@@ -128,7 +128,7 @@ class RollsTest {
     @Test
     fun `a goblin's blow that strikes hollis is a foe's hit`() {
         // Given
-        val expected = Roll(GOBLIN, "Attack → $HOLLIS", "14 + 4 = 18 vs AC 16", Roll.Outcome.Hit, Roll.Kept(D20, 14), foe = true)
+        val expected = Roll(GOBLIN, "Attack → $HOLLIS", "14 + 4 = 18", Roll.Outcome.Hit, Roll.Kept(D20, 14), foe = true)
 
         // When
         val actual = rolled(
@@ -142,7 +142,7 @@ class RollsTest {
     @Test
     fun `a death save of 10 succeeds`() {
         // Given
-        val expected = Roll(HOLLIS, "Death save", "10 vs 10", Roll.Outcome.Success, Roll.Kept(D20, 10))
+        val expected = Roll(HOLLIS, "Death save", "10", Roll.Outcome.Success, Roll.Kept(D20, 10))
 
         // When
         val actual = rolled(DndEvent.DeathSaveRolled(ActorId.PLAYER, face(10), 10))
@@ -154,7 +154,7 @@ class RollsTest {
     @Test
     fun `a death save of 9 fails`() {
         // Given
-        val expected = Roll(HOLLIS, "Death save", "9 vs 10", Roll.Outcome.Failure, Roll.Kept(D20, 9))
+        val expected = Roll(HOLLIS, "Death save", "9", Roll.Outcome.Failure, Roll.Kept(D20, 9))
 
         // When
         val actual = rolled(DndEvent.DeathSaveRolled(ActorId.PLAYER, face(9), 9))
@@ -166,7 +166,7 @@ class RollsTest {
     @Test
     fun `a death save on a natural 1 fails whatever its total`() {
         // Given
-        val expected = Roll(HOLLIS, "Death save", "12 vs 10", Roll.Outcome.Failure, Roll.Kept(D20, 1))
+        val expected = Roll(HOLLIS, "Death save", "12", Roll.Outcome.Failure, Roll.Kept(D20, 1))
 
         // When
         val actual = rolled(DndEvent.DeathSaveRolled(ActorId.PLAYER, D20Face.ONE, 12))
@@ -178,7 +178,7 @@ class RollsTest {
     @Test
     fun `a death save on a natural 20 succeeds whatever its total`() {
         // Given
-        val expected = Roll(HOLLIS, "Death save", "8 vs 10", Roll.Outcome.Success, Roll.Kept(D20, 20))
+        val expected = Roll(HOLLIS, "Death save", "8", Roll.Outcome.Success, Roll.Kept(D20, 20))
 
         // When
         val actual = rolled(DndEvent.DeathSaveRolled(ActorId.PLAYER, D20Face.TWENTY, 8))

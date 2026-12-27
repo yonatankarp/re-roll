@@ -171,7 +171,6 @@ private fun fighter(json: JsonObject) = Combat.Fighter(
     json.field("health").takeUnless { it is JsonNull }?.jsonPrimitive?.float,
     json.list("conditions") { Combat.Condition(it.string("mark"), it.string("said")) },
     json.objectOrNull("kind")?.let { Combat.Fighter.Kind(it.string("name"), PicturePath.of(it.string("picture"))) },
-    json.text("armour"),
     // Whether a fighter is dying was recorded only from U9d-3.
     json["dying"]?.jsonPrimitive?.boolean ?: false,
 )
@@ -240,9 +239,11 @@ private fun square(json: JsonObject) = Combat.Square(json.number("x"), json.numb
 
 private fun line(json: JsonObject) = Line(Line.Kind.valueOf(json.string("kind")), json.string("text"))
 
-// A fight row's figures, its group's note and each figure are written only where there are some.
-private fun choice(json: JsonObject) =
-    ChoiceGroup.Choice(json.option("option"), json.string("label"), json.text("detail"), json["figures"]?.jsonObject?.let(::figures))
+// A fight row's figures and odds, its group's note and each figure are written only where there are some.
+private fun choice(json: JsonObject) = ChoiceGroup.Choice(
+    json.option("option"), json.string("label"), json.text("detail"), json["figures"]?.jsonObject?.let(::figures),
+    json["band"]?.jsonPrimitive?.content?.let(ChoiceGroup.Choice.Band::valueOf),
+)
 
 private fun figures(json: JsonObject) = ChoiceGroup.Choice.Figures(
     json.string("name"), json["reach"]?.jsonPrimitive?.content, json["odds"]?.jsonObject?.let(::odds), json["effect"]?.jsonPrimitive?.content,

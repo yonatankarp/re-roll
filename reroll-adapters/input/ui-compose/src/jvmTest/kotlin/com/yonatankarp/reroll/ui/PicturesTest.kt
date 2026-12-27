@@ -40,6 +40,7 @@ import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.theSettings
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
+import com.yonatankarp.reroll.ui.frame.MenuTab
 import kotlin.test.Test
 
 /**
@@ -187,6 +188,38 @@ class PicturesTest {
 
         // When
         openTheMenu()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `at the table opens with its odds in words switch on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
+        coversDrawn(2)
+        openTheMenu()
+        val expected = "at-the-table-desktop"
+
+        // When
+        onNodeWithText(MenuTab.Table.label).performClick()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `at the table opens with its odds in words switch on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
+        coversDrawn(2)
+        openTheMenu()
+        val expected = "at-the-table-phone"
+
+        // When
+        onNodeWithText(MenuTab.Table.label).performClick()
         val actual = window()
 
         // Then

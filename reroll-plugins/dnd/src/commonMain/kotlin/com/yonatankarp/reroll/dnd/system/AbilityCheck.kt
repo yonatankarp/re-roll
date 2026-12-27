@@ -43,26 +43,53 @@ internal fun Actor.rollCheck(
     lucky: Boolean = false,
     obscured: Boolean = false,
 ): RolledCheck {
-    val (written, skill) = when (check) {
-        is DndCheck.OfSkill -> check.skill.ability to check.skill
-        is DndCheck.OfAbility -> check.ability to null
-    }
-    val ability = tool?.let { rulebook.item(it)?.toolAbility } ?: written
-    val armour = armourWorn(rulebook)
-    val build = build
-    val toolProficient = tool != null && build != null && build.proficientWith(tool, rulebook)
-    val skilled = skill != null && build != null && skill in build.skills
-    val hampered = build != null && ability in UNTRAINED_ARMOUR_HAMPERS && build.untrainedIn(armour)
-    val heard = skill == Skill.Stealth && armour.any { it.hampersStealth }
-    val advantage = checksWithAdvantage(ability, skill, toolProficient && skilled) || lucky
-    val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard || obscured ||
-        effects.any { it.modifier == Modifier.DisadvantageOnChecksWith(ability) } ||
-        state.hamperedByLight(this, LightSensitivity.Roll.Checks, rulebook)
-    val test = rollD20Test(Edge.of(advantage, disadvantage), checkBonus(ability, skill, rulebook, toolProficient), null, dice)
+    val terms = termsOf(check, rulebook, tool)
+    val edge = checkEdge(terms, state, rulebook, lucky, obscured)
+    val test = rollD20Test(edge, checkBonus(terms.ability, terms.skill, rulebook, terms.toolProficient), null, dice)
     val rescue = rescued(test.total, check.dc.value, rulebook, dice)
     val against = DndEvent.RollReported.Against.Check(check.dc, made)
     val report = DndEvent.RollReported(id, test.natural, test.total + rescue.bonus, against, test.setAside)
     return RolledCheck(rescue.spent, report)
+}
+
+/**
+ * The chance [this] creature's [check] succeeds, made as [rollCheck] makes it with no tool: a d20 plus its bonus for
+ * the check reaching the DC, rolled with the edge the check would have. A feature's rescue of a failed check is not
+ * counted.
+ */
+internal fun Actor.checkChance(check: DndCheck.Rolled, state: DndState, rulebook: Rulebook): Double {
+    val terms = termsOf(check, rulebook, null)
+    val once = d20Chance(checkBonus(terms.ability, terms.skill, rulebook, terms.toolProficient), check.dc.value)
+    return checkEdge(terms, state, rulebook).chance(once)
+}
+
+/** What a check is made with: the [ability] it adds, its [skill], if any, and whether the creature is proficient with its tool. */
+private class CheckTerms(val ability: Ability, val skill: Skill?, val toolProficient: Boolean, val skilled: Boolean)
+
+/** The terms of [check] made by [this] creature with the [tool] it names, if any, with the tool's ability where the tool has one. */
+private fun Actor.termsOf(check: DndCheck.Rolled, rulebook: Rulebook, tool: ContentId?): CheckTerms {
+    val (written, skill) = when (check) {
+        is DndCheck.OfSkill -> check.skill.ability to check.skill
+        is DndCheck.OfAbility -> check.ability to null
+    }
+    val build = build
+    val toolProficient = tool != null && build != null && build.proficientWith(tool, rulebook)
+    val skilled = skill != null && build != null && skill in build.skills
+    return CheckTerms(tool?.let { rulebook.item(it)?.toolAbility } ?: written, skill, toolProficient, skilled)
+}
+
+/** The edge [this] creature's check made with [terms] has in [state], as [rollCheck] tells it. */
+private fun Actor.checkEdge(terms: CheckTerms, state: DndState, rulebook: Rulebook, lucky: Boolean = false, obscured: Boolean = false): Edge {
+    val ability = terms.ability
+    val armour = armourWorn(rulebook)
+    val build = build
+    val hampered = build != null && ability in UNTRAINED_ARMOUR_HAMPERS && build.untrainedIn(armour)
+    val heard = terms.skill == Skill.Stealth && armour.any { it.hampersStealth }
+    val advantage = checksWithAdvantage(ability, terms.skill, terms.toolProficient && terms.skilled) || lucky
+    val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard || obscured ||
+        effects.any { it.modifier == Modifier.DisadvantageOnChecksWith(ability) } ||
+        state.hamperedByLight(this, LightSensitivity.Roll.Checks, rulebook)
+    return Edge.of(advantage, disadvantage)
 }
 
 /** What a feature added to a failed check, and the use it spent, if it spent one. */

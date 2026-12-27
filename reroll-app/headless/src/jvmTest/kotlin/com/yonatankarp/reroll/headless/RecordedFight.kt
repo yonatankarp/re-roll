@@ -29,7 +29,7 @@ private fun Combat.Fighter.recorded() = mapOf(
     "id" to id.value, "name" to name, "side" to side.name, "acting" to acting, "details" to details,
     "square" to square?.recorded(), "picture" to picture?.value, "aimedAt" to aimedAt.map { it.value }, "reach" to reach,
     "whyNot" to whyNot, "chosen" to chosen, "health" to health?.let(::share),
-    "conditions" to conditions.map { mapOf("mark" to it.mark, "said" to it.said) }, "armour" to armour,
+    "conditions" to conditions.map { mapOf("mark" to it.mark, "said" to it.said) },
     "kind" to kind?.let { mapOf("name" to it.name, "picture" to it.picture.value) },
     "cover" to cover?.let { mapOf("mark" to it.mark, "said" to it.said) }, "dying" to dying,
 )

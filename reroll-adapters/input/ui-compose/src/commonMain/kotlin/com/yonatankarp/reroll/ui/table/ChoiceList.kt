@@ -38,6 +38,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.frame.LocalOddsInWords
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.LineToPress
 import com.yonatankarp.reroll.ui.look.Palette
@@ -75,14 +76,16 @@ fun ChoiceList(
  * shows the choice's words as the view gives them, its label and its small print, and the seal of the [number] key that
  * picks it where there is one and keys are named; a phone, naming none, gives the words the seal's room. A fight action
  * with figures shows them as columns instead: its name, and its aim after it in quieter type where the rule system gives
- * one, its reach · effect under it, and its seal and odds on the name's line, the odds at the trailing edge,
+ * one, its reach · effect under it, with its odds in words after them where the system tells them and the player keeps
+ * them written ([LocalOddsInWords]), and its seal and its own bonus or DC on the name's line, the odds at the trailing edge,
  * written out ([written]). Its detail then shows only while the row is hovered or focused, or while its own disclosure,
  * a fingertip's target beside the row's press and apart from it, is opened; opening it chooses nothing. Every figured
  * row keeps the disclosure's room, so the odds line up whether a row has a detail or not.
  */
 @Composable
 internal fun Choice(number: Int?, choice: ChoiceGroup.Choice, ends: Boolean, onClick: () -> Unit) {
-    val figures = choice.figures ?: return Line(number, choice, ends, onClick)
+    val band = choice.band?.takeIf { LocalOddsInWords.current }?.let(::said)
+    val figures = choice.figures ?: return Line(number, choice, band, ends, onClick)
     val detail = choice.detail
     val presses = remember { MutableInteractionSource() }
     val hovered by presses.collectIsHoveredAsState()
@@ -90,7 +93,7 @@ internal fun Choice(number: Int?, choice: ChoiceGroup.Choice, ends: Boolean, onC
     // Keyed by the option, so an opened detail never stays open for another action drawn in the same place.
     var opened by remember(choice.option) { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-        val row = Modifier.weight(1f).testTag(CHOICE_ROW).semantics { contentDescription = spoken(choice.label, figures) }
+        val row = Modifier.weight(1f).testTag(CHOICE_ROW).semantics { contentDescription = spoken(choice.label, figures, band) }
         LineToPress(onClick, row, presses) {
             Row(
                 Modifier.heightIn(min = Sizes.choice).padding(start = Sizes.near, top = Sizes.near, end = Sizes.near, bottom = Sizes.near),
@@ -101,7 +104,7 @@ internal fun Choice(number: Int?, choice: ChoiceGroup.Choice, ends: Boolean, onC
                 Seal(number)
                 Column(Modifier.weight(1f).alignByBaseline(), verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
                     Text(named(figures), style = MaterialTheme.typography.bodyLarge)
-                    listOfNotNull(figures.reach, figures.effect).takeIf { it.isNotEmpty() }
+                    listOfNotNull(figures.reach, figures.effect, band).takeIf { it.isNotEmpty() }
                         ?.let { Text(it.joinToString(" · "), style = MaterialTheme.typography.bodyMedium) }
                     if (detail != null && (opened || hovered || focused)) {
                         Text(detail, Modifier.testTag(CHOICE_DETAIL), style = MaterialTheme.typography.bodyMedium)
@@ -121,9 +124,12 @@ internal fun Choice(number: Int?, choice: ChoiceGroup.Choice, ends: Boolean, onC
     }
 }
 
-/** A row without figures: its label and small print as the view gives them, after its key's seal where keys are named. */
+/**
+ * A row without figures: its label, its [band] in words under it where it has one, and its small print as the view gives
+ * them, after its key's seal where keys are named.
+ */
 @Composable
-private fun Line(number: Int?, choice: ChoiceGroup.Choice, ends: Boolean, onClick: () -> Unit) {
+private fun Line(number: Int?, choice: ChoiceGroup.Choice, band: String?, ends: Boolean, onClick: () -> Unit) {
     LineToPress(onClick, Modifier.fillMaxWidth().testTag(CHOICE_ROW)) {
         Row(
             Modifier.heightIn(min = Sizes.choice).padding(start = Sizes.near, top = Sizes.near, end = Sizes.near, bottom = Sizes.near),
@@ -133,6 +139,7 @@ private fun Line(number: Int?, choice: ChoiceGroup.Choice, ends: Boolean, onClic
             Seal(number)
             Column(verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
                 Text(choice.label, style = MaterialTheme.typography.bodyLarge)
+                band?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 choice.detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 if (ends) Text(ENDS_HERE, style = MaterialTheme.typography.bodyMedium, color = Palette.danger)
             }
@@ -176,9 +183,16 @@ internal fun written(odds: ChoiceGroup.Choice.Odds): String = when (odds) {
     is ChoiceGroup.Choice.Odds.Save -> "DC ${odds.dc} ${odds.ability}"
 }
 
-/** What a screen reader reads for a fight row: its full [label], then its figures. */
-private fun spoken(label: String, figures: ChoiceGroup.Choice.Figures): String =
-    listOfNotNull(label, figures.reach, figures.effect, figures.odds?.let(::written)).joinToString(", ")
+/** What a screen reader reads for a fight row: its full [label], then its figures, then its [band] in words. */
+private fun spoken(label: String, figures: ChoiceGroup.Choice.Figures, band: String?): String =
+    listOfNotNull(label, figures.reach, figures.effect, figures.odds?.let(::written), band).joinToString(", ")
+
+/** How a [band] of odds is said: "likely", "even odds" or "a long shot". */
+internal fun said(band: ChoiceGroup.Choice.Band): String = when (band) {
+    ChoiceGroup.Choice.Band.Likely -> "likely"
+    ChoiceGroup.Choice.Band.EvenOdds -> "even odds"
+    ChoiceGroup.Choice.Band.LongShot -> "a long shot"
+}
 
 /** The tag each choice's row is found by in tests. */
 const val CHOICE_ROW = "choice row"

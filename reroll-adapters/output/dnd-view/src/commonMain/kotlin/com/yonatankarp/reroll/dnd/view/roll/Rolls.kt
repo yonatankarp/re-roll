@@ -12,8 +12,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
  * The rolls of the dice the journal lists, each told against the run before it, and whether a foe of the party rolled
- * it (for damage, took it): a check, an attack, a saving throw and a Death Saving Throw with the d20 that counted, what
- * was added and what it had to reach, an attack, on a creature or an object on the map, as a hit or a miss; damage taken,
+ * it (for damage, took it): a check, an attack, a saving throw and a Death Saving Throw with the d20 that counted and
+ * what was added, never what it had to reach, which stays behind the DM's screen; an attack, on a creature or an object on the map, as a hit or a miss; damage taken,
  * by a creature with its amount and type, by an object with its amount; a Hit Die rolled, its die and what was added;
  * nothing for any other event.
  */
@@ -25,7 +25,7 @@ internal class Rolls(private val names: Names) {
             Roll.Outcome.None,
         )
         is DndEvent.DeathSaveRolled -> Roll(
-            names.of(event.actor, before), "Death save", "${event.total} vs $DEATH_SAVE_DC", event.saved.outcome,
+            names.of(event.actor, before), "Death save", "${event.total}", event.saved.outcome,
             Roll.Kept(Die.D20.sides, event.counts.value), foe(event.actor, before),
         )
         is DndEvent.Damaged -> Roll(
@@ -63,17 +63,17 @@ internal class Rolls(private val names: Names) {
         return when (val against = event.against) {
             is DndEvent.RollReported.Against.Check -> Roll(
                 actor, against.made?.let { "${madeWith(it)} check" } ?: "Check",
-                math(event.natural, event.total, "DC ${against.dc.value}"), outcome, kept, foe,
+                sum(event.natural.value, event.total), outcome, kept, foe,
             )
             is DndEvent.RollReported.Against.Save -> Roll(
-                actor, "${against.ability.words} save", math(event.natural, event.total, "DC ${against.dc.value}"),
+                actor, "${against.ability.words} save", sum(event.natural.value, event.total),
                 outcome, kept, foe,
             )
             is DndEvent.RollReported.Against.Object -> {
                 val natural = event.natural.takeIf { it == D20Face.ONE || it == D20Face.TWENTY }?.let { ", natural $it" }
                 Roll(
                     actor, "${names.actionOf(event.actor, against.action, before)} → ${names.objectOf(against.thing, before)}",
-                    math(event.natural, event.total, "AC ${against.armorClass}") + natural.orEmpty(),
+                    sum(event.natural.value, event.total) + natural.orEmpty(),
                     if (event.success) Roll.Outcome.Hit else Roll.Outcome.Miss, kept, foe,
                 )
             }
@@ -83,7 +83,7 @@ internal class Rolls(private val names: Names) {
                 val natural = event.natural.takeIf { it == D20Face.ONE || it == D20Face.TWENTY }?.let { ", natural $it" }
                 Roll(
                     actor, "$with → ${names.of(against.target, before)}",
-                    math(event.natural, event.total, "AC ${against.armorClass}") + natural.orEmpty(),
+                    sum(event.natural.value, event.total) + natural.orEmpty(),
                     if (event.success) Roll.Outcome.Hit else Roll.Outcome.Miss, kept, foe,
                 )
             }
@@ -122,15 +122,4 @@ private fun sum(face: Int, total: Int): String = when {
     total == face -> "$face"
     total > face -> "$face + ${total - face} = $total"
     else -> "$face − ${face - total} = $total"
-}
-
-/** "14 + 5 = 19 vs AC 15": the die, what was added to it, unless nothing was, and what it had to reach. */
-private fun math(natural: D20Face, total: Int, against: String): String {
-    val bonus = total - natural.value
-    val added = when {
-        bonus == 0 -> "$natural"
-        bonus > 0 -> "$natural + $bonus = $total"
-        else -> "$natural − ${-bonus} = $total"
-    }
-    return "$added vs $against"
 }
