@@ -58,6 +58,9 @@ interface Session {
     /** Every scene of the adventure, in the order the adventure lists them. */
     val scenes: List<Scene.Id>
 
+    /** The adventure's map with its scenes pinned on it, each marked whether the run has [visited] it; none where it draws none. */
+    val map: AdventureMap? get() = null
+
     /** The text of each scene the last input led into, in order, as each read the moment it was entered. */
     val told: List<String>
 

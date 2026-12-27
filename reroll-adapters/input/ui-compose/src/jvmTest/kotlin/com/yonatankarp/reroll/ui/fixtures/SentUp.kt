@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.fixtures
 
+import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
@@ -43,7 +44,10 @@ class SentUp(
     private val onPutAwayTheSight: () -> Unit = {},
     private val onBeginCue: (Int) -> Unit = {},
     private val onMap: () -> Unit = {},
+    private val onPin: (Scene.Id) -> Unit = {},
 ) : PlayIntents {
+    override fun pickPin(scene: Scene.Id) = onPin(scene)
+
     override fun showMap() = onMap()
 
     override fun putAwayTheDice() = onPutAwayTheDice()

@@ -85,6 +85,9 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     private val notPlayed = mutableListOf<StoryRead.NotPlayed>()
     private var named = 0
 
+    // A map whose picture the plugin does not hold is told after what reading the files found.
+    private val missingMap = listOfNotNull(drafts.info?.map?.picture?.takeUnless { it in files }?.let(Finding::MissingMap))
+
     fun read(): StoryRead<E, P, C, N> {
         // Without the adventure's own file there is no start to come to the scenes from, so nothing is asked of that.
         val info = drafts.info
@@ -99,11 +102,11 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
 
         fun <K : Check> of(scenes: List<Scene<E, P, K>>): AdventureResult<E, P, K, N> = Adventure.of(
             system.outcomes, start, info?.resources.orEmpty(), scenes, drafts.npcs.map { it.npc }, factions, drafts.secrets,
-            variants, beats, encounters, info?.party ?: Party(),
+            variants, beats, encounters, info?.party ?: Party(), info?.map?.pins.orEmpty(),
         )
 
         val typed = scenes.mapNotNull { it.scene<C> { check -> check } }
-        return if (typed.size == scenes.size) outcome(of(typed)) { StoryRead.Built(it, notPlayed, drafts.scenes, linksOf(adventure, drafts, scenes), drafts.encounters.map { it.encounter }) }
+        return if (typed.size == scenes.size) outcome(of(typed)) { StoryRead.Built(it, notPlayed, drafts.scenes, linksOf(adventure, drafts, scenes), drafts.encounters.map { it.encounter }, info?.map?.picture) }
         else outcome(of(scenes.mapNotNull { it.scene<Check> { check -> check ?: Unchecked } })) {
             StoryRead.Refused(findingsOf(emptyList()), it.references)
         }
@@ -114,7 +117,7 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         built: (Adventure<E, P, K, N>) -> StoryRead<E, P, C, N>,
     ): StoryRead<E, P, C, N> = when (result) {
         is AdventureResult.Built ->
-            if (drafts.findings.isEmpty() && aboveMax.isEmpty()) built(result.adventure)
+            if (drafts.findings.isEmpty() && missingMap.isEmpty() && aboveMax.isEmpty()) built(result.adventure)
             else StoryRead.Refused(findingsOf(emptyList()), result.adventure.references)
         is AdventureResult.Refused -> StoryRead.Refused(findingsOf(result.findings), result.references)
     }
@@ -126,7 +129,7 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     private fun findingsOf(found: List<StoryFinding>): List<Finding> {
         val shown = if (drafts.info == null) found.filterNot(::isOfTheStart) else found
         val offstage = shown.takeWhile(::isOffstage)
-        return drafts.findings + offstage.flatMap(::told) + aboveMax + shown.drop(offstage.size).flatMap(::told)
+        return drafts.findings + missingMap + offstage.flatMap(::told) + aboveMax + shown.drop(offstage.size).flatMap(::told)
     }
 
     private fun told(finding: StoryFinding): List<Finding> {
@@ -156,7 +159,7 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         is UnknownReference -> when (finding.from) {
             is ReferenceOrigin.InClock, is ReferenceOrigin.InVariant, is ReferenceOrigin.AfterEncounter -> true
             is ReferenceOrigin.KnownBy, is ReferenceOrigin.ClueOf, is ReferenceOrigin.InBeat,
-            is ReferenceOrigin.InScene, ReferenceOrigin.StartScene,
+            is ReferenceOrigin.InScene, ReferenceOrigin.StartScene, ReferenceOrigin.OnMap,
             -> false
         }
         is UndeclaredOutcome, is UncoveredOutcome, is OutcomeCoveredTwice, is UnreachableScene, NoReachableEnding ->

@@ -47,7 +47,11 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate, out C : Check, ou
     encounters: List<EncounterOutcomes<E, N>>,
     /** Who sets out on it. */
     val party: Party,
+    pins: List<Pin>,
 ) {
+    /** The pins of the adventure's map, each at the place of a scene, in the order the adventure lists them. */
+    val pins: List<Pin> = pins.toList()
+
     private val resources: Map<ResourceId, Int> = resources.toMap()
     private val scenes: List<Scene<E, P, C>> = scenes.toList()
     private val npcs: List<Npc> = npcs.toList()
@@ -101,6 +105,7 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate, out C : Check, ou
             unknownOutsideScenes() +
             scenes.flatMap { scene -> inTexts(scene) + scene.choices.flatMap { inChoice(scene.id, it) } } +
             unknown(ReferenceOrigin.StartScene, listOf(Reference.Scene(startScene))) +
+            unknown(ReferenceOrigin.OnMap, pins.map { Reference.Scene(it.scene) }) +
             scenes.filterNot { it.id in reached }.map { UnreachableScene(it.id) } +
             listOfNotNull(NoReachableEnding.takeIf { scenes.none { it.isEnding && it.id in reached } })
     }
@@ -170,6 +175,20 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate, out C : Check, ou
     private fun exits(): Map<Scene.Id, List<Scene.Id>> =
         scenes.associate { scene -> scene.id to scene.choices.flatMap { it.branches }.flatMap(::destinations) }
 
+    /**
+     * Where [scene] lies on the adventure's map: [x] across and [y] down, each a percentage of the map's width and
+     * height, from 0 at its top left to 100.
+     */
+    data class Pin(val scene: Scene.Id, val x: Int, val y: Int) {
+        init {
+            require(x in 0..PERCENT && y in 0..PERCENT) { "Pin of $scene at ($x, $y) is off the map" }
+        }
+
+        private companion object {
+            const val PERCENT = 100
+        }
+    }
+
     companion object {
         /**
          * The adventure these parts make for a system whose checks come out as one of [outcomes], or every finding
@@ -188,11 +207,12 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate, out C : Check, ou
             beats: List<Beat<P>>,
             encounters: List<EncounterOutcomes<E, N>>,
             party: Party,
+            pins: List<Pin> = emptyList(),
         ): AdventureResult<E, P, C, N> {
             // Checked on the adventure's own copies, so what was checked is what is kept.
             val adventure = Adventure(
                 outcomes, startScene, resources, scenes, npcs, factions, secrets, variants, beats, encounters,
-                party,
+                party, pins,
             )
             val findings = adventure.findings()
             return if (findings.isEmpty()) AdventureResult.Built(adventure)

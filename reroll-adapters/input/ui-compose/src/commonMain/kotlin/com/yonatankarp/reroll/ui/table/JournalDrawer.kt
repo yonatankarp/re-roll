@@ -44,7 +44,7 @@ import com.yonatankarp.reroll.ui.sheet.glyph
  * stands now at its foot, scrolled to the newest line; the rolls made, the newest answer's
  * first; or the leads found, each secret's clues
  * a line apart from the next, the newest first, a clue found since the leads were last looked at marked New, and the Leads
- * tab marked while it has one. It takes the keyboard to the tab shown as it opens, so a screen reader starts there. Its
+ * tab marked while it has one; or the adventure's map with its scenes pinned ([MapPins]), a tab only where it draws one. It takes the keyboard to the tab shown as it opens, so a screen reader starts there. Its
  * title, Close and tabs stay in place while the story or the leads scroll below them. What the player does is sent up
  * to [intents].
  */
@@ -55,7 +55,7 @@ fun JournalDrawer(screen: PlayScreen, page: Page, width: WidthClass, intents: Pl
     val tabs: @Composable () -> Unit = {
         val marked = { tab: PlayScreen.JournalTab -> tab == PlayScreen.JournalTab.Leads && screen.newLeads && tab != screen.tab }
         Ribbons(
-            PlayScreen.JournalTab.entries,
+            PlayScreen.JournalTab.entries.filter { it != PlayScreen.JournalTab.Map || page.map != null },
             screen.tab,
             label = { if (marked(it)) "${it.label} •" else it.label },
             onOpen = intents::showTab,
@@ -70,6 +70,7 @@ fun JournalDrawer(screen: PlayScreen, page: Page, width: WidthClass, intents: Pl
             PlayScreen.JournalTab.Story -> Story(page.story, page.title)
             PlayScreen.JournalTab.Rolls -> RollList(page.rolls)
             PlayScreen.JournalTab.Leads -> Leads(page.leads, screen::isNew)
+            PlayScreen.JournalTab.Map -> page.map?.let { MapPins(it, screen.pieces[it.picture], screen.pinned, intents::pickPin) }
         }
         // The story opens at its newest line, and stays there as the drawer finds its height.
         LaunchedEffect(screen.tab) {

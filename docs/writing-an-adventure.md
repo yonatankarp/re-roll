@@ -31,6 +31,16 @@ distribution: shipped       # or private, for content you may not share
 
 `adventure.yaml` names the `title`, the `startScene` and a one-line `blurb`, and may declare party `resources` such as gold.
 
+It may also draw a `map`: a `picture` under `assets/` and its `pins`, each a scene's id and its place on the picture, `x` across and `y` down as whole percentages from 0 at the top left to 100. The journal shows the map with each pin marked visited or not; a pin tells a scene's title only once the party has been there. `checkPack` refuses a pin naming a scene the adventure does not have, and a picture the plugin does not hold.
+
+```yaml
+map:
+  picture: assets/overview.webp
+  pins:
+    - { scene: road, x: 20, y: 45 }
+    - { scene: village, x: 75, y: 30 }
+```
+
 ## Scenes
 
 A scene has an `id`, `text` and `choices`, and a scene with no choices is an ending. A choice runs its `effects` in order, or makes a `check` and runs the `results` for each outcome:

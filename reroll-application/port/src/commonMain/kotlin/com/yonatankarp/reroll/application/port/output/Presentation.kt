@@ -9,7 +9,8 @@ import com.yonatankarp.reroll.story.scene.Scene
 /**
  * How an adventure's scenes are shown, kept beside its story since no rule reads it: the title of each scene that
  * writes one ([titles]), the painting of each that shows one ([pictures]), the sound heard behind each of a scene's
- * texts ([ambiences]), and where the recorded reading of each text any scene shows would be ([readings]). Its maps are
+ * texts ([ambiences]), where the recorded reading of each text any scene shows would be ([readings]), and the picture
+ * of the adventure's [map], if it draws one. Its maps are
  * kept as they are now whatever becomes of those given. What each scene links of the books for the DM ([sections]) is
  * worked out when it is first asked for.
  */
@@ -20,6 +21,8 @@ class Presentation(
     readings: Map<String, SoundPath> = emptyMap(),
     chapters: Map<Scene.Id, PicturePath> = emptyMap(),
     private val linked: (Scene.Id) -> List<BookSection> = { emptyList() },
+    /** The picture of the adventure's map, its scenes pinned on it, or none where it draws none. */
+    val map: PicturePath? = null,
 ) {
     private val titles: Map<Scene.Id, String> = titles.toMap()
     private val pictures: Map<Scene.Id, PicturePath> = pictures.toMap()
@@ -45,7 +48,7 @@ class Presentation(
 
     /** This presentation, its scenes linking the books' [sections] in place of those it links. */
     fun linking(sections: (Scene.Id) -> List<BookSection>): Presentation =
-        Presentation(titles, pictures, ambiences, readings, chapters, sections)
+        Presentation(titles, pictures, ambiences, readings, chapters, sections, map)
 
     /** Where the recorded reading of [text] would be, or none for a text no scene shows; the file may not be there. */
     fun reading(text: String): SoundPath? = readings[text]

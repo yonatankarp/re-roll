@@ -24,7 +24,10 @@ private fun visited(scene: String, atLeast: Int) = Condition.Visited(sceneId(sce
  * easy check: anything but a miss lights it; a miss leaves them at the lamp room's door, which only a key they never
  * find would open.
  */
-internal val lighthouse: Adventure<Nothing, HasLuck, D6Check, Nothing> = when (
+internal val lighthouse: Adventure<Nothing, HasLuck, D6Check, Nothing> = lighthouseCharted(emptyList())
+
+/** The lighthouse with [pins] on its map. */
+internal fun lighthouseCharted(pins: List<Adventure.Pin>): Adventure<Nothing, HasLuck, D6Check, Nothing> = when (
     val result = Adventure.of<Nothing, HasLuck, D6Check, Nothing>(
         D6System.definition.outcomes, sceneId("shore"), mapOf(resource("oil") to 1),
         listOf(
@@ -79,7 +82,7 @@ internal val lighthouse: Adventure<Nothing, HasLuck, D6Check, Nothing> = when (
                 listOf(Variant.Option(1, effects(setFlag("calm"))), Variant.Option(1, effects(goto("fog-bank")))),
             ),
         ),
-        emptyList(), emptyList(), Party(),
+        emptyList(), emptyList(), Party(), pins,
     )
 ) {
     is AdventureResult.Built -> result.adventure

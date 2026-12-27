@@ -94,7 +94,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         when (read) {
             is StoryRead.Built -> {
                 adventures[manifest.id] = read.adventure
-                presentations[manifest.id] = presentationOf(plugin.root, read.scenes, chapters, manifest.id.value)
+                presentations[manifest.id] = presentationOf(plugin.root, read.scenes, chapters, manifest.id.value, read.map)
                 links[manifest.id] = read.links
                 encounters[manifest.id] = "${plugin.root}/${StoryFile.Encounters.fileName}" to read.encounters
                 notPlayed += read.notPlayed.map {

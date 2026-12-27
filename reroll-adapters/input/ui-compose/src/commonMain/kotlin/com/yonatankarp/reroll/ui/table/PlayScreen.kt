@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.ui.table
 
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.application.port.input.play.AdventureMap
 import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
@@ -42,7 +44,7 @@ import com.yonatankarp.reroll.ui.moment.ShopTab
  * While a fight goes on, its board may be shown alone ([mapped]), as the phone's Map shows it, until the page is shown
  * again, a fighter is picked on it or the fight ends. What the books the scene links mark to be read aloud to the
  * players is [fromTheBook], each box in the order the scene links its sections, read once for the scene; the sections'
- * headings, the DM's, are never kept here.
+ * headings, the DM's, are never kept here. The pin chosen on the journal's map is [pin], until it is chosen again.
  */
 data class PlayScreen(
     val adventure: AdventureCard,
@@ -69,7 +71,11 @@ data class PlayScreen(
     val chapter: ChapterOpening? = null,
     val mapped: Boolean = false,
     val fromTheBook: List<String> = emptyList(),
+    val pin: Scene.Id? = null,
 ) {
+    /** The pin chosen on the journal's map, while the page's map has it. */
+    val pinned: AdventureMap.Pin? get() = pin?.let { scene -> page?.map?.pins?.firstOrNull { it.scene == scene } }
+
     /** The fighter picked on the board, while the fight on the page has it. */
     val pickedFighter: Combat.Fighter? get() = picked?.let { id -> page?.combat?.fighters?.firstOrNull { it.id == id } }
 
@@ -219,6 +225,9 @@ data class PlayScreen(
 
         /** The clues found, those of one secret together. */
         Leads("Leads"),
+
+        /** The adventure's map, its scenes pinned on it; only for an adventure that draws one. */
+        Map("Map"),
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.table
 
+import com.yonatankarp.reroll.application.port.input.play.AdventureMap
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
@@ -31,7 +32,8 @@ import com.yonatankarp.reroll.ui.creation.makesAHero
  * scene's own decision, whose prompt is the scene's text, none where a card of the decision's own or a stall stands in
  * for it, and none for a level's choice whose words under its heading say it. A card telling of the party, such as a
  * rest taken, says nothing of what is asked, so the prompt heads the choices under it. The
- * [credits] are those the content of the run asks to be given in About.
+ * [credits] are those the content of the run asks to be given in About. The adventure's [map], if it draws one, is
+ * the journal's, its pins marked where the party has been.
  */
 data class Page(
     val lines: List<Line>,
@@ -53,6 +55,7 @@ data class Page(
     val prompt: String? = null,
     val credits: List<String> = emptyList(),
     val unforgiving: Boolean = false,
+    val map: AdventureMap? = null,
 ) {
     /** The level's choice drawn in place of the choices, if the step of [creation] makes no hero. */
     val levelUp: Creation? get() = creation?.takeUnless { it.makesAHero }
@@ -116,6 +119,7 @@ data class Page(
                 },
                 session.credits,
                 unforgiving = session.unforgiving,
+                map = session.map,
             )
         }
 

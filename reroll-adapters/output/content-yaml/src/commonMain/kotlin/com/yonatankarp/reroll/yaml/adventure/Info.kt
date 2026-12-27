@@ -15,13 +15,14 @@ private const val COMPANIONS = 6
 private const val LARGEST_PARTY = 8
 
 /**
- * What `adventure.yaml` says of the adventure as a whole: where it starts, what it counts from the start, and who
- * sets out on it. Its title, blurb, levels and setting are checked and not kept: no part of a run reads them.
+ * What `adventure.yaml` says of the adventure as a whole: where it starts, what it counts from the start, who
+ * sets out on it, and its [map], if it draws one. Its title, blurb, levels and setting are checked and not kept: no part of a run reads them.
  */
 internal class Info(
     val startScene: Scene.Id,
     val resources: Map<ResourceId, Int>,
     val party: Party,
+    val map: MapDraft? = null,
 ) {
     companion object Reading {
         private val companion: Reads<Companion> = Read.map {
@@ -51,6 +52,7 @@ internal class Info(
             optional("setting", Read.slug)
             val resources = optional("resources", Read.record({ Slug.parse(it) != null }, Read.whole(least = 0)))
             val party = optional("party", party)
+            val map = optional("map", MapDraft.map)
             done {
                 Info(
                     Scene.Id(startScene.read),
@@ -58,6 +60,7 @@ internal class Info(
                         ResourceId(requireNotNull(Slug.parse(id))) to amount
                     },
                     party.read ?: Party(),
+                    map.read,
                 )
             }
         }

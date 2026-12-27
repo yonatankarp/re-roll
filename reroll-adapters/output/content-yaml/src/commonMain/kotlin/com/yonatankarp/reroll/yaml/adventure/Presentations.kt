@@ -13,9 +13,9 @@ private const val VOICE = "af_heart"
  * where its picture, under the plugin's folder, is one a picture is read as, a picture of another kind showing
  * nothing; the sound behind each of its texts, the one it names, else the one the text suggests, else the sound of the
  * place it stands in; and where in the plugin's narration folder the recorded reading of each text would be, named for
- * the text's hash.
+ * the text's hash; and the adventure's [map], under the plugin's folder, if it draws one.
  */
-internal fun presentationOf(root: String, scenes: List<SceneDraft>, chapters: Map<String, PicturePath> = emptyMap(), adventure: String = ""): Presentation {
+internal fun presentationOf(root: String, scenes: List<SceneDraft>, chapters: Map<String, PicturePath> = emptyMap(), adventure: String = "", map: String? = null): Presentation {
     val places = placesOf(scenes)
     return Presentation(
         scenes.mapNotNull { scene -> scene.title?.let { scene.id to it } }.toMap(),
@@ -27,6 +27,7 @@ internal fun presentationOf(root: String, scenes: List<SceneDraft>, chapters: Ma
             SoundPath.parse("$root/narration/$VOICE/${textHash(text)}.ogg")?.let { text to it }
         }.toMap(),
         scenes.mapNotNull { scene -> chapters["$adventure:${scene.id}"]?.let { scene.id to it } }.toMap(),
+        map = map?.let { PicturePath.parse("$root/$it") },
     )
 }
 

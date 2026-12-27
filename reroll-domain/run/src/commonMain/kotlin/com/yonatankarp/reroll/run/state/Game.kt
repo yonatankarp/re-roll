@@ -38,6 +38,9 @@ class Game<
     /** The id of each scene of the adventure, in the order it lists them. */
     val sceneIds: List<Scene.Id> get() = adventure.sceneIds
 
+    /** The pins of the adventure's map, each at the place of one of its scenes. */
+    val pins: List<Adventure.Pin> get() = adventure.pins
+
     /**
      * Where the run stands once [happened] has. The only way a run changes. The system folds its own events; of
      * what it tells, the story keeps how an encounter ended, and the rest changes nothing.

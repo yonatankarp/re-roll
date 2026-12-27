@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.fixtures
 
+import com.yonatankarp.reroll.story.scene.Scene
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -83,6 +84,7 @@ fun aPlay(
     onPutAwayTheSight: () -> Unit = {},
     onBeginCue: (Int) -> Unit = {},
     onMap: () -> Unit = {},
+    onPin: (Scene.Id) -> Unit = {},
     still: Boolean = false,
     paper: @Composable (Sheet) -> Unit = {},
 ) = BookTheme(still = still) {
@@ -92,7 +94,7 @@ fun aPlay(
         onSheet = onSheet, onAnswer = onAnswer, onPick = onPick, onCamp = onCamp, onRest = onRest, onMenu = onToggleMenu,
         onMore = onMore, onUndo = onUndo, onWalk = onWalk, onPickFighter = onPickFighter,
         onPutAwayTheDice = onPutAwayTheDice, onPutAwayTheCues = onPutAwayTheCues, onPutAwayTheSight = onPutAwayTheSight,
-        onBeginCue = onBeginCue, onMap = onMap,
+        onBeginCue = onBeginCue, onMap = onMap, onPin = onPin,
     )
     val bar = screen.bar(intents, onLeave = onLeave)
     Bars(Modifier.paper(), width, bar, menuOpen = false, onMenu = {}, keys = { false }, menu = { MenuItems(bar, TextSize.Regular, {}, SoundSettings(), {}) }) {

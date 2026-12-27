@@ -28,8 +28,8 @@ internal class SceneDraft(
     val library: List<String> = emptyList(),
 ) {
     companion object {
-        // A picture of the plugin's own, inside its assets/.
-        private val art: Reads<String> = { value, at ->
+        /** A picture of the plugin's own, inside its assets/. */
+        val art: Reads<String> = { value, at ->
             when (val text = Read.text()(value, at)) {
                 is Got.Flawed -> text
                 is Got.Value -> gotUnless(

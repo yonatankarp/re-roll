@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.table
 
+import com.yonatankarp.reroll.story.scene.Scene
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
@@ -221,6 +222,10 @@ class PlayHolder(
                 is Undone.Refused -> shown.update { it.copy(refusal = undone.reason.said) }
             }
         }
+    }
+
+    override fun pickPin(scene: Scene.Id) {
+        shown.update { it.copy(pin = scene.takeUnless { chosen -> chosen == it.pin }) }
     }
 
     override fun showTab(tab: PlayScreen.JournalTab) {
@@ -459,7 +464,7 @@ class PlayHolder(
         val making = page.making
         val picks = making?.doors.orEmpty().flatMap { door -> door.choices + door.question?.answers.orEmpty().flatMap { it.choices } } +
             making?.groups.orEmpty().flatMap { it.choices }
-        val pieces = (listOfNotNull(chapter?.picture, making?.hero?.picture) + page.party.mapNotNull { it.picture } + picks.mapNotNull { it.picture } + listOfNotNull(next.combat, held).flatMap { fight -> listOfNotNull(fight.board?.map?.picture) + fight.fighters.flatMap { listOfNotNull(it.picture, it.kind?.picture) } })
+        val pieces = (listOfNotNull(chapter?.picture, making?.hero?.picture, next.map?.picture) + page.party.mapNotNull { it.picture } + picks.mapNotNull { it.picture } + listOfNotNull(next.combat, held).flatMap { fight -> listOfNotNull(fight.board?.map?.picture) + fight.fighters.flatMap { listOfNotNull(it.picture, it.kind?.picture) } })
             .distinct().mapNotNull { piece -> withContext(worker) { pictures.bitmap(piece) }?.let { piece to it } }.toMap()
         // Boxes that only repeat the scene's own words give no button.
         val fromTheBook = readAloudBeyond(readAloud.getOrPut(next.sections) { withContext(worker) { readAloudOf(next.sections) } }, next.scene)
