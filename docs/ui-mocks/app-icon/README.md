@@ -27,3 +27,11 @@ Each option has `<option>.svg` (the 1024 master on macOS's grid: an 824 tile at 
 - B1 · Crimson: the d20 pressed in, one spill and a bead.
 - B2 · Oxblood: a deeper cut with a steeper die and wall, two spills.
 - B3 · Vermilion: the die standing in relief, a wide pool spilling down. Its small marks invert to a pale hexagon.
+
+## B3 cleaned (the owner picked B3)
+
+`b3_clean.py <b-refined-folder> <out-folder>` draws three cleaner takes on B3. Each has an even seal outline with a gentle wave and no drips, one light from the top left, and a symmetric d20 in relief with faces in three flat tones. The tile has more room around the seal and a thin, even gilt edge. The 16 and 32 px marks are B3's, unchanged. The sheet panel is in `b_refined_sheet.py`.
+
+- C1 · Flat: flat fills and one soft shadow under the seal.
+- C2 · Between: flat tones, with the rim lit at the top left and shaded at the bottom right, the stamp's wall cut in, and one highlight.
+- C3 · Subtle depth: C2 with soft two-tone gradients on the wax and the floor, and a soft highlight.
