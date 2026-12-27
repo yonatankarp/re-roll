@@ -225,7 +225,7 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         val missing = draft.art?.takeUnless { it in files }?.let {
             Scene.TextVariant(visit(listOf(Finding.MissingArt(draft.id, it))), draft.text)
         }
-        // An NPC it says is there and the adventure has none of is found next: the scene itself keeps no such list.
+        // An NPC it says is there and the adventure has none of is told: the scene itself keeps no such list.
         val absent = draft.present.filter { it !in npcs }.map {
             val unknown = UnknownReference(Reference.Npc(it), ReferenceOrigin.InScene(draft.id))
             Scene.TextVariant(visit(listOf(Finding.Story(unknown))), draft.text)
