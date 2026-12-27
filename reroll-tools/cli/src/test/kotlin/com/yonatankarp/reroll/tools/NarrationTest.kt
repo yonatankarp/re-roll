@@ -308,4 +308,21 @@ class NarrationTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `another voice's Ogg clip is kept and stays listed`() {
+        // Given
+        val other = "bm_george/0b.ogg"
+        folder.resolve("bm_george").createDirectories()
+        folder.resolve(other).writeText("OggS OpusHead")
+        folder.resolve("index.yaml").writeText("version: 1\nclips:\n  $other: {scene: a, voice: bm_george, seconds: 1, model: $olderModel}\n")
+        val expected = true to true
+
+        // When
+        narrate("x")
+        val actual = folder.resolve(other).exists() to (other in clips())
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

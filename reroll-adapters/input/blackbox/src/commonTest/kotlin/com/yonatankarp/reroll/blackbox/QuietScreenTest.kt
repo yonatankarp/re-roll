@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.blackbox
 
+import com.yonatankarp.reroll.blackbox.fixtures.said
+import com.yonatankarp.reroll.blackbox.fixtures.scene
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.story.state.EndReason
 import kotlin.test.Test
@@ -32,6 +34,20 @@ class QuietScreenTest {
 
         // When
         val actual = aQuietScreen(ended = EndReason.Ending, ending = "Garden").text()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a prompt is shown under what was told in the same step`() {
+        // Given
+        val screen = aQuietScreen(choices = listOf(Option(Option.Id("0"), "Pay")))
+            .copy(prompt = "At what cost?", log = listOf(scene("The gate shuts."), said("The wolf lunges.")))
+        val expected = "\nThe gate shuts.\n\n  The wolf lunges.\n\nAt what cost?\n  1. Pay"
+
+        // When
+        val actual = screen.text()
 
         // Then
         assertEquals(expected, actual)
