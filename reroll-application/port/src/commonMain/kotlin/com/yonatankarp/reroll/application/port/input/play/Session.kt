@@ -46,7 +46,7 @@ interface Session {
     /** How the story ended, or none while it goes on. */
     val ended: EndReason?
 
-    /** What the scene the story stands in reads as now, or none before it has come to one. */
+    /** What the scene the story stands in reads as now, empty where it has no text, or none before it has come to one. */
     val scene: String?
 
     /** The scene the story stands in, or none before it has come to one. */
@@ -61,7 +61,10 @@ interface Session {
     /** The adventure's map with its scenes pinned on it, each marked whether the run has [visited] it; none where it draws none. */
     val map: AdventureMap? get() = null
 
-    /** The text of each scene the last input led into, in order, as each read the moment it was entered. */
+    /**
+     * The text of each scene the last input led into, in order, as each read the moment it was entered; one that read
+     * as nothing is left out.
+     */
     val told: List<String>
 
     /**
@@ -203,8 +206,8 @@ interface Session {
     val ambience: Ambience
 
     /**
-     * Where the recorded reading of the scene as it reads now would be, or none before it has come to one; an
-     * adventure need not have recorded it, so the file may not be there.
+     * Where the recorded reading of the scene as it reads now would be, or none before it has come to one or
+     * where it reads as nothing; an adventure need not have recorded it, so the file may not be there.
      */
     val reading: SoundPath?
 

@@ -65,11 +65,12 @@ private fun Yaml.longest(): Int = when (this) {
  * Puts an adventure together from its [drafts]: the rule system's parts read through [story], then `Adventure.of`.
  *
  * What is written but cannot be built as written stands in for itself, so that everything else is still checked:
- * a rule system's effect, predicate or check it refuses, a picture the plugin does not hold, two choices of a scene
- * with one id, a threshold above its clock's max, a result whose name is blank. A refused effect is a goto, and a
- * refused predicate, check or second id, or a missing picture, a visit, of a scene named [unnamed] and a number,
- * longer than any text of the story files, so no adventure can name it: the story finds that scene unknown just
- * where the refusal belongs, and the refusal is told in its place.
+ * a rule system's effect, predicate or check it refuses, a picture the plugin does not hold, an NPC a scene says is
+ * there that the adventure does not have, two choices of a scene with one id, a threshold above its clock's max, a
+ * result whose name is blank. A refused effect is a goto, and a refused predicate, check or second id, a missing
+ * picture, or an unknown NPC said to be there, a visit, of a scene named [unnamed] and a number, longer than any text
+ * of the story files, so no adventure can name it: the story finds that scene unknown just where the refusal belongs,
+ * and the refusal is told in its place.
  */
 private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter>(
     private val drafts: StoryDrafts<N>,
@@ -79,6 +80,7 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     private val unnamed: String,
     private val adventure: String,
 ) {
+    private val npcs = drafts.npcs.map { it.npc.id }.toSet()
     private val standIns = mutableMapOf<Scene.Id, List<Finding>>()
     private val blankResults = mutableMapOf<Outcomes.Name, String>()
     private val aboveMax = mutableListOf<Finding>()
@@ -226,7 +228,12 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         val missing = draft.art?.takeUnless { it in files }?.let {
             Scene.TextVariant(visit(listOf(Finding.MissingArt(draft.id, it))), draft.text)
         }
-        val textVariants = listOfNotNull(missing) + draft.textVariants.map { (condition, text) ->
+        // An NPC it says is there and the adventure has none of is told: the scene itself keeps no such list.
+        val absent = draft.present.filter { it !in npcs }.map {
+            val unknown = UnknownReference(Reference.Npc(it), ReferenceOrigin.InScene(draft.id))
+            Scene.TextVariant(visit(listOf(Finding.Story(unknown))), draft.text)
+        }
+        val textVariants = listOfNotNull(missing) + absent + draft.textVariants.map { (condition, text) ->
             Scene.TextVariant(condition(condition, StoryFile.Scenes), text)
         }
         val taken = mutableSetOf<Choice.Id>()

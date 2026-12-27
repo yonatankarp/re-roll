@@ -225,6 +225,42 @@ class BookLinkCheckTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a link to the notes a section prints beside its read-aloud boxes is not told`() {
+        // Given
+        val storage = aStorage {
+            tale(scenes = "- { id: start, text: S, library: ['lore/0003-hall#notes', 'lore/0003-hall#stair#notes'] }\n")
+            lore("main/library/lore", ids = """["0003-hall", "0003-hall#stair"]""")
+            file("main/library/lore/0003-hall.md", "## Hall\n\n> [!read-aloud]\n> Dust.\n\n### Stair\n\nIt creaks.\n")
+        }
+        val expected = emptyList<Issue>()
+
+        // When
+        val actual = storage.linkIssues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a link to the notes of a section that has none, or of no section, is told by the link as written`() {
+        // Given
+        val storage = aStorage {
+            tale(scenes = "- { id: start, text: S, library: ['lore/0001-prone#face-down#notes', 'lore/0009-gone#notes'] }\n")
+            lore("main/library/lore")
+        }
+        val expected = listOf(
+            ofTale("start", "lore/0001-prone#face-down#notes", "its section has no notes beside its read-aloud boxes"),
+            ofTale("start", "lore/0009-gone#notes", "no book's record of section ids leads it to a heading"),
+        )
+
+        // When
+        val actual = storage.linkIssues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private fun Storage.linkIssues(): List<Issue> = checked().findings.filterIsInstance<PackFinding.LinkToNoSection>().map { it.issue }
 
     // A made-up book in [at] whose record holds [ids] and [aliases], its one file printing Prone and, under it, Face Down.

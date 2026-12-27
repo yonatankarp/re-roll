@@ -88,10 +88,10 @@ data class Page(
 
         /**
          * The page of [session]. When what it told holds no scene, as after the rule system's own decision or a load,
-         * the scene the story stands in is read first, so the page is never without it.
+         * the scene the story stands in is read first, so the page is never without it, unless it reads as nothing.
          */
         fun of(session: Session): Page {
-            val scene = session.scene?.takeIf { session.lines.none { it.kind == Line.Kind.Scene } }
+            val scene = session.scene?.takeIf { it.isNotEmpty() && session.lines.none { line -> line.kind == Line.Kind.Scene } }
             return Page(
                 listOfNotNull(scene?.let { Line(Line.Kind.Scene, it) }) + session.lines,
                 if (session.creation?.makesAHero == true) emptyList() else session.choices,
