@@ -16606,7 +16606,8 @@ moves.
 - **Shortcuts.** Weaker than printed, each: a disease, a condition for the next fight and an environment the story
   gives the party still reach a member apart, and a member apart casts nothing between fights, even on itself. Its
   Long Rests still bring its diseases a rest nearer their symptoms, as the party's do, without the save a member who
-  rests makes. Nothing on the screen yet marks a hero apart beyond its line in the journal.
+  rests makes. Nothing on the screen yet marks a hero apart beyond its line in the journal ("Hollis Brand is set apart from
+  the party.", "Hollis Brand rejoins the party.").
 - **Tests.** `ApartChangedTest` (the fold), `SetApartTest` (the effects and their edges), `ApartFromFightsTest`,
   `ApartAtRestTest`, three cases in `SceneDamageTest` and two in `InitiativeSwapAskedTest`; `SetApartReadTest` and
-  `ApartSavedTest` in dnd-files, and the golden save of every kind.
+  `ApartSavedTest` in dnd-files, the golden save of every kind, and `ApartLinesTest` in dnd-view.

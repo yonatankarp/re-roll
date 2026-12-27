@@ -65,6 +65,8 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         }
         is DndEvent.ObjectDestroyed -> "${thing(event.thing)} is destroyed."
         is DndEvent.ConditionPending -> waiting(event.pending)
+        is DndEvent.ApartChanged ->
+            if (event.apart) "${name(event.actor)} is set apart from the party." else "${name(event.actor)} rejoins the party."
         is DndEvent.CombatStarted -> shakenOff(event)
         is DndEvent.LeftFight -> when (event.way) {
             DndEvent.LeftFight.Way.Fled -> "${name(event.actor)} flees the fight."
@@ -88,7 +90,7 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         // symptoms or fought is told by its save and what the save did.
         is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.DiseaseChanged,
         // An ordeal is kept off the lines and the sheet; the rolls it lowers show it.
-        is DndEvent.OrdealChanged, is DndEvent.ApartChanged,
+        is DndEvent.OrdealChanged,
         // The fuel a light keeps while it is out is told by the light's going out.
         is DndEvent.FuelKept,
         -> null
