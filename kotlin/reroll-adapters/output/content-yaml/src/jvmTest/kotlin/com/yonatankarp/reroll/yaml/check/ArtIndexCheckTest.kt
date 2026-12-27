@@ -30,6 +30,23 @@ class ArtIndexCheckTest {
     }
 
     @Test
+    fun `a class or a species the index shows heroes of that names no loaded content of its kind is told`() {
+        // Given
+        val storage = aTaleWhoseIndexLists("""{ "file": "road.webp", "classes": ["tale:class/figher", "tale:foe/x"], "species": ["tale:species/elf"] }""")
+        val expected = listOf(
+            ofTale(index, "road.webp: \"tale:class/figher\" names no class loaded"),
+            ofTale(index, "road.webp: \"tale:foe/x\" names no class loaded"),
+            ofTale(index, "road.webp: \"tale:species/elf\" names no species loaded"),
+        )
+
+        // When
+        val actual = storage.issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a picture the index lists that is not in the assets is told`() {
         // Given
         val storage = aTaleWhoseIndexLists("""{ "file": "missing.webp" }""")

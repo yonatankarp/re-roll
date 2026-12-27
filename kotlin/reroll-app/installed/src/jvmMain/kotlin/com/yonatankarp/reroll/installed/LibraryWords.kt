@@ -22,7 +22,8 @@ import com.yonatankarp.reroll.yaml.library.BookSections
  * of each monster's token its art indexes draw ([tokens]), by the monster's id; the picture of each person, a pregen or
  * an npc, by their id ([portraits]); and the pictures the adventure played
  * names, under its folder [root] in the content's storage; and each entry's library headings where the books' [sections]
- * hold them now; and the picture a hero of a class and species is shown by, from the art indexes' [classPictures].
+ * hold them now, one they do not lead anywhere as written; and the picture a hero of a class and species is shown by,
+ * from the art indexes' [classPictures].
  */
 internal class LibraryWords(
     private val library: Library<DndEntry>,
@@ -63,7 +64,7 @@ internal class LibraryWords(
 
     override fun weight(entry: ContentId): Double? = library.entry(entry)?.weight
 
-    override fun sections(entry: ContentId): List<String> = library.entry(entry)?.library.orEmpty().mapNotNull(sections::resolve)
+    override fun sections(entry: ContentId): List<String> = library.entry(entry)?.library.orEmpty().map { sections.resolve(it) ?: it }
 
     override fun token(monster: ContentId): PicturePath? = tokens[monster]
 

@@ -35,6 +35,22 @@ class BookArtCheckTest {
     }
 
     @Test
+    fun `a class or a species the index shows heroes of that names no loaded content of its kind is told`() {
+        // Given
+        val storage = aTomeWhoseIndexLists("""{ "file": "ada.webp", "classes": ["tale:class/figher"], "species": ["tale:foe/x"] }""")
+        val expected = listOf(
+            ofTome("ada.webp: \"tale:class/figher\" names no class loaded"),
+            ofTome("ada.webp: \"tale:foe/x\" names no species loaded"),
+        )
+
+        // When
+        val actual = storage.issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a picture not beside the index, or named from outside its folder, is told`() {
         // Given
         val storage = aTomeWhoseIndexLists("""{ "file": "gone.webp" }""", """{ "file": "../tome/ada.webp" }""")

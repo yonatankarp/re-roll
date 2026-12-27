@@ -64,7 +64,8 @@ private fun aShelfWithItsBook(): Path {
 }
 
 // The words of a run's content give each entry's library sections where its books hold them now, so the game can open
-// the rules for it in the book: a moved heading by where it went, and none that no heading has.
+// the rules for it in the book: a moved heading by where it went, and one that no heading has as written, for the check
+// of the content to tell.
 class LibraryWordsSectionsTest {
     private fun wordsOfTheShelf(): LibraryWords {
         val storage = aShelfWithItsBook()
@@ -80,9 +81,9 @@ class LibraryWordsSectionsTest {
     }
 
     @Test
-    fun `a condition opens its headings in its order, a moved one where it is now, and leaves out the one no heading has`() {
+    fun `a condition opens its headings in its order, a moved one where it is now, and the one no heading has as written`() {
         // Given
-        val expected = listOf("b/0002-dazed#lasting", "b/0002-dazed")
+        val expected = listOf("b/0002-dazed#lasting", "b/0002-dazed", "b/0009-gone")
 
         // When
         val actual = wordsOfTheShelf().sections(requireNotNull(ContentId.parse("a:condition/dazed")))
