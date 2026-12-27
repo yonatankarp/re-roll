@@ -1438,7 +1438,12 @@ None needs the run's content. Every id is `<plugin>:<kind>/<slug>`.
   `Item` beside `Attune?` or `Evolved Item`, `Name` beside `Represents`, a die in a spanning label over the key, or a
   die heading over a table that is no roll table (an open end such as "2 or lower"). A spanning label (`— … —`) puts
   the headings on the next row: the key's too where the label row leaves the key's cell empty or labels it. Rows of
-  another length or with no key are left out; a table with no column or no row is none.
+  another length or with no key are left out; a table with no column or no row is none. The rows at its foot that
+  open with a footnote's mark (`*`, `†`, `‡`, `§`) are drafted into `footnotes` as printed, each with its mark, several
+  in one row each on its own, and the cells keep theirs; a library's cell keeps the star a note opens with, even before
+  emphasis. Not drafted: the notes of a table this parser leaves out (no key it knows, or a roll table), and those a
+  book prints as paragraphs after the table, as Xanathar's does; the books' files hold
+  most of them by hand, and 8 are held in no file: dmg 3, basic-rules 2, phb 1, eberron 1 and xanathars-guide 1 (#276).
 - `parseBastionsFromHtml` (`Bastions.kt`): the facilities a chapter whose title holds "Bastion" describes under level-3
   headings the Special Facilities table lists, with its level (a number only), prerequisite (not None, a dash or
   nothing) and order; a facility printed alone, its first line `Level N Bastion Facility` and its labelled lines
@@ -1537,7 +1542,8 @@ that claimed more than their cases now have the cases or say less.
 ## Slice 11: the world step
 
 `import world [--books <folder>]`, the last of #282's importer to be built. It reads the plugins and libraries of `plugins` and the books folder, as the glossary command reads its
-roots: the books folder named and `plugins` beside it.
+roots: the books folder named and `plugins` beside it. With no shipped rules there (`plugins/rules/srd52`) it writes
+nothing, says so and exits 1, as its indexes would silently lack every link to them (#276).
 
 - `importer.world` in `reroll-tools/importer`, naming no rule system: `draftWorld(book, source, verdicts, taken, more,
   world)`, a `WorldDraft` (its file and `WorldEntry`) for each heading coverage says is missing an entity of a world
@@ -1706,6 +1712,28 @@ over its own drafts, every file byte for byte, and a report gone written again.
 
 Tests: `ReviewedSpellDraftTest`, `ProvidedSpellTest`, `RulesSpellsTest` (the refused printings now keep only the flaw
 as written).
+
+## A heading that states several entries (#276)
+
+Coverage links a heading to every entry its links name, the first of them the one it is told as (`Verdict.Linked`'s
+`entity`, then its `others`). Each use here takes what it asks:
+
+- **All of them:** the rulings beside a section (`rulingIndex`); what a question in a section rules on, every class,
+  subclass, feat, species or background the section states (`subjectsOf`); a family's members and a lair's owners
+  (`familyLinks`); another book's stat blocks, for the families listing them; and the kinds a section is shown as
+  (`kinds.json`).
+- **The one told as first, else any other:** the section a link leads to, in the book (`linksIndex`) or another's
+  (`sectionOf`), and the heading a family or a lair is read from, so a passing mention never stands for an entry's own
+  section. Of several headings told as one family or lair, the first that holds any stat blocks: a history or lair
+  actions printed under a heading of their own never empty it.
+- **`draftWorld`:** a place, pantheon or faction a heading states beside another entry holds what is below it. A heading
+  told as another book's lore is drafted unless the book's own entry of that kind is linked beside it. Another
+  edition's entries are references wherever they stand in the list. A draft stands for the entry the heading was told
+  as, not for those beside it. A skipped family's heading is no longer cleared for the links index: its id is in no
+  link once remapped, and an entry stated beside it is found the same way on the next run.
+
+Tests: `RulingIndexTest`, `SubjectsOfTest`, `DraftWorldTest`, `FamilyLinksTest`, `LinksIndexTest`, `WorldCommandTest`,
+and `LookupsTest` for a lookup's footnotes.
 
 ## Next
 
