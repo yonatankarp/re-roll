@@ -481,6 +481,12 @@ private fun ColumnScope.Leaf(
                         )
                     }
                 }
+            } else if (page.lines.isEmpty() && screen.fromTheBook.isEmpty()) {
+                // A scene that reads as nothing, with nothing told, keeps no room for lines: its choices come under its title.
+                Column(Modifier.weight(1f).fillMaxWidth().then(turning), verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
+                    refusal()
+                    listing(false)
+                }
             } else {
                 StoryAndChoices(
                     Modifier.weight(1f).fillMaxWidth().then(turning),
