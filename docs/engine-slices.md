@@ -11802,3 +11802,7 @@ shows its title and its choices alone.
 - **An ending** is a scene with no choices, so one with neither text nor choices still ends the story and is shown by
   its title.
 - **A save** names scenes and never holds their text, so nothing in it changes.
+- **The game screen** draws its title and its choices alone: the page adds no empty scene line (no empty drop cap, no
+  empty stop for a screen reader), and keeps no room for lines above the choices where nothing was told and the books
+  mark nothing to read aloud, so a phone's painting keeps its height. The page turns its sound by the scene the story
+  stands in as well as by its words, so going from one scene that reads as nothing to another still turns it.
