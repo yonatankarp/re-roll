@@ -276,9 +276,10 @@ class Terrain(
      * The cover a target on [to] has against something coming from [from], as on the DMG's grid: lines from the
      * attacker's best corner to the target square's four corners, each one through a wall being blocked. One or two
      * blocked is half cover, three is three-quarters, four is total. Cover squares and [creatures] standing between
-     * the two (not on either end) give at least their own cover; a creature gives half.
+     * the two (not on either end) give at least their own cover; a creature gives half. An area that spreads from one
+     * [point] of [from], as a sphere from its corner, draws its lines from that point alone.
      */
-    fun cover(from: Square, to: Square, creatures: Set<Square>): Cover {
+    fun cover(from: Square, to: Square, creatures: Set<Square>, point: Pair<Int, Int>? = null): Cover {
         // Only squares in the box the two span, other than the two themselves, can be in the way.
         val box = (minOf(from.y, to.y)..maxOf(from.y, to.y)).flatMap { y ->
             (minOf(from.x, to.x)..maxOf(from.x, to.x)).map { x -> Square(x, y) }
@@ -287,7 +288,7 @@ class Terrain(
         val blocked = if (nearWalls.isEmpty()) {
             0
         } else {
-            corners(from).minOf { (cx, cy) ->
+            (point?.let(::listOf) ?: corners(from)).minOf { (cx, cy) ->
                 corners(to).count { (tx, ty) ->
                     nearWalls.any { crosses(cx.toDouble(), cy.toDouble(), tx.toDouble(), ty.toDouble(), it) } ||
                         walls.stops(grid, cx, cy, tx, ty)

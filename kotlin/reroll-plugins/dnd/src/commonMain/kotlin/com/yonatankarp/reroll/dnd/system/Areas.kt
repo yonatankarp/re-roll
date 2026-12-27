@@ -52,13 +52,15 @@ internal fun DndState.aimsFor(caster: Actor, spell: Spell, area: Spell.Resolutio
 
 /**
  * Whom [caster]'s [area] of [spell] aimed at [square] catches, in the Initiative order: the creatures alive within
- * it, not one behind Total Cover from the square it was aimed at; of either side (the caster too in a sphere, but a
+ * it, not one behind Total Cover from where it spreads (a sphere's corner south-east of the square, else the square
+ * aimed at); of either side (the caster too in a sphere, but a
  * cube of rough ground never its caster), but in a sphere of the caster's choice only its foes, seen or not unless the
  * spell chooses only those its caster sees ([choosableBy]).
  */
 internal fun DndState.caughtBy(caster: Actor, spell: Spell, area: Spell.Resolution.Save.Area, square: Square, rulebook: Rulebook): List<Actor> {
     val within = areaSquares(caster, area, square)
-    val caught = everyoneIn().filter { creature -> squareOf(creature) in within && unwalled(caster, square, creature) }
+    val sphere = area is Spell.Resolution.Save.Sphere
+    val caught = everyoneIn().filter { creature -> squareOf(creature) in within && unwalled(caster, square, creature, sphere) }
     return when (area) {
         is Spell.Resolution.Save.Sphere -> {
             val chosen = choosableBy(caster, spell, rulebook)
@@ -97,9 +99,14 @@ internal fun DndState.areaSquares(caster: Actor, area: Spell.Resolution.Save.Are
     return rows.flatMap { y -> columns.map { x -> Square(x, y) } }.filterTo(mutableSetOf(), within)
 }
 
-/** Whether [creature] is not behind Total Cover from [square], where [caster]'s area spreads from. */
-internal fun DndState.unwalled(caster: Actor, square: Square, creature: Actor): Boolean =
-    coverBetween(square, checkNotNull(squareOf(creature)), setOf(caster.id, creature.id)) != Cover.Total
+/**
+ * Whether [creature] is not behind Total Cover from [square], where [caster]'s area spreads from: from the square's
+ * corner south-east alone when the area bursts at that [corner], as a sphere does ([Area.Shape.Sphere]).
+ */
+internal fun DndState.unwalled(caster: Actor, square: Square, creature: Actor, corner: Boolean = false): Boolean {
+    val point = (square.x + 1 to square.y + 1).takeIf { corner }
+    return coverBetween(square, checkNotNull(squareOf(creature)), setOf(caster.id, creature.id), point) != Cover.Total
+}
 
 /** The squares of the fight's map within [feet] of [origin], row by row. */
 private fun DndState.squaresWithin(feet: Int, origin: Square): List<Square> {
