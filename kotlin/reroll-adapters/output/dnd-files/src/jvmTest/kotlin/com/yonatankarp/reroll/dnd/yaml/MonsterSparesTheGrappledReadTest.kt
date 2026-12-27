@@ -66,9 +66,9 @@ class MonsterSparesTheGrappledReadTest {
     }
 
     @Test
-    fun `a healing of a creature other than its monster is told by its kind and its targeting`() {
+    fun `a healing of a creature other than its monster plays, with nothing of its activation told`() {
         // Given
-        val expected = listOf("activation.resolution", "activation.targeting")
+        val expected = emptyList<String>()
 
         // When
         val actual = aMonsterWith(

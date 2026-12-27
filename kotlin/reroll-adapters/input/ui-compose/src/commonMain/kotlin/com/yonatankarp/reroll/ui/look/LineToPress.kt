@@ -18,10 +18,15 @@ import androidx.compose.ui.semantics.Role
 /**
  * A line of the page to press, flat and straight, on a hairline: a choice the page offers, holding [content]. It is at
  * least a fingertip tall; pressed, it darkens to the band; with the keyboard's focus it wears the ring a button wears.
+ * Its [presses] tell a caller when it is hovered or focused.
  */
 @Composable
-fun LineToPress(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val presses = remember { MutableInteractionSource() }
+fun LineToPress(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    presses: MutableInteractionSource = remember { MutableInteractionSource() },
+    content: @Composable () -> Unit,
+) {
     val pressed by presses.collectIsPressedAsState()
     val focused by presses.collectIsFocusedAsState()
     val shape = MaterialTheme.shapes.small

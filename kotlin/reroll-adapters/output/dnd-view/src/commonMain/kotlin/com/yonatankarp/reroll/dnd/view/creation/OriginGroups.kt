@@ -30,7 +30,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
 
 /**
  * The choices of a hero's origin on the sheet: every species, class and background as a card, the one chosen marked
- * and the one suggested for the class recommended; and how the scores are set, the background's raises and a stepper
+ * and the one suggested for the class recommended, a class's card pictured by its class's own picture where the content
+ * has one; and how the scores are set, the background's raises and a stepper
  * for each score.
  */
 internal class OriginGroups(private val rulebook: Rulebook, private val names: Names, private val words: ContentWords) {
@@ -119,6 +120,7 @@ internal class OriginGroups(private val rulebook: Rulebook, private val names: N
             SheetChange.ChooseClass(characterClass).option.id, names.nameOf(characterClass.id.content), pitchOf(characterClass),
             detail.joinToString("\n\n"), selected = characterClass == sheet.characterClass,
             recommended = characterClass == suggested, icon = classPicture(characterClass.id.content.name),
+            picture = words.classPicture(characterClass.id.content, null),
         )
     }
 

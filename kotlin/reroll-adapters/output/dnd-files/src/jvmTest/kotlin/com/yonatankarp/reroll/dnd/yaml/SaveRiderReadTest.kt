@@ -27,7 +27,7 @@ class SaveRiderReadTest {
         val expected = emptyList<NotPlayedYet>() to Rider.DisadvantageOnItsNextAttack
 
         // When
-        val actual = aMockery(MOCKED).let { it.notPlayed.drop(1) to it.rider() }
+        val actual = aMockery(MOCKED).let { it.notPlayed to it.rider() }
 
         // Then
         assertEquals(expected, actual)
@@ -77,7 +77,7 @@ class SaveRiderReadTest {
 
         // When
         val actual = rows.eachRead { row ->
-            aMockery(row.first).let { Triple(it.notPlayed.drop(1), it.spell != null, it.rider()) }
+            aMockery(row.first).let { Triple(it.notPlayed, it.spell != null, it.rider()) }
         }
 
         // Then

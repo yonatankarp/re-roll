@@ -157,10 +157,20 @@ sealed interface DndEvent : SystemEvent {
 
     /**
      * The [actor] used up its turn's [part]: its Reaction taken on its own to cast [spell], as Shield, which is told;
-     * null for any other part spent, and in a save from before the spell was kept.
+     * null for any other part spent, and in a save from before the spell was kept. A stat block's Reaction spent on its
+     * action printed at [place], as a Parry, is told too; null for any other, and in a save from before it was kept.
      */
-    data class BudgetSpent(override val actor: ActorId, val part: Actor.Budget.Part, val spell: Spell.Id? = null) :
-        ToActor
+    data class BudgetSpent(
+        override val actor: ActorId,
+        val part: Actor.Budget.Part,
+        val spell: Spell.Id? = null,
+        val place: Int? = null,
+    ) : ToActor {
+        init {
+            require(place == null || place >= 0) { "A printed action's place is 0 or more, not $place" }
+            require(spell == null || place == null) { "A Reaction is spent on a spell or a printed action, not both" }
+        }
+    }
 
     /** The [actor] has its action again, as Action Surge gives. */
     data class ActionRegained(override val actor: ActorId) : ToActor

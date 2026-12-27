@@ -8,7 +8,8 @@ import kotlin.test.assertEquals
 
 // A spell's costly Material components: what they are worth (`costGp`) and what the spell consumes of it (`consumedGp`),
 // in gold pieces beside the components that name a price. A spell whose components name one plays only with them written;
-// what keeps one from playing is told among its pieces not played.
+// what keeps one from playing is told among its pieces not played, as is a component the spell consumes with no worth
+// written, which no Component Pouch or focus stands in for.
 
 private const val A_COSTLY_SPELL = "id: 'a:spell/x', name: X, school: abjuration, classes: ['srd52:class/cleric'], " +
     "castingTime: Action, range: Touch, text: T, automation: full, level: 1, duration: instantaneous"
@@ -69,6 +70,19 @@ class SpellMaterialReadTest {
 
         // When
         val actual = aCostlySpellWith("$CONSUMED, $HEALING").let { (NotPlayedYet("components", "material") in it.notPlayed) to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `components the spell consumes with no worth written are told and the spell does not play`() {
+        // Given: a consumed component, which no Component Pouch or focus stands in for (#238)
+        val expected = true to null
+
+        // When
+        val actual = aCostlySpellWith("components: 'V, S, M (a pinch of salt, which the spell consumes)', $HEALING")
+            .let { (NotPlayedYet("components", "material") in it.notPlayed) to it.spell }
 
         // Then
         assertEquals(expected, actual)

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageTaken
@@ -77,7 +78,7 @@ internal fun DndState.smashed(attacker: ActorId, choice: TurnChoice.Smash, ruleb
     val outcome = if (critical || (natural != D20Face.ONE && total >= armorClass)) AttackOutcome.Hit(critical) else AttackOutcome.Miss
     val against = DndEvent.RollReported.Against.Object(thing.of.id, armorClass, outcome, choice.action)
     val rolled = DndEvent.RollReported(attacker, natural, total, against, made.setAside)
-    val spent = attacking.nextAttackSpent() + attacking.givenAway()
+    val spent = attacking.nextAttackSpent() + attacking.givenAway() + attacking.endedByItsDeeds(Deed.AttackRoll)
     val struck = when (outcome) {
         AttackOutcome.Miss -> emptyList()
         is AttackOutcome.Hit -> {

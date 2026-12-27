@@ -156,6 +156,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.SavesAgainst ->
             state.savedInTurn(frame.caster, frame.spell, frame.rolled, frame.targets, rulebook, dice, released = frame.released, luck = frame.luck)
         is DndFrame.Burst -> state.burstGoesOff(frame, rulebook, dice)
+        is DndFrame.SavesAgainstAction -> state.savesAgainstAction(frame, rulebook, dice)
         is DndFrame.MasteryHit -> masteryHitPlayed(frame, state, rulebook, dice)
         is DndFrame.ApplyMiss -> missApplied(frame, state, rulebook, dice)
         is DndFrame.MasteryMiss -> masteryMissPlayed(frame, state, rulebook, dice)
@@ -249,6 +250,8 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 
     override fun applyEvent(state: DndState, event: DndEvent): DndState = state.apply(event)
+
+    override fun stands(frame: DndFrame, state: DndState): Boolean = state.stands(frame)
 
     /**
      * The choice of character is never the policy's: only the player makes it. On the hero's sheet it begins the

@@ -13,7 +13,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
 /**
  * Every creature [monster]'s area save [action], printed at [place], catches aimed at [foe], the foe first and then
  * the rest in the Initiative order: the living with a square in the area ([areaAiming]), not one behind Total Cover
- * from where it spreads ([spreadsFrom]), of either side, and not one a save it succeeded on spares from it
+ * from where it spreads ([spreadsFrom]; a sphere from that square's corner south-east, as [unwalled] says), of either side, and not one a save it succeeded on spares from it
  * ([sparedFrom]). None where the monster or the foe stands nowhere, or the action fills no area.
  */
 // shortcut: an area is aimed only at a foe the monster sees, pointed at it or centred on it, never at an empty square
@@ -21,8 +21,9 @@ import com.yonatankarp.reroll.dnd.state.DndState
 internal fun DndState.caughtAiming(monster: Actor, action: Monster.SaveAction, place: Int, foe: Actor): List<Actor> {
     val area = areaAiming(monster, action, foe) ?: return emptyList()
     val from = spreadsFrom(monster, action, foe) ?: return emptyList()
+    val sphere = action.area is Monster.SaveAction.Area.Sphere
     val caught = everyoneIn().filter { creature ->
-        checkNotNull(squareOf(creature)) in area && unwalled(monster, from, creature) && !creature.sparedFrom(monster, place)
+        checkNotNull(squareOf(creature)) in area && unwalled(monster, from, creature, sphere) && !creature.sparedFrom(monster, place)
     }
     return caught.sortedBy { it.id != foe.id }
 }
@@ -40,7 +41,7 @@ internal fun DndState.areaAiming(monster: Actor, action: Monster.SaveAction, foe
 
 /**
  * The square [monster]'s area save [action] aimed at [foe] spreads from, which cover is had against: the monster's for a
- * cone or a line, the foe's for a sphere or a cube; null where it stands nowhere, or the action fills no area.
+ * cone or a line, the foe's for a sphere (its corner south-east) or a cube; null where it stands nowhere, or the action fills no area.
  */
 internal fun DndState.spreadsFrom(monster: Actor, action: Monster.SaveAction, foe: Actor): Square? {
     val filled = action.area ?: return null

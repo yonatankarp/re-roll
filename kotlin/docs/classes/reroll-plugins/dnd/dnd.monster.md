@@ -22,6 +22,7 @@ classDiagram
         +breathesWater: Boolean
         +challenge: Challenge?
         +creatureType: CreatureType?
+        +damageCuts: Map#lt;Int, Monster.DamageCut#gt;
         +damageResponse: DamageResponse
         +holdBreath: Int?
         +immuneTo(condition: Condition) Boolean
@@ -33,6 +34,9 @@ classDiagram
         +legendaryResistance: Monster.LegendaryResistance?
         +lightSensitivity: LightSensitivity?
         +magicResistance: Boolean
+        +nameAt(place: Int) String?
+        +parries: Map#lt;Int, Monster.Parry#gt;
+        +placeOf(name: String) Int?
         +rampage: Rampage?
         +recharges: List#lt;Monster.Action.Uses.Recharge#gt;
         +saveAction(place: Int) Monster.SaveAction?
@@ -43,6 +47,8 @@ classDiagram
         +speed: Int
         +speeds: Map#lt;Monster.Movement, Int#gt;
         +stats() Stats
+        +sureAction(place: Int) Monster.SureAction?
+        +sureActions: Map#lt;Int, Monster.SureAction#gt;
         +usesAt(place: Int) Monster.Action.Uses?
         +waterSusceptible: Boolean
     }
@@ -107,6 +113,13 @@ classDiagram
         +repeats: Boolean
         +shaken: Boolean
     }
+    class `Monster.DamageCut` {
+        +against: Set#lt;DamageType#gt;
+        +amount: Amount
+        +name: String
+        +ranged: Boolean
+        +uses: Monster.Action.Uses?
+    }
     class `Monster.Immunity` {
         <<data>>
         +kin: Boolean
@@ -163,6 +176,12 @@ classDiagram
         Climb
         Burrow
     }
+    class `Monster.Parry` {
+        <<data>>
+        +bonus: Int
+        +melee: Boolean
+        +name: String
+    }
     class `Monster.Printed` {
         <<sealed interface>>
         +name: String
@@ -176,42 +195,45 @@ classDiagram
         +immunity: Monster.Immunity?
     }
     class `Monster.SaveAction` {
-        +area: Monster.SaveAction.Area?
+        +count: Int
         +feet: Int
         +name: String
         +save: Monster.Save
         +spell: Boolean
         +uses: Monster.Action.Uses?
+        +within: Int?
     }
-    class `Monster.SaveAction.Area` {
+    class `Monster.SureAction` {
+        +bonusAction: Boolean
+        +does: Monster.SureAction.Does
+        +name: String
+        +spell: Boolean
+        +uses: Monster.Action.Uses?
+    }
+    class `Monster.SureAction.Does` {
         <<sealed interface>>
-        +fromItself: Boolean
-        +shape: Area.Shape
     }
-    class `Monster.SaveAction.Area.Cone` {
-        <<data>>
-        +fromItself: Boolean
-        +length: Int
-        +shape: Area.Shape.Cone
+    class `Monster.SureAction.Does.Deals` {
+        +damage: List#lt;Damage#gt;
+        +feet: Int
+        +projectiles: Int
     }
-    class `Monster.SaveAction.Area.Cube` {
-        <<data>>
-        +fromItself: Boolean
-        +shape: Area.Shape.Cube
-        +side: Int
+    class `Monster.SureAction.Does.Gives` {
+        +condition: Condition
+        +endedBy: Set#lt;Deed#gt;
+        +feet: Int?
+        +minutes: Int
     }
-    class `Monster.SaveAction.Area.Line` {
-        <<data>>
-        +fromItself: Boolean
-        +length: Int
-        +shape: Area.Shape.Line
-        +width: Int
+    class `Monster.SureAction.Does.Heal` {
+        +amount: Amount
+        +feet: Int
+        +notSelf: Boolean
     }
-    class `Monster.SaveAction.Area.Sphere` {
+    class `Monster.SureAction.Does.Pull` {
         <<data>>
-        +fromItself: Boolean
-        +radius: Int
-        +shape: Area.Shape.Sphere
+        +feet: Int
+        +heldBy: String
+        +pulls: Int
     }
     class `Monster.Told` {
         +attackWithTheAction: Boolean
@@ -231,32 +253,40 @@ classDiagram
     `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Makes`
     `Monster.Legendary.Option` <|.. `Monster.Legendary.Option.Told`
     `Monster.Printed` <|.. `Monster.Action`
+    `Monster.Printed` <|.. `Monster.DamageCut`
+    `Monster.Printed` <|.. `Monster.Parry`
     `Monster.Printed` <|.. `Monster.SaveAction`
+    `Monster.Printed` <|.. `Monster.SureAction`
     `Monster.Printed` <|.. `Monster.Told`
-    `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Cone`
-    `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Cube`
-    `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Line`
-    `Monster.SaveAction.Area` <|.. `Monster.SaveAction.Area.Sphere`
+    `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Deals`
+    `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Gives`
+    `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Heal`
+    `Monster.SureAction.Does` <|.. `Monster.SureAction.Does.Pull`
     `Monster.Action.Occasional` *-- `Monster.Action.Occasional.On` : on
     `Monster.Action` *-- `Monster.Action.Burst` : burst
     `Monster.Action` *-- `Monster.Action.Grapple` : grapple
     `Monster.Action` *-- `Monster.Action.Occasional` : occasional
     `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster.Afflict` --> `Monster.Lasting` : lasts
+    `Monster.DamageCut` --> `Monster.Action.Uses` : uses
     `Monster.Legendary` *-- `Monster.Legendary.Option.Makes` : played
     `Monster.Legendary` *-- `Monster.Legendary.Option` : options
-    `Monster.SaveAction` *-- `Monster.SaveAction.Area` : area
     `Monster.SaveAction` --> `Monster.Action.Uses` : uses
     `Monster.SaveAction` --> `Monster.Save` : save
     `Monster.Save` --> `Monster.Afflict` : afflicts
     `Monster.Save` --> `Monster.Immunity` : immunity
+    `Monster.SureAction` *-- `Monster.SureAction.Does` : does
+    `Monster.SureAction` --> `Monster.Action.Uses` : uses
     `Monster` *-- `Monster.Action.Uses.Recharge` : recharges
     `Monster` *-- `Monster.Action` : actions
+    `Monster` *-- `Monster.DamageCut` : damageCuts
     `Monster` *-- `Monster.LegendaryResistance` : legendaryResistance
     `Monster` *-- `Monster.Legendary` : legendary
     `Monster` *-- `Monster.Movement` : speeds
+    `Monster` *-- `Monster.Parry` : parries
     `Monster` *-- `Monster.Printed` : printed
     `Monster` *-- `Monster.SaveAction` : saveActions
+    `Monster` *-- `Monster.SureAction` : sureActions
     `Monster` --> `Challenge` : challenge
     `Monster` --> `Rampage` : rampage
     `Rampage` --> `Monster.Action.Uses.PerDay` : uses

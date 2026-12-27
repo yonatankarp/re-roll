@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.sheet
 
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.monkPregen
@@ -14,7 +15,7 @@ import com.yonatankarp.reroll.dnd.system.fighting
 import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
 import com.yonatankarp.reroll.dnd.view.choice.UNHURT_GOBLIN
-import com.yonatankarp.reroll.dnd.view.choice.smallPrintOf
+import com.yonatankarp.reroll.dnd.view.choice.figuresOf
 import com.yonatankarp.reroll.dnd.view.withHollis
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
@@ -118,16 +119,15 @@ class MartialArtsRowTest {
     }
 
     @Test
-    fun `the bonus unarmed strike option's small print gives the attack`() {
+    fun `the bonus unarmed strike option's columns give the attack`() {
         // Given
         val strike = TurnChoice.UseFeature(
             ActorId.PLAYER, MARTIAL_ARTS.id, 0, "Martial Arts", TurnChoice.UseFeature.Aim.At(ROADSIDE_GOBLIN_1, UNHURT_GOBLIN),
         )
-        // the test words hold no text for Martial Arts, so the attack is all there is
-        val expected = "+5 to hit, 1d6+3 bludgeoning damage on a hit."
+        val expected = ChoiceGroup.Choice.Figures("Martial Arts", "5 ft", ChoiceGroup.Choice.Odds.Bonus(5), "1d6+3 bludgeoning")
 
         // When
-        val actual = smallPrintOf(strike, theMonkWith("dagger").fighting(ROADSIDE_FIGHT, "start-0"))
+        val actual = figuresOf(strike, theMonkWith("dagger").fighting(ROADSIDE_FIGHT, "start-0"))
 
         // Then
         assertEquals(expected, actual)
