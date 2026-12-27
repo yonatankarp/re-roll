@@ -27,6 +27,12 @@ internal fun withoutFootnotes(rows: List<List<String>>, width: Int): List<List<S
     return rows.dropLastWhile(::isFootnote)
 }
 
+private val noteMark = JsRegex("""^[*†‡§]""")
+
+/** The rows [withoutFootnotes] leaves out of [rows] that open with a footnote's mark, each as printed; any other is a ragged row. */
+internal fun footnotesOf(rows: List<List<String>>, width: Int): List<String> =
+    rows.drop(withoutFootnotes(rows, width).size).map { row -> row.filter { it.isNotEmpty() }.joinToString(" ") }.filter(noteMark::test)
+
 // Names that stay unique within one book, so same-named tables don't overwrite each other.
 internal fun uniqueSlugs(): (String) -> String {
     val seen = mutableMapOf<String, Int>()

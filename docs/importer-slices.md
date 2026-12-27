@@ -1433,7 +1433,8 @@ None needs the run's content. Every id is `<plugin>:<kind>/<slug>`.
   `Item` beside `Attune?` or `Evolved Item`, `Name` beside `Represents`, a die in a spanning label over the key, or a
   die heading over a table that is no roll table (an open end such as "2 or lower"). A spanning label (`— … —`) puts
   the headings on the next row: the key's too where the label row leaves the key's cell empty or labels it. Rows of
-  another length or with no key are left out; a table with no column or no row is none.
+  another length or with no key are left out; a table with no column or no row is none. The rows at its foot that
+  open with a footnote's mark (`*`, `†`, `‡`, `§`) are drafted into `footnotes` as printed, each with its mark, and the cells keep theirs (#276).
 - `parseBastionsFromHtml` (`Bastions.kt`): the facilities a chapter whose title holds "Bastion" describes under level-3
   headings the Special Facilities table lists, with its level (a number only), prerequisite (not None, a dash or
   nothing) and order; a facility printed alone, its first line `Level N Bastion Facility` and its labelled lines
