@@ -10,6 +10,14 @@ private val SITE_PART = Regex("(?:Features|Locations)$")
 /** The kind a heading printing a table rolled on should link, whatever rule calls it structural. */
 private const val TABLE = "table"
 
+/** The kind a heading printing a stat block should link, whatever rule calls it structural. */
+private const val MONSTER = "monster"
+
+// The lines every stat block opens with, of either edition: its Armor Class, its Hit Points and its Speed, each a
+// line's label, bold, quoted, in a table's cell or bare. A summoned creature's Hit Points may be no number.
+private val STAT_LINES = listOf("""(?:AC|Armor Class)[\s*_:]*\d""", """(?:HP|Hit Points)\b""", """Speed[\s*_:]*\d""")
+    .map { Regex("""^[ \t*_>|]*$it""", RegexOption.MULTILINE) }
+
 // A Markdown table's heading row whose first cell is a die, as `d6`, `1d100` or `d%`.
 private val DIE_FIRST = Regex("""^\|[\s*_`]*\d*d(?:\d+|%)[\s*_`]*\|""", RegexOption.IGNORE_CASE)
 
@@ -30,7 +38,8 @@ private fun printsRollTable(body: String): Boolean {
  * to, else structural by its wording, else as the book's first rule that applies decides, each matching an entity among
  * its own kinds and a structural one none, else, where no rule decides, linked to the entity [index] finds by its name,
  * else unclassified.
- * A heading called structural that prints a table rolled on, its first column a die, is missing its table.
+ * A heading called structural that prints a stat block is missing its monster, and one that prints a table rolled on,
+ * its first column a die, its table.
  */
 fun classifyBook(
     book: String,
@@ -48,9 +57,11 @@ fun classifyBook(
         return (at + 1 until headings.size).takeWhile { headings[it].level > level }
     }
 
-    // A roll table no entry links can't hide behind a rule that calls its heading structural (re-roll#275).
+    // A stat block or a roll table no entry links can't hide behind a rule that calls its heading structural
+    // (re-roll#275, re-roll#276): a reprint's heading is linked to the entry that holds it.
     fun decide(heading: Heading, kind: String): Verdict = when {
         kind != STRUCTURAL -> Verdict.Missing(heading, kind)
+        STAT_LINES.all { it.containsMatchIn(heading.body) } -> Verdict.Missing(heading, MONSTER)
         printsRollTable(heading.body) -> Verdict.Missing(heading, TABLE)
         else -> Verdict.Structural(heading)
     }

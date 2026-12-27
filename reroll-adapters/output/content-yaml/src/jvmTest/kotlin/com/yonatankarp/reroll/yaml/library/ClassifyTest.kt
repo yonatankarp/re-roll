@@ -236,6 +236,47 @@ class ClassifyTest {
     }
 
     @Test
+    fun `a heading called structural that prints a stat block no entry links is missing its monster`() {
+        // Given
+        val headings = listOf(
+            aHeading("0001-a.md", 4, "New Print", body = "Small Beast\n\n**AC** 12 **Initiative** +2 (12)\n\n**HP** 9 (2d8)\n\n**Speed** 30 ft."),
+            aHeading("0001-a.md", 4, "Old Print", body = "**Armor Class **12 (hide)\n\n**Hit Points** 9 (2d8)\n\n**Speed** 30 ft."),
+            aHeading("0001-a.md", 4, "Bare Print", body = "Armor Class 12\nHit Points 9 (2d8)\nSpeed 30 ft."),
+            aHeading("0001-a.md", 4, "Boxed Print", body = "> **AC** 12\n>\n> **HP** 9\n>\n> **Speed** 30 ft."),
+            aHeading("0001-a.md", 4, "Ship in a Table", body = "| **AC:** 12 | **Crew:** 2 |\n|---|---|\n| **HP:** 90 | **Cargo:** 1 ton |\n| **Speed:** 8 mph | |"),
+            aHeading("0001-a.md", 4, "Summoned Shade", body = "**AC** 12\n\n**HP** half its summoner's\n\n**Speed** 30 ft."),
+            aHeading("0001-a.md", 2, "Chapter 9: Shades", body = "**AC** 12\n\n**HP** 9\n\n**Speed** 30 ft."),
+            aHeading("0001-a.md", 4, "Linked Reprint", body = "**AC** 12\n\n**HP** 9\n\n**Speed** 30 ft."),
+        )
+        val expected = headings.dropLast(1).map { "${it.text}: missing monster" } + "Linked Reprint: linked mm:monster/glimmerwing"
+
+        // When
+        val actual = classified(headings, "rules:\n  - { is: structural }\nlinks:\n  \"bk/0001-a.md#Linked Reprint\": [mm:monster/glimmerwing]\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a heading that explains a stat block, or gives an object only some of one, stays structural`() {
+        // Given
+        val headings = listOf(
+            aHeading("0001-a.md", 3, "Reading One", body = "***AC, HP, and Speed.*** These lines come first.\n\n***Hit Points.*** What it can take.\n\n***Speed.*** How far it goes."),
+            aHeading("0001-a.md", 3, "Sturdy Door", body = "**Armor Class:** 15 **Hit Points:** 20\n\nIt has no Speed."),
+            aHeading("0001-a.md", 3, "Sturdy Gate", body = "**AC** 15\n\n**HP** 20"),
+            aHeading("0001-a.md", 3, "Rolling Cart", body = "**AC** 15\n\n**Speed** 30 ft."),
+            aHeading("0001-a.md", 3, "Slow Ghost", body = "**HP** 9\n\n**Speed** 30 ft.\n\nIts AC 12 is told in prose."),
+        )
+        val expected = headings.map { "${it.text}: structural structural" }
+
+        // When
+        val actual = classified(headings, "rules:\n  - { is: structural }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a roll table's die is its whole first heading cell, in either case`() {
         // Given
         val headings = listOf(
