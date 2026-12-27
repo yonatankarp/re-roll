@@ -27,8 +27,8 @@ private fun printsRollTable(body: String): Boolean {
 /**
  * What each of a [book]'s [headings] is, in reading order across its files, the book of an [edition] read by its
  * [coverage] rules, or by none: linked by an entity naming it ([linkedBy]) or by the coverage file, else structural by
- * its wording, else as the book's first rule that applies decides, each matching an entity among its own kinds, else
- * linked to the entity [index] finds by its name, else unclassified. A heading called structural that prints a table
+ * its wording, else as the book's first rule that applies decides, each matching an entity among its own kinds and a
+ * structural one none, else, where no rule decides, linked to the entity [index] finds by its name, else unclassified. A heading called structural that prints a table
  * rolled on, its first column a die, is missing its table.
  */
 fun classifyBook(
@@ -78,8 +78,9 @@ fun classifyBook(
             }
             if (hit != null) return@mapIndexed Verdict.Linked(heading, hit)
             val what = rule.`is` ?: continue
-            // A heading the rule says names an entity of a kind links only to an entity of that kind.
-            val named = if (what == STRUCTURAL) plain[at] else match(listOf(what))
+            // A heading the rule says names an entity of a kind links only to an entity of that kind, and one it calls
+            // structural to none: a shared name alone ("Treasure", "Light") is no link (re-roll#276).
+            val named = if (what == STRUCTURAL) null else match(listOf(what))
             return@mapIndexed if (named != null) Verdict.Linked(heading, named) else decide(heading, what)
         }
         plain[at]?.let { Verdict.Linked(heading, it) } ?: decide(heading, UNCLASSIFIED)
