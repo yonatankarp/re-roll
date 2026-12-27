@@ -28,8 +28,8 @@ private fun printsRollTable(body: String): Boolean {
  * What each of a [book]'s [headings] is, in reading order across its files, the book of an [edition] read by its
  * [coverage] rules, or by none: linked by an entity naming it ([linkedBy]) or by the coverage file, else structural by
  * its wording, else as the book's first rule that applies decides, each matching an entity among its own kinds and a
- * structural one none, else, where no rule decides, linked to the entity [index] finds by its name, else unclassified. A heading called structural that prints a table
- * rolled on, its first column a die, is missing its table.
+ * structural one none, else, where no rule decides, linked to the entity [index] finds by its name, else unclassified.
+ * A heading called structural that prints a table rolled on, its first column a die, is missing its table.
  */
 fun classifyBook(
     book: String,
