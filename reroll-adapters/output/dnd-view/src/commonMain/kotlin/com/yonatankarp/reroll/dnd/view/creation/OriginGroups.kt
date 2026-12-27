@@ -31,8 +31,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
 /**
  * The choices of a hero's origin on the sheet: every species, class and background as a card, the one chosen marked
  * and the one suggested for the class recommended, a class's card pictured by its class's own picture where the content
- * has one; and how the scores are set, the background's raises and a stepper
- * for each score.
+ * has one; and how the scores are set, the background's raises, those of one whose increase goes to any ability by
+ * their shape and each ability, and a stepper for each score.
  */
 internal class OriginGroups(private val rulebook: Rulebook, private val names: Names, private val words: ContentWords) {
     fun of(sheet: Sheet): List<Creation.Group> = when (sheet.at) {
@@ -151,6 +151,9 @@ internal class OriginGroups(private val rulebook: Rulebook, private val names: N
             method(ScoreMethod.Standard, "Standard array", ScoreMethod.STANDARD_ARRAY.joinToString(", ")),
             method(ScoreMethod.PointBuy, "Point buy", "${ScoreMethod.POINT_BUY_BUDGET} points"),
         )
+        val how = Creation.Group("How to set your scores", null, Creation.Group.Layout.Segmented, methods, folded = false)
+        val title = "${names.nameOf(sheet.background.id)} raises"
+        if (sheet.background.abilities.size == Ability.entries.size) return listOf(how) + anyRaises(sheet, title)
         val suggested = recommendedIncrease(sheet.characterClass, sheet.background)
         val raises = sheet.background.increases().map { increase ->
             Creation.Choice(
@@ -159,9 +162,47 @@ internal class OriginGroups(private val rulebook: Rulebook, private val names: N
                 selected = increase == sheet.increase, recommended = increase == suggested,
             )
         }
+        return listOf(how, Creation.Group(title, null, Creation.Group.Layout.Chips, raises, folded = false))
+    }
+
+    /**
+     * The raises of a background whose increase goes to any ability, too many to show as one chip each: whether one
+     * ability gets +2 and another +1 or three get +1, then for the first which gets each, the two trading places where
+     * one is pressed for the other's, and for the second every three as a chip. Each answers with the increase it makes.
+     */
+    private fun anyRaises(sheet: Sheet, title: String): List<Creation.Group> {
+        val offered = sheet.background.increases()
+        val current = sheet.increase
+        val suggested = recommendedIncrease(sheet.characterClass, sheet.background)
+        fun option(increase: Map<Ability, Int>) = SheetChange.ChooseIncrease(offered.first { it == increase }).option.id
+        fun chip(label: String, increase: Map<Ability, Int>, recommended: Boolean) =
+            Creation.Choice(option(increase), label, null, null, selected = increase == current, recommended = recommended)
+        val two = current.entries.firstOrNull { it.value == 2 }?.key
+        val one = current.entries.firstOrNull { it.value == 1 }?.key
+        val threes = sheet.characterClass.priority.take(THREE).associateWith { 1 }
+        val shapes = listOf(
+            chip("+2 and +1", if (two != null) current else suggested, recommended = true),
+            chip("+1 to three", if (two != null) threes else current, recommended = false),
+        )
+        val shape = Creation.Group(title, null, Creation.Group.Layout.Segmented, shapes, folded = false)
+        if (two == null || one == null) {
+            val chips = offered.filter { increase -> increase.values.all { it == 1 } }.map { increase ->
+                chip(increase.keys.joinToString(", ") { it.short }, increase, recommended = false)
+            }
+            return listOf(shape, Creation.Group("+1 to three", "Choose 1.", Creation.Group.Layout.Chips, chips, folded = false))
+        }
+        val plusTwo = Ability.entries.map { ability ->
+            val increase = if (ability == two) current else if (ability == one) mapOf(one to 2, two to 1) else mapOf(ability to 2, one to 1)
+            chip(ability.short, increase, recommended = suggested[ability] == 2)
+        }
+        val plusOne = Ability.entries.map { ability ->
+            val increase = if (ability == one) current else if (ability == two) mapOf(one to 2, two to 1) else mapOf(two to 2, ability to 1)
+            chip(ability.short, increase, recommended = suggested[ability] == 1)
+        }
         return listOf(
-            Creation.Group("How to set your scores", null, Creation.Group.Layout.Segmented, methods, folded = false),
-            Creation.Group("${names.nameOf(sheet.background.id)} raises", null, Creation.Group.Layout.Chips, raises, folded = false),
+            shape,
+            Creation.Group("+2 to", "Choose 1.", Creation.Group.Layout.Chips, plusTwo, folded = false),
+            Creation.Group("+1 to", "Choose 1.", Creation.Group.Layout.Chips, plusOne, folded = false),
         )
     }
 
@@ -176,6 +217,9 @@ internal class OriginGroups(private val rulebook: Rulebook, private val names: N
 
     private fun listed(items: List<String>): String = items.ifEmpty { listOf("None") }.joinToString(", ")
 }
+
+/** How many abilities a background's +1 to each raises. */
+private const val THREE = 3
 
 /** These scores with each of [changed] set to its value. */
 private fun AbilityScores.with(changed: Map<Ability, Int>): AbilityScores {

@@ -12,10 +12,10 @@ private const val ANY_ABILITY = 6
 private const val MOST_SKILLS = 2
 
 /**
- * A background read from its file: three different abilities, or six where an older book's increase goes to any, which is not
- * played yet; at most two skills; the feat it gives and its tool's id, if any. A tool written as a name, as a kind to
- * choose one of, is told, and the background gives none. The choices an older book's background asks, and its feat of a
- * category instead of its own, are not played yet.
+ * A background read from its file: three different abilities, or all six where an older book's increase goes to any;
+ * at most two skills; the feat it gives and its tool's id, if any. A tool written as a name, as a kind to choose one
+ * of, is told, and the background gives none. The choices an older book's background asks, and its feat of a category
+ * instead of its own, are not played yet.
  * shortcut: a background's tool written as a kind (Gaming Set) gives none; upgrade when the player can choose the kind.
  */
 internal fun readBackground(item: Yaml): Decoded<BackgroundEntry> = Keys.entry(item) {
@@ -24,7 +24,7 @@ internal fun readBackground(item: Yaml): Decoded<BackgroundEntry> = Keys.entry(i
     val abilities = required("abilities", Values.list(Values.oneOf(Words.abilities)))?.let { abilities ->
         when (abilities.size) {
             INCREASED -> abilities.takeIf { it.distinct().size == INCREASED } ?: refuse("abilities", Problem.InvalidInput)
-            ANY_ABILITY -> abilities.also { notPlayed("abilities") }
+            ANY_ABILITY -> abilities.takeIf { it.distinct().size == ANY_ABILITY } ?: refuse("abilities", Problem.InvalidInput)
             else -> refuse("abilities", Problem.InvalidInput)
         }
     }

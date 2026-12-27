@@ -17,6 +17,9 @@ import com.yonatankarp.reroll.dnd.feature.OriginChoice
 /** The class a hero built from nothing starts as, while the content has it. */
 private const val FIRST_CLASS = "fighter"
 
+/** How many abilities a background's increase raises at most. */
+private const val RAISED = 3
+
 /** The species a new hero of each class starts as, by name, to match the class's own pictures. Any species is as strong. */
 private val SPECIES_FOR = mapOf(
     "barbarian" to "goliath",
@@ -161,7 +164,9 @@ fun Rulebook.recommendedBackground(characterClass: CharacterClass): Background? 
     val priority = characterClass.priority
     fun worth(background: Background): Int {
         val spells = if (characterClass.spellcastingAbility != null && background.feat?.teachesSpells == true) 20 else 0
-        return spells + background.abilities.sumOf { (Ability.entries.size - priority.indexOf(it)).let { it * it } }
+        // A background whose increase goes to any ability is weighed by the three it would raise, as one of three is.
+        val raised = priority.filter { it in background.abilities }.take(RAISED)
+        return spells + raised.sumOf { (Ability.entries.size - priority.indexOf(it)).let { it * it } }
     }
     return backgrounds.filter { it.feat != null }.maxByOrNull(::worth)
 }

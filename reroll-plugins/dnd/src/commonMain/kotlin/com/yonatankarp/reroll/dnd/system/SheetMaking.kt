@@ -232,10 +232,20 @@ private fun AbilityScores.with(vararg changed: Pair<Ability, Int>): AbilityScore
     )
 }
 
-/** The increases the background allows: +2 to one of its abilities and +1 to another, in its order, then +1 to each. */
-fun Background.increases(): List<Map<Ability, Int>> =
-    abilities.flatMap { first -> abilities.filter { it != first }.map { second -> mapOf(first to 2, second to 1) } } +
-        listOf(abilities.associateWith { 1 })
+/**
+ * The increases the background allows: +2 to one of its abilities and +1 to another, in its order, then +1 to each of
+ * three of them, in its order: one way for a background of three, twenty for one whose increase goes to any ability.
+ */
+fun Background.increases(): List<Map<Ability, Int>> {
+    val listed = abilities.toList()
+    val pairs = listed.flatMap { first -> listed.filter { it != first }.map { second -> mapOf(first to 2, second to 1) } }
+    val threes = listed.indices.flatMap { first ->
+        (first + 1 until listed.size).flatMap { second ->
+            (second + 1 until listed.size).map { third -> listOf(listed[first], listed[second], listed[third]).associateWith { 1 } }
+        }
+    }
+    return pairs + threes
+}
 
 /** [sheet] with each pick the recommended one, the species, class, background and scores kept. */
 fun Rulebook.recommendedPicks(sheet: Sheet): Sheet =

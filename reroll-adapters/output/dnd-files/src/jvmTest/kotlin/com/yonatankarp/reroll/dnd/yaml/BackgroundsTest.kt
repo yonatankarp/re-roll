@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.ACOLYTE
 import com.yonatankarp.reroll.dnd.character.CRIMINAL
 import com.yonatankarp.reroll.dnd.character.SAGE
@@ -9,7 +10,7 @@ import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A background is read as the rules are tested with it: its abilities, skills and feat; its tool is kept by id, and one written as a name, as a kind to choose, is told.
+// A background is read as the rules are tested with it: its abilities, three or all six, skills and feat; its tool is kept by id, and one written as a name, as a kind to choose, is told.
 class BackgroundsTest {
     private val file = "backgrounds/b.yaml"
 
@@ -56,15 +57,28 @@ class BackgroundsTest {
     }
 
     @Test
-    fun `a background whose increase goes to any ability is not played yet`() {
+    fun `a background whose increase goes to any ability is read with all six and told nothing`() {
         // Given
-        val expected = listOf(NotPlayedYet("abilities", "abilities"))
+        val expected = Ability.entries to emptyList<NotPlayedYet>()
 
         // When
-        val actual = readOf<BackgroundEntry>(
+        val background = readOf<BackgroundEntry>(
             file, "a:background/x",
             "{ id: 'a:background/x', name: X, abilities: [str, dex, con, int, wis, cha], skills: [] }",
-        ).notPlayed
+        )
+        val actual = background.abilities to background.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background of six abilities that lists one twice is refused`() {
+        // Given
+        val expected = listOf("0.abilities: not written in any way allowed here")
+
+        // When
+        val actual = toldOf(file, "{ id: 'a:background/x', name: X, abilities: [str, dex, con, int, wis, str], skills: [] }")
 
         // Then
         assertEquals(expected, actual)

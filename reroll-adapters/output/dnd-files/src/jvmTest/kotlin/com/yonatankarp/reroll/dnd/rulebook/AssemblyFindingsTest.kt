@@ -135,12 +135,12 @@ class AssemblyFindingsTest {
     }
 
     @Test
-    fun `a background whose increase goes to any ability is not one a pregen can take`() {
+    fun `a background whose increase goes to any ability is one a pregen can take`() {
         // Given
         val background = "{ id: 'a:background/any', name: Any, abilities: [str, dex, con, int, wis, cha], skills: [] }"
         val pregen = aPregenNamed("x").replace("srd52:background/soldier", "a:background/any")
         val files = mapOf("backgrounds/b.yaml" to fileOf(background), "pregens/p.yaml" to fileOf(pregen))
-        val expected = listOf(Assembled.Finding.NotPlayed(id("a:background/any"), id("a:pregen/x")))
+        val expected = emptyList<Assembled.Finding>()
 
         // When
         val actual = findingsWith(files)

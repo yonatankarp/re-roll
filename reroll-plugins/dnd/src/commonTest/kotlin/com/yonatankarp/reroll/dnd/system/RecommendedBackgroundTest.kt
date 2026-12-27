@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Ability.Charisma
 import com.yonatankarp.reroll.dnd.ability.Ability.Constitution
 import com.yonatankarp.reroll.dnd.ability.Ability.Dexterity
@@ -112,6 +113,19 @@ class RecommendedBackgroundTest {
 
         // When
         val actual = aRulebookMakingHeroes(backgrounds = listOf(featless, SOLDIER)).recommendedBackground(FIGHTER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background whose increase goes to any ability is worth the three a fighter needs most, so the soldier listed first stays`() {
+        // Given
+        val wanderer = Background(srdBackground("wanderer"), Ability.entries.toSet(), setOf(Skill.Athletics), SAVAGE_ATTACKER)
+        val expected = SOLDIER
+
+        // When
+        val actual = aRulebookMakingHeroes(backgrounds = listOf(SOLDIER, wanderer)).recommendedBackground(FIGHTER)
 
         // Then
         assertEquals(expected, actual)
