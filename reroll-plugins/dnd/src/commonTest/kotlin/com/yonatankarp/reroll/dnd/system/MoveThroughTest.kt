@@ -129,4 +129,28 @@ class MoveThroughTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an amorphous monster passes no creature's space`() {
+        // Given
+        val expected = emptyList<String>()
+
+        // When
+        val actual = aWalledStrip(".F....", mover = A_SQUEEZER).stripPassesOf()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an incorporeal monster strong enough to jump walks through a wall rather than leap it`() {
+        // Given: 10 feet of run-up to 2, 10 into the wall on 3, 5 to 4; a leap from 2 would land on 4 for 20
+        val expected = listOf("1/5", "2/10", "4/25", "5/30")
+
+        // When
+        val actual = aWalledStrip("...#..", mover = A_STRONG_INCORPOREAL).stripPassesOf()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

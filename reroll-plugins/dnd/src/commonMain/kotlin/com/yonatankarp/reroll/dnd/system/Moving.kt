@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.creature.size.Size
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.LongJump
@@ -13,6 +14,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
+import kotlin.math.abs
 
 /**
  * The feet this creature can still move this turn: the most of what it can still walk and swim.
@@ -45,8 +47,9 @@ internal data class Stride(val walk: Int, val swim: Int?) {
 /**
  * Every square this creature can move to this turn, or with the feet it has [left] to move, each at its cheapest. Walls and the creatures it can't pass
  * through stop it, and it can't stop where another stands. It can pass an ally, a creature at 0 Hit Points or an
- * Incapacitated one, and those its [Passage] lets it, walls among them where it says so, though a foe's square is
- * difficult terrain (every creature's and every wall it passes, where its passage is costly), and so is the ground a
+ * Incapacitated one, a Tiny one, one two sizes or more larger or smaller than itself, and those its [Passage] lets it,
+ * walls among them where it says so, though a foe's square is difficult terrain unless the foe is Tiny (every
+ * creature's and every wall it passes, where its passage is costly), and so is the ground a
  * spell roughened ([ground]); it cuts a corner of the walls only where it passes walls or squeezes through narrow gaps,
  * and it can Long Jump over difficult terrain (never one that passes walls). With a Climb Speed it also climbs, crossing the map's difficult terrain and
  * the roughened ground at no extra cost, and each square is reached the
@@ -65,7 +68,8 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stri
     val size = size(rulebook)
     val passage = passage(rulebook)
     val passable = { other: Actor ->
-        other.side == side || other.isDown || other.isIncapacitated || passage?.passes(size, other.size(rulebook)) == true
+        val theirs = other.size(rulebook)
+        other.side == side || other.isDown || other.isIncapacitated || roomToPass(size, theirs) || passage?.passes(size, theirs) == true
     }
     val walls = combat.terrain.walls.squares
     val throughWalls = passage?.walls == true
@@ -75,7 +79,8 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stri
     // ending a turn inside an object (weaker than printed); let it stop there when that damage is played.
     val occupied = walls + others.map { it.second }
     val allCostly = passage?.costly == true
-    val costly = others.filter { (other, _) -> passable(other) && (allCostly || other.side != side) }.map { it.second }.toSet() +
+    val costly = others.filter { (other, _) -> passable(other) && (allCostly || other.side != side && other.size(rulebook) != Size.Tiny) }
+        .map { it.second }.toSet() +
         if (throughWalls && allCostly) walls else emptySet()
     val ground = if (costly.isEmpty()) state.ground else state.ground.withDifficult(costly)
     val crawl = if (has(Condition.Prone)) 1 else 0
@@ -114,6 +119,13 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stri
         }
         .filter { walk -> fears.none { walk.reach.square.feetTo(it) < from.feetTo(it) } }
 }
+
+/**
+ * Whether a creature of [own] size may pass through the space of one of [other] size by their sizes alone: a Tiny
+ * creature's, or one at least two sizes larger or smaller; never by a size unknown.
+ */
+private fun roomToPass(own: Size?, other: Size?): Boolean =
+    other == Size.Tiny || own != null && other != null && abs(own.ordinal - other.ordinal) >= TWO_SIZES
 
 /** What it may move through by a trait of its species or its stat block; null where it has none. */
 private fun Actor.passage(rulebook: Rulebook): Passage? =
@@ -198,6 +210,8 @@ private fun Actor.fearSources(state: DndState) = effects
     .map { it.id }
 
 private const val SQUARE = 5
+
+private const val TWO_SIZES = 2
 
 private const val SLOWED_BY = 10
 

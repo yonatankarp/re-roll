@@ -31,7 +31,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 // Creatures that move through others' spaces: a halfling with Halfling Nimbleness, a halfling made up with it and no
 // size, the SRD's ape (Medium) as a foe to pass, a monster made up as a goblin warrior's 30-foot walk that may pass
-// any creature's space, one made up with a ghost's Incorporeal Movement and one with an ooze's Amorphous, on maps drawn
+// any creature's space, one made up with a ghost's Incorporeal Movement, one with an ooze's Amorphous and one of each
+// size with no passage, on maps drawn
 // as rows of codes: # a wall, ~ difficult terrain, G a goblin standing, F the fighter standing and . open ground.
 
 /** The SRD's ape, a Medium foe. */
@@ -40,41 +41,39 @@ val SRD_APE: ContentId = requireNotNull(ContentId.parse("srd52:monster/ape"))
 /** The id of the monster made up to pass any creature's space. */
 val A_PASSER: ContentId = requireNotNull(ContentId.parse("test:monster/passer"))
 
-private val PASSER_BLOCK = Monster(
-    15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
-    listOf(action("Slam", 4, 5, printed("1d6", 2, DamageType.Bludgeoning))), null,
-    initiative = 2, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet(),
-    creatureType = CreatureType.Elemental, size = Size.Medium, passage = Passage(Passage.Creatures.Any),
-)
-
 /** The id of the monster made up as a ghost's Incorporeal Movement, through creatures and walls as Difficult Terrain. */
 val AN_INCORPOREAL: ContentId = requireNotNull(ContentId.parse("test:monster/incorporeal"))
-
-private val INCORPOREAL_BLOCK = Monster(
-    11, 45, abilityScores(7, 13, 10, 10, 12, 17), 2, 1,
-    listOf(action("Withering Touch", 5, 5, printed("3d10", 3, DamageType.Necrotic))), null,
-    initiative = 1, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet(),
-    creatureType = CreatureType.Undead, size = Size.Medium,
-    passage = Passage(Passage.Creatures.Any, walls = true, costly = true),
-)
 
 /** The id of the monster made up as an ooze's Amorphous, through gaps as narrow as 1 inch at no extra cost. */
 val A_SQUEEZER: ContentId = requireNotNull(ContentId.parse("test:monster/squeezer"))
 
-private val SQUEEZER_BLOCK = Monster(
-    8, 22, abilityScores(12, 6, 16, 1, 6, 2), 2, 1,
-    listOf(action("Pseudopod", 3, 5, printed("1d6", 1, DamageType.Bludgeoning))), null,
-    initiative = -2, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet(),
-    creatureType = CreatureType.Ooze, size = Size.Medium, passage = Passage(null, squeeze = true),
+/** The id of the incorporeal made up with Strength 20, for a Long Jump of 20 feet after its run-up. */
+val A_STRONG_INCORPOREAL: ContentId = requireNotNull(ContentId.parse("test:monster/strong-incorporeal"))
+
+/** The ids of monsters made up of each size with no passage, by their size. */
+val OF_SIZE: Map<Size, ContentId> = Size.entries.associateWith { requireNotNull(ContentId.parse("test:monster/${it.name.lowercase()}")) }
+
+// A monster made up with a goblin warrior's numbers and its 30-foot walk, of [size], moving through what [passage] lets
+// it, with Strength [strength].
+private fun aMadeUpMonster(size: Size, passage: Passage? = null, strength: Int = 8) = Monster(
+    15, 10, abilityScores(strength, 15, 10, 10, 8, 8), 2, 1,
+    listOf(action("Slam", 4, 5, printed("1d6", 2, DamageType.Bludgeoning))), null,
+    initiative = 2, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet(),
+    creatureType = CreatureType.Monstrosity, size = size, passage = passage,
 )
 
-/** The rulebook of a run with the SRD's fighter, gear and monsters, the passer, the incorporeal and the squeezer. */
+/** The rulebook of a run with the SRD's fighter, gear and monsters, and the monsters made up here. */
 val MOVE_THROUGH_RULEBOOK: Rulebook =
     when (
         val result = Rulebook.of(
             listOf(SRD_FIGHTER), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
-            SRD_MONSTERS + (Monster.Id(A_PASSER) to PASSER_BLOCK) + (Monster.Id(AN_INCORPOREAL) to INCORPOREAL_BLOCK) +
-                (Monster.Id(A_SQUEEZER) to SQUEEZER_BLOCK),
+            SRD_MONSTERS + OF_SIZE.map { (size, id) -> Monster.Id(id) to aMadeUpMonster(size) } + mapOf(
+                Monster.Id(A_PASSER) to aMadeUpMonster(Size.Medium, Passage(Passage.Creatures.Any)),
+                Monster.Id(AN_INCORPOREAL) to aMadeUpMonster(Size.Medium, Passage(Passage.Creatures.Any, walls = true, costly = true)),
+                Monster.Id(A_SQUEEZER) to aMadeUpMonster(Size.Medium, Passage(null, squeeze = true)),
+                Monster.Id(A_STRONG_INCORPOREAL) to
+                    aMadeUpMonster(Size.Medium, Passage(Passage.Creatures.Any, walls = true, costly = true), strength = 20),
+            ),
             items = emptyMap(),
         )
     ) {
@@ -99,6 +98,10 @@ val ROUND_THE_FIGHTER = listOf(3 to 6, 4 to 6, 5 to 6, 3 to 7, 5 to 7, 3 to 8, 4
 
 /** The three squares round the first goblin's 0,0 on the field. */
 val ROUND_THE_FIRST_GOBLIN = listOf(1 to 0, 0 to 1, 1 to 1).map { (x, y) -> Square(x, y) }
+
+/** A foe of [size] made up on each of [squares]. */
+fun foesOfSize(size: Size, squares: List<Square>): Array<Pair<Actor, Square>> =
+    squares.mapIndexed { n, square -> fighter(ActorId("foe-$n"), Actor.Side.Enemy, statBlock = OF_SIZE.getValue(size)) to square }.toTypedArray()
 
 /** An ape foe on each of [squares]. */
 fun apesOn(squares: List<Square>): Array<Pair<Actor, Square>> =

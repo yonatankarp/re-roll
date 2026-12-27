@@ -16595,3 +16595,9 @@ moves.
   1 inch without expending extra movement" is played as `Terrain.reachable`'s `squeeze`, cutting the corner where two
   walls meet, at no extra cost. The map has no other narrow gap, so nothing more is needed. A passage with neither
   creatures nor squeeze is told whole (`moveThrough`).
+- **By size** (#295 E, "Moving around Other Creatures"): any creature passes a Tiny creature's space, which is not
+  Difficult Terrain, and the space of one two sizes larger or smaller than itself, which is for a foe. "Two sizes" is
+  read as at least two, as the 2014 rules spelled it ("at least two sizes"), so a Medium creature passes a Huge or a
+  Gargantuan one; a size unknown passes nothing by size (weaker than printed). Still not played, and told here: several
+  Tiny creatures sharing one square (four to a square), the Prone condition for ending a turn in another's space (no move
+  ends there), and a creature larger than one square.
