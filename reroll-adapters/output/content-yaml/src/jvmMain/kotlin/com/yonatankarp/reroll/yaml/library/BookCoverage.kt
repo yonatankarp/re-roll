@@ -26,9 +26,10 @@ private fun printsRollTable(body: String): Boolean {
 
 /**
  * What each of a [book]'s [headings] is, in reading order across its files, the book of an [edition] read by its
- * [coverage] rules, or by none: linked by an entity naming it ([linkedBy]) or by the coverage file, else structural by
- * its wording, else as the book's first rule that applies decides, each matching an entity among its own kinds and a
- * structural one none, else, where no rule decides, linked to the entity [index] finds by its name, else unclassified.
+ * [coverage] rules, or by none: linked to every entity naming it ([linkedBy]) and every one the coverage file links it
+ * to, else structural by its wording, else as the book's first rule that applies decides, each matching an entity among
+ * its own kinds and a structural one none, else, where no rule decides, linked to the entity [index] finds by its name,
+ * else unclassified.
  * A heading called structural that prints a table rolled on, its first column a die, is missing its table.
  */
 fun classifyBook(
@@ -37,7 +38,7 @@ fun classifyBook(
     coverage: CoverageFile?,
     headings: List<Heading>,
     index: EntityIndex,
-    linkedBy: Map<String, String>,
+    linkedBy: Map<String, List<String>>,
 ): List<Verdict> {
     val links = coverage?.links.orEmpty().toMap()
     fun scope(kinds: List<String>?, asked: Boolean = false) = EntityIndex.Scope(book, edition, kinds, asked, coverage?.adventure)
@@ -55,8 +56,8 @@ fun classifyBook(
     }
 
     return headings.mapIndexed { at, heading ->
-        val explicit = (listOfNotNull(linkedBy[heading.id]) + links[heading.id].orEmpty()).firstNotNullOfOrNull { index.byId[it] }
-        if (explicit != null) return@mapIndexed Verdict.Linked(heading, explicit)
+        val explicit = (linkedBy[heading.id].orEmpty() + links[heading.id].orEmpty()).distinct().mapNotNull { index.byId[it] }
+        if (explicit.isNotEmpty()) return@mapIndexed Verdict.Linked(heading, explicit.first(), explicit.drop(1))
         if (ALWAYS_STRUCTURAL.containsMatchIn(heading.text)) return@mapIndexed decide(heading, STRUCTURAL)
         for (rule in coverage?.rules.orEmpty()) {
             if (!rule.applies(heading)) continue

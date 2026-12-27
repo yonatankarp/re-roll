@@ -136,7 +136,21 @@ class ClassifyTest {
         val expected = listOf("Dark Lord: linked hb:spell/gloom", "The Sly One: linked mm:monster/glimmerwing")
 
         // When
-        val actual = classified(headings, rules, linkedBy = mapOf("bk/0001-a" to "hb:spell/gloom"))
+        val actual = classified(headings, rules, linkedBy = mapOf("bk/0001-a" to listOf("hb:spell/gloom")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a heading is linked to every entity naming it and every one its coverage file links it to, each once`() {
+        // Given
+        val headings = listOf(aHeading("0001-a.md", 2, "Dusk and Bane", "bk/0001-a"))
+        val rules = "links:\n  bk/0001-a: [hb:spell/bane, hb:spell/none, hb:condition/dizzy, hb:spell/gloom]\n"
+        val expected = listOf("Dusk and Bane: linked hb:spell/gloom hb:class/bard hb:spell/bane hb:condition/dizzy")
+
+        // When
+        val actual = classified(headings, rules, linkedBy = mapOf("bk/0001-a" to listOf("hb:spell/gloom", "hb:class/bard")))
 
         // Then
         assertEquals(expected, actual)
@@ -286,7 +300,7 @@ class ClassifyTest {
         rules: String,
         book: String = "bk",
         edition: String = NEW,
-        linkedBy: Map<String, String> = emptyMap(),
+        linkedBy: Map<String, List<String>> = emptyMap(),
     ): List<String> {
         val coverage = when (val read = CoverageFile.of(yamlOf(rules))) {
             is Decoded.Read -> read.value
@@ -294,7 +308,7 @@ class ClassifyTest {
         }
         return classifyBook(book, edition, coverage, headings, index, linkedBy).map { verdict ->
             when (verdict) {
-                is Verdict.Linked -> "${verdict.heading.text}: linked ${verdict.entity.id}"
+                is Verdict.Linked -> "${verdict.heading.text}: linked ${verdict.entities.joinToString(" ") { it.id }}"
                 is Verdict.Structural -> "${verdict.heading.text}: structural structural"
                 is Verdict.Missing -> "${verdict.heading.text}: missing ${verdict.kind}"
             }
