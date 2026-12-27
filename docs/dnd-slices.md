@@ -16570,3 +16570,66 @@ moves.
   NPC's presence would have shown whether or not the party had come to it. With the notes form the drawer has nothing
   to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
 - **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
+
+## #314 H: older books' backgrounds, and what a Custom Lineage-like species still needs
+
+Approved by the owner on 2026-12-27 (item H on #314). Every 2014 background, such as `basic-rules-2014:background/folk-hero`,
+plays by the 2024 rule for backgrounds from older books: its increase goes to any ability, and it gives an Origin feat
+of the player's choice.
+
+- **Any ability.** A background may list all six abilities (`Background`: three or six). Its increases are every +2 and
+  +1 to two different abilities and every +1 to three, in its order (`Background.increases`: 30 and 20; a background
+  of three still has its 6 and 1). `BackgroundFile` reads the six with no told piece (one listed twice is refused), and
+  the assembly no longer leaves such a background out (`Origins`), so a pregen may take one too
+  (`AssemblyFindingsTest`, which pinned the old refusal). The recommended increase is unchanged: +2 to the one the class
+  needs most and +1 to the next. The recommended background weighs an any-ability one by the three it would raise, the
+  class's first three, as a background of three is weighed; weighing all six would have recommended it to every class.
+- **Its raises on the sheet** (`OriginGroups.anyRaises`). Fifty chips were too many, so a background of six is drawn as
+  its shape, "+2 and +1" or "+1 to three" (Segmented), then for the first a "+2 to" and a "+1 to" row of the six
+  abilities, the two trading places where one is pressed on the other's ability, and for the second each of the twenty
+  threes as a chip. Each chip answers with the increase the sheet offers under its own option, so the decision's
+  options are the fifty as before and a save holds the increase in its `increase` record.
+- **An origin feat of the player's choice.** A background's `choices` are read as a species' are (`ORIGIN_QUESTION`),
+  and `featOr: origin` offers any origin feat in place of its own, its own first (`Origins.insteadOf`); the background
+  then gives no feat by itself. `featOr` of another category (general, a Dark Gift…) is told and the background gives its
+  own. The sheet asks a background's choices after the species' and before the feats' (`nextOriginPick`), under the
+  background's name (`originKey`, `originOwner`: "wanderer-feat"), and a feat picked there asks its own choices after,
+  as Skilled its skills. A feat taken already is not offered again. The view draws the pick as a species' is
+  ("Wanderer: a feat") and the background's card says "an Origin feat" and, in its details, "Feat: an Origin feat of
+  your choice". A background that asks for a feat counts as one that gives a feat (`Background.givesAFeat`), for the
+  recommendation and for the rulebook's check that a hero can be made. Saved in the `originPicks` record, an
+  `originFeat` under the background's key; no new record shape.
+- **Not built: a Custom Lineage-like species' size and ability increase.** Its feat (`kind: feat`, origin) and a trait
+  chosen among features (`kind: option`) already play. A chosen size and a chosen ability increase each need a pick the
+  save has no record of, so they are not built (the slice's rule: no new save-record shape). What they would need:
+  - Content: `{ kind: size, id, from: [small, medium] }` and `{ kind: abilityIncrease, id, amount: 2, count: 1, from: [str, dex, con, int, wis, cha] }`.
+  - Domain: `OriginChoice.Size(id, from: List<Size>)` and `OriginChoice.AbilityIncrease(id, amount, count, from)`;
+    `OriginPick.Size(size)` and `OriginPick.AbilityIncrease(ability, amount)`; a build answer `CharacterBuild.Answer.Size(size)`
+    read by `CharacterBuild.size` in place of the species' own (pushes, shoves and grapples read it), and the increase as
+    the existing `CharacterBuild.Answer.Abilities(mapOf(ability to amount), Cap.Twenty)`, applied after the background's.
+  - Save: two new tags in `BuildRecords.write(OriginPick)` and its reader, `{ kind: "size", size: "Small" }` and
+    `{ kind: "abilityIncrease", ability: "Charisma", amount: 2 }`, and one in `write(Answer)`, `{ kind: "size", size: "Small" }`;
+    the increase answer is the existing `abilities` record.
+  - A trait chosen between a feature and a skill (darkvision or one skill) needs a question whose options are of two
+    kinds; neither `option` nor `skills` asks that.
+  Until then a species asking `kind: size` or `kind: abilityIncrease` is refused as before (`NoSuchKind`), so it is not
+  offered, never offered weaker than printed.
+- **Limit: General feats.** A feat question of `category: general` is told and not asked, as before: a General feat has
+  prerequisites, which #344 builds in a parallel slice. Only Origin feats are offered by a background's or a species'
+  question until that lands.
+- **Tests.** Rules: `BackgroundTest` (three or six; six kept), `AnyAbilityBackgroundTest` (4: thirty and twenty
+  increases, +2 CHA +1 STR taken on the sheet, a wizard's recommended +2 INT +1 CON, a build raising abilities a
+  background of three would not allow), `RecommendedBackgroundTest` (2: the soldier listed first stays the fighter's
+  against an any-ability one, a background asking for a feat is recommended), `BackgroundOriginFeatTest` (3: its feat
+  under its own key and Skilled's skills after it, a human's choices first and Alert taken there not offered again, the
+  hero made takes the feat picked and not the other). Files: `BackgroundsTest` (4 new or changed: six read and told
+  nothing, six with a repeat refused, `choices` and `featOr: origin` read, a Dark Gift `featOr` and a choice of tools
+  told), `OlderBackgroundsTest` (4: six abilities play; `featOr: origin` asks one, its own first, and gives none; a
+  `choices` feat offers every origin feat the rules play, as the human's Versatile; `featOr: darkGift` gives its own),
+  `AssemblyFindingsTest` (the pregen of an any-ability background now plays), `OlderBackgroundSavedTest` (a wanderer
+  with +2 CHA +1 WIS and Skilled taken at its background reads back as it was). View: `OlderBackgroundGroupsTest` (5:
+  the shape and the abilities taken, the +2 pressed on the +1's ability trading them, every raise not taken answering
+  an offered change, the twenty threes with the one taken, the feat under the background's name with Skilled
+  recommended). UI: `CreationPicturesTest`, an older background among the cards, its raises and its feat pick, each at
+  1280 by 800 and 400 by 860 (`build-older-background-*`, `build-any-raises-*`, `build-background-feat-*`), from the
+  recorded goblin-ambush steps changed by hand (`OlderBackground.kt`), as no shipped content reaches them.
