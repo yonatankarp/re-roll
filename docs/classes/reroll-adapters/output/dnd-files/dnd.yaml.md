@@ -500,6 +500,9 @@ classDiagram
     class `MonsterTrait.MagicResistance` {
         <<data object>>
     }
+    class `MonsterTrait.PackTactics` {
+        <<data object>>
+    }
     class `MonsterTrait.Resists` {
         <<data>>
         +nonmagicalOnly: Boolean
@@ -959,6 +962,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
     `MonsterTrait` <|.. `MonsterTrait.LightSensitive`
     `MonsterTrait` <|.. `MonsterTrait.MagicResistance`
+    `MonsterTrait` <|.. `MonsterTrait.PackTactics`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`
     `OriginQuestion` <|.. `OriginQuestion.Asked`

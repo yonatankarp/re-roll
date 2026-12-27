@@ -194,4 +194,19 @@ object SrdMonsters {
         bonusTactics = emptySet(),
         creatureType = CreatureType.Humanoid,
     )
+
+    /** The SRD's wolf, its Bite's Prone rider left out, as the attack rolls its tests make need none. */
+    val wolf = Monster(
+        12, 11, abilityScores(14, 15, 12, 3, 12, 6), 2, 1,
+        listOf(action("Bite", 4, 5, printed("1d6", 2, DamageType.Piercing))),
+        null,
+        initiative = 2,
+        speed = 40,
+        size = Size.Medium,
+        damageResponse = DamageResponse.None,
+        advantageDamage = null,
+        bonusTactics = emptySet(),
+        creatureType = CreatureType.Beast,
+        packTactics = true,
+    )
 }

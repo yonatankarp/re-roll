@@ -16570,3 +16570,28 @@ moves.
   NPC's presence would have shown whether or not the party had come to it. With the notes form the drawer has nothing
   to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
 - **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
+
+## #285 Pack Tactics plays
+
+Owner-approved on #285 (2026-12-27, item C). Rules text: `sources/srd52/text/11-monsters-and-animals.txt` (the wolf's,
+the hobgoblin's and the kobold's stat blocks): Advantage on an attack roll against a creature if at least one of the
+creature's allies is within 5 feet of it and doesn't have the Incapacitated condition.
+
+- **Read** (`MonsterPassiveFile`, `MonsterTrait.PackTactics`, `MonsterFile`'s `Defences`). `passives: [{ kind:
+  packTactics }]`, no fields, is read into `Monster.packTactics` (the last constructor parameter, false unless printed)
+  and is no longer told. `Monster.leavingOut` keeps it. 18 srd52 stat blocks print it.
+- **Played** (`EdgeRule.PackTactics`, one entry for the roll as it is made and for the judge's estimate, so `LikelyEdge`
+  and `Threat` weigh it too). The attacker is a creature with no character whose stat block (its form's, if it has
+  taken one) has the trait, and one of its allies in the fight (the attacker's side, never the target's; other than the
+  target) has a square within 5 feet of the target and is neither Incapacitated nor at 0 Hit Points (Unconscious,
+  which incapacitates). It gives Advantage through `Edge.of`, so Disadvantage still cancels it. A party-side creature
+  with the stat block (a summoned beast) gets it as a foe does.
+- **Not changed.** No reason words on the roll, no event, no kernel, view or save-record change: the trait is read
+  from content.
+- **Tests.** `PackTacticsTest` (11, the SRD wolf in `SrdMonsters`, its Bite's Prone rider left out of the fixture):
+  Advantage with a goblin of its side beside the fighter; none with that goblin Incapacitated, at 0 Hit Points, 10 feet
+  off, or in the fight with no square; none with only the fighter's own ally beside the fighter; a goblin warrior
+  without the trait none; a Poisoned wolf one d20; a party wolf Advantage at a goblin the fighter stands beside; a wolf
+  biting its own side's goblin none from that goblin; the judge's estimate Advantage. `MonsterPackTacticsReadTest` (2:
+  read and told nothing, absent is false; the srd52 census of 18, none told of it). `MonsterLeavingOutTest` keeps it.
+  `PlayedKindsTest`: 25 of 262 kinds of passive.

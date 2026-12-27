@@ -35,6 +35,9 @@ internal sealed interface MonsterTrait {
     /** Advantage on saving throws against spells. */
     data object MagicResistance : MonsterTrait
 
+    /** Advantage on attack rolls against a creature one of its allies stands beside. */
+    data object PackTactics : MonsterTrait
+
     /** Dice its hits deal besides when the attack roll had Advantage. */
     data class AdvantageDamage(val dice: DiceExpression) : MonsterTrait
 }

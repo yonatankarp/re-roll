@@ -78,9 +78,9 @@
         <error line="12" column="17" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/monster/Monster.kt">
-        <error line="114" column="17" source="standard:mixed-condition-operators" />
-        <error line="493" column="21" source="standard:mixed-condition-operators" />
-        <error line="493" column="21" source="standard:mixed-condition-operators" />
+        <error line="115" column="17" source="standard:mixed-condition-operators" />
+        <error line="495" column="21" source="standard:mixed-condition-operators" />
+        <error line="495" column="21" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/spellcasting/Spell.kt">
         <error line="236" column="25" source="standard:mixed-condition-operators" />

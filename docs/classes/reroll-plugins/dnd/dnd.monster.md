@@ -35,6 +35,7 @@ classDiagram
         +lightSensitivity: LightSensitivity?
         +magicResistance: Boolean
         +nameAt(place: Int) String?
+        +packTactics: Boolean
         +parries: Map#lt;Int, Monster.Parry#gt;
         +placeOf(name: String) Int?
         +rampage: Rampage?

@@ -69,6 +69,7 @@ val XORN = requireNotNull(ContentId.parse("srd52:monster/xorn"))
 val GUARD_CAPTAIN = requireNotNull(ContentId.parse("srd52:monster/guard-captain"))
 val APPARATUS = requireNotNull(ContentId.parse("srd52:monster/apparatus-of-the-crab"))
 val GIANT_FLY = requireNotNull(ContentId.parse("srd52:monster/giant-fly"))
+val SRD_WOLF = requireNotNull(ContentId.parse("srd52:monster/wolf"))
 
 /** The Avatar of Death, whose Reaping Scythe adds 30 to hit. */
 val AVATAR = ActorId("avatar")
@@ -186,7 +187,7 @@ val ARENA_RULEBOOK: Rulebook =
                 (Monster.Id(XORN) to SrdMonsters.xorn) + (Monster.Id(GUARD_CAPTAIN) to SrdMonsters.guardCaptain) +
                 (Monster.Id(APPARATUS) to SrdMonsters.apparatusOfTheCrab) + (Monster.Id(GIANT_FLY) to SrdMonsters.giantFly) + SIZED_MONSTERS +
                 (Monster.Id(SRD_ROC) to SrdMonsters.roc) + SPELL_ATTACKERS + RAY_CASTERS + LEGENDARY_GOBLINS + MAGIC_RESISTANT_GOBLINS + MENDERS + PARRYING_GOBLINS +
-                CUTTING_GOBLINS + VEILERS,
+                CUTTING_GOBLINS + VEILERS + (Monster.Id(SRD_WOLF) to SrdMonsters.wolf),
             items = emptyMap(),
         )
     ) {

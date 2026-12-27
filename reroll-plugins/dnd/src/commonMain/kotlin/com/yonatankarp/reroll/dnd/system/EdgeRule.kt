@@ -62,6 +62,18 @@ internal enum class EdgeRule(val gives: Edge) {
         override fun estimate(roll: Roll): Boolean = roll.target.has(Condition.Prone) && roll.likelyBeside
     },
 
+    /**
+     * The attacker's stat block has Pack Tactics, and one of its allies in the fight, other than the target, stands within
+     * 5 feet of the target and is not Incapacitated (nor at 0 Hit Points, which leaves it Unconscious).
+     */
+    PackTactics(Edge.Advantage) {
+        override fun exact(roll: Roll): Boolean = roll.attacker.build == null && roll.attacker.statBlock(roll.rulebook).packTactics &&
+            roll.attacker.alliesOf(roll.state).any {
+                it.id != roll.target.id && !it.isIncapacitated && !it.isUnconscious && roll.state.squareOf(it) != null &&
+                    roll.state.feetBetween(it, roll.target) <= BESIDE
+            }
+    },
+
     /** The spell is one an effect favours the attacker's class's spells with, as Innate Sorcery does. */
     FavouredSpell(Edge.Advantage) {
         override fun exact(roll: Roll): Boolean {
