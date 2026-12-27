@@ -4,7 +4,7 @@ You play one hero at a Dungeons & Dragons table, with AI companions beside you a
 
 It runs on your computer, on macOS, Windows and Linux.
 
-![A slideshow of six screenshots: a scene with its painting, the story and numbered choices; choosing an adventure; picking a ready hero; a fight on the battle map, with the turn order on top and your actions beside the map; your hero's character sheet in the party drawer; and levelling up, with a spell to choose](docs/images/tour.webp)
+![A slideshow of seven screenshots: a scene with its painting, the story and numbered choices; choosing an adventure; picking a ready hero; a fight on the battle map, with the turn order on top and your actions beside the map; a fight in an adventure from the owner's own books, on that book's battle map; your hero's character sheet in the party drawer; and levelling up, with a spell to choose](docs/images/tour.webp)
 
 ## What you can do
 
@@ -62,7 +62,7 @@ The game is written in Kotlin, with a Compose UI. `./gradlew check` builds it an
 - **Fonts:** Bookinsanity, Mr Eaves Small Caps, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps are Solbera's recreations of the fifth edition book fonts, with fixes by Ryrok, Ners and LUCASTUCIOUS, from [jonathonf/solbera-dnd-fonts](https://github.com/jonathonf/solbera-dnd-fonts). They are licensed under [CC BY-SA 4.0](reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts/LICENSE). The game's copies of Bookinsanity, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps set one OS/2 flag, USE_TYPO_METRICS, so Windows sets their lines as other systems do; their [README](reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts/README.md) says what changed.
 - **SRD 5.2:** This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - **Narration:** the shipped adventures' recorded narration was read by [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), as the ONNX build [onnx-community/Kokoro-82M-v1.0-ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), through [kokoro-js](https://github.com/hexgrad/kokoro), all under the Apache 2.0 licence.
-- **Screenshots:** the tour shows only the two shipped adventures. None of its pictures show the owner's own books. The paintings, icons, music and sounds in it are credited in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+- **Screenshots:** the tour shows the two shipped adventures, and one fight from an adventure in the owner's own books (Trouble at Rat's Run). That frame's battle map and character art belong to their publisher, are not part of this program, and are not covered by its licence. Its book text is blurred. The shipped adventures' paintings, icons, music and sounds are credited in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 The game shows every loaded plugin's attribution in About, in the Journal drawer, and the licence an adventure names in its manifest's `licence`, an SPDX expression such as `GPL-3.0-or-later`.
 
