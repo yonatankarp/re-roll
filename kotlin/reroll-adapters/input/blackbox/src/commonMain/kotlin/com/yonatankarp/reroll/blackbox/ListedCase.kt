@@ -21,7 +21,7 @@ class ListedCase(
     val settings: Map<String, String>? = settings?.toMap()
 
     /** Where the case is kept among the cases: its pack's folder, its adventure's in it, and its name as a JSON file. */
-    val path: String get() = "${pack}/${adventure.value}/$name.json"
+    val path: String get() = "$pack/${adventure.value}/$name.json"
 
     /** How a case's run is answered after its start. */
     sealed interface Answered {

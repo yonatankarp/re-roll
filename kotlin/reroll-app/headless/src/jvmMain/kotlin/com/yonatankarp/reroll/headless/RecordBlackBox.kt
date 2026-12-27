@@ -65,7 +65,7 @@ fun main(args: Array<String>) {
 internal fun recordBlackBox(repository: Path, args: List<String>, stamp: () -> String, out: (String) -> Unit, err: (String) -> Unit): Int {
     val unknown = args.filterNot { it == CHECK || it.startsWith(CASES) }
     if (unknown.isNotEmpty()) {
-        err("Not an option: ${unknown.joinToString(" ")}. Usage: recordBlackBox [$CHECK] [${CASES}<folder>]")
+        err("Not an option: ${unknown.joinToString(" ")}. Usage: recordBlackBox [$CHECK] [$CASES<folder>]")
         return 2
     }
     val check = CHECK in args
