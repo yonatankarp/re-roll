@@ -8,17 +8,19 @@ private val CREATURES = mapOf("any" to Passage.Creatures.Any, "larger" to Passag
 
 /**
  * A `moveThrough` passive, of a species' trait or a stat block: the creatures whose spaces it passes, the walls it passes
- * besides, and whether each costs as Difficult Terrain. Passing walls without passing creatures is a burrower's, through
- * earth and stone by a Burrow Speed the rules do not play, so it is told; so are narrow gaps, letting others into its
- * space (`open`) and crossing difficult terrain freely, each leaving the passive out whole, and one that passes no
- * creature.
+ * besides, whether each costs as Difficult Terrain, and whether it squeezes through narrow gaps freely. Passing walls
+ * without passing creatures is a burrower's, through earth and stone by a Burrow Speed the rules do not play, so it is
+ * told; so are letting others into its space (`open`) and crossing difficult terrain freely, each leaving the passive
+ * out whole, and one that does none of these.
  */
 internal fun Keys.passage(): Passage? {
     val creatures = optional("creatures", Values.oneOf(CREATURES))
     val walls = optional("walls", Values.trueOrFalse) == true
     val costly = optional("costly", Values.trueOrFalse) == true
-    notPlayedWhenTrue("squeeze", "open", "terrain")
+    val squeeze = optional("squeeze", Values.trueOrFalse) == true
+    notPlayedWhenTrue("open", "terrain")
     if (walls && creatures == null) tellAt("walls", "walls")
     if (!allPlayed) return null
-    return creatures?.let { Passage(it, walls, costly) } ?: tellWhole("moveThrough")
+    if (creatures == null && !squeeze) return tellWhole("moveThrough")
+    return Passage(creatures, walls, costly, squeeze)
 }

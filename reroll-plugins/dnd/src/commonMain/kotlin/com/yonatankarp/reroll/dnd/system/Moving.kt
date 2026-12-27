@@ -45,9 +45,10 @@ internal data class Stride(val walk: Int, val swim: Int?) {
 /**
  * Every square this creature can move to this turn, or with the feet it has [left] to move, each at its cheapest. Walls and the creatures it can't pass
  * through stop it, and it can't stop where another stands. It can pass an ally, a creature at 0 Hit Points or an
- * Incapacitated one, and those its [Passage] lets it, though a foe's square is difficult terrain (every creature's and
- * every wall it passes, where its passage is costly), and so is the ground a spell roughened ([ground]), and
- * it can Long Jump over difficult terrain. With a Climb Speed it also climbs, crossing the map's difficult terrain and
+ * Incapacitated one, and those its [Passage] lets it, walls among them where it says so, though a foe's square is
+ * difficult terrain (every creature's and every wall it passes, where its passage is costly), and so is the ground a
+ * spell roughened ([ground]); it cuts a corner of the walls only where it passes walls or squeezes through narrow gaps,
+ * and it can Long Jump over difficult terrain (never one that passes walls). With a Climb Speed it also climbs, crossing the map's difficult terrain and
  * the roughened ground at no extra cost, and each square is reached the
  * cheaper way, walking where both cost the same. In deep water it swims, by its Swim Speed where it has one and at an
  * extra cost where it has none. Prone, it crawls at double the cost. Frightened, it won't end a move
@@ -68,6 +69,7 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stri
     }
     val walls = combat.terrain.walls.squares
     val throughWalls = passage?.walls == true
+    val squeeze = throughWalls || passage?.squeeze == true
     val blocked = (if (throughWalls) emptySet() else walls) + others.filter { (other, _) -> !passable(other) }.map { it.second }
     // shortcut: a creature that passes walls never ends a move inside one, so it never takes the damage some print for
     // ending a turn inside an object (weaker than printed); let it stop there when that damage is played.
@@ -88,8 +90,8 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stri
         val feet = left.walk / cost / SQUARE * SQUARE
         val swim = left.swim?.let { it / cost / SQUARE * SQUARE }
         if (feet <= 0 && (swim ?: 0) <= 0) return emptyList()
-        val walked = ground.reachable(from, feet, blocked, occupied, squeeze = throughWalls, jump = jump, swim = swim, toll = toll)
-        val climbed = climbing?.reachable(from, feet, blocked, occupied, squeeze = throughWalls, jump = jump, swim = swim, toll = toll)
+        val walked = ground.reachable(from, feet, blocked, occupied, squeeze = squeeze, jump = jump, swim = swim, toll = toll)
+        val climbed = climbing?.reachable(from, feet, blocked, occupied, squeeze = squeeze, jump = jump, swim = swim, toll = toll)
             .orEmpty()
         val tolls = { reach: Terrain.Reach -> (listOf(from) + reach.path).zipWithNext().sumOf { (a, b) -> toll(a, b) } }
         fun costing(reach: Terrain.Reach): Terrain.Reach =

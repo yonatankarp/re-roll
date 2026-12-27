@@ -65,10 +65,10 @@ class MovesThroughReadTest {
     }
 
     @Test
-    fun `of the srd's stat blocks the four incorporeal pass and nineteen tell their passage`() {
-        // Given: the ghost, the specter, the will-o'-wisp and the wraith pass; the elementals, the stalker and the oozes
-        // squeeze, the swarms too and let others in, and the burrowers pass walls without passing creatures
-        val expected = 4 to 19
+    fun `of the srd's stat blocks twelve pass or squeeze and eleven tell their passage`() {
+        // Given: the four incorporeal, the air, fire and water elementals and the stalker, and the three oozes and the
+        // shadow pass; the seven swarms let others in, and the four burrowers pass walls without passing creatures
+        val expected = 12 to 11
 
         // When
         val read = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
@@ -97,6 +97,31 @@ class MovesThroughReadTest {
 
         // When
         val read = aMonsterWith("passives: [{ kind: moveThrough, walls: true, costly: true }]")
+        val actual = read.monster.passage to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `amorphous as the srd ships it squeezes through narrow gaps and passes no creature`() {
+        // Given
+        val expected = Passage(null, squeeze = true)
+
+        // When
+        val actual = shipped<MonsterEntry>("srd52:monster/ochre-jelly").monster.passage
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a passage that does nothing is told whole`() {
+        // Given
+        val expected = null to listOf(NotPlayedYet("passives.0", "moveThrough"))
+
+        // When
+        val read = aMonsterWith("passives: [{ kind: moveThrough, squeeze: false }]")
         val actual = read.monster.passage to read.notPlayed
 
         // Then

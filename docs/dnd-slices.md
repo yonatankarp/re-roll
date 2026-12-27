@@ -16590,3 +16590,8 @@ moves.
 - **Burrowers told.** `walls: true` without `creatures` is Earth Glide's or Tunneler's burrowing through earth and rock
   by a Burrow Speed the rules do not play, so it is told (`walls`) and the passive left out (the earth elemental, the
   xorn, the ankheg and the purple worm).
+- **Amorphous and the Forms** (`squeeze: true`; the black pudding, the gray ooze, the ochre jelly and the shadow alone,
+  the air, fire and water elementals and the invisible stalker beside `creatures: any`): "through a space as narrow as
+  1 inch without expending extra movement" is played as `Terrain.reachable`'s `squeeze`, cutting the corner where two
+  walls meet, at no extra cost. The map has no other narrow gap, so nothing more is needed. A passage with neither
+  creatures nor squeeze is told whole (`moveThrough`).

@@ -5,7 +5,8 @@ import kotlin.test.assertEquals
 
 // Moving through other creatures' spaces by a trait: a halfling's Halfling Nimbleness passes a creature of a larger size,
 // and a stat block's passage any creature, each foe passed Difficult Terrain and no space stopped in; an incorporeal one
-// passes walls too, each wall and each creature passed Difficult Terrain. The oracles are the
+// passes walls too, each wall and each creature passed Difficult Terrain, and an amorphous one squeezes past walls'
+// corners. The oracles are the
 // squares a creature reaches past foes every creature may pass (the Stunned ring, the dying party), worked out apart.
 
 class MoveThroughTest {
@@ -88,6 +89,42 @@ class MoveThroughTest {
 
         // When
         val actual = aWalledStrip(".G....").stripPassesOf()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an amorphous monster squeezes between two walls that meet at a corner`() {
+        // Given
+        val expected = listOf("1,1/5/1,1")
+
+        // When
+        val actual = aWalledMap(".#", "#.", mover = A_SQUEEZER).mapPassesOf()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monster that neither squeezes nor passes walls is shut in by two walls that meet at a corner`() {
+        // Given
+        val expected = emptyList<String>()
+
+        // When
+        val actual = aWalledMap(".#", "#.", mover = A_PASSER).mapPassesOf()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an incorporeal monster cuts the corner of the walls it passes`() {
+        // Given: 5 feet across the corner, where through either wall would cost 15
+        val expected = listOf("1,1/5/1,1")
+
+        // When
+        val actual = aWalledMap(".#", "#.").mapPassesOf()
 
         // Then
         assertEquals(expected, actual)
