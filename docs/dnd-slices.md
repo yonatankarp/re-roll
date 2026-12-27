@@ -16559,6 +16559,12 @@ moves.
 - **Links** (`SceneLinks`). After what a scene linked before, each present NPC's own headings, as their notes
   (`#notes`). One the scene already links, or whose NPC a choice, a text or a fight there names, stays whole and comes
   once; an NPC's `#box=` link is left out.
+- **A part's notes come once** (`BookSections.resolveAll`, where all a scene's links are led to where they are now, the
+  rule system's own among them). A `#notes` link is left out where another link of the scene reads the same notes: its
+  part whole, or a part or file that holds it, whole or its notes, an old id of a moved heading included. Comparing the
+  links as written had sent those notes to the DM's side twice. A `#box=` link and a whole one are never left out, so the
+  drawer reads what it did; a part linked whole under a file linked by its notes still comes twice, since only the whole
+  link holds its boxes.
 - **Why the notes alone.** Every section a scene links goes to `Session.sections`, and the "From the book" drawer reads
   the marked boxes of each to the player. 35 of the books' 118 NPC links lead to a part that holds such a box, which an
   NPC's presence would have shown whether or not the party had come to it. With the notes form the drawer has nothing

@@ -79,7 +79,7 @@ A scene may list the NPCs who are there with `present`, by their ids in `npcs.ya
   present: [gate-guard]
 ```
 
-It gives the DM the notes of the sections those NPCs link, for an NPC no choice of the scene names. No rule reads it, and the player is shown nothing by it, not even those sections' read-aloud boxes: link a box from the scene (`#box=1`) where it should be read. `checkPack` reports an id the adventure has no NPC for.
+It gives the DM the notes of the sections those NPCs link, for an NPC no choice of the scene names. Notes the DM already gets from another link of the scene, to the section whole or to one that holds it, are not given twice. No rule reads it, and the player is shown nothing by it, not even those sections' read-aloud boxes: link a box from the scene (`#box=1`) where it should be read. `checkPack` reports an id the adventure has no NPC for.
 
 ## Encounters and monsters
 

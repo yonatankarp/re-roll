@@ -9,6 +9,7 @@ classDiagram
     class `BookSections` {
         +heading(at: String) String?
         +resolve(id: String) String?
+        +resolveAll(links: List#lt;String#gt;) List#lt;String#gt;
         +under(storage: Folders, roots: List#lt;String#gt;)$ BookSections
     }
     class `CoverageFile` {

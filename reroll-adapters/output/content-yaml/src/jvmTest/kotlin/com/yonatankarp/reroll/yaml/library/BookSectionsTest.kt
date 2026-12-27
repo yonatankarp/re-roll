@@ -159,11 +159,163 @@ class BookSectionsTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a part linked whole takes its notes out, before it or after it, and the rest keep their order`() {
+        // Given
+        val sections = aStorage { aKeep() }.sections()
+        val links = listOf("kb/0002-keep#hall#notes", "kb/0003-yard", "kb/0002-keep#hall", "kb/0002-keep#gate#notes")
+        val expected = listOf("kb/0003-yard", "kb/0002-keep#hall", "kb/0002-keep#gate#notes")
+
+        // When
+        val actual = sections.resolveAll(links)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a file linked whole takes out the notes of every part of it, whatever its level, and of the file`() {
+        // Given
+        val sections = aStorage { aKeep() }.sections()
+        val links = listOf("kb/0002-keep", "kb/0002-keep#notes", "kb/0002-keep#hall#notes", "kb/0002-keep#gate#notes", "kb/0003-yard#notes")
+        val expected = listOf("kb/0002-keep", "kb/0003-yard#notes")
+
+        // When
+        val actual = sections.resolveAll(links)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a part linked whole takes out the notes of a part under it, never of one beside it`() {
+        // Given
+        val sections = aStorage { aKeep() }.sections()
+        val links = listOf("kb/0002-keep#hall", "kb/0002-keep#stair#notes", "kb/0002-keep#well#notes", "kb/0002-keep#loft#notes")
+        val expected = listOf("kb/0002-keep#hall", "kb/0002-keep#well#notes", "kb/0002-keep#loft#notes")
+
+        // When
+        val actual = sections.resolveAll(links)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a part linked whole leaves in the notes of the file that holds it`() {
+        // Given
+        val sections = aStorage { aKeep() }.sections()
+        val links = listOf("kb/0002-keep#hall", "kb/0002-keep#notes")
+        val expected = listOf("kb/0002-keep#hall", "kb/0002-keep#notes")
+
+        // When
+        val actual = sections.resolveAll(links)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a part's notes take out those of a part under it`() {
+        // Given
+        val sections = aStorage { aKeep() }.sections()
+        val links = listOf("kb/0002-keep#stair#notes", "kb/0002-keep#hall#notes")
+        val expected = listOf("kb/0002-keep#hall#notes")
+
+        // When
+        val actual = sections.resolveAll(links)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `notes linked through a moved heading's old id are left out where the part is linked where it is now`() {
+        // Given
+        val sections = aStorage { aKeep() }.sections()
+        val links = listOf("kb/0002-keep#hall", "kb/0001-keep#hall#notes")
+        val expected = listOf("kb/0002-keep#hall")
+
+        // When
+        val actual = sections.resolveAll(links)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a part linked whole through a moved heading's old id takes its notes out`() {
+        // Given
+        val sections = aStorage { aKeep() }.sections()
+        val links = listOf("kb/0001-keep#hall", "kb/0002-keep#hall#notes")
+        val expected = listOf("kb/0002-keep#hall")
+
+        // When
+        val actual = sections.resolveAll(links)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a part's boxes and its notes are both kept, for together they are the part`() {
+        // Given
+        val sections = aStorage { aKeep() }.sections()
+        val links = listOf("kb/0002-keep#hall#box=1", "kb/0002-keep#hall#notes", "kb/0002-keep#box=1-2")
+        val expected = listOf("kb/0002-keep#hall#box=1", "kb/0002-keep#hall#notes", "kb/0002-keep#box=1-2")
+
+        // When
+        val actual = sections.resolveAll(links)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no link that reads boxes is left out, whatever else reads them`() {
+        // Given
+        val sections = aStorage { aKeep() }.sections()
+        val links = listOf("kb/0002-keep", "kb/0002-keep#hall", "kb/0002-keep#hall#box=1", "kb/0002-keep#stair")
+        val expected = listOf("kb/0002-keep", "kb/0002-keep#hall", "kb/0002-keep#hall#box=1", "kb/0002-keep#stair")
+
+        // When
+        val actual = sections.resolveAll(links)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a part its file no longer prints takes no notes out`() {
+        // Given
+        val sections = aStorage { aKeep() }.sections()
+        val links = listOf("kb/0002-keep#cellar", "kb/0002-keep#hall#notes")
+        val expected = listOf("kb/0002-keep#cellar", "kb/0002-keep#hall#notes")
+
+        // When
+        val actual = sections.resolveAll(links)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private fun Storage.sections(): BookSections = BookSections.under(Folders(folder), listOf("plugins", "books"))
 
     // A handbook whose Gloom section moved from file 0001 to 0002, with its record of section ids saying so.
     private fun Storage.aHandbookSavedAgain() {
         file("books/library/hb/0002-gloom.md", "## Gloom\n### Night Words\n")
         file("books/library/hb/ids.json", """{"ids": ["0002-gloom", "0002-gloom#night-words"], "aliases": {"0001-gloom": "0002-gloom"}}""")
+    }
+
+    // A keep whose file moved from 0001 to 0002: a hall with a stair under it, a well beside the hall, and a gate printed at
+    // a higher level than the file's own, with a loft under it; a yard in a file of its own; and a cellar its record lists that its file no longer prints.
+    private fun Storage.aKeep() {
+        file("books/library/kb/0002-keep.md", "## Keep\n### Hall\n#### Stair\n### Well\n# Gate\n#### Loft\n")
+        file("books/library/kb/0003-yard.md", "## Yard\n")
+        file(
+            "books/library/kb/ids.json",
+            """{"ids": ["0002-keep", "0002-keep#hall", "0002-keep#stair", "0002-keep#well", "0002-keep#gate", "0002-keep#loft", "0002-keep#cellar", "0003-yard"], """ +
+                """"aliases": {"0001-keep": "0002-keep"}}""",
+        )
     }
 }

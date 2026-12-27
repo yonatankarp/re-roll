@@ -26,17 +26,44 @@ class BookSections(private val markdown: (book: String, file: String) -> String?
     }
 
     /**
+     * Where each of [links] is now, as [resolve] gives it, in the order written, each once and none that leads nowhere. The
+     * notes alone of a part are left out where another link reads them too: the part whole, or a part that holds it, whole
+     * or its notes. A part's boxes are no part of its notes, so a link to them leaves the notes in, and is never left out.
+     */
+    fun resolveAll(links: List<String>): List<String> {
+        val found = links.mapNotNull(::resolve).distinct()
+        return found.filter { link ->
+            val (part, fragment) = boxesApart(link)
+            fragment != NOTES || found.none { it != link && part in partsReadBy(it) }
+        }
+    }
+
+    /**
      * The heading of the section [at], `<book>/<section id>` where it is now, as its book's file prints it; or null where
      * the file cannot be read or holds no heading of that id.
      */
     fun heading(at: String): String? {
+        val heading = boxesApart(at).first
+        return headingsBeside(at).firstOrNull { it.id == heading }?.text
+    }
+
+    // The ids of the parts whose notes the link [at] reads: its own and those under it, a file's own holding all of the
+    // file; none where it reads only boxes, or its file prints no heading of it.
+    private fun partsReadBy(at: String): List<String> {
+        val (part, fragment) = boxesApart(at)
+        if (fragment.startsWith(BOX)) return emptyList()
+        val from = headingsBeside(at).dropWhile { it.id != part }
+        val own = from.firstOrNull() ?: return emptyList()
+        return listOf(part) + from.drop(1).takeWhile { '#' !in part || it.level > own.level }.map { it.id }
+    }
+
+    // Every heading of the file the section [at] is in, in the order printed, or none where it cannot be read.
+    private fun headingsBeside(at: String): List<Heading> {
         val book = at.substringBefore('/')
         // Only a book with a record is one of the library's folders, so a name that is no folder of it is never read.
-        if (book !in records) return null
+        if (book !in records) return emptyList()
         val file = "${at.substringAfter('/').substringBefore('#')}.md"
-        val text = markdown(book, file) ?: return null
-        val heading = "$book/${boxesApart(at.substringAfter('/')).first}"
-        return headingsOf(book, file, text).firstOrNull { it.id == heading }?.text
+        return markdown(book, file)?.let { headingsOf(book, file, it) }.orEmpty()
     }
 
     companion object {
