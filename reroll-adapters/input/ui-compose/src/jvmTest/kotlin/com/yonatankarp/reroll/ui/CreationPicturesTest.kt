@@ -9,6 +9,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -31,14 +32,17 @@ import com.yonatankarp.reroll.ui.fixtures.makingAHero
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theNameAsked
 import com.yonatankarp.reroll.ui.fixtures.thePointBuySpent
+import com.yonatankarp.reroll.ui.fixtures.theWandererOnOffer
+import com.yonatankarp.reroll.ui.fixtures.theWanderersFeat
+import com.yonatankarp.reroll.ui.fixtures.theWanderersRaises
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
 import kotlin.test.Test
 
 /**
  * Making a hero as pictures, at a desktop's 1280 by 800 and a phone's 400 by 860, each reached through the game's own
- * routes from the shelf, the step drawn from the goblin ambush's moment recorded under its name, and the point buy, which
- * no recording reached, from the abilities step changed by hand. Each is compared with its committed picture when CI
+ * routes from the shelf, the step drawn from the goblin ambush's moment recorded under its name, and the point buy and an
+ * older book's background, which no recording reached, from the recorded steps changed by hand. Each is compared with its committed picture when CI
  * verifies; the pictures are made on Linux by CI only, since fonts render differently on each system.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -382,6 +386,90 @@ class CreationPicturesTest {
     }
 
     @Test
+    fun `an older book's background among the backgrounds on a desktop`() = inADesktopWindow {
+        // Given
+        begin("creation-background", theWandererOnOffer())
+        scrolledTo("Wanderer")
+        val expected = "build-older-background-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `an older book's background among the backgrounds on a phone`() = onAPhone {
+        // Given
+        begin("creation-background", theWandererOnOffer())
+        scrolledTo("Wanderer")
+        val expected = "build-older-background-phone"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `an older book's background raising any abilities on a desktop`() = inADesktopWindow {
+        // Given
+        begin("creation-abilities", theWanderersRaises())
+        scrolledToLast("CHA")
+        val expected = "build-any-raises-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `an older book's background raising any abilities on a phone`() = onAPhone {
+        // Given
+        begin("creation-abilities", theWanderersRaises())
+        scrolledToLast("CHA")
+        val expected = "build-any-raises-phone"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the origin feat an older book's background asks on a desktop`() = inADesktopWindow {
+        // Given
+        begin("creation-skills", theWanderersFeat())
+        scrolledToLast("Skilled")
+        val expected = "build-background-feat-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the origin feat an older book's background asks on a phone`() = onAPhone {
+        // Given
+        begin("creation-skills", theWanderersFeat())
+        scrolledToLast("Skilled")
+        val expected = "build-background-feat-phone"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
     fun `the review on a desktop`() = inADesktopWindow {
         // Given
         begin("creation-review")
@@ -414,6 +502,18 @@ class CreationPicturesTest {
         waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
         waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(creation.heading).fetchSemanticsNodes().isNotEmpty() }
+        pointerAway()
+    }
+
+    /** Scrolled to the last of the picks labelled [text], so the group it ends is in view whole. */
+    private fun ComposeUiTest.scrolledToLast(text: String) {
+        onAllNodesWithText(text).onLast().performScrollTo()
+        pointerAway()
+    }
+
+    /** The page scrolled until [text] is in view, the pointer then taken off it. */
+    private fun ComposeUiTest.scrolledTo(text: String) {
+        onNodeWithText(text).performScrollTo()
         pointerAway()
     }
 
