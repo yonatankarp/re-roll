@@ -58,15 +58,15 @@ private fun anAmbushWhere(vararg borrowingNone: String): Path {
     return storage
 }
 
-/** The foes of the ambush in [storage] once the SRD's ready wizard, named Ash, has walked into it. */
-private fun theFoesOf(storage: Path): List<Combat.Fighter> {
+/** Everyone in the ambush in [storage], once the SRD's ready wizard, named Ash, and their companions have walked into it, by name. */
+private fun theFightersOf(storage: Path): List<Combat.Fighter> {
     val session = when (val opened = installed(Folders(storage), listOf("plugins"), InstalledDnd).open(PluginId.of("a"))) {
         is Opened.Ready -> opened.table.start(Seed("gate"), emptyMap())
         is Opened.Refused -> error("Refused: ${opened.issues}")
     }
     val atTheGate = listOf("ready:srd52:class/wizard", "name:Ash", "accept").fold(session) { now, option -> now.answering(option) }
     val inTheFight = atTheGate.answering(requireNotNull(atTheGate.pending).options.first().id.value)
-    return requireNotNull(inTheFight.combat).fighters.filter { it.side == Combat.Side.Enemy }.sortedBy { it.id.value }
+    return requireNotNull(inTheFight.combat).fighters.sortedBy { it.name }
 }
 
 private fun Session.answering(option: String): Session = when (val answered = answer(Option.Id(option))) {
@@ -78,13 +78,20 @@ private fun Session.answering(option: String): Session = when (val answered = an
 // fight gives it, which the check of the plugins holds to the fighters the encounters field.
 class BorrowedPicturesTest {
     @Test
-    fun `a goblin listed as borrowing no picture stands as a silhouette, while the one beside it keeps the picture`() {
+    fun `a goblin listed as borrowing no picture stands as a silhouette, while the one beside it keeps the picture and heroes with none are no silhouettes`() {
         // Given
         val storage = anAmbushWhere("ambush:goblin-warrior-1")
-        val expected = listOf(null to true, "plugins/adventures/a/assets/goblin.webp" to false)
+        val expected = listOf(
+            Triple("Ash", null, false),
+            Triple("Bram", null, false),
+            Triple("Goblin Warrior 1", null, true),
+            Triple("Goblin Warrior 2", "plugins/adventures/a/assets/goblin.webp", false),
+            Triple("Lys", null, false),
+            Triple("Sera", null, false),
+        )
 
         // When
-        val actual = theFoesOf(storage).map { it.picture?.value to it.silhouette }
+        val actual = theFightersOf(storage).map { Triple(it.name, it.picture?.value, it.silhouette) }
 
         // Then
         assertEquals(expected, actual)
@@ -93,8 +100,8 @@ class BorrowedPicturesTest {
     @Test
     fun `a fighter the ambush fields is not told, and one of a number, a monster or an encounter it has not is`() {
         // Given
-        val storage = anAmbushWhere("ambush:goblin-warrior-1", "ambush:goblin-warrior-2", "ambush:goblin-warrior-3", "ambush:ogre-1", "raid:goblin-warrior-1")
-        val expected = listOf("ambush:goblin-warrior-3", "ambush:ogre-1", "raid:goblin-warrior-1")
+        val storage = anAmbushWhere("ambush:goblin-warrior-1", "ambush:goblin-warrior-2", "ambush:goblin-warrior-0", "ambush:goblin-warrior-3", "ambush:ogre-1", "raid:goblin-warrior-1")
+        val expected = listOf("ambush:goblin-warrior-0", "ambush:goblin-warrior-3", "ambush:ogre-1", "raid:goblin-warrior-1")
             .map { Issue("a", INDEX, "noBorrowedPicture: \"$it\" names no fighter of the adventure's encounters") }
 
         // When
