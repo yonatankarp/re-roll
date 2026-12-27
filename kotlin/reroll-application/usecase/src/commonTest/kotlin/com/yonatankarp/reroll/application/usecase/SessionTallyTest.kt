@@ -2,8 +2,8 @@ package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.fixtures.GOBLIN_AMBUSH
 import com.yonatankarp.reroll.application.fixtures.Keeping
-import com.yonatankarp.reroll.application.fixtures.ShowsNothing
 import com.yonatankarp.reroll.application.fixtures.Shelf
+import com.yonatankarp.reroll.application.fixtures.ShowsNothing
 import com.yonatankarp.reroll.application.fixtures.aRunOf
 import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.fixtures.session

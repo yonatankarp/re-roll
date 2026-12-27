@@ -8,14 +8,14 @@ import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.HitPointsChoice
 import com.yonatankarp.reroll.kernel.actor.ActorId
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 // How Hit Points go up at a level, as a save keeps it: the run's way written only when it is not the fixed value, a
 // rolled level's face, the pick made when asked, and the question; anything else there refused as malformed.

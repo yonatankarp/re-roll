@@ -6,13 +6,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -33,8 +35,6 @@ import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theSquareByThePines
 import com.yonatankarp.reroll.ui.frame.WidthClass
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.hasContentDescription
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -264,7 +264,11 @@ class PlayAimedTest {
         // When
         onNodeWithTag(BOARD).requestFocus()
         waitForIdle()
-        onNodeWithTag(BOARD).performKeyInput { repeat(5) { pressKey(Key.DirectionRight) }; repeat(3) { pressKey(Key.DirectionDown) }; pressKey(Key.Enter) }
+        onNodeWithTag(BOARD).performKeyInput {
+            repeat(5) { pressKey(Key.DirectionRight) }
+            repeat(3) { pressKey(Key.DirectionDown) }
+            pressKey(Key.Enter)
+        }
         waitForIdle()
         val actual = listOf(
             onAllNodesWithContentDescription(LOWER_ACTIONS).fetchSemanticsNodes().size,
@@ -279,6 +283,7 @@ class PlayAimedTest {
         val OREN = ActorId("companion-3")
         val THE_CHIEF = ActorId("rearguard:chief-1")
         val THE_WARRIOR = ActorId("rearguard:goblin-warrior-1")
+
         /** Fire Bolt's row, aimed at the chief, by the name it is drawn with. */
         const val FIRE_BOLT_AT_THE_CHIEF = "Fire Bolt"
         const val GOBLIN_CHIEF = "Goblin Chief"

@@ -10,9 +10,9 @@ import com.yonatankarp.reroll.dnd.feature.PACT_OF_THE_TOME
 import com.yonatankarp.reroll.dnd.feature.REPELLING_BLAST
 import com.yonatankarp.reroll.dnd.feature.THIRSTING_BLADE
 import com.yonatankarp.reroll.dnd.progression.Level
-import com.yonatankarp.reroll.dnd.spellcasting.THAUMATURGY
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_HAND
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
+import com.yonatankarp.reroll.dnd.spellcasting.THAUMATURGY
 
 // Eldritch Invocations as plugins/rules/srd52 prints their prerequisites, and one whose content only tells.
 

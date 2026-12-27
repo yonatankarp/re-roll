@@ -4,8 +4,8 @@ import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.ui.fixtures.LONG_REST
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.Recordings
-import com.yonatankarp.reroll.ui.fixtures.aRecordedWalk
 import com.yonatankarp.reroll.ui.fixtures.aHush
+import com.yonatankarp.reroll.ui.fixtures.aRecordedWalk
 import com.yonatankarp.reroll.ui.fixtures.aShortTone
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTamsStall
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight

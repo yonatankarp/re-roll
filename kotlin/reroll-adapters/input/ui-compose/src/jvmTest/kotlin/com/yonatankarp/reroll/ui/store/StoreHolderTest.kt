@@ -11,11 +11,11 @@ import com.yonatankarp.reroll.ui.fixtures.privateTalesListed
 import com.yonatankarp.reroll.ui.fixtures.talesListed
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.SOMETHING_WRONG
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 // The Store's holder over the player's stores: the tales', the maps', and a private one whose token is refused.
 class StoreHolderTest {

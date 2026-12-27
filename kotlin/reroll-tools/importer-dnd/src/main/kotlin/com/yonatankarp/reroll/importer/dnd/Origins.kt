@@ -214,8 +214,10 @@ private val FEAT_CATEGORIES = mapOf(
 )
 private val featLine = JsRegex("""^(Origin|General|Fighting Style|Epic Boon|Dark Gift|Dragonmark) Feat\b""")
 private val firstParagraph = JsRegex("""^\s*(?:<figure\b[\s\S]*?</figure>\s*)?<p\b[^>]*>([\s\S]*?)</p>""")
+
 // The increase's sentence: what comes before "by 1", and the rest of that sentence, where a list may follow it.
 private val increaseClause = JsRegex("""Ability Score Increase\.([\s\S]*?\bby 1\b[^.\n]*)""")
+
 // An older feat's increase is a plain line of its own, often one of a list of benefits: "Increase your … score by 1".
 // The line's first "by <n>" is that 1, so a choice of "by 2, or … by 1" is no such increase.
 private val plainIncrease = JsRegex("""(?:^|\n)[ \t]*(Increase\b(?:(?!\bby \d)[^.\n])*?\bscore\b(?:(?!\bby \d)[^.\n])*?\bby 1\b[^.\n]*)""")

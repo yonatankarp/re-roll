@@ -8,8 +8,8 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
-import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 private const val FILE = "diseases/d.yaml"
 

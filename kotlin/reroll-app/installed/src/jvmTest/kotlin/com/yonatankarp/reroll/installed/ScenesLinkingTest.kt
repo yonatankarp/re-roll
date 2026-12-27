@@ -14,7 +14,10 @@ class ScenesLinkingTest {
     fun `a scene's links are worked out once, the first time it is asked for`() {
         // Given
         val asked = mutableListOf<Scene.Id>()
-        val sections = scenesLinking(BookSections { emptyMap() }) { scene -> asked += scene; emptyList() }
+        val sections = scenesLinking(BookSections { emptyMap() }) { scene ->
+            asked += scene
+            emptyList()
+        }
         val expected = listOf(scene("gate"), scene("hall"))
 
         // When
@@ -30,7 +33,10 @@ class ScenesLinkingTest {
         val asked = mutableListOf<Scene.Id>()
 
         // When
-        scenesLinking(BookSections { emptyMap() }) { scene -> asked += scene; emptyList() }
+        scenesLinking(BookSections { emptyMap() }) { scene ->
+            asked += scene
+            emptyList()
+        }
 
         // Then
         assertEquals(emptyList(), asked)

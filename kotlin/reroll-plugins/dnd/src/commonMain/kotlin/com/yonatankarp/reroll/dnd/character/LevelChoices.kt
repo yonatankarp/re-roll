@@ -25,10 +25,11 @@ fun CharacterBuild.offered(
     val known = learnedSpells.map { it.id }.toSet()
     return when (choice) {
         CharacterClass.Choice.Subclass -> characterClass.subclasses.map(Pick::Subclass)
-        is CharacterClass.Choice.Cantrips -> characterClass.spellList
-            .filter { spell -> spell.level.isCantrip && spell.id !in known }
-            .actingFirst()
-            .map(Pick::LearnedSpell)
+        is CharacterClass.Choice.Cantrips ->
+            characterClass.spellList
+                .filter { spell -> spell.level.isCantrip && spell.id !in known }
+                .actingFirst()
+                .map(Pick::LearnedSpell)
         is CharacterClass.Choice.Spells -> {
             val highest = characterClass.levels.getValue(level).levelsLeft { 0 }.lastOrNull()
             characterClass.spellList
@@ -41,12 +42,13 @@ fun CharacterBuild.offered(
         is CharacterClass.Choice.Skills -> choice.from.filter { it !in skills }.map(Pick::Proficiency)
         is CharacterClass.Choice.Expertise -> choice.from.filter { it in skills && it !in expertise }
             .map(Pick::Expertise)
-        is CharacterClass.Choice.WeaponMastery -> weapons
-            .filter { (item, weapon) ->
-                characterClass.weaponTraining.covers(weapon) && item !in masteredWeapons &&
-                    !(choice.melee && Weapon.Property.Ammunition in weapon.properties)
-            }
-            .keys.map(Pick::Mastery)
+        is CharacterClass.Choice.WeaponMastery ->
+            weapons
+                .filter { (item, weapon) ->
+                    characterClass.weaponTraining.covers(weapon) && item !in masteredWeapons &&
+                        !(choice.melee && Weapon.Property.Ammunition in weapon.properties)
+                }
+                .keys.map(Pick::Mastery)
         is CharacterClass.Choice.FightingStyle -> choice.feats.filter { style -> feats.none { it.id == style.id } }
             .map(Pick::FightingStyle)
         is CharacterClass.Choice.Variant -> choice.feature.variants.filter { it !in pickedVariants }.map(Pick::Variant)

@@ -129,8 +129,7 @@ internal class Skirmish(
 
     override fun holds(predicate: HasLuck, state: Bout): Boolean = error("A skirmish has no conditions")
 
-    override fun startEncounter(encounter: D6Encounter, options: Encounter.Options, state: Bout, dice: Dice):
-        SystemResult<Fought, Move, Cue> = when {
+    override fun startEncounter(encounter: D6Encounter, options: Encounter.Options, state: Bout, dice: Dice): SystemResult<Fought, Move, Cue> = when {
         !routs -> SystemResult(listOf(Occurrence.Own(Fought.Began)))
         options.defeatContinues ->
             SystemResult(listOf(Occurrence.Told(NarrativeEvent.EncounterEnded(encounter.id, Encounter.Outcome.Defeat))))

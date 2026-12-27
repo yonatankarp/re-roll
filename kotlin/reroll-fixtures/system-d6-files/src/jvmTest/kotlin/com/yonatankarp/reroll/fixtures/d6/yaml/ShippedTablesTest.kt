@@ -28,5 +28,4 @@ class ShippedTablesTest {
         // Then
         assertEquals(expected, actual)
     }
-
 }

@@ -3,9 +3,9 @@ package com.yonatankarp.reroll.dnd.encounter
 import com.yonatankarp.reroll.dnd.grid.ROAD
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemapOf
+import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
-import com.yonatankarp.reroll.dnd.treasure.Coins
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

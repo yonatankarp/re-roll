@@ -18,7 +18,7 @@ private val FIELD = List(30) { ".".repeat(30) }
 
 private val ONLY_THE_GOBLIN_IN_THE_OPEN =
     listOf(attackOption(SHORTBOW_KEY, GOBLIN_2, "unhurt"), SECOND_WIND_OPTION, MOVE) + THE_PLAYERS_TACTICS +
-    studyOption(GOBLIN) + studyOption(GOBLIN_2) + TurnChoice.Pass.option
+        studyOption(GOBLIN) + studyOption(GOBLIN_2) + TurnChoice.Pass.option
 
 private fun theFightersOptions(wall: List<Square>, fighter: Square, goblin: Square, inTheOpen: Square): List<Option> {
     val fight = anArena(

@@ -24,8 +24,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
 import com.yonatankarp.reroll.ui.look.Palette
-import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.Plate
+import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
  * The scene's painting, or the adventure's cover, in its gilt plate, filling its place and cut to it; where there is

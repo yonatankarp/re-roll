@@ -7,11 +7,11 @@ import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.DndSystem
 import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.save.record.Fields
+import com.yonatankarp.reroll.save.record.Stored
 import com.yonatankarp.reroll.save.system.Kinded
 import com.yonatankarp.reroll.save.system.SystemRecords
-import com.yonatankarp.reroll.kernel.plugin.PluginId
-import com.yonatankarp.reroll.save.record.Stored
 
 /**
  * The D&D rules stored in a save and read back, in no encoding, for a run whose content is the [rulebook]: the state,

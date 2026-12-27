@@ -19,20 +19,20 @@ class YamlFoldingTest {
         )
         val expected =
             "description: The gloomwing moth circles its prey in widening spirals, shedding a\n" +
-            "  fine silver dust that dulls the senses of anything breathing it.\n" +
-            "deeply:\n" +
-            "  nested:\n" +
-            "    text: The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
-            "      silver dust that dulls the senses of anything breathing it.\n" +
-            "list:\n" +
-            "  - The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
-            "    silver dust that dulls the senses of anything breathing it.\n" +
-            "  - - inner The gloomwing moth circles its prey in widening spirals, shedding a\n" +
-            "      fine silver dust that dulls the senses of anything breathing it.\n" +
-            "unbroken: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n" +
-            "spaced: word word word word word word word word word word word word word word\n" +
-            "  word word word word word word word word word word word word word word word\n" +
-            "  word\n"
+                "  fine silver dust that dulls the senses of anything breathing it.\n" +
+                "deeply:\n" +
+                "  nested:\n" +
+                "    text: The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
+                "      silver dust that dulls the senses of anything breathing it.\n" +
+                "list:\n" +
+                "  - The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
+                "    silver dust that dulls the senses of anything breathing it.\n" +
+                "  - - inner The gloomwing moth circles its prey in widening spirals, shedding a\n" +
+                "      fine silver dust that dulls the senses of anything breathing it.\n" +
+                "unbroken: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n" +
+                "spaced: word word word word word word word word word word word word word word\n" +
+                "  word word word word word word word word word word word word word word word\n" +
+                "  word\n"
 
         // When
         val actual = yamlText(moth)
@@ -47,8 +47,8 @@ class YamlFoldingTest {
         val moth = mappingOf("text" to textOf(MOTH), "list" to sequenceOf(textOf(MOTH)))
         val expected =
             "text: The gloomwing moth circles its prey in widening spirals, shedding a fine silver dust that dulls the senses of anything breathing it.\n" +
-            "list:\n" +
-            "  - The gloomwing moth circles its prey in widening spirals, shedding a fine silver dust that dulls the senses of anything breathing it.\n"
+                "list:\n" +
+                "  - The gloomwing moth circles its prey in widening spirals, shedding a fine silver dust that dulls the senses of anything breathing it.\n"
 
         // When
         val actual = yamlText(moth, lineWidth = 0)
@@ -78,37 +78,37 @@ class YamlFoldingTest {
         )
         val expected =
             "literal: |-\n" +
-            "  First line.\n" +
-            "  Second line.\n" +
-            "clip: |\n" +
-            "  Ends with a break.\n" +
-            "keep: |+\n" +
-            "  Ends with two.\n" +
-            "\n" +
-            "leading: |2-\n" +
-            "    indented first\n" +
-            "  second\n" +
-            "folded: >-\n" +
-            "  The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
-            "  silver dust that dulls the senses of anything breathing it.\n" +
-            "\n" +
-            "  The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
-            "  silver dust that dulls the senses of anything breathing it.\n" +
-            "moreIndented: >-\n" +
-            "  Intro\n" +
-            "    indented line that is long enough to matter here, yes indeed it is quite long indeed\n" +
-            "  Outro The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
-            "  silver dust that dulls the senses of anything breathing it.\n" +
-            "trailingSpaces: \"line\\n   \"\n" +
-            "blank: |-\n" +
-            "  a\n" +
-            "\n" +
-            "\n" +
-            "  b\n" +
-            "top:\n" +
-            "  - |-\n" +
-            "    --- start\n" +
-            "    next\n"
+                "  First line.\n" +
+                "  Second line.\n" +
+                "clip: |\n" +
+                "  Ends with a break.\n" +
+                "keep: |+\n" +
+                "  Ends with two.\n" +
+                "\n" +
+                "leading: |2-\n" +
+                "    indented first\n" +
+                "  second\n" +
+                "folded: >-\n" +
+                "  The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
+                "  silver dust that dulls the senses of anything breathing it.\n" +
+                "\n" +
+                "  The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
+                "  silver dust that dulls the senses of anything breathing it.\n" +
+                "moreIndented: >-\n" +
+                "  Intro\n" +
+                "    indented line that is long enough to matter here, yes indeed it is quite long indeed\n" +
+                "  Outro The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
+                "  silver dust that dulls the senses of anything breathing it.\n" +
+                "trailingSpaces: \"line\\n   \"\n" +
+                "blank: |-\n" +
+                "  a\n" +
+                "\n" +
+                "\n" +
+                "  b\n" +
+                "top:\n" +
+                "  - |-\n" +
+                "    --- start\n" +
+                "    next\n"
 
         // When
         val actual = yamlText(blocks)

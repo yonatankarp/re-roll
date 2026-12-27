@@ -5,13 +5,13 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.AN_ITEM
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.A_USE
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.HALF
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.HARDER_HITTING
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.MOST_ROUNDS
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.QUARTER
-import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.math.ceil
 

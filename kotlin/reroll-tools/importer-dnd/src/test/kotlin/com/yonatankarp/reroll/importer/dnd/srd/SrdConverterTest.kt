@@ -34,8 +34,10 @@ class SrdConverterTest {
     @Test
     fun `a stat block's abilities read across its columns are one table from str to cha`() {
         // Given
-        val blocks = listOf("*Medium Beast, Unaligned*", "Str 12 +1 +1", "Int 3 −4 −4", "Dex 15 +2 +2", "Wis 12 +1 +1",
-            "Con 12 +1 +1", "Cha 6 −2 −2", "#### Traits")
+        val blocks = listOf(
+            "*Medium Beast, Unaligned*", "Str 12 +1 +1", "Int 3 −4 −4", "Dex 15 +2 +2", "Wis 12 +1 +1",
+            "Con 12 +1 +1", "Cha 6 −2 −2", "#### Traits",
+        )
         val expected = listOf(
             "*Medium Beast, Unaligned*",
             "$ABILITY_HEADER\n|---|---|---|---|\n| Str | 12 | +1 | +1 |\n| Dex | 15 | +2 | +2 |\n| Con | 12 | +1 | +1 |\n" +
@@ -53,8 +55,10 @@ class SrdConverterTest {
     @Test
     fun `a table set as short runs between blank lines is found and the prose around it is not`() {
         // Given
-        val lines = ("A long paragraph that says what the table below is for, at more than fifteen words of length in all.\n\n" +
-            "Level\n\nBonus\n\n1\n\n+2\n\n5\n\n+3").split("\n")
+        val lines = (
+            "A long paragraph that says what the table below is for, at more than fifteen words of length in all.\n\n" +
+                "Level\n\nBonus\n\n1\n\n+2\n\n5\n\n+3"
+            ).split("\n")
         val expected = listOf(2 until lines.size)
 
         // When
@@ -214,9 +218,11 @@ class SrdConverterTest {
     @Test
     fun `a header the text set at a paragraph's end with no blank line opens the table after it`() {
         // Given
-        val lines = ("While holding the staff, you can cast one of\nthe spells on the following table from it, using your\n" +
-            "spell save DC. The table indicates how many charges\nyou must expend to cast the spell.\nSpell\n\nCost\n\nKnock\n\n2\n\nLight\n\n0\n\n" +
-            "Spell\n\nCost\n\nWeb\n\n2").split("\n")
+        val lines = (
+            "While holding the staff, you can cast one of\nthe spells on the following table from it, using your\n" +
+                "spell save DC. The table indicates how many charges\nyou must expend to cast the spell.\nSpell\n\nCost\n\nKnock\n\n2\n\nLight\n\n0\n\n" +
+                "Spell\n\nCost\n\nWeb\n\n2"
+            ).split("\n")
         val expected = listOf("| Spell | Cost |\n|---|---|\n| Knock | 2 |\n| Light | 0 |\n| Web | 2 |")
 
         // When
@@ -229,10 +235,14 @@ class SrdConverterTest {
     @Test
     fun `an action whose name ends in its use starts its own paragraph after the damage line before it`() {
         // Given
-        val lines = listOf("Bite. Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage.",
-            "Acid Spray (Recharge 5–6). Dexterity Saving Throw: DC 12, each creature in a Line.")
-        val expected = listOf("***Bite.*** Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage.",
-            "***Acid Spray (Recharge 5–6).*** Dexterity Saving Throw: DC 12, each creature in a Line.")
+        val lines = listOf(
+            "Bite. Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage.",
+            "Acid Spray (Recharge 5–6). Dexterity Saving Throw: DC 12, each creature in a Line.",
+        )
+        val expected = listOf(
+            "***Bite.*** Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage plus 3 (1d6) Acid damage.",
+            "***Acid Spray (Recharge 5–6).*** Dexterity Saving Throw: DC 12, each creature in a Line.",
+        )
 
         // When
         val actual = paragraphsOf(lines, statBlock = true, entry = null).map { styled(it, statBlock = true, entry = null) }
@@ -285,11 +295,15 @@ class SrdConverterTest {
     @Test
     fun `a spell's labelled line the page wrapped is one paragraph`() {
         // Given
-        val lines = listOf("Casting Time: Reaction, which you take when you see a", "creature casting a spell with",
+        val lines = listOf(
+            "Casting Time: Reaction, which you take when you see a", "creature casting a spell with",
             "Verbal, Somatic, or Material components", "Range: 60 feet", "Component: S", "Duration: Instantaneous", "",
-            "You attempt to interrupt a creature.")
-        val expected = listOf("**Casting Time:** Reaction, which you take when you see a creature casting a spell with Verbal, Somatic, or Material components",
-            "**Range:** 60 feet", "**Component:** S", "**Duration:** Instantaneous", "You attempt to interrupt a creature.")
+            "You attempt to interrupt a creature.",
+        )
+        val expected = listOf(
+            "**Casting Time:** Reaction, which you take when you see a creature casting a spell with Verbal, Somatic, or Material components",
+            "**Range:** 60 feet", "**Component:** S", "**Duration:** Instantaneous", "You attempt to interrupt a creature.",
+        )
 
         // When
         val actual = paragraphsOf(lines, statBlock = false, entry = null).map { styled(it, statBlock = false, entry = null) }
@@ -314,8 +328,10 @@ class SrdConverterTest {
     @Test
     fun `a class's starting equipment is the last cell of its core traits`() {
         // Given
-        val lines = ("Core Barbarian Traits\nPrimary Ability\n\nStrength\n\nHit Point Die\n\nD12 per level\n\nStarting Equipment\n\n" +
-            "Choose A or B: (A) Greataxe,\n4 Handaxes, Explorer’s Pack,\nand 15 GP; or (B) 75 GP").split("\n")
+        val lines = (
+            "Core Barbarian Traits\nPrimary Ability\n\nStrength\n\nHit Point Die\n\nD12 per level\n\nStarting Equipment\n\n" +
+                "Choose A or B: (A) Greataxe,\n4 Handaxes, Explorer’s Pack,\nand 15 GP; or (B) 75 GP"
+            ).split("\n")
         val expected = listOf(lines.indices)
 
         // When
@@ -328,8 +344,10 @@ class SrdConverterTest {
     @Test
     fun `a heading and the sentence under it after a table are left out of it`() {
         // Given
-        val lines = ("Levels\n\nDamage\n\n5–10\n\n10 (3d6)\n\n11–16\n\n21 (6d6)\n\n" +
-            "Combat Encounters\nThe following features can make a combat encounter more interesting:").split("\n")
+        val lines = (
+            "Levels\n\nDamage\n\n5–10\n\n10 (3d6)\n\n11–16\n\n21 (6d6)\n\n" +
+                "Combat Encounters\nThe following features can make a combat encounter more interesting:"
+            ).split("\n")
         val expected = listOf(0..10)
 
         // When
@@ -462,9 +480,11 @@ class SrdConverterTest {
     @Test
     fun `a heading over a paragraph after a table is left out of it where its rows are whole without it`() {
         // Given
-        val lines = ("Class\n\nStr.\n\nBarbarian\n\n15\n\nBard\n\n8\n\nAdjust Ability Scores\n\n" +
-            "After assigning your ability scores, adjust them according to your background. Your background lists\n" +
-            "three abilities; increase one of those scores by 2 and").split("\n")
+        val lines = (
+            "Class\n\nStr.\n\nBarbarian\n\n15\n\nBard\n\n8\n\nAdjust Ability Scores\n\n" +
+                "After assigning your ability scores, adjust them according to your background. Your background lists\n" +
+                "three abilities; increase one of those scores by 2 and"
+            ).split("\n")
         val expected = listOf(0..10)
 
         // When
@@ -477,10 +497,12 @@ class SrdConverterTest {
     @Test
     fun `a last cell over a paragraph stays in its table where its row needs it`() {
         // Given
-        val lines = ("Ability\n\nBackground\n\nStrength\n\nSoldier\n\nWisdom\n\nAcolyte\n\nCharisma\n\nAcolyte\n\n" +
-            "The background you choose shapes your character's story and the things they learned before they took\n" +
-            "up the life of an adventurer, as the backgrounds below show, each with the ability scores it raises, the skills\n" +
-            "it trains, the feat it gives and the gear a character starts with").split("\n")
+        val lines = (
+            "Ability\n\nBackground\n\nStrength\n\nSoldier\n\nWisdom\n\nAcolyte\n\nCharisma\n\nAcolyte\n\n" +
+                "The background you choose shapes your character's story and the things they learned before they took\n" +
+                "up the life of an adventurer, as the backgrounds below show, each with the ability scores it raises, the skills\n" +
+                "it trains, the feat it gives and the gear a character starts with"
+            ).split("\n")
         val expected = listOf(0..14)
 
         // When
@@ -542,9 +564,11 @@ class SrdConverterTest {
     @Test
     fun `a class's feature headings after a table are left out of it`() {
         // Given
-        val lines = ("Martial Arts\n\nFocus Points\n\n1d6\n\n—\n\n1d8\n\n2\n\nLevel 1: Unarmored Defense\n" +
-            "While you aren't wearing armor or wielding a\nShield, your base Armor Class equals 10\n\nLevel 2: Monk's Focus\n\n" +
-            "Your focus and martial training allow you to harness a well\nof extraordinary energy within yourself. This energy is").split("\n")
+        val lines = (
+            "Martial Arts\n\nFocus Points\n\n1d6\n\n—\n\n1d8\n\n2\n\nLevel 1: Unarmored Defense\n" +
+                "While you aren't wearing armor or wielding a\nShield, your base Armor Class equals 10\n\nLevel 2: Monk's Focus\n\n" +
+                "Your focus and martial training allow you to harness a well\nof extraordinary energy within yourself. This energy is"
+            ).split("\n")
         val expected = listOf(0..10)
 
         // When
@@ -570,12 +594,16 @@ class SrdConverterTest {
     @Test
     fun `a part's heading the text also uses as a table's label heads its paragraph`() {
         // Given
-        val lines = listOf("Each ability has its saves.", "", "Proficiency Bonus", "You add your Proficiency Bonus to your saving",
+        val lines = listOf(
+            "Each ability has its saves.", "", "Proficiency Bonus", "You add your Proficiency Bonus to your saving",
             "throw if you have proficiency in that kind of save.", "", "Difficulty Class", "",
-            "The Difficulty Class for a saving throw is determined by the effect that causes it.")
-        val expected = listOf("Each ability has its saves.", "#### Proficiency Bonus",
+            "The Difficulty Class for a saving throw is determined by the effect that causes it.",
+        )
+        val expected = listOf(
+            "Each ability has its saves.", "#### Proficiency Bonus",
             "You add your Proficiency Bonus to your saving throw if you have proficiency in that kind of save.", "#### Difficulty Class",
-            "The Difficulty Class for a saving throw is determined by the effect that causes it.")
+            "The Difficulty Class for a saving throw is determined by the effect that causes it.",
+        )
 
         // When
         val actual = paragraphsOf(lines, statBlock = false, entry = null)

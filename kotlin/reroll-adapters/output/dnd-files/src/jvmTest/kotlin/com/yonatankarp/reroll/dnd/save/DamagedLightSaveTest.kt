@@ -3,9 +3,9 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.output.SaveFormat
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.buildOf
 import com.yonatankarp.reroll.dnd.character.built
-import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.level
 import com.yonatankarp.reroll.dnd.character.spells
 import com.yonatankarp.reroll.dnd.grid.ground.Glow

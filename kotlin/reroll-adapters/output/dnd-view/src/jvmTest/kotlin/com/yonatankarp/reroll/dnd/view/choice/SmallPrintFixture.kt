@@ -18,8 +18,8 @@ import com.yonatankarp.reroll.dnd.system.aRunAs
 import com.yonatankarp.reroll.dnd.system.fighting
 import com.yonatankarp.reroll.dnd.view.DndView
 import com.yonatankarp.reroll.dnd.view.SHIPPED_TEXTS
-import com.yonatankarp.reroll.dnd.view.THE_VIEW
 import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
+import com.yonatankarp.reroll.dnd.view.THE_VIEW
 import com.yonatankarp.reroll.dnd.view.withHollis
 import com.yonatankarp.reroll.kernel.actor.ActorId
 

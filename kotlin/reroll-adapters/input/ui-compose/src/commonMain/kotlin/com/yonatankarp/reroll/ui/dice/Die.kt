@@ -26,6 +26,7 @@ internal fun Die(face: Int, thrown: Float, body: Dice.Body, modifier: Modifier =
         val turn = shape.tumbling(face, thrown)
         val scale = size.minDimension / 2 / shape.radius
         val middle = center
+
         // Drawn upright on the screen: the die's up is the screen's up.
         fun onScreen(point: Vector) = Offset(middle.x + point.x * scale, middle.y - point.y * scale)
         val seen = shape.faces.map { it to turn.of(it.normal) }.filter { (_, facing) -> facing.z > 0f }.sortedBy { (_, facing) -> facing.z }

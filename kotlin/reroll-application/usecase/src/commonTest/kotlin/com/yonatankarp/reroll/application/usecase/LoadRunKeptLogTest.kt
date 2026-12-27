@@ -11,12 +11,12 @@ import com.yonatankarp.reroll.application.fixtures.refusal
 import com.yonatankarp.reroll.application.fixtures.screen
 import com.yonatankarp.reroll.application.fixtures.session
 import com.yonatankarp.reroll.application.port.input.save.SaveName
-import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.fixtures.d6.ChooseCost
 import com.yonatankarp.reroll.fixtures.d6.D6Frame
 import com.yonatankarp.reroll.fixtures.d6.D6State
 import com.yonatankarp.reroll.fixtures.d6.GainLuck
 import com.yonatankarp.reroll.fixtures.d6.LuckChanged
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.log.LogEntry
 import com.yonatankarp.reroll.run.log.Save
 import com.yonatankarp.reroll.run.state.Happened

@@ -73,7 +73,8 @@ class LatestJsonTest {
     fun `an installer listed at the largest size the game holds is read`() {
         // Given
         val text = """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "$URL-darwin-aarch64.zip", "sha256": "$SHA_A",
-            |"size": 1073741824}}}""".trimMargin()
+            |"size": 1073741824}}}
+        """.trimMargin()
         val expected = Latest.Found(
             Version.of("1.2.0"),
             mapOf(Platform.MAC_ARM64 to Installer(Platform.MAC_ARM64, "$URL-darwin-aarch64.zip", SHA_A, 1_073_741_824)),
@@ -103,7 +104,8 @@ class LatestJsonTest {
     fun `a platform the game does not know is passed over`() {
         // Given
         val text = """{"version": "1.2.0", "platforms": {"linux-aarch64-deb": {"url": "https://example.org/arm.deb",
-            |"sha256": "$SHA_A", "size": 1}, ${entryFor(Platform.WINDOWS_X64)}}}""".trimMargin()
+            |"sha256": "$SHA_A", "size": 1}, ${entryFor(Platform.WINDOWS_X64)}}}
+        """.trimMargin()
         val expected = Latest.Found(Version.of("1.2.0"), mapOf(Platform.WINDOWS_X64 to theInstallerFor(Platform.WINDOWS_X64)))
 
         // When

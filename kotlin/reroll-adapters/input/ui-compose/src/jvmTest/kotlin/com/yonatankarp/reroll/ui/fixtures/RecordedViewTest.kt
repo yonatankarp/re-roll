@@ -192,10 +192,12 @@ class RecordedViewTest {
         val halfCover = HALF_COVER
         val expected = listOf(
             Combat.Fighter(ActorId("companion-2"), "Bram", Combat.Side.Ally, acting = false, listOf("HP 11 of 11"), Combat.Square(5, 6), null, reach = 1, health = 1f),
-            Combat.Fighter(ActorId("companion-1"), "Tobin", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Bless"), Combat.Square(9, 6), null,
+            Combat.Fighter(
+                ActorId("companion-1"), "Tobin", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Bless"), Combat.Square(9, 6), null,
                 reach = 1, cover = halfCover, health = 1f,
             ),
-            Combat.Fighter(ActorId("companion-3"), "Oren", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Hunter’s Mark"), Combat.Square(4, 5), null,
+            Combat.Fighter(
+                ActorId("companion-3"), "Oren", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Hunter’s Mark"), Combat.Square(4, 5), null,
                 options("spell:srd52:spell/mage-armor|companion-3", "tactic:help|companion-3"), reach = 1, health = 1f,
             ),
             Combat.Fighter(
@@ -238,30 +240,30 @@ class RecordedViewTest {
     fun `the fight on the road reads its board whole on the road map with its pines rocks and brambles`() {
         // Given
         val walls = setOf(
-                Combat.Square(0, 0), Combat.Square(0, 1), Combat.Square(0, 2), Combat.Square(0, 8), Combat.Square(0, 9), Combat.Square(0, 10),
-                Combat.Square(1, 0), Combat.Square(1, 1), Combat.Square(1, 9), Combat.Square(1, 10), Combat.Square(2, 0), Combat.Square(2, 10),
-                Combat.Square(3, 0), Combat.Square(3, 10), Combat.Square(6, 0), Combat.Square(7, 0), Combat.Square(7, 10), Combat.Square(8, 0),
-                Combat.Square(8, 1), Combat.Square(8, 10), Combat.Square(9, 0), Combat.Square(9, 1), Combat.Square(9, 10), Combat.Square(10, 10),
-                Combat.Square(13, 0), Combat.Square(13, 9), Combat.Square(13, 10), Combat.Square(14, 0), Combat.Square(14, 1), Combat.Square(14, 8),
-                Combat.Square(14, 9), Combat.Square(14, 10), Combat.Square(15, 0), Combat.Square(15, 1), Combat.Square(15, 8), Combat.Square(15, 9),
-                Combat.Square(15, 10),
+            Combat.Square(0, 0), Combat.Square(0, 1), Combat.Square(0, 2), Combat.Square(0, 8), Combat.Square(0, 9), Combat.Square(0, 10),
+            Combat.Square(1, 0), Combat.Square(1, 1), Combat.Square(1, 9), Combat.Square(1, 10), Combat.Square(2, 0), Combat.Square(2, 10),
+            Combat.Square(3, 0), Combat.Square(3, 10), Combat.Square(6, 0), Combat.Square(7, 0), Combat.Square(7, 10), Combat.Square(8, 0),
+            Combat.Square(8, 1), Combat.Square(8, 10), Combat.Square(9, 0), Combat.Square(9, 1), Combat.Square(9, 10), Combat.Square(10, 10),
+            Combat.Square(13, 0), Combat.Square(13, 9), Combat.Square(13, 10), Combat.Square(14, 0), Combat.Square(14, 1), Combat.Square(14, 8),
+            Combat.Square(14, 9), Combat.Square(14, 10), Combat.Square(15, 0), Combat.Square(15, 1), Combat.Square(15, 8), Combat.Square(15, 9),
+            Combat.Square(15, 10),
         )
         val ground = listOf(
-                Combat.Board.Ground(Combat.Square(8, 2), Combat.Board.Ground.Kind.Difficult),
-                Combat.Board.Ground(Combat.Square(9, 2), Combat.Board.Ground.Kind.Difficult),
-                Combat.Board.Ground(Combat.Square(11, 7), Combat.Board.Ground.Kind.Difficult),
-                Combat.Board.Ground(Combat.Square(12, 7), Combat.Board.Ground.Kind.Difficult),
-                Combat.Board.Ground(Combat.Square(4, 9), Combat.Board.Ground.Kind.Difficult),
-                Combat.Board.Ground(Combat.Square(5, 9), Combat.Board.Ground.Kind.Difficult),
-                Combat.Board.Ground(Combat.Square(4, 1), Combat.Board.Ground.Kind.HalfCover),
-                Combat.Board.Ground(Combat.Square(12, 1), Combat.Board.Ground.Kind.HalfCover),
-                Combat.Board.Ground(Combat.Square(1, 3), Combat.Board.Ground.Kind.HalfCover),
-                Combat.Board.Ground(Combat.Square(13, 3), Combat.Board.Ground.Kind.HalfCover),
-                Combat.Board.Ground(Combat.Square(6, 5), Combat.Board.Ground.Kind.HalfCover),
-                Combat.Board.Ground(Combat.Square(7, 5), Combat.Board.Ground.Kind.HalfCover),
-                Combat.Board.Ground(Combat.Square(2, 7), Combat.Board.Ground.Kind.HalfCover),
-                Combat.Board.Ground(Combat.Square(6, 8), Combat.Board.Ground.Kind.HalfCover),
-                Combat.Board.Ground(Combat.Square(9, 9), Combat.Board.Ground.Kind.HalfCover),
+            Combat.Board.Ground(Combat.Square(8, 2), Combat.Board.Ground.Kind.Difficult),
+            Combat.Board.Ground(Combat.Square(9, 2), Combat.Board.Ground.Kind.Difficult),
+            Combat.Board.Ground(Combat.Square(11, 7), Combat.Board.Ground.Kind.Difficult),
+            Combat.Board.Ground(Combat.Square(12, 7), Combat.Board.Ground.Kind.Difficult),
+            Combat.Board.Ground(Combat.Square(4, 9), Combat.Board.Ground.Kind.Difficult),
+            Combat.Board.Ground(Combat.Square(5, 9), Combat.Board.Ground.Kind.Difficult),
+            Combat.Board.Ground(Combat.Square(4, 1), Combat.Board.Ground.Kind.HalfCover),
+            Combat.Board.Ground(Combat.Square(12, 1), Combat.Board.Ground.Kind.HalfCover),
+            Combat.Board.Ground(Combat.Square(1, 3), Combat.Board.Ground.Kind.HalfCover),
+            Combat.Board.Ground(Combat.Square(13, 3), Combat.Board.Ground.Kind.HalfCover),
+            Combat.Board.Ground(Combat.Square(6, 5), Combat.Board.Ground.Kind.HalfCover),
+            Combat.Board.Ground(Combat.Square(7, 5), Combat.Board.Ground.Kind.HalfCover),
+            Combat.Board.Ground(Combat.Square(2, 7), Combat.Board.Ground.Kind.HalfCover),
+            Combat.Board.Ground(Combat.Square(6, 8), Combat.Board.Ground.Kind.HalfCover),
+            Combat.Board.Ground(Combat.Square(9, 9), Combat.Board.Ground.Kind.HalfCover),
         )
         val risky = setOf(Combat.Square(10, 9), Combat.Square(11, 9), Combat.Square(11, 10))
         val map = Combat.Board.BattleMap(PicturePath.of("plugins/adventures/goblin-ambush/assets/road-map.webp"), Combat.Board.BattleMap.Crop(0, 0, 1600, 1100))

@@ -11,7 +11,7 @@ enum class ScoreMethod {
     /** Scores bought from 8 to 15 on the cost table, at most the budget spent. */
     PointBuy {
         override fun allows(scores: AbilityScores): Boolean = (pointsSpent(scores) ?: Int.MAX_VALUE) <= POINT_BUY_BUDGET
-    };
+    }, ;
 
     abstract fun allows(scores: AbilityScores): Boolean
 

@@ -14,11 +14,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
-import androidx.compose.ui.test.performTouchInput
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
+import com.yonatankarp.reroll.ui.fixtures.TWO_WAYS_TO
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -26,7 +27,6 @@ import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theFightWithTwoWays
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theSquareByThePines
-import com.yonatankarp.reroll.ui.fixtures.TWO_WAYS_TO
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -167,7 +167,12 @@ class ShorterWayTest {
         // The cursor, from the hero's square, moved onto K10, since a tap there lands on the zooms.
         onNodeWithTag(BOARD).requestFocus()
         waitForIdle()
-        onNodeWithTag(BOARD).performKeyInput { repeat(5) { pressKey(Key.DirectionRight); pressKey(Key.DirectionDown) } }
+        onNodeWithTag(BOARD).performKeyInput {
+            repeat(5) {
+                pressKey(Key.DirectionRight)
+                pressKey(Key.DirectionDown)
+            }
+        }
         waitForIdle()
         val inside = onNodeWithTag(BOARD).fetchSemanticsNode().boundsInRoot
         val button = onNodeWithTag(SHORTER_WAY).fetchSemanticsNode().boundsInRoot

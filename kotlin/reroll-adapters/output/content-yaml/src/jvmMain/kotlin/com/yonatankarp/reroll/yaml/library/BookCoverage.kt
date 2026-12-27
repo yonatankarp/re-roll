@@ -46,6 +46,7 @@ fun classifyBook(
         val level = headings[at].level
         return (at + 1 until headings.size).takeWhile { headings[it].level > level }
     }
+
     // A roll table no entry links can't hide behind a rule that calls its heading structural (re-roll#275).
     fun decide(heading: Heading, kind: String): Verdict = when {
         kind != STRUCTURAL -> Verdict.Missing(heading, kind)

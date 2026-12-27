@@ -52,6 +52,7 @@ fun draftWorld(
     val used = taken.toMutableSet()
     val ids = verdicts.map { if (it is Verdict.Linked && it.kind in folders) it.entity.id else null }.toMutableList()
     fun level(at: Int) = verdicts.getOrNull(at)?.heading?.level ?: 0
+
     // The nearest heading above this one, at a shallower level, that is an entity of the kind.
     fun above(at: Int, kind: String): String? {
         var depth = level(at)
@@ -66,6 +67,7 @@ fun draftWorld(
         }
         return null
     }
+
     // Its own words, and those of the parts below it (Features, History), but not of entities below it.
     fun textOf(at: Int): String {
         val parts = mutableListOf(verdicts[at].heading.body)

@@ -16,10 +16,10 @@ import androidx.compose.ui.test.pressKey
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.HeroInTheMaking
 import com.yonatankarp.reroll.ui.fixtures.LEAVE
-import com.yonatankarp.reroll.ui.fixtures.UNDO
-import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.SentUp
+import com.yonatankarp.reroll.ui.fixtures.UNDO
+import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.theNameAsked
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
@@ -140,7 +140,10 @@ class StepKeysOnThePageTest {
         val expected = emptyList<Option.Id>() to listOf("Bruni 3")
 
         // When
-        onNode(hasSetTextAction()).apply { performTextClearance(); performTextInput("Bruni 3") }.performKeyInput { pressKey(Key.Three) }
+        onNode(hasSetTextAction()).apply {
+            performTextClearance()
+            performTextInput("Bruni 3")
+        }.performKeyInput { pressKey(Key.Three) }
         onNode(hasSetTextAction()).performKeyInput { pressKey(Key.Enter) }
         val actual = given.toList() to named.toList()
 
@@ -160,7 +163,10 @@ class StepKeysOnThePageTest {
         val expected = emptyList<Making>() to emptyList<String>()
 
         // When
-        onNode(hasSetTextAction()).apply { performTextClearance(); performTextInput("Bruni") }.performKeyInput { pressKey(Key.Escape) }
+        onNode(hasSetTextAction()).apply {
+            performTextClearance()
+            performTextInput("Bruni")
+        }.performKeyInput { pressKey(Key.Escape) }
         val actual = looked.toList() to named.toList()
 
         // Then

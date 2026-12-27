@@ -178,9 +178,11 @@ class ResourcesTest {
         val expected = "Can't spend past ${Int.MAX_VALUE} of hitDice"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { creature.after(
-            DndEvent.ResourceSpent(HERO, HIT_DICE, 1),
-        ) }.message
+        val actual = assertFailsWith<IllegalArgumentException> {
+            creature.after(
+                DndEvent.ResourceSpent(HERO, HIT_DICE, 1),
+            )
+        }.message
 
         // Then
         assertEquals(expected, actual)

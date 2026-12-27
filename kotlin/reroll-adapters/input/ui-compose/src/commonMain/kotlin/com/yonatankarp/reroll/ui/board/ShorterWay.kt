@@ -70,7 +70,10 @@ internal fun ShorterWayButton(spot: Combat.Board.Spot, view: Framing.View, frame
             .clearAndSetSemantics {
                 contentDescription = way.said
                 role = Role.Button
-                onClick { take(); true }
+                onClick {
+                    take()
+                    true
+                }
             }
             .padding(horizontal = Sizes.near),
         horizontalArrangement = Arrangement.spacedBy(Sizes.near / 2),

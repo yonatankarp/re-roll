@@ -7,9 +7,9 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
-import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SceneAction
 import com.yonatankarp.reroll.kernel.system.SystemResult
@@ -75,6 +75,7 @@ fun DndState.castsBetweenFights(rulebook: Rulebook): List<CastBetweenFights> {
 
 // shortcut: a spell cast only between fights is offered only where the scene leaves time to rest, whatever its casting
 // time, as a ritual is; offer one of a shorter casting time wherever the party is out of a fight once the clock counts minutes.
+
 /**
  * What the party can cast between a scene's choices, as the answers to take from a sheet: a ritual, or a spell cast only
  * between fights, only where the scene leaves time to rest.
@@ -118,6 +119,7 @@ fun DndState.alreadyWardedBy(caster: ActorId, spell: Spell, rulebook: Rulebook):
 
 // shortcut: a spell that gives light (Light, #363) is not cast between fights, though its light lasts past one; offer it once a
 // scene between fights reads light.
+
 /**
  * Whether [this] spell does something between fights for someone of the party: it heals, or it wards with a base Armor
  * Class lasting an hour or more. What a spell gives only for a fight does nothing then: a ward until the caster's next

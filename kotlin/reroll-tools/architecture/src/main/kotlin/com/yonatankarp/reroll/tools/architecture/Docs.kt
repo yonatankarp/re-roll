@@ -80,14 +80,17 @@ private fun packagePage(module: String, name: String, classes: List<KClass<*>>, 
         |[architecture.md, section 5](${up}architecture.md#5-level-4-classes).
         |
         |${mermaid(classDiagram(classes, settings))}
-        |""".trimMargin()
+        |
+    """.trimMargin()
 }
 
 private fun index(graph: PackageGraph): String =
-    (listOf("| Module | Packages |", "|---|---|") + graph.packagesOf.map { (module, packages) ->
-        val links = packages.joinToString { "[`${it.short()}`](${page(module, it).removePrefix("docs/")})" }
-        "| `$module` | $links |"
-    }).joinToString("\n")
+    (
+        listOf("| Module | Packages |", "|---|---|") + graph.packagesOf.map { (module, packages) ->
+            val links = packages.joinToString { "[`${it.short()}`](${page(module, it).removePrefix("docs/")})" }
+            "| `$module` | $links |"
+        }
+        ).joinToString("\n")
 
 private fun mermaid(diagram: String): String = "```mermaid\n$diagram\n```"
 

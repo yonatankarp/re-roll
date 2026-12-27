@@ -480,7 +480,7 @@ class PlayHolder(
                 run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null, thrown = thrown, cues = cues, held = held, playing = null, sighted = sighted, chapter = chapter,
                 fromTheBook = fromTheBook,
                 // What the books said of the scene before is put away with it where this one has nothing of theirs.
-                open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details || it == PlayScreen.Open.FromTheBook && fromTheBook.isEmpty() },
+                open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details || (it == PlayScreen.Open.FromTheBook && fromTheBook.isEmpty()) },
                 mapped = screen.mapped && page.combat != null,
                 making = Making.AllWaysIn,
                 typed = null,

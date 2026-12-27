@@ -63,7 +63,10 @@ class LineToPressTest {
         val atRest = picture()
 
         // When
-        onNodeWithText(WORDS).performMouseInput { moveTo(center); press() }
+        onNodeWithText(WORDS).performMouseInput {
+            moveTo(center)
+            press()
+        }
         val actual = band in picture()
 
         // Then

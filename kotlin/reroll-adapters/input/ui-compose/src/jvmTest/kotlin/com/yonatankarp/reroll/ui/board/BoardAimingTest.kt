@@ -2,13 +2,13 @@ package com.yonatankarp.reroll.ui.board
 
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
@@ -21,9 +21,9 @@ import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
-import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theSleepAimedWithTheChiefAt
+import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -63,7 +63,11 @@ class BoardAimingTest {
         // When
         onNodeWithTag(BOARD).requestFocus()
         waitForIdle()
-        onNodeWithTag(BOARD).performKeyInput { repeat(5) { pressKey(Key.DirectionRight) }; repeat(3) { pressKey(Key.DirectionDown) }; pressKey(Key.Enter) }
+        onNodeWithTag(BOARD).performKeyInput {
+            repeat(5) { pressKey(Key.DirectionRight) }
+            repeat(3) { pressKey(Key.DirectionDown) }
+            pressKey(Key.Enter)
+        }
         waitForIdle()
         val actual = walked.toList()
 

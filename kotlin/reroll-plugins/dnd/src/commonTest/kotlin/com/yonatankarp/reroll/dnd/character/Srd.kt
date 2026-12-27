@@ -41,18 +41,18 @@ import com.yonatankarp.reroll.dnd.feature.ARCANE_RECOVERY
 import com.yonatankarp.reroll.dnd.feature.CHANNEL_DIVINITY
 import com.yonatankarp.reroll.dnd.feature.CUNNING_ACTION
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
 import com.yonatankarp.reroll.dnd.feature.FAVORED_ENEMY
 import com.yonatankarp.reroll.dnd.feature.FONT_OF_MAGIC
-import com.yonatankarp.reroll.dnd.feature.INNATE_SORCERY
-import com.yonatankarp.reroll.dnd.feature.SORCERY_INCARNATE
-import com.yonatankarp.reroll.dnd.feature.RAGE
-import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.INNATE_SORCERY
 import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE_CLERIC
 import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE_WIZARD
+import com.yonatankarp.reroll.dnd.feature.RAGE
 import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
 import com.yonatankarp.reroll.dnd.feature.SNEAK_ATTACK
+import com.yonatankarp.reroll.dnd.feature.SORCERY_INCARNATE
 import com.yonatankarp.reroll.dnd.feature.STEADY_AIM
 import com.yonatankarp.reroll.dnd.feature.TACTICAL_MIND
 import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
@@ -165,6 +165,7 @@ val FIGHTER = characterClass(
     subclasses = listOf(CHAMPION),
     primaryAbilities = listOf(Strength, Dexterity),
 )
+
 /**
  * The Barbarian at its first level, granting Rage, with 2 rages and 2 of rageDamage, and asking for two skills and the
  * mastery of two melee weapons.
@@ -230,6 +231,7 @@ val ROGUE = characterClass(
     primaryAbilities = listOf(Dexterity),
     tools = listOf(srdItem("thieves-tools")),
 )
+
 /** The Cleric's divineSpark and channelDivinity, at the levels its table names them. */
 private val CLERIC_SCALING = (2..20).associate { level ->
     val channelDivinity = when {
@@ -269,6 +271,7 @@ val CLERIC = characterClass(
     primaryAbilities = listOf(Wisdom),
     focus = Item.Focus.Holy,
 )
+
 /** Scholar's expertise: one of the wizard's studies it is proficient in. */
 val SCHOLAR = CharacterClass.Choice.Expertise(
     1,
@@ -331,6 +334,7 @@ val SORCERER = characterClass(
         Level.of(1) to listOf(INNATE_SORCERY), Level.of(2) to listOf(FONT_OF_MAGIC), Level.of(7) to listOf(SORCERY_INCARNATE),
     ),
 )
+
 /** A class granting Font of Magic and Sorcery Incarnate but not Innate Sorcery, as a book's feature lists could. */
 val SORCERER_WITHOUT_INNATE_SORCERY = characterClass(
     "srd52:class/sorcerer-without-innate-sorcery", D6, setOf(Constitution, Charisma), byLevel(FULL_CASTER), spellcasting = Charisma,

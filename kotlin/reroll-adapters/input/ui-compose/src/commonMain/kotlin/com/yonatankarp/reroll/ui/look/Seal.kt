@@ -90,4 +90,3 @@ private data class Round(val least: Dp) : LayoutModifier {
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int) = side(measurable)
 }
-
