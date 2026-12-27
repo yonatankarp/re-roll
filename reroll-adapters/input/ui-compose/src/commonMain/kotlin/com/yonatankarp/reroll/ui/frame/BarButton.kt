@@ -41,15 +41,16 @@ import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.focusRing
 
-/** The word a bar button shows beside or under its glyph, for tests to read: screen readers hear its [description]. */
+/** The word a bar button shows beside or under its glyph, where it shows one, for tests to read: screen readers hear its [description]. */
 internal val BarWords = SemanticsPropertyKey<String>("BarWords")
 
 private var SemanticsPropertyReceiver.barWords by BarWords
 
 /**
  * A button of the bar: a pill sunk into the leather with its [glyph] and its [label], the word beside the glyph on a
- * desktop and under it on a narrower [width], where a word beside each would not fit at large text; at least a
- * fingertip either way, read out as [description], and gilt while what it opens is [open]. One not [enabled] is
+ * desktop and under it on a tablet, where a word beside each would not fit at large text; on a phone, whose bar at the
+ * foot names its own buttons, the glyph alone, leaving the hero's vitals their room. At least a fingertip either way,
+ * read out as [description], and gilt while what it opens is [open]. One not [enabled] is
  * faded, read out as unavailable and does nothing, but keeps its place and the keyboard's focus; one with nothing to
  * offer now ([unoffered], read out after its name) is faded as if it were, and still pressed, to say why.
  */
@@ -88,7 +89,7 @@ fun BarButton(
             .clickable(presses, indication = null) { if (enabled) onClick() }
             .clearAndSetSemantics {
                 this[SemanticsProperties.ContentDescription] = listOfNotNull(description, key)
-                barWords = label
+                if (width != WidthClass.Phone) barWords = label
                 role = Role.Button
                 (if (open) OPEN else unoffered)?.let { stateDescription = it }
                 if (!enabled) disabled()
@@ -102,16 +103,16 @@ fun BarButton(
         key?.let { KeyTip("$description ($it)", hovered || focused) }
         val icon = @Composable { Icon(glyph.vector, null, Modifier.size(Sizes.icon), tint = ink) }
         val word = @Composable { Text(label, color = ink, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false) }
-        if (width == WidthClass.Desktop) {
-            Row(Modifier.padding(horizontal = Sizes.margin), horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
+        when (width) {
+            WidthClass.Desktop -> Row(Modifier.padding(horizontal = Sizes.margin), horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
                 icon()
                 word()
             }
-        } else {
-            Column(Modifier.padding(horizontal = Sizes.near, vertical = Sizes.near / 2), horizontalAlignment = Alignment.CenterHorizontally) {
+            WidthClass.Tablet -> Column(Modifier.padding(horizontal = Sizes.near, vertical = Sizes.near / 2), horizontalAlignment = Alignment.CenterHorizontally) {
                 icon()
                 word()
             }
+            WidthClass.Phone -> icon()
         }
     }
 }

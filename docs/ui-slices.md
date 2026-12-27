@@ -6102,15 +6102,17 @@ named by a tooltip and a screen reader alone. No port change.
 - **Desktop.** Each bar button (`frame/BarButton.kt`) shows its word beside its glyph in a stadium, `labelMedium` on one
   line in the button's own ink (the leather's ink, or the leather on the gilt of an open drawer, never gold words),
   `Sizes.margin` at its sides and `Sizes.near` between glyph and word. It stays a fingertip tall at every text size.
-- **Tablet and phone.** The word stands under the glyph, as on the phone's bar at the foot, since five words beside
-  their glyphs and the vitals do not fit 600dp at the largest text; the button grows taller with the text. A phone's top
-  bar holds Menu alone, so only Menu gains its word there. At the largest text on a phone the vitals then fall back to
-  their values alone, read out with their labels, by their own fit rule.
+- **Tablet.** The word stands under the glyph, as on the phone's bar at the foot, since five words beside their glyphs
+  and the vitals do not fit 600dp at the largest text; the button grows taller with the text.
+- **Phone.** The top bar's Menu stays a glyph in a fingertip disc. The phone's bar at the foot already names its
+  buttons (Story, Party, Journal, More), and a word under Menu takes the room that keeps the vitals whole by their
+  labels at the largest text (`PlayerFiguresTest`), and with a long name cuts it (`FitTest`).
 - **Words.** Rest, Party, Journal, Save and Menu (and Back while a hero is made). Save shows "Save" and is still read
   out as "Save the game"; every button is read out as before, the word not read twice.
 - Tests: `BarWordsTest` (the words shown, in order; a desktop's buttons a fingertip tall at the largest text and as wide
-  as their words; a phone's and a tablet's growing to hold the word under the glyph; nothing cut or under a fingertip on
-  a tablet and the narrowest desktop at the largest text). Every screen with the bar has its golden recorded again.
+  as their words; a tablet's growing to hold the word under the glyph; a phone's showing none, its Menu a fingertip
+  across at the largest text; nothing cut or under a fingertip on a tablet and the narrowest desktop at the largest
+  text). Every screen with the bar has its golden recorded again.
 
 ## 7. Ownership and parallel work
 

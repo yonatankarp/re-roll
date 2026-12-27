@@ -9,9 +9,11 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.MENU
 import com.yonatankarp.reroll.ui.fixtures.PARTY
@@ -98,10 +100,10 @@ class BarWordsTest {
     }
 
     @Test
-    fun `during a run a phone's bar shows only menu's word`() = onAPhone {
+    fun `during a run a phone's bar shows no word, its menu a glyph alone as its bar at the foot names the rest`() = onAPhone {
         // Given
         theBarOnTheRoad(WidthClass.Phone)
-        val expected = listOf(MENU)
+        val expected = emptyList<String>()
 
         // When
         val actual = shownWords()
@@ -111,14 +113,14 @@ class BarWordsTest {
     }
 
     @Test
-    fun `on a phone at the largest text menu sets its word under its glyph and grows taller than a fingertip`() = onAPhone {
+    fun `on a phone at the largest text the menu stays a fingertip across, leaving the vitals their room`() = onAPhone {
         // Given
         theBarOnTheRoad(WidthClass.Phone, LARGEST)
-        val expected = listOf(MENU)
+        val expected = IntSize(fingertip(), fingertip())
 
         // When
         settled()
-        val actual = barButtons().filter { it.size.height > fingertip() }.map { it.config[BarWords] }
+        val actual = onNodeWithContentDescription(MENU).fetchSemanticsNode().size
 
         // Then
         assertEquals(expected, actual)
