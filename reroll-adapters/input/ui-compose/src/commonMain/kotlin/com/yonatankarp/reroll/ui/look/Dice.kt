@@ -43,33 +43,37 @@ object Dice {
     val Scheme.lowest: Body get() = Body(leatherRaised, leatherDeep, leatherDeep, leatherInk)
 
     /**
-     * The pill under a die at rest: its [fill], its [rim] and the colour of its [words] and of the mark beside them
-     * ([mark]); a [halo] round its rim where the roll is to be celebrated, none elsewhere.
+     * The pill under a die at rest, on the treasure card's and the letter's paper: its [rim], and the colour of its
+     * [words] and of the [mark] beside them, as the journal's roll rows colour the same outcome; a [halo] round a
+     * celebrated one, none elsewhere.
      */
-    data class Pill(val fill: Color, val rim: Color, val words: Color, val mark: Color, val halo: Color? = null)
+    data class Pill(val rim: Color, val words: Color, val mark: Color, val halo: Halo? = null)
 
-    /** A roll that went the player's way: light paper with a gold rim and tick. */
-    val Scheme.gained: Pill get() = Pill(panel, edge, ink, edge)
+    /** The halo round a celebrated pill: a gilt [ring] at its rim and a [glow] round that. */
+    data class Halo(val ring: Color, val glow: Color)
 
-    /** A Critical Hit: light paper with a gilt rim, a gold mark and the glow round it. */
-    val Scheme.perfect: Pill get() = Pill(panel, gilt, ink, edge, glow)
+    /** A roll that went the player's way: the gold rule round it and a gold mark, its words in ink. */
+    val Scheme.gained: Pill get() = Pill(edge, ink, edge)
 
-    /** A roll that went nowhere: grey and quiet. */
-    val Scheme.lost: Pill get() = Pill(muted, muted, parchment, parchment)
+    /** A Critical Hit: a gilt rim, a gold mark, and a gilt ring and glow round it, as the treasure card's fanfare. */
+    val Scheme.perfect: Pill get() = Pill(gilt, ink, edge, Halo(giltLight, glow))
 
-    /** A roll that hurt one of the party: red, the only red on the pill. */
-    val Scheme.harm: Pill get() = Pill(danger, danger, parchment, parchment)
+    /** A roll that went nowhere: a vellum slip's edge, muted words and mark, as the journal's failures. */
+    val Scheme.lost: Pill get() = Pill(cardEdge, muted, muted)
 
-    /** A roll with nothing to reach: light paper with a quiet rim. */
-    val Scheme.told: Pill get() = Pill(panel, cardEdge, ink, ink)
+    /** A roll that went against the party: danger's red rim, words and mark, as the journal's foe's success. */
+    val Scheme.harm: Pill get() = Pill(danger, danger, danger)
 
-    /** How wide the pill's rim is drawn, and the glow round a celebrated one. */
-    val verdictRim = 1.5.dp
-    val verdictHalo = 4.dp
+    /** A roll with nothing to reach: a vellum slip's edge and ink. */
+    val Scheme.told: Pill get() = Pill(cardEdge, ink, ink)
+
+    /** How wide the glow round a celebrated pill is drawn, and its gilt ring. */
+    val glowWidth = 8.dp
+    val ringWidth = 3.dp
 
     /** How far above and behind the die what was added starts its flight onto it. */
     val flight = 40.dp
 
     /** The widest the pill grows before its words wrap. */
-    val verdictWidth = 360.dp
+    val pillWidth = 440.dp
 }

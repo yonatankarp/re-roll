@@ -123,18 +123,18 @@ classDiagram
         +SET_ASIDE_ALPHA: Float
         +flight: Dp
         +gained: Dice.Pill
+        +glowWidth: Dp
         +harm: Dice.Pill
         +highest: Dice.Body
         +lost: Dice.Pill
         +lowest: Dice.Body
         +perfect: Dice.Pill
+        +pillWidth: Dp
         +plain: Dice.Body
+        +ringWidth: Dp
         +setAside: Dp
         +thrown: Dp
         +told: Dice.Pill
-        +verdictHalo: Dp
-        +verdictRim: Dp
-        +verdictWidth: Dp
     }
     class `Dice.Body` {
         <<data>>
@@ -143,10 +143,14 @@ classDiagram
         +numbers: Color
         +shade: Color
     }
+    class `Dice.Halo` {
+        <<data>>
+        +glow: Color
+        +ring: Color
+    }
     class `Dice.Pill` {
         <<data>>
-        +fill: Color
-        +halo: Color?
+        +halo: Dice.Halo?
         +mark: Color
         +rim: Color
         +words: Color
@@ -436,5 +440,6 @@ classDiagram
     }
     `Key` <|.. `Key.Drawn`
     `Key` <|.. `Key.Typed`
+    `Dice.Pill` --> `Dice.Halo` : halo
     `Key.Drawn` --> `Glyph` : glyph
 ```

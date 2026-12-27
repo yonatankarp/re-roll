@@ -120,4 +120,4 @@ class DicePicturesTest {
 }
 
 /** The hero's Hit Die rolled, a d8 on 5 with 2 added, thrown in the dagger's place. */
-private val A_HIT_DIE = THE_DAGGER_THROWN.copy(label = "Hit Die", math = "5 + 2 = 7", outcome = Roll.Outcome.None, kept = Roll.Kept(8, 5), bonus = 2, verdict = Roll.Verdict.Told, said = "Corin Vale rolls the Hit Die.")
+private val A_HIT_DIE = THE_DAGGER_THROWN.copy(label = "Hit Die", math = "5 + 2 = 7", outcome = Roll.Outcome.None, kept = Roll.Kept(8, 5), bonus = 2, verdict = Roll.Verdict.Told, said = "Corin rolls the Hit Die.")

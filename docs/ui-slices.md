@@ -4219,6 +4219,89 @@ is the built `MomentCard`, above the choices, until the next answer.
 The "Level up!" card while the player picks what their level gives (mocks `u-levelup-pick`, `u-levelup-pick-phone`;
 owner's A2a, A3a, L2 A, "Yes, add the Done/Choosing step", and L3 A, recorded on #284, 2026-12-24).
 
+- **Seam, additive**: `Card.Member.step: Card.Member.Step?`, defaulting to none, with `Step { Done, Choosing }`: where a
+  member stands in a moment still under way; and `SystemView.moment(said, pending, state)`, the moment as it stands
+  while a decision waits, defaulting to `moment(said, state)`, which `BoundSession.card` asks where `card` shows none.
+  No other port type changes.
+- **D&D** (`dnd-view` `card/Moments.kt`): `card` shows nothing for a `LevelChoice`; while one is pending, `moment`
+  shows "Level up!" with the player's level the last answer finished, if it did (from its `CharacterAdvanced` in what
+  the answer said), done; then the player's row choosing: "Corin Vale reaches level 2" over "Wizard · choosing a
+  spell", the level the choice's own and the pick's kind from the choice asked, with the class's mark; then each
+  companion one level above the player, who took the level being picked in this award (the party goes up together),
+  worded as their `CharacterAdvanced` row is (from their build without its last level), done. After the last pick no
+  `LevelChoice` waits, so the card is the built `moment` one, `level-up-party`'s shape, with no step.
+- **Two levels in one award**: the player's level 2 is told as a done row over their level 3's pick, on the card of
+  the answer that took it; the next pick of level 3 says what it says (`AwardMomentsTest` plays a cleric given 900
+  points through the rules).
+- **Sting**: the card is a fanfare only on the answer that awarded the points (`XpAwarded` among what it said), so
+  `Sting.LevelUp` is heard once an award, however many levels and picks it asks (`AwardMomentsTest`,
+  `LevelPickCardTest`, and `LevelUpPickOnDndTest` over the live u8a run). A level with no pick is celebrated by its
+  `moment` card as before. The pick's prompt ("Choose a spell.", "(2 of 4)") is asked over the picks beside the card.
+- **UI** (`MomentCard`, `Play`): a done row has a check in the colour of success in place of the class mark; the
+  choosing row stands on the band, its note in the accent, with a quill before the class mark; each row is read out
+  with "done" or "choosing" last, so neither rests on colour. On a desktop the card takes the party row's place under
+  the painting while a level's pick is shown on the right page; on a phone and a tablet it stays above the picks, as
+  the phone mock has it. The card comes in, and is read out, only when what it says changes, not when its fanfare look
+  goes on the next pick. The tiles keep their number keys and focus order.
+- **Differences from the mock**: the fanfare look (the broad rule, the title centred) is on the awarding answer's pick
+  only; the next picks draw the card plainly. The player's level finished on one answer of a two-level award is shown
+  done on that answer's card only, not on the further picks of the next level. The choosing row has a quill before its class mark, where the mock has the class
+  mark alone, so the row is not marked by its band's colour only. A card whose pick changes kind ("choosing a skill",
+  then "choosing a spell") comes in and is read out again with the new words. The mock's chooser is a companion; here
+  only the player is ever asked (companions pick by policy, A3a).
+- **Pictures**: `level-up-pick-desktop` and `level-up-pick-phone`, a spell picked at level 2 with the party gone up.
+
+### No-slop slice 5a in detail: Hit Points at level up (#416)
+
+The UI side of the rules' new-game setting "Hit Points at level up" (Average, Roll, Ask each time; `claude/dnd-lane91`).
+
+- **The setting row**: the setup screen already lists every `SystemSetting` the rules offer, under its name, its
+  options as tiles numbered across the settings, by keyboard and touch, with nothing that needs hover; so nothing is
+  added. `SetupTest` and `SetupKeysTest` prove it with D&D's two settings (tiles 1 to 3 the difficulty, 4 to 6 the
+  Hit Points, Ask each time chosen and begun with), and the headless `LevelUpHitPointsOnDndTest` that the live rules
+  offer those words, the average the default. The choice goes to `StartRun` with the difficulty, so it is the run's
+  own and is saved with it (the engine's `LevelUpHpSavedTest`).
+- **The Ask choice** (`dnd-view` `creation/Creations.kt`, `card/Moments.kt`): a `HitPointsChoice` is drawn as the
+  level's tiles, as a `LevelChoice` is: "Level 2" over the system's own prompt, "Hit Points at level up." (owner's
+  wording), and a tile for each option under the system's label, "Take the average (6)" and "Roll the Hit Die", with
+  the class's name and its Hit Die under them in words the view gives ("Wizard · the same every time", "Wizard · d6 +
+  Constitution", short enough for one line on a tile). The UI reckons nothing and names no rule system: the tiles are `LevelUp`'s, with their
+  number keys, focus order and touch. While it is asked the "Level up!" card has the player's row "choosing Hit
+  Points", the companions done, as for any pick.
+- **Sting**: the card is a fanfare only on the answer that awarded the level, so `Sting.LevelUp` is still heard once
+  a level, whichever way the Hit Points are taken (`HitPointsMomentsTest`, and `LevelUpHitPointsOnDndTest` over two
+  live runs of u8a asked each time, one taking the average and one rolling).
+- **Dice** (`ui/dice/DieShape.kt`, `Die.kt`): the game's own die solid, once the d20 alone, is now any of the d6
+  (cube), d8 (octahedron), d10 (pentagonal trapezohedron, kites kept flat), d12 (dodecahedron) and d20, each found
+  from its corners as the flat sides they bound, numbered so opposite faces make one more than its sides, drawn and
+  turned by each face's own outward direction. `Die` draws any of them, a d20 unless told. Nothing throws the new
+  ones yet (the thrown Hit Die is 5b, after lane90's `DieRolled`); `DieShapesPicturesTest` shows them at rest.
+- **Recorded view**: `testing/dnd-views/goblin-ambush/level-up-hit-points.json` is the live view at the Hit Points
+  asked, recorded from this game (not the old one), checked against the live session by `LevelUpHitPointsOnDndTest`.
+- **Pictures**: `setup-hit-points-desktop`, `setup-hit-points-phone` (scrolled to the row), `level-up-hit-points-desktop`,
+  `level-up-hit-points-phone`, `dice-shapes-desktop`, `dice-shapes-phone`.
+
+### No-slop slice 5b in detail: the thrown Hit Die (#416)
+
+- **The roll** (`dnd-view` `roll/Rolls.kt`, `roll/Thrown.kt`): the engine's `DieRolled` of a Hit Die, on a Short Rest
+  (after its `ResourceSpent`, before its `Healed`) or on a rolled level (before its `CharacterAdvanced`), is a journal
+  row "Hit Die" with its die of its sides leading it and the sum of die and Constitution ("5 + 2 = 7", "4 − 1 = 3", the
+  die alone when nothing is added); the hero's own is thrown, a companion's only listed (`HitDieRollsTest`).
+- **The throw** (`ui/dice/Thrown.kt`, `ThrownDice.kt`): the table throws the player's own roll whose die it has a shape
+  for, a d6 to a d20 (5a's `DieShape`), and draws each in its shape; a d4 or a d100 is not thrown (`ThrownTest`).
+- **Live**: `HitDieThrownOnDndTest` plays s10f's hurt wizard spending its two d6 in the camp's short rest, each thrown
+  as the hero's, the companions' listed only, and u8a's wizard rolling its level's Hit Points, the d6 thrown with the
+  sum the Hit Points it added. `LevelUpHitPointsOnTheDesktopTest` sees both throws in the real window.
+- **Pictures**: `dice-hit-die-desktop`, `dice-hit-die-phone`.
+- **Drawn in its shape**: `ThrownShapeDrawnTest` throws the same roll on a d6 to a d20 and finds five different
+  drawings, so `ThrownDice` drawing every thrown die as a d20 (U9) fails a local test, not only CI's `dice-hit-die`
+  goldens.
+
+### No-slop slice 4 in detail: the dice result pill and the count-up (#416)
+
+Decisions D4, D5, D6 and D19 of `docs/ui-mocks/no-slop/PLAN.md`; mocks `dice-result.png` (option C),
+`dice-result-c.png` and `dice-anim.png`; the owner's answers on the first pictures (2026-12-27).
+
 - **Seam, additive**: `Roll.bonus: Int?`, what was added to the die that counted, refused where no die counted;
   `Roll.total`, the die and its bonus, worked out by the port so the UI adds nothing; `Roll.verdict`, how the roll
   came out for the party (`Verdict`: gained, perfect, lost, harm, told, told by default); and `Roll.said: String?`, the
@@ -4226,26 +4309,41 @@ owner's A2a, A3a, L2 A, "Yes, add the Done/Choosing step", and L3 A, recorded on
   weapon and target for the UI to word the sentence from a pool of its own; the coordinator ruled that the UI never
   words the rules (2026-12-27), so the pool and the verdict moved into the view and those members were never built.
   The approved `target` would show what a roll had to reach (D6), so it is not built either.
-- **The view** (`dnd-view` `roll/Rolls.kt`, a file shared with the rules track, and `roll/Told.kt`): a check, a save,
-  an attack (on a creature or an object), a Death Saving Throw and a Hit Die tell their bonus and are told: the verdict
-  (a foe's hit is harm whatever its die, a Critical Hit by one of the party perfect, a hit, check or save made gained, a
-  miss or a failure lost, a Hit Die told), and a line of the pool written for that verdict, an attack's naming who made
-  it, with what and at whom, any other roll's who rolled and what; the die's face picks the line, so a roll is told
-  alike every time, and the sentence opens with a capital where it starts on an object's name. Damage says nothing
-  (`RollToldTest`, `ObjectRollsTest`, `HitDieRollsTest`).
-- **The pill** (`ui/dice/Tone.kt`, `look/Dice.kt`'s `Pill`s): the view's sentence under the die, none where it says
-  nothing, coloured and marked by its verdict. Gained is light paper with a gold tick, perfect a gilt rim, a star and
-  the glow, lost grey with a dash, harm red with the broken heart, told plain paper. No green, no Armor Class or DC, no
-  "needs N". Words are ink or parchment, never gold, and each pill's words meet AA (`ToneTest`, `ContrastTest`).
-- **The count-up** (`ui/dice/Rise.kt`, `ThrownDice.kt`, `Die.kt`'s `written`): the die tumbles in (800 ms) and lands
-  on its natural roll; the bonus flies in on a leather slip from above and behind it, then the face counts a whole
-  number at a time to the total (600 ms, the first 40% the flight), the sum ("13 + 6") small beside the die; the pill
-  shows once the total is reached, and the dice rest 1400 ms more. With less motion the end frame shows from the first
-  (`RiseTest`, `CountUpTest`, which compares the still first frame with the animated end frame pixel for pixel). A
-  screen reader reads the line and the sum ("… finds Goblin Chief. 13 + 6 = 19.").
+- **The view** (`dnd-view` `roll/Rolls.kt`, a file shared with the rules track, `roll/Told.kt`, and `words/Names.kt`'s
+  `shortOf` and `nounOf`): a check, a save, an attack (on a creature or an object), a Death Saving Throw and a Hit Die
+  tell their bonus and are told. The verdict: a foe's hit or success is harm to the party whatever its die (the
+  journal already marks a foe's success in danger's red; the owner asked that a foe's success never wear the
+  player's gold tick), a Critical Hit by one of the party perfect, any other hit or success gained, a miss or a failure
+  lost, a Hit Die told. The sentence, short as the owner asked ("The dagger finds the chief."): a line of the pool
+  written for the verdict; an attack's names the thing it was made with, in lower case (a weapon in hand or thrown, a
+  spell, a stat block's action, a fist for an Unarmed Strike, a blow where nothing is named) and whom it was made at;
+  any other roll's who rolled and what. A character goes by the first word of its name ("Corin"), a monster by "the"
+  and the last word of its stat block's name ("the chief", "the warrior"), an object as its map names it. The die's
+  face picks the line, so a roll is told alike every time. Damage says nothing (`RollToldTest`, `RollSaidTest`,
+  `ObjectRollsTest`, `HitDieRollsTest`).
+- **The pill** (`ui/dice/Tone.kt`, `look/Dice.kt`'s `Pill`s): the view's sentence, none where it says nothing, then the
+  sum ("13 + 6 = 19"), on the treasure card's and the letter's paper (`panel`), rimmed, worded and marked by its verdict
+  as the journal's roll rows colour the same outcome, with the journal's marks (a hit's, a miss's, a success's, a
+  failure's): gained the gold rule and mark with ink words; perfect a gilt rim, a star, and a gilt ring with the glow
+  round it; lost a vellum slip's edge with muted words and mark; harm danger's red rim, words and mark; told a slip's
+  edge and ink. No green, no Armor Class or DC, no "needs N". Words are never gold, and each pill's words meet AA on
+  its paper (`ToneTest`, `ContrastTest`, `PillGlowTest`, which counts the gilt ring's pixels).
+- **Where the pill stands** (`ui/dice/PillPlace.kt`'s `pillAt`): the board hands what lies over it (`FightBoard`'s
+  and `Fight`'s `over`) its tokens' squares and its zoom buttons; the pill stands under the dice where it covers none
+  of them, else at the nearest place on a grid that covers none, else at the nearest that covers no zoom button nor
+  the dice, else under the dice. On a phone's short board that means clear of the zoom row at least
+  (`PillPlaceTest`, `PillOnTheBoardTest`).
+- **The count-up** (`ui/dice/Rise.kt`, `ThrownDice.kt`): the die tumbles in (800 ms) and lands on its natural roll,
+  and keeps it; the bonus flies in on a leather slip from above and behind it, then the sum beside the die counts a
+  whole number at a time to the total ("13 + 6 = 13" to "= 19", 600 ms, the first 40% the flight); then the slip gives
+  way to the pill, which carries the total, and the dice rest 1400 ms more. The owner overrode D5's face counting up
+  (2026-12-27): a d20 showing 19 or 26 reads as a die that cannot be, so the die keeps its natural number and the count
+  runs on the slip. With less motion the end frame shows from the first (`RiseTest`, `CountUpTest`). A screen reader
+  reads the line and the sum ("The dagger strikes the chief. 13 + 6 = 19.").
 - **Left as it was**: the bonus flies in from beside the die, not from the hero's token as the mock draws it (the dice
-  know nothing of the board); a natural 1 has no line of its own, and a failed save and a failed check are both grey; a foe's rolls are not thrown, so the red pill waits for them; the journal's rows and the
-  board's cues still read the view's math with its Armor Class and DC (slice 6).
+  know nothing of the board); a natural 1 has no line of its own, and a failed save and a failed check look alike; a
+  foe's rolls are not thrown, so the red pill waits for them; the journal's rows and the board's cues still read the
+  view's math (slice 6); on a phone the die itself may still stand under the zoom row.
 - **Pictures**: every `dice-*` golden changes; new `dice-counting-desktop`, `dice-counting-phone`.
 
 ### #376 S3 in detail: a condition that waits for the next fight

@@ -7,29 +7,29 @@ import com.yonatankarp.reroll.kernel.decision.Option
 val THROW_THE_DAGGER = Option.Id("throw:srd52:item/dagger|rearguard:chief-1")
 
 /** The wizard's own dagger thrown at the goblin chief, landing on 13: a hit, as the fight on the road recorded it. */
-val THE_DAGGER_THROWN = aDaggerThrown(13, "13 + 6 = 19 vs AC 17", Roll.Outcome.Hit, said = "Corin Vale's Throw Dagger strikes Goblin Chief.")
+val THE_DAGGER_THROWN = aDaggerThrown(13, "13 + 6 = 19 vs AC 17", Roll.Outcome.Hit, said = "The dagger strikes the chief.")
 
 /** The wizard's dagger landing on its highest face. */
 val A_CRITICAL_DAGGER = aDaggerThrown(
     20, "20 + 6 = 26 vs AC 17, natural 20", Roll.Outcome.Hit,
-    Roll.Verdict.Perfect, "A perfect blow. Corin Vale's Throw Dagger tears into Goblin Chief.",
+    Roll.Verdict.Perfect, "A perfect blow. The dagger tears into the chief.",
 )
 
 /** The wizard's dagger landing on its lowest face. */
 val A_FUMBLED_DAGGER = aDaggerThrown(
-    1, "1 + 6 = 7 vs AC 17, natural 1", Roll.Outcome.Miss, Roll.Verdict.Lost, "Goblin Chief turns Corin Vale's Throw Dagger aside.",
+    1, "1 + 6 = 7 vs AC 17, natural 1", Roll.Outcome.Miss, Roll.Verdict.Lost, "The chief turns the dagger aside.",
 )
 
 /** The wizard's dagger thrown with Advantage: the 17 kept, the 5 rolled beside it set aside. */
 val A_DAGGER_WITH_ADVANTAGE = aDaggerThrown(
     17, "17 + 6 = 23 vs AC 17", Roll.Outcome.Hit,
-    said = "Goblin Chief takes Corin Vale's Throw Dagger.", setAside = Roll.Kept(20, 5),
+    said = "The chief takes the dagger.", setAside = Roll.Kept(20, 5),
 )
 
 /** The goblin chief's scimitar swung at Tobin, a foe's roll, as recorded. */
 val THE_CHIEFS_SWING = Roll(
     "Goblin Chief", "Scimitar → Tobin", "12 + 4 = 16 vs AC 18", Roll.Outcome.Miss, Roll.Kept(20, 12), foe = true,
-    bonus = 4, verdict = Roll.Verdict.Lost, said = "Goblin Chief's Scimitar finds only air.",
+    bonus = 4, verdict = Roll.Verdict.Lost, said = "The scimitar goes wide of Tobin.",
 )
 
 /** Oren's crossbow shot at the goblin chief, a companion's roll, as recorded. */

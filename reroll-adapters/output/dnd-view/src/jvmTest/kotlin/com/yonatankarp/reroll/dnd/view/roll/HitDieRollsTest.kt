@@ -22,7 +22,7 @@ class HitDieRollsTest {
         // Given
         val expected = Roll(
             "Hollis Brand", "Hit Die", "7 + 2 = 9", Roll.Outcome.None, Roll.Kept(10, 7), mine = true, bonus = 2,
-            said = "Hollis Brand rolls the Hit Die.",
+            said = "Hollis rolls the Hit Die.",
         )
 
         // When

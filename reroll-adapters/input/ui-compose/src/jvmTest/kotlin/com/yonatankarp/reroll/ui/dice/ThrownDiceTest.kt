@@ -43,8 +43,7 @@ class ThrownDiceTest {
     fun `the dice are read out roll by roll in the DM's words with their sums and never what they had to reach`() = inADesktopWindow {
         // Given
         setContent { BookTheme { ThrownDice(listOf(THE_DAGGER_THROWN, A_DAGGER_WITH_ADVANTAGE), onDone = {}) } }
-        val expected = "Corin Vale's Throw Dagger strikes Goblin Chief. 13 + 6 = 19. " +
-            "Goblin Chief takes Corin Vale's Throw Dagger. 17 + 6 = 23."
+        val expected = "The dagger strikes the chief. 13 + 6 = 19. The chief takes the dagger. 17 + 6 = 23."
 
         // When
         val actual = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).fetchSemanticsNode()
@@ -159,11 +158,10 @@ class ThrownDiceTest {
         }
         mainClock.autoAdvance = false
         mainClock.advanceTimeBy(AT_REST)
-        val dice = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
         val expected = 1
 
-        // When: pressed on the pill, at the foot of the dice.
-        dice.performMouseInput { click(Offset(centerX, bottom - NOTE_FOOT)) }
+        // When
+        onNodeWithTag(PILLS).performMouseInput { click(center) }
         mainClock.advanceTimeByFrame()
         val actual = pressed
 
@@ -205,9 +203,6 @@ class ThrownDiceTest {
 
         /** Long enough for a die to come to rest and its total to rise, with the pill under it, before it is put away, in milliseconds. */
         const val AT_REST = 1_500L
-
-        /** A few pixels above the foot of the pill. */
-        const val NOTE_FOOT = 4f
 
         /** The dagger's row, thrown at the chief, by the name it is drawn with. */
         const val THROW_THE_DAGGER_AT_THE_CHIEF = "Throw Dagger"

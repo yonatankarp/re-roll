@@ -19,12 +19,9 @@ internal fun Roll.Verdict.pill(scheme: Scheme): Dice.Pill = when (this) {
     Roll.Verdict.Told -> scheme.told
 }
 
-/** The mark beside the pill's words, so the colour is never the only cue, none for a roll with nothing to reach. */
-internal val Roll.Verdict.glyph: Glyph?
-    get() = when (this) {
-        Roll.Verdict.Gained -> Glyph.Check
-        Roll.Verdict.Perfect -> Glyph.Star
-        Roll.Verdict.Lost -> Glyph.Minus
-        Roll.Verdict.Harm -> Glyph.Dying
-        Roll.Verdict.Told -> null
-    }
+/**
+ * The mark beside the pill's words, so the colour is never the only cue: a star for a Critical Hit, else the journal's
+ * mark for how the roll came out, none for a roll with nothing to reach.
+ */
+internal val Roll.glyph: Glyph?
+    get() = if (verdict == Roll.Verdict.Perfect) Glyph.Star else mark?.glyph

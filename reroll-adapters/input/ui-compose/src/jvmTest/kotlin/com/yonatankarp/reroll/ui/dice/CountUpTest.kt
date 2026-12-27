@@ -11,16 +11,16 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onRoot
 import com.yonatankarp.reroll.ui.fixtures.THE_DAGGER_THROWN
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.look.BookTheme
-import com.yonatankarp.reroll.ui.look.Dice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 
-// The dagger's 13 rising to 19 on the table, as drawn: the face still counting a moment before the total is reached,
-// and where the system asks for less motion, the end frame from the first.
+// The dagger's 13 rising to 19 on the table, as drawn: the sum beside the die still counting a moment before the total
+// is reached, and where the system asks for less motion, the end frame from the first.
 @OptIn(ExperimentalTestApi::class)
 class CountUpTest {
     private var still by mutableStateOf(false)
@@ -31,15 +31,14 @@ class CountUpTest {
     }
 
     private fun ComposeUiTest.drawn(): List<Color> {
-        val pixels = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).captureToImage().toPixelMap()
+        val pixels = onRoot().captureToImage().toPixelMap()
         return (0 until pixels.height).flatMap { y -> (0 until pixels.width).map { x -> pixels[x, y] } }
     }
 
-    /** The row the die lies in, its sum beside it, above the pill. */
-    private fun ComposeUiTest.dieRow(): List<Color> {
+    /** The dice, with the sum beside them, apart from the pill. */
+    private fun ComposeUiTest.dice(): List<Color> {
         val pixels = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).captureToImage().toPixelMap()
-        val rows = with(density) { Dice.thrown.roundToPx() }
-        return (0 until rows).flatMap { y -> (0 until pixels.width).map { x -> pixels[x, y] } }
+        return (0 until pixels.height).flatMap { y -> (0 until pixels.width).map { x -> pixels[x, y] } }
     }
 
     @Test
@@ -59,30 +58,30 @@ class CountUpTest {
     }
 
     @Test
-    fun `the face still counts a moment before it reaches the total`() = inADesktopWindow {
+    fun `the sum beside the die still counts a moment before it reaches the total`() = inADesktopWindow {
         // Given
         theDaggerThrown()
         mainClock.advanceTimeBy(COUNTING)
-        val expected = dieRow()
+        val expected = dice()
 
         // When
         mainClock.advanceTimeBy(RISEN - COUNTING)
-        val actual = dieRow()
+        val actual = dice()
 
         // Then
         assertNotEquals(expected, actual)
     }
 
     @Test
-    fun `the face is still once the total is reached`() = inADesktopWindow {
+    fun `the dice are still once the total is reached`() = inADesktopWindow {
         // Given
         theDaggerThrown()
         mainClock.advanceTimeBy(RISEN)
-        val expected = dieRow()
+        val expected = dice()
 
         // When
         mainClock.advanceTimeBy(A_WHILE)
-        val actual = dieRow()
+        val actual = dice()
 
         // Then
         assertEquals(expected, actual)
