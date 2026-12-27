@@ -1,12 +1,15 @@
 package com.yonatankarp.reroll.story.scene
 
+import com.yonatankarp.reroll.story.fixtures.TollRules
 import com.yonatankarp.reroll.story.fixtures.check
 import com.yonatankarp.reroll.story.fixtures.choice
 import com.yonatankarp.reroll.story.fixtures.effects
 import com.yonatankarp.reroll.story.fixtures.flagIs
+import com.yonatankarp.reroll.story.fixtures.flagSet
 import com.yonatankarp.reroll.story.fixtures.goto
 import com.yonatankarp.reroll.story.fixtures.refusal
 import com.yonatankarp.reroll.story.fixtures.sceneId
+import com.yonatankarp.reroll.story.state.StoryState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
@@ -80,11 +83,11 @@ class SceneTest {
         assertSame(expected, actual)
     }
 
-    // A scene's text has at least one character.
+    // A blank text is a slip, where an empty one is left empty on purpose.
     @Test
-    fun `a scene says something`() {
+    fun `a scene says something or nothing but is never blank`() {
         // Given
-        val expected = mapOf("" to "Scene hall needs a text", " " to null, "Dust" to null)
+        val expected = mapOf("" to null, " " to "Scene hall has a blank text", "Dust" to null)
 
         // When
         val actual = expected.keys.associateWith { text ->
@@ -95,11 +98,10 @@ class SceneTest {
         assertEquals(expected, actual)
     }
 
-    // Each of a scene's other texts has at least one character. Its condition has no way to be left out.
     @Test
-    fun `what a scene reads as instead says something`() {
+    fun `what a scene reads as instead says something or nothing but is never blank`() {
         // Given
-        val expected = mapOf("" to "A scene's other text can't be empty", " " to null, "Dust" to null)
+        val expected = mapOf("" to null, " " to "A scene's other text can't be blank", "Dust" to null)
 
         // When
         val actual = expected.keys.associateWith { refusal { Scene.TextVariant(flagIs("lit"), it) } }
@@ -122,5 +124,21 @@ class SceneTest {
 
         // Then
         assertSame(expected, actual)
+    }
+
+    @Test
+    fun `an empty other text that holds is read before a later one that holds too`() {
+        // Given
+        val scene = Scene<Nothing, Nothing, Nothing>(
+            sceneId("hall"), "Dark", listOf(Scene.TextVariant(flagIs("lit"), ""), Scene.TextVariant(flagIs("lit"), "Lit")), emptyList(),
+        )
+        val lit = StoryState(emptyMap(), emptyMap()).apply(flagSet("lit", true))
+        val expected = ""
+
+        // When
+        val actual = scene.text(lit, TollRules)
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

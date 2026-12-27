@@ -16535,3 +16535,38 @@ moves.
 - **Measured.** The D&D bot's `--check` over the books' 36 bands, at cfa960318 (cloud run), played every band to its end;
   the Mac rerun at ead543cd covered six of them (book bands 7, 8, 9, 25, 33, 36), each to its end. The bot loop at book
   band 32 is still open on #313.
+
+## #276: library links name a part's notes
+
+- **Read.** A `library:` link of a scene, an encounter or an NPC may end in `#notes`, after a heading
+  (`file#heading#notes`) or after the file alone (`file#notes`), where `#box=N` may stand. It reads the same part without
+  its read-aloud boxes (`notesBesideBoxes`, beside `readAloudBoxes` in the port, one rule of what a box is); headings and
+  sidebars stay. A part that is left with only headings has no notes and reads nothing. Until now a scene that linked a
+  part's boxes lost the notes printed around them.
+- **Checked.** The fragment is kept through a moved heading's alias, coverage matches the link by its heading, and
+  checkPack tells a part with no notes, or a link that leads nowhere, as `LinkToNoSection`.
+- **Who sees it.** The DM's side only, through `ReadSection.read`, which nothing in the game calls for a scene's links
+  yet (#233). The one reader for the player, the "From the book" drawer, goes through `ReadSection.readAloud`, which
+  gives only marked boxes, and the notes hold none. No view, port signature or save changed.
+- **Shortcut.** A heading called "Notes" has the anchor `notes` too, so a link to it would read the notes around it. No
+  book has such a heading.
+
+## #276: a scene says who is there
+
+- **Content.** A scene may write `present: [<npc id>, …]`, the NPCs of its adventure who are there. An id the adventure
+  has no NPC for is told as its neighbours' are: `UnknownReference(Npc, InScene)`, "unknown NPC …" in `scenes.yaml`.
+  Nothing but the reader of a scene's links reads it: the story's `Scene`, the rules and the saves do not hold it.
+- **Links** (`SceneLinks`). After what a scene linked before, each present NPC's own headings, as their notes
+  (`#notes`). One the scene already links, or whose NPC a choice, a text or a fight there names, stays whole and comes
+  once; an NPC's `#box=` link is left out.
+- **A part's notes come once** (`BookSections.resolveAll`, where all a scene's links are led to where they are now, the
+  rule system's own among them). A `#notes` link is left out where another link of the scene reads the same notes: its
+  part whole, or a part or file that holds it, whole or its notes, an old id of a moved heading included. Comparing the
+  links as written had sent those notes to the DM's side twice. A `#box=` link and a whole one are never left out, so the
+  drawer reads what it did; a part linked whole under a file linked by its notes still comes twice, since only the whole
+  link holds its boxes.
+- **Why the notes alone.** Every section a scene links goes to `Session.sections`, and the "From the book" drawer reads
+  the marked boxes of each to the player. 35 of the books' 118 NPC links lead to a part that holds such a box, which an
+  NPC's presence would have shown whether or not the party had come to it. With the notes form the drawer has nothing
+  to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
+- **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
