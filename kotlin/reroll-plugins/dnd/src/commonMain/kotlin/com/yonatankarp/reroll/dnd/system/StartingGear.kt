@@ -7,8 +7,9 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.kernel.content.ContentId
 
-// What a new character carries. Everyone starts with the best gear it can use and afford; the class's and the
-// background's equipment tables, and money, are not played.
+// What a new character carries. Everyone starts with the best gear it can use and afford, and a caster with a
+// Spellcasting Focus of the kind its class casts with; the class's and the background's equipment tables, and money,
+// are not played.
 
 /** Chain Mail's price in copper, the dearest item of any class's starting equipment. */
 private const val STARTING_ITEM_MAX_CP = 7500
@@ -58,6 +59,15 @@ private fun Map<ContentId, Weapon>.wieldable(abilities: AbilityScores): Map<Cont
 internal fun Rulebook.startingTools(characterClass: CharacterClass, background: Background): List<ContentId> =
     (characterClass.tools.filter { item(it) != null } + listOfNotNull(background.tool)).distinct()
 
-/** What a new character of [characterClass] with [background] and [abilities] sets out with: its gear, then its tools. */
+/**
+ * The Spellcasting Focus a character of [characterClass] starts with: the first item the content lists of the kind the
+ * class casts with; null for a class that names none, or where the content lists none.
+ */
+internal fun Rulebook.startingFocus(characterClass: CharacterClass): ContentId? = characterClass.focus?.let(::firstFocus)
+
+/**
+ * What a new character of [characterClass] with [background] and [abilities] sets out with: its gear, its
+ * Spellcasting Focus, then its tools.
+ */
 internal fun Rulebook.startingKit(characterClass: CharacterClass, background: Background, abilities: AbilityScores): List<ContentId> =
-    startingGear(characterClass, abilities) + startingTools(characterClass, background)
+    startingGear(characterClass, abilities) + listOfNotNull(startingFocus(characterClass)) + startingTools(characterClass, background)

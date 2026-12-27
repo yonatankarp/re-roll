@@ -4982,6 +4982,9 @@
   ritual: true
   range: Touch
   components: V, S, M (2 Copper Pieces, which the spell consumes)
+  material:
+    costGp: 0.02
+    consumedGp: 0.02
   duration:
     minutes: 14400
   text: You touch a corpse or other remains. For the duration, the target is

@@ -25,7 +25,7 @@ class BetweenFightsSpellReadTest {
         val expected = true to emptyList<NotPlayedYet>()
 
         // When
-        val actual = aPrayerWith(", outOfCombat: true").let { it.spell?.onlyBetweenFights to it.notPlayed.drop(1) }
+        val actual = aPrayerWith(", outOfCombat: true").let { it.spell?.onlyBetweenFights to it.notPlayed }
 
         // Then
         assertEquals(expected, actual)
@@ -37,7 +37,7 @@ class BetweenFightsSpellReadTest {
         val expected = true to emptyList<NotPlayedYet>()
 
         // When
-        val actual = aPrayerWith(spellKeys = "outOfCombat: castingTime, ").let { it.spell?.onlyBetweenFights to it.notPlayed.drop(1) }
+        val actual = aPrayerWith(spellKeys = "outOfCombat: castingTime, ").let { it.spell?.onlyBetweenFights to it.notPlayed }
 
         // Then
         assertEquals(expected, actual)
@@ -67,7 +67,7 @@ class BetweenFightsSpellReadTest {
         val expected = rows.mapValues { (_, row) -> listOf(row.second) to null }
 
         // When
-        val actual = rows.eachRead { row -> aSpellWith(row.first).let { it.notPlayed.drop(1) to it.spell } }
+        val actual = rows.eachRead { row -> aSpellWith(row.first).let { it.notPlayed to it.spell } }
 
         // Then
         assertRows(expected, actual)
@@ -79,7 +79,7 @@ class BetweenFightsSpellReadTest {
         val expected = listOf(NotPlayedYet("activation.outOfCombat", "outOfCombat"), NotPlayedYet("upcast.perSlotLevel", "addDice")) to null
 
         // When
-        val actual = aPrayerWith(", outOfCombat: scene").let { it.notPlayed.drop(1) to it.spell }
+        val actual = aPrayerWith(", outOfCombat: scene").let { it.notPlayed to it.spell }
 
         // Then
         assertEquals(expected, actual)

@@ -32,6 +32,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D6
 import com.yonatankarp.reroll.dnd.character.CharacterClass.HitDie.D8
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.ArmorTraining
+import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
 import com.yonatankarp.reroll.dnd.feature.ACTION_SURGE
@@ -106,9 +107,10 @@ fun characterClass(
     primaryAbilities: List<Ability> = emptyList(),
     tools: List<ContentId> = emptyList(),
     spellbook: Map<Level, CharacterClass.Spellbook> = emptyMap(),
+    focus: Item.Focus? = null,
 ) = CharacterClass(
     classId(id), hitDie, savingThrows, levels, pactMagic, weapons, armor, spellcasting, grants, scaling, choices,
-    subclasses, spellList, primaryAbilities, tools, spellbook,
+    subclasses, spellList, primaryAbilities, tools, spellbook, focus,
 )
 
 private val SIMPLE_WEAPONS = WeaponTraining(setOf(Weapon.Category.Simple), null)
@@ -245,7 +247,7 @@ private val CLERIC_SCALING = (2..20).associate { level ->
 /**
  * The Cleric, granting Divine Order at level 1 and Channel Divinity at level 2, asking for a spell at level 2, and for
  * its subclass, the Life Domain, then a spell at level 3. Its list holds the cleric spells the rules play, in the
- * content's order. Spellcasting and the subclass feature play nothing.
+ * content's order, and it casts with a Holy Symbol. Spellcasting and the subclass feature play nothing.
  */
 val CLERIC = characterClass(
     "srd52:class/cleric", D8, setOf(Wisdom, Charisma), byLevel(FULL_CASTER),
@@ -265,6 +267,7 @@ val CLERIC = characterClass(
     subclasses = listOf(LIFE_DOMAIN),
     spellList = listOf(AID, BLESS, CURE_WOUNDS, GUIDING_BOLT, HEALING_WORD, LESSER_RESTORATION, SACRED_FLAME, SHIELD_OF_FAITH),
     primaryAbilities = listOf(Wisdom),
+    focus = Item.Focus.Holy,
 )
 /** Scholar's expertise: one of the wizard's studies it is proficient in. */
 val SCHOLAR = CharacterClass.Choice.Expertise(
@@ -284,7 +287,8 @@ val WIZARD_SPELLBOOK = WIZARD_PREPARED.withIndex().associate { (index, prepared)
 /**
  * The Wizard, granting Arcane Recovery at level 1 and asking for six spells for its book, asking for Scholar's expertise
  * and two spells at level 2, and for its subclass, the Evoker, then two spells at level 3, and keeping its spellbook. Its list holds the wizard spells the rules
- * play, in the content's order. Ritual Adept, Scholar and the subclass feature play nothing yet.
+ * play, in the content's order, and it casts with an Arcane Focus. Ritual Adept, Scholar and the subclass feature play
+ * nothing yet.
  */
 val WIZARD = characterClass(
     "srd52:class/wizard", D6, setOf(Intelligence, Wisdom), byLevel(FULL_CASTER), spellcasting = Intelligence,
@@ -302,6 +306,7 @@ val WIZARD = characterClass(
     spellList = listOf(ACID_ARROW, FIRE_BOLT, MAGE_ARMOR, MAGIC_MISSILE, RAY_OF_FROST, SHIELD, SLEEP),
     primaryAbilities = listOf(Intelligence),
     spellbook = WIZARD_SPELLBOOK,
+    focus = Item.Focus.Arcane,
 )
 
 val PALADIN = characterClass(

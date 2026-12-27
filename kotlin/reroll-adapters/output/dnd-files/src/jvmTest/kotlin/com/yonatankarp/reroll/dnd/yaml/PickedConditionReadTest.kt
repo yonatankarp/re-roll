@@ -51,9 +51,9 @@ class PickedConditionReadTest {
     }
 
     @Test
-    fun `srd52 blindness-deafness is played whole, its components aside`() {
+    fun `srd52 blindness-deafness is played whole`() {
         // When
-        val actual = shipped<SpellEntry>("srd52:spell/blindness-deafness").notPlayed.filterNot { it.piece == "components" }
+        val actual = shipped<SpellEntry>("srd52:spell/blindness-deafness").notPlayed
 
         // Then
         assertEquals(emptyList(), actual)
@@ -89,7 +89,7 @@ class PickedConditionReadTest {
 
         // When
         val actual = aSpellPicking("${option("Blinded", "blinded")}, ${option("Deafened", "deafened", more = ", flee: { far: 60 }")}")
-            .let { it.notPlayed.drop(1) to it.picked() }
+            .let { it.notPlayed to it.picked() }
 
         // Then
         assertEquals(expected, actual)
@@ -102,7 +102,7 @@ class PickedConditionReadTest {
 
         // When
         val actual = aSpellPicking("${option("Blinded", "blinded")}, ${option("Both", "deafened")}, ${option("Both", "poisoned")}")
-            .let { it.notPlayed.drop(1) to it.picked() }
+            .let { it.notPlayed to it.picked() }
 
         // Then
         assertEquals(expected, actual)
@@ -115,7 +115,7 @@ class PickedConditionReadTest {
 
         // When
         val actual = aSpellPicking("${option("Blinded", "blinded")}, ${option("Deafened", "deafened", more = ", endsWith: blinded")}")
-            .let { it.notPlayed.drop(1) to it.picked() }
+            .let { it.notPlayed to it.picked() }
 
         // Then
         assertEquals(expected, actual)
@@ -143,7 +143,7 @@ class PickedConditionReadTest {
 
         // When
         val actual = aSpellPicking("$BLINDED_OR_DEAFENED, { kind: applyCondition, condition: prone, duration: { minutes: 1 }, repeatSave: true }")
-            .let { it.notPlayed.drop(1) to it.spell }
+            .let { it.notPlayed to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -156,7 +156,7 @@ class PickedConditionReadTest {
 
         // When
         val actual = aSpellPicking("${option("Blinded", "blinded")}, ${option("Deafened", "deafened", "{ minutes: 10 }")}")
-            .let { it.notPlayed.drop(1) to it.spell }
+            .let { it.notPlayed to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -169,7 +169,7 @@ class PickedConditionReadTest {
         val expected = listOf(NotPlayedYet("duration", "duration")) to null
 
         // When
-        val actual = aSpellPicking("${option("A", "blinded", held)}, ${option("B", "deafened", held)}").let { it.notPlayed.drop(1) to it.spell }
+        val actual = aSpellPicking("${option("A", "blinded", held)}, ${option("B", "deafened", held)}").let { it.notPlayed to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -193,7 +193,7 @@ class PickedConditionReadTest {
         val expected = listOf(NotPlayedYet("activation.resolution.onFail.0.duration", "duration"))
 
         // When
-        val actual = aSpellPicking("{ kind: applyCondition, condition: blinded, duration: { minutes: 0.5 }, repeatSave: true }").notPlayed.drop(1)
+        val actual = aSpellPicking("{ kind: applyCondition, condition: blinded, duration: { minutes: 0.5 }, repeatSave: true }").notPlayed
 
         // Then
         assertEquals(expected, actual)
