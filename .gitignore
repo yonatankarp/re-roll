@@ -6,4 +6,10 @@ books
 .env*
 coverage/
 # The world step's fixture shelves hold coverage files, read as a books folder's.
-!kotlin/testing/importer/world/command/**/coverage/
+!testing/importer/world/command/**/coverage/
+.gradle/
+build/
+.kotlin/
+local.properties
+# The UI's saves package, which the root's saves/ (the old game's save folder) would hide.
+!reroll-adapters/input/ui-compose/src/*/kotlin/com/yonatankarp/reroll/ui/saves/

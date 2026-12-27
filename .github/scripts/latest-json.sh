@@ -3,7 +3,7 @@
 # one's download link on the <tag> release, its SHA-256 and its size. Then signs the file's exact bytes with the
 # Ed25519 key in <key.pem> into dist/latest.json.sig (raw, 64 bytes) and checks that signature back. An installed game
 # reads nothing in latest.json until latest.json.sig checks against the public key built into it, and offers a
-# release only as that signed file lists it (kotlin/docs/ui-slices.md, "U6 in detail").
+# release only as that signed file lists it (docs/ui-slices.md, "U6 in detail").
 #
 #   latest-json.sh <key.pem> <version> <tag>
 set -euo pipefail

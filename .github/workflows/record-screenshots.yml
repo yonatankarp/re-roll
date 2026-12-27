@@ -36,7 +36,7 @@ jobs:
     env:
       BRANCH: ${{ github.head_ref || inputs.branch }}
       GH_TOKEN: ${{ github.token }}
-      PICTURES: kotlin/reroll-adapters/input/ui-compose/src/jvmTest/screenshots
+      PICTURES: reroll-adapters/input/ui-compose/src/jvmTest/screenshots
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,7 +50,6 @@ jobs:
       # doesn't stop the others; ci.yml's run after the commit reports it.
       - name: Render the pictures
         run: ./gradlew :reroll-adapters:input:ui-compose:jvmTest --continue -Proborazzi.test.record=true || echo "::warning::Some UI tests failed while recording; the CI run after this one shows which."
-        working-directory: kotlin
       - name: Commit the pictures that changed
         id: commit
         run: |

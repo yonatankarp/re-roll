@@ -15,3 +15,4 @@
 *.wav binary
 *.wasm binary
 *.onnx binary
+*.bat text eol=crlf

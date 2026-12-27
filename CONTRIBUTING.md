@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. The game is in [`kotlin/`](kotlin), whose [`CLAUDE.md`](kotlin/CLAUDE.md) describes its modules and the rules its code keeps, and the README says how to build and run it. Changes go to `kotlin/`, or to the data plugins in `plugins/`.
+Thanks for helping. The game is a Kotlin build at the repository root, whose [`CLAUDE.md`](CLAUDE.md) describes its modules and the rules its code keeps, and the README says how to build and run it. Changes go to the Kotlin modules, or to the data plugins in `plugins/`.
 
 ## Setting up
 
@@ -9,12 +9,12 @@ Thanks for helping. The game is in [`kotlin/`](kotlin), whose [`CLAUDE.md`](kotl
 
 ## Before you open a pull request
 
-- `./gradlew check` passes in `kotlin/`. CI runs it on Linux, Windows and macOS.
+- `./gradlew check` passes from the repository root. CI runs it on Linux, Windows and macOS.
 - New behavior has a test. A bug fix has a test that failed before it.
 
 ## Rules the code keeps
 
-- **Rules live in the D&D plugin**, content in data plugins, and the modules' boundaries are checked by the build (`kotlin/CLAUDE.md`).
+- **Rules live in the D&D plugin**, content in data plugins, and the modules' boundaries are checked by the build (`CLAUDE.md`).
 - **No OS-only features.** The game runs on macOS, Windows and Linux.
 - **The game plays the 2024 rules** (SRD 5.2).
 
