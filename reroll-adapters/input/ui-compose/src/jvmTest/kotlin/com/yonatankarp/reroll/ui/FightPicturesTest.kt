@@ -23,6 +23,8 @@ import androidx.compose.ui.test.requestFocus
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.board.BOARD
+import com.yonatankarp.reroll.ui.board.ZOOM_IN
+import com.yonatankarp.reroll.ui.board.middleOf
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.PAST_THE_CHIEF
@@ -119,8 +121,11 @@ class FightPicturesTest {
     @Test
     fun `a walk out of the chief's reach tapped once on a phone warns that he may strike`() = onAPhone {
         pictured("fight-reach-warning-phone", aWalkInTheFight(combat = theFightWithReachWarnings())) {
+            // Fitted whole the zoom row stands over the square; a notch in, it moves to the other corner.
             press("Fit the map")
-            onNodeWithTag(BOARD).performTouchInput { click(fittedMiddleOf(PAST_THE_CHIEF)) }
+            press(ZOOM_IN)
+            val board = requireNotNull(theFightWithReachWarnings().board)
+            onNodeWithTag(BOARD).performTouchInput { click(middleOf(board, PAST_THE_CHIEF, zoomedIn = true)) }
             waitForIdle()
         }
     }

@@ -2,10 +2,12 @@ package com.yonatankarp.reroll.ui.board
 
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import com.yonatankarp.reroll.ui.fixtures.PAST_THE_CHIEF
 import com.yonatankarp.reroll.ui.fixtures.THE_CHIEF_MAY_STRIKE
 import com.yonatankarp.reroll.ui.fixtures.aPlay
@@ -78,15 +80,15 @@ class ReachWarningShownTest {
     }
 
     @Test
-    fun `on a phone the slip of a walk that lets many strike stays inside the board`() = onAPhone {
+    fun `on a phone the slip of a walk that lets many strike tapped once on the map stays inside the board`() = onAPhone {
         // Given
         val many = theFightWithReachWarnings(MANY_MAY_STRIKE)
-        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight(combat = many))), WidthClass.Phone) }
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight(combat = many))).copy(mapped = true), WidthClass.Phone) }
         fitted()
         val expected = true
 
         // When
-        onNodeWithTag(BOARD).performMouseInput { moveTo(middleOf(board, PAST_THE_CHIEF)) }
+        onNodeWithTag(BOARD).performTouchInput { click(middleOf(board, PAST_THE_CHIEF)) }
         waitForIdle()
         val inside = onNodeWithTag(BOARD).fetchSemanticsNode().boundsInRoot
         val slip = onNodeWithText(MANY_MAY_STRIKE).fetchSemanticsNode().boundsInRoot
