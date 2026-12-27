@@ -146,6 +146,18 @@ class SlipPlaceTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a token beside a square in the rightmost column under where its slip is moved in sends the slip under it`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = slipBelow(Combat.Square(12, 3), view, FRAME, slip, taken = listOf(Combat.Square(9, 2)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
         val FRAME = Size(600f, 300f)
     }

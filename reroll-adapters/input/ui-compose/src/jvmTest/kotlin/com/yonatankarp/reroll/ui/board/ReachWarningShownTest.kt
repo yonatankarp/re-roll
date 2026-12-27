@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.ui.board
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithText
@@ -8,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.toSize
 import com.yonatankarp.reroll.ui.fixtures.PAST_THE_CHIEF
 import com.yonatankarp.reroll.ui.fixtures.THE_CHIEF_MAY_STRIKE
 import com.yonatankarp.reroll.ui.fixtures.aPlay
@@ -65,6 +68,21 @@ class ReachWarningShownTest {
     }
 
     @Test
+    fun `the slip over a square past the chief is read out as the walk and then the warning`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = listOf("30 ft, gives an Opportunity Attack. Leaving the reach of Goblin Chief: it may strike you")
+
+        // When
+        onNodeWithTag(BOARD).performMouseInput { moveTo(middleOf(board, PAST_THE_CHIEF)) }
+        waitForIdle()
+        val actual = onNodeWithText(THE_CHIEF_MAY_STRIKE).fetchSemanticsNode().config[SemanticsProperties.ContentDescription]
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the slip over a square in no foe's reach pointed at warns of nothing`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
@@ -90,8 +108,9 @@ class ReachWarningShownTest {
         // When
         onNodeWithTag(BOARD).performTouchInput { click(middleOf(board, PAST_THE_CHIEF)) }
         waitForIdle()
-        val inside = onNodeWithTag(BOARD).fetchSemanticsNode().boundsInRoot
-        val slip = onNodeWithText(MANY_MAY_STRIKE).fetchSemanticsNode().boundsInRoot
+        // Where each is drawn whole, not cut to the board, which would hide a slip running past its sides.
+        val inside = onNodeWithTag(BOARD).fetchSemanticsNode().let { Rect(it.positionInRoot, it.size.toSize()) }
+        val slip = onNodeWithText(MANY_MAY_STRIKE).fetchSemanticsNode().let { Rect(it.positionInRoot, it.size.toSize()) }
         val actual = slip.left >= inside.left && slip.right <= inside.right
 
         // Then
