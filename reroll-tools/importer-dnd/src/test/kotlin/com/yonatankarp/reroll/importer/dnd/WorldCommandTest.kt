@@ -1,7 +1,5 @@
 package com.yonatankarp.reroll.importer.dnd
 
-import com.yonatankarp.reroll.importer.value.Value
-import com.yonatankarp.reroll.importer.yaml.readJsonValue
 import java.io.File
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
@@ -146,19 +144,18 @@ class WorldCommandTest {
         assertEquals(expected, actual)
     }
 
-    // The codex is told as another book's family, so ashen drafts its own, and the fog stated beside it still counts.
+    // The heading below the Ash Wolves is told as another book's family, so ashen drafts its own, and the hound stated
+    // beside it is still one of the Ash Wolves.
     @Test
     fun `an entry drafted for a heading leaves the entries linked beside it`() {
         // Given
-        val shelf = shelfLinking("ashen/0001-ashen-codex: [brine:monster-family/tide-things, ashen:environmental-effect/bitter-fog]")
-        val expected = Triple(true, "Ashen Codex", "environmental-effect")
+        val shelf = shelfLinking("ashen/0004-bestiary#ash-wolves-lair: [brine:monster-family/tide-things, ashen:monster/gloom-hound]")
+        val expected = fixture.resolve("second/content/rules/ashen/monster-families/ash-wolves.yaml").readText().trimEnd() +
+            "\n    - ashen:monster-family/ash-wolves-lair\n    - ashen:monster/gloom-hound\n"
 
         // When
         val _ = worldStep(shelf)
-        val kinds = (readJsonValue(shelf.resolve("library/ashen/kinds.json").readText()) as Value.Mapping)["kinds"] as Value.Mapping
-        val shown = (kinds["0001-ashen-codex.md"] as Value.Sequence).items.single() as Value.Mapping
-        val drafted = shelf.resolve("rules/ashen/monster-families/ashen-codex.yaml").exists()
-        val actual = Triple(drafted, (shown["heading"] as Value.Text).text, (shown["kind"] as Value.Text).text)
+        val actual = shelf.resolve("rules/ashen/monster-families/ash-wolves.yaml").readText()
 
         // Then
         assertEquals(expected, actual)
