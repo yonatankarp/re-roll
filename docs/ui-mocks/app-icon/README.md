@@ -15,3 +15,7 @@ Each option has `<option>.svg` (the 1024 master on macOS's grid: an 824 tile at 
 - Linux `.png`: `reroll-app/desktop/icons/icon.png` (`linux.iconFile`), 512 today.
 - Runtime window/taskbar icon: none set today. `Window(...)` in `reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Main.kt` takes `icon = painterResource(...)`; that needs a PNG among the desktop's resources (not in `ui-compose`, which is shared code).
 - About: shows no icon today (`ui/frame/About.kt`); adding one there is a UI change with screenshot goldens.
+
+## In place
+
+`inplace.py <icons-folder> <goldens-folder> <out-folder>` draws options A and B in a dock (64 pt), the app switcher (96 pt), a Windows taskbar (24 px), all at 2x, and the game's window at 1x as the goldens are (a 16 px title-bar icon round `shelf-desktop.png`, and a 64 px icon on `about-credits-desktop.png`). The neighbouring apps are placeholder tiles, and the OS chrome is plain stand-ins drawn here.
