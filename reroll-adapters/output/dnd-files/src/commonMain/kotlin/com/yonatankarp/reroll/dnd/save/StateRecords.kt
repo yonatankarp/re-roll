@@ -22,7 +22,8 @@ import com.yonatankarp.reroll.save.record.Stored
  * environmental effects the party is in, what each encounter's monsters were as the party ran from its fight, the
  * conditions the story left it for its next fight and how each companion thinks of the player's choices, each of the
  * last four written only when there are any. A fight whose order is not everyone in it once, or that holds an enemy
- * that is no monster or someone who is neither a character nor a monster, is refused.
+ * that is no monster or someone who is neither a character nor a monster, is refused, and so is an approval kept for
+ * anyone but a companion.
  */
 internal class StateRecords(private val actors: ActorRecords) {
     fun write(state: DndState): Stored.Record = fieldsOf(
@@ -70,6 +71,7 @@ internal class StateRecords(private val actors: ActorRecords) {
     ).also {
         require(it.ordersEveryoneInItsFight) { "A fight's order is not everyone in it once" }
         require(it.fightsOnlyCharactersAndMonsters) { "A fight holds someone the rules have no numbers for" }
+        require(it.approvesOnlyCompanions) { "An approval is kept for someone who is no companion" }
         require(it.plansOnlyItsMonsters) { "A fight's plan or lair names someone not among its monsters" }
         require(it.diedOnlyTheDead) { "A fight keeps a death for someone not a dead member of the party" }
     }

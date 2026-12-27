@@ -109,6 +109,10 @@ class DndState(
         get() = combat == null ||
             actors.values.all { it.monster != null || (it.side == Actor.Side.Party && it.build != null) }
 
+    /** Whether only the player's companions have an approval kept, living or dead since. */
+    val approvesOnlyCompanions: Boolean
+        get() = approval.keys.all { actors[it]?.isCompanion == true }
+
     /** The state after [event]. */
     fun apply(event: DndEvent): DndState = applied(event).deathsKept(event, this).attunementEndedByDeath()
 
@@ -155,7 +159,10 @@ class DndState(
         }
         is DndEvent.SurpriseSet -> copy(surprise = event.caught)
         is DndEvent.Approved -> {
-            if (event.companion !in actors) throw Refusal("Unknown actor ${event.companion.value}")
+            val companion = actors[event.companion] ?: throw Refusal("Unknown actor ${event.companion.value}")
+            if (!companion.isCompanion || companion.isDead) {
+                throw Refusal("Only a living companion approves, not ${event.companion.value}")
+            }
             val now = (approval[event.companion] ?: 0).toLong() + event.by
             if (now !in Int.MIN_VALUE..Int.MAX_VALUE) throw Refusal("A companion's approval can't go past ${Int.MAX_VALUE} either way")
             copy(approval = approval + (event.companion to now.toInt()))

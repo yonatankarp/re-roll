@@ -195,3 +195,10 @@ fun DndState.worthOfTheTurns(choice: TurnChoice): Double? {
 
 /** A goblin warrior's id, numbered: `g1`, `g2` and so on. */
 fun goblinNumbered(number: Int) = ActorId("g$number")
+
+/** A goblin warrior fighting for the party, a creature and no character. */
+fun aSummonedGoblin() = Actor(
+    ActorId("summoned"), Actor.Side.Party, 7, 0, Actor.DeathSaves.None, emptyList(), Actor.Exhaustion.of(0),
+    Actor.Budget.Whole, emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()),
+    build = null, heroicInspiration = false, monster = Monster.Id(GOBLIN_WARRIOR),
+)

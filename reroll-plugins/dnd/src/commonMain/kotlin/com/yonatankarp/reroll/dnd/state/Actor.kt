@@ -366,6 +366,9 @@ class Actor(
     /** At 0 Hit Points. */
     val isDown: Boolean get() = hp == 0
 
+    /** One of the player's companions: a character of the party but the player's, no creature. */
+    val isCompanion: Boolean get() = side == Side.Party && id != ActorId.PLAYER && monster == null
+
     /**
      * Dead: at six levels of Exhaustion whatever its Hit Points, or at 0 Hit Points and either an enemy, which dies
      * there, or with three failed Death Saving Throws.

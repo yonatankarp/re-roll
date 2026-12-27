@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
-import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -91,11 +90,4 @@ private fun aBandit() = Actor(
     ActorId("bandit"), Actor.Side.Enemy, 7, 0, Actor.DeathSaves.None, emptyList(), Actor.Exhaustion.of(0),
     Actor.Budget.Whole, emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()),
     build = SRD_FIGHTER.build, heroicInspiration = false, monster = null,
-)
-
-/** A goblin warrior fighting for the party, a creature and no character. */
-private fun aSummonedGoblin() = Actor(
-    ActorId("summoned"), Actor.Side.Party, 7, 0, Actor.DeathSaves.None, emptyList(), Actor.Exhaustion.of(0),
-    Actor.Budget.Whole, emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()),
-    build = null, heroicInspiration = false, monster = Monster.Id(GOBLIN_WARRIOR),
 )

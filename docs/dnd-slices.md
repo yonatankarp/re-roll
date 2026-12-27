@@ -16580,6 +16580,13 @@ moves.
   `DndState.approval`, a total per companion, refused past a whole number's range either way, as Experience Points are.
   The view tells only "Bram approves." or "Bram disapproves.", by the sign of `by`; an approval of 0 is refused where it
   is read, so it has no line.
+- **Only a companion approves (UI orchestrator's ruling, 2026-12-27, rule 2).** The fold refuses `Approved` for anyone
+  but a living companion (`Actor.isCompanion`, a character of the party but the player's, and not dead): the player, a
+  creature of the party, an enemy and a dead companion are each refused, as is someone not in the run. A save is
+  refused as malformed at its state when it keeps an approval for anyone but a companion (`approvesOnlyCompanions`).
+  A companion who has died since keeps its approval there: one that approves and then dies is a state a run reaches,
+  so refusing it would refuse saves the game writes. A dying companion, at 0 Hit Points with fewer than three failed
+  Death Saving Throws, is still living and may approve.
 - **Saves.** State `approval`, a list of `{actor, by}`, written only when a companion's approval has moved; event
   `approved` `{actor, by}`; effect `approval` `{by}`.
 - **Data.** In the goblin ambush, sharing road stories with Tam moves a companion's approval by 1 when the Persuasion

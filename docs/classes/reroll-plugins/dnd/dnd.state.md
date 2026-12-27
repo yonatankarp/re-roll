@@ -130,6 +130,7 @@ classDiagram
         +hp: Int
         +id: ActorId
         +inventory: Actor.Inventory
+        +isCompanion: Boolean
         +isDead: Boolean
         +isDown: Boolean
         +isHamperedInAttacks: Boolean
@@ -732,6 +733,7 @@ classDiagram
         +ambient: List#lt;ContentId#gt;
         +apply(event: DndEvent) DndState
         +approval: Map#lt;ActorId, Int#gt;
+        +approvesOnlyCompanions: Boolean
         +combat: Combat?
         +diedOnlyTheDead: Boolean
         +difficulty: Difficulty
