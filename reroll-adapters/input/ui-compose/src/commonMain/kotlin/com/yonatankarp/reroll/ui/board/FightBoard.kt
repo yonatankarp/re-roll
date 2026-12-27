@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -59,6 +60,9 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.toSize
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Cue
@@ -114,6 +118,7 @@ fun FightBoard(
     from: Int = 0,
     onPlaying: (Int) -> Unit = {},
     onCuesDone: () -> Unit = {},
+    over: @Composable BoxScope.(tokens: List<Rect>, controls: List<Rect>) -> Unit = { _, _ -> },
 ) {
     BoxWithConstraints(modifier.clipToBounds().background(Palette.pageDeep)) {
         val density = LocalDensity.current
@@ -375,6 +380,16 @@ fun FightBoard(
         } else {
             Column(Modifier.align(Alignment.BottomEnd).padding(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near)) { zooms() }
         }
+        // What lies over the board, such as the player's dice, clear of the tokens and the zooms where it can be.
+        val zoomsShown = with(density) {
+            val across = if (touched) Sizes.fingertip * 3 + Sizes.near * 2 else Sizes.fingertip
+            val down = if (touched) Sizes.fingertip else Sizes.fingertip * 3 + Sizes.near * 2
+            val inset = Sizes.near.roundToPx()
+            val size = IntSize(across.roundToPx(), down.roundToPx())
+            val at = corner.align(size, IntSize(constraints.maxWidth - inset * 2, constraints.maxHeight - inset * 2), LayoutDirection.Ltr)
+            Rect(Offset((at.x + inset).toFloat(), (at.y + inset).toFloat()), size.toSize())
+        }
+        over(fighters.mapNotNull { it.square }.map { Rect(view.corner(it), Size(view.side, view.side)) }, listOf(zoomsShown))
     }
 }
 
