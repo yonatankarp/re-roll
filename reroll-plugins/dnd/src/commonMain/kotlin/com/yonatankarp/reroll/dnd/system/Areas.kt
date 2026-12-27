@@ -60,9 +60,13 @@ internal fun DndState.aimsFor(caster: Actor, spell: Spell, area: Spell.Resolutio
 internal fun DndState.caughtBy(caster: Actor, spell: Spell, area: Spell.Resolution.Save.Area, square: Square, rulebook: Rulebook): List<Actor> {
     val within = areaSquares(caster, area, square)
     val chosen = choosableBy(caster, spell, rulebook)
-    // A cube from its caster spreads from the caster's own square's edge, so a wall on the square aimed at is in the way.
-    val from = if (area is Spell.Resolution.Save.Cube) checkNotNull(squareOf(caster)) else square
-    return caster.fromTheBest(areaOf(caster, area, square).pointsOfOrigin, knownBy(caster.side, rulebook)) { point ->
+    // A cube spreads from a face toward its caster, so lines from there are reckoned from the caster's own square, and a
+    // wall on the square aimed at is in the way.
+    val from = when (area) {
+        is Spell.Resolution.Save.Sphere -> square
+        is Spell.Resolution.Save.Cube, is Spell.Resolution.Save.RoughCube -> squareOf(caster) ?: square
+    }
+    return caster.fromTheBest(onTheMap(areaOf(caster, area, square).pointsOfOrigin), knownBy(caster.side, rulebook)) { point ->
         val caught = everyoneIn().filter { creature -> squareOf(creature) in within && unwalled(caster, from, creature, point) }
         when (area) {
             is Spell.Resolution.Save.Sphere -> caught.filter { creature -> !area.chosen || (creature.side != caster.side && chosen(creature)) }
@@ -70,6 +74,12 @@ internal fun DndState.caughtBy(caster: Actor, spell: Spell, area: Spell.Resoluti
             is Spell.Resolution.Save.RoughCube -> caught.filter { creature -> creature.id != caster.id }
         }
     }
+}
+
+/** The [points] on the fight's map, edges included: a cube that spills past the map's edge has faces off it. */
+internal fun DndState.onTheMap(points: List<Pair<Double, Double>>): List<Pair<Double, Double>> {
+    val grid = checkNotNull(combat).placement.grid
+    return points.filter { (x, y) -> x in 0.0..grid.width.toDouble() && y in 0.0..grid.height.toDouble() }
 }
 
 /**

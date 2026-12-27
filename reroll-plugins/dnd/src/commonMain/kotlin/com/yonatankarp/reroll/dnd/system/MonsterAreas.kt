@@ -21,7 +21,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
 internal fun DndState.caughtAiming(monster: Actor, action: Monster.SaveAction, place: Int, foe: Actor): List<Actor> {
     val area = areaAiming(monster, action, foe) ?: return emptyList()
     val from = spreadsFrom(monster, action, foe) ?: return emptyList()
-    val caught = monster.fromTheBest(area.pointsOfOrigin, { true }) { point ->
+    val caught = monster.fromTheBest(onTheMap(area.pointsOfOrigin), { true }) { point ->
         everyoneIn().filter { creature ->
             checkNotNull(squareOf(creature)) in area && unwalled(monster, from, creature, point) && !creature.sparedFrom(monster, place)
         }
