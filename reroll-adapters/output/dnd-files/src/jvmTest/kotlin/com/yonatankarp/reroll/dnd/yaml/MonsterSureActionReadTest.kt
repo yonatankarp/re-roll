@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,9 +36,17 @@ private fun aHaul(
 
 private fun readWith(action: String) = aMonsterWith("actions: [$A_CLAW, $action]")
 
+// A bolt of 1d6 Force at one foe within 90 feet, its `spell` written as [spell].
+private fun aSpellBolt(spell: String) = "{ name: Bolt, spell: $spell, activation: { cost: [action], targeting: { creatures: 1, range: 90, side: enemy }, " +
+    "resolution: { kind: automatic, damage: [{ amount: { dice: 1d6 }, type: force }], effects: [] } } }"
+
 private fun sureOf(action: String) = readWith(action).monster.sureAction(1)
 
 private fun at(key: String) = "actions.1.activation.$key"
+
+// The srd's spells a sure action casts, by the action's name.
+private val SPELLS_CAST = listOf("Cure Wounds", "Healing Word", "Magic Missile", "Invisibility")
+    .associateWith { Spell.Id(requireNotNull(ContentId.parse("srd52:spell/${it.lowercase().replace(' ', '-')}"))) }
 
 class MonsterSureActionReadTest {
     @Test
@@ -213,14 +223,25 @@ class MonsterSureActionReadTest {
     }
 
     @Test
-    fun `a sure action marked a spell casts one`() {
+    fun `a sure action names the spell it casts`() {
         // Given
-        val expected = true
+        val expected = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/magic-missile")))
 
         // When
-        val bolt = "{ name: Bolt, spell: true, activation: { cost: [action], targeting: { creatures: 1, range: 90, side: enemy }, " +
-            "resolution: { kind: automatic, damage: [{ amount: { dice: 1d6 }, type: force }], effects: [] } } }"
-        val actual = sureOf(bolt)?.spell
+        val actual = sureOf(aSpellBolt("srd52:spell/magic-missile"))?.spell
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sure action that says it casts a spell without naming it is told and left out`() {
+        // Given
+        val expected = listOf(NotPlayedYet("actions.1.spell", "spell")) to null
+
+        // When
+        val read = readWith(aSpellBolt("true"))
+        val actual = read.notPlayed to read.monster.sureAction(1)
 
         // Then
         assertEquals(expected, actual)
@@ -252,11 +273,11 @@ class MonsterSureActionReadTest {
             "deva" to "Cure Wounds", "ettercap" to "Reel", "guardian-naga" to "Cure Wounds", "night-hag" to "Magic Missile",
             "planetar" to "Cure Wounds", "priest-acolyte" to "Healing Word", "priest" to "Healing Word", "solar" to "Cure Wounds",
             "unicorn" to "Cure Wounds", "will-o-wisp" to "Vanish",
-        ).map { (monster, action) -> Triple(monster, action, action != "Reel" && action != "Vanish") }.toSet() +
+        ).map { (monster, action) -> Triple(monster, action, SPELLS_CAST[action]) }.toSet() +
             listOf(
                 "adult-blue-dragon", "ancient-blue-dragon", "archmage", "djinni", "efreeti", "green-hag", "imp", "lich", "mage", "oni",
                 "planetar", "quasit", "rakshasa", "sprite",
-            ).map { Triple(it, "Invisibility", true) }
+            ).map { Triple(it, "Invisibility", SPELLS_CAST["Invisibility"]) }
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }.flatMap { entry ->

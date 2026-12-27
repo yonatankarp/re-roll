@@ -3160,7 +3160,7 @@
           onFail: []
           onSuccess: []
     - name: Invisibility
-      spell: true
+      spell: srd52:spell/invisibility
       activation:
         cost:
           - action
@@ -3375,7 +3375,7 @@
           onFail: []
           onSuccess: []
     - name: Invisibility
-      spell: true
+      spell: srd52:spell/invisibility
       activation:
         cost:
           - action
@@ -7891,7 +7891,7 @@
           onHit: []
           onMiss: []
     - name: Cure Wounds
-      spell: true
+      spell: srd52:spell/cure-wounds
       perDay: 2
       activation:
         cost:
@@ -8056,7 +8056,7 @@
               endsOnDamage: false
           onMiss: []
     - name: Invisibility
-      spell: true
+      spell: srd52:spell/invisibility
       perDay: 1
       activation:
         cost:
@@ -9330,7 +9330,7 @@
           onHit: []
           onMiss: []
     - name: Invisibility
-      spell: true
+      spell: srd52:spell/invisibility
       perDay: 1
       activation:
         cost:
@@ -13252,7 +13252,7 @@
           onHit: []
           onMiss: []
     - name: Invisibility
-      spell: true
+      spell: srd52:spell/invisibility
       activation:
         cost:
           - action
@@ -13642,7 +13642,7 @@
               endsOnDamage: false
           onSuccess: []
     - name: Cure Wounds
-      spell: true
+      spell: srd52:spell/cure-wounds
       perDay: 1
       activation:
         cost:
@@ -15176,7 +15176,7 @@
           onHit: []
           onMiss: []
     - name: Invisibility
-      spell: true
+      spell: srd52:spell/invisibility
       activation:
         cost:
           - action
@@ -16491,7 +16491,7 @@
           onFail: []
           onSuccess: []
     - name: Invisibility
-      spell: true
+      spell: srd52:spell/invisibility
       activation:
         cost:
           - action
@@ -16881,7 +16881,7 @@
           onFail: []
           onSuccess: []
     - name: Invisibility
-      spell: true
+      spell: srd52:spell/invisibility
       perDay: 2
       activation:
         cost:
@@ -17101,7 +17101,7 @@
           onHit: []
           onMiss: []
     - name: Invisibility
-      spell: true
+      spell: srd52:spell/invisibility
       activation:
         cost:
           - action
@@ -19414,7 +19414,7 @@
     # shortcut: Detect Magic, Etherealness, Plane Shift, Coven Magic and Nightmare Haunting are left out (weaker; none
     # of them acts in a fight here).
     - name: Magic Missile
-      spell: true
+      spell: srd52:spell/magic-missile
       activation:
         cost:
           - action
@@ -20069,7 +20069,7 @@
                 - undead
               roll: succeed
     - name: Invisibility
-      spell: true
+      spell: srd52:spell/invisibility
       activation:
         cost:
           - bonusAction
@@ -21054,7 +21054,7 @@
     # shortcut: Remove Curse, Dispel Evil and Good's Dismissal and Break Enchantment, and Detect Evil and Good, Commune,
     # Control Weather and Raise Dead are left out (weaker).
     - name: Cure Wounds
-      spell: true
+      spell: srd52:spell/cure-wounds
       perDay: 2
       activation:
         cost:
@@ -21075,7 +21075,7 @@
                   base: 7
                   add: []
     - name: Invisibility
-      spell: true
+      spell: srd52:spell/invisibility
       perDay: 2
       activation:
         cost:
@@ -21256,7 +21256,7 @@
                 concentration: true
                 minutes: 1
     - name: Healing Word
-      spell: true
+      spell: srd52:spell/healing-word
       perDay: 1
       activation:
         cost:
@@ -21443,7 +21443,7 @@
                 concentration: true
                 minutes: 1
     - name: Healing Word
-      spell: true
+      spell: srd52:spell/healing-word
       perDay: 3
       activation:
         cost:
@@ -21869,7 +21869,7 @@
               endsOnDamage: false
           onMiss: []
     - name: Invisibility
-      spell: true
+      spell: srd52:spell/invisibility
       activation:
         cost:
           - action
@@ -22104,7 +22104,7 @@
               endsOnDamage: false
           onSuccess: []
     - name: Invisibility
-      spell: true
+      spell: srd52:spell/invisibility
       perDay: 1
       activation:
         cost:
@@ -25255,7 +25255,7 @@
     # shortcut: Remove Curse, Dispel Evil and Good's Dismissal and Break Enchantment, and Detect Evil and Good, Commune,
     # Control Weather and Resurrection are left out (weaker).
     - name: Cure Wounds
-      spell: true
+      spell: srd52:spell/cure-wounds
       perDay: 3
       activation:
         cost:
@@ -26218,7 +26218,7 @@
           onMiss: []
     # shortcut: Heart Sight is left out (it reads emotions and alignment, nothing a fight plays).
     - name: Invisibility
-      spell: true
+      spell: srd52:spell/invisibility
       activation:
         cost:
           - action
@@ -27917,7 +27917,7 @@
                 bonus:
                   base: 10
     - name: Cure Wounds
-      spell: true
+      spell: srd52:spell/cure-wounds
       perDay: 3
       activation:
         cost:

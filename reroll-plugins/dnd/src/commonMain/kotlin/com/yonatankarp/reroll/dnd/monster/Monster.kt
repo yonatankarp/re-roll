@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
 import com.yonatankarp.reroll.dnd.health.bloodiedAt
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 import com.yonatankarp.reroll.dnd.grid.area.Area.Shape as GridShape
@@ -369,15 +370,15 @@ class Monster(
     /**
      * One of its printed actions that plays with no attack roll and no saving throw: what it is called, the part of its
      * turn it takes ([bonusAction]: the Bonus Action, or else the action), what it [does], how often it can be used where
-     * that is limited ([uses]; null for every turn), and whether it is a spell its Spellcasting casts ([spell]), so
-     * nothing barred from spells makes it.
+     * that is limited ([uses]; null for every turn), and the spell its Spellcasting casts with it, if it is one ([spell]),
+     * so nothing barred from spells makes it, and a Reaction to that spell, as Shield to Magic Missile, may answer it.
      */
     class SureAction(
         override val name: String,
         val does: Does,
         val bonusAction: Boolean = false,
         val uses: Action.Uses? = null,
-        val spell: Boolean = false,
+        val spell: Spell.Id? = null,
     ) : Printed {
         init {
             require(name.isNotEmpty()) { "An action has a name" }

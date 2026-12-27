@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.rulebook.leftOutAtAssembly
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.rulebook.playedBeside
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
@@ -114,11 +115,11 @@ class MonsterInvisibilityReadTest {
     @Test
     fun `an unmarked sure fade beside a fade spell is told at assembly and left out, and a marked one plays as a spell`() {
         // Given
-        val expected = listOf<Any?>(null, mapOf(readWith(aFade()).id to setOf(1)), true)
+        val expected = listOf<Any?>(null, mapOf(readWith(aFade()).id to setOf(1)), Spell.Id(A_FADE_SPELL.id))
 
         // When
         val unmarked = readWith(aFade())
-        val markedFade = aFade().replaceFirst("{ name: Fade,", "{ name: Fade, spell: true,")
+        val markedFade = aFade().replaceFirst("{ name: Fade,", "{ name: Fade, spell: 'a:spell/fade',")
         val marked = readOf<MonsterEntry>(
             "monsters/m.yaml", "a:monster/y", aStatBlock("actions: [$A_CLAW, $markedFade]").replaceFirst("a:monster/x", "a:monster/y"),
         )

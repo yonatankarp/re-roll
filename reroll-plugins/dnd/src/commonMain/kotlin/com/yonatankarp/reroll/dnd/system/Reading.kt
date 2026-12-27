@@ -67,8 +67,8 @@ internal fun Actor.readingCheck(spell: Spell, rulebook: Rulebook): DndCheck.Roll
 
 /**
  * [reader] reads its Spell Scroll [scroll], whose spell's darts go as [aimed] puts them: first the check it needs
- * ([readingCheck]), whose failure wastes the scroll, used up then; otherwise the reader's hiding given away, the darts
- * striking one at a time, and the scroll used up once they have.
+ * ([readingCheck]), whose failure wastes the scroll, used up then; otherwise the reader's hiding given away, the wards
+ * against the spell offered, the darts striking one at a time, and the scroll used up once they have.
  */
 internal fun DndState.read(
     reader: ActorId,
@@ -81,7 +81,13 @@ internal fun DndState.read(
     val spell = rulebook.spellOfScroll(scroll)
     val checked = reading.readingCheck(spell, rulebook)?.let { checkedInAFight(reading, it, rulebook, dice) }
     if (checked?.success == false) return SystemResult(events = checked.events + Occurrence.Own(DndEvent.ItemUsed(reader, scroll)))
-    val darts = aimed(spell.targetsAbove(0).count).map { Next.Run(DndFrame.Dart(reader, spell.id, it)) }
+    val aims = aimed(spell.targetsAbove(0).count)
+    val targets = aims.map { aim ->
+        when (aim) {
+            is DndFrame.Dart.Aimed.At -> aim.target
+        }
+    }
+    val darts = (wardsOffered(reader, spell.id, targets, rulebook) + aims.map { DndFrame.Dart(reader, spell.id, it) }).map { Next.Run(it) }
     return SystemResult(
         events = checked?.events.orEmpty() + reading.givenAway().map { Occurrence.Own(it) },
         next = darts + Next.Run(DndFrame.UsedUp(reader, scroll)),

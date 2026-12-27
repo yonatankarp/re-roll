@@ -238,7 +238,7 @@ classDiagram
         +bonusAction: Boolean
         +does: Monster.SureAction.Does
         +name: String
-        +spell: Boolean
+        +spell: Spell.Id?
         +uses: Monster.Action.Uses?
     }
     class `Monster.SureAction.Does` {

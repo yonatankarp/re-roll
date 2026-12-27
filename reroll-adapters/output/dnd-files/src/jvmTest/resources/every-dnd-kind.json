@@ -4377,6 +4377,61 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:offerReaction",
+                        "trigger": {
+                            "is": "targeted",
+                            "target": "player",
+                            "source": "rearguard:goblin-warrior-1",
+                            "spell": "srd52:spell/magic-missile"
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:react",
+                        "reactor": "player",
+                        "reaction": {
+                            "is": "cast",
+                            "spell": "srd52:spell/shield",
+                            "slot": 1
+                        },
+                        "trigger": {
+                            "is": "targeted",
+                            "target": "player",
+                            "source": "rearguard:goblin-warrior-1",
+                            "spell": "srd52:spell/magic-missile"
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:letPass",
+                        "reactor": "ally",
+                        "trigger": {
+                            "is": "targeted",
+                            "target": "ally",
+                            "source": "rearguard:goblin-warrior-1",
+                            "spell": "srd52:spell/magic-missile"
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:sureDone",
+                        "actor": "rearguard:goblin-warrior-1",
+                        "action": {
+                            "is": "printed",
+                            "index": 0
+                        },
+                        "target": "player"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -8516,6 +8571,40 @@
                                     "released": []
                                 },
                                 "left": 2
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-72",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:reactionOffer",
+                                "reactor": "player",
+                                "trigger": {
+                                    "is": "targeted",
+                                    "target": "player",
+                                    "source": "rearguard:goblin-warrior-1",
+                                    "spell": "srd52:spell/magic-missile"
+                                },
+                                "reactions": [
+                                    {
+                                        "is": "cast",
+                                        "spell": "srd52:spell/shield",
+                                        "slot": 1
+                                    }
+                                ]
                             }
                         }
                     }

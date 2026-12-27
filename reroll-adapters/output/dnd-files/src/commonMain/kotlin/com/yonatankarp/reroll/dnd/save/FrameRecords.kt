@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.save
 
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
@@ -143,6 +144,7 @@ internal class FrameRecords(
         )
         is DndFrame.LetPass -> kinded("letPass", "reactor" to frame.reactor.stored, "trigger" to trigger(frame.trigger))
         is DndFrame.OfferReaction -> kinded("offerReaction", "trigger" to trigger(frame.trigger))
+        is DndFrame.SureDone -> kinded("sureDone", "actor" to frame.actor.stored, "action" to frame.action.stored, "target" to frame.target.stored)
         is DndFrame.SavesAgainst -> kinded(
             "savesAgainst", "caster" to frame.caster.stored, "spell" to frame.spell.toString().stored,
             "rolled" to Stored.Record(frame.rolled.map { (type, amount) -> type.name to amount.stored }.toMap()),
@@ -324,7 +326,12 @@ internal class FrameRecords(
             DndFrame.React(fields.actor("reactor"), fields.record("reaction") { it.reaction() }, fields.record("trigger") { it.trigger() })
         },
         "letPass" to { fields -> DndFrame.LetPass(fields.actor("reactor"), fields.record("trigger") { it.trigger() }) },
-        "offerReaction" to { fields -> DndFrame.OfferReaction(fields.record("trigger") { it.oneOf(DAMAGED) }) },
+        "offerReaction" to { fields -> DndFrame.OfferReaction(fields.record("trigger") { it.oneOf(DAMAGED + TARGETED) }) },
+        "sureDone" to { fields ->
+            val action = fields.record("action") { it.knownAction() }
+            require(action is KnownAction.Id.Printed) { "A sure action is one a stat block prints: $action" }
+            DndFrame.SureDone(fields.actor("actor"), action, fields.actor("target"))
+        },
         "savesAgainst" to { fields -> fields.savesAgainst() },
         "savesAgainstAction" to { fields -> fields.savesAgainstAction() },
         "burst" to { fields -> fields.burst() },
@@ -435,6 +442,9 @@ internal class FrameRecords(
         is Trigger.Damaged -> tagged(
             "damaged", "bearer" to trigger.bearer.stored, "source" to trigger.source.stored, "amount" to trigger.amount.stored,
         )
+        is Trigger.Targeted -> tagged(
+            "targeted", "target" to trigger.target.stored, "source" to trigger.source.stored, "spell" to trigger.spell.toString().stored,
+        )
     }
 
     fun Fields.trigger(): Trigger = oneOf(TRIGGERS)
@@ -470,7 +480,11 @@ internal class FrameRecords(
         },
     )
 
-    private val TRIGGERS: Map<String, (Fields) -> Trigger> = DAMAGED + mapOf(
+    private val TARGETED: Map<String, (Fields) -> Trigger.Targeted> = mapOf(
+        "targeted" to { fields -> Trigger.Targeted(fields.actor("target"), fields.actor("source"), fields.value("spell", ::spellId)) },
+    )
+
+    private val TRIGGERS: Map<String, (Fields) -> Trigger> = DAMAGED + TARGETED + mapOf(
         "hit" to { fields -> Trigger.Hit(fields.record("hit") { it.applyHit() }, fields.whole("total"), fields.whole("armorClass")) },
     )
 

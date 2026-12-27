@@ -23,7 +23,8 @@ import kotlin.test.assertEquals
 
 // The player asked whether to use its Reaction on a goblin's hit at the roadside: Shield named with its slot, then
 // taking the hit; and on the goblin's damage: Hellish Rebuke named with the goblin it strikes and its slot, then letting
-// it pass; and on a hit, Shield and then a feature making the goblin roll again, then taking the hit. Asked of the hero,
+// it pass; on the goblin's Magic Missile, Shield named with its slot, then letting it pass; and on a hit, Shield and then
+// a feature making the goblin roll again, then taking the hit. Asked of the hero,
 // the options stand under no heading; asked about a hit on anyone else, under that one's name.
 
 private val SHIELD = spellId("shield")
@@ -39,6 +40,8 @@ private val THE_HIT_ON_THE_OTHER_GOBLIN = Trigger.Hit(THE_HIT.hit.copy(target = 
 
 private val THE_DAMAGE = Trigger.Damaged(ActorId.PLAYER, ROADSIDE_GOBLIN_1, 5)
 
+private val THE_SPELL = Trigger.Targeted(ActorId.PLAYER, ROADSIDE_GOBLIN_1, spellId("magic-missile"))
+
 private fun asked(offer: ReactionOffer) = Pending.OfSystem(
     Decision<DndFrame, DndResume>("dnd5.5e:reaction:player:hit", offer.reactor, "An attack roll of 14 hits you (AC 12). Use your Reaction?", offer.options, offer),
 )
@@ -49,6 +52,19 @@ class ReactionChoicesTest {
         // Given
         val offer = ReactionOffer(ActorId.PLAYER, THE_HIT, listOf(Reaction.Cast(SHIELD, Spell.Level.of(2))))
         val expected = listOf("cast:$SHIELD" to "Cast Shield (level 2 slot)", "decline" to "Take the hit")
+
+        // When
+        val actual = THE_VIEW.choices(asked(offer), THE_ROADSIDE).labels()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `shield against a spell that targets the hero is named with its slot alone, then the spell is let pass`() {
+        // Given
+        val offer = ReactionOffer(ActorId.PLAYER, THE_SPELL, listOf(Reaction.Cast(SHIELD, Spell.Level.of(1))))
+        val expected = listOf("cast:$SHIELD" to "Cast Shield (level 1 slot)", "decline" to "Let it pass")
 
         // When
         val actual = THE_VIEW.choices(asked(offer), THE_ROADSIDE).labels()

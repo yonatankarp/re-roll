@@ -180,8 +180,8 @@ private fun missFollowUps(attacker: Actor, hit: DndFrame.ApplyHit, rulebook: Rul
 /**
  * [frame]'s Reaction taken: a ward cast at a hit turns it into a miss, which still sets off what a miss does; a
  * feature used at a hit makes the attacker roll again ([rolledAgain]); a spell cast at the creature that dealt the
- * damage strikes back at it ([struckBack]), as a feature that strikes back does ([featureStruckBack]). The Reaction is
- * spent only now. Taken only while it is still one the rules
+ * damage strikes back at it ([struckBack]), as a feature that strikes back does ([featureStruckBack]); a ward cast at a
+ * spell that targets the reactor wards it ([warded]). The Reaction is spent only now. Taken only while it is still one the rules
  * would offer at that trigger, by the creature hit or the one that took the damage, and for damage that was dealt;
  * otherwise the trigger is let pass, and nothing happens when a hit's attacker or target is gone.
  * shortcut: a damaged save's impossible reaction offer plays as let pass rather than refused as damaged, upgrade if the
@@ -214,6 +214,7 @@ internal fun reacted(frame: DndFrame.React, state: DndState, rulebook: Rulebook,
             is Reaction.Feature -> state.featureStruckBack(checkNotNull(reactor), reaction, trigger.source, rulebook, dice)
         }
     }
+    is Trigger.Targeted -> state.warded(frame.reactor, frame.reaction, trigger, rulebook)
 }
 
 /**
@@ -226,10 +227,10 @@ private fun Actor.reactionsAt(trigger: Trigger.Hit, attacker: Actor, state: DndS
     rollAgainFor(attacker, trigger.hit.critical, spentAnything = false, state, rulebook),
 )
 
-/** [frame]'s trigger let pass: a hit is dealt, then its thrown weapon lands; damage taken is taken. */
+/** [frame]'s trigger let pass: a hit is dealt, then its thrown weapon lands; damage taken is taken, a spell lands. */
 internal fun letPass(frame: DndFrame.LetPass): Stepped = when (val trigger = frame.trigger) {
     is Trigger.Hit -> SystemResult(next = listOf(Next.Run(trigger.hit)) + trigger.hit.thrown)
-    is Trigger.Damaged -> SystemResult()
+    is Trigger.Damaged, is Trigger.Targeted -> SystemResult()
 }
 
 /** The weapon [this] hit's attack throws landing by its target, dealt with the hit or the miss a Reaction turns it to. */

@@ -34,7 +34,7 @@ internal fun Actor.canAfford(action: KnownAction, rulebook: Rulebook): Boolean =
 internal fun Actor.castsAPrintedSpell(action: KnownAction.Id, rulebook: Rulebook): Boolean =
     action is KnownAction.Id.Printed && build == null &&
         statBlock(rulebook).let {
-            it.action(action.index)?.spell == true || it.saveAction(action.index)?.spell == true || it.sureAction(action.index)?.spell == true
+            it.action(action.index)?.spell == true || it.saveAction(action.index)?.spell == true || it.sureAction(action.index)?.spell != null
         }
 
 /** Whether [action] is a stat block's spell attack ([castsAPrintedSpell]) while an effect bars [this] creature from spells. */

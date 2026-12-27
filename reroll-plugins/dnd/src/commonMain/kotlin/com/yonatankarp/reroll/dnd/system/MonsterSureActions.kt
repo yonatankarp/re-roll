@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.system.SystemResult
@@ -48,8 +49,6 @@ internal fun Actor.sureActions(state: DndState, rulebook: Rulebook): List<TurnCh
  * the condition.
  */
 internal fun DndState.reachedBy(actor: Actor, does: Monster.SureAction.Does, rulebook: Rulebook): List<Actor> = when (does) {
-    // shortcut: Shield's "no damage from Magic Missile" is told, so a hero who knows Shield is offered no Reaction and
-    // takes a sure action's damage (weaker for the party); upgrade when a Reaction offer can answer a sure action (#285).
     is Monster.SureAction.Does.Deals -> foesOf(actor, rulebook).filter { within(actor, it, does.feet) && seesCreature(actor, it, rulebook) }
     // shortcut: a heal reaches only one of its side it sees, as Healing Word prints, though Cure Wounds' touch needs no
     // sight (weaker); upgrade when the data marks which heals need sight.
@@ -79,7 +78,9 @@ internal fun Actor.sureActionOf(action: KnownAction.Id, rulebook: Rulebook): Mon
 /**
  * [actor]'s sure action [choice] at its one creature: a use spent first where it is of limited use, and what the deed
  * ends on the actor (one that is a spell is a spell cast, and its damage damage dealt: ended as the action is taken),
- * then what it does ([sureDone]), then what follows its action. Null where [choice] is no sure action.
+ * then what it does ([sureDone]), then what follows its action. A spell's damage at a creature that may ward itself
+ * against the spell ([wardAgainst]) waits for the ward offered first, and is done in its own frame. Null where [choice]
+ * is no sure action.
  */
 internal fun DndState.sureActed(actor: ActorId, choice: TurnChoice.Use, rulebook: Rulebook, dice: Dice): Stepped? {
     val monster = actors.getValue(actor)
@@ -90,23 +91,38 @@ internal fun DndState.sureActed(actor: ActorId, choice: TurnChoice.Use, rulebook
     }
     // shortcut: damage dealt ends it as the action is taken, even where the target takes none, upgrade when damage keeps
     // who dealt it.
-    val deeds = listOfNotNull(Deed.SpellCast.takeIf { action.spell }, Deed.DamageDealt.takeIf { action.does is Monster.SureAction.Does.Deals })
+    val deeds = listOfNotNull(Deed.SpellCast.takeIf { action.spell != null }, Deed.DamageDealt.takeIf { action.does is Monster.SureAction.Does.Deals })
     val paid = (monster.useSpentOn(choice.action, rulebook) + monster.endedByItsDeeds(*deeds.toTypedArray())).map { Occurrence.Own(it) }
-    return SystemResult<DndEvent, DndFrame, DndResume>(events = paid + afterOwn(paid).sureDone(monster, place, action.does, choice.target, rulebook, dice))
+    val warded = action.spell?.takeIf { action.does is Monster.SureAction.Does.Deals }
+        ?.let { spell -> wardsOffered(actor, spell, listOf(choice.target), rulebook) }.orEmpty()
+    if (warded.isNotEmpty()) {
+        val done = DndFrame.SureDone(actor, KnownAction.Id.Printed(place), choice.target)
+        return SystemResult<DndEvent, DndFrame, DndResume>(events = paid, next = (warded + done).map { Next.Run(it) }).thenDoneActing(actor)
+    }
+    return SystemResult<DndEvent, DndFrame, DndResume>(events = paid + afterOwn(paid).sureDone(monster, place, action, choice.target, rulebook, dice))
         .thenDoneActing(actor)
 }
 
+/** What [frame]'s sure action does to its target once any ward against it was answered ([sureDone]); nothing once either is gone. */
+internal fun DndState.sureDone(frame: DndFrame.SureDone, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+    val actor = actors[frame.actor]?.takeIf { frame.target in actors } ?: return emptyList()
+    val action = actor.sureActionOf(frame.action, rulebook) ?: return emptyList()
+    return sureDone(actor, frame.action.index, action, frame.target, rulebook, dice)
+}
+
 /**
- * What [actor]'s sure action printed at [place] that [does] so does to [target]: each projectile's damage rolled, part by
- * part in the order printed, and dealt in turn, those after the target drops lost; the heal rolled and given, no more
+ * What [actor]'s sure [action] printed at [place] does to [target]: each projectile's damage rolled, part by part in the
+ * order printed, and dealt in turn, those after the target drops lost, and none of it for a spell the target is warded
+ * against ([untouchedBy]); the heal rolled and given, no more
  * than the Hit Points the target has room for and never below 0, nothing for one that can't regain Hit Points; the
  * target pulled straight toward the actor as far as it goes; the condition given, the actor's Concentration begun on it
  * (ending any it held), running out ten rounds on for each of its minutes and ended by the target's deeds it names.
  */
-private fun DndState.sureDone(actor: Actor, place: Int, does: Monster.SureAction.Does, target: ActorId, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
+private fun DndState.sureDone(actor: Actor, place: Int, action: Monster.SureAction, target: ActorId, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val numbers = actor.numbers(rulebook)
-    return when (does) {
+    return when (val does = action.does) {
         is Monster.SureAction.Does.Deals -> {
+            if (action.spell?.let { actors.getValue(target).untouchedBy(it, rulebook) } == true) return emptyList()
             var state = this
             val events = mutableListOf<Occurrence<DndEvent>>()
             repeat(does.projectiles) {

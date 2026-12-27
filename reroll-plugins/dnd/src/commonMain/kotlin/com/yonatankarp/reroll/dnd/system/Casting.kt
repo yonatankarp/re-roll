@@ -251,12 +251,12 @@ internal fun DndState.pickDecision(pick: PickTargets): Decision<DndFrame, DndRes
 
 /**
  * What casting a spell without an attack roll does: what happens now ([events]), then the [darts] still to strike, one by
- * one, and what its caster is then [asked] to pick for each creature it struck: the command a creature that failed its
- * save follows, the form it takes, or the ability a mark hinders.
+ * one, after the wards offered against them, and what its caster is then [asked] to pick for each creature it struck: the
+ * command a creature that failed its save follows, the form it takes, or the ability a mark hinders.
  */
 private fun spellCast(
     events: List<Occurrence<DndEvent>>,
-    darts: List<DndFrame.Dart> = emptyList(),
+    darts: List<DndFrame> = emptyList(),
     asked: List<Decision<DndFrame, DndResume>> = emptyList(),
 ): SystemResult<DndEvent, DndFrame, DndResume> =
     SystemResult(events = events, next = darts.map { Next.Run(it) } + asked.map { Next.Ask(it) })
@@ -368,7 +368,7 @@ internal fun DndState.cast(
                 )
             }
         }
-        is Automatic.Darts -> spellCast(paid, aims.map { DndFrame.Dart(caster, spell, it) })
+        is Automatic.Darts -> spellCast(paid, wardsOffered(caster, spell, chosenTargets(), rulebook) + aims.map { DndFrame.Dart(caster, spell, it) })
         is Automatic.Gives -> {
             val struck = when (val gift = resolves.gift) {
                 is Automatic.Healing -> chosenTargets().flatMap { healedBy(casting, gift, levels, slot, it, rulebook, dice) }
@@ -626,14 +626,15 @@ internal fun DndState.runsOutAfter(caster: Actor, spell: Spell): ActiveEffect.Ru
 /**
  * [frame]'s dart strikes: at the creature it was aimed at, chosen as the spell was cast.
  * The darts strike together, so one at a creature an earlier dart dropped strikes it all the same and its damage past 0
- * Hit Points is lost: nothing is rolled or dealt, and it goes to no other creature. Its damage, that of the spell the
+ * Hit Points is lost: nothing is rolled or dealt, and it goes to no other creature; so is one at a creature warded against
+ * the spell ([untouchedBy]). Its damage, that of the spell the
  * caster knows or else of the Spell Scroll's it read, is rolled and dealt as any is; with no foe left to find it strikes
  * nothing.
  */
 internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val caster = actors.getValue(frame.caster)
     val target = when (val aimed = frame.aimed) {
-        is DndFrame.Dart.Aimed.At -> actors.getValue(aimed.target).takeUnless { it.isDown }
+        is DndFrame.Dart.Aimed.At -> actors.getValue(aimed.target).takeUnless { it.isDown || it.untouchedBy(frame.spell, rulebook) }
     } ?: return emptyList()
     val spell = caster.castingSpell(frame.spell, rulebook)
     val damage = checkNotNull(spell?.resolves as? Automatic.Darts) { "${frame.spell} makes no darts" }.damage

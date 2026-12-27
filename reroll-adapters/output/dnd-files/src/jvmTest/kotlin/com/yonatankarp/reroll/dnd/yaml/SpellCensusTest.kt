@@ -11,9 +11,9 @@ class SpellCensusTest {
     private val spells by lazy { shippedIds("spells").map { shipped<SpellEntry>(it.toString()) } }
 
     @Test
-    fun `of the 339 shipped spells 42 play as written, 15 play with a piece told and 282 do not play`() {
+    fun `of the 339 shipped spells 43 play as written, 14 play with a piece told and 282 do not play`() {
         // Given
-        val expected = Census(playedWhole = 42, playedInPart = 15, notPlayed = 282)
+        val expected = Census(playedWhole = 43, playedInPart = 14, notPlayed = 282)
 
         // When
         val actual = Census(

@@ -1,0 +1,239 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
+import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// Shield cast on being targeted by Magic Missile: the spell mender's Bolt (SureFixture, its Magic Missile: three darts of
+// 1d4 + 1 Force) from 5,1 on its turn at the wizard (Shield and Magic Missile, 8 Hit Points at level 1) 20 feet south on
+// 5,5, and the wizard's own darts at a rival wizard of the other side.
+
+private val PLAYER = ActorId.PLAYER
+private val MENDER = ActorId("mender")
+private val RIVAL = ActorId("rival")
+private val BOLT_AT_THE_WIZARD = Option.Id("monster:1|player")
+private val BOLT_AT_THE_ALLY = Option.Id("monster:1|ally")
+
+private fun theSpellMender() = fighter(MENDER, Actor.Side.Enemy, hp = 30, statBlock = A_SPELL_MENDER)
+
+private fun theMenderFacing(wizard: Actor = aWizard(1), vararg others: Pair<Actor, Square>): DndState =
+    anArena(theSpellMender() to Square(5, 1), wizard to Square(5, 5), *others)
+
+/** The mender's Bolt at whoever [bolt] aims it at, played on [faces] with [answering] taking the Reactions asked. */
+private fun DndState.bolted(
+    bolt: Option.Id,
+    vararg faces: Int,
+    answering: (Decision<DndFrame, DndResume>, DndState) -> Option.Id? = { _, _ -> null },
+): Played = played(requireNotNull(ARENA_RULES.nextDecision(this)).answered(bolt), *faces, answering = answering)
+
+/** Letting the spell land, as offered. */
+private val LET_IT_PASS = Option(Option.Id("decline"), "Let it pass")
+
+/** Letting a Reaction offered pass, and nothing else answered. */
+private val LETTING_IT_PASS: (Decision<DndFrame, DndResume>, DndState) -> Option.Id? = { asked, _ ->
+    if (asked.resume is ReactionOffer) LET_IT_PASS.id else null
+}
+
+private fun Played.damageTo(actor: ActorId): Int =
+    events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.Damaged>().filter { it.actor == actor }.sumOf { it.amount }
+
+/** A wizard of the other side, as the player's own build at level 3, on 5,5. */
+private fun aRivalWizard(budget: Actor.Budget = Actor.Budget.Whole) = asACompanion(aWizard(3), RIVAL, Actor.Side.Enemy).copy(budget = budget)
+
+private fun theRivalAndAGoblin(): DndState = anArena(aWizard(1) to Square(5, 9), aRivalWizard() to Square(5, 5), aGoblin() to Square(7, 5))
+
+/** The wizard's three darts of Magic Missile, two at the rival and one at the goblin. */
+private val DARTS_AT_THE_RIVAL_AND_THE_GOBLIN = DndFrame.CastAt(PLAYER, MAGIC_MISSILE.id, null, listOf(RIVAL, GOBLIN, RIVAL))
+
+class ShieldAgainstMagicMissileTest {
+    @Test
+    fun `a bolt that is magic missile asks the wizard before any dart lands`() {
+        // Given
+        val expected = listOf(DndEvent.BudgetSpent(MENDER, Actor.Budget.Part.Action)) to Question(
+            "dnd5.5e:reaction:player:targeted", PLAYER, "Bolt targets you. Use your Reaction?", listOf(shieldOption(), LET_IT_PASS),
+        )
+
+        // When
+        var asked: Decision<DndFrame, DndResume>? = null
+        val bolt = theMenderFacing().bolted(BOLT_AT_THE_WIZARD) { decision, _ -> null.also { asked = decision } }
+        val actual = bolt.events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event } to checkNotNull(asked).question()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `shield cast at the bolt spends the reaction and a slot and raises the armor class until the wizard's next turn`() {
+        // Given
+        val expected = listOf(
+            DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Reaction, SHIELD.id),
+            DndEvent.ResourceSpent(PLAYER, Actor.Resource.SpellSlot(1), 1),
+            DndEvent.EffectAdded(
+                PLAYER,
+                ActiveEffect(
+                    ActiveEffect.Source.ofSpell(SHIELD.id), PLAYER, ActiveEffect.What.Changes(Modifier.ArmorClassBonus(5)),
+                    ActiveEffect.Lasts.UntilCastersNextTurn,
+                ),
+            ),
+        )
+
+        // When
+        val events = theMenderFacing().bolted(BOLT_AT_THE_WIZARD, 1, 1, 1, answering = TAKING_THE_REACTION).events
+        val actual = events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filter { it is DndEvent.ToActor && it.actor == PLAYER }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the wizard who casts shield takes none of the bolt's darts and one who lets it pass takes all three`() {
+        // Given
+        val expected = listOf(0, 2 + 3 + 4)
+
+        // When
+        val actual = listOf(TAKING_THE_REACTION, LETTING_IT_PASS).map { answering ->
+            theMenderFacing().bolted(BOLT_AT_THE_WIZARD, 1, 2, 3, answering = answering).damageTo(PLAYER)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a second bolt before the shielded wizard's next turn deals nothing and asks nothing`() {
+        // Given
+        val expected = 0 to null
+
+        // When
+        val shielded = aWizard(1).copy(effects = listOf(shieldFrom()), budget = REACTION_SPENT)
+        val bolt = theMenderFacing(shielded).bolted(BOLT_AT_THE_WIZARD, 1, 2, 3)
+        val actual = bolt.damageTo(PLAYER) to bolt.asked as? ReactionOffer
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a shielded wizard with its reaction back is not offered shield again at a bolt`() {
+        // Given
+        val expected = 0 to null
+
+        // When
+        val shielded = aWizard(1).copy(effects = listOf(shieldFrom()))
+        val bolt = theMenderFacing(shielded).bolted(BOLT_AT_THE_WIZARD, 1, 2, 3)
+        val actual = bolt.damageTo(PLAYER) to bolt.asked as? ReactionOffer
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wizard with no level 1 slot left is offered nothing and takes the bolt`() {
+        // Given
+        val expected = 2 + 3 + 4 to null
+
+        // When
+        val spent = aWizard(1, Actor.Spent(mapOf(Actor.Resource.SpellSlot(1) to 2)))
+        val bolt = theMenderFacing(spent).bolted(BOLT_AT_THE_WIZARD, 1, 2, 3)
+        val actual = bolt.damageTo(PLAYER) to bolt.asked as? ReactionOffer
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wizard whose reaction is spent is offered nothing and takes the bolt`() {
+        // Given
+        val expected = 2 + 3 + 4 to null
+
+        // When
+        val bolt = theMenderFacing(aWizard(1).copy(budget = REACTION_SPENT)).bolted(BOLT_AT_THE_WIZARD, 1, 2, 3)
+        val actual = bolt.damageTo(PLAYER) to bolt.asked as? ReactionOffer
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion who knows shield casts it at the bolt unasked and takes none of it`() {
+        // Given
+        val expected = listOf<Any>(DndEvent.BudgetSpent(ALLY, Actor.Budget.Part.Reaction, SHIELD.id), 0)
+
+        // When
+        val companion = asACompanion(aWizard(1))
+        val bolt = theMenderFacing(thePlayer(SRD_FIGHTER), companion to Square(7, 5)).bolted(BOLT_AT_THE_ALLY, 1, 2, 3)
+        val spent = bolt.events.filterIsInstance<Occurrence.Own<DndEvent>>().map { it.event }.filterIsInstance<DndEvent.BudgetSpent>()
+            .first { it.actor == ALLY }
+        val actual = listOf<Any>(spent, bolt.damageTo(ALLY))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the policy casts shield at a bolt that targets the one it decides for`() {
+        // Given
+        val expected = shieldOption().id
+
+        // When
+        var asked: Pair<Decision<DndFrame, DndResume>, DndState>? = null
+        theMenderFacing().bolted(BOLT_AT_THE_WIZARD) { decision, state -> null.also { asked = decision to state } }
+        val (decision, state) = checkNotNull(asked)
+        val actual = ARENA_RULES.policy(decision, state, noDice())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the wizard's darts at a rival who knows shield deal it nothing, and the one at a goblin still lands`() {
+        // Given
+        val expected = 0 to 4
+
+        // When
+        val cast = theRivalAndAGoblin().played(DARTS_AT_THE_RIVAL_AND_THE_GOBLIN, 3)
+        val actual = cast.damageTo(RIVAL) to cast.damageTo(GOBLIN)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rival whose reaction is spent takes the wizard's darts`() {
+        // Given
+        val expected = 2 + 3
+
+        // When
+        val fight = anArena(aWizard(1) to Square(5, 9), aRivalWizard(REACTION_SPENT) to Square(5, 5), aGoblin() to Square(7, 5))
+        val actual = fight.played(DARTS_AT_THE_RIVAL_AND_THE_GOBLIN, 1, 3, 2).damageTo(RIVAL)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sure action held for the ward deals nothing once its target has left the fight`() {
+        // Given
+        val expected = emptyList<Occurrence<DndEvent>>()
+
+        // When
+        val gone = theMenderFacing(thePlayer(SRD_FIGHTER))
+        val actual = ARENA_RULES.runFrame(DndFrame.SureDone(MENDER, KnownAction.Id.Printed(1), ALLY), gone, noDice()).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -21,7 +22,7 @@ import kotlin.test.assertEquals
 // Reading a Spell Scroll of Magic Missile in a fight: the action spent and no slot, then each dart strikes in turn for
 // 1d4 + 1 Force, and the scroll is used up once the last has struck. A scroll of a spell above every slot the reader
 // has takes a check of its spellcasting ability against 10 plus the spell's level first, whose failure wastes it. The
-// wizard on 5,5; goblin warriors on 5,4 (10 HP) and 6,4 (4 HP).
+// wizard on 5,5; goblin warriors on 5,4 (10 HP) and 6,4 (4 HP), or a rival wizard who knows Shield on 5,4.
 
 private val PLAYER = ActorId.PLAYER
 private val THE_ACTION_SPENT: Occurrence<DndEvent> = Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Action))
@@ -194,6 +195,20 @@ class ScrollReadTest {
 
         // When
         val actual = fight.played(DndFrame.ReadAt(PLAYER, A_SCROLL, List(3) { GOBLIN }), 1, 2, 3, rules = SCROLL_RULES).told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `darts read at a rival wizard who casts shield deal it nothing, and the scroll is still used up`() {
+        // Given
+        val rival = asACompanion(aWizard(3), ActorId("rival"), Actor.Side.Enemy)
+        val fight = anArena(carrying(aWizard(1), SrdItems.dagger, A_SCROLL) to Square(5, 5), rival to Square(5, 4))
+        val expected = listOf<Any>(DndEvent.ItemUsed(PLAYER, A_SCROLL))
+
+        // When
+        val actual = fight.played(DndFrame.ReadAt(PLAYER, A_SCROLL, List(3) { rival.id }), 1, 2, 3, rules = SCROLL_RULES).told()
 
         // Then
         assertEquals(expected, actual)

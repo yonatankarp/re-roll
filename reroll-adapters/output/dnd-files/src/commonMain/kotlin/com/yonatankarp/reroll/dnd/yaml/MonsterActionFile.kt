@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -46,12 +47,17 @@ private const val LOWEST_RECHARGE = 2
  * ([DAMAGE_CUT_ACTIVATION]), its uses as an attack's, the same way. Any other action, and one with any other piece the
  * rules do not play, is left out, and each piece told. An action that forces a saving throw is read as [SAVE_ACTIVATION] says, its uses as an
  * attack's, and one that lands with no roll and no save as [SURE_ACTIVATION] says, its uses as an attack's too;
- * `spell: true` beside either says it casts a spell, and `spell` beside any other action is told and leaves it out. Its name, and the name of each shape it is printed for, may be anything but empty.
+ * `spell: true` beside a save says it casts a spell, as the spell's id (`spell: srd52:spell/magic-missile`) beside a
+ * sure action does, and `spell` beside any other action, or written the other way beside either, is told and leaves it
+ * out. Its name, and the name of each shape it is printed for, may be anything but empty.
  */
 internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     val toldBefore = told
     val name = required("name", PRINTED_NAME)
-    val spell = optional("spell", Values.trueOrFalse)
+    // A sure action names the spell it casts; every other action says only whether it casts one.
+    val named = resolvesWithoutARoll(written("activation")) && written("spell") is Yaml.Text
+    val spell = if (named) null else optional("spell", Values.trueOrFalse)
+    val castsSpell = if (named) optional("spell", Values.contentId)?.let(Spell::Id) else null
     val recharge = optional("recharge", Values.whole(least = LOWEST_RECHARGE, most = Die.D6.sides))
     val perDay = optional("perDay", Values.whole(least = 1))
     val printedFor = optional("shapes", Values.list(PRINTED_NAME, atLeastOne = true))
@@ -105,14 +111,15 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
         }
     }
     if (resolvesWithoutARoll(written("activation"))) {
+        if (spell == true) tellAt("spell", "spell")
         val sure = required("activation", SURE_ACTIVATION)
         val uses = usesOf(sure?.pool, recharge, perDay)
         val plays = sure?.takeIf { told == toldBefore }
         return@map name?.let {
             PrintedRead(
-                plays?.let { Monster.SureAction(name, it.does, it.bonusAction, uses, spell = spell == true) } ?: Monster.Told(name, attackWithTheAction = false),
+                plays?.let { Monster.SureAction(name, it.does, it.bonusAction, uses, spell = castsSpell) } ?: Monster.Told(name, attackWithTheAction = false),
                 rampage = null,
-                unmarked = plays != null && spell == null,
+                unmarked = plays != null && spell == null && castsSpell == null,
             )
         }
     }
