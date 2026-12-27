@@ -71,6 +71,11 @@ private val storyCondition: Reads<DndEffect.StoryCondition> = Keys.map {
         ?.also { if (!it.plays) tellAt("condition", it.condition.name.lowercase()) }
 }
 
+// How much a living companion's approval moves, more or less than 0: below 0 it disapproves.
+private val approval: Reads<DndEffect.Approval> = Keys.map {
+    required("by", Values.whole())?.let { by -> if (by == 0) refuse("by", Problem.InvalidInput) else DndEffect.Approval(by) }
+}
+
 private val SIDES = mapOf("party" to Actor.Side.Party, "enemies" to Actor.Side.Enemy)
 
 /**
@@ -87,6 +92,7 @@ internal fun readStoryEffect(name: String, args: Yaml): Decoded<DndEffect>? = wh
     "$DND:surprise" -> storyPart(args, Keys.map { required("side", Values.oneOf(SIDES))?.let(DndEffect::Surprise) })
     "$DND:awardXp" -> storyPart(args, Keys.map { required("amount", Values.whole(least = 1))?.let(DndEffect::AwardXp) })
     "$DND:levelUp" -> storyPart(args, Keys.map { DndEffect.LevelUp })
+    "$DND:approval" -> storyPart(args, approval)
     "$DND:drink" -> storyPart(args, Keys.map { required("item", Values.contentId)?.let(DndEffect::Drink) })
     "$DND:sceneDamage" -> storyPart(args, sceneDamage)
     "$DND:environment" -> storyPart(args, environment)

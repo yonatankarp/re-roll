@@ -32,6 +32,7 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
         is DndEffect.Surprise -> Kinded("surprise", fieldsOf("caught" to effect.caught.name.stored).fields)
         is DndEffect.AwardXp -> Kinded("awardXp", fieldsOf("amount" to effect.amount.stored).fields)
         DndEffect.LevelUp -> Kinded("levelUp", fieldsOf().fields)
+        is DndEffect.Approval -> Kinded("approval", fieldsOf("by" to effect.by.stored).fields)
         is DndEffect.Drink -> Kinded("drink", fieldsOf("potion" to effect.potion.toString().stored).fields)
         is DndEffect.ChangeGear -> Kinded("changeGear", fieldsOf("change" to effect.change.stored).fields)
         is DndEffect.Douse -> Kinded("douse", fieldsOf("bearer" to effect.bearer.stored).fields)
@@ -76,6 +77,7 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
         "surprise" to { fields -> DndEffect.Surprise(fields.value("caught", ::side)) },
         "awardXp" to { fields -> DndEffect.AwardXp(fields.whole("amount")) },
         "levelUp" to { _ -> DndEffect.LevelUp },
+        "approval" to { fields -> DndEffect.Approval(fields.whole("by")) },
         "drink" to { fields -> DndEffect.Drink(fields.value("potion", item)) },
         "douse" to { fields -> DndEffect.Douse(fields.actor("bearer")) },
         "changeGear" to { fields -> DndEffect.ChangeGear(fields.record("change") { it.oneOf(gearChanges(item)) }) },

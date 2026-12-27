@@ -38,7 +38,7 @@ internal class Rolls(private val names: Names) {
             names.of(event.actor, before), "Hit Die", sum(event.face, event.total), Roll.Outcome.None,
             Roll.Kept(event.sides, event.face), foe(event.actor, before),
         )
-        is DndEvent.CharacterChosen, is DndEvent.XpAwarded, is DndEvent.Rested, is DndEvent.ResourceSpent,
+        is DndEvent.CharacterChosen, is DndEvent.XpAwarded, is DndEvent.Approved, is DndEvent.Rested, is DndEvent.ResourceSpent,
         is DndEvent.Healed, is DndEvent.TempHpGained, is DndEvent.EffectAdded, is DndEvent.EffectEnded, is DndEvent.HaltEnded,
         is DndEvent.EffectExtended, is DndEvent.ExhaustionChanged, is DndEvent.ExhaustedToDeath, is DndEvent.OrdealChanged, is DndEvent.Revived,
         is DndEvent.ConditionRemoved, is DndEvent.ConcentrationStarted, is DndEvent.ConcentrationEnded,

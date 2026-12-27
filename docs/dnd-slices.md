@@ -16535,3 +16535,18 @@ moves.
 - **Measured.** The D&D bot's `--check` over the books' 36 bands, at cfa960318 (cloud run), played every band to its end;
   the Mac rerun at ead543cd covered six of them (book bands 7, 8, 9, 25, 33, 36), each to its end. The bot loop at book
   band 32 is still open on #313.
+
+## #416 slice 13: companion approval
+
+- **The change (owner, via the UI track, 2026-12-27).** A story choice may move the approval of one of the player's
+  living companions: the effect `approval` (`DndEffect.Approval`, `by` a whole number other than 0). The dice pick the
+  companion, one roll among the party's living characters but the player's, in the party's order; with none alive
+  nothing happens and no die is rolled. It is logged as `DndEvent.Approved(companion, by)` and kept in
+  `DndState.approval`, a total per companion, refused past a whole number's range either way, as Experience Points are.
+  The view tells only "Bram approves." or "Bram disapproves.", by the sign of `by`; an approval of 0 is refused where it
+  is read, so it has no line.
+- **Saves.** State `approval`, a list of `{actor, by}`, written only when a companion's approval has moved; event
+  `approved` `{actor, by}`; effect `approval` `{by}`.
+- **Data.** In the goblin ambush, sharing road stories with Tam moves a companion's approval by 1 when the Persuasion
+  check succeeds. "Turn back and warn the village" was tried first and dropped: about half the smart runs end there, so
+  its extra die moved nearly every seed `SmartPlayParityTest` holds.

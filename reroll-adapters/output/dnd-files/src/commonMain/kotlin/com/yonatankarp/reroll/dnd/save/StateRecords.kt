@@ -20,8 +20,8 @@ import com.yonatankarp.reroll.save.record.Stored
  * go up at a level (only when not the fixed value), the fight going
  * on, what each merchant has sold, the hours since the last Long Rest, the side caught unaware, the squares seen of
  * each picture, the player's Experience Points, the environmental effects the party is in, what each encounter's
- * monsters were as the party ran from its fight and the conditions the story left it for its next fight, each of the
- * last three written only when there are any. A fight whose order is not everyone in it once, or that holds
+ * monsters were as the party ran from its fight, the conditions the story left it for its next fight and how each
+ * companion thinks of the player's choices, each of the last four written only when there are any. A fight whose order is not everyone in it once, or that holds
  * an enemy that is no monster or someone who is neither a character nor a monster, is refused.
  */
 internal class StateRecords(private val actors: ActorRecords) {
@@ -46,6 +46,9 @@ internal class StateRecords(private val actors: ActorRecords) {
         "pending" to state.pending.takeIf { it.isNotEmpty() }?.let { pending ->
             objects(pending) { fieldsOf("actor" to it.actor.value.stored, *it.written()) }
         },
+        "approval" to state.approval.takeIf { it.isNotEmpty() }?.let { approval ->
+            objects(approval.entries) { (actor, by) -> fieldsOf("actor" to actor.value.stored, "by" to by.stored) }
+        },
     )
 
     fun read(fields: Fields): DndState = DndState(
@@ -62,6 +65,8 @@ internal class StateRecords(private val actors: ActorRecords) {
         fields.listOrNull("pending", Item.record { it.pendingCondition(it.value("actor", ::storedActorId), actors::monster) }).orEmpty(),
         fields.retreats("retreats"),
         fields.valueOrNull("levelUpHp") { named(LevelUpHp.entries, it) } ?: LevelUpHp.Average,
+        approval = fields.listOrNull("approval", Item.record { it.value("actor", ::storedActorId) to it.whole("by") }).orEmpty()
+            .let { approval -> approval.toMap().also { require(it.size == approval.size) { "A companion's approval is kept twice" } } },
     ).also {
         require(it.ordersEveryoneInItsFight) { "A fight's order is not everyone in it once" }
         require(it.fightsOnlyCharactersAndMonsters) { "A fight holds someone the rules have no numbers for" }

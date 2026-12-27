@@ -1584,6 +1584,16 @@
                                     "actor": "ally",
                                     "condition": "Poisoned"
                                 }
+                            ],
+                            "approval": [
+                                {
+                                    "actor": "ally",
+                                    "by": 3
+                                },
+                                {
+                                    "actor": "wizard",
+                                    "by": -1
+                                }
                             ]
                         }
                     }
@@ -8852,6 +8862,18 @@
                     }
                 },
                 {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:approval",
+                                "by": -2
+                            }
+                        ]
+                    }
+                },
+                {
                     "kind": "dnd5.5e:damaged",
                     "actor": "player",
                     "amount": 9,
@@ -9695,6 +9717,11 @@
                             "spell": "srd52:spell/guiding-bolt"
                         }
                     }
+                },
+                {
+                    "kind": "dnd5.5e:approved",
+                    "actor": "ally",
+                    "by": -2
                 },
                 {
                     "kind": "dnd5.5e:initiativeSwapped",

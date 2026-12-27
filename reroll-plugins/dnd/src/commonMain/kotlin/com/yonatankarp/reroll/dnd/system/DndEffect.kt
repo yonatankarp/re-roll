@@ -84,6 +84,15 @@ sealed interface DndEffect : SystemEffect {
         override val references: List<ContentId> get() = emptyList()
     }
 
+    /** One living companion, picked by the dice, thinks [by] better of the player's choice, or worse when it is below 0. */
+    data class Approval(val by: Int) : DndEffect {
+        init {
+            require(by != 0) { "Approval moves by more or less than 0" }
+        }
+
+        override val references: List<ContentId> get() = emptyList()
+    }
+
     /** The player's character drinks the [potion] it carries. */
     data class Drink(val potion: ContentId) : DndEffect {
         override val references: List<ContentId> get() = listOf(potion)

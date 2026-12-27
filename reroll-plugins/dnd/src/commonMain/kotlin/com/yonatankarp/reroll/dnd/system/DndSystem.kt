@@ -222,6 +222,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndEffect.Surprise -> SystemResult(events = listOf(Occurrence.Own(DndEvent.SurpriseSet(effect.caught))))
         is DndEffect.AwardXp -> state.xpAwarded(effect.amount)
         DndEffect.LevelUp -> state.levelledUp()
+        is DndEffect.Approval -> SystemResult(events = state.approvalMoved(effect.by, dice))
     }
 
     override fun rests(state: DndState): List<RestOption<DndEffect>> = state.restsBetweenChoices()

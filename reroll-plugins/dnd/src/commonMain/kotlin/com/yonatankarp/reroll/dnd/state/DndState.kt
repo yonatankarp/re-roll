@@ -20,8 +20,8 @@ import com.yonatankarp.reroll.kernel.system.SystemState
 /**
  * What the D&D rules keep about a run: its actors, each under its own id, the party's [gold], the [difficulty] the
  * player chose, the [combat] going on, if any, what each merchant has sold the party, how long since it last had a
- * Long Rest, the player's [xp], the environmental effects the story put the party in, and what each encounter's
- * monsters were as the party last ran from its fight.
+ * Long Rest, the player's [xp], the environmental effects the story put the party in, what each encounter's
+ * monsters were as the party last ran from its fight, and how each companion thinks of the player's choices.
  */
 // The defaults keep the states built before a difficulty was chosen or a fight began as they were.
 class DndState(
@@ -47,8 +47,12 @@ class DndState(
      * own, worked out as it is folded and never saved, as a save is its log played again.
      */
     val foughtSinceSceneStep: Boolean = false,
+    approval: Map<ActorId, Int> = emptyMap(),
 ) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
+
+    /** How much better each companion thinks of the player's choices than worse, for each the story has moved. */
+    val approval: Map<ActorId, Int> = approval.toMap()
 
     /** The conditions the story left on the party for its next fight, in the order left: neither a rest nor time ends them. */
     val pending: List<PendingCondition> = pending.toList()
@@ -150,6 +154,12 @@ class DndState(
             copy(xp = xp + event.amount)
         }
         is DndEvent.SurpriseSet -> copy(surprise = event.caught)
+        is DndEvent.Approved -> {
+            if (event.companion !in actors) throw Refusal("Unknown actor ${event.companion.value}")
+            val now = (approval[event.companion] ?: 0).toLong() + event.by
+            if (now !in Int.MIN_VALUE..Int.MAX_VALUE) throw Refusal("A companion's approval can't go past ${Int.MAX_VALUE} either way")
+            copy(approval = approval + (event.companion to now.toInt()))
+        }
         is DndEvent.ConditionPending -> copy(pending = pending + event.pending).also { actorNamedBy(event) }
         is DndEvent.EnvironmentEntered -> copy(ambient = event.effects)
         // The surprise and the conditions the story left were for this fight, so they are spent as the fight begins.
@@ -267,6 +277,7 @@ class DndState(
         retreats: Map<Encounter.Id, Retreat> = this.retreats,
         pending: List<PendingCondition> = this.pending,
         foughtSinceSceneStep: Boolean = this.foughtSinceSceneStep,
+        approval: Map<ActorId, Int> = this.approval,
     ) = DndState(
         actors = actors,
         gold = gold,
@@ -282,6 +293,7 @@ class DndState(
         pending = pending,
         levelUpHp = levelUpHp,
         foughtSinceSceneStep = foughtSinceSceneStep,
+        approval = approval,
     )
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
@@ -506,15 +518,15 @@ class DndState(
         other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
         other.sinceLongRest == sinceLongRest && other.surprise == surprise && other.revealed == revealed &&
         other.xp == xp && other.ambient == ambient && other.retreats == retreats && other.pending == pending &&
-        other.levelUpHp == levelUpHp && other.foughtSinceSceneStep == foughtSinceSceneStep
+        other.levelUpHp == levelUpHp && other.foughtSinceSceneStep == foughtSinceSceneStep && other.approval == approval
 
     override fun hashCode(): Int =
-        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending, levelUpHp, foughtSinceSceneStep).hashCode()
+        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending, levelUpHp, foughtSinceSceneStep, approval).hashCode()
 
     override fun toString(): String =
         "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
             "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed, xp=$xp, ambient=$ambient, retreats=$retreats, " +
-            "pending=$pending, levelUpHp=$levelUpHp, foughtSinceSceneStep=$foughtSinceSceneStep)"
+            "pending=$pending, levelUpHp=$levelUpHp, foughtSinceSceneStep=$foughtSinceSceneStep, approval=$approval)"
 }
 
 // Each effect that lingers for hours has [hours] fewer, and each light burning fuel burns [hours] of it, each ending
