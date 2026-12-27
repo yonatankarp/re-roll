@@ -1669,7 +1669,7 @@ application.usecase -> application.port.input.content, application.port.input.li
                        run.start, run.state, run.turn, story.adventure, story.scene, story.state
 blackbox -> application.port.input.content, application.port.input.play, application.port.input.save,
             application.port.input.shown, kernel.actor, kernel.decision, kernel.plugin, kernel.system, run.start,
-            story.state
+            run.turn, story.state
 bot -> application.port.input.content, application.port.input.play, kernel.content, kernel.decision, kernel.dice,
        kernel.plugin, kernel.system, run.start, run.turn, story.scene, story.state
 desktop -> application.port.input.shown, application.port.input.update, application.port.output, application.usecase,
@@ -1777,8 +1777,8 @@ github.release -> application.port.input.update, application.port.output, kernel
 github.store -> application.port.input.store, application.port.output, kernel.plugin
 headless -> application.port.input.play, application.port.output, application.usecase, blackbox, bot, fixtures.d6,
             fixtures.d6.save, fixtures.d6.view, fixtures.d6.yaml, headless.replay, installed, json.store,
-            kernel.decision, kernel.plugin, run.start, story.adventure, yaml.adventure, yaml.check, yaml.content,
-            yaml.library, yaml.plugin
+            kernel.decision, kernel.plugin, kernel.system, run.start, run.turn, story.adventure, yaml.adventure,
+            yaml.check, yaml.content, yaml.library, yaml.plugin
 headless.replay -> application.port.input.play, application.port.input.save, run.turn
 importer.approve -> importer.draft, importer.page, importer.value, importer.yaml
 importer.dnd -> dnd.ability, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml, importer.approve, importer.dnd.srd,
@@ -3943,7 +3943,9 @@ classDiagram
     class `Screen` {
         <<data>>
         +actor: ActorId?
+        +card: Screen.Card?
         +choices: List#lt;Option#gt;
+        +combat: Screen.Fight?
         +decision: String?
         +details: Map#lt;Option.Id, String#gt;
         +ended: EndReason?
@@ -3955,6 +3957,31 @@ classDiagram
         +prompt: String?
         +scene: String?
         +told: List#lt;String#gt;
+    }
+    class `Screen.Card` {
+        <<data>>
+        +footer: String?
+        +lines: List#lt;String#gt;
+        +title: String
+    }
+    class `Screen.Combatant` {
+        <<data>>
+        +active: Boolean
+        +details: List#lt;String#gt;
+        +name: String
+        +side: Combat.Side
+        +status: Screen.Status?
+    }
+    class `Screen.Fight` {
+        <<data>>
+        +combatants: List#lt;Screen.Combatant#gt;
+        +title: String
+    }
+    class `Screen.Status` {
+        <<enum>>
+        Dying
+        Stable
+        Dead
     }
     class `Session` {
         <<interface>>
@@ -4026,6 +4053,10 @@ classDiagram
     `PlayCommandLine` --> `BlackBox` : blackBox
     `Played.Shown` --> `Refusal` : refused
     `Played.Shown` --> `Screen` : screen
+    `Screen.Combatant` --> `Screen.Status` : status
+    `Screen.Fight` --> `Screen.Combatant` : combatants
+    `Screen` *-- `Screen.Card` : card
+    `Screen` *-- `Screen.Fight` : combat
 ```
 <!-- end generated: black box -->
 

@@ -77,6 +77,17 @@ tasks.register<JavaExec>("checkPack") {
     workingDir = repository
 }
 
+// The black-box cases recorded afresh from their starting inputs, each rewritten where it differs:
+// ./gradlew :reroll-app:headless:recordBlackBox [--args="--check"].
+tasks.register<JavaExec>("recordBlackBox") {
+    description = "Records the black-box cases afresh, rewriting those that differ; --check only tells them, exiting 1."
+    group = "verification"
+    val main = kotlin.jvm().compilations.getByName("main")
+    classpath = main.output.allOutputs + main.runtimeDependencyFiles
+    mainClass = "com.yonatankarp.reroll.headless.RecordBlackBoxKt"
+    workingDir = repository
+}
+
 // The soak, outside check: many seeds of every D&D adventure, shipped and in the books beside them, each run ended saved,
 // taken up again and played again: ./gradlew :reroll-app:headless:soak.
 tasks.register<JavaExec>("soak") {

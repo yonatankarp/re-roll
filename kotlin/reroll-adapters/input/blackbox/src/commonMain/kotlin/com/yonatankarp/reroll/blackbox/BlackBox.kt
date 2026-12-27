@@ -168,7 +168,8 @@ class BlackBox(
 
 /**
  * What this session shows, having told [told] since the command before: of its choices and its rests, only the small
- * print of those that have some.
+ * print of those that have some; of its card, its title, lines and footer; and of its fight, the turn order, each
+ * fighter dying told so apart from its words, as the session tells no other way of being down.
  */
 private fun Session.screen(told: List<Line>): Screen = Screen(
     scene, told.filter { it.kind == Line.Kind.Scene }.map { it.text }, pending?.id, pending?.actor, pending?.prompt,
@@ -179,6 +180,13 @@ private fun Session.screen(told: List<Line>): Screen = Screen(
     playerDied,
     endsEarly,
     ending,
+    card?.let { Screen.Card(it.title, it.lines, it.footer) },
+    combat?.let { fight ->
+        Screen.Fight(
+            fight.title,
+            fight.fighters.map { Screen.Combatant(it.name, it.side, it.acting, it.details, if (it.dying) Screen.Status.Dying else null) },
+        )
+    },
 )
 
 /**

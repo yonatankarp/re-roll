@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.blackbox.Command
@@ -95,7 +96,27 @@ private fun Any?.screen() = Screen(
     at("shown").at("playerDied").truth(),
     at("shown").at("endsEarly").items().map { Option.Id(it.text()) }.toSet(),
     at("shown").at("ending").textOrNull(),
+    at("shown").at("card")?.let { card -> Screen.Card(card.at("title").text(), card.at("lines").items().map { it.text() }, card.at("footer").textOrNull()) },
+    at("shown").at("combat")?.let { fight -> Screen.Fight(fight.at("title").text(), fight.at("combatants").items().map { it.combatant() }) },
 )
+
+private fun Any?.combatant() = Screen.Combatant(
+    at("name").text(), at("side").text().side(), at("active").truth(), at("details").items().map { it.text() },
+    at("status").textOrNull()?.status(),
+)
+
+private fun String.side(): Combat.Side = when (this) {
+    "Ally" -> Combat.Side.Ally
+    "Enemy" -> Combat.Side.Enemy
+    else -> error("No side: $this")
+}
+
+private fun String.status(): Screen.Status = when (this) {
+    "dying" -> Screen.Status.Dying
+    "stable" -> Screen.Status.Stable
+    "dead" -> Screen.Status.Dead
+    else -> error("No status: $this")
+}
 
 private fun Any?.keptSave() = KeptSave(
     when (val kind = at("kind").text()) {
