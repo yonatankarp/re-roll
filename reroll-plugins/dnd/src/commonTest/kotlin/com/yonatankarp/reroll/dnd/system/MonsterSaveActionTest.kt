@@ -208,6 +208,19 @@ class MonsterSaveActionTest {
     }
 
     @Test
+    fun `a save action that prints no sight of its target is offered at a foe the monster does not see`() {
+        // Given
+        val expected = listOf("monster:0|player", "monster:1|player", "monster:2|player")
+
+        // When
+        val unseen = thePlayer(SRD_FIGHTER, listOf(given(Condition.Invisible, by = PLAYER)))
+        val actual = theSaverFacing(unseen, at = Square(5, 2), statBlock = A_SIGHTLESS_SAVER).offered()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `no save action is offered at a foe behind total cover`() {
         // Given
         val expected = emptyList<String>()

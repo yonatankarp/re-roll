@@ -309,11 +309,12 @@ class Monster(
     }
 
     /**
-     * One of its printed actions that plays by forcing a saving throw on foes it sees within [feet], up to [count] of
-     * them, each other one within [within] feet of the first where it prints that (null for none), as Chain
-     * Lightning's leaps, or, with an [area], on every creature the area catches, aimed at a foe it sees within [feet]:
-     * what it is called, the [save] it forces, how often it can be used where that is limited ([uses]; null for every
-     * turn), and whether it is a spell its Spellcasting casts ([spell]), so nothing barred from spells makes it.
+     * One of its printed actions that plays by forcing a saving throw on foes within [feet], only those it sees where it
+     * prints that ([seen]), up to [count] of them, each other one within [within] feet of the first where it prints that
+     * (null for none), as Chain Lightning's leaps, or, with an [area], on every creature the area catches, aimed at a
+     * foe it sees within [feet]: what it is called, the [save] it forces, how often it can be used where that is limited
+     * ([uses]; null for every turn), and whether it is a spell its Spellcasting casts ([spell]), so nothing barred from
+     * spells makes it.
      */
     class SaveAction(
         override val name: String,
@@ -324,6 +325,7 @@ class Monster(
         val count: Int = 1,
         val within: Int? = null,
         val area: Area? = null,
+        val seen: Boolean = false,
     ) : Printed {
         init {
             require(name.isNotEmpty()) { "An action has a name" }

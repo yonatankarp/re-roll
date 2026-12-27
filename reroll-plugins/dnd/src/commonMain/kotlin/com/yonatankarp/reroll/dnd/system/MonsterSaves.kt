@@ -26,7 +26,8 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 /**
  * The saving throws [this] monster can force on its turn: each of its stat block's save actions it can afford with the
  * action it still has (and of one of limited use, a use left; of a spell, while nothing bars it from spells), at each foe in the Initiative order it may harm
- * ([foesOf]), within the action's feet, not behind Total Cover, and one it sees, and of a save that deals no damage,
+ * ([foesOf]), within the action's feet, not behind Total Cover, one it sees where the action prints that or fills an
+ * area, and of a save that deals no damage,
  * one not immune to every condition it gives, and not one a save it succeeded on spares from it ([sparedFrom]); action by
  * action in the order printed, foe by foe.
  */
@@ -48,7 +49,8 @@ internal fun Actor.saveActions(state: DndState, rulebook: Rulebook): List<TurnCh
 internal fun Actor.foesSaving(action: Monster.SaveAction, place: Int, state: DndState, rulebook: Rulebook): List<Actor> =
     state.foesOf(this, rulebook)
         .filter { state.feetBetween(this, it) <= action.feet && state.coverAgainst(this, it) != Cover.Total }
-        .filter { state.seesCreature(this, it, rulebook) }
+        // Only a foe it sees where the action prints that; an area is aimed only at a foe it sees.
+        .filter { (!action.seen && action.area == null) || state.seesCreature(this, it, rulebook) }
         // An area is aimed at a foe it would catch there.
         .filter { foe -> action.area == null || state.caughtAiming(this, action, place, foe).any { it.id == foe.id } }
         .filter { action.save.damage.isNotEmpty() || action.save.afflicts.any { given -> !it.immuneTo(given.condition, rulebook) } }

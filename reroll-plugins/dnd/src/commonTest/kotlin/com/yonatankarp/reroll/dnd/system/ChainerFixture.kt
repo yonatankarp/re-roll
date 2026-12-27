@@ -33,9 +33,9 @@ val CHAINERS: Map<Monster.Id, Monster> = mapOf(
     ),
 )
 
-// A Dexterity save DC 13 within 60 feet for 2d6 Lightning, half on a success, at up to [count] foes, the others within
+// A Dexterity save DC 13 at creatures it sees within 60 feet for 2d6 Lightning, half on a success, at up to [count] foes, the others within
 // [within] feet of the first where it says.
 private fun aBolt(name: String, count: Int, within: Int?) = Monster.SaveAction(
     name, 60, Monster.Save(Ability.Dexterity, Dc.of(13), listOf(printed("2d6", null, DamageType.Lightning)), halved = true),
-    count = count, within = within,
+    count = count, within = within, seen = true,
 )

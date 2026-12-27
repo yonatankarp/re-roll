@@ -66,6 +66,19 @@ private fun DndState.offered(): List<String> =
 
 class MonsterAreaSaveTest {
     @Test
+    fun `no area is aimed at a foe the breather does not see, though none of its saves prints sight of its target`() {
+        // Given: the fighter two squares east, within every area's reach, invisible
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER, listOf(given(Condition.Invisible, by = PLAYER))) to Square(3, 3))
+        val expected = emptyList<String>()
+
+        // When
+        val actual = fight.offered()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a cone catches every creature in it, the foe aimed at first, the breathers own side too, and none past it`() {
         // Given: aimed east at the fighter two squares off; the party's ally at the cone's far edge on one side, a goblin
         // at it on the other, a second goblin a square past its end

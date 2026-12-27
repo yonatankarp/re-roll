@@ -16570,3 +16570,33 @@ moves.
   NPC's presence would have shown whether or not the party had come to it. With the notes form the drawer has nothing
   to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
 - **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
+
+## #314: a stat block's save asks for sight only where it prints it
+
+Owner-approved on #314 (item J). Until now every save action that plays at foes (`foesSaving`) checked sight, whether or
+not its stat block prints "can see" (recorded above as weaker than printed where it doesn't). The srd52 data writes
+`seen: true` on the targeting of the save actions and casts the SRD prints at a creature the monster can see (71 keys,
+89dee9c9, merged in 1492198d), so the rules can now follow print.
+
+- **Read** (`MonsterSaveActionFile`, `MonsterActionFile`). The `seen` of a save action's foe reach (`Reach.Foe.seen`,
+  read by `ReachFile`) is kept as `Monster.SaveAction.seen` (false unless written). An area's `seen: true` stays told
+  (`MonsterAreaFile`).
+- **Played** (`MonsterSaves.foesSaving`). A save action asks `seesCreature` of a foe only where it prints `seen` or fills
+  an area: an area is still aimed only at a foe the monster sees. A save at an unseen foe in reach is offered and made.
+  Range and Total Cover bar a target as before. The same holds for a stat block's casts (the `spell` flag) and for a
+  Legendary Action that makes a save action (`LegendaryMoment` reads `foesSaving`), and for the others Chain Lightning
+  leaps to (`othersSaving`). The policy picks among the choices `saveActions` offers, and `Threat` reckons damage with
+  no sight test, so the tactics follow the same rule. Sure actions (auto-hits, heals) keep their sight test and still
+  tell `seen` as not played.
+- **srd52.** Of the 90 save actions that play, 17 print `seen`, 71 fill an area, and 2 now reach a foe they cannot see:
+  the quasit's Scare and the lion's Roar (both "one creature within N feet" in print). Every Legendary option that makes
+  a save (the kraken's Storm Bolt, the mummy lord's Glare, the copper and green dragons' Mind Spike) makes one printed
+  with `seen`, so none changes. No not-played count changes.
+- **Not changed.** No event, frame, save record or view.
+- **Tests.** `MonsterSaveActionTest` (a save printing no sight is offered at an Invisible foe). `LegendarySpellsTest` (a Mind Needle printing no sight jolts a fighter the drake cannot see). `MonsterAreaSaveTest`
+  (no area is aimed at an Invisible foe). `MonsterSaveActionReadTest` (`seen: true` reads seen; false or none does not).
+  `ShippedSaveSightTest` (the shipped mummy glares at a fighter it sees, not at an Invisible one; the shipped lion roars
+  at an Invisible one). The fixtures' saves printed "it sees" now write `seen = true`.
+- **Mutation.** 8 mutants, each killed: sight asked always (the old rule), the area's sight dropped, sight never asked,
+  `seen` inverted, Total Cover dropped (the existing cover test), `seen` read false, read true, and not carried onto
+  `Monster.SaveAction`.

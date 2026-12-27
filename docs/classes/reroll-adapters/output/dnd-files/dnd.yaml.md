@@ -626,6 +626,7 @@ classDiagram
         +feet: Int
         +pool: Pool?
         +save: Monster.Save
+        +seen: Boolean
         +within: Int?
     }
     class `ReadSure` {

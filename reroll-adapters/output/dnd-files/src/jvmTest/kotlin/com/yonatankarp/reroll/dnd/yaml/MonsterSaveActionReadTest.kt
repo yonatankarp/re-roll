@@ -54,6 +54,22 @@ class MonsterSaveActionReadTest {
     }
 
     @Test
+    fun `a save at one creature it sees reaches only foes it sees, and one written without seen or false reaches any`() {
+        // Given
+        val expected = listOf(true, false, false)
+
+        // When
+        val actual = listOf(
+            "{ creatures: 1, range: 60, side: enemy, seen: true }",
+            "{ creatures: 1, range: 60, side: enemy, seen: false }",
+            "{ creatures: 1, range: 60, side: enemy }",
+        ).map { readWith(aLash(targeting = it)).monster.saveActions.getValue(1).seen }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a save at up to two foes plays at up to two of them within its feet`() {
         // Given
         val expected = emptyList<NotPlayedYet>() to listOf(Triple(60, 2, null))

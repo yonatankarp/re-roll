@@ -17,8 +17,9 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // of two Claws (+5, 5 feet, 1d4 + 2 Slashing) at monster:0, a Lash at monster:1 (Wisdom save DC 13, one creature it sees
 // within 60 feet, 2d6 Psychic, half on a success) it can use every turn, and a Spark at monster:2 (Recharge 5-6:
 // Dexterity save DC 15, one creature it sees within 30 feet, 2d6 Lightning and 1d6 Thunder, none on a success).
-// The spell saver is the same with its Lash a spell its Spellcasting casts, and the legendary saver the same with
-// Legendary Resistance (3/Day). Nothing here reads the other fixture files.
+// The spell saver is the same with its Lash a spell its Spellcasting casts, the legendary saver the same with
+// Legendary Resistance (3/Day), and the deaf saver the same with its Lash and Spark at one creature within their feet,
+// seen or not, as the SRD lion's Roar. Nothing here reads the other fixture files.
 
 /** The id of the stat block made up to force saves. */
 val A_SAVER: ContentId = requireNotNull(ContentId.parse("test:monster/saver"))
@@ -28,6 +29,9 @@ val A_SPELL_SAVER: ContentId = requireNotNull(ContentId.parse("test:monster/spel
 
 /** The id of the saver with Legendary Resistance (3/Day). */
 val A_LEGENDARY_SAVER: ContentId = requireNotNull(ContentId.parse("test:monster/legendary-saver"))
+
+/** The id of the saver whose Lash and Spark need no sight of their target. */
+val A_SIGHTLESS_SAVER: ContentId = requireNotNull(ContentId.parse("test:monster/sightless-saver"))
 
 /** The id of the stat block made up to give conditions with its saves. */
 val A_GLARER: ContentId = requireNotNull(ContentId.parse("test:monster/glarer"))
@@ -55,6 +59,7 @@ val SAVERS: Map<Monster.Id, Monster> = mapOf(
     Monster.Id(A_SAVER) to aSaver(lashIsASpell = false),
     Monster.Id(A_SPELL_SAVER) to aSaver(lashIsASpell = true),
     Monster.Id(A_LEGENDARY_SAVER) to aSaver(lashIsASpell = false, legendaryResistance = Monster.LegendaryResistance(3)),
+    Monster.Id(A_SIGHTLESS_SAVER) to aSaver(lashIsASpell = false, seen = false),
     Monster.Id(A_GLARER) to aGlarer(),
     Monster.Id(A_GAZER) to aGazer(kin = false),
     Monster.Id(A_KIN_GAZER) to aGazer(kin = true),
@@ -176,17 +181,19 @@ private fun aGlarer() = Monster(
     creatureType = CreatureType.Aberration,
 )
 
-// A save action called [name] that deals no damage and gives [afflict] on a failed save of [ability] against [dc].
+// A save action called [name] at one creature it sees that deals no damage and gives [afflict] on a failed save of
+// [ability] against [dc].
 private fun aGiver(name: String, feet: Int, ability: Ability, dc: Int, afflict: Monster.Afflict) =
-    Monster.SaveAction(name, feet, Monster.Save(ability, Dc.of(dc), emptyList(), halved = false, listOf(afflict)))
+    Monster.SaveAction(name, feet, Monster.Save(ability, Dc.of(dc), emptyList(), halved = false, listOf(afflict)), seen = true)
 
-private fun aSaver(lashIsASpell: Boolean, legendaryResistance: Monster.LegendaryResistance? = null) = Monster(
+private fun aSaver(lashIsASpell: Boolean, legendaryResistance: Monster.LegendaryResistance? = null, seen: Boolean = true) = Monster(
     13, 30, abilityScores(10, 12, 12, 10, 12, 10), 2, 2,
     listOf(
         action("Claw", 5, 5, printed("1d4", 2, DamageType.Slashing)),
         Monster.SaveAction(
             "Lash", 60, Monster.Save(Ability.Wisdom, Dc.of(13), listOf(printed("2d6", null, DamageType.Psychic)), halved = true),
             spell = lashIsASpell,
+            seen = seen,
         ),
         Monster.SaveAction(
             "Spark",
@@ -196,6 +203,7 @@ private fun aSaver(lashIsASpell: Boolean, legendaryResistance: Monster.Legendary
                 listOf(printed("2d6", null, DamageType.Lightning), printed("1d6", null, DamageType.Thunder)), halved = false,
             ),
             Monster.Action.Uses.Recharge(THE_SPARKS_USE, 5),
+            seen = seen,
         ),
     ),
     null,
