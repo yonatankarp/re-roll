@@ -1722,7 +1722,8 @@ Coverage links a heading to every entry its links name, the first of them the on
   (`kinds.json`).
 - **The one told as first, else any other:** the section a link leads to, in the book (`linksIndex`) or another's
   (`sectionOf`), and the heading a family or a lair is read from, so a passing mention never stands for an entry's own
-  section.
+  section. Of several headings told as one family or lair, the first that holds any stat blocks: a history or lair
+  actions printed under a heading of their own never empty it.
 - **`draftWorld`:** a place, pantheon or faction a heading states beside another entry holds what is below it. A heading
   told as another book's lore is drafted unless the book's own entry of that kind is linked beside it. Another
   edition's entries are references wherever they stand in the list. A draft stands for the entry the heading was told
