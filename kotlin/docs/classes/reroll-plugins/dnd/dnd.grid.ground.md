@@ -68,7 +68,7 @@ classDiagram
     class `Terrain` {
         +allBright: Boolean
         +cleared(squares: Set#lt;Square#gt;) Terrain
-        +cover(from: Square, to: Square, creatures: Set#lt;Square#gt;, point: Pair#lt;Int, Int#gt;?) Cover
+        +cover(from: Square, to: Square, creatures: Set#lt;Square#gt;, point: Pair#lt;Double, Double#gt;?) Cover
         +dark: Set#lt;Square#gt;
         +deep: Set#lt;Square#gt;
         +difficult: Set#lt;Square#gt;
@@ -105,7 +105,7 @@ classDiagram
         ~cutsCorner(from: Square, to: Square) Boolean
         +openCorners: Set#lt;Walls.Corner#gt;
         +squares: Set#lt;Square#gt;
-        ~stops(grid: GridSize, ax: Int, ay: Int, bx: Int, by: Int) Boolean
+        ~stops(grid: GridSize, ax: Double, ay: Double, bx: Double, by: Double) Boolean
     }
     class `Walls.Corner` {
         <<data>>

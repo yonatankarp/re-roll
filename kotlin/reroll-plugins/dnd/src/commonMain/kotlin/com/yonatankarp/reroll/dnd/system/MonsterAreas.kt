@@ -13,7 +13,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
 /**
  * Every creature [monster]'s area save [action], printed at [place], catches aimed at [foe], the foe first and then
  * the rest in the Initiative order: the living with a square in the area ([areaAiming]), not one behind Total Cover
- * from where it spreads ([spreadsFrom]; a sphere from that square's corner south-east, as [unwalled] says), of either side, and not one a save it succeeded on spares from it
+ * from where it spreads ([spreadsFrom], from the area's [Area.pointOfOrigin] alone where it has one), of either side, and not one a save it succeeded on spares from it
  * ([sparedFrom]). None where the monster or the foe stands nowhere, or the action fills no area.
  */
 // shortcut: an area is aimed only at a foe the monster sees, pointed at it or centred on it, never at an empty square
@@ -21,9 +21,8 @@ import com.yonatankarp.reroll.dnd.state.DndState
 internal fun DndState.caughtAiming(monster: Actor, action: Monster.SaveAction, place: Int, foe: Actor): List<Actor> {
     val area = areaAiming(monster, action, foe) ?: return emptyList()
     val from = spreadsFrom(monster, action, foe) ?: return emptyList()
-    val sphere = action.area is Monster.SaveAction.Area.Sphere
     val caught = everyoneIn().filter { creature ->
-        checkNotNull(squareOf(creature)) in area && unwalled(monster, from, creature, sphere) && !creature.sparedFrom(monster, place)
+        checkNotNull(squareOf(creature)) in area && unwalled(monster, from, creature, area.pointOfOrigin) && !creature.sparedFrom(monster, place)
     }
     return caught.sortedBy { it.id != foe.id }
 }

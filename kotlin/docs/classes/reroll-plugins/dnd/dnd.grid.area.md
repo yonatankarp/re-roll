@@ -10,6 +10,7 @@ classDiagram
         +aimedAt(shape: Area.Shape, origin: Square, aim: Square)$ Area
         +contains(point: Square) Boolean
         +fromSelf(shape: Area.Shape, origin: Square, toward: Direction)$ Area
+        +pointOfOrigin: Pair#lt;Double, Double#gt;?
     }
     class `Area.Shape` {
         <<sealed interface>>

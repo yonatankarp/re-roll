@@ -41,7 +41,7 @@ internal fun DndState.coverAgainst(from: Actor, target: Actor): Cover {
  * standing between them other than those [leaving] the count, as the two the line runs between. Lines start from
  * [point] of [from] alone when given.
  */
-internal fun DndState.coverBetween(from: Square, to: Square, leaving: Set<ActorId>, point: Pair<Int, Int>? = null): Cover {
+internal fun DndState.coverBetween(from: Square, to: Square, leaving: Set<ActorId>, point: Pair<Double, Double>? = null): Cover {
     val combat = combat ?: return Cover.None
     val positions = combat.placement.positions
     val between = actors.values.filter { it.id !in leaving && !it.isDead }.mapNotNull { positions[it.id] }.toSet()
