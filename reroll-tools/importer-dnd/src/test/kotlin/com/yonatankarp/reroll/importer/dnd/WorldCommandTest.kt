@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.importer.dnd
 
+import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.importer.yaml.readJsonValue
 import java.io.File
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
@@ -114,9 +116,9 @@ class WorldCommandTest {
         assertEquals(expected, actual)
     }
 
-    // The shelf with ashen's coverage file also linking the headings [links] writes.
-    private fun shelfLinking(links: String): File =
-        shelfBefore().also { it.resolve("coverage/ashen.yaml").appendText("links:\n  $links\n") }
+    // The shelf with the coverage file of [book] also linking the headings [links] writes.
+    private fun shelfLinking(links: String, book: String = "ashen"): File =
+        shelfBefore().also { it.resolve("coverage/$book.yaml").appendText("links:\n  $links\n") }
 
     // The codex is told as the spell, and states a fog and a family that have their own sections later: it is shown as
     // the fog's kind too, and dusk's link still leads to the family's own section.
@@ -139,6 +141,47 @@ class WorldCommandTest {
         // When
         val _ = worldStep(shelf)
         val actual = shelf.resolve("library/ashen/kinds.json").readText() to shelf.resolve("library/dusk/links.json").readText()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The codex is told as another book's family, so ashen drafts its own, and the fog stated beside it still counts.
+    @Test
+    fun `an entry drafted for a heading leaves the entries linked beside it`() {
+        // Given
+        val shelf = shelfLinking("ashen/0001-ashen-codex: [brine:monster-family/tide-things, ashen:environmental-effect/bitter-fog]")
+        val expected = Triple(true, "Ashen Codex", "environmental-effect")
+
+        // When
+        val _ = worldStep(shelf)
+        val kinds = (readJsonValue(shelf.resolve("library/ashen/kinds.json").readText()) as Value.Mapping)["kinds"] as Value.Mapping
+        val shown = (kinds["0001-ashen-codex.md"] as Value.Sequence).items.single() as Value.Mapping
+        val drafted = shelf.resolve("rules/ashen/monster-families/ashen-codex.yaml").exists()
+        val actual = Triple(drafted, (shown["heading"] as Value.Text).text, (shown["kind"] as Value.Text).text)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The atlas is told as a spell and states ashen's wolf pup beside it, whose family is the Ash Wolves.
+    @Test
+    fun `a stat block of another book a heading states beside another entry links its family`() {
+        // Given
+        val shelf = shelfLinking("brine/0001-brine-atlas: [ashen:spell/frostbolt, ashen:monster/ash-wolf-pup]", "brine")
+        val family = """    "0001-brine-atlas.md": [
+      {
+        "book": "ashen",
+        "file": "0004-bestiary.md",
+        "heading": "Ash Wolves",
+        "rel": "family"
+      }
+    ]"""
+        val expected = fixture.resolve("second/content/library/brine/links.json").readText().replace("\n    ]\n  }", "\n    ],\n$family\n  }")
+
+        // When
+        val _ = worldStep(shelf)
+        val actual = shelf.resolve("library/brine/links.json").readText()
 
         // Then
         assertEquals(expected, actual)

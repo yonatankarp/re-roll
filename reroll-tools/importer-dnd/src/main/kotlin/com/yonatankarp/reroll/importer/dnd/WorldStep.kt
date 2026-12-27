@@ -257,10 +257,7 @@ private fun worldPass(books: File, warn: (String) -> Unit): Pass {
                 indexed[family] = (indexed[family].orEmpty() + entity).distinct()
             }
         }
-        val related = linksIndex(
-            plan.placed.map { Placed(it.file, it.level, it.text, it.body, it.entities.filter { id -> id !in skipped }) },
-            indexed,
-        ) { id -> sectionOf[id]?.takeIf { it.book != book }?.let { Elsewhere(it.book, it.file, it.text) } }
+        val related = linksIndex(plan.placed, indexed) { id -> sectionOf[id]?.takeIf { it.book != book }?.let { Elsewhere(it.book, it.file, it.text) } }
         if (related.isNotEmpty()) write("$library/links.json", linksJson(related))
         for ((id, ids) in links) if (ids.isEmpty()) warn("$id: no stat blocks found")
 

@@ -1721,7 +1721,8 @@ Coverage links a heading to every entry its links name, the first of them the on
 - **`draftWorld`:** a place, pantheon or faction a heading states beside another entry holds what is below it. A heading
   told as another book's lore is drafted unless the book's own entry of that kind is linked beside it. Another
   edition's entries are references wherever they stand in the list. A draft stands for the entry the heading was told
-  as, not for those beside it.
+  as, not for those beside it. A skipped family's heading is no longer cleared for the links index: its id is in no
+  link once remapped, and an entry stated beside it is found the same way on the next run.
 
 Tests: `RulingIndexTest`, `SubjectsOfTest`, `DraftWorldTest`, `FamilyLinksTest`, `LinksIndexTest`, `WorldCommandTest`,
 and `LookupsTest` for a lookup's footnotes.

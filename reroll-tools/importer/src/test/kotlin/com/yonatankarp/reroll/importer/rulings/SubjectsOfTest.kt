@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.importer.rulings
 
+import com.yonatankarp.reroll.yaml.library.Entity
+import com.yonatankarp.reroll.yaml.library.EntityIndex
 import com.yonatankarp.reroll.yaml.library.Heading
 import com.yonatankarp.reroll.yaml.library.Verdict
 import kotlin.test.Test
@@ -50,6 +52,31 @@ class SubjectsOfTest {
 
         // When
         val actual = subjectsOf(verdicts, 1, "new", RulingCases.index, RulingCases::bookOf)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The Duskborn is a species of two books and a spell; the section states the species beside the class it is told as.
+    @Test
+    fun `a shared name means the kind of any entry its section states`() {
+        // Given
+        fun entity(id: String, name: String) =
+            Entity(id = id, plugin = id.substringBefore(':'), kind = id.substringAfter(':').substringBefore('/'), name = name, edition = "new")
+        val entities = listOf(
+            entity("hb:class/warden", "Warden"),
+            entity("hb:species/duskborn", "Duskborn"),
+            entity("fs:species/duskborn", "Duskborn"),
+            entity("hb:spell/duskborn", "Duskborn"),
+        )
+        val verdicts = listOf(
+            Verdict.Linked(Heading("sa/0001-x", "sa", "0001-x.md", 2, "Wardens", ""), entities[0], listOf(entities[1])),
+            Verdict.Missing(Heading("sa/0001-x#q", "sa", "0001-x.md", 3, "Is Duskborn quiet?", ""), "ruling"),
+        )
+        val expected = listOf("hb:class/warden", "hb:species/duskborn", "fs:species/duskborn")
+
+        // When
+        val actual = subjectsOf(verdicts, 1, "new", EntityIndex(entities), RulingCases::bookOf)
 
         // Then
         assertEquals(expected, actual)
