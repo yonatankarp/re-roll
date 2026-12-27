@@ -6181,3 +6181,14 @@ Owner decision 2026-12-25 (book adventures show the book's own character art, to
   its monsters, items and pregens are content some run loads (`BookIndexNotLoaded`), its npcs some adventure's
   (`NoSuchNpc`, read as ManifestCheck reads them); and no id is in two of its entries (`ShownTwice`). A plugin's own
   index is held to the same people and two-entry rules.
+
+### #416 Shelf cards: the cover is the card's ground
+
+The owner's line on #416 ("Shelf cards"): the cover should be the whole of the card's background. Each adventure's card
+now draws its cover over the whole card, cut to fill it (`ContentScale.Crop`), with a band of it clear above the words
+and the words written over it on a veil at the card's foot (`Scheme.scrim`, the vellum at 90%, read by `ContrastTest`
+over a black, a grey and a white cover in both schemes: ink 8.6:1 or more, the levels' muted 5.1:1 or more). A row's
+cards keep one band height and one room for their words, as before, so a row stands level; the band is the card's width
+at five to six on a tablet or a desktop, as the cover was, and two wide to one tall across a phone's card, where the
+cover had been a small picture beside the words. A card with no cover keeps the leather plate with its title in the
+band and its words on the card itself, with no veil.

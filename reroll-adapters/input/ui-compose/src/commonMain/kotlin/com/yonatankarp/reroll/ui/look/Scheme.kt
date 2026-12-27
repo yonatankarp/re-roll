@@ -31,6 +31,9 @@ class Scheme(
     /** A slip of vellum pressed, a selected row. */
     val band: Color,
 
+    /** [vellum] laid thin over a painting, under the words written over it: an adventure's card over its cover. */
+    val scrim: Color,
+
     /** Every word, heading and seal on the page, and the fill of the one button to prefer. */
     val ink: Color,
 
@@ -143,6 +146,7 @@ class Scheme(
             panel = Color(0xFFFBF6E9),
             vellum = Color(0xFFFDF9EE),
             band = Color(0xFFE9DBB8),
+            scrim = Color(0xE6FDF9EE),
             ink = Color(0xFF221B12),
             inkPressed = Color(0xFF3D3122),
             muted = Color(0xFF5E5240),
@@ -187,6 +191,7 @@ class Scheme(
             panel = Color(0xFF2A2119),
             vellum = Color(0xFF30261D),
             band = Color(0xFF3A2C20),
+            scrim = Color(0xE630261D),
             ink = Color(0xFFEDE3CC),
             inkPressed = Color(0xFFD2C6AC),
             muted = Color(0xFFBFAF8F),

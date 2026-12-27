@@ -53,7 +53,12 @@ class ContrastTest {
         "the bar" to (scheme.leatherInk to scheme.leather),
         "the figures on the bar" to (scheme.leatherInk to scheme.leatherDeep),
         "a cartouche's figure" to (scheme.ink to scheme.vellum),
-    )
+    ) + COVERS.flatMap { (cover, painting) ->
+        listOf(
+            "a card's title on its veil over $cover" to (scheme.ink to scheme.scrim.compositeOver(painting)),
+            "a card's levels on its veil over $cover" to (scheme.muted to scheme.scrim.compositeOver(painting)),
+        )
+    }
 
     // The ring is drawn outside its control, past a gap, so it is the ground around the control it must stand out from.
     private fun ringsIn(scheme: Scheme) = listOf(
@@ -146,5 +151,11 @@ class ContrastTest {
 
         /** The light paper of a map at its lightest and darkest, as the parchment over squares never seen is mottled. */
         val MAP = listOf(Battle.unseen(0, 7), Battle.unseen(0, 0))
+
+        /**
+         * The darkest, a middling and the lightest a cover can be under a card's veil: the veil's blend runs evenly
+         * between its blends over black and white, so between them lies every cover.
+         */
+        val COVERS = listOf("a black cover" to Color.Black, "a grey cover" to Color.Gray, "a white cover" to Color.White)
     }
 }
