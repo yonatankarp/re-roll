@@ -1305,6 +1305,12 @@ its new test. The validator's probe of the race passes. No screenshot changes (C
   top; the choice is the measured line count at the page's width, so it holds at the largest text and on a phone
   (since the alignment pass after C1, the owner's report: `StoryLinesTest`'s `a scene of one line stands on its first
   letter's baseline` and its phone twin at the largest text).
+  Since #416 every scene opens so: the owner, playing a book adventure, asked that the first line match the big
+  letter's bottom, not its top. The first line, measured at the page's width less the cap, stands on the cap's
+  baseline and the rest runs the page's full width under it (`StoryLinesTest`'s `the first line of a long scene stands
+  on its first letter's baseline`, on a desktop's page and a phone). The letter stands from its word only by the
+  face's own side bearings, no gap added, so a "Y" reads as part of "You" (`the first letter stands no further from
+  its word than a word space`); a scene of one line keeps its raised initial, as every scene now has.
 - **The window.** It is titled by the adventure and the scene the story stands in (`Ambush on the Old Road — Ambush`),
   and by the game's name elsewhere (`ReRoll`'s `onTitle`, set by `main`). It opens at
   1280 by 800 and may be made as narrow as 360, so the phone layout can be tried in it,
