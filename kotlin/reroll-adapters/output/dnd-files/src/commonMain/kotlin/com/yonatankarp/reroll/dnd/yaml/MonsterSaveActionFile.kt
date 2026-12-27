@@ -16,18 +16,22 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * A stat block's action that forces a saving throw, as the rules play it: it costs the action (and a use of one pool
- * besides, where it is of limited use), at up to a count of foes within a number of feet ([SAVE_REACH]), a save of one ability against the DC printed
+ * besides, where it is of limited use), at up to a count of foes within a number of feet ([SAVE_REACH]) or on every
+ * creature in an area as [SAVE_AREA] reads it, a save of one ability against the DC printed
  * (`dc.base`, with nothing added), damage on a failure, rolled once, and on a success half of it (`onSuccessDamage:
  * half`) or none, and the conditions a failure gives besides (`onFail`, each `applyCondition` as [AFFLICTED] reads
  * it), and the immunity a success leaves (`onSuccess`, an `areaImmunity` as [IMMUNITY] reads it). Whatever else a
  * failure or a success does (`onFail`, `onSuccess`) is told effect by effect, by its kind (a
  * modifier's by its modifier's kind), and leaves the action out, as does every other piece the rules do not play
- * (an area or any other targeting, `edges`, `advantage`, a damage type picked on each use, a cost but the action), each
+ * (any other targeting, `edges`, `advantage`, a damage type picked on each use, a cost but the action), each
  * told: a save is never played with a piece missing, which could play stronger than printed.
  */
 internal val SAVE_ACTIVATION: Reads<ReadSave> = Keys.map {
     val cost = required("cost", Values.list(COST_PART))
-    val reach = required("targeting", SAVE_REACH)
+    // An area is read as a save action's own ([SAVE_AREA]); any other targeting as one foe's ([SAVE_REACH]).
+    val filled = (written("targeting") as? Yaml.Mapping)?.get("area") != null
+    val area = if (filled) required("targeting", SAVE_AREA) else null
+    val reach = if (filled) null else required("targeting", SAVE_REACH)
     val save = required("resolution", SAVE)
     notPlayed(*KnownKeys.activation)
     val pools = cost?.mapNotNull { it.pool }.orEmpty()
@@ -37,18 +41,19 @@ internal val SAVE_ACTIVATION: Reads<ReadSave> = Keys.map {
     if (cost != null && action == null && cost.size == partsOf(written("cost"))) tellAt("cost", "cost")
     val feet = when (val first = reach?.reach) {
         is Feature.Activation.Reach.Foe -> first.feet
-        null -> null
+        null -> area?.feet
         Feature.Activation.Reach.Itself, is Feature.Activation.Reach.Ally, is Feature.Activation.Reach.BloodiedAllies ->
             tellAt("targeting", "targeting")
     }
-    if (action != null && feet != null && save != null && reach != null) ReadSave(feet, save, pools.singleOrNull(), reach.count, reach.within) else null
+    // An area plays on every creature it catches, so it reaches no count of foes.
+    if (action != null && feet != null && save != null) ReadSave(feet, save, pools.singleOrNull(), reach?.count ?: 1, reach?.within, area?.area) else null
 }
 
 /**
  * A save action as read: how far it reaches, the save it forces, the pool a use of it spends, if any, how many foes it
- * reaches, and how near to the first the others are kept, if it says.
+ * reaches, how near to the first the others are kept, if it says, and the area it fills, if any.
  */
-internal class ReadSave(val feet: Int, val save: Monster.Save, val pool: Pool?, val count: Int, val within: Int?)
+internal class ReadSave(val feet: Int, val save: Monster.Save, val pool: Pool?, val count: Int, val within: Int?, val area: Monster.SaveAction.Area?)
 
 /** Whether an activation as written resolves by a saving throw (`resolution.kind: save`). */
 internal fun resolvesBySave(activation: Yaml?): Boolean {

@@ -778,6 +778,8 @@ flowchart BT
             package_dnd_monster --> package_dnd_damage
             package_dnd_monster --> package_dnd_dice
             package_dnd_monster --> package_dnd_feature
+            package_dnd_monster --> package_dnd_formula
+            package_dnd_monster --> package_dnd_grid_area
             package_dnd_monster --> package_dnd_grid_ground
             package_dnd_monster --> package_dnd_health
             package_dnd_shop --> package_dnd_equipment
@@ -1696,7 +1698,8 @@ dnd.grid.battlemap -> dnd.ability, dnd.check, dnd.damage, dnd.dice, dnd.grid, dn
 dnd.grid.ground -> dnd.grid
 dnd.health -> dnd.dice
 dnd.monster -> dnd.ability, dnd.action, dnd.check, dnd.condition, dnd.creature, dnd.creature.size, dnd.creature.type,
-               dnd.damage, dnd.dice, dnd.feature, dnd.grid.ground, dnd.health, kernel.content
+               dnd.damage, dnd.dice, dnd.feature, dnd.formula, dnd.grid.area, dnd.grid.ground, dnd.health,
+               kernel.content
 dnd.rest -> kernel.actor
 dnd.rulebook -> dnd.ability, dnd.character, dnd.check, dnd.disease, dnd.encounter, dnd.environment, dnd.equipment,
                 dnd.feature, dnd.formula, dnd.monster, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml,
@@ -2209,6 +2212,7 @@ classDiagram
         +runFrame(frame: OwnFrame, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +sceneActions(state: State) List#lt;SceneAction#lt;Effect#gt;#gt;
         +sceneEntered(state: State) List#lt;OwnEvent#gt;
+        +stands(frame: OwnFrame, state: State) Boolean
         +startEncounter(encounter: AnyEncounter, options: Encounter.Options, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +tactical(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice) Option.Id?
     }

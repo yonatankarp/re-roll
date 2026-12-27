@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.monster
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.AbilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
+import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
@@ -13,10 +14,13 @@ import com.yonatankarp.reroll.dnd.creature.Stats
 import com.yonatankarp.reroll.dnd.creature.type.CreatureType
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.feature.Pool
+import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
+import com.yonatankarp.reroll.dnd.grid.area.Area.Shape as GridShape
 import com.yonatankarp.reroll.dnd.health.bloodiedAt
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
@@ -35,11 +39,12 @@ import kotlin.jvm.JvmInline
  * it; its other [speeds], in feet, are kept to be read, a Swim Speed playing in deep water. Underwater, it breathes when
  * it [breathesWater], else holds its breath for its printed [holdBreath] minutes, if it prints any, and it is not
  * fielded at all when it is [waterSusceptible], as a fire elemental is. Each printed action keeps its place, one
- * the rules leave out ([Told]) as well as one that plays, an attack ([Action]) or a saving throw it forces
- * ([SaveAction]), so an action is known by its printed place whatever is left out before it. Its [legendaryResistance],
+ * the rules leave out ([Told]) as well as one that plays, an attack ([Action]), a saving throw it forces
+ * ([SaveAction]) or one that needs neither ([SureAction]), so an action is known by its printed place whatever is left out before it. Its [legendaryResistance],
  * where it prints one, turns a save it fails into a success, and its [legendary] actions, where it prints some that play,
  * are taken right after other creatures' turns. With [magicResistance] it has Advantage on saves against
- * spells. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
+ * spells. Its [parries] raise its Armor Class with its Reaction against an attack that hits it, and its [damageCuts]
+ * cut the damage of one. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
  */
 class Monster(
     private val armorClass: Int,
@@ -81,6 +86,18 @@ class Monster(
     val saveActions: Map<Int, SaveAction> =
         this.printed.withIndex().mapNotNull { (place, it) -> (it as? SaveAction)?.let { place to it } }.toMap()
 
+    /** The Reactions it raises its Armor Class with against a hit, as a Parry, by their places, in the order printed. */
+    val parries: Map<Int, Parry> =
+        this.printed.withIndex().mapNotNull { (place, it) -> (it as? Parry)?.let { place to it } }.toMap()
+
+    /** The Reactions it cuts a hit's damage with, as Deflect Missile, by their places, in the order printed. */
+    val damageCuts: Map<Int, DamageCut> =
+        this.printed.withIndex().mapNotNull { (place, it) -> (it as? DamageCut)?.let { place to it } }.toMap()
+
+    /** The printed actions that play with no attack roll and no save, by their places, in the order printed. */
+    val sureActions: Map<Int, SureAction> =
+        this.printed.withIndex().mapNotNull { (place, it) -> (it as? SureAction)?.let { place to it } }.toMap()
+
     /** How often each of its actions that recharges can be used, attack or save, in the order printed. */
     val recharges: List<Action.Uses.Recharge> = this.printed.mapNotNull { usesOf(it) as? Action.Uses.Recharge }
 
@@ -120,7 +137,7 @@ class Monster(
             val routine = when (action) {
                 is Action -> action.uses == null
                 is Told -> action.attackWithTheAction
-                is SaveAction -> false
+                is SaveAction, is SureAction, is Parry, is DamageCut -> false
             }
             (KnownAction.Id.Printed(place) to action.name).takeIf { routine }
         }
@@ -140,12 +157,12 @@ class Monster(
     }
 
     /**
-     * This stat block with its save actions at [places] left out, each told by its name, and each legendary option
+     * This stat block with its save and sure actions at [places] left out, each told by its name, and each legendary option
      * making one of them told with it; itself where none is.
      */
-    fun leavingOut(places: Set<Int>): Monster = if (places.none { it in saveActions }) this else Monster(
+    fun leavingOut(places: Set<Int>): Monster = if (places.none { it in saveActions || it in sureActions }) this else Monster(
         armorClass, hp, abilities, proficiency, multiattack,
-        printed.mapIndexed { place, it -> if (it is SaveAction && place in places) Told(it.name, attackWithTheAction = false) else it },
+        printed.mapIndexed { place, it -> if ((it is SaveAction || it is SureAction) && place in places) Told(it.name, attackWithTheAction = false) else it },
         text, initiative, speed, damageResponse, advantageDamage, bonusTactics, creatureType, saves, conditionImmunities,
         lightSensitivity, rampage, immuneToExhaustion, speeds, size, breathesWater, holdBreath, waterSusceptible,
         legendaryResistance, legendary?.leavingOut(places), magicResistance = magicResistance, challenge = challenge,
@@ -157,8 +174,17 @@ class Monster(
     /** Its action printed at [place], the first being 0; null where none is printed there or it is left out. */
     fun action(place: Int): Action? = printed.getOrNull(place) as? Action
 
+    /** What its action printed at [place] is called, whether it plays or is told; null where none is printed there. */
+    fun nameAt(place: Int): String? = printed.getOrNull(place)?.name
+
     /** Its action printed at [place] that forces a saving throw; null where none that plays is printed there. */
     fun saveAction(place: Int): SaveAction? = saveActions[place]
+
+    /** Its action printed at [place] that plays with no roll and no save; null where none that plays is printed there. */
+    fun sureAction(place: Int): SureAction? = printed.getOrNull(place) as? SureAction
+
+    /** The place of its action printed as [name], the first such; null where it prints none so called. */
+    fun placeOf(name: String): Int? = printed.indexOfFirst { it.name == name }.takeIf { it >= 0 }
 
     /** How often its action printed at [place] can be used, attack or save, where that is limited; null otherwise. */
     fun usesAt(place: Int): Action.Uses? = printed.getOrNull(place)?.let(::usesOf)
@@ -285,9 +311,9 @@ class Monster(
     /**
      * One of its printed actions that plays by forcing a saving throw on foes it sees within [feet], up to [count] of
      * them, each other one within [within] feet of the first where it prints that (null for none), as Chain
-     * Lightning's leaps: what it is called, the [save] it forces, how often it can be used where that is limited
-     * ([uses]; null for every turn), and whether it is a spell its Spellcasting casts ([spell]), so nothing barred from
-     * spells makes it.
+     * Lightning's leaps, or, with an [area], on every creature the area catches, aimed at a foe it sees within [feet]:
+     * what it is called, the [save] it forces, how often it can be used where that is limited ([uses]; null for every
+     * turn), and whether it is a spell its Spellcasting casts ([spell]), so nothing barred from spells makes it.
      */
     class SaveAction(
         override val name: String,
@@ -297,12 +323,147 @@ class Monster(
         val spell: Boolean = false,
         val count: Int = 1,
         val within: Int? = null,
+        val area: Area? = null,
     ) : Printed {
         init {
             require(name.isNotEmpty()) { "An action has a name" }
             require(feet >= 1) { "A save action reaches at least 1 foot, not $feet" }
             require(count >= 1) { "A save action reaches at least one foe, not $count" }
             require(within == null || within >= 1) { "Foes kept within some feet of the first are within 1 foot or more, not $within" }
+        }
+
+        /**
+         * The area a save action fills, as its [shape] lies on the grid: from its user toward the point aimed at
+         * ([fromItself]: a cone or a line), or round the point aimed at (a sphere or a cube).
+         */
+        sealed interface Area {
+            val shape: GridShape
+            val fromItself: Boolean
+
+            /** A cone [length] feet long from its user. */
+            data class Cone(val length: Int) : Area {
+                override val shape get() = GridShape.Cone(length)
+                override val fromItself get() = true
+            }
+
+            /** A line [length] feet long and [width] feet wide from its user. */
+            data class Line(val length: Int, val width: Int) : Area {
+                override val shape get() = GridShape.Line(length, width)
+                override val fromItself get() = true
+            }
+
+            /** A sphere of [radius] feet round the point aimed at. */
+            data class Sphere(val radius: Int) : Area {
+                override val shape get() = GridShape.Sphere(radius)
+                override val fromItself get() = false
+            }
+
+            /** A cube [side] feet across round the point aimed at. */
+            data class Cube(val side: Int) : Area {
+                override val shape get() = GridShape.Cube(side)
+                override val fromItself get() = false
+            }
+        }
+    }
+
+    /**
+     * One of its printed actions that plays with no attack roll and no saving throw: what it is called, the part of its
+     * turn it takes ([bonusAction]: the Bonus Action, or else the action), what it [does], how often it can be used where
+     * that is limited ([uses]; null for every turn), and whether it is a spell its Spellcasting casts ([spell]), so
+     * nothing barred from spells makes it.
+     */
+    class SureAction(
+        override val name: String,
+        val does: Does,
+        val bonusAction: Boolean = false,
+        val uses: Action.Uses? = null,
+        val spell: Boolean = false,
+    ) : Printed {
+        init {
+            require(name.isNotEmpty()) { "An action has a name" }
+        }
+
+        /** What a sure action does, and to whom. */
+        sealed interface Does {
+
+            /**
+             * One foe it sees takes the [damage], rolled for each of its [projectiles] in turn, as Magic Missile's darts
+             * all strike the one creature.
+             */
+            class Deals(val feet: Int, damage: List<Damage>, val projectiles: Int = 1) : Does {
+                val damage: List<Damage> = damage.toList()
+
+                init {
+                    require(feet >= 1) { "A sure action reaches at least 1 foot, not $feet" }
+                    require(this.damage.isNotEmpty()) { "A sure action's damage has at least one part" }
+                    require(projectiles >= 1) { "A sure action throws at least one projectile, not $projectiles" }
+                }
+            }
+
+            /** One creature of its side regains the [amount] in Hit Points, itself included unless [notSelf]. */
+            class Heal(val feet: Int, val amount: Amount, val notSelf: Boolean = false) : Does {
+                init {
+                    require(feet >= 1) { "A sure action reaches at least 1 foot, not $feet" }
+                }
+            }
+
+            /**
+             * One foe Restrained by the action it prints as [heldBy] is pulled up to [pulls] feet straight toward it, as an
+             * ettercap reels in the one its Web Strand holds.
+             */
+            data class Pull(val feet: Int, val pulls: Int, val heldBy: String) : Does {
+                init {
+                    require(feet >= 1) { "A sure action reaches at least 1 foot, not $feet" }
+                    require(pulls >= 1) { "A pull moves a creature at least 1 foot, not $pulls" }
+                    require(heldBy.isNotEmpty()) { "A pull names the action that holds its target" }
+                }
+            }
+
+            /**
+             * The monster itself, where [feet] is null, or else one creature of its side within [feet], itself too, gains
+             * [condition] for [minutes] while the monster keeps Concentration on it, ended early right after the one who
+             * has it does any of the deeds it is [endedBy], as an imp's Invisibility.
+             */
+            class Gives(val feet: Int?, val condition: Condition, val minutes: Int, endedBy: Set<Deed>) : Does {
+                val endedBy: Set<Deed> = endedBy.toSet()
+
+                init {
+                    require(feet == null || feet >= 1) { "A sure action reaches at least 1 foot, not $feet" }
+                    require(minutes >= 1) { "A condition lasts at least a minute, not $minutes" }
+                }
+            }
+        }
+    }
+
+    /**
+     * One of its printed Reactions that plays, as a Parry: when an attack roll hits it, it adds [bonus] to its Armor
+     * Class against that attack, possibly causing it to miss; only against a melee attack where it is [melee]. What it
+     * is called is [name].
+     */
+    data class Parry(override val name: String, val bonus: Int, val melee: Boolean) : Printed {
+        init {
+            require(name.isNotEmpty()) { "A Reaction has a name" }
+            require(bonus >= 1) { "A Parry adds 1 or more to Armor Class, not $bonus" }
+        }
+    }
+
+    /**
+     * One of its printed Reactions that plays, as Deflect Missile: when an attack roll hits it, it cuts the damage that
+     * attack deals by [amount], rolled; only against a ranged attack where it is [ranged], and only against an attack
+     * that deals a type of damage it is printed [against], where it is printed against any. It is used as often as its
+     * [uses] allow, where they are limited. What it is called is [name].
+     */
+    class DamageCut(
+        override val name: String,
+        val amount: Amount,
+        val ranged: Boolean,
+        against: Set<DamageType>,
+        val uses: Action.Uses? = null,
+    ) : Printed {
+        val against: Set<DamageType> = against.toSet()
+
+        init {
+            require(name.isNotEmpty()) { "A Reaction has a name" }
         }
     }
 
@@ -497,7 +658,9 @@ private const val UNARMORED = 10
 private fun usesOf(printed: Monster.Printed): Monster.Action.Uses? = when (printed) {
     is Monster.Action -> printed.uses
     is Monster.SaveAction -> printed.uses
-    is Monster.Told -> null
+    is Monster.SureAction -> printed.uses
+    is Monster.DamageCut -> printed.uses
+    is Monster.Told, is Monster.Parry -> null
 }
 
 private const val LOWEST_RECHARGE = 2
