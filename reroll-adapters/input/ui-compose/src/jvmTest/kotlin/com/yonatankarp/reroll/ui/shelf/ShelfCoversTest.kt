@@ -14,8 +14,8 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
@@ -117,7 +117,7 @@ class ShelfCoversTest {
     @Test
     fun `a portrait cover on a wide card is cut a little above its middle`() = onAPhone {
         // Given
-        setContent { BookTheme { Shelf(anOldRoadBesideTheLighthouse(PORTRAIT_COVER), WidthClass.Phone, {}, {}, {}, {}) } }
+        setContent { BookTheme { Shelf(anOldRoadBesideTheLighthouse(aPortraitCover()), WidthClass.Phone, {}, {}, {}, {}) } }
         val expected = true
 
         // When
@@ -137,7 +137,7 @@ class ShelfCoversTest {
     @Test
     fun `a landscape cover on a tall card is cut around its middle across`() = inADesktopWindow {
         // Given
-        setContent { BookTheme { Shelf(anOldRoadBesideTheLighthouse(LANDSCAPE_COVER), WidthClass.Desktop, {}, {}, {}, {}) } }
+        setContent { BookTheme { Shelf(anOldRoadBesideTheLighthouse(aLandscapeCover()), WidthClass.Desktop, {}, {}, {}, {}) } }
         val expected = true
 
         // When
@@ -206,11 +206,11 @@ class ShelfCoversTest {
         const val RED = 0
         const val GREEN = 1
 
-        /** A cover four times as tall as it is wide, each row a shade of red, darkest at its top. */
-        val PORTRAIT_COVER: ImageBitmap = shaded(GRADIENT_SPAN, STEPS) { row -> Color(row, 0, 0) }
+        /** A cover, drawn when a test runs, four times as tall as it is wide, each row a shade of red, darkest at its top. */
+        fun aPortraitCover(): ImageBitmap = shaded(GRADIENT_SPAN, STEPS) { row -> Color(row, 0, 0) }
 
-        /** A cover four times as wide as it is tall, each column a shade of green, darkest at its left. */
-        val LANDSCAPE_COVER: ImageBitmap = shaded(STEPS, GRADIENT_SPAN, across = true) { column -> Color(0, column, 0) }
+        /** A cover, drawn when a test runs, four times as wide as it is tall, each column a shade of green, darkest at its left. */
+        fun aLandscapeCover(): ImageBitmap = shaded(STEPS, GRADIENT_SPAN, across = true) { column -> Color(0, column, 0) }
 
         /** A picture [wide] by [tall] drawn in bands, a row each down it, or a column each [across] it, each [shade]d by its place. */
         fun shaded(wide: Int, tall: Int, across: Boolean = false, shade: (Int) -> Color): ImageBitmap = ImageBitmap(wide, tall).also { picture ->
