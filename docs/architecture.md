@@ -2916,10 +2916,17 @@ classDiagram
     }
     class `ChoiceGroup.Choice` {
         <<data>>
+        +band: ChoiceGroup.Choice.Band?
         +detail: String?
         +figures: ChoiceGroup.Choice.Figures?
         +label: String
         +option: Option.Id
+    }
+    class `ChoiceGroup.Choice.Band` {
+        <<enum>>
+        Likely
+        EvenOdds
+        LongShot
     }
     class `ChoiceGroup.Choice.Figures` {
         <<data>>
@@ -3345,6 +3352,7 @@ classDiagram
     `BoundTable` --> `SaveFormat` : saves
     `BoundTable` --> `SystemView` : view
     `ChoiceGroup.Choice.Figures` --> `ChoiceGroup.Choice.Odds` : odds
+    `ChoiceGroup.Choice` *-- `ChoiceGroup.Choice.Band` : band
     `ChoiceGroup.Choice` *-- `ChoiceGroup.Choice.Figures` : figures
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
     `Line` *-- `Line.Kind` : kind

@@ -53,6 +53,7 @@ classDiagram
     class `MenuTab` {
         <<enum>>
         Sound
+        Table
         About
         +label: String
     }

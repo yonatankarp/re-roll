@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.ui.preferences`, in `reroll-adapters/inpu
 classDiagram
     class `Preferences` {
         <<data>>
+        +oddsInWords: Boolean
         +read(text: String)$ Preferences
         +sound: SoundSettings
         +textSize: TextSize
