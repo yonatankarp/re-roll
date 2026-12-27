@@ -258,14 +258,14 @@ class AreaConeTest {
         // Given: the caster on 1,3, whose square runs from 1 to 2 across and 3 to 4 down
         val caster = Square(1, 3)
         val table = listOf(
-            Square(4, 3) to (2.0 to 3.5),
-            Square(3, 1) to (2.0 to 3.0),
-            Square(4, 2) to (2.0 to 3.5 - 1.0 / 6),
+            Square(4, 3) to listOf(2.0 to 3.5),
+            Square(3, 1) to listOf(2.0 to 3.0),
+            Square(4, 2) to listOf(2.0 to 3.5 - 1.0 / 6),
         )
         val expected = table.map { (_, point) -> point }
 
         // When
-        val actual = table.map { (aim, _) -> Area.aimedAt(Cone(15), caster, aim).pointOfOrigin }
+        val actual = table.map { (aim, _) -> Area.aimedAt(Cone(15), caster, aim).pointsOfOrigin }
 
         // Then
         assertEquals(expected, actual)
