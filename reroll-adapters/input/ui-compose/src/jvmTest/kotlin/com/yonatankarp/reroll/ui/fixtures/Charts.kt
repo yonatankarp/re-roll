@@ -10,14 +10,14 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 import java.nio.file.Path
 import kotlin.io.path.readBytes
 
-/** The road's pin on the old road's chart, a place the party has been. */
-val THE_ROAD_PINNED = AdventureMap.Pin(Scene.Id(requireNotNull(Slug.parse("road"))), "The Old Road", visited = true, 20, 45)
+/** The ford's pin on the old road's chart, a place the party has been. */
+val THE_FORD_PINNED = AdventureMap.Pin(Scene.Id(requireNotNull(Slug.parse("ford"))), "The Ford", visited = true, 20, 45)
 
 /** The village's pin on the old road's chart, a place the party has not come to. */
 val THE_VILLAGE_PINNED = AdventureMap.Pin(Scene.Id(requireNotNull(Slug.parse("village"))), "Hollowmere", visited = false, 75, 30)
 
-/** The old road's chart for these tests: its battle map, the road and the village pinned on it. */
-val THE_OLD_ROAD_CHARTED = AdventureMap(ROAD_MAP, listOf(THE_ROAD_PINNED, THE_VILLAGE_PINNED))
+/** The old road's chart for these tests: its battle map, the ford and the village pinned on it. */
+val THE_OLD_ROAD_CHARTED = AdventureMap(ROAD_MAP, listOf(THE_FORD_PINNED, THE_VILLAGE_PINNED))
 
 /** The old road's battle map, ready to draw, as the screen's pieces hold it once read. */
 val ROAD_MAP_PICTURE: ImageBitmap =

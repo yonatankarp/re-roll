@@ -5,7 +5,7 @@ import com.yonatankarp.reroll.ui.fixtures.ROAD_MAP
 import com.yonatankarp.reroll.ui.fixtures.StartsAt
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD_CHARTED
-import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_PINNED
+import com.yonatankarp.reroll.ui.fixtures.THE_FORD_PINNED
 import com.yonatankarp.reroll.ui.fixtures.THE_VILLAGE_PINNED
 import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
@@ -19,7 +19,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The old road charted, the road and the village pinned: its chart is read with the page, and the pin chosen on it is
+// The old road charted, the ford and the village pinned: its chart is read with the page, and the pin chosen on it is
 // the screen's state, until it is chosen again.
 class JournalMapHolderTest {
     private val table = TestScope()
@@ -63,10 +63,10 @@ class JournalMapHolderTest {
     fun `another pin chosen takes the place of the one chosen before`() {
         // Given
         val holder = aChartedRun().apply { pickPin(THE_VILLAGE_PINNED.scene) }
-        val expected = THE_ROAD_PINNED
+        val expected = THE_FORD_PINNED
 
         // When
-        holder.pickPin(THE_ROAD_PINNED.scene)
+        holder.pickPin(THE_FORD_PINNED.scene)
         val actual = holder.screen.value.pinned
 
         // Then

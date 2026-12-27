@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
-import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_PINNED
+import com.yonatankarp.reroll.ui.fixtures.THE_FORD_PINNED
 import com.yonatankarp.reroll.ui.fixtures.THE_VILLAGE_PINNED
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
@@ -29,7 +29,7 @@ class JournalMapPicturesTest {
         val expected = "journal-map-desktop"
 
         // When
-        setContent { Box(Modifier.fillMaxSize().paper()) { aPlay(theOldRoadCharted(THE_ROAD_PINNED.scene)) } }
+        setContent { Box(Modifier.fillMaxSize().paper()) { aPlay(theOldRoadCharted(THE_FORD_PINNED.scene)) } }
         val actual = window()
 
         // Then

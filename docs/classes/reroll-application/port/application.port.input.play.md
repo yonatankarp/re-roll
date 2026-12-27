@@ -6,6 +6,19 @@ The classes of `com.yonatankarp.reroll.application.port.input.play`, in `reroll-
 
 ```mermaid
 classDiagram
+    class `AdventureMap` {
+        <<data>>
+        +picture: PicturePath
+        +pins: List#lt;AdventureMap.Pin#gt;
+    }
+    class `AdventureMap.Pin` {
+        <<data>>
+        +scene: Scene.Id
+        +title: String
+        +visited: Boolean
+        +x: Int
+        +y: Int
+    }
     class `AnswerDecision` {
         <<interface>>
         +invoke(session: Session, option: Option.Id)* Answered
@@ -159,6 +172,7 @@ classDiagram
         +inputs: List#lt;Input#gt;
         +leads: List#lt;Lead#gt;
         +lines: List#lt;Line#gt;
+        +map: AdventureMap?
         +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
         +picture: PicturePath?
@@ -248,6 +262,7 @@ classDiagram
     `Saved` <|.. `Saved.NotKept`
     `Undone` <|.. `Undone.Back`
     `Undone` <|.. `Undone.Refused`
+    `AdventureMap` *-- `AdventureMap.Pin` : pins
     `Answered.Next` --> `Saved` : autosaved
     `Answered.Next` --> `Session` : session
     `Loaded.Finding.Unreadable` --> `SaveFlaw` : flaw
@@ -255,6 +270,7 @@ classDiagram
     `Loaded.Playing` --> `Session` : session
     `Loaded.Refused` --> `Loaded.Finding` : findings
     `Replayed.Again` --> `Session` : session
+    `Session` --> `AdventureMap` : map
     `Session` --> `ChapterArt` : chapter
     `Undone.Back` --> `Saved` : autosaved
     `Undone.Back` --> `Session` : session

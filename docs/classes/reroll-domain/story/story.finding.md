@@ -110,6 +110,9 @@ classDiagram
         <<data>>
         +npc: Npc.Id
     }
+    class `ReferenceOrigin.OnMap` {
+        <<data object>>
+    }
     class `ReferenceOrigin.StartScene` {
         <<data object>>
     }
@@ -154,6 +157,7 @@ classDiagram
     `ReferenceOrigin` <|.. `ReferenceOrigin.InScene`
     `ReferenceOrigin` <|.. `ReferenceOrigin.InVariant`
     `ReferenceOrigin` <|.. `ReferenceOrigin.KnownBy`
+    `ReferenceOrigin` <|.. `ReferenceOrigin.OnMap`
     `ReferenceOrigin` <|.. `ReferenceOrigin.StartScene`
     `Reference` <|.. `Reference.Clock`
     `Reference` <|.. `Reference.Encounter`

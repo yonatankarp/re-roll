@@ -98,6 +98,7 @@ classDiagram
         +ambience(scene: Scene.Id, text: String) Ambience
         +chapterPicture(scene: Scene.Id) PicturePath?
         +linking(sections: Function1#lt;Scene.Id, List#lt;BookSection#gt;#gt;) Presentation
+        +map: PicturePath?
         +picture(scene: Scene.Id) PicturePath?
         +reading(text: String) SoundPath?
         +sections(scene: Scene.Id) List#lt;BookSection#gt;

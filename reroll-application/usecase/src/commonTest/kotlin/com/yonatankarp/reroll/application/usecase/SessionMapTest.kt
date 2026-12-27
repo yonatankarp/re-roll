@@ -2,10 +2,10 @@ package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.fixtures.LIGHTHOUSE
 import com.yonatankarp.reroll.application.fixtures.THE_CHART
-import com.yonatankarp.reroll.application.fixtures.theChartedShelf
-import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.fixtures.aRunOf
+import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.fixtures.sceneId
+import com.yonatankarp.reroll.application.fixtures.theChartedShelf
 import com.yonatankarp.reroll.application.fixtures.theShelf
 import com.yonatankarp.reroll.application.port.input.play.AdventureMap
 import kotlin.test.Test

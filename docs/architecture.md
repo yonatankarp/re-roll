@@ -1864,8 +1864,9 @@ ui.shelf -> application.port.input.content, application.port.input.save, kernel.
 ui.store -> application.port.input.store, ui.creation, ui.frame, ui.look
 ui.table -> application.port.input.content, application.port.input.library, application.port.input.picture,
             application.port.input.play, application.port.input.save, application.port.input.shown,
-            application.port.input.sound, kernel.actor, kernel.content, kernel.decision, kernel.system, story.state,
-            ui.audio, ui.board, ui.creation, ui.dice, ui.frame, ui.library, ui.look, ui.moment, ui.print, ui.sheet
+            application.port.input.sound, kernel.actor, kernel.content, kernel.decision, kernel.system, story.scene,
+            story.state, ui.audio, ui.board, ui.creation, ui.dice, ui.frame, ui.library, ui.look, ui.moment, ui.print,
+            ui.sheet
 ui.update -> application.port.input.update, ui.frame, ui.look
 yaml.adventure -> application.port.input.content, application.port.input.picture, application.port.input.sound,
                   application.port.output, kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.system,
@@ -2444,15 +2445,22 @@ classDiagram
         +begin() StoryState
         ~clock(id: Clock.Id) Clock#lt;E#gt;
         ~encounter(id: Encounter.Id) EncounterOutcomes#lt;E, N#gt;?
-        +of(outcomes: Outcomes, startScene: Scene.Id, resources: Map#lt;ResourceId, Int#gt;, scenes: List#lt;Scene#lt;E, P, C#gt;#gt;, npcs: List#lt;Npc#gt;, factions: List#lt;Faction#lt;E#gt;#gt;, secrets: List#lt;Secret#gt;, variants: List#lt;Variant#lt;E#gt;#gt;, beats: List#lt;Beat#lt;P#gt;#gt;, encounters: List#lt;EncounterOutcomes#lt;E, N#gt;#gt;, party: Party)$ AdventureResult#lt;E, P, C, N#gt;
+        +of(outcomes: Outcomes, startScene: Scene.Id, resources: Map#lt;ResourceId, Int#gt;, scenes: List#lt;Scene#lt;E, P, C#gt;#gt;, npcs: List#lt;Npc#gt;, factions: List#lt;Faction#lt;E#gt;#gt;, secrets: List#lt;Secret#gt;, variants: List#lt;Variant#lt;E#gt;#gt;, beats: List#lt;Beat#lt;P#gt;#gt;, encounters: List#lt;EncounterOutcomes#lt;E, N#gt;#gt;, party: Party, pins: List#lt;Adventure.Pin#gt;)$ AdventureResult#lt;E, P, C, N#gt;
         ~outcomes: Outcomes
         +party: Party
+        +pins: List#lt;Adventure.Pin#gt;
         +references: List#lt;ContentId#gt;
         +scene(id: Scene.Id) Scene#lt;E, P, C#gt;
         +sceneIds: List#lt;Scene.Id#gt;
         ~secret(id: Secret.Id) Secret
         ~startScene: Scene.Id
         ~variants: List#lt;Variant#lt;E#gt;#gt;
+    }
+    class `Adventure.Pin` {
+        <<data>>
+        +scene: Scene.Id
+        +x: Int
+        +y: Int
     }
     class `Beat`~out P : SystemPredicate~ {
         value Id(slug: Slug)
@@ -2552,6 +2560,8 @@ classDiagram
     }
     `Choice` <|.. `Choice.Check` : Choice#lt;E, P, C#gt;
     `Choice` <|.. `Choice.Direct` : Choice#lt;E, P, Nothing#gt;
+    `Adventure.Pin` ..> `Scene` : scene
+    `Adventure` *-- `Adventure.Pin` : pins
     `Adventure` --> `Beat` : beats
     `Adventure` --> `Clock` : clocks
     `Adventure` --> `Npc` : npcs
@@ -2592,6 +2602,7 @@ classDiagram
     class `Game`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         ~adventure: Adventure#lt;E, P, C, N#gt;
         +apply(state: GameState#lt;S, F, R, E#gt;, happened: Happened#lt;S, F, R, E, V#gt;) GameState#lt;S, F, R, E#gt;
+        +pins: List#lt;Adventure.Pin#gt;
         +sceneIds: List#lt;Scene.Id#gt;
         +settings: List#lt;SystemSetting#gt;
         ~system: GameSystem#lt;S, C, N, F, E, P, V, R#gt;
@@ -3030,6 +3041,7 @@ classDiagram
         +ambience(scene: Scene.Id, text: String) Ambience
         +chapterPicture(scene: Scene.Id) PicturePath?
         +linking(sections: Function1#lt;Scene.Id, List#lt;BookSection#gt;#gt;) Presentation
+        +map: PicturePath?
         +picture(scene: Scene.Id) PicturePath?
         +reading(text: String) SoundPath?
         +sections(scene: Scene.Id) List#lt;BookSection#gt;
@@ -3186,6 +3198,7 @@ classDiagram
         +inputs: List#lt;Input#gt;
         +leads: List#lt;Lead#gt;
         +lines: List#lt;Line#gt;
+        +map: AdventureMap?
         +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
         +picture: PicturePath?
@@ -3777,6 +3790,7 @@ classDiagram
         +inputs: List#lt;Input#gt;
         +leads: List#lt;Lead#gt;
         +lines: List#lt;Line#gt;
+        +map: AdventureMap?
         +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
         +picture: PicturePath?
@@ -4004,6 +4018,7 @@ classDiagram
         +inputs: List#lt;Input#gt;
         +leads: List#lt;Lead#gt;
         +lines: List#lt;Line#gt;
+        +map: AdventureMap?
         +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
         +picture: PicturePath?

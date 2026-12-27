@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.ui.table
 
-import com.yonatankarp.reroll.story.scene.Scene
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
@@ -25,6 +24,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.ui.audio.Accompanist
 import com.yonatankarp.reroll.ui.board.shorterWay
 import com.yonatankarp.reroll.ui.creation.Making

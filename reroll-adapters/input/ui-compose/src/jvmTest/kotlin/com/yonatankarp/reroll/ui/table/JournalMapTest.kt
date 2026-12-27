@@ -1,8 +1,8 @@
 package com.yonatankarp.reroll.ui.table
 
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
@@ -12,7 +12,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.story.scene.Scene
-import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_PINNED
+import com.yonatankarp.reroll.ui.fixtures.THE_FORD_PINNED
 import com.yonatankarp.reroll.ui.fixtures.THE_VILLAGE_PINNED
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
@@ -26,7 +26,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The old road's chart in the journal: the road, where the party has been, and the village, where it has not.
+// The old road's chart in the journal: the ford, where the party has been, and the village, where it has not.
 @OptIn(ExperimentalTestApi::class)
 class JournalMapTest {
     @Test
@@ -64,7 +64,7 @@ class JournalMapTest {
         val expected = listOf(1, 1)
 
         // When
-        val actual = listOf("${THE_ROAD_PINNED.title}, $VISITED", "Place 2, $NOT_YET_VISITED")
+        val actual = listOf("${THE_FORD_PINNED.title}, $VISITED", "Place 2, $NOT_YET_VISITED")
             .map { onAllNodesWithContentDescription(it).fetchSemanticsNodes().size }
 
         // Then
@@ -104,11 +104,11 @@ class JournalMapTest {
     @Test
     fun `the pin chosen is marked chosen to a screen reader`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theOldRoadCharted(THE_ROAD_PINNED.scene)) }
+        setContent { aPlay(theOldRoadCharted(THE_FORD_PINNED.scene)) }
         val expected = listOf(true, false)
 
         // When
-        val actual = listOf("${THE_ROAD_PINNED.title}, $VISITED", "Place 2, $NOT_YET_VISITED").map {
+        val actual = listOf("${THE_FORD_PINNED.title}, $VISITED", "Place 2, $NOT_YET_VISITED").map {
             onNodeWithContentDescription(it).fetchSemanticsNode().config.getOrElse(SemanticsProperties.Selected) { false }
         }
 
@@ -119,11 +119,11 @@ class JournalMapTest {
     @Test
     fun `a pin chosen where the party has been tells its title and that they have been there`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theOldRoadCharted(THE_ROAD_PINNED.scene)) }
+        setContent { aPlay(theOldRoadCharted(THE_FORD_PINNED.scene)) }
         val expected = listOf(1, 1)
 
         // When
-        val actual = listOf(THE_ROAD_PINNED.title, BEEN_HERE).map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+        val actual = listOf(THE_FORD_PINNED.title, BEEN_HERE).map { onAllNodesWithText(it).fetchSemanticsNodes().size }
 
         // Then
         assertEquals(expected, actual)
@@ -163,7 +163,7 @@ class JournalMapTest {
         val expected = listOf(Scheme.Light.ink, Scheme.Light.parchment)
 
         // When
-        val actual = listOf("${THE_ROAD_PINNED.title}, $VISITED", "Place 2, $NOT_YET_VISITED").map { centreOf(it) }
+        val actual = listOf("${THE_FORD_PINNED.title}, $VISITED", "Place 2, $NOT_YET_VISITED").map { centreOf(it) }
 
         // Then
         assertEquals(expected, actual)
@@ -177,7 +177,7 @@ class JournalMapTest {
         val expected = listOf(true, false)
 
         // When
-        val actual = listOf("Place 2, $NOT_YET_VISITED", "${THE_ROAD_PINNED.title}, $VISITED").map { rimOf(it) == gold }
+        val actual = listOf("Place 2, $NOT_YET_VISITED", "${THE_FORD_PINNED.title}, $VISITED").map { rimOf(it) == gold }
 
         // Then
         assertEquals(expected, actual)

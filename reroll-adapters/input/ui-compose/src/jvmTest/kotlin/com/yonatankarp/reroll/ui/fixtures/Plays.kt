@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.ui.fixtures
 
-import com.yonatankarp.reroll.story.scene.Scene
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -16,6 +15,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.ui.audio.SoundSettings
 import com.yonatankarp.reroll.ui.frame.Bars
 import com.yonatankarp.reroll.ui.frame.MenuItems

@@ -108,12 +108,13 @@ class AdventureMapTest {
         val expected = inAdventure(
             "adventure.yaml",
             "map.picture: must be a relative path inside assets/",
-            "map.pins.0.scene: must be a slug: lowercase letters, numbers and single dashes",
+            "map.picture: must not contain . or .. segments",
+            "map.pins.0.scene: must be lowercase words with dashes",
             "map.pins.0.x: must be at least 0",
             "map.pins.0.y: must be at most 100",
             "map.pins.1.x: must be a whole number",
-            "map.pins.1.y: is required",
-            "map.pins.2.scene: is required",
+            "map.pins.1.y: missing, expected a number",
+            "map.pins.2.scene: missing, expected text",
             "map.pins.2: unknown key \"z\"",
         )
 
