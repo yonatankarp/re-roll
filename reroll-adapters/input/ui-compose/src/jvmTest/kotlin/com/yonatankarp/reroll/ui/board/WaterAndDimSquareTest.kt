@@ -142,6 +142,32 @@ class WaterAndDimSquareTest {
     }
 
     @Test
+    fun `the ripples run on unbroken from one square of water into the next`() = inADesktopWindow {
+        // Given
+        val side = POOL_SQUARE.value * DENSITY
+        val shift = ((POOL_SQUARE.value % Battle.hatch.value) * DENSITY).toInt()
+        val pool = Combat.Board(2, 1, null, emptySet(), listOf(Combat.Board.Ground(Combat.Square(0, 0), Combat.Board.Ground.Kind.Water), Combat.Board.Ground(Combat.Square(1, 0), Combat.Board.Ground.Kind.Water)), emptySet())
+        val inside = side.toInt() - 2 * MARGIN
+        val expected = true
+
+        // When
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(DENSITY)) {
+                Canvas(Modifier.size(POOL_SQUARE * 2, POOL_SQUARE).testTag(TAG)) {
+                    drawBoard(pool, null, Framing.View(side, Offset.Zero), Scheme.Light)
+                }
+            }
+        }
+        val picture = onNodeWithTag(TAG).captureToImage().toPixelMap()
+        val first = List(inside) { y -> List(inside - shift) { x -> picture[MARGIN + x + shift, MARGIN + y].luminance() } }
+        val second = List(inside) { y -> List(inside - shift) { x -> picture[side.toInt() + MARGIN + x, MARGIN + y].luminance() } }
+        val actual = first.flatten().zip(second.flatten()).all { (one, other) -> abs(one - other) < SAME }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the ripples stand out from the water's wash by three to one on the day's and the night's parchment`() = inADesktopWindow {
         // Given
         val expected = true to true
@@ -200,6 +226,9 @@ class WaterAndDimSquareTest {
         const val TAG = "square"
         val SQUARE = 48.dp
         const val DENSITY = 4f
+
+        /** A square of a pool two squares wide, not a whole number of ripples' waves across, so waves begun afresh in each square would break at the seam. */
+        val POOL_SQUARE = 46.dp
 
         /** How far in from the square's edge it is read, in pixels: past the grid line over it. */
         val MARGIN = (Battle.gridLine.value * DENSITY * 2).toInt()
