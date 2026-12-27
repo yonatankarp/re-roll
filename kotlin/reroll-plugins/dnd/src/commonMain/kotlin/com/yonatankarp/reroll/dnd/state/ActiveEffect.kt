@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
@@ -24,7 +25,8 @@ import kotlin.jvm.JvmInline
  * may leave effects from the same source; they end together by their source. One that [lingers] outlasts the fight, and
  * so does a light burning fuel ([burning]), until its fuel runs out.
  * One that [endsWith] a condition lasts only while the creature has that condition from the same source and caster: a
- * cure that ends that condition ends it too.
+ * cure that ends that condition ends it too. One the creature's own deeds end ([endedBy]) ends right after the creature
+ * does one of them, as Invisibility ends after it makes an attack roll.
  */
 data class ActiveEffect(
     val source: Source,
@@ -40,6 +42,7 @@ data class ActiveEffect(
     val escape: Escape? = null,
     val lingers: Lingers? = null,
     val endsWith: Condition? = null,
+    val endedBy: Set<Deed> = emptySet(),
 ) {
     init {
         require(!savesOnDamage || repeats != null) { "Damage gives a creature its save again only against an effect it saves against" }

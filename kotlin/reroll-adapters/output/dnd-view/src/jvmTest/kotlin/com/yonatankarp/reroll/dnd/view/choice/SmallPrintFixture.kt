@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.built
@@ -20,6 +21,7 @@ import com.yonatankarp.reroll.dnd.view.SHIPPED_TEXTS
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
 import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
 import com.yonatankarp.reroll.dnd.view.withHollis
+import com.yonatankarp.reroll.kernel.actor.ActorId
 
 // The small print under the options of a turn at the roadside: Hollis Brand's, Dara Wynn's and Corin Vale's, each
 // at the start of the fight and at the level said, grown from the pregen's own first level.
@@ -48,6 +50,18 @@ fun DndState.withBuild(build: CharacterBuild): DndState = withHollis(build = bui
 fun smallPrintOf(choice: TurnChoice, state: DndState = THE_ROADSIDE, view: DndView = THE_VIEW): String? =
     drawn(HOLLIS_SWINGS, choice, state = state, view = view).flatMap { it.choices }.single { it.option == choice.option.id }
         .detail
+
+/**
+ * The columns [view] (the shipped content's unless said) gives [choice] in [actor]'s turn in [state], Hollis's at the
+ * roadside unless said.
+ */
+fun figuresOf(
+    choice: TurnChoice,
+    state: DndState = THE_ROADSIDE,
+    view: DndView = THE_VIEW,
+    actor: ActorId = ActorId.PLAYER,
+): ChoiceGroup.Choice.Figures? =
+    drawn(choice, actor = actor, state = state, view = view).flatMap { it.choices }.single { it.option == choice.option.id }.figures
 
 /** What [entry] says of itself in the shipped content. */
 fun textOf(entry: String): String = SHIPPED_TEXTS.getValue(entry)

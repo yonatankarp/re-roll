@@ -418,6 +418,7 @@ flowchart BT
             package_ui_table --> package_ui_creation
             package_ui_table --> package_ui_dice
             package_ui_table --> package_ui_frame
+            package_ui_table --> package_ui_library
             package_ui_table --> package_ui_look
             package_ui_table --> package_ui_moment
             package_ui_table --> package_ui_print
@@ -777,6 +778,7 @@ flowchart BT
             package_dnd_monster --> package_dnd_damage
             package_dnd_monster --> package_dnd_dice
             package_dnd_monster --> package_dnd_feature
+            package_dnd_monster --> package_dnd_formula
             package_dnd_monster --> package_dnd_grid_ground
             package_dnd_monster --> package_dnd_health
             package_dnd_shop --> package_dnd_equipment
@@ -1695,7 +1697,7 @@ dnd.grid.battlemap -> dnd.ability, dnd.check, dnd.damage, dnd.dice, dnd.grid, dn
 dnd.grid.ground -> dnd.grid
 dnd.health -> dnd.dice
 dnd.monster -> dnd.ability, dnd.action, dnd.check, dnd.condition, dnd.creature, dnd.creature.size, dnd.creature.type,
-               dnd.damage, dnd.dice, dnd.feature, dnd.grid.ground, dnd.health, kernel.content
+               dnd.damage, dnd.dice, dnd.feature, dnd.formula, dnd.grid.ground, dnd.health, kernel.content
 dnd.rest -> kernel.actor
 dnd.rulebook -> dnd.ability, dnd.character, dnd.check, dnd.disease, dnd.encounter, dnd.environment, dnd.equipment,
                 dnd.feature, dnd.formula, dnd.monster, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml,
@@ -1728,12 +1730,13 @@ dnd.view.board -> application.port.input.picture, application.port.input.shown, 
                   dnd.view.sheet, dnd.view.words, kernel.actor, kernel.decision, run.turn
 dnd.view.card -> application.port.input.shown, dnd.character, dnd.rest, dnd.state, dnd.system, dnd.treasure,
                  dnd.view.creation, dnd.view.words, kernel.actor, kernel.event, run.log, run.turn
-dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.damage, dnd.dice,
-                   dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.health, dnd.spellcasting, dnd.state,
-                   dnd.system, dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
-dnd.view.creation -> application.port.input.shown, dnd.ability, dnd.character, dnd.equipment, dnd.feature,
-                     dnd.progression, dnd.spellcasting, dnd.state, dnd.system, dnd.view.choice, dnd.view.sheet,
-                     dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
+dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.damage,
+                   dnd.dice, dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.health, dnd.spellcasting,
+                   dnd.state, dnd.system, dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
+dnd.view.creation -> application.port.input.picture, application.port.input.shown, dnd.ability, dnd.character,
+                     dnd.equipment, dnd.feature, dnd.progression, dnd.spellcasting, dnd.state, dnd.system,
+                     dnd.view.choice, dnd.view.sheet, dnd.view.words, kernel.actor, kernel.content, kernel.decision,
+                     run.turn
 dnd.view.cue -> application.port.input.shown, dnd.action, dnd.state, dnd.system, dnd.view.line, dnd.view.words,
                 kernel.actor, kernel.encounter, kernel.event
 dnd.view.ending -> dnd.state, kernel.actor, kernel.event, run.log
@@ -1795,8 +1798,8 @@ installed -> application.port.input.library, application.port.input.picture, app
              application.usecase, dnd.ability, dnd.check, dnd.condition, dnd.creature.type, dnd.encounter, dnd.equipment,
              dnd.rulebook, dnd.save, dnd.state, dnd.system, dnd.view, dnd.view.words, dnd.yaml, json.save, kernel.check,
              kernel.content, kernel.decision, kernel.encounter, kernel.event, kernel.frame, kernel.library,
-             kernel.plugin, kernel.system, save.system, story.adventure, story.scene, yaml.adventure, yaml.check,
-             yaml.content, yaml.library, yaml.plugin, yaml.run
+             kernel.plugin, kernel.system, save.system, story.adventure, story.scene, yaml.adventure, yaml.art,
+             yaml.check, yaml.content, yaml.library, yaml.plugin, yaml.run
 json.save -> application.port.input.play, application.port.output, kernel.decision, kernel.event, kernel.frame,
              kernel.system, run.log, save.record, save.run, save.system
 json.store -> application.port.input.picture, application.port.input.play, application.port.input.save,
@@ -1841,7 +1844,8 @@ ui -> application.port.input.content, application.port.input.play, application.p
 ui.audio -> application.port.input.play, application.port.input.shown, application.port.input.sound, run.turn,
             story.state, ui.dice, ui.look
 ui.board -> application.port.input.picture, application.port.input.shown, kernel.actor, ui.dice, ui.look
-ui.creation -> application.port.input.shown, kernel.decision, ui.frame, ui.look, ui.sheet
+ui.creation -> application.port.input.picture, application.port.input.shown, kernel.decision, ui.frame, ui.look,
+               ui.sheet
 ui.dice -> application.port.input.play, application.port.input.shown, ui.look
 ui.frame -> application.port.input.content, application.port.input.picture, application.port.input.save,
             application.port.input.shown, kernel.decision, kernel.plugin, kernel.system, ui.audio, ui.look
@@ -1855,10 +1859,10 @@ ui.sheet -> application.port.input.shown, kernel.actor, ui.dice, ui.frame, ui.lo
 ui.shelf -> application.port.input.content, application.port.input.save, kernel.content, kernel.decision, kernel.plugin,
             kernel.system, ui.frame, ui.look, ui.saves
 ui.store -> application.port.input.store, ui.creation, ui.frame, ui.look
-ui.table -> application.port.input.content, application.port.input.picture, application.port.input.play,
-            application.port.input.save, application.port.input.shown, application.port.input.sound, kernel.actor,
-            kernel.content, kernel.decision, kernel.system, story.state, ui.audio, ui.board, ui.creation, ui.dice,
-            ui.frame, ui.look, ui.moment, ui.print, ui.sheet
+ui.table -> application.port.input.content, application.port.input.library, application.port.input.picture,
+            application.port.input.play, application.port.input.save, application.port.input.shown,
+            application.port.input.sound, kernel.actor, kernel.content, kernel.decision, kernel.system, story.state,
+            ui.audio, ui.board, ui.creation, ui.dice, ui.frame, ui.library, ui.look, ui.moment, ui.print, ui.sheet
 ui.update -> application.port.input.update, ui.frame, ui.look
 yaml.adventure -> application.port.input.content, application.port.input.picture, application.port.input.sound,
                   application.port.output, kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.system,
@@ -2206,6 +2210,7 @@ classDiagram
         +runFrame(frame: OwnFrame, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +sceneActions(state: State) List#lt;SceneAction#lt;Effect#gt;#gt;
         +sceneEntered(state: State) List#lt;OwnEvent#gt;
+        +stands(frame: OwnFrame, state: State) Boolean
         +startEncounter(encounter: AnyEncounter, options: Encounter.Options, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +tactical(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice) Option.Id?
     }
@@ -2902,14 +2907,36 @@ classDiagram
     class `ChoiceGroup` {
         <<data>>
         +choices: List#lt;ChoiceGroup.Choice#gt;
-        +invoke(title: String?, choices: List#lt;ChoiceGroup.Choice#gt;)$ ChoiceGroup
+        +invoke(title: String?, choices: List#lt;ChoiceGroup.Choice#gt;, note: String?)$ ChoiceGroup
+        +note: String?
         +title: String?
     }
     class `ChoiceGroup.Choice` {
         <<data>>
         +detail: String?
+        +figures: ChoiceGroup.Choice.Figures?
         +label: String
         +option: Option.Id
+    }
+    class `ChoiceGroup.Choice.Figures` {
+        <<data>>
+        +aim: String?
+        +effect: String?
+        +name: String
+        +odds: ChoiceGroup.Choice.Odds?
+        +reach: String?
+    }
+    class `ChoiceGroup.Choice.Odds` {
+        <<sealed interface>>
+    }
+    class `ChoiceGroup.Choice.Odds.Bonus` {
+        <<data>>
+        +value: Int
+    }
+    class `ChoiceGroup.Choice.Odds.Save` {
+        <<data>>
+        +ability: String
+        +dc: Int
     }
     class `ContentSource` {
         <<interface>>
@@ -3185,8 +3212,9 @@ classDiagram
     class `Sheet` {
         <<data>>
         +actor: ActorId
-        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;, nextFight: List#lt;String#gt;)$ Sheet
+        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;, nextFight: List#lt;String#gt;, picture: PicturePath?)$ Sheet
         +nextFight: List#lt;String#gt;
+        +picture: PicturePath?
         +sections: List#lt;Sheet.Section#gt;
         +subtitle: String?
         +summary: List#lt;Sheet.Row#gt;
@@ -3271,6 +3299,8 @@ classDiagram
     `AnswerDecision` <|.. `AnswerDecisionService`
     `Answered` <|.. `Answered.Next`
     `Answered` <|.. `Answered.Refused`
+    `ChoiceGroup.Choice.Odds` <|.. `ChoiceGroup.Choice.Odds.Bonus`
+    `ChoiceGroup.Choice.Odds` <|.. `ChoiceGroup.Choice.Odds.Save`
     `ListAdventures` <|.. `ListAdventuresService`
     `LoadRun` <|.. `LoadRunService`
     `Loaded.Finding` <|.. `Loaded.Finding.AnotherAdventure`
@@ -3311,6 +3341,8 @@ classDiagram
     `BoundTable` --> `Presentation` : presentation
     `BoundTable` --> `SaveFormat` : saves
     `BoundTable` --> `SystemView` : view
+    `ChoiceGroup.Choice.Figures` --> `ChoiceGroup.Choice.Odds` : odds
+    `ChoiceGroup.Choice` *-- `ChoiceGroup.Choice.Figures` : figures
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
     `Line` *-- `Line.Kind` : kind
     `ListAdventuresService` --> `ContentSource` : content

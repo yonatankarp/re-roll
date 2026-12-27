@@ -63,7 +63,7 @@ class MarkReadTest {
         val expected = listOf(NotPlayedYet("activation.resolution.effects.0.modifier.dealtBy", "side")) to null
 
         // When
-        val actual = aMarkWith("dealtBy: side, damage: { amount: { dice: 1d6 }, type: force }").let { it.notPlayed.drop(1) to it.spell }
+        val actual = aMarkWith("dealtBy: side, damage: { amount: { dice: 1d6 }, type: force }").let { it.notPlayed to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -75,7 +75,7 @@ class MarkReadTest {
         val expected = listOf(NotPlayedYet("activation.resolution.effects.0.modifier.weaponOnly", "weaponOnly")) to null
 
         // When
-        val actual = aMarkWith("$THE_CASTERS, weaponOnly: true").let { it.notPlayed.drop(1) to it.spell }
+        val actual = aMarkWith("$THE_CASTERS, weaponOnly: true").let { it.notPlayed to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -87,7 +87,7 @@ class MarkReadTest {
         val expected = listOf(NotPlayedYet("activation.resolution.effects", "effects")) to null
 
         // When
-        val actual = aMarkWith(THE_CASTERS, "{ minutes: 60 }").let { it.notPlayed.drop(1) to it.spell }
+        val actual = aMarkWith(THE_CASTERS, "{ minutes: 60 }").let { it.notPlayed to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -99,7 +99,7 @@ class MarkReadTest {
         val expected = listOf(NotPlayedYet("upcast.perSlotLevel.durations", "durations"))
 
         // When
-        val actual = shipped<SpellEntry>("srd52:spell/hunter-s-mark").notPlayed.drop(1)
+        val actual = shipped<SpellEntry>("srd52:spell/hunter-s-mark").notPlayed
 
         // Then
         assertEquals(expected, actual)

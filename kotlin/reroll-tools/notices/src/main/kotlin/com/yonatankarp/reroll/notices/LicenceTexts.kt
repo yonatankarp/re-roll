@@ -17,4 +17,8 @@ private val LICENCE_FILE = Regex("""^(licen[cs]e|copying|notice|copyright)([-._]
 fun licenceTexts(folder: Path): List<String> =
     folder.listDirectoryEntries().filter { LICENCE_FILE.matches(it.name) && it.isRegularFile() }
         .sortedBy { it.name }
-        .map { TRAILING_SPACE.replace(it.readText().replace(Regex("\r\n?"), "\n"), "") }
+        .map(::licenceText)
+
+/** The text of the licence [file], with Unix line ends and no blank lines before it or trailing space after it. */
+fun licenceText(file: Path): String =
+    TRAILING_SPACE.replace(file.readText().replace(Regex("\r\n?"), "\n"), "").trimStart('\n')

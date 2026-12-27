@@ -92,6 +92,7 @@ classDiagram
     }
     class `ClassEntry` {
         +armorTraining: ArmorTraining
+        +focus: Item.Focus?
         +hitDie: CharacterClass.HitDie
         +id: ContentId
         +levels: List#lt;ClassEntry.AtLevel#gt;
@@ -119,6 +120,13 @@ classDiagram
         +magic: Boolean
         +pool: Pool?
         +turn: Feature.Activation.Cost?
+    }
+    class `DamageCutActivation` {
+        +against: Set#lt;DamageType#gt;
+        +amount: Amount
+        +leftOff: Int
+        +pool: Pool?
+        +ranged: Boolean
     }
     class `DiceDamage` {
         +dice: DiceExpression
@@ -148,6 +156,7 @@ classDiagram
         +leftUnread: Set#lt;String#gt;
         +predicate(name: String, args: Yaml) Decoded#lt;DndPredicate#gt;?
         +rank(plugin: PluginId) Int
+        +weighed(encounter: DndEncounter, entry: Function1#lt;ContentId, ContentEntry?#gt;) List#lt;NotPlayedYet#gt;
     }
     class `DndWords` {
         <<object>>
@@ -343,6 +352,7 @@ classDiagram
         +passiveModifier: Array#lt;String#gt;
         +passiveModifierWhenTrue: Array#lt;String#gt;
         +rolled: Array#lt;String#gt;
+        +trigger: Array#lt;String#gt;
     }
     class `KnownKinds` {
         <<object>>
@@ -516,6 +526,10 @@ classDiagram
         +id: String
         +references: List#lt;ContentId#gt;
     }
+    class `ParryActivation` {
+        +bonus: Int
+        +melee: Boolean
+    }
     class `Part` {
         <<sealed interface>>
     }
@@ -603,9 +617,16 @@ classDiagram
         +uses: Monster.Action.Uses.PerDay
     }
     class `ReadSave` {
+        +count: Int
         +feet: Int
         +pool: Pool?
         +save: Monster.Save
+        +within: Int?
+    }
+    class `ReadSure` {
+        +bonusAction: Boolean
+        +does: Monster.SureAction.Does
+        +pool: Pool?
     }
     class `Resolved` {
         <<sealed interface>>
@@ -637,6 +658,11 @@ classDiagram
     class `RulesRead.Unchosen` {
         +findings: List#lt;Selection.Finding#gt;
         +issues: List#lt;Issue#gt;
+    }
+    class `SaveReach` {
+        +count: Int
+        +reach: Feature.Activation.Reach
+        +within: Int?
     }
     class `Shapes` {
         <<sealed interface>>
@@ -781,6 +807,20 @@ classDiagram
         +library: List#lt;String#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
+    }
+    class `SureDoes.Deals` {
+        +damage: List#lt;Damage#gt;
+    }
+    class `SureDoes.Gives` {
+        +condition: Condition
+        +endedBy: Set#lt;Deed#gt;
+        +minutes: Int
+    }
+    class `SureDoes.Heal` {
+        +amount: Amount
+    }
+    class `SureDoes.Pull` {
+        +feet: Int
     }
     class `UnplayedEntry` {
         +id: ContentId
@@ -952,6 +992,10 @@ classDiagram
     `Step` <|.. `Step.AddTargets`
     `Step` <|.. `Step.DoubleRange`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
+    `SureDoes` <|.. `SureDoes.Deals`
+    `SureDoes` <|.. `SureDoes.Gives`
+    `SureDoes` <|.. `SureDoes.Heal`
+    `SureDoes` <|.. `SureDoes.Pull`
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
     `UsedFeature` <|.. `UsedFeature.ActionStrike`
     `UsedFeature` <|.. `UsedFeature.Lucky`
