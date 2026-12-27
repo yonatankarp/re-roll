@@ -197,6 +197,24 @@ class MonsterAreaSaveTest {
         assertEquals(expected, actual)
     }
 
+    // Validation of #285 (red on main 8bc41dbb): a cone spreads from where the way to the foe leaves the breather's
+    // square, so cover is had against that point, not against the breather's best corner.
+    @Test
+    fun `a creature behind total cover from the point a cone spreads from is not caught`() {
+        // Given: aimed at the fighter on 4,2, the cone spreads from 2,3 and a third on the breather's east side; a wall on
+        // 3,3 stands in the way of all four lines from that point to the corners of a goblin on 4,3, though a line from
+        // the breather's north-east corner runs along the wall's face to the goblin's north-west corner
+        val walled = groundWith(walls = setOf(Square(3, 3)))
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(4, 2), aGoblin() to Square(4, 3), terrain = walled)
+        val expected = listOf(PLAYER)
+
+        // When
+        val actual = fight.caughtBy(BREATH, PLAYER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a cube catches the creatures in its squares round the foe aimed at`() {
         // Given: the fighter 25 feet off; a goblin a diagonal past it, inside the cube, a second goblin a square before it
