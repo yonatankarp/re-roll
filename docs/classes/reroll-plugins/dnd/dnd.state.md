@@ -285,6 +285,11 @@ classDiagram
         <<data>>
         +actor: ActorId
     }
+    class `DndEvent.Approved` {
+        <<data>>
+        +by: Int
+        +companion: ActorId
+    }
     class `DndEvent.AttackLost` {
         <<data>>
         +action: KnownAction.Id
@@ -726,6 +731,7 @@ classDiagram
         +actors: Map#lt;ActorId, Actor#gt;
         +ambient: List#lt;ContentId#gt;
         +apply(event: DndEvent) DndState
+        +approval: Map#lt;ActorId, Int#gt;
         +combat: Combat?
         +diedOnlyTheDead: Boolean
         +difficulty: Difficulty
@@ -1036,6 +1042,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.ToolMissing`
     `DndEvent.ToActor` <|.. `DndEvent.Traded`
     `DndEvent.ToActor` <|.. `DndEvent.TreasureFound`
+    `DndEvent` <|.. `DndEvent.Approved`
     `DndEvent` <|.. `DndEvent.AttackLost`
     `DndEvent` <|.. `DndEvent.CombatEnded`
     `DndEvent` <|.. `DndEvent.CombatStarted`

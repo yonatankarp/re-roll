@@ -224,6 +224,11 @@ classDiagram
     class `DndEffect` {
         <<sealed interface>>
     }
+    class `DndEffect.Approval` {
+        <<data>>
+        +by: Int
+        +references: List#lt;ContentId#gt;
+    }
     class `DndEffect.AwardXp` {
         <<data>>
         +amount: Int
@@ -1956,6 +1961,7 @@ classDiagram
     `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.Ready`
     `DndEffect.SceneDamage.Hits` <|.. `DndEffect.SceneDamage.Hits.Fixed`
     `DndEffect.SceneDamage.Hits` <|.. `DndEffect.SceneDamage.Hits.Rolled`
+    `DndEffect` <|.. `DndEffect.Approval`
     `DndEffect` <|.. `DndEffect.AwardXp`
     `DndEffect` <|.. `DndEffect.CastBetween`
     `DndEffect` <|.. `DndEffect.ChangeGear`
