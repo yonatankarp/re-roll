@@ -612,6 +612,16 @@ class Monster(
                     require(lasts !is Lasting.Minutes) { "A condition a hit gives lasts until a turn starts or ends, not $lasts" }
                 }
             }
+
+            /**
+             * The target is pushed [feet] straight away from the monster, only where it is no larger than the [largest]
+             * size printed, if one is.
+             */
+            data class PushedAway(val feet: Int, val largest: Size? = null) : OnHit {
+                init {
+                    require(feet >= 1) { "A push moves a creature at least 1 foot, not $feet" }
+                }
+            }
         }
 
         /**

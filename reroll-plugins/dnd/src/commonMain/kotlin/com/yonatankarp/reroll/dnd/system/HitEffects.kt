@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.monster.Monster.Action.OnHit
+import com.yonatankarp.reroll.dnd.sight.squareOf
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -34,7 +35,9 @@ internal fun DndState.leftOnAHit(
 /**
  * What one [effect] of [hitting]'s hit with its action printed at [place] leaves on [struck]: Prone, unless it is Prone
  * already, immune to it, or larger than the effect's size limit, kept until it stands up; another condition, unless it is
- * immune to it, until the moment the effect names ([untilAMoment]), given even where another effect gives it already.
+ * immune to it, until the moment the effect names ([untilAMoment]), given even where another effect gives it already;
+ * or a push straight away from [hitting], unless it is larger than the push's size limit, as far as the ground lets it
+ * go ([pushedAlong]).
  */
 private fun DndState.leftBy(effect: OnHit, hitting: Actor, place: Int, struck: Actor, rulebook: Rulebook): List<DndEvent> {
     val source = ActiveEffect.Source.ofPrinted(place)
@@ -54,6 +57,11 @@ private fun DndState.leftBy(effect: OnHit, hitting: Actor, place: Int, struck: A
             } else {
                 listOf(DndEvent.EffectAdded(struck.id, ActiveEffect(source, hitting.id, ActiveEffect.What.Has(effect.condition), lasts, runsOut)))
             }
+        }
+        is OnHit.PushedAway -> {
+            val fits = effect.largest == null || struck.noLargerThan(effect.largest, rulebook)
+            val path = if (fits) pushedAlong(squareOf(hitting), struck, effect.feet) else null
+            listOfNotNull(path?.let { DndEvent.Moved(struck.id, it.last(), 0, it) })
         }
     }
 }

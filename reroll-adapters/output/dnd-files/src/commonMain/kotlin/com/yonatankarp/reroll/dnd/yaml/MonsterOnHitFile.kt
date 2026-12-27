@@ -22,11 +22,15 @@ internal val MONSTER_ON_HIT: Reads<List<OnHit>> = { value, at, found ->
 
 /**
  * One effect a stat block's hit leaves, as the rules play it: knocked Prone (`applyCondition: prone`), only where the
- * target is no larger than its `maxSize`, if written; or another condition until a turn starts or ends, as [afflicted]
- * reads it. Any other effect is told.
+ * target is no larger than its `maxSize`, if written; another condition until a turn starts or ends, as [afflicted]
+ * reads it; or pushed straight away from the attacker (`forcedMove`), as a failed save's push is read. Any other effect
+ * is told.
  */
 private val HIT_EFFECT: Reads<OnHit> = kinded(
-    mapOf("applyCondition" to { if (writtenText("condition") == "prone") knockedProne() else afflicted() }),
+    mapOf(
+        "applyCondition" to { if (writtenText("condition") == "prone") knockedProne() else afflicted() },
+        "forcedMove" to { pushed()?.let { OnHit.PushedAway(it.feet, it.largest) } },
+    ),
     KnownKinds.effects,
 )
 

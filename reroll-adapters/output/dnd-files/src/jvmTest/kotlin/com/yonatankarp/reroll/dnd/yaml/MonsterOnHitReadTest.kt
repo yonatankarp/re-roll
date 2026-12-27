@@ -10,7 +10,8 @@ import kotlin.test.assertEquals
 
 // A stat block's hit that leaves effects besides its damage plays them where every effect of its `onHit` plays, in the
 // order written: knocked Prone (`applyCondition: prone`), with its size limit (`maxSize`) where written, and another
-// condition until the start or the end of the attacker's next turn or the end of the target's own. A list holding
+// condition until the start or the end of the attacker's next turn or the end of the target's own, and a push straight
+// away (`forcedMove: away`). A list holding
 // any effect the rules do not play, or one written otherwise, is told whole by `onHit` and the attack plays without any
 // of it, as before.
 
@@ -244,6 +245,54 @@ class MonsterOnHitReadTest {
 
         // When
         val actual = aBiteLeaving("{ kind: applyCondition, condition: grappled, duration: { until: yourNextTurnStart } }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the srd satyr's hooves push a medium or smaller target 10 feet away`() {
+        // Given
+        val expected = listOf(OnHit.PushedAway(10, Size.Medium))
+
+        // When
+        val actual = shippedHit("satyr", "Hooves")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the srd merrow's harpoon, which pulls, is told whole and leaves nothing`() {
+        // Given
+        val expected = emptyList<OnHit>()
+
+        // When
+        val actual = shippedHit("merrow", "Harpoon")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a push with no size limit pushes any target and tells nothing`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to listOf(listOf(OnHit.PushedAway(15)))
+
+        // When
+        val actual = aBiteLeaving("{ kind: forcedMove, feet: 15, direction: away }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a push picked as an option is told whole and the bite plays without it`() {
+        // Given
+        val expected = TOLD_WHOLE to listOf(emptyList<OnHit>())
+
+        // When
+        val actual = aBiteLeaving("{ kind: forcedMove, feet: 10, direction: away, option: shove }")
 
         // Then
         assertEquals(expected, actual)

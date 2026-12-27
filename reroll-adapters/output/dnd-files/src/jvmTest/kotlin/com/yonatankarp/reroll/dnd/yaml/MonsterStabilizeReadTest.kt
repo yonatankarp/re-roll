@@ -184,7 +184,7 @@ class MonsterStabilizeReadTest {
         // Given
         val effects = mapOf(
             "condition" to "{ kind: applyCondition, condition: restrained, duration: { minutes: 1 } }",
-            "push" to "{ kind: forcedMove, feet: 10, direction: away }",
+            "pull" to "{ kind: forcedMove, feet: 10, direction: toward }",
             "area" to "{ kind: zone, zone: area, radius: 0, duration: { minutes: 1 } }",
             "one action" to "{ kind: modifier, modifier: { kind: actionLimit } }",
             "lingering damage" to "{ kind: modifier, modifier: { kind: lingeringDamage } }",

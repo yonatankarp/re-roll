@@ -19,7 +19,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // next turn; the merrow, whose Bite (+6, 5 feet, 1d4 + 4 Piercing) poisons until the end of its next turn; the giant
 // vulture, whose Gouge (+4, 5 feet, 2d6 + 2 Piercing) poisons until the end of the target's next turn; and the storm
 // giant, of its actions only its Thunderbolt (+14, 500 feet, 2d12 + 9 Lightning), which blinds and then deafens until
-// the start of its next turn. Beside them a Small goblin warrior made up immune to Prone, to be hit by them. Nothing here
+// the start of its next turn; and the satyr, whose Hooves (+5, 5 feet, 1d4 + 3 Bludgeoning) push a Medium or smaller
+// target 10 feet straight away. Beside them a Small goblin warrior made up immune to Prone, to be hit by them. Nothing here
 // reads the other fixture files.
 
 /** The id of the SRD's wolf. */
@@ -36,6 +37,9 @@ val SRD_GIANT_VULTURE: ContentId = requireNotNull(ContentId.parse("srd52:monster
 
 /** The id of the SRD's storm giant, with its Thunderbolt alone. */
 val SRD_STORM_GIANT: ContentId = requireNotNull(ContentId.parse("srd52:monster/storm-giant"))
+
+/** The id of the SRD's satyr. */
+val SRD_SATYR: ContentId = requireNotNull(ContentId.parse("srd52:monster/satyr"))
 
 /** The id of the Small goblin warrior made up immune to Prone. */
 val A_SMALL_GOBLIN_IMMUNE_TO_PRONE: ContentId = requireNotNull(ContentId.parse("test:monster/small-goblin-immune-to-prone"))
@@ -74,6 +78,10 @@ val HIT_EFFECTERS: Map<Monster.Id, Monster> = mapOf(
             OnHit.Afflicted(Condition.Blinded, Monster.Lasting.UntilItsNextTurnStarts),
             OnHit.Afflicted(Condition.Deafened, Monster.Lasting.UntilItsNextTurnStarts),
         ),
+    ),
+    Monster.Id(SRD_SATYR) to aBeast(
+        13, 31, abilityScores(12, 16, 11, 12, 10, 14), 2, Size.Medium, CreatureType.Fey,
+        action("Hooves", 5, 5, printed("1d4", 3, DamageType.Bludgeoning)).leaving(OnHit.PushedAway(10, Size.Medium)),
     ),
     Monster.Id(A_SMALL_GOBLIN_IMMUNE_TO_PRONE) to Monster(
         15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,

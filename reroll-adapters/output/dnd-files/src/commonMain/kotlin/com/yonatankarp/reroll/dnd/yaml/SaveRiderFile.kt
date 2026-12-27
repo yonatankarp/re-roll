@@ -26,9 +26,11 @@ private fun Keys.fled(): Rider? {
     return Rider.FleesWithItsReaction.takeIf { away && !other }
 }
 
-// A push of a whole number of feet, at least 5, straight away from the caster, of a creature no larger than its `maxSize`
-// where one is written; a pull, a push limited by the caster's size, from an object or picked as an option, is told.
-private fun Keys.pushed(): Rider? {
+/**
+ * A push of a whole number of feet, at least 5, straight away from the caster, of a creature no larger than its `maxSize`
+ * where one is written; a pull, a push limited by the caster's size, from an object or picked as an option, is told.
+ */
+internal fun Keys.pushed(): Rider.PushedAway? {
     val feet = required("feet", Values.whole(least = PUSH_LEAST))
     val away = required("direction", Values.oneOf(mapOf("away" to Unit), setOf("toward", "random")))
     val largest = optional("maxSize", Values.oneOf(Words.sizeOf))
