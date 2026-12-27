@@ -10,8 +10,8 @@ data class Ruling(val plugin: String, val library: List<String>, val about: List
 
 /**
  * For each ruling book, the sections (`<book>/<file>`) its [rulings] rule on, in order, and those rulings in reading
- * order of every book's [verdicts]. A section linked to a copy of an entity, such as the SRD's, describes the entities
- * [same] gives for it too.
+ * order of every book's [verdicts]. A section describes every entity its heading is linked to and, for a copy of an
+ * entity, such as the SRD's, the entities [same] gives for it too.
  */
 fun rulingIndex(
     rulings: List<Ruling>,
@@ -25,7 +25,7 @@ fun rulingIndex(
     for (verdict in verdicts.filterIsInstance<Verdict.Linked>()) {
         val heading = verdict.heading
         if (heading.book in own) continue
-        for (id in listOf(verdict.entity.id) + same(verdict.entity.id)) {
+        for (id in verdict.entities.flatMap { listOf(it.id) + same(it.id) }) {
             sections.getOrPut(id) { linkedSetOf() } += "${heading.book}/${heading.file}"
         }
     }

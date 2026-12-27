@@ -55,6 +55,7 @@ fun parseLookupsFromHtml(html: String, pluginId: String): List<ParsedEntry> {
         if (!keyed || columns.isEmpty()) return@mapNotNull null
         val body = withoutFootnotes(rows, keyRow.size).filter { it.size == keyRow.size && it.firstOrNull().orEmpty().isNotEmpty() }
         if (body.isEmpty()) return@mapNotNull null
+        val footnotes = footnotesOf(rows, keyRow.size)
         val before = headingBefore(headings, match.range.first)
         val name = captionOf(match.value).ifEmpty { before?.title ?: "Table" }
         val id = slug(name)
@@ -68,6 +69,7 @@ fun parseLookupsFromHtml(html: String, pluginId: String): List<ParsedEntry> {
                 "rows" to Value.Sequence(
                     body.map { row -> mapping("key" to row[0].text, "cells" to Value.Sequence(row.drop(1).map { it.text })) },
                 ),
+                "footnotes".takeIf { footnotes.isNotEmpty() }?.to(Value.Sequence(footnotes.map { it.text })),
                 "source" to sourceOf(title, before),
             ),
         )
