@@ -2,7 +2,7 @@ package com.yonatankarp.reroll.ui.frame
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -20,8 +20,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -41,6 +44,7 @@ import com.yonatankarp.reroll.ui.look.LocalKeyNames
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.focusRing
+import kotlinx.coroutines.delay
 
 /** The word a bar button draws beside or under its glyph, on the word itself, for tests to find: screen readers hear the button's [description]. */
 internal val BarWords = SemanticsPropertyKey<String>("BarWords")
@@ -72,6 +76,14 @@ fun BarButton(
     val pressed by presses.collectIsPressedAsState()
     val focused by presses.collectIsFocusedAsState()
     val hovered by presses.collectIsHoveredAsState()
+    // A fingertip held on a glyph whose word gave way shows its name a while, as the pointer would.
+    var held by remember { mutableStateOf(false) }
+    if (held) {
+        LaunchedEffect(Unit) {
+            delay(HELD_MILLIS)
+            held = false
+        }
+    }
     val scheme = Palette
     val disc = when {
         open -> scheme.gold
@@ -86,7 +98,7 @@ fun BarButton(
             .background(disc, CircleShape)
             .border(Sizes.line, if (focused) scheme.gold else scheme.leatherRing, CircleShape)
             .hoverable(presses)
-            .clickable(presses, indication = null) { if (enabled) onClick() }
+            .combinedClickable(presses, indication = null, onLongClick = if (words == WordPlace.None) ({ held = true }) else null) { if (enabled) onClick() }
             // The button is read out as one, by its description; its word adds nothing a screen reader hears.
             .semantics(mergeDescendants = true) {
                 this[SemanticsProperties.ContentDescription] = listOfNotNull(description, key)
@@ -100,10 +112,10 @@ fun BarButton(
             },
         contentAlignment = Alignment.Center,
     ) {
-        // With its word given way the glyph is the short form, and its name is shown as a key's is: under the pointer or
-        // while it has the keyboard.
+        // With its word given way the glyph is the short form ("Text must fit"), and its name is shown as a key's is:
+        // under the pointer, while it has the keyboard, or held under a fingertip.
         val tip = key?.let { "$description ($it)" } ?: description.takeIf { words == WordPlace.None }
-        tip?.let { KeyTip(it, hovered || focused) }
+        tip?.let { KeyTip(it, hovered || focused || held) }
         val icon = @Composable { Icon(glyph.vector, null, Modifier.size(Sizes.icon), tint = ink) }
         val word = @Composable {
             Text(label, Modifier.clearAndSetSemantics { barWords = label }, color = ink, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
@@ -126,3 +138,6 @@ fun BarButton(
 internal const val OPEN = "Open"
 
 private const val FADED = 0.5f
+
+/** How long a name held under a fingertip stays shown. */
+private const val HELD_MILLIS = 1500L

@@ -6107,7 +6107,8 @@ named by a tooltip and a screen reader alone. No port change.
   wide desktop sets them beside, a tablet under, and a phone's Menu, the only button on its top bar, beside where it
   has room; at 175% the narrowest desktop and a phone fall back to the glyphs. There the glyph is the short form of
   "Text must fit" (`docs/ui-mocks/no-slop/PLAN.md`): each button with its word given way shows its name in a tip, as a
-  button with a key shows its name and key, under the pointer or while it has the keyboard. Narrower padding does not
+  button with a key shows its name and key, under the pointer, while it has the keyboard, or for a second and a half
+  once a fingertip is held on it (its long press, offered only there). Narrower padding does not
   win the room: at `Sizes.near` a side the five words still do not fit at 840dp and 175%, and with none they touch
   the ring.
 - **The button** (`frame/BarButton.kt`). Beside: `Sizes.margin` at the sides and `Sizes.near` between, a fingertip
@@ -6122,9 +6123,10 @@ named by a tooltip and a screen reader alone. No port change.
   the largest text; Journal's the widest; under a tablet's glyphs; clear of the ring both ways; Save's faded once the
   story has ended; the words giving way on the narrowest desktop and on a phone at the largest text, and the vitals
   keeping their labelled figures there; a button whose word gave way named in a tip under the pointer and while it has
-  the keyboard, and one showing its word and taking no key showing none; a phone's Menu named where it has room; Back and Menu named while a hero is made and the
-  step being made in view at the largest text; Menu named off a run; nothing cut or under a fingertip). Every screen
-  whose bar changes has its golden recorded again.
+  the keyboard, its key with it where it takes one, and while held under a fingertip, put away after a while; no long
+  press where the words are shown; one showing its word and taking no key showing no tip; a phone's Menu named where it
+  has room; Back and Menu named while a hero is made and the step being made in view at the largest text; Menu named off
+  a run; nothing cut or under a fingertip). Every screen whose bar changes has its golden recorded again.
 
 ## 7. Ownership and parallel work
 

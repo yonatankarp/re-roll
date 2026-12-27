@@ -4,6 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -13,10 +14,12 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.center
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
@@ -37,6 +40,8 @@ import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.look.BookTheme
+import com.yonatankarp.reroll.ui.look.KeyNames
+import com.yonatankarp.reroll.ui.look.LocalKeyNames
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.table.Page
 import com.yonatankarp.reroll.ui.table.PlayScreen
@@ -51,7 +56,7 @@ class BarWordsTest {
     /** The bar over [screen] (the road during a run by default), laid out for [width], its text at [fontScale] of the book's own. */
     private fun ComposeUiTest.theBar(width: WidthClass, fontScale: Float = 1f, screen: PlayScreen = theOldRoadAt("road")) = setContent {
         val density = LocalDensity.current
-        CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+        CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale), LocalKeyNames provides KeyNames(mac = false)) {
             BookTheme { TopBar(width, screen.bar(PressedOnTheBar()) {}, menuOpen = false, onMenu = {}) }
         }
     }
@@ -317,6 +322,70 @@ class BarWordsTest {
     }
 
     @Test
+    fun `on the narrowest desktop at the largest text a button whose word gave way and that takes a key shows its name and key`() = inTheNarrowestDesktopWindow {
+        // Given
+        theBar(WidthClass.Desktop, LARGEST)
+        val expected = listOf("Journal (Ctrl+J)")
+
+        // When
+        settled()
+        onNodeWithContentDescription(JOURNAL).requestFocus()
+        settled()
+        val actual = tips()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone at the largest text menu, its word given way, shows its name while held under a fingertip`() = onAPhone {
+        // Given
+        theBar(WidthClass.Phone, LARGEST)
+        val expected = listOf(MENU)
+
+        // When
+        settled()
+        mainClock.autoAdvance = false
+        onNodeWithContentDescription(MENU).performTouchInput { longClick() }
+        mainClock.advanceTimeByFrame()
+        val actual = tips()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone at the largest text menu's name held under a fingertip is put away after a while`() = onAPhone {
+        // Given
+        theBar(WidthClass.Phone, LARGEST)
+        val expected = emptyList<String>()
+
+        // When
+        settled()
+        mainClock.autoAdvance = false
+        onNodeWithContentDescription(MENU).performTouchInput { longClick() }
+        mainClock.advanceTimeBy(A_WHILE_MILLIS)
+        val actual = tips()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a desktop with room for every word offers no long press`() = inADesktopWindow {
+        // Given
+        theBar(WidthClass.Desktop)
+        val expected = emptyList<String>()
+
+        // When
+        settled()
+        val actual = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnLongClick)).fetchSemanticsNodes().map { it.config[SemanticsProperties.ContentDescription].first() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a button showing its word and taking no key shows no tip while it has the keyboard`() = inADesktopWindow {
         // Given
         theBar(WidthClass.Desktop)
@@ -424,6 +493,9 @@ class BarWordsTest {
     private companion object {
         /** A node laid out where it is drawn, not one only measured. */
         val PLACED = SemanticsMatcher("placed") { it.layoutInfo.isPlaced }
+
+        /** Longer than a name held under a fingertip stays, two seconds. */
+        const val A_WHILE_MILLIS = 2000L
 
         /** The largest text size, 175% of the book's own. */
         const val LARGEST = 1.75f
