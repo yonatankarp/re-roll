@@ -16,3 +16,9 @@ internal fun boxesApart(id: String): Pair<String, String> {
     val at = id.lastIndexOf(BOX)
     return if (at < 0) id to "" else id.substring(0, at) to id.substring(at)
 }
+
+/** The link to the notes alone of the part [link] names, or null where it names only read-aloud boxes. */
+internal fun notesLink(link: String): String? {
+    val (part, fragment) = boxesApart(link)
+    return if (fragment.startsWith(BOX)) null else part + NOTES
+}

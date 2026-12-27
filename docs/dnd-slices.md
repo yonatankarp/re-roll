@@ -16550,3 +16550,17 @@ moves.
   gives only marked boxes, and the notes hold none. No view, port signature or save changed.
 - **Shortcut.** A heading called "Notes" has the anchor `notes` too, so a link to it would read the notes around it. No
   book has such a heading.
+
+## #276: a scene says who is there
+
+- **Content.** A scene may write `present: [<npc id>, …]`, the NPCs of its adventure who are there. An id the adventure
+  has no NPC for is told as its neighbours' are: `UnknownReference(Npc, InScene)`, "unknown NPC …" in `scenes.yaml`.
+  Nothing but the reader of a scene's links reads it: the story's `Scene`, the rules and the saves do not hold it.
+- **Links** (`SceneLinks`). After what a scene linked before, each present NPC's own headings, as their notes
+  (`#notes`). One the scene already links, or whose NPC a choice, a text or a fight there names, stays whole and comes
+  once; an NPC's `#box=` link is left out.
+- **Why the notes alone.** Every section a scene links goes to `Session.sections`, and the "From the book" drawer reads
+  the marked boxes of each to the player. 35 of the books' 118 NPC links lead to a part that holds such a box, which an
+  NPC's presence would have shown whether or not the party had come to it. With the notes form the drawer has nothing
+  to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
+- **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
