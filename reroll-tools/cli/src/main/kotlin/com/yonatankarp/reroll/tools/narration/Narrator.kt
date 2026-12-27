@@ -87,9 +87,9 @@ fun narratedTexts(root: Path): List<NarratedText> {
 }
 
 fun planNarration(index: Map<String, NarrationClip>, texts: List<NarratedText>, voice: String, exists: (String) -> Boolean): NarrationPlan {
-    // A text met twice is one clip, named for the first scene that reads it.
+    // A text met twice is one clip, named for the first scene that reads it; an empty one has nothing to read.
     val wanted = linkedMapOf<String, NarratedText>()
-    for (text in texts) wanted.putIfAbsent("$voice/${textHash(text.text)}.ogg", text)
+    for (text in texts.filter { it.text.isNotEmpty() }) wanted.putIfAbsent("$voice/${textHash(text.text)}.ogg", text)
     val listed = wanted.filterKeys { it !in index && exists(it) }.mapNotNull { (file, text) ->
         index[file.removeSuffix(".ogg") + ".mp3"]?.let { mp3 -> file to NarrationClip(text.scene, voice, mp3.seconds, mp3.model) }
     }.toMap()
