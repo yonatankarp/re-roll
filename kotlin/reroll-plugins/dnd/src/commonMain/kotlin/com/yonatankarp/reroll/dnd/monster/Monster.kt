@@ -331,6 +331,39 @@ class Monster(
             require(count >= 1) { "A save action reaches at least one foe, not $count" }
             require(within == null || within >= 1) { "Foes kept within some feet of the first are within 1 foot or more, not $within" }
         }
+
+        /**
+         * The area a save action fills, as its [shape] lies on the grid: from its user toward the point aimed at
+         * ([fromItself]: a cone or a line), or round the point aimed at (a sphere or a cube).
+         */
+        sealed interface Area {
+            val shape: GridShape
+            val fromItself: Boolean
+
+            /** A cone [length] feet long from its user. */
+            data class Cone(val length: Int) : Area {
+                override val shape get() = GridShape.Cone(length)
+                override val fromItself get() = true
+            }
+
+            /** A line [length] feet long and [width] feet wide from its user. */
+            data class Line(val length: Int, val width: Int) : Area {
+                override val shape get() = GridShape.Line(length, width)
+                override val fromItself get() = true
+            }
+
+            /** A sphere of [radius] feet round the point aimed at. */
+            data class Sphere(val radius: Int) : Area {
+                override val shape get() = GridShape.Sphere(radius)
+                override val fromItself get() = false
+            }
+
+            /** A cube [side] feet across round the point aimed at. */
+            data class Cube(val side: Int) : Area {
+                override val shape get() = GridShape.Cube(side)
+                override val fromItself get() = false
+            }
+        }
     }
 
     /**
@@ -431,39 +464,6 @@ class Monster(
 
         init {
             require(name.isNotEmpty()) { "A Reaction has a name" }
-        }
-
-        /**
-         * The area a save action fills, as its [shape] lies on the grid: from its user toward the point aimed at
-         * ([fromItself]: a cone or a line), or round the point aimed at (a sphere or a cube).
-         */
-        sealed interface Area {
-            val shape: GridShape
-            val fromItself: Boolean
-
-            /** A cone [length] feet long from its user. */
-            data class Cone(val length: Int) : Area {
-                override val shape get() = GridShape.Cone(length)
-                override val fromItself get() = true
-            }
-
-            /** A line [length] feet long and [width] feet wide from its user. */
-            data class Line(val length: Int, val width: Int) : Area {
-                override val shape get() = GridShape.Line(length, width)
-                override val fromItself get() = true
-            }
-
-            /** A sphere of [radius] feet round the point aimed at. */
-            data class Sphere(val radius: Int) : Area {
-                override val shape get() = GridShape.Sphere(radius)
-                override val fromItself get() = false
-            }
-
-            /** A cube [side] feet across round the point aimed at. */
-            data class Cube(val side: Int) : Area {
-                override val shape get() = GridShape.Cube(side)
-                override val fromItself get() = false
-            }
         }
     }
 
