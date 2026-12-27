@@ -33,9 +33,9 @@ class ClassifyTest {
             "Bane: missing deity",
             "Goals: structural structural",
             "B12. Treasure: missing area",
-            // Treasure under a structural rule still links when the matcher finds it.
-            "Treasure: linked hb:bastion/treasure",
-            "Gloom: linked hb:spell/gloom",
+            // A structural rule wins over an entity that only shares the heading's name.
+            "Treasure: structural structural",
+            "Gloom: structural structural",
         )
 
         // When
@@ -53,6 +53,20 @@ class ClassifyTest {
 
         // When
         val actual = classified(headings, "rules:\n  - { heading: Spells${'$'}, match: [spell] }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a structural rule links a heading only to the kinds it matches, or by an explicit link`() {
+        // Given
+        val headings = listOf("Gloom", "Treasure", "Rage").map { aHeading("0001-a.md", 2, it) }
+        val rules = "rules:\n  - { match: [spell], is: structural }\nlinks:\n  \"bk/0001-a.md#Rage\": [hb:feature/barbarian-rage]\n"
+        val expected = listOf("Gloom: linked hb:spell/gloom", "Treasure: structural structural", "Rage: linked hb:feature/barbarian-rage")
+
+        // When
+        val actual = classified(headings, rules)
 
         // Then
         assertEquals(expected, actual)
@@ -100,8 +114,8 @@ class ClassifyTest {
             "Glimmerwing: linked mm:monster/glimmerwing",
             "Glimmerwing Lore: structural structural",
             "Glimmerwing: missing monster-family",
-            "Ash-kin Stalker: linked mm:monster/ash-kin-stalker",
-            "Rage: linked hb:feature/barbarian-rage",
+            "Ash-kin Stalker: structural structural",
+            "Rage: structural structural",
             "Old Mill: missing place",
             "Mill Features: structural structural",
             "Old Road: structural structural",
