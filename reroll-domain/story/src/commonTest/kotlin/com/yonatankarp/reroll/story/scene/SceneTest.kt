@@ -80,11 +80,11 @@ class SceneTest {
         assertSame(expected, actual)
     }
 
-    // A scene's text has at least one character.
+    // A blank text is a slip, where an empty one is left empty on purpose.
     @Test
-    fun `a scene says something`() {
+    fun `a scene says something or nothing but is never blank`() {
         // Given
-        val expected = mapOf("" to "Scene hall needs a text", " " to null, "Dust" to null)
+        val expected = mapOf("" to null, " " to "Scene hall has a blank text", "Dust" to null)
 
         // When
         val actual = expected.keys.associateWith { text ->
@@ -95,11 +95,10 @@ class SceneTest {
         assertEquals(expected, actual)
     }
 
-    // Each of a scene's other texts has at least one character. Its condition has no way to be left out.
     @Test
-    fun `what a scene reads as instead says something`() {
+    fun `what a scene reads as instead says something or nothing but is never blank`() {
         // Given
-        val expected = mapOf("" to "A scene's other text can't be empty", " " to null, "Dust" to null)
+        val expected = mapOf("" to null, " " to "A scene's other text can't be blank", "Dust" to null)
 
         // When
         val actual = expected.keys.associateWith { refusal { Scene.TextVariant(flagIs("lit"), it) } }

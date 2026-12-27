@@ -14,7 +14,8 @@ private val AMBIENCES = Ambience.entries.associateBy { it.name.lowercase() }
  * A scene as a story file writes it, its [title], the picture it shows ([art]), if any, which must be one of the
  * plugin's own, and the sound it names ([ambience]), if it names one; all are shown beside the story. Whether the party
  * may rest there ([rest]) is the story's: it offers the rule system's rests only where it may. The library headings it
- * names ([library]), each `<book>/<section id>`, are for the DM who runs it, as written.
+ * names ([library]), each `<book>/<section id>`, are for the DM who runs it, as written. Its [text] and each of its
+ * [textVariants] must be written, and may be written empty, never as spaces alone.
  */
 internal class SceneDraft(
     val id: Scene.Id,
@@ -43,14 +44,14 @@ internal class SceneDraft(
 
         private val textVariant: Reads<Pair<ConditionDraft, String>> = Read.map {
             val condition = required("when", ConditionDraft.condition)
-            val text = required("text", Read.text(least = 1))
+            val text = required("text", Read.text(words = true))
             done { condition.read to text.read }
         }
 
         val scene: Reads<SceneDraft> = Read.map {
             val id = required("id", Read.slug)
             val title = optional("title", Read.text(least = 1))
-            val text = required("text", Read.text(least = 1))
+            val text = required("text", Read.text(words = true))
             val textVariants = defaulted("textVariants", emptyList(), Read.list(item = textVariant))
             val art = optional("art", art)
             val ambience = optional("ambience", Read.word(AMBIENCES.keys.toList()))
