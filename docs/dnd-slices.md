@@ -16570,3 +16570,42 @@ moves.
   NPC's presence would have shown whether or not the party had come to it. With the notes form the drawer has nothing
   to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
 - **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
+
+## #314 B: a stat block's hit leaves what its `onHit` prints
+
+Approved by the owner on 2026-12-27 (item B on #314). A monster's attack that hits now leaves the effects its stat
+block's `onHit` prints, after its damage, in the order printed, each on the creature as the effects before it left it.
+
+- **Model.** `Monster.Action.onHit`, a list of `Monster.Action.OnHit`: `KnockedProne(largest)`, `Afflicted(condition,
+  lasts)` (any condition but Prone and Grappled, until the start or the end of the monster's next turn or the end of the
+  target's own), `PushedAway(feet, largest)`, `OpenToTheNextAttack(lasts)`, `HampersItsNextAttack(lasts)` and
+  `DamageAtItsTurnEnd(dice, type)`. An action that grapples on a hit holds no other `onHit` (it is read apart, as before).
+- **Play** (`HitEffects.kt`, `leftOnAHit`, called from `Hit.kt` after the damage, the stabilizing and the grapple). The
+  events are those the game had: `EffectAdded` for a condition or a modifier, from the action's printed place
+  (`Source.ofPrinted`), and `Moved` for a push (`pushedAlong`, as a failed save's push). Prone is not given to a creature
+  Prone already; a condition is not given to a creature immune to it; a creature larger than a printed `maxSize` is
+  neither knocked Prone nor pushed. Disadvantage on the target's next attack and Advantage on the next attack against it
+  last to the moment printed, as a save action's condition does (`untilAMoment`, shared with `MonsterSaves.kt`); damage at
+  the end of the target's turn lasts until the end of the monster's next turn, as Melf's Acid Arrow cast as a spell does.
+- **Decided here, each weaker than or the same as printed:**
+  - Prone from a hit lasts until the creature stands up, as Prone always does; the `minutes` written beside it (the
+    ettin's and the balor's lists among them) is not kept, since Prone has no time of its own.
+  - No effect is left on a creature the hit drops to 0 Hit Points or kills, as a Topple leaves none.
+  - A condition is given again where the creature has it already (from another effect), as a spell's condition is; only
+    Prone, which cannot be had twice, is skipped.
+- **Read** (`MonsterOnHitFile.kt`). A list plays only whole: one effect not played, or written otherwise, tells the list as
+  `onHit` (`NotPlayedYet`) and the attack plays with none of it, never a part. The shared readers of a failed save's push
+  and Disadvantage (`SaveRiderFile`'s `pushed`, `hampersOnce`) and of a spell attack's Advantage and lingering damage
+  (`OnHitFile`'s `opensOnce`, `lingering`) are reused, not copied.
+- **Counts** (`checkPack` over the shipped plugins, `RE_ROLL_ROOTS=plugins`). `onHit` told: 59 before, 13 after (46 hit
+  lists play); pieces not played in all: 2326 before, 2280 after. The 13 left, each holding something the rules do not
+  play: pulls toward (the balor's Flame Whip, with its Prone; the merrow's two Harpoons; the shambling mound's Charged
+  Tendril), no Reactions (the balor's Lightning Blade; the ice devil's two Ice Spears, with their lowered speed), no
+  healing ended with a poison (the bearded devil's Beard, the bone devil's Infernal Sting), marks (the darkmantle, the
+  incubus, the stirge) and a poison for a minute (the otyugh's Bite).
+- **Tactics.** No tactic weighs a monster's hit effects: a stat block's attacks are ranked by cover, hit points and
+  routine, and its threat counts damage alone, so there was nothing to feed. A tactic that weighs them is owed.
+- **Words.** No log line is new: a condition reads by its name, a push as the move it is, and a modifier from a printed
+  action as "affected by an effect", as a save action's has. Better words wait on the UI track's slice 6.
+- The shipped adventures' monsters (the goblin warriors, the commoners, the ambush's chief) print no `onHit`, so no
+  recorded view, black-box case or defeat band changes.
