@@ -34,8 +34,26 @@ internal val MAP = AsideInAFight(board = setOf("map"))
  * here, and each without the hero's reach nor its walk to K10.
  */
 internal fun comparableFights(recorded: Any?, shown: Any?): Pair<Any?, Any?> =
-    withoutTheWalkToK10(withoutHerosReach(withSpends(offeredOnly(sharesRounded(recorded))))) to
+    withoutTheWalkToK10(withoutHerosReach(withHalfSquareSpheres(withSpends(offeredOnly(sharesRounded(recorded)))))) to
         withoutTheWalkToK10(withoutHerosReach(shown))
+
+/**
+ * [fight] with each aim's area as a sphere lands here since #285 (a square is in an area when at least half of it is):
+ * Sleep's 5-foot sphere is the 2 by 2 squares round the corner south-east of the square aimed at, where the recording
+ * drew the 3 by 3 round it. Those four squares are among the recorded nine, so the recorded area keeps only them.
+ */
+internal fun withHalfSquareSpheres(fight: Any?): Any? = relabelled(fight, "board") { board ->
+    relabelled(board, "spots") { spot ->
+        if (spot is Map<*, *> && spot["square"] is Map<*, *> && spot["area"] is List<*>) replaced(spot, "area", sphereOf(spot["square"], spot["area"])) else spot
+    }
+}
+
+/** Of a recorded [area] round [square], the squares a sphere of half squares aimed there covers: it and those south-east. */
+internal fun sphereOf(square: Any?, area: Any?): List<Any?> {
+    val x = square.at("x").toString().toInt()
+    val y = square.at("y").toString().toInt()
+    return area.items().filter { it.at("x").toString().toInt() - x in 0..1 && it.at("y").toString().toInt() - y in 0..1 }
+}
 
 /**
  * [fight] without the hero's walk to K10 (10,9) nor its mark as risky, which differ from the recording's on purpose

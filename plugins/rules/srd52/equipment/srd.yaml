@@ -76,6 +76,7 @@
 - id: srd52:item/amulet
   name: Amulet (worn or held)
   type: gear
+  focus: holy
   category: focus
   costCp: 500
   weightLb: 1
@@ -89,6 +90,7 @@
 - id: srd52:item/arcane-focus
   name: Arcane Focus
   type: gear
+  focus: arcane
   category: adventuring
   costCp: 500
   weightLb: 2
@@ -383,6 +385,7 @@
 - id: srd52:item/component-pouch
   name: Component Pouch
   type: gear
+  componentPouch: true
   category: adventuring
   costCp: 2500
   weightLb: 2
@@ -411,6 +414,7 @@
 - id: srd52:item/crystal
   name: Crystal
   type: gear
+  focus: arcane
   category: focus
   costCp: 1000
   weightLb: 1
@@ -446,6 +450,7 @@
 - id: srd52:item/druidic-focus
   name: Druidic Focus
   type: gear
+  focus: druidic
   category: adventuring
   costCp: 3000
   text: A Druidic Focus takes one of the forms in the Druidic Focuses table and is carved, tied with ribbon, or painted to channel primal magic. A Druid or Ranger can use such an object as a Spellcasting Focus.
@@ -465,6 +470,7 @@
 - id: srd52:item/emblem
   name: Emblem (borne on fabric or a Shield)
   type: gear
+  focus: holy
   category: focus
   costCp: 500
 - id: srd52:item/entertainer-s-pack
@@ -687,6 +693,7 @@
 - id: srd52:item/holy-symbol
   name: Holy Symbol
   type: gear
+  focus: holy
   category: adventuring
   costCp: 500
   weightLb: 1
@@ -974,6 +981,7 @@
 - id: srd52:item/musical-instrument
   name: Musical Instrument
   type: tool
+  focus: instrument
   ability: cha
   text: "Ability: Charisma Weight: Varies Utilize: Play a known tune (DC 10), or improvise a song (DC 15) Variants: Bagpipes (30 GP, 6 lb.), drum (6 GP, 3 lb.), dulcimer (25 GP, 10 lb.), flute (2 GP, 1 lb.), horn (3 GP, 2 lb.), lute (35 GP, 2 lb.), lyre (30 GP, 2 lb.), pan flute (12 GP, 2 lb.), shawm (2 GP, 1 lb.), viol (30 GP, 1 lb.)"
 - id: srd52:item/musket
@@ -1022,6 +1030,7 @@
 - id: srd52:item/orb
   name: Orb
   type: gear
+  focus: arcane
   category: focus
   costCp: 2000
   weightLb: 3
@@ -1187,6 +1196,7 @@
 - id: srd52:item/reliquary
   name: Reliquary (held)
   type: gear
+  focus: holy
   category: focus
   costCp: 500
   weightLb: 2
@@ -1209,6 +1219,7 @@
 - id: srd52:item/rod
   name: Rod
   type: gear
+  focus: arcane
   category: focus
   costCp: 1000
   weightLb: 2
@@ -1371,6 +1382,7 @@
 - id: srd52:item/sprig-of-mistletoe
   name: Sprig of mistletoe
   type: gear
+  focus: druidic
   category: focus
   costCp: 100
 - id: srd52:item/spyglass
@@ -1388,6 +1400,7 @@
 - id: srd52:item/staff
   name: Staff (also a Quarterstaff)
   type: gear
+  focus: arcane
   category: focus
   costCp: 500
   weightLb: 4
@@ -1466,6 +1479,7 @@
 - id: srd52:item/wand
   name: Wand
   type: gear
+  focus: arcane
   category: focus
   costCp: 1000
   weightLb: 1
@@ -1541,12 +1555,14 @@
 - id: srd52:item/wooden-staff
   name: Wooden staff (also a Quarterstaff)
   type: gear
+  focus: druidic
   category: focus
   costCp: 500
   weightLb: 4
 - id: srd52:item/yew-wand
   name: Yew wand
   type: gear
+  focus: druidic
   category: focus
   costCp: 1000
   weightLb: 1

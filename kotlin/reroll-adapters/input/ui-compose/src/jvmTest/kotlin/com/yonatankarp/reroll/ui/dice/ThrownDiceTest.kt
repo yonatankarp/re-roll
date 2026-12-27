@@ -195,6 +195,7 @@ class ThrownDiceTest {
         /** A few pixels above the foot of the note. */
         const val NOTE_FOOT = 4f
 
-        const val THROW_THE_DAGGER_AT_THE_CHIEF = "Throw Dagger: Goblin Chief (unhurt)"
+        /** The dagger's row, thrown at the chief, by the name it is drawn with. */
+        const val THROW_THE_DAGGER_AT_THE_CHIEF = "Throw Dagger"
     }
 }

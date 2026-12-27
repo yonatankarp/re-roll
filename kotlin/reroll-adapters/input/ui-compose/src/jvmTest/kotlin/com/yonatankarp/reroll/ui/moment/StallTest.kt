@@ -34,6 +34,7 @@ import com.yonatankarp.reroll.ui.frame.CLOSE
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.look.Sizes
+import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -445,6 +446,32 @@ class StallTest {
 
         // When
         val actual = onAllNodesWithContentDescription("$UNDO_TRADE: $BOUGHT_A_DAGGER").fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone no ware carries a seal`() = onAPhone {
+        // Given
+        aStall()
+        val expected = (1..6).map { 0 }
+
+        // When
+        val actual = (1..6).map { onAllNodesWithText("$it").fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone a ware's name starts where the stall's heading does, with no room kept for a seal`() = onAPhone {
+        // Given
+        aStall()
+        val expected = onNodeWithText("Tam the Peddler").getUnclippedBoundsInRoot().left
+
+        // When
+        val actual = onNodeWithText("Dagger").getUnclippedBoundsInRoot().left
 
         // Then
         assertEquals(expected, actual)

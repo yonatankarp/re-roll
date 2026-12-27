@@ -49,14 +49,36 @@ classDiagram
     class `ChoiceGroup` {
         <<data>>
         +choices: List#lt;ChoiceGroup.Choice#gt;
-        +invoke(title: String?, choices: List#lt;ChoiceGroup.Choice#gt;)$ ChoiceGroup
+        +invoke(title: String?, choices: List#lt;ChoiceGroup.Choice#gt;, note: String?)$ ChoiceGroup
+        +note: String?
         +title: String?
     }
     class `ChoiceGroup.Choice` {
         <<data>>
         +detail: String?
+        +figures: ChoiceGroup.Choice.Figures?
         +label: String
         +option: Option.Id
+    }
+    class `ChoiceGroup.Choice.Figures` {
+        <<data>>
+        +aim: String?
+        +effect: String?
+        +name: String
+        +odds: ChoiceGroup.Choice.Odds?
+        +reach: String?
+    }
+    class `ChoiceGroup.Choice.Odds` {
+        <<sealed interface>>
+    }
+    class `ChoiceGroup.Choice.Odds.Bonus` {
+        <<data>>
+        +value: Int
+    }
+    class `ChoiceGroup.Choice.Odds.Save` {
+        <<data>>
+        +ability: String
+        +dc: Int
     }
     class `Combat` {
         <<data>>
@@ -233,6 +255,7 @@ classDiagram
         +icon: Icon?
         +label: String
         +option: Option.Id
+        +picture: PicturePath?
         +recommended: Boolean
         +selected: Boolean
         +summary: String?
@@ -265,8 +288,9 @@ classDiagram
     class `Creation.Hero` {
         <<data>>
         +abilities: List#lt;Sheet.Row#gt;
-        +invoke(title: String, subtitle: String, numbers: List#lt;Sheet.Row#gt;, abilities: List#lt;Sheet.Row#gt;, strengths: List#lt;String#gt;)$ Creation.Hero
+        +invoke(title: String, subtitle: String, numbers: List#lt;Sheet.Row#gt;, abilities: List#lt;Sheet.Row#gt;, strengths: List#lt;String#gt;, picture: PicturePath?)$ Creation.Hero
         +numbers: List#lt;Sheet.Row#gt;
+        +picture: PicturePath?
         +strengths: List#lt;String#gt;
         +subtitle: String
         +title: String
@@ -547,8 +571,9 @@ classDiagram
     class `Sheet` {
         <<data>>
         +actor: ActorId
-        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;, nextFight: List#lt;String#gt;)$ Sheet
+        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;, nextFight: List#lt;String#gt;, picture: PicturePath?)$ Sheet
         +nextFight: List#lt;String#gt;
+        +picture: PicturePath?
         +sections: List#lt;Sheet.Section#gt;
         +subtitle: String?
         +summary: List#lt;Sheet.Row#gt;
@@ -605,6 +630,8 @@ classDiagram
         +price: String
         +summary: String
     }
+    `ChoiceGroup.Choice.Odds` <|.. `ChoiceGroup.Choice.Odds.Bonus`
+    `ChoiceGroup.Choice.Odds` <|.. `ChoiceGroup.Choice.Odds.Save`
     `Cue` <|.. `Cue.Began`
     `Cue` <|.. `Cue.Cast`
     `Cue` <|.. `Cue.Down`
@@ -625,6 +652,8 @@ classDiagram
     `Card.Member` --> `Icon` : mark
     `Card` *-- `Card.Icon` : icon
     `Card` *-- `Card.Member` : members
+    `ChoiceGroup.Choice.Figures` --> `ChoiceGroup.Choice.Odds` : odds
+    `ChoiceGroup.Choice` *-- `ChoiceGroup.Choice.Figures` : figures
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
     `Combat.Board.BattleMap` *-- `Combat.Board.BattleMap.Crop` : crop
     `Combat.Board.Fog` --> `Combat.Square` : revealed, seen

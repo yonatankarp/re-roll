@@ -1,7 +1,8 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.health.Wounds
@@ -277,6 +278,23 @@ class MagicMissileCastTest {
         val expected = listOf(
             THE_ACTION_SPENT, slotSpent(1), THE_TURNS_SLOT, Occurrence.Own(DndEvent.EffectEnded(PLAYER, HIDE, null)),
         )
+
+        // When
+        val actual = ARENA_RULES.runFrame(castingSpell(MAGIC_MISSILE_ID, AT_THE_GOBLIN), fight, ScriptedDice(emptyList())).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `casting it ends what a spell cast ends on the wizard`() {
+        // Given
+        val veiled = ActiveEffect(
+            ActiveEffect.Source.of("test:veil"), GOBLIN, ActiveEffect.What.Has(Condition.Invisible), ActiveEffect.Lasts.UntilEnded,
+            endedBy = setOf(Deed.SpellCast),
+        )
+        val fight = theWizardFacingTwoGoblins(aWizard(1).copy(effects = listOf(veiled)))
+        val expected = listOf(THE_ACTION_SPENT, slotSpent(1), THE_TURNS_SLOT, Occurrence.Own(DndEvent.EffectRanOut(PLAYER, veiled)))
 
         // When
         val actual = ARENA_RULES.runFrame(castingSpell(MAGIC_MISSILE_ID, AT_THE_GOBLIN), fight, ScriptedDice(emptyList())).events

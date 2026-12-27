@@ -280,9 +280,10 @@ class Terrain(
      * The cover a target on [to] has against something coming from [from], as on the DMG's grid: lines from the
      * attacker's best corner to the target square's four corners, each one through a wall being blocked. One or two
      * blocked is half cover, three is three-quarters, four is total. Cover squares and [creatures] standing between
-     * the two (not on either end) give at least their own cover; a creature gives half.
+     * the two (not on either end) give at least their own cover; a creature gives half. An area that spreads from one
+     * [point] of [from], as a sphere from its corner, draws its lines from that point alone.
      */
-    fun cover(from: Square, to: Square, creatures: Set<Square>): Cover {
+    fun cover(from: Square, to: Square, creatures: Set<Square>, point: Pair<Int, Int>? = null): Cover {
         // Only squares in the box the two span, other than the two themselves, can be in the way.
         val box = (minOf(from.y, to.y)..maxOf(from.y, to.y)).flatMap { y ->
             (minOf(from.x, to.x)..maxOf(from.x, to.x)).map { x -> Square(x, y) }
@@ -291,7 +292,7 @@ class Terrain(
         val blocked = if (nearWalls.isEmpty()) {
             0
         } else {
-            corners(from).minOf { (cx, cy) ->
+            (point?.let(::listOf) ?: corners(from)).minOf { (cx, cy) ->
                 corners(to).count { (tx, ty) ->
                     nearWalls.any { crosses(cx.toDouble(), cy.toDouble(), tx.toDouble(), ty.toDouble(), it) } ||
                         walls.stops(grid, cx, cy, tx, ty)
@@ -395,6 +396,24 @@ class Terrain(
             val at = path.last()
             val next = at.step(dx, dy) ?: return path.takeIf { it.size > 1 }
             if (next !in grid || next in walls.squares || next in blocked || walls.cutsCorner(at, next)) {
+                return path.takeIf { it.size > 1 }
+            }
+            path += next
+        }
+        return path.takeIf { it.size > 1 }
+    }
+
+    /**
+     * The squares a creature on [start] is pulled through, up to [feet] toward [toward], 5 feet at a step, each step
+     * straight or diagonal toward it, from [start] to where it ends up, stopping before [toward] itself and as [pushed]
+     * stops; null when it can't move at all.
+     */
+    fun pulled(toward: Square, start: Square, feet: Int, blocked: Set<Square>): List<Square>? {
+        val path = mutableListOf(start)
+        repeat(feet / SQUARE_FEET) {
+            val at = path.last()
+            val next = at.step((toward.x - at.x).sign, (toward.y - at.y).sign) ?: return path.takeIf { it.size > 1 }
+            if (next == toward || next !in grid || next in walls.squares || next in blocked || walls.cutsCorner(at, next)) {
                 return path.takeIf { it.size > 1 }
             }
             path += next

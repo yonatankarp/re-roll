@@ -17,6 +17,7 @@
     - shield
   spellcasting:
     ability: cha
+    focus: holy
   swaps:
     spells: longRest
     weaponMastery: prepare

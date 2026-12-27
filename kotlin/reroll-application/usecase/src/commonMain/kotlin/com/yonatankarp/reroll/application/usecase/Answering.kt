@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.kernel.decision.Decision
 internal fun Sheet.answering(decision: Decision<*, *>?): Sheet = Sheet(
     actor, title, subtitle, summary, tags,
     sections.map { section -> Sheet.Section(section.title, section.layout, section.mark, section.rows.map { it.answering(this, decision) }) },
+    nextFight, picture,
 )
 
 private fun Sheet.Row.answering(sheet: Sheet, decision: Decision<*, *>?): Sheet.Row {

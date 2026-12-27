@@ -51,9 +51,11 @@ class MonstersTest {
     fun `every stat block the srd ships plays, all its actions, some of them or none`() {
         // Given: an action left out keeps its place, so the actions after it play at theirs; an attack plays without its
         // riders on a hit or a miss; a spell attack plays, its burst left off, so each stat block with one gains it; the
-        // damage-only save actions at one foe play, so the satyr and the horned devil play all their actions; a
-        // shape-changer plays the actions of the shape it starts in
-        val expected = mapOf("all" to 178, "some" to 154)
+        // damage-only save actions at one foe play, so the satyr and the horned devil play all their actions; a cone,
+        // line or sphere a save fills plays, so 23 stat blocks whose breath was all they lacked play all theirs; a
+        // shape-changer plays the actions of the shape it starts in; a Parry plays, so the four whose only action left
+        // out was their Parry play all, and a sprite's Invisibility plays, so it plays them all
+        val expected = mapOf("all" to 206, "some" to 126)
 
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
@@ -184,7 +186,7 @@ class MonstersTest {
     }
 
     @Test
-    fun `each save action the srd ships at one foe plays at its printed DC, reach, success, conditions and immunity`() {
+    fun `each save action the srd ships plays at its printed DC, reach, success, foes, conditions and immunity`() {
         // Given
         val expected = mapOf(
             "adult-copper-dragon#2" to "Wisdom DC 17, 120 feet, half", "adult-green-dragon#2" to "Wisdom DC 17, 120 feet, half",
@@ -193,6 +195,7 @@ class MonstersTest {
             "ancient-silver-dragon#3" to "Wisdom DC 23, 90 feet, none, Paralyzed Minutes(minutes=1, concentration=true) repeats",
             "guardian-naga#1" to "Constitution DC 16, 60 feet, half, Blinded UntilItsNextTurnStarts",
             "horned-devil#2" to "Dexterity DC 17, 10 feet, none", "kraken#2" to "Dexterity DC 23, 120 feet, half",
+            "lich#7" to "Dexterity DC 20, 150 feet, half, 1 a day, up to 4, within 30 feet of the first",
             "lich#8" to "Constitution DC 20, 60 feet, half, 1 a day",
             "lion#1" to "Wisdom DC 11, 15 feet, none, Frightened UntilItsNextTurnStarts",
             "mummy#1" to "Wisdom DC 11, 60 feet, none, Frightened UntilItsNextTurnEnds, immune 1440 minutes",
@@ -207,7 +210,7 @@ class MonstersTest {
         // When
         val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
             .flatMap { entry ->
-                entry.monster.saveActions.map { (place, action) ->
+                entry.monster.saveActions.filterValues { it.area == null }.map { (place, action) ->
                     val save = action.save
                     val uses = (action.uses as? Monster.Action.Uses.PerDay)?.let { ", ${it.most} a day" }.orEmpty()
                     val afflicts = save.afflicts.joinToString("") {
@@ -216,12 +219,28 @@ class MonstersTest {
                         ", ${it.condition} ${it.lasts}${if (it.repeats) " repeats" else ""}$ends$tie"
                     }
                     val immunity = save.immunity?.let { ", immune ${it.minutes} minutes${if (it.kin) " of its kin" else ""}" }.orEmpty()
+                    val upTo = if (action.count > 1) ", up to ${action.count}" else ""
+                    val within = action.within?.let { ", within $it feet of the first" }.orEmpty()
                     "${entry.id.toString().substringAfter("/")}#$place" to
-                        "${save.ability} ${save.dc}, ${action.feet} feet, ${if (save.halved) "half" else "none"}$uses$afflicts$immunity"
+                        "${save.ability} ${save.dc}, ${action.feet} feet, ${if (save.halved) "half" else "none"}$uses$upTo$within$afflicts$immunity"
                 }
             }
             .sortedBy { it.first }
             .toMap()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the area save actions the srd ships play by their shapes, 33 cones, 25 lines and 13 spheres`() {
+        // Given
+        val expected = mapOf("Cone" to 33, "Line" to 25, "Sphere" to 13)
+
+        // When
+        val actual = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }
+            .flatMap { entry -> entry.monster.saveActions.values.mapNotNull { it.area?.let { area -> area::class.simpleName } } }
+            .groupingBy { it }.eachCount()
 
         // Then
         assertEquals(expected, actual)

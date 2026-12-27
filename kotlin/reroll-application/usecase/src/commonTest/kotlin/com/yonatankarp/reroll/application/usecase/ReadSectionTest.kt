@@ -2,6 +2,8 @@ package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.fixtures.Bookcase
 import com.yonatankarp.reroll.application.port.input.library.SectionText
+import com.yonatankarp.reroll.application.port.input.library.readAloudBeyond
+import com.yonatankarp.reroll.application.port.input.library.readAloudBoxes
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
@@ -97,6 +99,155 @@ class ReadAloudTest {
         // Then
         assertEquals(expected, actual)
     }
+}
+
+// The one count of read-aloud boxes, which a link's box number and the boxes read aloud share.
+class ReadAloudBoxesTest {
+    @Test
+    fun `each quote opening with the mark is a box, its lines as written with their ends trimmed, and no other quote`() {
+        // Given
+        val markdown = "## Gate\n\n> [!read-aloud]   \n> A door.  \n> It creaks.\nNotes.\n> [!read-aloud]\n> A hall.\n\n" +
+            "> A sidebar.\n> [!read-aloud]\n> Still the sidebar.\n\n>[!read-aloud]\n> Unspaced, no box.\n\n> [!read-aloud]\n"
+        val expected = listOf(
+            listOf("> [!read-aloud]", "> A door.", "> It creaks."),
+            listOf("> [!read-aloud]", "> A hall."),
+            listOf("> [!read-aloud]"),
+        )
+
+        // When
+        val actual = readAloudBoxes(markdown)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}
+
+
+// The boxes read aloud are offered only where they add to what the scene's own text already shows. Every word is invented.
+class ReadAloudBeyondTest {
+    private val scene = "Rain drums on the tin roof. A lantern sways over the door, and \"Who goes there?\" calls a voice."
+
+    @Test
+    fun `a box that is the scene's text adds nothing`() {
+        // Given
+        val boxes = listOf(scene)
+
+        // When
+        val actual = readAloudBeyond(boxes, scene)
+
+        // Then
+        assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `boxes that split the scene's text between them, each found in it, add nothing`() {
+        // Given
+        val boxes = listOf("Rain drums on the tin roof.", "A lantern sways over the door,")
+
+        // When
+        val actual = readAloudBeyond(boxes, scene)
+
+        // Then
+        assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `one box the scene's text lacks keeps every box`() {
+        // Given
+        val boxes = listOf("Rain drums on the tin roof.", "A cat watches from the sill.")
+
+        // When
+        val actual = readAloudBeyond(boxes, scene)
+
+        // Then
+        assertEquals(boxes, actual)
+    }
+
+    @Test
+    fun `a box set apart from the scene's text only by its spacing adds nothing`() {
+        // Given
+        val boxes = listOf("  Rain drums on\nthe tin   roof.\n")
+
+        // When
+        val actual = readAloudBeyond(boxes, scene)
+
+        // Then
+        assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `a box set apart from the scene's text only by its curly quote marks adds nothing`() {
+        // Given
+        val boxes = listOf("and \u201cWho goes there?\u201d calls a voice.")
+
+        // When
+        val actual = readAloudBeyond(boxes, scene)
+
+        // Then
+        assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `a scene's text with curly quote marks holds a box with straight ones`() {
+        // Given
+        val curly = "The sign reads \u2018Closed\u2019 in red."
+        val boxes = listOf("The sign reads 'Closed' in red.")
+
+        // When
+        val actual = readAloudBeyond(boxes, curly)
+
+        // Then
+        assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `a box found in the scene's text only inside longer words adds to it`() {
+        // Given
+        val boxes = listOf("ain drums on the tin roo")
+
+        // When
+        val actual = readAloudBeyond(boxes, scene)
+
+        // Then
+        assertEquals(boxes, actual)
+    }
+
+    @Test
+    fun `boxes are kept where there is no scene text to hold them`() {
+        // Given
+        val boxes = listOf("Rain drums on the tin roof.")
+
+        // When
+        val actual = readAloudBeyond(boxes, null)
+
+        // Then
+        assertEquals(boxes, actual)
+    }
+
+    @Test
+    fun `a scene whose text is empty holds no box`() {
+        // Given
+        val boxes = listOf("Rain drums on the tin roof.")
+
+        // When
+        val actual = readAloudBeyond(boxes, "")
+
+        // Then
+        assertEquals(boxes, actual)
+    }
+
+    @Test
+    fun `a box set apart from the scene's text by its letter case adds to it`() {
+        // Given
+        val boxes = listOf("rain drums on the tin roof.")
+
+        // When
+        val actual = readAloudBeyond(boxes, scene)
+
+        // Then
+        assertEquals(boxes, actual)
+    }
+
 }
 
 // Runs a block that never waits to its end.

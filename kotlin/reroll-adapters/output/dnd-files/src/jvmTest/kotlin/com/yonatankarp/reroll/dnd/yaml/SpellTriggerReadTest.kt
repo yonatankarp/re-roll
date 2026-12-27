@@ -57,7 +57,7 @@ class SpellTriggerReadTest {
         val expected = listOf(NotPlayedYet("activation.trigger", "trigger")) to null
 
         // When
-        val actual = aStrikeBackOn("hitByAttack: true, damaged: true").let { it.notPlayed.drop(1) to it.spell }
+        val actual = aStrikeBackOn("hitByAttack: true, damaged: true").let { it.notPlayed to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -69,7 +69,7 @@ class SpellTriggerReadTest {
         val expected = listOf(NotPlayedYet("activation.trigger.within", "within")) to null
 
         // When
-        val actual = aStrikeBackOn("damaged: true, within: 5").let { it.notPlayed.drop(1) to it.spell }
+        val actual = aStrikeBackOn("damaged: true, within: 5").let { it.notPlayed to it.spell }
 
         // Then
         assertEquals(expected, actual)

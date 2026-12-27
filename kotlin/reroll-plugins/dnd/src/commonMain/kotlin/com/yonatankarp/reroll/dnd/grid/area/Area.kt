@@ -3,9 +3,12 @@ package com.yonatankarp.reroll.dnd.grid.area
 import com.yonatankarp.reroll.dnd.grid.Direction
 import com.yonatankarp.reroll.dnd.grid.SQUARE_FEET
 import com.yonatankarp.reroll.dnd.grid.Square
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.hypot
+import kotlin.math.sin
 
 /** A spell's or a breath's area as it lies on the grid: its shape, where it comes from and where it is aimed. */
 class Area private constructor(
@@ -17,7 +20,10 @@ class Area private constructor(
 ) {
     /** What an area looks like, with its size in feet: 5 at least. */
     sealed interface Shape {
-        /** Every square within [radius] of the point aimed at. */
+        /**
+         * Every point within [radius] of a grid corner, the one south-east of the square aimed at, as an even cube
+         * lies: so a sphere spans its whole diameter in squares, and always the square aimed at.
+         */
         data class Sphere(val radius: Int) : Shape {
             init {
                 requireSize(radius)
@@ -40,7 +46,7 @@ class Area private constructor(
             fun firstFrom(aim: Int): Int = aim - (squares - 1) / 2
         }
 
-        /** Every square within [radius] of where it comes from, wherever it is aimed. */
+        /** Every point within [radius] of the square it comes from, that square too, wherever it is aimed. */
         data class Emanation(val radius: Int) : Shape {
             init {
                 requireSize(radius)
@@ -62,14 +68,20 @@ class Area private constructor(
             }
         }
 
-        /** A cone [length] long from where it comes from toward the aim, as wide as it is far from its point. */
+        /**
+         * A cone [length] long toward the aim, as wide as it is far from its point, which lies where the way to the aim
+         * leaves the square it comes from.
+         */
         data class Cone(val length: Int) : Shape {
             init {
                 requireSize(length)
             }
         }
 
-        /** A line [length] long and [width] wide from where it comes from toward the aim. */
+        /**
+         * A line [length] long and [width] wide toward the aim from where that way leaves the square it comes from,
+         * centred on it, or for an even number of squares wide half a square to its right.
+         */
         data class Line(val length: Int, val width: Int) : Shape {
             init {
                 requireSize(length)
@@ -78,32 +90,46 @@ class Area private constructor(
         }
     }
 
+    /**
+     * Whether [point] is in the area: at least half of its square lies within the area's printed shape (the common
+     * "at least half a square" grid reading, owner ruling 2026-12-26). A ring or a wall keeps its own whole squares.
+     */
     operator fun contains(point: Square): Boolean = when (shape) {
-        is Shape.Sphere -> feetFromAim(point) <= shape.radius
+        // Round the corner south-east of the square aimed at, as an even cube is (the square aimed at is caught).
+        is Shape.Sphere -> halfIn(point, round(aimX + HALF, aimY + HALF, squares(shape.radius)))
         is Shape.Cube -> point.x - shape.firstFrom(aimX) in 0 until shape.squares && point.y - shape.firstFrom(aimY) in 0 until shape.squares
-        is Shape.Emanation -> origin.feetTo(point) <= shape.radius
+        is Shape.Emanation -> halfIn(point, roundedSquare(origin, squares(shape.radius)))
         is Shape.Ring -> feetFromAim(point) == shape.radius
         is Shape.Wall -> onWall(point, shape)
-        is Shape.Cone -> toward(point, shape.length) { along, across -> across <= along / 2 + 0.5 }
-        is Shape.Line -> toward(point, shape.length) { _, across ->
-            across <= 0.75 + (shape.width - SQUARE_FEET) / SQUARE_FEET.toDouble() / 2
-        }
+        is Shape.Cone -> pointed { start, way, side ->
+            val length = squares(shape.length)
+            listOf(start, start + way * length + side * (length / 2), start + way * length - side * (length / 2))
+        }?.let { halfIn(point, it) } == true
+        is Shape.Line -> pointed { middle, way, side ->
+            // A line an even number of squares wide runs half a square to its right, along the grid's lines when
+            // straight, so no row it half covers on each side makes it a square wider than printed.
+            val start = if (shape.width / SQUARE_FEET % 2 == 0) middle + side * HALF else middle
+            val length = squares(shape.length)
+            val half = side * (squares(shape.width) / 2)
+            listOf(start - half, start + way * length - half, start + way * length + half, start + half)
+        }?.let { halfIn(point, it) } == true
     }
 
     private fun feetFromAim(point: Square): Int = maxOf(abs(aimX - point.x), abs(aimY - point.y)) * SQUARE_FEET
 
-    /** For a shape that points from the origin at the aim: how far along that way and across it [point] lies. */
-    private fun toward(point: Square, length: Int, wide: (along: Double, across: Double) -> Boolean): Boolean {
-        val ax = aimX - origin.x
-        val ay = aimY - origin.y
-        val px = point.x - origin.x
-        val py = point.y - origin.y
-        val aimed = hypot(ax.toDouble(), ay.toDouble())
-        if (aimed == 0.0 || (px == 0 && py == 0)) return false
-        val along = (px * ax + py * ay) / aimed
-        val across = abs(px * ay - py * ax) / aimed
-        if (along <= 0 || along * SQUARE_FEET > length + SQUARE_FEET / 2.0) return false
-        return wide(along, across)
+    /**
+     * For a shape that points from the origin at the aim: its outline as [outline] draws it from where it starts, the
+     * point where the way to the aim leaves the origin's square (the middle of a side, or a corner on a diagonal), a
+     * unit step that [way] and one [side] across it. None when aimed at the origin's own square.
+     */
+    private fun pointed(outline: (start: Point, way: Point, side: Point) -> List<Point>): List<Point>? {
+        val dx = (aimX - origin.x).toDouble()
+        val dy = (aimY - origin.y).toDouble()
+        val aimed = hypot(dx, dy)
+        if (aimed == 0.0) return null
+        val way = Point(dx / aimed, dy / aimed)
+        val start = Point(origin.x.toDouble(), origin.y.toDouble()) + way * (HALF / maxOf(abs(way.x), abs(way.y)))
+        return outline(start, way, Point(-way.y, way.x))
     }
 
     private fun onWall(point: Square, wall: Shape.Wall): Boolean {
@@ -157,3 +183,60 @@ private fun requireSize(feet: Int) = require(feet >= SQUARE_FEET) { "An area is 
 
 /** To the nearest whole number, a half going up. */
 private fun rounded(value: Double): Int = floor(value + 0.5).toInt()
+
+/** A point on the grid, in squares, with each square's middle on whole numbers. */
+private data class Point(val x: Double, val y: Double) {
+    operator fun plus(other: Point) = Point(x + other.x, y + other.y)
+
+    operator fun minus(other: Point) = Point(x - other.x, y - other.y)
+
+    operator fun times(by: Double) = Point(x * by, y * by)
+}
+
+private const val HALF = 0.5
+
+// The share of a square an area covers that is "half", less a hair so an exact half counts despite rounding.
+private const val HALF_SQUARE = 0.5 - 1e-9
+
+// shortcut: a round shape is drawn as a polygon of this many sides inside the circle, a hair smaller than printed
+// (weaker); upgrade to an exact circle-square overlap if a square ever sits that close to half.
+private const val ROUND_SIDES = 64
+
+private fun squares(feet: Int): Double = feet / SQUARE_FEET.toDouble()
+
+/** Whether at least half of [square] lies within the convex [outline]. */
+private fun halfIn(square: Square, outline: List<Point>): Boolean {
+    val left = square.x - HALF
+    val top = square.y - HALF
+    val inside = outline
+        .clipped { it.x - left }
+        .clipped { left + 1 - it.x }
+        .clipped { it.y - top }
+        .clipped { top + 1 - it.y }
+    return areaOf(inside) >= HALF_SQUARE
+}
+
+/** The part of a convex outline where [keep] is not negative, [keep] being linear (one side of a straight edge). */
+private fun List<Point>.clipped(keep: (Point) -> Double): List<Point> = indices.flatMap { i ->
+    val from = this[i]
+    val to = this[(i + 1) % size]
+    val a = keep(from)
+    val b = keep(to)
+    listOfNotNull(from.takeIf { a >= 0 }, if ((a >= 0) != (b >= 0)) from + (to - from) * (a / (a - b)) else null)
+}
+
+private fun areaOf(outline: List<Point>): Double =
+    abs(outline.indices.sumOf { i -> outline[i].x * outline[(i + 1) % outline.size].y - outline[(i + 1) % outline.size].x * outline[i].y }) / 2
+
+/** A circle of [radius] squares round ([x], [y]). */
+private fun round(x: Double, y: Double, radius: Double): List<Point> =
+    (0 until ROUND_SIDES).map { k -> Point(x, y) + onCircle(k) * radius }
+
+/** Every point within [radius] squares of [square]'s own square: its four corners' circles and what lies between. */
+private fun roundedSquare(square: Square, radius: Double): List<Point> = (0 until 4).flatMap { quarter ->
+    // The quarters run east to south to west to north, each round the corner on its side.
+    val corner = Point(square.x + if (quarter == 0 || quarter == 3) HALF else -HALF, square.y + if (quarter < 2) HALF else -HALF)
+    (0..ROUND_SIDES / 4).map { k -> corner + onCircle(quarter * ROUND_SIDES / 4 + k) * radius }
+}
+
+private fun onCircle(k: Int): Point = (2 * PI * k / ROUND_SIDES).let { Point(cos(it), sin(it)) }

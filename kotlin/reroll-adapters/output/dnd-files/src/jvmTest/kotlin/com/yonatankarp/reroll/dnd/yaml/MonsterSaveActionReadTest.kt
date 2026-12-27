@@ -9,12 +9,16 @@ import com.yonatankarp.reroll.dnd.rulebook.leftOutAtAssembly
 import com.yonatankarp.reroll.dnd.rulebook.playedBeside
 import com.yonatankarp.reroll.dnd.rulebook.rulebookWith
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.plugin.readYaml
+import kotlin.io.path.readText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A stat block's action that forces a save, as SRD 5.2.1 prints one ("Wisdom Saving Throw: DC 13, one creature the
 // monster can see within 60 feet. Failure: 7 (2d6) Psychic damage. Success: Half damage."), plays when it costs the
-// action, aims at one foe within a number of feet, and deals damage alone at the DC printed. Every other piece is told
+// action, aims at up to a count of foes within a number of feet (each other one within some feet of the first where it
+// prints so), and deals damage alone at the DC printed. Every other piece is told
 // and leaves it out. The made-up Lash below, after a Claw at place 0.
 
 private fun aLash(
@@ -44,6 +48,45 @@ class MonsterSaveActionReadTest {
         val read = readWith(aLash())
         val (place, lash) = read.monster.saveActions.entries.single()
         val actual = listOf(place, lash.save.ability, lash.save.dc.value, lash.feet, lash.save.halved, lash.save.damage.map { it.type }, lash.uses)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save at up to two foes plays at up to two of them within its feet`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to listOf(Triple(60, 2, null))
+
+        // When
+        val read = readWith(aLash(targeting = "{ creatures: 2, range: 60, side: enemy }"))
+        val actual = read.notPlayed to read.monster.saveActions.values.map { Triple(it.feet, it.count, it.within) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save leaping from its first foe plays at up to its count of foes, the others within the feet of the first it prints`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to listOf(Triple(150, 4, 30))
+
+        // When
+        val read = readWith(aLash(targeting = "{ creatures: 4, range: 150, side: enemy, within: 30 }"))
+        val actual = read.notPlayed to read.monster.saveActions.values.map { Triple(it.feet, it.count, it.within) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save at two allies is told by its creatures and left out`() {
+        // Given
+        val expected = listOf(NotPlayedYet(at("targeting"), "creatures")) to emptyMap<Int, Monster.SaveAction>()
+
+        // When
+        val read = readWith(aLash(targeting = "{ creatures: 2, range: 60, side: ally }"))
+        val actual = read.notPlayed to read.monster.saveActions
 
         // Then
         assertEquals(expected, actual)
@@ -126,7 +169,7 @@ class MonsterSaveActionReadTest {
             listOf(NotPlayedYet(at("resolution.onSuccess.0"), "applyCondition")),
             listOf(NotPlayedYet(at("resolution.damage"), "types")),
             listOf(NotPlayedYet(at("cost"), "cost")),
-            listOf(NotPlayedYet(at("targeting"), "area")),
+            listOf(NotPlayedYet(at("targeting.side"), "any")),
             listOf(NotPlayedYet(at("targeting.creatureTypes"), "creatureTypes")),
             listOf(NotPlayedYet(at("targeting"), "targeting")),
             listOf(NotPlayedYet(at("oneTarget"), "oneTarget")),
@@ -189,7 +232,36 @@ private val A_LASH_SPELL: SpellEntry = readOf(
         "range: 60 feet, components: V, text: T, automation: full, level: 1, duration: instantaneous }",
 )
 
+// The Whirlwind spell, beside the srd52 air elemental's Whirlwind, a save action that is no cast in print.
+private val A_WHIRLWIND_SPELL: SpellEntry = readOf(
+    "spells/s.yaml", "a:spell/whirlwind",
+    "{ id: 'a:spell/whirlwind', name: Whirlwind, school: evocation, classes: ['srd52:class/wizard'], castingTime: Action, " +
+        "range: 300 feet, components: V, text: T, automation: full, level: 7, duration: instantaneous }",
+)
+
+// The `spell` key the shipped air elemental writes on its Whirlwind; null where it writes none.
+private fun shippedWhirlwindSpellKey(): Yaml? {
+    val monsters = readYaml(SRD52.resolve("monsters/srd.yaml").readText()) as Yaml.Sequence
+    val elemental = monsters.items.filterIsInstance<Yaml.Mapping>().single { it["id"] == Yaml.Text("srd52:monster/air-elemental") }
+    val actions = (elemental["actions"] as Yaml.Sequence).items.filterIsInstance<Yaml.Mapping>()
+    return actions.single { it["name"] == Yaml.Text("Whirlwind") }["spell"]
+}
+
 class MonsterSaveActionSpellReadTest {
+    @Test
+    fun `the air elemental's Whirlwind is marked no spell, so beside the Whirlwind spell it is kept where an unmarked one is left out`() {
+        // Given
+        val expected = listOf(Yaml.TrueOrFalse(false), null, false)
+
+        // When
+        val whirlwind = { keys: String -> aLash(keys = keys).replace("name: Lash,", "name: Whirlwind,") }
+        val kept = { keys: String -> readWith(whirlwind(keys)).playedBeside(listOf(A_WHIRLWIND_SPELL)).saveAction(1)?.spell }
+        val actual = listOf(shippedWhirlwindSpellKey(), kept(""), kept("spell: false,"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a save action marked spell true is a spell, and one marked false or not marked is none`() {
         // Given

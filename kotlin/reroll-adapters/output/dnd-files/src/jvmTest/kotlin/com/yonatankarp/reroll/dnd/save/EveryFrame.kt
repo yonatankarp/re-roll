@@ -227,6 +227,20 @@ private val BURSTS: List<DndFrame> = listOf(
     ),
 )
 
+/** A stat block's save action at its place 2 with foes still to save, as asked about a Luck Point, since #285. */
+internal val SAVES_AGAINST_AN_ACTION_LUCKY = DndFrame.SavesAgainstAction(
+    THE_GOBLIN, 2, mapOf(DamageType.Lightning to 9), listOf(PLAYER, THE_ROGUE), emptyList(),
+)
+
+/** The same saves once a foe before them was offered a Reaction and the first's point was spent. */
+private val SAVES_AGAINST_AN_ACTION: List<DndFrame> = listOf(
+    SAVES_AGAINST_AN_ACTION_LUCKY,
+    DndFrame.SavesAgainstAction(
+        THE_GOBLIN, 2, mapOf(DamageType.Lightning to 9, DamageType.Thunder to 0), listOf(THE_ROGUE),
+        listOf(DndFrame.ConcentrationSave(PLAYER, Dc.of(10)), DndFrame.CheckCombatEnd), Luck.Spent,
+    ),
+)
+
 /** An attack roll a Luck Point was spent on, by its attacker or against it by its target, or declined, since L1. */
 private val LUCKY_ATTACKS: List<DndFrame> = listOf(
     ATTACKING_LUCKY.lucked(Luck.Spent), ATTACKED_LUCKY.lucked(Luck.Imposed), ATTACKING_LUCKY.lucked(Luck.Declined),
@@ -237,7 +251,6 @@ private val LUCKY_ATTACKS: List<DndFrame> = listOf(
 private val MARKED_REROLLS: List<DndFrame> = listOf(
     DndFrame.AttackRoll(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6), again = true),
 )
-
 /**
  * The moment Legendary Actions are taken in after the goblin's turn, since #362 S2, and with the Luck Point its next
  * save's foe chose, since #310, and the turn passing after it.
@@ -280,4 +293,6 @@ val EVERY_FRAME: List<DndFrame> =
         DndFrame.GiveCondition(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Condition.Deafened) +
         DndFrame.BuildStep(PLAYER, listOf(skills(Skill.Insight)), DndFrame.BuildStep.HitPointsPick.Roll) +
         // A move by the shorter way the player chose, since #416.
-        DndFrame.Move(PLAYER, Square(3, 6), shorter = true)
+        DndFrame.Move(PLAYER, Square(3, 6), shorter = true) + SAVES_AGAINST_AN_ACTION
+
+

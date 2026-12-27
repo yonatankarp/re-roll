@@ -106,6 +106,41 @@ class BookLinkCheckTest {
     }
 
     @Test
+    fun `a heading the rule system adds to a scene's links is held like the written ones`() {
+        // Given
+        val storage = aStorage {
+            tale(scenes = "- { id: start, text: S, library: ['lore/0001-prone'] }\n")
+            lore("main/library/lore")
+        }
+        val expected = listOf(ofTale("start", "lore/0009-gone", "no book's record of section ids leads it to a heading"))
+
+        // When
+        val actual = storage.checked(linked = { it.written + "lore/0009-gone" }).findings
+            .filterIsInstance<PackFinding.LinkToNoSection>().map { it.issue }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run the rule system refuses is told for that, and its links are not held to the books`() {
+        // Given
+        val storage = aStorage {
+            tale(scenes = "- { id: start, text: S, library: ['lore/0009-gone'] }\n")
+            lore("main/library/lore")
+        }
+        val refusal = Issue("tale", null, "no hero to play")
+        val expected = listOf<PackFinding>(PackFinding.Refused(refusal))
+
+        // When
+        val actual = storage.checked(bound = { _, _, _ -> listOf(refusal) }).findings
+            .filter { it is PackFinding.Refused || it is PackFinding.LinkToNoSection }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a link written twice in a scene is told once`() {
         // Given
         val storage = aStorage {
@@ -154,12 +189,48 @@ class BookLinkCheckTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a link to read-aloud boxes the section holds is not told`() {
+        // Given
+        val storage = aStorage {
+            tale(scenes = "- { id: start, text: S, library: ['lore/0001-prone#face-down#box=1', 'lore/0001-prone#box=1-2'] }\n")
+            lore("main/library/lore")
+        }
+        val expected = emptyList<Issue>()
+
+        // When
+        val actual = storage.linkIssues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a box past the sections last read-aloud box, or a malformed box fragment, is told by the link as written`() {
+        // Given
+        val storage = aStorage {
+            tale(scenes = "- { id: start, text: S, library: ['lore/0001-prone#face-down#box=2', 'lore/0001-prone#box=2-3', 'lore/0001-prone#face-down#box=0'] }\n")
+            lore("main/library/lore")
+        }
+        val expected = listOf(
+            ofTale("start", "lore/0001-prone#face-down#box=2", "its section has no read-aloud box numbered 2, only 1"),
+            ofTale("start", "lore/0001-prone#box=2-3", "its section has no read-aloud box numbered 3, only 2"),
+            ofTale("start", "lore/0001-prone#face-down#box=0", "its box fragment \"box=0\" is not box=N or box=N-M, N from 1 and M no less"),
+        )
+
+        // When
+        val actual = storage.linkIssues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private fun Storage.linkIssues(): List<Issue> = checked().findings.filterIsInstance<PackFinding.LinkToNoSection>().map { it.issue }
 
     // A made-up book in [at] whose record holds [ids] and [aliases], its one file printing Prone and, under it, Face Down.
     private fun Storage.lore(at: String, ids: String = """["0001-prone", "0001-prone#face-down"]""", aliases: String = "{}") {
         file("$at/index.json", """{ "title": "Lore", "entries": [{ "path": ["Prone"], "file": "0001-prone.md" }] }""")
-        file("$at/0001-prone.md", "## Prone\n\nOn the ground.\n\n### Face Down\n\n> [!read-aloud]\n> Dust.\n")
+        file("$at/0001-prone.md", "## Prone\n\n> [!read-aloud]\n> The lantern gutters.\n\n### Face Down\n\n> [!read-aloud]\n> Dust.\n")
         file("$at/ids.json", """{"ids": $ids, "aliases": $aliases}""")
     }
 
