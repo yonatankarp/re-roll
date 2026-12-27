@@ -36,6 +36,22 @@ class DoorReadTest {
     }
 
     @Test
+    fun `a door reads each way it can stand`() {
+        // Given
+        val written = listOf("open", "closed", "locked")
+        val expected = listOf(MapObject.Door.Open, MapObject.Door.Closed, MapObject.Door.Locked)
+
+        // When
+        val actual = written.map { standing ->
+            aMapWith("[{ id: door, at: [[1, 1]], ac: 15, hp: 18, fills: true, door: $standing }]")
+                .parts().encounters.single().battlemap?.objects?.single()?.door
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a door that does not fill its square is told at fills`() {
         // Given
         val expected = listOf("0.battlemap.objects.0.fills: must be \"true\"")

@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.dice.face
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
@@ -9,6 +10,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.system.Refusal
 import kotlin.test.Test
@@ -44,6 +46,10 @@ private val DndState.goblinInSight: Boolean get() = Square(5, 1) in requireNotNu
 
 /** How the door stands on the fight's map now. */
 private val DndState.doorStanding: MapObject.Door? get() = requireNotNull(combat).thing(THE_DOOR)?.door
+
+/** What comes after the player does [how] with the door, on d20s showing [faces]. */
+private fun DndState.takingTheDoor(how: TurnChoice.Door.How, vararg faces: Int): List<Next<DndFrame, DndResume>> =
+    ARENA_RULES.runFrame(DndFrame.TakeAction(ActorId.PLAYER, TurnChoice.Door(THE_DOOR, how)), this, ScriptedDice(faces.toList())).next
 
 class DoorUsedTest {
     @Test
@@ -167,6 +173,32 @@ class DoorUsedTest {
 
         // When
         val actual = assertFailsWith<Refusal> { fight.apply(DndEvent.DoorChanged(THE_DOOR, MapObject.Door.Open)) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `forcing a door ends the action, checking first whether the fight is over`() {
+        // Given
+        val fight = theFighterAtTheDoor(aDoor(MapObject.Door.Locked, forceDc = 15))
+        val expected = listOf<Next<DndFrame, DndResume>>(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.AfterAction(ActorId.PLAYER)))
+
+        // When
+        val actual = fight.takingTheDoor(TurnChoice.Door.How.Force, 10)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `opening a door leaves the action to come`() {
+        // Given
+        val fight = theFighterAtTheDoor(aDoor(MapObject.Door.Closed))
+        val expected = emptyList<Next<DndFrame, DndResume>>()
+
+        // When
+        val actual = fight.takingTheDoor(TurnChoice.Door.How.Open)
 
         // Then
         assertEquals(expected, actual)

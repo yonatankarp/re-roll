@@ -47,6 +47,18 @@ class DoorOfferedTest {
     }
 
     @Test
+    fun `an open door is not offered shutting on an ally standing in the doorway`() {
+        // Given
+        val expected = emptyList<Option>()
+
+        // When
+        val actual = theFighterAtTheDoor(aDoor(MapObject.Door.Open), others = arrayOf(anAlly() to THE_DOORWAY)).doorsOffered()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a locked door that can be forced is offered forcing`() {
         // Given
         val expected = listOf(doorOption(TurnChoice.Door.How.Force))
@@ -84,7 +96,7 @@ class DoorOfferedTest {
     }
 
     @Test
-    fun `a door opened this turn leaves no door to open or shut until the next`() {
+    fun `a door opened this turn leaves no door to open or shut this turn`() {
         // Given
         val handled = theFighterAtTheDoor(aDoor(MapObject.Door.Closed)).doorUsed(TurnChoice.Door.How.Open).state
         val expected = emptyList<Option>()
@@ -97,7 +109,7 @@ class DoorOfferedTest {
     }
 
     @Test
-    fun `a door shut this turn is not opened again until the next`() {
+    fun `a door shut this turn is not opened again this turn`() {
         // Given
         val handled = theFighterAtTheDoor(aDoor(MapObject.Door.Open)).doorUsed(TurnChoice.Door.How.Close).state
         val expected = emptyList<Option>()

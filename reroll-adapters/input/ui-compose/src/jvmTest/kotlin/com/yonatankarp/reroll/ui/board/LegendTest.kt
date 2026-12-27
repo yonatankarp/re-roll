@@ -22,19 +22,39 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class LegendTest {
     @Test
-    fun `the legend names each door by how it stands`() = inADesktopWindow {
+    fun `the legend names the road's shut gate a closed door and no other door`() = inADesktopWindow {
         // Given
-        setContent {
-            BookTheme(false) {
-                Legend(requireNotNull(theRoadWithTheGate(Combat.Board.Ground.Kind.ClosedDoor).board), CORIN_VALE)
-                Legend(requireNotNull(theRoadWithTheGate(Combat.Board.Ground.Kind.OpenDoor).board), CORIN_VALE)
-                Legend(requireNotNull(theRoadWithTheGate(Combat.Board.Ground.Kind.LockedDoor).board), CORIN_VALE)
-            }
-        }
-        val expected = listOf(1, 1, 1)
+        setContent { BookTheme(false) { Legend(requireNotNull(theRoadWithTheGate(Combat.Board.Ground.Kind.ClosedDoor).board), CORIN_VALE) } }
+        val expected = listOf(1, 0, 0)
 
         // When
-        val actual = listOf("Closed door", "Open door", "Locked door").map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+        val actual = DOORS.map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the legend names the road's open gate an open door and no other door`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme(false) { Legend(requireNotNull(theRoadWithTheGate(Combat.Board.Ground.Kind.OpenDoor).board), CORIN_VALE) } }
+        val expected = listOf(0, 1, 0)
+
+        // When
+        val actual = DOORS.map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the legend names the road's locked gate a locked door and no other door`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme(false) { Legend(requireNotNull(theRoadWithTheGate(Combat.Board.Ground.Kind.LockedDoor).board), CORIN_VALE) } }
+        val expected = listOf(0, 0, 1)
+
+        // When
+        val actual = DOORS.map { onAllNodesWithText(it).fetchSemanticsNodes().size }
 
         // Then
         assertEquals(expected, actual)
@@ -121,6 +141,9 @@ class LegendTest {
     }
 
     private companion object {
+        /** What the legend calls a door: closed, open and locked. */
+        val DOORS = listOf("Closed door", "Open door", "Locked door")
+
         const val CORIN_VALE = "Corin Vale"
         const val CORIN_VALE_CAN_REACH = "Corin Vale can reach"
         val EVERY_MARK = listOf(RISKY, "Difficult terrain", "Half cover", "Three-quarters cover", "Dim light", "Darkness", "Water", "Closed door")
