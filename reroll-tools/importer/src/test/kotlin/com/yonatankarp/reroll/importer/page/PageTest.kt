@@ -87,6 +87,83 @@ class PageTest {
         assertEquals(expected, actual)
     }
 
+    // Older pages class a sidebar as rules text; a box's word in an id or a link makes no box.
+    @Test
+    fun `a box is told by its class and never by its id or a link`() {
+        // Given
+        val page = """<aside class="rules-text" id="FenLaw"><p>Law.</p></aside>""" +
+            """<aside id="aside-fen--saying" class="epigraph"><p>Saying.</p></aside>""" +
+            """<div data-class="sidebar" id="quote-box"><p>Plain.</p></div><p id="SeasideCave"><a href="#sidebarFen">Linked.</a></p>"""
+        val expected = listOf(
+            Block.Paragraph("Law.", quote = true),
+            Block.Paragraph("Saying.", quote = false),
+            Block.Paragraph("Plain.", quote = false),
+            Block.Paragraph("Linked.", quote = false),
+        )
+
+        // When
+        val actual = blocksOf(page).blocks
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Only an aside, with no class, whose own id ends in Aside: a class says what the box is, and another id says nothing.
+    @Test
+    fun `an aside with no class named for its area is a read-aloud box`() {
+        // Given
+        val page = """<aside id="#F2FenGateAside"><p>Reeds part.</p></aside><aside class="epigraph" id="FenAside"><p>Saying.</p></aside>""" +
+            """<aside id="FenAsideNote"><p>Note.</p></aside><aside data-chunk-id="FenAside"><p>Chunk.</p></aside>""" +
+            """<div id="FenAside"><p>Division.</p></div>"""
+        val expected = listOf(
+            Block.Paragraph("Reeds part.", quote = true, readAloud = true),
+            Block.Paragraph("Saying.", quote = false),
+            Block.Paragraph("Note.", quote = false),
+            Block.Paragraph("Chunk.", quote = false),
+            Block.Paragraph("Division.", quote = false),
+        )
+
+        // When
+        val actual = blocksOf(page).blocks
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the paragraphs and list of a table's cell stay in the cell`() {
+        // Given
+        val page = """<table><tr><th><p>Bait</p></th><th>Catch</th></tr>""" +
+            """<tr><td><p>Worm</p><p>or grub</p></td><td>Fish:<ul><li>eel</li><li>pike</li></ul></td></tr></table><p>After.</p>"""
+        val expected = listOf(
+            Block.Table("", listOf(listOf("Bait", "Catch"), listOf("Worm or grub", "Fish: eel pike")), quote = false),
+            Block.Paragraph("After.", quote = false),
+        )
+
+        // When
+        val actual = blocksOf(page).blocks
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cell the page never closes ends with its table`() {
+        // Given
+        val page = """<table><tr><td>Fog</td></tr><tr><td></table><p>One.</p><p>Two.</p>"""
+        val expected = listOf(
+            Block.Table("", listOf(listOf("Fog")), quote = false),
+            Block.Paragraph("One.", quote = false),
+            Block.Paragraph("Two.", quote = false),
+        )
+
+        // When
+        val actual = blocksOf(page).blocks
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The innermost box decides: a sidebar inside a read-aloud box is not read aloud, and the box's own text after it is.
     @Test
     fun `a box inside another box is read aloud as the innermost one says`() {
