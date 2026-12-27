@@ -216,6 +216,22 @@ class MonsterAreaSaveTest {
     }
 
     @Test
+    fun `a creature behind total cover from the point a line spreads from is not caught`() {
+        // Given: aimed east at the fighter on 3,3, the line spreads from the middle of the breather's east side; a wall on
+        // 5,3 stands in the way of all four lines from that point to the corners of a goblin on 7,3 along the line, though
+        // lines from the breather's north-east corner run along the wall's top edge to the goblin's top corners
+        val walled = groundWith(walls = setOf(Square(5, 3)))
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin() to Square(7, 3), terrain = walled)
+        val expected = listOf(PLAYER)
+
+        // When
+        val actual = fight.caughtBy(BOLT, PLAYER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a cube catches the creatures in its squares round the foe aimed at`() {
         // Given: the fighter 25 feet off; a goblin a diagonal past it, inside the cube, a second goblin a square before it
         val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(6, 3), aGoblin() to Square(7, 4), aGoblin(GOBLIN_2) to Square(5, 3))
