@@ -25,7 +25,8 @@ private const val LOWEST_RECHARGE = 2
  * A stat block's action at its place: the action the rules play of it, or, where it is left out, its name and whether
  * it is an attack that costs the action alone, which a Multiattack may name. The rules play an attack that costs the
  * action, a weapon attack or a spell attack (`type: spell`, which casts a spell, each of its `projectiles` its own attack
- * roll), at one foe within a number of feet and with Disadvantage past its normal range where it prints one, with its
+ * roll), at one foe within a number of feet (one of up to a count there, and only one its monster sees where it
+ * prints `seen`) and with Disadvantage past its normal range where it prints one, with its
  * printed bonus to hit and its damage, and nothing else on a hit or a miss but a hit that leaves a creature it drops to 0
  * Hit Points Stable, where it prints that (`stabilize` on a hit), or a hit that grapples its target and nothing else,
  * at the escape DC written beside it (`escapeDc` on the hit's `applyCondition: grappled`), holding one creature at a time where it is
@@ -39,9 +40,13 @@ private const val LOWEST_RECHARGE = 2
  * otherwise play stronger than printed. An action printed for some shapes is played only where its stat block's [Shapes] put it in reach, and
  * otherwise told by its `shapes` and left out. One set off by damage (`trigger.afterDamage`) is read as a Rampage
  * ([RAMPAGE_ACTIVATION]) and keeps its place as an action left out of the attacks; one set off by a kill
- * (`trigger.afterKill`) is told by it and left out at its place, whatever else it writes. Any other action, and one with any other piece the rules do not play, is
- * left out, and each piece told. An action that forces a saving throw is read as [SAVE_ACTIVATION] says, its uses as an
- * attack's; `spell: true` beside it says it casts a spell, and `spell` beside any other action is told and leaves it out. Its name, and the name of each shape it is printed for, may be anything but empty.
+ * (`trigger.afterKill`) is told by it and left out at its place, whatever else it writes. A Reaction that adds to its
+ * monster's Armor Class against a hit is read as a Parry ([PARRY_ACTIVATION]), told and left out where any piece of it
+ * does not play, as a Riposte's attack back; one that cuts the damage of a hit, as Deflect Missile
+ * ([DAMAGE_CUT_ACTIVATION]), its uses as an attack's, the same way. Any other action, and one with any other piece the
+ * rules do not play, is left out, and each piece told. An action that forces a saving throw is read as [SAVE_ACTIVATION] says, its uses as an
+ * attack's, and one that lands with no roll and no save as [SURE_ACTIVATION] says, its uses as an attack's too;
+ * `spell: true` beside either says it casts a spell, and `spell` beside any other action is told and leaves it out. Its name, and the name of each shape it is printed for, may be anything but empty.
  */
 internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     val toldBefore = told
@@ -65,13 +70,47 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
         val played = rampage?.takeIf { told == toldBefore }?.let { ReadRampage(Monster.Action.Uses.PerDay(it.pool, perDay ?: 1), it.makes) }
         return@map name?.let { PrintedRead(Monster.Told(it, attackWithTheAction = false), played) }
     }
+    if (parries(written("activation"))) {
+        val parry = required("activation", PARRY_ACTIVATION)
+        if (spell != null) tellAt("spell", "spell")
+        // A Parry spends no use, so a `recharge` or `perDay` beside it is told.
+        val _ = usesOf(null, recharge, perDay)
+        val plays = parry?.takeIf { told == toldBefore }
+        return@map name?.let {
+            PrintedRead(plays?.let { Monster.Parry(name, it.bonus, it.melee) } ?: Monster.Told(name, attackWithTheAction = false), rampage = null)
+        }
+    }
+    if (cutsDamage(written("activation"))) {
+        val cut = required("activation", DAMAGE_CUT_ACTIVATION)
+        if (spell != null) tellAt("spell", "spell")
+        val uses = usesOf(cut?.pool, recharge, perDay)
+        val plays = cut?.takeIf { told - toldBefore == it.leftOff }
+        return@map name?.let {
+            PrintedRead(
+                plays?.let { Monster.DamageCut(name, it.amount, it.ranged, it.against, uses) } ?: Monster.Told(name, attackWithTheAction = false),
+                rampage = null,
+            )
+        }
+    }
     if (resolvesBySave(written("activation"))) {
         val save = required("activation", SAVE_ACTIVATION)
         val uses = usesOf(save?.pool, recharge, perDay)
         val plays = save?.takeIf { told == toldBefore }
         return@map name?.let {
             PrintedRead(
-                plays?.let { Monster.SaveAction(name, it.feet, it.save, uses, spell = spell == true) } ?: Monster.Told(name, attackWithTheAction = false),
+                plays?.let { Monster.SaveAction(name, it.feet, it.save, uses, spell = spell == true, count = it.count, within = it.within, area = it.area) } ?: Monster.Told(name, attackWithTheAction = false),
+                rampage = null,
+                unmarked = plays != null && spell == null,
+            )
+        }
+    }
+    if (resolvesWithoutARoll(written("activation"))) {
+        val sure = required("activation", SURE_ACTIVATION)
+        val uses = usesOf(sure?.pool, recharge, perDay)
+        val plays = sure?.takeIf { told == toldBefore }
+        return@map name?.let {
+            PrintedRead(
+                plays?.let { Monster.SureAction(name, it.does, it.bonusAction, uses, spell = spell == true) } ?: Monster.Told(name, attackWithTheAction = false),
                 rampage = null,
                 unmarked = plays != null && spell == null,
             )
@@ -84,7 +123,7 @@ internal fun printedAction(shapes: Shapes): Reads<PrintedRead> = Keys.map {
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
     name?.let {
         PrintedRead(
-            plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled, it.grapple, it.spell, it.projectiles, it.burst, it.occasional) } ?: Monster.Told(name, withTheAction),
+            plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied, it.stabilizes, it.sparesItsGrappled, it.grapple, it.spell, it.projectiles, it.burst, it.occasional, it.seen) } ?: Monster.Told(name, withTheAction),
             rampage = null,
         )
     }
@@ -105,15 +144,15 @@ private fun Keys.usesOf(pool: Pool?, recharge: Int?, perDay: Int?): Monster.Acti
 
 /**
  * A printed action as read: what it plays as at its place, the [rampage] it is where it is one that plays, and whether
- * it is a save action that plays with no `spell` key written ([unmarked]), which may yet be a spell it casts.
+ * it is a save or sure action that plays with no `spell` key written ([unmarked]), which may yet be a spell it casts.
  */
 internal class PrintedRead(val printed: Monster.Printed, val rampage: ReadRampage?, val unmarked: Boolean = false)
 
 // An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, the
 // damage it deals while its monster is not Bloodied, where it prints more then, whether its hit stabilizes, whether
 // it spares a creature its monster grapples, the grapple its hit leaves, if it grapples, whether it casts a spell, how
-// many projectiles it throws, the burst its spell goes off in, if it prints one that plays, and the damage it deals in
-// place of its own against a Bloodied target or with Advantage.
+// many projectiles it throws, the burst its spell goes off in, if it prints one that plays, the damage it deals in
+// place of its own against a Bloodied target or with Advantage, and whether it is made only at a creature its monster sees.
 private class ReadAttack(
     val attack: Attack,
     val ridersLeftOff: Int,
@@ -126,6 +165,7 @@ private class ReadAttack(
     val projectiles: Int,
     val burst: Monster.Action.Burst?,
     val occasional: Monster.Action.Occasional?,
+    val seen: Boolean,
 )
 
 // The name of a printed action or shape, which may be anything but empty.
@@ -155,8 +195,7 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
     // A cost of parts each read, other than the action alone, is told as a whole; a part told already says enough.
     if (cost != null && action == null && cost.size == partsOf(written("cost"))) tellAt("cost", "cost")
     val feet = when (reach) {
-        // A stat block's attack doesn't check sight, so one only at a creature its user sees is told.
-        is Feature.Activation.Reach.Foe -> if (reach.seen) tellAt("targeting.seen", "seen") else reach.feet
+        is Feature.Activation.Reach.Foe -> reach.feet
         null -> null
         Feature.Activation.Reach.Itself, is Feature.Activation.Reach.Ally, is Feature.Activation.Reach.BloodiedAllies ->
             tellAt("targeting", "targeting")
@@ -171,7 +210,7 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
         ReadAttack(
             attack.at(Attack.Range(feet, normal)), ridersLeftOff + if (ridersLeftOff > 0) oneTarget else 0, pools.singleOrNull(),
             attack.unbloodied, attack.stabilizes, targeting?.sparesItsGrappled == true,
-            attack.grapple, attack.spell, projectiles ?: 1, attack.burst, attack.occasional,
+            attack.grapple, attack.spell, projectiles ?: 1, attack.burst, attack.occasional, (reach as? Feature.Activation.Reach.Foe)?.seen == true,
         )
     } else {
         null

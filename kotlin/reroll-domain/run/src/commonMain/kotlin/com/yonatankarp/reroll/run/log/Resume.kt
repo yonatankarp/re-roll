@@ -13,6 +13,9 @@ import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.start.playDice
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.state.GameState
+import com.yonatankarp.reroll.run.state.Happened
+import com.yonatankarp.reroll.run.state.RunEvent
+import com.yonatankarp.reroll.run.state.Stacked
 import com.yonatankarp.reroll.run.turn.Input
 import com.yonatankarp.reroll.run.turn.Pending
 import com.yonatankarp.reroll.run.turn.pending
@@ -25,7 +28,8 @@ import com.yonatankarp.reroll.run.turn.pending
  * must never be handed. Refused too when the log's start stands at other dice than the seed the save names gives,
  * and when an answer names another decision than the one the run waited on. Seeing that the run has settled, and what
  * it waited on before each answer, asks the rule system only what it waits on. Refused as damaged, beside another
- * rule system, when the rules or the adventure as they are now cannot take up its log.
+ * rule system, when the rules or the adventure as they are now cannot take up its log, a frame of the rule system's own
+ * pushed where its rules say it cannot stand among them.
  */
 fun <
     S : SystemState,
@@ -75,12 +79,43 @@ private fun <
     )
     if (start == null || findings.isNotEmpty()) return Resumption.Refused(findings)
     // Where the run stood before each entry, and at the end: the log folded once, from its start.
-    val stood = save.log.runningFold(start) { before, entry -> entry.events.fold(before, ::apply) }
+    val stood = save.log.runningFold(start) { before, entry -> entry.events.fold(before, ::takenUp) }
     if (!save.log.zip(stood).all { (entry, before) -> answers(entry, before) }) {
         return Resumption.Refused(listOf(Resumption.Finding.AnsweredUnasked))
     }
     val state = stood.last()
     return if (settled(state)) Resumption.Resumed(state) else Resumption.Refused(listOf(Resumption.Finding.Unsettled))
+}
+
+/**
+ * Where the run stands once [happened] has, as its saved log is taken up: a frame of the rule system's own pushed where
+ * it could not have been, by the system's rules where the run stood just before, is refused, and the save with it.
+ */
+private fun <
+    S : SystemState,
+    C : Check,
+    N : Encounter,
+    F : SystemFrame,
+    E : SystemEffect,
+    P : SystemPredicate,
+    V : SystemEvent,
+    R : Resume<F>,
+    > Game<S, C, N, F, E, P, V, R>.takenUp(
+    before: GameState<S, F, R, E>,
+    happened: Happened<S, F, R, E, V>,
+): GameState<S, F, R, E> {
+    val pushed = when (happened) {
+        is Happened.OfRun -> when (val event = happened.event) {
+            is RunEvent.FramePushed -> when (val frame = event.frame) {
+                is Stacked.System -> frame.frame
+                is Stacked.Story, is Stacked.Waiting -> null
+            }
+            is RunEvent.RunStarted, is RunEvent.DiceRolled, RunEvent.FramePopped -> null
+        }
+        is Happened.OfStory, is Happened.OfSystem -> null
+    }
+    if (pushed != null && !system.stands(pushed, before.system)) throw Refusal("$pushed cannot stand where the run stood")
+    return apply(before, happened)
 }
 
 /**

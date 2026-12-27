@@ -114,15 +114,7 @@ private val REACTION_TRIGGER: Reads<Spell.Trigger> = Keys.map {
     val seen = optional("seen", Values.trueOrFalse) == true
     notPlayed("targetedBySpell")
     val other = tells {
-        notPlayed(
-            "melee", "spellTargets", "spellCast", "teleports", "afterHit", "forgo", "alsoCompanion", "forgoAdvantage",
-            "gainsAdvantage", "fixedRoll", "sneakAttack", "following", "ownTurn", "charge", "dealing", "withFeature", "near",
-            "sameRoll", "marked", "replacesHit", "hitOnly", "critical", "onCritical", "allyAttacked", "allyHit", "holding",
-            "attacked", "noAdvantage", "damagedBy", "before", "bloodied", "ranged", "within", "rolled", "struck",
-            "missed", "foeHitsOther", "otherDamaged", "entersReach", "endsMove", "turnStart", "frightened", "ownSave",
-            "allySave", "conditions", "endured", "dueledDamages", "turnEnds", "foeAttacks", "bySpell", "concentrationSave",
-            "studied", "falls", "inspirationSpent", "hitDamages", "initiative", "commanded",
-        )
+        notPlayed(*KnownKeys.trigger.without("hitByAttack", "damaged", "seen", "targetedBySpell"))
     }
     val on = when {
         hit && damaged -> tellWhole("trigger")

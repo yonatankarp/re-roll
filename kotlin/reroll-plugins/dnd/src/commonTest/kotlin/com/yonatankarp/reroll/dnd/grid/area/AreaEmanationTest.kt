@@ -10,21 +10,21 @@ import kotlin.test.assertEquals
 
 // Each field is drawn with # on the squares the area covers and @ on its caster where the area leaves the caster out.
 class AreaEmanationTest {
-    // Spirit guardians.
+    // Spirit guardians: the far corners are under half within 15 feet of the caster's square, so left out.
     @Test
-    fun `an emanation covers every square within its radius of its caster`() {
+    fun `an emanation covers every square at least half within its radius of its caster`() {
         // Given
         val field = GridSize(9, 9)
         val caster = Square(4, 4)
         val expected = listOf(
             ".........",
+            "..#####..",
             ".#######.",
             ".#######.",
             ".#######.",
             ".#######.",
             ".#######.",
-            ".#######.",
-            ".#######.",
+            "..#####..",
             ".........",
         )
 
@@ -35,6 +35,7 @@ class AreaEmanationTest {
         assertEquals(expected, actual)
     }
 
+    // A diagonal neighbour is over three quarters within 5 feet of the caster's square.
     @Test
     fun `a 5-foot emanation covers its caster and the eight squares around`() {
         // Given
@@ -63,11 +64,11 @@ class AreaEmanationTest {
         val aim = Square(7, 1)
         val expected = listOf(
             ".........",
+            ".###.....",
             "#####....",
             "#####....",
             "#####....",
-            "#####....",
-            "#####....",
+            ".###.....",
             ".........",
         )
 

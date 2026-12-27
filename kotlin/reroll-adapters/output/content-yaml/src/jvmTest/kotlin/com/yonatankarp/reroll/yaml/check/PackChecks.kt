@@ -1,10 +1,12 @@
 package com.yonatankarp.reroll.yaml.check
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.adventure.D6Entries
 import com.yonatankarp.reroll.yaml.adventure.D6Story
+import com.yonatankarp.reroll.yaml.adventure.SceneLinks
 import com.yonatankarp.reroll.yaml.content.UnreadKind
 import com.yonatankarp.reroll.yaml.library.CoverageSystem
 import com.yonatankarp.reroll.yaml.plugin.Decoded
@@ -20,8 +22,8 @@ import com.yonatankarp.reroll.yaml.run.story
 internal const val TALE = "main/adventures/tale"
 
 /**
- * The plugins under [roots] of this storage checked for d6: each adventure refused for what [bound] finds, the
- * folders of the kinds [unread] names (folder to kind) left out, by d6's files as by its runs, and taken in any shape, but the ids [references] say they name held to the run, each entry handed to [lint], and the libraries held to the entities.
+ * The plugins under [roots] of this storage checked for d6: each adventure refused for what [bound] finds, or else its
+ * scenes linking what [linked] gives, the folders of the kinds [unread] names (folder to kind) left out, by d6's files as by its runs, and taken in any shape, but the ids [references] say they name held to the run, each entry handed to [lint], and the libraries held to the entities.
  */
 internal fun Storage.checked(
     vararg roots: String = arrayOf("main"),
@@ -29,14 +31,19 @@ internal fun Storage.checked(
     unread: Map<String, String> = emptyMap(),
     references: List<UnreadReference> = emptyList(),
     lint: (Yaml) -> List<String> = { emptyList() },
-): PackReport = checkPack(Folders(folder), roots.toList(), D6System.definition, unreadBy(unread.keys), D6Story(), bound, unread.mapValues { (_, kind) -> anyShape(kind) }, references, lint, D6_COVERAGE)
+    linked: (SceneLinks<D6Check>) -> List<String> = SceneLinks<D6Check>::written,
+): PackReport = checkPack(
+    Folders(folder), roots.toList(), D6System.definition, unreadBy(unread.keys), D6Story(),
+    { id, adventure, content -> bound(id, adventure, content).takeIf { it.isNotEmpty() }?.let { RunBound.Refused(it) } ?: RunBound.Linking(linked) },
+    unread.mapValues { (_, kind) -> anyShape(kind) }, references, lint, D6_COVERAGE,
+)
 
 /**
  * The plugins under main/ of this storage checked for d6, with the kinds no rule reads that [unread] holds, of which
  * d6's files leave [leftOut] out of a run.
  */
 internal fun Storage.checkedWith(unread: Map<String, UnreadKind>, leftOut: Set<String> = unread.keys): PackReport =
-    checkPack(Folders(folder), listOf("main"), D6System.definition, unreadBy(leftOut), D6Story(), { _, _, _ -> emptyList() }, unread, emptyList(), { emptyList() }, D6_COVERAGE)
+    checkPack(Folders(folder), listOf("main"), D6System.definition, unreadBy(leftOut), D6Story(), { _, _, _ -> RunBound.Linking(SceneLinks<D6Check>::written) }, unread, emptyList(), { emptyList() }, D6_COVERAGE)
 
 /** d6's files, leaving a rules plugin's rulings and [folders] out of a run, as D&D's leave its kinds not played yet. */
 private fun unreadBy(folders: Set<String>) = D6Entries(leftUnread = setOf("rulings") + folders)

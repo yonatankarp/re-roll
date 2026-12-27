@@ -9,7 +9,8 @@ import kotlin.test.assertEquals
 // is walked through shows what the recorded view of it shows, field by field, but for what this sheet shows otherwise,
 // each set aside for its reason: the part looked at offers no way to itself; a tool is named by its own entry; the review's skills are skills alone; the origin's picks are
 // keyed by the species and its feats; more spells are learned for the story only; and the wizard's spellbook holds six
-// level 1 spells, the two more the next the newcomer's order recommends (#312 W1).
+// level 1 spells, the two more the next the newcomer's order recommends (#312 W1); and the wizard sets out with an
+// Arcane Focus between its gear and its tools (#238).
 class RecordedHeroBuiltTest {
     private fun shownAfter(answers: Int) = comparable(u8b.sessions[answers].creation.recorded())
 
@@ -194,7 +195,9 @@ class RecordedHeroBuiltTest {
      * one, and the dwarf's traits partly in play, as srd52 leaves Stonecunning out (#36).
      */
     private fun corrected(creation: Any?): Any? {
-        val book = withTheBookOfSix(creation)
+        val book = relabelled(withTheBookOfSix(creation), "hero") { hero ->
+            relabelled(hero, "strengths") { it.text().replace(GEAR_THEN_TOOLS, GEAR_THEN_FOCUS_THEN_TOOLS) }
+        }
         val review = relabelled(book, "review") { row ->
             if (row.at("label").text() == SKILLS) relabelled(row, "value") { it.text().removeSuffix(SPELL_ABILITY) } else row
         }
@@ -284,6 +287,13 @@ class RecordedHeroBuiltTest {
         const val SPELL_PICK = "pick:spells="
         const val CHOOSE_FOUR = "Choose 4."
         const val CHOOSE_SIX = "Choose 6."
+
+        /** What the elf wizard carries, as recorded, from its gear's last to its tools. */
+        const val GEAR_THEN_TOOLS = "Light Crossbow, Calligrapher"
+
+        /** The same with the Arcane Focus a wizard sets out with between them (#238). */
+        const val GEAR_THEN_FOCUS_THEN_TOOLS = "Light Crossbow, Arcane Focus, Calligrapher"
+
         const val LAST_OF_FOUR = "Thunderwave"
         const val LAST_OF_SIX = "Thunderwave, Burning Hands, Chromatic Orb"
 

@@ -39,7 +39,7 @@ class SaveEdgesReadTest {
         val expected = Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Incapacitated), sparesExhaustionImmune = true) to emptyList<NotPlayedYet>()
 
         // When
-        val actual = anAfflictionWith("{ immuneTo: exhaustion, roll: succeed }").let { read -> read.spell?.let { seen(it).resolves[3] } to read.notPlayed.drop(1) }
+        val actual = anAfflictionWith("{ immuneTo: exhaustion, roll: succeed }").let { read -> read.spell?.let { seen(it).resolves[3] } to read.notPlayed }
 
         // Then
         assertEquals(expected, actual)
@@ -62,7 +62,7 @@ class SaveEdgesReadTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.eachRead { row -> anAfflictionWith(row.first).let { it.notPlayed.drop(1) to (it.spell != null) } }
+        val actual = rows.eachRead { row -> anAfflictionWith(row.first).let { it.notPlayed to (it.spell != null) } }
 
         // Then
         assertRows(expected, actual)
@@ -75,7 +75,7 @@ class SaveEdgesReadTest {
 
         // When
         val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], edges: [{ creatureTypes: [undead], roll: succeed }] }")
-            .let { it.notPlayed.drop(1) to it.spell }
+            .let { it.notPlayed to it.spell }
 
         // Then
         assertEquals(expected, actual)

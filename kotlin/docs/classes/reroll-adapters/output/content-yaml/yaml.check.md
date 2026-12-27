@@ -6,9 +6,41 @@ The classes of `com.yonatankarp.reroll.yaml.check`, in `reroll-adapters/output/c
 
 ```mermaid
 classDiagram
+    class `BookArtCheck` {
+        +findings(npcs: Set#lt;String#gt;) List#lt;PackFinding#gt;
+        +hold(content: Content.Read#lt;*, *, *, *, *#gt;) Unit
+    }
     class `PackFinding` {
         <<sealed interface>>
         +issue: Issue
+    }
+    class `PackFinding.BookIndexNotAList` {
+        <<data>>
+        +book: String
+        +file: String
+        +issue: Issue
+    }
+    class `PackFinding.BookIndexNotAPicture` {
+        <<data>>
+        +book: String
+        +file: String
+        +issue: Issue
+        +picture: String
+    }
+    class `PackFinding.BookIndexNotLoaded` {
+        <<data>>
+        +book: String
+        +file: String
+        +issue: Issue
+        +picture: String
+        +shown: String
+    }
+    class `PackFinding.BookIndexPictureMissing` {
+        <<data>>
+        +book: String
+        +file: String
+        +issue: Issue
+        +picture: String
     }
     class `PackFinding.BookPictureMissing` {
         <<data>>
@@ -57,6 +89,15 @@ classDiagram
         +issue: Issue
         +plugin: PluginId
     }
+    class `PackFinding.HeroOfNothing` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +kind: String
+        +owner: String
+        +picture: String
+        +shown: String
+    }
     class `PackFinding.IndexNotAList` {
         <<data>>
         +file: String
@@ -93,6 +134,14 @@ classDiagram
         +file: String
         +issue: Issue
         +plugin: PluginId
+    }
+    class `PackFinding.NoSuchNpc` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +owner: String
+        +person: String
+        +picture: String
     }
     class `PackFinding.NoSuchPicture` {
         <<data>>
@@ -140,6 +189,14 @@ classDiagram
         +plugin: PluginId
         +scene: String
     }
+    class `PackFinding.ShownTwice` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +owner: String
+        +pictures: List#lt;String#gt;
+        +shown: String
+    }
     class `PackFinding.Uncredited` {
         <<data>>
         +file: String
@@ -165,6 +222,15 @@ classDiagram
         +findings: List#lt;PackFinding#gt;
         +manifests: ManifestReport?
     }
+    class `RunBound`~in C : Check~ {
+        <<sealed interface>>
+    }
+    class `RunBound.Linking`~in C : Check~ {
+        +linked: Function1#lt;SceneLinks#lt;C#gt;, List#lt;String#gt;#gt;
+    }
+    class `RunBound.Refused` {
+        +issues: List#lt;Issue#gt;
+    }
     class `UnreadFiles` {
         +files: List#lt;String#gt;
         +plugin: PluginId
@@ -180,30 +246,39 @@ classDiagram
     class `Written.Unreadable` {
         +reason: String
     }
+    `PackFinding.Broken` <|.. `PackFinding.BookIndexNotAList`
+    `PackFinding.Broken` <|.. `PackFinding.BookIndexNotAPicture`
+    `PackFinding.Broken` <|.. `PackFinding.BookIndexNotLoaded`
+    `PackFinding.Broken` <|.. `PackFinding.BookIndexPictureMissing`
     `PackFinding.Broken` <|.. `PackFinding.BookPictureMissing`
     `PackFinding.Broken` <|.. `PackFinding.ChapterOfNoScene`
     `PackFinding.Broken` <|.. `PackFinding.CoverOfNoPlugin`
     `PackFinding.Broken` <|.. `PackFinding.CreditedNotThere`
     `PackFinding.Broken` <|.. `PackFinding.CreditsMalformed`
     `PackFinding.Broken` <|.. `PackFinding.EncounterPictureMissing`
+    `PackFinding.Broken` <|.. `PackFinding.HeroOfNothing`
     `PackFinding.Broken` <|.. `PackFinding.IndexNotAList`
     `PackFinding.Broken` <|.. `PackFinding.LibraryBroken`
     `PackFinding.Broken` <|.. `PackFinding.LinkToNoSection`
     `PackFinding.Broken` <|.. `PackFinding.Lint`
     `PackFinding.Broken` <|.. `PackFinding.Misshapen`
     `PackFinding.Broken` <|.. `PackFinding.NoLicence`
+    `PackFinding.Broken` <|.. `PackFinding.NoSuchNpc`
     `PackFinding.Broken` <|.. `PackFinding.NoSuchPicture`
     `PackFinding.Broken` <|.. `PackFinding.NotAPicture`
     `PackFinding.Broken` <|.. `PackFinding.NotLoadedContent`
     `PackFinding.Broken` <|.. `PackFinding.Refused`
     `PackFinding.Broken` <|.. `PackFinding.Scanned`
     `PackFinding.Broken` <|.. `PackFinding.SceneArtNotAPicture`
+    `PackFinding.Broken` <|.. `PackFinding.ShownTwice`
     `PackFinding.Broken` <|.. `PackFinding.Uncredited`
     `PackFinding.Broken` <|.. `PackFinding.UnknownReference`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.Piece`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.UnplayedFolder`
     `PackFinding` <|.. `PackFinding.Broken`
     `PackFinding` <|.. `PackFinding.NotPlayedYet`
+    `RunBound` <|.. `RunBound.Linking` : RunBound#lt;C#gt;
+    `RunBound` <|.. `RunBound.Refused` : RunBound#lt;Check#gt;
     `Written` <|.. `Written.Read`
     `Written` <|.. `Written.Unreadable`
     `PackReport` --> `PackFinding` : findings

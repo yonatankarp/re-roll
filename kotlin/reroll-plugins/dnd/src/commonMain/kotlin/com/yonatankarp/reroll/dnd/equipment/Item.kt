@@ -20,7 +20,9 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * lantern, [sheds] its Bright and Dim Light round its bearer while it burns in hand; null for anything else. One that
  * burns a [fuel], as a lamp burns Oil, is lit only with a flask of it; one that burns itself, as a torch, burns for
  * [burnsFor] hours and is used up; a light has one or the other, and anything else neither. One that [kindles], as a
- * Tinderbox, lights a light.
+ * Tinderbox, lights a light. A Spellcasting Focus is one of a [focus] kind, which the classes using that kind cast
+ * with in place of their spells' Material components that have no cost; a [componentPouch] holds those components for
+ * any spellcaster.
  */
 class Item(
     val name: String,
@@ -40,6 +42,8 @@ class Item(
     val fuel: Fuel? = null,
     val kindles: Boolean = false,
     val burnsFor: Int? = null,
+    val focus: Focus? = null,
+    val componentPouch: Boolean = false,
 ) {
     val bonuses: List<Bonus> = bonuses.toList()
 
@@ -55,7 +59,10 @@ class Item(
 
     /** This item holding [spell], which reading it casts. */
     fun holding(spell: Spell): Item =
-        Item(name, cost, healing, attunement, bonuses, category, rarity, spell, weight, attunementBy, artisan, attunedBy, toolAbility, sheds, fuel, kindles, burnsFor)
+        Item(
+            name, cost, healing, attunement, bonuses, category, rarity, spell, weight, attunementBy, artisan, attunedBy,
+            toolAbility, sheds, fuel, kindles, burnsFor, focus, componentPouch,
+        )
 
     /** What it adds to [to], each of its bonuses to it together; 0 for none. */
     fun bonusTo(to: Bonus.To): Int = bonuses.filter { it.to == to }.sumOf { it.amount }
@@ -91,6 +98,12 @@ class Item(
             val NoOne = AttunedBy(emptySet(), emptySet(), emptySet())
         }
     }
+
+    /**
+     * The kind of Spellcasting Focus an item is, which a class names as the one its spells may be cast with: an Arcane
+     * Focus, a Druidic Focus, a Holy Symbol, or a Musical Instrument.
+     */
+    enum class Focus { Arcane, Druidic, Holy, Instrument }
 
     /** What sort of thing an item is: gear's sort, or a magic item's. */
     enum class Category {

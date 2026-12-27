@@ -250,6 +250,7 @@ classDiagram
     }
     class `KeyNames` {
         +command(letter: String) String?
+        +escape: String
         +spoken: Boolean
     }
     class `Printed` {
