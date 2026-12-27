@@ -132,4 +132,30 @@ class ApartFromFightsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a condition the story left on a dead ally is dropped as the fight starts`() {
+        // Given
+        val dead = aCompanion(ALLY, hp = 0).copy(deathSaves = Actor.DeathSaves(0, 3))
+        val run = theFighterAndItsAlly(dead).afterAll(DndEvent.ConditionPending(PendingCondition(ALLY, Condition.Poisoned)))
+        val expected = emptyList<PendingCondition>()
+
+        // When
+        val actual = run.onTheRoad().pending
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally set apart lends a fighter low on hit points none of its own, as if it fought alone`() {
+        // Given: the fighter alone at 2 Hit Points, which the party leans on
+        val expected = aRunAs(SRD_FIGHTER).withPlayer { it.copy(hp = 2) }.onTheRoad().combat?.partyShare
+
+        // When
+        val actual = theFighterAndItsAlly().withPlayer { it.copy(hp = 2) }.withApart(ALLY).onTheRoad().combat?.partyShare
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

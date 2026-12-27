@@ -16591,9 +16591,10 @@ moves.
 - **What it does.** Until it rejoins, a member apart:
   - is not placed in a fight (`fielded`): the party's living members not apart take the starts and roll Initiative.
     When every living member is apart, all of them are fielded, as before this slice, since a fight with no one of the
-    party in it would be lost unfought. A condition the story left on a member apart waits for its own next fight; a
-    member apart who was Stable at 0 Hit Points does not get up after a fight it was not in. Alert swaps only among
-    those fielded, and the share of damage a fight weighs counts only the party in its order;
+    party in it would be lost unfought. A condition the story left on a member apart waits for its own next fight (one left on a dead member is
+    dropped as the fight starts, as before); a member apart who was Stable at 0 Hit Points does not get up after a fight it was not in. Alert swaps only among
+    those fielded, and the share of damage a fight weighs counts only the party in its order, so a member apart lends
+    a player low on Hit Points none of its own;
   - is not caught by a scene's damage, aimed at the player's character or at the party;
   - begins no rest: it spends no Hit Die, heals nothing and regains nothing, and the camp's preview leaves it out;
   - is not counted for a treasure's gold for each member, and neither casts between fights nor is cast on.
