@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -55,6 +56,23 @@ class TokenInitialsTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a tokens initials lie inside the round disc its ring leaves, their corners too`() = inADesktopWindow {
+        // Given
+        tokens(TOKEN)
+        val radius = with(density) { ((TOKEN - Battle.tokenRing * 2) / 2).toPx() }
+        val token = onAllNodes(hasContentDescription(CHIEF, substring = true)).fetchSemanticsNodes().map { it.boundsInRoot }.maxBy { it.left }
+        val expected = true
+
+        // When
+        val largest = initials().last()
+        val farthest = listOf(largest.topLeft, largest.topRight, largest.bottomLeft, largest.bottomRight).maxOf { (it - token.center).getDistance() }
+        val actual = farthest <= radius + HALF_PIXEL
+
+        // Then
+        assertEquals(expected, actual, "the initials at $largest reach ${farthest}px from the token's centre, its disc ${radius}px across half")
     }
 
     /** The chief's token [size] across, drawn at the regular text size and beside it at the largest. */
