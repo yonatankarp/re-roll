@@ -11,12 +11,12 @@ import kotlin.io.path.isRegularFile
 
 /**
  * The books' own art indexes under the [roots] of [storage], `<root>/assets/<book>/index.json`, checked once every run
- * is read: each [hold]s what its run loads of the monsters, items and pregens they show, as a book's art may show what
- * any plugin loads.
+ * is read: each [hold]s what its run loads of the monsters, items, pregens, classes and species they show, as a book's
+ * art may show what any plugin loads.
  */
 internal class BookArtCheck(private val storage: Folders, roots: List<String>) {
     private val indexes = bookIndexes(storage, roots).map { it to entriesOf(yamlAt(storage, it)) }
-    private val wanted = indexes.flatMap { (_, entries) -> entries.orEmpty().flatMap(::shownBy) }.mapNotNull(ContentId::parse).toSet()
+    private val wanted = indexes.flatMap { (_, entries) -> entries.orEmpty().flatMap { shownBy(it) + heroesShownBy(it) } }.mapNotNull(ContentId::parse).toSet()
     private val held = mutableSetOf<ContentId>()
 
     /** Keeps what the run [content] loads of what the indexes show. */
@@ -26,7 +26,8 @@ internal class BookArtCheck(private val storage: Folders, roots: List<String>) {
 
     /**
      * What is wrong with each index: it is a list of pictures, each a file beside it; what each shows a run loads, its
-     * people each of the [npcs] or content loaded, as a pregen; and no id is in two of its entries.
+     * people each of the [npcs] or content loaded, as a pregen, and the heroes it shows of classes and species loaded; and
+     * no id is in two of its entries.
      */
     fun findings(npcs: Set<String>): List<PackFinding> = indexes.flatMap { (file, entries) ->
         val folder = file.substringBeforeLast('/')
@@ -43,6 +44,7 @@ internal class BookArtCheck(private val storage: Folders, roots: List<String>) {
                 if (ContentId.parse(shown)?.let { it in held } != true) found += PackFinding.BookIndexNotLoaded(book, file, picture, shown)
             }
             found += people(book, file, picture, entry, npcs, { it in held }) { PackFinding.BookIndexNotLoaded(book, file, picture, it) }
+            found += heroes(book, file, picture, entry) { it in held }
             found
         }
     }
