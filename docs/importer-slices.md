@@ -1434,7 +1434,10 @@ None needs the run's content. Every id is `<plugin>:<kind>/<slug>`.
   die heading over a table that is no roll table (an open end such as "2 or lower"). A spanning label (`— … —`) puts
   the headings on the next row: the key's too where the label row leaves the key's cell empty or labels it. Rows of
   another length or with no key are left out; a table with no column or no row is none. The rows at its foot that
-  open with a footnote's mark (`*`, `†`, `‡`, `§`) are drafted into `footnotes` as printed, each with its mark, and the cells keep theirs (#276).
+  open with a footnote's mark (`*`, `†`, `‡`, `§`) are drafted into `footnotes` as printed, each with its mark, several
+  in one row each on its own, and the cells keep theirs; a library's cell keeps the star a note opens with, even before
+  emphasis. Not drafted: the notes of a table this parser leaves out (no key it knows, or a roll table), and those a
+  book prints as paragraphs after the table, as Xanathar's does; the books' files hold them by hand (#276).
 - `parseBastionsFromHtml` (`Bastions.kt`): the facilities a chapter whose title holds "Bastion" describes under level-3
   headings the Special Facilities table lists, with its level (a number only), prerequisite (not None, a dash or
   nothing) and order; a facility printed alone, its first line `Level N Bastion Facility` and its labelled lines

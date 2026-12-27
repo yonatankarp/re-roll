@@ -28,10 +28,15 @@ internal fun withoutFootnotes(rows: List<List<String>>, width: Int): List<List<S
 }
 
 private val noteMark = JsRegex("""^[*†‡§]""")
+private val nextNote = JsRegex("""(?<=[.!?)”"’']) (?=[*†‡§])""")
 
-/** The rows [withoutFootnotes] leaves out of [rows] that open with a footnote's mark, each as printed; any other is a ragged row. */
+/**
+ * The footnotes in the rows [withoutFootnotes] leaves out of [rows], each as printed, its mark first: a row may print
+ * several, one after another. A row that opens with no mark is a ragged one, and none.
+ */
 internal fun footnotesOf(rows: List<List<String>>, width: Int): List<String> =
-    rows.drop(withoutFootnotes(rows, width).size).map { row -> row.filter { it.isNotEmpty() }.joinToString(" ") }.filter(noteMark::test)
+    rows.drop(withoutFootnotes(rows, width).size).map { row -> row.filter { it.isNotEmpty() }.joinToString(" ") }
+        .filter(noteMark::test).flatMap { nextNote.split(it).filterNotNull() }
 
 // Names that stay unique within one book, so same-named tables don't overwrite each other.
 internal fun uniqueSlugs(): (String) -> String {

@@ -222,10 +222,16 @@ class LookupsTest {
             "<tbody><tr><td>Red</td><td>Calm*</td><td>Low†</td></tr></tbody>$foot</table></body></html>"
         val feet = listOf(
             "<tfoot><tr><td colspan=\"3\">*Only by day.</td></tr><tr><td>†Only by <em>night</em>.</td><td></td><td></td></tr></tfoot>",
+            "<tfoot><tr><td colspan=\"3\">*Only by day. <br> †See the moon* chart.<br>‡Never.</td></tr><tr><td>§Ask.</td></tr></tfoot>",
             "<tfoot><tr><td></td><td></td><td></td></tr><tr><td>Ragged</td></tr></tfoot>",
             "",
         )
-        val expected = listOf("Calm*|Low†" to listOf("*Only by day.", "†Only by night."), "Calm*|Low†" to null, "Calm*|Low†" to null)
+        val expected = listOf(
+            "Calm*|Low†" to listOf("*Only by day.", "†Only by night."),
+            "Calm*|Low†" to listOf("*Only by day.", "†See the moon* chart.", "‡Never.", "§Ask."),
+            "Calm*|Low†" to null,
+            "Calm*|Low†" to null,
+        )
 
         // When
         fun texts(value: Value?) = (value as Value.Sequence?)?.items?.map { (it as Value.Text).text }
