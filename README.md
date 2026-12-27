@@ -47,12 +47,12 @@ Run from a checkout, the game reads a `books/` folder at the root of the checkou
 
 ## For developers
 
-The game is in [`kotlin/`](kotlin), a Kotlin Multiplatform build with a Compose UI; [`kotlin/CLAUDE.md`](kotlin/CLAUDE.md) describes its modules and commands, and `./gradlew check` from that folder builds and tests everything. The rules come from the D&D plugin, and the content from data plugins (`plugins/adventures`, `plugins/rules`). [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for changes, [docs/writing-an-adventure.md](docs/writing-an-adventure.md) a short guide to writing an adventure, and [SECURITY.md](SECURITY.md) how to report a vulnerability.
+The game is a Kotlin Multiplatform build with a Compose UI, at the repository root; [`CLAUDE.md`](CLAUDE.md) describes its modules and commands, and `./gradlew check` there builds and tests everything. The rules come from the D&D plugin, and the content from data plugins (`plugins/adventures`, `plugins/rules`). [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for changes, [docs/writing-an-adventure.md](docs/writing-an-adventure.md) a short guide to writing an adventure, and [SECURITY.md](SECURITY.md) how to report a vulnerability.
 
-The game was first written in TypeScript, now removed: the tag `ts-last` keeps the last tree that had it, and [docs/technical-design.md](docs/technical-design.md) describes that design. The tools run from `kotlin/` with Gradle:
+The game was first written in TypeScript, now removed: the tag `ts-last` keeps the last tree that had it, and [docs/technical-design.md](docs/technical-design.md) describes that design. The tools run from the repository root with Gradle:
 
 - `./gradlew :reroll-app:headless:checkPack` checks every plugin's content, `books/` included when it is there.
-- The importer turns your saved book pages into plugins under `books/`: `./gradlew -q :reroll-tools:importer-dnd:import --args="<command> …"`, with `library`, `parse`, `extract`, `split`, `draft`, `approve`, `glossary`, `eval`, `world` and `webp`. Section 11 of the design doc and [kotlin/docs/importer-slices.md](kotlin/docs/importer-slices.md) explain them.
+- The importer turns your saved book pages into plugins under `books/`: `./gradlew -q :reroll-tools:importer-dnd:import --args="<command> …"`, with `library`, `parse`, `extract`, `split`, `draft`, `approve`, `glossary`, `eval`, `world` and `webp`. Section 11 of the design doc and [docs/importer-slices.md](docs/importer-slices.md) explain them.
 - `./gradlew :reroll-tools:cli:narrate --args="<adventure>"` reads an adventure's scenes aloud once with Kokoro-82M, with `ffmpeg` and `espeak-ng` on your `PATH`, and keeps the clips beside it in `narration/`, where the game plays them.
 
 ### Making a store
@@ -66,11 +66,11 @@ packages:
     parts: [rules/phb, assets/phb, library/phb, library/glossary.json]
 ```
 
-The game has no Store screen yet. `./gradlew :reroll-tools:cli:storePack --args="<folder> --out <dir>"` in `kotlin/` checks each package and writes one zip per package and a `store.json` index to `<dir>`. Adding `--publish owner/repo` to the arguments uploads them to that repo's `store` release with the `gh` CLI. It refuses to publish plugins marked `distribution: private` to a public repo.
+The game has no Store screen yet. `./gradlew :reroll-tools:cli:storePack --args="<folder> --out <dir>"` from the repository root checks each package and writes one zip per package and a `store.json` index to `<dir>`. Adding `--publish owner/repo` to the arguments uploads them to that repo's `store` release with the `gh` CLI. It refuses to publish plugins marked `distribution: private` to a public repo.
 
 ## Credits
 
-- **Fonts:** Bookinsanity, Mr Eaves Small Caps, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps are Solbera's recreations of the fifth edition book fonts, with fixes by Ryrok, Ners and LUCASTUCIOUS, from [jonathonf/solbera-dnd-fonts](https://github.com/jonathonf/solbera-dnd-fonts). They are licensed under [CC BY-SA 4.0](kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts/LICENSE). The game's copies of Bookinsanity, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps set one OS/2 flag, USE_TYPO_METRICS, so Windows sets their lines as other systems do; their [README](kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts/README.md) says what changed.
+- **Fonts:** Bookinsanity, Mr Eaves Small Caps, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps are Solbera's recreations of the fifth edition book fonts, with fixes by Ryrok, Ners and LUCASTUCIOUS, from [jonathonf/solbera-dnd-fonts](https://github.com/jonathonf/solbera-dnd-fonts). They are licensed under [CC BY-SA 4.0](reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts/LICENSE). The game's copies of Bookinsanity, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps set one OS/2 flag, USE_TYPO_METRICS, so Windows sets their lines as other systems do; their [README](reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts/README.md) says what changed.
 - **SRD 5.2:** This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - **Narration:** the shipped adventures' recorded narration was read by [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), as the ONNX build [onnx-community/Kokoro-82M-v1.0-ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), through [kokoro-js](https://github.com/hexgrad/kokoro), all under the Apache 2.0 licence.
 - **Screenshots:** they show adventures loaded from the owner's own books. That art and text belong to their publisher, are not part of this program, and are not covered by its licence.
