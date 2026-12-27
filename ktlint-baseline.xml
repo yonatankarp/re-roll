@@ -19,7 +19,7 @@
         <error line="1" column="1" source="standard:filename" />
     </file>
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/save/EffectRecords.kt">
-        <error line="67" column="17" source="standard:property-naming" />
+        <error line="69" column="17" source="standard:property-naming" />
     </file>
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/save/FrameRecords.kt">
         <error line="391" column="17" source="standard:property-naming" />
@@ -63,7 +63,7 @@
         <error line="155" column="55" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/StoryEffectFile.kt">
-        <error line="68" column="24" source="standard:mixed-condition-operators" />
+        <error line="69" column="24" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-adapters/output/dnd-files/src/jvmTest/kotlin/com/yonatankarp/reroll/dnd/yaml/MonsterEscapeTextTest.kt">
         <error line="75" column="17" source="standard:property-naming" />
