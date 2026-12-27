@@ -1,79 +1,68 @@
 # Re-roll
 
-A single-player fantasy role-playing game on the fifth edition 2024 rules (SRD 5.2). You play one hero with a party of companions through an adventure: read the scene, pick what to do, roll your checks, and fight turn by turn on a battle map. It aims to feel like a night at the table, not a rules tool, and it looks like a page from the Player's Handbook.
+You play one hero at a Dungeons & Dragons table, with AI companions beside you and the game as your Dungeon Master. It plays the 2024 rules (SRD 5.2) and looks like a page of the Player's Handbook.
 
-It runs as a desktop app on macOS, Windows and Linux.
+It runs on your computer, on macOS, Windows and Linux.
 
-![A slideshow of five screenshots: a scene with art, the story and numbered choices, some with a skill check; the adventure library with the shipped adventures and adventures from your books; picking a ready hero; a fight on the battle map with your party at the bottom and the foes at the top; and the character sheet in a drawer beside the map](docs/images/tour.webp)
+![A slideshow of seven screenshots: a scene with its painting, the story and numbered choices; choosing an adventure; picking a ready hero; a fight on the battle map, with the turn order on top and your actions beside the map; a fight in an adventure from the owner's own books, on that book's battle map; your hero's character sheet in the party drawer; and levelling up, with a spell to choose](docs/images/tour.webp)
+
+## What you can do
+
+- Read each scene and choose what your hero does. Checks and saves roll on the table.
+- Make your own hero step by step, or pick a ready one.
+- Fight turn by turn on a battle map: move, attack, cast spells and react.
+- Open the party's character sheets, your journal of the story, your rolls and the clues you have found.
+- Rest at camp, buy and sell gear, and level up.
+- Undo your last choice, and pick the difficulty when you start.
+- Hear the music, the sounds and a narrator reading the scenes.
+- Read the rules in the book library.
+- Play the adventures in your own books.
 
 ## Play it
 
-There are no ready-made downloads yet, so you build it from this repository. You need a **JDK 21**.
+There are no ready-made downloads yet, so you build the game from this repository. You need a **JDK 21**.
 
 ```sh
 git clone https://github.com/yonatankarp/re-roll.git
-cd re-roll/kotlin
+cd re-roll
 ./gradlew :reroll-app:desktop:run
 ```
 
-`./gradlew :reroll-app:desktop:createDistributable` makes the game's folder, with its Java runtime, on that OS: nothing is installed, you unpack it and start it. A `kotlin-v<version>` tag builds an archive for macOS, Windows and Linux on GitHub, tests that each starts, and drafts a release with them; [docs/release.md](docs/release.md) says what a build holds and how a release is made.
-
 Two original adventures come with the game, built on the free SRD 5.2 rules:
 
-- **Ambush on the Old Road** (`goblin-ambush`)
-- **The House on Mere Lane** (`haunted-house`)
+- **Ambush on the Old Road** (`goblin-ambush`), a short first adventure with a fight.
+- **The House on Mere Lane** (`haunted-house`), a short tale of dread and secrets.
 
-### Saves
+## Your saves
 
-The game saves after every choice, and keeps each save as a file in the `saves` folder of its data folder. Copy that folder to back up your saves:
+The game saves after every choice. **Save** keeps a copy of the run you are in, and **Load a game** takes one up again. Each save is a file in the game's `saves` folder. Copy that folder to back them up:
 
 - **macOS:** `~/Library/Application Support/Re-roll/saves`
 - **Windows:** `%APPDATA%\Re-roll\saves`
 - **Linux:** `~/.local/share/Re-roll/saves` (or under `$XDG_DATA_HOME`)
 
-Saves from the earlier TypeScript version of the game don't load in this one.
+## Use your own books
 
-## Add your own books
+Adventures and rules from books you own can play beside the shipped ones. They show in the adventure list under **Private, from your books**.
 
-Adventures and rules from books you own load beside the shipped ones, and show in the library under **Private, from your books**.
-
-The game reads your plugins from its content folder. **Open content folder** on the main menu shows it. Copy a plugin into its matching `adventures`, `rules`, `worlds`, `assets` or `library` folder and reopen the menu, or use **Install from a zip**. The zip holds one plugin, or a whole book laid out like the content folder. It replaces older copies of what it installs, and refuses a zip that holds anything but game data. The folder is `plugins` inside the app's data folder:
+**Open content folder** on the main menu shows the folder the game reads them from. Copy a plugin into its `adventures`, `rules`, `worlds`, `assets` or `library` folder, or use **Install from a zip**. The folder is:
 
 - **macOS:** `~/Library/Application Support/app.re-roll.desktop/plugins`
 - **Windows:** `%APPDATA%\app.re-roll.desktop\plugins`
 - **Linux:** `~/.local/share/app.re-roll.desktop/plugins` (or under `$XDG_DATA_HOME`)
 
-Run from a checkout, the game reads a `books/` folder at the root of the checkout instead, laid out the same way. It is git-ignored here. Keep it as its own private git repository if you want history, and never commit it to this one. Plugins there carry `distribution: private`, which means they aren't redistributable.
+Your books stay on your computer and stay yours. The game never uploads them.
 
 ## For developers
 
-The game is a Kotlin Multiplatform build with a Compose UI, at the repository root; [`CLAUDE.md`](CLAUDE.md) describes its modules and commands, and `./gradlew check` there builds and tests everything. The rules come from the D&D plugin, and the content from data plugins (`plugins/adventures`, `plugins/rules`). [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for changes, [docs/writing-an-adventure.md](docs/writing-an-adventure.md) a short guide to writing an adventure, and [SECURITY.md](SECURITY.md) how to report a vulnerability.
-
-The game was first written in TypeScript, now removed: the tag `ts-last` keeps the last tree that had it, and [docs/technical-design.md](docs/technical-design.md) describes that design. The tools run from the repository root with Gradle:
-
-- `./gradlew :reroll-app:headless:checkPack` checks every plugin's content, `books/` included when it is there.
-- The importer turns your saved book pages into plugins under `books/`: `./gradlew -q :reroll-tools:importer-dnd:import --args="<command> …"`, with `library`, `parse`, `extract`, `split`, `draft`, `approve`, `glossary`, `eval`, `world` and `webp`. Section 11 of the design doc and [docs/importer-slices.md](docs/importer-slices.md) explain them.
-- `./gradlew :reroll-tools:cli:narrate --args="<adventure>"` reads an adventure's scenes aloud once with Kokoro-82M, with `ffmpeg` and `espeak-ng` on your `PATH`, and keeps the clips beside it in `narration/`, where the game plays them.
-
-### Making a store
-
-A store is a GitHub repo laid out like `books/`, with a `store.yaml` that names each package and the folders it installs:
-
-```yaml
-packages:
-  - id: phb
-    title: Player's Handbook
-    parts: [rules/phb, assets/phb, library/phb, library/glossary.json]
-```
-
-The game has no Store screen yet. `./gradlew :reroll-tools:cli:storePack --args="<folder> --out <dir>"` from the repository root checks each package and writes one zip per package and a `store.json` index to `<dir>`. Adding `--publish owner/repo` to the arguments uploads them to that repo's `store` release with the `gh` CLI. It refuses to publish plugins marked `distribution: private` to a public repo.
+The game is written in Kotlin, with a Compose UI. `./gradlew check` builds it and runs every test. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to change it, and covers the content tools, the importer and stores. [`CLAUDE.md`](CLAUDE.md) describes the modules, [docs/writing-an-adventure.md](docs/writing-an-adventure.md) how to write an adventure, [docs/release.md](docs/release.md) how a release is made, and [SECURITY.md](SECURITY.md) how to report a vulnerability.
 
 ## Credits
 
 - **Fonts:** Bookinsanity, Mr Eaves Small Caps, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps are Solbera's recreations of the fifth edition book fonts, with fixes by Ryrok, Ners and LUCASTUCIOUS, from [jonathonf/solbera-dnd-fonts](https://github.com/jonathonf/solbera-dnd-fonts). They are licensed under [CC BY-SA 4.0](reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts/LICENSE). The game's copies of Bookinsanity, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps set one OS/2 flag, USE_TYPO_METRICS, so Windows sets their lines as other systems do; their [README](reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts/README.md) says what changed.
 - **SRD 5.2:** This work includes material from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 - **Narration:** the shipped adventures' recorded narration was read by [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), as the ONNX build [onnx-community/Kokoro-82M-v1.0-ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), through [kokoro-js](https://github.com/hexgrad/kokoro), all under the Apache 2.0 licence.
-- **Screenshots:** they show adventures loaded from the owner's own books. That art and text belong to their publisher, are not part of this program, and are not covered by its licence.
+- **Screenshots:** the tour shows the two shipped adventures, and one fight from an adventure in the owner's own books (Trouble at Rat's Run). That frame's battle map and character art belong to their publisher, are not part of this program, and are not covered by its licence. Its book text is blurred. The shipped adventures' paintings, icons, music and sounds are credited in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 The game shows every loaded plugin's attribution in About, in the Journal drawer, and the licence an adventure names in its manifest's `licence`, an SPDX expression such as `GPL-3.0-or-later`.
 

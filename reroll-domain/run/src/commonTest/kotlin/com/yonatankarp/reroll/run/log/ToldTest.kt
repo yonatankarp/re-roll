@@ -1,10 +1,13 @@
 package com.yonatankarp.reroll.run.log
 
+import com.yonatankarp.reroll.fixtures.adventure.CREAKING_PORCH
+import com.yonatankarp.reroll.fixtures.adventure.DARK_CELLAR
 import com.yonatankarp.reroll.fixtures.adventure.ECHOING_HALL
 import com.yonatankarp.reroll.fixtures.adventure.EMPTY_HALL
 import com.yonatankarp.reroll.fixtures.adventure.OUTSIDE
 import com.yonatankarp.reroll.fixtures.adventure.echoingHall
 import com.yonatankarp.reroll.fixtures.adventure.hauntedHouse
+import com.yonatankarp.reroll.fixtures.adventure.quietHouse
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -37,6 +40,7 @@ import kotlin.test.assertFailsWith
 class ToldTest {
     private val hall = Game(D6System, echoingHall)
     private val house = Game(D6System, hauntedHouse)
+    private val quiet = Game(D6System, quietHouse)
 
     @Test
     fun `a run told from its start tells of the hall as it reads on the first visit`() {
@@ -201,6 +205,20 @@ class ToldTest {
 
         // When
         val actual = house.told(hallway, happenings)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a scene entered while it reads as nothing is not told`() {
+        // Given
+        // Into the porch, waiting there, on into the cellar, waiting there, and out to the garden the story ends in.
+        val turns = quiet.turnsOf("e1", "0", "1", "0", "1")
+        val expected = listOf(Telling.Scene(CREAKING_PORCH), Telling.Scene(DARK_CELLAR))
+
+        // When
+        val actual = quiet.told(null, turns.flatMap { it.events })
 
         // Then
         assertEquals(expected, actual)
