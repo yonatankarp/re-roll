@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.save
 
+import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.check.Dc
@@ -22,8 +23,8 @@ import com.yonatankarp.reroll.save.record.Stored
 // whether its caster extends it turn by turn, or damage gives its creature its save again, only when it does, as a save
 // from before those were kept reads neither; a repeated save's worse condition only where it has one; and the check
 // that breaks free of it only where there is one, how long it outlasts its fight only where it does, and the condition it
-// ends with only where it ends with one. Dice a modifier adds are marked as subtracting only where they do, so a save
-// from before Bane reads as it was.
+// ends with only where it ends with one, and the deeds of its creature's that end it only where any do. Dice a modifier
+// adds are marked as subtracting only where they do, so a save from before Bane reads as it was.
 
 internal val ActiveEffect.stored: Stored.Record
     get() = fieldsOf(
@@ -42,6 +43,7 @@ internal val ActiveEffect.stored: Stored.Record
         "escape" to escape?.let { fieldsOf("skill" to it.skill.name.stored, "dc" to it.dc.value.stored) },
         "lingers" to lingers?.stored,
         "endsWith" to endsWith?.name?.stored,
+        "endedBy" to names(endedBy).takeIf { endedBy.isNotEmpty() },
     )
 
 internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
@@ -60,6 +62,7 @@ internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
     recordOrNull("escape") { ActiveEffect.Escape(it.value("skill", ::skill), it.dc("dc")) },
     recordOrNull("lingers") { it.oneOf(LINGERS) },
     valueOrNull("endsWith", ::condition),
+    listOrNull("endedBy", Fields.Item.value { named(Deed.entries, it) })?.toSet().orEmpty(),
 ).also(::heldWhole)
 
 /**

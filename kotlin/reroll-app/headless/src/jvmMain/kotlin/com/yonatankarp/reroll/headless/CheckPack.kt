@@ -43,7 +43,7 @@ internal fun checkPack(storage: Path, written: String?, out: (String) -> Unit, e
     val issues = broken.size + outside.size + report.coverage.failures + (report.manifests?.failures ?: 0)
     out("$issues issues")
     out("${notPlayed.size} not played yet: ${countsOf(notPlayed).ifEmpty { "none" }}")
-    out("Left out at assembly (unmarked spell-named save actions): ${leftOut.size}")
+    out("Left out at assembly (unmarked spell-named save and sure actions): ${leftOut.size}")
     val coverage = report.coverage
     val manifests = report.manifests
     if (manifests == null) {

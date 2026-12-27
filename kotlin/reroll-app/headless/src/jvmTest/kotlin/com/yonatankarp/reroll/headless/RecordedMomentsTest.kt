@@ -9,7 +9,8 @@ import kotlin.test.assertFailsWith
 // hero's Heroic Inspiration reroll, which rolls one d20 here and two there; the rolls after it and the companions'
 // sheets it leaves them with are compared with this game's own recording in RecordedAfterTheRerollTest.
 // The cleric pregen carries the Holy Symbol its class's and background's gear lists, as Bless's component; the recorded
-// run's cleric carried none.
+// run's cleric carried none. Each caster also sets out with its focus (StartingFocus.kt), which the recorded run's
+// casters carried none of.
 private fun withTheClericsHolySymbol(creation: Any?): Any? = relabelled(creation, "doors") { door ->
     relabelled(door, "choices") { choice ->
         if (choice.at("option").text() != "srd52:pregen/cleric") choice else relabelled(choice, "detail") { "${it.text()}, Holy Symbol" }
@@ -20,7 +21,7 @@ class RecordedMomentsTest {
     @Test
     fun `the ways in are shown as recorded before anything is chosen, each ready hero under its name`() {
         // Given
-        val expected = withTheClericsHolySymbol(recordedView("creation-ways-in").at("creation"))
+        val expected = withTheWizardsArcaneFocus(withTheClericsHolySymbol(recordedView("creation-ways-in").at("creation")))
 
         // When
         val actual = u8a.sessions.first().creation.recorded()
@@ -56,7 +57,7 @@ class RecordedMomentsTest {
     @Test
     fun `the party's sheets on the hero's first turn of the fight are shown as recorded, but for what is not played here`() {
         // Given
-        val recorded = recordedView("sheet-in-a-fight").at("party")
+        val recorded = withTheStartingFocus(recordedView("sheet-in-a-fight").at("party"))
 
         // When
         val shown = u8a.waitingOn("dnd5.5e:turn:player").party.recorded()
@@ -144,7 +145,7 @@ class RecordedMomentsTest {
     @Test
     fun `the hero's own sheet at the camp is shown as recorded, but for what is not played here`() {
         // Given
-        val recorded = recordedView("camp").at("party").items().take(1)
+        val recorded = withTheStartingFocus(recordedView("camp").at("party").items().take(1))
 
         // When
         val shown = u8a.waitingOn("scene:camp").party.recorded().items().take(1)
@@ -169,7 +170,7 @@ class RecordedMomentsTest {
     @Test
     fun `the hero's own sheet while the gear is changed is shown as recorded, but for what is not played here`() {
         // Given
-        val recorded = recordedView("sheet-changing-gear").at("party").items().take(1)
+        val recorded = withTheStartingFocus(recordedView("sheet-changing-gear").at("party").items().take(1))
 
         // When
         val shown = u8a.waitingOn("dnd5.5e:gear").party.recorded().items().take(1)
@@ -182,7 +183,7 @@ class RecordedMomentsTest {
     @Test
     fun `the hero's own sheet at the camp after the rest is shown as recorded, but for what is not played here`() {
         // Given
-        val recorded = recordedView("camp-after-the-rest").at("party").items().take(1)
+        val recorded = withTheStartingFocus(recordedView("camp-after-the-rest").at("party").items().take(1))
 
         // When
         val shown = u8a.after("finish").party.recorded().items().take(1)
@@ -224,7 +225,7 @@ class RecordedMomentsTest {
     @Test
     fun `tam's stall is shown as recorded`() {
         // Given
-        val expected = recordedView("shop").at("shop")
+        val expected = withTheArcaneFocusForSale(recordedView("shop").at("shop"))
 
         // When
         val actual = u8a.first { it.shop != null }.shop.recorded()
@@ -236,7 +237,7 @@ class RecordedMomentsTest {
     @Test
     fun `tam's stall once a dagger is bought is shown as recorded`() {
         // Given
-        val expected = recordedView("shop-after-buying").at("shop")
+        val expected = withTheArcaneFocusForSale(recordedView("shop-after-buying").at("shop"))
 
         // When
         val actual = u8a.after("buy:srd52:item/dagger").shop.recorded()

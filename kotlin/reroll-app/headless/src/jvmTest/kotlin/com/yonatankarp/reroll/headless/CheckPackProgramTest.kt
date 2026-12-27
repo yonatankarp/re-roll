@@ -301,7 +301,7 @@ class CheckPackProgramTest {
 }
 
 /** What the check says when no run leaves a save action out at assembly. */
-private const val NONE_LEFT_OUT = "Left out at assembly (unmarked spell-named save actions): 0"
+private const val NONE_LEFT_OUT = "Left out at assembly (unmarked spell-named save and sure actions): 0"
 
 /** The handbook's coverage file. */
 private const val COVERAGE = "$BOOKS/coverage/handbook.yaml"

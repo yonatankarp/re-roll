@@ -76,19 +76,19 @@ fun assembled(
 }
 
 /**
- * What [this] stat block plays beside [spells]: its save actions with no `spell` key written that are named as one of
- * them, whatever the case, left out. shortcut: a save action named like a spell without spell: true stays told, upgrade
- * once every book marks its cast save actions.
+ * What [this] stat block plays beside [spells]: its save and sure actions with no `spell` key written that are named as
+ * one of them, whatever the case, left out. shortcut: a save or sure action named like a spell without spell: true stays
+ * told, upgrade once every book marks its cast save and sure actions.
  */
 internal fun MonsterEntry.playedBeside(spells: Collection<SpellEntry>): Monster = monster.leavingOut(namedAsSpells(spells))
 
-// The places of [this] stat block's save actions with no `spell` key written that are named as one of [spells].
+// The places of [this] stat block's save and sure actions with no `spell` key written that are named as one of [spells].
 private fun MonsterEntry.namedAsSpells(spells: Collection<SpellEntry>): Set<Int> {
     val names = spells.map { it.name.namedAlike() }.toSet()
-    return unmarked.filter { monster.saveAction(it)?.name?.namedAlike() in names }.toSet()
+    return unmarked.filter { (monster.saveAction(it) ?: monster.sureAction(it))?.name?.namedAlike() in names }.toSet()
 }
 
-/** The stat blocks among [entries] that [playedBeside] leaves save actions out of at assembly, each with those places. */
+/** The stat blocks among [entries] that [playedBeside] leaves save and sure actions out of at assembly, each with those places. */
 fun leftOutAtAssembly(entries: List<DndEntry>): Map<ContentId, Set<Int>> {
     val shelf = Shelf(entries)
     return shelf.monsters.values.associate { it.id to it.namedAsSpells(shelf.spells.values) }.filterValues { it.isNotEmpty() }

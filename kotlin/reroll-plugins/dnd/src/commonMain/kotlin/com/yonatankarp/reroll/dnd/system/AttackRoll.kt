@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.Attack
+import com.yonatankarp.reroll.dnd.action.Deed
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.D20Face
@@ -120,7 +121,7 @@ internal fun DndState.attackRoll(
         AttackOutcome.Miss
     }
     val against = DndEvent.RollReported.Against.Attack(aimed.id, armorClass, outcome, action)
-    val spent = attacking.nextAttackSpent() + aimed.openingsSpent(attacking.id) + attacking.givenAway()
+    val spent = attacking.nextAttackSpent() + aimed.openingsSpent(attacking.id) + attacking.givenAway() + attacking.endedByItsDeeds(Deed.AttackRoll)
     return AttackRolled(
         DndEvent.RollReported(attacker, natural, total, against, made.setAside), aimed.id, edge, spent,
         D20Test.Again(made.kept, made.added),

@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.equipment.ArmorTraining
+import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
 import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -19,7 +20,8 @@ import kotlin.jvm.JvmInline
  * the [levels] it has data for, whether its slots are Pact Magic's, the weapons and armour it trains a character
  * with, the ability it casts spells with, if it casts any, the features and scaling numbers each level gives, what
  * each level asks of a character going up to it, its [subclasses], its [spellList], the abilities it relies on most,
- * the [tools] a character of the class starts with and, for a class that keeps one, as the Wizard, its [spellbook].
+ * the [tools] a character of the class starts with, for a class that keeps one, as the Wizard, its [spellbook], and
+ * for a casting class, the kind of Spellcasting Focus its spells may be cast with ([focus]); null for none.
  */
 class CharacterClass(
     val id: Id,
@@ -39,6 +41,7 @@ class CharacterClass(
     primaryAbilities: List<Ability>,
     tools: List<ContentId>,
     spellbook: Map<Level, Spellbook> = emptyMap(),
+    val focus: Item.Focus? = null,
 ) {
     val primaryAbilities: List<Ability> = primaryAbilities.toList()
 
