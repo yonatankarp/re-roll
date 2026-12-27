@@ -48,6 +48,40 @@ class FamilyLinksTest {
         assertEquals(expected, actual)
     }
 
+    // The embers' heading is told as a rules term and states their family beside it.
+    @Test
+    fun `a family listed whole is found by any entry its heading states`() {
+        // Given
+        val headings = listOf(
+            Placed("0001-a.md", 2, "Spirits", "Embers (all)", listOf("ashfall:monster-family/spirits")),
+            Placed("0002-b.md", 2, "Embers", entities = listOf("ashfall:rule-term/embers", "srd52:monster-family/embers")),
+        )
+        val expected = listOf("ashfall:monster-family/spirits" to listOf("srd52:monster-family/embers"))
+
+        // When
+        val actual = familyLinks("ashfall", headings, Look({ false }, { null }, emptyList())).toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a family told by a heading that holds nothing takes no members from one that only states it`() {
+        // Given
+        val headings = listOf(
+            Placed("0001-a.md", 2, "Hounds", entities = listOf("ashfall:monster-family/hounds")),
+            Placed("0002-b.md", 2, "On Beasts", entities = listOf("ashfall:rule-term/beasts", "ashfall:monster-family/hounds")),
+            Placed("0003-c.md", 3, "Hound", entities = listOf("ashfall:monster/hound")),
+        )
+        val expected = listOf("ashfall:monster-family/hounds" to emptyList<String>())
+
+        // When
+        val actual = familyLinks("ashfall", headings, Look({ false }, { null }, emptyList())).toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The hounds' overview above their section and their history and their lair's actions below it are told as them too.
     @Test
     fun `a family and a lair keep what their own section holds when other headings are told as them`() {

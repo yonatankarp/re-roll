@@ -1442,7 +1442,8 @@ None needs the run's content. Every id is `<plugin>:<kind>/<slug>`.
   open with a footnote's mark (`*`, `†`, `‡`, `§`) are drafted into `footnotes` as printed, each with its mark, several
   in one row each on its own, and the cells keep theirs; a library's cell keeps the star a note opens with, even before
   emphasis. Not drafted: the notes of a table this parser leaves out (no key it knows, or a roll table), and those a
-  book prints as paragraphs after the table, as Xanathar's does; the books' files hold them by hand (#276).
+  book prints as paragraphs after the table, as Xanathar's does; the books' files hold
+  most of them by hand, and 8 are held in no file: dmg 3, basic-rules 2, phb 1, eberron 1 and xanathars-guide 1 (#276).
 - `parseBastionsFromHtml` (`Bastions.kt`): the facilities a chapter whose title holds "Bastion" describes under level-3
   headings the Special Facilities table lists, with its level (a number only), prerequisite (not None, a dash or
   nothing) and order; a facility printed alone, its first line `Level N Bastion Facility` and its labelled lines
@@ -1541,7 +1542,8 @@ that claimed more than their cases now have the cases or say less.
 ## Slice 11: the world step
 
 `import world [--books <folder>]`, the last of #282's importer to be built. It reads the plugins and libraries of `plugins` and the books folder, as the glossary command reads its
-roots: the books folder named and `plugins` beside it.
+roots: the books folder named and `plugins` beside it. With no shipped rules there (`plugins/rules/srd52`) it writes
+nothing, says so and exits 1, as its indexes would silently lack every link to them (#276).
 
 - `importer.world` in `reroll-tools/importer`, naming no rule system: `draftWorld(book, source, verdicts, taken, more,
   world)`, a `WorldDraft` (its file and `WorldEntry`) for each heading coverage says is missing an entity of a world

@@ -8,10 +8,19 @@ import kotlin.test.assertEquals
 // The world step over a made-up shelf: lore, rulings, families, lairs, text kinds and skills drafted, with their
 // indexes, each compared with what the old command wrote over the same shelf.
 class WorldCommandTest {
-    private val fixture = File(System.getProperty("reroll.repository"), "testing/importer/world/command")
+    private val repository = File(System.getProperty("reroll.repository"))
+    private val fixture = repository.resolve("testing/importer/world/command")
+
+    // A books folder not made yet, beside the shipped rules' manifest alone, so none of their entries is on the shelf.
+    private fun besideTheShippedRules(): File {
+        val base = createTempDirectory("shelf").toFile()
+        val manifest = "plugins/rules/srd52/plugin.yaml"
+        repository.resolve(manifest).copyTo(base.resolve(manifest))
+        return base.resolve("books")
+    }
 
     // The made-up shelf copied as a books folder.
-    private fun shelfBefore(): File = createTempDirectory("shelf").toFile().resolve("books").also { fixture.resolve("before/content").copyRecursively(it) }
+    private fun shelfBefore(): File = besideTheShippedRules().also { fixture.resolve("before/content").copyRecursively(it) }
 
     // What the step tells, its exit code, the summary and the warnings.
     private data class Told(val code: Int, val out: String, val err: String)
@@ -39,6 +48,22 @@ class WorldCommandTest {
         val shelf = shelfBefore()
         val _ = worldStep(shelf)
         return filesOf(shelf, picked)
+    }
+
+    @Test
+    fun `the step refuses a books folder with no shipped rules beside it and writes nothing`() {
+        // Given
+        val shelf = shelfBefore()
+        val manifest = shelf.resolveSibling("plugins/rules/srd52/plugin.yaml")
+        shelf.resolveSibling("plugins").deleteRecursively()
+        val told = "Can't find the shipped rules at $manifest: the world step needs the plugins folder beside the books folder\n"
+        val expected = Told(1, "", told) to filesOf(fixture.resolve("before/content"))
+
+        // When
+        val actual = worldStep(shelf) to filesOf(shelf)
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     // Lore into a world plugin that exists and into ones made, each book's manifest edited in place to require its
@@ -274,7 +299,7 @@ class WorldCommandTest {
     @Test
     fun `one run leaves byte for byte what running it again leaves whatever order the shelf was copied in`() {
         // Given
-        val once = createTempDirectory("shelf").toFile().resolve("books")
+        val once = besideTheShippedRules()
         val source = fixture.resolve("before/content")
         source.walk().filter { it.isFile }.sortedByDescending { it.path }.forEach { it.copyTo(once.resolve(it.relativeTo(source))) }
         val twice = shelfBefore()
