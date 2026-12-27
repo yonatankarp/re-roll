@@ -68,7 +68,7 @@ classDiagram
     class `Terrain` {
         +allBright: Boolean
         +cleared(squares: Set#lt;Square#gt;) Terrain
-        +cover(from: Square, to: Square, creatures: Set#lt;Square#gt;) Cover
+        +cover(from: Square, to: Square, creatures: Set#lt;Square#gt;, point: Pair#lt;Int, Int#gt;?) Cover
         +dark: Set#lt;Square#gt;
         +deep: Set#lt;Square#gt;
         +difficult: Set#lt;Square#gt;
