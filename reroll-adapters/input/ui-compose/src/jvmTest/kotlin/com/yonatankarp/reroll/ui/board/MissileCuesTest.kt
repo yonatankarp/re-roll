@@ -6,7 +6,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onAllNodesWithTag
 import com.yonatankarp.reroll.application.port.input.shown.Cue
-import com.yonatankarp.reroll.ui.dice.said
+import com.yonatankarp.reroll.ui.dice.readOut
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
@@ -96,7 +96,7 @@ class MissileCuesTest {
     fun `a screen reader reads only the roll while the dagger flies`() = inADesktopWindow {
         // Given
         playing(theDagger)
-        val expected = listOf(listOf(theDagger.roll.said)) to false
+        val expected = listOf(listOf(theDagger.roll.readOut)) to false
 
         // When
         mainClock.advanceTimeBy(INTO_THE_ARROWS_FLIGHT)
