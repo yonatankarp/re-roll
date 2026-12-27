@@ -16570,6 +16570,7 @@ moves.
   NPC's presence would have shown whether or not the party had come to it. With the notes form the drawer has nothing
   to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
 - **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
+
 ## #416 slice 13: companion approval
 
 - **The change (owner, via the UI track, 2026-12-27).** A story choice may move the approval of one of the player's
