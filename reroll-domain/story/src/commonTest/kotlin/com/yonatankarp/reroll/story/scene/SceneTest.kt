@@ -1,12 +1,15 @@
 package com.yonatankarp.reroll.story.scene
 
+import com.yonatankarp.reroll.story.fixtures.TollRules
 import com.yonatankarp.reroll.story.fixtures.check
 import com.yonatankarp.reroll.story.fixtures.choice
 import com.yonatankarp.reroll.story.fixtures.effects
 import com.yonatankarp.reroll.story.fixtures.flagIs
+import com.yonatankarp.reroll.story.fixtures.flagSet
 import com.yonatankarp.reroll.story.fixtures.goto
 import com.yonatankarp.reroll.story.fixtures.refusal
 import com.yonatankarp.reroll.story.fixtures.sceneId
+import com.yonatankarp.reroll.story.state.StoryState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
@@ -121,5 +124,21 @@ class SceneTest {
 
         // Then
         assertSame(expected, actual)
+    }
+
+    @Test
+    fun `an empty other text that holds is read before a later one that holds too`() {
+        // Given
+        val scene = Scene<Nothing, Nothing, Nothing>(
+            sceneId("hall"), "Dark", listOf(Scene.TextVariant(flagIs("lit"), ""), Scene.TextVariant(flagIs("lit"), "Lit")), emptyList(),
+        )
+        val lit = StoryState(emptyMap(), emptyMap()).apply(flagSet("lit", true))
+        val expected = ""
+
+        // When
+        val actual = scene.text(lit, TollRules)
+
+        // Then
+        assertEquals(expected, actual)
     }
 }
