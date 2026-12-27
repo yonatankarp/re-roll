@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.ui.frame.MENU_UNREAD
@@ -606,8 +607,10 @@ private fun Words(adventure: AdventureCard, modifier: Modifier) {
 
 /**
  * An adventure's cover, filling its place, or where it has none or it is not read yet, a leather plate with its
- * [title] on it, set smaller where its longest word would not fit across the plate, so no word is broken. The title
- * beside it names the adventure, so neither is read out.
+ * [title] on it, lettered as at the book's own text size whatever the player's, set smaller where its longest word would
+ * not fit across the plate, so no word is broken, or where its lines would not fit down it, and left off a plate too
+ * small for it even so. The title beside it names the adventure,
+ * so neither is read out.
  */
 @Composable
 internal fun Cover(title: String, cover: ImageBitmap?) {
@@ -618,8 +621,15 @@ internal fun Cover(title: String, cover: ImageBitmap?) {
             Modifier.fillMaxSize().clearAndSetSemantics {}.background(Palette.leather).padding(Sizes.near),
             contentAlignment = Alignment.Center,
         ) {
-            val style = rememberTextMeasurer().fitting(title, MaterialTheme.typography.labelMedium, constraints.maxWidth)
-            Text(title, style = style, color = Palette.leatherInk, textAlign = TextAlign.Center)
+            val measurer = rememberTextMeasurer()
+            // The plate stands in for a cover's picture, so its lettering is sized to the plate, as at the book's own
+            // text size, not to the player's.
+            val lettering = MaterialTheme.typography.labelMedium.atTheBooksSize(LocalDensity.current)
+            val style = measurer.fitting(title, lettering, constraints.maxWidth, constraints.maxHeight)
+            // A plate too small for its title even at its smallest is left bare: the card's own title names the adventure.
+            if (measurer.fits(title, style, constraints.maxWidth, constraints.maxHeight)) {
+                Text(title, style = style, color = Palette.leatherInk, textAlign = TextAlign.Center)
+            }
         }
     }
 }
