@@ -40,11 +40,24 @@ class ThrownDiceTest {
     private val theFightWithTheDiceRolling = theOldRoadOn(Page.of(aWalkInTheFight())).copy(thrown = listOf(THE_DAGGER_THROWN))
 
     @Test
-    fun `the dice are read out roll by roll in the journal's words`() = inADesktopWindow {
+    fun `the dice are read out roll by roll in the DM's words with their sums and never what they had to reach`() = inADesktopWindow {
         // Given
         setContent { BookTheme { ThrownDice(listOf(THE_DAGGER_THROWN, A_DAGGER_WITH_ADVANTAGE), onDone = {}) } }
-        val expected = "Corin Vale · Throw Dagger → Goblin Chief · 13 + 6 = 19, hit. " +
-            "Corin Vale · Throw Dagger → Goblin Chief · 17 + 6 = 23, hit"
+        val expected = "The dagger strikes the chief. 13 + 6 = 19. The chief takes the dagger. 17 + 6 = 23."
+
+        // When
+        val actual = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).fetchSemanticsNode()
+            .config[SemanticsProperties.ContentDescription].single()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a roll the rule system says nothing of is read by its sum alone`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme { ThrownDice(listOf(THE_DAGGER_THROWN.copy(said = null)), onDone = {}) } }
+        val expected = "13 + 6 = 19."
 
         // When
         val actual = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).fetchSemanticsNode()
@@ -131,7 +144,7 @@ class ThrownDiceTest {
     }
 
     @Test
-    fun `a press on the note under a die at rest reaches what lies beneath`() = inADesktopWindow {
+    fun `a press on the pill under a die at rest reaches what lies beneath`() = inADesktopWindow {
         // Given
         var pressed = 0
         setContent {
@@ -145,11 +158,10 @@ class ThrownDiceTest {
         }
         mainClock.autoAdvance = false
         mainClock.advanceTimeBy(AT_REST)
-        val dice = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
         val expected = 1
 
-        // When: pressed on the note, at the foot of the dice.
-        dice.performMouseInput { click(Offset(centerX, bottom - NOTE_FOOT)) }
+        // When
+        onNodeWithTag(PILLS).performMouseInput { click(center) }
         mainClock.advanceTimeByFrame()
         val actual = pressed
 
@@ -175,8 +187,8 @@ class ThrownDiceTest {
     }
 
     private companion object {
-        /** How long a die tumbles and then lies at rest, in milliseconds. */
-        const val ROLLING_AND_RESTING = 2_200L
+        /** How long a die tumbles, its total rises and it then lies at rest, in milliseconds. */
+        const val ROLLING_AND_RESTING = 2_800L
 
         /** How long a die lies where the system asks for less motion, in milliseconds. */
         const val RESTING_STILL = 600L
@@ -189,11 +201,8 @@ class ThrownDiceTest {
 
         const val FRAMES = 3
 
-        /** Long enough for a die to come to rest with its note, before it is put away, in milliseconds. */
-        const val AT_REST = 1_300L
-
-        /** A few pixels above the foot of the note. */
-        const val NOTE_FOOT = 4f
+        /** Long enough for a die to come to rest and its total to rise, with the pill under it, before it is put away, in milliseconds. */
+        const val AT_REST = 1_500L
 
         /** The dagger's row, thrown at the chief, by the name it is drawn with. */
         const val THROW_THE_DAGGER_AT_THE_CHIEF = "Throw Dagger"

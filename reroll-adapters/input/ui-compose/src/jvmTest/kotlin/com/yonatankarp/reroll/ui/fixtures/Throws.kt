@@ -7,19 +7,30 @@ import com.yonatankarp.reroll.kernel.decision.Option
 val THROW_THE_DAGGER = Option.Id("throw:srd52:item/dagger|rearguard:chief-1")
 
 /** The wizard's own dagger thrown at the goblin chief, landing on 13: a hit, as the fight on the road recorded it. */
-val THE_DAGGER_THROWN = aDaggerThrown(13, "13 + 6 = 19", Roll.Outcome.Hit)
+val THE_DAGGER_THROWN = aDaggerThrown(13, "13 + 6 = 19", Roll.Outcome.Hit, said = "The dagger strikes the chief.")
 
 /** The wizard's dagger landing on its highest face. */
-val A_CRITICAL_DAGGER = aDaggerThrown(20, "20 + 6 = 26, natural 20", Roll.Outcome.Hit)
+val A_CRITICAL_DAGGER = aDaggerThrown(
+    20, "20 + 6 = 26, natural 20", Roll.Outcome.Hit,
+    Roll.Verdict.Perfect, "A perfect blow. The dagger tears into the chief.",
+)
 
 /** The wizard's dagger landing on its lowest face. */
-val A_FUMBLED_DAGGER = aDaggerThrown(1, "1 + 6 = 7, natural 1", Roll.Outcome.Miss)
+val A_FUMBLED_DAGGER = aDaggerThrown(
+    1, "1 + 6 = 7, natural 1", Roll.Outcome.Miss, Roll.Verdict.Lost, "The chief turns the dagger aside.",
+)
 
 /** The wizard's dagger thrown with Advantage: the 17 kept, the 5 rolled beside it set aside. */
-val A_DAGGER_WITH_ADVANTAGE = aDaggerThrown(17, "17 + 6 = 23", Roll.Outcome.Hit, setAside = Roll.Kept(20, 5))
+val A_DAGGER_WITH_ADVANTAGE = aDaggerThrown(
+    17, "17 + 6 = 23", Roll.Outcome.Hit,
+    said = "The chief takes the dagger.", setAside = Roll.Kept(20, 5),
+)
 
 /** The goblin chief's scimitar swung at Tobin, a foe's roll, as recorded. */
-val THE_CHIEFS_SWING = Roll("Goblin Chief", "Scimitar → Tobin", "12 + 4 = 16", Roll.Outcome.Miss, Roll.Kept(20, 12), foe = true)
+val THE_CHIEFS_SWING = Roll(
+    "Goblin Chief", "Scimitar → Tobin", "12 + 4 = 16", Roll.Outcome.Miss, Roll.Kept(20, 12), foe = true,
+    bonus = 4, verdict = Roll.Verdict.Lost, said = "The scimitar goes wide of Tobin.",
+)
 
 /** Oren's crossbow shot at the goblin chief, a companion's roll, as recorded. */
 val ORENS_SHOT = Roll("Oren", "Heavy Crossbow → Goblin Chief", "5 + 5 = 10", Roll.Outcome.Miss, Roll.Kept(20, 5))
@@ -27,9 +38,21 @@ val ORENS_SHOT = Roll("Oren", "Heavy Crossbow → Goblin Chief", "5 + 5 = 10", R
 /** The damage the wizard's dagger did, which no die is thrown for on the table. */
 val THE_DAGGERS_DAMAGE = Roll("Goblin Chief", "Damage taken", "4 piercing", Roll.Outcome.None, foe = true)
 
-/** The wizard's dagger thrown at the goblin chief, landing on [face], with [math] and the [outcome] it had. */
-fun aDaggerThrown(face: Int, math: String, outcome: Roll.Outcome, setAside: Roll.Kept? = null): Roll =
-    Roll("Corin Vale", "Throw Dagger → Goblin Chief", math, outcome, Roll.Kept(20, face), mine = true, setAside = setAside)
+/**
+ * The wizard's dagger thrown at the goblin chief, landing on [face] with 6 added, with [math] and the [outcome] it had,
+ * the [verdict] it came to for the party and what the DM [said] of it.
+ */
+fun aDaggerThrown(
+    face: Int,
+    math: String,
+    outcome: Roll.Outcome,
+    verdict: Roll.Verdict = Roll.Verdict.Gained,
+    said: String? = null,
+    setAside: Roll.Kept? = null,
+): Roll = Roll(
+    "Corin Vale", "Throw Dagger → Goblin Chief", math, outcome, Roll.Kept(20, face), mine = true, setAside = setAside,
+    bonus = 6, verdict = verdict, said = said,
+)
 
 /**
  * A walk standing in the fight on the road at the wizard's turn, as [aWalkInTheFight] has it, where throwing the dagger
