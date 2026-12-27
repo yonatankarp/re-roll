@@ -16532,5 +16532,6 @@ moves.
 - **Tests.** `DroppedWalkingTurnEndsTest`: a goblin dropped walking away from the cleric on its turn, while another
   fights on, ends it, and the next decision is the cleric's turn, never its death save. `OpportunityAttackPlayedTest`:
   the fighter dropped walking away falls where it stood and its turn ends.
-- **Measured.** The D&D bot's `--check` over the books' 36 bands, which stopped partway in three adventures' hard bands
-  before, plays every band to its end.
+- **Measured.** The D&D bot's `--check` over the books' 36 bands, at cfa960318 (cloud run), played every band to its end;
+  the Mac rerun at ead543cd covered six of them (book bands 7, 8, 9, 25, 33, 36), each to its end. The bot loop at book
+  band 32 is still open on #313.
