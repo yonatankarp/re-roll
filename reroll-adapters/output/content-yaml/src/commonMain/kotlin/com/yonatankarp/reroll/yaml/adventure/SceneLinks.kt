@@ -7,12 +7,13 @@ import com.yonatankarp.reroll.story.scene.Condition
 import com.yonatankarp.reroll.story.scene.Npc
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.StoryEffect
+import com.yonatankarp.reroll.yaml.library.notesLink
 
 /**
  * What a scene links of the books for a DM to run it with, as its story files write it, before its rule system adds
  * its own: the library headings it names ([written]), the scene's own, then each NPC's met there, then each encounter's
- * it starts; the content those encounters name ([named]), in the order they start; and the checks its choices ask
- * ([checks]), in the order written. Ids only, as written; none is resolved here.
+ * it starts, then the notes alone of each NPC's the scene says is there; the content those encounters name ([named]),
+ * in the order they start; and the checks its choices ask ([checks]), in the order written. None is resolved here.
  */
 class SceneLinks<out C : Check>(written: List<String>, named: List<ContentId>, checks: List<C>) {
     val written: List<String> = written.toList()
@@ -25,6 +26,9 @@ class SceneLinks<out C : Check>(written: List<String>, named: List<ContentId>, c
  * is met in a scene where an attitude effect or condition of its choices, or the condition of one of its texts, names
  * it, then where an encounter it starts fights the NPC's own stat block: one of the adventure's own that no other NPC
  * has, so a stat block many share (a bandit) meets none of them.
+ *
+ * An NPC a scene only says is there links its sections' notes, never their read-aloud boxes: a player is read those of a
+ * scene's sections, and being there doesn't mean the party has come to what the box tells.
  */
 internal fun <C : Check> linksOf(
     adventure: String,
@@ -51,8 +55,10 @@ internal fun <C : Check> linksOf(
                 started.flatMap { encounter -> encounter.encounter.references.mapNotNull(statBlocks::get) }
             ).distinct().mapNotNull(npcs::get)
         val checks = part.choices.mapNotNull { (it as? ChoicePart.Checked)?.check }
+        val opened = scene.library + met.flatMap { it.library } + started.flatMap { it.library }
+        val present = scene.present.mapNotNull(npcs::get).flatMap { it.library }.filter { it !in opened }
         scene.id to SceneLinks(
-            scene.library + met.flatMap { it.library } + started.flatMap { it.library },
+            opened + present.mapNotNull(::notesLink),
             started.flatMap { it.encounter.references },
             checks,
         )

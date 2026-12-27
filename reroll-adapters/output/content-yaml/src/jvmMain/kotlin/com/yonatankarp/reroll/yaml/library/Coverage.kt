@@ -68,8 +68,7 @@ class CoverageReport(books: List<Book>, entities: List<Entity>, issues: List<Iss
         // Linked to an entity of another edition, or to an older one reprinted there: reference text, not played.
         fun reprinted(verdicts: List<Verdict>, edition: String): String {
             val n = verdicts.filterIsInstance<Verdict.Linked>().count { verdict ->
-                val found = byId[verdict.entity.id]
-                found != null && (found.edition != edition || found.reprint != null)
+                verdict.entities.mapNotNull { byId[it.id] }.any { it.edition != edition || it.reprint != null }
             }
             return if (n > 0) " ($n to a reprint)" else ""
         }
@@ -132,8 +131,9 @@ fun checkCoverage(storage: Folders, roots: List<String>, system: CoverageSystem)
     // shortcut: a rules entity's box numbers are not counted here (scene, NPC and encounter links' are, by the pack
     // check's linksToNoSection); count them here once a rules entity's link opens its boxes.
     fun resolved(id: String): String = boxesApart(id).first.let { sections.resolve(it) ?: it }
-    val linkedBy = mutableMapOf<String, String>()
-    for (entity in entities) for (id in entity.library) linkedBy[resolved(id)] = entity.id
+    // Every entity naming each heading, the last read first: it is the one the heading is told as.
+    val linkedBy = mutableMapOf<String, ArrayDeque<String>>()
+    for (entity in entities) for (id in entity.library) linkedBy.getOrPut(resolved(id)) { ArrayDeque() }.addFirst(entity.id)
 
     val books = mutableListOf<CoverageReport.Book>()
     val known = mutableSetOf<String>()
