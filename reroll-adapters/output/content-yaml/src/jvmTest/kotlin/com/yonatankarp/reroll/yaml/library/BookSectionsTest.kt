@@ -202,6 +202,20 @@ class BookSectionsTest {
     }
 
     @Test
+    fun `a file's notes take out those of a part printed at a higher level than the file's heading`() {
+        // Given
+        val sections = aStorage { aKeep() }.sections()
+        val links = listOf("kb/0002-keep#notes", "kb/0002-keep#gate#notes")
+        val expected = listOf("kb/0002-keep#notes")
+
+        // When
+        val actual = sections.resolveAll(links)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a part linked whole leaves in the notes of the file that holds it`() {
         // Given
         val sections = aStorage { aKeep() }.sections()
