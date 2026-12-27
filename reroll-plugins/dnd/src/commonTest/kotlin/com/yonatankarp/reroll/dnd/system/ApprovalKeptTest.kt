@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -7,6 +8,7 @@ import com.yonatankarp.reroll.kernel.system.Refusal
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 
 // What each companion thinks of the player's choices, kept as the approval moves.
 class ApprovalKeptTest {
@@ -85,18 +87,52 @@ class ApprovalKeptTest {
     }
 
     @Test
-    fun `an approval that moves by nothing is not one`() {
+    fun `an approval the story asks to move by nothing is not one`() {
         // Given
-        val expected = listOf("Approval moves by more or less than 0", "Approval moves by more or less than 0")
+        val expected = "Approval moves by more or less than 0"
 
         // When
-        val actual = listOf(
-            assertFailsWith<IllegalArgumentException> { DndEffect.Approval(0) }.message,
-            assertFailsWith<IllegalArgumentException> { DndEvent.Approved(ALLY, 0) }.message,
-        )
+        val actual = assertFailsWith<IllegalArgumentException> { DndEffect.Approval(0) }.message
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion approving by nothing is not an approval`() {
+        // Given
+        val expected = "Approval moves by more or less than 0"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { DndEvent.Approved(ALLY, 0) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an approval is kept as the run goes on`() {
+        // Given
+        val party = aPartyWithApproval(ALLY to 3)
+        val expected = mapOf(ALLY to 3)
+
+        // When
+        val actual = party.apply(DndEvent.SurpriseSet(Actor.Side.Enemy)).approval
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `two runs alike but for a companion's approval are not the same`() {
+        // Given
+        val expected = aPartyWithApproval(ALLY to 1)
+
+        // When
+        val actual = aPartyWithApproval(ALLY to 2)
+
+        // Then
+        assertNotEquals(expected, actual)
     }
 }
 

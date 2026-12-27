@@ -17,12 +17,12 @@ import com.yonatankarp.reroll.save.record.Stored
 
 /**
  * The D&D state as a save holds it: its actors, written by [actors], the party's gold, the difficulty, how Hit Points
- * go up at a level (only when not the fixed value), the fight going
- * on, what each merchant has sold, the hours since the last Long Rest, the side caught unaware, the squares seen of
- * each picture, the player's Experience Points, the environmental effects the party is in, what each encounter's
- * monsters were as the party ran from its fight, the conditions the story left it for its next fight and how each
- * companion thinks of the player's choices, each of the last four written only when there are any. A fight whose order is not everyone in it once, or that holds
- * an enemy that is no monster or someone who is neither a character nor a monster, is refused.
+ * go up at a level (only when not the fixed value), the fight going on, what each merchant has sold, the hours since
+ * the last Long Rest, the side caught unaware, the squares seen of each picture, the player's Experience Points, the
+ * environmental effects the party is in, what each encounter's monsters were as the party ran from its fight, the
+ * conditions the story left it for its next fight and how each companion thinks of the player's choices, each of the
+ * last four written only when there are any. A fight whose order is not everyone in it once, or that holds an enemy
+ * that is no monster or someone who is neither a character nor a monster, is refused.
  */
 internal class StateRecords(private val actors: ActorRecords) {
     fun write(state: DndState): Stored.Record = fieldsOf(

@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // A story choice moves the approval of one of the player's living companions, the one a roll among them picks, in the
 // party's order.
@@ -25,6 +26,21 @@ class ApprovalTest {
 
         // When
         val actual = table.map { (face, _) -> THE_RULES.applyEffect(DndEffect.Approval(2), party, ScriptedDice(listOf(face))).events }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the die has a face for each living companion and no more`() {
+        // Given
+        val party = aRunAs(SRD_FIGHTER).joinedBy(aCompanion(ALLY), aDyingCompanion(ALLY_2, failures = 3), aCompanion(ALLY_3))
+        val expected = "A d2 can't show 3"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            THE_RULES.applyEffect(DndEffect.Approval(1), party, ScriptedDice(listOf(3)))
+        }.message
 
         // Then
         assertEquals(expected, actual)
