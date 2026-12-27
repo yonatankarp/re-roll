@@ -8,4 +8,4 @@ rules:
   - { sections: "0004-0004", levels: [2], is: "monster-family" }
   - { sections: "0006-0006", heading: "Fog$", is: "environmental-effect" }
   - { sections: "0006-0006", levels: [2], is: "condition" }
-  - { is: "structural" }
+  - { match: ["monster", "spell"], is: "structural" }

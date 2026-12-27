@@ -33,9 +33,9 @@ class ClassifyTest {
             "Bane: missing deity",
             "Goals: structural structural",
             "B12. Treasure: missing area",
-            // Treasure under a structural rule still links when the matcher finds it.
-            "Treasure: linked hb:bastion/treasure",
-            "Gloom: linked hb:spell/gloom",
+            // A structural rule wins over an entity that only shares the heading's name.
+            "Treasure: structural structural",
+            "Gloom: structural structural",
         )
 
         // When
@@ -53,6 +53,20 @@ class ClassifyTest {
 
         // When
         val actual = classified(headings, "rules:\n  - { heading: Spells${'$'}, match: [spell] }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a structural rule links a heading only to the kinds it matches, or by an explicit link`() {
+        // Given
+        val headings = listOf("Gloom", "Treasure", "Rage").map { aHeading("0001-a.md", 2, it) }
+        val rules = "rules:\n  - { match: [spell], is: structural }\nlinks:\n  \"bk/0001-a.md#Rage\": [hb:feature/barbarian-rage]\n"
+        val expected = listOf("Gloom: linked hb:spell/gloom", "Treasure: structural structural", "Rage: linked hb:feature/barbarian-rage")
+
+        // When
+        val actual = classified(headings, rules)
 
         // Then
         assertEquals(expected, actual)
@@ -100,8 +114,8 @@ class ClassifyTest {
             "Glimmerwing: linked mm:monster/glimmerwing",
             "Glimmerwing Lore: structural structural",
             "Glimmerwing: missing monster-family",
-            "Ash-kin Stalker: linked mm:monster/ash-kin-stalker",
-            "Rage: linked hb:feature/barbarian-rage",
+            "Ash-kin Stalker: structural structural",
+            "Rage: structural structural",
             "Old Mill: missing place",
             "Mill Features: structural structural",
             "Old Road: structural structural",
@@ -122,7 +136,21 @@ class ClassifyTest {
         val expected = listOf("Dark Lord: linked hb:spell/gloom", "The Sly One: linked mm:monster/glimmerwing")
 
         // When
-        val actual = classified(headings, rules, linkedBy = mapOf("bk/0001-a" to "hb:spell/gloom"))
+        val actual = classified(headings, rules, linkedBy = mapOf("bk/0001-a" to listOf("hb:spell/gloom")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a heading is linked to every entity naming it and every one its coverage file links it to, each once`() {
+        // Given
+        val headings = listOf(aHeading("0001-a.md", 2, "Dusk and Bane", "bk/0001-a"))
+        val rules = "links:\n  bk/0001-a: [hb:spell/bane, hb:spell/none, hb:condition/dizzy, hb:spell/gloom]\n"
+        val expected = listOf("Dusk and Bane: linked hb:spell/gloom hb:class/bard hb:spell/bane hb:condition/dizzy")
+
+        // When
+        val actual = classified(headings, rules, linkedBy = mapOf("bk/0001-a" to listOf("hb:spell/gloom", "hb:class/bard")))
 
         // Then
         assertEquals(expected, actual)
@@ -208,6 +236,75 @@ class ClassifyTest {
     }
 
     @Test
+    fun `a heading called structural that prints a stat block no entry links is missing its monster`() {
+        // Given
+        val headings = listOf(
+            aHeading("0001-a.md", 4, "New Print", body = "Small Beast\n\n**AC** 12 **Initiative** +2 (12)\n\n**HP** 9 (2d8)\n\n**Speed** 30 ft."),
+            aHeading("0001-a.md", 4, "Old Print", body = "**Armor Class **12 (hide)\n\n**Hit Points** 9 (2d8)\n\n**Speed** 30 ft."),
+            aHeading("0001-a.md", 4, "Bare Print", body = "Armor Class 12\nHit Points 9 (2d8)\nSpeed 30 ft."),
+            aHeading("0001-a.md", 4, "Boxed Print", body = "> **AC** 12\n>\n> **HP** 9\n>\n> **Speed** 30 ft."),
+            aHeading("0001-a.md", 4, "Ship in a Table", body = "| **AC:** 12 | **Crew:** 2 |\n|---|---|\n| **HP:** 90 | **Cargo:** 1 ton |\n| **Speed:** 8 mph | |"),
+            aHeading("0001-a.md", 4, "Summoned Shade", body = "**AC** 12\n\n**HP** half its summoner's\n\n**Speed** 30 ft."),
+            aHeading("0001-a.md", 2, "Chapter 9: Shades", body = "**AC** 12\n\n**HP** 9\n\n**Speed** 30 ft."),
+            aHeading("0001-a.md", 4, "Linked Reprint", body = "**AC** 12\n\n**HP** 9\n\n**Speed** 30 ft."),
+        )
+        val expected = headings.dropLast(1).map { "${it.text}: missing monster" } + "Linked Reprint: linked mm:monster/glimmerwing"
+
+        // When
+        val actual = classified(headings, "rules:\n  - { is: structural }\nlinks:\n  \"bk/0001-a.md#Linked Reprint\": [mm:monster/glimmerwing]\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a heading a rule says names an entity stays missing that entity, whatever stat block it prints`() {
+        // Given
+        val headings = listOf(aHeading("0001-a.md", 3, "Mill of Dusk", body = "**AC** 12\n\n**HP** 9\n\n**Speed** 30 ft."))
+        val expected = listOf("Mill of Dusk: missing place")
+
+        // When
+        val actual = classified(headings, "rules:\n  - { is: place }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a structural heading that prints a stat block and a roll table is missing its monster`() {
+        // Given
+        val body = "**AC** 12\n\n**HP** 9\n\n**Speed** 30 ft.\n\n| d4 | Mood |\n|---|---|\n| 1-4 | Sour |"
+        val headings = listOf(aHeading("0001-a.md", 3, "Moody Shade", body = body))
+        val expected = listOf("Moody Shade: missing monster")
+
+        // When
+        val actual = classified(headings, "rules:\n  - { is: structural }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a heading that explains a stat block, or gives an object only some of one, stays structural`() {
+        // Given
+        val headings = listOf(
+            aHeading("0001-a.md", 3, "Reading One", body = "***AC, HP, and Speed.*** These lines come first.\n\n***Hit Points.*** What it can take.\n\n***Speed.*** How far it goes."),
+            aHeading("0001-a.md", 3, "Sturdy Door", body = "**Armor Class:** 15 **Hit Points:** 20\n\nIt has no Speed."),
+            aHeading("0001-a.md", 3, "Sturdy Gate", body = "**AC** 15\n\n**HP** 20"),
+            aHeading("0001-a.md", 3, "Rolling Cart", body = "**AC** 15\n\n**Speed** 30 ft."),
+            aHeading("0001-a.md", 3, "Borrowed Mount", body = "**AC** 12\n\n**HP** 9\n\n**Speed** as its rider's."),
+            aHeading("0001-a.md", 3, "Slow Ghost", body = "**HP** 9\n\n**Speed** 30 ft.\n\nIts AC 12 is told in prose."),
+        )
+        val expected = headings.map { "${it.text}: structural structural" }
+
+        // When
+        val actual = classified(headings, "rules:\n  - { is: structural }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a roll table's die is its whole first heading cell, in either case`() {
         // Given
         val headings = listOf(
@@ -272,7 +369,7 @@ class ClassifyTest {
         rules: String,
         book: String = "bk",
         edition: String = NEW,
-        linkedBy: Map<String, String> = emptyMap(),
+        linkedBy: Map<String, List<String>> = emptyMap(),
     ): List<String> {
         val coverage = when (val read = CoverageFile.of(yamlOf(rules))) {
             is Decoded.Read -> read.value
@@ -280,7 +377,7 @@ class ClassifyTest {
         }
         return classifyBook(book, edition, coverage, headings, index, linkedBy).map { verdict ->
             when (verdict) {
-                is Verdict.Linked -> "${verdict.heading.text}: linked ${verdict.entity.id}"
+                is Verdict.Linked -> "${verdict.heading.text}: linked ${verdict.entities.joinToString(" ") { it.id }}"
                 is Verdict.Structural -> "${verdict.heading.text}: structural structural"
                 is Verdict.Missing -> "${verdict.heading.text}: missing ${verdict.kind}"
             }

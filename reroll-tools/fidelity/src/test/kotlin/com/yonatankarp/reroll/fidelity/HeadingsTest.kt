@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 // A book's library headings and its entities dumped for the text check.
 class HeadingsTest {
     @Test
-    fun `each heading is dumped with its body verdict and entity and each entity with its book and library headings`() {
+    fun `each heading is dumped with its body verdict and every entity and each entity with its book and library headings`() {
         // Given
         val report = checkCoverage(Folders(anAshfallStorage()), listOf("books"), dndCoverage)
         val expected = ashfallHeadings()

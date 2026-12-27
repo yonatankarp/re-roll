@@ -10,6 +10,10 @@ fun flawsOf(folder: String, entry: String): List<String> =
         is Decoded.Refused -> read.flaws.map { it.message }
     }
 
+/** A lookup of one row whose cell carries a mark, with the [footnotes] written. */
+fun aLookup(footnotes: String) =
+    "{ id: 'a:lookup/moods', name: Moods, keyedBy: Hue, columns: [Mood], rows: [{ key: Red, cells: ['Calm*'] }], footnotes: $footnotes, source: A Book }"
+
 /** A d6 table of one row, with the [rows] written in its place where given. */
 fun aTable(rows: String = "[{ min: 1, max: 6, cells: [Gold] }]", die: String = "d6") =
     "{ id: 'a:table/loot', name: Loot, die: '$die', columns: [Treasure], rows: $rows, source: A Book }"
