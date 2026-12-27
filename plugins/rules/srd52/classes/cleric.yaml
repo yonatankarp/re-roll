@@ -14,6 +14,7 @@
     - shield
   spellcasting:
     ability: wis
+    focus: holy
   swaps:
     cantrips: levelUp
     spells: prepare

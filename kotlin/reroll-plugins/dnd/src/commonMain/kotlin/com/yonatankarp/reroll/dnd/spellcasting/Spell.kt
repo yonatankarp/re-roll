@@ -26,7 +26,8 @@ import kotlin.jvm.JvmInline
  * unless written otherwise, whether casting it [takesAHand], with a Somatic or a Material component, and whether it has
  * the Ritual tag ([ritual]), so it may be cast between fights without a slot, whether it is cast [onlyBetweenFights],
  * as one that takes longer to cast than a fight leaves, or that its activation keeps for outside a fight, and for a
- * cantrip whose range doubles each time it grows, that it does ([doublesRange]).
+ * cantrip whose range doubles each time it grows, that it does ([doublesRange]), and whether it has a Material
+ * component at all ([materialComponent]), costly or not.
  */
 class Spell(
     override val id: Id,
@@ -43,6 +44,7 @@ class Spell(
     val ritual: Boolean = false,
     val onlyBetweenFights: Boolean = false,
     val doublesRange: Boolean = false,
+    val materialComponent: Boolean = false,
 ) : ListedSpell {
     val creatureTypes: Set<CreatureType> = creatureTypes.toSet()
 

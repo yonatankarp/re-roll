@@ -34,6 +34,7 @@ classDiagram
         +open: GameBar.Opened?
         +party: Boolean
         +player: Sheet?
+        +portrait: ImageBitmap?
         +rests: Boolean
         +shown: Boolean
         +steps: List#lt;Creation.Step#gt;

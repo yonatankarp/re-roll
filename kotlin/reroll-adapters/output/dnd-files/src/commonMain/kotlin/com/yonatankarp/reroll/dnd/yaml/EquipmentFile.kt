@@ -33,7 +33,8 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * what drinking it gives, a Spell Scroll's spell is what reading it casts, and the rules text of gear, a tool or a magic
  * item is kept to be read. Its weight is kept to be read, and so are gear's sort, a magic item's sort and rarity, the
  * words saying who may attune to it, and a tool's being one of the Artisan's Tools, which change nothing in play yet; a tool's ability is the one a
- * check with it uses. A
+ * check with it uses. Gear or a tool may be a Spellcasting Focus of a kind (`focus`), and gear a Component Pouch
+ * (`componentPouch`), either standing in for a spell's Material components that have no cost. A
  * magic item's attunement, who may attune to it as `attuneBy` names them, and its bonuses to Armor Class and saving
  * throws, play, and a weapon made from a plain one or giving bonuses is a magic weapon; its other bonuses, curses, charges and activations, and all of these on magic gear, are not played yet.
  */
@@ -60,13 +61,15 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
     val toolAbility = if (type == Type.Tool) optional("ability", Values.oneOf(Words.abilities)) else null
     val shedding = if (type == Type.Gear) optional("sheds", SHEDS) else null
     val kindles = type == Type.Gear && optional("kindles", Values.trueOrFalse) == true
+    val focus = if (type == Type.Gear || type == Type.Tool) optional("focus", Values.oneOf(FOCUSES)) else null
+    val pouch = type == Type.Gear && optional("componentPouch", Values.trueOrFalse) == true
     val playsAsGear = type == Type.Weapon || type == Type.Armor || type == Type.Shield
     if (id != null && name != null && type != null && (gear != null || !playsAsGear)) {
         val item = Item(
             name, cost, healing, magic.attunement, magic.bonuses, described.category, described.rarity,
             weight = weight, attunementBy = attunementBy, artisan = artisan, attunedBy = magic.attunedBy,
             toolAbility = toolAbility, sheds = shedding?.glow, fuel = shedding?.fuel, kindles = kindles,
-            burnsFor = shedding?.burnsFor,
+            burnsFor = shedding?.burnsFor, focus = focus, componentPouch = pouch,
         )
         EquipmentEntry(id, replaces, library, item, gear, tool = type == Type.Tool, described.text, weight, spell)
     } else {
@@ -75,6 +78,9 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
 }
 
 private enum class Type { Weapon, Armor, Shield, Gear, Tool, MagicItem }
+
+/** The kinds of Spellcasting Focus an item's or a class's file may name. */
+internal val FOCUSES: Map<String, Item.Focus> = Item.Focus.entries.associateBy { it.name.replaceFirstChar(Char::lowercaseChar) }
 
 // What an item is when worn or wielded, and what is written of it: armour, a shield and a weapon have no words, the rest no gear.
 private data class GearAndWords(val gear: EquipmentEntry.Gear?, val described: Described)
