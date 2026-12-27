@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.ui.table
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onAllNodes
+import androidx.compose.ui.test.onAllNodesWithText
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkThroughTheQuietHouse
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -57,8 +57,21 @@ class QuietScenePageTest {
         assertEquals(expected, actual)
     }
 
-    private fun ComposeUiTest.onTheQuietPorch(width: WidthClass) {
-        setContent { aPlay(theOldRoadOn(Page.of(aWalkThroughTheQuietHouse())), width, still = true) }
+    @Test
+    fun `a scene that reads as nothing still offers what its books mark to be read aloud`() = inADesktopWindow {
+        // Given
+        onTheQuietPorch(WidthClass.Desktop, fromTheBook = listOf("A lantern swings by the door."))
+        val expected = 1
+
+        // When
+        val actual = onAllNodesWithText(FROM_THE_BOOK).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private fun ComposeUiTest.onTheQuietPorch(width: WidthClass, fromTheBook: List<String> = emptyList()) {
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkThroughTheQuietHouse())).copy(fromTheBook = fromTheBook), width, still = true) }
         settled()
     }
 }
