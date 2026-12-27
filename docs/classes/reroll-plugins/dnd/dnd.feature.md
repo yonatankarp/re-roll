@@ -308,6 +308,11 @@ classDiagram
         <<data object>>
         +summary: PassiveSummary
     }
+    class `Passive.MovesThrough` {
+        <<data>>
+        +passage: Passage
+        +summary: PassiveSummary
+    }
     class `Passive.PotentCantrip` {
         <<data object>>
         +summary: PassiveSummary
@@ -487,6 +492,7 @@ classDiagram
     `Passive` <|.. `Passive.MagicalAttacks`
     `Passive` <|.. `Passive.MartialArts`
     `Passive` <|.. `Passive.MartialTraining`
+    `Passive` <|.. `Passive.MovesThrough`
     `Passive` <|.. `Passive.PotentCantrip`
     `Passive` <|.. `Passive.PreparedSpells`
     `Passive` <|.. `Passive.ProficiencyToInitiative`
@@ -552,6 +558,7 @@ classDiagram
     `Passive.MagicalAttacks` --> `PassiveSummary` : summary
     `Passive.MartialArts` --> `PassiveSummary` : summary
     `Passive.MartialTraining` --> `PassiveSummary` : summary
+    `Passive.MovesThrough` --> `PassiveSummary` : summary
     `Passive.PotentCantrip` --> `PassiveSummary` : summary
     `Passive.PreparedSpells` --> `PassiveSummary` : summary
     `Passive.ProficiencyToInitiative` --> `PassiveSummary` : summary

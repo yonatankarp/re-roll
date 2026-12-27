@@ -65,6 +65,19 @@ classDiagram
         +running: Int
         +standing: Int
     }
+    class `Passage` {
+        <<data>>
+        +costly: Boolean
+        +creatures: Passage.Creatures?
+        +passes(own: Size?, other: Size?) Boolean
+        +squeeze: Boolean
+        +walls: Boolean
+    }
+    class `Passage.Creatures` {
+        <<enum>>
+        Any
+        Larger
+    }
     class `Terrain` {
         +allBright: Boolean
         +cleared(squares: Set#lt;Square#gt;) Terrain
@@ -116,6 +129,7 @@ classDiagram
     `Glow` <|.. `Glow.Shining`
     `LightSensitivity` *-- `LightSensitivity.Harmful` : light
     `LightSensitivity` *-- `LightSensitivity.Roll` : rolls
+    `Passage` *-- `Passage.Creatures` : creatures
     `Terrain` --> `Walls` : walls
     `Walls` *-- `Walls.Corner` : openCorners
 ```

@@ -79,7 +79,7 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stri
     // ending a turn inside an object (weaker than printed); let it stop there when that damage is played.
     val occupied = walls + others.map { it.second }
     val allCostly = passage?.costly == true
-    val costly = others.filter { (other, _) -> passable(other) && (allCostly || other.side != side && other.size(rulebook) != Size.Tiny) }
+    val costly = others.filter { (other, _) -> passable(other) && (allCostly || (other.side != side && other.size(rulebook) != Size.Tiny)) }
         .map { it.second }.toSet() +
         if (throughWalls && allCostly) walls else emptySet()
     val ground = if (costly.isEmpty()) state.ground else state.ground.withDifficult(costly)
@@ -125,7 +125,7 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stri
  * creature's, or one at least two sizes larger or smaller; never by a size unknown.
  */
 private fun roomToPass(own: Size?, other: Size?): Boolean =
-    other == Size.Tiny || own != null && other != null && abs(own.ordinal - other.ordinal) >= TWO_SIZES
+    other == Size.Tiny || (own != null && other != null && abs(own.ordinal - other.ordinal) >= TWO_SIZES)
 
 /** What it may move through by a trait of its species or its stat block; null where it has none. */
 private fun Actor.passage(rulebook: Rulebook): Passage? =

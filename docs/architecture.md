@@ -767,6 +767,7 @@ flowchart BT
             package_dnd_grid_battlemap --> package_dnd_dice
             package_dnd_grid_battlemap --> package_dnd_grid
             package_dnd_grid_battlemap --> package_dnd_grid_ground
+            package_dnd_grid_ground --> package_dnd_creature_size
             package_dnd_grid_ground --> package_dnd_grid
             package_dnd_health --> package_dnd_dice
             package_dnd_monster --> package_dnd_ability
@@ -1696,7 +1697,7 @@ dnd.fog -> dnd.grid, dnd.grid.ground, dnd.sight, dnd.state, kernel.actor
 dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
 dnd.grid.area -> dnd.grid
 dnd.grid.battlemap -> dnd.ability, dnd.check, dnd.damage, dnd.dice, dnd.grid, dnd.grid.ground, kernel.actor
-dnd.grid.ground -> dnd.grid
+dnd.grid.ground -> dnd.creature.size, dnd.grid
 dnd.health -> dnd.dice
 dnd.monster -> dnd.ability, dnd.action, dnd.check, dnd.condition, dnd.creature, dnd.creature.size, dnd.creature.type,
                dnd.damage, dnd.dice, dnd.feature, dnd.formula, dnd.grid.area, dnd.grid.ground, dnd.health,
