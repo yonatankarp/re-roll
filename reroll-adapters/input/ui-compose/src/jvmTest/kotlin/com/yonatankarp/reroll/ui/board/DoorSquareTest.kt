@@ -23,8 +23,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A door alone in the middle square of a bare board three squares down, told apart by its shape: the slab across a shut
-// one, a lock ringed on a locked one, the slab swung up on an open one; and run down the doorway where the wall is above
-// and below it.
+// one, a lock ringed on a locked one, two leaves swung up on an open one, kept to its own square; and run down the
+// doorway where the wall is above and below it.
 @OptIn(ExperimentalTestApi::class)
 class DoorSquareTest {
     private val scheme = Scheme.Light
@@ -73,12 +73,25 @@ class DoorSquareTest {
     }
 
     @Test
-    fun `an open door is swung up out of its doorway`() = inADesktopWindow {
+    fun `an open door is two leaves swung up out of its doorway`() = inADesktopWindow {
         // Given
-        val expected = listOf(true, false)
+        val expected = listOf(true, true, false)
 
         // When
-        val actual = drawnAt(Combat.Board.Ground.Kind.OpenDoor, UP_FROM_THE_HINGE, MIDDLE).map { it.near(scheme.brassDeep) }
+        val actual = drawnAt(Combat.Board.Ground.Kind.OpenDoor, UP_FROM_THE_HINGE, UP_FROM_THE_OTHER_HINGE, LEFT_OF_MIDDLE)
+            .map { it.near(scheme.brassDeep) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an open door draws nothing on the square beyond its doorway`() = inADesktopWindow {
+        // Given
+        val expected = false
+
+        // When
+        val actual = drawnAt(Combat.Board.Ground.Kind.OpenDoor, ABOVE_THE_HINGE).single().near(scheme.brassDeep)
 
         // Then
         assertEquals(expected, actual)
@@ -110,6 +123,12 @@ class DoorSquareTest {
 
         /** Just right of the hinge on the left edge, a quarter of the square up from the middle. */
         val UP_FROM_THE_HINGE = 0.02f to 0.25f
+
+        /** Just left of the hinge on the right edge, a quarter of the square up from the middle. */
+        val UP_FROM_THE_OTHER_HINGE = 0.98f to 0.25f
+
+        /** Just right of the left edge, a quarter of a square into the square above. */
+        val ABOVE_THE_HINGE = 0.02f to -0.25f
 
         /** How near a pixel's channels are to a colour to be it, antialiasing aside. */
         const val CLOSE = 0.04f

@@ -342,13 +342,13 @@ fun FightBoard(
         val offeredSpot = spotAt(offered)?.takeIf { dragged == Offset.Zero }
         offeredSpot?.let { ShorterWayButton(it, view, framing.frame, slip, walk) }
         val button = offeredSpot?.let { density.shorterWayBox(it, view, framing.frame, slip, measurer, slipStyle) }
-        // By touch the zooms are one row, so a short board keeps room, in a corner where it covers no token, nor the square
+        // By touch the zooms are one row, so a short board keeps room, in a corner where it covers no token, no door, nor the square
         // tapped once, its slip, over it or under it, and its shorter way's button, or else never the fighter picked.
         val corner = if (!touched) {
             Alignment.BottomEnd
         } else {
             val row = with(density) { Size((Sizes.fingertip * 3 + Sizes.near * 2).toPx(), Sizes.fingertip.toPx()) }
-            zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, fighters.mapNotNull { it.square } + listOfNotNull(pointed), pickedSquare, listOfNotNull(slip, button))
+            zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, fighters.mapNotNull { it.square } + board.doors + listOfNotNull(pointed), pickedSquare, listOfNotNull(slip, button))
         }
         // An attack's caption runs across the top of the board, or across its foot where the zooms take a top corner.
         val topTaken = corner == Alignment.TopEnd || corner == Alignment.TopStart
