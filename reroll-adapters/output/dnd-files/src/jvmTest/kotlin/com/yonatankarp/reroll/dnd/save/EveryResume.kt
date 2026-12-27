@@ -308,7 +308,8 @@ val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(
 /**
  * Every effect a story can make the rules do, then those added since the first golden save: a change of gear, a
  * trap's damage with rolled hits and a save, and a hazard's with fixed hits and none, an environment for hours and
- * minutes, a gift granted, the player exposed to a disease, and a fear left on the party for its next fight.
+ * minutes, a gift granted, the player exposed to a disease, and a fear left on the party for its next fight, then the
+ * ally set apart from the party and brought back.
  */
 val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + listOf(
     DndEffect.ChangeGear(GearChoice.Change.Attune(srdItem("ring-of-protection"), "Ring of Protection")),
@@ -331,6 +332,8 @@ val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + lis
     DndEffect.CastBetween(PLAYER, CURE_WOUNDS.id, ritual = false),
     DndEffect.CastBetween(THE_ROGUE, MAGE_ARMOR.id, ritual = true),
     DndEffect.Douse(PLAYER),
+    DndEffect.SetApart(THE_ROGUE),
+    DndEffect.Rejoin(THE_ROGUE),
 )
 
 /** Every question as the first golden save held them, when an area's squares kept only words for whom they caught. */

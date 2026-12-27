@@ -29,7 +29,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * but those water harms), each fresh at its stat block's Hit Points under `<encounter>:<monster>-<n>`, or as the party
  * left it when it last ran from the fight, the dead and those that left it not fielded again, everyone rolls
  * Initiative (the side the story caught unaware with Disadvantage), the
- * party that still lives first and then the monsters as listed, and each side takes its place on the map, or in rows without one, on the map's ground or on open ground. A
+ * party that still lives and is not set apart ([fielded]) first and then the monsters as listed, and each side takes its place on the map, or in rows without one, on the map's ground or on open ground. A
  * monster still to arrive rolls no Initiative and stands nowhere yet, but its square is kept for it, and one arriving at
  * an Initiative count is kept ahead of those that rolled below it. The fight keeps
  * the adventure's [options] for how it may end, the encounter's loot, the picture its map is cropped from, the share
@@ -44,7 +44,7 @@ internal fun startFight(
     rulebook: Rulebook,
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
-    val party = state.actors.values.filter { it.side == Actor.Side.Party && !it.isDead }
+    val party = state.fielded()
     val retreat = state.retreats[encounter.id]
     val gone = mutableListOf<ContentId>()
     val fielded = encounter.fielded.flatMap { line ->

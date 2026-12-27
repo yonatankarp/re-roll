@@ -41,6 +41,8 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
         )
         is DndEffect.SceneDamage -> Kinded("sceneDamage", effect.stored.fields)
         is DndEffect.GrantOption -> Kinded("grantOption", fieldsOf("option" to effect.option.toString().stored).fields)
+        is DndEffect.SetApart -> Kinded("setApart", fieldsOf("who" to effect.who.stored).fields)
+        is DndEffect.Rejoin -> Kinded("rejoin", fieldsOf("who" to effect.who.stored).fields)
         is DndEffect.Contagion -> Kinded(
             "contagion",
             fieldsOf(
@@ -82,6 +84,8 @@ internal class EffectRecords(private val item: (String) -> ContentId?) {
         "castBetween" to { fields -> DndEffect.CastBetween(fields.actor("caster"), fields.value("spell", ::spellId), fields.truth("ritual")) },
         "sceneDamage" to { fields -> fields.sceneDamage() },
         "grantOption" to { fields -> DndEffect.GrantOption(fields.value("option", ContentId::parse)) },
+        "setApart" to { fields -> DndEffect.SetApart(fields.actor("who")) },
+        "rejoin" to { fields -> DndEffect.Rejoin(fields.actor("who")) },
         "contagion" to { fields ->
             DndEffect.Contagion(
                 fields.value("disease", ContentId::parse), fields.value("who") { named(DndEffect.Contagion.Who.entries, it) },

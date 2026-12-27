@@ -212,6 +212,8 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndEffect.SceneDamage -> SystemResult(events = state.sceneDamaged(effect, rulebook, dice))
         is DndEffect.Environment -> SystemResult(events = state.environmentEntered(effect, rulebook, dice))
         is DndEffect.GrantOption -> SystemResult(events = state.optionGranted(effect.option))
+        is DndEffect.SetApart -> SystemResult(events = state.setApart(effect.who))
+        is DndEffect.Rejoin -> SystemResult(events = state.rejoined(effect.who))
         is DndEffect.Contagion -> SystemResult(events = state.exposedTo(effect, rulebook, dice))
         is DndEffect.StoryCondition -> SystemResult(events = state.leftWith(effect, rulebook, dice))
         is DndEffect.ChangeGear -> changedGear(effect.change, state, rulebook)

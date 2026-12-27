@@ -303,4 +303,44 @@ class SceneDamageTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a member of the party set apart is not caught`() {
+        // Given
+        val run = theFighterAndTheRogue().withApart(ALLY)
+        val expected = listOf(hurt(PLAYER, 11, DamageType.Fire))
+
+        // When
+        val actual = run.dealt(damage("2d6", DamageType.Fire, whom = SceneDamage.Whom.Party), 6, 5)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with the player's character set apart the party's damage catches the rest alone`() {
+        // Given
+        val run = theFighterAndTheRogue().withApart(PLAYER)
+        val expected = listOf(hurt(ALLY, 9, DamageType.Force))
+
+        // When
+        val actual = run.dealt(damage("5d8", DamageType.Force, whom = SceneDamage.Whom.Party), 8, 7, 6, 5, 4)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the player's character set apart takes nothing of damage aimed at it, though the dice are rolled`() {
+        // Given
+        val run = theFighterAndTheRogue().withApart(PLAYER)
+        val dice = ScriptedDice(listOf(6, 5))
+        val expected = Pair(emptyList<Occurrence<DndEvent>>(), emptyList<Int>())
+
+        // When
+        val actual = Pair(run.applying(damage("2d6", DamageType.Fire), dice).events, dice.left)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

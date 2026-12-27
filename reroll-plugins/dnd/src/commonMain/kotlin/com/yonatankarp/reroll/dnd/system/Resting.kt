@@ -67,12 +67,13 @@ internal fun companionsSpent(start: RestStart, state: DndState, rulebook: Rulebo
 
 /**
  * How each living member of the party with at least 1 Hit Point, which a rest needs to start, begins a rest now: its
- * Hit Points and the Hit Dice it has spent. A member at 0 Hit Points begins none, so gains nothing from it.
+ * Hit Points and the Hit Dice it has spent. A member at 0 Hit Points begins none, so gains nothing from it, nor does
+ * one set apart, who is not there to rest.
  */
 internal fun DndState.restStart(): RestStart = RestStart(
     // shortcut: a Stable member at 0 Hit Points does not regain 1 Hit Point after 1d4 hours, so it sits out every rest
     // until healed; play that regain as hours pass once time out of a fight runs by the hour.
-    actors.values.filter { it.side == Actor.Side.Party && !it.isDead && it.hp >= 1 }
+    actors.values.filter { it.side == Actor.Side.Party && !it.isDead && it.hp >= 1 && it.id !in apart }
         .associate { it.id to RestStart.Member(it.hp, it.spent[Actor.Resource.HitDice]) },
 )
 

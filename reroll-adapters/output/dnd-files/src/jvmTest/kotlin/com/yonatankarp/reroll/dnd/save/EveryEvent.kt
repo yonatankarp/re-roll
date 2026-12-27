@@ -230,6 +230,9 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
         ),
     )
 
+/** The ally set apart from the party, then brought back. */
+val EVERY_EVENT_PARTING: List<DndEvent> = listOf(DndEvent.ApartChanged(THE_ROGUE, apart = true), DndEvent.ApartChanged(THE_ROGUE, apart = false))
+
 /** Bane's d4 taken off a goblin's attack rolls, the dice of a bonus that subtracts. */
 val EVERY_EVENT_SUBTRACTING: List<DndEvent> = listOf(
     DndEvent.EffectAdded(
@@ -244,7 +247,9 @@ val EVERY_EVENT_SUBTRACTING: List<DndEvent> = listOf(
 
 /**
  * Every D&D event, in the order they are declared, then each with what it has kept since the first golden save, then
- * those added since, then those naming every value of the closed sets they hold, then a bonus's dice that subtract.
+ * those added since, then those naming every value of the closed sets they hold, then a bonus's dice that subtract,
+ * then the ally set apart from the party and brought back.
  */
 val EVERY_EVENT: List<DndEvent> =
-    EVERY_EVENT_AS_FIRST_SAVED + EVERY_EVENT_TOLD_SINCE + EVERY_EVENT_ADDED_SINCE + EVERY_EVENT_OF_EVERY_NAME + EVERY_EVENT_SUBTRACTING
+    EVERY_EVENT_AS_FIRST_SAVED + EVERY_EVENT_TOLD_SINCE + EVERY_EVENT_ADDED_SINCE + EVERY_EVENT_OF_EVERY_NAME + EVERY_EVENT_SUBTRACTING +
+        EVERY_EVENT_PARTING

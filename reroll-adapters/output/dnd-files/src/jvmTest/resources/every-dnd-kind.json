@@ -1584,6 +1584,9 @@
                                     "actor": "ally",
                                     "condition": "Poisoned"
                                 }
+                            ],
+                            "apart": [
+                                "fallen"
                             ]
                         }
                     }
@@ -8852,6 +8855,30 @@
                     }
                 },
                 {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:setApart",
+                                "who": "ally"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:rejoin",
+                                "who": "ally"
+                            }
+                        ]
+                    }
+                },
+                {
                     "kind": "dnd5.5e:damaged",
                     "actor": "player",
                     "amount": 9,
@@ -11094,6 +11121,16 @@
                         "endsOnDamage": false,
                         "shaken": false
                     }
+                },
+                {
+                    "kind": "dnd5.5e:apartChanged",
+                    "actor": "ally",
+                    "apart": true
+                },
+                {
+                    "kind": "dnd5.5e:apartChanged",
+                    "actor": "ally",
+                    "apart": false
                 },
                 {
                     "kind": "runStarted",

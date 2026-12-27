@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.system.DndEffect
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -73,6 +74,16 @@ private val storyCondition: Reads<DndEffect.StoryCondition> = Keys.map {
 
 private val SIDES = mapOf("party" to Actor.Side.Party, "enemies" to Actor.Side.Enemy)
 
+// The party's members by the ids they play by: the player's character and the companions that join it, seven at most
+// in a party of eight.
+private val MEMBERS: Map<String, ActorId> =
+    mapOf("player" to ActorId.PLAYER) + (1..MOST_COMPANIONS).associate { "companion-$it" to ActorId("companion-$it") }
+
+private const val MOST_COMPANIONS = 7
+
+// The member of the party set apart from the rest, or brought back to it, named by `who`.
+private fun <E : DndEffect> member(effect: (ActorId) -> E): Reads<E> = Keys.map { required("who", Values.oneOf(MEMBERS))?.let(effect) }
+
 /**
  * The D&D effect called [name], with [args] as written, or null when D&D has no such effect. Each is a map of its own
  * keys and no other; gold is written in gold pieces.
@@ -93,6 +104,8 @@ internal fun readStoryEffect(name: String, args: Yaml): Decoded<DndEffect>? = wh
     "$DND:grantOption" -> storyPart(args, grant)
     "$DND:contagion" -> storyPart(args, contagion)
     "$DND:condition" -> storyPart(args, storyCondition)
+    "$DND:setApart" -> storyPart(args, member(DndEffect::SetApart))
+    "$DND:rejoin" -> storyPart(args, member(DndEffect::Rejoin))
     in UNPLAYED -> notPlayedPart(name)
     else -> null
 }

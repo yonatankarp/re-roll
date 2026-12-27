@@ -16570,3 +16570,42 @@ moves.
   NPC's presence would have shown whether or not the party had come to it. With the notes form the drawer has nothing
   to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
 - **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
+
+## #314 F: a member of the party set apart, and brought back
+
+- **The fault.** The story holds one scene for the whole party, so a trap or a turn of the story that parts one hero
+  from the rest (a vault that shuts one in, a hero carried off) could not be played: the hero shut in still fought every
+  fight, took every hazard's damage beside the others and rested with them. With more heroes in each fight than the
+  book puts there, the whole party moving on together played stronger than printed.
+- **Content.** Two D&D story effects, read from an adventure's YAML: `dnd5.5e:setApart: { who: <member> }` and
+  `dnd5.5e:rejoin: { who: <member> }`, `who` being `player` or `companion-1` to `companion-7`, the place a companion
+  joined the party in (a party is eight at most). Any other `who`, or none, is refused as written wrong. A member the
+  party does not have (a `companion-3` in a party of three), one already apart, and a rejoin of one not apart change
+  nothing and tell nothing. Like every story effect they are dispatched by name in `StoryEffectFile`, not listed in
+  `KnownKinds`, whose sets are the activation and passive unions.
+- **The state.** `DndState.apart`, the ids set apart in the order set apart, folded from `DndEvent.ApartChanged(actor,
+  apart)`; only a member of the party may be set apart (a foe or an unknown actor is a log refused). A save keeps it as
+  `"apart": [actorId…]` on the dnd5.5e state record, written only when someone is apart and read as no one when the key
+  is absent; a save naming someone not of the party is malformed at the state. The first golden save is unchanged; the
+  golden save of every kind grew by the state's `apart`, the two effects and the two events, as additions.
+- **What it does.** Until it rejoins, a member apart:
+  - is not placed in a fight (`fielded`): the party's living members not apart take the starts and roll Initiative.
+    When every living member is apart, all of them are fielded, as before this slice, since a fight with no one of the
+    party in it would be lost unfought. A condition the story left on a member apart waits for its own next fight; a
+    member apart who was Stable at 0 Hit Points does not get up after a fight it was not in. Alert swaps only among
+    those fielded, and the share of damage a fight weighs counts only the party in its order;
+  - is not caught by a scene's damage, aimed at the player's character or at the party;
+  - begins no rest: it spends no Hit Die, heals nothing and regains nothing, and the camp's preview leaves it out;
+  - is not counted for a treasure's gold for each member, and neither casts between fights nor is cast on.
+  - Dying apart leaves it apart until a rejoin, which brings it back dead.
+- **The player's character apart.** The scenes go on as written: the player still makes the scene's choices and its
+  checks, buys, drinks and changes gear. In a fight the companions fight on their own by the party's policy, the
+  player answering nothing until it ends; lost, it is a defeat as any other. With no companions, the player is
+  everyone, and fights as before.
+- **Shortcuts.** Weaker than printed, each: a disease, a condition for the next fight and an environment the story
+  gives the party still reach a member apart, and a member apart casts nothing between fights, even on itself. Its
+  Long Rests still bring its diseases a rest nearer their symptoms, as the party's do, without the save a member who
+  rests makes. Nothing on the screen yet marks a hero apart beyond its line in the journal.
+- **Tests.** `ApartChangedTest` (the fold), `SetApartTest` (the effects and their edges), `ApartFromFightsTest`,
+  `ApartAtRestTest`, three cases in `SceneDamageTest` and two in `InitiativeSwapAskedTest`; `SetApartReadTest` and
+  `ApartSavedTest` in dnd-files, and the golden save of every kind.

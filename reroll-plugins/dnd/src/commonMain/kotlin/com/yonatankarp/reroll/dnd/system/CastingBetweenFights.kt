@@ -83,8 +83,9 @@ fun DndState.castsBetweenFights(rulebook: Rulebook): List<CastBetweenFights> {
 internal fun DndState.sceneCastActions(rulebook: Rulebook): List<SceneAction<DndEffect>> =
     castsBetweenFights(rulebook).map { SceneAction(it.option, it.effect, needsRest = it.ritual || it.spell.onlyBetweenFights) }
 
-/** The party's members with a character who are alive, who are cast on between fights. */
-private fun DndState.partyMembers(): List<Actor> = actors.values.filter { it.side == Actor.Side.Party && it.build != null && !it.isDead }
+/** The party's members with a character who are alive and not set apart, who cast and are cast on between fights. */
+private fun DndState.partyMembers(): List<Actor> =
+    actors.values.filter { it.side == Actor.Side.Party && it.build != null && !it.isDead && it.id !in apart }
 
 /**
  * The members of the party [caster]'s [spell] would help between fights, among [members]: on the side it strikes,

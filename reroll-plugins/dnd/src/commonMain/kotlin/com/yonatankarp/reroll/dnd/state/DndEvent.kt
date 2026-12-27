@@ -308,6 +308,12 @@ sealed interface DndEvent : SystemEvent {
     /** The story caught the [caught] side unaware in the party's next fight, as after a Stealth check. */
     data class SurpriseSet(val caught: Actor.Side) : DndEvent
 
+    /**
+     * The story set the party's [actor] apart from the rest of it, or brought it back when not [apart]: one apart is not
+     * placed in the party's fights, caught by a scene's damage or resting with the party until it rejoins.
+     */
+    data class ApartChanged(override val actor: ActorId, val apart: Boolean) : ToActor
+
     /** The story left the [pending] condition on its bearer for the party's next fight. */
     data class ConditionPending(val pending: PendingCondition) : ToActor {
         override val actor: ActorId get() = pending.actor

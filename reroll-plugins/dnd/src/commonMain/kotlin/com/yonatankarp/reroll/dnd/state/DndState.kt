@@ -21,7 +21,7 @@ import com.yonatankarp.reroll.kernel.system.SystemState
  * What the D&D rules keep about a run: its actors, each under its own id, the party's [gold], the [difficulty] the
  * player chose, the [combat] going on, if any, what each merchant has sold the party, how long since it last had a
  * Long Rest, the player's [xp], the environmental effects the story put the party in, and what each encounter's
- * monsters were as the party last ran from its fight.
+ * monsters were as the party last ran from its fight, and the members of the party the story set apart from the rest.
  */
 // The defaults keep the states built before a difficulty was chosen or a fight began as they were.
 class DndState(
@@ -47,6 +47,7 @@ class DndState(
      * own, worked out as it is folded and never saved, as a save is its log played again.
      */
     val foughtSinceSceneStep: Boolean = false,
+    apart: Set<ActorId> = emptySet(),
 ) : SystemState {
     val actors: Map<ActorId, Actor> = actors.associateBy { it.id }
 
@@ -59,6 +60,12 @@ class DndState(
     /** What each encounter's monsters were as the party ran from its fight, until that fight ends another way; a Long Rest freshens those standing. */
     val retreats: Map<Encounter.Id, Retreat> = retreats.toMap()
 
+    /**
+     * The members of the party the story set apart from the rest, in the order set apart, until each rejoins it: none
+     * of them is placed in the party's fights while another is not, caught by a scene's damage or resting with it.
+     */
+    val apart: Set<ActorId> = apart.toSet()
+
     /** The cells of each battle map picture the party has ever seen, kept from fight to fight. */
     val revealed: Map<Picture.Id, Set<Square>> = revealed.mapValues { it.value.toSet() }
 
@@ -70,13 +77,14 @@ class DndState(
     }
 
     // Everyone rolls Initiative as a fight begins and no one joins later, so its order names each creature there once:
-    // every monster and every member of the party, but one already dead when it began, who never rolled.
+    // every monster and every member of the party, but one already dead when it began, who never rolled, and one the
+    // story set apart, who may not be there.
 
     /** Whether the fight's order names everyone in it once; true out of a fight. */
     val ordersEveryoneInItsFight: Boolean
         get() = combat?.order?.let { order ->
             order.distinct() == order && order.all(actors::containsKey) &&
-                actors.values.all { it.id in order || (it.side == Actor.Side.Party && it.isDead) }
+                actors.values.all { it.id in order || (it.side == Actor.Side.Party && (it.isDead || it.id in apart)) }
         } ?: true
 
     /**
@@ -95,6 +103,10 @@ class DndState(
     // A creature's numbers come from its character or its stat block, and an enemy's from its stat block alone, so one
     // without them cannot take a turn, be targeted, look around or hold a grapple; the player chooses its character
     // before any fight. A member of the party dead before a fight began has no place in its order but is still there.
+
+    /** Whether only members of the party are set apart. */
+    val apartOnlyTheParty: Boolean
+        get() = apart.all { actors[it]?.side == Actor.Side.Party }
 
     /** Whether a fight keeps the round of death of dead members of the party only; true out of one. */
     val diedOnlyTheDead: Boolean
@@ -150,9 +162,14 @@ class DndState(
             copy(xp = xp + event.amount)
         }
         is DndEvent.SurpriseSet -> copy(surprise = event.caught)
+        is DndEvent.ApartChanged -> {
+            if (actorNamedBy(event).side != Actor.Side.Party) throw Refusal("Only a member of the party is set apart from it")
+            copy(apart = if (event.apart) apart + event.actor else apart - event.actor)
+        }
         is DndEvent.ConditionPending -> copy(pending = pending + event.pending).also { actorNamedBy(event) }
         is DndEvent.EnvironmentEntered -> copy(ambient = event.effects)
-        // The surprise and the conditions the story left were for this fight, so they are spent as the fight begins.
+        // The surprise and the conditions the story left were for this fight, so they are spent as the fight begins, but
+        // those left on a member set apart and not in it, which wait for its own next fight.
         is DndEvent.CombatStarted -> {
             val fielded = event.monsters.map { it.id }
             if (fielded.distinct() != fielded || fielded.any(actors::containsKey)) {
@@ -160,7 +177,7 @@ class DndState(
             }
             copy(
                 surprise = null,
-                pending = emptyList(),
+                pending = pending.filter { it.actor in apart && it.actor !in event.order },
                 actors = actors.values.toList() + event.monsters,
                 combat = Combat(
                     encounter = event.encounter,
@@ -267,6 +284,7 @@ class DndState(
         retreats: Map<Encounter.Id, Retreat> = this.retreats,
         pending: List<PendingCondition> = this.pending,
         foughtSinceSceneStep: Boolean = this.foughtSinceSceneStep,
+        apart: Set<ActorId> = this.apart,
     ) = DndState(
         actors = actors,
         gold = gold,
@@ -282,6 +300,7 @@ class DndState(
         pending = pending,
         levelUpHp = levelUpHp,
         foughtSinceSceneStep = foughtSinceSceneStep,
+        apart = apart,
     )
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
@@ -347,13 +366,13 @@ class DndState(
         return copy(actors = actors.values.filter { it.id != event.actor }, combat = combat.without(event.actor))
     }
 
-    // Only the party stays once a fight is over, with what it threw back: the downed get up, the dead stay dead, and
+    // Only the party stays once a fight is over, with what it threw back: the downed who fought in it get up, the dead stay dead, and
     // nothing lasts past it, Concentration included, but what lingers. What its monsters were kept as goes with them.
     private fun ended(): DndState = copy(
         retreats = combat?.let { retreats - it.encounter } ?: retreats,
         actors = gatheredUp().filter { it.side == Actor.Side.Party }.map {
             it.copy(
-                hp = if (it.isDown && !it.isDead) 1 else it.hp,
+                hp = if (it.isDown && !it.isDead && combat?.order.orEmpty().contains(it.id)) 1 else it.hp,
                 deathSaves = if (it.isDead) it.deathSaves else Actor.DeathSaves.None,
                 effects = it.effects.filter { effect -> outlasts(effect, it) },
                 concentratingOn = null,
@@ -403,6 +422,8 @@ class DndState(
             is DndEvent.ToolMissing -> actor
             // Held by the state until the next fight, not by the actor.
             is DndEvent.ConditionPending -> actor
+            // Held by the state, not by the actor.
+            is DndEvent.ApartChanged -> actor
             is DndEvent.DiseaseCaught -> actor.copy(diseases = actor.diseases.with(event.infection))
             is DndEvent.DiseaseChanged -> actor.copy(diseases = actor.diseases.with(event.infection))
             is DndEvent.DiseaseCured -> actor.copy(
@@ -506,15 +527,16 @@ class DndState(
         other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
         other.sinceLongRest == sinceLongRest && other.surprise == surprise && other.revealed == revealed &&
         other.xp == xp && other.ambient == ambient && other.retreats == retreats && other.pending == pending &&
-        other.levelUpHp == levelUpHp && other.foughtSinceSceneStep == foughtSinceSceneStep
+        other.levelUpHp == levelUpHp && other.foughtSinceSceneStep == foughtSinceSceneStep && other.apart == apart
 
     override fun hashCode(): Int =
-        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending, levelUpHp, foughtSinceSceneStep).hashCode()
+        listOf(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp, ambient, retreats, pending, levelUpHp, foughtSinceSceneStep, apart)
+            .hashCode()
 
     override fun toString(): String =
         "DndState(${actors.values}, gold=${gold.copper}, difficulty=$difficulty, combat=$combat, shopBought=$shopBought, " +
             "sinceLongRest=$sinceLongRest, surprise=$surprise, revealed=$revealed, xp=$xp, ambient=$ambient, retreats=$retreats, " +
-            "pending=$pending, levelUpHp=$levelUpHp, foughtSinceSceneStep=$foughtSinceSceneStep)"
+            "pending=$pending, levelUpHp=$levelUpHp, foughtSinceSceneStep=$foughtSinceSceneStep, apart=$apart)"
 }
 
 // Each effect that lingers for hours has [hours] fewer, and each light burning fuel burns [hours] of it, each ending
