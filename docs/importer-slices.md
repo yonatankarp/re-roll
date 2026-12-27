@@ -130,7 +130,8 @@ What the reader does that a document model would not, pinned by the fixture page
 - a heading's id is the first attribute ending in `id="…"`, so `data-content-chunk-id` counts;
 - a box is told by its `class` alone, never by an `id` or a link that holds a box's word: `quote-box` and `read-aloud`
   are read aloud, `aside`, `sidebar` and `rules-text` (a sidebar in the older pages) are quoted; an `<aside>` with no
-  class whose `id` ends in `Aside` is a read-aloud box printed without its class (#276);
+  class whose `id` is the heading's before it and `Aside` is a read-aloud box printed without its class (#276).
+  `isReadAloudBox` is the one rule for a read-aloud box, which the fidelity tools' filler reads the page by too;
 - a paragraph or a list inside a table's cell stays in the cell, its blocks parted by a space (#276);
 - an item of a list in a read-aloud box is not quoted itself (its own frame says not), though the box's paragraphs are;
 - a heading inside a table only names the table, breaking none of the caption's text.

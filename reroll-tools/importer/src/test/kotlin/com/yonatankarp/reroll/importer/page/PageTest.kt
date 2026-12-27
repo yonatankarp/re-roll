@@ -92,10 +92,12 @@ class PageTest {
     fun `a box is told by its class and never by its id or a link`() {
         // Given
         val page = """<aside class="rules-text" id="FenLaw"><p>Law.</p></aside>""" +
+            """<aside class="rules-text" id="readAloud-quote-box"><p>Aloud.</p></aside>""" +
             """<aside id="aside-fen--saying" class="epigraph"><p>Saying.</p></aside>""" +
             """<div data-class="sidebar" id="quote-box"><p>Plain.</p></div><p id="SeasideCave"><a href="#sidebarFen">Linked.</a></p>"""
         val expected = listOf(
             Block.Paragraph("Law.", quote = true),
+            Block.Paragraph("Aloud.", quote = true),
             Block.Paragraph("Saying.", quote = false),
             Block.Paragraph("Plain.", quote = false),
             Block.Paragraph("Linked.", quote = false),
@@ -108,19 +110,25 @@ class PageTest {
         assertEquals(expected, actual)
     }
 
-    // Only an aside, with no class, whose own id ends in Aside: a class says what the box is, and another id says nothing.
+    // Only an aside, with no class, whose own id is its heading's and Aside: a sidebar named for itself is none, nor is
+    // one named for an earlier heading.
     @Test
-    fun `an aside with no class named for its area is a read-aloud box`() {
+    fun `an aside with no class named for the heading before it is a read-aloud box`() {
         // Given
-        val page = """<aside id="#F2FenGateAside"><p>Reeds part.</p></aside><aside class="epigraph" id="FenAside"><p>Saying.</p></aside>""" +
-            """<aside id="FenAsideNote"><p>Note.</p></aside><aside data-chunk-id="FenAside"><p>Chunk.</p></aside>""" +
-            """<div id="FenAside"><p>Division.</p></div>"""
+        val page = """<h4 data-chunk-id="x" id="F2FenGate">Fen Gate</h4><aside id="#F2FenGateAside"><p>Reeds part.</p></aside>""" +
+            """<aside id="FenTimelineAside"><p>Years.</p></aside><aside class="epigraph" id="F2FenGateAside"><p>Saying.</p></aside>""" +
+            """<aside data-chunk-id="F2FenGateAside"><p>Chunk.</p></aside><div id="F2FenGateAside"><p>Division.</p></div>""" +
+            """<h4 id="F3Dyke">Dyke</h4><aside id="F2FenGateAside"><p>Late.</p></aside><aside id="F3DykeAside"><p>Water laps.</p></aside>"""
         val expected = listOf(
+            Block.Heading(4, "x", "Fen Gate"),
             Block.Paragraph("Reeds part.", quote = true, readAloud = true),
+            Block.Paragraph("Years.", quote = false),
             Block.Paragraph("Saying.", quote = false),
-            Block.Paragraph("Note.", quote = false),
             Block.Paragraph("Chunk.", quote = false),
             Block.Paragraph("Division.", quote = false),
+            Block.Heading(4, "F3Dyke", "Dyke"),
+            Block.Paragraph("Late.", quote = false),
+            Block.Paragraph("Water laps.", quote = true, readAloud = true),
         )
 
         // When

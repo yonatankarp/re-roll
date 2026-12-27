@@ -1,9 +1,10 @@
 package com.yonatankarp.reroll.fidelity.readaloud
 
 import com.yonatankarp.reroll.importer.page.JsRegex
+import com.yonatankarp.reroll.importer.page.isReadAloudBox
 
 private val NEXT_HEADING = JsRegex("""<h[1-6][\s>]""")
-private val QUOTE_BOX = JsRegex("""<aside[^>]*class="[^"]*text--quote-box[^"]*"[^>]*>([\s\S]*?)<\/aside>""", "g")
+private val OPEN_TAG = JsRegex("""<([a-z][a-z0-9]*)\b([^>]*)>""", "g")
 private val PARAGRAPH = JsRegex("""<p[\s>][\s\S]*?<\/p>""", "g")
 private val TAG = JsRegex("<[^>]+>", "g")
 private val ENTITY = JsRegex("""&(#x?[0-9a-f]+|\w+);""", "gi")
@@ -26,7 +27,8 @@ fun readAloudText(html: String, source: ReadAloudSource): String {
     val start = heading.range.last + 1
     val next = NEXT_HEADING.find(html.substring(start))?.range?.first
     val section = html.substring(start, if (next == null) html.length else start + next)
-    val found = QUOTE_BOX.findAll(section).map { it.groupValues[1] }.toList()
+    val found = OPEN_TAG.findAll(section).filter { isReadAloudBox(it.groupValues[1], it.groupValues[2], source.heading) }
+        .map { section.substring(it.range.last + 1).substringBefore("</${it.groupValues[1]}>") }.toList()
     val paragraphs = source.boxes.flatMap { index ->
         val box = found.getOrNull(index) ?: throw IllegalArgumentException("\"${source.heading}\" has no read-aloud box $index")
         PARAGRAPH.findAll(box).map { plainText(it.value) }.toList()

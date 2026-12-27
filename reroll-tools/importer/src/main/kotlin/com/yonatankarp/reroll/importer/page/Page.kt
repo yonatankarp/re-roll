@@ -13,13 +13,8 @@ private val BREAKS = setOf(
     "caption", "h1", "h2", "h3", "h4", "h5", "h6",
 )
 
-// The classes of read-aloud boxes and sidebars, which become quotes; of them, the boxed text read aloud to the players.
-private val quoteClass = JsRegex("quote-box|aside|sidebar|rules-text|read-?aloud", "i")
-private val readAloudClass = JsRegex("quote-box|read-?aloud", "i")
-private val classNames = JsRegex("""\sclass="([^"]*)"""")
-
-// A read-aloud box some pages print without its class: an <aside> with none, named for its area.
-private val asideId = JsRegex("""\sid="[^"]*Aside"""")
+// The classes of sidebars, which become quotes as read-aloud boxes do.
+private val sidebarClass = JsRegex("aside|sidebar|rules-text", "i")
 private val titleTag = JsRegex("""<title>([\s\S]*?)<\/title>""")
 private val anyTag = JsRegex("<[^>]*>", "g")
 private val token = JsRegex("""<(\/?)([a-z][a-z0-9]*)\b([^>]*)>|([^<]+)|<!--[\s\S]*?-->""", "gi")
@@ -51,6 +46,7 @@ private class PageReader {
     private var skip = 0
     private var buffer = StringBuilder()
     private var heading: HeadingBeingRead? = null
+    private var headingAbove = ""
     private var table: TableBeingRead? = null
     private var cellSpan: Int? = null
     private var ordered = false
@@ -112,9 +108,8 @@ private class PageReader {
         val isHeading = headingTag.test(name)
         // A heading inside a table caption only names that table.
         if (name in BREAKS && !(table != null && isHeading)) flush()
-        val classes = classNames.find(attributes)?.groupValues?.get(1).orEmpty()
-        val unclassedBox = name == "aside" && classes.isEmpty() && asideId.test(attributes)
-        stack += Frame(name, unclassedBox || quoteClass.test(classes), unclassedBox || readAloudClass.test(classes))
+        val readAloud = isReadAloudBox(name, attributes, headingAbove)
+        stack += Frame(name, readAloud || sidebarClass.test(classesOf(attributes)), readAloud)
         val reading = table
         when {
             name == "table" -> table = TableBeingRead()
@@ -123,8 +118,10 @@ private class PageReader {
                 cellSpan = colspan.find(attributes)?.groupValues?.get(1)?.let { it.toIntOrNull() ?: Int.MAX_VALUE } ?: 1
                 buffer = StringBuilder()
             }
-            isHeading && reading == null ->
+            isHeading && reading == null -> {
                 heading = HeadingBeingRead(name[1].digitToInt(), headingId.find(attributes)?.groupValues?.get(1).orEmpty())
+                headingAbove = idOf(attributes)
+            }
         }
     }
 
