@@ -53,6 +53,11 @@ class ContrastTest {
         "the bar" to (scheme.leatherInk to scheme.leather),
         "the figures on the bar" to (scheme.leatherInk to scheme.leatherDeep),
         "a cartouche's figure" to (scheme.ink to scheme.vellum),
+        "a roll gained on its pill" to with(Dice) { scheme.gained.words to scheme.panel },
+        "a critical hit on its pill" to with(Dice) { scheme.perfect.words to scheme.panel },
+        "a roll lost on its pill" to with(Dice) { scheme.lost.words to scheme.panel },
+        "harm on its pill" to with(Dice) { scheme.harm.words to scheme.panel },
+        "a roll told on its pill" to with(Dice) { scheme.told.words to scheme.panel },
     ) + COVERS.flatMap { (cover, painting) ->
         listOf(
             "a card's title on its veil over $cover" to (scheme.ink to scheme.scrim.compositeOver(painting)),

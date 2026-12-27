@@ -4297,6 +4297,55 @@ The UI side of the rules' new-game setting "Hit Points at level up" (Average, Ro
   drawings, so `ThrownDice` drawing every thrown die as a d20 (U9) fails a local test, not only CI's `dice-hit-die`
   goldens.
 
+### No-slop slice 4 in detail: the dice result pill and the count-up (#416)
+
+Decisions D4, D5, D6 and D19 of `docs/ui-mocks/no-slop/PLAN.md`; mocks `dice-result.png` (option C),
+`dice-result-c.png` and `dice-anim.png`; the owner's answers on the first pictures (2026-12-27).
+
+- **Seam, additive**: `Roll.bonus: Int?`, what was added to the die that counted, refused where no die counted;
+  `Roll.total`, the die and its bonus, worked out by the port so the UI adds nothing; `Roll.verdict`, how the roll
+  came out for the party (`Verdict`: gained, perfect, lost, harm, told, told by default); and `Roll.said: String?`, the
+  DM's one sentence of it, none where the system says nothing. The first design carried a Critical Hit and the attack's
+  weapon and target for the UI to word the sentence from a pool of its own; the coordinator ruled that the UI never
+  words the rules (2026-12-27), so the pool and the verdict moved into the view and those members were never built.
+  The approved `target` would show what a roll had to reach (D6), so it is not built either.
+- **The view** (`dnd-view` `roll/Rolls.kt`, a file shared with the rules track, `roll/Told.kt`, and `words/Names.kt`'s
+  `shortOf` and `nounOf`): a check, a save, an attack (on a creature or an object), a Death Saving Throw and a Hit Die
+  tell their bonus and are told. The verdict: a foe's hit or success is harm to the party whatever its die (the
+  journal already marks a foe's success in danger's red; the owner asked that a foe's success never wear the
+  player's gold tick), a Critical Hit by one of the party perfect, any other hit or success gained, a miss or a failure
+  lost, a Hit Die told. The sentence, short as the owner asked ("The dagger finds the chief."): a line of the pool
+  written for the verdict; an attack's names the thing it was made with, in lower case (a weapon in hand or thrown, a
+  spell, a stat block's action, a fist for an Unarmed Strike, a blow where nothing is named) and whom it was made at;
+  any other roll's who rolled and what. A character goes by the first word of its name ("Corin"), a monster by "the"
+  and the last word of its stat block's name ("the chief", "the warrior"), an object as its map names it. The die's
+  face picks the line, so a roll is told alike every time. Damage says nothing (`RollToldTest`, `RollSaidTest`,
+  `ObjectRollsTest`, `HitDieRollsTest`).
+- **The pill** (`ui/dice/Tone.kt`, `look/Dice.kt`'s `Pill`s): the view's sentence, none where it says nothing, then the
+  sum ("13 + 6 = 19"), on the treasure card's and the letter's paper (`panel`), rimmed, worded and marked by its verdict
+  as the journal's roll rows colour the same outcome, with the journal's marks (a hit's, a miss's, a success's, a
+  failure's): gained the gold rule and mark with ink words; perfect a gilt rim, a star, and a gilt ring with the glow
+  round it; lost a vellum slip's edge with muted words and mark; harm danger's red rim, words and mark; told a slip's
+  edge and ink. No green, no Armor Class or DC, no "needs N". Words are never gold, and each pill's words meet AA on
+  its paper (`ToneTest`, `ContrastTest`, `PillGlowTest`, which counts the gilt ring's pixels).
+- **Where the pill stands** (`ui/dice/PillPlace.kt`'s `pillAt`): the board hands what lies over it (`FightBoard`'s
+  and `Fight`'s `over`) its tokens' squares and its zoom buttons; the pill stands under the dice where it covers none
+  of them, else at the nearest place on a grid that covers none, else at the nearest that covers no zoom button nor
+  the dice, else under the dice. On a phone's short board that means clear of the zoom row at least
+  (`PillPlaceTest`, `PillOnTheBoardTest`).
+- **The count-up** (`ui/dice/Rise.kt`, `ThrownDice.kt`): the die tumbles in (800 ms) and lands on its natural roll,
+  and keeps it; the bonus flies in on a leather slip from above and behind it, then the sum beside the die counts a
+  whole number at a time to the total ("13 + 6 = 13" to "= 19", 600 ms, the first 40% the flight); then the slip gives
+  way to the pill, which carries the total, and the dice rest 1400 ms more. The owner overrode D5's face counting up
+  (2026-12-27): a d20 showing 19 or 26 reads as a die that cannot be, so the die keeps its natural number and the count
+  runs on the slip. With less motion the end frame shows from the first (`RiseTest`, `CountUpTest`). A screen reader
+  reads the line and the sum ("The dagger strikes the chief. 13 + 6 = 19.").
+- **Left as it was**: the bonus flies in from beside the die, not from the hero's token as the mock draws it (the dice
+  know nothing of the board); a natural 1 has no line of its own, and a failed save and a failed check look alike; a
+  foe's rolls are not thrown, so the red pill waits for them; the journal's rows and the board's cues still read the
+  view's math (slice 6); on a phone the die itself may still stand under the zoom row.
+- **Pictures**: every `dice-*` golden changes; new `dice-counting-desktop`, `dice-counting-phone`.
+
 ### #376 S3 in detail: a condition that waits for the next fight
 
 The view of the story condition S1 and S2 play (`DndState.pending`, `DndEvent.ConditionPending`), approved by the

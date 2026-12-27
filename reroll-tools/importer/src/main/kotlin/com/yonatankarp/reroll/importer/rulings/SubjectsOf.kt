@@ -15,7 +15,7 @@ private val LABEL = JsRegex("""\s*\[[^\]]*\]$""")
 /**
  * What the ruling at [at] of a ruling book's [verdicts] (in reading order) rules on, the book playing [edition]. An
  * erratum names its entry, inside the book its top heading names ([bookOf] tells which); a question rules on the
- * entity its section is about, and on those it [mentions] that its ids pin down, none where its words leave it open.
+ * entities its section is about, and on those it [mentions] that its ids pin down, none where its words leave it open.
  */
 fun subjectsOf(
     verdicts: List<Verdict>,
@@ -39,16 +39,16 @@ fun subjectsOf(
         is TopHeading.Book -> listOfNotNull(erratum(verdict.heading.text, book, index, glossary)?.id)
         TopHeading.Unheld -> emptyList()
         TopHeading.NotABook -> {
-            val section = above.firstNotNullOfOrNull { it as? Verdict.Linked }?.entity?.id
-            val owner = section?.let(index.byId::get)?.takeIf { it.kind in SECTIONS }
+            val section = above.firstNotNullOfOrNull { it as? Verdict.Linked }?.entities.orEmpty()
+            val about = section.mapNotNull { index.byId[it.id] }.filter { it.kind in SECTIONS }
             // A section headed by the name of a class or species that owns features is that one's, linked or not.
-            val whose = owner?.takeIf { it.kind in OWNERS }?.id?.substringAfter('/') ?: above.firstNotNullOfOrNull { item ->
+            val whose = about.firstOrNull { it.kind in OWNERS }?.id?.substringAfter('/') ?: above.firstNotNullOfOrNull { item ->
                 singular(slug(item.heading.text)).takeIf { name ->
                     index.byId.values.any { it.edition == edition && ownerOf(it)?.substringBefore('-') == name }
                 }
             }
             val named = mentions(index, verdict.heading.text, edition, glossary)
-            (listOfNotNull(owner?.id) + unambiguous(named, owner, whose, verdict.heading.text, index)).distinct()
+            (about.map { it.id } + unambiguous(named, about, whose, verdict.heading.text, index)).distinct()
         }
     }
 }
@@ -97,7 +97,7 @@ private fun counted(entity: Entity, text: String): Boolean {
         Regex("""(?:\b(?:a|an)\s+(?:\+\d+\s+)?|\+\d+\s+)$name\b|\b${name}e?s\b""", RegexOption.IGNORE_CASE).containsMatchIn(text)
 }
 
-// What a question's [named] entities rule on besides its section's [owner] (of the class or species [section]), by
+// What a question's [named] entities rule on besides what its section is [about] (of the class or species [section]), by
 // their ids and not their names alone. None the question misnames, unless it is the section's own ("the warden's
 // Deep Spellwork" in the Warden's). Of a name several entries share:
 // - of one kind and several owners (each class's Extra Attack), those of the owners the section or the question
@@ -105,7 +105,7 @@ private fun counted(entity: Entity, text: String): Boolean {
 //   where it names none;
 // - of several kinds, those of the section's own entry's kind, or all where every one is a rules term, else none: the
 //   question leaves open which it means (an item or a spell).
-private fun unambiguous(named: List<String>, owner: Entity?, section: String?, text: String, index: EntityIndex): List<String> {
+private fun unambiguous(named: List<String>, about: List<Entity>, section: String?, text: String, index: EntityIndex): List<String> {
     val words = NOT_A_WORD.split(text).mapNotNull { it?.let(::slug)?.ifEmpty { null } }
     val runs = words.indices.flatMapTo(mutableSetOf()) { at ->
         (1..minOf(MAX_OWNER_WORDS, words.size - at)).map { singular(words.subList(at, at + it).joinToString("-")) }
@@ -126,12 +126,12 @@ private fun unambiguous(named: List<String>, owner: Entity?, section: String?, t
     val kept = groups.flatMap { (key, same) ->
         if (same.map { it.kind }.distinct().size > 1) {
             if (same.all { it.lore }) return@flatMap same
-            val own = same.filter { it.id == owner?.id }.mapTo(mutableSetOf()) { it.kind }
+            val own = same.filter { it in about }.mapTo(mutableSetOf()) { it.kind }
             val classes = same.filter(::ownsNamed)
             val items = same.filter { it.kind == "item" }.takeIf { it.isNotEmpty() && counted(same.first(), text) }.orEmpty()
             return@flatMap same.filter { it.kind in own }.ifEmpty { classes }.ifEmpty { items }
         }
-        val context = listOfNotNull(owner?.id?.substringAfter('/'), section) +
+        val context = about.map { it.id.substringAfter('/') } + listOfNotNull(section) +
             groups.filterKeys { it != key }.values.flatten().map { ownerOf(it) ?: it.id.substringAfter('/') }
         fun named(whose: String) = whose in runs || context.any { related(whose, it) }
         val every = same.mapNotNull(::ownerOf).distinct()

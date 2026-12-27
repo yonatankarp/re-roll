@@ -546,6 +546,7 @@ classDiagram
     class `Roll` {
         <<data>>
         +actor: String
+        +bonus: Int?
         +foe: Boolean
         +kept: Roll.Kept?
         +label: String
@@ -553,7 +554,10 @@ classDiagram
         +mine: Boolean
         +outcome: Roll.Outcome
         +round: Int?
+        +said: String?
         +setAside: Roll.Kept?
+        +total: Int?
+        +verdict: Roll.Verdict
     }
     class `Roll.Kept` {
         <<data>>
@@ -567,6 +571,14 @@ classDiagram
         Hit
         Miss
         None
+    }
+    class `Roll.Verdict` {
+        <<enum>>
+        Gained
+        Perfect
+        Lost
+        Harm
+        Told
     }
     class `Sheet` {
         <<data>>
@@ -713,6 +725,7 @@ classDiagram
     `Rest` --> `Icon` : icon
     `Roll` *-- `Roll.Kept` : kept, setAside
     `Roll` *-- `Roll.Outcome` : outcome
+    `Roll` *-- `Roll.Verdict` : verdict
     `Sheet.Row` --> `Icon` : icon
     `Sheet.Row` --> `Sheet.Answer` : answer
     `Sheet.Section` *-- `Sheet.Section.Layout` : layout
