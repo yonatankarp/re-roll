@@ -61,6 +61,22 @@ class DndCheckHeroArtTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a picture of heroes of a class or a species written in another case than its id is told`() {
+        // Given
+        val storage = aTomeShowingHeroesOf(classes = """"srd52:class/Wizard"""", species = """"srd52:species/HUMAN"""")
+        val expected = listOf(
+            Issue("tome", INDEX, "wizard.webp: \"srd52:class/Wizard\" names no class loaded"),
+            Issue("tome", INDEX, "wizard.webp: \"srd52:species/HUMAN\" names no species loaded"),
+        )
+
+        // When
+        val actual = heroIssuesOf(storage)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private fun heroIssuesOf(storage: Path): List<Issue> =
         dndCheck(storage, listOf("plugins")).findings.filterIsInstance<PackFinding.HeroOfNothing>().map { it.issue }
 }

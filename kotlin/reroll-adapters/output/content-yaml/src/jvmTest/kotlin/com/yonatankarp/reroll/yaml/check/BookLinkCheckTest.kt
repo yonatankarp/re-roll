@@ -123,6 +123,24 @@ class BookLinkCheckTest {
     }
 
     @Test
+    fun `a run the rule system refuses is told for that, and its links are not held to the books`() {
+        // Given
+        val storage = aStorage {
+            tale(scenes = "- { id: start, text: S, library: ['lore/0009-gone'] }\n")
+            lore("main/library/lore")
+        }
+        val refusal = Issue("tale", null, "no hero to play")
+        val expected = listOf<PackFinding>(PackFinding.Refused(refusal))
+
+        // When
+        val actual = storage.checked(bound = { _, _, _ -> listOf(refusal) }).findings
+            .filter { it is PackFinding.Refused || it is PackFinding.LinkToNoSection }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a link written twice in a scene is told once`() {
         // Given
         val storage = aStorage {
