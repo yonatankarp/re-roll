@@ -1,8 +1,8 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.grid.Square
-import com.yonatankarp.reroll.dnd.grid.terrainOf
 import com.yonatankarp.reroll.dnd.grid.marked
+import com.yonatankarp.reroll.dnd.grid.terrainOf
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent

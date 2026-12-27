@@ -9,13 +9,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -30,11 +30,11 @@ import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.focusedLabel
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.frame.CLOSE
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.look.Sizes
-import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

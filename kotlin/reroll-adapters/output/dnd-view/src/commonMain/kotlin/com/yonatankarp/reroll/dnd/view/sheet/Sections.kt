@@ -13,11 +13,11 @@ import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.Rulebook
-import com.yonatankarp.reroll.dnd.system.armorClass
-import com.yonatankarp.reroll.dnd.system.castingBetweenFights
 import com.yonatankarp.reroll.dnd.system.alreadyWardedBy
-import com.yonatankarp.reroll.dnd.system.castsBetweenFights
+import com.yonatankarp.reroll.dnd.system.armorClass
 import com.yonatankarp.reroll.dnd.system.atHand
+import com.yonatankarp.reroll.dnd.system.castingBetweenFights
+import com.yonatankarp.reroll.dnd.system.castsBetweenFights
 import com.yonatankarp.reroll.dnd.system.checkBonus
 import com.yonatankarp.reroll.dnd.system.initiativeBonus
 import com.yonatankarp.reroll.dnd.system.knownActions
@@ -76,10 +76,13 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
             list("Cantrips", spells.filter { it.level.isCantrip }.map { spell -> spellRow(spell, print, figures) { castAnswer(actor, it, ritual = false, state) } }),
             list("Spells", spells.filterNot { it.level.isCantrip }.map { spell -> levelledRow(spell, print, figures) { castAnswer(actor, it, ritual = false, state) } }),
         ) + spellbook(build, unprepared, print, figures) + listOf(
-            list("Features", build.granted.map { feature ->
-                val entry = feature.id.content
-                Sheet.Row(feature.nameOn(build), words.inPlay(entry)?.words.orEmpty(), words.text(entry))
-            }),
+            list(
+                "Features",
+                build.granted.map { feature ->
+                    val entry = feature.id.content
+                    Sheet.Row(feature.nameOn(build), words.inPlay(entry)?.words.orEmpty(), words.text(entry))
+                },
+            ),
             list("Picks", emptyList()),
             list("Granted", emptyList()),
         )

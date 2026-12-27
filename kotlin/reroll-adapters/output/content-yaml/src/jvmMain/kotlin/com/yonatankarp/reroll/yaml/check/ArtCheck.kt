@@ -7,13 +7,13 @@ import com.yonatankarp.reroll.yaml.art.Credits
 import com.yonatankarp.reroll.yaml.art.entriesOf
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.plugin.Catalog
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.KindFolder
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.mapping
 import com.yonatankarp.reroll.yaml.plugin.sequence
 import com.yonatankarp.reroll.yaml.plugin.text
 import com.yonatankarp.reroll.yaml.plugin.yamlAt
-import com.yonatankarp.reroll.yaml.plugin.Folders
 
 private const val ART_INDEX = "assets/index.json"
 private const val ASSETS = "assets/"
@@ -22,7 +22,8 @@ internal val PICTURE = Regex("""\.(png|jpe?g|webp|gif)$""", RegexOption.IGNORE_C
 /**
  * What is wrong with the pictures of a [plugin] that loaded, its run's [content] read: its art index names files it
  * holds, pictures, plugins among those [installed], scenes loaded, content loaded and people, each of the [npcs] or
- * content loaded, as a pregen, and no id in two of its entries; each scene's art is a picture;
+ * content loaded, as a pregen, and heroes of classes and species loaded, and no id in two of its entries; each
+ * scene's art is a picture;
  * every picture an encounter names is there; and a shipped plugin credits each picture and sound it holds, and only
  * those, in its credits.
  */
@@ -78,6 +79,7 @@ private fun indexed(
             if (ContentId.parse(shown)?.let { content.library.entry(it) } == null) found += PackFinding.NotLoadedContent(id, file, picture, shown)
         }
         found += people(id.value, file, picture, entry, npcs, { content.library.entry(it) != null }) { PackFinding.NotLoadedContent(id, file, picture, it) }
+        found += heroes(id.value, file, picture, entry) { content.library.entry(it) != null }
         found
     }
 }
@@ -111,6 +113,21 @@ internal fun people(
         else -> notLoaded(person)
     }
 }
+
+// What is wrong with the heroes the [entry] of the art index [file] of [owner] shows by its [picture]: each class it
+// lists that is no class [loaded], and each species that is no species loaded, since a hero is shown by the picture only
+// through the ids of their own class and species.
+internal fun heroes(owner: String, file: String, picture: String, entry: Yaml.Mapping, loaded: (ContentId) -> Boolean): List<PackFinding> =
+    HEROES.flatMap { (key, kind) ->
+        names(entry[key]).filter { shown -> ContentId.parse(shown)?.takeIf { it.kind == kind }?.let(loaded) != true }
+            .map { PackFinding.HeroOfNothing(owner, file, picture, it, kind) }
+    }
+
+// The ids of the classes and species an entry of an art index shows heroes of.
+internal fun heroesShownBy(entry: Yaml.Mapping): List<String> = HEROES.flatMap { (key, _) -> names(entry[key]) }
+
+// Where an entry of an art index lists the heroes it shows, by the kind of content each id there must name.
+private val HEROES = listOf("classes" to "class", "species" to "species")
 
 // An adventure's people are story data, not content, so an npc is found among the adventures' npcs.
 private const val NPC = "npc"

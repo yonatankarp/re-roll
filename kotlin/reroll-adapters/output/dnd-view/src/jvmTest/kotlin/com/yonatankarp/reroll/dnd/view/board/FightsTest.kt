@@ -11,8 +11,8 @@ import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.system.ALLY
 import com.yonatankarp.reroll.dnd.system.GOBLIN
-import com.yonatankarp.reroll.dnd.system.openGround
 import com.yonatankarp.reroll.dnd.system.conditioned
+import com.yonatankarp.reroll.dnd.system.openGround
 import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
 import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
 import com.yonatankarp.reroll.dnd.view.THE_VIEW

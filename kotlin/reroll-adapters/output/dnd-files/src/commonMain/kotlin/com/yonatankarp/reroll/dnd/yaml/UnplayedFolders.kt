@@ -16,4 +16,3 @@ internal val UNPLAYED_KINDS: Map<String, String> = mapOf(
     "circle-casting-options" to "circle-casting-option", "beast-shape-lists" to "beast-shape-list",
     "variant-rules" to "variant-rule", "puzzles" to "puzzle", "sidekick-classes" to "sidekick-class",
 ) + GLOSSARY_KINDS.filterKeys { it != "conditions" } // the conditions' entries are read
-

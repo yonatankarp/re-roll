@@ -115,7 +115,10 @@ private fun Entry(label: String, value: String, onChange: (() -> Unit)? = null) 
             Modifier.clickable(onClick = change).clearAndSetSemantics {
                 contentDescription = "$CHANGE $label, $value"
                 role = Role.Button
-                onClick { change(); true }
+                onClick {
+                    change()
+                    true
+                }
             }
         } ?: Modifier
         Row(

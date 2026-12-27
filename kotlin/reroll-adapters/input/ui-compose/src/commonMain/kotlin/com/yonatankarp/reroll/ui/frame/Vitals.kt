@@ -68,7 +68,10 @@ internal fun Vitals(player: Sheet, game: GameBar) {
                 .clearAndSetSemantics {
                     this[SemanticsProperties.ContentDescription] = listOfNotNull(read, key)
                     role = Role.Button
-                    onClick { open(); true }
+                    onClick {
+                        open()
+                        true
+                    }
                 }
                 .padding(start = Sizes.near / 2, end = Sizes.margin),
         ) { measurables, constraints ->

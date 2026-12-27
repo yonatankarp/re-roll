@@ -46,6 +46,7 @@ class EntityIndex(entities: List<Entity>) {
                 (!entity.lore || scope.kinds != null) &&
                 (asked || scope.adventure == null || sameBook(entity) || entity.kind in scope.adventure)
         val variants = Variants.of(heading)
+
         // Of the same book first, then one whose whole name is the key.
         fun find(key: String, wide: Boolean): Entity? {
             fun rank(entity: Entity) = (if (sameBook(entity)) 0 else 2) + (if (slug(entity.name) == key) 0 else 1)

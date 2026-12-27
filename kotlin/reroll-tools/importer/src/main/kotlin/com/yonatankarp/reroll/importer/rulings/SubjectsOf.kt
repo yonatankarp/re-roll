@@ -115,6 +115,7 @@ private fun unambiguous(named: List<String>, owner: Entity?, section: String?, t
     val holders = slugs("class") + slugs("subclass") + slugs("species")
     val species = slugs("species")
     val owned = all.mapNotNull(::ownerOf)
+
     // A class whose feature or subclass the question names too ("a College of Lore Bard", "a Druid's Wild Shape").
     fun ownsNamed(entity: Entity) = entity.kind == "class" && entity.id.substringAfter('/').let { own -> owned.any { it == own || it.startsWith("$own-") } }
     val entities = all.filter { entity ->

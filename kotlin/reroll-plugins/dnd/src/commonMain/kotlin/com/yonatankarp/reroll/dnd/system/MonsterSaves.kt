@@ -71,8 +71,8 @@ internal fun DndState.forcedSave(actor: ActorId, choice: TurnChoice.Use, ruleboo
 
 /**
  * [actor]'s save action [action] forced on [target], as [forcedSave] says, the target spending a Luck Point on it where
- * its [luck] says, and on as many of its [othersSaving] as it prints besides where [others] allows, all against the
- * same damage, one after another ([savesAgainstAction]); null where [action] is no save action. One with an area,
+ * its [luck] says, and on as many of its [othersSaving] as it prints besides, all against the same
+ * damage, one after another ([savesAgainstAction]); null where [action] is no save action. One with an area,
  * aimed at [target], spends its use and begins its Concentration where it asks for it, rolls its damage once, then
  * lets every creature it catches there ([caughtAiming]) save one after another in a [DndFrame.Burst], [target] first
  * with its [luck]. A Legendary Action that makes one forces it so, off its turn.
@@ -84,7 +84,6 @@ internal fun DndState.savedFrom(
     rulebook: Rulebook,
     dice: Dice,
     luck: Luck? = null,
-    others: Boolean = true,
 ): Stepped? {
     val monster = actors.getValue(actor)
     val saveAction = monster.saveActionOf(action, rulebook) ?: return null
@@ -117,7 +116,7 @@ internal fun DndState.savedFrom(
         val burst = DndFrame.Burst(actor, action, target, rolled, caught, released = emptyList(), luck = luck).takeIf { caught.isNotEmpty() }
         return SystemResult(events = paid + begun.map { Occurrence.Own(it) }, next = listOfNotNull(burst).map { Next.Run(it) })
     }
-    val targets = listOf(target) + if (others) monster.othersSaving(saveAction, place, target, this, rulebook) else emptyList()
+    val targets = listOf(target) + monster.othersSaving(saveAction, place, target, this, rulebook)
     val saves = afterOwn(begun.map { Occurrence.Own(it) })
         .savesAgainstAction(DndFrame.SavesAgainstAction(actor, place, rolled, targets, released = emptyList(), luck), rulebook, dice)
     return SystemResult(events = paid + begun.map { Occurrence.Own(it) } + saves.events, next = saves.next)

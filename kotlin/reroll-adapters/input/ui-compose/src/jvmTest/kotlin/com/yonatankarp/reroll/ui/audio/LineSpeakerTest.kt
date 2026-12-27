@@ -19,7 +19,10 @@ class LineSpeakerTest {
         val expected = listOf(1, 1, 1)
 
         // When
-        speaker.feed { frames -> mixed += 1; FloatArray(frames * 2) }
+        speaker.feed { frames ->
+            mixed += 1
+            FloatArray(frames * 2)
+        }
         val actual = listOf(mixed, line.given, line.released)
 
         // Then

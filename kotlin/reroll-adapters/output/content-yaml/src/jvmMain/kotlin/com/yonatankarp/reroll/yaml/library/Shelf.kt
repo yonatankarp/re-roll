@@ -42,17 +42,19 @@ class ShelvedPlugin(
  */
 fun shelf(storage: Folders, roots: List<String>): List<ShelvedPlugin> {
     val found = linkedMapOf<String, ShelvedPlugin>()
-    for (root in roots) for ((folder, kind) in KIND_FOLDERS) {
-        val (place, inside) = storage.locate("$root/$folder")
-        if (!place.isDirectory() || !place.toRealPath().startsWith(inside.toRealPath())) continue
-        for (plugin in place.listDirectoryEntries().filter { it.isDirectory() }.sortedBy { "${it.name}/" }) {
-            val at = "$root/$folder/${plugin.name}"
-            val manifest = yamlAt(storage, "$at/plugin.yaml")?.mapping() ?: continue
-            val id = manifest["id"]?.text()
-            if (id != plugin.name || manifest["kind"]?.text() != kind || id in found) continue
-            val requires = manifest["requires"]?.sequence().orEmpty().mapNotNull { it.mapping()?.get("plugin")?.text() }
-            val system = manifest["system"]?.text()?.substringBefore('@')
-            found[id] = ShelvedPlugin(id, kind, at, system, manifest["edition"]?.text(), requires, filesOf(plugin))
+    for (root in roots) {
+        for ((folder, kind) in KIND_FOLDERS) {
+            val (place, inside) = storage.locate("$root/$folder")
+            if (!place.isDirectory() || !place.toRealPath().startsWith(inside.toRealPath())) continue
+            for (plugin in place.listDirectoryEntries().filter { it.isDirectory() }.sortedBy { "${it.name}/" }) {
+                val at = "$root/$folder/${plugin.name}"
+                val manifest = yamlAt(storage, "$at/plugin.yaml")?.mapping() ?: continue
+                val id = manifest["id"]?.text()
+                if (id != plugin.name || manifest["kind"]?.text() != kind || id in found) continue
+                val requires = manifest["requires"]?.sequence().orEmpty().mapNotNull { it.mapping()?.get("plugin")?.text() }
+                val system = manifest["system"]?.text()?.substringBefore('@')
+                found[id] = ShelvedPlugin(id, kind, at, system, manifest["edition"]?.text(), requires, filesOf(plugin))
+            }
         }
     }
     return found.values.toList()

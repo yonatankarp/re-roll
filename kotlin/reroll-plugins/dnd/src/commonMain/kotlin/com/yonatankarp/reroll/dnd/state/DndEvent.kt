@@ -449,7 +449,7 @@ sealed interface DndEvent : SystemEvent {
             other.placement.positions == placement.positions && other.terrain == terrain &&
             other.options == options && other.loot == loot && other.partyShare == partyShare &&
             other.picture == picture && other.plan == plan && other.objects == objects && other.underwater == underwater &&
-                other.lair == lair
+            other.lair == lair
 
         override fun hashCode(): Int = listOf(
             encounter, monsters, order, placement.grid, placement.positions, terrain, options, loot, partyShare, picture,
@@ -604,7 +604,7 @@ sealed interface DndEvent : SystemEvent {
         }
 
         /** What a die was rolled as: a creature's Hit Die. */
-        enum class What { HitDie }
+        enum class What { HitDie, }
     }
 
     /**

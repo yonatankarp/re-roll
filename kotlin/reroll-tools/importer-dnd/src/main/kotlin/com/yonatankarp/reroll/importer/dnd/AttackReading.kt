@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.importer.value.Value
 private val ABILITY_WORDS = abilityByName.keys.joinToString("|")
 private val attackLabel = JsRegex("""^(?:Melee or Ranged|Melee|Ranged)(?: Weapon| Spell)? Attack(?: Roll)?:\s*([+−-]?\s?\d+)""")
 private val saveWords = JsRegex("saving throw", "i")
+
 // Older books say "is grappled", which has no duration or end this reader can read reliably.
 private val olderCondition = JsRegex(
     """\b(?:is|be) (?:knocked )?(?:blinded|charmed|deafened|frightened|grappled|incapacitated|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious)\b""",

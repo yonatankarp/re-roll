@@ -32,7 +32,10 @@ import kotlin.test.assertEquals
 class FitCheckTest {
     @Test
     fun `text that fits is told of nothing`() = told(emptyList()) {
-        Column { Text(WORDS); Text(OTHER) }
+        Column {
+            Text(WORDS)
+            Text(OTHER)
+        }
     }
 
     @Test
@@ -59,8 +62,8 @@ class FitCheckTest {
         Text(WORDS, Modifier.width(NARROW), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 
-    @Test
     // A line that may not wrap is laid out wrapped as the semantics read it back, so it is told cut off below.
+    @Test
     fun `a line that may not wrap is told cut off`() = told(listOf("cut off below: $WORDS")) {
         Text(WORDS, Modifier.width(NARROW), softWrap = false)
     }
@@ -82,17 +85,26 @@ class FitCheckTest {
 
     @Test
     fun `two texts over each other are told`() = told(listOf("overlap: $WORDS / $OTHER")) {
-        Box { Text(WORDS); Text(OTHER) }
+        Box {
+            Text(WORDS)
+            Text(OTHER)
+        }
     }
 
     @Test
     fun `a drawer over the page is not an overlap`() = told(emptyList()) {
-        Box { Text(WORDS); Box(Modifier.semantics { paneTitle = PANE }) { Text(OTHER) } }
+        Box {
+            Text(WORDS)
+            Box(Modifier.semantics { paneTitle = PANE }) { Text(OTHER) }
+        }
     }
 
     @Test
     fun `the hero card is no layer, so a text over it is told`() = told(listOf("overlap: $WORDS / $OTHER")) {
-        Box { Text(WORDS); Box(Modifier.semantics { paneTitle = YOUR_HERO }) { Text(OTHER) } }
+        Box {
+            Text(WORDS)
+            Box(Modifier.semantics { paneTitle = YOUR_HERO }) { Text(OTHER) }
+        }
     }
 
     @Test

@@ -240,7 +240,12 @@ fun convertBooks(rootFolder: File, codec: PictureCodec, log: (String) -> Unit = 
 fun gigabytes(bytes: Long): String = BigDecimal(bytes / 1e9).setScale(2, RoundingMode.HALF_UP).toPlainString() + " GB"
 
 // [text] with every character a pattern reads as more than itself escaped.
-private fun escaped(text: String): String = buildString { text.forEach { if (it in ".*+?^${'$'}{}()|[]\\") append('\\'); append(it) } }
+private fun escaped(text: String): String = buildString {
+    text.forEach {
+        if (it in ".*+?^${'$'}{}()|[]\\") append('\\')
+        append(it)
+    }
+}
 
 // Every file under [folder], those whose names start with a dot left out, in name order folder by folder.
 private fun walk(folder: String): List<String> = File(folder).listFiles().orEmpty().filterNot { it.name.startsWith(".") }

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.saves
 
+import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.kernel.plugin.PluginId
@@ -8,7 +9,6 @@ import com.yonatankarp.reroll.ui.fixtures.StoppedClock
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.thePictures
-import com.yonatankarp.reroll.application.port.input.play.Session
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle

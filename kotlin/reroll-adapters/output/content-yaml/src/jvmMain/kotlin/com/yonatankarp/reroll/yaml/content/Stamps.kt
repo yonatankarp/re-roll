@@ -4,11 +4,11 @@ import com.yonatankarp.reroll.application.port.output.PluginStamp
 import com.yonatankarp.reroll.kernel.plugin.PluginManifest
 import com.yonatankarp.reroll.yaml.plugin.Catalog
 import com.yonatankarp.reroll.yaml.plugin.FileText
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.YamlDocument
 import com.yonatankarp.reroll.yaml.plugin.extensionOf
 import com.yonatankarp.reroll.yaml.plugin.fileText
-import com.yonatankarp.reroll.yaml.plugin.Folders
 import java.security.MessageDigest
 
 // The clips that read an adventure aloud are listed in its narration folder, whose index changes as clips are made

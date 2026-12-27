@@ -44,7 +44,10 @@ fun ZoomButton(mark: String, description: String, enabled: Boolean, onPress: () 
                 contentDescription = description
                 role = Role.Button
                 if (!enabled) disabled()
-                onClick { if (enabled) onPress(); enabled }
+                onClick {
+                    if (enabled) onPress()
+                    enabled
+                }
             },
         contentAlignment = Alignment.Center,
     ) {

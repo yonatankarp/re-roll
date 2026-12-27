@@ -1,13 +1,13 @@
 package com.yonatankarp.reroll.dnd.view.sheet
 
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.dnd.system.SRD_RULEBOOK
 import com.yonatankarp.reroll.dnd.view.DndView
 import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
 import com.yonatankarp.reroll.dnd.view.SHIPPED_NAMES
 import com.yonatankarp.reroll.dnd.view.SHIPPED_TOKENS
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
 import com.yonatankarp.reroll.dnd.view.WordsOf
-import com.yonatankarp.reroll.dnd.system.SRD_RULEBOOK
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals

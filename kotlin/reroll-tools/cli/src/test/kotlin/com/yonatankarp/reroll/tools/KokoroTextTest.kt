@@ -55,7 +55,10 @@ class KokoroTextTest {
         val actual = mutableListOf<String>()
 
         // When
-        phonemes(text, american = false) { words, language -> actual += "$language:$words"; "x" }
+        phonemes(text, american = false) { words, language ->
+            actual += "$language:$words"
+            "x"
+        }
 
         // Then
         assertEquals(expected, actual)

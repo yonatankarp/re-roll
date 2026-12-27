@@ -38,6 +38,7 @@ internal sealed interface SpellResolved {
 
     /** A save of [ability] against the spell save DC, whose failure leaves a condition for the caster to pick. */
     class SavePick(val ability: Ability, val picked: Picked) : SpellResolved
+
     /** A save of [ability] against the spell save DC, whose failure gives the creature a form its caster picks ([polymorphs]). */
     class SaveForm(val ability: Ability, val polymorphs: Polymorphs) : SpellResolved
 

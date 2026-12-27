@@ -1,11 +1,11 @@
 package com.yonatankarp.reroll.dnd.view.sheet
 
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
-import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
 import com.yonatankarp.reroll.dnd.system.ALLY
 import com.yonatankarp.reroll.dnd.system.SRD_FIGHTER
 import com.yonatankarp.reroll.dnd.system.SRD_WIZARD

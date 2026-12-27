@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import com.yonatankarp.reroll.application.port.input.content.ZipInstalled
 import com.yonatankarp.reroll.application.port.input.library.LibraryBook
 import com.yonatankarp.reroll.application.port.input.library.RulingText
 import com.yonatankarp.reroll.application.port.input.library.SectionText
@@ -30,7 +31,6 @@ import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theLibrary
 import com.yonatankarp.reroll.ui.fixtures.theSrd
 import com.yonatankarp.reroll.ui.fixtures.window
-import com.yonatankarp.reroll.application.port.input.content.ZipInstalled
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme

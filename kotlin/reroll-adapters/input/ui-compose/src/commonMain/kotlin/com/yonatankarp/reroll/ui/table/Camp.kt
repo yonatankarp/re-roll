@@ -20,9 +20,9 @@ import androidx.compose.ui.text.style.TextAlign
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Rest
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.frame.ESC
 import com.yonatankarp.reroll.ui.frame.Letter
 import com.yonatankarp.reroll.ui.frame.NumberKeys
-import com.yonatankarp.reroll.ui.frame.ESC
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.BookCard
 import com.yonatankarp.reroll.ui.look.Glyph

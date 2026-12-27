@@ -104,6 +104,7 @@ private fun SemanticsNode.isOutOfTheWindow(): Boolean {
 }
 
 // shortcut: every pane but the hero card counts as a layer over the page; mark drawers apart if another pane ever sits beside text.
+
 /**
  * The id of the nearest pane (a node with a pane title: a drawer, a letter) this lies in, or null on the page. The hero
  * card is titled a pane for the screen reader, but it sits beside the page's text, not over it, so it is no layer.

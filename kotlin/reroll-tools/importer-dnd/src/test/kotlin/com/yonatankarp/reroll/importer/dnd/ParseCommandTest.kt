@@ -382,8 +382,10 @@ class ParseCommandTest {
     fun `a feat the rules and the srd they require both hold is named as the rules hold it`() {
         // Given
         val shelf = aShelf(
-            extra = mapOf("plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
-                "requires:\n  - { plugin: srd52, version: ^1 }\ndistribution: shipped\n"),
+            extra = mapOf(
+                "plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                    "requires:\n  - { plugin: srd52, version: ^1 }\ndistribution: shipped\n",
+            ),
             others = mapOf(
                 "plugins/rules/srd52/plugin.yaml" to "id: srd52\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
                 "plugins/rules/srd52/feats/core.yaml" to "- { id: srd52:feat/tough, name: N, category: general, text: T }\n",
@@ -419,10 +421,13 @@ class ParseCommandTest {
     @Test
     fun `an srd creature a monster's spell raises is kept beside a plugin the book does not require`() {
         // Given
-        val shelf = raisingShelf(own = false, others = mapOf(
-            "plugins/rules/stranger/plugin.yaml" to "id: stranger\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
-            "plugins/rules/stranger/monsters/core.yaml" to thrall("stranger"),
-        ))
+        val shelf = raisingShelf(
+            own = false,
+            others = mapOf(
+                "plugins/rules/stranger/plugin.yaml" to "id: stranger\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: shipped\n",
+                "plugins/rules/stranger/monsters/core.yaml" to thrall("stranger"),
+            ),
+        )
         val expected = listOf(true, false, "")
 
         // When
@@ -606,8 +611,10 @@ class ParseCommandTest {
     fun `a broken requirement two rules plugins a book requires share is told once`() {
         // Given
         val shelf = aShelf(
-            extra = mapOf("plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
-                "requires:\n  - { plugin: absent, version: ^1 }\ndistribution: shipped\n"),
+            extra = mapOf(
+                "plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                    "requires:\n  - { plugin: absent, version: ^1 }\ndistribution: shipped\n",
+            ),
             others = mapOf(
                 "plugins/rules/tome/plugin.yaml" to "id: tome\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
                     "requires:\n  - { plugin: fixture, version: ^1 }\ndistribution: shipped\n",
@@ -642,8 +649,10 @@ class ParseCommandTest {
     fun `every plugin missing among the rules a book requires is told, each on a line of its own`() {
         // Given
         val shelf = aShelf(
-            extra = mapOf("plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
-                "requires:\n  - { plugin: absent, version: ^1 }\n  - { plugin: gone, version: ^1 }\ndistribution: shipped\n"),
+            extra = mapOf(
+                "plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                    "requires:\n  - { plugin: absent, version: ^1 }\n  - { plugin: gone, version: ^1 }\ndistribution: shipped\n",
+            ),
         )
         val expected = 1 to "[fixture] missing plugin \"absent\"\n[fixture] missing plugin \"gone\"\n"
 
@@ -660,8 +669,10 @@ class ParseCommandTest {
     fun `a required plugin whose manifest cannot be read is told by its manifest's issues`() {
         // Given
         val shelf = aShelf(
-            extra = mapOf("plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
-                "requires:\n  - { plugin: broken, version: ^1 }\ndistribution: shipped\n"),
+            extra = mapOf(
+                "plugin.yaml" to "id: fixture\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n" +
+                    "requires:\n  - { plugin: broken, version: ^1 }\ndistribution: shipped\n",
+            ),
             others = mapOf("plugins/rules/broken/plugin.yaml" to "id: broken\nkind: rules\nversion: nope\n"),
         )
         val expected = 1 to true

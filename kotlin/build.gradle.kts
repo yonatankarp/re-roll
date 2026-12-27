@@ -1,4 +1,6 @@
 plugins {
+    // The root's own check, which ktlintCheck is part of.
+    base
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.compose) apply false
@@ -7,6 +9,49 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library) apply false
     alias(libs.plugins.roborazzi) apply false
 }
+
+// ktlint over every Kotlin file and build script, by the rules .editorconfig sets (#256). Run as its own command line,
+// so the build needs no plugin for it: ktlintCheck tells what is out of format, ktlintFormat fixes what it can.
+// ktlint-baseline.xml holds what was already there when a rule was turned on, so only new code must keep to it.
+val ktlint: Configuration = configurations.create("ktlint")
+dependencies {
+    ktlint(libs.ktlint.cli) {
+        attributes { attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL)) }
+    }
+}
+val ktlintPatterns = listOf("**/*.kt", "**/*.kts", "!**/build/**", "!**/.gradle/**", "!**/.kotlin/**")
+val ktlintBaseline = layout.projectDirectory.file("ktlint-baseline.xml")
+val ktlintSources = fileTree(layout.projectDirectory) {
+    include("**/*.kt", "**/*.kts")
+    exclude("**/build/**", "**/.gradle/**", "**/.kotlin/**")
+}
+
+val ktlintCheck = tasks.register<JavaExec>("ktlintCheck") {
+    group = "verification"
+    description = "Fails when a Kotlin file or build script is out of the format .editorconfig sets (#256)."
+    classpath = ktlint
+    mainClass = "com.pinterest.ktlint.Main"
+    workingDir = layout.projectDirectory.asFile
+    args(ktlintPatterns + listOf("--relative", "--baseline=ktlint-baseline.xml"))
+    inputs.files(ktlintSources).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file(layout.projectDirectory.file(".editorconfig")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file(ktlintBaseline).withPathSensitivity(PathSensitivity.RELATIVE)
+    val done = layout.buildDirectory.file("ktlint/checked")
+    outputs.file(done)
+    outputs.cacheIf { true }
+    doLast { done.get().asFile.writeText("ok\n") }
+}
+
+tasks.register<JavaExec>("ktlintFormat") {
+    group = "formatting"
+    description = "Rewrites the Kotlin files and build scripts into the format .editorconfig sets (#256)."
+    classpath = ktlint
+    mainClass = "com.pinterest.ktlint.Main"
+    workingDir = layout.projectDirectory.asFile
+    args(ktlintPatterns + listOf("--relative", "--format", "--baseline=ktlint-baseline.xml"))
+}
+
+tasks.named("check") { dependsOn(ktlintCheck) }
 
 class CountRow(val path: String, val ran: Int?, val floor: Int?, val status: String, val message: String?)
 

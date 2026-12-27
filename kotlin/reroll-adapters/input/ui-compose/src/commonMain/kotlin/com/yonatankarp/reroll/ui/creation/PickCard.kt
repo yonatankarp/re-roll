@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.BookCard
@@ -32,8 +31,8 @@ import com.yonatankarp.reroll.ui.sheet.glyph
 
 /**
  * A pick drawn as a tile: the seal of its [number] key on its corner where it has one, its label, with a star when
- * it is the one suggested and not yet chosen, and the line under it, on one line, unless it is [bare]. A pick the
- * character can have or not ([toggles]) is read out as checked while the character has it, and washed and edged in
+ * it is the one suggested and not yet chosen, and the line under it, wrapped whole, unless it is [bare]; the tile grows
+ * to hold it. A pick the character can have or not ([toggles]) is read out as checked while the character has it, and washed and edged in
  * gold; any other, such as a ready hero, is a tile to press. A pick with more to it has a Details
  * button under it where [onDetails] is given, drawn with [details]; pressing the tile calls [onPick]. A [portrait], where
  * there is one, stands in a medallion in place of its small picture.
@@ -80,7 +79,7 @@ private fun Face(choice: Creation.Choice, chosen: Boolean, bare: Boolean, portra
                 Icon(Glyph.Star.vector, null, Modifier.size(Sizes.icon).semantics { contentDescription = SUGGESTED }, tint = Palette.brass)
             }
         }
-        if (!bare) choice.summary?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium, color = struck) }
+        if (!bare) choice.summary?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = struck) }
     }
 }
 

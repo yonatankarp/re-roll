@@ -57,8 +57,10 @@ private val THE_RIVALS_REACTION: Occurrence<DndEvent> =
 /** The saves, hits, pushes and Reactions of [frame] played through on dice showing [faces]. */
 private fun DndState.struck(frame: DndFrame, vararg faces: Int): List<Occurrence<DndEvent>> =
     played(frame, *faces).events.filter {
-        it is Occurrence.Own && (it.event is DndEvent.RollReported || it.event is DndEvent.Damaged || it.event is DndEvent.Moved ||
-            (it.event as? DndEvent.BudgetSpent)?.part == Actor.Budget.Part.Reaction)
+        it is Occurrence.Own && (
+            it.event is DndEvent.RollReported || it.event is DndEvent.Damaged || it.event is DndEvent.Moved ||
+                (it.event as? DndEvent.BudgetSpent)?.part == Actor.Budget.Part.Reaction
+            )
     }
 
 class SavesStruckBackTest {

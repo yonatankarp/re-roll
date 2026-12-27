@@ -272,5 +272,4 @@ class AttackChoiceTest {
         // Then
         assertEquals(expected, actual)
     }
-
 }

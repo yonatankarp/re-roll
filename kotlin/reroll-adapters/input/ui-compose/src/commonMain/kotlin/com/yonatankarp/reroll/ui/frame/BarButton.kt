@@ -73,7 +73,10 @@ fun BarButton(
                 role = Role.Button
                 (if (open) OPEN else unoffered)?.let { stateDescription = it }
                 if (!enabled) disabled()
-                onClick { if (enabled) onClick(); enabled }
+                onClick {
+                    if (enabled) onClick()
+                    enabled
+                }
             },
         contentAlignment = Alignment.Center,
     ) {

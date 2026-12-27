@@ -42,7 +42,7 @@ private val A_VIEW_WITH_A_LAMP: DndView = DndView(
             listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS,
             SrdItems.catalogue + mapOf(A_LAMP to Item("Lamp", Coins.of(50), null, sheds = LAMPLIGHT, fuel = Item.Fuel(srdItem("oil"), 6))),
         ) as? Rulebook.Result.Built
-    )?.rulebook ?: error("The rules with a lamp are refused"),
+        )?.rulebook ?: error("The rules with a lamp are refused"),
     ShippedWords,
 )
 

@@ -1,27 +1,28 @@
 package com.yonatankarp.reroll.ui.board
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -29,9 +30,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -114,10 +115,13 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
             contentAlignment = Alignment.Center,
         ) {
             when (picture) {
-                null -> {
-                    // The initials grow with the token, so a zoomed board's stay in proportion.
-                    val letter = with(LocalDensity.current) { (size * Battle.INITIAL_SHARE).toSp() }
-                    Text(initials(fighter.name), style = MaterialTheme.typography.headlineMedium.copy(fontSize = letter, lineHeight = letter), color = scheme.parchment)
+                // The initials are fitted to a share of the disc the rings leave, not to the player's text size, so a
+                // zoomed board's stay in proportion and a small token's rings never crowd them out.
+                null -> Box(Modifier.fillMaxSize(Battle.INITIAL_SHARE), contentAlignment = Alignment.Center) {
+                    Text(
+                        initials(fighter.name), style = MaterialTheme.typography.headlineMedium.copy(lineHeight = Battle.initialLine), color = scheme.parchment,
+                        maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = Battle.leastInitial, maxFontSize = Battle.mostInitial),
+                    )
                 }
                 else -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = if (down) GREY else null)
             }

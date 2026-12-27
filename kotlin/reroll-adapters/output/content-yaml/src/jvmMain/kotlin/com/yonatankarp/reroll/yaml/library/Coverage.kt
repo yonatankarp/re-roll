@@ -64,6 +64,7 @@ class CoverageReport(books: List<Book>, entities: List<Entity>, issues: List<Iss
     fun lines(): List<String> {
         val all = books.flatMap { it.verdicts }
         val byId = entities.associateBy { it.id }
+
         // Linked to an entity of another edition, or to an older one reprinted there: reference text, not played.
         fun reprinted(verdicts: List<Verdict>, edition: String): String {
             val n = verdicts.filterIsInstance<Verdict.Linked>().count { verdict ->
@@ -126,6 +127,7 @@ fun checkCoverage(storage: Folders, roots: List<String>, system: CoverageSystem)
     // Each book's record of its section ids, through whose aliases an id an earlier save had still leads to its heading.
     val records = sectionRecords(storage, roots) { book, path -> issues += Issue(book, path, "${SectionIds.FILE} is no record of section ids") }
     val sections = BookSections { records }
+
     // A link's box fragment names boxes, not a heading, so it is matched by the heading before it.
     // shortcut: a rules entity's box numbers are not counted here (scene, NPC and encounter links' are, by the pack
     // check's linksToNoSection); count them here once a rules entity's link opens its boxes.

@@ -16525,8 +16525,12 @@ moves.
   dead at 0, was asked one too. The monsters' policy has no death save to give, so it ended its turn ("pass"), which
   that decision does not offer, and the policy check stopped the run. The bot met it only where a monster walks out of
   a foe's reach while another monster fights on.
-- **The change.** A walker dropped on its own turn ends that turn (`DndFrame.EndTurn` after the stopped walk), as a run
-  from the fight already did. Its Death Saving Throws come at the start of its turns, as the rules make them; it
-  rolls none in the turn it fell. A walker dropped on another's turn, moved by a spell or dragged, changes nothing.
-- **Tests.** `OpportunityAttackPlayedTest`: the cleric drops a goblin walking away while another fights on, and the
-  turn passes; the fighter dropped walking away falls where it stood and its turn ends.
+- **The change.** A walker dropped or killed on its own turn ends that turn (`DndFrame.EndTurn` after the stopped
+  walk, in `moveFinished`), as a run from the fight already did. Its Death Saving Throws come at the start of its
+  turns, as the rules make them; it rolls none in the turn it fell. A walker dropped on another's turn, moved by a
+  spell or dragged, changes nothing.
+- **Tests.** `DroppedWalkingTurnEndsTest`: a goblin dropped walking away from the cleric on its turn, while another
+  fights on, ends it, and the next decision is the cleric's turn, never its death save. `OpportunityAttackPlayedTest`:
+  the fighter dropped walking away falls where it stood and its turn ends.
+- **Measured.** The D&D bot's `--check` over the books' 36 bands, which stopped partway in three adventures' hard bands
+  before, plays every band to its end.

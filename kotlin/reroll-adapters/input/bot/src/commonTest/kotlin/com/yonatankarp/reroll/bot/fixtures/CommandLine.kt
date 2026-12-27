@@ -1,12 +1,12 @@
 package com.yonatankarp.reroll.bot.fixtures
 
-import com.yonatankarp.reroll.application.port.input.play.TryChoice
 import com.yonatankarp.reroll.application.port.input.content.Offered
 import com.yonatankarp.reroll.application.port.input.content.SettingsFor
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
 import com.yonatankarp.reroll.application.port.input.play.SuggestAnswer
+import com.yonatankarp.reroll.application.port.input.play.TryChoice
 import com.yonatankarp.reroll.bot.BotCommandLine
 import com.yonatankarp.reroll.bot.DefeatBand
 import com.yonatankarp.reroll.fixtures.play.Answering

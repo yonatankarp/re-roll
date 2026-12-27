@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.library.BookSection
+import com.yonatankarp.reroll.application.port.input.library.readAloudBeyond
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Loaded
@@ -460,7 +461,8 @@ class PlayHolder(
             making?.groups.orEmpty().flatMap { it.choices }
         val pieces = (listOfNotNull(chapter?.picture, making?.hero?.picture) + page.party.mapNotNull { it.picture } + picks.mapNotNull { it.picture } + listOfNotNull(next.combat, held).flatMap { fight -> listOfNotNull(fight.board?.map?.picture) + fight.fighters.flatMap { listOfNotNull(it.picture, it.kind?.picture) } })
             .distinct().mapNotNull { piece -> withContext(worker) { pictures.bitmap(piece) }?.let { piece to it } }.toMap()
-        val fromTheBook = readAloud.getOrPut(next.sections) { withContext(worker) { readAloudOf(next.sections) } }
+        // Boxes that only repeat the scene's own words give no button.
+        val fromTheBook = readAloudBeyond(readAloud.getOrPut(next.sections) { withContext(worker) { readAloudOf(next.sections) } }, next.scene)
         accompanist?.follow(next, begun)
         // The run is taken up only once its page is ready, so a page that could not be read leaves the next press
         // (and Try again) on the run the player sees.
@@ -478,7 +480,7 @@ class PlayHolder(
                 run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null, thrown = thrown, cues = cues, held = held, playing = null, sighted = sighted, chapter = chapter,
                 fromTheBook = fromTheBook,
                 // What the books said of the scene before is put away with it where this one has nothing of theirs.
-                open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details || it == PlayScreen.Open.FromTheBook && fromTheBook.isEmpty() },
+                open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details || (it == PlayScreen.Open.FromTheBook && fromTheBook.isEmpty()) },
                 mapped = screen.mapped && page.combat != null,
                 making = Making.AllWaysIn,
                 typed = null,

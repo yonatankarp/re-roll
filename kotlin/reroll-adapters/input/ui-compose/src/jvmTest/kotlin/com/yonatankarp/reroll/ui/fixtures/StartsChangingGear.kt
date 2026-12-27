@@ -2,9 +2,9 @@ package com.yonatankarp.reroll.ui.fixtures
 
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.content.Started
-import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.system.SystemSetting
 
 /** Runs started on the old road with the party changing gear beside it, whatever adventure or settings are asked for. */
 class StartsChangingGear : StartRun {

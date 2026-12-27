@@ -32,8 +32,10 @@ class UndoAnswerForgivenTest {
         val expected = listOf(false, true, true, true, true)
 
         // When
-        val actual = listOf(begun, begun.swearing("fealty"), begun.swearing("fealty", "lion"), begun.swearing("fealty", "lion", "wit"),
-            begun.swearing("fealty", "lion", "wit", "0")).map { it.undoable }
+        val actual = listOf(
+            begun, begun.swearing("fealty"), begun.swearing("fealty", "lion"), begun.swearing("fealty", "lion", "wit"),
+            begun.swearing("fealty", "lion", "wit", "0"),
+        ).map { it.undoable }
 
         // Then
         assertEquals(expected, actual)

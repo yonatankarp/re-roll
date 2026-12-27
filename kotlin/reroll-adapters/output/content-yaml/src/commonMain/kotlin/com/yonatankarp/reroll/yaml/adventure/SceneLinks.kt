@@ -46,8 +46,10 @@ internal fun <C : Check> linksOf(
             }
         }.mapNotNull { (it as? EffectDraft.Story)?.effect }
         val started = effects.mapNotNull { (it as? StoryEffect.StartEncounter)?.encounter }.distinct().mapNotNull(encounters::get)
-        val met = (conditions.flatMap(::attitudesIn) + effects.mapNotNull { (it as? StoryEffect.AdjustAttitude)?.npc } +
-            started.flatMap { encounter -> encounter.encounter.references.mapNotNull(statBlocks::get) }).distinct().mapNotNull(npcs::get)
+        val met = (
+            conditions.flatMap(::attitudesIn) + effects.mapNotNull { (it as? StoryEffect.AdjustAttitude)?.npc } +
+                started.flatMap { encounter -> encounter.encounter.references.mapNotNull(statBlocks::get) }
+            ).distinct().mapNotNull(npcs::get)
         val checks = part.choices.mapNotNull { (it as? ChoicePart.Checked)?.check }
         scene.id to SceneLinks(
             scene.library + met.flatMap { it.library } + started.flatMap { it.library },

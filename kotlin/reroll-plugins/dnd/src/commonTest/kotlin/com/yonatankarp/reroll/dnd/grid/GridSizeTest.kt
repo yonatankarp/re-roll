@@ -70,5 +70,4 @@ class GridSizeTest {
         // Then
         assertEquals(expected, actual)
     }
-
 }

@@ -4,8 +4,8 @@ import it.krzeminski.snakeyaml.engine.kmp.api.Load
 import java.nio.file.Path
 import kotlin.io.path.PathWalkOption
 import kotlin.io.path.invariantSeparatorsPathString
-import kotlin.io.path.isSymbolicLink
 import kotlin.io.path.isRegularFile
+import kotlin.io.path.isSymbolicLink
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 import kotlin.io.path.readBytes

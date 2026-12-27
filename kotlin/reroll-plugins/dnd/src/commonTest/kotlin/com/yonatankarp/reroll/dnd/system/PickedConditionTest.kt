@@ -301,6 +301,7 @@ class PickedConditionTest {
         // Then
         assertEquals("srd52:spell/made-up-blinding gives no condition picked", actual.message)
     }
+
     @Test
     fun `a condition given from a spell saved against by no one is refused`() {
         // Given
