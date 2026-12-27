@@ -114,6 +114,49 @@ class WorldCommandTest {
         assertEquals(expected, actual)
     }
 
+    // The shelf with ashen's coverage file also linking the headings [links] writes.
+    private fun shelfLinking(links: String): File =
+        shelfBefore().also { it.resolve("coverage/ashen.yaml").appendText("links:\n  $links\n") }
+
+    // The codex is told as the spell, and states a fog and a family that have their own sections later: it is shown as
+    // the fog's kind too, and dusk's link still leads to the family's own section.
+    @Test
+    fun `a section is shown as each kind it states, and a link leads to an entry's own section before it`() {
+        // Given
+        val shelf = shelfLinking(
+            "ashen/0001-ashen-codex: [ashen:spell/frostbolt, ashen:environmental-effect/bitter-fog, ashen:monster-family/ash-wolves]",
+        )
+        val fog = """      {
+        "heading": "Ashen Codex",
+        "kind": "environmental-effect"
+      }"""
+        val expected = fixture.resolve("second/content").let { left ->
+            val kinds = left.resolve("library/ashen/kinds.json").readText()
+            kinds.replaceFirst("  \"kinds\": {\n", "  \"kinds\": {\n    \"0001-ashen-codex.md\": [\n$fog\n    ],\n") to
+                left.resolve("library/dusk/links.json").readText()
+        }
+
+        // When
+        val _ = worldStep(shelf)
+        val actual = shelf.resolve("library/ashen/kinds.json").readText() to shelf.resolve("library/dusk/links.json").readText()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an area under a heading that states another edition's place stays homeless`() {
+        // Given
+        val shelf = shelfLinking("ashen/0005-roads: [ashen:spell/frostbolt, basic-rules-2014:place/old-keep]")
+        val expected = toldAs("")
+
+        // When
+        val actual = worldStep(shelf)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // The later of two tables of the same size, never a smaller one after; a skill written before kept; a long text
     // left unfolded.
     @Test

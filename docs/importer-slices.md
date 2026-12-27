@@ -1703,6 +1703,26 @@ over its own drafts, every file byte for byte, and a report gone written again.
 Tests: `ReviewedSpellDraftTest`, `ProvidedSpellTest`, `RulesSpellsTest` (the refused printings now keep only the flaw
 as written).
 
+## A heading that states several entries (#276)
+
+Coverage links a heading to every entry its links name, the first of them the one it is told as (`Verdict.Linked`'s
+`entity`, then its `others`). Each use here takes what it asks:
+
+- **All of them:** the rulings beside a section (`rulingIndex`); what a question in a section rules on, every class,
+  subclass, feat, species or background the section states (`subjectsOf`); a family's members and a lair's owners
+  (`familyLinks`); another book's stat blocks, for the families listing them; and the kinds a section is shown as
+  (`kinds.json`).
+- **The one told as first, else any other:** the section a link leads to, in the book (`linksIndex`) or another's
+  (`sectionOf`), and the heading a family or a lair is read from, so a passing mention never stands for an entry's own
+  section.
+- **`draftWorld`:** a place, pantheon or faction a heading states beside another entry holds what is below it. A heading
+  told as another book's lore is drafted unless the book's own entry of that kind is linked beside it. Another
+  edition's entries are references wherever they stand in the list. A draft stands for the entry the heading was told
+  as, not for those beside it.
+
+Tests: `RulingIndexTest`, `SubjectsOfTest`, `DraftWorldTest`, `FamilyLinksTest`, `LinksIndexTest`, `WorldCommandTest`,
+and `LookupsTest` for a lookup's footnotes.
+
 ## Next
 
 - Every step of #282's importer runs in Kotlin.

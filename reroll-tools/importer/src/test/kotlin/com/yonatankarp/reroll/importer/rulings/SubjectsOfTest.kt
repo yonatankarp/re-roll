@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.importer.rulings
 
+import com.yonatankarp.reroll.yaml.library.Heading
+import com.yonatankarp.reroll.yaml.library.Verdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -31,6 +33,23 @@ class SubjectsOfTest {
 
         // When
         val actual = cases.map(::ruledOn)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a question rules on every class and feat its section is linked to, whichever the section is told as`() {
+        // Given
+        val linked = listOf("hb:feature/warden-spellwork", "hb:class/warden", "hb:feat/quiet-mind").map(RulingCases.index.byId::getValue)
+        val verdicts = listOf(
+            Verdict.Linked(Heading("sa/0001-x", "sa", "0001-x.md", 2, "Spellwork", ""), linked.first(), linked.drop(1)),
+            Verdict.Missing(Heading("sa/0001-x#q", "sa", "0001-x.md", 3, "Is it loud?", ""), "ruling"),
+        )
+        val expected = listOf("hb:class/warden", "hb:feat/quiet-mind")
+
+        // When
+        val actual = subjectsOf(verdicts, 1, "new", RulingCases.index, RulingCases::bookOf)
 
         // Then
         assertEquals(expected, actual)

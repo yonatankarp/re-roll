@@ -27,4 +27,24 @@ class FamilyLinksTest {
         // Then
         assertEquals(expected.toList(), actual.toList())
     }
+
+    // The wing holds both hounds its one section states; its heading is its own lair too, which is theirs, whatever a
+    // later heading that only mentions the lair holds.
+    @Test
+    fun `a heading that states several entries counts as each of them`() {
+        // Given
+        val headings = listOf(
+            Placed("0001-a.md", 2, "Kennel Wing", entities = listOf("ashfall:lair/kennel", "ashfall:monster-family/hounds")),
+            Placed("0002-b.md", 3, "Hound and Pup", entities = listOf("ashfall:monster/hound", "ashfall:monster/pup")),
+            Placed("0003-c.md", 2, "On Lairs", entities = listOf("ashfall:rule-term/lair", "ashfall:lair/kennel")),
+        )
+        val both = listOf("ashfall:monster/hound", "ashfall:monster/pup")
+        val expected = listOf("ashfall:lair/kennel" to both, "ashfall:monster-family/hounds" to both)
+
+        // When
+        val actual = familyLinks("ashfall", headings, Look({ false }, { null }, emptyList())).toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
