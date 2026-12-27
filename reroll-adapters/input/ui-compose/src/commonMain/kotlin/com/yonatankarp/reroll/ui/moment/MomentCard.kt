@@ -19,7 +19,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,9 +38,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.ui.frame.LocalWidthClass
 import com.yonatankarp.reroll.ui.frame.WidthClass
+import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.LocalStill
 import com.yonatankarp.reroll.ui.look.Medallion
@@ -50,6 +56,8 @@ import com.yonatankarp.reroll.ui.sheet.glyph
  * rule; a moment to celebrate, such as a level reached, with a broader rule along its top and its title centred. It is news, so a screen reader reads it out as it comes. It comes in each
  * time what it says changes: it rises into place as it fades in, its lines follow one by one, and a glint sweeps across
  * it once. Where the system asks for less motion ([LocalStill]), it is whole from the first frame, with no glint.
+ * On a phone, while a level's picks are made, the card folds to the one choosing, with a line naming those done and
+ * Show, which unfolds their rows, so the picks stay in view under it; whether it is unfolded is the card's own.
  */
 @Composable
 fun MomentCard(card: Card, modifier: Modifier = Modifier) {
@@ -61,6 +69,11 @@ fun MomentCard(card: Card, modifier: Modifier = Modifier) {
     val says = listOf(card.title, card.icon, card.aside, card.lines, chooserKept, card.footer)
     val clock = remember(says) { Animatable(if (still) whole.toFloat() else 0f) }
     LaunchedEffect(says) { clock.animateTo(whole.toFloat(), tween(whole, easing = LinearEasing)) }
+    val folds = LocalWidthClass.current == WidthClass.Phone && card.members.any { it.step == Card.Member.Step.Choosing }
+    var unfolded by rememberSaveable(card.title) { mutableStateOf(false) }
+    val done = card.members.filter { it.step == Card.Member.Step.Done }
+    val members = if (folds && !unfolded) card.members - done.toSet() else card.members
+    val title = if (card.fanfare && !folds) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium
     val shape = MaterialTheme.shapes.medium
     val glow = Palette.glow
     val rise = with(LocalDensity.current) { Sizes.rise.toPx() }
@@ -108,7 +121,7 @@ fun MomentCard(card: Card, modifier: Modifier = Modifier) {
                     Text(
                         card.title,
                         if (card.fanfare) Modifier else Modifier.weight(1f),
-                        style = if (card.fanfare) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium,
+                        style = title,
                     )
                     card.aside?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
                 }
@@ -123,9 +136,20 @@ fun MomentCard(card: Card, modifier: Modifier = Modifier) {
                     if (place > 0) HorizontalDivider(thickness = Sizes.line, color = Palette.gold)
                     Text(line, arriving(place), style = MaterialTheme.typography.bodyLarge)
                 }
-                card.members.forEachIndexed { place, member ->
+                members.forEachIndexed { place, member ->
                     HorizontalDivider(thickness = Sizes.line, color = Palette.cardEdge)
                     MemberRow(member, arriving(card.lines.size + place))
+                }
+                if (folds && done.isNotEmpty()) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
+                        Text(doneLine(done.map { it.name }), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = Palette.muted)
+                        BookButton(
+                            if (unfolded) HIDE else SHOW,
+                            { unfolded = !unfolded },
+                            Modifier.semantics { stateDescription = if (unfolded) SHOWN else HIDDEN },
+                            description = "${if (unfolded) HIDE else SHOW} $THE_DONE",
+                        )
+                    }
                 }
                 card.footer?.let {
                     HorizontalDivider(thickness = Sizes.rule, color = Palette.gold)
@@ -191,6 +215,27 @@ private fun MemberRow(member: Card.Member, modifier: Modifier) {
         }
     }
 }
+
+/** The line a folded card tells those done in: "Tobin is done", "Tobin and Bram are done", "Tobin, Bram and Oren are done". */
+internal fun doneLine(names: List<String>): String = when (names.size) {
+    1 -> "${names.single()} is done"
+    else -> "${names.dropLast(1).joinToString(", ")} and ${names.last()} are done"
+}
+
+/** The button that unfolds the rows of those done on a folded card. */
+internal const val SHOW = "Show"
+
+/** The button that folds them away again. */
+internal const val HIDE = "Hide"
+
+/** What Show and Hide are read out as acting on. */
+internal const val THE_DONE = "the party's levels"
+
+/** How Show and Hide read out that the rows of those done are shown. */
+internal const val SHOWN = "Shown"
+
+/** How Show and Hide read out that the rows of those done are hidden. */
+internal const val HIDDEN = "Hidden"
 
 /** The last space of a heading, before its last word. */
 private val LAST_SPACE = Regex(" (?=\\S+$)")
