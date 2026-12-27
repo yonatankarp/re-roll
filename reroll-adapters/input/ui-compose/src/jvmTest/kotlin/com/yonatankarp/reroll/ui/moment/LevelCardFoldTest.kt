@@ -2,6 +2,9 @@ package com.yonatankarp.reroll.ui.moment
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -11,9 +14,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_LEVELLED
+import com.yonatankarp.reroll.ui.fixtures.THE_SHORT_REST_TAKEN
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theLevelBeingPicked
+import com.yonatankarp.reroll.ui.fixtures.theLevelPickedAlone
 import com.yonatankarp.reroll.ui.frame.LocalWidthClass
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
@@ -67,6 +72,23 @@ class LevelCardFoldTest {
         // When
         onNodeWithContentDescription("$SHOW $THE_DONE").performClick()
         val actual = onAllNodesWithContentDescription(", done", substring = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the button says hide once the rows are shown`() = onAPhone {
+        // Given
+        setContent { aCardAt(WidthClass.Phone, theLevelBeingPicked()) }
+        val expected = listOf(0, 1)
+
+        // When
+        onNodeWithContentDescription("$SHOW $THE_DONE").performClick()
+        val actual = listOf(
+            onAllNodesWithText(SHOW, useUnmergedTree = true).fetchSemanticsNodes().size,
+            onAllNodesWithText(HIDE, useUnmergedTree = true).fetchSemanticsNodes().size,
+        )
 
         // Then
         assertEquals(expected, actual)
@@ -127,6 +149,57 @@ class LevelCardFoldTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `show reads out whether the rows of those done are shown`() = onAPhone {
+        // Given
+        setContent { aCardAt(WidthClass.Phone, theLevelBeingPicked()) }
+        val expected = listOf(HIDDEN, SHOWN)
+
+        // When
+        val folded = onNodeWithContentDescription("$SHOW $THE_DONE").fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        onNodeWithContentDescription("$SHOW $THE_DONE").performClick()
+        val unfolded = onNodeWithContentDescription("$HIDE $THE_DONE").fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        val actual = listOf(folded, unfolded)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hero alone choosing has no line of those done and no show`() = onAPhone {
+        // Given
+        setContent { aCardAt(WidthClass.Phone, theLevelPickedAlone()) }
+        val expected = listOf(1, 0)
+
+        // When
+        val actual = listOf(
+            onAllNodesWithContentDescription(", choosing", substring = true).fetchSemanticsNodes().size,
+            onAllNodesWithContentDescription("$SHOW $THE_DONE").fetchSemanticsNodes().size,
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a level's card that comes again after another moment comes folded`() = onAPhone {
+        // Given
+        val shown = mutableStateOf(theLevelBeingPicked())
+        setContent { aCardAt(WidthClass.Phone, shown.value) }
+        onNodeWithContentDescription("$SHOW $THE_DONE").performClick()
+        val expected = 0
+
+        // When
+        shown.value = THE_SHORT_REST_TAKEN
+        waitForIdle()
+        shown.value = theLevelBeingPicked()
+        waitForIdle()
+        val actual = onAllNodesWithContentDescription(", done", substring = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
 
 /** [card] drawn as a screen [width] wide draws it. */
@@ -140,8 +213,14 @@ private fun titleHeightAt(width: WidthClass, card: Card): Int {
     var height = 0
     val measure: SemanticsNodeInteractionsProvider.() -> Unit = { height = onNodeWithText("Level up!").fetchSemanticsNode().size.height }
     when (width) {
-        WidthClass.Phone -> onAPhone { setContent { aCardAt(width, card) }; measure() }
-        WidthClass.Tablet, WidthClass.Desktop -> inADesktopWindow { setContent { aCardAt(width, card) }; measure() }
+        WidthClass.Phone -> onAPhone {
+            setContent { aCardAt(width, card) }
+            measure()
+        }
+        WidthClass.Tablet, WidthClass.Desktop -> inADesktopWindow {
+            setContent { aCardAt(width, card) }
+            measure()
+        }
     }
     return height
 }
