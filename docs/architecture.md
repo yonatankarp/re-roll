@@ -438,6 +438,7 @@ flowchart BT
             package_yaml_run["run"]
             package_yaml_sound["sound"]
             package_yaml_system["system"]
+            package_yaml_adventure --> package_yaml_library
             package_yaml_adventure --> package_yaml_plugin
             package_yaml_art --> package_yaml_plugin
             package_yaml_check --> package_yaml_adventure
@@ -1446,7 +1447,7 @@ what reading has found besides the values; and `Reads`. It reads `yaml.plugin` (
 |---|---|---|
 | `yaml.plugin` | none | `kernel.content`, `kernel.plugin`, `kernel.version` |
 | `yaml.content` | `yaml.adventure`, `yaml.plugin` | `kernel.check`, `kernel.content`, `kernel.encounter`, `kernel.library`, `kernel.plugin`, `kernel.selection`, `kernel.system`; `story.adventure` |
-| `yaml.adventure` | `yaml.plugin` | `kernel.check`, `kernel.content`, `kernel.encounter`, `kernel.plugin`, `kernel.system`; `story.adventure`, `story.finding`, `story.party`, `story.scene` |
+| `yaml.adventure` | `yaml.library` (a link's form), `yaml.plugin` | `kernel.check`, `kernel.content`, `kernel.encounter`, `kernel.plugin`, `kernel.system`; `story.adventure`, `story.finding`, `story.party`, `story.scene` |
 | `yaml.system` | `yaml.plugin` | `kernel.content` |
 | `yaml.run` | `yaml.adventure`, `yaml.content`, `yaml.plugin`; `application.port.input.play`, `application.port.output` | `kernel.check`, `kernel.content`, `kernel.encounter`, `kernel.plugin`, `kernel.selection`, `kernel.system`; `story.adventure` |
 
@@ -1868,7 +1869,7 @@ ui.table -> application.port.input.content, application.port.input.library, appl
 ui.update -> application.port.input.update, ui.frame, ui.look
 yaml.adventure -> application.port.input.content, application.port.input.picture, application.port.input.sound,
                   application.port.output, kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.system,
-                  story.adventure, story.finding, story.party, story.scene, yaml.plugin
+                  story.adventure, story.finding, story.party, story.scene, yaml.library, yaml.plugin
 yaml.art -> application.port.input.picture, application.port.output, kernel.content, yaml.plugin
 yaml.check -> application.port.input.library, kernel.check, kernel.content, kernel.encounter, kernel.plugin,
               kernel.selection, kernel.system, story.adventure, story.scene, yaml.adventure, yaml.art, yaml.content,

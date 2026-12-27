@@ -286,12 +286,12 @@ class CoverageReportTest {
     }
 
     @Test
-    fun `a link naming a heading's read-aloud boxes links that heading, through its alias too, and is not told`() {
+    fun `a link naming a heading's read-aloud boxes or its notes links that heading, through its alias too, and is not told`() {
         // Given
         val storage = aStorage {
             aBookSavedAgain(RECORD)
             file("books/adventures/adv/plugin.yaml", "id: adv\nkind: adventure\nversion: 1.0.0\nsdk: ^1\nsystem: sys@^1\ndistribution: private\n")
-            file("books/adventures/adv/scenes.yaml", "- { id: gate, text: T, library: ['hb/0003-dusk#box=1'] }\n")
+            file("books/adventures/adv/scenes.yaml", "- { id: gate, text: T, library: ['hb/0003-dusk#notes'] }\n")
             file("books/adventures/adv/npcs.yaml", "- { id: sage, name: S, library: ['hb/0001-gloom#night-words#box=1-2'] }\n")
         }
         val expected = emptyList<String>() to mapOf("hb/0002-gloom#night-words" to "adv:npc/sage", "hb/0003-dusk" to "adv:scene/gate")

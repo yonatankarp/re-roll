@@ -92,6 +92,53 @@ class SceneLinksTest {
     }
 
     @Test
+    fun `an NPC a scene says is there links the notes alone of its sections, after all else, and none of its boxes`() {
+        // Given
+        val storage = anAdventure(
+            mapOf(
+                "scenes.yaml" to "- { id: start, text: S, present: [sage, guard], library: ['b/0001-gate'], choices: [{ label: Go, effects: [$TO_END] }] }\n" +
+                    "- { id: end, text: E }\n",
+                "npcs.yaml" to "- { id: sage, name: S, pronouns: P, motive: M, library: ['b/0006-sage#tower', 'b/0006-sage#box=1', 'b/0007-tower#notes'] }\n" +
+                    "- { id: guard, name: G, pronouns: P, motive: M, library: ['b/0004-guard'] }\n" +
+                    "- { id: other, name: O, pronouns: P, motive: M, library: ['b/0005-other'] }\n",
+            ),
+        )
+        val expected = listOf("b/0001-gate", "b/0006-sage#tower#notes", "b/0007-tower#notes", "b/0004-guard#notes")
+
+        // When
+        val actual = storage.read().start().written
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a present NPC a choice names too links its sections whole, once`() {
+        // Given
+        val storage = aGateScene("  present: [sage]\n  choices:\n    - { label: Ask, effects: [{ kind: adjustAttitude, npc: sage, by: 1 }, $TO_END] }\n")
+        val expected = listOf("b/0006-sage#tower")
+
+        // When
+        val actual = storage.read().start().written
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an NPC said to be there that the adventure does not have is told as unknown, like one a choice names`() {
+        // Given
+        val storage = aGateScene("  present: [sage, ghost]\n  choices:\n    - { label: Ask, effects: [{ kind: adjustAttitude, npc: wraith, by: 1 }, $TO_END] }\n")
+        val expected = inAdventure("scenes.yaml", "unknown NPC \"ghost\"", "unknown NPC \"wraith\"")
+
+        // When
+        val actual = storage.read().issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a scene names what the encounters it starts fight, and the checks its choices ask`() {
         // Given
         val storage = aGateScene(
