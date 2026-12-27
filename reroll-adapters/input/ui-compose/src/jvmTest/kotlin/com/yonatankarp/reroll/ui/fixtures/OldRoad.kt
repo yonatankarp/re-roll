@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.application.port.input.sound.Ambience
 import com.yonatankarp.reroll.application.port.input.sound.SoundPath
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.state.EndReason
 
 /** The old road's painting of the road through the pines. */
@@ -76,7 +77,8 @@ val WREN = Sheet(ActorId("wren"), "Wren", null, listOf(Sheet.Row("HP", "7/7")), 
  * scene's title [title], the [leads] found by the time it is reached, the [ambience] heard there and the recorded
  * [reading] of its scene, if one was made, the [rolled] dice the way there made, none unless said, the [combat] going on
  * there, if it draws its own, and the [cues] the way there played, none unless said. What the decision waited on there
- * asks is its [prompt], the scene's text unless said, as a scene's own decision asks.
+ * asks is its [prompt], the scene's text unless said, as a scene's own decision asks. The scene it stands in is
+ * [standsIn], none unless said.
  */
 data class Stop(
     val scene: String,
@@ -98,6 +100,7 @@ data class Stop(
     val combat: Combat? = null,
     val cues: List<Cue> = emptyList(),
     val prompt: String? = null,
+    val standsIn: Scene.Id? = null,
 )
 
 private fun scene(text: String) = Line(Line.Kind.Scene, text)

@@ -94,6 +94,34 @@ class UnreadTablesTest {
     }
 
     @Test
+    fun `a lookup keeps the notes printed under it beside the marks in its cells`() {
+        // Given
+        val expected = emptyList<String>()
+
+        // When
+        val actual = flawsOf("lookups", aLookup("['*Only by day.', '†Only by night.']"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a lookup's footnotes are a list of one note or more, each with words in it`() {
+        // Given
+        val expected = listOf(
+            listOf("footnotes: must list at least 1 item"),
+            listOf("footnotes.1: must not be blank"),
+            listOf("footnotes: expected a list, found text"),
+        )
+
+        // When
+        val actual = listOf("[]", "['*Only by day.', ' ']", "'*Only by day.'").map { flawsOf("lookups", aLookup(it)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a table's row that starts below 1 is refused`() {
         // Given
         val expected = listOf("rows.0.min: must be at least 1")
