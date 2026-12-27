@@ -112,7 +112,7 @@ class OpportunityAttackPlayedTest {
     }
 
     @Test
-    fun `the goblin drops the fighter walking away, which falls where it stood`() {
+    fun `the goblin drops the fighter walking away, which falls where it stood and its turn ends`() {
         // Given
         val fight = anArena(
             thePlayer(SRD_FIGHTER, hp = 1) to Square(5, 5), anAlly() to Square(20, 20), aGoblin() to Square(5, 4),
@@ -130,6 +130,7 @@ class OpportunityAttackPlayedTest {
             ),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
             FrameRun(DndFrame.FinishMove(PLAYER, Square(5, 7), 10, path = through("5,5 4,6 5,7")), NOTHING),
+            ran(DndFrame.EndTurn, DndEvent.TurnAdvanced),
             FrameRun(DndFrame.CheckCombatEnd, NOTHING),
         ) to null
 
