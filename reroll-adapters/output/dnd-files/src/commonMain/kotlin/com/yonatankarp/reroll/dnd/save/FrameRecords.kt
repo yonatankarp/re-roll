@@ -326,7 +326,7 @@ internal class FrameRecords(
             DndFrame.React(fields.actor("reactor"), fields.record("reaction") { it.reaction() }, fields.record("trigger") { it.trigger() })
         },
         "letPass" to { fields -> DndFrame.LetPass(fields.actor("reactor"), fields.record("trigger") { it.trigger() }) },
-        "offerReaction" to { fields -> DndFrame.OfferReaction(fields.record("trigger") { it.oneOf(DAMAGED + TARGETED) }) },
+        "offerReaction" to { fields -> DndFrame.OfferReaction(fields.record("trigger") { it.oneOf(DAMAGED + targetedTriggers) }) },
         "sureDone" to { fields ->
             val action = fields.record("action") { it.knownAction() }
             require(action is KnownAction.Id.Printed) { "A sure action is one a stat block prints: $action" }
@@ -480,11 +480,11 @@ internal class FrameRecords(
         },
     )
 
-    private val TARGETED: Map<String, (Fields) -> Trigger.Targeted> = mapOf(
+    private val targetedTriggers: Map<String, (Fields) -> Trigger.Targeted> = mapOf(
         "targeted" to { fields -> Trigger.Targeted(fields.actor("target"), fields.actor("source"), fields.value("spell", ::spellId)) },
     )
 
-    private val TRIGGERS: Map<String, (Fields) -> Trigger> = DAMAGED + TARGETED + mapOf(
+    private val TRIGGERS: Map<String, (Fields) -> Trigger> = DAMAGED + targetedTriggers + mapOf(
         "hit" to { fields -> Trigger.Hit(fields.record("hit") { it.applyHit() }, fields.whole("total"), fields.whole("armorClass")) },
     )
 
