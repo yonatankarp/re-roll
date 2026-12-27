@@ -13,9 +13,8 @@ private val BREAKS = setOf(
     "caption", "h1", "h2", "h3", "h4", "h5", "h6",
 )
 
-// Read-aloud boxes and sidebars, which become quotes; of them, the boxed text read aloud to the players.
-private val quoteClass = JsRegex("quote-box|aside|sidebar|read-?aloud", "i")
-private val readAloudClass = JsRegex("quote-box|read-?aloud", "i")
+// The classes of sidebars, which become quotes as read-aloud boxes do.
+private val sidebarClass = JsRegex("aside|sidebar|rules-text", "i")
 private val titleTag = JsRegex("""<title>([\s\S]*?)<\/title>""")
 private val anyTag = JsRegex("<[^>]*>", "g")
 private val token = JsRegex("""<(\/?)([a-z][a-z0-9]*)\b([^>]*)>|([^<]+)|<!--[\s\S]*?-->""", "gi")
@@ -47,6 +46,7 @@ private class PageReader {
     private var skip = 0
     private var buffer = StringBuilder()
     private var heading: HeadingBeingRead? = null
+    private var headingAbove = ""
     private var table: TableBeingRead? = null
     private var cellSpan: Int? = null
     private var ordered = false
@@ -59,6 +59,11 @@ private class PageReader {
     private fun taken(): String = buffer.toString().also { buffer = StringBuilder() }
 
     private fun flush() {
+        // A block inside a cell parts the cell's words, which stay in the cell.
+        if (cellSpan != null) {
+            buffer.append(' ')
+            return
+        }
         val text = tidy(taken())
         if (text.isEmpty() || table != null) return
         blocks += Block.Paragraph(text, quote(), readAloud())
@@ -103,8 +108,8 @@ private class PageReader {
         val isHeading = headingTag.test(name)
         // A heading inside a table caption only names that table.
         if (name in BREAKS && !(table != null && isHeading)) flush()
-        val quote = quoteClass.test(attributes)
-        stack += Frame(name, quote, quote && readAloudClass.test(attributes))
+        val readAloud = isReadAloudBox(name, attributes, headingAbove)
+        stack += Frame(name, readAloud || sidebarClass.test(classesOf(attributes)), readAloud)
         val reading = table
         when {
             name == "table" -> table = TableBeingRead()
@@ -113,8 +118,10 @@ private class PageReader {
                 cellSpan = colspan.find(attributes)?.groupValues?.get(1)?.let { it.toIntOrNull() ?: Int.MAX_VALUE } ?: 1
                 buffer = StringBuilder()
             }
-            isHeading && reading == null ->
+            isHeading && reading == null -> {
                 heading = HeadingBeingRead(name[1].digitToInt(), headingId.find(attributes)?.groupValues?.get(1).orEmpty())
+                headingAbove = idOf(attributes)
+            }
         }
     }
 
@@ -144,13 +151,14 @@ private class PageReader {
             name == "table" && reading != null -> {
                 blocks += Block.Table(reading.caption, reading.rows.toList(), quote(), readAloud())
                 table = null
+                cellSpan = null
             }
             open != null && name == "h${open.level}" -> {
                 val text = star.replace(tidy(taken()), "")
                 if (text.isNotEmpty()) blocks += Block.Heading(open.level, open.id, text)
                 heading = null
             }
-            name == "li" -> {
+            name == "li" && span == null -> {
                 val text = tidy(taken())
                 val marker = if (ordered) "1." else "-"
                 if (text.isNotEmpty()) blocks += Block.ListItem("$marker $text", frame?.quote ?: quote(), frame?.readAloud ?: readAloud())

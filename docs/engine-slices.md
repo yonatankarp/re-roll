@@ -602,7 +602,7 @@ as slice 13 does for the manifest.
 | `Condition.System(predicate)`, `StoryEffect.System(effect)` | the kernel's `SystemPredicate`/`SystemEffect`; no rule in the story | 5 and 7 |
 | `by` of `AdjustAttitude`/`AdjustResource` | an integer | 7 |
 | The check choice (`check`, `results` by outcome or group name); `Choice` becomes sealed `Direct`/`Check` | each result's effects `min(1)` (already `Effects`); its results' references join `unknownReferences` | 6 (outcome coverage, with `Outcomes.pick`), `check` read in 8 |
-| Choice `label`; scene `text`, `title`; `textVariants` (`when`, `text`) | `min(1)` each; a text variant's condition joins `unknownReferences` when it arrives | 7 (the scene decision) |
+| Choice `label`; scene `text`, `title`; `textVariants` (`when`, `text`) | `min(1)` each (a scene's texts may be empty since section 60); a text variant's condition joins `unknownReferences` when it arrives | 7 (the scene decision) |
 | Scene `art` and `AssetPath` | `assets/…`, no `\` or `:`, no `.`/`..` segment | 6 (missing asset) |
 | Scene `ambience`, `rest` | enum `AMBIENCES`; default `true` | `rest`: 18 (rests); `ambience`: unsliced, after milestone B (§1) |
 | `Npc.name`, `pronouns`, `motive` (`min(1)`), `attitude` (default 0), `statsId` | | 5 (`begin` reads attitude), 6 (`statsId` is a content reference), 8 (companions) |
@@ -11777,3 +11777,32 @@ test does: a D&D run that ended saved, loaded and compared, the haunted house pl
 It also shows that a shipped adventure that cannot be opened fails the soak and a book's is only told.
 `ReloadedAndReplayedTest` shows the round trip passing a run taken up as itself and refusing one taken up as another,
 as the same text showing another run, or not found.
+
+
+## 60. A scene with no text, in detail
+
+A scene's `text`, and the `text` of each of its `textVariants`, may be empty (the owner, 2026-12-27). Reason: scene text
+that the book does not print is being cut from the books' adventures, and some scenes are left with none. Such a scene
+shows its title and its choices alone.
+
+- **Written** `text: ''`. The key stays required, so a forgotten text is still refused as missing. A blank text (spaces
+  alone) is refused by the reader ("must not be blank") and by `Scene`: before, it was taken and drawn as an empty line,
+  and there is no reason to write one where an empty text can be written. An NPC's, a clue's and a choice's words stay
+  required.
+- **An empty variant whose condition holds means empty.** The first that holds is read, whatever it says; the scene's
+  own text is read only where none holds.
+- **`Session.scene` is empty there, and null only before the story has come to a scene**, so the two are told apart; the
+  scene's decision has the same empty prompt.
+- **Nothing is told of it.** `told` leaves out a scene that read as nothing when it was entered, so the session's lines,
+  its story (the journal) and the black box's `told` and `log` hold no empty line.
+- **No recorded reading.** The presentation names none for an empty text, and `narrate` neither reads nor counts one; an
+  adventure whose texts were all emptied has its old clips removed. Its sound is the one it names, else that of the
+  place it was come to from, as for any text that suggests none.
+- **`play` in words** leaves out an empty prompt, which would be an empty line above the choices.
+- **An ending** is a scene with no choices, so one with neither text nor choices still ends the story and is shown by
+  its title.
+- **A save** names scenes and never holds their text, so nothing in it changes.
+- **The game screen** draws its title and its choices alone: the page adds no empty scene line (no empty drop cap, no
+  empty stop for a screen reader), and keeps no room for lines above the choices where nothing was told and the books
+  mark nothing to read aloud, so a phone's painting keeps its height. The page turns its sound by the scene the story
+  stands in as well as by its words, so going from one scene that reads as nothing to another still turns it.

@@ -70,7 +70,8 @@ enum class Sting(val sound: String, val gain: Float = MOMENT_GAIN) {
     companion object {
         /**
          * The moments the run went through from [before] to [after]: its ending, or its defeat, or else the player's dice
-         * thrown, or else a new scene; and beside that a rest taken, a stall opened, the fanfare of a moment to celebrate
+         * thrown, or else a new scene, told apart by what names it as well as by its words, so a scene that reads as
+         * nothing turns the page too; and beside that a rest taken, a stall opened, the fanfare of a moment to celebrate
          * come as the run went on, such as a level reached, which a run taken back to it does not reach again, and the
          * coins of a card of money come or a ware traded. A run just begun, started again or taken up from a save
          * ([begun]) has gone through none.
@@ -84,7 +85,7 @@ enum class Sting(val sound: String, val gain: Float = MOMENT_GAIN) {
                     after.ended != before.ended && after.ended == EndReason.Ending -> Victory
                     after.ended != before.ended && after.ended == EndReason.Defeat -> Defeat
                     thrownBetween(before, after).isNotEmpty() -> Dice
-                    after.scene != before.scene && after.scene != null -> Page
+                    (after.scene != before.scene || after.standsIn != before.standsIn) && after.scene != null -> Page
                     else -> null
                 },
                 Rest.takeIf { before.rests.any { it.option in answered } },
