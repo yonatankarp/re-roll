@@ -173,7 +173,7 @@ private val AFFLICTED: Reads<Monster.Afflict> = Keys.map {
     if (condition == Condition.Grappled) return@map tellWhole("grappled").also { leaveTheRest() }
     val lasts = optional("duration", LASTS)
     val lasting = when (lasts) {
-        is Lasts.Until -> MOMENTS[lasts.moment]
+        is Lasts.Until -> MONSTER_MOMENTS[lasts.moment]
         is Lasts.Minutes -> wholeMinutes(lasts.minutes)?.let { Monster.Lasting.Minutes(it) }
         is Lasts.Concentration -> wholeMinutes(lasts.minutes)?.let { Monster.Lasting.Minutes(it, concentration = true) }
         Lasts.Instant, Lasts.Described, null -> null
@@ -195,7 +195,11 @@ private val AFFLICTED: Reads<Monster.Afflict> = Keys.map {
     }
 }
 
-private val MOMENTS = mapOf(
+/**
+ * The moments of a fight a condition a stat block gives may last until, as written: the start or the end of the giver's
+ * next turn, and the end of the target's own next turn.
+ */
+internal val MONSTER_MOMENTS = mapOf(
     "yourNextTurnStart" to Monster.Lasting.UntilItsNextTurnStarts,
     "yourNextTurnEnd" to Monster.Lasting.UntilItsNextTurnEnds,
     "itsNextTurnEnd" to Monster.Lasting.UntilTheTargetsNextTurnEnds,

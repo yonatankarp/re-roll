@@ -22,12 +22,16 @@ internal val MONSTER_ON_HIT: Reads<List<OnHit>> = { value, at, found ->
 
 /**
  * One effect a stat block's hit leaves, as the rules play it: knocked Prone (`applyCondition: prone`), only where the
- * target is no larger than its `maxSize`, if written. Any other effect is told.
+ * target is no larger than its `maxSize`, if written; or another condition until a turn starts or ends, as [afflicted]
+ * reads it. Any other effect is told.
  */
-private val HIT_EFFECT: Reads<OnHit> = kinded(mapOf("applyCondition" to { knockedProne() }), KnownKinds.effects)
+private val HIT_EFFECT: Reads<OnHit> = kinded(
+    mapOf("applyCondition" to { if (writtenText("condition") == "prone") knockedProne() else afflicted() }),
+    KnownKinds.effects,
+)
 
-// Prone, kept until the creature stands up, as Prone always is: a time written beside it (`minutes`) is not kept. Any
-// other condition, a repeated save, an end by damage, and any other piece is told.
+// Prone, kept until the creature stands up, as Prone always is: a time written beside it (`minutes`) is not kept. A
+// repeated save, an end by damage, and any other piece is told.
 private fun Keys.knockedProne(): OnHit? {
     val condition = required("condition", Values.oneOf(Words.conditions))
     val largest = optional("maxSize", Values.oneOf(Words.sizeOf))
@@ -36,12 +40,27 @@ private fun Keys.knockedProne(): OnHit? {
         notPlayedWhenTrue("repeatSave", "endsOnDamage")
         notPlayed(*HIT_CONDITION_PIECES)
     }
-    if (condition != null && condition != Condition.Prone) tellAt("condition", "condition")
     val untilItStands = when (lasts) {
         null, Lasts.Instant, is Lasts.Minutes -> true
         is Lasts.Concentration, is Lasts.Until, Lasts.Described -> tellAt("duration", "duration") ?: false
     }
     return OnHit.KnockedProne(largest).takeIf { condition == Condition.Prone && untilItStands && !other }
+}
+
+// A condition but Prone and Grappled kept until the start or the end of the monster's next turn (`until:
+// yourNextTurnStart`, `yourNextTurnEnd`) or the end of the target's own (`itsNextTurnEnd`). Any other time, a size limit,
+// a repeated save, an end by damage, and any other piece is told.
+private fun Keys.afflicted(): OnHit? {
+    val condition = required("condition", Values.oneOf(Words.conditions))
+    val lasts = optional("duration", LASTS)
+    val other = tells {
+        notPlayedWhenTrue("repeatSave", "endsOnDamage")
+        notPlayed("maxSize", *HIT_CONDITION_PIECES)
+    }
+    // A grapple's hold needs its escape DC and the rest of a grapple's shape, read apart.
+    if (condition == Condition.Grappled) tellAt("condition", "condition")
+    val until = (lasts as? Lasts.Until)?.let { MONSTER_MOMENTS[it.moment] } ?: tellAt("duration", "duration")
+    return if (condition != null && condition != Condition.Grappled && until != null && !other) OnHit.Afflicted(condition, until) else null
 }
 
 // The pieces a condition a hit gives may be written with beside its condition, size limit, time, repeated save and end

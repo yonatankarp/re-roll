@@ -33,7 +33,8 @@ internal fun DndState.leftOnAHit(
 
 /**
  * What one [effect] of [hitting]'s hit with its action printed at [place] leaves on [struck]: Prone, unless it is Prone
- * already, immune to it, or larger than the effect's size limit, kept until it stands up.
+ * already, immune to it, or larger than the effect's size limit, kept until it stands up; another condition, unless it is
+ * immune to it, until the moment the effect names ([untilAMoment]), given even where another effect gives it already.
  */
 private fun DndState.leftBy(effect: OnHit, hitting: Actor, place: Int, struck: Actor, rulebook: Rulebook): List<DndEvent> {
     val source = ActiveEffect.Source.ofPrinted(place)
@@ -44,6 +45,14 @@ private fun DndState.leftBy(effect: OnHit, hitting: Actor, place: Int, struck: A
                 listOf(DndEvent.EffectAdded(struck.id, ActiveEffect(source, hitting.id, ActiveEffect.What.Has(Condition.Prone), ActiveEffect.Lasts.UntilEnded)))
             } else {
                 emptyList()
+            }
+        }
+        is OnHit.Afflicted -> {
+            val (lasts, runsOut) = untilAMoment(effect.lasts, struck.id) ?: return emptyList()
+            if (struck.immuneTo(effect.condition, rulebook)) {
+                emptyList()
+            } else {
+                listOf(DndEvent.EffectAdded(struck.id, ActiveEffect(source, hitting.id, ActiveEffect.What.Has(effect.condition), lasts, runsOut)))
             }
         }
     }

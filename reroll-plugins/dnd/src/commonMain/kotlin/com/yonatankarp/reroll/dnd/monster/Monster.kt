@@ -600,6 +600,18 @@ class Monster(
         sealed interface OnHit {
             /** The target is knocked Prone, only where it is no larger than the [largest] size printed, if one is. */
             data class KnockedProne(val largest: Size? = null) : OnHit
+
+            /**
+             * The target has [condition] for as long as it [lasts]: until the start or the end of the monster's next
+             * turn, or the end of the target's own next turn. Neither Prone, which [KnockedProne] gives, nor Grappled,
+             * which a [Grapple] gives.
+             */
+            data class Afflicted(val condition: Condition, val lasts: Lasting) : OnHit {
+                init {
+                    require(condition != Condition.Prone && condition != Condition.Grappled) { "A hit gives $condition otherwise" }
+                    require(lasts !is Lasting.Minutes) { "A condition a hit gives lasts until a turn starts or ends, not $lasts" }
+                }
+            }
         }
 
         /**

@@ -1,13 +1,16 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.size.Size
+import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.Monster.Action.OnHit
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A stat block's hit that leaves effects besides its damage plays them where every effect of its `onHit` plays, in the
-// order written: knocked Prone (`applyCondition: prone`), with its size limit (`maxSize`) where written. A list holding
+// order written: knocked Prone (`applyCondition: prone`), with its size limit (`maxSize`) where written, and another
+// condition until the start or the end of the attacker's next turn or the end of the target's own. A list holding
 // any effect the rules do not play, or one written otherwise, is told whole by `onHit` and the attack plays without any
 // of it, as before.
 
@@ -124,12 +127,123 @@ class MonsterOnHitReadTest {
     }
 
     @Test
-    fun `a condition but prone is told whole and the bite plays without it`() {
+    fun `the srd ettercap's bite poisons until the start of the ettercap's next turn`() {
+        // Given
+        val expected = listOf(OnHit.Afflicted(Condition.Poisoned, Monster.Lasting.UntilItsNextTurnStarts))
+
+        // When
+        val actual = shippedHit("ettercap", "Bite")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the srd merrow's bite poisons until the end of the merrow's next turn`() {
+        // Given
+        val expected = listOf(OnHit.Afflicted(Condition.Poisoned, Monster.Lasting.UntilItsNextTurnEnds))
+
+        // When
+        val actual = shippedHit("merrow", "Bite")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the srd giant vulture's gouge poisons until the end of its target's next turn`() {
+        // Given
+        val expected = listOf(OnHit.Afflicted(Condition.Poisoned, Monster.Lasting.UntilTheTargetsNextTurnEnds))
+
+        // When
+        val actual = shippedHit("giant-vulture", "Gouge")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the srd storm giant's thunderbolt blinds and then deafens, in the order written`() {
+        // Given
+        val expected = listOf(
+            OnHit.Afflicted(Condition.Blinded, Monster.Lasting.UntilItsNextTurnStarts),
+            OnHit.Afflicted(Condition.Deafened, Monster.Lasting.UntilItsNextTurnStarts),
+        )
+
+        // When
+        val actual = shippedHit("storm-giant", "Thunderbolt")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the srd otyugh's bite, whose poison is kept a minute, is told whole and leaves nothing`() {
+        // Given
+        val expected = emptyList<OnHit>()
+
+        // When
+        val actual = shippedHit("otyugh", "Bite")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition kept for minutes is told whole and the bite plays without it`() {
         // Given
         val expected = TOLD_WHOLE to listOf(emptyList<OnHit>())
 
         // When
         val actual = aBiteLeaving("{ kind: applyCondition, condition: stunned, duration: { minutes: 1 } }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition with no time written is told whole and the bite plays without it`() {
+        // Given
+        val expected = TOLD_WHOLE to listOf(emptyList<OnHit>())
+
+        // When
+        val actual = aBiteLeaving("{ kind: applyCondition, condition: poisoned }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition until a moment with a size limit is told whole and the bite plays without it`() {
+        // Given
+        val expected = TOLD_WHOLE to listOf(emptyList<OnHit>())
+
+        // When
+        val actual = aBiteLeaving("{ kind: applyCondition, condition: poisoned, maxSize: large, duration: { until: yourNextTurnStart } }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a condition until the start of the target's own next turn is told whole and the bite plays without it`() {
+        // Given
+        val expected = TOLD_WHOLE to listOf(emptyList<OnHit>())
+
+        // When
+        val actual = aBiteLeaving("{ kind: applyCondition, condition: poisoned, duration: { until: itsNextTurnStart } }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a grapple with no escape dc is told whole and the bite plays without it`() {
+        // Given
+        val expected = TOLD_WHOLE to listOf(emptyList<OnHit>())
+
+        // When
+        val actual = aBiteLeaving("{ kind: applyCondition, condition: grappled, duration: { until: yourNextTurnStart } }")
 
         // Then
         assertEquals(expected, actual)
