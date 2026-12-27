@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.LongJump
+import com.yonatankarp.reroll.dnd.grid.ground.Passage
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -44,7 +45,7 @@ internal data class Stride(val walk: Int, val swim: Int?) {
 /**
  * Every square this creature can move to this turn, or with the feet it has [left] to move, each at its cheapest. Walls and the creatures it can't pass
  * through stop it, and it can't stop where another stands. It can pass an ally, a creature at 0 Hit Points or an
- * Incapacitated one, though a foe's square is difficult terrain, and so is the ground a spell roughened ([ground]), and
+ * Incapacitated one, and those its [Passage] lets it, though a foe's square is difficult terrain, and so is the ground a spell roughened ([ground]), and
  * it can Long Jump over difficult terrain. With a Climb Speed it also climbs, crossing the map's difficult terrain and
  * the roughened ground at no extra cost, and each square is reached the
  * cheaper way, walking where both cost the same. In deep water it swims, by its Swim Speed where it has one and at an
@@ -59,7 +60,11 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stri
     val from = combat.placement.positions[id] ?: return emptyList()
     val others = state.actors.values.filter { it.id != id && !it.isDead }
         .mapNotNull { other -> combat.placement.positions[other.id]?.let { other to it } }
-    val passable = { other: Actor -> other.side == side || other.isDown || other.isIncapacitated }
+    val size = size(rulebook)
+    val passage = passage(rulebook)
+    val passable = { other: Actor ->
+        other.side == side || other.isDown || other.isIncapacitated || passage?.passes(size, other.size(rulebook)) == true
+    }
     val walls = combat.terrain.walls.squares
     val blocked = walls + others.filter { (other, _) -> !passable(other) }.map { it.second }
     val occupied = walls + others.map { it.second }
@@ -99,6 +104,11 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook, left: Stri
         }
         .filter { walk -> fears.none { walk.reach.square.feetTo(it) < from.feetTo(it) } }
 }
+
+/** What it may move through by a trait of its species or its stat block; null where it has none. */
+private fun Actor.passage(rulebook: Rulebook): Passage? =
+    build?.passives.orEmpty().filterIsInstance<Passive.MovesThrough>().firstOrNull()?.passage
+        ?: statBlockId?.let { rulebook.monster(it) }?.passage
 
 /**
  * Each square of [walked] and [climbed] the way that pays fewer [tolls], then the cheaper, in the order walked, then the

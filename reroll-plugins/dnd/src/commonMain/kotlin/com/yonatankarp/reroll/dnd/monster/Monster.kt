@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
+import com.yonatankarp.reroll.dnd.grid.ground.Passage
 import com.yonatankarp.reroll.dnd.health.bloodiedAt
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
@@ -45,6 +46,7 @@ import com.yonatankarp.reroll.dnd.grid.area.Area.Shape as GridShape
  * are taken right after other creatures' turns. With [magicResistance] it has Advantage on saves against
  * spells. Its [parries] raise its Armor Class with its Reaction against an attack that hits it, and its [damageCuts]
  * cut the damage of one. Its [challenge] rating, null where it prints none, is kept to be read, and plays nothing yet.
+ * Its [passage], where it prints one, lets it move through other creatures' spaces, as an air elemental's Air Form.
  */
 class Monster(
     private val armorClass: Int,
@@ -74,6 +76,7 @@ class Monster(
     val legendary: Legendary? = null,
     val magicResistance: Boolean = false,
     val challenge: Challenge? = null,
+    val passage: Passage? = null,
 ) {
     val speeds: Map<Movement, Int> = speeds.toMap()
 
@@ -165,7 +168,7 @@ class Monster(
         printed.mapIndexed { place, it -> if ((it is SaveAction || it is SureAction) && place in places) Told(it.name, attackWithTheAction = false) else it },
         text, initiative, speed, damageResponse, advantageDamage, bonusTactics, creatureType, saves, conditionImmunities,
         lightSensitivity, rampage, immuneToExhaustion, speeds, size, breathesWater, holdBreath, waterSusceptible,
-        legendaryResistance, legendary?.leavingOut(places), magicResistance = magicResistance, challenge = challenge,
+        legendaryResistance, legendary?.leavingOut(places), magicResistance = magicResistance, challenge = challenge, passage = passage,
     )
 
     /** Whether it is legendary: it prints Legendary Resistance or Legendary Actions. */

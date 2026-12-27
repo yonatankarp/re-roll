@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
+import com.yonatankarp.reroll.dnd.grid.ground.Passage
 
 /** What a stat block's passive gives the monster, as far as the rules play it. */
 internal sealed interface MonsterTrait {
@@ -37,4 +38,7 @@ internal sealed interface MonsterTrait {
 
     /** Dice its hits deal besides when the attack roll had Advantage. */
     data class AdvantageDamage(val dice: DiceExpression) : MonsterTrait
+
+    /** Moving through other creatures' spaces, as an air elemental's Air Form. */
+    data class MovesThrough(val passage: Passage) : MonsterTrait
 }

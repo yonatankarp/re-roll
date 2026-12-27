@@ -37,6 +37,7 @@ internal val PASSIVE: Reads<List<Passive>> = kinded(
         "extraDamage" to { sneakAttack() },
         "bonusTactics" to { bonusTactics() },
         "jump" to { jump() },
+        "moveThrough" to { passage()?.let { listOf(Passive.MovesThrough(it)) } },
         "slotRecovery" to { slotRecovery() },
         "potentCantrip" to { listOf(Passive.PotentCantrip) },
         "cantripRider" to { cantripRider() },

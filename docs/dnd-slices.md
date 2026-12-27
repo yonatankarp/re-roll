@@ -16570,3 +16570,14 @@ moves.
   NPC's presence would have shown whether or not the party had come to it. With the notes form the drawer has nothing
   to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
 - **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
+
+## #285 and #295 (D, E): moving through spaces
+
+- **Halfling Nimbleness and Air Form** (`Passage`, read from a `moveThrough` passive of a species' trait or a stat
+  block): `creatures: larger` passes the space of a creature of a larger size than the mover's own, and `creatures: any`
+  any creature's. Neither size known is needed for `larger`; where either is unknown it passes nothing (weaker than
+  printed). The rest of "Moving around Other Creatures" still holds: a foe's space passed is Difficult Terrain, and no
+  move ends in another's space.
+- **Told.** `open` (others may enter its space, a swarm's "vice versa") and `terrain` (no extra cost on difficult
+  terrain) are not played; a passive writing either true is told and left out whole, so a swarm passes no one rather
+  than passing without being passed.
