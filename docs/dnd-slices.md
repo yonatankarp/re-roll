@@ -16586,7 +16586,8 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
   corner where the caster is off on a diagonal. A cube round its caster's own square takes the points of each of its
   four faces straight across from that square's corners, never a point inside it (the validator's 20-foot cube round
   its maker caught 7 from an inside corner, where no point of a face catches more than 6); a point a cube spilling
-  past the map's edge has off the map is dropped (`onTheMap`).
+  past the map's edge has off the map is dropped (`onTheMap`, the edges kept), and a cube with every point off the
+  map (one larger than the map both ways round its caster) catches no one, so it never spreads from inside.
 - **Picked once** (`fromTheBest`, in `Areas.kt`). Of the points, the one whose catch scores best for the caster is
   taken, scored as an aim is (each foe 1, each of its own side 2 against; a hero's on the creatures its side knows of),
   the first of equals first. The same picks it for a stat block's area (`caughtAiming`), where `areaAiming` now lays a

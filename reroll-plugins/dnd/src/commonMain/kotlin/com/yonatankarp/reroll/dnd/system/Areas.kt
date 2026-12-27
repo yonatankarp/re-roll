@@ -66,7 +66,7 @@ internal fun DndState.caughtBy(caster: Actor, spell: Spell, area: Spell.Resoluti
         is Spell.Resolution.Save.Sphere -> square
         is Spell.Resolution.Save.Cube, is Spell.Resolution.Save.RoughCube -> squareOf(caster) ?: square
     }
-    return caster.fromTheBest(onTheMap(areaOf(caster, area, square).pointsOfOrigin), knownBy(caster.side, rulebook)) { point ->
+    return fromTheBest(caster, areaOf(caster, area, square).pointsOfOrigin, knownBy(caster.side, rulebook)) { point ->
         val caught = everyoneIn().filter { creature -> squareOf(creature) in within && unwalled(caster, from, creature, point) }
         when (area) {
             is Spell.Resolution.Save.Sphere -> caught.filter { creature -> !area.chosen || (creature.side != caster.side && chosen(creature)) }
@@ -83,15 +83,21 @@ internal fun DndState.onTheMap(points: List<Pair<Double, Double>>): List<Pair<Do
 }
 
 /**
- * Whom an area catches from the one of its [points] of origin that scores best for this caster ([scoreOf], on those
- * [counted] alone), the first of equals: a point picked once for the whole cast, never anew for each creature. From no
- * one point where it has none.
+ * Whom [caster]'s area catches from the one of its [points] of origin on the map ([onTheMap]) that scores best for the
+ * caster ([scoreOf], on those [counted] alone), the first of equals: a point picked once for the whole cast, never
+ * anew for each creature. From no one point where the area has none; no one where every point lies off the map, since
+ * lines from anywhere else could catch more than a point the rules allow.
  */
-internal fun Actor.fromTheBest(
+internal fun DndState.fromTheBest(
+    caster: Actor,
     points: List<Pair<Double, Double>>,
     counted: (Actor) -> Boolean,
     caughtFrom: (Pair<Double, Double>?) -> List<Actor>,
-): List<Actor> = points.ifEmpty { listOf(null) }.map(caughtFrom).maxBy { caught -> scoreOf(this, caught.filter(counted)) }
+): List<Actor> {
+    val kept = onTheMap(points)
+    if (points.isNotEmpty() && kept.isEmpty()) return emptyList()
+    return kept.ifEmpty { listOf(null) }.map(caughtFrom).maxBy { caught -> scoreOf(caster, caught.filter(counted)) }
+}
 
 /**
  * The squares of the fight's map [caster]'s [area] aimed at [square] spans, whoever stands there: a sphere's at least

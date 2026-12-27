@@ -10,7 +10,6 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 // Casting Entangle at 12,5 from the wizard on 5,5: its ground spans columns 11 to 14 of rows 4 to 7 and is roughened
 // first, then each creature in it saves in the Initiative order.
@@ -152,10 +151,10 @@ class EntangleCastTest {
     // #285: a cube round its caster spreads from a point on one of its faces, never from inside it, so it catches no
     // more than the best point of any face would.
     @Test
-    fun `aimed round the wizard it catches no more than the best point on any of its faces`() {
+    fun `aimed round the wizard it catches the six the best point on its faces sees, not all seven`() {
         // Given: the wizard on 5,4 aims at 4,4, so the ground spans columns and rows 3 to 6; walls on 3,3, 5,3, 6,4, 5,5,
         // 5,6 and 4,6 and seven goblins among them, of whom no point on the cube's faces sees more than six, though
-        // the corner 6,4 inside it sees all seven
+        // the corner 6,4 inside it sees all seven; the best of them leaves out the seventh, on 6,6
         val walls = terrainOf(
             List(30) { ".".repeat(30) }.marked('#', Square(3, 3), Square(5, 3), Square(6, 4), Square(5, 5), Square(5, 6), Square(4, 6)),
         )
@@ -165,13 +164,13 @@ class EntangleCastTest {
             terrain = walls,
         )
         val wizard = fight.actors.getValue(ActorId.PLAYER)
-        val expected = 6
+        val expected = (1..6).map(::goblinNumbered)
 
         // When
-        val actual = fight.caughtBy(wizard, ENTANGLE, wizard.areaSpell(ENTANGLE.id).area, Square(4, 4), ARENA_RULEBOOK).size
+        val actual = fight.caughtBy(wizard, ENTANGLE, wizard.areaSpell(ENTANGLE.id).area, Square(4, 4), ARENA_RULEBOOK).map { it.id }
 
         // Then
-        assertTrue(actual <= expected)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -201,6 +200,20 @@ class EntangleCastTest {
         val fight = anArena(anEntanglingWizard() to Square(0, 0), aGoblin(goblinNumbered(1)) to Square(1, 1))
         val wizard = fight.actors.getValue(ActorId.PLAYER)
         val expected = listOf(goblinNumbered(1))
+
+        // When
+        val actual = fight.caughtBy(wizard, ENTANGLE, wizard.areaSpell(ENTANGLE.id).area, Square(0, 0), ARENA_RULEBOOK).map { it.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `aimed round the wizard on a map smaller than the ground every way it catches no one, having no face on the map to spread from`() {
+        // Given: on a map of 2 by 2, the ground round 0,0 spans columns and rows -1 to 2, every face off the map
+        val fight = anArena(anEntanglingWizard() to Square(0, 0), aGoblin(goblinNumbered(1)) to Square(1, 1), terrain = openGround(2, 2))
+        val wizard = fight.actors.getValue(ActorId.PLAYER)
+        val expected = emptyList<ActorId>()
 
         // When
         val actual = fight.caughtBy(wizard, ENTANGLE, wizard.areaSpell(ENTANGLE.id).area, Square(0, 0), ARENA_RULEBOOK).map { it.id }

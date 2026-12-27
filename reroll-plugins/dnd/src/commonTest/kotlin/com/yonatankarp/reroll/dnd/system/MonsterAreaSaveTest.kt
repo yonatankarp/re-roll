@@ -2,10 +2,13 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.monster.printed
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -395,6 +398,24 @@ class MonsterAreaSaveTest {
         // When
         val after = fight.breathed(STING, PLAYER, 2, 20, 1)
         val actual = after.gave(GOBLIN, Condition.Poisoned) to after.gave(GOBLIN, Condition.Unconscious)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cube round a foe at the map's west edge, its maker inside it, spreads from its faces on the map`() {
+        // Given: a 20-foot cube round the fighter on 0,3 spans columns -1 to 2 of rows 2 to 5, its west face off the
+        // map and the breather on 1,3 inside it, so caught too; a goblin on 2,5 in it, and nothing in the way
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(0, 3), aGoblin() to Square(2, 5))
+        val cube = Monster.SaveAction(
+            "Big Box", 30, Monster.Save(Ability.Constitution, Dc.of(12), listOf(printed("1d6", null, DamageType.Cold)), halved = false),
+            area = Monster.SaveAction.Area.Cube(20),
+        )
+        val expected = listOf(PLAYER, BREATHER, GOBLIN)
+
+        // When
+        val actual = fight.caughtAiming(fight.actors.getValue(BREATHER), cube, BOX.index, fight.actors.getValue(PLAYER)).map { it.id }
 
         // Then
         assertEquals(expected, actual)
