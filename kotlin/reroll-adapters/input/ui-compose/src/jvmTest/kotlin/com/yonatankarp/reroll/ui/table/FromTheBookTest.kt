@@ -77,7 +77,11 @@ class FromTheBookTest {
 
     // A run on the old road whose scenes link the sections [links] gives by their titles, read through [stacks] on [worker].
     private fun aRun(stacks: ReadSection?, links: Map<String, List<BookSection>>, worker: CoroutineContext = EmptyCoroutineContext): PlayHolder {
-        val linked = { session: Session -> object : Session by session { override val sections = links[session.sceneTitle].orEmpty() } }
+        val linked = { session: Session ->
+            object : Session by session {
+                override val sections = links[session.sceneTitle].orEmpty()
+            }
+        }
         val starts = object : StartRun {
             override fun invoke(adventure: PluginId, settings: Map<SystemSetting.Id, Option.Id>): Started =
                 // Forgiving, so its last answer can be taken back.

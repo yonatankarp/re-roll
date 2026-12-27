@@ -20,10 +20,10 @@ import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
-import com.yonatankarp.reroll.dnd.grid.area.Area.Shape as GridShape
 import com.yonatankarp.reroll.dnd.health.bloodiedAt
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
+import com.yonatankarp.reroll.dnd.grid.area.Area.Shape as GridShape
 
 /**
  * A stat block: its printed Armor Class, Hit Points, ability scores and proficiency bonus, how many attacks its

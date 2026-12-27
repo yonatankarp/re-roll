@@ -2,6 +2,8 @@ package com.yonatankarp.reroll.ui
 
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
@@ -14,14 +16,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.performTouchInput
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
+import com.yonatankarp.reroll.application.port.input.content.ZipInstalled
 import com.yonatankarp.reroll.application.port.input.library.LibraryBook
 import com.yonatankarp.reroll.application.port.input.library.RulingText
 import com.yonatankarp.reroll.application.port.input.library.SectionText
-import com.yonatankarp.reroll.application.port.input.content.ZipInstalled
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
@@ -38,12 +38,14 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.ui.board.BOARD
 import com.yonatankarp.reroll.ui.creation.Making
+import com.yonatankarp.reroll.ui.fixtures.APACHE_LICENCE
 import com.yonatankarp.reroll.ui.fixtures.AtTextSize
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.Bookcase
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.Cupboard
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
+import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.ON_PRONE
 import com.yonatankarp.reroll.ui.fixtures.Opener
@@ -57,13 +59,11 @@ import com.yonatankarp.reroll.ui.fixtures.SRD_TITLE
 import com.yonatankarp.reroll.ui.fixtures.Stop
 import com.yonatankarp.reroll.ui.fixtures.Storeroom
 import com.yonatankarp.reroll.ui.fixtures.TALES
+import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
+import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.Walk
 import com.yonatankarp.reroll.ui.fixtures.aHomebrewBook
-import com.yonatankarp.reroll.ui.fixtures.APACHE_LICENCE
-import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
-import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
-import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
@@ -84,8 +84,8 @@ import com.yonatankarp.reroll.ui.frame.TextSize
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.library.Library
 import com.yonatankarp.reroll.ui.library.LibraryScreen
-import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.look.Battle
+import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.shelf.ContentCases
 import com.yonatankarp.reroll.ui.shelf.STORE
@@ -101,126 +101,198 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class FitTest {
     @Test fun `the shelf fits on a desktop`() = fits(At.Desktop, LONG_CARDS.first().title) { game(it) }
+
     @Test fun `the shelf fits on a desktop at the largest text`() = fits(At.DesktopLargest, LONG_CARDS.first().title) { game(it) }
+
     @Test fun `the shelf fits on a phone`() = fits(At.Phone, LONG_CARDS.first().title) { game(it) }
+
     @Test fun `the shelf fits on a phone at the largest text`() = fits(At.PhoneLargest, LONG_CARDS.first().title) { game(it) }
 
     @Test fun `a new games setup fits on a desktop`() = fits(At.Desktop, BEGIN) { setup(it) }
+
     @Test fun `a new games setup fits on a desktop at the largest text`() = fits(At.DesktopLargest, BEGIN) { setup(it) }
+
     @Test fun `a new games setup fits on a phone`() = fits(At.Phone, BEGIN) { setup(it) }
+
     @Test fun `a new games setup fits on a phone at the largest text`() = fits(At.PhoneLargest, BEGIN) { setup(it) }
 
     @Test fun `the ways in fit on a desktop`() = fits(At.Desktop, WAYS_IN) { making(it, "creation-ways-in") }
+
     @Test fun `the ways in fit on a desktop at the largest text`() = fits(At.DesktopLargest, WAYS_IN) { making(it, "creation-ways-in") }
+
     @Test fun `the ways in fit on a phone`() = fits(At.Phone, WAYS_IN) { making(it, "creation-ways-in") }
+
     @Test fun `the ways in fit on a phone at the largest text`() = fits(At.PhoneLargest, WAYS_IN) { making(it, "creation-ways-in") }
 
     @Test fun `the ready heroes cards fit on a desktop`() = fits(At.Desktop, READY_HERO) { readyHeroes(it) }
+
     @Test fun `the ready heroes cards fit on a desktop at the largest text`() = fits(At.DesktopLargest, READY_HERO) { readyHeroes(it) }
+
     @Test fun `the ready heroes cards fit on a phone`() = fits(At.Phone, READY_HERO) { readyHeroes(it) }
+
     @Test fun `the ready heroes cards fit on a phone at the largest text`() = fits(At.PhoneLargest, READY_HERO) { readyHeroes(it) }
 
     @Test fun `the species pick cards fit on a desktop`() = fits(At.Desktop, SPECIES) { making(it, "creation-species") }
+
     @Test fun `the species pick cards fit on a desktop at the largest text`() = fits(At.DesktopLargest, SPECIES) { making(it, "creation-species") }
+
     @Test fun `the species pick cards fit on a phone`() = fits(At.Phone, SPECIES) { making(it, "creation-species") }
+
     @Test fun `the species pick cards fit on a phone at the largest text`() = fits(At.PhoneLargest, SPECIES) { making(it, "creation-species") }
 
     @Test fun `the hero card fits on a desktop`() = fits(At.Desktop, REVIEW) { making(it, "creation-review") }
+
     @Test fun `the hero card fits on a desktop at the largest text`() = fits(At.DesktopLargest, REVIEW) { making(it, "creation-review") }
+
     @Test fun `the hero card fits on a phone`() = fits(At.Phone, REVIEW) { making(it, "creation-review") }
+
     @Test fun `the hero card fits on a phone at the largest text`() = fits(At.PhoneLargest, REVIEW) { making(it, "creation-review") }
 
     @Test fun `a story page with its choices fits on a desktop`() = fits(At.Desktop, LONG_TAIL.drop(2)) { play(it, theStory()) }
+
     @Test fun `a story page with its choices fits on a desktop at the largest text`() = fits(At.DesktopLargest, LONG_TAIL.drop(2)) { play(it, theStory()) }
+
     @Test fun `a story page with its choices fits on a phone`() = fits(At.Phone, LONG_TAIL.drop(2)) { play(it, theStory()) }
+
     @Test fun `a story page with its choices fits on a phone at the largest text`() = fits(At.PhoneLargest, LONG_TAIL.drop(2)) { play(it, theStory()) }
 
     @Test fun `the fights dm screen and spells fit on a desktop`() = fits(At.Desktop, THROW) { play(it, theFight()) }
+
     @Test fun `the fights dm screen and spells fit on a desktop at the largest text`() = fits(At.DesktopLargest, THROW) { play(it, theFight()) }
+
     @Test fun `the fights dm screen and spells fit on a phone`() = fits(At.Phone, THROW) { play(it, theFight()) }
+
     @Test fun `the fights dm screen and spells fit on a phone at the largest text`() = fits(At.PhoneLargest, THROW) { play(it, theFight()) }
 
     @Test fun `a slip on the board fits on a desktop`() = fits(At.Desktop, FEET) { slip(it) }
+
     @Test fun `a slip on the board fits on a desktop at the largest text`() = fits(At.DesktopLargest, FEET) { slip(it) }
+
     @Test fun `a slip on the board fits on a phone`() = fits(At.Phone, FEET) { slip(it) }
+
     @Test fun `a slip on the board fits on a phone at the largest text`() = fits(At.PhoneLargest, FEET) { slip(it) }
 
     @Test fun `the reaction prompt fits on a desktop`() = fits(At.Desktop, CAST_SHIELD) { play(it, theReaction()) }
+
     @Test fun `the reaction prompt fits on a desktop at the largest text`() = fits(At.DesktopLargest, CAST_SHIELD) { play(it, theReaction()) }
+
     @Test fun `the reaction prompt fits on a phone`() = fits(At.Phone, CAST_SHIELD) { play(it, theReaction()) }
+
     @Test fun `the reaction prompt fits on a phone at the largest text`() = fits(At.PhoneLargest, CAST_SHIELD) { play(it, theReaction()) }
 
     @Test fun `the journals story fits on a desktop`() = fits(At.Desktop, GRUBNAK) { play(it, theJournal(PlayScreen.JournalTab.Story)) }
+
     @Test fun `the journals story fits on a desktop at the largest text`() = fits(At.DesktopLargest, GRUBNAK) { play(it, theJournal(PlayScreen.JournalTab.Story)) }
+
     @Test fun `the journals story fits on a phone`() = fits(At.Phone, GRUBNAK) { play(it, theJournal(PlayScreen.JournalTab.Story)) }
+
     @Test fun `the journals story fits on a phone at the largest text`() = fits(At.PhoneLargest, GRUBNAK) { play(it, theJournal(PlayScreen.JournalTab.Story)) }
 
     @Test fun `the journals rolls fit on a desktop`() = fits(At.Desktop, VERSUS) { play(it, theJournal(PlayScreen.JournalTab.Rolls)) }
+
     @Test fun `the journals rolls fit on a desktop at the largest text`() = fits(At.DesktopLargest, VERSUS) { play(it, theJournal(PlayScreen.JournalTab.Rolls)) }
+
     @Test fun `the journals rolls fit on a phone`() = fits(At.Phone, VERSUS) { play(it, theJournal(PlayScreen.JournalTab.Rolls)) }
+
     @Test fun `the journals rolls fit on a phone at the largest text`() = fits(At.PhoneLargest, VERSUS) { play(it, theJournal(PlayScreen.JournalTab.Rolls)) }
 
     @Test fun `the journals leads fit on a desktop`() = fits(At.Desktop, FLETCHED) { play(it, theJournal(PlayScreen.JournalTab.Leads)) }
+
     @Test fun `the journals leads fit on a desktop at the largest text`() = fits(At.DesktopLargest, FLETCHED) { play(it, theJournal(PlayScreen.JournalTab.Leads)) }
+
     @Test fun `the journals leads fit on a phone`() = fits(At.Phone, FLETCHED) { play(it, theJournal(PlayScreen.JournalTab.Leads)) }
+
     @Test fun `the journals leads fit on a phone at the largest text`() = fits(At.PhoneLargest, FLETCHED) { play(it, theJournal(PlayScreen.JournalTab.Leads)) }
 
     @Test fun `a heros sheet fits on a desktop`() = fits(At.Desktop, HIT_POINTS) { play(it, theSheet()) }
+
     @Test fun `a heros sheet fits on a desktop at the largest text`() = fits(At.DesktopLargest, HIT_POINTS) { play(it, theSheet()) }
+
     @Test fun `a heros sheet fits on a phone`() = fits(At.Phone, HIT_POINTS) { play(it, theSheet()) }
+
     @Test fun `a heros sheet fits on a phone at the largest text`() = fits(At.PhoneLargest, HIT_POINTS) { play(it, theSheet()) }
 
     @Test fun `the saves fit on a desktop`() = fits(At.Desktop, SAVED_HERO) { saves(it) }
+
     @Test fun `the saves fit on a desktop at the largest text`() = fits(At.DesktopLargest, SAVED_HERO) { saves(it) }
+
     @Test fun `the saves fit on a phone`() = fits(At.Phone, SAVED_HERO) { saves(it) }
+
     @Test fun `the saves fit on a phone at the largest text`() = fits(At.PhoneLargest, SAVED_HERO) { saves(it) }
 
     @Test fun `the store fits on a desktop`() = fits(At.Desktop, LONG_PACKAGE) { store(it) }
+
     @Test fun `the store fits on a desktop at the largest text`() = fits(At.DesktopLargest, LONG_PACKAGE) { store(it) }
+
     @Test fun `the store fits on a phone`() = fits(At.Phone, LONG_PACKAGE) { store(it) }
+
     @Test fun `the store fits on a phone at the largest text`() = fits(At.PhoneLargest, LONG_PACKAGE) { store(it) }
 
     @Test fun `a stall fits on a desktop`() = fits(At.Desktop, POTION) { play(it, theStall()) }
+
     @Test fun `a stall fits on a desktop at the largest text`() = fits(At.DesktopLargest, POTION) { play(it, theStall()) }
+
     @Test fun `a stall fits on a phone`() = fits(At.Phone, POTION) { play(it, theStall()) }
+
     @Test fun `a stall fits on a phone at the largest text`() = fits(At.PhoneLargest, POTION) { play(it, theStall()) }
 
     @Test fun `the library fits on a desktop`() = fits(At.Desktop, PRONE_SAID) { library(it) }
+
     @Test fun `the library fits on a desktop at the largest text`() = fits(At.DesktopLargest, PRONE_SAID) { library(it) }
+
     @Test fun `the library fits on a phone`() = fits(At.Phone, PRONE_SAID) { library(it) }
+
     @Test fun `the library fits on a phone at the largest text`() = fits(At.PhoneLargest, PRONE_SAID) { library(it) }
 
     @Test fun `the menus drawer fits on a desktop`() = fits(At.Desktop, LOAD_A_GAME) { play(it, theStory().copy(open = PlayScreen.Open.Menu)) }
+
     @Test fun `the menus drawer fits on a desktop at the largest text`() = fits(At.DesktopLargest, LOAD_A_GAME) { play(it, theStory().copy(open = PlayScreen.Open.Menu)) }
+
     @Test fun `the menus drawer fits on a phone`() = fits(At.Phone, LOAD_A_GAME) { play(it, theStory().copy(open = PlayScreen.Open.Menu)) }
+
     @Test fun `the menus drawer fits on a phone at the largest text`() = fits(At.PhoneLargest, LOAD_A_GAME) { play(it, theStory().copy(open = PlayScreen.Open.Menu)) }
 
     @Test fun `about in its drawer fits on a desktop`() = fits(At.Desktop, APACHE_LICENCE) { about(it) }
+
     @Test fun `about in its drawer fits on a desktop at the largest text`() = fits(At.DesktopLargest, APACHE_LICENCE) { about(it) }
+
     @Test fun `about in its drawer fits on a phone`() = fits(At.Phone, APACHE_LICENCE) { about(it) }
+
     @Test fun `about in its drawer fits on a phone at the largest text`() = fits(At.PhoneLargest, APACHE_LICENCE) { about(it) }
 
     @Test fun `the camps rests fit on a desktop`() = fits(At.Desktop, SHORT_REST) { play(it, theCamp()) }
+
     @Test fun `the camps rests fit on a desktop at the largest text`() = fits(At.DesktopLargest, SHORT_REST) { play(it, theCamp()) }
+
     @Test fun `the camps rests fit on a phone`() = fits(At.Phone, SHORT_REST) { play(it, theCamp()) }
+
     @Test fun `the camps rests fit on a phone at the largest text`() = fits(At.PhoneLargest, SHORT_REST) { play(it, theCamp()) }
 
     @Test fun `a level up fits on a desktop`() = fits(At.Desktop, LEVEL_UP) { making(it, "level-up-spell") }
+
     @Test fun `a level up fits on a desktop at the largest text`() = fits(At.DesktopLargest, LEVEL_UP) { making(it, "level-up-spell") }
+
     @Test fun `a level up fits on a phone`() = fits(At.Phone, LEVEL_UP) { making(it, "level-up-spell") }
+
     @Test fun `a level up fits on a phone at the largest text`() = fits(At.PhoneLargest, LEVEL_UP) { making(it, "level-up-spell") }
 
     // The level's picks scroll under the story, which the fit check cannot see into: their heading must start their first view whole.
     @Test fun `a level's heading is whole in its picks' first view on a desktop`() = headingWhole(At.Desktop)
+
     @Test fun `a level's heading is whole in its picks' first view on a desktop at the largest text`() = headingWhole(At.DesktopLargest)
+
     @Test fun `a level's heading is whole in its picks' first view on a phone at the largest text`() = headingWhole(At.PhoneLargest)
+
     @Test fun `a level's heading is whole in its picks' first view on a phone`() = headingWhole(At.Phone)
 
     // A small scroll at the start hides only what is above the heading, such as the prompt at 175%: the picks' first view
     // must start at their top, nothing scrolled past.
     @Test fun `a level's picks open at their top on a desktop`() = picksOpenAtTheirTop(At.Desktop)
+
     @Test fun `a level's picks open at their top on a desktop at the largest text`() = picksOpenAtTheirTop(At.DesktopLargest)
+
     @Test fun `a level's picks open at their top on a phone`() = picksOpenAtTheirTop(At.Phone)
+
     @Test fun `a level's picks open at their top on a phone at the largest text`() = picksOpenAtTheirTop(At.PhoneLargest)
 
     /** A window of a desktop or a phone, its text at one of the game's sizes. */
@@ -404,10 +476,12 @@ class FitTest {
         )
 
         fun theJournal(tab: PlayScreen.JournalTab): PlayScreen {
-            val walk = aWalkIntoTheFight().let { it.copy(
-                past = List(LINES) { Line(Line.Kind.Scene, longer("Corin and Bram follow Tobin past the Goblin Chief's camp.")) },
-                rolls = RecordedView.of("rolls", stressed = true).rolls,
-            ) }
+            val walk = aWalkIntoTheFight().let {
+                it.copy(
+                    past = List(LINES) { Line(Line.Kind.Scene, longer("Corin and Bram follow Tobin past the Goblin Chief's camp.")) },
+                    rolls = RecordedView.of("rolls", stressed = true).rolls,
+                )
+            }
             return theOldRoadOn(Page.of(walk), open = PlayScreen.Open.Journal).copy(tab = tab)
         }
 

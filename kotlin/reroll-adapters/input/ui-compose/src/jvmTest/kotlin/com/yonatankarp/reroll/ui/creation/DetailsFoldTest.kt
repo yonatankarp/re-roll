@@ -164,6 +164,7 @@ class DetailsFoldTest {
         const val LONGEST = "$LONG_FIRST\n\n$SECOND"
         const val TINY = "Lantern Folk walk at night."
         const val THREE = "$TINY\n\n$TINY\n\n$FIRST"
+
         // Four paragraphs of a line each, a blank line between: seven lines, the last paragraph ending on the seventh.
         const val FOUR = "$TINY\n\n$TINY\n\n$TINY\n\n$TINY"
         const val SHORT = "Lantern Folk keep the lamps."
