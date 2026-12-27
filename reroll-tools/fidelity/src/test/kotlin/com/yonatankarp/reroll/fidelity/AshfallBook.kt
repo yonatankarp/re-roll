@@ -27,7 +27,7 @@ fun anAshfallStorage(): Path = Files.createTempDirectory("ashfall").also { stora
     file("books/worlds/ashfall-world/deities/all.yaml", "- id: ashfall-world:deity/the-ember\n  name: The Ember\n")
     file("books/library/ashfall/0001-intro.md", "# Chapter 1: Ashfall\n\nThe sky \"burns\"\tat dusk.\\\n## The Ember\nA god of coals.\nHis altars smoke.\n## Old Roads\n")
     file("books/library/ashfall/0002-spells.md", "# Spells\n### Cinder Bolt\nA bolt of cinders.\n")
-    file("books/coverage/ashfall.yaml", "rules:\n  - { levels: [2], heading: \"Roads\", is: place }\n  - { is: structural }\n")
+    file("books/coverage/ashfall.yaml", "rules:\n  - { levels: [2], heading: \"Roads\", is: place }\n  - { match: [deity], is: structural }\n")
 }
 
 /** What dumping Ashfall's headings should give, kept beside the tests. */
