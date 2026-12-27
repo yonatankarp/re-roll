@@ -27,11 +27,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontStyle
 import com.yonatankarp.reroll.application.port.input.play.AdventureMap
@@ -57,7 +56,7 @@ private const val UNREAD_RATIO = 1.5f
 internal fun MapPins(map: AdventureMap, picture: ImageBitmap?, pinned: AdventureMap.Pin?, onPin: (Scene.Id) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.apart)) {
         val ratio = picture?.let { it.width.toFloat() / it.height } ?: UNREAD_RATIO
-        BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(ratio).background(Palette.vellum)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(ratio).background(Palette.vellum).testTag(MAP_CHART)) {
             picture?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
             map.pins.forEachIndexed { at, pin ->
                 MapPin(
@@ -115,12 +114,7 @@ private fun MapPin(pin: AdventureMap.Pin, number: Int, chosen: Boolean, modifier
             .clickable(presses, null, role = Role.Button) { onPin(pin.scene) }
             .clearAndSetSemantics {
                 contentDescription = said
-                role = Role.Button
                 selected = chosen
-                onClick {
-                    onPin(pin.scene)
-                    true
-                }
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -139,6 +133,9 @@ private fun Mark(visited: Boolean, chosen: Boolean) {
             .border(Sizes.rule, Palette.ink, CircleShape),
     )
 }
+
+/** The tag of the map's chart, its picture with the pins on it. */
+internal const val MAP_CHART = "map-chart"
 
 /** What the map says before a pin is chosen. */
 internal const val CHOOSE_A_PIN = "Choose a pin to see the place."

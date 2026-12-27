@@ -3,9 +3,9 @@ package com.yonatankarp.reroll.ui.table
 import com.yonatankarp.reroll.ui.fixtures.Gallery
 import com.yonatankarp.reroll.ui.fixtures.ROAD_MAP
 import com.yonatankarp.reroll.ui.fixtures.StartsAt
+import com.yonatankarp.reroll.ui.fixtures.THE_FORD_PINNED
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD_CHARTED
-import com.yonatankarp.reroll.ui.fixtures.THE_FORD_PINNED
 import com.yonatankarp.reroll.ui.fixtures.THE_VILLAGE_PINNED
 import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad

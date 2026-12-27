@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -9,9 +10,12 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.ui.fixtures.ROAD_MAP_PICTURE
 import com.yonatankarp.reroll.ui.fixtures.THE_FORD_PINNED
 import com.yonatankarp.reroll.ui.fixtures.THE_VILLAGE_PINNED
 import com.yonatankarp.reroll.ui.fixtures.aPlay
@@ -23,8 +27,10 @@ import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.Scheme
 import com.yonatankarp.reroll.ui.look.Sizes
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 // The old road's chart in the journal: the ford, where the party has been, and the village, where it has not.
 @OptIn(ExperimentalTestApi::class)
@@ -84,6 +90,66 @@ class JournalMapTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pin taken by a screen reader sends up its scene`() = inADesktopWindow {
+        // Given
+        val pressed = mutableListOf<Scene.Id>()
+        setContent { aPlay(theOldRoadCharted(), onPin = { pressed += it }) }
+        val expected = listOf(THE_FORD_PINNED.scene)
+
+        // When
+        onNodeWithContentDescription("${THE_FORD_PINNED.title}, $VISITED").performSemanticsAction(SemanticsActions.OnClick)
+        val actual = pressed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each pin is centred on its place on the chart`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadCharted()) }
+        val chart = onNodeWithTag(MAP_CHART).fetchSemanticsNode().boundsInRoot
+        // The ford 20% across and 45% down, the village 75% across and 30% down.
+        val expected = listOf(chart.left + chart.width * 0.20f to chart.top + chart.height * 0.45f, chart.left + chart.width * 0.75f to chart.top + chart.height * 0.30f)
+            .map { (x, y) -> x.roundToInt() to y.roundToInt() }
+
+        // When
+        val actual = listOf("${THE_FORD_PINNED.title}, $VISITED", "Place 2, $NOT_YET_VISITED").map { pin ->
+            onNodeWithContentDescription(pin).fetchSemanticsNode().boundsInRoot.center.let { it.x.roundToInt() to it.y.roundToInt() }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the chart keeps the shape of its picture`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadCharted()) }
+        val chart = onNodeWithTag(MAP_CHART).fetchSemanticsNode().boundsInRoot
+        val expected = (chart.width * ROAD_MAP_PICTURE.height / ROAD_MAP_PICTURE.width).roundToInt()
+
+        // When
+        val actual = chart.height.roundToInt()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the chart shows its picture under the pins`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadCharted()) }
+        val expected = Scheme.Light.vellum
+
+        // When
+        val actual = onNodeWithTag(MAP_CHART).captureToImage().toPixelMap().let { it[it.width / 2, it.height / 2] }
+
+        // Then
+        assertNotEquals(expected, actual)
     }
 
     @Test
