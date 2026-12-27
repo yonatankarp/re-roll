@@ -52,6 +52,10 @@ A scene has an `id`, `text` and `choices`, and a scene with no choices is an end
       effects: [{ kind: goto, scene: courtyard }]
 ```
 
+`textVariants` lists other texts, each with a `when`; the first whose condition holds is read in place of `text`.
+
+Every scene and every one of its `textVariants` must write its `text`, but may leave it empty, as `text: ''`. The scene then shows its title and its choices alone, and nothing is read aloud or kept in the journal. An empty variant whose `when` holds means empty too: it does not fall back to the scene's own text. A text of spaces alone is refused, as a slip.
+
 The story effects are `goto`, `setFlag`, `advanceClock`, `adjustAttitude`, `adjustResource`, `startEncounter` and `reveal`. The D&D system adds its own, such as `dnd5.5e:treasure`, `dnd5.5e:levelUp`, `dnd5.5e:shortRest` and `dnd5.5e:longRest`. A `when` condition hides a choice until it holds.
 
 ### The book sections a DM needs
