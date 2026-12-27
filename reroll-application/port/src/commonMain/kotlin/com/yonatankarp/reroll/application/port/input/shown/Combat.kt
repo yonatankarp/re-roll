@@ -38,7 +38,8 @@ data class Combat private constructor(
      * creature it is as the party first sees it, none where it has no picture of its own; whether it is [dying], down
      * with none of its hit points left and not yet dead or stable, as one making death saves; and, while the player is
      * asked whether to react to an attack that hits, such as by casting Shield, the part it has in that attack
-     * ([strike]), none where it has none.
+     * ([strike]), none where it has none; and whether its token draws a plain figure in place of its initials
+     * ([silhouette]), as someone whose looks no picture shows, so never beside a [picture].
      */
     @ConsistentCopyVisibility
     data class Fighter private constructor(
@@ -60,12 +61,14 @@ data class Combat private constructor(
         val armour: String?,
         val dying: Boolean,
         val strike: Strike?,
+        val silhouette: Boolean,
     ) {
         init {
             require(reach == null || reach > 0) { "A reach is at least a square, not $reach" }
             require(chosen >= 0) { "A fighter is chosen no times or more, not $chosen" }
             require(health == null || health in 0f..1f) { "What is left of a fighter's hit points is a share from 0 to 1, not $health" }
             require(!dying || health == null || health == 0f) { "A fighter dying has none of its hit points left, not $health" }
+            require(!silhouette || picture == null) { "A fighter drawn as a plain figure has no picture, not $picture" }
         }
 
         /** A kind of creature, such as a goblin chief, by its [name] and the [picture] the party first sees it in. */
@@ -100,7 +103,8 @@ data class Combat private constructor(
                 armour: String? = null,
                 dying: Boolean = false,
                 strike: Strike? = null,
-            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind, armour, dying, strike)
+                silhouette: Boolean = false,
+            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind, armour, dying, strike, silhouette)
         }
     }
 

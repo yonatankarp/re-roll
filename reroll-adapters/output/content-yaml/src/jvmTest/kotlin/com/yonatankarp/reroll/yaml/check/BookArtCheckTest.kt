@@ -35,6 +35,19 @@ class BookArtCheckTest {
     }
 
     @Test
+    fun `a book's index that lists who borrows no picture is told`() {
+        // Given
+        val storage = aTomeWhoseIndexLists("""{ "noBorrowedPicture": ["tale:npc/ada"] }""")
+        val expected = listOf(ofTome("noBorrowedPicture: only an adventure's own index may list who borrows no picture"))
+
+        // When
+        val actual = storage.issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a class or a species the index shows heroes of that names no loaded content of its kind is told`() {
         // Given
         val storage = aTomeWhoseIndexLists("""{ "file": "ada.webp", "classes": ["tale:class/figher"], "species": ["tale:foe/x"] }""")

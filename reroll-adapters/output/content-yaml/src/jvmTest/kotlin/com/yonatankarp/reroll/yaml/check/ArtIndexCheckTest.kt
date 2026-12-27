@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.yaml.check
 
 import com.yonatankarp.reroll.yaml.plugin.aStorage
+import com.yonatankarp.reroll.yaml.run.manifest
+import com.yonatankarp.reroll.yaml.run.story
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -174,6 +176,55 @@ class ArtIndexCheckTest {
             """{ "file": "road.webp", "monster": "tale:foe/x" }""",
         )
         val expected = listOf(ofTale(index, "\"tale:foe/x\" is in more than one entry: road.webp, road.webp"))
+
+        // When
+        val actual = storage.issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `those listed as borrowing no picture who are no npc of the tale, or no fighter it fields, are told, and the rest are not`() {
+        // Given
+        val storage = aTaleWhoseIndexLists("""{ "noBorrowedPicture": ["tale:npc/ada", "bridge:ogre-1", "tale:npc/nobody", "bridge:ogre-2", "tale:foe/x"] }""").apply {
+            file("$TALE/npcs.yaml", "- { id: ada, name: Ada, pronouns: p, motive: m }\n")
+        }
+        val expected = listOf(
+            ofTale(index, "noBorrowedPicture: \"tale:npc/nobody\" names no npc"),
+            ofTale(index, "noBorrowedPicture: \"bridge:ogre-2\" names no fighter of the adventure's encounters"),
+            ofTale(index, "noBorrowedPicture: \"tale:foe/x\" names no fighter of the adventure's encounters"),
+        )
+
+        // When
+        val actual = storage.checked(fighters = setOf("bridge:ogre-1")).findings.map { it.issue }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `another adventure's npc listed as borrowing no picture is told, as the list is read for the tale alone`() {
+        // Given
+        val storage = aTaleWhoseIndexLists("""{ "noBorrowedPicture": ["saga:npc/bo"] }""").apply {
+            manifest("main/adventures/saga", licence = "GPL-3.0-or-later")
+            story("main/adventures/saga")
+            file("main/adventures/saga/npcs.yaml", "- { id: bo, name: Bo, pronouns: p, motive: m }\n")
+        }
+        val expected = listOf(ofTale(index, "noBorrowedPicture: \"saga:npc/bo\" names no npc"))
+
+        // When
+        val actual = storage.issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an index whose list of those borrowing no picture also shows a picture is no list of pictures`() {
+        // Given
+        val storage = aTaleWhoseIndexLists("""{ "file": "road.webp", "noBorrowedPicture": [] }""")
+        val expected = listOf(ofTale(index, "isn't a list of pictures"))
 
         // When
         val actual = storage.issues()

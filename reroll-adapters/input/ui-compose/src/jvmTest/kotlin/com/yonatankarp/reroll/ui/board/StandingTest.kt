@@ -28,6 +28,16 @@ class StandingTest {
         gained.combat.picking,
     )
 
+    private fun Combat.withTheChiefASilhouette() = Combat(
+        title,
+        fighters.map { fighter ->
+            if (fighter.id != THE_CHIEF) fighter
+            else with(fighter) { Combat.Fighter(id, name, side, acting, details, square, picture = null, health = health, conditions = conditions, silhouette = true) }
+        },
+        board,
+        picking,
+    )
+
     private fun List<Combat.Fighter>.of(id: ActorId): Combat.Fighter = single { it.id == id }
 
     /** How a fighter stands: its health, square, whether it is its turn, and its conditions. */
@@ -42,6 +52,21 @@ class StandingTest {
 
         // When
         val actual = standing(struck, roundTwo.combat, roundTwo.cues, NONE_PLAYED).map { it.stance }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a chief drawn as a silhouette stays one through every cue of the answer`() {
+        // Given
+        val before = struck.withTheChiefASilhouette()
+        val after = roundTwo.combat.withTheChiefASilhouette()
+        val steps = NONE_PLAYED..roundTwo.cues.lastIndex
+        val expected = steps.map { true }
+
+        // When
+        val actual = steps.map { standing(before, after, roundTwo.cues, it).of(THE_CHIEF).silhouette }
 
         // Then
         assertEquals(expected, actual)

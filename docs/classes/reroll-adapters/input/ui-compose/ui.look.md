@@ -198,6 +198,7 @@ classDiagram
         Return
         Rest
         Party
+        Silhouette
         Journal
         Save
         Menu

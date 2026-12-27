@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.view.words`, in `reroll-adapters/outp
 classDiagram
     class `ContentWords` {
         <<interface>>
+        +borrowsNoPicture(fighter: ActorId)* Boolean
         +casting(entry: ContentId)* ContentWords.Casting?
         +classPicture(characterClass: ContentId, species: ContentId?)* PicturePath?
         +inPlay(entry: ContentId)* InPlay?

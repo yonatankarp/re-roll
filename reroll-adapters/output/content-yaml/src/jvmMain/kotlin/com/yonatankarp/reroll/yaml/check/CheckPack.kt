@@ -133,17 +133,18 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         bookArt.hold(content)
         if (scanned.isNotEmpty()) continue
         val adventure = content.adventures[id]
+        var fighters = emptySet<String>()
         if (plugin.folder == KindFolder.Adventures && adventure != null) {
             val linked = when (val run = bound(id, adventure, content)) {
                 is RunBound.Refused -> {
                     run.issues.forEach { tell(PackFinding.Refused(it)) }
                     continue
                 }
-                is RunBound.Linking -> run.linked
+                is RunBound.Linking -> run.linked.also { fighters = run.fighters }
             }
             linksToNoSection(id, plugin.root, content.links[id].orEmpty(), linked, sections, library).forEach(::tell)
         }
-        artOf(storage, plugin, content, ids, npcs).forEach(::tell)
+        artOf(storage, plugin, content, ids, npcs, fighters).forEach(::tell)
         val heldUnread = selected.order.flatMap { unreadIds[it.id].orEmpty() }.toSet()
         referencesOf(storage, met.plugin(id) ?: plugin, content, heldUnread, references).forEach(::tell)
         shippedReferencesOf(storage, plugin, content, system.contentKinds.keys).forEach(::tell)

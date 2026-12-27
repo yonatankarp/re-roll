@@ -52,6 +52,10 @@ internal fun chapters(storage: Folders, plugins: List<Catalog.Plugin>): Map<Stri
 internal fun tokens(storage: Folders, plugins: List<Catalog.Plugin>): Map<ContentId, PicturePath> =
     drawn(storage, plugins) { entry -> listOfNotNull(entry["monster"]?.text()) }
 
+// Those the own art indexes of [plugins], of which only an adventure may have one, list as showing no picture borrowed from their monster, as written.
+internal fun borrowingNone(storage: Folders, plugins: List<Catalog.Plugin>): Set<String> =
+    plugins.filter { ART_INDEX in it.files }.flatMap { borrowingNone(yamlAt(storage, "${it.root}/$ART_INDEX")) }.toSet()
+
 // The picture of each person, an adventure's npc or a pregen, that the art indexes of [plugins] and then the books'
 // own give in an entry's `people`, by the person's id, as [tokens] orders them.
 internal fun people(storage: Folders, plugins: List<Catalog.Plugin>): Map<ContentId, PicturePath> =

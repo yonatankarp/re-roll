@@ -53,7 +53,8 @@ import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
  * [fighter]'s token, [size] across: its [picture] in a disc, or its initials where it has none (the first letters of
- * its name's first two words, so "Goblin 1" and "Goblin 2" stay apart), ringed in its side's
+ * its name's first two words, so "Goblin 1" and "Goblin 2" stay apart) or, for one drawn as a silhouette, a plain head
+ * and shoulders, ringed in its side's
  * colour, with a gilt ring outside that while it is its turn, a ring of the selection's colour outside that while it is
  * chosen as a target, or while it is the one an attack hits that the player is asked whether to react to, with how many
  * times at its foot where it is chosen more than once, and the [shield] it has against the
@@ -114,16 +115,17 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
                 .clip(CircleShape).background(if (picture == null) side else scheme.vellum),
             contentAlignment = Alignment.Center,
         ) {
-            when (picture) {
+            when {
+                picture != null -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = if (down) GREY else null)
+                fighter.silhouette -> Icon(Glyph.Silhouette.vector, null, Modifier.fillMaxSize(), tint = scheme.parchment)
                 // The initials are fitted to a share of the disc the rings leave, not to the player's text size, so a
                 // zoomed board's stay in proportion and a small token's rings never crowd them out.
-                null -> Box(Modifier.fillMaxSize(Battle.INITIAL_SHARE), contentAlignment = Alignment.Center) {
+                else -> Box(Modifier.fillMaxSize(Battle.INITIAL_SHARE), contentAlignment = Alignment.Center) {
                     Text(
                         initials(fighter.name), style = MaterialTheme.typography.headlineMedium.copy(lineHeight = Battle.initialLine), color = scheme.parchment,
                         maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = Battle.leastInitial, maxFontSize = Battle.mostInitial),
                     )
                 }
-                else -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = if (down) GREY else null)
             }
         }
         if (down && fighter.dying) DyingBadge(Modifier.align(Alignment.TopCenter).offset(y = -Battle.badge / 2).wrapContentSize(unbounded = true))

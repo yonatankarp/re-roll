@@ -75,7 +75,7 @@ class LibraryWordsSectionsTest {
             is Selection.Refused -> error("Refused: ${selection.findings}")
         }
         return when (content) {
-            is Content.Read -> LibraryWords(content.library, content.tokens, content.portraits, content.roots.getValue(PluginId.of("a")), BookSections.under(Folders(storage), listOf("plugins")), content.classPictures)
+            is Content.Read -> LibraryWords(content.library, content.tokens, content.portraits, content.roots.getValue(PluginId.of("a")), BookSections.under(Folders(storage), listOf("plugins")), content.classPictures, content.borrowingNone)
             is Content.Refused -> error("Refused: ${content.issues}")
         }
     }

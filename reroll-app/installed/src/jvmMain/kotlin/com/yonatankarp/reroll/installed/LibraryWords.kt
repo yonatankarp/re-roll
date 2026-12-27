@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.yaml.name
 import com.yonatankarp.reroll.dnd.yaml.size
 import com.yonatankarp.reroll.dnd.yaml.text
 import com.yonatankarp.reroll.dnd.yaml.weight
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.library.Library
 import com.yonatankarp.reroll.yaml.art.ClassPictures
@@ -23,7 +24,8 @@ import com.yonatankarp.reroll.yaml.library.BookSections
  * an npc, by their id ([portraits]); and the pictures the adventure played
  * names, under its folder [root] in the content's storage; and each entry's library headings where the books' [sections]
  * hold them now, one they do not lead anywhere as written; and the picture a hero of a class and species is shown by,
- * from the art indexes' [classPictures].
+ * from the art indexes' [classPictures]; and the fighters among those who show no picture borrowed from their monster
+ * ([borrowingNone]).
  */
 internal class LibraryWords(
     private val library: Library<DndEntry>,
@@ -32,6 +34,7 @@ internal class LibraryWords(
     private val root: String,
     private val sections: BookSections,
     private val classPictures: ClassPictures,
+    private val borrowingNone: Set<String>,
 ) : ContentWords {
     override fun name(entry: ContentId): String? = library.entry(entry)?.name
 
@@ -67,6 +70,8 @@ internal class LibraryWords(
     override fun sections(entry: ContentId): List<String> = library.entry(entry)?.library.orEmpty().map { sections.resolve(it) ?: it }
 
     override fun token(monster: ContentId): PicturePath? = tokens[monster]
+
+    override fun borrowsNoPicture(fighter: ActorId): Boolean = fighter.value in borrowingNone
 
     override fun portrait(person: ContentId): PicturePath? = portraits[person]
 

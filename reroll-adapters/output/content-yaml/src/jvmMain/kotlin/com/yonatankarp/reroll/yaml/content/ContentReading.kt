@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.adventure.StoryRead
 import com.yonatankarp.reroll.yaml.adventure.presentationOf
 import com.yonatankarp.reroll.yaml.adventure.readAdventure
+import com.yonatankarp.reroll.yaml.art.borrowingNone
 import com.yonatankarp.reroll.yaml.art.chapters
 import com.yonatankarp.reroll.yaml.art.classPictures
 import com.yonatankarp.reroll.yaml.art.people
@@ -120,6 +121,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     val declared = handed.groupBy({ it.plugin }, { it.entry })
     val run = selected.order.mapNotNull { catalog.plugin(it.id) }
     val tokens = tokens(storage, run)
+    val borrowingNone = borrowingNone(storage, run)
     return when (val library = Library.of(selected, declared, named)) {
         is Library.Result.Built -> {
             val issues = precedence.issues + issuesOf(told, emptyList())
@@ -129,13 +131,15 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             if (issues.isNotEmpty()) Content.Refused(issues)
             else Content.Read(
                 library.library, adventures, presentations,
-                tokens, portraits(people(storage, run), stats, tokens),
+                tokens, portraits(people(storage, run), stats.filterKeys { "$it" !in borrowingNone }, tokens),
                 selected.order.mapNotNull { catalog.plugin(it.id) }.associate { it.manifest.id to it.root },
                 entries, derived, notPlayed,
                 { stampsOf(storage, catalog, selected.order) },
                 { creditsOf(storage, catalog, selected.order) },
                 links,
                 classPictures(storage, run),
+                borrowingNone,
+                encounters.mapValues { it.value.second },
             ) { folder -> unreadHeadings(storage, selected.order.mapNotNull { catalog.plugin(it.id) }, files, folder) }
         }
         is Library.Result.Refused -> Content.Refused(precedence.issues + issuesOf(told, library.findings))
