@@ -1,11 +1,13 @@
 package com.yonatankarp.reroll.ui.board
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Combat
@@ -22,7 +24,8 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * cover; the square pointed at, or by touch tapped once, to see where it leads goes to [onPreview], none once it is let go. The [cues] of
  * the last answer play out over the board, unless they are [waiting] for the player's own dice, from the one [playing], or
  * the first where none has begun, each told to [onCue] by its place as it begins, until they are put away ([onCuesDone]);
- * until then each fighter stands as it did in the fight [held] before the answer, changing as each cue plays.
+ * until then each fighter stands as it did in the fight [held] before the answer, changing as each cue plays. What lies
+ * [over] the board, such as the player's dice, is told where its tokens and its zooms stand.
  */
 @Composable
 fun Fight(
@@ -41,6 +44,7 @@ fun Fight(
     playing: Int? = null,
     onCue: (Int) -> Unit = {},
     onCuesDone: () -> Unit = {},
+    over: @Composable BoxScope.(tokens: List<Rect>, controls: List<Rect>) -> Unit = { _, _ -> },
 ) {
     // While the cues wait for the player's dice, none has played.
     val fighters = standing(held, combat, cues, playing.takeUnless { waiting } ?: NONE_PLAYED)
@@ -53,6 +57,7 @@ fun Fight(
                 from = playing ?: 0,
                 onPlaying = onCue,
                 onCuesDone = onCuesDone,
+                over = over,
             )
             // Under the board, so it hides none of its squares.
             if (!touched) ZoomKeyHint(Modifier.align(Alignment.End))

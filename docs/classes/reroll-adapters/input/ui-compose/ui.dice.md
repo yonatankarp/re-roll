@@ -37,6 +37,12 @@ classDiagram
         +good: Boolean
         +word: String
     }
+    class `Rise` {
+        <<data>>
+        +flown: Float
+        +of(natural: Int, total: Int?, rise: Float)$ Rise
+        +written: Int
+    }
     class `Turn` {
         +NONE: Turn$
         +about(axis: Vector, angle: Float)$ Turn
