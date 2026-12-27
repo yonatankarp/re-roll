@@ -8,8 +8,8 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.disease.Disease
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
-import kotlin.test.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 private fun con(dc: Int) = Disease.Save(Ability.Constitution, Dc.of(dc))
 
@@ -25,7 +25,8 @@ class SrdDiseasesTest {
     fun `Cackle Fever spares gnomes, is caught outright from a tainted potion, holds its Exhaustion, laughs at damage, and ends after three DC 13 successes`() {
         // Given
         val expected = Disease(
-            srd("cackle-fever"), HUMANOIDS, setOf("gnome"), null, 0, Disease.Symptoms(
+            srd("cackle-fever"), HUMANOIDS, setOf("gnome"), null, 0,
+            Disease.Symptoms(
                 exhaustion = 1, holdsExhaustion = true, laughter = Disease.Laughter(con(13), DiceExpression.of("1d10"), DamageType.Psychic),
             ),
             Disease.Fight(con(13), cureAt = 3),

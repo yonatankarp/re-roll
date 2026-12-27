@@ -3,17 +3,16 @@ package com.yonatankarp.reroll.tools.architecture
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.content.ListAdventures
 import com.yonatankarp.reroll.application.port.input.content.Offered
-import com.yonatankarp.reroll.application.port.input.picture.Picture
-import com.yonatankarp.reroll.application.port.input.picture.PicturePath
-import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.content.SettingsFor
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.content.Started
+import com.yonatankarp.reroll.application.port.input.picture.Picture
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Loaded
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
-import com.yonatankarp.reroll.application.port.input.play.Replayed as SessionReplayed
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.Saved
 import com.yonatankarp.reroll.application.port.input.play.SavedText
@@ -29,9 +28,9 @@ import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.output.ContentSource
 import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.application.port.output.PictureSource
+import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.application.port.output.SaveStore
-import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.application.port.output.SeedSource
 import com.yonatankarp.reroll.application.port.output.SystemView
 import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
@@ -114,6 +113,7 @@ import com.yonatankarp.reroll.story.scene.Variant
 import com.yonatankarp.reroll.yaml.art.FilePictureSource
 import com.yonatankarp.reroll.yaml.run.YamlContentSource
 import kotlin.reflect.KVisibility
+import com.yonatankarp.reroll.application.port.input.play.Replayed as SessionReplayed
 
 /** The settings docs/ is generated with. Change them here, never in a generated page. */
 val architectureSettings = Settings(

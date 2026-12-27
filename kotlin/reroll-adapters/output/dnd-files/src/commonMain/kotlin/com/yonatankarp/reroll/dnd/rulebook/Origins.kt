@@ -54,5 +54,4 @@ internal class Origins(private val shelf: Shelf, private val feats: Feats) {
         val feat = entry.feat?.let { feats.feat(it, entry.id) ?: return null }
         return Background(entry.id, entry.abilities.toSet(), entry.skills.toSet(), feat, entry.tool?.takeIf { shelf.equipment[it]?.tool == true })
     }
-
 }

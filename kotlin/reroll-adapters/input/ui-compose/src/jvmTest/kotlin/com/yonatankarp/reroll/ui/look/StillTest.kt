@@ -6,13 +6,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.onRoot
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.ui.fixtures.ELSEWHERE
 import com.yonatankarp.reroll.ui.fixtures.ON_THE_SHELF

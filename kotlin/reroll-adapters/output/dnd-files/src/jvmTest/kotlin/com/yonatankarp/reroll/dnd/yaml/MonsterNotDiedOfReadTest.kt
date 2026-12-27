@@ -69,8 +69,10 @@ class MonsterNotDiedOfReadTest {
         val expected = NotPlayedYet("activations.0.targeting.notDiedOf", "notDiedOf")
 
         // When
-        val actual = aFeatureWith("activations: [{ cost: [action], targeting: { creatures: 1, range: 30, side: enemy, notDiedOf: [oldAge] }, " +
-            "resolution: { kind: automatic, effects: [{ kind: heal, amount: { dice: 1d8 } }] } }]").notPlayed.single()
+        val actual = aFeatureWith(
+            "activations: [{ cost: [action], targeting: { creatures: 1, range: 30, side: enemy, notDiedOf: [oldAge] }, " +
+                "resolution: { kind: automatic, effects: [{ kind: heal, amount: { dice: 1d8 } }] } }]",
+        ).notPlayed.single()
 
         // Then
         assertEquals(expected, actual)

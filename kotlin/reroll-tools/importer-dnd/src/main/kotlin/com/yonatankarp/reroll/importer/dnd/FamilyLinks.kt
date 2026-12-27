@@ -34,6 +34,7 @@ fun familyLinks(book: String, headings: List<Placed>, look: Look): LinkedHashMap
     fun entity(at: Int) = headings.getOrNull(at)?.entity
     fun below(at: Int): List<Int> = ((at + 1) until headings.size).takeWhile { level(it) > level(at) }
     fun parentOf(at: Int): Int = (at - 1 downTo 0).firstOrNull { level(it) < level(at) } ?: -1
+
     // The nearest heading above that is a family, so a family inside a family holds its own stat blocks.
     fun familyOf(at: Int): Int = generateSequence(parentOf(at).takeIf { it >= 0 }) { parentOf(it).takeIf { next -> next >= 0 } }
         .firstOrNull { entityKind(entity(it)) == "monster-family" } ?: -1

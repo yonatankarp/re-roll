@@ -1,13 +1,13 @@
 package com.yonatankarp.reroll.dnd.view
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.DndEffect
-import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.system.DndFrame
-import com.yonatankarp.reroll.dnd.system.DndSystem
 import com.yonatankarp.reroll.dnd.system.DndResume
+import com.yonatankarp.reroll.dnd.system.DndSystem
 import com.yonatankarp.reroll.dnd.system.NO_WAY_OUT
 import com.yonatankarp.reroll.dnd.system.THE_RULES
 import com.yonatankarp.reroll.dnd.system.after

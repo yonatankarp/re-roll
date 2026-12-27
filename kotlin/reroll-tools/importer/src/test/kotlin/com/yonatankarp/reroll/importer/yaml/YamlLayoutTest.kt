@@ -26,23 +26,23 @@ class YamlLayoutTest {
         )
         val expected =
             "name: Gloomwing\n" +
-            "size: small\n" +
-            "tags:\n" +
-            "  - beast\n" +
-            "  - flying\n" +
-            "senses: []\n" +
-            "extra: {}\n" +
-            "speed:\n" +
-            "  walk: 10\n" +
-            "  fly: 40\n" +
-            "attacks:\n" +
-            "  - name: Bite\n" +
-            "    bonus: 4\n" +
-            "  - - nested\n" +
-            "    - list\n" +
-            "legendary: null\n" +
-            "flies: true\n" +
-            "swims: false\n"
+                "size: small\n" +
+                "tags:\n" +
+                "  - beast\n" +
+                "  - flying\n" +
+                "senses: []\n" +
+                "extra: {}\n" +
+                "speed:\n" +
+                "  walk: 10\n" +
+                "  fly: 40\n" +
+                "attacks:\n" +
+                "  - name: Bite\n" +
+                "    bonus: 4\n" +
+                "  - - nested\n" +
+                "    - list\n" +
+                "legendary: null\n" +
+                "flies: true\n" +
+                "swims: false\n"
 
         // When
         val actual = yamlText(moth)
@@ -60,15 +60,15 @@ class YamlLayoutTest {
         )
         val expected =
             "- 0\n" +
-            "- -0\n" +
-            "- 0.125\n" +
-            "- -3\n" +
-            "- 1e+21\n" +
-            "- 1.5e-7\n" +
-            "- .nan\n" +
-            "- .inf\n" +
-            "- -.inf\n" +
-            "- 123456789.5\n"
+                "- -0\n" +
+                "- 0.125\n" +
+                "- -3\n" +
+                "- 1e+21\n" +
+                "- 1.5e-7\n" +
+                "- .nan\n" +
+                "- .inf\n" +
+                "- -.inf\n" +
+                "- 123456789.5\n"
 
         // When
         val actual = yamlText(numbers)
@@ -83,9 +83,9 @@ class YamlLayoutTest {
         val names = mappingOf("name" to textOf("n"), "10" to textOf("ten"), "2" to textOf("two"), "01" to textOf("z"))
         val expected =
             "\"2\": two\n" +
-            "\"10\": ten\n" +
-            "name: n\n" +
-            "\"01\": z\n"
+                "\"10\": ten\n" +
+                "name: n\n" +
+                "\"01\": z\n"
 
         // When
         val actual = yamlText(names)
@@ -111,15 +111,15 @@ class YamlLayoutTest {
         )
         val expected =
             "sourceHash: 027ae52ecfc796215593990d4b41437c\n" +
-            "status: textOnly\n" +
-            "notes: []\n" +
-            "entry:\n" +
-            "  id: gloomwing-moth\n" +
-            "  name: Gloomwing Moth\n" +
-            "  cr: 0.25\n" +
-            "  ac: 12\n" +
-            "  text: The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
-            "    silver dust that dulls the senses of anything breathing it.\n"
+                "status: textOnly\n" +
+                "notes: []\n" +
+                "entry:\n" +
+                "  id: gloomwing-moth\n" +
+                "  name: Gloomwing Moth\n" +
+                "  cr: 0.25\n" +
+                "  ac: 12\n" +
+                "  text: The gloomwing moth circles its prey in widening spirals, shedding a fine\n" +
+                "    silver dust that dulls the senses of anything breathing it.\n"
 
         // When
         val actual = yamlText(draft)

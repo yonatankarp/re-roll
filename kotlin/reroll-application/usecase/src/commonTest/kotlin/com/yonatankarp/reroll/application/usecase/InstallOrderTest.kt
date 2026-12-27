@@ -4,8 +4,8 @@ import com.yonatankarp.reroll.application.fixtures.InstallLog
 import com.yonatankarp.reroll.application.fixtures.Keyring
 import com.yonatankarp.reroll.application.fixtures.Shelf
 import com.yonatankarp.reroll.application.fixtures.StoreLedger
-import com.yonatankarp.reroll.application.fixtures.Storefronts
 import com.yonatankarp.reroll.application.fixtures.StoreUnpacker
+import com.yonatankarp.reroll.application.fixtures.Storefronts
 import com.yonatankarp.reroll.application.fixtures.aPackage
 import com.yonatankarp.reroll.application.fixtures.aPlugin
 import com.yonatankarp.reroll.application.port.input.store.PackageId

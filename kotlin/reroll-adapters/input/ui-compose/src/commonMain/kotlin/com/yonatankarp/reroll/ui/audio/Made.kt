@@ -103,7 +103,8 @@ enum class Made(private val parts: List<Part>) {
             is Cue.Cast -> Cast
             is Cue.Rolled -> Miss.takeIf { cue.attack != null && cue.roll.outcome == Roll.Outcome.Miss && !cue.roll.mine }
             is Cue.Hurt, is Cue.Gained, is Cue.Resisted, is Cue.Down, is Cue.Began, is Cue.Ended, is Cue.Turned,
-            is Cue.Moved, is Cue.Legendary, is Cue.LegendaryResistance, is Cue.Lair, is Cue.Lost -> null
+            is Cue.Moved, is Cue.Legendary, is Cue.LegendaryResistance, is Cue.Lair, is Cue.Lost,
+            -> null
         }
     }
 }

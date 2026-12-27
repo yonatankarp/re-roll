@@ -74,5 +74,4 @@ class OnePressTest {
         // Then
         assertEquals(expected, actual)
     }
-
 }

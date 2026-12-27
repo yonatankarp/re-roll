@@ -43,6 +43,7 @@ class DangersTest {
         // Then
         assertEquals(expected, actual)
     }
+
     @Test
     fun `a hazard counts every DC its lines print`() {
         // Given

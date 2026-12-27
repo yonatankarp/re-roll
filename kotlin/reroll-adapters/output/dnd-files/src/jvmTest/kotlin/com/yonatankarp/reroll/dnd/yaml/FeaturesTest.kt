@@ -8,11 +8,11 @@ import com.yonatankarp.reroll.dnd.feature.CHANNEL_DIVINITY
 import com.yonatankarp.reroll.dnd.feature.CUNNING_ACTION
 import com.yonatankarp.reroll.dnd.feature.DISCIPLE_OF_LIFE
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
+import com.yonatankarp.reroll.dnd.feature.INNATE_SORCERY
 import com.yonatankarp.reroll.dnd.feature.LIFE_DOMAIN_SPELLS
 import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE_CLERIC
 import com.yonatankarp.reroll.dnd.feature.POTENT_CANTRIP
 import com.yonatankarp.reroll.dnd.feature.PRESERVE_LIFE
-import com.yonatankarp.reroll.dnd.feature.INNATE_SORCERY
 import com.yonatankarp.reroll.dnd.feature.RAGE
 import com.yonatankarp.reroll.dnd.feature.REMARKABLE_ATHLETE
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND

@@ -109,6 +109,7 @@ fun blockText(html: String): String = textBlock.findAll(figure.replace(html, "")
 
 // The six abilities as a book prints them, in the order the content lists their keys.
 private val ABILITY_NAMES = listOf("Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma")
+
 /** Each ability's content key, by the name a book prints it under. */
 internal val abilityByName = ABILITY_NAMES.zip(DndWords.abilities).toMap()
 private val abilityName = JsRegex("Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma", "g")

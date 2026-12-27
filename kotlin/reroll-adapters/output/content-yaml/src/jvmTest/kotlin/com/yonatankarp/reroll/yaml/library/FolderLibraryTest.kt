@@ -266,7 +266,10 @@ class FolderLibraryTest {
     @Test
     fun `a box fragment reads only that read-aloud box of its section, none of the DM text beside it`() = now {
         // Given
-        val storage = aStorage { book("books/library/homebrew", "Homebrew"); file("books/library/homebrew/0002-keep.md", KEEP) }
+        val storage = aStorage {
+            book("books/library/homebrew", "Homebrew")
+            file("books/library/homebrew/0002-keep.md", KEEP)
+        }
         val expected = "> [!read-aloud]\n> The bell tolls."
 
         // When
@@ -279,7 +282,10 @@ class FolderLibraryTest {
     @Test
     fun `a box range reads its boxes from first to last, inclusive, and a whole file's boxes count from its top`() = now {
         // Given
-        val storage = aStorage { book("books/library/homebrew", "Homebrew"); file("books/library/homebrew/0002-keep.md", KEEP) }
+        val storage = aStorage {
+            book("books/library/homebrew", "Homebrew")
+            file("books/library/homebrew/0002-keep.md", KEEP)
+        }
         val expected = listOf(
             "> [!read-aloud]\n> The lantern gutters.\n\n> [!read-aloud]\n> The bell tolls.",
             "> [!read-aloud]\n> Walls loom.\n\n> [!read-aloud]\n> The lantern gutters.",
@@ -296,7 +302,10 @@ class FolderLibraryTest {
     @Test
     fun `a section with no box fragment is read as before, its DM text and all`() = now {
         // Given
-        val storage = aStorage { book("books/library/homebrew", "Homebrew"); file("books/library/homebrew/0002-keep.md", KEEP) }
+        val storage = aStorage {
+            book("books/library/homebrew", "Homebrew")
+            file("books/library/homebrew/0002-keep.md", KEEP)
+        }
         val expected = "### Gate\n\nThe DM knows the gate is rusted.\n\n> [!read-aloud]\n> The lantern gutters.\n\n> A sidebar.\n\n" +
             "Rolls go here.\n\n> [!read-aloud]\n> The bell tolls."
 
@@ -310,7 +319,10 @@ class FolderLibraryTest {
     @Test
     fun `a malformed box fragment, or one past the sections last box, reads nothing`() = now {
         // Given
-        val storage = aStorage { book("books/library/homebrew", "Homebrew"); file("books/library/homebrew/0002-keep.md", KEEP) }
+        val storage = aStorage {
+            book("books/library/homebrew", "Homebrew")
+            file("books/library/homebrew/0002-keep.md", KEEP)
+        }
         val expected = listOf<String?>(null, null, null, null, null, null)
 
         // When

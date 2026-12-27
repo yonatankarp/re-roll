@@ -37,8 +37,10 @@ internal fun DndState.partySight(senses: SensesOf): PartySight {
         .mapNotNull { viewer -> positions[viewer.id]?.let { viewer to it } }
     val squares = viewers.flatMapTo(mutableSetOf()) { (viewer, at) -> seenFrom(viewer, at, senses) }
     fun inView(at: Square) = viewers.any { (viewer, from) ->
-        (combat.terrain.cover(from, at, emptySet()) != Cover.Total ||
-            combat.terrain.cover(at, from, emptySet()) != Cover.Total) && sees(viewer, at, senses)
+        (
+            combat.terrain.cover(from, at, emptySet()) != Cover.Total ||
+                combat.terrain.cover(at, from, emptySet()) != Cover.Total
+            ) && sees(viewer, at, senses)
     }
     val foes = mutableSetOf<ActorId>()
     for (foe in actors.values) {

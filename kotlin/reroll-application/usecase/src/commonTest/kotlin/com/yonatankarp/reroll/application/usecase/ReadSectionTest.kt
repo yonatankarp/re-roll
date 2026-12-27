@@ -122,7 +122,6 @@ class ReadAloudBoxesTest {
     }
 }
 
-
 // The boxes read aloud are offered only where they add to what the scene's own text already shows. Every word is invented.
 class ReadAloudBeyondTest {
     private val scene = "Rain drums on the tin roof. A lantern sways over the door, and \"Who goes there?\" calls a voice."
@@ -247,7 +246,6 @@ class ReadAloudBeyondTest {
         // Then
         assertEquals(boxes, actual)
     }
-
 }
 
 // Runs a block that never waits to its end.

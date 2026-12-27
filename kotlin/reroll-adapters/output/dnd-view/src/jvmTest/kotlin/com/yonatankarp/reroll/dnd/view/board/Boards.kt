@@ -9,24 +9,24 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
-import com.yonatankarp.reroll.dnd.system.A_FIGHT
 import com.yonatankarp.reroll.dnd.system.ALLY
+import com.yonatankarp.reroll.dnd.system.A_FIGHT
 import com.yonatankarp.reroll.dnd.system.GOBLIN
 import com.yonatankarp.reroll.dnd.system.NO_WAY_OUT
 import com.yonatankarp.reroll.dnd.system.fighter
 import com.yonatankarp.reroll.dnd.system.placed
 import com.yonatankarp.reroll.dnd.system.player
-import com.yonatankarp.reroll.application.port.input.shown.Combat as Shown
 import com.yonatankarp.reroll.dnd.view.DndView
 import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
 import com.yonatankarp.reroll.dnd.view.choice.TheRoadsChoice
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.decision.Resume
 import com.yonatankarp.reroll.run.turn.Pending
 import com.yonatankarp.reroll.story.frame.StoryFrame
-import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.application.port.input.shown.Combat as Shown
 
 // Fights set up by hand for the board: Hollis Brand, an ally and goblin warriors on ground drawn one string a row.
 

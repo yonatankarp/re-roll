@@ -404,9 +404,11 @@ class CharacterBuild private constructor(
 
     /** What every class of the character trains it with, and what its features do, together. */
     val armorTraining: ArmorTraining
-        get() = (classes.map { it.armorTraining } + passives.mapNotNull { it.summary.armorTraining }.map {
-            ArmorTraining(it, shields = false)
-        }).reduce { all, next -> all + next }
+        get() = (
+            classes.map { it.armorTraining } + passives.mapNotNull { it.summary.armorTraining }.map {
+                ArmorTraining(it, shields = false)
+            }
+            ).reduce { all, next -> all + next }
 
     /** Two builds are the same when made of the same scores, species, background, increase and levels. */
     override fun equals(other: Any?): Boolean = other is CharacterBuild && other.base == base &&
@@ -452,17 +454,19 @@ class CharacterBuild private constructor(
         scaling = numbers.toMap()
         spellSlots = SpellSlots.multiclass(casters.values.toList()) ?: last
         val taken = mutableMapOf<CharacterClass.Id, Int>()
-        granted = (species.traits + listOfNotNull(background.feat?.grant) + levels.flatMap { entry ->
-            val characterClass = entry.characterClass
-            val level = Level.of((taken[characterClass.id] ?: 0) + 1)
-            taken[characterClass.id] = level.value
-            characterClass.grantsAt(level) + entry.answers.flatMap { answer ->
-                val summary = answer.summary
-                summary.feats.mapNotNull { it.grant } +
-                    summary.subclass?.featuresTo(reached.getValue(characterClass.id)).orEmpty() +
-                    listOfNotNull(summary.lineage, summary.invocation?.feature)
+        granted = (
+            species.traits + listOfNotNull(background.feat?.grant) + levels.flatMap { entry ->
+                val characterClass = entry.characterClass
+                val level = Level.of((taken[characterClass.id] ?: 0) + 1)
+                taken[characterClass.id] = level.value
+                characterClass.grantsAt(level) + entry.answers.flatMap { answer ->
+                    val summary = answer.summary
+                    summary.feats.mapNotNull { it.grant } +
+                        summary.subclass?.featuresTo(reached.getValue(characterClass.id)).orEmpty() +
+                        listOfNotNull(summary.lineage, summary.invocation?.feature)
+                }
             }
-        }).distinctBy { it.id }
+            ).distinctBy { it.id }
         features = granted.filter { it.starts.value <= level.value }
         passives = features.flatMap { it.passivesWith(pickedVariants) }
     }

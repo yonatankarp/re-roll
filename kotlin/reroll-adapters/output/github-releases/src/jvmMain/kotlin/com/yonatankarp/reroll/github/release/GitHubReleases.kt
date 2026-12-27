@@ -143,4 +143,3 @@ private const val SIGNATURE_LIMIT = 1024L
 
 // As long as a byte may take to come before a line is given up as stalled; latest.json must come in this in all.
 private val IDLE: Duration = Duration.ofSeconds(30)
-

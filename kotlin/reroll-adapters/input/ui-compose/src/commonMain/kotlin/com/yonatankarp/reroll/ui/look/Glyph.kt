@@ -1,12 +1,12 @@
 package com.yonatankarp.reroll.ui.look
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.Color
 
 /**
  * The book's drawn icons, of one family: lines of one [weight] with round caps and joins on a grid of [width] by

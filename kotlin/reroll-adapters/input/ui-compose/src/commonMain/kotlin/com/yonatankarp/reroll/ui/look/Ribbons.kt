@@ -144,6 +144,5 @@ private val MARK = 6.dp
 /** The test tag of a marked ribbon's dot. */
 const val RIBBON_MARK = "ribbon-mark"
 
-
 /** How far a ribbon's swallowtail hangs below its words. */
 private val TAIL = 10.dp

@@ -153,5 +153,4 @@ class AttackTargetsTest {
         // Then
         assertEquals(expected, actual)
     }
-
 }

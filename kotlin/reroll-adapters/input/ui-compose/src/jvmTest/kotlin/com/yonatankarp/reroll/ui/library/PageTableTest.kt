@@ -8,10 +8,10 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
-import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.library.PageBlock.Cell
 import com.yonatankarp.reroll.ui.library.PageBlock.Run
 import com.yonatankarp.reroll.ui.library.PageBlock.Table
+import com.yonatankarp.reroll.ui.look.BookTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

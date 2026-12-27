@@ -137,7 +137,10 @@ class StoreHolder(
     private fun adding(repo: String, token: String) {
         listed { it.copy(busy = true, told = null, failure = null) }
         viewModelScope.launch {
-            val added = told({ said -> gaveUp(said); return@launch }) { withContext(worker) { cases.add(repo, token) } }
+            val added = told({ said ->
+                gaveUp(said)
+                return@launch
+            }) { withContext(worker) { cases.add(repo, token) } }
             when (added) {
                 StoreAdded.NotARepo -> listed { it.copy(refusal = FieldRefusal.NotARepo, busy = false) }
                 StoreAdded.NotAToken -> listed { it.copy(refusal = FieldRefusal.NotAToken, busy = false) }
@@ -157,7 +160,10 @@ class StoreHolder(
     private fun working(work: () -> String) {
         listed { it.copy(busy = true, told = null, failure = null) }
         viewModelScope.launch {
-            val said = told({ said -> gaveUp(said); return@launch }) { withContext(worker) { work() } }
+            val said = told({ said ->
+                gaveUp(said)
+                return@launch
+            }) { withContext(worker) { work() } }
             list(said)
         }
     }
@@ -168,7 +174,10 @@ class StoreHolder(
 
     /** Lists the stores, keeping the page opened while its store is still listed, and tells the player [said]. */
     private suspend fun list(said: String? = null) {
-        val stores = told({ said -> shown.value = StoreScreen.Failed(Notice(SOMETHING_WRONG, listOf(said)), attempts); return }) {
+        val stores = told({ said ->
+            shown.value = StoreScreen.Failed(Notice(SOMETHING_WRONG, listOf(said)), attempts)
+            return
+        }) {
             withContext(worker) { cases.list() }
         }
         shown.update { screen ->

@@ -226,12 +226,16 @@ class Terrain(
             val tolls = at.tolls + toll(at.square, square)
             val known = ways.getOrPut(square) { mutableListOf() }
             if (known.any { it.tolls <= tolls && it.feet <= total }) return
-            known.filter { it.tolls >= tolls && it.feet >= total }.forEach { it.beaten = true; known.remove(it) }
+            known.filter { it.tolls >= tolls && it.feet >= total }.forEach {
+                it.beaten = true
+                known.remove(it)
+            }
             val way = Way(square, tolls, total, at)
             known += way
             while (buckets.size <= total / SQUARE_FEET) buckets += mutableListOf<Way>()
             buckets[total / SQUARE_FEET] += way
         }
+
         // Over the difficult squares ahead, onto the first square past them that isn't, if the jump is long enough.
         fun leap(start: Way, dx: Int, dy: Int, jump: LongJump) {
             val length = if (start.feet >= jump.runUp) jump.running else jump.standing

@@ -47,38 +47,38 @@ class YamlQuotingTest {
         )
         val expected =
             "- \"true\"\n" +
-            "- \"False\"\n" +
-            "- \"123\"\n" +
-            "- \"-7\"\n" +
-            "- \"\"\n" +
-            "- \"null\"\n" +
-            "- \"~\"\n" +
-            "- \"0x1F\"\n" +
-            "- \"0o17\"\n" +
-            "- \"1e3\"\n" +
-            "- \".5\"\n" +
-            "- \".inf\"\n" +
-            "- \"- item\"\n" +
-            "- \"-\"\n" +
-            "- \"?\"\n" +
-            "- \"key: value\"\n" +
-            "- \"#tag\"\n" +
-            "- \"a #b\"\n" +
-            "- a#b\n" +
-            "- \"trailing \"\n" +
-            "- \"colon:\"\n" +
-            "- \"*star\"\n" +
-            "- \"&amp\"\n" +
-            "- \"@at\"\n" +
-            "- \"`tick\"\n" +
-            "- \"%pc\"\n" +
-            "- it's\n" +
-            "- say \"hi\"\n" +
-            "- both ' and \"\n" +
-            "- plain words\n" +
-            "- \"1.\"\n" +
-            "- \"+12\"\n" +
-            "- --- marker\n"
+                "- \"False\"\n" +
+                "- \"123\"\n" +
+                "- \"-7\"\n" +
+                "- \"\"\n" +
+                "- \"null\"\n" +
+                "- \"~\"\n" +
+                "- \"0x1F\"\n" +
+                "- \"0o17\"\n" +
+                "- \"1e3\"\n" +
+                "- \".5\"\n" +
+                "- \".inf\"\n" +
+                "- \"- item\"\n" +
+                "- \"-\"\n" +
+                "- \"?\"\n" +
+                "- \"key: value\"\n" +
+                "- \"#tag\"\n" +
+                "- \"a #b\"\n" +
+                "- a#b\n" +
+                "- \"trailing \"\n" +
+                "- \"colon:\"\n" +
+                "- \"*star\"\n" +
+                "- \"&amp\"\n" +
+                "- \"@at\"\n" +
+                "- \"`tick\"\n" +
+                "- \"%pc\"\n" +
+                "- it's\n" +
+                "- say \"hi\"\n" +
+                "- both ' and \"\n" +
+                "- plain words\n" +
+                "- \"1.\"\n" +
+                "- \"+12\"\n" +
+                "- --- marker\n"
 
         // When
         val actual = yamlText(texts)
@@ -100,11 +100,11 @@ class YamlQuotingTest {
         )
         val expected =
             "\"1\": one\n" +
-            "with space: x\n" +
-            "\"a: b\": y\n" +
-            "\"true\": z\n" +
-            "\"\": empty\n" +
-            "-dash: d\n"
+                "with space: x\n" +
+                "\"a: b\": y\n" +
+                "\"true\": z\n" +
+                "\"\": empty\n" +
+                "-dash: d\n"
 
         // When
         val actual = yamlText(names)

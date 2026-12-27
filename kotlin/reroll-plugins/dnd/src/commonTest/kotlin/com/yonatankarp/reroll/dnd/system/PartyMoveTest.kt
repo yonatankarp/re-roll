@@ -13,7 +13,6 @@ import kotlin.test.assertEquals
 // while a foe stands beside it. A ranged attack counts only from a square no foe stands beside, and nothing through a
 // wall. The companion on 5,5 unless the test says otherwise.
 
-
 /** A wall along row 5 from column 0 to column [to]. */
 private fun aWallTo(to: Int) = groundWith(walls = squaresOfRow(5, 0, to))
 

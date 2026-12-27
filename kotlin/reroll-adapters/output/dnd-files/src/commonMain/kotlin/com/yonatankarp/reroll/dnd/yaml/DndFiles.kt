@@ -96,4 +96,3 @@ object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, Dnd
 
 /** The piece told of a `lair: true` fought where more than one legendary creature is fielded. */
 internal const val LAIR_OF_LEGENDS = "lair: true with more than one legendary creature"
-

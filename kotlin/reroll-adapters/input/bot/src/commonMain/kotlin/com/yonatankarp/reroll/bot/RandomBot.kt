@@ -10,8 +10,8 @@ import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.SuggestAnswer
 import com.yonatankarp.reroll.application.port.input.play.Trial
 import com.yonatankarp.reroll.application.port.input.play.TryChoice
-import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting

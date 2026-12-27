@@ -40,7 +40,10 @@ class NarrationTest {
     private val read = mutableListOf<String>()
 
     private fun narrate(vararg args: String, encoder: ClipEncoder = stub) =
-        runNarrate(args.toList(), repository, { text, voice -> read += "$voice: $text"; FloatArray(24000) { 0.5f } }, encoder, said::add, said::add)
+        runNarrate(args.toList(), repository, { text, voice ->
+            read += "$voice: $text"
+            FloatArray(24000) { 0.5f }
+        }, encoder, said::add, said::add)
 
     private fun oggOf(text: String) = "af_heart/${textHash(text)}.ogg"
 

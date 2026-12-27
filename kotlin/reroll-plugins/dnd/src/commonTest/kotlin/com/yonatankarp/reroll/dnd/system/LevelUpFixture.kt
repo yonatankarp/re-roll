@@ -4,13 +4,13 @@ import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.character.CHAMPION
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.SOLDIER
 import com.yonatankarp.reroll.dnd.character.buildOf
+import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.characterClass
 import com.yonatankarp.reroll.dnd.character.fighterPregenWith
 import com.yonatankarp.reroll.dnd.character.levels
-import com.yonatankarp.reroll.dnd.character.Pregen
-import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.wizardPregen
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.progression.Xp

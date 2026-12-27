@@ -162,7 +162,10 @@ class PdfPrinterTest {
         PdfPrinter(viewer, ::dndPrintout, scratch).print(aLongSheet(), "Ambush on the Old Road")
         val actual = Loader.loadPDF(viewer.shown.single().toFile()).use { pdf ->
             (1..2).map { page ->
-                val words = PDFTextStripper().apply { startPage = page; endPage = page }.getText(pdf)
+                val words = PDFTextStripper().apply {
+                    startPage = page
+                    endPage = page
+                }.getText(pdf)
                 "page $page of 2" in words
             }
         }

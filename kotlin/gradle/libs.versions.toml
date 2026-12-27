@@ -23,6 +23,8 @@ roborazzi = "1.82.0"
 java-keyring = "1.0.4"
 # A sheet put on paper as a PDF, and the official sheet's form filled, on every desktop.
 pdfbox = "3.0.8"
+# The Kotlin code's formatter, run by the root build's ktlintCheck (part of check) and ktlintFormat, set by .editorconfig.
+ktlint = "1.8.0"
 
 [libraries]
 onnxruntime = { module = "com.microsoft.onnxruntime:onnxruntime", version.ref = "onnxruntime" }
@@ -48,6 +50,7 @@ compose-compiler-gradle-plugin = { module = "org.jetbrains.kotlin:compose-compil
 compose-gradle-plugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose-multiplatform" }
 java-keyring = { module = "com.github.javakeyring:java-keyring", version.ref = "java-keyring" }
 pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
+ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint" }
 roborazzi-compose-desktop = { module = "io.github.takahirom.roborazzi:roborazzi-compose-desktop", version.ref = "roborazzi" }
 
 [plugins]

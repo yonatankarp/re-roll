@@ -36,7 +36,10 @@ class MedallionLetterTest {
             var ink = Color.Unspecified
             setContent {
                 AtTextSize(size) {
-                    BookTheme { ink = Palette.ink; Box(Modifier.testTag(MEDALLION)) { Medallion("Hollis", Sizes.heroMedallion) } }
+                    BookTheme {
+                        ink = Palette.ink
+                        Box(Modifier.testTag(MEDALLION)) { Medallion("Hollis", Sizes.heroMedallion) }
+                    }
                 }
             }
             waitForIdle()
@@ -50,8 +53,10 @@ class MedallionLetterTest {
 
     private companion object {
         const val MEDALLION = "medallion"
+
         /** The edge of the drawn medallion left out, as a share of its side, so the brass rim is never read as ink. */
         const val RIM_SHARE = 8
+
         /** How near a pixel's colour is to the ink's, summed over its channels, to be read as the initial's ink. */
         const val NEAR_INK = 0.3f
     }

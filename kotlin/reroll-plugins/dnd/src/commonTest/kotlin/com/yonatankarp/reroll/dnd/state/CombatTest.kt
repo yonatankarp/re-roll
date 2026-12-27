@@ -185,5 +185,4 @@ class CombatTest {
         // Then
         assertEquals(expected, actual)
     }
-
 }

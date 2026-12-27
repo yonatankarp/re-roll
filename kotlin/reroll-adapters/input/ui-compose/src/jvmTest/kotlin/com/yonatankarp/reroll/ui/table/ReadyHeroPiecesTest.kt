@@ -15,11 +15,11 @@ import com.yonatankarp.reroll.ui.fixtures.theClassStepPictured
 import com.yonatankarp.reroll.ui.fixtures.theGallery
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import com.yonatankarp.reroll.ui.fixtures.theWaysInWithAPortrait
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 // The portraits of the ready heroes behind the ways in are read with the page's pieces, before any hero is chosen; ways
 // in with none read none.
