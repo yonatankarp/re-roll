@@ -16181,6 +16181,11 @@ is a circle on the grid, so a sphere's footprint.
 - **Checks.** Full `check --rerun-tasks --continue`: exit 0, 15438 tests, 0 failed, 39 skipped (2090 fresh result
   files). `dndBot 300 --check` (`RE_ROLL_ROOTS=plugins`, not tuned): 6 of 6 bands ok and no rate moved. Goblin-ambush
   is 0.0/0.0/3.0% and haunted-house 0.0/0.0/0.0%, as on main.
+- **Checks after the cover fix** (merged with main aadedf92): full `check --rerun-tasks --continue`: 2141 fresh result
+  files, 15791 tests, 1 failed (`GeneratedDocsTest`, the class diagram of `Terrain.cover`; regenerated, then 140
+  passed), 39 skipped. `checkPack` with the books: exit 0, 48 plugins, 0 issues. `dndBot 300 --check`: 6 of 6 ok;
+  goblin-ambush 0.0/0.0/3.3% (hard one run of 300 more than main's 3.0%), haunted-house 0.0/0.0/0.0%. The
+  every-dnd-kind goldens are unchanged.
 
 ## #278 S2 follow-up: a saved attack or burst at nobody in the fight is damaged
 
