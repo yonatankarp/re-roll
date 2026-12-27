@@ -1,0 +1,17 @@
+# App icon options (#416, design only)
+
+`current.png` is today's icon (a brown d6 five, 512 px). `options.png` shows all three at 1024 (scaled), 128, 32 and 16, on a light and a dark dock; each `<option>-sheet.png` shows one.
+
+- **A · Gilt d20 on leather**: a faceted gold d20 on the leather tile with a gold rim and stitch tooling; the closest to the top bar.
+- **B · Wax seal struck with a d20**: a red wax seal with the d20 pressed into it, on a parchment tile with a brass rim; the 16/32 px art keeps only a pale hexagon and a triangle.
+- **C · Quill and die on a parchment roundel**: an ink quill crossed with a d6, in a gilt-ringed parchment disc on leather.
+
+Each option has `<option>.svg` (the 1024 master on macOS's grid: an 824 tile at 100,100, corners 185, a drop shadow) and `<option>-small.svg` (full-bleed and simplified, used for 16 and 32). `make.py <out-folder>` draws and renders them all with `rsvg-convert`. Colours come from `look/Scheme.kt` (day scheme): parchment, pageDeep, ink, gilt/giltLight/giltDeep, gold, brass, leather, cover, tooling; B's wax is the scheme's danger red, deepened and lit.
+
+## Where phase 2 wires it
+
+- macOS `.icns`: `reroll-app/desktop/icons/icon.icns` (`nativeDistributions.macOS.iconFile`), built from an iconset (16, 32, 128, 256, 512 at @1x/@2x; 16/32 from the small SVG) with `iconutil -c icns`.
+- Windows `.ico`: `reroll-app/desktop/icons/icon.ico` (`windows.iconFile`); 16, 32, 48, 256. No `magick` on this Mac, so the .ico needs a small writer (PNG-in-ICO is a 6-byte header plus 16-byte entries).
+- Linux `.png`: `reroll-app/desktop/icons/icon.png` (`linux.iconFile`), 512 today.
+- Runtime window/taskbar icon: none set today. `Window(...)` in `reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Main.kt` takes `icon = painterResource(...)`; that needs a PNG among the desktop's resources (not in `ui-compose`, which is shared code).
+- About: shows no icon today (`ui/frame/About.kt`); adding one there is a UI change with screenshot goldens.

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<filter id="drop" x="-10%" y="-10%" width="120%" height="125%">
+  <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000" flood-opacity="0.35"/>
+</filter>
+
+<linearGradient id="hide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E2919"/><stop offset="1" stop-color="#25170D"/></linearGradient>
+<radialGradient id="sheen" cx="0.5" cy="0.35" r="0.6"><stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+</defs>
+
+<g filter="url(#drop)"><rect x="100" y="100" width="824" height="824" rx="185" ry="185" fill="url(#hide)"/></g>
+<rect x="100" y="100" width="824" height="824" rx="185" ry="185" fill="url(#sheen)"/>
+<rect x="124" y="124" width="776" height="776" rx="163" ry="163" fill="none" stroke="#C9AD6A" stroke-width="14"/>
+<rect x="150" y="150" width="724" height="724" rx="138" ry="138" fill="none" stroke="#160D07" stroke-width="6" stroke-dasharray="2 22" stroke-linecap="round"/>
+<polygon points="512.0,334.0 344.0,622.0 680.0,622.0" fill="#E2CB8C"/>
+<polygon points="512.0,220.0 252.2,370.0 512.0,334.0" fill="#B99550"/>
+<polygon points="512.0,220.0 512.0,334.0 771.8,370.0" fill="#B99550"/>
+<polygon points="252.2,370.0 344.0,622.0 512.0,334.0" fill="#7C5E28"/>
+<polygon points="771.8,370.0 512.0,334.0 680.0,622.0" fill="#7C5E28"/>
+<polygon points="252.2,370.0 252.2,670.0 344.0,622.0" fill="#B99550"/>
+<polygon points="771.8,370.0 680.0,622.0 771.8,670.0" fill="#B99550"/>
+<polygon points="252.2,670.0 512.0,820.0 344.0,622.0" fill="#7C5E28"/>
+<polygon points="771.8,670.0 680.0,622.0 512.0,820.0" fill="#7C5E28"/>
+<polygon points="344.0,622.0 512.0,820.0 680.0,622.0" fill="#B99550"/>
+<polygon points="512.0,220.0 771.8,370.0 771.8,670.0 512.0,820.0 252.2,670.0 252.2,370.0" fill="none" stroke="#160D07" stroke-width="14" stroke-linejoin="round"/>
+<line x1="512.0" y1="220.0" x2="512.0" y2="334.0" stroke="#160D07" stroke-width="9.8" stroke-linecap="round"/>
+<line x1="252.2" y1="370.0" x2="512.0" y2="334.0" stroke="#160D07" stroke-width="9.8" stroke-linecap="round"/>
+<line x1="771.8" y1="370.0" x2="512.0" y2="334.0" stroke="#160D07" stroke-width="9.8" stroke-linecap="round"/>
+<line x1="252.2" y1="370.0" x2="344.0" y2="622.0" stroke="#160D07" stroke-width="9.8" stroke-linecap="round"/>
+<line x1="771.8" y1="370.0" x2="680.0" y2="622.0" stroke="#160D07" stroke-width="9.8" stroke-linecap="round"/>
+<line x1="252.2" y1="670.0" x2="344.0" y2="622.0" stroke="#160D07" stroke-width="9.8" stroke-linecap="round"/>
+<line x1="771.8" y1="670.0" x2="680.0" y2="622.0" stroke="#160D07" stroke-width="9.8" stroke-linecap="round"/>
+<line x1="512.0" y1="820.0" x2="344.0" y2="622.0" stroke="#160D07" stroke-width="9.8" stroke-linecap="round"/>
+<line x1="512.0" y1="820.0" x2="680.0" y2="622.0" stroke="#160D07" stroke-width="9.8" stroke-linecap="round"/>
+<line x1="512.0" y1="334.0" x2="344.0" y2="622.0" stroke="#160D07" stroke-width="9.8" stroke-linecap="round"/>
+<line x1="512.0" y1="334.0" x2="680.0" y2="622.0" stroke="#160D07" stroke-width="9.8" stroke-linecap="round"/>
+<line x1="344.0" y1="622.0" x2="680.0" y2="622.0" stroke="#160D07" stroke-width="9.8" stroke-linecap="round"/>
+</svg>
