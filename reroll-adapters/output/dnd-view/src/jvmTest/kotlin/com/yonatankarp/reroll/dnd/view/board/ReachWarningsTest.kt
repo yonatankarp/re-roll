@@ -9,7 +9,9 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
+import com.yonatankarp.reroll.dnd.system.FightReads
 import com.yonatankarp.reroll.dnd.system.MoveTo
+import com.yonatankarp.reroll.dnd.system.SRD_RULEBOOK
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.Walk
@@ -47,6 +49,32 @@ private val AMONG_THREE_GOBLINS = aFightOn(
     aGoblin(GOBLIN_2) to Square(0, 2),
     aGoblin(GOBLIN_3) to Square(2, 2),
 )
+
+/**
+ * Hollis on 3,1 of a room five squares by two, goblin warrior 1 on 2,0 and goblin warrior 2 on 4,0: walking west to 0,1
+ * leaves warrior 2's reach at the first step and warrior 1's at the last.
+ */
+private val BETWEEN_TWO_GOBLINS = aFightOn(
+    groundOf(listOf(".....", ".....")),
+    HOLLIS to Square(3, 1),
+    aGoblin() to Square(2, 0),
+    aGoblin(GOBLIN_2) to Square(4, 0),
+)
+
+/**
+ * Hollis on 3,5 of open ground with goblin warrior 1 on 5,4 and goblin warrior 2 beside him on 2,5: to 7,4 the safe way
+ * goes round warrior 1's reach and leaves warrior 2's alone, the shorter way leaves both.
+ */
+private val PAST_A_GOBLIN_AWAY_FROM_ANOTHER = aFightOn(
+    groundOf(List(9) { "........." }),
+    HOLLIS to Square(3, 5),
+    aGoblin() to Square(5, 4),
+    aGoblin(GOBLIN_2) to Square(2, 5),
+)
+
+/** Asked where Hollis walks in [state], as the rules ask it. */
+private fun whereTo(state: DndState): MoveTo =
+    MoveTo(ActorId.PLAYER, FightReads.of(SRD_RULEBOOK).squaresToMove(state, state.actors.getValue(ActorId.PLAYER)))
 
 class ReachWarningsTest {
     @Test
@@ -109,6 +137,45 @@ class ReachWarningsTest {
 
         // When
         val actual = theBoardWhile(asked, BESIDE_A_GOBLIN, asked.options)?.spots?.single()?.warning
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `walking out of two goblins' reach names them in the order the walk leaves their reach`() {
+        // Given
+        val expected = "Leaving the reach of Goblin Warrior 2 and Goblin Warrior 1: they may strike you"
+
+        // When
+        val actual = theWarningOnTheTurnAt(BETWEEN_TWO_GOBLINS, 0, 1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the turn, a square with a shorter way warns of the foes its safe way leaves, not those of the shorter way`() {
+        // Given
+        val expected = true to "Leaving the reach of Goblin Warrior 2: it may strike you"
+
+        // When
+        val spot = theBoardWhile(ON_THE_TURN, PAST_A_GOBLIN_AWAY_FROM_ANOTHER, ON_THE_TURN.choices.map { it.option })?.spots.orEmpty().first { it.square == Combat.Square(7, 4) }
+        val actual = (spot.shorter != null) to spot.warning
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `asked where to walk, a square with a shorter way warns of the foes its safe way leaves, not those of the shorter way`() {
+        // Given
+        val asked = whereTo(PAST_A_GOBLIN_AWAY_FROM_ANOTHER)
+        val expected = true to "Leaving the reach of Goblin Warrior 2: it may strike you"
+
+        // When
+        val spot = theBoardWhile(asked, PAST_A_GOBLIN_AWAY_FROM_ANOTHER, asked.options)?.spots.orEmpty().first { it.square == Combat.Square(7, 4) }
+        val actual = (spot.shorter != null) to spot.warning
 
         // Then
         assertEquals(expected, actual)
