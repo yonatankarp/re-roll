@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_STOPS
 import com.yonatankarp.reroll.ui.fixtures.aWalkChangingGear
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
+import com.yonatankarp.reroll.ui.fixtures.aWalkThroughTheQuietHouse
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -41,6 +42,18 @@ class PageTest {
 
         // When
         val actual = Page.of(walk).lines
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a page of a scene that reads as nothing with nothing told has no lines`() {
+        // Given
+        val expected = emptyList<Line>()
+
+        // When
+        val actual = Page.of(aWalkThroughTheQuietHouse()).lines
 
         // Then
         assertEquals(expected, actual)
