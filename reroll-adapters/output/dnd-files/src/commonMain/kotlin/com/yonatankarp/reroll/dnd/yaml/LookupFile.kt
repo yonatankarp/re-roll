@@ -10,7 +10,8 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * A table looked up by a printed key rather than rolled on, as a Challenge Rating band: its name, the heading of its
- * key column (`keyedBy`), the headings of the columns after it, one or more, its rows, one or more, the picture every
+ * key column (`keyedBy`), the headings of the columns after it, one or more, its rows, one or more, the notes printed
+ * under it (`footnotes`), one or more where it has any, each opening with the mark its cells carry, the picture every
  * row shares the back of (`back`) and its book, checked, and kept by its id. Each row has its key, its cells and may
  * have its own picture (`art`), as a card's face.
  */
@@ -20,6 +21,7 @@ internal fun readLookup(item: Yaml): Decoded<UnplayedEntry> = Keys.entry(item) {
     val keyedBy = required("keyedBy", Values.words)
     val columns = required("columns", Values.list(Values.text, atLeastOne = true))
     val rows = required("rows", Values.list(ROW, atLeastOne = true))
+    optional("footnotes", Values.list(Values.words, atLeastOne = true))
     optional("back", BOOK_PICTURE)
     val source = required("source", Values.words)
     if (id != null && name != null && keyedBy != null && columns != null && rows != null && source != null) {
