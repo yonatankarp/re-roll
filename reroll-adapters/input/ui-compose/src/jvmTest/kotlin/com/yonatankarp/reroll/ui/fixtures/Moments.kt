@@ -206,3 +206,8 @@ fun theLevelPickedAlone(what: String = "a skill"): Card = Card.of(
     listOf(Card.Member("Corin Vale", "Corin Vale reaches level 2", null, null, "Wizard · choosing $what", Icon.PointedHat, Card.Member.Step.Choosing)),
     fanfare = true,
 )
+
+/** The party gone up to level 2 with every pick made, the player's too: each of them done, no one choosing. */
+fun theLevelsAllTaken(): Card = theLevelBeingPicked().let { card ->
+    Card.of(card.title, card.icon, card.aside, card.members.map { it.copy(step = Card.Member.Step.Done) }, card.fanfare)
+}

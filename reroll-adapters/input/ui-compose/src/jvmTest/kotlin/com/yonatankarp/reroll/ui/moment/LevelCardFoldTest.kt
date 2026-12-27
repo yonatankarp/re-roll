@@ -19,6 +19,7 @@ import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theLevelBeingPicked
 import com.yonatankarp.reroll.ui.fixtures.theLevelPickedAlone
+import com.yonatankarp.reroll.ui.fixtures.theLevelsAllTaken
 import com.yonatankarp.reroll.ui.frame.LocalWidthClass
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
@@ -104,6 +105,22 @@ class LevelCardFoldTest {
         onNodeWithContentDescription("$SHOW $THE_DONE").performClick()
         onNodeWithContentDescription("$HIDE $THE_DONE").performClick()
         val actual = onAllNodesWithContentDescription(", done", substring = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone a card with every pick made keeps every row and no show`() = onAPhone {
+        // Given
+        setContent { aCardAt(WidthClass.Phone, theLevelsAllTaken()) }
+        val expected = listOf(4, 0)
+
+        // When
+        val actual = listOf(
+            onAllNodesWithContentDescription(", done", substring = true).fetchSemanticsNodes().size,
+            onAllNodesWithContentDescription("$SHOW $THE_DONE").fetchSemanticsNodes().size,
+        )
 
         // Then
         assertEquals(expected, actual)
