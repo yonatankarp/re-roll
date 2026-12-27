@@ -9,6 +9,7 @@ classDiagram
     class `BookSections` {
         +heading(at: String) String?
         +resolve(id: String) String?
+        +resolveAll(links: List#lt;String#gt;) List#lt;String#gt;
         +under(storage: Folders, roots: List#lt;String#gt;)$ BookSections
     }
     class `CoverageFile` {
@@ -91,8 +92,8 @@ classDiagram
     }
     class `FolderLibrary` {
         +books() List#lt;ShelvedBook#gt;
-        ~boxFault(book: String, file: String, anchor: String?) String?
         +folders() Map#lt;String, Path#gt;
+        ~fragmentFault(book: String, file: String, anchor: String?) String?
         +section(book: String, file: String, anchor: String?) String?
         +shippedFaults() List#lt;LibraryFault#gt;
         ~text(book: String, file: String, anchor: String?) String?
