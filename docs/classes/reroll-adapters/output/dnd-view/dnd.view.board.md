@@ -36,6 +36,7 @@ classDiagram
         +provokes(state: DndState, mover: Actor, walk: Walk) Int
         +risky(state: DndState, mover: Actor, walk: Walk) Boolean
         +shorter(state: DndState, mover: Actor) Map#lt;Square, Offering#lt;Walk#gt;#gt;
+        +warning(state: DndState, mover: Actor, walk: Walk) String?
         +whole(state: DndState, mover: Actor) Int
     }
     `Fights` --> `Walking` : walking
