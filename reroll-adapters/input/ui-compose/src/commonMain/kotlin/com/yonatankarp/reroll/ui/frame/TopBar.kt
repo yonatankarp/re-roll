@@ -26,7 +26,8 @@ import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
- * The leather bar across the top of every screen, stitched and edged in gilt, in one of three states. Off a run, the
+ * The leather bar across the top of every screen, stitched and edged in gilt, in one of three states, each button
+ * named by a word as well as its glyph. Off a run, the
  * game's name and Menu. While a hero is made during a [game], Back, which takes back the last step or leaves, the
  * steps of the making, and Menu. Through the rest of a run, the hero's vitals, then Rest, Party, Journal and Save, and Menu; a phone's bar keeps
  * the vitals and Menu, the rest being in its bar at the foot. Menu opens the game's other things ([onMenu]), gilt
@@ -47,15 +48,15 @@ fun TopBar(width: WidthClass, game: GameBar?, menuOpen: Boolean, onMenu: () -> U
             when {
                 game == null -> Logo(Modifier.weight(1f))
                 game.making -> {
-                    BarButton(Glyph.Back, "Back", game::back)
+                    BarButton(Glyph.Back, "Back", width, game::back)
                     StepTrack(game.steps, width, game.onStep, Modifier.weight(1f))
                 }
                 else -> {
                     Box(Modifier.weight(1f)) { game.player?.let { Vitals(it, game) } }
-                    if (!phone) GameButtons(game)
+                    if (!phone) GameButtons(game, width)
                 }
             }
-            BarButton(Glyph.Menu, "Menu", onMenu, open = menuOpen)
+            BarButton(Glyph.Menu, "Menu", width, onMenu, open = menuOpen)
         }
     }
 }
@@ -65,12 +66,12 @@ fun TopBar(width: WidthClass, game: GameBar?, menuOpen: Boolean, onMenu: () -> U
  * to be told why; Party, Journal and Save, each unavailable where it has nothing to do.
  */
 @Composable
-private fun GameButtons(game: GameBar) {
+private fun GameButtons(game: GameBar, width: WidthClass) {
     val open = game.open
-    BarButton(Glyph.Rest, "Rest", game.intents::camp, open = open == GameBar.Opened.Camp, enabled = game.shown, unoffered = NONE_NOW.takeUnless { game.rests })
-    BarButton(Glyph.Party, "Party", game.intents::toggleParty, open = open == GameBar.Opened.Party, enabled = game.party, command = FrameShortcut.Party)
-    BarButton(Glyph.Journal, "Journal", game.intents::toggleJournal, open = open == GameBar.Opened.Journal, enabled = game.shown, command = FrameShortcut.Journal)
-    BarButton(Glyph.Save, "Save the game", game.intents::save, enabled = game.underWay, command = FrameShortcut.Save)
+    BarButton(Glyph.Rest, "Rest", width, game.intents::camp, open = open == GameBar.Opened.Camp, enabled = game.shown, unoffered = NONE_NOW.takeUnless { game.rests })
+    BarButton(Glyph.Party, "Party", width, game.intents::toggleParty, open = open == GameBar.Opened.Party, enabled = game.party, command = FrameShortcut.Party)
+    BarButton(Glyph.Journal, "Journal", width, game.intents::toggleJournal, open = open == GameBar.Opened.Journal, enabled = game.shown, command = FrameShortcut.Journal)
+    BarButton(Glyph.Save, "Save", width, game.intents::save, description = "Save the game", enabled = game.underWay, command = FrameShortcut.Save)
 }
 
 /** The game's name, on one line, smaller where a narrow window and large text leave it too little room. */
