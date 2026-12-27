@@ -201,6 +201,18 @@ class ReadAloudBeyondTest {
     }
 
     @Test
+    fun `a box found in the scene's text only inside longer words adds to it`() {
+        // Given
+        val boxes = listOf("ain drums on the tin roo")
+
+        // When
+        val actual = readAloudBeyond(boxes, scene)
+
+        // Then
+        assertEquals(boxes, actual)
+    }
+
+    @Test
     fun `boxes are kept where there is no scene text to hold them`() {
         // Given
         val boxes = listOf("Rain drums on the tin roof.")

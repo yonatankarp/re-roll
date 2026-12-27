@@ -34,8 +34,11 @@ fun readAloudBoxes(markdown: String): List<List<String>> {
  */
 fun readAloudBeyond(boxes: List<String>, shown: String?): List<String> {
     val page = shown?.let(::plain) ?: return boxes
-    return if (boxes.all { plain(it) in page }) emptyList() else boxes
+    return if (boxes.all { holds(page, plain(it)) }) emptyList() else boxes
 }
+
+// Whether [part] stands in [page] as whole words: a letter beside it would make it part of another word.
+private fun holds(page: String, part: String): Boolean = Regex("(?<!\\p{L})${Regex.escape(part)}(?!\\p{L})").containsMatchIn(page)
 
 private val QUOTES = mapOf('‘' to '\'', '’' to '\'', '“' to '"', '”' to '"')
 
