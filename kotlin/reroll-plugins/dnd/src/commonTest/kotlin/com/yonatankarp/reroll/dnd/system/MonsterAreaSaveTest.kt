@@ -108,9 +108,10 @@ class MonsterAreaSaveTest {
     }
 
     @Test
-    fun `a sphere catches every creature within its radius of the foe aimed at, and none farther`() {
-        // Given: the fighter 45 feet off; a goblin 10 feet from it on a diagonal, a second goblin 15 feet from it
-        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(10, 3), aGoblin() to Square(12, 5), aGoblin(GOBLIN_2) to Square(13, 3))
+    fun `a sphere catches every creature at least half within its radius of the corner south-east of the foe aimed at, and none less`() {
+        // Given: the fighter 45 feet off, so the ball bursts at the corner south-east of 10,3; a goblin on 11,5, most of
+        // its square within 10 feet of that corner, a second goblin on 12,5, under a third of its square within them
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(10, 3), aGoblin() to Square(11, 5), aGoblin(GOBLIN_2) to Square(12, 5))
         val expected = listOf(PLAYER, GOBLIN)
 
         // When
@@ -166,8 +167,25 @@ class MonsterAreaSaveTest {
     }
 
     @Test
-    fun `a creature behind total cover from where a sphere spreads is not caught`() {
-        // Given: a wall between the fighter and a goblin 10 feet east of it
+    fun `a creature caught in a sphere saves with the cover it has from the corner the sphere bursts at`() {
+        // Given: the ball bursts at the corner south-east of the fighter's square; a goblin on 11,2, a wall on 11,3 in the
+        // way of two of the lines from that corner to the goblin's corners, though of none from the fighter's north-east
+        // corner; the 2d6 shows 3 and 4, the fighter's save 1, the goblin's 9, +2 and +2 for its half cover, meets DC 13
+        val walled = groundWith(walls = setOf(Square(11, 3)))
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(10, 3), aGoblin() to Square(11, 2), terrain = walled)
+        val expected = listOf(fire(PLAYER, 7), fire(GOBLIN, 3))
+
+        // When
+        val actual = fight.breathed(BALL, PLAYER, 3, 4, 1, 9).damaged()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a creature behind total cover from the corner a sphere bursts at is not caught`() {
+        // Given: a wall between the corner south-east of the fighter's square, where the ball bursts, and a goblin 10
+        // feet east of the fighter
         val walled = groundWith(walls = setOf(Square(11, 2), Square(11, 3), Square(11, 4)))
         val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(10, 3), aGoblin() to Square(12, 3), terrain = walled)
         val expected = listOf(PLAYER)

@@ -48,7 +48,8 @@ private fun Actor.burstOf(action: KnownAction.Id, rulebook: Rulebook): Monster.A
  * What the creatures a burst catches save against, of the ability [ability] at [dc], keeping what [onSuccess] leaves
  * of the damage on a success, with Magic Resistance where it is [againstSpell]: a spell attack's shard, a spell, whose
  * success leaves nothing of it, or a save action's area printed at [place], whose [save] leaves its conditions on a
- * failure and its immunity on a success; the area spreads from the one making it where it is [fromItself].
+ * failure and its immunity on a success; the area spreads from the one making it where it is [fromItself], and from
+ * the corner south-east of the target's square where it bursts at that [corner], as a sphere does.
  */
 private class Blast(
     val ability: Ability,
@@ -56,6 +57,7 @@ private class Blast(
     val onSuccess: SavedDamage,
     val againstSpell: Boolean,
     val fromItself: Boolean,
+    val corner: Boolean,
     val place: Int,
     val save: Monster.Save?,
 )
@@ -66,11 +68,11 @@ private fun Actor.blastOf(action: KnownAction.Id, rulebook: Rulebook): Blast? {
         is KnownAction.Id.Printed -> action.index
         is KnownAction.Id.Wielded, is KnownAction.Id.Thrown, KnownAction.Id.UnarmedStrike, is KnownAction.Id.Cast -> return null
     }
-    burstOf(action, rulebook)?.let { return Blast(it.ability, it.dc, SavedDamage.None, againstSpell = true, fromItself = false, place, save = null) }
+    burstOf(action, rulebook)?.let { return Blast(it.ability, it.dc, SavedDamage.None, againstSpell = true, fromItself = false, corner = false, place, save = null) }
     val printed = saveActionOf(action, rulebook) ?: return null
     val area = printed.area ?: return null
     val onSuccess = if (printed.save.halved) SavedDamage.Half else SavedDamage.None
-    return Blast(printed.save.ability, printed.save.dc, onSuccess, printed.spell, area.fromItself, place, printed.save)
+    return Blast(printed.save.ability, printed.save.dc, onSuccess, printed.spell, area.fromItself, area is Monster.SaveAction.Area.Sphere, place, printed.save)
 }
 
 /**
@@ -88,12 +90,14 @@ internal fun DndState.caughtRound(target: Actor, burst: Monster.Action.Burst): L
     }
 }
 
-// The cover [creature] has from [target]'s square, none for the target itself; null where either stands nowhere. An area
-// from the one making it passes the maker as [target], so it is the maker's square cover is had from.
-private fun DndState.coverFrom(target: Actor, creature: Actor): Cover? {
+// The cover [creature] has from [target]'s square, from its corner south-east alone where the area bursts at that
+// [corner], none for the target itself; null where either stands nowhere. An area from the one making it passes the
+// maker as [target], so it is the maker's square cover is had from.
+private fun DndState.coverFrom(target: Actor, creature: Actor, corner: Boolean = false): Cover? {
     val centre = squareOf(target) ?: return null
     val at = squareOf(creature) ?: return null
-    return if (creature.id == target.id) Cover.None else coverBetween(centre, at, setOf(target.id, creature.id))
+    val point = (centre.x + 1 to centre.y + 1).takeIf { corner }
+    return if (creature.id == target.id) Cover.None else coverBetween(centre, at, setOf(target.id, creature.id), point)
 }
 
 /**
@@ -101,8 +105,9 @@ private fun DndState.coverFrom(target: Actor, creature: Actor): Cover? {
  * save with the cover it has from the target's square, with Magic Resistance as against a spell; a failure takes all
  * the damage rolled and a success none, so Evasion leaves nothing more ([savedAgainst]). A stat block's save action
  * that fills an area goes off so too ([caughtAiming]), its save's own ability and DC, Magic Resistance only where it is
- * a spell, the cover had from the attacker's square for a cone or a line, a success keeping half the damage where it
- * says so, a failure leaving its conditions and a success its immunity ([leftBy]). Each saves in the state those
+ * a spell, the cover had from the attacker's square for a cone or a line and from the corner it bursts at for a
+ * sphere, a success keeping half the damage where it says so, a failure leaving its conditions and a success its
+ * immunity ([leftBy]). Each saves in the state those
  * before it left; one dead by then makes none. One that may spend a Luck Point on its save is asked before it (the
  * first's [DndFrame.Burst.luck] already chosen); one that may strike back at the attacker is offered it right after
  * its own damage (a stat block strikes back with nothing, so the attacker caught never does), then makes its save to
@@ -124,7 +129,7 @@ internal fun DndState.burstGoesOff(frame: DndFrame.Burst, rulebook: Rulebook, di
     var now = this
     frame.caught.forEachIndexed { index, caught ->
         val saving = now.actors[caught]?.takeIf { !it.isDead } ?: return@forEachIndexed
-        val cover = now.coverFrom(from, saving) ?: return@forEachIndexed
+        val cover = now.coverFrom(from, saving, blast.corner) ?: return@forEachIndexed
         val chosen = if (index == 0) frame.luck else null
         val lucked = DndFrame.Burst(frame.attacker, frame.action, frame.target, frame.rolled, frame.caught.drop(index), left, chosen)
         now.luckBeforeSaving(lucked, blast.ability, caught, rulebook)?.let { return SystemResult(events = events, next = listOf(it)) }
