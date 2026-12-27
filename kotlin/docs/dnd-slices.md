@@ -16507,3 +16507,12 @@ moves.
   root and so can read a file made unreadable. `PlayedOnTheDesktopTest`, which timed out once under load, passed run
   alone. `checkPack` over the shipped plugins (`RE_ROLL_ROOTS=plugins`): exit 0, 0 issues, 2919 not played yet (3030
   on main a84be6fc). The books checkPack is to run locally.
+- **Merge with main 7755f003** (#440's Chain Lightning, lane104's half-square areas). An area reads `count` 1 and no
+  `within`, so it never takes #440's up-to-N reach; the one-foe save and the burst share `leftBy`. Under lane104 a
+  square is caught only when at least half of it is in the area, and a sphere bursts at the corner south-east of the
+  foe's square: its Total Cover (`unwalled`, `corner`) and a caught creature's save cover (`coverFrom`) are both
+  counted from that corner. Tests moved to lane104's rule: the cone tests' ally and goblins from beside the cone's
+  start or row 1 to its far edge (the 15-foot cone is now 5 squares), the sphere-radius test to a square more than
+  half in and one under a third in, and the sphere Total Cover test renamed for the corner. New: a creature caught in a
+  sphere saves with the cover it has from the burst corner (kills: the save cover from the foe's best corner).
+  srd52 stat blocks: 206 all, 126 some.

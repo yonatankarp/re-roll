@@ -67,10 +67,10 @@ private fun DndState.offered(): List<String> =
 class MonsterAreaSaveTest {
     @Test
     fun `a cone catches every creature in it, the foe aimed at first, the breathers own side too, and none past it`() {
-        // Given: aimed east at the fighter two squares off; the party's ally beside the cone's start, a goblin at its
-        // far edge, a second goblin a square past its end
+        // Given: aimed east at the fighter two squares off; the party's ally at the cone's far edge on one side, a goblin
+        // at it on the other, a second goblin a square past its end
         val fight = theBreatherAmong(
-            anAlly() to Square(2, 4), thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin() to Square(4, 1), aGoblin(GOBLIN_2) to Square(5, 3),
+            anAlly() to Square(4, 4), thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin() to Square(4, 2), aGoblin(GOBLIN_2) to Square(5, 3),
         )
         val expected = listOf(PLAYER, ALLY, GOBLIN)
 
@@ -84,7 +84,7 @@ class MonsterAreaSaveTest {
     @Test
     fun `the damage is rolled once, each creature caught taking all of it on a failure and half on a success`() {
         // Given: the 2d6 shows 3 and 4; the fighter's save shows 1, the ally's 20, the goblin's 1
-        val fight = theBreatherAmong(anAlly() to Square(2, 4), thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin() to Square(4, 1))
+        val fight = theBreatherAmong(anAlly() to Square(4, 4), thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin() to Square(4, 2))
         val expected = listOf(fire(PLAYER, 7), fire(ALLY, 3), fire(GOBLIN, 7))
 
         // When
@@ -126,7 +126,7 @@ class MonsterAreaSaveTest {
         // Given: aimed east at the fighter at the cone's end; a goblin beside the breather, a second goblin between it
         // and the fighter; the 2d6 shows 3 and 4, the fighter's save 1, the second goblin's 1, the goblin's 9, +2 and no
         // cover from the breather, short of DC 13
-        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(4, 3), aGoblin(GOBLIN_2) to Square(3, 4), aGoblin() to Square(2, 4))
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(4, 3), aGoblin(GOBLIN_2) to Square(3, 3), aGoblin() to Square(2, 3))
         val expected = listOf(fire(PLAYER, 7), fire(GOBLIN_2, 7), fire(GOBLIN, 7))
 
         // When
@@ -254,7 +254,7 @@ class MonsterAreaSaveTest {
     @Test
     fun `each creature caught that fails gives in to its condition, and one that succeeds does not`() {
         // Given: the gaze aimed at the fighter, whose save shows 1, and the ally's 20
-        val fight = theBreatherAmong(anAlly() to Square(2, 4), thePlayer(SRD_FIGHTER) to Square(3, 3))
+        val fight = theBreatherAmong(anAlly() to Square(4, 4), thePlayer(SRD_FIGHTER) to Square(3, 3))
         val expected = listOf(true, false)
 
         // When
@@ -270,7 +270,7 @@ class MonsterAreaSaveTest {
     @Test
     fun `a creature with magic resistance caught by an area that is a spell saves with advantage`() {
         // Given: the 2d6 shows 3 and 4; the fighter's save shows 1; the magic-resistant goblin rolls 5 and 18, keeping 18, +2
-        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin(statBlock = MAGIC_RESISTANT_GOBLIN) to Square(4, 1), statBlock = A_SPELL_BREATHER)
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin(statBlock = MAGIC_RESISTANT_GOBLIN) to Square(4, 2), statBlock = A_SPELL_BREATHER)
         val expected = listOf(aSave(GOBLIN, Ability.Dexterity, 13, 18, 20, setAside = 5))
 
         // When
@@ -283,7 +283,7 @@ class MonsterAreaSaveTest {
     @Test
     fun `a creature with magic resistance caught by an area that is no spell saves without advantage`() {
         // Given: the 2d6 shows 3 and 4; the fighter's save shows 1; the magic-resistant goblin rolls 5, +2
-        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin(statBlock = MAGIC_RESISTANT_GOBLIN) to Square(4, 1))
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin(statBlock = MAGIC_RESISTANT_GOBLIN) to Square(4, 2))
         val expected = listOf(aSave(GOBLIN, Ability.Dexterity, 13, 5, 7))
 
         // When
@@ -310,7 +310,7 @@ class MonsterAreaSaveTest {
     @Test
     fun `a creature that succeeds on an area's save that leaves an immunity is not caught by that area again`() {
         // Given: the gaze aimed at the fighter, whose save shows 1, and the ally's 20, the ally then immune to it
-        val fight = theBreatherAmong(anAlly() to Square(2, 4), thePlayer(SRD_FIGHTER) to Square(3, 3))
+        val fight = theBreatherAmong(anAlly() to Square(4, 4), thePlayer(SRD_FIGHTER) to Square(3, 3))
         val expected = listOf(PLAYER)
 
         // When
@@ -335,9 +335,9 @@ class MonsterAreaSaveTest {
 
     @Test
     fun `a creature caught that fails by the margin gets the condition given only so, and one that fails by less does not`() {
-        // Given: the sting aimed at the fighter, a goblin at the cone's far edge, a second beside its start; the 1d4
+        // Given: the sting aimed at the fighter, a goblin at the cone's far edge, a second at it on the other side; the 1d4
         // shows 2, the fighter's save 20, the goblin's 1 (short of DC 12 by 11), the second goblin's 9 (short by 3)
-        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin() to Square(4, 1), aGoblin(GOBLIN_2) to Square(2, 4))
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin() to Square(4, 2), aGoblin(GOBLIN_2) to Square(4, 4))
         val expected = listOf(true to true, true to false)
 
         // When
@@ -352,7 +352,7 @@ class MonsterAreaSaveTest {
     fun `a creature caught that is immune to the condition another is tied to gets neither`() {
         // Given: the sting aimed at the fighter, a goblin immune to Poisoned at the cone's far edge; the 1d4 shows 2,
         // the fighter's save 20, the goblin's 1, short by 11
-        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin(statBlock = immuneTo(Condition.Poisoned)) to Square(4, 1))
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(3, 3), aGoblin(statBlock = immuneTo(Condition.Poisoned)) to Square(4, 2))
         val expected = false to false
 
         // When
