@@ -96,7 +96,7 @@ internal fun DndState.caughtRound(target: Actor, burst: Monster.Action.Burst): L
 private fun DndState.coverFrom(target: Actor, creature: Actor, corner: Boolean = false): Cover? {
     val centre = squareOf(target) ?: return null
     val at = squareOf(creature) ?: return null
-    val point = (centre.x + 1 to centre.y + 1).takeIf { corner }
+    val point = (centre.x + 1.0 to centre.y + 1.0).takeIf { corner }
     return if (creature.id == target.id) Cover.None else coverBetween(centre, at, setOf(target.id, creature.id), point)
 }
 

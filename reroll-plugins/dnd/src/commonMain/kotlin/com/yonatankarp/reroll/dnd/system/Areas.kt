@@ -60,7 +60,7 @@ internal fun DndState.aimsFor(caster: Actor, spell: Spell, area: Spell.Resolutio
 internal fun DndState.caughtBy(caster: Actor, spell: Spell, area: Spell.Resolution.Save.Area, square: Square, rulebook: Rulebook): List<Actor> {
     val within = areaSquares(caster, area, square)
     val sphere = area is Spell.Resolution.Save.Sphere
-    val caught = everyoneIn().filter { creature -> squareOf(creature) in within && unwalled(caster, square, creature, sphere) }
+    val caught = everyoneIn().filter { creature -> squareOf(creature) in within && unwalled(caster, square, creature, (square.x + 1.0 to square.y + 1.0).takeIf { sphere }) }
     return when (area) {
         is Spell.Resolution.Save.Sphere -> {
             val chosen = choosableBy(caster, spell, rulebook)
@@ -100,13 +100,11 @@ internal fun DndState.areaSquares(caster: Actor, area: Spell.Resolution.Save.Are
 }
 
 /**
- * Whether [creature] is not behind Total Cover from [square], where [caster]'s area spreads from: from the square's
- * corner south-east alone when the area bursts at that [corner], as a sphere does ([Area.Shape.Sphere]).
+ * Whether [creature] is not behind Total Cover from [square], where [caster]'s area spreads from: from its [point] of
+ * origin alone where it has one, as a sphere's corner south-east of the square or a cone's [Area.pointOfOrigin].
  */
-internal fun DndState.unwalled(caster: Actor, square: Square, creature: Actor, corner: Boolean = false): Boolean {
-    val point = (square.x + 1 to square.y + 1).takeIf { corner }
-    return coverBetween(square, checkNotNull(squareOf(creature)), setOf(caster.id, creature.id), point) != Cover.Total
-}
+internal fun DndState.unwalled(caster: Actor, square: Square, creature: Actor, point: Pair<Double, Double>? = null): Boolean =
+    coverBetween(square, checkNotNull(squareOf(creature)), setOf(caster.id, creature.id), point) != Cover.Total
 
 /** The squares of the fight's map within [feet] of [origin], row by row. */
 private fun DndState.squaresWithin(feet: Int, origin: Square): List<Square> {

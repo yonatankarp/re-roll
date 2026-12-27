@@ -281,9 +281,10 @@ class Terrain(
      * attacker's best corner to the target square's four corners, each one through a wall being blocked. One or two
      * blocked is half cover, three is three-quarters, four is total. Cover squares and [creatures] standing between
      * the two (not on either end) give at least their own cover; a creature gives half. An area that spreads from one
-     * [point] of [from], as a sphere from its corner, draws its lines from that point alone.
+     * [point] of [from], as a sphere from its corner or a cone from where it leaves the square, draws its lines from
+     * that point alone, whole numbers being the grid's lines.
      */
-    fun cover(from: Square, to: Square, creatures: Set<Square>, point: Pair<Int, Int>? = null): Cover {
+    fun cover(from: Square, to: Square, creatures: Set<Square>, point: Pair<Double, Double>? = null): Cover {
         // Only squares in the box the two span, other than the two themselves, can be in the way.
         val box = (minOf(from.y, to.y)..maxOf(from.y, to.y)).flatMap { y ->
             (minOf(from.x, to.x)..maxOf(from.x, to.x)).map { x -> Square(x, y) }
@@ -292,10 +293,10 @@ class Terrain(
         val blocked = if (nearWalls.isEmpty()) {
             0
         } else {
-            (point?.let(::listOf) ?: corners(from)).minOf { (cx, cy) ->
+            (point?.let(::listOf) ?: corners(from).map { (x, y) -> x.toDouble() to y.toDouble() }).minOf { (cx, cy) ->
                 corners(to).count { (tx, ty) ->
-                    nearWalls.any { crosses(cx.toDouble(), cy.toDouble(), tx.toDouble(), ty.toDouble(), it) } ||
-                        walls.stops(grid, cx, cy, tx, ty)
+                    nearWalls.any { crosses(cx, cy, tx.toDouble(), ty.toDouble(), it) } ||
+                        walls.stops(grid, cx, cy, tx.toDouble(), ty.toDouble())
                 }
             }
         }

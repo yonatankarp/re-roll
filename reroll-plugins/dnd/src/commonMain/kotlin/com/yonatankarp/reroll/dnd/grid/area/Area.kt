@@ -115,6 +115,25 @@ class Area private constructor(
         }?.let { halfIn(point, it) } == true
     }
 
+    /**
+     * The one point lines to what the area catches start from, its point of origin, where whole numbers are the grid's
+     * lines (x, y the top left corner of square x, y): a sphere's corner south-east of the square aimed at, a cone's or a
+     * line's where the way to the aim leaves the origin's square ([pointed]). None for another shape, nor for a cone or a
+     * line aimed at the origin's own square.
+     */
+    val pointOfOrigin: Pair<Double, Double>?
+        get() = when (shape) {
+            is Shape.Sphere -> aimX + 1.0 to aimY + 1.0
+            is Shape.Cone, is Shape.Line -> {
+                // As [pointed]'s start, but in whole steps, so a straight or diagonal way leaves exactly at a side's middle or a corner.
+                val dx = aimX - origin.x
+                val dy = aimY - origin.y
+                val far = maxOf(abs(dx), abs(dy)).toDouble()
+                (origin.x + HALF + dx * HALF / far to origin.y + HALF + dy * HALF / far).takeIf { far > 0 }
+            }
+            else -> null
+        }
+
     private fun feetFromAim(point: Square): Int = maxOf(abs(aimX - point.x), abs(aimY - point.y)) * SQUARE_FEET
 
     /**

@@ -4,6 +4,9 @@ import com.yonatankarp.reroll.dnd.grid.GridSize
 import com.yonatankarp.reroll.dnd.grid.SQUARE_FEET
 import com.yonatankarp.reroll.dnd.grid.Square
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.round
 import kotlin.math.sign
 
 /**
@@ -31,34 +34,38 @@ class Walls(squares: Set<Square>, openCorners: Set<Corner>) {
         x < 0 || y < 0 || x >= grid.width || y >= grid.height || Square(x, y) in squares
 
     /**
-     * Whether a straight line between two points where squares of the [grid] meet is stopped: it runs along a grid
-     * line between two walls, or the map's edge and a wall, or passes, between its ends, through a corner where two
-     * walls meet diagonally and that no one opened.
+     * Whether a straight line between two points on the [grid], where whole numbers are its lines, is stopped: it runs
+     * along a grid line between two walls, or the map's edge and a wall, or passes, between its ends, through a corner
+     * where two walls meet diagonally and that no one opened.
      */
-    internal fun stops(grid: GridSize, ax: Int, ay: Int, bx: Int, by: Int): Boolean =
+    internal fun stops(grid: GridSize, ax: Double, ay: Double, bx: Double, by: Double): Boolean =
         alongWalls(grid, ax, ay, bx, by) || throughPinch(grid, ax, ay, bx, by)
 
-    private fun alongWalls(grid: GridSize, ax: Int, ay: Int, bx: Int, by: Int): Boolean = when {
-        ay == by -> (minOf(ax, bx) until maxOf(ax, bx)).any { x -> at(grid, x, ay - 1) && at(grid, x, ay) }
-        ax == bx -> (minOf(ay, by) until maxOf(ay, by)).any { y -> at(grid, ax - 1, y) && at(grid, ax, y) }
+    private fun alongWalls(grid: GridSize, ax: Double, ay: Double, bx: Double, by: Double): Boolean = when {
+        ay == by && ay == floor(ay) -> squaresAlong(ax, bx).any { x -> at(grid, x, ay.toInt() - 1) && at(grid, x, ay.toInt()) }
+        ax == bx && ax == floor(ax) -> squaresAlong(ay, by).any { y -> at(grid, ax.toInt() - 1, y) && at(grid, ax.toInt(), y) }
         else -> false
     }
 
-    private fun throughPinch(grid: GridSize, ax: Int, ay: Int, bx: Int, by: Int): Boolean {
+    // The squares a stretch of a grid line from a to b runs beside, one on each side.
+    private fun squaresAlong(a: Double, b: Double): IntRange = floor(minOf(a, b)).toInt() until ceil(maxOf(a, b)).toInt()
+
+    private fun throughPinch(grid: GridSize, ax: Double, ay: Double, bx: Double, by: Double): Boolean {
         val dx = bx - ax
         val dy = by - ay
-        if (dx == 0 || dy == 0) return false
-        val steps = gcd(abs(dx), abs(dy))
-        return (1 until steps).any { step ->
-            val px = ax + dx / steps * step
-            val py = ay + dy / steps * step
+        if (dx == 0.0 || dy == 0.0) return false
+        // Each whole x strictly between the ends where the line meets a whole y is a corner it passes through.
+        return (ceil(minOf(ax, bx)).toInt()..floor(maxOf(ax, bx)).toInt()).any { px ->
+            val t = (px - ax) / dx
+            val y = ay + t * dy
+            val py = round(y).toInt()
             // The line runs between the two squares it doesn't enter; both walls close it.
             val pinched = if (dx.sign == dy.sign) {
                 at(grid, px, py - 1) && at(grid, px - 1, py)
             } else {
                 at(grid, px - 1, py - 1) && at(grid, px, py)
             }
-            pinched && Corner(px, py) !in openCorners
+            t > 0 && t < 1 && abs(y - py) < ON_CORNER && pinched && Corner(px, py) !in openCorners
         }
     }
 
@@ -83,4 +90,5 @@ class Walls(squares: Set<Square>, openCorners: Set<Corner>) {
     override fun toString(): String = "Walls(squares=$squares, openCorners=$openCorners)"
 }
 
-private tailrec fun gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)
+// How near a whole number a line's y must come for it to pass through a corner, well under any real offset.
+private const val ON_CORNER = 1e-9

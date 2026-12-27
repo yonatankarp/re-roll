@@ -250,4 +250,24 @@ class AreaConeTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // Cover from a cone is had against its point of origin (SRD 5.2.1 Rules Glossary, Area of Effect), where the way to
+    // the aim leaves the caster's square: a side's middle aimed straight, a corner aimed diagonally, else along a side.
+    @Test
+    fun `a cone's point of origin is where the way to its aim leaves its caster's square`() {
+        // Given: the caster on 1,3, whose square runs from 1 to 2 across and 3 to 4 down
+        val caster = Square(1, 3)
+        val table = listOf(
+            Square(4, 3) to (2.0 to 3.5),
+            Square(3, 1) to (2.0 to 3.0),
+            Square(4, 2) to (2.0 to 3.5 - 1.0 / 6),
+        )
+        val expected = table.map { (_, point) -> point }
+
+        // When
+        val actual = table.map { (aim, _) -> Area.aimedAt(Cone(15), caster, aim).pointOfOrigin }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
