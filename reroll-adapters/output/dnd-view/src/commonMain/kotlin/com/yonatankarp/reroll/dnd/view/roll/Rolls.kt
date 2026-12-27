@@ -4,8 +4,10 @@ import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.view.words.BLOW
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.words
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -15,7 +17,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
  * it (for damage, took it): a check, an attack, a saving throw and a Death Saving Throw with the d20 that counted, what
  * was added and what it had to reach, an attack, on a creature or an object on the map, as a hit or a miss; damage taken,
  * by a creature with its amount and type, by an object with its amount; a Hit Die rolled, its die and what was added;
- * nothing for any other event.
+ * nothing for any other event. A roll of a die that counted tells what was added to it, and is told as the DM tells it
+ * ([told]).
  */
 internal class Rolls(private val names: Names) {
     fun of(event: DndEvent, before: DndState): Roll? = when (event) {
@@ -26,8 +29,8 @@ internal class Rolls(private val names: Names) {
         )
         is DndEvent.DeathSaveRolled -> Roll(
             names.of(event.actor, before), "Death save", "${event.total} vs $DEATH_SAVE_DC", event.saved.outcome,
-            Roll.Kept(Die.D20.sides, event.counts.value), foe(event.actor, before),
-        )
+            Roll.Kept(Die.D20.sides, event.counts.value), foe(event.actor, before), bonus = event.total - event.counts.value,
+        ).told(names.shortOf(event.actor, before))
         is DndEvent.Damaged -> Roll(
             names.of(event.actor, before), "Damage taken",
             listOfNotNull("${event.amount}", event.type?.words).joinToString(" ") +
@@ -36,8 +39,8 @@ internal class Rolls(private val names: Names) {
         )
         is DndEvent.DieRolled -> Roll(
             names.of(event.actor, before), "Hit Die", sum(event.face, event.total), Roll.Outcome.None,
-            Roll.Kept(event.sides, event.face), foe(event.actor, before),
-        )
+            Roll.Kept(event.sides, event.face), foe(event.actor, before), bonus = event.bonus,
+        ).told(names.shortOf(event.actor, before))
         is DndEvent.CharacterChosen, is DndEvent.XpAwarded, is DndEvent.Rested, is DndEvent.ResourceSpent,
         is DndEvent.Healed, is DndEvent.TempHpGained, is DndEvent.EffectAdded, is DndEvent.EffectEnded, is DndEvent.HaltEnded,
         is DndEvent.EffectExtended, is DndEvent.ExhaustionChanged, is DndEvent.ExhaustedToDeath, is DndEvent.OrdealChanged, is DndEvent.ApartChanged, is DndEvent.Revived,
@@ -60,31 +63,40 @@ internal class Rolls(private val names: Names) {
         val outcome = event.success.outcome
         val kept = Roll.Kept(Die.D20.sides, event.natural.value)
         val foe = foe(event.actor, before)
+        val bonus = event.total - event.natural.value
         return when (val against = event.against) {
             is DndEvent.RollReported.Against.Check -> Roll(
                 actor, against.made?.let { "${madeWith(it)} check" } ?: "Check",
-                math(event.natural, event.total, "DC ${against.dc.value}"), outcome, kept, foe,
-            )
+                math(event.natural, event.total, "DC ${against.dc.value}"), outcome, kept, foe, bonus = bonus,
+            ).told(names.shortOf(event.actor, before))
             is DndEvent.RollReported.Against.Save -> Roll(
                 actor, "${against.ability.words} save", math(event.natural, event.total, "DC ${against.dc.value}"),
-                outcome, kept, foe,
-            )
+                outcome, kept, foe, bonus = bonus,
+            ).told(names.shortOf(event.actor, before))
             is DndEvent.RollReported.Against.Object -> {
                 val natural = event.natural.takeIf { it == D20Face.ONE || it == D20Face.TWENTY }?.let { ", natural $it" }
+                val with = names.actionOf(event.actor, against.action, before)
+                val at = names.objectOf(against.thing, before)
                 Roll(
-                    actor, "${names.actionOf(event.actor, against.action, before)} → ${names.objectOf(against.thing, before)}",
+                    actor, "$with → $at",
                     math(event.natural, event.total, "AC ${against.armorClass}") + natural.orEmpty(),
                     if (event.success) Roll.Outcome.Hit else Roll.Outcome.Miss, kept, foe,
-                )
+                    bonus = bonus,
+                ).told(names.shortOf(event.actor, before), against.outcome.critical, names.nounOf(event.actor, against.action, before), at)
             }
             is DndEvent.RollReported.Against.Attack -> {
                 val with = against.action?.let { names.actionOf(event.actor, it, before) } ?: "Attack"
+                val at = names.of(against.target, before)
                 // A natural 1 or 20 decides an attack whatever the total, so the math says why.
                 val natural = event.natural.takeIf { it == D20Face.ONE || it == D20Face.TWENTY }?.let { ", natural $it" }
                 Roll(
-                    actor, "$with → ${names.of(against.target, before)}",
+                    actor, "$with → $at",
                     math(event.natural, event.total, "AC ${against.armorClass}") + natural.orEmpty(),
                     if (event.success) Roll.Outcome.Hit else Roll.Outcome.Miss, kept, foe,
+                    bonus = bonus,
+                ).told(
+                    names.shortOf(event.actor, before), against.outcome.critical,
+                    against.action?.let { names.nounOf(event.actor, it, before) } ?: BLOW, names.shortOf(against.target, before),
                 )
             }
         }
@@ -104,6 +116,12 @@ internal class Rolls(private val names: Names) {
     private fun foe(actor: ActorId, before: DndState): Boolean = before.actors[actor]?.side == Actor.Side.Enemy
 
     private val Boolean.outcome: Roll.Outcome get() = if (this) Roll.Outcome.Success else Roll.Outcome.Failure
+
+    /** Whether an attack with this outcome landed a Critical Hit. */
+    private val AttackOutcome.critical: Boolean get() = when (this) {
+        AttackOutcome.Miss -> false
+        is AttackOutcome.Hit -> critical
+    }
 }
 
 /** What a Death Saving Throw has to reach. */
