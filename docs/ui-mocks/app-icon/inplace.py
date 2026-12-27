@@ -8,14 +8,17 @@ from pathlib import Path
 
 ICONS, GOLDENS, OUT = (Path(a) for a in sys.argv[1:4])
 OUT.mkdir(parents=True, exist_ok=True)
-CAND = {"A": "a-gilt-d20", "B": "b-wax-seal"}
+CAND = dict(pair.split("=") for pair in sys.argv[4].split(",")) if len(sys.argv) > 4 else {"A": "a-gilt-d20", "B": "b-wax-seal"}
+WITH_ABOUT = len(sys.argv) <= 4  # the refined round leaves About without an icon
 FONT = 'font-family="Helvetica, Arial, sans-serif"'
 
 
 def png(name, px):
     """The option rendered at exactly px pixels: the simplified art at 32 and under, the master above."""
     out = OUT / f".{name}-{px}.png"
-    src = ICONS / (f"{name}-small.svg" if px <= 32 else f"{name}.svg")
+    # A mark drawn for its size where there is one: the 16 px one up to 20, the 32 px one up to 48.
+    picks = [(20, f"{name}-16.svg"), (48, f"{name}-32.svg"), (32, f"{name}-small.svg")]
+    src = next((ICONS / f for limit, f in picks if px <= limit and (ICONS / f).exists()), ICONS / f"{name}.svg")
     subprocess.run(["rsvg-convert", "-w", str(px), "-h", str(px), str(src), "-o", str(out)], check=True)
     return out
 
@@ -98,7 +101,7 @@ def dock(option, desktop_top, desktop_bottom, shelf, ink):
 def scene_dock():
     parts, y, width = [], 70, 0
     parts.append(label(30, 46, "1 · macOS dock, 64 pt icons, at 2x (Retina pixels)", "#222", 30, "bold"))
-    for option in ("A", "B"):
+    for option in CAND:
         x = 30
         for top, bottom, shelf, ink, name in (("#C9D6E8", "#EEF1F6", "#FFFFFF99", "#1d1d1f", "light"),
                                               ("#1B2233", "#0B0E16", "#2A2A2E99", "#f5f5f7", "dark")):
@@ -117,7 +120,7 @@ def scene_switcher():
     pw, ph = n * (s + pad) + pad, s + 2 * pad + 30 * X
     parts = [label(30, 46, "2 · macOS app switcher (Cmd-Tab), 96 pt icons, at 2x", "#222", 30, "bold")]
     y = 80
-    for option in ("A", "B"):
+    for option in CAND:
         parts.append(f'<rect x="20" y="{y - 10}" width="{pw + 80}" height="{ph + 60}" fill="#7d8ea8"/>')
         parts.append(f'<rect x="60" y="{y + 20}" width="{pw}" height="{ph}" rx="{24 * X}" fill="#2a2a2ecc" stroke="#ffffff30" stroke-width="2"/>')
         for i in range(n):
@@ -159,7 +162,7 @@ def taskbar(option, dark, width):
 def scene_taskbar():
     width = 1000
     parts, y = [label(30, 46, "3 · Windows taskbar, 24 px icons, at 2x (200% scaling)", "#222", 30, "bold")], 70
-    for option in ("A", "B"):
+    for option in CAND:
         for dark in (False, True):
             h, body = taskbar(option, dark, width)
             parts.append(f'<g transform="translate(30,{y})">{body}</g>')
@@ -190,9 +193,20 @@ def about(option, x, y):
     ])
 
 
+def scene_titlebars():
+    """Only the title bar and the top of the shelf under it, each option's 16 px mark, at 1x as the goldens are."""
+    parts, y = [label(30, 46, "4 · The game's title bar (16 px icon, Windows and Linux), at 1x as the goldens are", "#222", 30, "bold")], 80
+    for option in CAND:
+        parts.append(f'<clipPath id="top{option}"><rect x="29" y="{y - 1}" width="1282" height="230"/></clipPath>')
+        parts.append(f'<g clip-path="url(#top{option})">{window(option, 30, y)}</g>')
+        parts.append(label(30, y + 262, f"Option {option}", "#444"))
+        y += 300
+    return write("4-titlebar", 1340, y, "".join(parts))
+
+
 def scene_game():
     parts, y = [label(30, 46, "4 · The game's window: title-bar icon (16 px, Windows and Linux) and About, at 1x as the goldens are", "#222", 30, "bold")], 80
-    for option in ("A", "B"):
+    for option in CAND:
         parts.append(window(option, 30, y))
         parts.append(about(option, 1340, y + 32))
         parts.append(label(30, y + 870, f"Option {option} · left: the shelf golden in a stand-in window frame · right: the About golden, icon added top right", "#444"))
@@ -200,7 +214,7 @@ def scene_game():
     return write("4-game", 2650, y, "".join(parts))
 
 
-sheets = [scene_dock(), scene_switcher(), scene_taskbar(), scene_game()]
+sheets = [scene_dock(), scene_switcher(), scene_taskbar(), scene_game() if WITH_ABOUT else scene_titlebars()]
 # The combined sheet: each scene's sheet stacked, scaled to one width.
 W = 2650
 dims = []
@@ -213,6 +227,6 @@ for s, (w, h) in zip(sheets, dims):
     sw = W if w > W else w
     body.append(img(s, 0, y, sw, sh))
     y += sh + 40
-write("in-place", W, int(y), "".join(body))
+write(sys.argv[5] if len(sys.argv) > 5 else "in-place", W, int(y), "".join(body))
 for f in OUT.glob(".*"):
     f.unlink()

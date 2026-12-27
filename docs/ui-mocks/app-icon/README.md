@@ -19,3 +19,11 @@ Each option has `<option>.svg` (the 1024 master on macOS's grid: an 824 tile at 
 ## In place
 
 `inplace.py <icons-folder> <goldens-folder> <out-folder>` draws options A and B in a dock (64 pt), the app switcher (96 pt), a Windows taskbar (24 px), all at 2x, and the game's window at 1x as the goldens are (a 16 px title-bar icon round `shelf-desktop.png`, and a 64 px icon on `about-credits-desktop.png`). The neighbouring apps are placeholder tiles, and the OS chrome is plain stand-ins drawn here.
+
+## B refined (the owner picked B)
+
+`b_refined.py <out-folder>` draws three variants of the wax seal into `b-refined/`. Each has a 1024 master lit from the top left by gradients alone, plus a 32 px and a 16 px mark drawn on the pixel grid. Its sheet `b-variants.png` shows the small marks pixel for pixel. `inplace.py <icons> <goldens> <out> "B1=b1,B2=b2,B3=b3" b-in-place` reruns the in-place scenes for them, without About.
+
+- B1 · Crimson: the d20 pressed in, one spill and a bead.
+- B2 · Oxblood: a deeper cut with a steeper die and wall, two spills.
+- B3 · Vermilion: the die standing in relief, a wide pool spilling down. Its small marks invert to a pale hexagon.
