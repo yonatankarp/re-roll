@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 
 // The glossary command: which book's entity explains each of D&D's rules terms, over a made-up shelf.
 class GlossaryCommandTest {
-    private val fixture = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/glossary/command")
+    private val fixture = File(System.getProperty("reroll.repository"), "testing/importer/glossary/command")
 
     private fun booksBefore(): File = createTempDirectory("books").toFile().also {
         fixture.resolve("before").copyRecursively(it)

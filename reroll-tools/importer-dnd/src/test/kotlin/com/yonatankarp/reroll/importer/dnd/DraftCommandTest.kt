@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 
 // The draft command: a book's spells drafted with the encodings written ahead of time, beside the rules it requires.
 class DraftCommandTest {
-    private val fixtures = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/encodings")
+    private val fixtures = File(System.getProperty("reroll.repository"), "testing/importer/encodings")
 
     // A folder holding the rules plugin `fixture` (two classes and four reviewed spells) and an empty books folder.
     private fun aShelf(): File {

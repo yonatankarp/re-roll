@@ -123,7 +123,7 @@ trim at the end of the text tidy is JavaScript's (`\s` at either end), since Kot
 and leaves the BOM.
 
 What the reader does that a document model would not, pinned by the fixture page
-`kotlin/testing/importer/pages/mirefen-hollow.html` (invented text, its expected blocks beside it):
+`testing/importer/pages/mirefen-hollow.html` (invented text, its expected blocks beside it):
 
 - a `<` that starts no tag is dropped, with nothing of it in the text (`<!DOCTYPE html>` leaves `!DOCTYPE html>` as a
   paragraph);
@@ -162,10 +162,10 @@ reads every option (`--plugin`, `--kind`, `--input`, `--library`, `--system`, `-
 or without `=`, defaults `--system dnd5.5e`, `--requires srd52` and `--server http://127.0.0.1:8181`. An unknown
 option or one with no value prints the usage and exits 2.
 
-Fixtures: `kotlin/testing/importer/pages/ashfall-bestiary.html` (invented: a stat block, a spell, an item, villains,
+Fixtures: `testing/importer/pages/ashfall-bestiary.html` (invented: a stat block, a spell, an item, villains,
 a read-aloud box, a heading with nothing under it, a long accented heading, one of symbols, a captioned table and one
 under a heading) and `mirefen-hollow.html`, each with its library, its printed line and its page made again from the
-library, under `kotlin/testing/importer/library/`. The coverage reader in `content-yaml`
+library, under `testing/importer/library/`. The coverage reader in `content-yaml`
 (`headingsOf`) reads the headings of the library the command writes.
 
 **Stable section ids (#276 B0, a Kotlin addition the oracle never had).** A section id is `<book>/<file stem>` for a
@@ -215,7 +215,7 @@ rulings drawer print none (`withoutReadAloudMarks`). The fixtures' libraries gai
   plugin id or folder not safe as a file name, or a folder with no parser, is refused with a message.
 
 Tested with a rule system made up for the tests (`BestiarySystem`), its drafts and summary recorded in
-`kotlin/testing/importer/drafts/`.
+`testing/importer/drafts/`.
 
 D&D's part is `DndImportSystem` (`reroll-tools/importer-dnd`): an entry is accepted where D&D's own reader reads it
 as an entry of its folder, the entry printed as its file prints it and read back through `content-yaml`'s `readYaml`
@@ -259,7 +259,7 @@ sign kept), `1e3`, `.inf` and the rest as the package reads them; quoted and blo
 are text (a null name the empty text); `<<` is an ordinary name; an alias is the very value its anchor names. A
 mapping that gives one name twice (`a` twice, or `0x1` and `1`) is refused with the package's message, `Map keys must
 be unique at line L, column C`: a duplicate in book data is a mistake to surface. Tested on
-`kotlin/testing/importer/yaml/forms.yaml` against the reads recorded beside it.
+`testing/importer/yaml/forms.yaml` against the reads recorded beside it.
 
 `approveImport(request, rewrite)` in `importer.approve` approves drafts into `<books>/rules/<plugin>/<folder>`: the
 drafts found (links left out, in path order), the slugs asked for or all of them, the missing ones told; the manifest
@@ -268,7 +268,7 @@ plugin, `distribution: private`); a new entry written whole as `[draft]`; one al
 that differs with no base (recorded under `import/<plugin>/.approved/<folder>`, or read from `--base`) kept and told;
 otherwise merged three ways, the conflicts told, the file rewritten where the merge changed it (told as approved where
 the file still held its base, else as merged), and each draft recorded as the next base. `--dry-run` works it all out
-and writes nothing. Tested over an invented books tree, `kotlin/testing/importer/approve/before`, against the tree and
+and writes nothing. Tested over an invented books tree, `testing/importer/approve/before`, against the tree and
 result recorded beside it (`after`, `all.result.json`, `dry.result.json`, and `with-base` for an
 older draft given by `--base`).
 
@@ -281,7 +281,7 @@ a changed value is written again with its name in block style; a list of another
 change it cannot place in place (inside a flow collection, under an anchor or an alias, a name added after an alias,
 or taking away the first name of a list's item) leaves the file as it is, is told as a conflict at its path, and the
 draft is not recorded, so the next approve tries again; so is any rewrite that would not read back as the merged
-entry. Fixtures: `kotlin/testing/importer/rewrite/` (comments before names and after values, double and single quotes,
+entry. Fixtures: `testing/importer/rewrite/` (comments before names and after values, double and single quotes,
 folded and literal blocks, flow collections, lists, an anchor), with each rewrite expected under `expected/`.
 A local stress run (not committed) added a name and changed `name` in every one of the 9,420 rules files: 9,068
 changed only those lines, 316 also folded a `name` grown past 80 columns, and 3 were refused, each ending in an alias.
@@ -317,7 +317,7 @@ nothing in CI needs `cwebp`. The command is `webp [--books <folder>]`, the folde
 A known gap, kept: a battle map past WebP's limit whose fights crop it is reframed in its YAML though its
 picture is not written, so the self-check then stops. The fixture keeps that map uncropped.
 
-Tests: `kotlin/testing/importer/webp/before` (invented pictures, invented YAML, an art index, Markdown), with
+Tests: `testing/importer/webp/before` (invented pictures, invented YAML, an art index, Markdown), with
 the texts expected after (`after`), the files left (`files.txt`), each WebP's size (`sizes.txt`) and its report.
 
 ## Slice 22, first part: extract
@@ -335,7 +335,7 @@ writes the text and prints `Wrote <file>`; with `--library` it reads the book's 
 no `--kind`, or neither `--input` nor a library prints the usage and exits 2; a page that cannot be read prints `Can't
 read <file>` and exits 1.
 
-Fixture: `kotlin/testing/importer/pages/cinder-grimoire.html` (invented spells in a book's markup), its text and the
+Fixture: `testing/importer/pages/cinder-grimoire.html` (invented spells in a book's markup), its text and the
 text read from its library.
 
 The split, and the `split` command, are the second part (below).
@@ -462,7 +462,7 @@ How it reads and refuses:
 - **The check** builds with no known class ids (no check reads the classes) and tells no encoding in plain English:
   that is the verifier's, which comes with the model (`--show`, slice 24).
 
-Tests, on the invented spell book `kotlin/testing/importer/encodings/` (38 spells, 32 encodings, the rules plugin
+Tests, on the invented spell book `testing/importer/encodings/` (38 spells, 32 encodings, the rules plugin
 `fixture` with two classes, four reviewed spells and two feats whose ids end as a spell's and hold a class's name), every expected file recorded: `DraftCommandTest` (each draft and the
 report and summary, a second run with one draft's status broken and another's hash changed, a run with nothing to
 look at, an invalid spell told in the reader's words, the refusals), `EncodingsCheckTest` (every kind of line, and a
@@ -671,7 +671,7 @@ How it reads and refuses:
   spell encoded by hand is `none` where it is left out or null, a damage's dice blank where left out or null, and a
   null note blank.
 
-Tests: `EvalCommandTest`, on the invented shelf `kotlin/testing/importer/eval/` (a rules plugin `srd52` with two
+Tests: `EvalCommandTest`, on the invented shelf `testing/importer/eval/` (a rules plugin `srd52` with two
 classes and the eight spells encoded by hand, written for the test, and a spell text of twelve spells, a duplicate and
 one unreadable), every expected report, output, answer and request recorded
 against a llama-server faked on this machine with its clock stubbed: two spells sampled, the default sample (more than
@@ -733,7 +733,7 @@ armour class, hit points or attack are worded after the caster is a companion), 
 (header and data cells alike), `blockText` (one line a block, art and its credits left out), `abilitiesIn` (the
 abilities named, by their content keys, taken from `DndWords.abilities`, R5), `knownId` and `camelCase`.
 
-Fixture: `kotlin/testing/importer/pages/hollow-menagerie.html`, with every function's output over it recorded
+Fixture: `testing/importer/pages/hollow-menagerie.html`, with every function's output over it recorded
 (`hollow-menagerie.kit.txt`). Locally, the 32 saved pages hold 18,127 headings, 1,559 stat blocks with their
 companion flag and 4,377 tables.
 
@@ -747,12 +747,12 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
 - `Shapes.kt`: a shapechanger's shapes (`shapesIn`), the forms a label is printed for (`formsOnly`) and one
   Shape-Shift action a shape (`shapeShiftActions`), built as the entry's values. Tested on two invented stat blocks
   (Speeds by form, a Multiattack gated to some forms, inline Speeds, a true form's size, a Speed only the true form
-  has) and two that name no shapes, against the reads in `kotlin/testing/importer/shapes.json`.
+  has) and two that name no shapes, against the reads in `testing/importer/shapes.json`.
 - `Reactions.kt`: a Reactions entry read into its trigger, targeting and resolution (`reactionOf`), with what it
   leaves out. Its saving throws are read through an `ActionReader`, the seam the monster parser fills with its save reader
   (passed in, so the piece is tested on its own); its result is a `ParsedAction`. `EntryValues.kt` holds the small builders and readers of an entry's values the parsers share.
   Tested on invented entries
-  (`kotlin/testing/importer/reactions/entries.json`) with a fake save reader answering from `saves.json`, every trigger, response clause, save form, split and older form against its `read.json`.
+  (`testing/importer/reactions/entries.json`) with a fake save reader answering from `saves.json`, every trigger, response clause, save form, split and older form against its `read.json`.
   Mutation pass: 23 of 24 planted defects killed; the survivor (a save at the very start of the response read as a
   lead first) is equivalent, since an empty lead reads nothing.
 
@@ -761,7 +761,7 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
   (`oneOffReaction`) only one creature or a few have, with the words they share (`OneOffWords.kt`: a damage type, a
   condition, a count, an amount, a turn's edge, a mark). A value placed in several spots
   (the bearer as its own target, one duration shared by two effects) is built once, so a draft refers back
-  to it. Tested on invented entries (`kotlin/testing/importer/oneoffs/riders.json`,
+  to it. Tested on invented entries (`testing/importer/oneoffs/riders.json`,
   `traits.json`, `reactions.json`) against the reads recorded beside them. Mutation pass: 22 of 24 killed; of the
   two left, an empty text read for riders is equivalent (it reads none either way), and a minus sign in an amount is
   printed only by the actions the second part reads, whose tests hold it.
@@ -788,7 +788,7 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
   (`EffectReading.kt`: `conditionsIn`, `ongoingDamage`, `modifiersIn`, `actionLimitIn`, `nextAttackIn`). They are
   what the monster parser hands the reactions and one-off readers as `Readers`. A condition that lasts as long as another
   takes that one's duration as the very same value, so a draft refers back to it. Tested on
-  invented saves and attacks (`kotlin/testing/importer/readers/`) against the reads recorded beside them. Mutation pass: all 42 planted defects killed.
+  invented saves and attacks (`testing/importer/readers/`) against the reads recorded beside them. Mutation pass: all 42 planted defects killed.
   - **The empty check.** The flavour the parsers are written in refuses a repetition past a part's least count that
     matches nothing (ECMAScript's RepeatMatcher), and takes another way through the part that matches something, or
     none of it; Java takes the empty repetition, and sets the captures inside it to the empty text where the flavour
@@ -830,7 +830,7 @@ own `doesSomething` and `scaleActivation`, so it waits on R2.
   `Spellcasting.kt` reads the caster's numbers (`casterIn`), the lists and their uses (`spellcastingItems`,
   `spellcastingActions`) and a spell an entry casts (`castItems`, `castActions`). With no `SpellBook` a block's
   Spellcasting is not played. Tested on an invented bestiary
-  (`kotlin/testing/importer/pages/ember-bestiary.html`) and invented casts (`monsters/casts.json`), read from invented
+  (`testing/importer/pages/ember-bestiary.html`) and invented casts (`monsters/casts.json`), read from invented
   spells in the content's own shape (`monsters/spell-content.json`), the rules' answers
   to each question asked recorded beside them (`ember-bestiary.rules.json`, `casts.rules.json`) and given back by
   the Kotlin tests' fake rules; each block against its recorded entry (`monsters/ember-bestiary.json`), each entry's
@@ -863,7 +863,7 @@ Books `audit/importer-review-14-16.md`, in its history before cc217d6f. Beside t
 - The test floors count test methods, and most of the parser's tests read many fixture entries in one: a guard
   (`FixtureCoverageTest`) pins each fixture's count, checks each entry has its recorded read, and checks each is named
   by a test that reads it.
-- The fixtures are committed data (`kotlin/testing/importer/oracle/README.md` says what each holds) and are not
+- The fixtures are committed data (`testing/importer/oracle/README.md` says what each holds) and are not
   regenerated.
 
 ## Slice 18: species, backgrounds and feats
@@ -1329,7 +1329,7 @@ entity and own books (its words are the game's, not the glossary's), `GLOSSARY_B
 `srd52`) and the ten folders of `GLOSSARY_KINDS`, in their order. It prints the summary line and exits 0. It takes no
 option but `--books`.
 
-Fixture: `kotlin/testing/importer/glossary` (`before/rules`, a made-up shelf of five books; `terms.json`, invented terms
+Fixture: `testing/importer/glossary` (`before/rules`, a made-up shelf of five books; `terms.json`, invented terms
 covering each branch: a term's own books, an empty, unlisted or mixed library, a heading with no section, no book or no
 slash, a section in a subfolder, a heading with no anchor, two entities with one id, a folder and a book left out,
 `.yml` and `.md` files and empty or comment-only files skipped, a null and a text item in a list, an id that is no text,

@@ -9,7 +9,7 @@ import kotlin.test.assertFailsWith
 // Entries parsed from a book's page, written as drafts.
 class ImportParsedTest {
     private val page = "<html><body><p>An invented page.</p></body></html>"
-    private val expectedDrafts = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/drafts/ashfall-bestiary/monsters")
+    private val expectedDrafts = File(System.getProperty("reroll.repository"), "testing/importer/drafts/ashfall-bestiary/monsters")
 
     private fun filesOf(folder: File): Map<String, String> =
         folder.listFiles().orEmpty().sortedBy { it.name }.associate { it.name to it.readText() }

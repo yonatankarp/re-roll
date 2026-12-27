@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 
 // The approve command: drafts approved into the rules, and what came of it told.
 class ApproveCommandTest {
-    private val approve = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/approve")
+    private val approve = File(System.getProperty("reroll.repository"), "testing/importer/approve")
 
     private fun booksBefore(): File = createTempDirectory("books").toFile().also { approve.resolve("before").copyRecursively(it) }
 

@@ -2,7 +2,7 @@
 
 The same adventure, the same seed and the same commands must give the same screens as the recorded goldens. The
 per-slice validators compare internals; this suite compares only what a player can observe. Its cases are kept as
-data under `kotlin/testing/blackbox/`, the Kotlin game's regression suite.
+data under `testing/blackbox/`, the Kotlin game's regression suite.
 
 This file is the contract. Nothing here is bound to a shell's formatting: the recorded screens are mapped into the
 contract, and the Kotlin game speaks the contract through a driving adapter of its own,
@@ -15,7 +15,7 @@ cases' commands with and `play --script` speaks, one command a line in and one s
 
 ### 1.1 A case
 
-One file a case, `kotlin/testing/blackbox/cases/<pack>/<adventure>/<case>.json`. The pack is part of the path
+One file a case, `testing/blackbox/cases/<pack>/<adventure>/<case>.json`. The pack is part of the path
 because the d6 fixtures and the shipped D&D adventures share their ids (`goblin-ambush`, `haunted-house`).
 
 ```json
@@ -41,7 +41,7 @@ code differed from that commit; goldens are committed only without `+dirty`.
 
 | Pack | Content | System |
 |---|---|---|
-| `d6` | `kotlin/testing/d6` (the d6 fixture packs) | the test system d6 |
+| `d6` | `testing/d6` (the d6 fixture packs) | the test system d6 |
 | `dnd` | `plugins` (the shipped adventures and the SRD) | D&D 5.5e |
 | `books` | `plugins` and `books`, recorded only into the private books repository (section 6) | D&D 5.5e |
 
@@ -140,7 +140,7 @@ The Kotlin runner, `BlackBoxCorpusTest` in `reroll-app/headless`'s tests (engine
 refuses a corpus or a case written under another contract than `blackbox/1`, a case file that names another pack,
 adventure, name or milestone than the corpus does, and a case file the corpus does not list. For each case file, it:
 
-1. Opens a fresh game with an empty save store, the case's pack as its only content (`kotlin/testing/d6` for `d6`,
+1. Opens a fresh game with an empty save store, the case's pack as its only content (`testing/d6` for `d6`,
    the Kotlin side's own copy of the packs since #244, open question 4 of 14.7; `../plugins` for `dnd`).
 2. Plays each step's command through the black-box adapter, which calls only use cases, and maps the session it gets
    back to the screen of section 1.3. The adapter keeps a run while it is played: it autosaves after
@@ -151,7 +151,7 @@ adventure, name or milestone than the corpus does, and a case file the corpus do
 3. Compares each step: the refusal code, the screen's core fields, and of `shown` the `log`, `details`, `party` and
    `playerDied`, which the black box fills from the session's `lines`, `choices`, `party` and `playerDied` (U7,
    `engine-slices.md` section 42), and a listing's `saves`. From the gate on, also the rest of `shown`.
-4. Tolerates only what `kotlin/testing/blackbox/differences.json` lists, as each entry says. Anything else fails the
+4. Tolerates only what `testing/blackbox/differences.json` lists, as each entry says. Anything else fails the
    case at its first differing step. No entry there tolerates anything yet, so the runner compares every step whole.
 
 The milestone a case is marked with says when it must pass:
@@ -175,7 +175,7 @@ show every recorded core screen and refusal. Since U7 they also show every recor
 
 ## 3. The corpus
 
-`kotlin/testing/blackbox/corpus.json` lists each case: its pack, adventure, seed, settings, milestone and purpose,
+`testing/blackbox/corpus.json` lists each case: its pack, adventure, seed, settings, milestone and purpose,
 and either its commands or `bot` for a recorded bot run. Every case file repeats its purpose.
 
 | Pack, adventure | Cases | What they are for |
@@ -204,7 +204,7 @@ pack's own content root and a fresh temporary save folder. d6 has no UI plugin; 
 options unchanged, with no words for d6's events, no sheets and no board, so every d6 screen is the engine's own.
 
 The Kotlin recorder records them afresh from the same starting inputs: `./gradlew :reroll-app:headless:recordBlackBox`
-from `kotlin/` (`RecordBlackBox.kt`, over the black-box adapter's `Recorder`, `corpusOf` and `ListedCase`). For each
+from the repository root (`RecordBlackBox.kt`, over the black-box adapter's `Recorder`, `corpusOf` and `ListedCase`). For each
 case the corpus lists it opens a black box over the case's pack as it ships, with a save folder of its own, plays the
 start (`adventure`, `seed`, and `settings` where the corpus gives them), then the case's commands as the corpus writes
 them, or, for a bot case, the answers of the Kotlin bot's run from the case's seed and settings (the random bot, with
@@ -213,11 +213,11 @@ answer the decision on screen and to be taken. Each step is written as the contr
 line after the case's indented head, so a diff names the step that changed.
 
 - A case that records the same as its file is left as it is, its `recordedAt` too; a case that records otherwise,
-  or has no file yet, is written afresh, stamped with the commit checked out (`+dirty` where `kotlin/` or `plugins/`
-  differ from it, the cases themselves aside); a case file the corpus does not list is removed.
+  or has no file yet, is written afresh, stamped with the commit checked out (`+dirty` where the repository
+  differs from it, the cases themselves aside); a case file the corpus does not list is removed.
 - `--check` writes nothing: it tells each case that would change, by the first line it would change, and each case
   file the corpus does not list, and exits 1 when there is one. `--cases=<folder>` records a folder holding
-  `corpus.json` and `cases/` in place of `kotlin/testing/blackbox`.
+  `corpus.json` and `cases/` in place of `testing/blackbox`.
 - The black box shows the card above the choices (its title, lines and footer) and the fight's turn order (each
   combatant's name, side, whether it is its turn, its details and its status) under `shown`, as the earlier game's
   goldens hold them. The Kotlin fight tells apart from its words only that a fighter is dying, so a Kotlin recording's
@@ -241,13 +241,13 @@ Book goldens would hold book text, so they would live only in the private books 
 (`books/blackbox/`, `"contract": "blackbox/1"`, cases whose `pack` is `books`), never in this one. The pre-commit
 hook here refuses staged `books/` paths. No book goldens exist, and nothing records them.
 
-The Kotlin runner does not read book cases yet: it plays only the cases under `kotlin/testing/blackbox`, and no
+The Kotlin runner does not read book cases yet: it plays only the cases under `testing/blackbox`, and no
 Kotlin test or runner reads `books/blackbox`. Reading them from that folder when `books/` is present, and skipping
 them when it is not, as the book-gated tests do, is owed to the #240 gate.
 
 ## 7. Allowed differences
 
-`kotlin/testing/blackbox/differences.json` registers the deliberate differences a screen could show, each linked to
+`testing/blackbox/differences.json` registers the deliberate differences a screen could show, each linked to
 the plan section that records it (`engine-slices.md`; `dnd-slices.md` on `claude/kotlin-dnd`), with whether it is
 visible: `yes`, `no`, `notWithShippedContent` or `undetermined`. Differences that are only internal (typed findings,
 event names, save formats) are not listed. Neither are things the plan stages for later (rests before S10,

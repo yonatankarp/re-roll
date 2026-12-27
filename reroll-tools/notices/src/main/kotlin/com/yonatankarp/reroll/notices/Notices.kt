@@ -2,11 +2,11 @@ package com.yonatankarp.reroll.notices
 
 import java.nio.file.Path
 
-private const val FONTS = "kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts"
-private const val CONCENTUS = "kotlin/third-party/concentus"
+private const val FONTS = "reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts"
+private const val CONCENTUS = "third-party/concentus"
 private val BACKTICKS = Regex("`+")
 private const val KOKORO = "https://huggingface.co/hexgrad/Kokoro-82M"
-private const val APACHE_TEXT = "kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/licences/apache-2.0.txt"
+private const val APACHE_TEXT = "reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/licences/apache-2.0.txt"
 private const val APACHE = "Apache-2.0"
 
 // The lines the Apache License 2.0's own text opens with, which a text an Apache-2.0 work carries must have.
@@ -43,9 +43,9 @@ fun thirdPartyNotices(repository: Path): Notices {
     val apache = listOf(licenceText(repository.resolve(APACHE_TEXT)))
     val kokoro = Bundled(name = "Kokoro-82M", licence = APACHE, source = KOKORO, texts = apache)
     val libraries = Bundled(
-        name = "the Kotlin desktop game's Maven libraries under the Apache License 2.0 (`kotlin/THIRD_PARTY_LIBRARIES.md`)",
+        name = "the Kotlin desktop game's Maven libraries under the Apache License 2.0 (`THIRD_PARTY_LIBRARIES.md`)",
         licence = APACHE,
-        source = "kotlin/THIRD_PARTY_LIBRARIES.md",
+        source = "THIRD_PARTY_LIBRARIES.md",
         texts = apache,
     )
     val works = listOf(fonts, concentus, kokoro, libraries)
@@ -74,7 +74,7 @@ fun thirdPartyNotices(repository: Path): Notices {
     val notices = """
 # Third-party notices
 
-<!-- Written by `./gradlew :reroll-tools:notices:notices`; edit kotlin/reroll-tools/notices, not this file. -->
+<!-- Written by `./gradlew :reroll-tools:notices:notices`; edit reroll-tools/notices, not this file. -->
 
 Re-roll is licensed under the GNU General Public License, version 3 or later (see `LICENSE`). It includes or depends on the following third-party work.
 
@@ -86,8 +86,8 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 - **Music and sounds**: Kevin MacLeod's music from incompetech.com (CC BY 4.0) and Kenney's audio packs from kenney.nl (CC0 1.0), trimmed and re-encoded. Each file is listed under Music, sounds and art below, and the game's About credits them.
 - **System Reference Document 5.2** (CC BY 4.0) by Wizards of the Coast, the basis of `plugins/rules/srd52` and the shipped adventures' rules. See the attribution in that plugin.
 - **System Reference Document 5.2.1** (CC BY 4.0), kept as text in `sources/srd52/text` to check `plugins/rules/srd52` against, and shipped in the game as the book library made from it, `plugins/rules/srd52/library`. This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Changes: the text was extracted from the PDF with `pdftotext`, one column at a time, and split into files by chapter, so its layout, tables and art are lost (see `sources/srd52/README.md`); for the book library that text was then cut into one Markdown file a heading, with its run-in headings marked, its tables and stat blocks' abilities set as tables rebuilt from the text's runs of cells, and its paragraphs cut by a page or a box made whole.
-- **Concentus** (BSD-3-Clause), the Java port of the Opus reference library by Logan Stromberg, after the Xiph.Org Foundation, Skype, CSIRO, Octasic, Jean-Marc Valin, Gregory Maxwell, Koen Vos, Timothy B. Terriberry and Mark Borgerding, vendored unmodified in `kotlin/third-party/concentus` from ${concentus.source} at commit 9edc8dcd3ae9f3fa4793c03ff3caeaec1add42c5; the Kotlin desktop game decodes its sounds with it. Its licence is below.
-- **The Kotlin desktop game's Maven libraries**: Compose Multiplatform, the Kotlin standard library, kotlinx, AndroidX and the rest, each with its licence in `kotlin/THIRD_PARTY_LIBRARIES.md`, which `./gradlew :reroll-app:desktop:notices` writes from their POMs and the game's installers carry beside this file. The Apache License 2.0's text, which nearly all of them use, is below.
+- **Concentus** (BSD-3-Clause), the Java port of the Opus reference library by Logan Stromberg, after the Xiph.Org Foundation, Skype, CSIRO, Octasic, Jean-Marc Valin, Gregory Maxwell, Koen Vos, Timothy B. Terriberry and Mark Borgerding, vendored unmodified in `third-party/concentus` from ${concentus.source} at commit 9edc8dcd3ae9f3fa4793c03ff3caeaec1add42c5; the Kotlin desktop game decodes its sounds with it. Its licence is below.
+- **The Kotlin desktop game's Maven libraries**: Compose Multiplatform, the Kotlin standard library, kotlinx, AndroidX and the rest, each with its licence in `THIRD_PARTY_LIBRARIES.md`, which `./gradlew :reroll-app:desktop:notices` writes from their POMs and the game's installers carry beside this file. The Apache License 2.0's text, which nearly all of them use, is below.
 
 ## Music, sounds and art
 

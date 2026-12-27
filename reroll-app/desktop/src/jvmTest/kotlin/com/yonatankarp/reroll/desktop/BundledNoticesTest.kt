@@ -28,7 +28,7 @@ class BundledNoticesTest {
     @Test
     fun `the installers carry the game's third-party libraries as they stand`() {
         // Given
-        val expected = repository.resolve(KOTLIN).resolve(LIBRARIES).readText()
+        val expected = repository.resolve(LIBRARIES).readText()
 
         // When
         val actual = bundled.resolve(LIBRARIES).readText()
@@ -60,6 +60,5 @@ class BundledNoticesTest {
         const val NARRATED = "## Recorded narration"
         const val NOTICES = "THIRD_PARTY_NOTICES.md"
         const val LIBRARIES = "THIRD_PARTY_LIBRARIES.md"
-        const val KOTLIN = "kotlin"
     }
 }

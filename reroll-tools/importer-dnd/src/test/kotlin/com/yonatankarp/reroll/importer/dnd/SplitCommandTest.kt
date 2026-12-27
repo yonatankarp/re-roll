@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 // The split command: a book's spell text cut into its spells, told in counts and names.
 class SplitCommandTest {
     private val texts = readYamlValue(
-        File(System.getProperty("reroll.repository"), "kotlin/testing/importer/spells/entries.json").readText(),
+        File(System.getProperty("reroll.repository"), "testing/importer/spells/entries.json").readText(),
     ) as Value.Mapping
 
     private fun text(name: String) = (texts[name] as Value.Text).text

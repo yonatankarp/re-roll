@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 
 // A book's scrolls drafted by an import kind: reviewed scrolls reused, encodings checked, a run taken up where it stopped.
 class ScrollImportTest {
-    private val fixtures = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/scrolls")
+    private val fixtures = File(System.getProperty("reroll.repository"), "testing/importer/scrolls")
 
     private val book = listOf(
         "Fire Ward: A ward of flame.",

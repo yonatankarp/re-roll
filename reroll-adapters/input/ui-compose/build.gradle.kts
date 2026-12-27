@@ -66,7 +66,7 @@ compose.resources {
 // taking its look from the theme.
 val covers = listOf("goblin-ambush", "haunted-house").map { "plugins/adventures/$it/assets/cover.webp" } +
     listOf("road", "safe-road", "camp", "fight", "road-map", "goblin-warrior", "goblin-chief").map { "plugins/adventures/goblin-ambush/assets/$it.webp" }
-testsReadRepository(*covers.toTypedArray(), "kotlin/testing/dnd-views", "kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin")
+testsReadRepository(*covers.toTypedArray(), "testing/dnd-views", "reroll-adapters/input/ui-compose/src/commonMain/kotlin")
 
 tasks.withType<Test> {
     // The bar's keys are tested with the X key code a key event carries, which only the toolkit itself can set.

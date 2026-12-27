@@ -2,10 +2,10 @@
 
 The Kotlin D&D rules work runs as slices, each built by an implementer, checked by an independent validator and merged
 by an integrator, with a coordinator between them. The queue is #238 and its child issues; the coordinator's log and the
-owner's decisions in force are in #314. `kotlin/docs/dnd-slices.md` records every slice as built.
+owner's decisions in force are in #314. `docs/dnd-slices.md` records every slice as built.
 
 ## Common rules
-- Gradle only through `gtimeout 30m kotlin/scripts/gradle-slot.sh <worktree> <args>`, in the foreground (two builds at once
+- Gradle only through `gtimeout 30m scripts/gradle-slot.sh <worktree> <args>`, in the foreground (two builds at once
   machine-wide). Before a full check, total CPU (`ps -A -o %cpu | awk '{s+=$1} END {print s}'`) must be under 700.
 - Where expected values are in doubt, the rule text decides.
 - Rules text comes only from the repo (`sources/srd52/text`, `plugins/rules/srd52`), never the web or D&D Beyond.
@@ -40,7 +40,7 @@ owner's decisions in force are in #314. `kotlin/docs/dnd-slices.md` records ever
 ## Validator (one commit)
 You get the sha and the item text, not the implementer's conclusions.
 1. Make a detached worktree of the sha under your scratchpad; remove it when done. Never commit or push.
-2. Read the item and `kotlin/CLAUDE.md`. Judge scope: is every place the item names handled?
+2. Read the item and `CLAUDE.md`. Judge scope: is every place the item names handled?
 3. One sweep across every axis: rules against SRD 5.2; behaviour unchanged where claimed (replays,
    parity, draw order); saves additions only; no old-engine wording; no engine edits beyond approved ones.
 4. Plant at least 15 defects in the changed code; count kills only by the item's own and touched tests, with a control.

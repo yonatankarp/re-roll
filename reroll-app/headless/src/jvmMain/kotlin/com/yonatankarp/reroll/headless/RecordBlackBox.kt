@@ -37,7 +37,7 @@ import kotlin.io.path.writeText
 import kotlin.system.exitProcess
 
 /** Where the black-box corpus and its cases are kept, from the repository's folder. */
-internal const val BLACKBOX_CASES = "kotlin/testing/blackbox"
+internal const val BLACKBOX_CASES = "testing/blackbox"
 
 /** The most decisions the bot answers in a case's run before the case is refused as too long to record. */
 private const val BOT_DECISIONS = 600
@@ -220,6 +220,6 @@ private fun gitStamp(repository: Path): String {
         return text
     }
     val head = git("rev-parse", "HEAD")
-    val dirty = git("status", "--porcelain", "--", "kotlin", "plugins", ":(exclude)$BLACKBOX_CASES")
+    val dirty = git("status", "--porcelain", "--", ".", ":(exclude)$BLACKBOX_CASES", ":(exclude)docs")
     return if (dirty.isEmpty()) head else "$head+dirty"
 }

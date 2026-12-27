@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 
 // Drafts approved into a rules plugin: copied, merged with hand edits, or kept.
 class ApproveTest {
-    private val approve = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/approve")
+    private val approve = File(System.getProperty("reroll.repository"), "testing/importer/approve")
 
     private fun booksBefore(): File = createTempDirectory("books").toFile().also { approve.resolve("before").copyRecursively(it) }
 

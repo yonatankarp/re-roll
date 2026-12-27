@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 
 // A rules file rewritten to hold a merged entry, only the values that changed written again.
 class YamlRewriteTest {
-    private val rewrite = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/rewrite")
+    private val rewrite = File(System.getProperty("reroll.repository"), "testing/importer/rewrite")
 
     private fun file(name: String) = rewrite.resolve(name).readText()
 

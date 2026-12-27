@@ -47,7 +47,7 @@ internal data class Played(val adventure: String, val limit: Int, val prefix: St
 
 /** The recorded rows of each group, each run's and then its report's, as written. */
 internal val recorded: Map<Played, List<String>> by lazy {
-    recordedGroups(repository.resolve("kotlin/testing/bot/d6.tsv").readLines().filterNot { it.startsWith("#") })
+    recordedGroups(repository.resolve("testing/bot/d6.tsv").readLines().filterNot { it.startsWith("#") })
 }
 
 /** [rows] cut into their groups, each ending at its report; a row after the last report, or a group twice, is refused. */

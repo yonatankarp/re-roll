@@ -19,9 +19,9 @@ import kotlin.test.assertEquals
 /** A run of the recording: the [adventure], the [seed], the [answers] after the start, and the [dice] it rolled. */
 private class Recorded(val adventure: String, val seed: String, val answers: List<Pair<String, String>>, val dice: Any?)
 
-/** Each run of `kotlin/testing/bot/dice.tsv`, its JSON read as the YAML it also is. */
+/** Each run of `testing/bot/dice.tsv`, its JSON read as the YAML it also is. */
 private val recorded: List<Recorded> by lazy {
-    repository.resolve("kotlin/testing/bot/dice.tsv").readLines().filterNot { it.startsWith("#") }.map { line ->
+    repository.resolve("testing/bot/dice.tsv").readLines().filterNot { it.startsWith("#") }.map { line ->
         val (adventure, seed, answers, dice) = line.split("\t")
         val answered = Load().loadOne(answers).items().map { it.items().let { (decision, option) -> decision.text() to option.text() } }
         Recorded(adventure, seed, answered, Load().loadOne(dice))

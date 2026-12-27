@@ -113,7 +113,7 @@ for it and after it is in section 14's "Later" list.
 ### As built (this replaces the file lists and test tables below wherever they differ)
 
 Package root is `com.yonatankarp.reroll`, not `reroll`. No build change beyond `include(":testing:system-d6")`: no
-serialization plugin, no dependency. Versions live in `kotlin/gradle/libs.versions.toml`. Rule applied throughout:
+serialization plugin, no dependency. Versions live in `gradle/libs.versions.toml`. Rule applied throughout:
 nothing is built without a reader in main or a behaviour a test can fail on.
 
 **2a, built** (commit `592718a`, plus the leftovers in the 2b commit):
@@ -169,13 +169,13 @@ Notes for whoever builds it:
 
 ### Build changes (2a)
 
-- `kotlin/build.gradle.kts`: add `kotlin("plugin.serialization") version "2.5.0" apply false`.
-- `kotlin/kernel/build.gradle.kts`: apply `kotlin("plugin.serialization")`;
+- `build.gradle.kts`: add `kotlin("plugin.serialization") version "2.5.0" apply false`.
+- `kernel/build.gradle.kts`: apply `kotlin("plugin.serialization")`;
   `commonMain.dependencies { api("org.jetbrains.kotlinx:kotlinx-serialization-core:<V>") }`;
   `commonTest.dependencies { implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:<V>") }`.
   `<V>` is the kotlinx.serialization release built for Kotlin 2.5.0; check Maven Central, I could not verify the number.
-- `kotlin/settings.gradle.kts`: `include(":testing:system-d6")`, and one line in the header comment.
-- `kotlin/testing/system-d6/build.gradle.kts`: same shape as kernel's, `commonMain` depends on `api(project(":kernel"))`,
+- `settings.gradle.kts`: `include(":testing:system-d6")`, and one line in the header comment.
+- `testing/system-d6/build.gradle.kts`: same shape as kernel's, `commonMain` depends on `api(project(":kernel"))`,
   tests add `kotlinx-serialization-json`.
 
 ### 2a files: `kernel/src/commonMain/kotlin/reroll/kernel/`
@@ -534,7 +534,7 @@ Not checked in this design: the kotlinx.serialization version number for Kotlin 
 
 ## 6. Slice 4 in detail
 
-Module `story` (`kotlin/story`, package `com.yonatankarp.reroll.story`), `api(project(":kernel"))` and nothing else.
+Module `story` (`story`, package `com.yonatankarp.reroll.story`), `api(project(":kernel"))` and nothing else.
 
 ### The scoping rule, as applied
 
@@ -1172,7 +1172,7 @@ for the D&D branch.
 
 | Step | Commit | What |
 |---|---|---|
-| 1 | `3211125` | `kotlin/kernel` and `kotlin/story` move under `kotlin/domain/` (a folder, no `build.gradle.kts`): `:domain:kernel`, `:domain:story`. `testing/system-d6` stays. `ci.yml` names no module, so it is unchanged. |
+| 1 | `3211125` | `kernel` and `story` move under `domain/` (a folder, no `build.gradle.kts`): `:domain:kernel`, `:domain:story`. `testing/system-d6` stays. `ci.yml` names no module, so it is unchanged. |
 | 2 | `62efcd3` | Packages by subdomain (below). |
 | 3 | `3c441d2` | Value objects nested in their owner (below). |
 | 4 | `874c637` | Every test Given / When / Then; fakes in files of their own. |
@@ -1912,7 +1912,7 @@ split by role (section 34); the module paths below are as they are since. Then s
 (section 36), slice 28 with 29 (section 37), slice 30 (section 38) and slice 31 (section 39): **milestone A is
 reached**.
 
-The layout it is cut for (`kotlin/CLAUDE.md`):
+The layout it is cut for (`CLAUDE.md`):
 
 ```
 domain/kernel   <- domain/story <- domain/run <- application <- adapters/input/*, adapters/output/* <- app/*
@@ -2490,10 +2490,10 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 - Tests: the bot plays d6 `goblin-ambush` and `haunted-house` from the fixture packs to an ending, N seeds each;
   a run saved in the middle, loaded and
   played on ends in the same session as the run that never stopped.
-- **Acceptance test: the d6 black-box corpus** (`kotlin/docs/blackbox.md`): every case under
-  `kotlin/testing/blackbox/cases/d6/` marked milestone `A`, replayed through the black-box adapter, shows the recorded
+- **Acceptance test: the d6 black-box corpus** (`docs/blackbox.md`): every case under
+  `testing/blackbox/cases/d6/` marked milestone `A`, replayed through the black-box adapter, shows the recorded
   core screens and refusals. Needs the adapter and the runner (14.4), so slices 22 to 27 first.
-- The fixture packs are read from `kotlin/testing/d6`, the Kotlin side's own copy (open question 4, settled by #244).
+- The fixture packs are read from `testing/d6`, the Kotlin side's own copy (open question 4, settled by #244).
 - `settings.gradle.kts`'s header is brought up to date by each slice that adds a module.
 
 ### 14.4 Where each owed note went
@@ -2586,7 +2586,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | the place of a choice that has an id names nothing (17, validator) | built in the validator round of 11: no live path gives such an answer |
 | a manifest's `kind` (`rules`, `adventure`) has no reader in the choice of a run's plugins (18) | 24 (built, 31: the scan's "kind … does not belong in …/" and `Catalog.adventures` read it; `world` too, read only to be refused); 26 (built, 33 and 35: `readContent` reads a story only of a plugin in `adventures/`, and `open` refuses a plugin that is no adventure, `Adventure "…" is not loaded`) |
 | two installed plugins with one id (18, validator round) | built: `Selection.of` reads the first and gives `InstalledTwice` for each later one of a plugin the run needs. 24 (built, 31): the scan hands on every manifest it reads, in the order it meets them, the later copies of an id included, and keeps its own `InstalledTwice` finding with the folder of the first copy (`ScanOrderTest`, `ScanSelectionTest`). 26b (built, 35): the scan's own finding tells it, with the folder of the first copy (`duplicate plugin id, also at <root>`), under the later copy's `plugin.yaml`, among the scan's issues of the plugins that load; the selection's adds nothing (`RefusedChoiceTest`) |
-| a version with zeros before a number is the number (`Version.parse("01.0.0")` is `1.0.0`), and a number too large for an `Int` is refused (18, validator round) | 24 (settled, 31): the text is not kept; zeros before a number are dropped (`ManifestVersionTest`), a number past `Int` is refused with the words for a bad value (`version: must be x.y.z`, and the range's and the system's), each a recorded difference; `ShippedPluginsTest` checks that every manifest under `plugins/` and `kotlin/testing/d6` prints as written |
+| a version with zeros before a number is the number (`Version.parse("01.0.0")` is `1.0.0`), and a number too large for an `Int` is refused (18, validator round) | 24 (settled, 31): the text is not kept; zeros before a number are dropped (`ManifestVersionTest`), a number past `Int` is refused with the words for a bad value (`version: must be x.y.z`, and the range's and the system's), each a recorded difference; `ShippedPluginsTest` checks that every manifest under `plugins/` and `testing/d6` prints as written |
 | a plugin's scan issues stand in place of "missing plugin" every time that plugin is visited, so one required twice, or by two plugins, repeats them (18, validator round) | 26b (built, 35: `what is in the way of a run is told in the order it is found`, the broken plugin required by the tale and by the zeta pack) |
 | the scan's issues in a refused selection: in place of "missing plugin" for a plugin whose manifest did not load, and for each selected plugin between the load order's findings and the SDK's (18) | 26b (built, 35: in the scan's order, by the folder's name, so a later copy or an unreadable one of a plugin that loads is told; and in a run that is chosen, before what its content holds, `ChosenRunTest`. `Selection.order` names the plugins that load in a refused run too) |
 | each `Selection.Finding` as an `Issue` (18) | 26b (built, 35: `ChoiceIssues.kt`; every kind, `RefusedChoiceTest`) |
@@ -2650,7 +2650,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | a typed text answer: `Input.Answer`'s option is an `Option.Id`, so text is refused as no option until S8 gives it a path of its own (26, validator round) | built (S8, section 54): the text travels as the answer's `Option.Id`, and `Decision.takes` lets it through where the decision has a `text` |
 | a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21 (built, 28): a domain `Save` cannot hold one, since neither can be built blank (`InputTest`); 28 (built, 37) turns the failed construction into a finding of an unreadable save, `Malformed` at the answer's option or at the input (`DamagedLogTest`) |
 | the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | 31 (built, 39): `BlackBox` in `adapters/input/blackbox`, beside the bot, through `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` alone: a number by place, a text by id then by label without case and the spaces around it, `choose`, an `act` of several ids, the three refusal codes, `save`, `load`, `restart`; `saves` and `delete` were `Played.Owed` to the session layer (14.5) until it built them (section 52), through `ListSaves`, `DeleteSave` and `Autosave`. 22 (built, 29) gave the screen's core fields through `Session`, 23 (built, 30) the saves |
-| the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | 31 (built, 39): `BlackBoxCorpusTest` in `app/headless`, every d6 case `A` passes on every screen (milestone A), `restart` whole, `saves-listing` whole but where `saves` and `delete` were owed (the validator round), played since section 52; `differences.json` tolerates nothing, so every step is compared whole. D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens (#240) |
+| the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `testing/blackbox/differences.json` (black-box suite) | 31 (built, 39): `BlackBoxCorpusTest` in `app/headless`, every d6 case `A` passes on every screen (milestone A), `restart` whole, `saves-listing` whole but where `saves` and `delete` were owed (the validator round), played since section 52; `differences.json` tolerates nothing, so every step is compared whole. D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens (#240) |
 | another adventure's save refused (14.3, slice 21) | 23 (built, 30): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another as `AnotherAdventure(saved, playing)`, without folding it; `Save.Header` gained `adventure` for it. The domain's `Game` knows no adventure id, so the table holds it |
 | `Save.Header.seed` (14.3, slice 21) | 23 (built, 30): a loaded session's `seed` is the header's, and `replayed` plays it again from there (`LoadRunPlayOnTest`) |
 | a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decided (37): Later (14.5). Built in gap O17 (2026-12-12), see "Plugins a save was played with (O17)" below: each save records its run's plugins, a missing one refuses the load (`Loaded.Finding.MissingPlugin`) and a changed one is told (`Loaded.Changed`, on `Loaded.Playing` and `Restored.Playing`) |
@@ -2763,7 +2763,7 @@ needs (precedence, the factory, S12); "E10" is 17; "E11" is 18 to 20; "E14" is 2
    the compiler until slices 18 and 20, because the kernel has no code that forwards them and a test that calls a
    fake's own handler tests the fake.
 4. **Where the Kotlin tests read the d6 fixture packs from.** `kotlin/` is meant to be self-contained.
-   *Settled* (#244, the owner, 2026-12-08): the packs are in `kotlin/testing/d6`, which every Kotlin test, the
+   *Settled* (#244, the owner, 2026-12-08): the packs are in `testing/d6`, which every Kotlin test, the
    harness and the desktop game read.
 5. **The application hides a system's state** (14.1). The UI will get sheets and the board through members of
    `Session` that the system fills, not by reading `DndState`. *Recommendation:* accept it;
@@ -2776,7 +2776,7 @@ needs (precedence, the factory, S12); "E10" is 17; "E11" is 18 to 20; "E14" is 2
    as it is today (section 19; the first three tests of `LibraryRingTest`). Should Kotlin
    report it instead? *Recommendation:* yes, as a finding: `ReplacementCycle(plugin, through = the entry,
    from = the entry)` for each entry of a ring, whether or not anything leads in, recorded as a deliberate
-   difference. No shipped pack under `plugins/` or `kotlin/testing/d6` can depend on the silence, since an entry that
+   difference. No shipped pack under `plugins/` or `testing/d6` can depend on the silence, since an entry that
    plays under no id cannot be reached; the cost is three hand-written expectations. Until
    the owner decides, the behaviour stays as it is.
    **Decided** ([#246](https://github.com/yonatankarp/re-roll/issues/246), the owner, 2026-12-09: "we should not
@@ -3234,7 +3234,7 @@ carried from earlier slices were not run again beyond the story's three pass-thr
 ### For the D&D track, when it merges this
 
 - `plugins/dnd` names nothing of the seam yet (checked on `origin/claude/kotlin-dnd`: no `SystemEvent`,
-  `NarrativeEvent`, `GameEvent`, `SystemResult` or `CheckResult` under `kotlin/plugins`), so the merge changes
+  `NarrativeEvent`, `GameEvent`, `SystemResult` or `CheckResult` under `plugins`), so the merge changes
   nothing under it.
 - S5 is built as proposed: `sealed interface DndEvent : SystemEvent`, `GameSystem<…, DndEvent>`, and
   `applyEvent(state, event: DndEvent)` is a `when` with no `else`. A handler returns `SystemResult<DndEvent>`
@@ -3743,10 +3743,10 @@ selection -> plugin, system, version
 - **A version with zeros before a number is the number, and a number too large for an `Int` is no version**
   (validator round, point 4).
 - **A range written with zeros before a number is the range without them**, since slice 1: `^01` equals `^1` and
-  prints as `^1`. No manifest under `plugins/` or `kotlin/testing/d6` has one
+  prints as `^1`. No manifest under `plugins/` or `testing/d6` has one
   (`VersionTest.ranges are equal when written with the same numbers` pins it; slice 24 is owed the check, 14.4).
 - Nothing else: the manifests under `plugins/` (`goblin-ambush`, `haunted-house`, `srd52`) and under
-  `kotlin/testing/d6` (`goblin-ambush`, `haunted-house`, `d6-base`, `d6-override`) were read, and every one is a
+  `testing/d6` (`goblin-ambush`, `haunted-house`, `d6-base`, `d6-override`) were read, and every one is a
   `PluginManifest` as built: an id, `x.y.z`, a caret range, `system@^n`, and `requires` of ids and caret ranges.
   Their `kind`, `distribution` and `attribution` are the fields left out.
 
@@ -3847,7 +3847,7 @@ Oracles in `/private/tmp/claude-501/s/881077021664/scratchpad/slice13/job1/`.
    private with it; `Version.parse` gives null and `Version.of(text)` is `requireNotNull(parse(text))`, for a
    version written in code. Every `Version(1, 0, 0)` is `Version.of("1.0.0")`.
 4. **What a version may be** (22 texts): three runs of digits with dots between. Two deliberate choices, neither
-   in any manifest under `plugins/` or `kotlin/testing/d6`: zeros before a number are not kept (`01.002.0003` is
+   in any manifest under `plugins/` or `testing/d6`: zeros before a number are not kept (`01.002.0003` is
    `1.2.3`), and a number above 2147483647 is refused.
    Slice 24 is owed the check (14.4). `VersionTest.a version is exactly three whole numbers` has the 22 rows less one,
    and `a version written in code must be valid` the refusals of `of`.
@@ -3879,7 +3879,7 @@ library is built from values, and reading content files is slice 25's. Cases, in
   for its place among its plugin's entries, so an issue's file says which entry it was found in. The script stops
   at an issue it has no finding for, at one whose file is no entry's, and at a message that names another entry
   than its file's, so no row is a guess.
-- `oracle-fixtures.out`: the packs under `kotlin/testing/d6` (`d6-base`,
+- `oracle-fixtures.out`: the packs under `testing/d6` (`d6-base`,
   `d6-override`, `goblin-ambush`, `haunted-house`) loaded with the real d6 fixture, and what the library
   gives for every id they mention, for a run of each adventure. The rows "an adventure over an override of a base"
   and "an adventure over the base alone" have that shape under ids that name no rule system, and give the same
@@ -4000,12 +4000,12 @@ library   -> content, plugin, selection
 - **The kind half of `NotOwn` is the adapter's** (point 4).
 - **A ring of replacements nothing leads into is found** (step 5), an entry that replaces itself included. Decided by
   the owner (#246, 2026-12-09, open question 6 of 14.7) so that nothing is replaced without telling. Its tests'
-  expected values are hand-written. No pack under `plugins/` or `kotlin/testing/d6` has a ring: the one `replaces`
+  expected values are hand-written. No pack under `plugins/` or `testing/d6` has a ring: the one `replaces`
   among them is `d6-override`'s chain of one.
 - Kept on purpose, each a test row: a ring something leads into is found only where it is
   led into; a reference is held to the plugin of the id written, not of what plays for it; a replaced entry's
   references are never checked; a failed replacement does not stop a later one of the same entry.
-- Not checked against shipped content beyond `kotlin/testing/d6`: `plugins/` holds D&D content, whose entries use
+- Not checked against shipped content beyond `testing/d6`: `plugins/` holds D&D content, whose entries use
   `playsAs` and derived ids, which are the D&D track's (below). The four fixture packs load.
 
 ### Left for Later (14.5) and for the D&D track
@@ -4362,7 +4362,7 @@ which are the compiler's; `Occurrence` and `StoryEvent`, which only lost a super
 ### For the D&D track, when it merges this
 
 - `kernel.event.GameEvent` is gone and `Occurrence` has no supertype. `plugins/dnd` on `claude/kotlin-dnd` names
-  neither, nor the story's `Rules` or `StoryResult` (`git grep` over `kotlin/plugins`), so the merge changes
+  neither, nor the story's `Rules` or `StoryResult` (`git grep` over `plugins`), so the merge changes
   nothing under it.
 - The seam (`GameSystem`, `SystemResult`, `CheckResult`, `Next`, `Decision`, `Resume`) did not change.
 - A system never implements the story's `Rules`: slice 18's `SystemRules` does, over any `GameSystem`.
@@ -4514,7 +4514,7 @@ Of the kernel, `story.scene` now also reads `content` and `dice`, and `story.adv
    condition and nothing compares one; rule 5. (14.4.)
 5. **The ends of encounters whose ids read as numbers.** Kotlin lists them as the encounters are listed:
    encounters listed `10`, `b`, `2` give their ends' references as `10`, `b`, `2`. No encounter under
-   `plugins/adventures` or `kotlin/testing/d6` has such an id.
+   `plugins/adventures` or `testing/d6` has such an id.
 6. **A refused adventure names nothing.** The references are on the built adventure only. Slice 26 decides (14.4).
 7. **`Npc.statsId` keeps its name**, as the plan writes it.
 8. **Equality is the data class's**, with the constructor private and `invoke` in its place, not a hand-written
@@ -5419,7 +5419,7 @@ repeated setup test deleted).
 
 Settling: a new package, `run.turn`, in `domain/run`. Not split. Its cases (`oracle-settle.out`, 106 cases, 1,183
 trace lines) settle the caravan of slice 17 (cargo first with the riders' beat; the default variants, three seeds),
-the fixture adventures `goblin-ambush` and `haunted-house` loaded from `kotlin/testing/d6` (six and seven seeds,
+the fixture adventures `goblin-ambush` and `haunted-house` loaded from `testing/d6` (six and seven seeds,
 answered through to their ends), the casino (an adventure of the run's own) under the croupier (a scripted rule
 system, `run/fixtures/Croupier.kt`), and a count down that finds the work limit's edge. Kotlin pushes no empty
 frame of effects (slice 8). Scratchpad:
@@ -5475,7 +5475,7 @@ run.turn -> kernel.check, kernel.decision, kernel.dice, kernel.encounter, kernel
 
 `SystemRules` is built and implements the story's `Rules` (section 4); `Game`'s settling is an extension in `run.turn`
 (4.1); `Turn` and `Pending` join the game state view (5.4, `ArchitectureSettings.kt`); section 6's settle is drawn as
-built, with the policy left planned for 20, and two of section 8's open points are settled. `kotlin/CLAUDE.md`'s
+built, with the policy left planned for 20, and two of section 8's open points are settled. `CLAUDE.md`'s
 layout line for `domain/run` names settling.
 
 ### Where the plan was open, and what was decided
@@ -5739,7 +5739,7 @@ Made in `architecture.md`: `run.turn` gains the edge `run.turn -> run.start` (`s
 `run.turn`; section 4's `Game` box, 4.1's `Game` row and 5.4's prose name `pending`, `step` and `start`; `Input` and
 `Step` join the game state view (`ArchitectureSettings.kt`); section 6 draws `step` as built, with `pending`'s branches,
 the three refusals in their order and the answer's events, and settles the open point of what an answer records
-(section 8). `kotlin/CLAUDE.md`'s layout line for `domain/run` names the turn.
+(section 8). `CLAUDE.md`'s layout line for `domain/run` names the turn.
 
 ### Where the plan was open, and what was decided
 
@@ -5938,7 +5938,7 @@ internal fun <S, C, N, F, E, P, V, R> Game<S, C, N, F, E, P, V, R>.byPolicy(
 the module table, section 4's `Game` box and 4.1's `Game` row name the policy; section 6 draws the policy's piece and
 the party's defeat as built and lists them among what the steps rest on; section 8 settles where a decision of another
 actor is answered. No class view changes (`byPolicy` is internal), so `ArchitectureSettings.kt` is unchanged.
-`kotlin/CLAUDE.md`'s layout line and `settings.gradle.kts`'s module comments name the system's own turns as built.
+`CLAUDE.md`'s layout line and `settings.gradle.kts`'s module comments name the system's own turns as built.
 
 ### Where the plan was open, and what was decided
 
@@ -6162,7 +6162,7 @@ Generated: its class page, the package graph's three edges, its line in the deri
 built (section 2's table, section 3's module box and table, the ports box), 3.6 draws `run.log` with its edges and
 imports and loses it from the planned table, 4.1's `Game` row and 5.4's prose name the log, and section 6 draws the
 save, the load (`resume`: findings, the fold, the settled check) and the replay, and lists them among what the steps
-rest on; section 8's turn note records that a save holds the log. `kotlin/CLAUDE.md`'s layout line and
+rest on; section 8's turn note records that a save holds the log. `CLAUDE.md`'s layout line and
 `settings.gradle.kts`'s module comments name the log as built.
 
 ### Where the plan was open, and what was decided
@@ -6320,7 +6320,7 @@ its commit, since slice 22 was in the tree when the report came.
      and loses the rest of the piece. A cheap check that rolls nothing, for 23 or 28: each answer's decision id equals
      the id `pending` gives on the fold before it.
    - (23) A public `Resumed` is no proof that a save was checked: `Table.load` must make sessions only from `resume`.
-   - `kotlin/testing/blackbox/differences.json` lists "every finding reported" and `Unsettled`, each `visible: no`.
+   - `testing/blackbox/differences.json` lists "every finding reported" and `Unsettled`, each `visible: no`.
 
 Tests: run 231 (was 225): two cuts and the croupier's start in, the adventure-and-seed test out, four pinned twins
 in (the goblins' replay, the house's pending, the fight's end and the goblins' end). Mutation pass over the
@@ -6344,7 +6344,7 @@ visits and on the player's luck; a check whose miss dead-ends at a locked door; 
 a scene) and `parlour` under `house`, a test system (d6 with one setting, `pace`, and a predicate a text asks). They
 hold the adventures listed (ids with titles) and 31 plays: the screen after the start and after each answer (64
 screens), the words of each refusal (5), and the inputs the session logged. The d6 black-box goldens
-(`kotlin/testing/blackbox/cases/d6/`) cross-check them:
+(`testing/blackbox/cases/d6/`) cross-check them:
 `haunted-house/bot-0` and `bot-3` are the same screens; `goblin-ambush/bot-4` is the golden path for one more test.
 
 ### What was built
@@ -6414,7 +6414,7 @@ cases; `BoundSession` is internal, so it is drawn on its package's page). `Step.
 box built in part with its three edges and its row, 3.6 drawing `application`'s packages and moving `play` and
 `content` off the planned table, section 4's ports, use cases, `Table`/`Session` and `BoundTable` built (`SaveRun`,
 `LoadRun` and `SaveFormat` planned), 4.1's row, section 5.5 for the new view, section 6's answer and replay, and
-section 8's gap settled. `kotlin/CLAUDE.md`'s layout line and `settings.gradle.kts`'s header name the module.
+section 8's gap settled. `CLAUDE.md`'s layout line and `settings.gradle.kts`'s header name the module.
 
 ### Where the plan was open, and what was decided
 
@@ -6975,7 +6975,7 @@ and `kernel.content`'s page (`Issue` a data class). `ArchitectureSettings.kt` na
 files"); no view of its own. In `architecture.md`: section 1's arrow and rows, section 2's content container, section
 3's module box built in part with a solid edge to `domain/kernel` and a planned one to `application` (26), its row,
 3.6's paragraph and import table for `yaml.plugin` and the planned table without it, section 4's adapter box built in
-part and `ContentSource`'s row. `kotlin/CLAUDE.md`'s layout and `settings.gradle.kts`'s header name the module.
+part and `ContentSource`'s row. `CLAUDE.md`'s layout and `settings.gradle.kts`'s header name the module.
 
 ### Where the plan was open, and what was decided
 
@@ -7008,7 +7008,7 @@ part and `ContentSource`'s row. `kotlin/CLAUDE.md`'s layout and `settings.gradle
   written twice in one map is the adapter's own words.
 - **A number past the largest `Int` is no version**: `version: 2147483648.0.0` is "version: must be x.y.z", and a
   range's, a system's or a requirement's number the same, each in the words for a bad value. **Zeros before a number are dropped**: `01.002.0003` is 1.2.3, `^01` is `^1`.
-  Both since slice 12 (section 18); no manifest under `plugins/` or `kotlin/testing/d6` has either, and
+  Both since slice 12 (section 18); no manifest under `plugins/` or `testing/d6` has either, and
   `ShippedPluginsTest` sees each print as written.
 - **A key is kept as written.** `1.0`, `0x10`, `~`, `null`, `true` and `True` are each a key of their own, as
   written, which the words of an "Unrecognized key" show (`YamlDocumentTest`). So `1:` beside `1.0:`, `null:` beside
@@ -7074,7 +7074,7 @@ and application as slice 23's validator round left them).
 | `ScanManifestTest` | every manifest that cannot be a plugin of its folder (22 findings); only a manifest of its folder handed on; a manifest that leads out of the storage |
 | `ScanCopiesTest` | a copy is only of a plugin that was read; every copy that was read handed on |
 | `FindingTest` | `a finding of nothing wrong cannot be made`: an id that is its folder's name, a kind that is its folder's, a value of the shape expected (rule 2, as `AnotherSystem` and `AnotherAdventure` refuse being the same) |
-| `ShippedPluginsTest` | `plugins` and `kotlin/testing/d6` scan clean, each manifest printed as written, and together hold two adventures twice |
+| `ShippedPluginsTest` | `plugins` and `testing/d6` scan clean, each manifest printed as written, and together hold two adventures twice |
 
 The shipped folders are read from the repository (`reroll.repository`, set by the module's build, which also makes
 them the test task's inputs), as section 14.7's open question 4 recommends. Test files are under 130 lines.
@@ -7131,7 +7131,7 @@ any test system's fold refuses one; a D&D fold may.
 |---|---|
 | 25 | `Yaml` grows into the `Node` a system's decoders read (with the file and place); the scan's list of each plugin's files arrives with its reader. |
 | 26 | `ContentSource.adventures()` hands on `Catalog.adventures`, `open` scans and selects; the module depends on `application`; each `Selection.Finding` rendered with the scan's findings (14.4). A root outside the storage (`../x`, an absolute path) is listed by the scan; `open` decides it (validator round). A kind folder that is a regular file, and the other odd forms of a root, are settled in slice 25's validator round (section 32). **Built in 26b, section 35**: the scan refuses such a root ("path escapes storage root"). |
-| Before the Kotlin app ships | `THIRD_PARTY_NOTICES.md` names the Maven dependencies the app bundles: snakeyaml-engine-kmp, okio, urlencoder-lib and the Kotlin standard library (validator round). **Built**: `kotlin/THIRD_PARTY_LIBRARIES.md` lists every Maven library on the desktop game's runtime classpath with its POM's licence, written by `./gradlew :reroll-app:desktop:notices`, held current by `checkNotices` in `check`, bundled beside `THIRD_PARTY_NOTICES.md`, which points to it. |
+| Before the Kotlin app ships | `THIRD_PARTY_NOTICES.md` names the Maven dependencies the app bundles: snakeyaml-engine-kmp, okio, urlencoder-lib and the Kotlin standard library (validator round). **Built**: `THIRD_PARTY_LIBRARIES.md` lists every Maven library on the desktop game's runtime classpath with its POM's licence, written by `./gradlew :reroll-app:desktop:notices`, held current by `checkNotices` in `check`, bundled beside `THIRD_PARTY_NOTICES.md`, which points to it. |
 | Later | `worlds/` and world plugins; `distribution`, `edition`, `attribution`, `precedence` and "only an adventure can set precedence". |
 
 ### For the D&D track, when it merges this
@@ -7280,7 +7280,7 @@ component view, its baseline line, its class page and the index's row, and `yaml
 package needs no view of its own. In `architecture.md`: section 2's content container and its row, section 3's
 module box and row, 3.6's paragraph and import table with `yaml.content`, the planned table without it, section 4's
 `SystemFiles` built with a solid edge from the adapter and its row, and 7.1's row for the adapter's seam.
-`kotlin/CLAUDE.md`'s layout names `yaml.content`.
+`CLAUDE.md`'s layout names `yaml.content`.
 
 ### Where the plan was open, and what was decided
 
@@ -7315,7 +7315,7 @@ module box and row, 3.6's paragraph and import table with `yaml.content`, the pl
 
 - **World lore folders are of no kind.** A folder named for a world kind in a rules or adventure plugin (`places/`
   and the other lore folders, `rulings/`) is "unknown content folder", since world kinds are Later (14.5) (`a folder
-  of world lore is no content folder`). No plugin under `plugins/` or `kotlin/testing/d6` has such a
+  of world lore is no content folder`). No plugin under `plugins/` or `testing/d6` has such a
   folder. It changes which runs load, as the `worlds/` copy of slice 24 does, so it is registered the same way:
   `content-world-folders` (`notWithShippedContent`) in `differences.json`.
 - **Twins (`playsAs`), `reprint` and `library`** are the D&D track's: an item with a `playsAs` is not put aside to be
@@ -7583,7 +7583,7 @@ pages of `yaml.plugin` (`Decoded`, `Problem`), `yaml.content` (`Content`, `Told`
 2's rows, section 3's module box (and its edge to `domain/story`, its test edge to `testing/system-d6`, the count of
 solid arrows), its row, 3.6's paragraph and import table with `yaml.adventure`, the planned table (26b's package), 4's
 adapter box, the new `StoryFiles` box and edges, the rows of `ContentSource`, `SystemFiles` and `StoryFiles`, 4.1's row,
-6's planned list, 7.1's row. `kotlin/CLAUDE.md`'s layout names `yaml.adventure`.
+6's planned list, 7.1's row. `CLAUDE.md`'s layout names `yaml.adventure`.
 
 ### Where the plan was open, and what was decided
 
@@ -7845,7 +7845,7 @@ path with its new one.
 - `testing/system-d6` is `fixtures/system-d6` (`:fixtures:system-d6`), package `fixtures.d6`: `fixtures/` holds the
   rule systems only tests use, which never ship.
 - `testing/blackbox` stays. It is recorded data, not a module or a fixture rule system, and `blackbox.md` already
-  plans the test packs under `kotlin/testing/` (open question 4).
+  plans the test packs under `testing/` (open question 4).
 - Rule 5: each use-case interface is read in main code by its implementation. The tests run against the
   implementations.
 - `ci.yml` runs `./gradlew check` in `kotlin/` and names no module, so it is unchanged.
@@ -8099,7 +8099,7 @@ a commit of its own; every expected value is from the validator's cases, which t
 10. **Rule 1 for adapters is enforced**: `tools/architecture`'s `PackageGraph` refuses a package of a module under
     `adapters/` that refers to `application.usecase`, naming each such edge, so `./gradlew check` fails on one
     (`PackageGraphTest`: refused for a driven and a driving adapter; a port read, and a module outside the adapters
-    reading a use case, are not). `kotlin/CLAUDE.md` and `architecture.md` 3.1 say so.
+    reading a use case, are not). `CLAUDE.md` and `architecture.md` 3.1 say so.
 11. Tables of rows that were different behaviours are split: `RefusedChoiceTest`'s missing or unreadable adventure (two
     tests) and its ring and systems (`RefusedSystemsTest`); `ChosenRunTest`'s plugin that is no adventure (three).
     `aTale` moved to `Sources.kt` for both files; `manifest` takes a version.
@@ -8129,7 +8129,7 @@ Cases, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice27/` (`oracle-
 Kotlin tests write, file for file (the adventure `a` of d6 with its foes, tricks, encounters and scenes), loaded with
 the d6 fixture system; each of the four shipped packs, with what plays for every content id of its run and the
 adventure's encounters; a foe that replaces another of its plugin. `kt.py` prints a case
-as Kotlin. The black-box goldens under `kotlin/testing/blackbox/cases/d6/` are recorded screens.
+as Kotlin. The black-box goldens under `testing/blackbox/cases/d6/` are recorded screens.
 
 ### What was built
 
@@ -8174,7 +8174,7 @@ more under an id that is not blank. A decoder never throws.
 ### Architecture changes
 
 New module `fixtures/system-d6-files` (in `settings.gradle.kts`, its header, `ArchitectureSettings.kt`'s `domains`,
-`kotlin/CLAUDE.md`'s layout), `api` on `fixtures/system-d6` and `adapters/output/content-yaml`; its tests use
+`CLAUDE.md`'s layout), `api` on `fixtures/system-d6` and `adapters/output/content-yaml`; its tests use
 snakeyaml-engine-kmp, from the version catalog, to read the black-box cases, which are JSON. Generated: the module and
 its package in the component view and the baseline, its class page, and `yaml.plugin`'s page (`UnknownKeys`) and
 `fixtures.d6`'s (`D6Entry`). In `architecture.md`: sections 1 and 2's rows, section 3's module box (built in part,
@@ -8397,7 +8397,7 @@ not JSON, cut short or empty; an array; format versions 99, 2, 0, -1, 1.5 and `"
 damaged log; an event of no kind it knows, one of `d6:` it does not have, one of another system; a blank option, a
 blank decision id, an answer naming another decision; an empty seed and another seed; the log or the seed missing; a
 key it does not know; an input of no kind it knows.
-The black-box goldens `kotlin/testing/blackbox/cases/d6/*/save-load.json` are recorded screens.
+The black-box goldens `testing/blackbox/cases/d6/*/save-load.json` are recorded screens.
 
 ### What was built
 
@@ -8751,7 +8751,7 @@ Cases, in `/private/tmp/claude-501/s/881077021664/scratchpad/slice30/`:
 - `oracle-picks.out`: the bot's own dice drawing
   `below(n)` for a list of counts in turn: `bot-0` to `bot-2` over 3, 5, 2, 7; `bot-0` over 2, 5, 2, 7, over 1, 1, 1,
   over 1, 3, 3 and over 3, 3, 3; others. `PickingTest`'s expected answers are these draws.
-- `oracle-bot2.out`, recorded as `kotlin/testing/bot/d6.tsv`: each run and the report,
+- `oracle-bot2.out`, recorded as `testing/bot/d6.tsv`: each run and the report,
   over the goblin ambush and the haunted house as they ship (seeds `bot-0` to
   `bot-39` at a limit of 300; `bot-0` to `bot-9` at limits 0, 1 and 2; `night-0` to `night-9` at 300), and three
   small adventures: a dead end (`dead-end`), a scene that only leads
@@ -8810,7 +8810,7 @@ How a run is played:
   `.play` and `application.port.output` (`SeedSource`, which `NumberedSeeds` implements), never `application.usecase`;
   `check` holds it to that. `domains` names it "The random bot"; class view `bot` (section 5.7 of `architecture.md`).
 - `application.port.input.play`, `application.usecase` and `run.state` now read `story.scene` (`Scene.Id`).
-- `fixtures/system-d6-files`' tests depend on the bot (a dashed arrow) and read `kotlin/testing/bot`.
+- `fixtures/system-d6-files`' tests depend on the bot (a dashed arrow) and read `testing/bot`.
 - `architecture.md`: the bot built in sections 1 to 4 and 6, its package table in 3.6, section 5.7; the module graph's
   solid arrows are twenty-three.
 
@@ -8882,7 +8882,7 @@ None reaches a black-box screen, so `differences.json` and `blackbox.md` are unc
 | `ReportTest` | failures in the order played (as played, reversed, two dropped); endings counted in the order first stopped in, none for a run before any scene (three orders); defeats, played the same or not; the unvisited in the adventure's order (as listed, reversed, one dropped); unvisited until a run enters, a broken run entering none |
 | `TestingAnAdventureTest` | each run from the next seed, the adventure asked for, no setting; a scene no way leads to unvisited after every run; a refused adventure's issues as told (reversed, dropped); the limit and the runs refused below their least |
 | `AdventureScenesTest`, `GameScenesTest`, `SessionScenesTest` | the scenes in the adventure's order (as listed, reversed, reordered, one dropped); where a run stands and what it entered: in fog, a scene come back to, an ended run |
-| `RandomBotOnD6Test` | every recorded row of `kotlin/testing/bot/d6.tsv`: each run's answers, outcome and last scene, and each report, for the goblin ambush and the haunted house (seeds `bot-0` to `bot-39` at 300; `bot-0` to `bot-9` at 0, 1 and 2; `night-0` to `night-9`), the dead end, the loop, and an adventure that ends at its start; and that the recording holds every group |
+| `RandomBotOnD6Test` | every recorded row of `testing/bot/d6.tsv`: each run's answers, outcome and last scene, and each report, for the goblin ambush and the haunted house (seeds `bot-0` to `bot-39` at 300; `bot-0` to `bot-9` at 0, 1 and 2; `night-0` to `night-9`), the dead end, the loop, and an adventure that ends at its start; and that the recording holds every group |
 
 The fakes, each in its own file: a `Walk` is a `Session` along a made-up `Trail` of forks and ends; `OpensTrail` and
 `OpensNothing` are `StartRun`s; `Answering`, `AnswersRefused` and `AnswersThrowing` are `AnswerDecision`s;
@@ -9001,7 +9001,7 @@ class BotCommandLine(listAdventures, startRun: (prefix: String) -> StartRun, ans
 fun <S, C, N, F, E, P, V, R, T> installed(storage, roots, system: GameSystem<S, C, N, F, E, P, V, R>,
     files: SystemFiles<T>, story: StoryFiles<E, P, C, N>, json: SystemJson<S, F, R, E, V>): ContentSource
 fun d6Adventures(storage: Path, roots: List<String>): ContentSource   // installed(…, D6System, D6Files, D6Files, D6Json)
-const val D6_PACKS = "kotlin/testing/d6"
+const val D6_PACKS = "testing/d6"
 fun blackBox(content: ContentSource, saves: Path): BlackBox
 fun botCommandLine(content: ContentSource): BotCommandLine
 fun main(args: Array<String>)                                         // ./gradlew :reroll-app:headless:bot --args="…"
@@ -9326,7 +9326,7 @@ and the mutation pass in `/private/tmp/claude-501/s/881077021664/scratchpad/slic
 4. **`DiceRolled`.** Section 39 had said the dice were not visible through the ports; `Session.saved` shows them.
    The bot's 360 runs of the d6 packs (seeds `bot-0` to `bot-59`, `night-0` to `night-59` and
    `x-0` to `x-59` of each adventure, their answers read from the validator's recording) roll
-   502 dice, recorded in `kotlin/testing/bot/dice.tsv` with each run's answers.
+   502 dice, recorded in `testing/bot/dice.tsv` with each run's answers.
    `DiceRolledOnD6Test` plays each run through `StartRunService` and `AnswerDecisionService` and reads the dice from what
    it would save: each roll (below, value) and the dice's state after it, entry by entry. All 360 match, as the
    validator's 360 did (`compare-dice.py`).
@@ -9529,7 +9529,7 @@ object D6Records : SystemRecords<D6State, D6Frame, ChooseCost, GainLuck, LuckCha
    both unchanged; `SavedText` stays, since every format the game has or plans writes a file's text. The stored values,
    their reader, the rule system's seam and the engine's layout of a save live in `adapters/output/save`, a driven
    adapter every save format shares; a rule system's save code depends on it (and through it on `application/port`
-   and the domain), never on `save-json`, a serialization library or the use cases. Rule 1 of `kotlin/CLAUDE.md` says
+   and the domain), never on `save-json`, a serialization library or the use cases. Rule 1 of `CLAUDE.md` says
    so now.
 2. **"Persistence types the adapter designs" are the closed set of stored values and the adapter's own layout, not a
    data class mirroring each domain class.** A typed record per event, frame and effect would be the one-to-one
@@ -9892,7 +9892,7 @@ full check, and found:
   open; the notes channel is for library entries and for pieces of a part whose rest plays as written; leaving
   unplayed entries out of what plays is the rule system's rulebook builder's, which may refuse the run through the
   table callback's `Opened.Refused`. Decision 2, "How it reads", "The table", "For the D&D track", `architecture.md`,
-  `kotlin/CLAUDE.md` and the KDoc of `StoryFiles`, `Decoded.Read` and `NotPlayedYet` say so. No code changes: the
+  `CLAUDE.md` and the KDoc of `StoryFiles`, `Decoded.Read` and `NotPlayedYet` say so. No code changes: the
   adapter never asked for a stand-in, and it does not police a story part's piece at `""`; the contract is the
   system's, in `StoryFiles`' KDoc.
 - **A twin's pieces point at keys nobody wrote.** "Placed in its file" now says so.
@@ -9907,7 +9907,7 @@ the UI and the black box read alike; d6's view; the composition root's line take
 cues) are U8's and U9's and are not begun. Drawing the lines and grouped choices waits for the game screen (U2).
 
 Commits: the interface with d6's view and the session's tests (`9601735`, pushed first so the D&D track can code
-against it); the black box (`5bc0535`); `kotlin/CLAUDE.md`'s layout on its own (`bc51ca1`); then these docs and the
+against it); the black box (`5bc0535`); `CLAUDE.md`'s layout on its own (`bc51ca1`); then these docs and the
 mutation round.
 
 ### The API

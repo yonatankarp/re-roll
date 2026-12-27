@@ -27,4 +27,4 @@ kotlin {
 }
 
 // The d6 fixture packs, which the tests open and play as they ship, and the bot's runs recorded from them.
-testsReadRepository("kotlin/testing/d6/rules", "kotlin/testing/d6/adventures", "kotlin/testing/bot")
+testsReadRepository("testing/d6/rules", "testing/d6/adventures", "testing/bot")

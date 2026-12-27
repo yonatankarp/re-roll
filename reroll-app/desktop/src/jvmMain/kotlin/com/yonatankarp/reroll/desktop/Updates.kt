@@ -23,7 +23,7 @@ fun updatesOf(installed: String?, key: String = RELEASE_KEY): UpdateCases? {
 
 /**
  * The public half of the release key each release's latest.json is signed with, X.509 in base64; its private half is
- * the RE_ROLL_UPDATE_KEY secret the release workflow signs with (kotlin/docs/ui-slices.md, "U6 in detail").
+ * the RE_ROLL_UPDATE_KEY secret the release workflow signs with (docs/ui-slices.md, "U6 in detail").
  */
 internal const val RELEASE_KEY = "MCowBQYDK2VwAyEA0BbgTTeaHI90vwqclUuwA+BOapaVgdRB887kRyV8H/g="
 

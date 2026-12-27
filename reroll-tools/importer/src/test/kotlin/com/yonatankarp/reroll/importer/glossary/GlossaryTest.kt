@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 
 // The glossary index built from a made-up books folder's rules plugins.
 class GlossaryTest {
-    private val fixture = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/glossary")
+    private val fixture = File(System.getProperty("reroll.repository"), "testing/importer/glossary")
 
     private fun text(value: Value?): String = (value as Value.Text).text
 

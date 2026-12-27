@@ -20,7 +20,7 @@ class ArchitectureRulesTest {
         val actual = violations(root, modules, edges, sources)
 
         // Then
-        assertEquals(expected, actual, "An architecture violation: kotlin/CLAUDE.md's rules say which way each must point")
+        assertEquals(expected, actual, "An architecture violation: CLAUDE.md's rules say which way each must point")
     }
 
     @Test

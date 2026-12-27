@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 
 // The library command: a saved page written as its library, one Markdown file per section and an index.
 class LibraryCommandTest {
-    private val testing = File(System.getProperty("reroll.repository"), "kotlin/testing/importer")
+    private val testing = File(System.getProperty("reroll.repository"), "testing/importer")
 
     private fun filesOf(folder: File): Map<String, String> =
         folder.listFiles().orEmpty().sortedBy { it.name }.associate { it.name to it.readText() }

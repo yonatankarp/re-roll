@@ -11,12 +11,12 @@ fun Project.catalogVersion(name: String): String =
     extensions.getByType<VersionCatalogsExtension>().named("libs").findVersion(name).get().requiredVersion
 
 /**
- * The repository's [paths] (folders or files, relative to the repository, the folder above `kotlin/`) this module's
+ * The repository's [paths] (folders or files, relative to the repository, the root build's folder) this module's
  * tests read: each test task is told where the repository is, as `reroll.repository`, and takes the paths as inputs, so
  * a changed file reruns the tests instead of taking the build cache's verdict.
  */
 fun Project.testsReadRepository(vararg paths: String) {
-    val repository = rootDir.parentFile
+    val repository = rootDir
     tasks.withType<Test>().configureEach {
         systemProperty("reroll.repository", repository.path)
         paths.map(repository::resolve).forEach { if (it.isFile) inputs.file(it) else inputs.dir(it) }

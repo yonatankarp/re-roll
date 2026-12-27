@@ -1,7 +1,7 @@
 # Licences
 
 About shows these texts, which the licences of the native code inside skiko, and of the Java libraries the Store keeps
-tokens in the system's keychain with, ask to be carried with the game's binaries. Each is copied unchanged from the file at the commit Skia pins, as `kotlin/THIRD_PARTY_LIBRARIES.md` lists
+tokens in the system's keychain with, ask to be carried with the game's binaries. Each is copied unchanged from the file at the commit Skia pins, as `THIRD_PARTY_LIBRARIES.md` lists
 them:
 
 | File | Component | Copied from |
@@ -26,4 +26,4 @@ them:
 
 `skiko-version.txt` names the skiko these were reviewed for. `./gradlew :reroll-app:desktop:notices` and
 `checkNotices` fail when the game carries another, until someone reviews what the new one bundles, updates the native
-list in `kotlin/reroll-app/desktop/build.gradle.kts`, these texts and About, and writes its version there.
+list in `reroll-app/desktop/build.gradle.kts`, these texts and About, and writes its version there.

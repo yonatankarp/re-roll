@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 
 // The parsers' kit over a page made up for the tests: its headings, bodies, stat blocks, tables, text and names.
 class BookKitTest {
-    private val pages = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/pages")
+    private val pages = File(System.getProperty("reroll.repository"), "testing/importer/pages")
 
     private fun quoted(text: String?) = if (text == null) "null" else jsonText(Value.Text(text))
 

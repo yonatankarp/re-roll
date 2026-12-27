@@ -16,7 +16,7 @@ import kotlin.test.assertFailsWith
 // A book's scrolls drafted with no encodings: a model asked for each scroll no reviewed scroll lends to, its answers
 // checked and reviewed, three attempts each, the problems of one told to the next.
 class ModelImportTest {
-    private val fixtures = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/scrolls-model")
+    private val fixtures = File(System.getProperty("reroll.repository"), "testing/importer/scrolls-model")
 
     private val book = listOf(
         "Fire Ward: A ward of flame.",

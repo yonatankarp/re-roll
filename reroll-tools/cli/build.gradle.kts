@@ -14,7 +14,7 @@ tasks.register<JavaExec>("storePack") {
     group = "application"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "com.yonatankarp.reroll.tools.store.StorePackKt"
-    workingDir = rootDir.parentFile
+    workingDir = rootDir
 }
 
 // ./gradlew :reroll-tools:cli:narrate --args="<adventure> [--voice=af_heart|bm_george|bf_emma] [--root=<folder>] [--out=<folder>]"
@@ -23,5 +23,5 @@ tasks.register<JavaExec>("narrate") {
     group = "application"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "com.yonatankarp.reroll.tools.narration.NarrateKt"
-    workingDir = rootDir.parentFile
+    workingDir = rootDir
 }

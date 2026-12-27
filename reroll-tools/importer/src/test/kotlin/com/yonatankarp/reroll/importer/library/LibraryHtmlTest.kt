@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 
 // A book's page made again from its library, for a book whose saved page is gone.
 class LibraryHtmlTest {
-    private val library = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/library")
+    private val library = File(System.getProperty("reroll.repository"), "testing/importer/library")
 
     private fun sectionsOf(book: String, anchors: List<String>): List<LibrarySection> =
         library.resolve(book).listFiles().orEmpty().filter { it.extension == "md" }.sortedBy { it.name }

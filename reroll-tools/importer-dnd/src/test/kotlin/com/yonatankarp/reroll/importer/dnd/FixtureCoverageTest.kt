@@ -11,8 +11,8 @@ import kotlin.test.assertEquals
 // each is named by a test that reads it.
 class FixtureCoverageTest {
     private val repository = File(System.getProperty("reroll.repository"))
-    private val fixtures = File(repository, "kotlin/testing/importer")
-    private val tests = File(repository, "kotlin/reroll-tools/importer-dnd/src/test/kotlin/com/yonatankarp/reroll/importer/dnd")
+    private val fixtures = File(repository, "testing/importer")
+    private val tests = File(repository, "reroll-tools/importer-dnd/src/test/kotlin/com/yonatankarp/reroll/importer/dnd")
 
     // An invented fixture: its entries, the oracle's reads of them, and the tests that read them.
     private class Fixture(val entries: String, val reads: String, val tests: List<String>)

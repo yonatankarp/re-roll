@@ -7,7 +7,7 @@ import java.io.File
 
 // The invented spell texts and Duration lines of `testing/importer/spells`, each file beside what reading it gives.
 class SpellTexts(file: String) {
-    private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/spells")
+    private val folder = File(System.getProperty("reroll.repository"), "testing/importer/spells")
     private val texts = read("$file.json") as Value.Mapping
     private val reads = read("$file.read.json") as Value.Mapping
 

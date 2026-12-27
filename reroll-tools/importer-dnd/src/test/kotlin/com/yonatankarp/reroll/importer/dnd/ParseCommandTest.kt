@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 
 // The parse command: a book's page read whole by code into drafts, beside the ids of the rules the book requires.
 class ParseCommandTest {
-    private val pages = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/pages")
+    private val pages = File(System.getProperty("reroll.repository"), "testing/importer/pages")
 
     // A folder holding the plugins and the books beside them, the rules plugin `fixture` among the plugins holding the
     // invented classes, spells and feats the pages' recorded reads name, with [extra] files of its own, and the shelf
@@ -760,7 +760,7 @@ class ParseCommandTest {
     // The invented light gear page parsed beside the invented rules its gear is named after, with the book's [own] rules
     // files, and which of its drafts are written shedding or kindling light.
     private fun lightsParsed(own: Map<String, String> = emptyMap()): List<String> {
-        val equipment = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/equipment")
+        val equipment = File(System.getProperty("reroll.repository"), "testing/importer/equipment")
         val manifest = { plugin: String, requires: String -> "id: $plugin\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\n${requires}distribution: shipped\n" }
         val shelf = aShelf(
             others = mapOf(

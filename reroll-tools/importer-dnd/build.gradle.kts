@@ -17,7 +17,7 @@ tasks.register<JavaExec>("import") {
     group = "application"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "com.yonatankarp.reroll.importer.dnd.MainKt"
-    workingDir = rootDir.parentFile
+    workingDir = rootDir
 }
 
 dependencies {
@@ -26,4 +26,4 @@ dependencies {
 }
 
 // The pages written for the importer's tests, and what reading them gives.
-testsReadRepository("kotlin/testing/importer", "plugins/rules/srd52", "sources/srd52/text")
+testsReadRepository("testing/importer", "plugins/rules/srd52", "sources/srd52/text")

@@ -15,7 +15,7 @@ fun noticesTask(name: String, description: String, vararg args: String) = tasks.
     group = "verification"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "com.yonatankarp.reroll.notices.MainKt"
-    workingDir = rootDir.parentFile
+    workingDir = rootDir
     args(*args)
 }
 

@@ -26,4 +26,4 @@ kotlin {
 }
 
 // The repository's shipped plugins, which the tests scan as they are.
-testsReadRepository("plugins/rules", "plugins/adventures", "kotlin/testing/d6/rules", "kotlin/testing/d6/adventures")
+testsReadRepository("plugins/rules", "plugins/adventures", "testing/d6/rules", "testing/d6/adventures")

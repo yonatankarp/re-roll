@@ -32,7 +32,7 @@ class OpeningTest {
     @Test
     fun `the haunted house rolls the ghosts mood by the weights its file gives`() {
         // Given
-        val catalog = scanPlugins(Folders(repository), listOf("kotlin/testing/d6"))
+        val catalog = scanPlugins(Folders(repository), listOf("testing/d6"))
         val selected = Selection.of(catalog.installed, PluginId.of("haunted-house"), listOf(D6System.definition))
         val house = when (selected) {
             is Selection.Refused -> error("Refused: ${selected.findings}")

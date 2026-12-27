@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 // The world step over a made-up shelf: lore, rulings, families, lairs, text kinds and skills drafted, with their
 // indexes, each compared with what the old command wrote over the same shelf.
 class WorldCommandTest {
-    private val fixture = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/world/command")
+    private val fixture = File(System.getProperty("reroll.repository"), "testing/importer/world/command")
 
     // The made-up shelf copied as a books folder.
     private fun shelfBefore(): File = createTempDirectory("shelf").toFile().resolve("books").also { fixture.resolve("before/content").copyRecursively(it) }

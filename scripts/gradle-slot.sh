@@ -1,6 +1,6 @@
 #!/bin/sh
 # Usage: gradle-slot.sh <worktree> <gradle args...>
-# Runs Gradle in <worktree>'s kotlin/ under one of two machine-wide build slots (mkdir locks), so at most two
+# Runs Gradle in <worktree> under one of two machine-wide build slots (mkdir locks), so at most two
 # builds run at once across agents and worktrees. A slot whose owner process is gone is reclaimed.
 # Wrap a run in `gtimeout 30m` (coreutils) and run it in the foreground.
 WT="$1"; shift
@@ -13,7 +13,7 @@ while :; do
     if mkdir "$L/slot$s" 2>/dev/null; then
       echo "$$ $WT" > "$L/slot$s/owner"
       trap 'rm -rf "$L/slot'$s'"' EXIT INT TERM
-      cd "$WT" && nice -n 15 ./kotlin/gradlew -p kotlin -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=-Xmx6g "$@"; rc=$?
+      cd "$WT" && nice -n 15 ./gradlew -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=-Xmx6g "$@"; rc=$?
       exit $rc
     fi
   done

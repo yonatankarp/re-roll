@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 
 // The shapes a book page prints a spell's text in, read as the plain text spells are split from.
 class SpellPageShapesTest {
-    private val repository = File(System.getProperty("reroll.repository"), "kotlin/testing/importer")
+    private val repository = File(System.getProperty("reroll.repository"), "testing/importer")
     private val pages = repository.resolve("pages")
 
     private fun spellTextOf(page: String): String = spellTextFromHtml(pages.resolve("$page.html").readText())

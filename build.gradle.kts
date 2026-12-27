@@ -19,11 +19,12 @@ dependencies {
         attributes { attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL)) }
     }
 }
-val ktlintPatterns = listOf("**/*.kt", "**/*.kts", "!**/build/**", "!**/.gradle/**", "!**/.kotlin/**")
+// books/ is the private books repository and .claude/ holds other worktrees, neither part of this build.
+val ktlintPatterns = listOf("**/*.kt", "**/*.kts", "!**/build/**", "!**/.gradle/**", "!**/.kotlin/**", "!books/**", "!.claude/**")
 val ktlintBaseline = layout.projectDirectory.file("ktlint-baseline.xml")
 val ktlintSources = fileTree(layout.projectDirectory) {
     include("**/*.kt", "**/*.kts")
-    exclude("**/build/**", "**/.gradle/**", "**/.kotlin/**")
+    exclude("**/build/**", "**/.gradle/**", "**/.kotlin/**", "books/**", ".claude/**")
 }
 
 val ktlintCheck = tasks.register<JavaExec>("ktlintCheck") {

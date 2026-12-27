@@ -16,12 +16,12 @@ How to read it:
 - **The reference screens** are in [`ui-reference/`](ui-reference/README.md): every screen captured, with what the player can do
   there and a critique. They are the list of what each screen must let the player do. They are not the look to copy:
   where a screen can be better, the Kotlin one will be (section 3).
-- **Implementers and validators** read sections 2 and 4 to 8. A UI slice follows `kotlin/CLAUDE.md` like any other,
+- **Implementers and validators** read sections 2 and 4 to 8. A UI slice follows `CLAUDE.md` like any other,
   plus the UI rules proposed in section 8.
 
-The module paths follow the coming restructure: driving adapters under `kotlin/adapters/input/`, driven ones under
-`kotlin/adapters/output/`, use-case interfaces under `application/port/input/`, test-only rule systems under
-`kotlin/fixtures/`. Where the restructure has not landed when a slice starts, the slice uses today's paths and the
+The module paths follow the coming restructure: driving adapters under `adapters/input/`, driven ones under
+`adapters/output/`, use-case interfaces under `application/port/input/`, test-only rule systems under
+`fixtures/`. Where the restructure has not landed when a slice starts, the slice uses today's paths and the
 restructure moves it.
 
 ## 1. Decisions for the owner
@@ -590,7 +590,7 @@ becomes the mobile port's first step.
 
 ## 2. How the project's rules apply to UI code
 
-| Rule (`kotlin/CLAUDE.md`) | In the UI |
+| Rule (`CLAUDE.md`) | In the UI |
 |---|---|
 | 1 Hexagonal | `adapters/input/ui-compose` depends on `application/port` only, and calls use cases. Its code names only its own packages, the driving ports (`application.port.input`) and the packages those ports name: of `domain/run`, the start, turn and log packages whose types the ports carry (`Seed`, `Input`, `Step`, `Resumption`), never a run's state; of `domain/story` and the kernel, likewise only what the ports carry; never a rule system or another adapter. The build cannot stop more, since `application/port` hands `domain/run` on as an `api`; `tools/architecture` refuses any other package (U0's fix round). The module names kotlinx-serialization only for the navigation library's typed routes (decision 4), as the adapter's own choice, and `tools/architecture` allows it only in `ui.frame`, where the routes are declared. `reroll-app/desktop` is the only module that sees everything, and only wires; the phone apps of the port will be roots beside it. |
 | 2 DDD | The UI holds no game state. Its screen states are plain immutable data classes built from a `Session`; a new session gives a new state. What the player has chosen goes through `AnswerDecision`, never into a field of the UI. |
@@ -805,7 +805,7 @@ One theme holds the look, not a stylesheet copied rule by rule:
   by CI on Linux only; a slice that changes a screen on purpose commits the new images
   from the failed job's artifact after looking at each.
 - **Parity data**: the view data of D&D's screens is checked against the black-box `shown` goldens
-  (`kotlin/testing/blackbox/cases/dnd`) and, for what `blackbox/1` does not hold (sheets in full, creation, shop,
+  (`testing/blackbox/cases/dnd`) and, for what `blackbox/1` does not hold (sheets in full, creation, shop,
   board), against view fixtures recorded once for the shipped adventures.
 - **The validator** gets the code, these rules and the screenshots, plants its own defects in holders and screens,
   and reports PASS or FAIL as for engine slices.
@@ -840,7 +840,7 @@ D30 and the D&D adapters land (U10), and the book features last (U11, U12).
  ** parity with the reference set for the shipped adventures
 ```
 
-Each slice ends as any slice does (`kotlin/CLAUDE.md`, "How a slice is done"), and sends the owner its screenshots:
+Each slice ends as any slice does (`CLAUDE.md`, "How a slice is done"), and sends the owner its screenshots:
 each new or changed screen beside its reference in `ui-reference/`, at 1280 by 800 and at a phone's 400 by 860,
 rendered by the screenshot tests.
 
@@ -1041,7 +1041,7 @@ declared. Since `application/port` hands `domain/run` on as an `api`, the compil
 check (U0's fix round) refuses a UI package naming a package of ours beyond its own, the driving ports and the
 packages those name, and refuses the UI naming the desktop's Java (`java.awt`, `java.applet`, `java.desktop`,
 `javax.swing`, `javax.sound`, `javax.imageio`, `javax.print`) and `java.io.File` and `java.util.prefs`, which Android
-has and iOS has not. `kotlin/CLAUDE.md` gains section 8's UI rules.
+has and iOS has not. `CLAUDE.md` gains section 8's UI rules.
 
 ### U1. Menu and setup
 
@@ -1226,7 +1226,7 @@ scroll in the rest. On a tablet or a phone it is one page with the painting acro
 - **An adventure that cannot be played** says so in plain words, with Back to the menu.
 
 **`reroll-app/desktop`**. `main` opens a 1280 by 800 window titled Re-roll holding `Desktop`, which wires the UI's use cases
-over the d6 packs in `kotlin/testing/d6` (through `app/headless`'s `d6Adventures`, a recorded shortcut until D&D plays),
+over the d6 packs in `testing/d6` (through `app/headless`'s `d6Adventures`, a recorded shortcut until D&D plays),
 `FilePictureSource` over the same folder, and `RandomSeeds` (the first eight characters of a random UUID, a seed a
 player can read out). Its test plays both d6 adventures from the shelf to their end through that wiring, each answer
 the first choice offered, and keeps pictures of the start, the next page and the end when given a folder
@@ -1585,7 +1585,7 @@ is rewritten by the restyle slice, so nothing here touched the UI. What the wind
   hero is made and takes back the last step where the session allows, else leaves; the step track beside it and the
   sheet's Undo are built with R5 ("R5 in detail").
 - ~~**Deleting a save** on the saves screen asks first with the restyled confirmation of
-  `kotlin/docs/ui-mocks/screens/a-saves-delete.webp`, then calls `DeleteSave`, as U3's screen does today.~~ Built
+  `docs/ui-mocks/screens/a-saves-delete.webp`, then calls `DeleteSave`, as U3's screen does today.~~ Built
   with R2 ("R2 in detail").
 - **The steps played** are on each save's card (`SaveCard.steps`, none on a card written before). Optional.
 - **The autosave at the start** stays U3's departure ("U3 in detail"): the black box autosaves a run as it starts;
@@ -2031,7 +2031,7 @@ saved games and settings live outside it. Each archive is unpacked and started o
 published. None is signed, and the release notes say how to open each.
 
 - **Owner decision taken by U6, marked:** the Kotlin game's version starts at **1.0.0**, kept in
-  `kotlin/gradle.properties` (`reroll.version`): macOS refuses an app whose version starts with 0 (tried: jpackage
+  `gradle.properties` (`reroll.version`): macOS refuses an app whose version starts with 0 (tried: jpackage
   fails on 0.1.0). Change it there.
 - **Owner decision taken by U6, marked:** a release of the Kotlin game is tagged **`kotlin-v<version>`**.
 
@@ -2113,9 +2113,9 @@ Owed, with why:
    - `gh secret set RE_ROLL_UPDATE_KEY --env release --repo yonatankarp/re-roll < re-roll-update-key.pem`;
    - then delete the repository-level one: `gh secret delete RE_ROLL_UPDATE_KEY --repo yonatankarp/re-roll`.
 3. Done: the public half (`openssl pkey -pubout -outform DER | base64`) is `RELEASE_KEY` in
-   `kotlin/reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Updates.kt`; tests pin its value and check it
+   `reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Updates.kt`; tests pin its value and check it
    parses as an Ed25519 key, and `publish` refuses a key whose public half differs.
-4. Each release: set `reroll.version` in `kotlin/gradle.properties`, merge to `main`, push the tag
+4. Each release: set `reroll.version` in `gradle.properties`, merge to `main`, push the tag
    `kotlin-v<that version>`, check the draft release, and publish it, marked latest.
 
 Tests: `CheckForUpdateTest` (8), `InstallUpdateTest` (6), `VersionOrderTest` (2), `LatestJsonTest` (6: every
@@ -2253,7 +2253,7 @@ reader (`12169f4`), U5's loose ends (`51cf7ef`), and the mutation round's test (
   answer through `AnswerDecision` like any choice, and the screen reckons nothing.
 - **Where the fixtures came from**: recorded headless (with the D&D UI, `plugins` as the
   only root) over the shipped `goblin-ambush` at the default
-  difficulty (normal), the view it gave after each input mapped into `kotlin/testing/dnd-views/goblin-ambush`, 20 JSON
+  difficulty (normal), the view it gave after each input mapped into `testing/dnd-views/goblin-ambush`, 20 JSON
   files. Recording twice gave the same bytes. Enough to bring a Kotlin run to the same
   moments (U10):
   - **Seed `u8a`**, the inputs in order: `srd52:pregen/wizard`, `0`, `done`, `0`, the fight, `done`, `arcana`,
@@ -6052,12 +6052,12 @@ On lane85b's port (`Combat.Board.Spot.shorter: Way?`), owner-approved shape; no 
   shell slices, since no screen needs the bot.
 - **The D&D Mac** runs D13 to D30 and owes `DndRecords`, `adapters/output/dnd-view` and the D&D root (4.3). It can build
   `dnd-view` member by member as U7 to U9 define the `shown` types, against the recorded fixtures.
-- **Shared hot spots**: `Session` and `BoundTable` (U7, U8, U9 and the D&D Mac), the composition roots, `kotlin/CLAUDE.md`
+- **Shared hot spots**: `Session` and `BoundTable` (U7, U8, U9 and the D&D Mac), the composition roots, `CLAUDE.md`
   and `architecture.md`. A slice that edits one claims it as `architecture.md` 7.2 says.
 
-## 8. Proposed rules for `kotlin/CLAUDE.md` (UI code)
+## 8. Proposed rules for `CLAUDE.md` (UI code)
 
-Added to `kotlin/CLAUDE.md` ("UI code") by U0, after the owner answered decisions 1 to 5 and 15 (2026-12-07), with
+Added to `CLAUDE.md` ("UI code") by U0, after the owner answered decisions 1 to 5 and 15 (2026-12-07), with
 what U0 settled: the width class's breakpoints, the Android compile, and how a screenshot baseline is accepted. The
 proposal as it was:
 
@@ -6093,8 +6093,8 @@ To paste over the issue's body:
 
 ```markdown
 Tracks the player-facing half of the Kotlin game: a Compose Multiplatform app, desktop first and mobile compatible from the start (shared code, a phone layout, touch first-class), so
-an Android and iOS port can follow the desktop release. Plan: `kotlin/docs/ui-slices.md`; owner decisions: `kotlin/docs/ui-decisions.md`; the reference
-screens with a critique: `kotlin/docs/ui-reference/`.
+an Android and iOS port can follow the desktop release. Plan: `docs/ui-slices.md`; owner decisions: `docs/ui-decisions.md`; the reference
+screens with a critique: `docs/ui-reference/`.
 
 - [x] Plan the UI slices against the application layer's use cases
 - [x] Owner answers decisions 1 to 15 (`ui-decisions.md`), 2026-12-07; follow-ups: the spikes for 9 (done: our own Compose die) and 11 (done: re-decided, our own sound port with each platform's Opus decoder), and the updater's design for 14

@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 
 // An encoding in the model's format told in plain English, as a reviewing model compares it with the book.
 class EncodingWordsTest {
-    private val described = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/model-draft/described.json")
+    private val described = File(System.getProperty("reroll.repository"), "testing/importer/model-draft/described.json")
 
     @Test
     fun `each encoding is told by who it affects its roll and what follows on each side of it`() {

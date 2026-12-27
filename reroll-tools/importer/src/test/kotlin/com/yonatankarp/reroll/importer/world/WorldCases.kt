@@ -13,7 +13,7 @@ import java.io.File
  * order, and what the old importer drafted from each (`recorded.json`): every name in them is made up.
  */
 object WorldCases {
-    private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/world/drafts")
+    private val folder = File(System.getProperty("reroll.repository"), "testing/importer/world/drafts")
     private val cases = (readJsonValue(folder.resolve("cases.json").readText()) as Value.Sequence).items.map { it as Value.Mapping }
     private val recorded = (readJsonValue(folder.resolve("recorded.json").readText()) as Value.Sequence).items
 

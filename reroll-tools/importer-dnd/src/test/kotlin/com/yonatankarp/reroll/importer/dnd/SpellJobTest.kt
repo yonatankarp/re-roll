@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 
 // What a model is asked for a spell, and how its answer is checked.
 class SpellJobTest {
-    private val fixtures = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/encodings")
+    private val fixtures = File(System.getProperty("reroll.repository"), "testing/importer/encodings")
 
     @Test
     fun `mechanics written by hand are taken ahead of time but never from a model`() {

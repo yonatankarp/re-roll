@@ -18,7 +18,7 @@ tasks.register<JavaExec>("headings") {
     group = "application"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "com.yonatankarp.reroll.fidelity.MainKt"
-    workingDir = rootDir.parentFile
+    workingDir = rootDir
 }
 
 tasks.register<JavaExec>("readAloud") {
@@ -26,5 +26,5 @@ tasks.register<JavaExec>("readAloud") {
     group = "application"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "com.yonatankarp.reroll.fidelity.readaloud.MainKt"
-    workingDir = rootDir.parentFile
+    workingDir = rootDir
 }

@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 // The invented origins page with one thing changed: a shape the page does not hold whole, read as recorded over the
 // same edited page.
 class OriginPageEdgesTest {
-    private val page = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/pages/ember-origins.html").readText()
+    private val page = File(System.getProperty("reroll.repository"), "testing/importer/pages/ember-origins.html").readText()
 
     private fun species(html: String, slug: String) = parseSpeciesFromHtml(html, "ember-origins").first { it.slug == slug }
 

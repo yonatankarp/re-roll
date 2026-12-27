@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 
 // A YAML document read back as a value, as approve reads drafts and rules files.
 class YamlReadingTest {
-    private val yaml = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/yaml")
+    private val yaml = File(System.getProperty("reroll.repository"), "testing/importer/yaml")
 
     // Each plain form of null, flag and number YAML 1.2's core schema has, and ones it does not (yes, 1_000, 0b101,
     // 0o8); quoted and block text; names that are numbers, null or a flag written as text, a name given twice keeping

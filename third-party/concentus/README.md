@@ -1,7 +1,7 @@
 # Concentus
 
 A pure Java port of libopus, the Opus reference codec, by Logan Stromberg. The desktop game decodes its Ogg Opus
-sounds with it (`kotlin/docs/ui-decisions.md`, decision 11).
+sounds with it (`docs/ui-decisions.md`, decision 11).
 
 - **Upstream**: https://github.com/lostromb/concentus, the Java port in its `Java/Concentus/src/main/java`.
 - **Pinned commit**: `9edc8dcd3ae9f3fa4793c03ff3caeaec1add42c5` (2026-11-17, "Fix silent output for Hybrid packets

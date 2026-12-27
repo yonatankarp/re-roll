@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 
 // The webp command: the books' pictures converted, and what came of it told.
 class WebpCommandTest {
-    private val webp = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/webp")
+    private val webp = File(System.getProperty("reroll.repository"), "testing/importer/webp")
 
     // Each WebP written as a PNG under its WebP name, so no encoder is needed.
     private val pngs = object : PictureCodec {

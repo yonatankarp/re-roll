@@ -8,7 +8,7 @@ import java.io.File
 // The invented traits of `testing/importer/monsters/traits.json`, beside what reading each as an area and as a
 // passive gives.
 object TraitEntries {
-    private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/monsters")
+    private val folder = File(System.getProperty("reroll.repository"), "testing/importer/monsters")
     private val entries = readYamlValue(File(folder, "traits.json").readText()) as Value.Mapping
     private val reads = readYamlValue(File(folder, "traits.read.json").readText()) as Value.Mapping
 

@@ -8,7 +8,7 @@ Read-only design at first. Replaces placeholder slices 17 to 26 of
 `kotlin-slices.md` (the engine track; its slices are called
 "E<n>" below, e.g. E9 is the registry).
 
-How this was read. Read fully by me: every Kotlin file under `kotlin/kernel/.../system`, `D6System` and its types,
+How this was read. Read fully by me: every Kotlin file under `kernel/.../system`, `D6System` and its types,
 the story port (`Rules`, `StoryFrame`, `RunFrame`, `Choice`, `EncounterOutcomes`), the engine plan up to section 3
 and its headings. Nothing under any `books/` was opened.
 
@@ -143,7 +143,7 @@ ids generated, so uniqueness is by construction.
 
 ## 3. Slices
 
-Module `kotlin/reroll-plugins/dnd` (target layout), package root `com.yonatankarp.reroll.dnd`, sub-packages by concept
+Module `reroll-plugins/dnd` (target layout), package root `com.yonatankarp.reroll.dnd`, sub-packages by concept
 (`ability`, `dice`, `damage`, `grid`, `content`, `character`, `creature`, `state`, `combat`, `system`). One concept
 per file. No dependency but `kernel`.
 
@@ -11310,7 +11310,7 @@ Mac was offline, so the owner approved the engine Mac taking them on `claude/kot
 `claude/kotlin-dnd` at dc0155b. Each new test was seen to fail with its mutant planted and pass with it reverted.
 
 - **CI's heap.** CI's kotlin job ran out of memory compiling the desktop app and the Compose UI's tests (run
-  48015417430). `kotlin/gradle.properties` now gives the Gradle daemon 4 GB and the Kotlin daemon 3 GB; a command
+  48015417430). `gradle.properties` now gives the Gradle daemon 4 GB and the Kotlin daemon 3 GB; a command
   line's `-Dorg.gradle.jvmargs` still overrides it.
 - **1. A bad ability increase in a saved sheet.** `sheetOf` checked the scores' method and the picks, not the
   background's increase, so a sheet holding `"increase":{"Strength":9}` reached the build's refusal, which `built()`
@@ -11881,7 +11881,7 @@ its square through the reroll.
   - Full check (`check --rerun-tasks --continue`, fresh result files only): 12052 tests, 0 failed, 8 skipped;
     `SmartPlayParityTest` (3), `DndBlackBoxPartsTest` (5), `RecordedAfterTheRerollTest` (8),
     `InspirationRerollOneDieTest` (13) and `DiceRolledOnDndTest` (4) among them, all passed.
-  - `git diff --stat` against main: nothing under `kotlin/testing` or `reroll-adapters/input/ui-compose`.
+  - `git diff --stat` against main: nothing under `testing` or `reroll-adapters/input/ui-compose`.
   - checkPack over a `cp -c -R` books copy at 3952d158 (= origin/main): 48 plugins, 0 issues.
 
 ## #313 B1 to B3: the balance measurement's tools
@@ -14751,7 +14751,7 @@ its uses at the start of its own turn.
   that doesn't move never walks; the bolting drake's Bolt, a spell attack, is made, and not while barred from spells;
   another caster's until-its-turn-ends effect stays as the turn ends; `leavingOut` keeps both legendary traits
   (`MonsterLeavingOutTest`). The reader tells `teleport` while the option plays (`MonsterLegendaryReadTest`, 18).
-- **A real view** (`kotlin/testing/dnd-legendary`, `testing/dnd-views/unicorn-glade`). The unicorn's glade is a test
+- **A real view** (`testing/dnd-legendary`, `testing/dnd-views/unicorn-glade`). The unicorn's glade is a test
   adventure in our own words, never shipped, whose fight fields the srd52 unicorn. The harness plays it from seed
   `glade-1` with the fighter pregen to the first answer whose moment plays a Legendary Action, and holds its board,
   cues and lines to the recorded `combat-legendary.json` (`RecordedLegendaryActionTest`): after a companion's turn the

@@ -8,7 +8,7 @@ import java.io.File
 // The invented Reactions entries of `testing/importer/reactions`, the saves their save reader answers with, and what
 // reading each gives.
 object ReactionEntries {
-    private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/reactions")
+    private val folder = File(System.getProperty("reroll.repository"), "testing/importer/reactions")
 
     private fun read(name: String): Value = readYamlValue(File(folder, name).readText())
 

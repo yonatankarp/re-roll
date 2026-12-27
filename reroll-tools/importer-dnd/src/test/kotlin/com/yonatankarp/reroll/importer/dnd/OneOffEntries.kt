@@ -7,7 +7,7 @@ import java.io.File
 
 // The invented one-of-a-kind entries of `testing/importer/oneoffs`, each file of them beside what reading it gives.
 class OneOffEntries(file: String) {
-    private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/oneoffs")
+    private val folder = File(System.getProperty("reroll.repository"), "testing/importer/oneoffs")
     private val entries = read("$file.json") as Value.Mapping
     private val reads = read("$file.read.json") as Value.Mapping
 

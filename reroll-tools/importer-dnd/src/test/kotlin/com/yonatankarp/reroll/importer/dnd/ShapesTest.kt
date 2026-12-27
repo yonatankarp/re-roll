@@ -30,7 +30,7 @@ class ShapesTest {
     @Test
     fun `a stat block's shapes are read from its shape-shift entry its labels and its speed line`() {
         // Given
-        val expected = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/shapes.json").readText()
+        val expected = File(System.getProperty("reroll.repository"), "testing/importer/shapes.json").readText()
 
         // When
         val forms = listOf("Bite (Wolf or Hybrid Form Only)", "Spark Itch (Single Form Only; 1/Day)", "Claw", "Gust (Moth, Smoke, or Wolf Forms Only)")

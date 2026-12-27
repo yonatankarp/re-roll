@@ -45,7 +45,7 @@ kotlin {
 }
 
 // The repository, whose plugins holds the D&D adventures and rules the game plays.
-val repository: File = rootDir.parentFile
+val repository: File = rootDir
 
 // The Kotlin game's own notices, of the Maven libraries it carries, beside the repository's THIRD_PARTY_NOTICES.md.
 val libraryNotices: File = rootDir.resolve("THIRD_PARTY_LIBRARIES.md")
@@ -65,7 +65,7 @@ val packs = tasks.register<Sync>("packs") {
     into(layout.buildDirectory.dir("packs"))
 }
 
-// The Maven libraries the archives carry, written to kotlin/THIRD_PARTY_LIBRARIES.md from the POMs Gradle resolves:
+// The Maven libraries the archives carry, written to THIRD_PARTY_LIBRARIES.md from the POMs Gradle resolves:
 // each jar on the game's runtime classpath, with the licence its POM names and the link the POM gives to its text.
 // Jars only, so a BOM or a multiplatform library's umbrella module, which put nothing on the classpath, are left out,
 // and so is compose.desktop.currentOs's module for this OS, a POM alone whose one dependency is the same for every OS:
@@ -250,7 +250,7 @@ val libraries = runtimeJars.map { jars ->
         "# Third-party libraries of the Kotlin desktop game",
         "",
         "<!-- Written by `./gradlew :reroll-app:desktop:notices`; " +
-            "edit kotlin/reroll-app/desktop/build.gradle.kts, not this file. -->",
+            "edit reroll-app/desktop/build.gradle.kts, not this file. -->",
         "",
         "Re-roll is licensed under the GNU General Public License, version 3 or later (see `LICENSE`). Its Kotlin " +
             "desktop game's archives carry the following libraries from Maven, the same for every OS they are " +

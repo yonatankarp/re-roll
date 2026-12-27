@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 
 // A books folder's pictures converted to WebP, battle maps cropped to their fights.
 class ConvertBooksTest {
-    private val webp = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/webp")
+    private val webp = File(System.getProperty("reroll.repository"), "testing/importer/webp")
 
     private fun booksBefore(): File = createTempDirectory("books").toFile().also { webp.resolve("before").copyRecursively(it) }
 

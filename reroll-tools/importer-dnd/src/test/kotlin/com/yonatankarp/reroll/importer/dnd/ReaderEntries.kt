@@ -7,7 +7,7 @@ import java.io.File
 
 // The invented saves and attacks of `testing/importer/readers`, each file beside what reading it gives.
 class ReaderEntries(file: String) {
-    private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/readers")
+    private val folder = File(System.getProperty("reroll.repository"), "testing/importer/readers")
     private val entries = read("$file.json") as Value.Mapping
     private val reads = read("$file.read.json") as Value.Mapping
 

@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 // The invented class pages with one thing changed: a shape no page holds whole, each read as recorded over the same
 // edited page, or as the port chooses where the plan records a difference (the review on re-roll#282).
 class ClassPageEdgesTest {
-    private val pages = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/pages")
+    private val pages = File(System.getProperty("reroll.repository"), "testing/importer/pages")
 
     private fun aPage(name: String, printed: String, edited: String) = File(pages, "$name.html").readText().replace(printed, edited)
 

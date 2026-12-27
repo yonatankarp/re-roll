@@ -87,7 +87,7 @@ tasks.test {
     inputs.files(
         fileTree(rootDir) {
             include("**/*.gradle.kts", "**/*.gradle", "**/gradle.properties", "build-logic/**")
-            exclude("**/build/**", "**/.gradle/**", "**/.kotlin/**")
+            exclude("**/build/**", "**/.gradle/**", "**/.kotlin/**", "books/**", ".claude/**")
         },
     )
 }

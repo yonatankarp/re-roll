@@ -24,13 +24,13 @@ import kotlin.io.path.name
 import kotlin.io.path.readText
 
 /**
- * The repository, whose `kotlin/testing/d6` holds the d6 packs, whose `plugins` holds the D&D adventures and whose
- * `kotlin/testing/blackbox` holds the cases.
+ * The repository, whose `testing/d6` holds the d6 packs, whose `plugins` holds the D&D adventures and whose
+ * `testing/blackbox` holds the cases.
  */
 internal val repository: Path = Path.of(requireNotNull(System.getProperty("reroll.repository")) { "No repository" })
 
 /** Where the black-box cases and their corpus are kept. */
-private val blackbox: Path = repository.resolve("kotlin/testing/blackbox")
+private val blackbox: Path = repository.resolve("testing/blackbox")
 
 /** The contract the cases are recorded under, the only one the runner plays. */
 private const val CONTRACT = "blackbox/1"

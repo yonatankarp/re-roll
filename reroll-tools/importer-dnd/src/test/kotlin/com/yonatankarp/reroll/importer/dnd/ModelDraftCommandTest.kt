@@ -13,8 +13,8 @@ import kotlin.test.assertEquals
 // The draft command with no encodings: a model asked for each spell no reviewed spell lends to, its answer checked as
 // an encoding written ahead of time is, then reviewed against the spell's text in plain English.
 class ModelDraftCommandTest {
-    private val encodings = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/encodings")
-    private val fixtures = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/model-draft")
+    private val encodings = File(System.getProperty("reroll.repository"), "testing/importer/encodings")
+    private val fixtures = File(System.getProperty("reroll.repository"), "testing/importer/model-draft")
 
     // A folder holding the rules plugin `fixture` (two classes and four reviewed spells) and an empty books folder.
     private fun aShelf(): File {

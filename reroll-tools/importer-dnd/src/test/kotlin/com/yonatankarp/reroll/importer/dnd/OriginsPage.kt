@@ -6,7 +6,7 @@ import java.io.File
 
 private const val ORIGINS_PAGE = "ember-origins"
 
-private val knownOriginIds = (readYamlValue(File(System.getProperty("reroll.repository"), "kotlin/testing/importer/origins/known-ids.json").readText()) as Value.Sequence)
+private val knownOriginIds = (readYamlValue(File(System.getProperty("reroll.repository"), "testing/importer/origins/known-ids.json").readText()) as Value.Sequence)
     .items.map { (it as Value.Text).text }
 
 // The invented species, backgrounds and feats of `testing/importer/pages/ember-origins.html`, read with the invented

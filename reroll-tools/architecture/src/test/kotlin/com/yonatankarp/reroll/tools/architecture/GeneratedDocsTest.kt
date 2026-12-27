@@ -13,7 +13,7 @@ class GeneratedDocsTest {
         val committed = root.resolve(CLASSES).walk().filter { it.isFile }
             .map { it.relativeTo(root).invariantSeparatorsPath } + ARCHITECTURE
         val expected = emptyList<String>()
-        val regenerate = "These differ from the code; run `$REGENERATE` in kotlin/ and commit"
+        val regenerate = "These differ from the code; run `$REGENERATE` and commit"
 
         // When
         val generated = generate(root, modules, architectureSettings)

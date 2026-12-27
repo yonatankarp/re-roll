@@ -17,7 +17,7 @@ open class RecordedPages(
     private val parsers: Map<String, (String, String) -> List<ParsedEntry>>,
     private val recorded: (page: String, parser: String) -> String = { page, parser -> "$page.$parser" },
 ) {
-    private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer")
+    private val folder = File(System.getProperty("reroll.repository"), "testing/importer")
 
     private fun reads(page: String, parser: String) =
         (readYamlValue(File(folder, "$kind/${recorded(page, parser)}.json").readText()) as Value.Sequence).items.filterIsInstance<Value.Mapping>()

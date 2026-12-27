@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 // The evaluation of the model's drafting: the spells the rules encode by hand and a sample of the others drafted by
 // the model, each spell encoded by hand compared with its draft field by field, and the time a spell took.
 class EvalCommandTest {
-    private val fixtures = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/eval")
+    private val fixtures = File(System.getProperty("reroll.repository"), "testing/importer/eval")
 
     // A folder holding the rules plugin `srd52` (two classes and the eight spells encoded by hand), an empty books
     // folder and the spell text where the evaluation reads it.

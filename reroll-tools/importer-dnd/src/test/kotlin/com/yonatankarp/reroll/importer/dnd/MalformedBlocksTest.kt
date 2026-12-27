@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 
 // A block that cannot be read whole is left out, and the page's other monsters read as ever.
 class MalformedBlocksTest {
-    private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer")
+    private val folder = File(System.getProperty("reroll.repository"), "testing/importer")
     private val page = File(folder, "pages/ember-oddities.html").readText()
     private val reads = (readYamlValue(File(folder, "monsters/ember-oddities.json").readText()) as Value.Sequence).items.filterIsInstance<Value.Mapping>()
 

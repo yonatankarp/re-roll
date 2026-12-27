@@ -104,7 +104,7 @@ class RecordedView private constructor(private val json: JsonObject) {
     data class Decision(val options: List<Option.Id>, val takesTyped: Boolean, val prompt: String)
 
     companion object {
-        private val VIEWS: Path = Path.of(requireNotNull(System.getProperty("reroll.repository"))).resolve("kotlin/testing/dnd-views")
+        private val VIEWS: Path = Path.of(requireNotNull(System.getProperty("reroll.repository"))).resolve("testing/dnd-views")
 
         private val FOLDER: Path = VIEWS.resolve("goblin-ambush")
 

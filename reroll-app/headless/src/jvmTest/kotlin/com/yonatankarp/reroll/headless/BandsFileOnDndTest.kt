@@ -31,10 +31,10 @@ class BandsFileOnDndTest {
     fun `a bands path that names a folder and no file is refused and nothing is played`() {
         // Given
         val out = mutableListOf<String>()
-        val expected = listOf("err No bands file can be read at kotlin/testing/bot/bands") to 2
+        val expected = listOf("err No bands file can be read at testing/bot/bands") to 2
 
         // When
-        val code = dndBot(repository, DND_PLUGINS, listOf("5", "--check", "--bands=kotlin/testing/bot/bands"), out::add) { out += "err $it" }
+        val code = dndBot(repository, DND_PLUGINS, listOf("5", "--check", "--bands=testing/bot/bands"), out::add) { out += "err $it" }
         val actual = out.toList() to code
 
         // Then
@@ -61,4 +61,4 @@ class BandsFileOnDndTest {
 }
 
 /** A bands file for the haunted house, story within its rate and hard held above it. */
-private const val BANDS_FILE = "kotlin/testing/bot/bands/haunted-house.json"
+private const val BANDS_FILE = "testing/bot/bands/haunted-house.json"

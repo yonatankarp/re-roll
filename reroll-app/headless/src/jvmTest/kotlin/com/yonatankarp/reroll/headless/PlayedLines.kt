@@ -29,7 +29,7 @@ internal fun playShipped(args: List<String>, typed: List<String>, saves: Path = 
 
 /** The recorded D&D case [name] of [adventure], as its JSON is written. */
 internal fun recordedDndCase(adventure: String, name: String): JsonObject =
-    Json.parseToJsonElement(repository.resolve("kotlin/testing/blackbox/cases/dnd/$adventure/$name.json").readText()).jsonObject
+    Json.parseToJsonElement(repository.resolve("testing/blackbox/cases/dnd/$adventure/$name.json").readText()).jsonObject
 
 /** Each step of this recorded case, as written. */
 internal val JsonObject.steps: List<JsonObject> get() = getValue("steps").jsonArray.map { it.jsonObject }

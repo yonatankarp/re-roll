@@ -128,7 +128,7 @@ class OwnLookTest {
 
     private companion object {
         val UI: Path = Path.of(requireNotNull(System.getProperty("reroll.repository")))
-            .resolve("kotlin/reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui")
+            .resolve("reroll-adapters/input/ui-compose/src/commonMain/kotlin/com/yonatankarp/reroll/ui")
 
         /** A colour written out: a number, or one of Compose's named colours other than none. */
         val RAW_COLOUR = Regex("""\bColor\(\s*(0x|\d)|\bColor\.(White|Black|Red|Green|Blue|Yellow|Cyan|Magenta|Gray|DarkGray|LightGray)\b""")

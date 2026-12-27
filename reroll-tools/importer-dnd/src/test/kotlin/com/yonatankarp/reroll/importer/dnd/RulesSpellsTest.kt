@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 // the order written), beside what the lookup gave (`monsters/printings.json`), and the rules' answers recorded for the
 // invented bestiary and casts.
 class RulesSpellsTest {
-    private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/monsters")
+    private val folder = File(System.getProperty("reroll.repository"), "testing/importer/monsters")
     private val content = (readYamlValue(File(folder, "printings.content.json").readText()) as Value.Sequence).items.map { it as Value.Mapping }
     private val looked = readYamlValue(File(folder, "printings.json").readText()) as Value.Mapping
     private val ids = content.map { checkNotNull(ContentId.parse((it["id"] as Value.Text).text)) }

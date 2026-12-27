@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 // A book's light gear given the light the rules it requires shed or kindle, each key only where the page's own text
 // bears it out: the invented page `equipment/ember-lights.html` read beside the invented rules `ember-lights.rules.yaml`.
 class EquipmentLightsTest {
-    private val fixtures = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/equipment")
+    private val fixtures = File(System.getProperty("reroll.repository"), "testing/importer/equipment")
     private val rules = (readYamlValue(fixtures.resolve("ember-lights.rules.yaml").readText()) as Value.Sequence).items.map { it as Value.Mapping }
 
     // The rules' items, found by their name's slug and their id as [RulesLights] finds them.

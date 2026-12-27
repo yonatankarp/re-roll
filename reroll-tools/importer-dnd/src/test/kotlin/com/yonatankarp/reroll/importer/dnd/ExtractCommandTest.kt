@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 
 // The extract command: a book's spells as the plain text they are split and drafted from.
 class ExtractCommandTest {
-    private val pages = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/pages")
+    private val pages = File(System.getProperty("reroll.repository"), "testing/importer/pages")
 
     private fun run(vararg args: String, out: StringBuilder = StringBuilder(), err: StringBuilder = StringBuilder()): Int =
         ImportCommandLine(out, err).run(listOf("extract") + args)

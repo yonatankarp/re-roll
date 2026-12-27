@@ -18,7 +18,7 @@ class PlayScriptOnD6Test {
     fun `every d6 case played as a script writes the screens and listings it recorded`() {
         // Given
         val cases = corpus.filter { it.pack == "d6" }.map { listed ->
-            listed.name to Json.parseToJsonElement(repository.resolve("kotlin/testing/blackbox/cases/d6/${listed.adventure}/${listed.name}.json").readText()).jsonObject
+            listed.name to Json.parseToJsonElement(repository.resolve("testing/blackbox/cases/d6/${listed.adventure}/${listed.name}.json").readText()).jsonObject
         }
         val expected = cases.map { (name, case) -> name to case.steps.map { it.recordedScreen to it["saves"] } }
 

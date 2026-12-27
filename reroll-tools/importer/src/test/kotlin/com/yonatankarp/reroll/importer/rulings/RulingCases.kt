@@ -14,7 +14,7 @@ import java.io.File
  * importer made of each case (`recorded.json`): every name in them is made up.
  */
 object RulingCases {
-    private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/rulings")
+    private val folder = File(System.getProperty("reroll.repository"), "testing/importer/rulings")
     private val cases = readJsonValue(folder.resolve("cases.json").readText()) as Value.Mapping
     private val recorded = readJsonValue(folder.resolve("recorded.json").readText()) as Value.Mapping
 

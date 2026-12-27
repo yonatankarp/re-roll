@@ -9,9 +9,9 @@ and its import becomes the owner's.
 
 | Old | New |
 |---|---|
-| `:kernel` (`kotlin/kernel`) | `:domain:kernel` (`kotlin/domain/kernel`) |
-| `:story` (`kotlin/story`) | `:domain:story` (`kotlin/domain/story`) |
-| `:testing:system-d6` (`kotlin/testing/system-d6`) | unchanged |
+| `:kernel` (`kernel`) | `:domain:kernel` (`domain/kernel`) |
+| `:story` (`story`) | `:domain:story` (`domain/story`) |
+| `:testing:system-d6` (`testing/system-d6`) | unchanged |
 
 `domain` is a folder, not a module: `project(":kernel")` becomes `project(":domain:kernel")`.
 
@@ -640,7 +640,7 @@ everything above.
 
 | Was | Is |
 |---|---|
-| nothing | `:domain:run` (`kotlin/domain/run`), `api(project(":domain:story"))`; its tests also use `:testing:system-d6` |
+| nothing | `:domain:run` (`domain/run`), `api(project(":domain:story"))`; its tests also use `:testing:system-d6` |
 
 ### Changed in main code
 
@@ -858,7 +858,7 @@ What slice 22 (the application's playing) added. Apply it after everything above
 
 | Old | Kotlin |
 |---|---|
-| (none) | `:application` (`kotlin/application`), `api` on `:domain:run` |
+| (none) | `:application` (`application`), `api` on `:domain:run` |
 
 ### Changed in main code
 
@@ -1054,7 +1054,7 @@ the same`.
 
 ## Restructure by role
 
-The application and the adapters split by role first, then by subdomain (`kotlin/CLAUDE.md`, rule 11), and the test
+The application and the adapters split by role first, then by subdomain (`CLAUDE.md`, rule 11), and the test
 rule system moved under `fixtures/`. No behaviour changed: the same 960 tests by module, class and name, before and
 after. A branch cut before it is brought up to date by replacing the left column with the right one, in this order:
 modules, packages, then each type's import.
@@ -1063,9 +1063,9 @@ modules, packages, then each type's import.
 
 | Old | New |
 |---|---|
-| `:adapters:content-yaml` (`kotlin/adapters/content-yaml`) | `:adapters:output:content-yaml` (`kotlin/adapters/output/content-yaml`) |
-| `:testing:system-d6` (`kotlin/testing/system-d6`) | `:fixtures:system-d6` (`kotlin/fixtures/system-d6`) |
-| `kotlin/testing/blackbox` | unchanged: data, no module |
+| `:adapters:content-yaml` (`adapters/content-yaml`) | `:adapters:output:content-yaml` (`adapters/output/content-yaml`) |
+| `:testing:system-d6` (`testing/system-d6`) | `:fixtures:system-d6` (`fixtures/system-d6`) |
+| `testing/blackbox` | unchanged: data, no module |
 | `docs/classes/adapters/content-yaml/*.md` | `docs/classes/adapters/output/content-yaml/*.md` |
 | `docs/classes/testing/system-d6/testing.d6.md` | `docs/classes/fixtures/system-d6/fixtures.d6.md` |
 | `docs/classes/application/application.{content,play,save}.md` | `docs/classes/application/application.{port.input.content,port.input.play,port.input.save,port.output,usecase}.md` |
@@ -1171,7 +1171,7 @@ What slice 27 (d6 read from YAML) added. Apply it after everything above.
 | Before | After |
 |---|---|
 | `Problem.UnknownKeys` (`yaml.plugin`), a data class with an internal constructor | a public class of one key or more, its keys a copy of the list handed over; equal by its keys |
-| `kotlin/settings.gradle.kts`'s note that the content adapter owes d6 its `Foe` and `Trick` | gone: settled |
+| `settings.gradle.kts`'s note that the content adapter owes d6 its `Foe` and `Trick` | gone: settled |
 
 ### New in main code
 
@@ -1279,7 +1279,7 @@ trail, `START`, `walkedFrom`), `Playing.kt` (`TRAIL`, `aBotOn`, `reported`, `inp
 `OpensNothing`, `Answering`, `AnswersRefused`, `AnswersThrowing`, `ReplaysTheSame`, `ReplaysElsewhere`,
 `ReplaysThrowing`; package `bot`: `NumberedSeedsTest`, `PickingTest`, `StoppingTest`, `FailingTest`, `OutcomeTest`,
 `ReportTest`, `TestingAnAdventureTest`. `fixtures/system-d6-files`' `jvmTest`, package `fixtures.d6.bot`: `BotRuns.kt`
-(the recorded rows, `kotlin/testing/bot/d6.tsv`, and the bot's own written as they are), `RandomBotOnD6Test`. In
+(the recorded rows, `testing/bot/d6.tsv`, and the bot's own written as they are), `RandomBotOnD6Test`. In
 `domain/story`: `AdventureScenesTest`. In `domain/run`: `GameScenesTest`. In `application`: `SessionScenesTest`.
 
 ## Slice 28, validator round
@@ -1391,7 +1391,7 @@ In `domain/run`: `StepUnplayableTest` gains the croupier's settling into a scene
 named with capitals. In `adapters/output/save-json`: `FileSaveStoreLimitsTest` gains the folder that is a link to
 nothing. In `app/headless`: `Cases.kt` reads the corpus as `Listed` and refuses another contract (`keptCases`),
 `Playing.kt`'s `casesFor(milestone)`, `RollsOneFaceOtherwise.kt` (a `ReplayRun`), `ReplayedOtherwiseTest`,
-`DiceRolledOnD6Test` over the new recording `kotlin/testing/bot/dice.tsv`, `BotProgramTest` (the program in a process
+`DiceRolledOnD6Test` over the new recording `testing/bot/dice.tsv`, `BotProgramTest` (the program in a process
 of its own). In `tools/architecture`: `tavern/Cask.kt` and `DocsTest`'s two page tests removed.
 
 ## Slice 32

@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 // A book's spell drafted beside a reviewed spell of the rules with the same text: every mechanic the reviewed spell
 // has is copied, an activation or none, and its classes where the book prints an empty class list.
 class ReviewedSpellDraftTest {
-    private val fixtures = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/encodings")
+    private val fixtures = File(System.getProperty("reroll.repository"), "testing/importer/encodings")
 
     // Made-up spells: one whose header lists no class, one listing the wizard, one with mechanics written by hand.
     private val book = """

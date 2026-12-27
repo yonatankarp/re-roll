@@ -19,7 +19,7 @@ import kotlin.io.path.readText
 
 /** The view recorded at the moment [name] of the goblin ambush, its JSON read as the YAML it also is. */
 internal fun recordedView(name: String): Any? =
-    Load().loadOne(repository.resolve("kotlin/testing/dnd-views/goblin-ambush/$name.json").readText())
+    Load().loadOne(repository.resolve("testing/dnd-views/goblin-ambush/$name.json").readText())
 
 /** A run of the goblin ambush: the session after its start and after each answer given, in turn. */
 internal class RecordedRun(val sessions: List<Session>) {

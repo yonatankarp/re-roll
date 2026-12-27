@@ -1,12 +1,12 @@
-# The Kotlin desktop game (kotlin/reroll-app/desktop) as one archive per OS, each built on its own OS: the app Compose
+# The Kotlin desktop game (reroll-app/desktop) as one archive per OS, each built on its own OS: the app Compose
 # puts together with its Java runtime, zipped for Apple silicon Macs, Intel Macs and Windows, tarred for Linux. Each is
 # unpacked and started on the OS that built it before anything is published. None is signed by Apple or Microsoft; the
 # release notes say how to open them. latest.json lists each archive's SHA-256 and size, and is signed with the game's
 # own update key, an Ed25519 key kept as the RE_ROLL_UPDATE_KEY secret of the release environment, into
 # latest.json.sig; an installed game reads the newest release's latest.json only once that signature checks
-# (kotlin/docs/ui-slices.md, "U6 in detail").
+# (docs/ui-slices.md, "U6 in detail").
 #
-# A kotlin-v<version> tag (kotlin/gradle.properties' reroll.version) makes a draft release of them, in the release
+# A kotlin-v<version> tag (gradle.properties' reroll.version) makes a draft release of them, in the release
 # environment, the only job that is given the key. Run on a branch (by hand, or from CI's installers input), it
 # publishes nothing and never sees the key: the archives, latest.json and its signature are only this run's
 # artifacts, signed with a throwaway key whose public half is kept beside them.
@@ -31,14 +31,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: kotlin/gradle.properties
+          sparse-checkout: gradle.properties
           sparse-checkout-cone-mode: false
       - id: version
         run: |
-          version=$(sed -n 's/^reroll\.version=//p' kotlin/gradle.properties)
+          version=$(sed -n 's/^reroll\.version=//p' gradle.properties)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "kotlin-v$version" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME doesn't match kotlin/gradle.properties' version $version. Bump it first."
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match gradle.properties' version $version. Bump it first."
             exit 1
           fi
 
@@ -83,7 +83,6 @@ jobs:
       # A failed test fails this step, so nothing is uploaded or released, and so does a stale THIRD_PARTY_LIBRARIES.md,
       # which the archives carry (checkNotices).
       - run: ./gradlew :reroll-app:desktop:checkNotices :reroll-adapters:output:save-json:jvmTest :reroll-adapters:output:content-yaml:jvmTest :reroll-app:desktop:jvmTest ${{ matrix.tasks }}
-        working-directory: kotlin
       # Re-roll-<version>-<platform>.zip or .tar.gz, the names latest.json is written from. Each system's own tool
       # keeps what the app needs: ditto a Mac bundle's links and permissions, tar Linux's executable bits.
       - name: Archive
@@ -91,7 +90,7 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           mkdir dist
-          app=kotlin/reroll-app/desktop/build/compose/binaries/main/app
+          app=reroll-app/desktop/build/compose/binaries/main/app
           archive=dist/Re-roll-$VERSION-${{ matrix.platform }}
           case $RUNNER_OS in
             macOS) ditto -c -k --keepParent "$app/Re-roll.app" "$archive.zip" ;;
@@ -207,7 +206,7 @@ jobs:
           key="$RUNNER_TEMP/update-key.pem"
           printf '%s\n' "$RE_ROLL_UPDATE_KEY" > "$key"
           # The key's public half must be the one built into the game, or every installed copy would refuse this release.
-          built_in=$(sed -n 's/^internal const val RELEASE_KEY = "\(.*\)"$/\1/p' kotlin/reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Updates.kt)
+          built_in=$(sed -n 's/^internal const val RELEASE_KEY = "\(.*\)"$/\1/p' reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Updates.kt)
           signing=$(openssl pkey -in "$key" -pubout -outform DER | base64 -w0)
           if [ -z "$built_in" ] || [ "$built_in" != "$signing" ]; then
             rm "$key"

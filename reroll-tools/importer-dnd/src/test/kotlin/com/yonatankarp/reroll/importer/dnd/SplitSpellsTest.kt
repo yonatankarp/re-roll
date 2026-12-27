@@ -144,7 +144,7 @@ class SplitSpellsTest {
     @Test
     fun `a page's extracted spell text is cut into its spells`() {
         // Given
-        val pages = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/pages")
+        val pages = File(System.getProperty("reroll.repository"), "testing/importer/pages")
         val expected = pages.resolve("cinder-grimoire.split.json").readText()
 
         // When

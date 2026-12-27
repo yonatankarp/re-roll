@@ -10,7 +10,7 @@ import java.io.File
 // `testing/importer/monsters/spell-content.json` and the rules' answers of `ember-bestiary.rules.json`, beside what
 // reading them gives.
 object Bestiary {
-    private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer")
+    private val folder = File(System.getProperty("reroll.repository"), "testing/importer")
     private val page = File(folder, "pages/ember-bestiary.html").readText()
     private val rules = (readYamlValue(File(folder, "monsters/ember-bestiary.rules.json").readText()) as Value.Sequence).items.filterIsInstance<Value.Mapping>()
 

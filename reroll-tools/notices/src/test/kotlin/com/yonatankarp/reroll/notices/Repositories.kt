@@ -5,9 +5,9 @@ import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.writeText
 
-private const val FONTS = "kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts"
-private const val CONCENTUS = "kotlin/third-party/concentus"
-private const val APACHE = "kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/licences/apache-2.0.txt"
+private const val FONTS = "reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/fonts"
+private const val CONCENTUS = "third-party/concentus"
+private const val APACHE = "reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/licences/apache-2.0.txt"
 
 /** The opening of the Apache License 2.0's text, which a repository's copy of it starts with unless it is replaced. */
 const val APACHE_TEXT = "                                 Apache License\n                           Version 2.0, January 2004\n"
@@ -53,7 +53,7 @@ fun aRepositoryWithCreditsAndLicences(): Path = aRepository {
         """[{"file":"map.webp","title":"Map","author":"A Drawer","source":"https://example.org/map","licence":"CC-BY-3.0","changes":"drawn onto a map"}]""" + "\n",
     )
     file(
-        "kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/credits.json",
+        "reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/credits.json",
         """[{"file":"dice.ogg","title":"Dice","author":"A Sound Maker","source":"https://example.org/dice","licence":"CC0-1.0","changes":"trimmed"}]""" + "\n",
     )
     file(
@@ -71,8 +71,8 @@ fun aRepositoryWithCreditsAndLicences(): Path = aRepository {
     file("plugins/adventures/alpha/narration/af_heart/c3.ogg", "clip\n")
     file("plugins/adventures/quiet/plugin.yaml", "id: quiet\n")
     file("plugins/rules/lore/narration/af_heart/r4.ogg", "clip\n")
-    file("kotlin/.gradle/credits.json", """[{"file":"y.ogg","title":"Cached","author":"y","source":"y","licence":"y"}]""" + "\n")
-    file("kotlin/reroll-app/desktop/build/credits.json", """[{"file":"x.ogg","title":"Built","author":"x","source":"x","licence":"x"}]""" + "\n")
+    file("reroll-tools/.gradle/credits.json", """[{"file":"y.ogg","title":"Cached","author":"y","source":"y","licence":"y"}]""" + "\n")
+    file("reroll-app/desktop/build/credits.json", """[{"file":"x.ogg","title":"Built","author":"x","source":"x","licence":"x"}]""" + "\n")
     fontsFile("LICENSE.txt", "Font licence\r\nUse ``` with care\r\n\r\n")
     fontsFile("COPYING", "Copying terms\n")
     fontsFile("OFL.txt", "Not a licence by its name\n")

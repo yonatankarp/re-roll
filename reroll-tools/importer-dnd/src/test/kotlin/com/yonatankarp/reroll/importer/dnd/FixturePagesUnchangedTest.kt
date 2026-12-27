@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 // Every invented page's spell text and feats, as they were read before 2014 spell lists and plain feat increases were:
 // reading those leaves the pages that print neither as they were.
 class FixturePagesUnchangedTest {
-    private val pages = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/pages")
+    private val pages = File(System.getProperty("reroll.repository"), "testing/importer/pages")
 
     @Test
     fun `the fixture pages' spell text and feats read as before`() {

@@ -8,7 +8,7 @@ import java.io.File
 // The invented spell casts of `testing/importer/monsters/casts.json`, read from the invented spells of
 // `spell-content.json` with the rules' answers of `casts.rules.json`, beside what reading each gives.
 object SpellCasts {
-    private val folder = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/monsters")
+    private val folder = File(System.getProperty("reroll.repository"), "testing/importer/monsters")
 
     private fun read(name: String): Value = readYamlValue(File(folder, name).readText())
 

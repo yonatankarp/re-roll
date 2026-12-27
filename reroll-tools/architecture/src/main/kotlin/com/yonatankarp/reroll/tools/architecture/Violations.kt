@@ -19,7 +19,7 @@ fun violations(root: File, modules: List<String>, edges: File, sources: File): L
  * `.gradle`, `.kotlin`) is not read.
  */
 fun buildScripts(root: File): Map<String, String> = root.walkTopDown()
-    .onEnter { it.name !in WRITTEN }
+    .onEnter { it.walked(root) }
     .filter { it.isFile && (isScript(it.name) || it.extension == "kt" && it.startsWith(root.resolve(BUILD_LOGIC))) }
     .associate { it.relativeTo(root).invariantSeparatorsPath to it.readText() }
 
@@ -40,10 +40,10 @@ private const val INCLUDES_BUILD_LOGIC = "includeBuild(\"$BUILD_LOGIC\")"
  * plain path inside [root], which the walk would not reach.
  */
 fun unreadable(root: File): List<String> {
-    val java = root.walkTopDown().onEnter { it.name !in WRITTEN && it != root.resolve("third-party") }
+    val java = root.walkTopDown().onEnter { it.walked(root) && it != root.resolve("third-party") }
         .map { it.relativeTo(root).invariantSeparatorsPath }
         .filter { it.endsWith(".java") && mainSource.containsMatchIn(it) }.sorted().toList()
-    val written = { folder: String -> root.resolve(folder).walkTopDown().onEnter { it.name !in WRITTEN }.filter { it.isFile } }
+    val written = { folder: String -> root.resolve(folder).walkTopDown().onEnter { it.walked(root) }.filter { it.isFile } }
     val logic = listOf("buildSrc").filter { written(it).any() } +
         written(BUILD_LOGIC).filter { !isScript(it.name) && it.extension != "kt" }.map { it.relativeTo(root).invariantSeparatorsPath }.sorted() +
         buildScripts(root).filter { (path, text) ->
@@ -76,6 +76,12 @@ private val mainSource = Regex("""(^|/)src/(main|\w+Main)/""")
 
 /** The folders a build writes, which hold no script of its own. */
 private val WRITTEN = setOf("build", ".gradle", ".kotlin")
+
+// At the root, folders that are not the build: git's, the private books repository and .claude/'s worktrees.
+private val NOT_THE_BUILD = listOf(".git", "books", ".claude")
+
+/** Whether a walk under [root] enters this folder: never what a build writes, nor one of [NOT_THE_BUILD]. */
+private fun File.walked(root: File) = name !in WRITTEN && NOT_THE_BUILD.none { this == root.resolve(it) }
 
 /**
  * Each architecture rule [modules] break in their main code as Gradle's model holds it: what was read missing a module

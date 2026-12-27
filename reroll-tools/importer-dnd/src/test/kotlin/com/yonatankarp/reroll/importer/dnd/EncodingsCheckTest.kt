@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 
 // The draft command's check of a book's encodings, which writes nothing.
 class EncodingsCheckTest {
-    private val fixtures = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/encodings")
+    private val fixtures = File(System.getProperty("reroll.repository"), "testing/importer/encodings")
 
     // A books folder holding the [book]'s rules files for some of its spells.
     private fun aBooksFolder(book: String): File {

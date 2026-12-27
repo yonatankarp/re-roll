@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 // A book's spell drafted under `--no-own-reuse`: the book's own rules lend it no mechanics, so it is drafted from its
 // print alone, while the book's own class is still found by its name; without the flag the own rules lend as before.
 class DraftNoOwnReuseTest {
-    private val fixtures = File(System.getProperty("reroll.repository"), "kotlin/testing/importer/encodings")
+    private val fixtures = File(System.getProperty("reroll.repository"), "testing/importer/encodings")
 
     // A made-up spell of a made-up class the book's own rules hold.
     private val book = """
