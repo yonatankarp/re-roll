@@ -11151,7 +11151,7 @@
   automation: partial
   # shortcut: its stored spell is Stoneskin, going off on its caster as the next fight here starts.
   scene:
-    cost: [action, slot]
+    cost: [action, slot, { slot: 4 }]
     targeting: { self: true }
     resolution:
       kind: automatic

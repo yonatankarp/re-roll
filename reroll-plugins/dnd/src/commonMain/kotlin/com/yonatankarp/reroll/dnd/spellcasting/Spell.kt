@@ -27,7 +27,8 @@ import kotlin.jvm.JvmInline
  * the Ritual tag ([ritual]), so it may be cast between fights without a slot, whether it is cast [onlyBetweenFights],
  * as one that takes longer to cast than a fight leaves, or that its activation keeps for outside a fight, and for a
  * cantrip whose range doubles each time it grows, that it does ([doublesRange]), and whether it has a Material
- * component at all ([materialComponent]), costly or not.
+ * component at all ([materialComponent]), costly or not, and for one that spends a second slot besides its own, as
+ * Contingency spends the slot of the spell it stores, the least level of that slot ([alsoSpends]).
  */
 class Spell(
     override val id: Id,
@@ -45,6 +46,7 @@ class Spell(
     val onlyBetweenFights: Boolean = false,
     val doublesRange: Boolean = false,
     val materialComponent: Boolean = false,
+    val alsoSpends: Level? = null,
 ) : ListedSpell {
     val creatureTypes: Set<CreatureType> = creatureTypes.toSet()
 
@@ -67,6 +69,11 @@ class Spell(
         require((resolves as? Resolution.Attack)?.leap == null || !level.isCantrip) {
             "Only a levelled spell's attack leaps, as often as the level of its slot"
         }
+        // A second slot is spent only where its own is: a levelled spell cast with its slot on the turn, never a ritual,
+        // a Reaction or a spell attack, whose casts spend one slot.
+        require(
+            alsoSpends == null || (!level.isCantrip && !ritual && castingTime != CastingTime.Reaction && resolves !is Resolution.Attack),
+        ) { "Only a levelled spell cast on the turn, neither a ritual nor a spell attack, spends a second slot" }
         require(concentration == null || concentration >= 1) { "A spell held with Concentration lasts a minute or more" }
         require((concentration != null) == lingers) {
             "A spell is held with Concentration exactly when what it leaves on creatures lasts: bonuses, a ward held up, a mark or a condition"

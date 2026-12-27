@@ -11,10 +11,14 @@ import com.yonatankarp.reroll.dnd.state.Actor
 internal fun Actor.freeCastPool(spell: Spell.Id): Pool? =
     build?.passives.orEmpty().filterIsInstance<Passive.FreeCasts>().firstOrNull { spell in it.spells }?.pool
 
+// shortcut: a spell that spends a second slot is never cast without a slot, though the second is still spent so; offer
+// one once a feature casts such a spell freely.
+
 /**
  * Whether [this] creature can cast [spell] without a slot now, on its turn: a feature lets it and has a use left, the
  * part of its turn the spell's casting time spends is left, and nothing bars it from spells. A slot spent this turn
- * does not stop it, as it spends none.
+ * does not stop it, as it spends none. A spell that spends a second slot besides its own ([Spell.alsoSpends]) is never
+ * cast so, as a free cast spends no slot.
  */
 internal fun Actor.canCastFreeNow(spell: Spell, rulebook: Rulebook): Boolean {
     val pool = freeCastPool(spell.id) ?: return false
@@ -23,5 +27,5 @@ internal fun Actor.canCastFreeNow(spell: Spell, rulebook: Rulebook): Boolean {
         Spell.CastingTime.BonusAction -> budget.bonusAction
         Spell.CastingTime.Reaction -> false
     }
-    return turnAllows && hasUseLeft(pool, rulebook) && !barredFromSpells
+    return turnAllows && hasUseLeft(pool, rulebook) && !barredFromSpells && spell.alsoSpends == null
 }

@@ -42,12 +42,12 @@ internal fun Actor.barredFrom(action: KnownAction.Id, rulebook: Rulebook): Boole
     barredFromSpells && castsAPrintedSpell(action, rulebook)
 
 /**
- * Whether [this] creature has what casting [spell] spends besides its action: for a levelled spell a slot, and no slot
- * spent yet this turn, as only one spell slot is spent a turn. Nothing is cast while an effect bars it from spells, as
- * Rage does.
+ * Whether [this] creature has what casting [spell] spends besides its action: for a levelled spell a slot, and the second
+ * slot it spends besides where it spends one ([secondSlotFor]), and no slot spent yet this turn, as only one spell is
+ * cast with slots a turn. Nothing is cast while an effect bars it from spells, as Rage does.
  */
 internal fun Actor.canCast(spell: Spell): Boolean = !barredFromSpells &&
-    (spell.isCantrip || (slotToSpend(spell) != null && SLOT_SPENT !in usedThisTurn))
+    (spell.isCantrip || (slotToSpend(spell)?.let { hasSecondSlotFor(spell, it) } == true && SLOT_SPENT !in usedThisTurn))
 
 // Whether [this] creature can cast [spell] with its action: [canCast], with an action that may be the Magic action.
 private fun Actor.canCastWithAction(spell: Spell): Boolean = canCast(spell) && !onSurgedAction
@@ -76,6 +76,29 @@ internal fun Actor.slotSpent(level: Spell.Level, state: DndState): List<DndEvent
     listOf(DndEvent.ResourceSpent(id, spellSlot(level), 1)) +
         listOfNotNull(DndEvent.OncePerTurnUsed(id, SLOT_SPENT).takeIf { state.combat != null })
 
+/**
+ * What [this] creature spends on casting [spell] with a slot of [level]: that slot ([slotSpent]), then the second slot it
+ * spends besides where it spends one ([secondSlotFor]).
+ */
+internal fun Actor.slotsSpentOn(spell: Spell, level: Spell.Level, state: DndState): List<DndEvent> =
+    slotSpent(level, state) + listOfNotNull(
+        spell.alsoSpends?.let {
+            val second = checkNotNull(secondSlotFor(it, level)) { "${id.value} has no second slot left for ${spell.id}" }
+            DndEvent.ResourceSpent(id, spellSlot(second), 1)
+        },
+    )
+
+/**
+ * The second slot a spell spends besides its own of [first], of [least] level or higher, as Contingency spends the
+ * slot of the spell it stores: the lowest left once the first is spent.
+ */
+private fun Actor.secondSlotFor(least: Spell.Level, first: Spell.Level): Spell.Level? =
+    build?.spellSlots?.levelsLeft { spent[spellSlot(it)] + if (it == first) 1 else 0 }.orEmpty().firstOrNull { it >= least }
+
+// Whether [this] creature has the second slot [spell] spends besides its own of [first], or it spends none.
+private fun Actor.hasSecondSlotFor(spell: Spell, first: Spell.Level): Boolean =
+    spell.alsoSpends?.let { secondSlotFor(it, first) != null } ?: true
+
 /** Whether [this] creature has spent a spell slot this turn, the one it may spend a turn. */
 internal val Actor.spentASlotThisTurn: Boolean get() = SLOT_SPENT in usedThisTurn
 
@@ -92,11 +115,14 @@ internal fun Actor.knownSpell(spell: Spell.Id): Spell =
 /** The slot casting [spell] spends unless a higher one is chosen: the lowest left of its level or higher. */
 fun Actor.slotToSpend(spell: Spell): Spell.Level? = slotsLeft().firstOrNull { it >= spell.level }
 
-/** The higher slots worth offering for [spell]: those left above the one it would spend, if a higher slot adds to it. */
+/**
+ * The higher slots worth offering for [spell]: those left above the one it would spend, if a higher slot adds to it,
+ * each leaving the second slot it spends besides where it spends one ([secondSlotFor]).
+ */
 internal fun Actor.upcastSlots(spell: Spell): List<Spell.Level> {
     val lowest = slotToSpend(spell)
     if (!spell.upcasts || lowest == null) return emptyList()
-    return slotsLeft().filter { it > lowest }
+    return slotsLeft().filter { it > lowest && hasSecondSlotFor(spell, it) }
 }
 
 /**

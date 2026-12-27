@@ -64,7 +64,8 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
  * slot, to whom the spell reaches, leaving the same mark, moves; any other move is told, and the spell plays without it.
  * Creatures it aims at are ones its caster must see where its targeting says so (`seen`). Its costly [material]
  * components go with it, whether it [takesAHand] and has a [materialComponent], and whether it is cast
- * [onlyBetweenFights].
+ * [onlyBetweenFights]. A second slot its cast spends besides its own goes with it, but on a ritual, a Reaction or a spell
+ * attack, whose casts spend one slot, where it is told and no spell is made.
  */
 internal fun Keys.spellOf(
     id: Spell.Id,
@@ -107,14 +108,22 @@ internal fun Keys.spellOf(
         is Aim.Area -> aim.seen
         Aim.Itself, is Aim.Cube, is Aim.CubeAt, is Aim.ChosenInCube -> false
     }
+    // A second slot is spent with the spell's own on its turn, so a ritual, a Reaction or a spell attack spending one is told.
+    val second = cast.secondSlot
+    val secondPaid = when {
+        second == null -> true
+        ritual -> false.also { tellAt("ritual", "secondSlot") }
+        cast.time == Spell.CastingTime.Reaction || resolves is Spell.Resolution.Attack -> false.also { tellAt("activation.cost", "secondSlot") }
+        else -> true
+    }
     // shortcut: a spell attack that consumes its components is told, as an attack spends no gold; upgrade when one plays.
     if (resolves is Spell.Resolution.Attack && material != null && material.consumes > Coins.None) return tellAt("material.consumedGp", "consumedGp")
     // A range that doubles plays where the creatures it reaches are found by it: a gift's.
     val doubles = resolves is Automatic.Gives && cast.aim is Aim.Creatures && steps.cantripDoublesRange(level)
-    return if (resolves != null && fits && slotted && typed) {
+    return if (resolves != null && fits && slotted && typed && secondPaid) {
         Spell(
             id, level, feet, resolves, cast.time, held, types, seen, material, cast.trigger, takesAHand, ritual, onlyBetweenFights,
-            doublesRange = doubles, materialComponent = materialComponent,
+            doublesRange = doubles, materialComponent = materialComponent, alsoSpends = second,
         )
     } else {
         null

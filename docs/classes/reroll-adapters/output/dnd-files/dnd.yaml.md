@@ -86,9 +86,25 @@ classDiagram
         +darts: Int?
         +resolved: SpellResolved
         +roughGround: Boolean
+        +secondSlot: Spell.Level?
         +slot: Boolean
         +time: Spell.CastingTime
         +trigger: Spell.Trigger?
+    }
+    class `CastingCost.Action` {
+        <<data object>>
+    }
+    class `CastingCost.BonusAction` {
+        <<data object>>
+    }
+    class `CastingCost.Reaction` {
+        <<data object>>
+    }
+    class `CastingCost.Slot` {
+        <<data object>>
+    }
+    class `CastingCost.SlotOf` {
+        +level: Spell.Level
     }
     class `ClassEntry` {
         +armorTraining: ArmorTraining
@@ -890,6 +906,11 @@ classDiagram
     `Aim` <|.. `Aim.CubeAt`
     `Aim` <|.. `Aim.Cube`
     `Aim` <|.. `Aim.Itself`
+    `CastingCost` <|.. `CastingCost.Action`
+    `CastingCost` <|.. `CastingCost.BonusAction`
+    `CastingCost` <|.. `CastingCost.Reaction`
+    `CastingCost` <|.. `CastingCost.SlotOf`
+    `CastingCost` <|.. `CastingCost.Slot`
     `ContentEntry` <|.. `DndEntry`
     `DndEntry` <|.. `BackgroundEntry`
     `DndEntry` <|.. `ClassEntry`

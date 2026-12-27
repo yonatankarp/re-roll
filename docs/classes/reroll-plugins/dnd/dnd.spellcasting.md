@@ -25,6 +25,7 @@ classDiagram
         value Id(id: ContentId)
         value Level(value: Int)
         +acts: Boolean
+        +alsoSpends: Spell.Level?
         +averageDamageAt(tier: CantripTier) Double
         +beamsAt(tier: CantripTier) Int
         +beamsAt(tier: CantripTier, levelsAbove: Int) Int

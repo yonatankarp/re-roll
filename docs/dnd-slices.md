@@ -16570,3 +16570,35 @@ moves.
   NPC's presence would have shown whether or not the party had come to it. With the notes form the drawer has nothing
   to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
 - **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
+
+## #314 G: a cast that spends a second slot, Contingency's cost
+
+Asked by the rules queue (#314, item G, approved 2026-12-27). Rules text: SRD 5.2.1 Contingency (the contingent spell is
+cast as part of casting Contingency, "expending spell slots for both"), and Spellcasting, Spell Slots (one slot of the
+spell's level or higher per casting).
+- **Cost.** An activation's `cost` may hold a second slot with its least level, `{ slot: <1-9> }`, beside the spell's own
+  `slot`: `[action, slot, { slot: 4 }]`. It reads onto `Spell.alsoSpends`. A second slot without the spell's own, or two
+  of them, is told at the cost (`secondSlot`); one written with `gold`, `resource` or `count` beside it tells those and the
+  spell does not play; a level of 0 is a flaw. On a ritual (told at `ritual`), a Reaction or a spell attack (told at
+  `activation.cost`), all of whose casts spend one slot, it is told and the spell does not play; `Spell` refuses them.
+- **Rule as built** (`SpellSlotsLeft.kt`). The spell's own slot is the one it would spend before (the lowest left of its
+  level or higher, or the higher one chosen); the second is the lowest left of its least level or higher once the first is
+  spent (`secondSlotFor`). Taking the lowest for the first never leaves a second wanting where some pair would do: if a
+  pair exists, swapping the first for the lowest that fits leaves the other or a higher one. `canCast` asks for both, so a
+  spell whose second is not left is offered nowhere, in a fight, between fights or by the tactics; a higher slot is
+  offered only where a second is still left beside it (`upcastSlots`). Both are spent in one cast (`slotsSpentOn`, its
+  own slot first): the turn's one slot is marked once, as they are one casting.
+- **Contingency stays told, unchanged in play.** Its shipped data now writes `scene.cost: [action, slot, { slot: 4 }]`
+  (its stored spell, Stoneskin, is level 4), but a `scene` activation is told and unread, and with no `activation` the
+  spell is told whole, as before. No played srd52 spell and no `NotPlayedYet` count changes.
+- **Why it stops at the cost.** Of the rest: its 10 days fit what a lasting effect already stores
+  (`ActiveEffect.Lingers.Lasting(240)`, counted down as time passes, kept through fights). The stored spell does not:
+  an effect holds a condition, a modifier, a tactic, hiding or breath (`ActiveEffect.What`), none a spell waiting on a
+  trigger to go off once and end the effect, so storing one needs a new kind of effect and its save record. Proposed
+  (not built): `ActiveEffect.What.Stores(spell: Spell.Id, slot: Spell.Level, on: Stored.Trigger)` with `Stored.Trigger`
+  closed (first `FightStarts`, the shortcut the data writes now), lasting `Lingers.Lasting(240)` and `Lasts.UntilEnded`,
+  its source Contingency's; saved under `ActiveEffectRecords` as `stores: { spell, slot, on }`; the trigger casting the
+  stored spell on its caster at that slot, freely, then ending the effect, and a second Contingency ending the first.
+  Casting it at all also needs a `scene` activation read as a between-fights cast with a ten-minute time.
+- **Shortcuts.** A feature's free cast never casts a spell spending a second slot (`canCastFreeNow`), weaker than
+  printed: none is written. The fight's row of figures names only the spell's own slot.

@@ -83,10 +83,10 @@
         <error line="493" column="21" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/spellcasting/Spell.kt">
-        <error line="236" column="25" source="standard:mixed-condition-operators" />
-        <error line="236" column="25" source="standard:mixed-condition-operators" />
-        <error line="306" column="25" source="standard:mixed-condition-operators" />
-        <error line="423" column="33" source="standard:mixed-condition-operators" />
+        <error line="243" column="25" source="standard:mixed-condition-operators" />
+        <error line="243" column="25" source="standard:mixed-condition-operators" />
+        <error line="313" column="25" source="standard:mixed-condition-operators" />
+        <error line="430" column="33" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/system/Areas.kt">
         <error line="67" column="41" source="standard:mixed-condition-operators" />
