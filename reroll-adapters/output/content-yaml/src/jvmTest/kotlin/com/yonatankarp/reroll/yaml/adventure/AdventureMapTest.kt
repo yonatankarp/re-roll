@@ -137,4 +137,30 @@ class AdventureMapTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a pin past the map's right edge is told`() {
+        // Given
+        val storage = aChartedAdventure("{ picture: assets/chart.webp, pins: [{ scene: hall, x: 101, y: 1 }] }")
+        val expected = inAdventure("adventure.yaml", "map.pins.0.x: must be at most 100")
+
+        // When
+        val actual = storage.read().issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pin above the map's top edge is told`() {
+        // Given
+        val storage = aChartedAdventure("{ picture: assets/chart.webp, pins: [{ scene: hall, x: 1, y: -1 }] }")
+        val expected = inAdventure("adventure.yaml", "map.pins.0.y: must be at least 0")
+
+        // When
+        val actual = storage.read().issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

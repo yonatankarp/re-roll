@@ -22,7 +22,7 @@ internal class Info(
     val startScene: Scene.Id,
     val resources: Map<ResourceId, Int>,
     val party: Party,
-    val map: MapDraft? = null,
+    val map: MapDraft?,
 ) {
     companion object Reading {
         private val companion: Reads<Companion> = Read.map {

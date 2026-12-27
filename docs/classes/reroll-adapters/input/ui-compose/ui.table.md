@@ -38,6 +38,7 @@ classDiagram
         +creation: Creation?
         +credits: List#lt;String#gt;
         +endsEarly: Set#lt;Option.Id#gt;
+        +journalTabs: List#lt;PlayScreen.JournalTab#gt;
         +leads: List#lt;Lead#gt;
         +levelUp: Creation?
         +lines: List#lt;Line#gt;
@@ -303,6 +304,7 @@ classDiagram
     `PlayScreen.Run` <|.. `PlayScreen.Run.Playing`
     `PlayScreen.Run` <|.. `PlayScreen.Run.Refused`
     `Page` --> `Closing` : closing
+    `Page` --> `PlayScreen.JournalTab` : journalTabs
     `PlayHolder` --> `Opening` : opening
     `PlayHolder` --> `PlayScreen` : screen, shown
     `PlayHolder` --> `RunCases` : cases

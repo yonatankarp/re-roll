@@ -108,12 +108,11 @@ private fun Key(visited: Boolean) {
 private fun MapPin(pin: AdventureMap.Pin, number: Int, chosen: Boolean, modifier: Modifier, onPin: (Scene.Id) -> Unit) {
     val presses = remember { MutableInteractionSource() }
     val focused by presses.collectIsFocusedAsState()
-    val said = if (pin.visited) "${pin.title}, $VISITED" else "Place $number, $NOT_YET_VISITED"
     Box(
         modifier.size(Sizes.fingertip).focusRing(focused, CircleShape, Palette.focus)
             .clickable(presses, null, role = Role.Button) { onPin(pin.scene) }
             .clearAndSetSemantics {
-                contentDescription = said
+                contentDescription = spokenAs(pin, number)
                 selected = chosen
             },
         contentAlignment = Alignment.Center,
@@ -121,6 +120,13 @@ private fun MapPin(pin: AdventureMap.Pin, number: Int, chosen: Boolean, modifier
         Mark(pin.visited, chosen)
     }
 }
+
+/**
+ * What the pin numbered [number] is read out as: its title where the party has been there, its number where it has not,
+ * so a place not yet come to is never named.
+ */
+internal fun spokenAs(pin: AdventureMap.Pin, number: Int): String =
+    if (pin.visited) "${pin.title}, $VISITED" else "Place $number, $NOT_YET_VISITED"
 
 /** A solid mark where the party has been, a hollow ring where it has not; ringed in gold when [chosen]. */
 @Composable

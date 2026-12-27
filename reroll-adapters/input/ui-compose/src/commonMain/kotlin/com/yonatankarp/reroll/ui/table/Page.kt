@@ -60,6 +60,9 @@ data class Page(
     /** The level's choice drawn in place of the choices, if the step of [creation] makes no hero. */
     val levelUp: Creation? get() = creation?.takeUnless { it.makesAHero }
 
+    /** The journal's tabs, the map's only where the adventure draws one. */
+    val journalTabs: List<PlayScreen.JournalTab> get() = PlayScreen.JournalTab.entries.filter { it != PlayScreen.JournalTab.Map || map != null }
+
     /**
      * Every choice in the order drawn, so the first is numbered 1 whatever group it is in; none while a stall or a
      * level's choice is drawn in their place, so the number keys pick nothing there.

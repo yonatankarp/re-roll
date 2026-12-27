@@ -74,7 +74,7 @@ class JournalMapHolderTest {
     }
 
     @Test
-    fun `the pin chosen chosen again is put away`() {
+    fun `the chosen pin, chosen again, is put away`() {
         // Given
         val holder = aChartedRun().apply { pickPin(THE_VILLAGE_PINNED.scene) }
         val expected = null

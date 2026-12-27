@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.ui.fixtures.ROAD_MAP_PICTURE
@@ -150,6 +152,35 @@ class JournalMapTest {
 
         // Then
         assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pin is read out as a button`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadCharted()) }
+        val expected = Role.Button
+
+        // When
+        val actual = onNodeWithContentDescription("Place 2, $NOT_YET_VISITED").fetchSemanticsNode().config[SemanticsProperties.Role]
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pin with the keyboard's focus wears a ring it does not wear at rest`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadCharted()) }
+        val atRest = onNodeWithTag(MAP_CHART).captureToImage().toPixelMap().buffer
+        val expected = false
+
+        // When
+        onNodeWithContentDescription("Place 2, $NOT_YET_VISITED").requestFocus()
+        val focused = onNodeWithTag(MAP_CHART).captureToImage().toPixelMap().buffer
+        val actual = focused.contentEquals(atRest)
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test

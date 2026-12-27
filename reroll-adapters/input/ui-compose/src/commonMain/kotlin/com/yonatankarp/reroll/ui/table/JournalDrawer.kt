@@ -55,7 +55,7 @@ fun JournalDrawer(screen: PlayScreen, page: Page, width: WidthClass, intents: Pl
     val tabs: @Composable () -> Unit = {
         val marked = { tab: PlayScreen.JournalTab -> tab == PlayScreen.JournalTab.Leads && screen.newLeads && tab != screen.tab }
         Ribbons(
-            PlayScreen.JournalTab.entries.filter { it != PlayScreen.JournalTab.Map || page.map != null },
+            page.journalTabs,
             screen.tab,
             label = { if (marked(it)) "${it.label} •" else it.label },
             onOpen = intents::showTab,
