@@ -38,7 +38,7 @@ Removed with the code it listed.
 | `AnyCheck` | `DndCheck` (sealed: `Skill`, `Ability`, `Tool`, `Feature`) | four shapes |
 | `AnyEncounter` | `DndEncounter` | id, monsters with counts, battlemap, loot, lair, sunlight |
 | `OwnFrame` | `DndFrame` (sealed, ~100 at the end) | one class per frame kind |
-| `Effect` | `DndEffect` (sealed, 24) | `grantInspiration`, `awardXp`, `levelUp`, `shortRest`, `longRest`, `treasure`, `shop`, … |
+| `Effect` | `DndEffect` (sealed, 19) | `grantInspiration`, `awardXp`, `levelUp`, `shortRest`, `longRest`, `treasure`, `shop`, … |
 | `Predicate` | `DndPredicate` (sealed, 3) | `HasInspiration`, `HasGold`, `Understands` |
 | outcomes | `success`, `failure` | no groups |
 
