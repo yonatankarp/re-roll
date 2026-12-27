@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.dnd.grid.ROAD
 import com.yonatankarp.reroll.dnd.grid.ROAD_PICTURE
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
 import com.yonatankarp.reroll.dnd.grid.battlemapOf
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
@@ -17,7 +18,6 @@ import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
-import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
