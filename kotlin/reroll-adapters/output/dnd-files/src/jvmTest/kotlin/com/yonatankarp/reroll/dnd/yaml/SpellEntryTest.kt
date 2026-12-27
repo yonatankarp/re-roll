@@ -43,9 +43,9 @@ class SpellEntryTest {
     }
 
     @Test
-    fun `a spell that plays is told only by its components`() {
+    fun `a spell that plays is told nothing`() {
         // Given
-        val expected = listOf(NotPlayedYet("components", "components"))
+        val expected = emptyList<NotPlayedYet>()
 
         // When
         val actual = shipped<SpellEntry>("srd52:spell/fire-bolt").notPlayed
@@ -57,7 +57,7 @@ class SpellEntryTest {
     @Test
     fun `a ritual plays, and casting it as a ritual is not told`() {
         // Given
-        val expected = listOf(NotPlayedYet("components", "components")) to true
+        val expected = emptyList<NotPlayedYet>() to true
 
         // When
         val actual = aSpellWith("ritual: true, level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }").let { it.notPlayed to (it.spell != null) }
@@ -69,7 +69,7 @@ class SpellEntryTest {
     @Test
     fun `a spell not cast as a ritual tells nothing of it`() {
         // Given
-        val expected = listOf(NotPlayedYet("components", "components"))
+        val expected = emptyList<NotPlayedYet>()
 
         // When
         val actual = aSpellWith("ritual: false, level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }").notPlayed
@@ -89,7 +89,7 @@ class SpellEntryTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.eachRead { row -> aSpellWith(row.first).let { it.notPlayed.drop(1) to it.spell } }
+        val actual = rows.eachRead { row -> aSpellWith(row.first).let { it.notPlayed to it.spell } }
 
         // Then
         assertRows(expected, actual)
@@ -101,7 +101,7 @@ class SpellEntryTest {
         val expected = listOf(NotPlayedYet("lasting", "lasting")) to true
 
         // When
-        val actual = aSpellWith("lasting: { cost: [bonusAction], targeting: { self: true }, resolution: { kind: automatic } }, level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }").let { it.notPlayed.drop(1) to (it.spell != null) }
+        val actual = aSpellWith("lasting: { cost: [bonusAction], targeting: { self: true }, resolution: { kind: automatic } }, level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }").let { it.notPlayed to (it.spell != null) }
 
         // Then
         assertEquals(expected, actual)
@@ -113,7 +113,7 @@ class SpellEntryTest {
         val expected = listOf(NotPlayedYet("scene", "scene")) to true
 
         // When
-        val actual = aSpellWith("scene: { cost: [action], targeting: { self: true }, resolution: { kind: automatic } }, level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }").let { it.notPlayed.drop(1) to (it.spell != null) }
+        val actual = aSpellWith("scene: { cost: [action], targeting: { self: true }, resolution: { kind: automatic } }, level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }").let { it.notPlayed to (it.spell != null) }
 
         // Then
         assertEquals(expected, actual)
@@ -160,9 +160,9 @@ class SpellEntryTest {
     }
 
     @Test
-    fun `a spell keeps its components as written, and they stay told until verbal and somatic play`() {
+    fun `a spell keeps its components as written, and they are not told`() {
         // Given
-        val expected = "V, S, M (a made-up pebble)" to listOf(NotPlayedYet("components", "components"))
+        val expected = "V, S, M (a made-up pebble)" to emptyList<NotPlayedYet>()
 
         // When
         val actual = readOf<SpellEntry>("spells/s.yaml", "a:spell/x", "{ id: 'a:spell/x', name: X, school: evocation, classes: ['srd52:class/wizard'], castingTime: Action, " +

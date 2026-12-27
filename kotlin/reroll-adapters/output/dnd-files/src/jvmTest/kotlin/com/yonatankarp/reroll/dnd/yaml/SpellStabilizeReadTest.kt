@@ -61,7 +61,7 @@ class SpellStabilizeReadTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.eachRead { row -> aSpellWith(row.first).let { it.notPlayed.drop(1) to (it.spell != null) } }
+        val actual = rows.eachRead { row -> aSpellWith(row.first).let { it.notPlayed to (it.spell != null) } }
 
         // Then
         assertRows(expected, actual)

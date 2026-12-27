@@ -20,15 +20,20 @@ class DndBlackBoxPartsTest {
     //   half cover (AC 17) where here it swings its Battleaxe (AC 15) (map-move, save-load-in-combat,
     //   random-normal-bot-2); the recorded wizard companion casts Ray of Frost where here it shoots its Light Crossbow
     //   (smart-normal-bot-1).
+    // - Half-square Sleep (#285): a square is in an area when at least half of it is, so Sleep's sphere is the 2 by 2
+    //   round the corner south-east of the square aimed at. The recorded hero's Sleep (companion Bram's in
+    //   smart-normal-bot-1) caught a goblin the 3-by-3 sphere reached and this one does not, so that goblin's line
+    //   differs (bot-0 at story, normal and hard; bot-1 at normal). Extend Rage and the bot-1 Ray of Frost come later in
+    //   those runs, so they are no longer reached.
     // The haunted house's clues found are told, so its cases' logs agree to their last step.
     @Test
     fun `every dnd case shows its recorded log up to the step it waits at`() {
         // Given
         val expected = mapOf<String, Pair<Int, Int>?>(
-            "goblin-ambush/smart-story-bot-0" to (12 to 1), // Extend Rage
-            "goblin-ambush/smart-normal-bot-0" to (8 to 1), // Extend Rage
-            "goblin-ambush/smart-hard-bot-0" to (7 to 2), // Extend Rage
-            "goblin-ambush/smart-normal-bot-1" to (6 to 10), // companion tactics
+            "goblin-ambush/smart-story-bot-0" to (5 to 2), // half-square Sleep
+            "goblin-ambush/smart-normal-bot-0" to (5 to 2), // half-square Sleep
+            "goblin-ambush/smart-hard-bot-0" to (5 to 2), // half-square Sleep
+            "goblin-ambush/smart-normal-bot-1" to (4 to 2), // half-square Sleep
             "goblin-ambush/random-story-bot-1" to null,
             "goblin-ambush/random-normal-bot-2" to (8 to 8), // companion tactics
             "goblin-ambush/random-hard-bot-45" to (4 to 0), // companion tactics
@@ -112,10 +117,10 @@ class DndBlackBoxPartsTest {
     fun `every dnd case shows its recorded party up to the step it waits at`() {
         // Given
         val expected = mapOf(
-            "goblin-ambush/smart-story-bot-0" to 16, // after the log differs
-            "goblin-ambush/smart-normal-bot-0" to 12, // after the log differs
-            "goblin-ambush/smart-hard-bot-0" to 13, // the book's second level 2 spell waited on
-            "goblin-ambush/smart-normal-bot-1" to 14, // after the log differs
+            "goblin-ambush/smart-story-bot-0" to 6, // after the log differs
+            "goblin-ambush/smart-normal-bot-0" to 6, // after the log differs
+            "goblin-ambush/smart-hard-bot-0" to 6, // after the log differs
+            "goblin-ambush/smart-normal-bot-1" to 6, // after the log differs
             "goblin-ambush/random-story-bot-1" to null,
             "goblin-ambush/random-normal-bot-2" to 14, // after the log differs
             // after the log differs: Bram, knowing Thunderwave, now mocks a goblin in round 1, which then misses Oren

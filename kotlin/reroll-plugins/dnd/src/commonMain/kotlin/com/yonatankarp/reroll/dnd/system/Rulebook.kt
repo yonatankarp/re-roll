@@ -110,6 +110,15 @@ class Rulebook private constructor(
     /** What [item] is as a merchant and a pack see it, or null when the content has no item under that id. */
     fun item(item: ContentId): Item? = items[item]
 
+    /**
+     * The first item the content lists that is a Spellcasting Focus of [kind], the kind's own entry, as a class names it
+     * (a Holy Symbol), before the forms its table lists (an Amulet, of the `focus` category); null when it lists none.
+     */
+    internal fun firstFocus(kind: Item.Focus): ContentId? {
+        val foci = items.entries.filter { (id, item) -> item.focus == kind && listed(id) }
+        return (foci.firstOrNull { it.value.category != Item.Category.Focus } ?: foci.firstOrNull())?.key
+    }
+
     /** The spell [spell] as a Spell Scroll of the content holds it, or null when none does. */
     internal fun scrollSpell(spell: Spell.Id): Spell? = items.values.firstNotNullOfOrNull { item -> item.spell?.takeIf { it.id == spell } }
 
