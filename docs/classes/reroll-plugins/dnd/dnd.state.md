@@ -285,6 +285,11 @@ classDiagram
         <<data>>
         +actor: ActorId
     }
+    class `DndEvent.ApartChanged` {
+        <<data>>
+        +actor: ActorId
+        +apart: Boolean
+    }
     class `DndEvent.AttackLost` {
         <<data>>
         +action: KnownAction.Id
@@ -725,6 +730,8 @@ classDiagram
     class `DndState` {
         +actors: Map#lt;ActorId, Actor#gt;
         +ambient: List#lt;ContentId#gt;
+        +apart: Set#lt;ActorId#gt;
+        +apartOnlyTheParty: Boolean
         +apply(event: DndEvent) DndState
         +combat: Combat?
         +diedOnlyTheDead: Boolean
@@ -996,6 +1003,7 @@ classDiagram
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Object`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Save`
     `DndEvent.ToActor` <|.. `DndEvent.ActionRegained`
+    `DndEvent.ToActor` <|.. `DndEvent.ApartChanged`
     `DndEvent.ToActor` <|.. `DndEvent.BudgetSpent`
     `DndEvent.ToActor` <|.. `DndEvent.CharacterAdvanced`
     `DndEvent.ToActor` <|.. `DndEvent.CharacterChosen`

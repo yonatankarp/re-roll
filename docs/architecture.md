@@ -1757,9 +1757,9 @@ dnd.view.words -> application.port.input.picture, dnd.ability, dnd.action, dnd.c
 dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature.form, dnd.creature.size,
             dnd.creature.type, dnd.damage, dnd.dice, dnd.disease, dnd.encounter, dnd.environment, dnd.equipment,
             dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.monster, dnd.progression,
-            dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.content, kernel.encounter,
-            kernel.library, kernel.plugin, kernel.selection, kernel.system, kernel.version, yaml.adventure, yaml.content,
-            yaml.plugin, yaml.run, yaml.system
+            dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.actor, kernel.content,
+            kernel.encounter, kernel.library, kernel.plugin, kernel.selection, kernel.system, kernel.version,
+            yaml.adventure, yaml.content, yaml.plugin, yaml.run, yaml.system
 fidelity -> installed, yaml.library, yaml.plugin
 fidelity.readaloud -> importer.page, importer.value, importer.yaml
 fixtures.adventure -> fixtures.d6, kernel.check, kernel.content, kernel.encounter, kernel.system, story.adventure,
