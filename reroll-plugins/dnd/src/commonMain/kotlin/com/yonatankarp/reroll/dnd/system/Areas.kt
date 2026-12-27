@@ -85,19 +85,15 @@ internal fun DndState.onTheMap(points: List<Pair<Double, Double>>): List<Pair<Do
 /**
  * Whom [caster]'s area catches from the one of its [points] of origin on the map ([onTheMap]) that scores best for the
  * caster ([scoreOf], on those [counted] alone), the first of equals: a point picked once for the whole cast, never
- * anew for each creature. From no one point where the area has none; no one where every point lies off the map, since
- * lines from anywhere else could catch more than a point the rules allow.
+ * anew for each creature. No one where no point lies on the map, since lines from anywhere else could catch more than
+ * a point the rules allow.
  */
 internal fun DndState.fromTheBest(
     caster: Actor,
     points: List<Pair<Double, Double>>,
     counted: (Actor) -> Boolean,
-    caughtFrom: (Pair<Double, Double>?) -> List<Actor>,
-): List<Actor> {
-    val kept = onTheMap(points)
-    if (points.isNotEmpty() && kept.isEmpty()) return emptyList()
-    return kept.ifEmpty { listOf(null) }.map(caughtFrom).maxBy { caught -> scoreOf(caster, caught.filter(counted)) }
-}
+    caughtFrom: (Pair<Double, Double>) -> List<Actor>,
+): List<Actor> = onTheMap(points).map(caughtFrom).maxByOrNull { caught -> scoreOf(caster, caught.filter(counted)) }.orEmpty()
 
 /**
  * The squares of the fight's map [caster]'s [area] aimed at [square] spans, whoever stands there: a sphere's at least

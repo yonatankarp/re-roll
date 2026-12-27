@@ -253,9 +253,10 @@ class MonsterAreaSaveTest {
     fun `a creature behind total cover from the point on the cube's face toward the breather is not caught`() {
         // Given: aimed at the fighter on 10,1, the cube spans columns 10 and 11 of rows 1 and 2 and spreads from its
         // south-west corner, 10,3, the point of its face nearest the breather's square; walls on its two southern
-        // squares stand in the way of all four lines from that point to a goblin on 11,1, beside the fighter
+        // squares stand in the way of all four lines from that point to the party's ally on 11,1, beside the fighter,
+        // whom a point on another face would catch
         val walled = groundWith(walls = setOf(Square(10, 2), Square(11, 2)))
-        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(10, 1), aGoblin() to Square(11, 1), terrain = walled)
+        val fight = theBreatherAmong(thePlayer(SRD_FIGHTER) to Square(10, 1), anAlly() to Square(11, 1), terrain = walled)
         val expected = listOf(PLAYER)
 
         // When
