@@ -258,6 +258,33 @@ class ClassifyTest {
     }
 
     @Test
+    fun `a heading a rule says names an entity stays missing that entity, whatever stat block it prints`() {
+        // Given
+        val headings = listOf(aHeading("0001-a.md", 3, "Mill of Dusk", body = "**AC** 12\n\n**HP** 9\n\n**Speed** 30 ft."))
+        val expected = listOf("Mill of Dusk: missing place")
+
+        // When
+        val actual = classified(headings, "rules:\n  - { is: place }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a structural heading that prints a stat block and a roll table is missing its monster`() {
+        // Given
+        val body = "**AC** 12\n\n**HP** 9\n\n**Speed** 30 ft.\n\n| d4 | Mood |\n|---|---|\n| 1-4 | Sour |"
+        val headings = listOf(aHeading("0001-a.md", 3, "Moody Shade", body = body))
+        val expected = listOf("Moody Shade: missing monster")
+
+        // When
+        val actual = classified(headings, "rules:\n  - { is: structural }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a heading that explains a stat block, or gives an object only some of one, stays structural`() {
         // Given
         val headings = listOf(
@@ -265,6 +292,7 @@ class ClassifyTest {
             aHeading("0001-a.md", 3, "Sturdy Door", body = "**Armor Class:** 15 **Hit Points:** 20\n\nIt has no Speed."),
             aHeading("0001-a.md", 3, "Sturdy Gate", body = "**AC** 15\n\n**HP** 20"),
             aHeading("0001-a.md", 3, "Rolling Cart", body = "**AC** 15\n\n**Speed** 30 ft."),
+            aHeading("0001-a.md", 3, "Borrowed Mount", body = "**AC** 12\n\n**HP** 9\n\n**Speed** as its rider's."),
             aHeading("0001-a.md", 3, "Slow Ghost", body = "**HP** 9\n\n**Speed** 30 ft.\n\nIts AC 12 is told in prose."),
         )
         val expected = headings.map { "${it.text}: structural structural" }
