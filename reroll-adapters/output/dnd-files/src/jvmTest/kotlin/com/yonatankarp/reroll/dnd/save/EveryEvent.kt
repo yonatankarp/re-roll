@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.spellcasting.BANE
@@ -202,7 +203,7 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     ),
     DndEvent.CombatStarted(
         THE_REARGUARD, emptyList(), listOf(PLAYER), THE_PLACEMENT, THE_GROUND, SOMEWHERE_TO_FLEE, null, null, null,
-        objects = listOf(A_BARRICADE, A_CRATE),
+        objects = listOf(A_BARRICADE, A_CRATE, A_DOOR),
     ),
     DndEvent.RollReported(
         PLAYER, D20Face.of(20), 25,
@@ -214,6 +215,8 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     ),
     DndEvent.ObjectDamaged(A_BARRICADE.id, PLAYER, 14),
     DndEvent.ObjectDestroyed(A_BARRICADE.id, setOf(Square(6, 4), Square(6, 5))),
+    DndEvent.DoorChanged(A_DOOR.id, MapObject.Door.Open),
+    DndEvent.DoorChanged(A_DOOR.id, MapObject.Door.Closed),
     DndEvent.MonstersArrived(listOf(THE_GOBLIN_WARRIOR), mapOf(THE_GOBLIN to Square(4, 1)), THE_ROGUE),
     DndEvent.SpellsPrepared(PLAYER, listOf(GUIDING_BOLT.id, MAGIC_MISSILE.id)),
     DndEvent.FuelKept(PLAYER, srdItem("lamp"), 4),

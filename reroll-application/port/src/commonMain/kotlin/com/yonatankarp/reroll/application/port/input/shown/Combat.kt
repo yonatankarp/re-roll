@@ -210,6 +210,15 @@ data class Combat private constructor(
 
                 /** In bright light some source casts, such as a torch or a spell. */
                 Lit,
+
+                /** An open door, walked and seen through. */
+                OpenDoor,
+
+                /** A shut door, a wall until it is opened. */
+                ClosedDoor,
+
+                /** A locked door, a wall until it is forced or broken. */
+                LockedDoor,
             }
         }
 

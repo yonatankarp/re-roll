@@ -51,11 +51,14 @@ class Combat(
 
     val objects: List<Thing> = objects.toList()
 
-    /** An object [of] the map, with the [hp] it has left: destroyed at 0. */
+    /** An object [of] the map, as it stands now, with the [hp] it has left: destroyed at 0. */
     data class Thing(val of: MapObject, val hp: Int) {
         init {
             require(hp in 0..of.maxHp) { "${of.id} has 0 to ${of.maxHp} Hit Points, not $hp" }
         }
+
+        /** How it stands as a door now; null for an object that is no door. */
+        val door: MapObject.Door? get() = of.door
 
         val destroyed: Boolean get() = hp == 0
     }
@@ -94,6 +97,15 @@ class Combat(
         objects = objects.map { if (it.of.id == id) it.copy(hp = 0) else it },
         terrain = terrain.cleared(opened),
     )
+
+    /** The same fight with the door [id] standing [to]: its squares open ground when open, walls when shut. */
+    internal fun doorChanged(id: MapObject.Id, to: MapObject.Door): Combat {
+        val at = checkNotNull(thing(id)).of.at
+        return copy(
+            objects = objects.map { if (it.of.id == id) it.copy(of = it.of.standing(to)) else it },
+            terrain = if (to == MapObject.Door.Open) terrain.cleared(at) else terrain.walled(at),
+        )
+    }
 
     /** The feet [actor] has moved this turn of its own. */
     fun moved(actor: ActorId): Int = moved[actor] ?: 0

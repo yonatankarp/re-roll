@@ -109,7 +109,7 @@ class Battlemap private constructor(
          * the party can walk to the monsters is asked only of a map 2 to 60 squares each way, as if every object were
          * broken. A square marked off the map is no part of it. Each of the [objects] stands on open squares of the
          * map inside one 2 by 2 block, on no square of another, a filled one on no start square, and goes by its own
-         * id; the squares it fills are walls. Each of the [lights] stands on the map.
+         * id; the squares it fills are walls, but for a door that starts open. Each of the [lights] stands on the map.
          */
         fun of(
             columns: Int,
@@ -141,7 +141,7 @@ class Battlemap private constructor(
             if (findings.isNotEmpty()) return Result.Refused(findings)
             val grid = GridSize(columns, rows)
             fun onTheMap(marked: Set<Square>) = marked.filterTo(mutableSetOf()) { it in grid }
-            val filled = objects.filter { it.fills }.flatMap { it.at }
+            val filled = objects.filter { it.fills && it.door != MapObject.Door.Open }.flatMap { it.at }
             val terrain = Terrain(
                 grid, Walls(onTheMap(marks.walls) + filled, emptySet()),
                 difficult = onTheMap(marks.difficult), half = onTheMap(marks.half),

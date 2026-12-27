@@ -228,6 +228,12 @@ private val LIGHTING = TurnOf(PLAYER, listOf(TurnChoice.LightUp(A_TORCH, "Torch"
 /** A turn offering to move a mark, asked since the first golden save. */
 private val SMASHING = TurnOf(PLAYER, listOf(TurnChoice.Smash(A_DAGGER, A_CRATE.id), TurnChoice.Pass))
 
+/** A turn offering to open, shut and force a door. */
+private val DOORS = TurnOf(
+    PLAYER,
+    TurnChoice.Door.How.entries.map { TurnChoice.Door(A_DOOR.id, it) } + TurnChoice.Pass,
+)
+
 private val MOVING_A_MARK = TurnOf(PLAYER, listOf(TurnChoice.MoveMark(GUIDING_BOLT.id, THE_GOBLIN, AT_SEVEN_HP), TurnChoice.Pass))
 
 /** A turn offering to break free of what holds the creature, asked since the first golden save. */
@@ -273,7 +279,7 @@ val EVERY_RESUME: List<DndResume> =
         ChooseLeap(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), FIRST_LEVEL, listOf(THE_GOBLIN), DamageType.Poison, listOf(THE_ROGUE, PLAYER)) +
         MissedAttack(PLAYER, KnownAction.Id.Printed(0), THE_GOBLIN, opportunity = true, provokedFrom = Square(3, 6)) +
         MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN, kept = D20Face.of(14), added = 3) +
-        SMASHING + LIGHTING +
+        SMASHING + DOORS + LIGHTING +
         ChooseRetarget(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), FIRST_LEVEL, DamageType.Fire, true, listOf(THE_GOBLIN, THE_ROGUE)) +
         ReactionOffer(PLAYER, A_HIT_OFFERED, listOf(SHIELD_CAST)) + ReactionOffer(PLAYER, A_DAMAGE_OFFERED, listOf(REBUKE_CAST)) +
         ReactionOffer(PLAYER, A_HIT_OFFERED, listOf(SHIELD_CAST, ROLLING_AGAIN)) +

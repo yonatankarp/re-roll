@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.view.board
 
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.grid.ground.Light
 import com.yonatankarp.reroll.dnd.sight.lightAt
@@ -12,7 +13,8 @@ import com.yonatankarp.reroll.dnd.state.Combat as Fight
 /**
  * The board a fight is fought on: its squares, the battle [map] it is drawn on, none for a bare grid, its walls, the
  * ground that is not plain open ground, each kind in reading order (its light as it falls now, a spell's among it, and
- * Bright Light a spell sheds where the ground has less marked lit), the [risky] squares, the squares that answer the
+ * Bright Light a spell sheds where the ground has less marked lit, then the doors still standing, open, shut or
+ * locked), the [risky] squares, the squares that answer the
  * decision asked, and, on a map cropped from a picture, the squares of it the party has ever seen, and of them those it
  * sees now ([seen]).
  */
@@ -38,6 +40,9 @@ internal object Grounds {
             GroundKind.Dim to lit(Light.Dim),
             GroundKind.Dark to lit(Light.Dark),
             GroundKind.Lit to lit(Light.Bright).filterTo(mutableSetOf()) { terrain.light(it) != Light.Bright },
+            GroundKind.OpenDoor to doors(fight, MapObject.Door.Open),
+            GroundKind.ClosedDoor to doors(fight, MapObject.Door.Closed),
+            GroundKind.LockedDoor to doors(fight, MapObject.Door.Locked),
         ).flatMap { (kind, squares) -> squares.inReadingOrder().map { Combat.Board.Ground(it.shown, kind) } }
         return Combat.Board(
             columns = terrain.grid.width,
@@ -50,6 +55,10 @@ internal object Grounds {
             fog = fight.picture?.let { fogOf(it, fight, state, seen) },
         )
     }
+
+    // The squares of the doors still standing [as] they stand.
+    private fun doors(fight: Fight, standing: MapObject.Door): Set<Square> =
+        fight.objects.filter { !it.destroyed && it.door == standing }.flatMapTo(mutableSetOf()) { it.of.at }
 
     private fun fogOf(picture: Picture, fight: Fight, state: DndState, seen: Set<Square>): Combat.Board.Fog {
         val revealed = state.revealed[picture.id].orEmpty()

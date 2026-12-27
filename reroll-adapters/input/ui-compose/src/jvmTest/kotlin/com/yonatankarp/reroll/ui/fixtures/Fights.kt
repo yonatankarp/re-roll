@@ -52,6 +52,19 @@ fun theFightOnABareGrid(): Combat {
 }
 
 /**
+ * The fight on the road as recorded first, with the roadside map's gate across the gap in the pines on 11,10 and 12,10,
+ * standing as [kind] says, a wall unless it stands open.
+ */
+fun theRoadWithTheGate(kind: Combat.Board.Ground.Kind): Combat {
+    val fight = RecordedView.of("combat-first-turn").combat
+    val board = requireNotNull(fight.board)
+    val gate = listOf(Combat.Square(11, 10), Combat.Square(12, 10))
+    val walls = if (kind == Combat.Board.Ground.Kind.OpenDoor) board.walls else board.walls + gate
+    val gated = Combat.Board(board.columns, board.rows, board.map, walls, board.ground + gate.map { Combat.Board.Ground(it, kind) }, board.risky, board.spots, board.fog)
+    return Combat(fight.title, fight.fighters, gated, fight.picking, fight.turn, fight.endTurn)
+}
+
+/**
  * Move asking where to on the road as recorded, in a fog none of the recordings shows, since the party on the road sees
  * all of it but six corners among the trees: the party has seen the road up to [FOG_SEEN_TO] squares across, and sees
  * now only the squares within [FOG_SIGHT] of the wizard, so the rest of the road it has seen is remembered; past that it

@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -57,6 +58,19 @@ private fun squares(vararg xy: Pair<Int, Int>) = xy.map { (x, y) -> Square(x, y)
 val ROADSIDE_FIGHT = encounterOf(
     "roadside",
     battlemapOf(ROAD, squares(2 to 4, 2 to 5, 2 to 6, 3 to 5), squares(9 to 4, 9 to 6, 10 to 5), ROAD_PICTURE),
+    DndEncounter.Fielded(GOBLIN_WARRIOR, 2),
+)
+
+/** The gate shut across the road's south-east gap, as the shipped roadside map writes it. */
+val ROADSIDE_GATE = MapObject(
+    MapObject.Id("gate"), setOf(Square(11, 10), Square(12, 10)), 15, 18, emptySet(), emptySet(), emptySet(), null, true,
+    name = "the gate", door = MapObject.Door.Closed,
+)
+
+/** [ROADSIDE_FIGHT] as it ships, its gate shut; the engine's tests fight the road without it. */
+val ROADSIDE_FIGHT_AS_SHIPPED = encounterOf(
+    "roadside",
+    battlemapOf(ROAD, squares(2 to 4, 2 to 5, 2 to 6, 3 to 5), squares(9 to 4, 9 to 6, 10 to 5), ROAD_PICTURE, listOf(ROADSIDE_GATE)),
     DndEncounter.Fielded(GOBLIN_WARRIOR, 2),
 )
 

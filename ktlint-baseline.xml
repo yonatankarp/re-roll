@@ -30,9 +30,9 @@
         <error line="515" column="17" source="standard:property-naming" />
     </file>
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/save/TurnChoiceRecords.kt">
-        <error line="97" column="17" source="standard:property-naming" />
-        <error line="172" column="17" source="standard:property-naming" />
-        <error line="178" column="17" source="standard:property-naming" />
+        <error line="98" column="17" source="standard:property-naming" />
+        <error line="179" column="17" source="standard:property-naming" />
+        <error line="185" column="17" source="standard:property-naming" />
     </file>
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/AfflictionFile.kt">
         <error line="71" column="16" source="standard:mixed-condition-operators" />

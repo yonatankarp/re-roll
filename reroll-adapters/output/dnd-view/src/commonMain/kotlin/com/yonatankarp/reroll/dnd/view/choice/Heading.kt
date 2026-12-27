@@ -42,6 +42,11 @@ internal class Heading private constructor(val title: String, private val rank: 
             is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree, is TurnChoice.Stabilise, is TurnChoice.Grapple,
             is TurnChoice.Shove, is TurnChoice.Escape,
             -> ACTIONS
+            // Forcing a door takes the action; opening or shutting one is free, as picking something up is.
+            is TurnChoice.Door -> when (choice.how) {
+                TurnChoice.Door.How.Force -> ACTIONS
+                TurnChoice.Door.How.Open, TurnChoice.Door.How.Close -> OTHER
+            }
             is TurnChoice.UseFeature, is TurnChoice.Extend, TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move,
             is TurnChoice.PickUp, is TurnChoice.Flee,
             -> OTHER
@@ -56,7 +61,7 @@ internal class Heading private constructor(val title: String, private val rank: 
             is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse,
             is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
             is TurnChoice.Stabilise, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.UseFeature,
-            is TurnChoice.Extend, TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.PickUp, is TurnChoice.Flee,
+            is TurnChoice.Extend, TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.PickUp, is TurnChoice.Door, is TurnChoice.Flee,
             -> null
         }
 
@@ -68,7 +73,7 @@ internal class Heading private constructor(val title: String, private val rank: 
             TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
             is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse,
             is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
-            is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove,
+            is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Door, is TurnChoice.Grapple, is TurnChoice.Shove,
             is TurnChoice.Escape, is TurnChoice.OffHand, is TurnChoice.Flee,
             -> false
         }

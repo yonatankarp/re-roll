@@ -179,6 +179,8 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         )
         is DndEvent.ObjectDestroyed ->
             Kinded("objectDestroyed", fieldsOf("object" to event.thing.value.stored, "opened" to squares(event.opened)).fields)
+        is DndEvent.DoorChanged ->
+            Kinded("doorChanged", fieldsOf("thing" to event.thing.value.stored, "to" to event.to.name.stored).fields)
         DndEvent.CombatEnded -> Kinded("combatEnded", fieldsOf().fields)
         is DndEvent.Retreated ->
             Kinded("retreated", fieldsOf("encounter" to event.encounter.value.stored, "retreat" to event.retreat.stored).fields)
@@ -371,6 +373,12 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             DndEvent.ObjectDamaged(fields.objectId(), fields.value("by", ::storedActorId), fields.whole("amount"))
         },
         "objectDestroyed" to { fields -> DndEvent.ObjectDestroyed(fields.objectId(), fields.squares("opened").toSet()) },
+        "doorChanged" to { fields ->
+            DndEvent.DoorChanged(
+                fields.value("thing") { it.takeIf(String::isNotBlank)?.let(MapObject::Id) },
+                fields.value("to") { named(MapObject.Door.entries, it) },
+            )
+        },
         "combatEnded" to { _ -> DndEvent.CombatEnded },
         "retreated" to { fields -> DndEvent.Retreated(fields.value("encounter", Encounter::Id), fields.record("retreat") { it.retreat() }) },
         "turnAdvanced" to { _ -> DndEvent.TurnAdvanced },

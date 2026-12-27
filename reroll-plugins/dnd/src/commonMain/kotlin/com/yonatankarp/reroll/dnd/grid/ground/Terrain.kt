@@ -351,6 +351,9 @@ class Terrain(
         sunlit = sunlit,
     )
 
+    /** This ground with [squares] walled, as when a door is shut on them. */
+    fun walled(squares: Set<Square>): Terrain = with(Walls(walls.squares + squares, walls.openCorners))
+
     private fun copy(
         walls: Walls = this.walls,
         difficult: Set<Square> = this.difficult,

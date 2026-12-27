@@ -51,7 +51,7 @@ internal class Rolls(private val names: Names) {
         DndEvent.CombatEnded, is DndEvent.Retreated, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,
         is DndEvent.EnvironmentEntered, is DndEvent.OptionGranted, is DndEvent.LeftFight, is DndEvent.MonstersArrived,
         is DndEvent.ToolMissing, is DndEvent.DiseaseCaught, is DndEvent.DiseaseChanged, is DndEvent.DiseaseCured,
-        is DndEvent.ObjectDestroyed,
+        is DndEvent.ObjectDestroyed, is DndEvent.DoorChanged,
         -> null
     }
 

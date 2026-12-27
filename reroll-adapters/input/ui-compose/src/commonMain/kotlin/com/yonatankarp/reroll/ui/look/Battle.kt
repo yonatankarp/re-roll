@@ -111,6 +111,12 @@ object Battle {
     /** The shade of darkness. */
     val dark: Color = Color.Black.copy(alpha = 0.5f)
 
+    /** A door's wood, drawn as a slab across its doorway. */
+    val Scheme.door: Color get() = brassDeep
+
+    /** How thick a door's slab is drawn. */
+    val doorSlab = 5.dp
+
     /** The warm glow of a lit square, lamplight over the map. */
     val lit: Color = Color(0xFFF2A93B).copy(alpha = 0.38f)
 

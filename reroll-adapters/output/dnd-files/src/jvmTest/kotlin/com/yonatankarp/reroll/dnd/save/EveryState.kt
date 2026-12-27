@@ -379,8 +379,19 @@ val A_BARRICADE = MapObject(
 /** A crate on the rearguard's map, with nothing written of its defences or its name. */
 val A_CRATE = MapObject(MapObject.Id("crate"), setOf(Square(8, 8)), 13, 5, emptySet(), emptySet(), emptySet(), null, fills = false)
 
-/** The rearguard fight with the barricade half broken and the crate destroyed, under no plan. */
-val THE_FIGHT_AMONG_OBJECTS = theFight(objects = listOf(Combat.Thing(A_BARRICADE, 13), Combat.Thing(A_CRATE, 0)))
+/** A locked door on the rearguard's map, forced at DC 15. */
+val A_DOOR = MapObject(
+    MapObject.Id("door"), setOf(Square(10, 8)), 15, 18, emptySet(), emptySet(), emptySet(), null, fills = true,
+    door = MapObject.Door.Locked, forceDc = Dc.of(15),
+)
+
+/** The rearguard fight with the barricade half broken, the crate destroyed and the door standing open, under no plan. */
+val THE_FIGHT_AMONG_OBJECTS = theFight(
+    objects = listOf(
+        Combat.Thing(A_BARRICADE, 13), Combat.Thing(A_CRATE, 0),
+        Combat.Thing(MapObject(A_DOOR.id, A_DOOR.at, 15, 18, emptySet(), emptySet(), emptySet(), null, fills = true, door = MapObject.Door.Open), 18),
+    ),
+)
 
 /** The rearguard fight, as a fight under no plan. */
 val THE_FIGHT = theFight()

@@ -21,6 +21,9 @@
       - "####...####..###"
     party: [[2, 4], [2, 5], [2, 6], [3, 5]]
     monsters: [[9, 4], [9, 6], [10, 5]]
+    # A wooden gate, shut, across the gap in the pines at the road's south-east edge.
+    objects:
+      - { id: gate, name: the gate, at: [[11, 10], [12, 10]], ac: 15, hp: 18, fills: true, door: closed }
   monsters:
     - { monster: "srd52:monster/goblin-warrior", count: 2 }
 - id: rearguard

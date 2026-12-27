@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.state
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.battlemap.MapObject
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.dnd.health.DeathSave
 import com.yonatankarp.reroll.dnd.progression.LevelUpHp
@@ -231,6 +232,16 @@ class DndState(
                 throw Refusal("Only an object on the fight's map is destroyed, opening only the squares it filled")
             }
             copy(combat = combat.destroyed(event.thing, event.opened))
+        }
+        is DndEvent.DoorChanged -> {
+            val door = combat?.thing(event.thing)
+            if (door?.door == null || door.destroyed || door.door == event.to) {
+                throw Refusal("Only a door still standing on the fight's map opens or shuts, and only to change")
+            }
+            if (event.to != MapObject.Door.Open && combat.placement.positions.values.any { it in door.of.at }) {
+                throw Refusal("A door is not shut on someone standing in the doorway")
+            }
+            copy(combat = combat.doorChanged(event.thing, event.to))
         }
         is DndEvent.TreasureFound -> copy(actors = actorsAfter(event), gold = earned(event.gold))
         is DndEvent.Traded -> if (event.bought) {

@@ -479,6 +479,9 @@ sealed interface DndEvent : SystemEvent {
         override fun toString(): String = "ObjectDestroyed(thing=$thing, opened=$opened)"
     }
 
+    /** The door [thing] on the fight's map now stands [to]: open, or shut. */
+    data class DoorChanged(val thing: MapObject.Id, val to: MapObject.Door) : DndEvent
+
     /** The party saw the [cells] of [picture]'s grid for the first time. */
     class SquaresSeen(val picture: Picture.Id, cells: Set<Square>) : DndEvent {
         val cells: Set<Square> = cells.toSet()

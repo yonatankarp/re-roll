@@ -78,6 +78,9 @@ private val Combat.Board.Ground.Kind.said: String?
         Combat.Board.Ground.Kind.Dim -> "Dim light"
         Combat.Board.Ground.Kind.Dark -> "Darkness"
         Combat.Board.Ground.Kind.Lit -> null
+        Combat.Board.Ground.Kind.OpenDoor -> "Open door"
+        Combat.Board.Ground.Kind.ClosedDoor -> "Closed door"
+        Combat.Board.Ground.Kind.LockedDoor -> "Locked door"
     }
 
 /** A square that answers as [this] does, moved to [square] with no route, to be drawn alone. */

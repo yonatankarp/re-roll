@@ -39,6 +39,7 @@ import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theFightOnABareGrid
 import com.yonatankarp.reroll.ui.fixtures.theFightWithAWarband
 import com.yonatankarp.reroll.ui.fixtures.theRoadInAFog
+import com.yonatankarp.reroll.ui.fixtures.theRoadWithTheGate
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
 import com.yonatankarp.reroll.ui.look.Battle
@@ -49,7 +50,7 @@ import kotlin.test.Test
  * The goblin ambush's fight on the road as recorded, begun from the shelf so the game is drawn whole,
  * as pictures at a desktop's 1280 by 800 and a phone's 400 by 860: the board on the road's battle map with the squares
  * that give the chief an Opportunity Attack, the same fight on a bare grid with its walls, the wizard's Light making its
- * squares lit, a warband making the turn order longer than the page, and the board zoomed in two notches and, on a
+ * squares lit, the roadside map's gate shut and open, a warband making the turn order longer than the page, and the board zoomed in two notches and, on a
  * phone, which opens zoomed, fitted whole; the route and its cost to a square pointed at or tapped once, red where it
  * gives the chief an Opportunity Attack; the chief pointed at or tapped, its reach and its cover shown; and the squares
  * offered once Move asks where to; the chief clicked or tapped, the actions narrowed to those aimed at it; the goblin
@@ -71,6 +72,18 @@ class FightPicturesTest {
 
     @Test
     fun `the fight on a bare grid on a phone`() = onAPhone { pictured("fight-bare-grid-phone", aWalkInTheFight(combat = theFightOnABareGrid())) }
+
+    @Test
+    fun `the road's gate shut on a desktop`() = inADesktopWindow { pictured("fight-gate-shut-desktop", aWalkInTheFight(combat = theRoadWithTheGate(Combat.Board.Ground.Kind.ClosedDoor))) }
+
+    @Test
+    fun `the road's gate shut on a phone`() = onAPhone { pictured("fight-gate-shut-phone", aWalkInTheFight(combat = theRoadWithTheGate(Combat.Board.Ground.Kind.ClosedDoor))) }
+
+    @Test
+    fun `the road's gate open on a desktop`() = inADesktopWindow { pictured("fight-gate-open-desktop", aWalkInTheFight(combat = theRoadWithTheGate(Combat.Board.Ground.Kind.OpenDoor))) }
+
+    @Test
+    fun `the road's gate open on a phone`() = onAPhone { pictured("fight-gate-open-phone", aWalkInTheFight(combat = theRoadWithTheGate(Combat.Board.Ground.Kind.OpenDoor))) }
 
     @Test
     fun `the wizard's light on a desktop`() = inADesktopWindow { pictured("fight-lit-desktop", aWalkInTheFight("combat-lit")) }

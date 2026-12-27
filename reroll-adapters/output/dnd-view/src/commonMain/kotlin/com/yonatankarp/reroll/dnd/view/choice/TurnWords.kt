@@ -33,6 +33,7 @@ internal class TurnWords(
         is TurnChoice.BreakFree -> "Break free (${choice.skill.ability.words} (${choice.skill.words}), DC ${choice.dc.value})"
         is TurnChoice.Stabilise -> "Stabilize ${name(choice.ally)} (Medicine, DC 10)"
         is TurnChoice.PickUp -> "Pick up ${names.nameOf(choice.item)}"
+        is TurnChoice.Door -> "${choice.how.name} ${names.objectOf(choice.thing, state)}"
         is TurnChoice.Smash -> "Attack ${names.objectOf(choice.thing, state)} with ${action(choice.action)}"
         is TurnChoice.Grapple -> "Grapple ${name(choice.foe)} (DC ${choice.dc.value})"
         is TurnChoice.Shove -> "Shove ${name(choice.foe)} ${choice.how.words} (DC ${choice.dc.value})"
@@ -77,7 +78,7 @@ internal class TurnWords(
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage,
         is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.LightUp, TurnChoice.Douse, is TurnChoice.Study,
         is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree, is TurnChoice.Stabilise,
-        is TurnChoice.PickUp, is TurnChoice.Smash, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.Flee,
+        is TurnChoice.PickUp, is TurnChoice.Door, is TurnChoice.Smash, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.Flee,
         is TurnChoice.Drink, is TurnChoice.Extend,
         -> null
     }
