@@ -27,11 +27,11 @@ import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
  * The leather bar across the top of every screen, stitched and edged in gilt, in one of three states, each button
- * named by a word as well as its glyph. Off a run, the
- * game's name and Menu. While a hero is made during a [game], Back, which takes back the last step or leaves, the
- * steps of the making, and Menu. Through the rest of a run, the hero's vitals, then Rest, Party, Journal and Save, and Menu; a phone's bar keeps
- * the vitals and Menu, the rest being in its bar at the foot. Menu opens the game's other things ([onMenu]), gilt
- * while they are open ([menuOpen]). Each item keeps its place in its state, unavailable rather than gone.
+ * named by a word as well as its glyph. Off a run, the game's name and Menu. While a hero is made during a [game], Back,
+ * which takes back the last step or leaves, the steps of the making, and Menu. Through the rest of a run, the hero's
+ * vitals, then Rest, Party, Journal and Save, and Menu; a phone's bar keeps the vitals and Menu, the rest being in its
+ * bar at the foot. Menu opens the game's other things ([onMenu]), gilt while they are open ([menuOpen]). Each item
+ * keeps its place in its state, unavailable rather than gone.
  */
 @Composable
 fun TopBar(width: WidthClass, game: GameBar?, menuOpen: Boolean, onMenu: () -> Unit) {

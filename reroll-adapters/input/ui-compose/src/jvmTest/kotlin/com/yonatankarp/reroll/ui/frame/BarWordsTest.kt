@@ -44,6 +44,9 @@ class BarWordsTest {
     /** The words the bar's buttons show, in the order the keyboard reaches them. */
     private fun ComposeUiTest.shownWords(): List<String> = barButtons().map { it.config[BarWords] }
 
+    /** A fingertip, the least a control of the bar is across, in the window's pixels. */
+    private fun ComposeUiTest.fingertip(): Int = with(density) { Sizes.fingertip.roundToPx() }
+
     /** Every control of the bar that is cut by the window's sides, or is narrower or lower than a fingertip. */
     private fun ComposeUiTest.cutOrCramped(): List<String> {
         val window = onRoot().fetchSemanticsNode().boundsInRoot
@@ -67,14 +70,28 @@ class BarWordsTest {
     }
 
     @Test
-    fun `a desktop's bar button sets its word beside its glyph`() = inADesktopWindow {
+    fun `at the largest text a desktop's bar buttons set their words beside their glyphs and stay a fingertip tall`() = inADesktopWindow {
         // Given
-        theBarOnTheRoad(WidthClass.Desktop)
-        val expected = true
+        theBarOnTheRoad(WidthClass.Desktop, LARGEST)
+        val expected = listOf(REST, PARTY, JOURNAL, SAVE, MENU).map { fingertip() }
 
         // When
         settled()
-        val actual = barButtons().all { it.size.width > it.size.height }
+        val actual = barButtons().map { it.size.height }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a desktop's bar button is as wide as its word, so journal's is the widest`() = inADesktopWindow {
+        // Given
+        theBarOnTheRoad(WidthClass.Desktop)
+        val expected = JOURNAL
+
+        // When
+        settled()
+        val actual = barButtons().maxBy { it.size.width }.config[BarWords]
 
         // Then
         assertEquals(expected, actual)
@@ -94,15 +111,28 @@ class BarWordsTest {
     }
 
     @Test
-    fun `on a phone at the largest text menu sets its word under its glyph`() = onAPhone {
+    fun `on a phone at the largest text menu sets its word under its glyph and grows taller than a fingertip`() = onAPhone {
         // Given
         theBarOnTheRoad(WidthClass.Phone, LARGEST)
-        val expected = true
+        val expected = listOf(MENU)
 
         // When
         settled()
-        val menu = barButtons().single()
-        val actual = menu.size.height > with(density) { Sizes.fingertip.toPx() } && menu.size.height > menu.size.width
+        val actual = barButtons().filter { it.size.height > fingertip() }.map { it.config[BarWords] }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a tablet at the largest text each bar button sets its word under its glyph and grows taller than a fingertip`() = inATabletWindow {
+        // Given
+        theBarOnTheRoad(WidthClass.Tablet, LARGEST)
+        val expected = listOf(REST, PARTY, JOURNAL, SAVE, MENU)
+
+        // When
+        settled()
+        val actual = barButtons().filter { it.size.height > fingertip() }.map { it.config[BarWords] }
 
         // Then
         assertEquals(expected, actual)
