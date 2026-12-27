@@ -1,0 +1,1 @@
+Wrote places 5, factions 1, npcs 1, areas 1, lairs 3, monster-families 4, environmental-effects 1, conditions 1, skills 2, rulings 5

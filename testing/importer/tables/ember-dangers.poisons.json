@@ -1,0 +1,48 @@
+[
+  {
+    "slug": "grim-draught",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:poison/grim-draught",
+      "name": "Grim Draught",
+      "costGp": 1500,
+      "delivery": "ingested",
+      "dc": 17,
+      "text": "Make a DC 17 Constitution save, then a DC 12 one."
+    }
+  },
+  {
+    "slug": "ash-kiss",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:poison/ash-kiss",
+      "name": "Ash Kiss",
+      "costGp": 200,
+      "delivery": "contact",
+      "text": "No save at all."
+    }
+  },
+  {
+    "slug": "grim-draught-2",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:poison/grim-draught-2",
+      "name": "Grim Draught",
+      "costGp": 300,
+      "delivery": "injury",
+      "dc": 10,
+      "text": "A weaker one, DC 10."
+    }
+  },
+  {
+    "slug": "odd-price",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:poison/odd-price",
+      "name": "Odd Price",
+      "costGp": 0,
+      "delivery": "injury",
+      "text": "Priced oddly."
+    }
+  }
+]

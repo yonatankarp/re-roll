@@ -1,0 +1,15 @@
+id: ember-untitled:table/loose-sparks
+name: Loose Sparks
+die: d2
+columns:
+  - Spark
+rows:
+  - min: 1
+    max: 1
+    cells:
+      - Red
+  - min: 2
+    max: 2
+    cells:
+      - Blue
+source: "book: Loose Sparks"

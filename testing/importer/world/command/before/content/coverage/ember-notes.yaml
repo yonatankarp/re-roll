@@ -1,0 +1,4 @@
+edition: "2024"
+rules:
+  - { levels: [2], is: "place" }
+  - { is: "structural" }

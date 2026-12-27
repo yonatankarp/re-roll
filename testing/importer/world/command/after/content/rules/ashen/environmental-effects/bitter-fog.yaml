@@ -1,0 +1,6 @@
+- id: ashen:environmental-effect/bitter-fog
+  name: Bitter Fog
+  source: Ashen Codex
+  text: A fog that stings.
+  library:
+    - ashen/0006-hazards#bitter-fog

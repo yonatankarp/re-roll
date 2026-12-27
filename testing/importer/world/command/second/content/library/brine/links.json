@@ -1,0 +1,18 @@
+{
+  "links": {
+    "0002-beasts.md": [
+      {
+        "book": "ashen",
+        "file": "0004-bestiary.md",
+        "heading": "Gloom Hounds",
+        "rel": "member"
+      },
+      {
+        "book": "ashen",
+        "file": "0004-bestiary.md",
+        "heading": "Gloom Hounds",
+        "rel": "family"
+      }
+    ]
+  }
+}

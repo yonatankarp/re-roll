@@ -1,0 +1,6 @@
+- id: ashen-world:faction/the-drowned-choir
+  name: The Drowned Choir
+  source: Ashen Codex
+  text: They sing below.
+  library:
+    - ashen/0002-gloomfen#the-drowned-choir

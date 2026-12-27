@@ -1,0 +1,12 @@
+Ink Ward
+Level 3 Abjuration (Wizard)
+Casting Time: Action
+Duration: 1 hour
+A ward of ink surrounds you.
+Spilled ink can't cross it.
+Blot has no effect on the ward, and two Ink Ward spells don't cancel.
+Nib Flick
+Level 1 Evocation (Bard)
+Casting Time: Bonus Action
+Duration: Instantaneous
+You flick a nib at one creature.

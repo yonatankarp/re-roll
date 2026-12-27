@@ -1,0 +1,21 @@
+Smoke Ward
+Level 4 Abjuration (Cleric)
+Casting Time: Action
+Duration: 1 hour
+A ward of smoke surrounds you. Inside it:
+Fire can't spread.
+Smoke doesn't choke.
+Mending Fire has no effect on the ward.
+Cinder Count
+Level 1 Divination (Wizard)
+Casting Time: Action
+Duration: Instantaneous
+You count the cinders in a hearth.
+One for each hour.
+The count is always right.
+Ash Reading
+Level 2 Divination ()
+Casting Time: 1 action
+Grey Calm
+The ash settles & cools.
+2014 rules.

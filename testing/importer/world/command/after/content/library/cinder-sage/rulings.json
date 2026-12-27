@@ -1,0 +1,16 @@
+{
+  "rulings": {
+    "ashen/0003-spells.md": [
+      {
+        "book": "cinder-sage",
+        "file": "0001-sage.md",
+        "heading": "Can Frostbolt hit two foes?"
+      },
+      {
+        "book": "cinder-sage",
+        "file": "0001-sage.md",
+        "heading": "Frostbolt"
+      }
+    ]
+  }
+}

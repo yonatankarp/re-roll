@@ -1,0 +1,8 @@
+- id: cinder-sage:ruling/frostbolt
+  name: Frostbolt
+  source: Cinder Sage
+  text: Its range is longer.
+  library:
+    - cinder-sage/0001-sage#frostbolt
+  about:
+    - ashen:spell/frostbolt

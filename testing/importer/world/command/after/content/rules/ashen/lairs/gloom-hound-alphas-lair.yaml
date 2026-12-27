@@ -1,0 +1,8 @@
+- id: ashen:lair/gloom-hound-alphas-lair
+  name: Gloom Hound Alpha's Lair
+  source: Ashen Codex
+  text: A den of bones.
+  library:
+    - ashen/0004-bestiary#gloom-hound-alphas-lair
+  owners:
+    - ashen:monster/gloom-hound-alpha

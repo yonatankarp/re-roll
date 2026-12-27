@@ -1,0 +1,13 @@
+# A made-up book of tales.
+id: dusk
+kind: rules
+version: '1.0.0'
+sdk: "^1"
+system: dnd5.5e@^1
+
+requires:
+  - plugin: ashen # its wolves
+    version: ^1
+
+# Shared with the game.
+distribution: shipped

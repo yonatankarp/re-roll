@@ -1,0 +1,7 @@
+- id: brine:monster-family/lonely-things
+  name: Lonely Things
+  source: Brine Atlas
+  text: None at all.
+  library:
+    - brine/0002-beasts#lonely-things
+  members: []

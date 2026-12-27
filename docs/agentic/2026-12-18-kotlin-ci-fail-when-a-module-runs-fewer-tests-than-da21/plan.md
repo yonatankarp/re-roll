@@ -16,7 +16,7 @@ Add one Gradle task, `verifyTestCounts`, to the root Kotlin build. It runs after
 **0. Bring in the Kotlin build.** This worktree is on `main`, which has no Kotlin.
 - First run `git fetch origin && git merge origin/claude/kotlin-rewrite`. The branch merges back into `claude/kotlin-rewrite`.
 - `<kroot>` below means the directory holding the Kotlin root `settings.gradle.kts`. It's the tracked one that isn't under `build-logic/`.
-- Don't touch TypeScript. Change only `<kroot>/build.gradle.kts`, `<kroot>/test-floors.properties` and `.github/workflows/ci.yml`.
+- Change only `<kroot>/build.gradle.kts`, `<kroot>/test-floors.properties` and `.github/workflows/ci.yml`.
 
 **1. `<kroot>/build.gradle.kts`: register `verifyTestCounts`.** Write it so it works with the configuration cache: capture plain values at configuration time and never touch `project` inside `doLast`.
 - `group = "verification"`. Description: "Fails when a module ran fewer tests than its floor in test-floors.properties (#274)."
@@ -127,7 +127,7 @@ Feedback: i think that it can simply be a task no need for yet another module
 After `check`, CI's `kotlin` job counts the tests each Kotlin module ran. It fails when a module ran fewer than the floor recorded for it, when a floored module has no results, or when a module has no floor. It prints a notice when a floor is more than 10% stale. Every run, pass or fail, publishes the per-module counts and uploads the raw results. The checker is a small Kotlin Gradle subproject with unit tests.
 
 ## Changes
-**0. Bring in the Kotlin build.** This worktree is on `main`, which has no Kotlin. Run `git fetch origin && git merge origin/claude/kotlin-rewrite` first, and work on top of that. The branch merges back into `claude/kotlin-rewrite`, not `main`. Below, `<kroot>` means the directory that holds the Kotlin `settings.gradle.kts`, which is the only tracked `settings.gradle.kts`. Find the `kotlin` job in `.github/workflows/ci.yml` and the version catalog there. Nothing outside the Kotlin tree and `ci.yml` changes. No TypeScript is touched.
+**0. Bring in the Kotlin build.** This worktree is on `main`, which has no Kotlin. Run `git fetch origin && git merge origin/claude/kotlin-rewrite` first, and work on top of that. The branch merges back into `claude/kotlin-rewrite`, not `main`. Below, `<kroot>` means the directory that holds the Kotlin `settings.gradle.kts`, which is the only tracked `settings.gradle.kts`. Find the `kotlin` job in `.github/workflows/ci.yml` and the version catalog there. Nothing outside the Kotlin tree and `ci.yml` changes.
 
 **1. `<kroot>/settings.gradle.kts`**: add `include(":test-count-check")`.
 

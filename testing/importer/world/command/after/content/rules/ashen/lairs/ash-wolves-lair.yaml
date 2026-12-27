@@ -1,0 +1,8 @@
+- id: ashen:lair/ash-wolves-lair
+  name: Ash Wolves Lair
+  source: Ashen Codex
+  text: A burnt hollow.
+  library:
+    - ashen/0004-bestiary#ash-wolves-lair
+  owners:
+    - ashen:monster/ash-wolf-pup

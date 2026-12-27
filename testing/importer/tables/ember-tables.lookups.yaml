@@ -1,0 +1,308 @@
+id: ember-tables:lookup/coal-shapes
+name: Coal Shapes
+keyedBy: d4
+columns:
+  - Coal
+rows:
+  - key: "1"
+    cells:
+      - Lump
+  - key: "2"
+    cells:
+      - Chip
+source: "The Ember Almanac: Coal Shapes"
+---
+id: ember-tables:lookup/coal-shapes-2
+name: Coal Shapes
+keyedBy: d4
+columns:
+  - Coal
+rows:
+  - key: "3"
+    cells:
+      - Dust
+  - key: "4"
+    cells:
+      - Slab
+source: "The Ember Almanac: Coal Shapes"
+---
+id: ember-tables:lookup/half-alone
+name: Half Alone
+keyedBy: d4
+columns:
+  - Coal
+rows:
+  - key: "1"
+    cells:
+      - Lump
+  - key: "2"
+    cells:
+      - Chip
+source: "The Ember Almanac: Half Alone"
+---
+id: ember-tables:lookup/half-alone-2
+name: Half Alone
+keyedBy: d4
+columns:
+  - Ash
+rows:
+  - key: "3"
+    cells:
+      - Dust
+  - key: "4"
+    cells:
+      - Slab
+source: "The Ember Almanac: Half Alone"
+---
+id: ember-tables:lookup/broken-tables
+name: Broken Tables
+keyedBy: d6
+columns:
+  - x
+rows:
+  - key: 1–5
+    cells:
+      - A
+source: "The Ember Almanac: Broken Tables"
+---
+id: ember-tables:lookup/broken-tables-2
+name: Broken Tables
+keyedBy: d6
+columns:
+  - x
+rows:
+  - key: one
+    cells:
+      - A
+source: "The Ember Almanac: Broken Tables"
+---
+id: ember-tables:lookup/broken-tables-3
+name: Broken Tables
+keyedBy: d4
+columns:
+  - x
+rows:
+  - key: 1–2
+    cells:
+      - A
+  - key: 2–4
+    cells:
+      - B
+source: "The Ember Almanac: Broken Tables"
+---
+id: ember-tables:lookup/moss-thresholds
+name: Moss Thresholds
+keyedBy: Character Level
+columns:
+  - Low
+  - High
+rows:
+  - key: 1st
+    cells:
+      - "25"
+      - "50"
+source: "The Ember Almanac: Moss Thresholds"
+---
+id: ember-tables:lookup/moss-thresholds-2
+name: Moss Thresholds
+keyedBy: Level
+columns:
+  - Moss XP
+rows:
+  - key: 1st
+    cells:
+      - "300"
+source: "The Ember Almanac: Moss Thresholds"
+---
+id: ember-tables:lookup/moss-thresholds-3
+name: Moss Thresholds
+keyedBy: Check Total
+columns:
+  - Moss
+rows:
+  - key: 1–5
+    cells:
+      - None
+source: "The Ember Almanac: Moss Thresholds"
+---
+id: ember-tables:lookup/moss-thresholds-4
+name: Moss Thresholds
+keyedBy: d10
+columns:
+  - Moss
+rows:
+  - key: 2 or lower
+    cells:
+      - One
+  - key: 3–10
+    cells:
+      - Two
+source: "The Ember Almanac: Moss Thresholds"
+---
+id: ember-tables:lookup/random-moss-hoard
+name: Random Moss Hoard
+keyedBy: CR
+columns:
+  - Coins
+rows:
+  - key: 0–4
+    cells:
+      - 2d4
+  - key: 5+
+    cells:
+      - 3d4
+source: "The Ember Almanac: Moss Hoards"
+---
+id: ember-tables:lookup/moss-hoards
+name: Moss Hoards
+keyedBy: Theme
+columns:
+  - Treasure
+rows:
+  - key: Moss
+    cells:
+      - Spores
+source: "The Ember Almanac: Moss Hoards"
+---
+id: ember-tables:lookup/moss-by-monster-size
+name: Moss by Monster Size
+keyedBy: Monster Size
+columns:
+  - Moss
+rows:
+  - key: Bog
+    cells:
+      - —
+  - key: Fen
+    cells:
+      - Spores
+source: "The Ember Almanac: Moss Hoards"
+---
+id: ember-tables:lookup/moss-by-average-civilian-deaths-group
+name: Moss by Average Civilian Deaths/Group
+keyedBy: Average Civilian Deaths/Group
+columns:
+  - Moss
+rows:
+  - key: Bog
+    cells:
+      - —
+source: "The Ember Almanac: Moss Hoards"
+---
+id: ember-tables:lookup/moss-by-pool-color
+name: Moss by Pool Color
+keyedBy: Pool Color
+columns:
+  - Moss
+rows:
+  - key: Bog
+    cells:
+      - Green
+source: "The Ember Almanac: Moss Hoards"
+---
+id: ember-tables:lookup/moss-by-tithe-game
+name: Moss by Tithe Game
+keyedBy: tithe game
+columns:
+  - Moss
+rows:
+  - key: Bog
+    cells:
+      - Green
+source: "The Ember Almanac: Moss Hoards"
+---
+id: ember-tables:lookup/high-moss
+name: High Moss
+keyedBy: Name
+columns:
+  - Represents
+rows:
+  - key: Bog
+    cells:
+      - Patience
+source: "The Ember Almanac: High Moss"
+---
+id: ember-tables:lookup/moss-evolution
+name: Moss Evolution
+keyedBy: Item
+columns:
+  - Evolved Item
+rows:
+  - key: +1 Moss
+    cells:
+      - +2 Moss
+source: "The Ember Almanac: High Moss"
+---
+id: ember-tables:lookup/moss-attunement
+name: Moss Attunement
+keyedBy: Item
+columns:
+  - Attune?
+rows:
+  - key: Moss Ring
+    cells:
+      - Yes
+source: "The Ember Almanac: High Moss"
+---
+id: ember-tables:lookup/moss-rarities
+name: Moss Rarities
+keyedBy: Levels 1–4
+columns:
+  - Levels 5–10
+  - Moss Rarity
+rows:
+  - key: 01–80
+    cells:
+      - 01–30
+      - Common
+  - key: 81–00
+    cells:
+      - 31–00
+      - Rare
+  - key: —
+    cells:
+      - —
+      - Legendary
+source: "The Ember Almanac: High Moss"
+---
+id: ember-tables:lookup/moss-awarded
+name: Moss Awarded
+keyedBy: Level/CR
+columns:
+  - Common
+  - Rare
+  - Rare
+rows:
+  - key: 1–4
+    cells:
+      - "6"
+      - "1"
+      - "0"
+source: "The Ember Almanac: Moss Awarded"
+---
+id: ember-tables:lookup/moss-labelled
+name: Moss Labelled
+keyedBy: Terrain
+columns:
+  - Fast
+  - Slow
+rows:
+  - key: Bog
+    cells:
+      - Fen
+source: "The Ember Almanac: Moss Labelled"
+---
+id: ember-tables:lookup/encounter-xp-budget-per-character
+name: Encounter XP Budget per Character
+keyedBy: Character Level
+columns:
+  - Low XP
+  - Moderate
+  - High
+rows:
+  - key: "1"
+    cells:
+      - "50"
+      - "75"
+      - "100"
+source: "The Ember Almanac: Encounter Budgets"

@@ -20,7 +20,7 @@ R3. **Factions and clocks.** Each faction keeps its `name` and `goal`, each a no
 
 R4. **Manifest distribution.** Every plugin manifest keeps its `distribution`, which is exactly one of `shipped` or `private`.
 
-R5. **Validation matches the TypeScript schema.**
+R5. **Validation.**
 - These fields are required: secret `truth`, NPC `name`, `pronouns` and `motive`, faction `name` and `goal`, clock `label`, and manifest `distribution`.
 - A required field that is missing, empty, or of the wrong type makes the load fail.
 - A `distribution` value other than `shipped` or `private` makes the load fail.
@@ -31,7 +31,7 @@ R6. **Text is kept exactly.** Kept strings are stored as written: same case, sam
 
 R7. **Nothing else changes.** Rules, story effects, combat and the outcome of play don't change because these fields are now kept.
 - Existing save behaviour doesn't change. These are content fields, not events, so no event or save payload gains them.
-- Adventures that load today still load, including every shipped adventure and every book adventure. Those adventures already carry these fields, because the TypeScript schema requires them.
+- Adventures that load today still load, including every shipped adventure and every book adventure. Those adventures already carry these fields.
 
 R8. **Each field has a named consumer.** For each field, the "What only the UI reads" entry in `kotlin/docs/engine-slices.md` (section 14.5) is updated to say the field is now kept and to name the screen or seam that will show or use it:
 - secret `truth`: the journal entry for a secret, shown once the player has found its clues.
@@ -74,7 +74,6 @@ AC12. `kotlin/docs/engine-slices.md` section 14.5 lists each field from R8 as ke
 - Building the screens or seams named in R8: the journal secret and faction views, the scene's people (#233), the menu source mark, the spoiler check, and the shipped-content check. This change only keeps the data and names its consumer.
 - The manifest `edition` field, which #263 covers.
 - Other story fields not listed in the issue, such as scene titles, blurbs, companions and art.
-- Any change to the TypeScript code.
 - Any change to book content.
 - Any save format change or migration.
 

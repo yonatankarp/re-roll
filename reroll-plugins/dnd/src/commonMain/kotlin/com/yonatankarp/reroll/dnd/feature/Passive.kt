@@ -1,0 +1,329 @@
+package com.yonatankarp.reroll.dnd.feature
+
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.equipment.Armor
+import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.dnd.formula.ScalingKey
+import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
+import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.kernel.content.ContentId
+
+/** Something a feature does all the time, without being used. */
+sealed interface Passive {
+    /** What it adds to the numbers its character's passives fold together. */
+    val summary: PassiveSummary
+
+    /** A bonus to Armor Class while wearing armour of any type, as the Defense fighting style's +1. */
+    data class ArmorClassInArmor(val bonus: Int) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary(armorClassInArmor = bonus)
+    }
+
+    /**
+     * While wearing no armour, a base Armor Class of [base] plus the modifiers of [added], as Unarmored Defense's 10 plus
+     * the Dexterity and Constitution modifiers; while a Shield is held too only [withShield], as the Barbarian's and not
+     * the Monk's.
+     */
+    data class UnarmoredDefense(val base: Int, val added: List<Ability>, val withShield: Boolean) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** The proficiency bonus added to Initiative, as Alert's. */
+    data object ProficiencyToInitiative : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary(proficiencyToInitiative = true)
+    }
+
+    /** Once a turn, a weapon's damage dice are rolled twice and the higher kept, as the Savage Attacker feat's. */
+    data object SavageAttacker : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Heroic Inspiration as each [rest] ends, as a human's Resourceful trait gives after a Long Rest. */
+    data class InspirationAfterRest(val rest: Rest) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Attack rolls land as Critical Hits on a d20 of [from] or more, as Improved Critical's 19. */
+    data class CriticalRange(val from: D20Face) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary(criticalFrom = from)
+    }
+
+    /** The extra attack with a Light weapon in the other hand keeps the ability modifier, as Two-Weapon Fighting's. */
+    data object TwoWeaponFighting : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Darkvision reaching [feet], as a dragonborn's 60 feet. */
+    data class Darkvision(val feet: Int) : Passive {
+        init {
+            require(feet >= 1) { "Darkvision reaches at least 1 foot, not $feet" }
+        }
+
+        override val summary: PassiveSummary get() = PassiveSummary(darkvision = feet)
+    }
+
+    /** Resistance to damage of [type], as a dwarf's to Poison. */
+    data class Resistance(val type: DamageType) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary(resists = type)
+    }
+
+    /** [feet] more Speed, as a wood elf's 5. */
+    data class SpeedBonus(val feet: Int) : Passive {
+        init {
+            require(feet >= 1) { "A Speed bonus is at least 1 foot, not $feet" }
+        }
+
+        override val summary: PassiveSummary get() = PassiveSummary(speed = feet)
+    }
+
+    /** One more Hit Point maximum for each character level, as Dwarven Toughness gives. */
+    data object HitPointPerLevel : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Disadvantage on some rolls while in the light that harms it, as Sunlight Sensitivity gives. */
+    data class LightSensitive(val sensitivity: LightSensitivity) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Initiative rolled with Advantage, as Remarkable Athlete gives. */
+    data object InitiativeAdvantage : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
+     * Right after Initiative is rolled, the player may swap Initiative with a willing ally, as Alert's Initiative
+     * Swap.
+     */
+    data object InitiativeSwap : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
+     * Before it rolls a D20 Test of one of [tests], it may spend a use of [spends] for Advantage on it, as Lucky's Luck
+     * Points; or, where [tests] holds [Test.Attacked], before a foe's attack roll against it, to give that roll
+     * Disadvantage.
+     */
+    data class Lucky(val spends: Pool, val tests: Set<Test>) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        /**
+         * A D20 Test a Luck Point is spent on: the bearer's own saving throw, ability check or attack roll, or an attack
+         * roll a foe makes against it ([Attacked]).
+         */
+        enum class Test { Save, Check, Attack, Attacked }
+    }
+
+    /**
+     * When a foe's attack roll hits it, it may make the foe roll again with its Reaction, spending a use of [spends],
+     * where [seen] only a foe it can see, as Second Chance.
+     */
+    data class RollAgain(val spends: Pool, val seen: Boolean) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
+     * When a foe within [feet] (one it sees, where [seen]) deals it damage, it may strike back at that foe alone with its
+     * Reaction, spending a use of [spends] where there is one: [does] it, as Storm's Thunder and Retaliation.
+     */
+    data class StrikeBack(val spends: Pool?, val feet: Int, val seen: Boolean, val does: Does) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        init {
+            require(feet >= 1) { "A strike back reaches at least 1 foot, not $feet" }
+        }
+
+        /** What striking back does to the foe. */
+        sealed interface Does {
+            /** [dice] of [type] damage, as Storm's Thunder's 1d8 Thunder. */
+            data class Damage(val dice: DiceExpression, val type: DamageType) : Does
+
+            /** One melee attack with a weapon or an Unarmed Strike, as Retaliation's. */
+            data object Attack : Does
+        }
+    }
+
+    /** Checks with [skill] rolled with Advantage, as Remarkable Athlete's Athletics. */
+    data class AdvantageOnChecks(val skill: Skill) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
+     * A failed check gets [dice] added when their highest could make it, for a use of the feature counted in [pool], as
+     * Tactical Mind's 1d10 for a use of Second Wind. The use is kept when the check still fails.
+     */
+    data class RescuedCheck(val dice: DiceExpression, val pool: Pool) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
+     * Once a turn, [dice] more damage on a hit with a Finesse or Ammunition weapon rolled with Advantage, or at a target
+     * an ally stands beside, as Sneak Attack's d6s, as many as the rogue's sneakAttackD6 number.
+     */
+    class SneakAttack(val dice: Amount.Rolled) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** The [tactics] it can take with its Bonus Action, as Cunning Action's Dash, Disengage and Hide. */
+    class BonusTactics(tactics: Set<Tactic>) : Passive {
+        val tactics: Set<Tactic> = tactics.toSet()
+
+        override val summary: PassiveSummary get() = PassiveSummary(bonusTactics = tactics)
+    }
+
+    /** A Long Jump by the higher of its Strength and Dexterity scores, as Second-Story Work gives. */
+    data object JumpsByDexterity : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** A Climb Speed equal to its Speed, as Second-Story Work gives. */
+    data object ClimbSpeed : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** A Swim Speed equal to its Speed, as Roving gives. */
+    data object SwimSpeed : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Breathing underwater, as Gift of the Depths lets its warlock. */
+    data object WaterBreathing : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
+     * As a Short Rest ends, spent spell slots of level 5 or lower come back, the highest first, while their levels add
+     * up to no more than [budget], for a use of the feature counted in [pool], as Arcane Recovery's half the Wizard
+     * level rounded up. The use is kept when no slot comes back.
+     */
+    class SlotRecovery(val budget: Formula, val pool: Pool) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
+     * Martial Arts: while its character wears no armour, holds no Shield and wields only Monk weapons, its Unarmed
+     * Strikes and Monk weapons use the better of Strength and Dexterity, and roll at least a die of the sides its [die]
+     * scaling number gives (the martialArtsDie of the Monk table), as do its Grapple and Shove DCs.
+     */
+    data class MartialArts(val die: ScalingKey) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** A cantrip's spell attack that misses still deals half its damage, as the Evoker's Potent Cantrip. */
+    data object PotentCantrip : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
+     * What it adds to one cantrip of the class [list], one learned at that class's levels, that makes a spell attack and
+     * whose dice come to most over all its beams, the first known of equals: [damage] to its first damage, and [range]
+     * feet to a range beyond a touch.
+     */
+    class CantripRider(val list: ContentId, val damage: Formula?, val range: Formula?) : Passive {
+        init {
+            require(damage != null || range != null) { "A cantrip rider adds damage, range, or both" }
+        }
+
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** [bonus] added to checks with [skill], as Thaumaturge's Wisdom modifier, at least 1, on Arcana and Religion. */
+    class CheckBonus(val skill: Skill, val bonus: Formula) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Proficiency with the [tools], by their ids, as a feat's Cook's Utensils. */
+    class ToolProficiency(tools: Set<ContentId>) : Passive {
+        val tools: Set<ContentId> = tools.toSet()
+
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Proficiency with every weapon, as Protector's Martial weapon training. */
+    data object MartialTraining : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Its attacks [with] these are magical, so a defence held only against nonmagical attacks does not count against them. */
+    data class MagicalAttacks(val with: Scope) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        /**
+         * The attacks made magical: with any weapon, an Unarmed Strike, its natural weapons (its stat block's own
+         * attacks), a weapon that fires ammunition, or a bow's arrows.
+         */
+        enum class Scope { Weapons, UnarmedStrike, NaturalWeapons, Ammunition, BowArrows }
+    }
+
+    /** A healing spell cast with a slot heals [bonus] more and the slot's level, as Disciple of Life's 2. */
+    class SlotHealing(val bonus: Formula) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
+     * The [spells] always prepared, as the Life Domain's Bless and Cure Wounds from Cleric level 3, or always known, as
+     * a tiefling's infernal legacy's Fire Bolt.
+     */
+    class PreparedSpells(spells: List<Spell>) : Passive {
+        val spells: List<Spell> = spells.toList()
+
+        override val summary: PassiveSummary get() = PassiveSummary(preparedSpells = spells)
+    }
+
+    /** The [spells] may be cast without a slot, each cast spending a use counted in [pool], as Favored Enemy's Hunter's Mark. */
+    class FreeCasts(val pool: Pool, spells: Set<Spell.Id>) : Passive {
+        val spells: Set<Spell.Id> = spells.toSet()
+
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /** Training with armour of the [types], as Protector's Heavy armour training. */
+    class ArmorTraining(types: Set<Armor.Type>) : Passive {
+        val types: Set<Armor.Type> = types.toSet()
+
+        override val summary: PassiveSummary get() = PassiveSummary(armorTraining = types)
+    }
+
+    /**
+     * Advantage on saving throws of the [abilities], and only while not Incapacitated where [unlessIncapacitated], as
+     * Danger Sense's Dexterity saves.
+     */
+    class SaveAdvantage(abilities: Set<Ability>, val unlessIncapacitated: Boolean) : Passive {
+        val abilities: Set<Ability> = abilities.toSet()
+
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        override fun equals(other: Any?): Boolean =
+            other is SaveAdvantage && other.abilities == abilities && other.unlessIncapacitated == unlessIncapacitated
+
+        override fun hashCode(): Int = listOf(abilities, unlessIncapacitated).hashCode()
+
+        override fun toString(): String = "SaveAdvantage(abilities=$abilities, unlessIncapacitated=$unlessIncapacitated)"
+    }
+
+    /**
+     * A Dexterity save against damage halved on a success takes none on a success and half on a failure, while not
+     * Incapacitated, as Evasion.
+     */
+    data object Evasion : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+    }
+
+    /**
+     * [bonus], worked out from its owner, added to the saving throws of its owner and of each ally within [feet] of it
+     * while the owner is not Incapacitated, as Aura of Protection's Charisma modifier (at least 1) within 10 feet; [wider]
+     * where a class's level widens it. A creature in several takes only the best.
+     */
+    class SaveAura(val bonus: Formula, val feet: Int, val wider: Wider?) : Passive {
+        override val summary: PassiveSummary get() = PassiveSummary.NOTHING
+
+        /** [feet] instead from [level] in the class whose name is [characterClass], as a Paladin's 30 at level 18. */
+        class Wider(val characterClass: String, val level: Int, val feet: Int)
+    }
+}

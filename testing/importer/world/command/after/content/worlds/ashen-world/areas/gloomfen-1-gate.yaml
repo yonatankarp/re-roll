@@ -1,0 +1,7 @@
+- id: ashen-world:area/gloomfen-1-gate
+  name: 1. Gate
+  source: Ashen Codex
+  text: A rusted gate.
+  library:
+    - ashen/0002-gloomfen#1-gate
+  place: ashen-world:place/gloomfen

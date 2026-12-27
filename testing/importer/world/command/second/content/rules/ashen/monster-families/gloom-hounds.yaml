@@ -1,0 +1,4 @@
+- id: ashen:monster-family/gloom-hounds
+  name: Gloom Hounds
+  library:
+    - ashen/0004-bestiary#gloom-hounds

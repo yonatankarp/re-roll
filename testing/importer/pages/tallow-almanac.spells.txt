@@ -1,0 +1,19 @@
+Hour Coil
+Level 2 Divination (Wizard)
+Casting Time: Action
+Range: Self
+Components: V
+Duration: Instantaneous
+Roll on the table to learn which hour favours you.
+d4 Hour
+1–2 Dawn. You feel rested.
+3 Dusk
+4
+The coil fades after one reading.
+Wick Chime
+Level 1 Divination ()
+Casting Time: 1 action
+Range: Touch
+Sound Meaning
+Low Safe
+2014 rules.

@@ -1,0 +1,12 @@
+Pale Thread
+Level 1 Transmutation (Bard)
+Casting Time: Action
+Duration: 1 hour
+A pale thread ties two objects together.
+Moth Lantern
+Level 3 Evocation (Wizard)
+Casting Time: Action
+Duration: 10 minutes
+Moths of light circle you.
+Armor Class 11
+The moths scatter when the spell ends.

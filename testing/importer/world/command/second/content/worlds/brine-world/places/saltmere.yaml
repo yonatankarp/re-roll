@@ -1,0 +1,6 @@
+- id: brine-world:place/saltmere
+  name: Saltmere
+  source: Brine Atlas
+  text: A town of nets.
+  library:
+    - brine/0001-brine-atlas#saltmere

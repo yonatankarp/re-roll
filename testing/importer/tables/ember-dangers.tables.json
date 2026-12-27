@@ -1,0 +1,31 @@
+[
+  {
+    "slug": "squall-effects",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:table/squall-effects",
+      "name": "Squall Effects",
+      "die": "d4",
+      "columns": [
+        "Effect"
+      ],
+      "rows": [
+        {
+          "min": 1,
+          "max": 2,
+          "cells": [
+            "Make a DC 11 Dexterity save."
+          ]
+        },
+        {
+          "min": 3,
+          "max": 4,
+          "cells": [
+            "Nothing happens."
+          ]
+        }
+      ],
+      "source": "The Ember Warrens: Spark Squall"
+    }
+  }
+]

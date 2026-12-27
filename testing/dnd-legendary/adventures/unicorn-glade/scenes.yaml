@@ -1,0 +1,12 @@
+- id: glade
+  title: The Glade
+  text: A white horse with a silver horn lowers its head and paws the moss.
+  rest: false
+  choices:
+    - label: Stand your ground
+      effects:
+        - { kind: startEncounter, encounter: glade }
+        - { kind: goto, scene: after }
+- id: after
+  title: After the Fight
+  text: The glade falls quiet.

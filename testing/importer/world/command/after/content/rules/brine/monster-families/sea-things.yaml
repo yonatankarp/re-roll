@@ -1,0 +1,8 @@
+- id: brine:monster-family/sea-things
+  name: Sea Things
+  source: Brine Atlas
+  text: They wash ashore.
+  library:
+    - brine/0002-beasts#sea-things
+  members:
+    - ashen:monster/ash-wolf

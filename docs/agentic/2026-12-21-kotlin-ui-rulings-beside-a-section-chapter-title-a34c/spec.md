@@ -9,7 +9,7 @@
 ## Spec
 
 ## Problem
-The Kotlin UI has three things the TypeScript game had that no UI slice builds (parity audit rows F-m6, F-m11 and F-m12; U12a's parity table): rulings shown beside the book section they rule on, a title page shown as a chapter opens, and keyboard shortcuts named beside their controls. Without them, a reader can't see the Sage Advice answers and errata on what they're reading, a new chapter starts with no sense of occasion, and keyboard players have to guess the keys. This ticket builds all three in the Kotlin UI, on desktop and phone. U11's scope stays as it is.
+The Kotlin UI has three things that no UI slice builds (parity audit rows F-m6, F-m11 and F-m12; U12a's parity table): rulings shown beside the book section they rule on, a title page shown as a chapter opens, and keyboard shortcuts named beside their controls. Without them, a reader can't see the Sage Advice answers and errata on what they're reading, a new chapter starts with no sense of occasion, and keyboard players have to guess the keys. This ticket builds all three in the Kotlin UI, on desktop and phone. U11's scope stays as it is.
 
 ## Requirements
 
@@ -101,7 +101,6 @@ AC17. Each of the three (a section with its Rulings drawer open on a ruling, a c
 - Adding rulings to U11's scope, or changing U11 in any other way.
 - Writing, importing or changing ruling content, chapter pictures or any other book content. This ticket only shows what installed content already holds.
 - New keyboard shortcuts, or changes to existing ones. Only how the existing ones are named changes.
-- Any change to the TypeScript game.
 - Rulings anywhere but the book reader, such as during play or in the glossary.
 
 ## Open questions

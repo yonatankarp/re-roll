@@ -118,7 +118,7 @@ Make `notSelf: true` on an ally creature targeting work in play: the user is nev
 - AC10: `FeaturesTest` Divine Spark row, `ShippedNotSelfTest`, and `checkPack` with `RE_ROLL_ROOTS=plugins`.
 - AC11: the dnd-slices.md entry, reviewed by hand.
 - AC12: the full `./gradlew check` and the headless parity tests.
-- No CI step outside the Kotlin job is changed. The TypeScript job's steps can't run here, since Node comes from nvm under the user's HOME. The YAML edits must keep Prettier's format, because `npm run format:check` may cover `plugins/`.
+- No CI step outside the Kotlin job is changed.
 
 ## Risks and open questions
 - Bardic Inspiration and Step of the Wind's carry don't play yet (their `inspired` effect and `maxSize`/`alsoSelf` are told). So for them the key is proven in data only, and the play-side ACs are shown on Divine Spark and on spells.
@@ -129,9 +129,6 @@ Make `notSelf: true` on an ally creature targeting work in play: the user is nev
 
 ### CI only
 
-- `npm run typecheck && npm run lint && npm run format:check && npm run check-pack:fixtures && npm test` (ci.yml / check (macos-latest); pull request, push to main, manual): other, Node 26 comes from nvm under the user's HOME and isn't available in the check sandbox's empty HOME; the repo also asks that npm test not run locally.
-- `npm run typecheck && npm run lint && npm run format:check && npm run check-pack:fixtures && npm test` (ci.yml / check (ubuntu-latest); pull request, push to main, manual): different OS, Runs on Linux.
-- `npm run typecheck && npm run lint && npm run format:check && npm run check-pack:fixtures && npm test` (ci.yml / check (windows-latest); pull request, push to main, manual): different OS, Runs on Windows.
 - `./gradlew check --continue -Proborazzi.test.verify=true, checkPack, verifyTestCounts` (ci.yml / kotlin (ubuntu-latest); pull request, push to main, manual): different OS, Linux-only screenshot comparison and Android compile with the runner's Android SDK.
 - `./gradlew check --continue -x :reroll-adapters:input:ui-compose:compileAndroidMain, checkPack, verifyTestCounts` (ci.yml / kotlin (windows-latest); pull request, push to main, manual): different OS, Runs on Windows.
 - `./gradlew :reroll-app:headless:soak` (ci.yml / nightly (ubuntu-latest); nightly, manual): different OS, Nightly soak on Linux.

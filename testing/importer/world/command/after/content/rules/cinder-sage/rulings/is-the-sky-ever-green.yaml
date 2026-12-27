@@ -1,0 +1,6 @@
+- id: cinder-sage:ruling/is-the-sky-ever-green
+  name: Is the sky ever green?
+  source: Cinder Sage
+  text: Not here.
+  library:
+    - cinder-sage/0001-sage#is-the-sky-ever-green

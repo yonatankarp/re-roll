@@ -1,0 +1,92 @@
+[
+  {
+    "slug": "ember-room",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:bastion/ember-room",
+      "name": "Ember Room",
+      "type": "facility",
+      "level": 5,
+      "order": "Craft",
+      "text": "Level 5 Bastion Facility\nA room of embers."
+    }
+  },
+  {
+    "slug": "ember-hall",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:bastion/ember-hall",
+      "name": "Ember Hall",
+      "type": "facility",
+      "level": 9,
+      "prerequisite": "Ember Lore",
+      "order": "Trade",
+      "text": "A hall of embers.\nWith a second line."
+    }
+  },
+  {
+    "slug": "ember-nook",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:bastion/ember-nook",
+      "name": "Ember Nook",
+      "type": "facility",
+      "text": "A nook."
+    }
+  },
+  {
+    "slug": "ash-den",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:bastion/ash-den",
+      "name": "Ash Den",
+      "type": "facility",
+      "level": 5,
+      "prerequisite": "Membership in the Ash Guild",
+      "order": "Empower",
+      "text": "Level 5 Bastion Facility\nPrerequisite: Membership in the Ash Guild\nOrder: Empower\nA den of ash."
+    }
+  },
+  {
+    "slug": "soot-den",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:bastion/soot-den",
+      "name": "Soot Den",
+      "type": "facility",
+      "level": 9,
+      "text": "Level 9 Bastion Facility\nPrerequisite: None\nA den of soot."
+    }
+  },
+  {
+    "slug": "coal-den",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:bastion/coal-den",
+      "name": "Coal Den",
+      "type": "facility",
+      "level": 13,
+      "text": "Level 13 Bastion Facility\nPrerequisite:\nOrder:\nA den of coal."
+    }
+  },
+  {
+    "slug": "ember-rain",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:bastion/ember-rain",
+      "name": "Ember Rain",
+      "type": "event",
+      "text": "It rains embers.\nEmber Puddles\nThe embers pool."
+    }
+  },
+  {
+    "slug": "cinder-guest",
+    "notes": [],
+    "entry": {
+      "id": "ember-dangers:bastion/cinder-guest",
+      "name": "Cinder Guest",
+      "type": "event",
+      "text": "A guest arrives."
+    }
+  }
+]

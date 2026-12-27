@@ -1,4 +1,4 @@
-# Report: Kotlin tools left from the TypeScript CLI: bot --avoid-endings, the narration tool, store packing
+# Report: Kotlin tools: bot --avoid-endings, the narration tool, store packing
 
 As of 2026-12-21 19:44:49 UTC (in progress)
 

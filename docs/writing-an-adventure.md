@@ -60,7 +60,7 @@ An encounter lists monsters by id and count, and may branch on how it ends with 
 
 ## Check it and play it
 
-From `kotlin/`:
+From the repository root:
 
 ```sh
 ./gradlew :reroll-app:headless:checkPack                                    # checks every plugin, and reports each problem

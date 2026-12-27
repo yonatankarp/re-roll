@@ -1,4 +1,4 @@
-# Spec: Kotlin tools left from the TypeScript CLI: bot --avoid-endings, the narration tool, store packing
+# Spec: Kotlin tools: bot --avoid-endings, the narration tool, store packing
 
 | | |
 |---|---|
@@ -9,18 +9,17 @@
 ## Spec
 
 ## Problem
-The owner is moving Re-roll from TypeScript to Kotlin. Three developer tools from the TypeScript CLI have no Kotlin version yet (parity audit rows G1, G6 and G9). Without them the owner can't measure long adventures with the Kotlin bot, can't make scene narration clips for the Kotlin game, and can't build or publish Store packages for the Kotlin Store client (U11). Issue #293 asks that each tool run from Gradle with a test, or be recorded as dropped. The owner chose to port all three.
+The owner is moving Re-roll to Kotlin. Three developer tools have no Kotlin version yet (parity audit rows G1, G6 and G9). Without them the owner can't measure long adventures with the Kotlin bot, can't make scene narration clips for the Kotlin game, and can't build or publish Store packages for the Kotlin Store client (U11). Issue #293 asks that each tool run from Gradle with a test, or be recorded as dropped. The owner chose to port all three.
 
 ## Requirements
 
 ### General
-- R1. Each of the three tools runs as a Gradle task, on macOS, Windows and Linux. Their options and usage messages match the TypeScript tools.
+- R1. Each of the three tools runs as a Gradle task, on macOS, Windows and Linux.
 - R2. Each tool has automated tests that run in this repository's CI. Those tests need none of: `books/`, network access, the Kokoro model, `ffmpeg`, or the `gh` CLI.
 - R3. When a tool fails because of a usage error, missing input, invalid input, or a missing external program, it prints a plain message naming the problem and exits non-zero. It must not print a stack trace for these cases.
-- R4. The TypeScript tools (`npm run bot`, `npm run narrate`, `npm run store:pack`) are not changed.
 
 ### Bot `--avoid-endings` (G1)
-- R5. The Kotlin bot accepts `--avoid-endings` instead of refusing it. It combines with `--smart`, `--rests`, `--difficulty=…`, a run count and an adventure, as in TypeScript.
+- R5. The Kotlin bot accepts `--avoid-endings` instead of refusing it. It combines with `--smart`, `--rests`, `--difficulty=…`, a run count and an adventure.
 - R6. With the flag on, at a story-scene decision the bot tries each option it could pick. A trial uses the dice the real choice would see. Any option whose trial ends the adventure is removed from the candidates, as long as at least one option that doesn't end it remains. If every option ends the adventure, the bot picks from all of them as usual.
 - R7. Trials never change the real run. They don't change its state, its log, its saved inputs, the game's dice, or the bot's own dice used for picking. Two runs with the same seed and flags play the same.
 - R8. The filter applies only to story-scene decisions. Fights, character building, rests and other decisions behave as they would without the flag.
@@ -34,7 +33,7 @@ The owner is moving Re-roll from TypeScript to Kotlin. Three developer tools fro
   - If the adventure is unknown, has no scenes, or the voice is unknown, it fails per R3 and writes nothing.
 - R13. It works for shipped adventures and book adventures. A book adventure's clips and index are written only inside that adventure's folder under `books/`, never into this repository.
 - R14. The texts read are each scene's own text and each of its text variants. Identical texts share one clip per voice.
-- R15. Speech comes from Kokoro-82M, using the same model and the same pinned revision that the TypeScript tool uses.
+- R15. Speech comes from Kokoro-82M, at a pinned revision.
   - Every model file is checked against its pinned hash.
   - A cached copy that doesn't match is discarded and fetched again.
   - A download that doesn't match its hash fails the run.
@@ -43,7 +42,7 @@ The owner is moving Re-roll from TypeScript to Kotlin. Three developer tools fro
 - R18. The task works incrementally, for the chosen voice only:
   - A text whose clip is listed in the index and present on disk is skipped.
   - A text that is new, changed, or whose file is missing is read.
-  - Clips of that voice that are no longer wanted are deleted and removed from the index. This includes that voice's existing `.mp3` clips from the TypeScript tool.
+  - Clips of that voice that are no longer wanted are deleted and removed from the index. This includes that voice's existing `.mp3` clips.
   - Clips of other voices are left alone.
 - R19. Before reading anything, the task prints how many clips it will read, keep and remove. After each clip it prints the scene, the text length, the audio length and the time taken. At the end it prints the clip count and total size.
 - R20. The index is saved after each clip, so an interrupted run keeps the clips it finished.
@@ -109,10 +108,9 @@ The owner is moving Re-roll from TypeScript to Kotlin. Three developer tools fro
 - AC21. Given `--publish` where the release already holds a zip with the same SHA-256, that zip isn't uploaded again, and `store.json` is uploaded after every changed zip. An upload that fails twice and then succeeds counts as a success. One that fails 3 times fails the run. This is tested with stubs.
 - AC22. Given `--publish not-a-repo`, packing fails before any GitHub call.
 - AC23. All the tests above pass in this repository's CI on Linux, Windows and macOS, with no `books/`, network, model, `ffmpeg` or `gh`.
-- AC24. Issue #293's three checklist rows are ticked, each naming the Gradle task that replaces its TypeScript tool.
+- AC24. Issue #293's three checklist rows are ticked, each naming its Gradle task.
 
 ## Non-goals
-- Changing the TypeScript tools or the TypeScript game.
 - How the Kotlin game plays narration, or reads text aloud on its own when a clip is missing, beyond being able to read the `.ogg` index entries (R17).
 - Converting existing MP3 clips in place. They are only replaced when narration runs again for that voice.
 - Changes to the Kotlin Store client (U11) beyond reading what this tool writes.

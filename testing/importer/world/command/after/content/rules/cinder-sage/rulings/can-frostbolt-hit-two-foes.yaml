@@ -1,0 +1,8 @@
+- id: cinder-sage:ruling/can-frostbolt-hit-two-foes
+  name: Can Frostbolt hit two foes?
+  source: Cinder Sage
+  text: Only one.
+  library:
+    - cinder-sage/0001-sage#can-frostbolt-hit-two-foes
+  about:
+    - ashen:spell/frostbolt

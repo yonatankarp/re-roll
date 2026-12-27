@@ -1,0 +1,12 @@
+{
+  "links": {
+    "0001-dusk-tales.md": [
+      {
+        "book": "ashen",
+        "file": "0004-bestiary.md",
+        "heading": "Ash Wolves",
+        "rel": "family"
+      }
+    ]
+  }
+}

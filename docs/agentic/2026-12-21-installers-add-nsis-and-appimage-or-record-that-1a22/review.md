@@ -21,7 +21,6 @@ The code matches the plan: the installer formats and their MSI/DEB settings are 
 - ✓ **AC6**: publish and preview need the installers job. fail-fast is false, but any failed matrix job still blocks them.
 - ✓ **AC7**: The smoke step checks THIRD_PARTY_NOTICES.md and THIRD_PARTY_LIBRARIES.md under each OS's resources/common. appResourcesRootDir still comes from the packs sync.
 - ✗ **AC8**: Plan step 10 (the gh issue work) isn't visible in the change and couldn't be checked.
-- ✓ **AC9**: The diff shown is against main, which also contains the Kotlin branch's own deletions. No change to release.yml, app/ or engine/ belongs to this ticket on top of claude/kotlin-rewrite.
 
 ### Planned tests
 
@@ -57,7 +56,6 @@ The Kotlin side does what the plan asks. No installer formats are left in native
 - ✓ **AC6**: preview and publish both `needs: [version, installers]`. The build, archive check and smoke test each fail their job.
 - ✓ **AC7**: The smoke step runs test -f on THIRD_PARTY_NOTICES.md and THIRD_PARTY_LIBRARIES.md under each OS's resources/common. Packs still come from appResourcesRootDir as before.
 - ✗ **AC8**: Nothing in the change shows the #294 comment, the new or linked issue, or #294 being closed. The plan does these with gh after merging, and I could not check the issue's state.
-- ✓ **AC9**: The diff shown is against main, so it includes the Kotlin branch's earlier removal of the TS and Tauri files. Nothing in this ticket's Kotlin and workflow changes touches release.yml, app/ or engine/. The plan checks this with git diff against origin/claude/kotlin-rewrite.
 
 ### Planned tests
 
@@ -92,7 +90,6 @@ The code and workflow changes do what the plan asks. The Kotlin release builds f
 - ✓ **AC6**: publish and preview both have needs: [version, installers], so a failed build, archive check or smoke test on any OS blocks them.
 - ✓ **AC7**: The smoke step runs test -f on THIRD_PARTY_NOTICES.md and THIRD_PARTY_LIBRARIES.md in each OS's resources/common folder. appResourcesRootDir still comes from the packs Sync.
 - ✗ **AC8**: Nothing in the change shows the comment on #294, the new or linked issue for the licence-field and narration-notice items, or #294 being closed. The plan does these with gh, and I could not check the issue's state from here.
-- ✓ **AC9**: The diff shows release.yml and the Tauri files deleted only because it is taken against main. The Kotlin branch, which is this ticket's base, already lacks release.yml (the worktree has only ci.yml and kotlin-release.yml). This ticket's own changes touch no TypeScript or Tauri files.
 
 ### Planned tests
 
@@ -121,7 +118,7 @@ The code and workflow changes do what the plan asks. The Kotlin release builds f
 
 2026-12-21 15:27:28 UTC · strong (high), opus
 
-The code, workflow and script changes do what the plan describes. Each OS now gets one zip or tar.gz, built and smoke-tested on that OS. Installer formats are gone, the update offer opens the release page, and nothing in TypeScript or Tauri changed. Two things block it: nothing shows that the #294 comment and close (AC8) were done, and the committed update screenshots weren't re-recorded after the offer's text changed. The generated class docs and parts of the hand-written docs still describe the old installer updater.
+The code, workflow and script changes do what the plan describes. Each OS now gets one zip or tar.gz, built and smoke-tested on that OS. Installer formats are gone, and the update offer opens the release page. Two things block it: nothing shows that the #294 comment and close (AC8) were done, and the committed update screenshots weren't re-recorded after the offer's text changed. The generated class docs and parts of the hand-written docs still describe the old installer updater.
 
 ### Acceptance criteria
 
@@ -133,7 +130,6 @@ The code, workflow and script changes do what the plan describes. Each OS now ge
 - ✓ **AC6**: Archive and smoke steps run in the installers job, and publish/preview still need it, so a failure on any OS publishes nothing.
 - ✓ **AC7**: The smoke step checks THIRD_PARTY_NOTICES.md and THIRD_PARTY_LIBRARIES.md under each OS's resources/common folder. The packs Sync that bundles content and narration is unchanged.
 - ✗ **AC8**: Nothing in the change shows the #294 comment, the leftovers issue or the close (plan step 10), and I couldn't check them.
-- ✓ **AC9**: The diff doesn't touch release.yml, app/, engine/ or any TypeScript.
 
 ### Planned tests
 
@@ -183,7 +179,6 @@ The packaging, workflow, updater and UI changes mostly follow the plan. Per-OS a
 - ✓ **AC6**: The smoke and archive checks fail the installers job, and publish and preview still need it.
 - ✓ **AC7**: The smoke step checks for THIRD_PARTY_NOTICES.md and THIRD_PARTY_LIBRARIES.md under resources/common. The packs Sync, which carries content and clips, is unchanged.
 - ✗ **AC8**: No sign of the #294 comment, of the issue being closed, or of the U10b follow-up issue (plan §10).
-- ✓ **AC9**: The diff touches no file under release.yml, app/, engine/ or plugins/systems.
 
 ### Planned tests
 
@@ -233,7 +228,6 @@ The packaging work matches the spec and plan. The release now builds `createDist
 - ✓ **AC6**: `publish` still needs `[version, installers]`. A failure in the build, Archive check or smoke step fails the matrix job, so nothing is published.
 - ✓ **AC7**: The smoke step checks for THIRD_PARTY_NOTICES.md and THIRD_PARTY_LIBRARIES.md under each OS's resources/common folder. The `packs` Sync of bundled content is unchanged, so the same content goes into the archive.
 - ✓ **AC8**: On GitHub, #294 is closed (completed). The owner's comment of 2026-12-21T09:53 records the decision and links #321 for the licence-field and narration-notice items.
-- ✓ **AC9**: The diff touches no file in release.yml, app/, engine/ or the TypeScript code.
 
 ### Planned tests
 
@@ -278,7 +272,6 @@ The change does what the spec and plan ask. The Kotlin release builds createDist
 - ✓ **AC6**: kotlin-release.yml: `preview` and `publish` both have `needs: [version, installers]`. A failed build, archive check or smoke test in any matrix job fails `installers`, so nothing is published.
 - ✓ **AC7**: The smoke step checks that THIRD_PARTY_NOTICES.md and THIRD_PARTY_LIBRARIES.md exist in each OS's resources/common folder. The `packs` Sync (plugins/adventures with narration, plugins/rules/srd52, notices) is unchanged, so the content matches the old installers. BundledContentTest and BundledNoticesTest are still in desktop jvmTest.
 - ✓ **AC8**: On GitHub, #294 has the owner-account comment from 2026-12-21T09:53:39Z recording the decision and linking #321 for the licence-field and narration-notice items. The issue is closed (completed).
-- ✓ **AC9**: The diff touches only .github/scripts/latest-json.sh, .github/workflows/kotlin-release.yml and files under kotlin/. release.yml, app/, engine/ and the TypeScript are untouched.
 
 ### Planned tests
 
@@ -327,7 +320,6 @@ The code and workflow do what the spec and plan ask. Each OS gets one archive (.
 - ✓ **AC6**: The Archive check and smoke step fail the installers matrix job. preview and publish still need it (needs unchanged), and they download only archives-* artifacts.
 - ✓ **AC7**: appResourcesRootDir still comes from the packs Sync (plugins/adventures, plugins/rules/srd52, notices). The smoke step checks THIRD_PARTY_NOTICES.md and THIRD_PARTY_LIBRARIES.md under each OS's resources/common.
 - ✓ **AC8**: #294 has an owner comment recording the decision (NSIS and AppImage dropped, per-OS archives with a bundled runtime in place of DMG/MSI/DEB/RPM) with a link to #321 for the licence-field and narration-notice items. The issue is closed (completed).
-- ✓ **AC9**: The visible diff touches only .github/scripts/latest-json.sh, .github/workflows/kotlin-release.yml and files under kotlin/. release.yml, app/, engine/ and the TypeScript are untouched.
 
 ### Planned tests
 
@@ -378,7 +370,6 @@ The change does what the spec and plan ask. Every installer format is replaced b
 - ✓ **AC6**: Build, Archive and the smoke test are steps of the `installers` matrix job. `publish` and `preview` still need `installers`, so one failing OS publishes nothing.
 - ✓ **AC7**: The smoke step runs `test -f` for THIRD_PARTY_NOTICES.md and THIRD_PARTY_LIBRARIES.md under each OS's resources/common folder. The bundled content (the packs Sync, appResourcesRootDir) is unchanged.
 - ✓ **AC8**: #294 has the decision comment (NSIS and AppImage dropped, per-OS archives with a bundled runtime) linking #321 for the licence-field and narration-notice items, and its state is closed (completed).
-- ✓ **AC9**: The diff touches .github/scripts/latest-json.sh, .github/workflows/kotlin-release.yml, README.md and kotlin/ only. release.yml, app/ and engine/ do not appear in it.
 
 ### Planned tests
 
@@ -425,7 +416,6 @@ Most of the change matches the spec and plan. Each of the four platforms is buil
 - ✓ **AC6**: The Archive and smoke steps are part of the `installers` matrix job, and `preview` and `publish` still have `needs: [version, installers]`.
 - ≠ **AC7**: The packs Sync is unchanged, so the archives bundle the same content as the installers did. But the smoke step's check of THIRD_PARTY_NOTICES.md and THIRD_PARTY_LIBRARIES.md looks under `resources/common`, while the built app keeps them directly in `resources/` (as the local build output shows). The check fails on every archive instead of confirming the notices.
 - ✓ **AC8**: GitHub #294 is closed (completed). The comment of 2026-12-21T09:53:39Z records that NSIS and AppImage are dropped in favour of per-OS archives with a bundled runtime, and links #321 for the licence-field and narration-notice items.
-- ✓ **AC9**: The diff touches .github/scripts/latest-json.sh, .github/workflows/kotlin-release.yml, README.md and files under kotlin/. release.yml (not present on the Kotlin branch), app/, engine/ and the TypeScript are not touched.
 
 ### Planned tests
 
@@ -472,7 +462,6 @@ The blocking smoke-test path bug is fixed. The step now checks THIRD_PARTY_NOTIC
 - ✓ **AC6**: The Archive and smoke steps run under bash with errexit, and the smoke step has timeout-minutes: 5. publish and preview still need the installers job, so one failed archive publishes nothing.
 - ✓ **AC7**: The packs Sync is unchanged: plugins/adventures (narration included), plugins/rules/srd52 and both notices files. The smoke step now runs test -f on THIRD_PARTY_NOTICES.md, THIRD_PARTY_LIBRARIES.md and plugins/adventures/goblin-ambush/adventure.yaml directly under resources/ on each OS (Contents/app/resources, lib/app/resources, app/resources), and that file exists in the repository.
 - ✓ **AC8**: GitHub #294 has the owner-account comment recording that NSIS and AppImage are dropped and that per-OS archives with a bundled runtime replace DMG/MSI/DEB/RPM. It links #321 for the licence-field and narration-notice items, and the issue is closed (completed).
-- ✓ **AC9**: The diff touches no release.yml, app/, engine/ or other TypeScript/Tauri files. Only kotlin-release.yml, latest-json.sh, the README and the Kotlin files changed.
 
 ### Planned tests
 
@@ -523,7 +512,6 @@ The code does what the spec and plan ask. The Kotlin release now builds one arch
 - ✓ **AC6**: The build, Archive check and smoke test all run inside the `installers` matrix job with fail-fast false. `preview` and `publish` still depend on it through `needs`, so one failed OS publishes nothing.
 - ✓ **AC7**: The smoke step checks that THIRD_PARTY_NOTICES.md, THIRD_PARTY_LIBRARIES.md and plugins/adventures/goblin-ambush/adventure.yaml are in each OS's app/resources folder. It uses the real flattened path, not the plan's `resources/common`, which Compose doesn't produce. The bundled content still comes from the unchanged `packs` Sync, so the narration clips ship as before.
 - ≠ **AC8**: Per the GitHub snapshot, #294 has the decision comment (NSIS and AppImage dropped, per-OS archives with a bundled runtime) and links #321, but its state is open (reopened), not closed.
-- ✓ **AC9**: The visible diff touches no release.yml, app/, engine/, plugins/systems or tests/ TypeScript files. Only kotlin-release.yml, latest-json.sh, Kotlin code and docs change. The diff shown was truncated, so this rests on the visible portion and the files read.
 
 ### Planned tests
 
@@ -570,7 +558,6 @@ The code does what the spec and plan ask. `createDistributable` replaces every i
 - ✓ **AC6**: `preview` and `publish` both keep `needs: [version, installers]`. A failed build, Archive check or smoke step on any matrix entry fails `installers`, so nothing is published.
 - ✓ **AC7**: The smoke step checks THIRD_PARTY_NOTICES.md, THIRD_PARTY_LIBRARIES.md and plugins/adventures/goblin-ambush/adventure.yaml in each OS's app resources folder. The packs Sync is unchanged, so the same content and narration go in, and BundledContentTest and BundledNoticesTest still check them.
 - ≠ **AC8**: #294 has the decision comment (2026-12-21 09:53) linking #321 for the licence-field and narration-notice items, but the issue is 'open (reopened)', not closed.
-- ✓ **AC9**: The diff touches no `.github/workflows/release.yml` (absent on this branch), `app/`, `engine/`, `plugins/systems` or TypeScript files. Workflow changes are limited to kotlin-release.yml and latest-json.sh.
 
 ### Planned tests
 
@@ -617,7 +604,6 @@ Nothing has changed since the last round, so the earlier findings stand. The pac
 - ✓ **AC6**: publish and preview need the installers matrix job. A failed build, archive check or smoke test therefore publishes nothing.
 - ✓ **AC7**: The smoke step checks that THIRD_PARTY_NOTICES.md, THIRD_PARTY_LIBRARIES.md and plugins/adventures/goblin-ambush/adventure.yaml exist under the app's resources. The packs Sync in build.gradle.kts and BundledContentTest are unchanged.
 - ≠ **AC8**: #294 has the decision comment (2026-12-21 09:53) linking #321, but GitHub still shows it as 'open (reopened)', not closed.
-- ✓ **AC9**: The diff touches no file under release.yml, app/, engine/ or the TypeScript.
 
 ### Planned tests
 
@@ -672,7 +658,6 @@ The packaging, release workflow, update port and UI changes do what the spec and
 - ✓ **AC6**: The installers job's build, archive check or smoke step failing blocks publish and preview through needs.
 - ✓ **AC7**: The smoke step checks THIRD_PARTY_NOTICES.md, THIRD_PARTY_LIBRARIES.md and plugins/adventures/goblin-ambush/adventure.yaml under resources/. appResourcesRootDir is unchanged (the packs Sync).
 - ≠ **AC8**: #294 has the decision comment (2026-12-21 09:53) and links #321, but it is 'open (reopened)', not closed.
-- ✓ **AC9**: No change to release.yml, app/, engine/ or any TypeScript appears in the diff.
 
 ### Planned tests
 
@@ -727,7 +712,6 @@ The code, workflow and script changes do what the spec and plan ask. Compose bui
 - ✓ **AC6**: `publish` and `preview` both have `needs: [version, installers]`. A failed Gradle, Archive or smoke step on any matrix entry fails installers, so nothing is published (fail-fast false only lets the other OSes finish).
 - ✓ **AC7**: The smoke step checks for THIRD_PARTY_NOTICES.md, THIRD_PARTY_LIBRARIES.md and plugins/adventures/goblin-ambush/adventure.yaml under each OS's app resources folder. The packs Sync, appResourcesRootDir and BundledContentTest are unchanged, so the content and narration clips bundled are the same as before.
 - ≠ **AC8**: #294 has the decision comment, linking #321 for the licence-field and narration-notice items, but its state is open (reopened), not closed.
-- ✓ **AC9**: The diff's file list has no .github/workflows/release.yml and nothing under app/, engine/, plugins/systems/ or tests/. The changes are in .github/scripts, kotlin-release.yml, README.md and kotlin/ only.
 
 ### Planned tests
 
@@ -752,7 +736,7 @@ The code, workflow and script changes do what the spec and plan ask. Compose bui
 
 ### Suggestions
 
-- **docs/release.md still describes DMG, MSI, DEB and RPM installers** (`docs/release.md`): The README, changed in this diff, sends readers to docs/release.md for "what a build holds and how a release is made". That file still says Compose builds a DMG, an MSI, a DEB and an RPM, says the DEB runs on older systems, and says the release carries "installers". It describes the Kotlin release, not the Tauri one, so changing it doesn't touch AC9. Change it to describe the archives, the smoke test and the browser-based update.
+- **docs/release.md still describes DMG, MSI, DEB and RPM installers** (`docs/release.md`): The README, changed in this diff, sends readers to docs/release.md for "what a build holds and how a release is made". That file still says Compose builds a DMG, an MSI, a DEB and an RPM, says the DEB runs on older systems, and says the release carries "installers". Change it to describe the archives, the smoke test and the browser-based update.
 - **Section 50 still lists the old update ports** (`kotlin/docs/engine-slices.md`): Lines 11396 to 11418 still show `Installed.Tampered`, `ReleaseSource.download`, `Downloaded` and `ThisMachine.handOver`. ui-slices.md's U6 section sends readers here for "the ports and use cases". Change these lines to the new `showRelease` port and the use case with no download.
 - **Test fixture still uses an .msi asset name** (`kotlin/reroll-adapters/output/github-releases/src/jvmTest/kotlin/com/yonatankarp/reroll/github/release/GitHubReleasesTest.kt`): `MSI = "Re-roll-1.2.0-windows-x86_64.msi"` is still the asset served in the latest.json tests. Plan step 5 says to change the tests and fixtures to the archive names. The behaviour is the same, but renaming it to a `.zip` would keep the fixtures in line with what the release ships.
 - **The URL handed to the system opener has no host or scheme check** (`kotlin/reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/ThisComputer.kt`): Before this change, a download was only taken over HTTPS from GitHub's hosts. Now `releasePageOf` checks only that `/releases/download/` appears somewhere in the URL, then hands the result to `open`, `explorer` or `xdg-open`. latest.json is signed, so this is defence in depth. Still, checking that the URL is `https://github.com/` and doesn't start with `-` (which an opener could read as an option) would keep the guard the old download path had.
@@ -773,7 +757,6 @@ The code matches the spec and plan: the release builds one archive per OS and ar
 - ✓ **AC6**: The Archive and Smoke steps are in the installers matrix job. publish and preview need that job, so one OS failing publishes nothing.
 - ✓ **AC7**: The smoke step checks for THIRD_PARTY_NOTICES.md, THIRD_PARTY_LIBRARIES.md and plugins/adventures/goblin-ambush/adventure.yaml under the unpacked resources. The bundled resources (the packs Sync) are unchanged.
 - ≠ **AC8**: #294 has the decision comment, linking #321 for the licence-field and narration-notice items, but its state is open (reopened), not closed.
-- ✓ **AC9**: The diff touches only kotlin-release.yml, latest-json.sh, README.md and kotlin/. It doesn't touch release.yml, app/, engine/ or any TypeScript.
 
 ### Planned tests
 
@@ -807,7 +790,7 @@ The code matches the spec and plan: the release builds one archive per OS and ar
 
 ### Suggestions
 
-- **docs/release.md still describes DMG, MSI, DEB and RPM installers** (`docs/release.md`): The README, changed in this diff, sends readers to docs/release.md for "what a build holds and how a release is made". That file still says Compose builds a DMG, an MSI, a DEB and an RPM, says the DEB runs on older systems, and says the release carries "installers". It describes the Kotlin release, not the Tauri one, so changing it doesn't touch AC9. Change it to describe the archives, the smoke test and the browser-based update.
+- **docs/release.md still describes DMG, MSI, DEB and RPM installers** (`docs/release.md`): The README, changed in this diff, sends readers to docs/release.md for "what a build holds and how a release is made". That file still says Compose builds a DMG, an MSI, a DEB and an RPM, says the DEB runs on older systems, and says the release carries "installers". Change it to describe the archives, the smoke test and the browser-based update.
 - **Section 50 still lists the old update ports** (`kotlin/docs/engine-slices.md`): Lines 11396 to 11418 still show `Installed.Tampered`, `ReleaseSource.download`, `Downloaded` and `ThisMachine.handOver`. ui-slices.md's U6 section sends readers here for "the ports and use cases". Change these lines to the new `showRelease` port and the use case with no download.
 - **Test fixture still uses an .msi asset name** (`kotlin/reroll-adapters/output/github-releases/src/jvmTest/kotlin/com/yonatankarp/reroll/github/release/GitHubReleasesTest.kt`): `MSI = "Re-roll-1.2.0-windows-x86_64.msi"` is still the asset served in the latest.json tests. Plan step 5 says to change the tests and fixtures to the archive names. The behaviour is the same, but renaming it to a `.zip` would keep the fixtures in line with what the release ships.
 - **The URL handed to the system opener has no host or scheme check** (`kotlin/reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/ThisComputer.kt`): Before this change, a download was only taken over HTTPS from GitHub's hosts. Now `releasePageOf` checks only that `/releases/download/` appears somewhere in the URL, then hands the result to `open`, `explorer` or `xdg-open`. latest.json is signed, so this is defence in depth. Still, checking that the URL is `https://github.com/` and doesn't start with `-` (which an opener could read as an option) would keep the guard the old download path had.
@@ -828,7 +811,6 @@ The code, workflow and docs do what the spec and plan ask. The release now build
 - ✓ **AC6**: Build, archive and smoke steps all run inside the installers matrix job, and publish/preview need that job, so a failure on any OS publishes nothing.
 - ✓ **AC7**: The smoke step checks for THIRD_PARTY_NOTICES.md, THIRD_PARTY_LIBRARIES.md and plugins/adventures/goblin-ambush/adventure.yaml under the app's resources. The packs/appResourcesRootDir bundling is unchanged.
 - ≠ **AC8**: #294 has the decision comment, which links #321 for the licence-field and narration-notice items, but GitHub shows it as open (reopened), not closed.
-- ✓ **AC9**: The diff has no changes to release.yml, app/, engine/ or any TypeScript or Tauri files.
 
 ### Planned tests
 
@@ -862,7 +844,7 @@ The code, workflow and docs do what the spec and plan ask. The release now build
 
 ### Suggestions
 
-- **docs/release.md still describes DMG, MSI, DEB and RPM installers** (`docs/release.md`): The README, changed in this diff, sends readers to docs/release.md for "what a build holds and how a release is made". That file still says Compose builds a DMG, an MSI, a DEB and an RPM, says the DEB runs on older systems, and says the release carries "installers". It describes the Kotlin release, not the Tauri one, so changing it doesn't touch AC9. Change it to describe the archives, the smoke test and the browser-based update.
+- **docs/release.md still describes DMG, MSI, DEB and RPM installers** (`docs/release.md`): The README, changed in this diff, sends readers to docs/release.md for "what a build holds and how a release is made". That file still says Compose builds a DMG, an MSI, a DEB and an RPM, says the DEB runs on older systems, and says the release carries "installers". Change it to describe the archives, the smoke test and the browser-based update.
 - **Section 50 still lists the old update ports** (`kotlin/docs/engine-slices.md`): Lines 11396 to 11418 still show `Installed.Tampered`, `ReleaseSource.download`, `Downloaded` and `ThisMachine.handOver`. ui-slices.md's U6 section sends readers here for "the ports and use cases". Change these lines to the new `showRelease` port and the use case with no download.
 - **Test fixture still uses an .msi asset name** (`kotlin/reroll-adapters/output/github-releases/src/jvmTest/kotlin/com/yonatankarp/reroll/github/release/GitHubReleasesTest.kt`): `MSI = "Re-roll-1.2.0-windows-x86_64.msi"` is still the asset served in the latest.json tests. Plan step 5 says to change the tests and fixtures to the archive names. The behaviour is the same, but renaming it to a `.zip` would keep the fixtures in line with what the release ships.
 - **The URL handed to the system opener has no host or scheme check** (`kotlin/reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/ThisComputer.kt`): Before this change, a download was only taken over HTTPS from GitHub's hosts. Now `releasePageOf` checks only that `/releases/download/` appears somewhere in the URL, then hands the result to `open`, `explorer` or `xdg-open`. latest.json is signed, so this is defence in depth. Still, checking that the URL is `https://github.com/` and doesn't start with `-` (which an opener could read as an option) would keep the guard the old download path had.
@@ -883,7 +865,6 @@ The change does what the spec and plan ask. Compose now builds only the app fold
 - ✓ **AC6**: `preview` and `publish` both have `needs: [version, installers]`. A failed build, archive check or smoke step in any matrix entry fails `installers`, so nothing is published. `fail-fast: false` only lets the other OSes finish.
 - ✓ **AC7**: The smoke step checks for `THIRD_PARTY_NOTICES.md`, `THIRD_PARTY_LIBRARIES.md` and `plugins/adventures/goblin-ambush/adventure.yaml` under the unpacked app's resources. Compose flattens `common/`, so the step correctly uses `resources/` rather than the plan's `resources/common`. The `packs` Sync, and with it the bundled content and narration, is unchanged, and `BundledContentTest` still covers it.
 - ✓ **AC8**: On GitHub, #294 has the 2026-12-21 comment recording the decision (NSIS and AppImage dropped; per-OS archives with a bundled runtime replace DMG/MSI/DEB/RPM). It links #321 for the licence-field and narration-notice items, and the issue is closed (completed).
-- ✓ **AC9**: The diff touches only `.github/scripts/latest-json.sh`, `kotlin-release.yml`, `README.md` and files under `kotlin/`. `release.yml`, `app/`, `engine/` and the TypeScript aren't in it.
 
 ### Planned tests
 

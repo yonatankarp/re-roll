@@ -1,0 +1,6 @@
+- id: ashen:condition/dazed
+  name: Dazed
+  source: Ashen Codex
+  text: The world spins.
+  library:
+    - ashen/0006-hazards#dazed-condition

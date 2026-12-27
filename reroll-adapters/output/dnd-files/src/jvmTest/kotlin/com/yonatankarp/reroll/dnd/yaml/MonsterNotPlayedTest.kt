@@ -1,0 +1,57 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// What a stat block writes besides its numbers, its passives and its actions, that the rules do not play, is told at its
+// place, and the stat block plays without it; it names no other content.
+class MonsterNotPlayedTest {
+    @Test
+    fun `features are told and saving throws are not`() {
+        // Given
+        val expected = listOf(NotPlayedYet("features", "features"))
+
+        // When
+        val actual = aMonsterWith("saves: [dex], features: ['srd52:feature/x']").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `lair actions are told and legendary resistance is not`() {
+        // Given
+        val expected = listOf(NotPlayedYet("lairActions", "lairActions"))
+
+        // When
+        val actual = aMonsterWith("lairActions: [{ name: Tremor }], legendaryResistance: { perDay: 3 }").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block with nothing it does not play tells nothing`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>()
+
+        // When
+        val actual = aMonsterWith("size: medium, speeds: { walk: 30 }, saves: [], multiattack: 2, actions: [$A_CLAW, $A_BITE]").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a stat block names no other content`() {
+        // Given
+        val expected = emptyList<String>()
+
+        // When
+        val actual = aMonsterWith("actions: [$A_CLAW]").references.map { it.toString() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

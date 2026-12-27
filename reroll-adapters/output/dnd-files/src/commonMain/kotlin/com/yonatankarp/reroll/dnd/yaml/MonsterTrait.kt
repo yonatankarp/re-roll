@@ -1,0 +1,40 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.grid.ground.LightSensitivity
+
+/** What a stat block's passive gives the monster, as far as the rules play it. */
+internal sealed interface MonsterTrait {
+    /** Resistance to one type of damage, or to it only from nonmagical attacks ([nonmagicalOnly]). */
+    data class Resists(val type: DamageType, val nonmagicalOnly: Boolean) : MonsterTrait
+
+    /** Vulnerability to one type of damage. */
+    data class VulnerableTo(val type: DamageType) : MonsterTrait
+
+    /** Immunity to one type of damage, or to it only from nonmagical attacks ([nonmagicalOnly]). */
+    data class ImmuneTo(val type: DamageType, val nonmagicalOnly: Boolean) : MonsterTrait
+
+    /** Damage of these types heals it rather than hurts it. */
+    data class Absorbs(val types: Set<DamageType>) : MonsterTrait
+
+    /** Tactics it can take with its Bonus Action. */
+    data class BonusTactics(val tactics: Set<Tactic>) : MonsterTrait
+
+    /** Immunity to a condition. */
+    data class ImmuneToCondition(val condition: Condition) : MonsterTrait
+
+    /** Disadvantage on some rolls while in the light that harms it. */
+    data class LightSensitive(val sensitivity: LightSensitivity) : MonsterTrait
+
+    /** Immunity to Exhaustion. */
+    data object ImmuneToExhaustion : MonsterTrait
+
+    /** Advantage on saving throws against spells. */
+    data object MagicResistance : MonsterTrait
+
+    /** Dice its hits deal besides when the attack roll had Advantage. */
+    data class AdvantageDamage(val dice: DiceExpression) : MonsterTrait
+}

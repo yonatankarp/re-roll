@@ -1,0 +1,5 @@
+id: haze
+kind: rules
+version: 1.0.0
+sdk: ^1
+system: dnd5.5e@^1
