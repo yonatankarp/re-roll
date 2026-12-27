@@ -47,7 +47,16 @@ private val HIT_MODIFIER: Reads<(Lasts) -> OnHit?> = kinded(
     KnownKinds.modifiers,
 )
 
-private fun Keys.openToTheNextAttack(): ((Lasts) -> OnHit?)? {
+private fun Keys.openToTheNextAttack(): ((Lasts) -> OnHit?)? = if (opensOnce()) untilItsNextTurnEnds(OnHit.OpenToTheNextAttack) else null
+
+private fun Keys.damageAtItsTurnEnd(): ((Lasts) -> OnHit?)? =
+    lingering()?.let { dealt -> untilItsNextTurnEnds(OnHit.DamageAtItsTurnEnd(dealt.dice, dealt.type)) }
+
+/**
+ * Whether an `advantage` modifier is on the next attack roll against the creature alone (`on: attacksAgainst`, `once`),
+ * as the rules play it; on its own rolls, on every attack against it, or with any other piece, it is told.
+ */
+internal fun Keys.opensOnce(): Boolean {
     val against = required("on", Values.oneOf(mapOf("attacksAgainst" to Unit), setOf("attacks", "saves", "checks")))
     val once = optional("once", Values.trueOrFalse) == true
     val other = tells {
@@ -55,22 +64,21 @@ private fun Keys.openToTheNextAttack(): ((Lasts) -> OnHit?)? {
         notPlayedWhenTrue(*KnownKeys.advantageWhenTrue.without("once"))
     }
     if (against != null && !once) tellWhole("advantage")
-    return if (against != null && once && !other) untilItsNextTurnEnds(OnHit.OpenToTheNextAttack) else null
+    return against != null && once && !other
 }
 
-private fun Keys.damageAtItsTurnEnd(): ((Lasts) -> OnHit?)? {
+/**
+ * The damage of a `lingeringDamage` modifier, as the rules play it: one damage of dice alone, dealt once at the end of the
+ * creature's turn. Damage at the start of its turn, every turn, near it or with a save, is told, and there is none.
+ */
+internal fun Keys.lingering(): DiceDamage? {
     val atTheEnd = required("when", Values.oneOf(mapOf("turnEnd" to Unit), setOf("turnStart")))
     val damage = required("damage", every(DICE_DAMAGE))
     val once = optional("once", Values.trueOrFalse) == true
     val other = tells { notPlayed("near", "save") }
     if (damage != null && damage.size != 1) tellAt("damage", "damage")
     if (atTheEnd != null && !once) tellWhole("lingeringDamage")
-    val dealt = damage?.singleOrNull()
-    return if (atTheEnd != null && dealt != null && once && !other) {
-        untilItsNextTurnEnds(OnHit.DamageAtItsTurnEnd(dealt.dice, dealt.type))
-    } else {
-        null
-    }
+    return damage?.singleOrNull()?.takeIf { atTheEnd != null && once && !other }
 }
 
 // A limit on its actions read as no Opportunity Attacks, with every other limit told; one with none is told whole.

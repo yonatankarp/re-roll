@@ -2,6 +2,8 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.size.Size
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.Monster.Action.OnHit
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
@@ -10,8 +12,9 @@ import kotlin.test.assertEquals
 
 // A stat block's hit that leaves effects besides its damage plays them where every effect of its `onHit` plays, in the
 // order written: knocked Prone (`applyCondition: prone`), with its size limit (`maxSize`) where written, and another
-// condition until the start or the end of the attacker's next turn or the end of the target's own, and a push straight
-// away (`forcedMove: away`). A list holding
+// condition until the start or the end of the attacker's next turn or the end of the target's own, a push straight
+// away (`forcedMove: away`), Advantage on the next attack roll against the target or Disadvantage on its own next one,
+// each until such a moment, and damage once at the end of its next turn. A list holding
 // any effect the rules do not play, or one written otherwise, is told whole by `onHit` and the attack plays without any
 // of it, as before.
 
@@ -293,6 +296,117 @@ class MonsterOnHitReadTest {
 
         // When
         val actual = aBiteLeaving("{ kind: forcedMove, feet: 10, direction: away, option: shove }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the srd ettin's morningstar hampers its target's next attack until the end of the target's next turn`() {
+        // Given
+        val expected = listOf(OnHit.HampersItsNextAttack(Monster.Lasting.UntilTheTargetsNextTurnEnds))
+
+        // When
+        val actual = shippedHit("ettin", "Morningstar")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the srd worg's bite opens its target to the next attack until the start of the worg's next turn`() {
+        // Given
+        val expected = listOf(OnHit.OpenToTheNextAttack(Monster.Lasting.UntilItsNextTurnStarts))
+
+        // When
+        val actual = shippedHit("worg", "Bite")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the srd adult gold dragon's guiding bolt opens its target to the next attack until the end of the dragon's next turn`() {
+        // Given
+        val expected = listOf(OnHit.OpenToTheNextAttack(Monster.Lasting.UntilItsNextTurnEnds))
+
+        // When
+        val actual = shippedHit("adult-gold-dragon", "Guiding Bolt")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the srd fire giant's hammer throw pushes its target 15 feet away and then hampers its next attack`() {
+        // Given
+        val expected = listOf(OnHit.PushedAway(15), OnHit.HampersItsNextAttack(Monster.Lasting.UntilTheTargetsNextTurnEnds))
+
+        // When
+        val actual = shippedHit("fire-giant", "Hammer Throw")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the srd adult black dragon's acid arrow burns its target with 3d4 acid at the end of its next turn`() {
+        // Given
+        val expected = listOf(OnHit.DamageAtItsTurnEnd(DiceExpression.of("3d4"), DamageType.Acid))
+
+        // When
+        val actual = shippedHit("adult-black-dragon", "Melf’s Acid Arrow")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the srd bearded devil's beard, whose barred healing ends with its poison, is told whole and leaves nothing`() {
+        // Given
+        val expected = emptyList<OnHit>()
+
+        // When
+        val actual = shippedHit("bearded-devil", "Beard")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `advantage on every attack against the target, not only the next, is told whole`() {
+        // Given
+        val expected = TOLD_WHOLE to listOf(emptyList<OnHit>())
+
+        // When
+        val actual = aBiteLeaving("{ kind: modifier, modifier: { kind: advantage, on: attacksAgainst }, duration: { until: yourNextTurnEnd } }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `disadvantage on the target's next attack for a minute is told whole`() {
+        // Given
+        val expected = TOLD_WHOLE to listOf(emptyList<OnHit>())
+
+        // When
+        val actual = aBiteLeaving("{ kind: modifier, modifier: { kind: disadvantage, on: attacks, once: true }, duration: { minutes: 1 } }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `damage at the end of the target's turn lasting past the end of the attacker's next turn is told whole`() {
+        // Given
+        val expected = TOLD_WHOLE to listOf(emptyList<OnHit>())
+
+        // When
+        val actual = aBiteLeaving(
+            "{ kind: modifier, modifier: { kind: lingeringDamage, when: turnEnd, damage: [{ amount: { dice: 2d4 }, type: acid }], once: true }, " +
+                "duration: { until: itsNextTurnEnd } }",
+        )
 
         // Then
         assertEquals(expected, actual)

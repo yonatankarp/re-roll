@@ -23,16 +23,38 @@ internal val MONSTER_ON_HIT: Reads<List<OnHit>> = { value, at, found ->
 /**
  * One effect a stat block's hit leaves, as the rules play it: knocked Prone (`applyCondition: prone`), only where the
  * target is no larger than its `maxSize`, if written; another condition until a turn starts or ends, as [afflicted]
- * reads it; or pushed straight away from the attacker (`forcedMove`), as a failed save's push is read. Any other effect
- * is told.
+ * reads it; pushed straight away from the attacker (`forcedMove`), as a failed save's push is read; or a modifier that
+ * hinders it, as [HIT_MODIFIER] reads it. Any other effect is told.
  */
 private val HIT_EFFECT: Reads<OnHit> = kinded(
     mapOf(
         "applyCondition" to { if (writtenText("condition") == "prone") knockedProne() else afflicted() },
         "forcedMove" to { pushed()?.let { OnHit.PushedAway(it.feet, it.largest) } },
+        "modifier" to { modifierEffect(HIT_MODIFIER) },
     ),
     KnownKinds.effects,
 )
+
+/**
+ * What a hit's `modifier` leaves, given how long it lasts: Advantage on the next attack roll against the target, or
+ * Disadvantage on its own next one, until a turn starts or ends as [MONSTER_MOMENTS] reads it; or damage once at the end
+ * of its turn, until the end of the monster's next turn (`yourNextTurnEnd`). Any other modifier, or time, is told.
+ */
+private val HIT_MODIFIER: Reads<(Lasts) -> OnHit?> = kinded(
+    mapOf(
+        "advantage" to { if (opensOnce()) { lasts -> momentOf(lasts)?.let(OnHit::OpenToTheNextAttack) } else null },
+        "disadvantage" to { if (hampersOnce()) { lasts -> momentOf(lasts)?.let(OnHit::HampersItsNextAttack) } else null },
+        "lingeringDamage" to {
+            lingering()?.let { dealt -> { lasts -> OnHit.DamageAtItsTurnEnd(dealt.dice, dealt.type).takeIf { lasts == YOUR_NEXT_TURN_END } } }
+        },
+    ),
+    KnownKinds.modifiers,
+)
+
+private val YOUR_NEXT_TURN_END = Lasts.Until("yourNextTurnEnd")
+
+// The moment a time written as `until` names, of those a monster's effects last to; none for any other time.
+private fun momentOf(lasts: Lasts) = (lasts as? Lasts.Until)?.let { MONSTER_MOMENTS[it.moment] }
 
 // Prone, kept until the creature stands up, as Prone always is: a time written beside it (`minutes`) is not kept. A
 // repeated save, an end by damage, and any other piece is told.

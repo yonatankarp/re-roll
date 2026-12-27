@@ -622,6 +622,29 @@ class Monster(
                     require(feet >= 1) { "A push moves a creature at least 1 foot, not $feet" }
                 }
             }
+
+            /**
+             * The next attack roll against the target has Advantage, whoever makes it, if made before the moment it
+             * [lasts] to: the start or the end of the monster's next turn, or the end of the target's own next turn.
+             */
+            data class OpenToTheNextAttack(val lasts: Lasting) : OnHit {
+                init {
+                    require(lasts !is Lasting.Minutes) { "Advantage a hit gives lasts until a turn starts or ends, not $lasts" }
+                }
+            }
+
+            /**
+             * The target's next attack roll has Disadvantage, if made before the moment it [lasts] to: the start or the
+             * end of the monster's next turn, or the end of the target's own next turn.
+             */
+            data class HampersItsNextAttack(val lasts: Lasting) : OnHit {
+                init {
+                    require(lasts !is Lasting.Minutes) { "Disadvantage a hit gives lasts until a turn starts or ends, not $lasts" }
+                }
+            }
+
+            /** At the end of the target's next turn, before the monster's next turn ends, it takes [dice] of [type], once. */
+            data class DamageAtItsTurnEnd(val dice: DiceExpression, val type: DamageType) : OnHit
         }
 
         /**
