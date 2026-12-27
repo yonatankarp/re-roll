@@ -92,7 +92,7 @@ private val SAVE: Reads<Monster.Save> = kinded(
 // the tied one is given on, so it is never given without the condition it ends with.
 private fun tiedWithin(afflicts: List<Monster.Afflict>): Boolean = afflicts.all { tied ->
     val root = tied.endsWith?.let { root -> afflicts.find { it.condition == root } }
-    tied.endsWith == null || root != null && root !== tied && (root.failedBy ?: 0) <= (tied.failedBy ?: 0)
+    tied.endsWith == null || (root != null && root !== tied && (root.failedBy ?: 0) <= (tied.failedBy ?: 0))
 }
 
 // The DC a stat block prints: a whole number, at least 1, with nothing added to it, which is told.

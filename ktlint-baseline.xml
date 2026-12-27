@@ -55,10 +55,6 @@
         <error line="46" column="9" source="standard:mixed-condition-operators" />
         <error line="46" column="9" source="standard:mixed-condition-operators" />
     </file>
-    <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/MonsterSaveActionFile.kt">
-        <error line="92" column="5" source="standard:mixed-condition-operators" />
-        <error line="92" column="5" source="standard:mixed-condition-operators" />
-    </file>
     <file name="reroll-adapters/output/dnd-files/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/yaml/SpellResolutionFile.kt">
         <error line="155" column="55" source="standard:mixed-condition-operators" />
     </file>
@@ -79,8 +75,6 @@
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/monster/Monster.kt">
         <error line="114" column="17" source="standard:mixed-condition-operators" />
-        <error line="493" column="21" source="standard:mixed-condition-operators" />
-        <error line="493" column="21" source="standard:mixed-condition-operators" />
     </file>
     <file name="reroll-plugins/dnd/src/commonMain/kotlin/com/yonatankarp/reroll/dnd/spellcasting/Spell.kt">
         <error line="236" column="25" source="standard:mixed-condition-operators" />

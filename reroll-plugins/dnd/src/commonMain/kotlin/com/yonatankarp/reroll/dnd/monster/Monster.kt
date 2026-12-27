@@ -492,7 +492,7 @@ class Monster(
             require(
                 this.afflicts.all { tied ->
                     val root = tied.endsWith?.let { root -> this.afflicts.find { it.condition == root } }
-                    tied.endsWith == null || root != null && root.condition != tied.condition && (root.failedBy ?: 0) <= (tied.failedBy ?: 0)
+                    tied.endsWith == null || (root != null && root.condition != tied.condition && (root.failedBy ?: 0) <= (tied.failedBy ?: 0))
                 },
             ) { "A condition a failed save gives ends only with another it gives on every such failure" }
         }
