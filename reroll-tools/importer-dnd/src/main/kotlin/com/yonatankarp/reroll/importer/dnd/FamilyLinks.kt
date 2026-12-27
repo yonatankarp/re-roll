@@ -71,6 +71,6 @@ fun familyLinks(book: String, headings: List<Placed>, look: Look): LinkedHashMap
     fun own(ids: List<String>) = ids.filter { it.startsWith("$book:") }
     for (at in headings.indices) for (id in own(entities(at).take(1))) linked(at, id)?.let { out[id] = it }
     // A heading that only states a family or a lair beside another entry is read for it where none is told as it.
-    for (at in headings.indices) for (id in own(entities(at).drop(1))) linked(at, id)?.let { out[id] = it }
+    for (at in headings.indices) for (id in own(entities(at).drop(1))) if (id !in out) linked(at, id)?.let { out[id] = it }
     return out
 }
