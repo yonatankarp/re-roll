@@ -83,7 +83,7 @@ What the player can observe after the command, in two parts:
 
 ```json
 {
-  "scene": "the text of the scene the party is in, or null",
+  "scene": "the text of the scene the party is in, empty where it has none, or null before the first",
   "told": ["the text of each scene entered since the last command, in order"],
   "decision": "the id of the decision waited on, or null",
   "actor": "who decides it, such as player, or null",

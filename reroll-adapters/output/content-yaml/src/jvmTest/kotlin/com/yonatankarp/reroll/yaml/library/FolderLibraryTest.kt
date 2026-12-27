@@ -335,6 +335,41 @@ class FolderLibraryTest {
     }
 
     @Test
+    fun `a notes fragment reads its section without its read-aloud boxes, a sidebar kept, at an anchor or in a whole file`() = now {
+        // Given
+        val storage = aStorage {
+            book("books/library/homebrew", "Homebrew")
+            file("books/library/homebrew/0002-keep.md", KEEP)
+        }
+        val gate = "### Gate\n\nThe DM knows the gate is rusted.\n\n\n> A sidebar.\n\nRolls go here."
+        val expected = listOf(gate, "## Keep\n\n\n$gate\n\n\n## Yard")
+
+        // When
+        val library = FolderLibrary(Folders(storage.folder), listOf("books"))
+        val actual = listOf("gate#notes", "notes").map { library.section("homebrew", "0002-keep.md", it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the notes of a section that prints only read-aloud boxes, or that the file does not hold, read nothing`() = now {
+        // Given
+        val storage = aStorage {
+            book("books/library/homebrew", "Homebrew")
+            file("books/library/homebrew/0002-keep.md", KEEP)
+        }
+        val expected = listOf<String?>(null, null)
+
+        // When
+        val library = FolderLibrary(Folders(storage.folder), listOf("books"))
+        val actual = listOf("yard#notes", "cellar#notes").map { library.section("homebrew", "0002-keep.md", it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the players books are read from the folder their root is placed in`() {
         // Given
         val shipped = aStorage { book("plugins/rules/srd52/library", "System Reference Document 5.2.1", licence = "CC BY 4.0") }
