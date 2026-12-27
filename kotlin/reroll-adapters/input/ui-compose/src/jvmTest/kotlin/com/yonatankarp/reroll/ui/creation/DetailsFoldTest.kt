@@ -107,6 +107,19 @@ class DetailsFoldTest {
     }
 
     @Test
+    fun `the fold ends at six lines, so a paragraph ending on the seventh is left for More`() = onAPhone {
+        // Given
+        opened(FOUR)
+        val expected = listOf(listOf("$TINY\n\n$TINY\n\n$TINY"), listOf(MORE), emptyList())
+
+        // When
+        val actual = listOf(detailsShown(), buttons(), textsThatDoNotFit())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a recorded spell's one long paragraph opens on a phone without failing`() = onAPhone {
         // Given
         val creation = RecordedView.of("creation-skills").creation
@@ -151,6 +164,8 @@ class DetailsFoldTest {
         const val LONGEST = "$LONG_FIRST\n\n$SECOND"
         const val TINY = "Lantern Folk walk at night."
         const val THREE = "$TINY\n\n$TINY\n\n$FIRST"
+        // Four paragraphs of a line each, a blank line between: seven lines, the last paragraph ending on the seventh.
+        const val FOUR = "$TINY\n\n$TINY\n\n$TINY\n\n$TINY"
         const val SHORT = "Lantern Folk keep the lamps."
     }
 }
