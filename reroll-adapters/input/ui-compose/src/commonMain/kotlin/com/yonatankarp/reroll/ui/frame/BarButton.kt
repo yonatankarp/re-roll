@@ -100,7 +100,10 @@ fun BarButton(
             },
         contentAlignment = Alignment.Center,
     ) {
-        key?.let { KeyTip("$description ($it)", hovered || focused) }
+        // With its word given way the glyph is the short form, and its name is shown as a key's is: under the pointer or
+        // while it has the keyboard.
+        val tip = key?.let { "$description ($it)" } ?: description.takeIf { words == WordPlace.None }
+        tip?.let { KeyTip(it, hovered || focused) }
         val icon = @Composable { Icon(glyph.vector, null, Modifier.size(Sizes.icon), tint = ink) }
         val word = @Composable {
             Text(label, Modifier.clearAndSetSemantics { barWords = label }, color = ink, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)

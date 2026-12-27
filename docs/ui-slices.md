@@ -6105,7 +6105,11 @@ named by a tooltip and a screen reader alone. No port change.
   words never take the room of what stands beside them: the vitals keep their figures by their labels (`Vitals` asked
   for its whole width with no bound), and the step being made stays in view. The same rule holds at every width: a
   wide desktop sets them beside, a tablet under, and a phone's Menu, the only button on its top bar, beside where it
-  has room; at 175% the narrowest desktop and a phone fall back to the glyphs, as before.
+  has room; at 175% the narrowest desktop and a phone fall back to the glyphs. There the glyph is the short form of
+  "Text must fit" (`docs/ui-mocks/no-slop/PLAN.md`): each button with its word given way shows its name in a tip, as a
+  button with a key shows its name and key, under the pointer or while it has the keyboard. Narrower padding does not
+  win the room: at `Sizes.near` a side the five words still do not fit at 840dp and 175%, and with none they touch
+  the ring.
 - **The button** (`frame/BarButton.kt`). Beside: `Sizes.margin` at the sides and `Sizes.near` between, a fingertip
   tall. Under: `Sizes.margin` at the sides and `Sizes.near` above and below, so the word stays clear of the stadium's
   curved ring. `labelMedium` on one line in the button's own ink (the leather's ink, or the leather on the gilt of an
@@ -6116,8 +6120,9 @@ named by a tooltip and a screen reader alone. No port change.
   not letter-spaced small caps: `look` has no small-caps label (`BookType`'s `labelLarge` is a book button's words).
 - Tests: `BarWordsTest` (the words drawn, read from the word itself; beside a desktop's glyphs and a fingertip tall at
   the largest text; Journal's the widest; under a tablet's glyphs; clear of the ring both ways; Save's faded once the
-  story has ended; the words giving way on the narrowest desktop and on a phone at the largest text, the vitals keeping
-  their labelled figures; a phone's Menu named where it has room; Back and Menu named while a hero is made and the
+  story has ended; the words giving way on the narrowest desktop and on a phone at the largest text, and the vitals
+  keeping their labelled figures there; a button whose word gave way named in a tip under the pointer and while it has
+  the keyboard, and one showing its word and taking no key showing none; a phone's Menu named where it has room; Back and Menu named while a hero is made and the
   step being made in view at the largest text; Menu named off a run; nothing cut or under a fingertip). Every screen
   whose bar changes has its golden recorded again.
 

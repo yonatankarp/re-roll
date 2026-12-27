@@ -11,9 +11,13 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.center
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.yonatankarp.reroll.ui.creation.Making
@@ -95,6 +99,10 @@ class BarWordsTest {
         val pixels = onNode(SemanticsMatcher.expectValue(BarWords, words) and PLACED, useUnmergedTree = true).captureToImage().toPixelMap()
         return (0 until pixels.width).maxOf { x -> (0 until pixels.height).maxOf { y -> pixels[x, y].let { it.red + it.green + it.blue } } }
     }
+
+    /** The words the tooltips hung under the bar draw. */
+    private fun ComposeUiTest.tips(): List<String> =
+        onAllNodes(SemanticsMatcher.keyIsDefined(TipWords), useUnmergedTree = true).fetchSemanticsNodes().map { it.config[TipWords] }
 
     /** A fingertip, the least a control of the bar is across, in the window's pixels. */
     private fun ComposeUiTest.fingertip(): Int = with(density) { Sizes.fingertip.roundToPx() }
@@ -221,28 +229,104 @@ class BarWordsTest {
     }
 
     @Test
-    fun `on the narrowest desktop at the largest text the words give way, the vitals keeping their figures by their labels`() = inTheNarrowestDesktopWindow {
+    fun `on the narrowest desktop at the largest text the words give way`() = inTheNarrowestDesktopWindow {
         // Given
         theBar(WidthClass.Desktop, LARGEST)
-        val expected = listOf(1, 0)
+        val expected = emptyList<String>()
 
         // When
         settled()
-        val actual = listOf(inView(ASHS_FIGURES), shownWords().size)
+        val actual = shownWords()
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `on a phone at the largest text menu's word gives way, the vitals keeping their figures by their labels`() = onAPhone {
+    fun `on the narrowest desktop at the largest text the vitals keep their figures by their labels`() = inTheNarrowestDesktopWindow {
         // Given
-        theBar(WidthClass.Phone, LARGEST)
-        val expected = listOf(1, 0)
+        theBar(WidthClass.Desktop, LARGEST)
+        val expected = 1
 
         // When
         settled()
-        val actual = listOf(inView(ASHS_FIGURES), shownWords().size)
+        val actual = inView(ASHS_FIGURES)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the narrowest desktop at the largest text a button whose word gave way shows its name while it has the keyboard`() = inTheNarrowestDesktopWindow {
+        // Given
+        theBar(WidthClass.Desktop, LARGEST)
+        val expected = listOf(REST)
+
+        // When
+        settled()
+        onNodeWithContentDescription(REST).requestFocus()
+        settled()
+        val actual = tips()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone at the largest text menu's word gives way`() = onAPhone {
+        // Given
+        theBar(WidthClass.Phone, LARGEST)
+        val expected = emptyList<String>()
+
+        // When
+        settled()
+        val actual = shownWords()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone at the largest text the vitals keep their figures by their labels`() = onAPhone {
+        // Given
+        theBar(WidthClass.Phone, LARGEST)
+        val expected = 1
+
+        // When
+        settled()
+        val actual = inView(ASHS_FIGURES)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the narrowest desktop at the largest text a button whose word gave way shows its name under the pointer`() = inTheNarrowestDesktopWindow {
+        // Given
+        theBar(WidthClass.Desktop, LARGEST)
+        val expected = listOf(MENU)
+
+        // When
+        settled()
+        onNodeWithContentDescription(MENU).performMouseInput { moveTo(center) }
+        settled()
+        val actual = tips()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a button showing its word and taking no key shows no tip while it has the keyboard`() = inADesktopWindow {
+        // Given
+        theBar(WidthClass.Desktop)
+        val expected = emptyList<String>()
+
+        // When
+        settled()
+        onNodeWithContentDescription(REST).requestFocus()
+        settled()
+        val actual = tips()
 
         // Then
         assertEquals(expected, actual)
