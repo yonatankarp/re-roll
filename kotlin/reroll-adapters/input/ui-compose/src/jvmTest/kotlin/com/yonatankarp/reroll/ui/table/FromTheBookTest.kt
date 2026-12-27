@@ -187,6 +187,23 @@ class FromTheBookTest {
     }
 
     @Test
+    fun `a section whose boxes repeat one scene's words still gives the button in a scene whose words lack them`() = inADesktopWindow {
+        // Given
+        val holder = aRun(theStacks(), mapOf(THE_ROAD_TITLE to listOf(road), THE_AMBUSH_TITLE to listOf(road)))
+        played(holder)
+        val expected = listOf(0, 1)
+
+        // When
+        val before = onAllNodesWithText(FROM_THE_BOOK).fetchSemanticsNodes().size
+        holder.takeTheHillPath()
+        waitForIdle()
+        val actual = listOf(before, onAllNodesWithText(FROM_THE_BOOK).fetchSemanticsNodes().size)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a section with nothing to read aloud adds nothing, and the rest come in the order the scene links them`() {
         // Given
         val holder = aRun(theStacks(), mapOf(THE_ROAD_TITLE to listOf(gate, cellar, hall)))

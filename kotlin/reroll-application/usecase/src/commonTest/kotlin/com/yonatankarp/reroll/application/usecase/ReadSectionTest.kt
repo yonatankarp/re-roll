@@ -211,6 +211,31 @@ class ReadAloudBeyondTest {
         // Then
         assertEquals(boxes, actual)
     }
+
+    @Test
+    fun `a scene whose text is empty holds no box`() {
+        // Given
+        val boxes = listOf("Rain drums on the tin roof.")
+
+        // When
+        val actual = readAloudBeyond(boxes, "")
+
+        // Then
+        assertEquals(boxes, actual)
+    }
+
+    @Test
+    fun `a box set apart from the scene's text by its letter case adds to it`() {
+        // Given
+        val boxes = listOf("rain drums on the tin roof.")
+
+        // When
+        val actual = readAloudBeyond(boxes, scene)
+
+        // Then
+        assertEquals(boxes, actual)
+    }
+
 }
 
 // Runs a block that never waits to its end.
