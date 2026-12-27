@@ -6,7 +6,7 @@ import androidx.compose.ui.unit.dp
 /**
  * How a thrown die is drawn: its size, and the size of a die rolled beside it and set aside, drawn faint; the light it
  * is lit by; and the colours of its body, the cover's dark with gold numbers, gilt for the highest face and dark leather for the
- * lowest.
+ * lowest; and the pill under it that says how the roll came out, coloured by its outcome.
  */
 object Dice {
     /** A die thrown on the table. */
@@ -41,4 +41,35 @@ object Dice {
 
     /** The die showing its lowest face, dark leather. */
     val Scheme.lowest: Body get() = Body(leatherRaised, leatherDeep, leatherDeep, leatherInk)
+
+    /**
+     * The pill under a die at rest: its [fill], its [rim] and the colour of its [words] and of the mark beside them
+     * ([mark]); a [halo] round its rim where the roll is to be celebrated, none elsewhere.
+     */
+    data class Pill(val fill: Color, val rim: Color, val words: Color, val mark: Color, val halo: Color? = null)
+
+    /** A roll that went the player's way: light paper with a gold rim and tick. */
+    val Scheme.gained: Pill get() = Pill(panel, edge, ink, edge)
+
+    /** A Critical Hit: light paper with a gilt rim, a gold mark and the glow round it. */
+    val Scheme.perfect: Pill get() = Pill(panel, gilt, ink, edge, glow)
+
+    /** A roll that went nowhere: grey and quiet. */
+    val Scheme.lost: Pill get() = Pill(muted, muted, parchment, parchment)
+
+    /** A roll that hurt one of the party: red, the only red on the pill. */
+    val Scheme.harm: Pill get() = Pill(danger, danger, parchment, parchment)
+
+    /** A roll with nothing to reach: light paper with a quiet rim. */
+    val Scheme.told: Pill get() = Pill(panel, cardEdge, ink, ink)
+
+    /** How wide the pill's rim is drawn, and the glow round a celebrated one. */
+    val verdictRim = 1.5.dp
+    val verdictHalo = 4.dp
+
+    /** How far above and behind the die what was added starts its flight onto it. */
+    val flight = 40.dp
+
+    /** The widest the pill grows before its words wrap. */
+    val verdictWidth = 360.dp
 }

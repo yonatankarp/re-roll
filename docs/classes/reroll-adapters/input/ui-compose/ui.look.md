@@ -121,11 +121,20 @@ classDiagram
         +NUMBER_FROM: Float
         +NUMBER_SHARE: Float
         +SET_ASIDE_ALPHA: Float
+        +flight: Dp
+        +gained: Dice.Pill
+        +harm: Dice.Pill
         +highest: Dice.Body
+        +lost: Dice.Pill
         +lowest: Dice.Body
+        +perfect: Dice.Pill
         +plain: Dice.Body
         +setAside: Dp
         +thrown: Dp
+        +told: Dice.Pill
+        +verdictHalo: Dp
+        +verdictRim: Dp
+        +verdictWidth: Dp
     }
     class `Dice.Body` {
         <<data>>
@@ -133,6 +142,14 @@ classDiagram
         +light: Color
         +numbers: Color
         +shade: Color
+    }
+    class `Dice.Pill` {
+        <<data>>
+        +fill: Color
+        +halo: Color?
+        +mark: Color
+        +rim: Color
+        +words: Color
     }
     class `Faces` {
         +body: FontFamily

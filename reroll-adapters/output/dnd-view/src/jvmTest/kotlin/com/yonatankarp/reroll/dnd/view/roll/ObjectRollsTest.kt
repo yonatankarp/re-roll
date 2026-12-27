@@ -50,7 +50,10 @@ class ObjectRollsTest {
     fun `an attack on an object is hollis's own attack roll against its name and armor class`() {
         // Given
         val road = theRoadsideWith(THE_CART)
-        val expected = Roll(HOLLIS, "Longsword → the supply cart", "12 + 5 = 17 vs AC 15", Roll.Outcome.Hit, Roll.Kept(D20, 12), mine = true)
+        val expected = Roll(
+            HOLLIS, "Longsword → the supply cart", "12 + 5 = 17 vs AC 15", Roll.Outcome.Hit, Roll.Kept(D20, 12), mine = true, bonus = 5,
+            verdict = Roll.Verdict.Gained, said = "Hollis Brand's Longsword finds the supply cart.",
+        )
 
         // When
         val actual = THE_VIEW.roll(swungAt(road, D20Face.of(12), 17, hit = true), road)
@@ -63,10 +66,26 @@ class ObjectRollsTest {
     fun `an attack on an object on a natural 1 is a miss and says why`() {
         // Given
         val road = theRoadsideWith(THE_CART)
-        val expected = Roll(HOLLIS, "Longsword → the supply cart", "1 + 5 = 6 vs AC 15, natural 1", Roll.Outcome.Miss, Roll.Kept(D20, 1), mine = true)
+        val expected = Roll(
+            HOLLIS, "Longsword → the supply cart", "1 + 5 = 6 vs AC 15, natural 1", Roll.Outcome.Miss, Roll.Kept(D20, 1), mine = true, bonus = 5,
+            verdict = Roll.Verdict.Lost, said = "The supply cart turns Hollis Brand's Longsword aside.",
+        )
 
         // When
         val actual = THE_VIEW.roll(swungAt(road, D20Face.ONE, 6, hit = false), road)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an attack on an object on a natural 20 is told as a perfect blow`() {
+        // Given
+        val road = theRoadsideWith(THE_CART)
+        val expected = Roll.Verdict.Perfect to "A perfect blow. Hollis Brand's Longsword tears into the supply cart."
+
+        // When
+        val actual = THE_VIEW.roll(swungAt(road, D20Face.TWENTY, 25, hit = true), road)?.let { it.verdict to it.said }
 
         // Then
         assertEquals(expected, actual)
@@ -114,7 +133,10 @@ class ObjectRollsTest {
         // Given
         val road = theRoadsideWith(THE_CART)
         val expected = listOf(
-            Roll(HOLLIS, "Longsword → the supply cart", "12 + 5 = 17 vs AC 15", Roll.Outcome.Hit, Roll.Kept(D20, 12), mine = true),
+            Roll(
+                HOLLIS, "Longsword → the supply cart", "12 + 5 = 17 vs AC 15", Roll.Outcome.Hit, Roll.Kept(D20, 12), mine = true, bonus = 5,
+                verdict = Roll.Verdict.Gained, said = "Hollis Brand's Longsword finds the supply cart.",
+            ),
             Roll("The supply cart", "Damage taken", "7", Roll.Outcome.None),
         )
 

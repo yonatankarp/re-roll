@@ -16,10 +16,11 @@ import kotlin.math.pow
 /**
  * A die of [shape], a d20 unless another is given, drawn as a solid on a canvas, [thrown] of the way from its throw (0) to rest (1), where it shows [face]: its
  * faces turned towards the eye drawn back to front, each lit by how squarely it meets the light, the numbers on those
- * turned well towards the eye written upright on them, larger and stronger the more squarely they face it. Coloured as [body] says.
+ * turned well towards the eye written upright on them, larger and stronger the more squarely they face it, the face it
+ * rests on showing [written] in place of its own number. Coloured as [body] says.
  */
 @Composable
-internal fun Die(face: Int, thrown: Float, body: Dice.Body, modifier: Modifier = Modifier, shape: DieShape = DieShape.D20) {
+internal fun Die(face: Int, thrown: Float, body: Dice.Body, modifier: Modifier = Modifier, shape: DieShape = DieShape.D20, written: Int = face) {
     val measurer = rememberTextMeasurer()
     val type = MaterialTheme.typography.titleLarge
     Canvas(modifier) {
@@ -43,7 +44,7 @@ internal fun Die(face: Int, thrown: Float, body: Dice.Body, modifier: Modifier =
                 // The face shown reads large; its neighbours, turned away, fall off fast.
                 val squarely = facing.z.pow(Dice.NUMBER_FALL)
                 val text = measurer.measure(
-                    "${shown.number}",
+                    "${if (shown.number == face) written else shown.number}",
                     type.copy(color = body.numbers.copy(alpha = squarely), fontSize = (size.minDimension * Dice.NUMBER_SHARE * squarely).toSp()),
                 )
                 drawText(text, topLeft = onScreen(turn.of(shown.middle)) - Offset(text.size.width / 2f, text.size.height / 2f))
