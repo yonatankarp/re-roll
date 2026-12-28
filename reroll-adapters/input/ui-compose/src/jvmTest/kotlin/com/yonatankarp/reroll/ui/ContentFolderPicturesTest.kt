@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.yonatankarp.reroll.application.port.input.content.InstallZip
 import com.yonatankarp.reroll.application.port.input.content.ZipInstalled
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
@@ -180,7 +181,7 @@ class ContentFolderPicturesTest {
 
     // A zip installed by its button, and what came of it, [told], on the shelf.
     private fun ComposeUiTest.install(told: String) {
-        onAllNodesWithText(INSTALL_ZIP).onFirst().performClick()
+        onAllNodesWithText(INSTALL_ZIP).onFirst().performScrollTo().performClick()
         waitUntil(timeoutMillis = PATIENCE) { shows(told) }
     }
 
