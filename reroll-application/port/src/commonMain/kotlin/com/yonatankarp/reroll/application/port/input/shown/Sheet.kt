@@ -8,8 +8,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
  * The sheet of one of the party, the [actor] it shows: its [title] and the line under it, when it has one
  * ([subtitle]); the few figures kept in view, such as hit points ([summary]); words such as its conditions ([tags]);
  * the whole sheet, a section at a time ([sections]); and the conditions waiting to take hold in its next fight, each by its
- * mark, such as "frightened" ([nextFight]); and the picture the content shows them by, where it has one ([picture]).
- * Its lists are kept as they are now whatever becomes of those given.
+ * mark, such as "frightened" ([nextFight]); the picture the content shows them by, where it has one ([picture]); and
+ * how many hit points they have of how many, where the system shows it ([health]). Its lists are kept as they are now whatever becomes of those given.
  */
 @ConsistentCopyVisibility
 data class Sheet private constructor(
@@ -21,7 +21,19 @@ data class Sheet private constructor(
     val sections: List<Section>,
     val nextFight: List<String>,
     val picture: PicturePath?,
+    val health: Health?,
 ) {
+    /** The [current] hit points of the [max] there are, none fewer than none nor more than all of them. */
+    data class Health(val current: Int, val max: Int) {
+        init {
+            require(max > 0) { "There is at least one hit point to have, not $max" }
+            require(current in 0..max) { "Hit points left are from none to all $max, not $current" }
+        }
+
+        /** How much of them is left, from 0 for none to 1 for all. */
+        val share: Float get() = current.toFloat() / max
+    }
+
     /**
      * A figure on a sheet: what it is ([label]) and what it stands at ([value]), already written out; more of it to
      * open on demand ([detail]); a small line under the value ([note]); whether it is marked, such as a proficient
@@ -84,6 +96,7 @@ data class Sheet private constructor(
             sections: List<Section> = emptyList(),
             nextFight: List<String> = emptyList(),
             picture: PicturePath? = null,
-        ): Sheet = Sheet(actor, title, subtitle, summary.toList(), tags.toList(), sections.toList(), nextFight.toList(), picture)
+            health: Health? = null,
+        ): Sheet = Sheet(actor, title, subtitle, summary.toList(), tags.toList(), sections.toList(), nextFight.toList(), picture, health)
     }
 }

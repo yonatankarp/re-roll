@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,7 +40,6 @@ import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -70,7 +68,6 @@ import com.yonatankarp.reroll.ui.creation.keyed
 import com.yonatankarp.reroll.ui.dice.ThrownDice
 import com.yonatankarp.reroll.ui.dice.skipsTheDice
 import com.yonatankarp.reroll.ui.frame.Confirmation
-import com.yonatankarp.reroll.ui.frame.FALLEN
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.NoticeLine
 import com.yonatankarp.reroll.ui.frame.NumberKeys
@@ -84,7 +81,6 @@ import com.yonatankarp.reroll.ui.look.ButtonLook
 import com.yonatankarp.reroll.ui.look.Display
 import com.yonatankarp.reroll.ui.look.Divider
 import com.yonatankarp.reroll.ui.look.Glyph
-import com.yonatankarp.reroll.ui.look.Medallion
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Pinned
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -221,6 +217,11 @@ fun Play(
                         Fight(
                             fight, screen.pieces, touched = width != WidthClass.Desktop, zoom, screen.picked, walk, intents::pickFighter, preview, Modifier.fillMaxSize(),
                             cues = screen.cues, held = screen.held, waiting = screen.thrown.isNotEmpty(), playing = screen.playing, onCue = intents::beginCue, onCuesDone = intents::putAwayTheCues,
+                            own = page?.party?.firstOrNull()?.actor,
+                            seated = page?.party.orEmpty().map { it.actor }.toSet(),
+                            seats = { order ->
+                                page?.party?.takeIf { it.isNotEmpty() }?.let { Seats(it, page.closing?.fallen == true, screen.pieces, compact = width != WidthClass.Desktop, turns = order) }
+                            },
                             over = { tokens, controls -> ThrownDice(screen.thrown, intents::putAwayTheDice, Modifier.fillMaxSize(), tokens, controls) },
                         )
                         // A fight with no board has no tokens to keep clear of.
@@ -238,7 +239,7 @@ fun Play(
                             LeftPage(screen, Modifier.weight(1f).fillMaxWidth())
                             // While a level's pick is made, its card takes the party's place under the painting.
                             when (val levelling = page?.card?.takeIf { page.levelUp != null && page.closing == null }) {
-                                null -> page?.party?.takeIf { it.isNotEmpty() }?.let { PartyRow(it, page.closing?.fallen == true, screen.pieces, Modifier.padding(top = Sizes.wide)) }
+                                null -> page?.party?.takeIf { it.isNotEmpty() }?.let { Seats(it, page.closing?.fallen == true, screen.pieces, compact = false, Modifier.padding(top = Sizes.wide)) }
                                 else -> MomentCard(levelling, Modifier.padding(top = Sizes.wide))
                             }
                         }
@@ -256,7 +257,7 @@ fun Play(
                         Row(Modifier.fillMaxSize().padding(Sizes.margin), horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
                             Column(Modifier.weight(1f).fillMaxHeight()) {
                                 LeftPage(screen, Modifier.weight(1f).fillMaxWidth())
-                                page?.party?.takeIf { it.isNotEmpty() }?.let { PartyRow(it, page.closing?.fallen == true, screen.pieces, Modifier.padding(top = Sizes.margin)) }
+                                page?.party?.takeIf { it.isNotEmpty() }?.let { Seats(it, page.closing?.fallen == true, screen.pieces, compact = false, Modifier.padding(top = Sizes.margin)) }
                             }
                             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent)
                         }
@@ -265,6 +266,10 @@ fun Play(
                         painting = { Painting(screen, Modifier.padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin).fillMaxWidth()) },
                         page = { Column(Modifier.fillMaxWidth().padding(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent) },
                     )
+                }
+                // On one page the party sits along its foot, but while a hero is made or a level's card is up.
+                if (width == WidthClass.Phone && page?.making == null && page?.levelUp == null) {
+                    page?.party?.takeIf { it.isNotEmpty() }?.let { Seats(it, page.closing?.fallen == true, screen.pieces, compact = true, Modifier.padding(Sizes.near)) }
                 }
                 val run = screen.run
                 if (run is PlayScreen.Run.Refused && run.retries) Pinned { BookButton(TRY_AGAIN, intents::playAgain, Modifier.weight(1f), look = ButtonLook.Primary) }
@@ -606,37 +611,6 @@ private fun Ending(closing: Closing, onPlayAgain: () -> Unit, onMenu: () -> Unit
 @Composable
 private fun RunningHead(title: String, modifier: Modifier = Modifier) {
     Text(title, modifier, style = MaterialTheme.typography.titleSmall)
-}
-
-/**
- * Who travels, under the plate: each of the [party] as a medallion, with their name and the first figure their sheet
- * keeps in view beside it, such as hit points, a party too large for one line going on to the next; each read out as
- * one, its figure by its label, the medallion showing their sheet's picture from [pictures], where it is read. Once the
- * player's hero, the first, has [fallen], they read so, as the bar does.
- */
-@Composable
-private fun PartyRow(party: List<Sheet>, fallen: Boolean, pictures: Map<PicturePath, ImageBitmap>, modifier: Modifier = Modifier) {
-    FlowRow(
-        modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Sizes.wide, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(Sizes.near),
-    ) {
-        party.forEachIndexed { at, member ->
-            // Shown and read: the fallen hero's word, else the first figure, by its label when read.
-            val (figure, read) = if (fallen && at == 0) FALLEN to FALLEN else member.summary.firstOrNull().let { row -> row?.value to row?.let { "${it.label} ${it.value}" } }
-            Row(
-                Modifier.clearAndSetSemantics { contentDescription = listOfNotNull(member.title, read).joinToString(", ") },
-                horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Medallion(member.title, Sizes.medallion, picture = member.picture?.let(pictures::get))
-                Column {
-                    Text(member.title, style = MaterialTheme.typography.bodyMedium, color = Palette.ink)
-                    figure?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                }
-            }
-        }
-    }
 }
 
 /** The pick whose details are open over the page, if any. */
