@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.grid.SQUARE_FEET
 import com.yonatankarp.reroll.dnd.grid.STEPS
 import com.yonatankarp.reroll.dnd.grid.Square
 import kotlin.concurrent.Volatile
+import kotlin.math.floor
 import kotlin.math.sign
 
 /**
@@ -285,9 +286,11 @@ class Terrain(
      * that point alone, whole numbers being the grid's lines.
      */
     fun cover(from: Square, to: Square, creatures: Set<Square>, point: Pair<Double, Double>? = null): Cover {
-        // Only squares in the box the two span, other than the two themselves, can be in the way.
-        val box = (minOf(from.y, to.y)..maxOf(from.y, to.y)).flatMap { y ->
-            (minOf(from.x, to.x)..maxOf(from.x, to.x)).map { x -> Square(x, y) }
+        // Only squares in the box the two span, and a square a point lines start from touches, other than the two
+        // themselves, can be in the way: the box runs in whole rows and columns, so either square at a point will do.
+        val ends = listOf(from, to) + listOfNotNull(point?.let { (px, py) -> Square(floor(px).toInt(), floor(py).toInt()) })
+        val box = (ends.minOf { it.y }..ends.maxOf { it.y }).flatMap { y ->
+            (ends.minOf { it.x }..ends.maxOf { it.x }).map { x -> Square(x, y) }
         }.filter { it != from && it != to }
         val nearWalls = box.filter { it in walls.squares }
         val blocked = if (nearWalls.isEmpty()) {

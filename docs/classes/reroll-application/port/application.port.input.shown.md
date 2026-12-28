@@ -55,17 +55,10 @@ classDiagram
     }
     class `ChoiceGroup.Choice` {
         <<data>>
-        +band: ChoiceGroup.Choice.Band?
         +detail: String?
         +figures: ChoiceGroup.Choice.Figures?
         +label: String
         +option: Option.Id
-    }
-    class `ChoiceGroup.Choice.Band` {
-        <<enum>>
-        Likely
-        EvenOdds
-        LongShot
     }
     class `ChoiceGroup.Choice.Figures` {
         <<data>>
@@ -180,6 +173,7 @@ classDiagram
         <<data>>
         +acting: Boolean
         +aimedAt: List#lt;Option.Id#gt;
+        +armour: String?
         +chosen: Int
         +conditions: List#lt;Combat.Condition#gt;
         +cover: Combat.Cover?
@@ -187,12 +181,13 @@ classDiagram
         +dying: Boolean
         +health: Float?
         +id: ActorId
-        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?, dying: Boolean, strike: Combat.Fighter.Strike?)$ Combat.Fighter
+        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?, armour: String?, dying: Boolean, strike: Combat.Fighter.Strike?, silhouette: Boolean)$ Combat.Fighter
         +kind: Combat.Fighter.Kind?
         +name: String
         +picture: PicturePath?
         +reach: Int?
         +side: Combat.Side
+        +silhouette: Boolean
         +square: Combat.Square?
         +strike: Combat.Fighter.Strike?
         +whyNot: String?
@@ -671,7 +666,6 @@ classDiagram
     `Card` *-- `Card.Icon` : icon
     `Card` *-- `Card.Member` : members
     `ChoiceGroup.Choice.Figures` --> `ChoiceGroup.Choice.Odds` : odds
-    `ChoiceGroup.Choice` *-- `ChoiceGroup.Choice.Band` : band
     `ChoiceGroup.Choice` *-- `ChoiceGroup.Choice.Figures` : figures
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
     `Combat.Board.BattleMap` *-- `Combat.Board.BattleMap.Crop` : crop
