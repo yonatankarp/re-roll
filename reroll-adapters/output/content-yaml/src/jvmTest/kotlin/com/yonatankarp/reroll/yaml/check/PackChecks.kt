@@ -23,7 +23,7 @@ internal const val TALE = "main/adventures/tale"
 
 /**
  * The plugins under [roots] of this storage checked for d6: each adventure refused for what [bound] finds, or else its
- * scenes linking what [linked] gives, the folders of the kinds [unread] names (folder to kind) left out, by d6's files as by its runs, and taken in any shape, but the ids [references] say they name held to the run, each entry handed to [lint], and the libraries held to the entities.
+ * scenes linking what [linked] gives and its encounters fielding [fighters], the folders of the kinds [unread] names (folder to kind) left out, by d6's files as by its runs, and taken in any shape, but the ids [references] say they name held to the run, each entry handed to [lint], and the libraries held to the entities.
  */
 internal fun Storage.checked(
     vararg roots: String = arrayOf("main"),
@@ -31,10 +31,11 @@ internal fun Storage.checked(
     unread: Map<String, String> = emptyMap(),
     references: List<UnreadReference> = emptyList(),
     lint: (Yaml) -> List<String> = { emptyList() },
+    fighters: Set<String> = emptySet(),
     linked: (SceneLinks<D6Check>) -> List<String> = SceneLinks<D6Check>::written,
 ): PackReport = checkPack(
     Folders(folder), roots.toList(), D6System.definition, unreadBy(unread.keys), D6Story(),
-    { id, adventure, content -> bound(id, adventure, content).takeIf { it.isNotEmpty() }?.let { RunBound.Refused(it) } ?: RunBound.Linking(linked) },
+    { id, adventure, content -> bound(id, adventure, content).takeIf { it.isNotEmpty() }?.let { RunBound.Refused(it) } ?: RunBound.Linking(fighters, linked) },
     unread.mapValues { (_, kind) -> anyShape(kind) }, references, lint, D6_COVERAGE,
 )
 
@@ -43,7 +44,7 @@ internal fun Storage.checked(
  * d6's files leave [leftOut] out of a run.
  */
 internal fun Storage.checkedWith(unread: Map<String, UnreadKind>, leftOut: Set<String> = unread.keys): PackReport =
-    checkPack(Folders(folder), listOf("main"), D6System.definition, unreadBy(leftOut), D6Story(), { _, _, _ -> RunBound.Linking(SceneLinks<D6Check>::written) }, unread, emptyList(), { emptyList() }, D6_COVERAGE)
+    checkPack(Folders(folder), listOf("main"), D6System.definition, unreadBy(leftOut), D6Story(), { _, _, _ -> RunBound.Linking(linked = SceneLinks<D6Check>::written) }, unread, emptyList(), { emptyList() }, D6_COVERAGE)
 
 /** d6's files, leaving a rules plugin's rulings and [folders] out of a run, as D&D's leave its kinds not played yet. */
 private fun unreadBy(folders: Set<String>) = D6Entries(leftUnread = setOf("rulings") + folders)

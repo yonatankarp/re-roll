@@ -4,6 +4,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.art.CREDITS
 import com.yonatankarp.reroll.yaml.art.Credits
+import com.yonatankarp.reroll.yaml.art.NO_BORROWED_PICTURE
+import com.yonatankarp.reroll.yaml.art.borrowingNone
 import com.yonatankarp.reroll.yaml.art.entriesOf
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.plugin.Catalog
@@ -22,8 +24,9 @@ internal val PICTURE = Regex("""\.(png|jpe?g|webp|gif)$""", RegexOption.IGNORE_C
 /**
  * What is wrong with the pictures of a [plugin] that loaded, its run's [content] read: its art index names files it
  * holds, pictures, plugins among those [installed], scenes loaded, content loaded and people, each of the [npcs] or
- * content loaded, as a pregen, and heroes of classes and species loaded, and no id in two of its entries; each
- * scene's art is a picture;
+ * content loaded, as a pregen, and heroes of classes and species loaded, and no id in two of its entries, and those it
+ * lists as borrowing no picture are npcs of the adventure or among the [fighters] its encounters field; each scene's art
+ * is a picture;
  * every picture an encounter names is there; and a shipped plugin credits each picture and sound it holds, and only
  * those, in its credits.
  */
@@ -33,11 +36,12 @@ internal fun artOf(
     content: Content.Read<*, *, *, *, *>,
     installed: Set<String>,
     npcs: Set<String>,
+    fighters: Set<String>,
 ): List<PackFinding> {
     val id = plugin.manifest.id
     val files = plugin.files.toSet()
     val found = mutableListOf<PackFinding>()
-    if (ART_INDEX in files) found += indexed(storage, plugin, content, installed, npcs)
+    if (ART_INDEX in files) found += indexed(storage, plugin, content, installed, npcs) + borrowers(storage, plugin, npcs, fighters)
     if (plugin.folder == KindFolder.Adventures) {
         for (scene in yamlAt(storage, "${plugin.root}/scenes.yaml")?.sequence().orEmpty().mapNotNull { it.mapping() }) {
             val art = scene["art"]?.text() ?: continue
@@ -81,6 +85,22 @@ private fun indexed(
         found += people(id.value, file, picture, entry, npcs, { content.library.entry(it) != null }) { PackFinding.NotLoadedContent(id, file, picture, it) }
         found += heroes(id.value, file, picture, entry) { content.library.entry(it) != null }
         found
+    }
+}
+
+// What is wrong with those the adventure's art index lists as borrowing no picture: an npc that is none of the adventure's
+// own among the [npcs], or anyone else who is none of the [fighters].
+private fun borrowers(storage: Folders, plugin: Catalog.Plugin, npcs: Set<String>, fighters: Set<String>): List<PackFinding> {
+    val id = plugin.manifest.id
+    val file = "${plugin.root}/$ART_INDEX"
+    val listed = borrowingNone(yamlAt(storage, file))
+    return listed.mapNotNull { who ->
+        val person = ContentId.parse(who)?.takeIf { it.kind == NPC }
+        when {
+            person == null -> if (who in fighters) null else PackFinding.NoSuchFighter(id, file, who)
+            person.plugin == id && who in npcs -> null
+            else -> PackFinding.NoSuchNpc(id.value, file, NO_BORROWED_PICTURE, who)
+        }
     }
 }
 

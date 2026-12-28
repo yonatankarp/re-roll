@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.port.input.shown
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
@@ -284,6 +285,20 @@ class CombatTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { Combat.Board(16, 11, null, emptySet(), emptyList(), emptySet(), listOf(atTheEdge)) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter with a picture cannot be drawn as a plain figure`() {
+        // Given
+        val expected = "A fighter drawn as a plain figure has no picture, not a/chief.webp"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            Combat.Fighter(ActorId("rearguard:chief-1"), "Goblin Chief", Combat.Side.Enemy, acting = false, listOf("Unhurt"), Combat.Square(10, 7), PicturePath.of("a/chief.webp"), silhouette = true)
+        }.message
 
         // Then
         assertEquals(expected, actual)
