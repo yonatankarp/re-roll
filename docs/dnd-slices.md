@@ -16619,7 +16619,9 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
   move ends in another's space.
 - **Told.** `open` (others may enter its space, a swarm's "vice versa") and `terrain` (no extra cost on difficult
   terrain) are not played; a passive writing either true is told and left out whole, so a swarm passes no one rather
-  than passing without being passed.
+  than passing without being passed. A passage held only while something is so (`while`, `whileAspect`, as a
+  subclass feature that passes walls in some form or light writes it) is told and left out whole too: the rules would
+  otherwise play it always, which is stronger than printed.
 - **Incorporeal Movement** (`walls: true, costly: true` beside `creatures: any`; the ghost, the specter, the
   will-o'-wisp and the wraith): it passes walls as well as creatures, and every wall and every creature's space it
   passes, an ally's and a Tiny one's too, is Difficult Terrain, as "as if they were Difficult Terrain" prints. Two

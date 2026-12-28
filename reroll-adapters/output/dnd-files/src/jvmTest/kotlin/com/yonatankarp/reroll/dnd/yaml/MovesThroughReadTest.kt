@@ -65,6 +65,19 @@ class MovesThroughReadTest {
     }
 
     @Test
+    fun `a passage held only while something is so is told and left out whole`() {
+        // Given
+        val expected = emptyList<Passive>() to listOf(NotPlayedYet("passives.0.while", "while"), NotPlayedYet("passives.0.whileAspect", "whileAspect"))
+
+        // When
+        val read = aFeatureWithPassives("{ kind: moveThrough, creatures: any, walls: true, costly: true, while: hidden, whileAspect: shadow }")
+        val actual = read.passives to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `of the srd's stat blocks twelve pass or squeeze and eleven tell their passage`() {
         // Given: the four incorporeal, the air, fire and water elementals and the stalker, and the three oozes and the
         // shadow pass; the seven swarms let others in, and the four burrowers pass walls without passing creatures
