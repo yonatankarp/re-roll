@@ -561,8 +561,9 @@ class Monster(
      * from spells makes it, and how many [projectiles] its spell attack throws, each its own attack roll, as Scorching
      * Ray's rays are (1 for one attack), the [burst] a spell attack's shard goes off in, hit or miss, where it prints
      * one (null for none), and the damage a hit deals in place of the attack's on an [occasional] moment its stat block
-     * prints (null for one that prints none), and whether it is made only at a creature the monster can see ([seen]). An
-     * attack that grapples may deal no damage, its hit grappling in place of it.
+     * prints (null for one that prints none), and whether it is made only at a creature the monster can see ([seen]), and
+     * what else a hit of it leaves on its target, after its damage, in the order its stat block prints ([onHit]; none for
+     * one that leaves nothing). An attack that grapples may deal no damage, its hit grappling in place of it.
      */
     class Action(
         override val name: String,
@@ -577,8 +578,11 @@ class Monster(
         val burst: Burst? = null,
         val occasional: Occasional? = null,
         val seen: Boolean = false,
+        onHit: List<OnHit> = emptyList(),
     ) : Printed {
         val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
+
+        val onHit: List<OnHit> = onHit.toList()
 
         init {
             require(name.isNotEmpty()) { "An action has a name" }
@@ -589,6 +593,61 @@ class Monster(
             require(projectiles >= 1) { "An attack throws at least one projectile, not $projectiles" }
             require(spell || projectiles == 1) { "Only a spell attack throws several projectiles" }
             require(spell || burst == null) { "Only a spell attack bursts" }
+            require(grapple == null || this.onHit.isEmpty()) { "A hit that grapples leaves nothing else but what the grapple holds" }
+        }
+
+        /**
+         * What a hit leaves on its target besides its damage, each given after the damage is dealt, in its printed order,
+         * and none of them to a creature immune to it.
+         */
+        sealed interface OnHit {
+            /** The target is knocked Prone, only where it is no larger than the [largest] size printed, if one is. */
+            data class KnockedProne(val largest: Size? = null) : OnHit
+
+            /**
+             * The target has [condition] for as long as it [lasts]: until the start or the end of the monster's next
+             * turn, or the end of the target's own next turn. Neither Prone, which [KnockedProne] gives, nor Grappled,
+             * which a [Grapple] gives.
+             */
+            data class Afflicted(val condition: Condition, val lasts: Lasting) : OnHit {
+                init {
+                    require(condition != Condition.Prone && condition != Condition.Grappled) { "A hit gives $condition otherwise" }
+                    require(lasts !is Lasting.Minutes) { "A condition a hit gives lasts until a turn starts or ends, not $lasts" }
+                }
+            }
+
+            /**
+             * The target is pushed [feet] straight away from the monster, only where it is no larger than the [largest]
+             * size printed, if one is.
+             */
+            data class PushedAway(val feet: Int, val largest: Size? = null) : OnHit {
+                init {
+                    require(feet >= 1) { "A push moves a creature at least 1 foot, not $feet" }
+                }
+            }
+
+            /**
+             * The next attack roll against the target has Advantage, whoever makes it, if made before the moment it
+             * [lasts] to: the start or the end of the monster's next turn, or the end of the target's own next turn.
+             */
+            data class OpenToTheNextAttack(val lasts: Lasting) : OnHit {
+                init {
+                    require(lasts !is Lasting.Minutes) { "Advantage a hit gives lasts until a turn starts or ends, not $lasts" }
+                }
+            }
+
+            /**
+             * The target's next attack roll has Disadvantage, if made before the moment it [lasts] to: the start or the
+             * end of the monster's next turn, or the end of the target's own next turn.
+             */
+            data class HampersItsNextAttack(val lasts: Lasting) : OnHit {
+                init {
+                    require(lasts !is Lasting.Minutes) { "Disadvantage a hit gives lasts until a turn starts or ends, not $lasts" }
+                }
+            }
+
+            /** At the end of the target's next turn, before the monster's next turn ends, it takes [dice] of [type], once. */
+            data class DamageAtItsTurnEnd(val dice: DiceExpression, val type: DamageType) : OnHit
         }
 
         /**
