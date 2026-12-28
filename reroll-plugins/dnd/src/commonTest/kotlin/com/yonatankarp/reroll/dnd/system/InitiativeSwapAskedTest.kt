@@ -264,4 +264,18 @@ class InitiativeSwapAskedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a hero with alert fights with every member set apart, so it is asked to swap with each of them`() {
+        // Given
+        val party = DndState(listOf(thePlayer(SRD_FIGHTER), aCompanion(FIRST), aCompanion(SECOND)))
+            .withApart(ActorId.PLAYER).withApart(FIRST).withApart(SECOND)
+        val expected = alertAsking(listOf(FIRST, SECOND))
+
+        // When
+        val actual = asked(party)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

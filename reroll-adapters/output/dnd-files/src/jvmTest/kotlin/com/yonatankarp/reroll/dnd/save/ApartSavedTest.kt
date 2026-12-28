@@ -74,6 +74,18 @@ class ApartSavedTest {
     }
 
     @Test
+    fun `someone the run does not hold set apart is malformed at the state`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_STATE))
+
+        // When
+        val actual = dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = DndState(listOf(THE_DYING_CLERIC, THE_THIEF), apart = setOf(ActorId("companion-5"))))))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `those apart read back in the order set apart, so the save is written again as it was`() {
         // Given
         val written = dndJsonSaves.write(aSaveHolding(state = DndState(listOf(THE_DYING_CLERIC, THE_THIEF), apart = setOf(THE_ROGUE, ActorId.PLAYER))))

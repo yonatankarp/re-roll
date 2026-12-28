@@ -184,4 +184,30 @@ class ApartFromFightsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an ally stable at 0 hit points gets up after a fight it was in, everyone being apart`() {
+        // Given
+        val run = theFighterAndItsAlly(aCompanion(ALLY, hp = 0).copy(deathSaves = Actor.DeathSaves.Stable))
+            .withApart(PLAYER).withApart(ALLY)
+        val expected = 1
+
+        // When
+        val actual = run.onTheRoad().afterAll(DndEvent.CombatEnded).actors.getValue(ALLY).hp
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the share of damage leans on a fighter low on hit points as if no one were apart, everyone being apart`() {
+        // Given: the fighter at 2 Hit Points and its ally in the fight, as with no one apart
+        val expected = PartyShare.of(0.47)
+
+        // When
+        val actual = theFighterAndItsAlly().withPlayer { it.copy(hp = 2) }.withApart(PLAYER).withApart(ALLY).onTheRoad().combat?.partyShare
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
