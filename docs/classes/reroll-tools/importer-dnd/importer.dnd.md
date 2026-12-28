@@ -213,7 +213,7 @@ classDiagram
     }
     class `Placed` {
         +body: String
-        +entity: String?
+        +entities: List#lt;String#gt;
         +file: String
         +level: Int
         +text: String
