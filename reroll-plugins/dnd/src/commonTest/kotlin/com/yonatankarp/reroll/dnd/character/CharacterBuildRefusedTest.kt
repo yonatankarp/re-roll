@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability.Wisdom
 import com.yonatankarp.reroll.dnd.ability.Skill.Arcana
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.Answer.Abilities.Cap
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.Finding
+import com.yonatankarp.reroll.dnd.character.CharacterBuild.Finding.IncreaseBeyondBackground
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.Finding.IncreaseOutOfRange
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.Finding.IncreaseOutsideBackground
 import com.yonatankarp.reroll.dnd.character.CharacterBuild.Finding.NoLevelData
@@ -100,6 +101,24 @@ class CharacterBuildRefusedTest {
 
         // When
         val actual = buildOf(increase = mapOf(Intelligence to 2, Constitution to 1)).findings()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background increase of more than 3 in all is refused, whatever its shape`() {
+        // Given
+        val table = listOf(
+            mapOf(Strength to 2, Dexterity to 1) to emptyList(),
+            mapOf(Strength to 1, Dexterity to 1, Constitution to 1) to emptyList(),
+            mapOf(Strength to 2, Dexterity to 2) to listOf(IncreaseBeyondBackground(4)),
+            mapOf(Strength to 2, Dexterity to 1, Constitution to 1) to listOf<Finding>(IncreaseBeyondBackground(4)),
+        )
+        val expected = table.map { (_, findings) -> findings }
+
+        // When
+        val actual = table.map { (increase, _) -> buildOf(increase = increase).findings() }
 
         // Then
         assertEquals(expected, actual)
