@@ -200,6 +200,21 @@ class FreeMaterialComponentTest {
     }
 
     @Test
+    fun `without its pouch the wizard casts no shield at magic missile`() {
+        // Given
+        val shield = SHIELD.withAMaterialComponent()
+        val wizard = thePlayer(SRD_WIZARD).copy(build = wizardPregen(1, levelled = listOf(shield)).built())
+        val carrying = listOf(listOf(ROPE), listOf(POUCH))
+        val expected = listOf(null, Reaction.Cast(SHIELD.id, Spell.Level.of(1)))
+
+        // When
+        val actual = carrying.map { carried -> wizard.carrying(carried).wardAgainst(MAGIC_MISSILE.id, RULEBOOK) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `without its pouch the wizard casts no rebuke at the goblin that hurt it`() {
         // Given: the goblin on 5,8 beside the wizard on 5,9, within the rebuke's reach
         val rebuke = HELLISH_REBUKE.withAMaterialComponent()

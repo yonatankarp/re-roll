@@ -1,10 +1,15 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.character.built
+import com.yonatankarp.reroll.dnd.character.wizardPregen
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.spellId
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -64,6 +69,16 @@ private fun Played.warded(): List<DndEvent.Warded> =
 private fun aRivalWizard(budget: Actor.Budget = Actor.Budget.Whole) = asACompanion(aWizard(3), RIVAL, Actor.Side.Enemy).copy(budget = budget)
 
 private fun theRivalAndAGoblin(rival: Actor = aRivalWizard()): DndState = anArena(aWizard(1) to Square(5, 9), rival to Square(5, 5), aGoblin() to Square(7, 5))
+
+/** A made-up Reaction spell that answers Magic Missile as Shield does but sets a base Armor Class, raising none. */
+private val A_REBUFF = Spell(
+    spellId("rebuff"), Spell.Level.of(1), 5, MAGE_ARMOR.resolves, Spell.CastingTime.Reaction,
+    trigger = Spell.Trigger(Spell.Trigger.On.Hit, targetedBy = MAGIC_MISSILE.id),
+)
+
+/** Shield cast at the mender's Magic Missile aimed at the wizard, as [reactor] takes it. */
+private fun shieldTakenBy(reactor: ActorId) =
+    DndFrame.React(reactor, Reaction.Cast(SHIELD.id, Spell.Level.of(1)), Trigger.Targeted(PLAYER, MENDER, MAGIC_MISSILE.id))
 
 /** A wizard shielded on its last Reaction, as after a first bolt. */
 private fun aShieldedWizard(): Actor = aWizard(1).copy(effects = listOf(shieldFrom()), budget = REACTION_SPENT)
@@ -395,6 +410,45 @@ class ShieldAgainstMagicMissileTest {
 
         // When
         val actual = fight.played(DARTS_AT_THE_RIVAL_AND_THE_GOBLIN, 3).warded()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wizard whose only ward against magic missile raises no armor class is offered nothing`() {
+        // Given
+        val wizard = thePlayer(SRD_WIZARD).copy(build = wizardPregen(1, levelled = listOf(A_REBUFF)).built())
+        val expected = null
+
+        // When
+        val actual = wizard.wardAgainst(MAGIC_MISSILE.id, ARENA_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `shield taken at a bolt once the wizard's reaction is spent casts nothing`() {
+        // Given
+        val fight = theMenderFacing(aWizard(1).copy(budget = REACTION_SPENT))
+        val expected = emptyList<Occurrence<DndEvent>>()
+
+        // When
+        val actual = ARENA_RULES.runFrame(shieldTakenBy(PLAYER), fight, noDice()).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `shield taken at a bolt by a companion it does not target casts nothing`() {
+        // Given
+        val fight = theMenderFacing(aWizard(1), asACompanion(aWizard(1)) to Square(7, 5))
+        val expected = emptyList<Occurrence<DndEvent>>()
+
+        // When
+        val actual = ARENA_RULES.runFrame(shieldTakenBy(ALLY), fight, noDice()).events
 
         // Then
         assertEquals(expected, actual)

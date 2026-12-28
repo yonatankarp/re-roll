@@ -68,10 +68,11 @@ class HandsFullTest {
     @Test
     fun `with a torch burning and a dagger at hand the wizard casts no shield at magic missile`() {
         // Given
+        val torchBurning = listOf(true, false)
         val expected = listOf(null, Reaction.Cast(SHIELD.id, Spell.Level.of(1)))
 
         // When
-        val actual = listOf(true, false).map { burning ->
+        val actual = torchBurning.map { burning ->
             aWizard(1).holding(TORCH, A_DAGGER, burning = burning).wardAgainst(MAGIC_MISSILE.id, ARENA_RULEBOOK)
         }
 
