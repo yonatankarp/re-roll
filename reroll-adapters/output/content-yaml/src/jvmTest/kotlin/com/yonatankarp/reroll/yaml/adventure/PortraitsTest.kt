@@ -91,6 +91,26 @@ class PortraitsTest {
     }
 
     @Test
+    fun `an adventure the played one requires cannot list who borrows no picture in it`() {
+        // Given
+        val prequel = """[{"noBorrowedPicture": ["a:npc/ada", "bridge:ghost-1"]}]"""
+        val expected = mapOf("a:npc/ada" to "$A/assets/ghost.webp") to emptySet<String>()
+
+        // When
+        val content = read("""[{"file": "ghost.webp", "monster": "a:foe/ghost"}]""") {
+            d6Plugin(A, requires = listOf("b"))
+            d6Plugin("plugins/adventures/b")
+            file("plugins/adventures/b/adventure.yaml", "title: T\nstartScene: start\n")
+            file("plugins/adventures/b/scenes.yaml", "- { id: start, text: S }\n")
+            file("plugins/adventures/b/assets/index.json", prequel)
+        }
+        val actual = content.portraitsByName() to content.borrowingNone
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `with no art at all nobody has a portrait`() {
         // Given
         val expected = emptyMap<String, String>()

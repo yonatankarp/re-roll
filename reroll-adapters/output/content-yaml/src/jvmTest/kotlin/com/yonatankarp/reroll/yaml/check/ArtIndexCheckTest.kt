@@ -221,13 +221,13 @@ class ArtIndexCheckTest {
     }
 
     @Test
-    fun `an index whose list of those borrowing no picture also shows a picture is no list of pictures`() {
+    fun `an index whose list of those borrowing no picture also shows a picture, or is no list of names, is no list of pictures`() {
         // Given
-        val storage = aTaleWhoseIndexLists("""{ "file": "road.webp", "noBorrowedPicture": [] }""")
-        val expected = listOf(ofTale(index, "isn't a list of pictures"))
+        val damaged = listOf("""{ "file": "road.webp", "noBorrowedPicture": [] }""", """{ "noBorrowedPicture": "tale:npc/ada" }""", """{ "noBorrowedPicture": [1] }""")
+        val expected = damaged.map { listOf(ofTale(index, "isn't a list of pictures")) }
 
         // When
-        val actual = storage.issues()
+        val actual = damaged.map { aTaleWhoseIndexLists(it).issues() }
 
         // Then
         assertEquals(expected, actual)

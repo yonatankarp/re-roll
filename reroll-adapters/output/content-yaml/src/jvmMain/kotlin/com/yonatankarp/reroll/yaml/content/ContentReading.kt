@@ -121,7 +121,8 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     val declared = handed.groupBy({ it.plugin }, { it.entry })
     val run = selected.order.mapNotNull { catalog.plugin(it.id) }
     val tokens = tokens(storage, run)
-    val borrowingNone = borrowingNone(storage, run)
+    // The plugin asked for loads last, after all it requires, so an adventure it requires lists nobody in its fights.
+    val borrowingNone = borrowingNone(storage, run.last())
     return when (val library = Library.of(selected, declared, named)) {
         is Library.Result.Built -> {
             val issues = precedence.issues + issuesOf(told, emptyList())

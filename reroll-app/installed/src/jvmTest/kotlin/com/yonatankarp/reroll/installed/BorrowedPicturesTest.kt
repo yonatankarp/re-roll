@@ -29,8 +29,8 @@ private const val GOBLIN = "srd52:monster/goblin-warrior"
 private const val INDEX = "plugins/adventures/a/assets/index.json"
 
 /**
- * The SRD 5.2 as it ships beside the adventure a, whose one scene leads to the ambush of two goblin warriors, drawn by
- * its own picture of one, and whose art index lists [borrowingNone] as borrowing no picture.
+ * The SRD 5.2 as it ships beside the adventure a, whose one scene leads to the ambush of two goblin warriors and a wolf,
+ * the goblins drawn by its own picture of one, and whose art index lists [borrowingNone] as borrowing no picture.
  */
 @OptIn(ExperimentalPathApi::class)
 private fun anAmbushWhere(vararg borrowingNone: String): Path {
@@ -50,7 +50,7 @@ private fun anAmbushWhere(vararg borrowingNone: String): Path {
         "plugins/adventures/a/scenes.yaml" to "- id: gate\n  text: G\n  choices:\n" +
             "    - { label: Fight, effects: [{ kind: startEncounter, encounter: ambush }, { kind: goto, scene: end }] }\n" +
             "- { id: end, text: E }\n",
-        "plugins/adventures/a/encounters.yaml" to "- { id: ambush, monsters: [{ monster: '$GOBLIN', count: 2 }] }\n",
+        "plugins/adventures/a/encounters.yaml" to "- { id: ambush, monsters: [{ monster: '$GOBLIN', count: 2 }, { monster: 'srd52:monster/wolf', count: 1 }] }\n",
         "plugins/adventures/a/assets/goblin.webp" to "",
         INDEX to """[{ "file": "goblin.webp", "monster": "$GOBLIN" }, { "noBorrowedPicture": [${borrowingNone.joinToString { "\"$it\"" }}] }]""",
     )
@@ -88,6 +88,7 @@ class BorrowedPicturesTest {
             Triple("Goblin Warrior 2", "plugins/adventures/a/assets/goblin.webp", false),
             Triple("Lys", null, false),
             Triple("Sera", null, false),
+            Triple("Wolf", null, false),
         )
 
         // When
@@ -100,7 +101,7 @@ class BorrowedPicturesTest {
     @Test
     fun `a fighter the ambush fields is not told, and one of a number, a monster or an encounter it has not is`() {
         // Given
-        val storage = anAmbushWhere("ambush:goblin-warrior-1", "ambush:goblin-warrior-2", "ambush:goblin-warrior-0", "ambush:goblin-warrior-3", "ambush:ogre-1", "raid:goblin-warrior-1")
+        val storage = anAmbushWhere("ambush:goblin-warrior-1", "ambush:goblin-warrior-2", "ambush:wolf-1", "ambush:goblin-warrior-0", "ambush:goblin-warrior-3", "ambush:ogre-1", "raid:goblin-warrior-1")
         val expected = listOf("ambush:goblin-warrior-0", "ambush:goblin-warrior-3", "ambush:ogre-1", "raid:goblin-warrior-1")
             .map { Issue("a", INDEX, "noBorrowedPicture: \"$it\" names no fighter of the adventure's encounters") }
 
