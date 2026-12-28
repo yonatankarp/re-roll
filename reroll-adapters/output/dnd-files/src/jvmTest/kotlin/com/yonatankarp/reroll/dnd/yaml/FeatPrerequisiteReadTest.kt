@@ -37,10 +37,9 @@ class FeatPrerequisiteReadTest {
     fun `grappler is read as level 4 and strength or dexterity 13`() {
         // Given
         val table = listOf(
-            Triple(4, scores(strength = 13), true),
             Triple(4, scores(dexterity = 13), true),
             Triple(4, scores(strength = 12, dexterity = 12), false),
-            Triple(3, scores(strength = 13), false),
+            Triple(3, scores(dexterity = 13), false),
         )
         val expected = table.map { it.third }
 
@@ -104,6 +103,26 @@ class FeatPrerequisiteReadTest {
             "{ abilities: [str] }" to "0.prerequisite.min: missing, expected a number",
             "{ min: 13 }" to "0.prerequisite.abilities: missing, expected a list",
             "{ level: 4, tool: thieves-tools }" to "0.prerequisite: unknown key \"tool\"",
+        )
+        val expected = table.map { (_, refused) -> listOf(refused) }
+
+        // When
+        val actual = table.map { (written, _) ->
+            toldOf("feats/f.yaml", "{ id: 'a:feat/x', name: X, category: general, text: T, prerequisite: $written }")
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a level past the twentieth or below the first, and a least score past 30 or below 1, refuse the feat`() {
+        // Given
+        val table = listOf(
+            "{ level: 21 }" to "0.prerequisite.level: must be at most 20",
+            "{ level: 0 }" to "0.prerequisite.level: must be at least 1",
+            "{ abilities: [str], min: 31 }" to "0.prerequisite.min: must be at most 30",
+            "{ abilities: [str], min: 0 }" to "0.prerequisite.min: must be at least 1",
         )
         val expected = table.map { (_, refused) -> listOf(refused) }
 

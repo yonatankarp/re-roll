@@ -8,10 +8,12 @@ import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.feature.ACTION_SURGE
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.Feat
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.OriginChoice
 import com.yonatankarp.reroll.dnd.feature.SAVAGE_ATTACKER
 import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
 import com.yonatankarp.reroll.dnd.feature.featId
+import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
@@ -21,7 +23,7 @@ import kotlin.test.assertEquals
 private fun aFeatNeeding(name: String, prerequisite: Feat.Prerequisite, vararg requires: ContentId) =
     Feat(featId(name), null, requires = requires.toList(), prerequisite = prerequisite)
 
-// Grappler's prerequisite: Level 4+, Strength or Dexterity 13+.
+// A prerequisite as Grappler's: Level 4+, Strength or Dexterity 13+.
 private val GRAPPLERS = Feat.Prerequisite.Checked(Level.of(4), Feat.Prerequisite.Minimum(setOf(Strength, Dexterity), Ability.Score.of(13)), false)
 
 /** A fighter of [count] levels on [base] scores, a human soldier with no increase unless the test says so. */
@@ -76,6 +78,22 @@ class FeatOffersTest {
     }
 
     @Test
+    fun `a feat requiring a species trait that starts at the fifth level is offered only from that level`() {
+        // Given
+        val largeForm = Feature(featureId("goliath-large-form"), "Large Form", emptyList(), null, emptyList(), starts = Level.of(5))
+        val goliath = Species(srdSpecies("goliath"), 35, listOf(largeForm))
+        val ofGiants = aFeatNeeding("of-giants", Feat.Prerequisite.NONE, largeForm.id.content)
+        val goliaths = listOf(4, 5).map { buildOf(species = goliath, levels = levels(FIGHTER, it)).built() }
+        val expected = listOf(false, true)
+
+        // When
+        val actual = goliaths.map { it.mayTake(ofGiants) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a feat whose prerequisite the rules cannot check is never offered`() {
         // Given
         val ofACampaign = aFeatNeeding("of-a-campaign", Feat.Prerequisite.Unchecked)
@@ -89,14 +107,14 @@ class FeatOffersTest {
     }
 
     @Test
-    fun `grappler is offered from the fighter's fourth level with strength 13, not at its third`() {
+    fun `a fighting style needing level 4 and strength 13 is offered from the fighter's fourth level, not at its third`() {
         // Given
-        val grappler = aFeatNeeding("grappler", GRAPPLERS)
+        val wrestling = aFeatNeeding("wrestling-style", GRAPPLERS)
         val fighters = listOf(aFighter(3, abilityScores(strength = 13)), aFighter(4, abilityScores(strength = 13)))
-        val expected = listOf(emptyList(), listOf(Pick.FightingStyle(grappler)))
+        val expected = listOf(emptyList(), listOf(Pick.FightingStyle(wrestling)))
 
         // When
-        val actual = fighters.map { it.stylesOffered(listOf(grappler)) }
+        val actual = fighters.map { it.stylesOffered(listOf(wrestling)) }
 
         // Then
         assertEquals(expected, actual)
@@ -105,15 +123,15 @@ class FeatOffersTest {
     @Test
     fun `a background's increase counts toward the score a prerequisite asks`() {
         // Given
-        val grappler = aFeatNeeding("grappler", GRAPPLERS)
+        val wrestling = aFeatNeeding("wrestling-style", GRAPPLERS)
         val fighters = listOf(
             aFighter(4, abilityScores(strength = 12)),
             aFighter(4, abilityScores(strength = 12), mapOf(Strength to 1)),
         )
-        val expected = listOf(emptyList(), listOf(Pick.FightingStyle(grappler)))
+        val expected = listOf(emptyList(), listOf(Pick.FightingStyle(wrestling)))
 
         // When
-        val actual = fighters.map { it.stylesOffered(listOf(grappler)) }
+        val actual = fighters.map { it.stylesOffered(listOf(wrestling)) }
 
         // Then
         assertEquals(expected, actual)
