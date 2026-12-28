@@ -263,6 +263,10 @@ line after the case's indented head, so a diff names the step that changed.
   regressed, and a case that stays the earlier game's would keep `--check` failing and hide any new drift behind it.
   Their earlier recordings were moved, as they were, to `earlier/`, so the comparison with the earlier game, the only
   independent oracle for whole D&D runs, is kept with its pins unchanged.
+- Recorded afresh on purpose (#416, the turn's prompt by name): the seven of those bot cases whose fights ask a turn,
+  a dying hero's turn or the effect Hex gives a goblin, and `map-move` and `save-load-in-combat`, once the view words
+  those prompts (`Session.prompt`): "Round 1: Kallista Vex's turn (10 HP).", "Kallista Vex is dying.", "Which effect
+  on Goblin Warrior 1?", where they named each creature by its id. Nothing else in them changed.
 
 ## 5. Drift on `main`
 
