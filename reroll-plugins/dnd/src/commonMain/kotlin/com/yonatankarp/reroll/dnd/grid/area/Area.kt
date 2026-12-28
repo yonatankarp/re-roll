@@ -116,22 +116,43 @@ class Area private constructor(
     }
 
     /**
-     * The one point lines to what the area catches start from, its point of origin, where whole numbers are the grid's
-     * lines (x, y the top left corner of square x, y): a sphere's corner south-east of the square aimed at, a cone's or a
-     * line's where the way to the aim leaves the origin's square ([pointed]). None for another shape, nor for a cone or a
-     * line aimed at the origin's own square.
+     * The points lines to what the area catches may start from, its points of origin, one of them picked for the whole
+     * cast, where whole numbers are the grid's lines (x, y the top left corner of square x, y): a sphere's corner
+     * south-east of the square aimed at, a cone's or a line's where the way to the aim leaves the origin's square
+     * ([pointed]). A cube's lie on its face toward the origin's square (owner ruling 2026-12-27): the corners of that
+     * square the cube touches, one on a diagonal and two along a side, or for a cube aimed away from it the points of
+     * that face nearest them, and for a cube round the origin's square the points of each of its four faces straight
+     * across from that square's corners, some of which may lie off the map. None for another
+     * shape, nor for a cone or a line aimed at the origin's own square.
      */
-    val pointOfOrigin: Pair<Double, Double>?
+    val pointsOfOrigin: List<Pair<Double, Double>>
         get() = when (shape) {
-            is Shape.Sphere -> aimX + 1.0 to aimY + 1.0
+            is Shape.Sphere -> listOf(aimX + 1.0 to aimY + 1.0)
             is Shape.Cone, is Shape.Line -> {
                 // As [pointed]'s start, but in whole steps, so a straight or diagonal way leaves exactly at a side's middle or a corner.
                 val dx = aimX - origin.x
                 val dy = aimY - origin.y
                 val far = maxOf(abs(dx), abs(dy)).toDouble()
-                (origin.x + HALF + dx * HALF / far to origin.y + HALF + dy * HALF / far).takeIf { far > 0 }
+                listOfNotNull((origin.x + HALF + dx * HALF / far to origin.y + HALF + dy * HALF / far).takeIf { far > 0 })
             }
-            else -> null
+            // shortcut: a cube spreads only from the points of its faces straight across from its caster's corners
+            // (the face toward the caster, or each face for a cube round it), not any point of any face (weaker, a
+            // few of the points the rules allow), upgrade when an aim weighs every point a cube's face offers.
+            is Shape.Cube -> {
+                val left = shape.firstFrom(aimX).toDouble()
+                val top = shape.firstFrom(aimY).toDouble()
+                val right = left + shape.squares
+                val bottom = top + shape.squares
+                val corners = listOf(0 to 0, 1 to 0, 0 to 1, 1 to 1).map { (x, y) -> origin.x + x.toDouble() to origin.y + y.toDouble() }
+                if (origin in this) {
+                    // Inside the cube, each corner is carried straight across to each of the four faces.
+                    corners.flatMap { (x, y) -> listOf(left to y, right to y, x to top, x to bottom) }.distinct()
+                } else {
+                    // Outside, each corner moves onto the face toward it.
+                    corners.map { (x, y) -> x.coerceIn(left, right) to y.coerceIn(top, bottom) }.distinct()
+                }
+            }
+            is Shape.Emanation, is Shape.Ring, is Shape.Wall -> emptyList()
         }
 
     private fun feetFromAim(point: Square): Int = maxOf(abs(aimX - point.x), abs(aimY - point.y)) * SQUARE_FEET
