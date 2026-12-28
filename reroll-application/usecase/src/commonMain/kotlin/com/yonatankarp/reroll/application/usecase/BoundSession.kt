@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.port.input.library.BookSection
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.play.AdventureMap
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.ChapterArt
 import com.yonatankarp.reroll.application.port.input.play.Replayed
@@ -99,6 +100,11 @@ internal data class BoundSession<
     override val visited: Set<Scene.Id> get() = state.story.visits.keys
 
     override val scenes: List<Scene.Id> get() = game.sceneIds
+
+    override val map: AdventureMap?
+        get() = table.presentation.map?.let { picture ->
+            AdventureMap(picture, game.pins.map { AdventureMap.Pin(it.scene, table.presentation.title(it.scene), it.scene in visited, it.x, it.y) })
+        }
 
     override val lines: List<Line> by lazy { table.lines(tellings) }
 

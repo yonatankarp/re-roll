@@ -35,6 +35,7 @@ classDiagram
         +inputs: List#lt;Input#gt;
         +leads: List#lt;Lead#gt;
         +lines: List#lt;Line#gt;
+        +map: AdventureMap?
         +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
         +picture: PicturePath?

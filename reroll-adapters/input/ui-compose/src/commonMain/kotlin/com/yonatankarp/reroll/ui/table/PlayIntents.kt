@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.ui.creation.CreationIntents
 import com.yonatankarp.reroll.ui.frame.BarIntents
 import com.yonatankarp.reroll.ui.moment.ShopTab
@@ -51,6 +52,9 @@ interface PlayIntents : CreationIntents, BarIntents {
 
     /** Shows the journal's [tab]. */
     fun showTab(tab: PlayScreen.JournalTab)
+
+    /** Chooses the pin of [scene] on the journal's map, or puts it away when it is the one chosen. */
+    fun pickPin(scene: Scene.Id)
 
     /** Starts the adventure again, as asked, with the same settings from a new seed. */
     fun startAgain()

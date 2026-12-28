@@ -30,4 +30,7 @@ sealed interface ReferenceOrigin {
     data class InScene(val scene: Scene.Id) : ReferenceOrigin
 
     data object StartScene : ReferenceOrigin
+
+    /** A pin of the adventure's map. */
+    data object OnMap : ReferenceOrigin
 }

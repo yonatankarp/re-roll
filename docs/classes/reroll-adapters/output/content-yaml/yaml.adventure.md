@@ -125,9 +125,15 @@ classDiagram
     }
     class `Info` {
         +info: Function2#lt;Yaml?, String, Got#lt;Info#gt;#gt;$
+        +map: MapDraft?
         +party: Party
         +resources: Map#lt;ResourceId, Int#gt;
         +startScene: Scene.Id
+    }
+    class `MapDraft` {
+        +map: Function2#lt;Yaml?, String, Got#lt;MapDraft#gt;#gt;$
+        +picture: String
+        +pins: List#lt;Adventure.Pin#gt;
     }
     class `NpcDraft` {
         +library: List#lt;String#gt;
@@ -151,6 +157,7 @@ classDiagram
     }
     class `SceneDraft` {
         +ambience: Ambience?
+        +art: Function2#lt;Yaml?, String, Got#lt;String#gt;#gt;$
         +art: String?
         +choices: List#lt;ChoiceDraft#gt;
         +id: Scene.Id
@@ -217,6 +224,7 @@ classDiagram
         +adventure: Adventure#lt;E, P, C, N#gt;
         +encounters: List#lt;N#gt;
         +links: Map#lt;Scene.Id, SceneLinks#lt;C#gt;#gt;
+        +map: String?
         +notPlayed: List#lt;StoryRead.NotPlayed#gt;
         +references: List#lt;ContentId#gt;
         +scenes: List#lt;SceneDraft#gt;
@@ -272,6 +280,12 @@ classDiagram
         +file: StoryFile
         +message: String
         +scene: Scene.Id
+    }
+    class `StoryRead.Finding.MissingMap` {
+        <<data>>
+        +art: String
+        +file: StoryFile
+        +message: String
     }
     class `StoryRead.Finding.NoScenes` {
         <<data object>>
@@ -354,6 +368,7 @@ classDiagram
     `StoryRead.Finding` <|.. `StoryRead.Finding.ChoiceTwice`
     `StoryRead.Finding` <|.. `StoryRead.Finding.Malformed`
     `StoryRead.Finding` <|.. `StoryRead.Finding.MissingArt`
+    `StoryRead.Finding` <|.. `StoryRead.Finding.MissingMap`
     `StoryRead.Finding` <|.. `StoryRead.Finding.NoScenes`
     `StoryRead.Finding` <|.. `StoryRead.Finding.NoSuchEffect`
     `StoryRead.Finding` <|.. `StoryRead.Finding.NoSuchPredicate`
@@ -376,6 +391,7 @@ classDiagram
     `EncounterDraft` --> `EffectDraft` : onDefeat, onFlee, onVictory
     `FactionDraft.ClockDraft` --> `EffectDraft` : thresholds
     `FactionDraft` *-- `FactionDraft.ClockDraft` : clocks
+    `Info` --> `MapDraft` : map
     `Read` --> `Got` : anything, library, slug, truth
     `SceneDraft` --> `ChoiceDraft` : choices
     `SceneDraft` --> `ConditionDraft` : textVariants
@@ -398,6 +414,7 @@ classDiagram
     `StoryRead.Finding.ChoiceTwice` --> `StoryFile` : file
     `StoryRead.Finding.Malformed` --> `StoryFile` : file
     `StoryRead.Finding.MissingArt` --> `StoryFile` : file
+    `StoryRead.Finding.MissingMap` --> `StoryFile` : file
     `StoryRead.Finding.NoScenes` --> `StoryFile` : file
     `StoryRead.Finding.NoSuchEffect` --> `StoryFile` : file
     `StoryRead.Finding.NoSuchPredicate` --> `StoryFile` : file

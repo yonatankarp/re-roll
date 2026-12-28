@@ -34,7 +34,8 @@ internal sealed interface StoryRead<out E : SystemEffect, out P : SystemPredicat
     /**
      * [notPlayed] holds each piece of the rule system's parts it does not play yet, in the order it was asked;
      * [scenes] each scene as its file writes it, for its title and picture; [links] what each scene links of the books;
-     * [encounters] its encounters as the system read them, in the order their file writes them.
+     * [encounters] its encounters as the system read them, in the order their file writes them; [map] the picture of
+     * its map, if it draws one.
      */
     class Built<out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter>(
         val adventure: Adventure<E, P, C, N>,
@@ -42,6 +43,7 @@ internal sealed interface StoryRead<out E : SystemEffect, out P : SystemPredicat
         scenes: List<SceneDraft>,
         links: Map<Scene.Id, SceneLinks<C>> = emptyMap(),
         encounters: List<N> = emptyList(),
+        val map: String? = null,
     ) : StoryRead<E, P, C, N> {
         val notPlayed: List<NotPlayed> = notPlayed.toList()
         val scenes: List<SceneDraft> = scenes.toList()
@@ -111,6 +113,12 @@ internal sealed interface StoryRead<out E : SystemEffect, out P : SystemPredicat
             override val message: String get() = "scene \"$scene\": missing asset \"$art\""
         }
 
+        /** The adventure's map is the picture [art], which its plugin does not hold. */
+        data class MissingMap(val art: String) : Finding {
+            override val file: StoryFile get() = StoryFile.Adventure
+            override val message: String get() = "map: missing asset \"$art\""
+        }
+
         /** Two choices of [scene] have the id [choice]: found at the later one. */
         data class ChoiceTwice(val scene: Scene.Id, val choice: String) : Finding {
             override val file: StoryFile get() = StoryFile.Scenes
@@ -167,7 +175,7 @@ internal sealed interface StoryRead<out E : SystemEffect, out P : SystemPredicat
                 is Duplicate.Encounter -> duplicate(finding.id)
                 is Duplicate.Variant -> duplicate(finding.id)
                 is Duplicate.Beat -> duplicate(finding.id)
-                is UnknownReference -> unknown(finding.reference)
+                is UnknownReference -> (if (finding.from == ReferenceOrigin.OnMap) "map: " else "") + unknown(finding.reference)
                 is UndeclaredOutcome -> "scene \"${finding.scene}\": undeclared outcome \"${finding.name}\""
                 is UncoveredOutcome -> "scene \"${finding.scene}\": outcome \"${finding.outcome}\" is not covered"
                 is OutcomeCoveredTwice -> "scene \"${finding.scene}\": outcome \"${finding.outcome}\" is covered twice"
@@ -194,7 +202,7 @@ internal sealed interface StoryRead<out E : SystemEffect, out P : SystemPredicat
                 is ReferenceOrigin.ClueOf -> StoryFile.Secrets
                 is ReferenceOrigin.InBeat -> StoryFile.Beats
                 is ReferenceOrigin.InScene -> StoryFile.Scenes
-                ReferenceOrigin.StartScene -> StoryFile.Adventure
+                ReferenceOrigin.StartScene, ReferenceOrigin.OnMap -> StoryFile.Adventure
             }
         }
     }

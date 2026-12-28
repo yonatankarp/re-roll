@@ -184,9 +184,10 @@ internal fun adventure(
         listOf(encounter("rats"), encounter("ghost"), encounter("mob")),
     outcomes: Outcomes = D6,
     party: Party = Party(),
+    pins: List<Adventure.Pin> = emptyList(),
 ) = Adventure.of(
     outcomes, sceneId(startScene), resources.mapKeys { resourceId(it.key) }, scenes, npcs, factions, secrets,
-    variants, beats, encounters, party,
+    variants, beats, encounters, party, pins,
 )
 
 /** What kept the adventure from being built, or null when it was. */

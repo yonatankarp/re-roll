@@ -62,4 +62,17 @@ class PresentationTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `linking the books keeps the adventure's map`() {
+        // Given
+        val expected = PicturePath.of("plugins/adventures/lighthouse/assets/chart.webp")
+        val presentation = Presentation(emptyMap(), emptyMap(), map = expected)
+
+        // When
+        val actual = presentation.linking { emptyList() }.map
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

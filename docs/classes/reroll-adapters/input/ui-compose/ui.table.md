@@ -38,10 +38,12 @@ classDiagram
         +creation: Creation?
         +credits: List#lt;String#gt;
         +endsEarly: Set#lt;Option.Id#gt;
+        +journalTabs: List#lt;PlayScreen.JournalTab#gt;
         +leads: List#lt;Lead#gt;
         +levelUp: Creation?
         +lines: List#lt;Line#gt;
         +making: Creation?
+        +map: AdventureMap?
         +numbered: List#lt;ChoiceGroup.Choice#gt;
         +of(session: Session)$ Page
         +offered: List#lt;Sheet.Answer#gt;
@@ -69,6 +71,7 @@ classDiagram
         #onCleared() Unit
         +pick(option: Option.Id) Unit
         +pickFighter(fighter: ActorId?) Unit
+        +pickPin(scene: Scene.Id) Unit
         +playAgain() Unit
         +putAwayTheChapter() Unit
         +putAwayTheCues() Unit
@@ -113,6 +116,7 @@ classDiagram
         +endHere()* Unit
         +giveAnswer(answer: Sheet.Answer)* Unit
         +pickFighter(fighter: ActorId?)* Unit
+        +pickPin(scene: Scene.Id)* Unit
         +playAgain()* Unit
         +putAwayTheChapter() Unit
         +putAwayTheCues()* Unit
@@ -154,6 +158,8 @@ classDiagram
         +pickedFighter: Combat.Fighter?
         +picture: ImageBitmap?
         +pieces: Map#lt;PicturePath, ImageBitmap#gt;
+        +pin: Scene.Id?
+        +pinned: AdventureMap.Pin?
         +playing: Int?
         +prompt: String?
         +refusal: String?
@@ -174,6 +180,7 @@ classDiagram
         Story
         Rolls
         Leads
+        Map
         +label: String
     }
     class `PlayScreen.Note` {
@@ -297,6 +304,7 @@ classDiagram
     `PlayScreen.Run` <|.. `PlayScreen.Run.Playing`
     `PlayScreen.Run` <|.. `PlayScreen.Run.Refused`
     `Page` --> `Closing` : closing
+    `Page` --> `PlayScreen.JournalTab` : journalTabs
     `PlayHolder` --> `Opening` : opening
     `PlayHolder` --> `PlayScreen` : screen, shown
     `PlayHolder` --> `RunCases` : cases
