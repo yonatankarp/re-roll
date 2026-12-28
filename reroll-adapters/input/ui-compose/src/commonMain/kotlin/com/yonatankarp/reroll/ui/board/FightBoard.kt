@@ -337,7 +337,25 @@ fun FightBoard(
                 )
             }
         }
-        // The slip over the square pointed at, or under it where over it would be cut off or cover a fighter.
+        // Where the zooms stand: by touch one row, so a short board keeps room, in a corner where it covers no token nor
+        // the square tapped once, or else never the fighter picked; with a mouse a column at the bottom right.
+        val row = with(density) { Size((Sizes.fingertip * 3 + Sizes.near * 2).toPx(), Sizes.fingertip.toPx()) }
+        val tokenSquares = fighters.mapNotNull { it.square }
+        val zoomsAt = { shown: List<Rect> ->
+            if (!touched) Alignment.BottomEnd else zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, tokenSquares + listOfNotNull(pointed), pickedSquare, shown)
+        }
+        val zoomsShownAt = { corner: Alignment ->
+            with(density) {
+                val across = if (touched) Sizes.fingertip * 3 + Sizes.near * 2 else Sizes.fingertip
+                val down = if (touched) Sizes.fingertip else Sizes.fingertip * 3 + Sizes.near * 2
+                val inset = Sizes.near.roundToPx()
+                val size = IntSize(across.roundToPx(), down.roundToPx())
+                val at = corner.align(size, IntSize(constraints.maxWidth - inset * 2, constraints.maxHeight - inset * 2), LayoutDirection.Ltr)
+                Rect(Offset((at.x + inset).toFloat(), (at.y + inset).toFloat()), size.toSize())
+            }
+        }
+        // The slip beside the square pointed at, over it, under it, left or right of it, clear of the zooms where they
+        // stand before it is shown and of the tokens where there is room.
         val measurer = rememberTextMeasurer()
         val slipStyle = MaterialTheme.typography.titleSmall
         val warningStyle = MaterialTheme.typography.bodySmall
@@ -349,21 +367,14 @@ fun FightBoard(
             val size = with(density) {
                 Size(maxOf(cost.width, warning?.width ?: 0) + (Sizes.near * 2).toPx(), cost.height + (warning?.height ?: 0) + (Sizes.near / 2).toPx())
             }
-            val below = slipBelow(spot.square, view, framing.frame, size, fighters.mapNotNull { it.square })
-            slipAt(spot.square, view, size, below, framing.frame.width).also { Cost(spot, it) }
+            slipPlace(spot.square, view, framing.frame, size, tokenSquares, listOf(zoomsShownAt(zoomsAt(emptyList())))).also { Cost(spot, it) }
         }
         // The shorter way's button, not while the hero's token is dragged, which takes a way of its own.
         val offeredSpot = spotAt(offered)?.takeIf { dragged == Offset.Zero }
         offeredSpot?.let { ShorterWayButton(it, view, framing.frame, slip, walk) }
         val button = offeredSpot?.let { density.shorterWayBox(it, view, framing.frame, slip, measurer, slipStyle) }
-        // By touch the zooms are one row, so a short board keeps room, in a corner where it covers no token, nor the square
-        // tapped once, its slip, over it or under it, and its shorter way's button, or else never the fighter picked.
-        val corner = if (!touched) {
-            Alignment.BottomEnd
-        } else {
-            val row = with(density) { Size((Sizes.fingertip * 3 + Sizes.near * 2).toPx(), Sizes.fingertip.toPx()) }
-            zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, fighters.mapNotNull { it.square } + listOfNotNull(pointed), pickedSquare, listOfNotNull(slip, button))
-        }
+        // The zooms clear of the slip and the shorter way's button too; the slip kept clear of their corner, they keep it.
+        val corner = zoomsAt(listOfNotNull(slip, button))
         // An attack's caption runs across the top of the board, or across its foot where the zooms take a top corner.
         val topTaken = corner == Alignment.TopEnd || corner == Alignment.TopStart
         Cues(play, fighters, view, onPlaying, onCuesDone, captionAt = if (topTaken) Alignment.BottomCenter else Alignment.TopCenter)
@@ -381,15 +392,7 @@ fun FightBoard(
             Column(Modifier.align(Alignment.BottomEnd).padding(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near)) { zooms() }
         }
         // What lies over the board, such as the player's dice, clear of the tokens and the zooms where it can be.
-        val zoomsShown = with(density) {
-            val across = if (touched) Sizes.fingertip * 3 + Sizes.near * 2 else Sizes.fingertip
-            val down = if (touched) Sizes.fingertip else Sizes.fingertip * 3 + Sizes.near * 2
-            val inset = Sizes.near.roundToPx()
-            val size = IntSize(across.roundToPx(), down.roundToPx())
-            val at = corner.align(size, IntSize(constraints.maxWidth - inset * 2, constraints.maxHeight - inset * 2), LayoutDirection.Ltr)
-            Rect(Offset((at.x + inset).toFloat(), (at.y + inset).toFloat()), size.toSize())
-        }
-        over(fighters.mapNotNull { it.square }.map { Rect(view.corner(it), Size(view.side, view.side)) }, listOf(zoomsShown))
+        over(tokenSquares.map { Rect(view.corner(it), Size(view.side, view.side)) }, listOf(zoomsShownAt(corner)))
     }
 }
 

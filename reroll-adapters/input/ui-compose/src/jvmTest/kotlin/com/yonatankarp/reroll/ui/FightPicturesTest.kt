@@ -55,7 +55,7 @@ import kotlin.test.Test
  * that give the chief an Opportunity Attack, the same fight on a bare grid with its walls, the wizard's Light making its
  * squares lit, a warband making the turn order longer than the page, and the board zoomed in two notches and, on a
  * phone, which opens zoomed, fitted whole; the route and its cost to a square pointed at or tapped once, red where it
- * gives the chief an Opportunity Attack, and there the warning that he may strike, on the slip and over Confirm; the chief pointed at or tapped, its reach and its cover shown; and the squares
+ * gives the chief an Opportunity Attack, and there the warning that he may strike on the slip; the chief pointed at or tapped, its reach and its cover shown; and the squares
  * offered once Move asks where to; the chief clicked or tapped, the actions narrowed to those aimed at it; the goblin
  * warrior out of reach, and the goblins once no attack is left; the keyboard's cursor on the chief; and the phone's sheet
  * of actions pulled up; and Move asking where to in a fog, the road behind remembered and the goblins' end never seen;

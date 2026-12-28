@@ -1,16 +1,20 @@
 package com.yonatankarp.reroll.ui.board
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.toSize
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.fixtures.PAST_THE_CHIEF
 import com.yonatankarp.reroll.ui.fixtures.THE_CHIEF_MAY_STRIKE
 import com.yonatankarp.reroll.ui.fixtures.aPlay
@@ -68,6 +72,62 @@ class ReachWarningShownTest {
     }
 
     @Test
+    fun `the slip warning that the chief may strike covers no fighter's token`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = emptyList<Combat.Square>()
+
+        // When
+        val actual = tokensUnderTheSlipOf(PAST_THE_CHIEF, THE_CHIEF_MAY_STRIKE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the slip of a square with corin over it, bram under it and oren left of it stands right of it, covering no token`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = emptyList<Combat.Square>()
+
+        // When
+        val actual = tokensUnderTheSlipOf(AMONG_THE_PARTY, "5 ft")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a slip past the chief too wide to stand over or under him clear of the zoom buttons stands beside the square`() = inADesktopWindow {
+        // Given
+        val two = theFightWithReachWarnings(TWO_MAY_STRIKE)
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight(combat = two)))) }
+        val expected = emptyList<String>()
+
+        // When
+        onNodeWithTag(BOARD).performMouseInput { moveTo(middleOf(board, PAST_THE_CHIEF)) }
+        waitForIdle()
+        val slip = onNodeWithText(TWO_MAY_STRIKE).fetchSemanticsNode().boundsInRoot
+        val actual = listOf(ZOOM_IN, ZOOM_OUT, FIT).filter { slip.overlaps(onNodeWithContentDescription(it).fetchSemanticsNode().boundsInRoot) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** The squares of the fighters whose tokens the slip saying [words] covers, with the mouse resting on [square]. */
+    private fun ComposeUiTest.tokensUnderTheSlipOf(square: Combat.Square, words: String): List<Combat.Square> {
+        onNodeWithTag(BOARD).performMouseInput { moveTo(middleOf(board, square)) }
+        waitForIdle()
+        val boardNode = onNodeWithTag(BOARD).fetchSemanticsNode()
+        val side = Framing(Size(boardNode.size.width.toFloat(), boardNode.size.height.toFloat()), board.columns, board.rows, least = 0f).fit().side
+        val slip = onAllNodesWithText(words).fetchSemanticsNodes().map { it.boundsInRoot }.single { boardNode.boundsInRoot.contains(it.center) }
+        return warned.fighters.mapNotNull { it.square }.filter { fighter ->
+            val middle = boardNode.boundsInRoot.topLeft + middleOf(board, fighter)
+            slip.overlaps(Rect(middle - Offset(side / 2, side / 2), Size(side, side)))
+        }
+    }
+
+    @Test
     fun `the slip over a square past the chief is read out as the walk and then the warning`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
@@ -118,6 +178,10 @@ class ReachWarningShownTest {
     }
 
     private companion object {
+        /** The square between Corin (over it), Bram (under it) and Oren (left of it), 5 ft from Corin. */
+        val AMONG_THE_PARTY = Combat.Square(5, 5)
+
+        const val TWO_MAY_STRIKE = "Leaving the reach of Goblin Chief and Goblin Warrior 1: they may strike you"
         const val MANY_MAY_STRIKE = "Leaving the reach of Goblin Chief, Goblin Warrior 1, Goblin Warrior 2 and Goblin Warrior 3: they may strike you"
     }
 }
