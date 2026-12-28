@@ -16571,6 +16571,39 @@ moves.
   to read, so only the DM's side is handed anything new. A box to be read there is linked from the scene.
 - **Not reached.** An NPC's `motive` and what it `knows` (secrets) go nowhere by it.
 
+## #344 (#314 item I): a feat is offered only to a character who meets its prerequisite
+
+- **Read.** A feat's `prerequisite` is read into `Feat.Prerequisite` (`FeatFile`'s `PREREQUISITE`), no longer told:
+  `level` (a character level, 1 to 20), `abilities` with `min` (a score of at least `min` in any one of them, the two
+  written together or the feat refused), and `spellcasting: true` (Spellcasting or Pact Magic, the owner's ruling on
+  #344). `armor` and `campaign` are told as not played yet, and a prerequisite with either reads as
+  `Feat.Prerequisite.Unchecked`, which no character meets. Any other key refuses the feat, as an unknown key does
+  anywhere, so it is never offered and checkPack reports it. The nine SRD feats that print one carry it: Ability Score
+  Improvement and Grappler (level 4, Grappler also Strength or Dexterity 13) and the seven Epic Boons (level 19, Spell
+  Recall also Spellcasting). The data was already written; the reader now reads it.
+- **Played.** `CharacterBuild.mayTake(feat)`: the prerequisite met at the character level, with the ability scores as
+  they stand (the background's increase counted), casting where any class taken has a spellcasting ability (a
+  Warlock's Pact Magic too), and, where the feat writes `requires`, one of them had: the species, a feature (traits and
+  lineages among them) or a feat taken. Both places a feat is offered filter by it: a Fighting Style feat's choice
+  (`LevelChoices.offered`, at a class's level and in a variant's ask) and an origin feat's (`OriginOffers.offered`,
+  the Human's Versatile). The SRD's Fighting Style feats require the Fighting Style feature of the Fighter, Paladin or
+  Ranger, which the class asking the choice grants, so every shipped offer is as before.
+- **Why.** Before this, `Feat.requires` and the prerequisite were read by nothing, so a book's feat could be offered
+  to a character who could not take it (stronger than printed). General feats and Epic Boons are still offered by no
+  choice (D44); their filter is in place and tested through the rulebook's `Feats.ofCategory`.
+- **Grants.** A background's feat is granted, not chosen, so its prerequisite is not checked (the books' dragonmark and
+  dark-gift grants name only a `campaign`, which the background's own setting meets).
+- **Shortcuts** (`shortcut:` in `FeatFile`): armor training and a campaign are not checked, so a feat needing either is
+  never offered (weaker than printed); a subclass's spellcasting (an Eldritch Knight's) counts only through its class's
+  spellcasting ability, which no SRD class lacks; prerequisites the data cannot write yet (two abilities at once,
+  tool or weapon proficiency, "no other dragonmark feat") are not expressible and wait for keys of their own (#344).
+- **NotPlayedYet.** `prerequisite` is no longer told for any feat: checkPack over the shipped plugins
+  (`RE_ROLL_ROOTS=plugins`) tells 2317 pieces, from 2326, the nine shipped `prerequisite` keys; 0 issues before and
+  after. A book feat's `armor` and `campaign` are told in their place, at `prerequisite.armor` and
+  `prerequisite.campaign`.
+- **Tests.** `FeatPrerequisiteTest` (6), `FeatOffersTest` (8), `FeatPrerequisiteReadTest` (7),
+  `rulebook/ShippedFeatPrerequisitesTest` (3); `FeatsTest`'s tell of Grappler's prerequisite now finds none.
+
 ## #285: a cube's caught creatures take Total Cover from its point of origin
 
 Rules text, `sources/srd52/text/08-rules-glossary.txt`: a Cube's point of origin lies anywhere on a face of the Cube;
@@ -16609,3 +16642,36 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
   reach a creature the foe's square did not.
 - **Shortcut.** A cube takes only the points of its faces straight across from its caster's corners, not any point of
   any face, which the rules allow (weaker: every point is one the rules allow, and the caster picks among fewer).
+
+## #285 and #295 (D, E): moving through spaces
+
+- **Halfling Nimbleness and Air Form** (`Passage`, read from a `moveThrough` passive of a species' trait or a stat
+  block): `creatures: larger` passes the space of a creature of a larger size than the mover's own, and `creatures: any`
+  any creature's. Neither size known is needed for `larger`; where either is unknown it passes nothing (weaker than
+  printed). The rest of "Moving around Other Creatures" still holds: a foe's space passed is Difficult Terrain, and no
+  move ends in another's space.
+- **Told.** `open` (others may enter its space, a swarm's "vice versa") and `terrain` (no extra cost on difficult
+  terrain) are not played; a passive writing either true is told and left out whole, so a swarm passes no one rather
+  than passing without being passed. A passage held only while something is so (`while`, `whileAspect`, as a
+  subclass feature that passes walls in some form or light writes it) is told and left out whole too: the rules would
+  otherwise play it always, which is stronger than printed.
+- **Incorporeal Movement** (`walls: true, costly: true` beside `creatures: any`; the ghost, the specter, the
+  will-o'-wisp and the wraith): it passes walls as well as creatures, and every wall and every creature's space it
+  passes, an ally's and a Tiny one's too, is Difficult Terrain, as "as if they were Difficult Terrain" prints. Two
+  weaker-than-printed shortcuts: it never ends a move inside a wall, since the Force damage for ending a turn inside an
+  object is not played, so it can't end its turn there unharmed; and it makes no Long Jump, so it never leaps through a
+  wall as over difficult terrain. It cuts a wall's corner freely, having passed the wall itself.
+- **Burrowers told.** `walls: true` without `creatures` is Earth Glide's or Tunneler's burrowing through earth and rock
+  by a Burrow Speed the rules do not play, so it is told (`walls`) and the passive left out (the earth elemental, the
+  xorn, the ankheg and the purple worm).
+- **Amorphous and the Forms** (`squeeze: true`; the black pudding, the gray ooze, the ochre jelly and the shadow alone,
+  the air, fire and water elementals and the invisible stalker beside `creatures: any`): "through a space as narrow as
+  1 inch without expending extra movement" is played as `Terrain.reachable`'s `squeeze`, cutting the corner where two
+  walls meet, at no extra cost. The map has no other narrow gap, so nothing more is needed. A passage with neither
+  creatures nor squeeze is told whole (`moveThrough`).
+- **By size** (#295 E, "Moving around Other Creatures"): any creature passes a Tiny creature's space, which is not
+  Difficult Terrain, and the space of one two sizes larger or smaller than itself, which is for a foe. "Two sizes" is
+  read as at least two, as the 2014 rules spelled it ("at least two sizes"), so a Medium creature passes a Huge or a
+  Gargantuan one; a size unknown passes nothing by size (weaker than printed). Still not played, and told here: several
+  Tiny creatures sharing one square (four to a square), the Prone condition for ending a turn in another's space (no move
+  ends there), and a creature larger than one square.
