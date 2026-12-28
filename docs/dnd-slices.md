@@ -16720,17 +16720,18 @@ cast, never anew for each creature. Spheres (e777e251), cones and lines (c2a9005
 - **Why.** Starting gear counted an item with no price as free (D25b's "no price counts as free"), so a book's
   priceless martial weapon from another age, out-hitting every printed one, became the strongest starting weapon of
   every hero and companion trained in martial weapons: stronger than printed. Now an item with no price is never
-  starting gear (`startingGear`'s `affordable`: a price, and at most Chain Mail's), and never a starting
-  Spellcasting Focus (`Rulebook.firstFocus`). A weapon or armour with no item entry at all has no price either, so it is
-  passed over too. What a class or background names (its tools) still comes as named, priced or not. The companions'
+  starting gear (`startingGear`'s `affordable`: a price, and at most Chain Mail's). A weapon or armour with no item entry at all has no price either, so it is
+  passed over too. What a class or background names still comes as named, priced or not: its tools, and its
+  Spellcasting Focus, a kind the class names (SRD's Musical Instrument has no price of its own, only its variants, and
+  a bard keeps it). The companions'
   kit, the player's sheet and the policies' Weapon Mastery picks all read `startingGear`, so all three follow.
 - **Shops** were already safe: stock with neither its own price nor the item's is refused as a content mistake
   ("has no cost; give it a price in the stock"), never sold for nothing. The equipment format has no era key, and its
   `category` and `rarity` change nothing in play, so nothing else marks gear unfit.
-- Shipped content is unchanged in play: every srd52 weapon, armour and focus has a price.
+- Shipped content is unchanged in play: every srd52 weapon and armour has a price.
 - Tests: `StartingGearTest` (a priceless 6d8 martial weapon passed over for the battleaxe; the same priced at
-  7500 cp taken; a class's priceless tool still given), `StartingFocusTest` (a priceless holy symbol listed first passed
-  over; its fixture now prices the SRD gear, since unpriced gear is no longer taken).
-- Mutation: 7 mutants, 6 killed (no price as free, the price bound strict, the bound reversed, tools held to a price,
-  the focus's price check dropped and reversed). The survivor drops `listed(id)`: the one test of an unlisted item
+  7500 cp taken; a class's priceless tool still given), `StartingFocusTest` (a priceless holy symbol listed first is
+  still the cleric's; its fixture now prices the SRD gear, since unpriced gear is no longer taken).
+- Mutation: 6 mutants, 5 killed (no price as free, the price bound strict, the bound reversed, tools held to a
+  price, the focus held to a price, which also fails the recorded glade's bard). The survivor drops `listed(id)`: the one test of an unlisted item
   gives it no price, so the price check alone now passes it over; equivalent for that fixture.

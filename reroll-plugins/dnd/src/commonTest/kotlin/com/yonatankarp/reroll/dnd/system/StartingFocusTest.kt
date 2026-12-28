@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 // A new character of a casting class sets out with a Spellcasting Focus of the kind its class casts with: the first such
 // item the content lists. The content here lists a rope, an orb (an Arcane Focus) left out of its lists, then two Holy
 // Symbols, the painted one first, beside the SRD's priced weapons, armour and tools. A kind's own entry, as a class
-// names it, goes before the forms its table lists, and one with no price is never a starting focus.
+// names it, goes before the forms its table lists, priced or not, as a bard's Musical Instrument has no price of its own.
 
 private val ROPE = requireNotNull(ContentId.parse("test:item/rope"))
 private val ORB = requireNotNull(ContentId.parse("test:item/orb"))
@@ -111,12 +111,12 @@ class StartingFocusTest {
     }
 
     @Test
-    fun `a cleric passes over a holy symbol with no price for the first priced one`() {
+    fun `a cleric starts with the holy symbol the content lists first though it has no price`() {
         // Given
         val items = mapOf(PRICELESS to Item("Priceless symbol", null, null, focus = Item.Focus.Holy)) + ITEMS
         val rulebook = Rulebook.of(listOf(SRD_CLERIC), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS, SRD_MONSTERS, items = items)
             .let { (it as Rulebook.Result.Built).rulebook }
-        val expected = PAINTED
+        val expected = PRICELESS
 
         // When
         val actual = rulebook.startingFocus(CLERIC)
