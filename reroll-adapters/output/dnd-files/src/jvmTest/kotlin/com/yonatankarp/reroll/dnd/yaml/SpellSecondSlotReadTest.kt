@@ -79,7 +79,7 @@ class SpellSecondSlotReadTest {
     }
 
     @Test
-    fun `a second slot of level 0 is refused, as no slot is a cantrips`() {
+    fun `a second slot of level 0 is refused, as no slot is a cantrip's`() {
         // Given
         val expected = listOf("0.activation.cost.2.slot: must be at least 1")
 

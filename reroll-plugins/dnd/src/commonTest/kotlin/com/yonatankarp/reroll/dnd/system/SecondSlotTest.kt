@@ -31,6 +31,7 @@ import kotlin.test.assertEquals
 private val PLAYER = ActorId.PLAYER
 private val A_LEVEL_1_SLOT = Actor.Resource.SpellSlot(1)
 private val A_LEVEL_2_SLOT = Actor.Resource.SpellSlot(2)
+private val A_LEVEL_3_SLOT = Actor.Resource.SpellSlot(3)
 
 /** The wizard pregen at [level] knowing [spell] beside its spells, having spent [spent], between fights. */
 private fun aWizardKnowing(spell: Spell, level: Int = 1, spent: Actor.Spent = Actor.Spent.Nothing): DndState {
@@ -73,7 +74,7 @@ class SecondSlotTest {
     }
 
     @Test
-    fun `the cast spends its own slot and then the second before the ward lands`() {
+    fun `the cast spends its own slot and then the second`() {
         // Given
         val expected = listOf(DndEvent.ResourceSpent(PLAYER, A_LEVEL_1_SLOT, 1), DndEvent.ResourceSpent(PLAYER, A_LEVEL_1_SLOT, 1))
 
@@ -117,6 +118,19 @@ class SecondSlotTest {
         // When
         val cast = aWizardKnowing(A_WARD_SPENDING_A_LEVEL_2_SLOT, level = 3).afterCasting(A_WARD_SPENDING_A_LEVEL_2_SLOT)
         val actual = cast.player.spent[A_LEVEL_1_SLOT] to cast.player.spent[A_LEVEL_2_SLOT]
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with level 2 and level 3 slots left the second slot is a level 2 one, never the higher`() {
+        // Given: a level 5 wizard, with four level 1 slots, three level 2 and two level 3
+        val expected = listOf(1, 1, 0)
+
+        // When
+        val cast = aWizardKnowing(A_WARD_SPENDING_A_LEVEL_2_SLOT, level = 5).afterCasting(A_WARD_SPENDING_A_LEVEL_2_SLOT)
+        val actual = listOf(A_LEVEL_1_SLOT, A_LEVEL_2_SLOT, A_LEVEL_3_SLOT).map { cast.player.spent[it] }
 
         // Then
         assertEquals(expected, actual)
